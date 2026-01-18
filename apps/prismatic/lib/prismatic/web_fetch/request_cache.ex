@@ -854,7 +854,7 @@ defmodule Prismatic.WebFetch.RequestCache do
       :ets.delete(state.ets_table, key)
     end)
 
-    cleaned_count = length(expired_keys)
+    cleaned_count = Enum.count(expired_keys)
 
     if cleaned_count > 0 do
       Logger.debug("Cleaned #{cleaned_count} expired cache entries")

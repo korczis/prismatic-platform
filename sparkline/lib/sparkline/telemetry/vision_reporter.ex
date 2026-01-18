@@ -401,7 +401,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
     if Enum.empty?(valid_times) do
       0
     else
-      Enum.sum(valid_times) / length(valid_times)
+      Enum.sum(valid_times) / Enum.count(valid_times)
     end
   end
 
@@ -415,7 +415,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
       0
     else
       sorted = Enum.sort(valid_values)
-      index = round(percentile * length(sorted)) - 1
+      index = round(percentile * Enum.count(sorted)) - 1
       Enum.at(sorted, max(0, index), 0)
     end
   end
@@ -429,7 +429,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
     if Enum.empty?(valid_memory) do
       0
     else
-      Enum.sum(valid_memory) / length(valid_memory)
+      Enum.sum(valid_memory) / Enum.count(valid_memory)
     end
   end
 
@@ -532,7 +532,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
     # Detect memory leaks - nil-safe
     memory_usage = metrics.memory_usage || []
 
-    if length(memory_usage) > 50 do
+    if Enum.count(memory_usage) > 50 do
       recent = Enum.take(memory_usage, 10)
       older = Enum.slice(memory_usage, 40, 10)
 

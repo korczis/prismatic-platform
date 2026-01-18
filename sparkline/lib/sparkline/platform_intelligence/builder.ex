@@ -413,10 +413,9 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         end
 
       # Return features if it's a list, otherwise empty
-      if is_list(platform_features) and length(platform_features) > 0 do
-        platform_features
-      else
-        []
+      case platform_features do
+        [_ | _] -> platform_features
+        _ -> []
       end
     else
       []

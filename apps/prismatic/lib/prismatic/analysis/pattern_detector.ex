@@ -184,8 +184,10 @@ defmodule Prismatic.Analysis.PatternDetector do
     circular_indicator =
       case RelationshipAnalyzer.detect_circular_ownership(adapter, entity_id) do
         {:ok, [_ | _] = cycles} ->
+          cycle_count = Enum.count(cycles)
+
           avg_risk =
-            Enum.reduce(cycles, 0.0, fn c, acc -> acc + c.risk_score end) / length(cycles)
+            Enum.reduce(cycles, 0.0, fn c, acc -> acc + c.risk_score end) / cycle_count
 
           threshold = @shell_company_thresholds.min_circular_ownership_score
 
@@ -193,7 +195,7 @@ defmodule Prismatic.Analysis.PatternDetector do
             %{
               type: :circular_ownership,
               score: avg_risk,
-              details: %{cycle_count: length(cycles), cycles: cycles}
+              details: %{cycle_count: cycle_count, cycles: cycles}
             }
           else
             nil
@@ -269,13 +271,14 @@ defmodule Prismatic.Analysis.PatternDetector do
       if jurisdiction_indicator, do: [jurisdiction_indicator | indicators], else: indicators
 
     # Calculate overall confidence and risk
-    detected = length(indicators) >= 2
+    indicator_count = Enum.count(indicators)
+    detected = indicator_count >= 2
     confidence = calculate_indicator_confidence(indicators)
     risk_level = confidence_to_risk_level(confidence)
 
     description =
       if detected do
-        "Shell company indicators detected (#{length(indicators)} strong signals)"
+        "Shell company indicators detected (#{indicator_count} strong signals)"
       else
         "Insufficient evidence for shell company classification"
       end
@@ -465,21 +468,21 @@ defmodule Prismatic.Analysis.PatternDetector do
               path_length: result["path_length"],
               entities: result["entities"],
               tax_haven_count: count_tax_havens(result["jurisdictions"]),
-              complexity_score: length(result["jurisdictions"]) / result["path_length"]
+              complexity_score: Enum.count(result["jurisdictions"]) / result["path_length"]
             }
           end)
 
         max_jurisdictions =
           jurisdiction_chains
           |> Enum.map(& &1.jurisdictions)
-          |> Enum.map(&length/1)
+          |> Enum.map(&Enum.count/1)
           |> Enum.max(fn -> 0 end)
 
         avg_tax_havens =
           jurisdiction_chains
           |> Enum.map(& &1.tax_haven_count)
           |> Enum.sum()
-          |> Kernel./(length(jurisdiction_chains))
+          |> Kernel./(Enum.count(jurisdiction_chains))
 
         detected = max_jurisdictions >= 3 and avg_tax_havens >= 1
         confidence = min(max_jurisdictions / 5.0 + avg_tax_havens / 3.0, 1.0)
@@ -676,8 +679,9 @@ defmodule Prismatic.Analysis.PatternDetector do
 
     case KuzuAdapter.query(adapter, {:cypher, cypher}, params: params) do
       {:ok, [_ | _] = results} ->
+        result_count = Enum.count(results)
         detected = true
-        confidence = min(length(results) / 5.0, 1.0)
+        confidence = min(result_count / 5.0, 1.0)
 
         {:ok,
          %{
@@ -689,12 +693,12 @@ defmodule Prismatic.Analysis.PatternDetector do
                type: :hidden_beneficiaries,
                score: confidence,
                details: %{
-                 beneficiary_count: length(results),
+                 beneficiary_count: result_count,
                  beneficiaries: results
                }
              }
            ],
-           description: "#{length(results)} potential hidden beneficiar(ies) detected"
+           description: "#{result_count} potential hidden beneficiar(ies) detected"
          }}
 
       _ ->
@@ -750,7 +754,7 @@ defmodule Prismatic.Analysis.PatternDetector do
     office_score = if Map.get(metrics, :has_office) == false, do: 0.6, else: 0.1
     scores = [office_score | scores]
 
-    Enum.sum(scores) / length(scores)
+    Enum.sum(scores) / Enum.count(scores)
   end
 
   defp analyze_jurisdiction_complexity(_adapter, _entity_id) do
@@ -761,15 +765,17 @@ defmodule Prismatic.Analysis.PatternDetector do
   defp calculate_indicator_confidence([]), do: 0.0
 
   defp calculate_indicator_confidence(indicators) do
+    indicator_count = Enum.count(indicators)
+
     avg_score =
-      Enum.reduce(indicators, 0.0, fn ind, acc -> acc + ind.score end) / length(indicators)
+      Enum.reduce(indicators, 0.0, fn ind, acc -> acc + ind.score end) / indicator_count
 
     # Boost confidence if multiple strong indicators
     boost_factor =
       cond do
-        length(indicators) >= 4 -> 1.2
-        length(indicators) >= 3 -> 1.1
-        length(indicators) >= 2 -> 1.05
+        indicator_count >= 4 -> 1.2
+        indicator_count >= 3 -> 1.1
+        indicator_count >= 2 -> 1.05
         true -> 1.0
       end
 
@@ -780,16 +786,18 @@ defmodule Prismatic.Analysis.PatternDetector do
     # Detect if same owners appear multiple times
     owners = Enum.map(transfers, & &1.owner)
     unique_owners = Enum.uniq(owners)
+    owner_count = Enum.count(owners)
+    unique_owner_count = Enum.count(unique_owners)
 
-    if length(owners) != length(unique_owners) do
-      repeat_count = length(owners) - length(unique_owners)
+    if owner_count != unique_owner_count do
+      repeat_count = owner_count - unique_owner_count
 
       %{
         type: :round_tripping,
         score: min(repeat_count / 3.0, 1.0),
         details: %{
-          total_transfers: length(transfers),
-          unique_owners: length(unique_owners),
+          total_transfers: Enum.count(transfers),
+          unique_owners: unique_owner_count,
           repeat_count: repeat_count
         }
       }

@@ -278,7 +278,7 @@ defmodule Sparkline.Core.AudienceResonance do
         ),
       metadata: %{
         processing_time_ms: processing_time,
-        archetypes_analyzed: length(target_archetypes),
+        archetypes_analyzed: Enum.count(target_archetypes),
         cognitive_model_version: "1.0.0"
       }
     }
@@ -310,8 +310,8 @@ defmodule Sparkline.Core.AudienceResonance do
 
     code_patterns = ~r/(\{|\}|\[|\]|->|=>|\|\>|def |class |function |const |var |let )/
 
-    term_count = Regex.scan(technical_terms, content) |> length()
-    code_count = Regex.scan(code_patterns, content) |> length()
+    term_count = Regex.scan(technical_terms, content) |> Enum.count()
+    code_count = Regex.scan(code_patterns, content) |> Enum.count()
 
     # Normalize by content length (per 1000 chars)
     normalized_length = max(String.length(content) / 1000, 1)
@@ -331,8 +331,8 @@ defmodule Sparkline.Core.AudienceResonance do
 
     how_to_patterns = ~r/\b(how to|guide|tutorial|walkthrough|instructions)\b/i
 
-    action_count = Regex.scan(action_patterns, content) |> length()
-    how_to_count = Regex.scan(how_to_patterns, content) |> length()
+    action_count = Regex.scan(action_patterns, content) |> Enum.count()
+    how_to_count = Regex.scan(how_to_patterns, content) |> Enum.count()
 
     imperatives = count_imperatives(content)
 
@@ -353,11 +353,11 @@ defmodule Sparkline.Core.AudienceResonance do
 
     citation_patterns = ~r/\b(source|according to|study by|research from)\b/i
 
-    data_count = Regex.scan(data_patterns, content) |> length()
-    citation_count = Regex.scan(citation_patterns, content) |> length()
+    data_count = Regex.scan(data_patterns, content) |> Enum.count()
+    citation_count = Regex.scan(citation_patterns, content) |> Enum.count()
 
     # Look for numbers as evidence
-    number_count = Regex.scan(~r/\b\d+\b/, content) |> length()
+    number_count = Regex.scan(~r/\b\d+\b/, content) |> Enum.count()
 
     evidence_score =
       data_count * 0.1 +
@@ -371,16 +371,18 @@ defmodule Sparkline.Core.AudienceResonance do
   defp calculate_readability(content) do
     sentences = String.split(content, ~r/[.!?]+/) |> Enum.reject(&(&1 == ""))
     words = String.split(content, ~r/\s+/)
+    sentence_count = Enum.count(sentences)
+    word_count = Enum.count(words)
 
-    if length(sentences) == 0 or length(words) == 0 do
+    if sentence_count == 0 or word_count == 0 do
       # Default medium readability
       0.5
     else
-      avg_sentence_length = length(words) / length(sentences)
+      avg_sentence_length = word_count / sentence_count
 
       # Calculate average word length
       total_word_length = words |> Enum.map(&String.length/1) |> Enum.sum()
-      avg_word_length = total_word_length / length(words)
+      avg_word_length = total_word_length / word_count
 
       # Inverse relationship - shorter = more readable
       readability = 1.0 - min((avg_sentence_length / 30 + avg_word_length / 10) / 2, 1.0)
@@ -394,7 +396,7 @@ defmodule Sparkline.Core.AudienceResonance do
     visual_patterns =
       ~r/\b(image|photo|video|chart|graph|diagram|infographic|screenshot|gif|emoji)\b/i
 
-    visual_count = Regex.scan(visual_patterns, content) |> length()
+    visual_count = Regex.scan(visual_patterns, content) |> Enum.count()
 
     min(visual_count * 0.2, 1.0)
   end
@@ -405,9 +407,9 @@ defmodule Sparkline.Core.AudienceResonance do
     emotion_patterns =
       ~r/\b(amazing|incredible|shocking|unbelievable|exciting|passionate|love|hate|fear|joy|surprise|angry)\b/i
 
-    exclamation_count = Regex.scan(~r/!/, content) |> length()
+    exclamation_count = Regex.scan(~r/!/, content) |> Enum.count()
 
-    emotion_count = Regex.scan(emotion_patterns, content) |> length()
+    emotion_count = Regex.scan(emotion_patterns, content) |> Enum.count()
 
     emotional_score = emotion_count * 0.1 + exclamation_count * 0.05
 
@@ -416,10 +418,10 @@ defmodule Sparkline.Core.AudienceResonance do
 
   # Calculate data density
   defp calculate_data_density(content) do
-    numbers = Regex.scan(~r/\b\d+\.?\d*\b/, content) |> length()
-    percentages = Regex.scan(~r/\d+%/, content) |> length()
+    numbers = Regex.scan(~r/\b\d+\.?\d*\b/, content) |> Enum.count()
+    percentages = Regex.scan(~r/\d+%/, content) |> Enum.count()
 
-    word_count = length(String.split(content, ~r/\s+/))
+    word_count = Enum.count(String.split(content, ~r/\s+/))
 
     if word_count == 0 do
       0.0
@@ -437,8 +439,8 @@ defmodule Sparkline.Core.AudienceResonance do
 
     tool_patterns = ~r/\b(tool|app|software|platform|service|resource)\b/i
 
-    practical_count = Regex.scan(practical_patterns, content) |> length()
-    tool_count = Regex.scan(tool_patterns, content) |> length()
+    practical_count = Regex.scan(practical_patterns, content) |> Enum.count()
+    tool_count = Regex.scan(tool_patterns, content) |> Enum.count()
 
     value_score = practical_count * 0.1 + tool_count * 0.08
 
@@ -468,12 +470,12 @@ defmodule Sparkline.Core.AudienceResonance do
   defp count_sentences(content) do
     String.split(content, ~r/[.!?]+/)
     |> Enum.reject(&(&1 == ""))
-    |> length()
+    |> Enum.count()
   end
 
   # Count questions
   defp count_questions(content) do
-    Regex.scan(~r/\?/, content) |> length()
+    Regex.scan(~r/\?/, content) |> Enum.count()
   end
 
   # Count imperatives (simplified)
@@ -588,7 +590,7 @@ defmodule Sparkline.Core.AudienceResonance do
     if Enum.empty?(final_scores) do
       1.0
     else
-      Enum.sum(final_scores) / length(final_scores)
+      Enum.sum(final_scores) / Enum.count(final_scores)
     end
   end
 

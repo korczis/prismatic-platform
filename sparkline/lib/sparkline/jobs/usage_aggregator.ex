@@ -70,7 +70,7 @@ defmodule Sparkline.Jobs.UsageAggregator do
         aggregate_workspace_usage(workspace, start_of_month)
       end)
 
-      Logger.info("Usage aggregation completed for #{length(workspaces)} workspaces")
+      Logger.info("Usage aggregation completed for #{Enum.count(workspaces)} workspaces")
     end
   end
 

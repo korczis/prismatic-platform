@@ -94,7 +94,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         Logger.info(
           "📝 Using environment-specific mappings only (no cross-contamination)",
           environment: environment,
-          count: length(all_mappings),
+          count: Enum.count(all_mappings),
           mappings:
             Enum.map(all_mappings, fn m ->
               env_str = if m.environment, do: m.environment, else: "global"
@@ -120,7 +120,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       Logger.info("🔧 Using configured environment variable mappings",
         provider: provider,
         environment: environment,
-        count: length(mappings),
+        count: Enum.count(mappings),
         env_vars_found: env_vars_status
       )
 
@@ -129,7 +129,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   end
 
   defp seed_mappings(mappings) do
-    Logger.info("🚀 Starting upsert of #{length(mappings)} product mappings...")
+    Logger.info("🚀 Starting upsert of #{Enum.count(mappings)} product mappings...")
 
     case ProviderProductMapping.upsert_mappings(mappings) do
       {:ok, created} ->
@@ -139,16 +139,18 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
             import Ecto.Query
 
             query = from m in ProviderProductMapping, select: count(m.id)
-            Sparkline.Repo.one(query) || length(created)
+            Sparkline.Repo.one(query) || Enum.count(created)
           rescue
-            _ -> length(created)
+            _ -> Enum.count(created)
           end
 
+        created_count = Enum.count(created)
+
         Logger.info(
-          "✅ Successfully seeded #{length(created)} product mapping(s) - Total in DB: #{total_count}",
-          provider: if(length(created) > 0, do: hd(created).provider, else: "unknown"),
-          environment: if(length(created) > 0, do: hd(created).environment, else: "unknown"),
-          seeded_count: length(created),
+          "✅ Successfully seeded #{created_count} product mapping(s) - Total in DB: #{total_count}",
+          provider: if(created_count > 0, do: hd(created).provider, else: "unknown"),
+          environment: if(created_count > 0, do: hd(created).environment, else: "unknown"),
+          seeded_count: created_count,
           total_mappings: total_count
         )
 
@@ -170,7 +172,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
       {:error, errors} ->
         Logger.error("❌ Failed to seed product mappings",
-          error_count: length(errors),
+          error_count: Enum.count(errors),
           errors: inspect(errors, limit: :infinity)
         )
 

@@ -221,7 +221,7 @@ defmodule Sparkline.Core.EpistemicSafety do
       assumption_count: chain.total_count,
       confidence_degradation: Float.round(1.0 - chain.confidence_multiplier, 3),
       uncertainty_level: Float.round(chain.uncertainty_additions, 3),
-      conflict_count: length(chain.signal_conflicts),
+      conflict_count: Enum.count(chain.signal_conflicts),
       traceable_path: Enum.reverse(chain.traceable_path),
       epistemic_status: determine_epistemic_status(chain)
     })
@@ -267,9 +267,11 @@ defmodule Sparkline.Core.EpistemicSafety do
 
     # Warning for signal conflicts
     warnings =
-      if length(chain.signal_conflicts) > 0 do
+      if Enum.any?(chain.signal_conflicts) do
+        conflict_count = Enum.count(chain.signal_conflicts)
+
         [
-          "#{length(chain.signal_conflicts)} signal conflicts detected - uncertainty increased"
+          "#{conflict_count} signal conflicts detected - uncertainty increased"
           | warnings
         ]
       else
@@ -324,11 +326,13 @@ defmodule Sparkline.Core.EpistemicSafety do
         # Weak signal bonus (if present)
         signal_bonus =
           if not Enum.empty?(weak_signals) do
+            signal_count = Enum.count(weak_signals)
+
             avg_confidence =
               weak_signals
               |> Enum.map(& &1.confidence)
               |> Enum.sum()
-              |> Kernel./(length(weak_signals))
+              |> Kernel./(signal_count)
 
             avg_confidence * 0.2
           else
@@ -348,18 +352,20 @@ defmodule Sparkline.Core.EpistemicSafety do
         ]
 
         present_features = Enum.count(expected_features, &Map.has_key?(features, &1))
-        feature_score = present_features / length(expected_features)
+        feature_score = present_features / Enum.count(expected_features)
 
         # Calculate weak signal strength
         signal_score =
           if Enum.empty?(weak_signals) do
             0.0
           else
+            signal_count = Enum.count(weak_signals)
+
             avg_confidence =
               weak_signals
               |> Enum.map(& &1.confidence)
               |> Enum.sum()
-              |> Kernel./(length(weak_signals))
+              |> Kernel./(signal_count)
 
             avg_confidence
           end
@@ -423,14 +429,16 @@ defmodule Sparkline.Core.EpistemicSafety do
   defp deep_sort_maps(value), do: value
 
   defp determine_epistemic_status(%AssumptionChain{} = chain) do
+    conflict_count = Enum.count(chain.signal_conflicts)
+
     cond do
-      chain.total_count == 0 and length(chain.signal_conflicts) == 0 ->
+      chain.total_count == 0 and conflict_count == 0 ->
         :high_confidence
 
-      chain.total_count <= 2 and length(chain.signal_conflicts) == 0 ->
+      chain.total_count <= 2 and conflict_count == 0 ->
         :moderate_confidence
 
-      chain.total_count <= 4 or length(chain.signal_conflicts) <= 2 ->
+      chain.total_count <= 4 or conflict_count <= 2 ->
         :low_confidence
 
       true ->
@@ -482,7 +490,7 @@ defmodule Sparkline.Core.EpistemicSafety do
   defp summarize_epistemic_state(%AssumptionChain{} = chain) do
     %{
       total_assumptions: chain.total_count,
-      total_conflicts: length(chain.signal_conflicts),
+      total_conflicts: Enum.count(chain.signal_conflicts),
       confidence_remaining: Float.round(chain.confidence_multiplier * 100, 1),
       uncertainty_accumulated: Float.round(chain.uncertainty_additions * 100, 1),
       epistemic_status: determine_epistemic_status(chain),

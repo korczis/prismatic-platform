@@ -98,7 +98,7 @@ defmodule Sparkline.Vision.PerceptionResult do
       # Try to extract text from text_regions if available
       extracted =
         case map[:text_regions] do
-          regions when is_list(regions) and length(regions) > 0 ->
+          [_ | _] = regions ->
             regions
             |> Enum.map(fn r -> Map.get(r, :text, "") end)
             |> Enum.join("\n")

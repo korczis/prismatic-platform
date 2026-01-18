@@ -232,7 +232,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
     # List structure detection
     text = Map.get(features, :text, "")
-    bullet_points = length(Regex.scan(~r/^[\*\-\•]/m, text))
+    bullet_points = Enum.count(Regex.scan(~r/^[\*\-\•]/m, text))
     score = if bullet_points >= 3, do: score + 0.15, else: score
 
     # Professional framing
@@ -309,7 +309,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     text = Map.get(features, :text, "")
 
     # Emoji usage
-    emoji_count = length(Regex.scan(~r/[\x{1F300}-\x{1F9FF}]/u, text))
+    emoji_count = Enum.count(Regex.scan(~r/[\x{1F300}-\x{1F9FF}]/u, text))
 
     score =
       cond do
@@ -320,7 +320,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
       end
 
     # Hashtag optimization
-    hashtag_count = length(Regex.scan(~r/#\w+/, text))
+    hashtag_count = Enum.count(Regex.scan(~r/#\w+/, text))
 
     score =
       cond do
@@ -334,9 +334,10 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     lines = String.split(text, "\n", trim: true)
 
     avg_line_length =
-      if length(lines) > 0 do
+      if Enum.any?(lines) do
+        line_count = Enum.count(lines)
         total_chars = lines |> Enum.map(&String.length/1) |> Enum.sum()
-        total_chars / length(lines)
+        total_chars / line_count
       else
         100.0
       end
@@ -430,7 +431,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
 
     # Personal voice
     personal_markers = Regex.scan(~r/\b(I|my|me|I've|I'm)\b/i, text)
-    score = if length(personal_markers) >= 2, do: score + 0.05, else: score
+    score = if Enum.count(personal_markers) >= 2, do: score + 0.05, else: score
 
     # Reply-worthy (controversial but not aggressive)
     controversial_words = ["unpopular opinion", "controversial", "hot take"]
@@ -466,7 +467,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
           AlgorithmicLensThresholds.is_poor_platform?(score)
         end)
 
-      if length(valid_platforms) == 0 do
+      if Enum.empty?(valid_platforms) do
         # If all platforms are poor, use the average anyway
         platform_probabilities
         |> Map.values()
@@ -474,10 +475,12 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
         |> Kernel./(map_size(platform_probabilities))
       else
         # Average of valid platforms only
+        valid_platform_count = Enum.count(valid_platforms)
+
         valid_platforms
         |> Enum.map(fn {_platform, score} -> score end)
         |> Enum.sum()
-        |> Kernel./(length(valid_platforms))
+        |> Kernel./(valid_platform_count)
       end
     end
   end
@@ -505,7 +508,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     source_count =
       case evidence do
         evidence_map when is_map(evidence_map) ->
-          length(Map.get(evidence_map, :sources, []))
+          Enum.count(Map.get(evidence_map, :sources, []))
 
         _ ->
           0
@@ -514,7 +517,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     citation_count =
       case evidence do
         evidence_map when is_map(evidence_map) ->
-          length(Map.get(evidence_map, :citations, []))
+          Enum.count(Map.get(evidence_map, :citations, []))
 
         _ ->
           0
@@ -523,7 +526,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
     data_points =
       case evidence do
         evidence_map when is_map(evidence_map) ->
-          length(Map.get(evidence_map, :data_points, []))
+          Enum.count(Map.get(evidence_map, :data_points, []))
 
         _ ->
           0
@@ -678,7 +681,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
             ]
           end
 
-        bullet_points = length(Regex.scan(~r/^[\*\-\•]/m, text))
+        bullet_points = Enum.count(Regex.scan(~r/^[\*\-\•]/m, text))
 
         factors =
           if bullet_points >= 3 do
@@ -726,7 +729,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
       :instagram ->
         factors = []
 
-        emoji_count = length(Regex.scan(~r/[\x{1F300}-\x{1F9FF}]/u, text))
+        emoji_count = Enum.count(Regex.scan(~r/[\x{1F300}-\x{1F9FF}]/u, text))
 
         factors =
           if emoji_count >= 1 and emoji_count <= 4 do
@@ -742,7 +745,7 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
             factors
           end
 
-        hashtag_count = length(Regex.scan(~r/#\w+/, text))
+        hashtag_count = Enum.count(Regex.scan(~r/#\w+/, text))
 
         factors =
           if hashtag_count >= 5 and hashtag_count <= 12 do

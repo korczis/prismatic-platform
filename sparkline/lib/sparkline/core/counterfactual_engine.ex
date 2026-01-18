@@ -444,7 +444,9 @@ defmodule Sparkline.Core.CounterfactualEngine do
     platform_atom = safe_platform_to_atom(platform)
     optimal = get_in(@hashtag_strategies, ["optimal_count", platform_atom])
 
-    if optimal && length(current_hashtags) not in optimal.range do
+    hashtag_count = Enum.count(current_hashtags)
+
+    if optimal && hashtag_count not in optimal.range do
       target_count = optimal.range.first + div(Enum.count(optimal.range), 2)
 
       [
@@ -455,7 +457,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
           optimal.confidence,
           "low",
           %{
-            before: "#{length(current_hashtags)} hashtags",
+            before: "#{hashtag_count} hashtags",
             after: "Use #{target_count} strategic hashtags (mix of trending + niche)",
             effort: "low",
             cost: "$0"
@@ -827,8 +829,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp analyze_content_type(content_features) do
     cond do
-      length(content_features[:urls] || []) > 0 -> "link_share"
-      length(content_features[:hashtags] || []) > 5 -> "discovery"
+      Enum.any?(content_features[:urls] || []) -> "link_share"
+      Enum.count(content_features[:hashtags] || []) > 5 -> "discovery"
       content_features[:word_count] > 100 -> "long_form"
       String.contains?(content_features[:content] || "", "?") -> "engagement"
       true -> "general"
@@ -932,7 +934,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       content_features[:has_urls] -> "clear_action"
       content_features[:word_count] > 100 -> "benefit_focused"
-      length(content_features[:hashtags] || []) > 3 -> "social_proof"
+      Enum.count(content_features[:hashtags] || []) > 3 -> "social_proof"
       true -> "question_cta"
     end
   end

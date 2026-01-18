@@ -215,7 +215,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
           timestamp: DateTime.utc_now(),
           operation: "hashtag_generation",
           platform: platform,
-          generated_count: length(hashtags),
+          generated_count: Enum.count(hashtags),
           strategy: "platform_optimized"
         }
       else
@@ -284,7 +284,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
     %{
       timezone: timezone,
-      total_posts: length(schedule),
+      total_posts: Enum.count(schedule),
       platforms_covered: platforms,
       schedule: schedule,
       daily_summary: group_by_day(schedule),
@@ -327,7 +327,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         %{
           timestamp: DateTime.utc_now(),
           platform: :linkedin,
-          transformations_applied: length(transformations),
+          transformations_applied: Enum.count(transformations),
           optimization_type: "professional_content"
         }
       else
@@ -366,7 +366,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         %{
           timestamp: DateTime.utc_now(),
           platform: :x,
-          transformations_applied: length(transformations),
+          transformations_applied: Enum.count(transformations),
           optimization_type: "viral_optimization"
         }
       else
@@ -410,7 +410,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         %{
           timestamp: DateTime.utc_now(),
           platform: :instagram,
-          transformations_applied: length(transformations),
+          transformations_applied: Enum.count(transformations),
           optimization_type: "visual_storytelling"
         }
       else
@@ -448,7 +448,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
         %{
           timestamp: DateTime.utc_now(),
           platform: :tiktok,
-          transformations_applied: length(transformations),
+          transformations_applied: Enum.count(transformations),
           optimization_type: "trend_optimization"
         }
       else
@@ -491,12 +491,13 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp structure_paragraphs(content, ideal_count) do
     paragraphs = String.split(content, ~r/\n\n+/)
 
-    if length(paragraphs) >= ideal_count do
+    if Enum.count(paragraphs) >= ideal_count do
       {content, nil}
     else
       # Split long paragraphs
       sentences = String.split(content, ~r/[.!?]\s+/)
-      sentences_per_paragraph = max(div(length(sentences), ideal_count), 2)
+      sentence_count = Enum.count(sentences)
+      sentences_per_paragraph = max(div(sentence_count, ideal_count), 2)
 
       new_content =
         sentences
@@ -585,6 +586,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp convert_to_thread(content) do
     # Split into tweet-sized chunks
     sentences = String.split(content, ~r/[.!?]\s+/)
+    sentence_count = Enum.count(sentences)
 
     tweets =
       sentences
@@ -600,16 +602,17 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       |> then(fn {tweets, last} -> Enum.reverse([last | tweets]) end)
       |> Enum.with_index(1)
       |> Enum.map(fn {tweet, idx} ->
-        "#{idx}/#{length(sentences) |> div(2) |> max(2)}: #{tweet}"
+        "#{idx}/#{sentence_count |> div(2) |> max(2)}: #{tweet}"
       end)
 
     threaded_content = Enum.join(tweets, "\n\n")
+    tweet_count = Enum.count(tweets)
 
     transformation = %{
       type: :convert_to_thread,
       description: "Converted to thread format",
       before: "Long single post",
-      after: "Thread with #{length(tweets)} tweets",
+      after: "Thread with #{tweet_count} tweets",
       impact: 0.30,
       reasoning: "Threads get 3x more engagement than long single posts"
     }
@@ -671,14 +674,16 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     else
       # Add basic story structure
       parts = String.split(content, ". ")
+      part_count = Enum.count(parts)
 
-      if length(parts) >= 3 do
-        beginning = Enum.take(parts, div(length(parts), 3)) |> Enum.join(". ")
+      if part_count >= 3 do
+        third = div(part_count, 3)
+        beginning = Enum.take(parts, third) |> Enum.join(". ")
 
         middle =
-          Enum.slice(parts, div(length(parts), 3), div(length(parts), 3)) |> Enum.join(". ")
+          Enum.slice(parts, third, third) |> Enum.join(". ")
 
-        end_part = Enum.drop(parts, div(length(parts), 3) * 2) |> Enum.join(". ")
+        end_part = Enum.drop(parts, third * 2) |> Enum.join(". ")
 
         new_content = "#{beginning}.\n\n#{middle}.\n\n#{end_part}."
 
@@ -700,7 +705,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
   defp optimize_emoji_usage(content, :instagram) do
     target_density = get_in(@optimization_rules, [:instagram, :emoji_density])
-    word_count = length(String.split(content, ~r/\s+/))
+    word_count = Enum.count(String.split(content, ~r/\s+/))
     target_emoji_count = round(word_count * target_density)
 
     # Simple emoji detection - count common emoji patterns
@@ -747,7 +752,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp add_line_breaks(content, words_per_line) do
     words = String.split(content, ~r/\s+/)
 
-    if length(words) < words_per_line * 2 do
+    if Enum.count(words) < words_per_line * 2 do
       {content, nil}
     else
       new_content =
@@ -1110,7 +1115,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
 
       :x ->
         # Inline or minimal hashtags
-        if length(hashtags) > 0 do
+        if Enum.any?(hashtags) do
           "#{content} #{Enum.join(Enum.take(hashtags, 2), " ")}"
         else
           content
@@ -1439,17 +1444,19 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     schedule
     |> Enum.group_by(&Date.to_string(DateTime.to_date(&1.scheduled_time)))
     |> Enum.map(fn {date, posts} ->
+      post_count = Enum.count(posts)
+
       %{
         date: date,
-        post_count: length(posts),
+        post_count: post_count,
         platforms: Enum.map(posts, & &1.platform) |> Enum.uniq(),
-        estimated_time: "#{length(posts) * 15} minutes"
+        estimated_time: "#{post_count * 15} minutes"
       }
     end)
   end
 
   defp estimate_workload(schedule) do
-    total_posts = length(schedule)
+    total_posts = Enum.count(schedule)
 
     prep_time =
       Enum.reduce(schedule, 0, fn post, acc ->
@@ -1491,7 +1498,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       end
 
     notes =
-      if length(schedule) > 20 do
+      if Enum.count(schedule) > 20 do
         ["Consider using scheduling tools for automation" | notes]
       else
         notes
@@ -1583,7 +1590,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       optimized_versions
       |> Enum.map(fn {_platform, optimization} ->
         # Calculate confidence based on transformations applied
-        transformation_count = length(optimization[:transformations] || [])
+        transformation_count = Enum.count(optimization[:transformations] || [])
         base_confidence = 0.7
 
         # More transformations = higher confidence in improvement
@@ -1593,7 +1600,8 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
     if Enum.empty?(confidences) do
       0.5
     else
-      (Enum.sum(confidences) / length(confidences)) |> Float.round(2)
+      confidence_count = Enum.count(confidences)
+      (Enum.sum(confidences) / confidence_count) |> Float.round(2)
     end
   end
 
@@ -1636,7 +1644,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
   defp calculate_priority(optimization) do
     # Priority based on estimated performance and transformation count
     performance_score = get_in(optimization, [:estimated_performance, :score]) || 0.5
-    transformation_value = length(optimization[:transformations] || []) * 0.1
+    transformation_value = Enum.count(optimization[:transformations] || []) * 0.1
 
     (performance_score + transformation_value) |> min(1.0) |> Float.round(2)
   end

@@ -385,7 +385,7 @@ defmodule SparklineWeb.DevSparklineConsoleHTML do
                     <% end %>
                     
     <!-- Warnings -->
-                    <%= if length(normalized.warnings) > 0 do %>
+                    <%= if Enum.any?(normalized.warnings) do %>
                       <div class="mt-2">
                         <strong>Warnings:</strong>
                         <ul class="list-disc list-inside text-sm">

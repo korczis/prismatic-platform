@@ -199,13 +199,16 @@ defmodule Mix.Tasks.Api.Version.Check do
   end
 
   defp display_results(analysis, :text) do
+    breaking_count = Enum.count(analysis.breaking_changes)
+    non_breaking_count = Enum.count(analysis.non_breaking_changes)
+
     Mix.shell().info("Analysis Results")
     Mix.shell().info("----------------")
-    Mix.shell().info("Breaking changes: #{length(analysis.breaking_changes)}")
-    Mix.shell().info("Non-breaking changes: #{length(analysis.non_breaking_changes)}")
+    Mix.shell().info("Breaking changes: #{breaking_count}")
+    Mix.shell().info("Non-breaking changes: #{non_breaking_count}")
     Mix.shell().info("Version bump required: #{analysis.requires_version_bump}")
 
-    if length(analysis.breaking_changes) > 0 do
+    if breaking_count > 0 do
       Mix.shell().info("\nBreaking Changes:")
 
       Enum.each(analysis.breaking_changes, fn change ->
@@ -213,7 +216,7 @@ defmodule Mix.Tasks.Api.Version.Check do
       end)
     end
 
-    if length(analysis.non_breaking_changes) > 0 do
+    if non_breaking_count > 0 do
       Mix.shell().info("\nNon-Breaking Changes:")
 
       Enum.each(analysis.non_breaking_changes, fn change ->

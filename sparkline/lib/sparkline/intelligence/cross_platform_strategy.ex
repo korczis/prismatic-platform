@@ -376,7 +376,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     budget_allocation =
       platforms
       |> Enum.map(fn platform ->
-        {platform, calculate_platform_budget(platform, Map.values(platforms) |> length())}
+        {platform, calculate_platform_budget(platform, map_size(platforms))}
       end)
       |> Enum.into(%{})
 
@@ -581,7 +581,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
       repurposing_map
       |> Enum.flat_map(fn {_platform, plan} -> plan.additions_needed end)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
     if total_platforms > 0 do
       efficiency = 1.0 - unique_additions / (total_platforms * 3)
@@ -663,7 +663,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
       0
     else
       # Add hour for each dependency
-      base_delay + length(dependencies)
+      base_delay + Enum.count(dependencies)
     end
   end
 
@@ -694,9 +694,11 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
         |> Enum.map(&elem(&1, 2))
         |> Enum.sum()
 
+      platform_count = Enum.count(platforms)
+
       avg_overlap =
-        if length(overlaps) > 0 do
-          total_overlap / (length(platforms) - 1)
+        if Enum.any?(overlaps) do
+          total_overlap / (platform_count - 1)
         else
           0.0
         end
@@ -735,15 +737,18 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
   defp calculate_total_unique_reach(platforms, overlaps) do
     # Simplified calculation - would be more complex with real data
-    base_reach = length(platforms) * 1000
+    platform_count = Enum.count(platforms)
+    base_reach = platform_count * 1000
 
     # Reduce by average overlap
+    overlap_count = Enum.count(overlaps)
+
     avg_overlap =
-      if length(overlaps) > 0 do
+      if overlap_count > 0 do
         overlaps
         |> Enum.map(&elem(&1, 2))
         |> Enum.sum()
-        |> Kernel./(length(overlaps))
+        |> Kernel./(overlap_count)
       else
         0.0
       end
@@ -765,7 +770,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
   defp find_optimal_combo(platforms, overlaps) do
     # Find combination with maximum reach (minimum overlap)
-    if length(platforms) <= 2 do
+    if Enum.count(platforms) <= 2 do
       platforms
     else
       # Simple heuristic: pick platforms with lowest average overlap
@@ -775,8 +780,8 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
           overlaps
           |> Enum.filter(fn {p1, p2, _} -> p1 == platform or p2 == platform end)
           |> Enum.map(&elem(&1, 2))
-          |> then(fn overlaps ->
-            if Enum.empty?(overlaps), do: 0.0, else: Enum.sum(overlaps) / length(overlaps)
+          |> then(fn overlap_list ->
+            if Enum.empty?(overlap_list), do: 0.0, else: Enum.sum(overlap_list) / Enum.count(overlap_list)
           end)
 
         {platform, avg_overlap}
@@ -791,7 +796,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     competitors = Map.get(competitor_data, platform, [])
 
     %{
-      competitor_count: length(competitors),
+      competitor_count: Enum.count(competitors),
       saturation_level: calculate_saturation(platform, competitors),
       content_gaps: identify_content_gaps(platform, competitors),
       timing_opportunities: find_timing_gaps(platform, competitors),
@@ -800,7 +805,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
   end
 
   defp calculate_saturation(_platform, competitors) do
-    count = length(competitors)
+    count = Enum.count(competitors)
 
     cond do
       count > 100 -> :high
@@ -906,7 +911,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     competitive_score =
       get_in(intelligence, [:competitive_advantage, :differentiation_score]) || 0.5
 
-    optimization_impact = length(optimization[:transformations] || []) * 0.1
+    optimization_impact = Enum.count(optimization[:transformations] || []) * 0.1
 
     score =
       (content_score * 0.3 +
@@ -1068,13 +1073,15 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
   end
 
   defp determine_team_needs(platforms) do
+    platform_count = Enum.count(platforms)
+
     needs = %{
       # Always needed
       copywriter: true,
       designer: Enum.any?(platforms, &(&1 in [:instagram, :tiktok])),
       video_editor: :tiktok in platforms,
-      community_manager: length(platforms) > 2,
-      strategist: length(platforms) > 3
+      community_manager: platform_count > 2,
+      strategist: platform_count > 3
     }
 
     needs
@@ -1100,7 +1107,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
       end
 
     tools =
-      if length(platforms) > 2 do
+      if Enum.count(platforms) > 2 do
         ["Hootsuite or Buffer for scheduling"] ++ tools
       else
         tools
@@ -1160,7 +1167,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     if Enum.empty?(rates) do
       0.02
     else
-      Enum.sum(rates) / length(rates)
+      Enum.sum(rates) / Enum.count(rates)
     end
   end
 
@@ -1178,7 +1185,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
         end
       end)
       |> then(fn cpms ->
-        if Enum.empty?(cpms), do: 10.0, else: Enum.sum(cpms) / length(cpms)
+        if Enum.empty?(cpms), do: 10.0, else: Enum.sum(cpms) / Enum.count(cpms)
       end)
 
     monthly_impressions = reach * 30 * engagement_rate
@@ -1217,7 +1224,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     if Enum.empty?(confidences) do
       0.5
     else
-      (Enum.sum(confidences) / length(confidences)) |> Float.round(3)
+      (Enum.sum(confidences) / Enum.count(confidences)) |> Float.round(3)
     end
   end
 
@@ -1324,7 +1331,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
         timestamp: DateTime.utc_now(),
         step: "platform_analysis",
         platforms_analyzed: Map.keys(platform_analysis),
-        result: "#{length(recommended_platforms)} platforms recommended"
+        result: "#{Enum.count(recommended_platforms)} platforms recommended"
       },
       %{
         timestamp: DateTime.utc_now(),
@@ -1429,7 +1436,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
   end
 
   defp generate_executive_summary(platforms, roi) do
-    "Recommended #{length(platforms)}-platform strategy with projected reach of #{roi.total_reach} and #{roi.brand_value_impact}. " <>
+    "Recommended #{Enum.count(platforms)}-platform strategy with projected reach of #{roi.total_reach} and #{roi.brand_value_impact}. " <>
       "Expected ROI timeline: #{roi.time_to_roi}. " <>
       "Monthly monetization potential: $#{roi.monetization_potential}."
   end
@@ -1438,7 +1445,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     recs = ["Focus on #{List.first(platforms) || "primary"} platform for initial impact"]
 
     recs =
-      if length(synergies) > 0 do
+      if Enum.any?(synergies) do
         recs ++
           [
             "Leverage synergy between #{synergies |> List.first() |> Map.get(:platforms) |> Enum.join(" and ")}"
@@ -1448,7 +1455,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
       end
 
     recs =
-      if length(platforms) > 2 do
+      if Enum.count(platforms) > 2 do
         recs ++ ["Use content repurposing to maximize efficiency"]
       else
         recs
@@ -1467,10 +1474,11 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
 
   defp identify_risks(platforms) do
     risks = []
+    platform_count = Enum.count(platforms)
 
     risks =
-      if length(platforms) > 3 do
-        ["Resource strain with #{length(platforms)} platforms"] ++ risks
+      if platform_count > 3 do
+        ["Resource strain with #{platform_count} platforms"] ++ risks
       else
         risks
       end
@@ -1489,7 +1497,7 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
     factors = ["Consistent posting schedule", "Quality content production"]
 
     factors =
-      if length(synergies) > 0 do
+      if Enum.any?(synergies) do
         factors ++ ["Effective cross-platform promotion"]
       else
         factors

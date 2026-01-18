@@ -55,7 +55,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
     result = %{
       breaking_changes: breaking,
       non_breaking_changes: non_breaking,
-      requires_version_bump: length(breaking) > 0,
+      requires_version_bump: Enum.any?(breaking),
       summary: generate_summary(breaking, non_breaking)
     }
 
@@ -279,7 +279,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
   defp analyze_changes(changes, _version) do
     breaking = Enum.filter(changes, &(&1[:severity] == :breaking))
 
-    if length(breaking) > 0 do
+    if Enum.any?(breaking) do
       {:error, breaking}
     else
       {:ok, :compatible}
@@ -341,7 +341,7 @@ defmodule Sparkline.Api.BreakingChangeDetector do
   end
 
   defp estimate_impact(analysis) do
-    breaking_count = length(analysis.breaking_changes)
+    breaking_count = Enum.count(analysis.breaking_changes)
 
     cond do
       breaking_count == 0 -> :none
@@ -353,11 +353,14 @@ defmodule Sparkline.Api.BreakingChangeDetector do
   end
 
   defp generate_summary(breaking, non_breaking) do
+    breaking_count = Enum.count(breaking)
+    non_breaking_count = Enum.count(non_breaking)
+
     %{
-      total_changes: length(breaking) + length(non_breaking),
-      breaking_count: length(breaking),
-      non_breaking_count: length(non_breaking),
-      version_bump_required: length(breaking) > 0
+      total_changes: breaking_count + non_breaking_count,
+      breaking_count: breaking_count,
+      non_breaking_count: non_breaking_count,
+      version_bump_required: breaking_count > 0
     }
   end
 end

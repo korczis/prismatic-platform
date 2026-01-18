@@ -97,7 +97,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
       response = %{
         data: Enum.map(analyses, &format_analysis/1),
         meta: %{
-          count: length(analyses),
+          count: Enum.count(analyses),
           limit: limit
         }
       }

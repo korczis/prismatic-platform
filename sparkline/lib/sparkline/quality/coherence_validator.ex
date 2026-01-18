@@ -115,7 +115,7 @@ defmodule Sparkline.Quality.CoherenceValidator do
     emoji_signal = get_in(analysis_result, [:emoji_signal]) || %{}
     emoji_reasoning = get_reasoning_about_emojis(analysis_result)
 
-    actual_emoji_count = length(emoji_signal[:emojis] || [])
+    actual_emoji_count = Enum.count(emoji_signal[:emojis] || [])
 
     cond do
       # Claims emojis present but none detected

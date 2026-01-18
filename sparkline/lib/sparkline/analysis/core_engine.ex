@@ -460,7 +460,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Format for backward compatibility with existing contract
     %{
-      scenario_count: length(counterfactual_result.counterfactuals || []),
+      scenario_count: Enum.count(counterfactual_result.counterfactuals || []),
       scenarios: format_counterfactual_scenarios(counterfactual_result.counterfactuals || []),
       insights: generate_actionable_insights(counterfactual_result),
       combined_impact: counterfactual_result.combined_impact
@@ -691,9 +691,9 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     case platform do
       "instagram" ->
-        visual_score = if length(Map.get(features, :hashtags, [])) > 0, do: 0.3, else: 0
+        visual_score = if Enum.any?(Map.get(features, :hashtags, [])), do: 0.3, else: 0
         length_score = if Map.get(features, :word_count, 0) < 200, do: 0.3, else: 0.1
-        emoji_score = if length(Map.get(features, :emojis, [])) > 0, do: 0.2, else: 0
+        emoji_score = if Enum.any?(Map.get(features, :emojis, [])), do: 0.2, else: 0
         visual_score + length_score + emoji_score + 0.2
 
       "linkedin" ->
@@ -711,7 +711,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       "x" ->
         brevity_score = if Map.get(features, :word_count, 0) < 280, do: 0.4, else: 0.2
         engagement_score = if String.contains?(content, "?"), do: 0.2, else: 0.1
-        hashtag_score = if length(Map.get(features, :hashtags, [])) > 0, do: 0.1, else: 0
+        hashtag_score = if Enum.any?(Map.get(features, :hashtags, [])), do: 0.1, else: 0
         brevity_score + engagement_score + hashtag_score + 0.2
 
       # Note: "threads" is canonicalized to "facebook" in Input.from_params/2
@@ -744,7 +744,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     if Enum.empty?(relevant_signals) do
       0.0
     else
-      Enum.sum(Enum.map(relevant_signals, & &1.confidence)) / length(relevant_signals)
+      signal_count = Enum.count(relevant_signals)
+      Enum.sum(Enum.map(relevant_signals, & &1.confidence)) / signal_count
     end
   end
 
@@ -784,7 +785,7 @@ defmodule Sparkline.Analysis.CoreEngine do
     feature_notes =
       case platform do
         "instagram" ->
-          if length(hashtags) > 0, do: " - Good hashtag usage", else: ""
+          if Enum.any?(hashtags), do: " - Good hashtag usage", else: ""
 
         "linkedin" ->
           if features.word_count > 100,
@@ -832,7 +833,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       case platform do
         "instagram" ->
           hashtag_opt =
-            if length(features.hashtags || []) < 5 do
+            if Enum.count(features.hashtags || []) < 5 do
               # Wave 4 fix: Recommend 5-8 hashtags for Instagram (not 12)
               ["Add 5-8 relevant hashtags"]
             else
@@ -946,7 +947,7 @@ defmodule Sparkline.Analysis.CoreEngine do
               do: 0.3,
               else: 0
 
-          hashtag_bonus = if length(features.hashtags || []) > 5, do: 0.1, else: 0
+          hashtag_bonus = if Enum.count(features.hashtags || []) > 5, do: 0.1, else: 0
           trend_bonus + hashtag_bonus
 
         "pragmatist" ->
@@ -970,7 +971,7 @@ defmodule Sparkline.Analysis.CoreEngine do
           evidence_bonus + question_bonus
 
         "enthusiast" ->
-          emotion_bonus = if length(features.emojis || []) > 0, do: 0.2, else: 0
+          emotion_bonus = if Enum.any?(features.emojis || []), do: 0.2, else: 0
 
           excitement_bonus =
             if String.match?(input.content || "", ~r/amazing|awesome|incredible/i),
@@ -981,7 +982,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
         "minimalist" ->
           brevity_bonus = if features.word_count < 100, do: 0.3, else: 0
-          simplicity_bonus = if length(features.hashtags || []) < 3, do: 0.1, else: 0
+          simplicity_bonus = if Enum.count(features.hashtags || []) < 3, do: 0.1, else: 0
           brevity_bonus + simplicity_bonus
 
         _ ->
@@ -1008,7 +1009,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       if String.match?(content, ~r/you|your/i), do: factors ++ ["direct_address"], else: factors
 
     factors =
-      if length(features.emojis || []) > 0, do: factors ++ ["visual_elements"], else: factors
+      if Enum.any?(features.emojis || []), do: factors ++ ["visual_elements"], else: factors
 
     factors = if String.contains?(content, "?"), do: factors ++ ["questions"], else: factors
 
@@ -1047,12 +1048,12 @@ defmodule Sparkline.Analysis.CoreEngine do
     adjustment =
       case generation do
         "gen_z" ->
-          emoji_bonus = if length(features.emojis || []) > 2, do: 0.2, else: 0
+          emoji_bonus = if Enum.count(features.emojis || []) > 2, do: 0.2, else: 0
           brevity_bonus = if features.word_count < 100, do: 0.1, else: 0
           emoji_bonus + brevity_bonus
 
         "millennial" ->
-          hashtag_bonus = if length(features.hashtags || []) in 3..7, do: 0.2, else: 0
+          hashtag_bonus = if Enum.count(features.hashtags || []) in 3..7, do: 0.2, else: 0
           nostalgia_bonus = if features[:mentions] != [], do: 0.1, else: 0
           hashtag_bonus + nostalgia_bonus
 
@@ -1154,7 +1155,7 @@ defmodule Sparkline.Analysis.CoreEngine do
     grouped = Enum.group_by(normalized_signals, & &1.type)
 
     Enum.reduce(grouped, epistemic_chain, fn {_type, signals}, chain ->
-      if length(signals) > 1 do
+      if Enum.count(signals) > 1 do
         # Check for conflicting signals of same type
         detect_pairwise_conflicts(signals, chain)
       else
@@ -1280,7 +1281,7 @@ defmodule Sparkline.Analysis.CoreEngine do
     if counterfactuals.scenario_count > 0 do
       top_scenario = List.first(counterfactuals.scenarios)
 
-      if top_scenario && length(top_scenario.specific_changes) > 0 do
+      if top_scenario && Enum.any?(top_scenario.specific_changes) do
         actions ++ [List.first(top_scenario.specific_changes)]
       else
         actions
@@ -1389,16 +1390,18 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     truth_laundering_risk = get_in(result, ["vision_analysis", "truth_laundering", "risk_level"])
 
+    warning_count = Enum.count(all_warnings)
+
     cond do
       # High confidence with minimal warnings
-      epistemic_confidence >= 0.8 and length(all_warnings) == 0 ->
+      epistemic_confidence >= 0.8 and warning_count == 0 ->
         "high_confidence"
 
       epistemic_confidence >= 0.7 and truth_laundering_risk in [nil, "low"] ->
         "high_confidence"
 
       # Moderate confidence
-      epistemic_confidence >= 0.6 and length(all_warnings) <= 2 ->
+      epistemic_confidence >= 0.6 and warning_count <= 2 ->
         "moderate_confidence"
 
       epistemic_confidence >= 0.5 and truth_laundering_risk in [nil, "low"] ->
@@ -1496,7 +1499,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       color_diversity > 0.6
     ]
 
-    score = Enum.count(creativity_indicators, & &1) / length(creativity_indicators)
+    indicator_count = Enum.count(creativity_indicators)
+    score = Enum.count(creativity_indicators, & &1) / indicator_count
     # Base 0.3, can go up to 1.0
     Float.round(0.3 + score * 0.7, 3)
   end
@@ -1507,13 +1511,14 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     openness_indicators = [
       # Many different elements
-      length(visual_elements) > 3,
+      Enum.count(visual_elements) > 3,
       scene_diversity > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "nature")),
       Enum.any?(visual_elements, &String.contains?(&1, "travel"))
     ]
 
-    score = Enum.count(openness_indicators, & &1) / length(openness_indicators)
+    indicator_count = Enum.count(openness_indicators)
+    score = Enum.count(openness_indicators, & &1) / indicator_count
     Float.round(0.4 + score * 0.6, 3)
   end
 
@@ -1526,7 +1531,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       Enum.any?(visual_elements, &String.contains?(&1, "celebration"))
     ]
 
-    score = Enum.count(enthusiasm_indicators, & &1) / length(enthusiasm_indicators)
+    indicator_count = Enum.count(enthusiasm_indicators)
+    score = Enum.count(enthusiasm_indicators, & &1) / indicator_count
     Float.round(0.3 + score * 0.7, 3)
   end
 
@@ -1541,7 +1547,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       Enum.any?(visual_elements, &String.contains?(&1, "family"))
     ]
 
-    score = Enum.count(warmth_indicators, & &1) / length(warmth_indicators)
+    indicator_count = Enum.count(warmth_indicators)
+    score = Enum.count(warmth_indicators, & &1) / indicator_count
     Float.round(0.4 + score * 0.6, 3)
   end
 
@@ -1556,7 +1563,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       Enum.any?(visual_elements, &String.contains?(&1, "crowd"))
     ]
 
-    score = Enum.count(confidence_indicators, & &1) / length(confidence_indicators)
+    indicator_count = Enum.count(confidence_indicators)
+    score = Enum.count(confidence_indicators, & &1) / indicator_count
     Float.round(0.35 + score * 0.65, 3)
   end
 
@@ -1569,7 +1577,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       Enum.any?(visual_elements, &String.contains?(&1, "chart"))
     ]
 
-    score = Enum.count(conscientiousness_indicators, & &1) / length(conscientiousness_indicators)
+    indicator_count = Enum.count(conscientiousness_indicators)
+    score = Enum.count(conscientiousness_indicators, & &1) / indicator_count
     Float.round(0.4 + score * 0.6, 3)
   end
 

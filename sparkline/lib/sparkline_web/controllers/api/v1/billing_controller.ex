@@ -1783,7 +1783,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
       # Split results and determine next cursor
       # FIXED: Proper has_more logic - check if we got more than requested
       {results, has_next} =
-        if length(payment_intents) > limit do
+        if Enum.count(payment_intents) > limit do
           {Enum.take(payment_intents, limit), true}
         else
           {payment_intents, false}
@@ -1791,7 +1791,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
       # Generate next cursor
       next_cursor =
-        if has_next and length(results) > 0 do
+        if has_next and results != [] do
           last_item = List.last(results)
 
           # Convert NaiveDateTime to DateTime for cursor

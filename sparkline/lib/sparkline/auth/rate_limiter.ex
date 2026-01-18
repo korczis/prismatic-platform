@@ -161,7 +161,7 @@ defmodule Sparkline.Auth.RateLimiter do
         # Count entries within the window
         entries
         |> Enum.filter(fn timestamp -> timestamp > window_start end)
-        |> length()
+        |> Enum.count()
     end
   end
 

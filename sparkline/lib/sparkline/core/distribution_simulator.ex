@@ -224,7 +224,7 @@ defmodule Sparkline.Core.DistributionSimulator do
 
   # Calculate distribution percentiles
   defp calculate_percentiles(sorted_samples) do
-    len = length(sorted_samples)
+    len = Enum.count(sorted_samples)
 
     get_percentile = fn p ->
       idx = round(len * p)
@@ -315,12 +315,13 @@ defmodule Sparkline.Core.DistributionSimulator do
       0.0
     else
       # Calculate mean and viral threshold
-      mean = Enum.sum(samples) / length(samples)
+      sample_count = Enum.count(samples)
+      mean = Enum.sum(samples) / sample_count
       viral_threshold = mean * @viral_threshold_multiplier
 
       # Count samples exceeding viral threshold
       viral_count = Enum.count(samples, &(&1 > viral_threshold))
-      raw_probability = viral_count / length(samples)
+      raw_probability = viral_count / sample_count
 
       # Adjust by base confidence (viral content needs good base quality)
       adjusted_probability = raw_probability * (0.5 + base_confidence * 0.5)
@@ -406,12 +407,14 @@ defmodule Sparkline.Core.DistributionSimulator do
 
   # Check if simulation has converged (coefficient of variation < threshold)
   defp check_convergence(samples) do
+    sample_count = Enum.count(samples)
+
     cond do
-      length(samples) < 100 ->
+      sample_count < 100 ->
         false
 
       true ->
-        mean = Enum.sum(samples) / length(samples)
+        mean = Enum.sum(samples) / sample_count
 
         if mean == 0 do
           false
@@ -420,7 +423,7 @@ defmodule Sparkline.Core.DistributionSimulator do
             samples
             |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
             |> Enum.sum()
-            |> Kernel./(length(samples))
+            |> Kernel./(sample_count)
 
           std_dev = :math.sqrt(variance)
           coefficient_of_variation = std_dev / mean

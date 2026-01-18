@@ -115,7 +115,7 @@ defmodule SparklineWeb.UIMapper do
 
     # Add top reasons if available
     parts =
-      if length(reasons) > 0 do
+      if Enum.any?(reasons) do
         parts ++ ["Key factors: " <> Enum.join(Enum.take(reasons, 2), "; ")]
       else
         parts
@@ -133,8 +133,8 @@ defmodule SparklineWeb.UIMapper do
 
     # Add warnings about weak signals
     parts =
-      if length(weak_signals) > 0 do
-        parts ++ ["Note: #{length(weak_signals)} uncertainty factors detected"]
+      if Enum.any?(weak_signals) do
+        parts ++ ["Note: #{Enum.count(weak_signals)} uncertainty factors detected"]
       else
         parts
       end

@@ -119,8 +119,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
           try do
             String.to_existing_atom(plan_id)
           rescue
-            ArgumentError ->
-              raise ArgumentError, "Unknown plan_id: #{inspect(plan_id)}"
+            _e in ArgumentError ->
+              reraise ArgumentError, "Unknown plan_id: #{inspect(plan_id)}", __STACKTRACE__
           end
 
         true ->
@@ -326,7 +326,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
          recent_consumption: recent_consumption,
          recent_purchases: recent_purchases,
          recent_transactions: transactions,
-         transaction_count: length(transactions)
+         transaction_count: Enum.count(transactions)
        }}
     end
   end

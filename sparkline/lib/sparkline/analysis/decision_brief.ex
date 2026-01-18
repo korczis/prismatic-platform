@@ -191,7 +191,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
     features = result[:features] || %{}
 
     strengths =
-      if length(features[:engagement_triggers] || []) > 0 do
+      if Enum.any?(features[:engagement_triggers] || []) do
         ["Contains engagement triggers" | strengths]
       else
         strengths
@@ -225,7 +225,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
     # Weak signals - with explicit threshold justification
     weak_signals = result[:weak_signals] || []
-    signal_count = length(weak_signals)
+    signal_count = Enum.count(weak_signals)
 
     limitations =
       if signal_count < @weak_signal_min_threshold do
@@ -303,7 +303,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
     # Epistemic warnings - with explicit threshold justification
     warnings = result[:epistemic_warnings] || []
-    warning_count = length(warnings)
+    warning_count = Enum.count(warnings)
     confidence_score = get_confidence_score(result)
 
     limitations =

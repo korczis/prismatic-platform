@@ -544,7 +544,7 @@ defmodule Sparkline.Core.PlatformGates do
     if Enum.empty?(probabilities) do
       0.0
     else
-      Enum.sum(probabilities) / length(probabilities)
+      Enum.sum(probabilities) / Enum.count(probabilities)
     end
   end
 

@@ -665,11 +665,12 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
   defp propagation_result_class(entry) do
     results = Map.get(entry, :results) || []
+    total = Enum.count(results)
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     cond do
       failed == 0 -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      failed == length(results) -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      failed == total -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
       true -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
     end
   end
@@ -677,7 +678,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp propagation_result_label(entry) do
     results = Map.get(entry, :results) || []
     successful = Enum.count(results, fn {_, r} -> r == :ok end)
-    total = length(results)
+    total = Enum.count(results)
 
     "#{successful}/#{total}"
   end

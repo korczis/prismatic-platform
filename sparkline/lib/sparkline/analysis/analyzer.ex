@@ -402,8 +402,8 @@ defmodule Sparkline.Analysis.Analyzer do
   defp extract_features(content) when is_binary(content) do
     %{
       length: String.length(content),
-      word_count: length(String.split(content)),
-      sentences: length(String.split(content, ~r/[.!?]/)),
+      word_count: Enum.count(String.split(content)),
+      sentences: Enum.count(String.split(content, ~r/[.!?]/)),
       hashtags: extract_hashtags(content),
       mentions: extract_mentions(content),
       urls: extract_urls(content),

@@ -79,9 +79,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
 
     # Check for exactly 10 top-level keys
     top_level_keys = Map.keys(response_body)
+    key_count = Enum.count(top_level_keys)
     violations =
-      if length(top_level_keys) != 10 do
-        ["Expected exactly 10 top-level keys, got #{length(top_level_keys)}: #{inspect(top_level_keys)}" | violations]
+      if key_count != 10 do
+        ["Expected exactly 10 top-level keys, got #{key_count}: #{inspect(top_level_keys)}" | violations]
       else
         violations
       end
@@ -141,7 +142,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
       if log_successful_validations?() do
         Logger.info("JWT contract validation passed",
           path: conn.request_path,
-          keys: length(top_level_keys))
+          keys: key_count)
       end
       conn
     end
@@ -150,10 +151,12 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
   defp handle_violations(conn, violations) do
     violation_summary = "JWT Contract violations: " <> Enum.join(violations, "; ")
 
+    violation_count = Enum.count(violations)
+
     # Emit telemetry
     :telemetry.execute(
       [:sparkline, :jwt_contract, :violation],
-      %{violation_count: length(violations)},
+      %{violation_count: violation_count},
       %{path: conn.request_path, violations: violations}
     )
 
@@ -168,7 +171,7 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
         # Production: Log only, don't fail
         Logger.warning("JWT Contract violation in production - allowing response",
           path: conn.request_path,
-          violation_count: length(violations))
+          violation_count: violation_count)
         conn
 
       _ ->

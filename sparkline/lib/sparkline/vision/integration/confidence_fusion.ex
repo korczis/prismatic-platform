@@ -201,7 +201,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     # Check for various inconsistencies
     inconsistencies = detect_visual_inconsistencies(vision_result)
 
-    if length(inconsistencies) > 0 do
+    if Enum.any?(inconsistencies) do
       # Calculate total decrease based on inconsistencies
       total_decrease =
         Enum.reduce(inconsistencies, 0.0, fn inconsistency, acc ->
@@ -257,7 +257,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
       end)
 
     inconsistencies =
-      if length(mismatched_charts) > 0 do
+      if Enum.any?(mismatched_charts) do
         [
           %{
             severity: :major,
@@ -292,7 +292,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
     # Charts without sources or labels are missing critical info
     # If there are charts and at least one is missing info, return true
-    length(charts) > 0 and
+    Enum.any?(charts) and
       Enum.any?(charts, fn chart ->
         not Map.get(chart, :has_source, true) or
           not Map.get(chart, :has_axes_labels, true)

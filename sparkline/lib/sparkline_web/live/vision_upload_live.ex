@@ -229,7 +229,7 @@ defmodule SparklineWeb.VisionUploadLive do
                   <div class="bg-gray-50 p-3 rounded-lg">
                     <p class="text-xs text-gray-600">Warnings</p>
                     <p class="text-lg font-semibold">
-                      {length(get_in(@analysis_result, ["vision_analysis", "warnings"]) || [])}
+                      {Enum.count(get_in(@analysis_result, ["vision_analysis", "warnings"]) || [])}
                     </p>
                   </div>
                 <% end %>

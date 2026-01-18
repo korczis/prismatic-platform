@@ -499,7 +499,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       confidence: competitive_analysis.confidence,
       evidence: %{
         platform: platform,
-        unique_keywords_count: length(unique_keywords),
+        unique_keywords_count: Enum.count(unique_keywords),
         market_position: competitive_analysis.market_position
       }
     }
@@ -619,9 +619,10 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
     downcased = String.downcase(content)
     keyword_count = Enum.count(keywords, &String.contains?(downcased, &1))
+    total_keywords = Enum.count(keywords)
 
-    if length(keywords) > 0 do
-      (keyword_count / length(keywords)) |> min(1.0) |> Float.round(3)
+    if total_keywords > 0 do
+      (keyword_count / total_keywords) |> min(1.0) |> Float.round(3)
     else
       0.5
     end
@@ -764,11 +765,12 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       ~w(industry business strategy innovation data analysis market growth leadership professional)
 
     downcased = String.downcase(content)
+    indicator_count = Enum.count(professional_indicators)
 
     score =
       professional_indicators
       |> Enum.count(&String.contains?(downcased, &1))
-      |> Kernel./(length(professional_indicators))
+      |> Kernel./(indicator_count)
       |> min(1.0)
       |> Float.round(3)
 
@@ -783,13 +785,14 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
   defp calculate_casual_tone(content) do
     casual_indicators = ~w(lol omg btw tbh imo fyi)
     emoji_pattern = ~r/[\p{So}\p{Sk}]/u
+    casual_indicator_count = Enum.count(casual_indicators)
 
     downcased = String.downcase(content)
 
     word_score =
       casual_indicators
       |> Enum.count(&String.contains?(downcased, &1))
-      |> Kernel./(length(casual_indicators))
+      |> Kernel./(casual_indicator_count)
 
     emoji_score = if Regex.match?(emoji_pattern, content), do: 0.3, else: 0
 
@@ -922,7 +925,8 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
         Enum.any?(trending_topics, &String.contains?(String.downcase(&1), keyword))
       end)
 
-    uniqueness_score = 1.0 - trending_overlap / max(length(unique_keywords), 1)
+    keyword_count = Enum.count(unique_keywords)
+    uniqueness_score = 1.0 - trending_overlap / max(keyword_count, 1)
     # Base score of 0.3
     Float.round(uniqueness_score * 0.7 + 0.3, 3)
   end
@@ -951,8 +955,10 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
 
     # Platform-specific advantages
     case platform do
-      :linkedin when length(advantages) > 2 ->
-        advantages ++ ["thought leadership potential"]
+      :linkedin ->
+        if Enum.count(advantages) > 2,
+          do: advantages ++ ["thought leadership potential"],
+          else: advantages
 
       :tiktok ->
         if String.length(content) < 100, do: advantages ++ ["snackable content"], else: advantages
@@ -1139,7 +1145,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       end
 
     priorities =
-      if length(cross_platform.recommended_platforms) > 2 do
+      if Enum.count(cross_platform.recommended_platforms) > 2 do
         ["Implement cross-platform content strategy" | priorities]
       else
         [
@@ -1161,7 +1167,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       |> Enum.map(&elem(&1, 0))
 
     risks =
-      if length(low_score_platforms) > 0 do
+      if Enum.any?(low_score_platforms) do
         ["Content not optimized for: #{Enum.join(low_score_platforms, ", ")}" | risks]
       else
         risks
@@ -1201,7 +1207,7 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
       end
 
     steps =
-      if length(cross_platform.recommended_platforms) > 1 do
+      if Enum.count(cross_platform.recommended_platforms) > 1 do
         ["3. Adapt content for #{Enum.at(cross_platform.recommended_platforms, 1)}" | steps]
       else
         steps
@@ -1351,12 +1357,14 @@ defmodule Sparkline.Intelligence.PlatformIntelligence do
         ]
       end)
 
+    confidence_count = Enum.count(all_confidences)
+
     %{
-      average_confidence: (Enum.sum(all_confidences) / length(all_confidences)) |> Float.round(3),
+      average_confidence: (Enum.sum(all_confidences) / confidence_count) |> Float.round(3),
       min_confidence: Enum.min(all_confidences),
       max_confidence: Enum.max(all_confidences),
       high_confidence_count: Enum.count(all_confidences, &(&1 > 0.8)),
-      total_data_points: length(all_confidences)
+      total_data_points: confidence_count
     }
   end
 end

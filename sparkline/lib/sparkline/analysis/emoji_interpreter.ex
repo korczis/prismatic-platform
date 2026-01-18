@@ -64,8 +64,8 @@ defmodule Sparkline.Analysis.EmojiInterpreter do
   end
 
   defp generate_emoji_signal(emojis, content, platform) do
-    emoji_count = length(emojis)
-    word_count = length(String.split(content))
+    emoji_count = Enum.count(emojis)
+    word_count = Enum.count(String.split(content))
     emoji_density = emoji_count / max(word_count, 1)
 
     %{

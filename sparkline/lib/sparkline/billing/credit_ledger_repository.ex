@@ -260,7 +260,7 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
         {:ok,
          %{
            status: :reconciled,
-           transaction_count: length(transactions),
+           transaction_count: Enum.count(transactions),
            final_balance: final_balance
          }}
 

@@ -291,7 +291,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
     metadata = %{
       operation: :index_batch,
-      document_count: length(documents),
+      document_count: Enum.count(documents),
       batch_size: batch_size
     }
 

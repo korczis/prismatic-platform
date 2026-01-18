@@ -70,10 +70,10 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     base = 0.5
 
     # Hashtag variety suggests openness to trends
-    hashtag_bonus = min(length(features[:hashtags] || []) * 0.05, 0.2)
+    hashtag_bonus = min(Enum.count(features[:hashtags] || []) * 0.05, 0.2)
 
     # Emoji usage indicates expressiveness
-    emoji_bonus = min(length(features[:emojis] || []) * 0.03, 0.15)
+    emoji_bonus = min(Enum.count(features[:emojis] || []) * 0.03, 0.15)
 
     # Questions suggest curiosity
     question_bonus = if :question in (features[:engagement_triggers] || []), do: 0.1, else: 0
@@ -124,7 +124,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     base = 0.5
 
     # Mentions indicate social engagement
-    mention_bonus = min(length(features[:mentions] || []) * 0.1, 0.3)
+    mention_bonus = min(Enum.count(features[:mentions] || []) * 0.1, 0.3)
 
     # Exclamation marks suggest energy
     energy_bonus = if String.contains?(features[:content] || "", "!"), do: 0.15, else: 0
@@ -252,7 +252,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
       if String.contains?(features[:content] || "", ["!", "!!"]), do: 0.2, else: 0
 
     # Multiple emojis
-    emoji_bonus = min(length(features[:emojis] || []) * 0.05, 0.25)
+    emoji_bonus = min(Enum.count(features[:emojis] || []) * 0.05, 0.25)
 
     # Positive emotional signals
     emotional_signals =
@@ -337,11 +337,11 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     base = 0.5
 
     # Diverse emoji usage
-    emoji_diversity = length(features[:emojis] || []) |> min(5)
+    emoji_diversity = Enum.count(features[:emojis] || []) |> min(5)
     emoji_bonus = emoji_diversity * 0.08
 
     # Hashtag creativity
-    hashtag_bonus = min(length(features[:hashtags] || []) * 0.04, 0.2)
+    hashtag_bonus = min(Enum.count(features[:hashtags] || []) * 0.04, 0.2)
 
     # Trend participation
     trend_bonus =
@@ -361,7 +361,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     question_bonus = if :question in (features[:engagement_triggers] || []), do: 0.3, else: 0
 
     # URLs suggest sharing information
-    url_bonus = min(length(features[:urls] || []) * 0.1, 0.2)
+    url_bonus = min(Enum.count(features[:urls] || []) * 0.1, 0.2)
 
     clamp(base + question_bonus + url_bonus)
   end
@@ -371,7 +371,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilder do
     base = 0.5
 
     # Multiple mentions show social engagement
-    mention_bonus = min(length(features[:mentions] || []) * 0.08, 0.25)
+    mention_bonus = min(Enum.count(features[:mentions] || []) * 0.08, 0.25)
 
     # Network effect signals
     network_bonus =

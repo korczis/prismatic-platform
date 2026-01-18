@@ -913,7 +913,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
               ]
             )
 
-            acc + length(duplicates)
+            acc + Enum.count(duplicates)
 
           _ ->
             acc
@@ -1063,7 +1063,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
                 [single] ->
                   {nil, single}
 
-                parts when length(parts) >= 2 ->
+                [_, _ | _] = parts ->
                   [domain_part1, domain_part2 | rest] = Enum.reverse(parts)
                   domain = "#{domain_part2}.#{domain_part1}"
 
@@ -1135,7 +1135,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
           term_count =
             (content_lower
              |> String.split(search_lower)
-             |> length()) - 1
+             |> Enum.count()) - 1
 
           # Normalize by content length (simple TF calculation)
           word_count = max(document.word_count, 1)

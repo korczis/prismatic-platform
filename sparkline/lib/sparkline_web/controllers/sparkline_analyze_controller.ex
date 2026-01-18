@@ -1473,7 +1473,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
 
     # Base uncertainty on count of uncertainty sources and weak signals
-    uncertainty = length(epistemic_uncertainty) * 0.1 + length(weak_signals) * 0.05
+    uncertainty = Enum.count(epistemic_uncertainty) * 0.1 + Enum.count(weak_signals) * 0.05
     min(Float.round(uncertainty, 2), 1.0)
   end
 
@@ -1531,7 +1531,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # Format it properly as a percentage
     improvement_pct = Float.round(improvement * 100, 1)
 
-    if length(changes) > 0 do
+    if Enum.any?(changes) do
       "#{List.first(changes)} could improve engagement by #{improvement_pct}%"
     else
       "This modification shows #{improvement_pct}% potential improvement"
@@ -1595,7 +1595,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
 
     reasons =
-      if length(weak_signals) > 0 do
+      if Enum.any?(weak_signals) do
         top_signal = List.first(weak_signals)
 
         reasons ++
@@ -1637,10 +1637,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     # Add weak signal limits
     weak_signals = get_in(analysis_result, [:weak_signals]) || []
+    weak_signal_count = Enum.count(weak_signals)
 
     limits =
-      if length(weak_signals) > 5 do
-        limits ++ ["High uncertainty: #{length(weak_signals)} weak signals detected"]
+      if weak_signal_count > 5 do
+        limits ++ ["High uncertainty: #{weak_signal_count} weak signals detected"]
       else
         limits
       end
@@ -1954,13 +1955,15 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       |> Map.values()
       |> Enum.filter(&is_number/1)
 
-    if length(values) > 0 do
-      mean = Enum.sum(values) / length(values)
+    value_count = Enum.count(values)
+
+    if value_count > 0 do
+      mean = Enum.sum(values) / value_count
 
       variance =
         Enum.reduce(values, 0, fn v, acc ->
           acc + :math.pow(v - mean, 2)
-        end) / length(values)
+        end) / value_count
 
       # Lower variance = higher confidence (more consistent traits)
       # Max variance is ~0.25 (when values are 0 and 1), normalize to 0-1 scale

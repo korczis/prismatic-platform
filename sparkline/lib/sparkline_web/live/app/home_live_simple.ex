@@ -263,7 +263,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
               </div>
               
     <!-- Recommendations -->
-              <%= if length(@analysis_result.recommendations) > 0 do %>
+              <%= if Enum.any?(@analysis_result.recommendations) do %>
                 <div>
                   <h3 class="font-semibold mb-2">Recommendations</h3>
                   <ul class="list-disc list-inside space-y-1">
@@ -352,7 +352,7 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                     </div>
                   <% end %>
 
-                  <%= if length(@uploads.image.entries) == 0 do %>
+                  <%= if Enum.empty?(@uploads.image.entries) do %>
                     <svg
                       class="mx-auto h-12 w-12 text-base-content opacity-50"
                       fill="none"

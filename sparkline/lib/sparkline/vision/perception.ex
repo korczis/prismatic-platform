@@ -415,7 +415,7 @@ defmodule Sparkline.Vision.Perception do
         vision: extract_metadata(state.vision_result),
         processing_time_ms: elapsed_ms,
         has_extracted_text: extracted_text != "",
-        text_regions_count: length(text_regions)
+        text_regions_count: Enum.count(text_regions)
       }
     }
 
@@ -438,7 +438,7 @@ defmodule Sparkline.Vision.Perception do
 
     # If we have vision regions, prefer those (they're from actual analysis)
     # Otherwise fall back to OCR regions
-    if length(vision_regions) > 0 do
+    if Enum.any?(vision_regions) do
       vision_regions
     else
       ocr_regions

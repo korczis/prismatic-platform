@@ -145,7 +145,7 @@ defmodule Sparkline.Analysis.CoreContractDocs do
   end
 
   # All results will be identical
-  assert Enum.uniq(results) |> length() == 1
+  assert Enum.uniq(results) |> Enum.count() == 1
   ```
 
   ## Performance Characteristics

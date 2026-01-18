@@ -823,7 +823,7 @@ defmodule Sparkline.Vision.Analyzer do
 
     # Confidence reduction warnings
     warnings =
-      if length(Map.get(confidence_result, :adjustments, [])) > 0 do
+      if Enum.any?(Map.get(confidence_result, :adjustments, [])) do
         [
           %{
             type: :confidence_reduction,
@@ -921,7 +921,7 @@ defmodule Sparkline.Vision.Analyzer do
 
     # Based on confidence adjustments
     {creator_recs, consumer_recs} =
-      if length(Map.get(confidence_result, :adjustments, [])) > 2 do
+      if Enum.count(Map.get(confidence_result, :adjustments, [])) > 2 do
         {["Address multiple quality concerns in visual content" | creator_recs],
          ["Multiple issues detected - verify carefully" | consumer_recs]}
       else
@@ -1188,7 +1188,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   defp validate_mock_file_signatures(opts) do
     case Keyword.get(opts, :mock_file_signatures) do
-      sigs when is_list(sigs) and length(sigs) > 1 ->
+      [_, _ | _] ->
         # Multiple signatures suggest polyglot file
         {:error, :suspicious_file_format}
 

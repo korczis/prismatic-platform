@@ -167,10 +167,10 @@ defmodule Sparkline.HealthCheck do
         # Parse df output to check available space
         lines = String.split(output, "\n")
 
-        if length(lines) > 1 do
+        if Enum.count(lines) > 1 do
           parts = lines |> Enum.at(1) |> String.split()
 
-          if length(parts) >= 4 do
+          if Enum.count(parts) >= 4 do
             available =
               parts
               |> Enum.at(3)
@@ -208,14 +208,14 @@ defmodule Sparkline.HealthCheck do
       vision_error_rate: metrics.error_rate,
       vision_success_rate: metrics.success_rate,
       memory_usage_mb: div(:erlang.memory(:total), 1_048_576),
-      process_count: length(Process.list()),
+      process_count: Enum.count(Process.list()),
       scheduler_usage: :scheduler.utilization(1) |> elem(0)
     }
   rescue
     _ ->
       %{
         memory_usage_mb: div(:erlang.memory(:total), 1_048_576),
-        process_count: length(Process.list())
+        process_count: Enum.count(Process.list())
       }
   end
 

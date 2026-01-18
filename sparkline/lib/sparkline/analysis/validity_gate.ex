@@ -328,13 +328,13 @@ defmodule Sparkline.Analysis.ValidityGate do
     content
     |> String.replace(~r/[^a-zA-Z\s]/u, " ")
     |> String.split(~r/\s+/, trim: true)
-    |> length()
+    |> Enum.count()
   end
 
   defp has_multiple_sentences?(content) do
     sentences = String.split(content, ~r/[.!?]+\s*/)
     valid_sentences = Enum.filter(sentences, &(String.length(String.trim(&1)) > 5))
-    length(valid_sentences) >= 2
+    Enum.count(valid_sentences) >= 2
   end
 
   defp has_sentence_structure?(content) do
@@ -372,18 +372,22 @@ defmodule Sparkline.Analysis.ValidityGate do
     words = String.split(content, ~r/\s+/, trim: true)
     unique_words = Enum.uniq(words)
 
+    word_count = Enum.count(words)
+    unique_count = Enum.count(unique_words)
+
     # At least 80% unique words and some variety
-    length(unique_words) >= 3 and
-      length(unique_words) / length(words) >= 0.8
+    unique_count >= 3 and
+      unique_count / word_count >= 0.8
   end
 
   defp has_low_variety?(content) do
     # Existing low variety check - but only as warning, never for invalidation
     words = String.split(content, ~r/\s+/, trim: true)
     unique_words = Enum.uniq(words)
-    total_words = length(words)
+    total_words = Enum.count(words)
+    unique_count = Enum.count(unique_words)
 
-    total_words > 5 and length(unique_words) / total_words < 0.6
+    total_words > 5 and unique_count / total_words < 0.6
   end
 
   # ============================================================================
@@ -635,7 +639,7 @@ defmodule Sparkline.Analysis.ValidityGate do
 
   defp is_highly_repetitive?(content) do
     chars = String.graphemes(content)
-    total = length(chars)
+    total = Enum.count(chars)
 
     if total > 0 do
       frequencies = Enum.frequencies(chars)
@@ -649,8 +653,8 @@ defmodule Sparkline.Analysis.ValidityGate do
   defp has_low_diversity?(content) do
     no_spaces = String.replace(content, ~r/\s+/, "")
     chars = String.graphemes(no_spaces)
-    total = length(chars)
-    unique = chars |> Enum.uniq() |> length()
+    total = Enum.count(chars)
+    unique = chars |> Enum.uniq() |> Enum.count()
 
     total > 0 and unique / total < @min_unique_chars_ratio
   end
@@ -677,13 +681,13 @@ defmodule Sparkline.Analysis.ValidityGate do
       # Short inputs just need at least one word-like token (alphabetic or meaningful numeric)
       # But still check if words look valid
       valid_words = Enum.filter(all_words, &looks_like_word?/1)
-      length(valid_words) >= 1
+      Enum.any?(valid_words)
     else
       # Longer content needs at least minimum word count with valid structure
-      if length(all_words) >= @min_word_count do
+      if Enum.count(all_words) >= @min_word_count do
         # Check if any words look valid
         valid_words = Enum.filter(all_words, &looks_like_word?/1)
-        length(valid_words) >= 1
+        Enum.any?(valid_words)
       else
         false
       end
@@ -735,7 +739,7 @@ defmodule Sparkline.Analysis.ValidityGate do
       |> String.replace(~r/[^a-z\s]/i, " ")
       |> String.split(~r/\s+/, trim: true)
 
-    total_words = length(words)
+    total_words = Enum.count(words)
     valid_words = Enum.count(words, &looks_like_word?/1)
 
     total_words > 3 and valid_words / total_words < 0.25
@@ -762,7 +766,7 @@ defmodule Sparkline.Analysis.ValidityGate do
         end
       end)
 
-    total_length = length(graphemes)
+    total_length = Enum.count(graphemes)
     high_non_ascii = total_length > 5 and non_ascii_count / total_length > 0.8
 
     has_control_chars or has_replacement or high_non_ascii

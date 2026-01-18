@@ -603,7 +603,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       %{
         canonical: canonical,
         variations: variations,
-        cluster_size: length(variations)
+        cluster_size: Enum.count(variations)
       }
     end)
     |> Enum.sort_by(& &1.cluster_size, :desc)
@@ -926,8 +926,8 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       segments1 = String.split(path1, "/", trim: true)
       segments2 = String.split(path2, "/", trim: true)
 
-      common_segments = length(segments1 -- (segments1 -- segments2))
-      max_segments = max(length(segments1), length(segments2))
+      common_segments = Enum.count(segments1 -- (segments1 -- segments2))
+      max_segments = max(Enum.count(segments1), Enum.count(segments2))
 
       if max_segments == 0, do: 1.0, else: common_segments / max_segments
     end
@@ -956,7 +956,7 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
       if MapSet.size(all_keys) == 0 do
         1.0
       else
-        length(common_keys) / MapSet.size(all_keys)
+        Enum.count(common_keys) / MapSet.size(all_keys)
       end
     end
   end

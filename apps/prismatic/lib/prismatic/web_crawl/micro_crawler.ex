@@ -830,10 +830,8 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   defp extract_root_domain(nil), do: nil
 
   defp extract_root_domain(host) do
-    parts = String.split(host, ".")
-
-    case length(parts) do
-      n when n >= 2 -> Enum.take(parts, -2) |> Enum.join(".")
+    case String.split(host, ".") do
+      [_, _ | _] = parts -> Enum.take(parts, -2) |> Enum.join(".")
       _ -> host
     end
   end
@@ -843,7 +841,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
   defp extract_tld(host) do
     case String.split(host, ".") do
-      parts when length(parts) >= 2 -> List.last(parts)
+      [_, _ | _] = parts -> List.last(parts)
       _ -> nil
     end
   end
@@ -881,7 +879,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
         is_nil(Map.get(result, :error))
       end)
 
-    error_count = length(results) - length(successful)
+    error_count = Enum.count(results) - Enum.count(successful)
     {successful, error_count}
   end
 
@@ -921,11 +919,11 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
       |> Enum.map(fn result -> URI.parse(result.url).host end)
       |> Enum.filter(& &1)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
     total_links =
       state.results
-      |> Enum.map(fn result -> length(result.links || []) end)
+      |> Enum.map(fn result -> Enum.count(result.links || []) end)
       |> Enum.sum()
 
     error_summary = generate_error_summary(state.results)
@@ -933,7 +931,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
     %{
       starting_url: state.starting_url,
-      pages_crawled: length(successful_pages),
+      pages_crawled: Enum.count(successful_pages),
       pages_failed: state.error_count,
       total_links_discovered: total_links,
       unique_domains: unique_domains,
@@ -957,10 +955,13 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
       |> Enum.map(fn result -> classify_error_type(result.error) end)
       |> Enum.frequencies()
 
+    error_count = Enum.count(error_results)
+    result_count = Enum.count(results)
+
     %{
-      total_errors: length(error_results),
+      total_errors: error_count,
       error_types: error_types,
-      error_rate: length(error_results) / max(length(results), 1)
+      error_rate: error_count / max(result_count, 1)
     }
   end
 
@@ -1007,7 +1008,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
 
       {domain,
        %{
-         pages_crawled: length(domain_results),
+         pages_crawled: Enum.count(domain_results),
          total_words: total_words,
          average_fetch_time_ms: avg_fetch_time,
          languages: Enum.map(domain_results, & &1.language) |> Enum.uniq() |> Enum.filter(& &1)
@@ -1020,7 +1021,7 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
   defp average([]), do: 0.0
 
   defp average(numbers) when is_list(numbers) do
-    Enum.sum(numbers) / length(numbers)
+    Enum.sum(numbers) / Enum.count(numbers)
   end
 
   @spec emit_crawl_telemetry(String.t(), atom(), integer()) :: :ok

@@ -73,7 +73,7 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     suggestions = []
 
     # Hashtag optimization
-    hashtag_count = length(Regex.scan(~r/#\w+/, content))
+    hashtag_count = Enum.count(Regex.scan(~r/#\w+/, content))
 
     suggestions =
       cond do
@@ -233,15 +233,16 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     # Hashtag optimization
     hashtag_limit = limits[:hashtag_limit] || 30
     hashtags = Regex.scan(~r/#\w+/, content) |> List.flatten()
+    hashtag_count = Enum.count(hashtags)
 
-    if length(hashtags) > hashtag_limit do
+    if hashtag_count > hashtag_limit do
       edits ++
         [
           %{
             type: :hashtags,
             reason: "Too many hashtags",
             suggestion: "Reduce to #{hashtag_limit} most relevant hashtags",
-            current_count: length(hashtags)
+            current_count: hashtag_count
           }
         ]
     else

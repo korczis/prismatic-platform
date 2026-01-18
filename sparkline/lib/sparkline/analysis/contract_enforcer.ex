@@ -236,8 +236,9 @@ defmodule Sparkline.Analysis.ContractEnforcer do
   defp passes_invariant?(:counterfactuals_array_min, %{"counterfactuals" => cf}) do
     # TRUTH ENFORCEMENT: Accept any count, warn if < 3 but DO NOT FAIL
     if is_list(cf) do
-      if length(cf) < 3 do
-        Logger.warning("Counterfactuals count #{length(cf)} is below target of 3, but accepting truth")
+      cf_count = Enum.count(cf)
+      if cf_count < 3 do
+        Logger.warning("Counterfactuals count #{cf_count} is below target of 3, but accepting truth")
       end
       true  # Always pass - truth over arbitrary minimums
     else
@@ -312,7 +313,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
       soft_violations: Enum.map(soft_violations, fn {inv, _, msg} ->
         %{invariant: inv, message: msg}
       end),
-      total_violations: length(hard_violations) + length(soft_violations),
+      total_violations: Enum.count(hard_violations) + Enum.count(soft_violations),
       contract_version: "jwt_golden_1.0",
       enforcement: "tactical_command"
     }
@@ -327,13 +328,14 @@ defmodule Sparkline.Analysis.ContractEnforcer do
 
     hard_violations = Enum.filter(violations, fn {_, level, _} -> level == :hard end)
     soft_violations = Enum.filter(violations, fn {_, level, _} -> level == :soft end)
+    invariant_count = Enum.count(@invariants)
 
     %{
       valid: Enum.empty?(hard_violations),
-      hard_violations: length(hard_violations),
-      soft_violations: length(soft_violations),
-      total_invariants: length(@invariants),
-      passed_invariants: length(@invariants) - length(violations),
+      hard_violations: Enum.count(hard_violations),
+      soft_violations: Enum.count(soft_violations),
+      total_invariants: invariant_count,
+      passed_invariants: invariant_count - Enum.count(violations),
       details: %{
         hard: Enum.map(hard_violations, fn {inv, _, msg} ->
           %{invariant: inv, message: msg}
@@ -349,7 +351,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     %{
       valid: false,
       error: "Invalid input: expected map",
-      total_invariants: length(@invariants)
+      total_invariants: Enum.count(@invariants)
     }
   end
 end

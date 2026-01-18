@@ -274,7 +274,7 @@ defmodule Sparkline.Analysis.ViralityScorer do
     weak_categories = find_weak_categories(subscores)
 
     insights =
-      if length(weak_categories) > 0 do
+      if Enum.any?(weak_categories) do
         insights ++ [weakness_insight(weak_categories)]
       else
         insights
@@ -553,7 +553,7 @@ defmodule Sparkline.Analysis.ViralityScorer do
     "Improvement opportunities in: #{category_names}"
   end
 
-  defp modality_insight(modalities) when length(modalities) > 0 do
+  defp modality_insight([_ | _] = modalities) do
     modality_names =
       modalities
       |> Enum.map(&format_modality_name/1)

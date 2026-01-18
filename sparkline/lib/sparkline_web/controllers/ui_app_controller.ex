@@ -104,7 +104,7 @@ defmodule SparklineWeb.UIAppController do
     content = input[:content] || ""
 
     %{
-      word_count: length(String.split(content)),
+      word_count: Enum.count(String.split(content)),
       hashtags: Regex.scan(~r/#\w+/, content) |> Enum.map(&List.first/1),
       emojis: extract_emojis(content),
       # Base confidence

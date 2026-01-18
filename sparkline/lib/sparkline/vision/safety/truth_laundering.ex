@@ -210,7 +210,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     %{
       logos: logos,
       professional_design_score: design_score,
-      has_corporate_identity: length(logos) > 0 and design_score > 0.6
+      has_corporate_identity: Enum.any?(logos) and design_score > 0.6
     }
   end
 
@@ -231,7 +231,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     charts = Map.get(visual_elements, :charts, [])
 
     %{
-      percentages_shown: Regex.scan(~r/\d+\.?\d*%/, text) |> length(),
+      percentages_shown: Regex.scan(~r/\d+\.?\d*%/, text) |> Enum.count(),
       trend_indicators: count_trend_indicators(charts),
       comparison_metrics: Regex.match?(~r/\b(vs|versus|compared|relative|against)\b/i, text),
       confidence_intervals: Regex.match?(~r/\b(±|confidence|margin|error|CI)\b/i, text)
@@ -262,10 +262,10 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
       sources
       |> Enum.map(&normalize_source/1)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
     %{
-      total_count: length(sources),
+      total_count: Enum.count(sources),
       unique_count: unique_sources,
       has_primary_sources: Enum.any?(sources, &is_primary_source?/1)
     }
@@ -306,7 +306,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     %{
       data_source_specified: Map.has_key?(epistemic_context, :data_source),
       collection_date_given: Map.has_key?(epistemic_context, :collection_date),
-      chain_of_custody: Map.get(epistemic_context, :provenance_chain, []) |> length() > 0,
+      chain_of_custody: Map.get(epistemic_context, :provenance_chain, []) |> Enum.any?(),
       original_context_preserved: Map.get(epistemic_context, :original_context, false)
     }
   end
@@ -315,7 +315,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     %{
       code_available: Map.get(epistemic_context, :code_available, false),
       data_available: Map.get(epistemic_context, :data_available, false),
-      steps_documented: Map.get(epistemic_context, :analysis_steps, []) |> length() > 0,
+      steps_documented: Map.get(epistemic_context, :analysis_steps, []) |> Enum.any?(),
       parameters_specified: Map.has_key?(epistemic_context, :parameters)
     }
   end
@@ -335,14 +335,14 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
           min(score, 1.0)
         end)
 
-      Enum.sum(chart_scores) / length(chart_scores)
+      Enum.sum(chart_scores) / Enum.count(chart_scores)
     end
   end
 
   defp score_charts(_), do: 0.0
 
   defp score_branding(branding) do
-    logo_score = min(length(branding.logos) * 0.3, 0.6)
+    logo_score = min(Enum.count(branding.logos) * 0.3, 0.6)
     design_score = branding.professional_design_score * 0.4
 
     logo_score + design_score
@@ -614,7 +614,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
     # Check for dashboard without sources
     concerns =
-      if length(visual_authority.signals.charts_present) >= 2 and
+      if Enum.count(visual_authority.signals.charts_present) >= 2 and
            evidence_strength.signals.independent_sources.unique_count == 0 do
         ["Dashboard presentation without data sources" | concerns]
       else
@@ -623,7 +623,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
     # Check for logos without verification
     concerns =
-      if length(visual_authority.signals.branding_present.logos) > 0 and
+      if Enum.any?(visual_authority.signals.branding_present.logos) and
            not evidence_strength.signals.peer_review_indicators.peer_review_claimed do
         ["Brand authority claimed without peer review" | concerns]
       else
@@ -710,7 +710,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
         if is_map(segment), do: Map.get(segment, :confidence, 0.5), else: 0.5
       end)
 
-    if length(confidences) > 0 do
+    if Enum.any?(confidences) do
       std_dev = calculate_std_deviation(confidences)
       std_dev < 0.2
     else
@@ -718,14 +718,15 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     end
   end
 
-  defp calculate_std_deviation(values) when length(values) > 0 do
-    mean = Enum.sum(values) / length(values)
+  defp calculate_std_deviation([_ | _] = values) do
+    count = Enum.count(values)
+    mean = Enum.sum(values) / count
 
     variance =
       values
       |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
       |> Enum.sum()
-      |> Kernel./(length(values))
+      |> Kernel./(count)
 
     :math.sqrt(variance)
   end
@@ -734,7 +735,7 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp has_cluttered_design?(visual_elements) do
     emphasis = Map.get(visual_elements, :emphasis_markers, [])
-    length(emphasis) > 5
+    Enum.count(emphasis) > 5
   end
 
   defp check_professional_colors(visual_elements) do

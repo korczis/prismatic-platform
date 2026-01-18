@@ -480,7 +480,7 @@ defmodule Sparkline.Core.PlatformLimits do
 
     # Format recommendations
     case limits[:formats_to_avoid] do
-      formats when is_list(formats) and length(formats) > 0 ->
+      [_ | _] = formats ->
         recommendations ++ ["Avoid: " <> Enum.join(formats, ", ")]
 
       _ ->

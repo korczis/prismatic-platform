@@ -236,11 +236,11 @@ defmodule Mix.Tasks.Billing.SeedProductMappings do
   end
 
   defp seed_mappings(mappings) do
-    Logger.info("📤 Upserting #{length(mappings)} product mapping(s)...")
+    Logger.info("📤 Upserting #{Enum.count(mappings)} product mapping(s)...")
 
     case ProviderProductMapping.upsert_mappings(mappings) do
       {:ok, created_mappings} ->
-        Logger.info("✅ Successfully seeded #{length(created_mappings)} product mapping(s):")
+        Logger.info("✅ Successfully seeded #{Enum.count(created_mappings)} product mapping(s):")
 
         Enum.each(created_mappings, fn mapping ->
           Logger.info("  • #{mapping.internal_package_id} => #{mapping.external_product_id}")

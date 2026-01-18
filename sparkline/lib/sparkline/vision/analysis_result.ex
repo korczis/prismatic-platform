@@ -264,7 +264,7 @@ defmodule Sparkline.Vision.AnalysisResult do
     - Truth Laundering Risk: #{result.truth_laundering.risk_level}
 
     Cost: $#{Decimal.to_string(result.cost.total)} #{result.cost.currency}
-    Warnings: #{length(result.warnings)}
+    Warnings: #{Enum.count(result.warnings)}
     """
   end
 

@@ -266,7 +266,7 @@ defmodule SparklineWeb.Components.VisionResults do
           </div>
           
     <!-- Specific Concerns -->
-          <%= if length(@laundering.specific_concerns) > 0 do %>
+          <%= if Enum.any?(@laundering.specific_concerns) do %>
             <div>
               <p class="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-1">
                 Specific Concerns:
@@ -603,7 +603,7 @@ defmodule SparklineWeb.Components.VisionResults do
 
   defp humanize_key(key), do: to_string(key)
 
-  defp format_value(value) when is_list(value), do: length(value)
+  defp format_value(value) when is_list(value), do: Enum.count(value)
   defp format_value(value) when is_map(value), do: map_size(value)
   defp format_value(value) when is_float(value), do: Float.round(value, 2)
   defp format_value(value), do: value

@@ -284,12 +284,13 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
     has_repetition = check_repetitive_pattern(normalized)
 
     # Check if words look like gibberish (no vowels, random consonants)
+    word_count = Enum.count(words)
     gibberish_count = Enum.count(words, &looks_like_gibberish?/1)
-    gibberish_ratio = if length(words) > 0, do: gibberish_count / length(words), else: 0
+    gibberish_ratio = if word_count > 0, do: gibberish_count / word_count, else: 0
 
     # Count recognizable words (very basic check)
     word_like_count = Enum.count(words, &(String.length(&1) >= 2 && String.length(&1) <= 20))
-    word_ratio = if length(words) > 0, do: word_like_count / length(words), else: 0
+    word_ratio = if word_count > 0, do: word_like_count / word_count, else: 0
 
     # Check for common English words to boost confidence
     has_common_words = has_common_english_words?(words)
@@ -309,7 +310,7 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
         {:ok, invalid_response("nonsensical", "Too few recognizable word patterns", 0.2)}
 
       # Valid if has common words OR good word ratio with low gibberish
-      (has_common_words || (word_ratio >= 0.7 && gibberish_ratio < 0.3)) && length(words) >= 3 ->
+      (has_common_words || (word_ratio >= 0.7 && gibberish_ratio < 0.3)) && word_count >= 3 ->
         {:ok,
          %{
            "valid" => true,
@@ -319,7 +320,7 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
          }}
 
       # Also valid if mostly good words and minimal gibberish
-      word_ratio >= 0.8 && gibberish_ratio < 0.2 && length(words) >= 2 ->
+      word_ratio >= 0.8 && gibberish_ratio < 0.2 && word_count >= 2 ->
         {:ok,
          %{
            "valid" => true,

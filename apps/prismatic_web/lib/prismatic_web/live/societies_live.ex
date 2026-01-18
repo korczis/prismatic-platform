@@ -118,7 +118,7 @@ defmodule PrismaticWeb.SocietiesLive do
         user: "current_user",
         details: %{
           society: params["society_id"],
-          agents_count: length(socket.assigns.selected_agents),
+          agents_count: Enum.count(socket.assigns.selected_agents),
           mode: params["launch_mode"]
         }
       }

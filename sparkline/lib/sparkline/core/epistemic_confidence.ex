@@ -201,7 +201,8 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = [sentence_score | scores]
 
     # Calculate average
-    Enum.sum(scores) / length(scores)
+    score_count = Enum.count(scores)
+    Enum.sum(scores) / score_count
   end
 
   # Assess evidence and data quality
@@ -233,7 +234,8 @@ defmodule Sparkline.Core.EpistemicConfidence do
     specificity_score = if features[:contains_specific_claims], do: 1.0, else: 0.5
     scores = [specificity_score | scores]
 
-    Enum.sum(scores) / length(scores)
+    score_count = Enum.count(scores)
+    Enum.sum(scores) / score_count
   end
 
   # Assess actionability of content
@@ -270,10 +272,12 @@ defmodule Sparkline.Core.EpistemicConfidence do
     scores = [question_score | scores]
 
     # Hashtag optimization
+    hashtag_count = Enum.count(features[:hashtags] || [])
+
     hashtag_score =
       cond do
-        length(features[:hashtags] || []) >= 3 and length(features[:hashtags] || []) <= 7 -> 1.0
-        length(features[:hashtags] || []) > 0 -> 0.7
+        hashtag_count >= 3 and hashtag_count <= 7 -> 1.0
+        hashtag_count > 0 -> 0.7
         true -> 0.3
       end
 
@@ -283,7 +287,8 @@ defmodule Sparkline.Core.EpistemicConfidence do
     hook_score = if features[:strong_opening], do: 1.0, else: 0.5
     scores = [hook_score | scores]
 
-    Enum.sum(scores) / length(scores)
+    score_count = Enum.count(scores)
+    Enum.sum(scores) / score_count
   end
 
   # Assess domain familiarity for model confidence
@@ -339,7 +344,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
         Map.has_key?(features, key) && features[key] != nil
       end)
 
-    completeness = present_count / length(required_features)
+    completeness = present_count / Enum.count(required_features)
 
     # Check for data quality issues
     quality_penalty =
@@ -368,7 +373,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
       cond do
         features[:length] && features[:length] > 10000 -> 0.3
         features[:length] && features[:length] < 10 -> 0.3
-        length(features[:hashtags] || []) > 30 -> 0.3
+        Enum.count(features[:hashtags] || []) > 30 -> 0.3
         true -> 0.0
       end
 
@@ -488,7 +493,7 @@ defmodule Sparkline.Core.EpistemicConfidence do
         missing = []
 
         missing =
-          if length(features[:hashtags] || []) == 0, do: ["hashtags" | missing], else: missing
+          if Enum.empty?(features[:hashtags] || []), do: ["hashtags" | missing], else: missing
 
         missing = if features[:length] < 50, do: ["more detail" | missing], else: missing
 

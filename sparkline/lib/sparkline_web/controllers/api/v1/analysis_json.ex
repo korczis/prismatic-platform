@@ -497,13 +497,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_counterfactuals_list(_), do: []
 
   defp count_counterfactuals(nil), do: 0
-  defp count_counterfactuals(counterfactuals) when is_list(counterfactuals), do: length(counterfactuals)
+  defp count_counterfactuals(counterfactuals) when is_list(counterfactuals), do: Enum.count(counterfactuals)
   defp count_counterfactuals(counterfactuals) when is_map(counterfactuals) do
     # Handle map format with scenario_count or scenarios list
     cond do
       Map.has_key?(counterfactuals, "scenario_count") -> counterfactuals["scenario_count"]
       Map.has_key?(counterfactuals, "scenarios") and is_list(counterfactuals["scenarios"]) ->
-        length(counterfactuals["scenarios"])
+        Enum.count(counterfactuals["scenarios"])
       true -> 0
     end
   end
@@ -526,7 +526,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       confidence: epistemic["confidence"],
       uncertainty: epistemic["uncertainty"],
       signal_strength: epistemic["signals_strength"],
-      evidence_count: length(epistemic["evidence"] || []),
+      evidence_count: Enum.count(epistemic["evidence"] || []),
       recommendation: epistemic["recommendation"]
     }
   end
@@ -752,7 +752,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       end)
 
     # Only extract best if we have valid gates
-    if length(valid_gates) > 0 do
+    if Enum.any?(valid_gates) do
       valid_gates
       |> Enum.max_by(fn {_platform, gate_data} ->
         cond do
@@ -1044,7 +1044,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         }
       end)
 
-    if length(all_traits) > 0, do: all_traits, else: nil
+    if Enum.any?(all_traits), do: all_traits, else: nil
   end
 
   defp categorize_trait_name(trait_name) when is_binary(trait_name) do
@@ -1081,13 +1081,15 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       |> Map.values()
       |> Enum.filter(&is_number/1)
 
-    if length(numeric_values) >= 3 do
-      mean = Enum.sum(numeric_values) / length(numeric_values)
+    value_count = Enum.count(numeric_values)
+
+    if value_count >= 3 do
+      mean = Enum.sum(numeric_values) / value_count
 
       variance =
         Enum.reduce(numeric_values, 0, fn v, acc ->
           acc + :math.pow(v - mean, 2)
-        end) / length(numeric_values)
+        end) / value_count
 
       # Lower variance = higher confidence
       confidence = 1.0 - min(variance * 4, 1.0)
@@ -1357,7 +1359,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         "deterministic" => result["deterministic"] || false,
         "timestamp" => analysis.inserted_at,
         "processing_time_ms" => analysis.processing_time_ms,
-        "counterfactuals_total" => length(get_in(result, ["counterfactuals", "scenarios"]) || [])
+        "counterfactuals_total" => Enum.count(get_in(result, ["counterfactuals", "scenarios"]) || [])
       },
       "analysis" => %{
         "score" => result["engagement_score"] || calculate_engagement_score(result),

@@ -88,7 +88,7 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     emotional_words =
       ~r/\b(amazing|incredible|shocking|unbelievable|mind-blowing|heartbreaking|inspiring)\b/i
 
-    matches = Regex.scan(emotional_words, content) |> length()
+    matches = Regex.scan(emotional_words, content) |> Enum.count()
 
     signals =
       if matches > 2 do
@@ -199,7 +199,7 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     signals = []
 
     # Collaboration mentions
-    mention_count = length(Map.get(features, :mentions, []))
+    mention_count = Enum.count(Map.get(features, :mentions, []))
 
     signals =
       if mention_count > 2 do

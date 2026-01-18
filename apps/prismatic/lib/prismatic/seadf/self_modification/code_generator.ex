@@ -1121,14 +1121,14 @@ defmodule Prismatic.SEADF.SelfModification.CodeGenerator do
     try do
       String.to_existing_atom(part)
     rescue
-      ArgumentError ->
+      _e in ArgumentError ->
         # For new module parts, validate format (must be valid Elixir module identifier)
         if Regex.match?(~r/^[A-Z][A-Za-z0-9_]*$/, part) do
           # Safe: bounded character set, valid module name format
           # Use Module.concat for safe atom creation
           Module.concat([part])
         else
-          raise ArgumentError, "Invalid module name part: #{part}"
+          reraise ArgumentError, "Invalid module name part: #{part}", __STACKTRACE__
         end
     end
   end

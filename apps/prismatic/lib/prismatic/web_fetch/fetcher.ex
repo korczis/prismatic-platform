@@ -854,7 +854,7 @@ defmodule Prismatic.WebFetch.Fetcher do
     current_agent = Enum.at(user_agents, state.user_agent_index)
 
     # Update index for next request (with wrap-around)
-    _new_index = rem(state.user_agent_index + 1, length(user_agents))
+    _new_index = rem(state.user_agent_index + 1, Enum.count(user_agents))
     # Note: State update would need to happen in caller
 
     current_agent || List.first(@default_user_agents)

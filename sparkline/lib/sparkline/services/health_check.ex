@@ -179,7 +179,7 @@ defmodule Sparkline.Services.HealthCheck do
                 usage > 90
               end)
 
-            if length(critical_disks) > 0 do
+            if Enum.any?(critical_disks) do
               {:error, "Disk usage critical: #{inspect(critical_disks)}"}
             else
               :ok

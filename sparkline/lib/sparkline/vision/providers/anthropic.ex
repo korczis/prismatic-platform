@@ -426,7 +426,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           %{
             objects_detected: raw_result[:objects_detected] || [],
             has_extracted_text: extracted_text != "",
-            text_regions_count: length(text_regions),
+            text_regions_count: Enum.count(text_regions),
             budget_used: raw_result[:cost] || 0.0,
             # ENFORCEMENT: Add provider metadata
             vision_provider: "anthropic"

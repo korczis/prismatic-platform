@@ -179,7 +179,7 @@ defmodule Sparkline.Analysis.ContentValidator do
       |> String.split(~r/\s+/, trim: true)
       |> Enum.filter(&(String.length(&1) > 0))
 
-    word_count = length(words)
+    word_count = Enum.count(words)
 
     if word_count < @min_words do
       %{
@@ -189,7 +189,7 @@ defmodule Sparkline.Analysis.ContentValidator do
         reason: "Too few words"
       }
     else
-      unique_words = words |> Enum.uniq() |> length()
+      unique_words = words |> Enum.uniq() |> Enum.count()
       unique_ratio = unique_words / word_count
 
       avg_word_length =
@@ -222,13 +222,15 @@ defmodule Sparkline.Analysis.ContentValidator do
     # Split into tokens (words/chunks)
     tokens = String.split(text, ~r/\s+/, trim: true)
 
-    if length(tokens) < 2 do
+    token_count = Enum.count(tokens)
+
+    if token_count < 2 do
       %{passed: true, score: 1.0, reason: "Too few tokens to check"}
     else
       # Check for repeated tokens
       token_frequencies = Enum.frequencies(tokens)
       max_frequency = token_frequencies |> Map.values() |> Enum.max()
-      repetition_ratio = max_frequency / length(tokens)
+      repetition_ratio = max_frequency / token_count
 
       # Check for repeated sequences
       sequence_repetition = check_sequence_repetition(text)
@@ -252,7 +254,9 @@ defmodule Sparkline.Analysis.ContentValidator do
     # Check 2-4 word sequences
     words = String.split(normalized, ~r/\s+/, trim: true)
 
-    case length(words) do
+    word_count = Enum.count(words)
+
+    case word_count do
       n when n < 4 ->
         false
 
@@ -265,18 +269,21 @@ defmodule Sparkline.Analysis.ContentValidator do
   end
 
   defp check_repeated_sequence(words, sequence_length) do
-    if length(words) >= sequence_length * 2 do
+    word_count = Enum.count(words)
+
+    if word_count >= sequence_length * 2 do
       chunks = Enum.chunk_every(words, sequence_length)
       first_chunk = List.first(chunks)
+      chunk_count = Enum.count(chunks)
 
       # Check if all chunks are the same
       similar_chunks =
         Enum.count(chunks, fn chunk ->
-          length(chunk) == sequence_length and chunk == first_chunk
+          Enum.count(chunk) == sequence_length and chunk == first_chunk
         end)
 
       # If more than 60% of chunks are identical, it's repetitive
-      similar_chunks / length(chunks) > 0.6
+      similar_chunks / chunk_count > 0.6
     else
       false
     end
@@ -300,8 +307,9 @@ defmodule Sparkline.Analysis.ContentValidator do
     words = text |> String.downcase() |> String.split(~r/\s+/, trim: true)
     common_word_count = Enum.count(words, &(&1 in common_words))
 
+    word_count = Enum.count(words)
     has_common_words = common_word_count > 0
-    common_word_ratio = if length(words) > 0, do: common_word_count / length(words), else: 0
+    common_word_ratio = if word_count > 0, do: common_word_count / word_count, else: 0
 
     score =
       calculate_semantic_score(

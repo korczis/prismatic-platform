@@ -272,7 +272,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       end)
 
     # Many hashtags indicate strong stance
-    many_hashtags = length(Map.get(features, :hashtags, [])) > 3
+    many_hashtags = Enum.count(Map.get(features, :hashtags, [])) > 3
 
     sentiment_signals or many_hashtags
   end
@@ -342,7 +342,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     ]
 
     # Average multiplier effect
-    Enum.sum(multipliers) / length(multipliers)
+    Enum.sum(multipliers) / Enum.count(multipliers)
   end
 
   defp determine_emotion_first_decision(virality_score, emotional_strength, epistemic_confidence) do
@@ -509,7 +509,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       |> Enum.filter(&(String.length(&1) > 4))
       |> Enum.take(3)
 
-    if length(words) > 0 do
+    if Enum.any?(words) do
       Enum.join(words, " ")
     else
       "this"
@@ -615,7 +615,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     "#{format_percent(score)} viral potential"
   end
 
-  defp format_suggested_hooks(hooks) when is_list(hooks) and length(hooks) > 0 do
+  defp format_suggested_hooks([_ | _] = hooks) do
     hooks
     |> Enum.map(fn hook ->
       "• #{hook.text} (+#{format_percent(hook.emotional_boost)} engagement)"

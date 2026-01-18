@@ -123,7 +123,7 @@ defmodule Sparkline.Analysis.Analysis do
       content ->
         changeset
         |> put_change(:character_count, String.length(content))
-        |> put_change(:word_count, length(String.split(content)))
+        |> put_change(:word_count, Enum.count(String.split(content)))
     end
   end
 end

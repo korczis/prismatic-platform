@@ -72,7 +72,7 @@ defmodule Sparkline.Jobs.SubscriptionSync do
       end)
 
     Logger.info(
-      "Subscription sync completed. Synced #{length(workspaces)} workspaces, #{length(errors)} errors"
+      "Subscription sync completed. Synced #{Enum.count(workspaces)} workspaces, #{Enum.count(errors)} errors"
     )
 
     errors

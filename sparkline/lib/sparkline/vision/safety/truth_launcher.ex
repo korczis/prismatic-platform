@@ -92,7 +92,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
   # Check for multiple charts (dashboard-like)
   defp multiple_charts_present?(visual_elements) do
     charts = Map.get(visual_elements, :charts, [])
-    length(charts) >= 2
+    Enum.count(charts) >= 2
   end
 
   # Calculate chart authority score
@@ -118,7 +118,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
           min(score, 1.0)
         end)
 
-      Enum.sum(chart_scores) / length(chart_scores)
+      Enum.sum(chart_scores) / Enum.count(chart_scores)
     end
   end
 
@@ -129,7 +129,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     logos = Map.get(authority_markers, :logos_present, [])
     professional_design = Map.get(authority_markers, :professional_design, 0.0)
 
-    logo_score = min(length(logos) * 0.3, 0.6)
+    logo_score = min(Enum.count(logos) * 0.3, 0.6)
     logo_score + professional_design * 0.4
   end
 
@@ -184,7 +184,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
         if is_map(segment), do: Map.get(segment, :confidence, 0.5), else: 0.5
       end)
 
-    if length(confidences) > 0 do
+    if Enum.any?(confidences) do
       std_dev = calculate_std_deviation(confidences)
       # Low variation suggests consistent formatting
       std_dev < 0.2
@@ -194,14 +194,15 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
   end
 
   # Calculate standard deviation
-  defp calculate_std_deviation(values) when length(values) > 0 do
-    mean = Enum.sum(values) / length(values)
+  defp calculate_std_deviation([_ | _] = values) do
+    count = Enum.count(values)
+    mean = Enum.sum(values) / count
 
     variance =
       values
       |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
       |> Enum.sum()
-      |> Kernel./(length(values))
+      |> Kernel./(count)
 
     :math.sqrt(variance)
   end
@@ -213,7 +214,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     text = extract_all_text(content)
 
     # Count numbers and percentages
-    numbers = Regex.scan(~r/\d+\.?\d*%?/, text) |> length()
+    numbers = Regex.scan(~r/\d+\.?\d*%?/, text) |> Enum.count()
     has_percentages = Regex.match?(~r/\d+\.?\d*%/, text)
 
     has_comparisons =
@@ -264,10 +265,12 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     # Check if charts have sources
     charts_with_sources = Enum.count(charts, & &1[:has_source])
 
+    chart_count = Enum.count(charts)
+
     cond do
-      has_sources and charts_with_sources == length(charts) -> 1.0
+      has_sources and charts_with_sources == chart_count -> 1.0
       has_sources -> 0.7
-      charts_with_sources > 0 -> 0.5 * (charts_with_sources / max(length(charts), 1))
+      charts_with_sources > 0 -> 0.5 * (charts_with_sources / max(chart_count, 1))
       true -> 0.0
     end
   end
@@ -338,7 +341,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
           score
         end)
 
-      Enum.sum(chart_scores) / length(chart_scores)
+      Enum.sum(chart_scores) / Enum.count(chart_scores)
     end
   end
 
@@ -372,7 +375,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       end)
 
     issues =
-      if length(unlabeled_charts) > 0 do
+      if Enum.any?(unlabeled_charts) do
         [
           %{
             type: :chart_missing_info,
@@ -406,7 +409,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     logos = get_in(content, [:visual_elements, :authority_markers, :logos_present]) || []
 
     issues =
-      if length(logos) > 0 and evidence_score < 0.5 do
+      if Enum.any?(logos) and evidence_score < 0.5 do
         [
           %{
             type: :brand_unverified,
@@ -438,7 +441,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       issues
       |> Enum.map(& &1.impact)
       |> Enum.sum()
-      |> Kernel./(max(length(issues), 1))
+      |> Kernel./(max(Enum.count(issues), 1))
 
     # Weighted combination
     combined_score = base_score * 0.7 + issue_impact * 0.3

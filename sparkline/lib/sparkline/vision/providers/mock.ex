@@ -386,10 +386,10 @@ defmodule Sparkline.Vision.Providers.Mock do
       end)
       |> Enum.take(10)
 
-    if length(numbers) > 0 do
+    if Enum.any?(numbers) do
       %{
         values: numbers,
-        count: length(numbers),
+        count: Enum.count(numbers),
         # Safe with default
         min: Enum.min(numbers, fn -> 0.0 end),
         # Safe with default

@@ -69,7 +69,7 @@ defmodule Sparkline.Analysis.NonsenseDetector do
 
   defp is_repetitive?(content) do
     chars = String.graphemes(content)
-    total_chars = length(chars)
+    total_chars = Enum.count(chars)
 
     # Count frequency of each character
     char_frequencies =
@@ -129,8 +129,8 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     # Remove spaces for analysis
     no_spaces = String.replace(content, ~r/\s+/, "")
     chars = String.graphemes(no_spaces)
-    total_chars = length(chars)
-    unique_chars = chars |> Enum.uniq() |> length()
+    total_chars = Enum.count(chars)
+    unique_chars = chars |> Enum.uniq() |> Enum.count()
 
     # Skip diversity check for longer texts (> 200 chars) that likely contain real words
     # Longer texts naturally have lower character diversity due to letter frequency
@@ -142,8 +142,8 @@ defmodule Sparkline.Analysis.NonsenseDetector do
 
       # If we have multiple words and some look valid, it's probably legitimate
       valid_words = Enum.filter(words, &looks_like_word?/1)
-      word_count = length(words)
-      valid_word_count = length(valid_words)
+      word_count = Enum.count(words)
+      valid_word_count = Enum.count(valid_words)
 
       # Only flag as low diversity if we have very few valid-looking words
       # (less than 30% valid words indicates possible nonsense)
@@ -179,8 +179,8 @@ defmodule Sparkline.Analysis.NonsenseDetector do
 
     # If less than 10% of "words" look valid AND we have multiple words, it's likely gibberish
     # (more lenient threshold to avoid false positives)
-    total_words = length(words)
-    valid_word_count = length(valid_words)
+    total_words = Enum.count(words)
+    valid_word_count = Enum.count(valid_words)
 
     total_words > 3 and valid_word_count / total_words < 0.1
   end

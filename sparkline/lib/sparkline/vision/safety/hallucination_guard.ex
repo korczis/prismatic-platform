@@ -156,14 +156,16 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
   defp generate_guard_warnings(regions) do
     unreadable_regions = Enum.filter(regions, &Map.get(&1, :marked, false))
 
-    if length(unreadable_regions) > 0 do
+    if Enum.any?(unreadable_regions) do
+      unreadable_count = Enum.count(unreadable_regions)
+
       [
         %{
           type: :hallucination_guard,
           severity: :warning,
           message:
-            "#{length(unreadable_regions)} text region(s) marked as [UNREADABLE] due to low confidence",
-          affected_regions: length(unreadable_regions),
+            "#{unreadable_count} text region(s) marked as [UNREADABLE] due to low confidence",
+          affected_regions: unreadable_count,
           threshold: @ocr_confidence_threshold,
           timestamp: DateTime.utc_now()
         }
@@ -176,7 +178,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
   # Generate metadata for audit trail
   defp generate_guard_metadata(regions) do
     %{
-      total_regions: length(regions),
+      total_regions: Enum.count(regions),
       readable_regions: Enum.count(regions, &(not Map.get(&1, :marked, false))),
       unreadable_regions: Enum.count(regions, &Map.get(&1, :marked, false)),
       original_attempts:
@@ -529,7 +531,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
   end
 
   defp count_total_segments(text_data) when is_list(text_data) do
-    length(text_data)
+    Enum.count(text_data)
   end
 
   defp count_total_segments(_), do: 0
@@ -542,7 +544,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       # Default medium confidence
       0.5
     else
-      Enum.sum(confidences) / length(confidences)
+      Enum.sum(confidences) / Enum.count(confidences)
     end
   end
 
@@ -592,12 +594,14 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       end)
 
     warnings =
-      if length(unverified) > 0 do
+      if Enum.any?(unverified) do
+        unverified_count = Enum.count(unverified)
+
         [
           %{
             type: :unverified_sources,
             severity: :medium,
-            message: "#{length(unverified)} sources could not be verified",
+            message: "#{unverified_count} sources could not be verified",
             sources: Enum.map(unverified, &Map.get(&1, :text))
           }
           | warnings
@@ -607,13 +611,15 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       end
 
     # Check for many inferences
+    inference_count = Enum.count(inferences)
+
     warnings =
-      if length(inferences) > 3 do
+      if inference_count > 3 do
         [
           %{
             type: :multiple_inferences,
             severity: :low,
-            message: "#{length(inferences)} interpretations marked as inference",
+            message: "#{inference_count} interpretations marked as inference",
             inference_types: Enum.map(inferences, &Map.get(&1, :type))
           }
           | warnings
@@ -646,7 +652,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
         inference_label: @inference_label
       },
       statistics: %{
-        total_regions_processed: length(all_regions),
+        total_regions_processed: Enum.count(all_regions),
         regions_passed: Enum.count(all_regions, &Map.get(&1, :guard_passed, false)),
         regions_marked_unreadable:
           Enum.count(all_regions, &Map.get(&1, :marked_unreadable, false)),
@@ -683,7 +689,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       %{
         min: Enum.min(confidences),
         max: Enum.max(confidences),
-        mean: Enum.sum(confidences) / length(confidences),
+        mean: Enum.sum(confidences) / Enum.count(confidences),
         below_threshold: Enum.count(confidences, &(&1 < @ocr_confidence_threshold)),
         above_threshold: Enum.count(confidences, &(&1 >= @ocr_confidence_threshold))
       }
@@ -783,7 +789,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       end
 
     summary =
-      if length(warnings) > 0 do
+      if Enum.any?(warnings) do
         summary = ["Warnings:" | summary]
 
         Enum.reduce(warnings, summary, fn w, acc ->

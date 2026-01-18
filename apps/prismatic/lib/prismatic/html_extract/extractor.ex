@@ -588,7 +588,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
     text
     |> String.split(~r/\s+/)
     |> Enum.reject(&(&1 == ""))
-    |> length()
+    |> Enum.count()
   end
 
   @spec generate_summary(String.t(), keyword()) :: String.t() | nil
@@ -875,7 +875,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
   defp calculate_tag_frequency(blocks) do
     blocks
     |> Enum.group_by(& &1.tag)
-    |> Enum.map(fn {tag, tag_blocks} -> {tag, length(tag_blocks)} end)
+    |> Enum.map(fn {tag, tag_blocks} -> {tag, Enum.count(tag_blocks)} end)
     |> Map.new()
   end
 
@@ -886,7 +886,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
     %{
       min: Enum.min(densities, fn -> 0 end),
       max: Enum.max(densities, fn -> 0 end),
-      avg: if(densities != [], do: Enum.sum(densities) / length(densities), else: 0)
+      avg: if(densities != [], do: Enum.sum(densities) / Enum.count(densities), else: 0)
     }
   end
 
@@ -899,11 +899,11 @@ defmodule Prismatic.HtmlExtract.Extractor do
 
   @spec estimate_boilerplate_ratio(Floki.html_tree()) :: float()
   defp estimate_boilerplate_ratio(document) do
-    total_elements = Floki.find(document, "*") |> length()
+    total_elements = Floki.find(document, "*") |> Enum.count()
 
     boilerplate_elements =
       @boilerplate_selectors
-      |> Enum.map(&(Floki.find(document, &1) |> length()))
+      |> Enum.map(&(Floki.find(document, &1) |> Enum.count()))
       |> Enum.sum()
 
     if total_elements > 0 do

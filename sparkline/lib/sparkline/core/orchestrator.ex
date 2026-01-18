@@ -516,11 +516,13 @@ defmodule Sparkline.Core.Orchestrator do
   end
 
   defp log_analysis_metrics(response) do
+    error_count = Enum.count(response.errors)
+
     Logger.info("Sparkline analysis completed",
       mode: response.mode,
       request_id: response.request_id,
       orchestration_time_ms: response.orchestration_time_ms,
-      has_errors: length(response.errors) > 0
+      has_errors: error_count > 0
     )
 
     # Emit telemetry for monitoring
@@ -528,7 +530,7 @@ defmodule Sparkline.Core.Orchestrator do
       [:sparkline, :orchestrator, :analysis],
       %{
         orchestration_time_ms: response.orchestration_time_ms,
-        error_count: length(response.errors)
+        error_count: error_count
       },
       %{
         mode: response.mode,

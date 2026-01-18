@@ -532,7 +532,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
   defp format_property(:commutativity, func, module_ref, _args) do
     [first_arg | rest] = String.split(module_ref, ",") |> Enum.map(&String.trim/1)
 
-    if length(rest) >= 1 do
+    if rest != [] do
       second_arg = hd(rest)
 
       """

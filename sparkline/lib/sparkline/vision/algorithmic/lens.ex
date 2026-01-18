@@ -301,7 +301,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
     #{format_recommendations(analysis.recommendations)}
 
-    #{if length(analysis.warnings) > 0, do: format_warnings(analysis.warnings), else: ""}
+    #{if Enum.any?(analysis.warnings), do: format_warnings(analysis.warnings), else: ""}
 
     #{format_footer()}
     """
@@ -760,7 +760,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     ocr_regions = Map.get(perception_result, :text_regions, [])
     scene = Map.get(perception_result, :scene_description, "")
 
-    length(ocr_regions) > 0 ||
+    Enum.any?(ocr_regions) ||
       String.contains?(safe_downcase(scene), ["text", "caption", "title", "headline"])
   end
 
@@ -816,7 +816,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     text_regions = Map.get(perception_result, :text_regions, [])
 
     # Memes typically have text at top/bottom or recognizable formats
-    has_top_bottom_text = length(text_regions) >= 2
+    has_top_bottom_text = Enum.count(text_regions) >= 2
     mentions_meme = String.contains?(safe_downcase(scene), ["meme", "comic", "reaction"])
 
     has_top_bottom_text || mentions_meme
@@ -833,10 +833,12 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
     # Mobile optimized content typically has large, readable text and simple layouts
     avg_confidence =
-      if length(text_regions) > 0 do
+      if Enum.any?(text_regions) do
+        region_count = Enum.count(text_regions)
+
         Enum.map(text_regions, &Map.get(&1, :confidence, 0.0))
         |> Enum.sum()
-        |> Kernel./(length(text_regions))
+        |> Kernel./(region_count)
       else
         0.0
       end
@@ -853,7 +855,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     text_count =
       Enum.reduce(text_regions, 0, fn region, acc ->
         text = Map.get(region, :text, "")
-        acc + length(String.split(text))
+        acc + Enum.count(String.split(text))
       end)
 
     # Use safe_string_length to handle nil or non-binary scenes
@@ -971,7 +973,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
   end
 
   defp format_educational_insights(insights) do
-    if length(insights) == 0 do
+    if Enum.empty?(insights) do
       ""
     else
       """

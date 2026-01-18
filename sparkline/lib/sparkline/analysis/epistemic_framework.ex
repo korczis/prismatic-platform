@@ -162,9 +162,11 @@ defmodule Sparkline.Analysis.EpistemicFramework do
         end
 
     # Hashtag evidence - platform-aware (Wave 4 calibration)
+    hashtag_count = Enum.count(Map.get(features, :hashtags, []))
+
     evidence =
       evidence ++
-        case {features[:platform], length(Map.get(features, :hashtags, []))} do
+        case {features[:platform], hashtag_count} do
           # Instagram: 5-8 hashtags optimal, up to 30 allowed
           {"instagram", 0} ->
             [
@@ -235,9 +237,11 @@ defmodule Sparkline.Analysis.EpistemicFramework do
         end)
 
     # Emoji evidence - platform-aware (Wave 4 calibration)
+    emoji_count = Enum.count(Map.get(features, :emojis, []))
+
     evidence =
       evidence ++
-        case {features[:platform], length(Map.get(features, :emojis, []))} do
+        case {features[:platform], emoji_count} do
           # Instagram/TikTok: Emojis enhance engagement
           {platform, n} when platform in ["instagram", "tiktok"] and n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.8, reason: "Perfect emoji usage for visual platform"}]
@@ -355,11 +359,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
     if Enum.empty?(weak_signals) do
       :none
     else
+      signal_count = Enum.count(weak_signals)
+
       avg_confidence =
         weak_signals
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
-        |> Kernel./(length(weak_signals))
+        |> Kernel./(signal_count)
 
       cond do
         avg_confidence >= 0.7 -> :strong

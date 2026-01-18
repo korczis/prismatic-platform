@@ -26,7 +26,7 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
     # Extract signals - ensure content is always a string
     content_str = normalize_to_string(content)
     text_length = String.length(content_str)
-    word_count = length(String.split(content_str, ~r/\s+/))
+    word_count = Enum.count(String.split(content_str, ~r/\s+/))
     _has_caption = Map.get(metadata, "vision_caption") != nil
     caption_str = normalize_to_string(Map.get(metadata, "vision_caption"))
     caption_length = String.length(caption_str)

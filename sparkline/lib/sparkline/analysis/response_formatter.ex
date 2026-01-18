@@ -191,7 +191,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     epistemic_uncertainty = get_in(result, [:epistemic_split, :uncertainty_sources]) || []
     weak_signals = get_in(result, [:weak_signals]) || []
 
-    uncertainty = length(epistemic_uncertainty) * 0.1 + length(weak_signals) * 0.05
+    uncertainty = Enum.count(epistemic_uncertainty) * 0.1 + Enum.count(weak_signals) * 0.05
     min(Float.round(uncertainty, 2), 1.0)
   end
 
@@ -354,7 +354,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Check for weak engagement signals
     weak_signals = Map.get(result, :weak_signals, [])
-    reasons = if length(weak_signals) > 0 do
+    reasons = if Enum.any?(weak_signals) do
       reasons ++ [%{code: :engagement_trigger_absent, confidence: 0.7}]
     else
       reasons
@@ -377,7 +377,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     end
 
     # If no specific reasons found but decision is not approve, add a generic one
-    if length(reasons) == 0 do
+    if Enum.empty?(reasons) do
       [%{code: :weak_opening_hook, confidence: 0.5}]
     else
       reasons
@@ -395,7 +395,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # TRUTH ENFORCEMENT: Report EXACT count - no fabrication
     scenarios = get_in(result, [:counterfactuals, :scenarios]) || []
-    counterfactuals_total = length(scenarios)
+    counterfactuals_total = Enum.count(scenarios)
 
     %{
       engine_version: "1.3.0",
@@ -651,7 +651,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     improvement = Map.get(scenario, :predicted_improvement, 0)
     improvement_pct = Float.round(improvement * 100, 1)
 
-    if length(changes) > 0 do
+    if Enum.any?(changes) do
       "#{List.first(changes)} could improve engagement by #{improvement_pct}%"
     else
       "This modification shows #{improvement_pct}% potential improvement"

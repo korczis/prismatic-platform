@@ -209,7 +209,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiter do
       [{^workspace_id, timestamps}] ->
         timestamps
         |> Enum.filter(fn ts -> ts > window_start end)
-        |> length()
+        |> Enum.count()
     end
   end
 end
