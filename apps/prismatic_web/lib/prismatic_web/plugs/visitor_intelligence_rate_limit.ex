@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     client_ip = extract_client_ip(conn)
 
     # Check exemptions first (fastest path)
-    if is_exempt?(workspace_id, client_ip, config) do
+    if exempt?(workspace_id, client_ip, config) do
       conn
     else
       # Check feature flags (fail-open if checks fail)
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Plugs.VisitorIntelligenceRateLimit do
     end
   end
 
-  defp is_exempt?(workspace_id, client_ip, config) do
+  defp exempt?(workspace_id, client_ip, config) do
     workspace_exempt = workspace_id in config[:exempt_workspaces]
     ip_exempt = client_ip in config[:exempt_ips]
 

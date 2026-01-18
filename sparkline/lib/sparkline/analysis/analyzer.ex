@@ -254,10 +254,19 @@ defmodule Sparkline.Analysis.Analyzer do
 
           # CRITICAL FIX: Use ResponseFormatter to generate canonical output
           # This ensures async pipeline produces same structure as sync
+
+          # Safe input_type conversion - only allows known values
+          safe_input_type = case analysis.input_type || "text" do
+            "text" -> :text
+            "image" -> :image
+            "combined" -> :combined
+            _ -> :text  # Default fallback
+          end
+
           input = %Sparkline.Analysis.Input{
             content: analysis.input_content,
             image_url: analysis.input_metadata["image_url"],
-            input_type: String.to_atom(analysis.input_type || "text"),
+            input_type: safe_input_type,
             platform: analysis.input_metadata["platform"] || "x",
             timing: analysis.input_metadata["timing"],
             input_metadata: analysis.input_metadata,

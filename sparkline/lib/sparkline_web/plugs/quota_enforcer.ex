@@ -100,7 +100,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
       |> assign(:request_id, request_id)
       |> record_credit_consumption_async(workspace, event_type, request_id)
     rescue
-      Sparkline.Billing.InsufficientCreditsException ->
+      Sparkline.Billing.InsufficientCreditsError ->
         Logger.info("Insufficient credits for workspace #{workspace.id}")
 
         conn

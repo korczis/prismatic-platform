@@ -117,6 +117,22 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorFeature do
     :viewed_careers, :viewed_blog, :viewed_support, :viewed_contact
   ]
 
+  # Safe mapping to avoid String.to_atom/1
+  @intent_field_mapping %{
+    :viewed_pricing => :pricing,
+    :viewed_demo => :demo,
+    :viewed_enterprise => :enterprise,
+    :viewed_security => :security,
+    :viewed_api_docs => :api_docs,
+    :viewed_case_studies => :case_studies,
+    :viewed_integrations => :integrations,
+    :viewed_about => :about,
+    :viewed_careers => :careers,
+    :viewed_blog => :blog,
+    :viewed_support => :support,
+    :viewed_contact => :contact
+  }
+
   @intensity_fields [
     :pages_viewed, :time_on_site_seconds, :depth_score, :return_visitor, :scroll_depth_avg
   ]
@@ -235,11 +251,8 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorFeature do
     @page_intent_fields
     |> Enum.filter(fn field -> Map.get(feature, field, false) end)
     |> Enum.map(fn field ->
-      # Safe: finite controlled set - field names derived from @page_intent_fields module attribute
-      field
-      |> Atom.to_string()
-      |> String.replace("viewed_", "")
-      |> String.to_atom()
+      # Safe: Use predefined mapping instead of String.to_atom/1
+      Map.get(@intent_field_mapping, field, field)
     end)
   end
 

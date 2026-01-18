@@ -113,7 +113,20 @@ defmodule CognitiveDoctestGenerator do
     |> Enum.map(&String.trim/1)
     |> Enum.map(fn field ->
       [name, _value] = String.split(field, ":")
-      String.trim(name) |> String.to_atom()
+      name = String.trim(name)
+      # Use String.to_existing_atom to prevent atom table exhaustion
+      try do
+        String.to_existing_atom(name)
+      rescue
+        ArgumentError ->
+          # If atom doesn't exist, create it safely by checking if it's a known field
+          known_fields = ~w[confidence intensity frequency duration stability pattern_strength]
+          if name in known_fields do
+            String.to_atom(name)
+          else
+            raise ArgumentError, "Unknown cognitive field: #{name}"
+          end
+      end
     end)
   end
 

@@ -1402,7 +1402,7 @@ defmodule Sparkline.Intelligence.PlatformOptimizer do
       end
 
     DateTime.utc_now()
-    |> DateTime.add(day_offset * 86400)
+    |> DateTime.add(day_offset * 86_400)
     |> Map.put(:hour, base_time.hour)
     |> Map.put(:minute, 0)
     |> Map.put(:second, 0)

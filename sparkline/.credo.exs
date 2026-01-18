@@ -3,7 +3,7 @@
     %{
       name: "default",
       strict: true,
-      parse_timeout: 10000,
+      parse_timeout: 10_000,
       color: true,
       files: %{
         included: [

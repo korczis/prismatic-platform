@@ -833,7 +833,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
       current_value: current_value,
       drift_magnitude: drift_magnitude,
       direction: direction,
-      concerning: is_concerning_drift?(key, direction, drift_magnitude)
+      concerning: concerning_drift?(key, direction, drift_magnitude)
     }
   end
 
@@ -849,7 +849,7 @@ defmodule Prismatic.Safety.NormalizaceUcinkuDetection do
     }
   end
 
-  defp is_concerning_drift?(metric, direction, magnitude) do
+  defp concerning_drift?(metric, direction, magnitude) do
     # Determine if drift is concerning based on metric type and direction
     case {metric, direction} do
       {:acceptable_risk, :increasing} -> magnitude > 0.1

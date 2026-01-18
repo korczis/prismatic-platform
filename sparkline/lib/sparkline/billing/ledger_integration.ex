@@ -50,7 +50,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
       :ok
 
       iex> consume_credits!("ws_no_credits", "req_789")
-      ** (Sparkline.Billing.InsufficientCreditsException) Not enough credits
+      ** (Sparkline.Billing.InsufficientCreditsError) Not enough credits
   """
   def consume_credits!(workspace_id, request_id, opts \\ []) do
     amount = Keyword.get(opts, :amount, Decimal.new(1))
@@ -86,7 +86,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
           attempted_amount: amount
         })
 
-        raise Sparkline.Billing.InsufficientCreditsException,
+        raise Sparkline.Billing.InsufficientCreditsError,
           message: "Not enough credits to perform analysis",
           workspace_id: workspace_id,
           required: amount
@@ -399,7 +399,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
   end
 end
 
-defmodule Sparkline.Billing.InsufficientCreditsException do
+defmodule Sparkline.Billing.InsufficientCreditsError do
   @moduledoc """
   Exception raised when workspace has insufficient credits for an operation.
   """

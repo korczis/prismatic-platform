@@ -2382,7 +2382,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       LedgerIntegration.consume_credits!(workspace_id, request_id)
       :ok
     rescue
-      Sparkline.Billing.InsufficientCreditsException ->
+      Sparkline.Billing.InsufficientCreditsError ->
         {:error, :insufficient_credits}
     end
   end

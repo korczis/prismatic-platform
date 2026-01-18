@@ -125,11 +125,24 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         if String.starts_with?(k, "__") do
           {k, v}
         else
-          try do
-            {String.to_existing_atom(k), deep_atomize_keys(v)}
-          rescue
-            ArgumentError -> {String.to_atom(k), deep_atomize_keys(v)}
+          # Only atomize known safe keys, keep others as strings
+          key = case k do
+            # Common response keys that are safe to atomize
+            "status" -> :status
+            "content" -> :content
+            "platform" -> :platform
+            "timing" -> :timing
+            "error" -> :error
+            "result" -> :result
+            "success" -> :success
+            "data" -> :data
+            "meta" -> :meta
+            "analysis" -> :analysis
+            "confidence" -> :confidence
+            # Keep everything else as string to avoid atom table exhaustion
+            _ -> k
           end
+          {key, deep_atomize_keys(v)}
         end
       {k, v} ->
         {k, deep_atomize_keys(v)}
@@ -303,13 +316,17 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # Map weak signals and other indicators to failure reason codes
     failure_reasons = extract_template_failure_reasons(decision_atom, result)
 
-    # Safely convert platform to atom, defaulting to :unknown if not recognized
-    platform_atom =
-      try do
-        String.to_existing_atom(input.platform)
-      rescue
-        _ -> String.to_atom(input.platform)
-      end
+    # Safely convert platform to atom - only allow known platforms
+    platform_atom = case input.platform do
+      "x" -> :x
+      "linkedin" -> :linkedin
+      "instagram" -> :instagram
+      "tiktok" -> :tiktok
+      "facebook" -> :facebook
+      "threads" -> :facebook  # Deprecated, maps to facebook
+      "fb" -> :facebook
+      _ -> :x  # Safe fallback to x (Twitter) for unknown platforms
+    end
 
     interpretation_input = %{
       decision: decision_atom,

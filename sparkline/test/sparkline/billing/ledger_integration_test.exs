@@ -144,7 +144,7 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       end
 
       # Next consumption should fail
-      assert_raise Sparkline.Billing.InsufficientCreditsException, fn ->
+      assert_raise Sparkline.Billing.InsufficientCreditsError, fn ->
         LedgerIntegration.consume_credits!(
           workspace.id,
           "req_fail_#{System.unique_integer([:positive])}"
@@ -341,7 +341,7 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
 
               :success
             rescue
-              Sparkline.Billing.InsufficientCreditsException ->
+              Sparkline.Billing.InsufficientCreditsError ->
                 :insufficient_credits
             end
           end)

@@ -509,7 +509,7 @@ defmodule PVM.Scheduler.Adaptive do
     base_score = case strategy do
       :cost_optimized ->
         # Lower cost = higher priority
-        1.0 / max(estimated_cost.financial_usd + (estimated_cost.time_ms / 10000), 0.001)
+        1.0 / max(estimated_cost.financial_usd + (estimated_cost.time_ms / 10_000), 0.001)
 
       :time_optimized ->
         # Lower time = higher priority

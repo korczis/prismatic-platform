@@ -434,11 +434,15 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp classify_error(:error, %{__struct__: module}) do
-    # Safe: finite controlled set - module names from exception structs are always pre-existing atoms
+    # Safe: Use String.to_existing_atom since exception types are predefined
     module
     |> Module.split()
     |> List.last()
-    |> String.to_atom()
+    |> String.to_existing_atom()
+  rescue
+    ArgumentError ->
+      # Fallback for unknown exception types
+      :unknown_error
   end
 
   defp classify_error(:exit, :timeout), do: :timeout

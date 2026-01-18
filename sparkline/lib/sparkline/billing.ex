@@ -254,7 +254,7 @@ defmodule Sparkline.Billing do
           details: details
         })
 
-        raise Sparkline.Billing.QuotaExceededException,
+        raise Sparkline.Billing.QuotaExceededError,
           message: "Quota exceeded for #{event_type}",
           details: details
 
@@ -633,7 +633,7 @@ defmodule Sparkline.Billing do
   end
 end
 
-defmodule Sparkline.Billing.QuotaExceededException do
+defmodule Sparkline.Billing.QuotaExceededError do
   @moduledoc """
   Exception raised when quota is exceeded.
   """
