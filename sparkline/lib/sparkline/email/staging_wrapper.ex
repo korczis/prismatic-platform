@@ -32,9 +32,10 @@ defmodule Sparkline.Email.StagingWrapper do
 
   @doc """
   Checks if the current environment is staging.
+  Matches runtime.exs logic by checking both MIX_ENV and ENVIRONMENT variables.
   """
   def staging_environment? do
-    System.get_env("MIX_ENV") == "staging"
+    System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging"
   end
 
   @doc """
@@ -212,10 +213,14 @@ defmodule Sparkline.Email.StagingWrapper do
       end
     rescue
       error ->
-        # Log error but never crash
+        # Log error details but never crash
         Logger.error("""
-        Email delivery error: #{inspect(error)}
-        Email to: #{sanitize_email_log(to)}
+        [Email] Exception in send_email
+        Error type: #{error.__struct__}
+        Message: #{Exception.message(error)}
+        Recipient: #{sanitize_email_log(to)}
+        Subject: #{String.slice(subject || "", 0..50)}
+        Environment: MIX_ENV=#{System.get_env("MIX_ENV")}, ENVIRONMENT=#{System.get_env("ENVIRONMENT")}
         Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
         Returning success to prevent 500 error
         """)
@@ -275,19 +280,38 @@ defmodule Sparkline.Email.StagingWrapper do
           {:ok, body}
 
         {:ok, %{status: status, body: body}} ->
-          Logger.error("[Email] Mailgun error (#{status}): #{inspect(body)}")
+          Logger.error("""
+          [Email] Mailgun API error
+          Status: #{status}
+          Response: #{inspect(body, limit: :infinity, pretty: true)}
+          Recipient: #{sanitize_email_log(to)}
+          Subject: #{String.slice(subject || "", 0..50)}
+          """)
           # Return success to prevent 500
           {:ok, %{"id" => "mailgun-error-#{status}", "message" => "Mailgun error suppressed"}}
 
         {:error, reason} ->
-          Logger.error("[Email] HTTP error: #{inspect(reason)}")
+          Logger.error("""
+          [Email] HTTP request failed
+          Reason: #{inspect(reason, limit: :infinity, pretty: true)}
+          URL: #{url}
+          Recipient: #{sanitize_email_log(to)}
+          Subject: #{String.slice(subject || "", 0..50)}
+          API Key present: #{if api_key && api_key != "", do: "Yes (#{String.length(api_key)} chars)", else: "No"}
+          """)
           # Return success to prevent 500
           {:ok, %{"id" => "http-error", "message" => "HTTP error suppressed"}}
       end
     end
   rescue
     error ->
-      Logger.error("[Email] Delivery exception: #{inspect(error)}")
+      Logger.error("""
+      [Email] Exception in deliver_via_mailgun
+      Error type: #{error.__struct__}
+      Message: #{Exception.message(error)}
+      Recipient: #{sanitize_email_log(to)}
+      Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
+      """)
       {:ok, %{"id" => "exception-suppressed", "message" => "Exception suppressed"}}
   end
 
