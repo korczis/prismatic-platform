@@ -318,7 +318,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
       case Map.get(pattern, :domain) do
         :osint ->
           # Fewer data sources for same result = more efficient
-          source_count = length(Map.get(context, :data_sources, []))
+          source_count = Enum.count(Map.get(context, :data_sources, []))
           max(0.3, 1.0 - (source_count - 1) * 0.1)
 
         :nabla ->
@@ -375,8 +375,10 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
           investigation_type = Map.get(context, :investigation_type, :general)
           data_sources = Map.get(context, :data_sources, [])
 
+          data_sources_count = Enum.count(data_sources)
+
           case investigation_type do
-            :email_breach when length(data_sources) > 3 -> 0.8
+            :email_breach when data_sources_count > 3 -> 0.8
             :domain_intelligence -> 0.7
             :ip_analysis -> 0.6
             _ -> 0.5
@@ -455,8 +457,10 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
         Enum.any?(reliable_sources, &String.contains?(source, &1))
       end)
 
+    total_sources = Enum.count(data_sources)
+
     source_reliability =
-      case {length(data_sources), reliable_count} do
+      case {total_sources, reliable_count} do
         {0, _} -> 0.3
         {total, reliable} -> min(1.0, reliable / total + 0.3)
       end
@@ -518,7 +522,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
       end
 
     # Indicator richness
-    indicator_factor = min(1.0, length(indicators) / 5.0 + 0.3)
+    indicator_factor = min(1.0, Enum.count(indicators) / 5.0 + 0.3)
 
     (method_quality + severity_factor + indicator_factor) / 3.0
   end

@@ -260,7 +260,7 @@ defmodule Prismatic.EvoStats.Coordinator do
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
       config: state.config,
       metrics: state.metrics,
-      evolution_history_count: length(state.evolution_history),
+      evolution_history_count: Enum.count(state.evolution_history),
       pheromone_trail_count: map_size(state.pheromone_trails),
       network_peer_count: map_size(state.network_peers),
       latest_evolution:
@@ -392,10 +392,12 @@ defmodule Prismatic.EvoStats.Coordinator do
         # Record generation stats
         fitnesses = Enum.map(sorted, fn {_ind, fit} -> fit end)
 
+        fitnesses_count = Enum.count(fitnesses)
+
         gen_record = %{
           generation: gen,
           best_fitness: List.first(fitnesses),
-          avg_fitness: Enum.sum(fitnesses) / length(fitnesses),
+          avg_fitness: Enum.sum(fitnesses) / fitnesses_count,
           diversity: calculate_diversity(pop),
           timestamp: DateTime.utc_now()
         }
@@ -428,7 +430,7 @@ defmodule Prismatic.EvoStats.Coordinator do
        best_fitness: best_fitness,
        generations: generations,
        history: Enum.reverse(history),
-       final_population_size: length(final_population)
+       final_population_size: Enum.count(final_population)
      }}
   rescue
     e ->
@@ -525,7 +527,9 @@ defmodule Prismatic.EvoStats.Coordinator do
 
   defp calculate_diversity(population) do
     # Simple diversity metric based on parameter variance
-    if length(population) < 2 do
+    population_count = Enum.count(population)
+
+    if population_count < 2 do
       0.0
     else
       # Get all numeric values
@@ -539,11 +543,12 @@ defmodule Prismatic.EvoStats.Coordinator do
 
       case all_values do
         [_ | _] ->
-          mean = Enum.sum(all_values) / length(all_values)
+          values_count = Enum.count(all_values)
+          mean = Enum.sum(all_values) / values_count
 
           variance =
             Enum.sum(Enum.map(all_values, fn v -> (v - mean) * (v - mean) end)) /
-              length(all_values)
+              values_count
 
           :math.sqrt(variance)
 
@@ -568,7 +573,8 @@ defmodule Prismatic.EvoStats.Coordinator do
 
     case samples do
       [_ | _] ->
-        mean = Enum.sum(samples) / length(samples)
+        samples_count = Enum.count(samples)
+        mean = Enum.sum(samples) / samples_count
         {:ok, mean}
 
       [] ->

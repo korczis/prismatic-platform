@@ -129,7 +129,7 @@ defmodule Prismatic.SEADF.Scanner do
     case perform_comprehensive_scan(state) do
       {:ok, opportunities, new_state} ->
         process_opportunities(opportunities)
-        {:reply, {:ok, length(opportunities)}, new_state}
+        {:reply, {:ok, Enum.count(opportunities)}, new_state}
 
       {:error, reason} ->
         Logger.error("[SEADF.Scanner] Manual scan failed: #{inspect(reason)}")
@@ -181,7 +181,7 @@ defmodule Prismatic.SEADF.Scanner do
 
         result = %{
           status: :completed,
-          opportunities_found: length(opportunities),
+          opportunities_found: Enum.count(opportunities),
           auto_execute: Enum.count(opportunities, &auto_executable?/1),
           auto_notify: Enum.count(opportunities, &auto_notifiable?/1),
           review_required: Enum.count(opportunities, &review_required?/1),
@@ -258,13 +258,13 @@ defmodule Prismatic.SEADF.Scanner do
         state
         | last_scan: DateTime.utc_now(),
           scan_count: state.scan_count + 1,
-          opportunities_found: state.opportunities_found + length(prioritized_opportunities)
+          opportunities_found: state.opportunities_found + Enum.count(prioritized_opportunities)
       }
 
       duration = System.monotonic_time(:millisecond) - start_time
 
       Logger.info(
-        "[SEADF.Scanner] Scan completed in #{duration}ms, found #{length(prioritized_opportunities)} opportunities"
+        "[SEADF.Scanner] Scan completed in #{duration}ms, found #{Enum.count(prioritized_opportunities)} opportunities"
       )
 
       {:ok, prioritized_opportunities, new_state}
@@ -719,8 +719,9 @@ defmodule Prismatic.SEADF.Scanner do
           case File.read(file) do
             {:ok, content} ->
               lines = String.split(content, "\n")
+              lines_count = Enum.count(lines)
 
-              if line_no > 1 and line_no <= length(lines) do
+              if line_no > 1 and line_no <= lines_count do
                 prev_line = Enum.at(lines, line_no - 2, "")
 
                 if String.contains?(prev_line, "@spec") do
@@ -821,7 +822,7 @@ defmodule Prismatic.SEADF.Scanner do
           output
           |> String.split("\n")
           |> Enum.reject(&(&1 == ""))
-          |> length()
+          |> Enum.count()
 
         case System.cmd("find", ["lib/", "-name", "*.ex", "-type", "f"], stderr_to_stdout: true) do
           {lib_output, 0} ->
@@ -829,7 +830,7 @@ defmodule Prismatic.SEADF.Scanner do
               lib_output
               |> String.split("\n")
               |> Enum.reject(&(&1 == ""))
-              |> length()
+              |> Enum.count()
 
             coverage_ratio = if lib_modules > 0, do: test_modules / lib_modules, else: 0.0
 
@@ -1165,7 +1166,7 @@ defmodule Prismatic.SEADF.Scanner do
             {file, signature}
           end)
           |> Enum.group_by(&elem(&1, 1))
-          |> Enum.filter(fn {_sig, files} -> length(files) > 1 end)
+          |> Enum.filter(fn {_sig, files} -> Enum.count(files) > 1 end)
           |> Enum.take(3)
           |> Enum.map(fn {signature, files} ->
             file_list = files |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
@@ -1192,20 +1193,23 @@ defmodule Prismatic.SEADF.Scanner do
   end
 
   # Helper function to extract function lines
-  defp get_function_lines(all_lines, start_index) when start_index < length(all_lines) do
-    # Simple function boundary detection (until next 'def' or 'defp' or 'end')
-    all_lines
-    |> Enum.drop(start_index)
-    |> Enum.take_while(fn line ->
-      trimmed = String.trim(line)
+  defp get_function_lines(all_lines, start_index) when is_list(all_lines) do
+    all_lines_count = Enum.count(all_lines)
+    if start_index >= all_lines_count do
+      []
+    else
+      # Simple function boundary detection (until next 'def' or 'defp' or 'end')
+      all_lines
+      |> Enum.drop(start_index)
+      |> Enum.take_while(fn line ->
+        trimmed = String.trim(line)
 
-      not (String.starts_with?(trimmed, "def ") or
-             String.starts_with?(trimmed, "defp ") or
-             String.starts_with?(trimmed, "end"))
-    end)
+        not (String.starts_with?(trimmed, "def ") or
+               String.starts_with?(trimmed, "defp ") or
+               String.starts_with?(trimmed, "end"))
+      end)
+    end
   end
-
-  defp get_function_lines(_all_lines, _start_index), do: []
 
   # Helper function to count complexity indicators
   defp count_complexity_indicators(function_lines) do
@@ -1227,7 +1231,7 @@ defmodule Prismatic.SEADF.Scanner do
   defp count_occurrences(string, substring) do
     string
     |> String.split(substring)
-    |> length()
+    |> Enum.count()
     |> Kernel.-(1)
     |> max(0)
   end
@@ -1370,7 +1374,7 @@ defmodule Prismatic.SEADF.Scanner do
     review_required = Enum.filter(opportunities, &review_required?/1)
 
     Logger.info(
-      "[SEADF.Scanner] Opportunities categorized: #{length(auto_execute)} auto-execute, #{length(auto_notify)} auto-notify, #{length(review_required)} review-required"
+      "[SEADF.Scanner] Opportunities categorized: #{Enum.count(auto_execute)} auto-execute, #{Enum.count(auto_notify)} auto-notify, #{Enum.count(review_required)} review-required"
     )
 
     # Send to pipeline for execution
@@ -1388,10 +1392,10 @@ defmodule Prismatic.SEADF.Scanner do
 
     # Generate scan report
     Reporter.generate_scan_report(%{
-      total_found: length(opportunities),
-      auto_execute: length(auto_execute),
-      auto_notify: length(auto_notify),
-      review_required: length(review_required),
+      total_found: Enum.count(opportunities),
+      auto_execute: Enum.count(auto_execute),
+      auto_notify: Enum.count(auto_notify),
+      review_required: Enum.count(review_required),
       scan_timestamp: DateTime.utc_now()
     })
   end

@@ -636,13 +636,13 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
         injectable_patterns
         |> Enum.map(&Map.get(&1, :confidence, 0))
         |> Enum.sum()
-        |> Kernel./(length(injectable_patterns))
+        |> Kernel./(Enum.count(injectable_patterns))
       end
 
     {:ok,
      %{
        patterns: injectable_patterns,
-       patterns_count: length(injectable_patterns),
+       patterns_count: Enum.count(injectable_patterns),
        injection_confidence: Float.round(injection_confidence, 3),
        expected_enhancement: calculate_expected_enhancement(injectable_patterns)
      }}
@@ -746,8 +746,8 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
     {:ok,
      %{
-       original_count: length(pattern_flows),
-       evolved_count: length(mutated),
+       original_count: Enum.count(pattern_flows),
+       evolved_count: Enum.count(mutated),
        fitness_improvement: Float.round(improvement * 100, 2),
        mutations_applied: count_mutations(mutated),
        crossovers_applied: count_crossovers(crossed),
@@ -841,12 +841,13 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
 
   defp genetic_selection(patterns) do
     sorted = Enum.sort_by(patterns, &Map.get(&1, :fitness, 0.5), :desc)
-    elite_count = max(1, div(length(sorted), 2))
+    elite_count = max(1, div(Enum.count(sorted), 2))
     Enum.take(sorted, elite_count)
   end
 
   @spec genetic_crossover([map()]) :: [map()]
-  defp genetic_crossover(patterns) when length(patterns) < 2, do: patterns
+  defp genetic_crossover([]), do: []
+  defp genetic_crossover([single]), do: [single]
 
   defp genetic_crossover(patterns) do
     patterns
@@ -894,7 +895,7 @@ defmodule Prismatic.Mycelium.EvolutionFusion do
     patterns
     |> Enum.map(&Map.get(&1, :fitness, 0.5))
     |> Enum.sum()
-    |> Kernel./(length(patterns))
+    |> Kernel./(Enum.count(patterns))
   end
 
   @spec count_mutations([map()]) :: non_neg_integer()

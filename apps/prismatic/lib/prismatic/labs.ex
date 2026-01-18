@@ -213,7 +213,7 @@ defmodule Prismatic.Labs do
 
           Logger.info("Blackboard peek successful",
             session_id: session_id,
-            frames_count: length(formatted_frames)
+            frames_count: Enum.count(formatted_frames)
           )
 
           {:ok, formatted_frames}
@@ -316,12 +316,12 @@ defmodule Prismatic.Labs do
       result = %{
         timeline: timeline_events,
         hash_verified: hash_verified,
-        total_events: length(timeline_events)
+        total_events: Enum.count(timeline_events)
       }
 
       Logger.info("Replay proof completed",
         session_id: session_id,
-        events_count: length(timeline_events),
+        events_count: Enum.count(timeline_events),
         hash_verified: hash_verified
       )
 
@@ -353,14 +353,14 @@ defmodule Prismatic.Labs do
           result = %{
             query: query,
             results: results,
-            total_hits: length(results),
+            total_hits: Enum.count(results),
             search_time_ms: search_time_ms,
             index_name: "prismatic_main"
           }
 
           Logger.info("Meilisearch query completed",
             query: query,
-            hits: length(results),
+            hits: Enum.count(results),
             search_time_ms: search_time_ms
           )
 
@@ -440,12 +440,12 @@ defmodule Prismatic.Labs do
 
       result = %{
         events: audit_events,
-        total_events: length(audit_events),
+        total_events: Enum.count(audit_events),
         time_range: time_range
       }
 
       Logger.info("Audit trail completed",
-        events_returned: length(audit_events),
+        events_returned: Enum.count(audit_events),
         limit: limit
       )
 
@@ -750,8 +750,8 @@ defmodule Prismatic.Labs do
 
   defp coherence_from_structure(text) do
     # Check for basic sentence structure
-    sentence_count = text |> String.split(~r/[.!?]/) |> length()
-    word_count = text |> String.split() |> length()
+    sentence_count = text |> String.split(~r/[.!?]/) |> Enum.count()
+    word_count = text |> String.split() |> Enum.count()
 
     cond do
       word_count == 0 -> 0.0
@@ -794,7 +794,7 @@ defmodule Prismatic.Labs do
 
   defp calculate_confidence(text, coherence_score) do
     # Confidence based on text quality and coherence
-    word_count = text |> String.split() |> length()
+    word_count = text |> String.split() |> Enum.count()
 
     base_confidence = coherence_score * 0.7
 
@@ -820,7 +820,7 @@ defmodule Prismatic.Labs do
   end
 
   defp generate_reason(text, coherence_score, confidence_score) do
-    word_count = text |> String.split() |> length()
+    word_count = text |> String.split() |> Enum.count()
 
     cond do
       coherence_score >= 0.8 ->
@@ -1063,13 +1063,14 @@ defmodule Prismatic.Labs do
   defp calculate_relevance(query, content) do
     query_words = query |> String.downcase() |> String.split()
     content_words = content |> String.downcase() |> String.split()
+    query_word_count = Enum.count(query_words)
 
     matches =
       Enum.count(query_words, fn word ->
         Enum.any?(content_words, &String.contains?(&1, word))
       end)
 
-    Float.round(matches / length(query_words), 2)
+    if query_word_count > 0, do: Float.round(matches / query_word_count, 2), else: 0.0
   end
 
   defp get_system_metrics do

@@ -770,6 +770,7 @@ defmodule Prismatic.Collective.SelfOrganization do
   defp calculate_optimal_role(agent, state) do
     coordinator_count = MapSet.size(Map.get(state.roles, :coordinator, MapSet.new()))
     total_agents = map_size(state.agents)
+    capabilities_count = Enum.count(agent.capabilities)
 
     cond do
       # Need coordinators (1 per 5 agents)
@@ -778,7 +779,7 @@ defmodule Prismatic.Collective.SelfOrganization do
         :coordinator
 
       # Specialist if has specialized capabilities
-      length(agent.capabilities) >= 3 and
+      capabilities_count >= 3 and
           Map.get(agent.preferences, :specialization) != nil ->
         :specialist
 
@@ -806,7 +807,7 @@ defmodule Prismatic.Collective.SelfOrganization do
       # Split into appropriately sized clusters
       agent_list
       |> Enum.chunk_every(config.max_cluster_size)
-      |> Enum.filter(fn chunk -> length(chunk) >= config.min_cluster_size end)
+      |> Enum.filter(fn chunk -> Enum.count(chunk) >= config.min_cluster_size end)
       |> Enum.map(fn chunk ->
         create_cluster(capability, chunk)
       end)

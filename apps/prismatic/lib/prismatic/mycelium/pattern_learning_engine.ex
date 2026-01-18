@@ -522,7 +522,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
         outcome.outcome in [:success, :partial_success]
       end)
 
-    success_count / length(outcomes)
+    success_count / Enum.count(outcomes)
   end
 
   @spec adjust_pattern_weight_for_success_rate(String.t(), atom(), float()) :: :ok

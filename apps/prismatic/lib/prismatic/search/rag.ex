@@ -122,7 +122,7 @@ defmodule Prismatic.Search.RAG do
       emit_telemetry(:retrieve_context, %{
         query: query,
         domains: domains,
-        results_count: length(context_items)
+        results_count: Enum.count(context_items)
       })
 
       {:ok, context_items}
@@ -187,7 +187,7 @@ defmodule Prismatic.Search.RAG do
 
         emit_telemetry(:find_similar_conversations, %{
           query: query,
-          results_count: length(conversations)
+          results_count: Enum.count(conversations)
         })
 
         {:ok, conversations}
@@ -240,7 +240,7 @@ defmodule Prismatic.Search.RAG do
 
         emit_telemetry(:find_execution_precedents, %{
           query: query,
-          results_count: length(precedents)
+          results_count: Enum.count(precedents)
         })
 
         {:ok, precedents}
@@ -288,9 +288,10 @@ defmodule Prismatic.Search.RAG do
           nil
       end
 
+    indexes_count = Enum.count(indexes)
     search_opts = [
       indexes: indexes,
-      limit_per_index: div(limit, length(indexes)),
+      limit_per_index: div(limit, indexes_count),
       filter: filter
     ]
 

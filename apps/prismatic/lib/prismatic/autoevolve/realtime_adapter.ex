@@ -417,9 +417,9 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
   @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
-      total_adaptations: length(state.adaptations),
+      total_adaptations: Enum.count(state.adaptations),
       active_optimizations: map_size(state.active_optimizations),
-      continuous_improvement_targets: length(state.continuous_improvement_targets),
+      continuous_improvement_targets: Enum.count(state.continuous_improvement_targets),
       rollback_points: map_size(state.rollback_points),
       health_baseline: state.health_baseline,
       current_health: capture_health_baseline(),
@@ -667,7 +667,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
           false
       end
     end)
-    |> length()
+    |> Enum.count()
   end
 
   defp get_module_dependencies(module) do
@@ -677,7 +677,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
         module.module_info(:compile)
         |> Keyword.get(:options, [])
         |> Enum.filter(&match?({:d, _}, &1))
-        |> length()
+        |> Enum.count()
       rescue
         _ -> 0
       end

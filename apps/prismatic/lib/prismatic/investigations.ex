@@ -843,7 +843,7 @@ defmodule Prismatic.Investigations do
             %{
               "type" => "search_suggestions",
               "source" => agent_id,
-              "data" => "#{length(suggestions)} search queries generated"
+              "data" => "#{Enum.count(suggestions)} search queries generated"
             }
             | evidence
           ]
@@ -926,7 +926,7 @@ defmodule Prismatic.Investigations do
             Map.get(a, "score") || Map.get(a, :score) || 0.2
           end)
 
-        avg_score = Enum.sum(scores) / length(scores)
+        avg_score = Enum.sum(scores) / Enum.count(scores)
 
         # Collect all factors
         factors =

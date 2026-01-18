@@ -590,7 +590,7 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
       |> Map.values()
       |> List.flatten()
 
-    if length(all_events) < 2 do
+    if Enum.count(all_events) < 2 do
       {[], buffer}
     else
       # Group by correlation_id if present
@@ -657,8 +657,9 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
   defp calculate_correlation_score(events) do
     # Score based on event count, source diversity, and temporal proximity
-    event_count_score = min(length(events) / 10.0, 0.4)
-    source_diversity = events |> Enum.map(& &1.source_type) |> Enum.uniq() |> length()
+    event_count = Enum.count(events)
+    event_count_score = min(event_count / 10.0, 0.4)
+    source_diversity = events |> Enum.map(& &1.source_type) |> Enum.uniq() |> Enum.count()
     diversity_score = min(source_diversity / 5.0, 0.3)
     # Assume good temporal correlation
     temporal_score = 0.3
@@ -677,12 +678,15 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
   defp detect_patterns_in_events(events) do
     # Simple pattern detection based on event types
     type_sequence = Enum.map(events, & &1.source_type)
+    type_sequence_count = Enum.count(type_sequence)
+    unique_types = Enum.uniq(type_sequence)
+    unique_types_count = Enum.count(unique_types)
 
     patterns = []
 
     # Detect repeated types
     patterns =
-      if length(type_sequence) != length(Enum.uniq(type_sequence)) do
+      if type_sequence_count != unique_types_count do
         [%{type: :repetition, evidence: "Repeated source types detected"}] ++ patterns
       else
         patterns
@@ -690,7 +694,7 @@ defmodule Prismatic.Intelligence.Fusion.Engine do
 
     # Detect multi-source patterns
     patterns =
-      if length(Enum.uniq(type_sequence)) >= 3 do
+      if unique_types_count >= 3 do
         [%{type: :multi_source, evidence: "Events from 3+ source types"}] ++ patterns
       else
         patterns

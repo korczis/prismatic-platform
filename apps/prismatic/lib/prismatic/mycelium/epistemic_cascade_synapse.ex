@@ -705,17 +705,19 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
       |> Enum.filter(fn {_pattern, insights} ->
         # Resonance requires 2+ insights from different domains
         domains = Enum.map(insights, & &1.domain) |> Enum.uniq()
-        length(domains) >= 2
+        Enum.count(domains) >= 2
       end)
       |> Enum.map(fn {pattern, insights} ->
         domains = Enum.map(insights, & &1.domain) |> Enum.uniq()
-        avg_confidence = Enum.reduce(insights, 0, &(&1.confidence + &2)) / length(insights)
+        insights_count = Enum.count(insights)
+        domains_count = Enum.count(domains)
+        avg_confidence = Enum.reduce(insights, 0, &(&1.confidence + &2)) / insights_count
 
         %{
           pattern: pattern,
           domains: domains,
-          insight_count: length(insights),
-          resonance_strength: avg_confidence * length(domains) / length(@domains),
+          insight_count: insights_count,
+          resonance_strength: avg_confidence * domains_count / Enum.count(@domains),
           synthesis_potential: calculate_synthesis_potential(insights),
           detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
@@ -786,10 +788,11 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
 
   defp calculate_synthesis_potential(insights) do
     # Higher potential when diverse high-confidence insights converge
-    domain_diversity = insights |> Enum.map(& &1.domain) |> Enum.uniq() |> length()
-    avg_confidence = Enum.reduce(insights, 0, &(&1.confidence + &2)) / length(insights)
+    domain_diversity = insights |> Enum.map(& &1.domain) |> Enum.uniq() |> Enum.count()
+    insights_count = Enum.count(insights)
+    avg_confidence = Enum.reduce(insights, 0, &(&1.confidence + &2)) / insights_count
 
-    domain_diversity * avg_confidence / length(@domains)
+    domain_diversity * avg_confidence / Enum.count(@domains)
   end
 
   defp amplify_resonating_insights(state, resonance_patterns) do
@@ -847,7 +850,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
     if target_domains == [] do
       0.0
     else
-      success_rate = length(successful_propagations) / length(target_domains)
+      success_rate = Enum.count(successful_propagations) / Enum.count(target_domains)
       # Cascade synapse achieves 90%+ retention through parallel propagation
       min(1.0, success_rate * 0.95 + 0.05)
     end

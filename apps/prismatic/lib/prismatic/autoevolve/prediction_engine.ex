@@ -282,9 +282,9 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
   @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
-      signal_count: length(state.signals),
+      signal_count: Enum.count(state.signals),
       pattern_count: map_size(state.patterns),
-      prediction_count: length(state.predictions),
+      prediction_count: Enum.count(state.predictions),
       last_analysis: state.last_analysis,
       config: state.config,
       trend_summary: summarize_trends(state.trend_data),
@@ -477,7 +477,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
     values = Enum.map(signals, & &1.value)
 
     # Calculate statistics
-    count = length(values)
+    count = Enum.count(values)
     mean = if count > 0, do: Enum.sum(values) / count, else: 0
     variance = calculate_variance(values, mean)
     std_dev = :math.sqrt(variance)
@@ -507,20 +507,24 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
     }
   end
 
-  defp calculate_variance(values, mean) when length(values) > 1 do
-    sum_squared_diff =
-      Enum.reduce(values, 0, fn v, acc ->
-        acc + (v - mean) * (v - mean)
-      end)
+  defp calculate_variance(values, mean) do
+    count = Enum.count(values)
 
-    sum_squared_diff / (length(values) - 1)
+    if count > 1 do
+      sum_squared_diff =
+        Enum.reduce(values, 0, fn v, acc ->
+          acc + (v - mean) * (v - mean)
+        end)
+
+      sum_squared_diff / (count - 1)
+    else
+      0.0
+    end
   end
 
-  defp calculate_variance(_, _), do: 0.0
-
-  defp detect_trend_direction(values) when length(values) >= 3 do
+  defp detect_trend_direction([_, _, _ | _] = values) do
     # Simple linear regression slope
-    n = length(values)
+    n = Enum.count(values)
     indexed = Enum.with_index(values)
 
     sum_x = n * (n - 1) / 2
@@ -570,7 +574,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
 
   defp detect_anomalies(_, _, _), do: []
 
-  defp calculate_rate_of_change(signals) when length(signals) >= 2 do
+  defp calculate_rate_of_change([_, _ | _] = signals) do
     sorted = Enum.sort_by(signals, & &1.timestamp, DateTime)
 
     first = List.first(sorted)
@@ -605,9 +609,9 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
     end
   end
 
-  defp calculate_correlation(v1, v2) when length(v1) >= 3 and length(v2) >= 3 do
+  defp calculate_correlation([_, _, _ | _] = v1, [_, _, _ | _] = v2) do
     # Align lengths
-    min_len = min(length(v1), length(v2))
+    min_len = min(Enum.count(v1), Enum.count(v2))
     v1 = Enum.take(v1, min_len)
     v2 = Enum.take(v2, min_len)
 
@@ -690,12 +694,12 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
       ema: ema,
       projection: projection,
       current: current_value,
-      samples: length(values)
+      samples: Enum.count(values)
     }
   end
 
   defp calculate_projection_confidence(signals) do
-    count = length(signals)
+    count = Enum.count(signals)
 
     cond do
       count >= 30 -> 0.95
@@ -865,7 +869,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
         score =
           0.5 +
             0.3 * (1 - perf_pattern.mean / 100) +
-            0.2 * min(1.0, length(perf_pattern.anomalies) / 5)
+            0.2 * min(1.0, Enum.count(perf_pattern.anomalies) / 5)
 
         if score >= config.evolution_trigger_threshold * 0.7 do
           prediction = %{
@@ -896,7 +900,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
     warning_pattern = Map.get(patterns, :warning)
 
     cond do
-      length(warning_signals) < 5 ->
+      Enum.count(warning_signals) < 5 ->
         :no_prediction
 
       warning_pattern != nil and warning_pattern.rate_of_change < -1.0 ->
@@ -1143,8 +1147,8 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
   defp get_engine_health(state) do
     cond do
       state.last_analysis == nil -> :initializing
-      length(state.predictions) > 5 -> :active
-      length(state.signals) < 10 -> :collecting
+      Enum.count(state.predictions) > 5 -> :active
+      Enum.count(state.signals) < 10 -> :collecting
       true -> :stable
     end
   end

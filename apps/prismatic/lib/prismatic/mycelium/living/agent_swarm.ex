@@ -272,7 +272,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
         new_stats = %{
           state.stats
           | emergent_behaviors_detected:
-              state.stats.emergent_behaviors_detected + length(behaviors)
+              state.stats.emergent_behaviors_detected + Enum.count(behaviors)
         }
 
         {:reply, {:ok, behaviors}, %{state | stats: new_stats}}
@@ -319,7 +319,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
           status: swarm.status,
           task_count: swarm.task_count,
           created_at: swarm.created_at,
-          learning_experiences: length(swarm.learning_state.experiences)
+          learning_experiences: Enum.count(swarm.learning_state.experiences)
         }
 
         {:reply, {:ok, status}, state}
@@ -337,8 +337,8 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
     stats =
       Map.merge(state.stats, %{
         active_swarms: map_size(state.swarms),
-        collective_experiences: length(state.collective_learning.experiences),
-        collective_patterns: length(state.collective_learning.patterns),
+        collective_experiences: Enum.count(state.collective_learning.experiences),
+        collective_patterns: Enum.count(state.collective_learning.patterns),
         uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
       })
 
@@ -407,7 +407,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
       config.agents
       |> Task.async_stream(
         fn agent -> execute_agent_task(agent, task, config) end,
-        max_concurrency: length(config.agents),
+        max_concurrency: Enum.count(config.agents),
         timeout: config.timeout
       )
       |> Enum.map(fn
@@ -507,12 +507,15 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
     else
       # Calculate aggregate confidence
       confidences = Enum.map(results, fn r -> Map.get(r, :confidence, 0.5) end)
-      avg_confidence = Enum.sum(confidences) / length(confidences)
+      confidences_count = Enum.count(confidences)
+      avg_confidence = Enum.sum(confidences) / confidences_count
 
       # Check for failures
       failures = Enum.filter(results, fn r -> Map.get(r, :result) == :error end)
+      results_count = Enum.count(results)
+      failures_count = Enum.count(failures)
 
-      if length(failures) > length(results) / 2 do
+      if failures_count > results_count / 2 do
         {:error, :majority_failed}
       else
         {:ok,
@@ -521,7 +524,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
            consensus: avg_confidence >= config.consensus_threshold,
            individual_results: results,
            confidence: avg_confidence,
-           success_rate: (length(results) - length(failures)) / length(results)
+           success_rate: (results_count - failures_count) / results_count
          }}
       end
     end
@@ -558,7 +561,8 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
       # Influence based on confidence alignment
       own_confidence = result.initial_assessment.confidence
       other_confidences = Enum.map(others, fn r -> r.initial_assessment.confidence end)
-      avg_other = Enum.sum(other_confidences) / length(other_confidences)
+      other_confidences_count = Enum.count(other_confidences)
+      avg_other = Enum.sum(other_confidences) / other_confidences_count
 
       abs(own_confidence - avg_other)
     end
@@ -590,7 +594,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
 
     # Detect swarm coordination
     behaviors =
-      if length(swarm.agents) > 3 and swarm.mode == :emergent do
+      if Enum.count(swarm.agents) > 3 and swarm.mode == :emergent do
         [
           %{
             type: :swarm_coordination,
@@ -605,7 +609,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
 
     # Detect distributed learning
     behaviors =
-      if length(swarm.learning_state.experiences) > 10 do
+      if Enum.count(swarm.learning_state.experiences) > 10 do
         [
           %{
             type: :distributed_learning,
@@ -621,7 +625,7 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
     # Check collective patterns
     behaviors =
       if state.config.emergence_detection_enabled and
-           length(state.collective_learning.patterns) > 3 do
+           Enum.count(state.collective_learning.patterns) > 3 do
         [
           %{
             type: :pattern_emergence,
@@ -642,7 +646,8 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
       {:no_consensus, :no_results}
     else
       confidences = Enum.map(results, fn r -> Map.get(r, :confidence, 0.5) end)
-      avg_confidence = Enum.sum(confidences) / length(confidences)
+      confidences_count = Enum.count(confidences)
+      avg_confidence = Enum.sum(confidences) / confidences_count
 
       # Check if results agree
       agreement = calculate_agreement(results)
@@ -656,12 +661,14 @@ defmodule Prismatic.Mycelium.Living.AgentSwarm do
   end
 
   defp calculate_agreement(results) do
-    if length(results) < 2 do
+    results_count = Enum.count(results)
+
+    if results_count < 2 do
       1.0
     else
       # Calculate agreement based on result consistency
       success_count = Enum.count(results, fn r -> Map.get(r, :result) == :success end)
-      success_count / length(results)
+      success_count / results_count
     end
   end
 

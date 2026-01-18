@@ -523,7 +523,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     """
           # Ordering: result is sorted
           result = #{module_ref}#{func.name}(#{args})
-          if is_list(result) and length(result) > 1 do
+          if is_list(result) and Enum.count(result) > 1 do
             assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
           end
     """

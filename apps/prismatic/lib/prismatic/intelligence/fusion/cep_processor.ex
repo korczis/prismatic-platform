@@ -543,7 +543,7 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
             Map.put(acc, idx, event)
           end)
 
-        if map_size(new_matched) >= length(pattern.events) do
+        if map_size(new_matched) >= Enum.count(pattern.events) do
           # All conditions matched!
           match = %{
             pattern_id: pattern.id,
@@ -731,11 +731,13 @@ defmodule Prismatic.Intelligence.Fusion.CEPProcessor do
     source_matches and condition_matches
   end
 
-  defp calculate_aggregation(:count, values), do: length(values)
+  defp calculate_aggregation(:count, values), do: Enum.count(values)
   defp calculate_aggregation(:sum, values), do: Enum.sum(values)
 
-  defp calculate_aggregation(:avg, values) when values != [],
-    do: Enum.sum(values) / length(values)
+  defp calculate_aggregation(:avg, values) when values != [] do
+    count = Enum.count(values)
+    if count > 0, do: Enum.sum(values) / count, else: 0
+  end
 
   defp calculate_aggregation(:avg, []), do: 0
   defp calculate_aggregation(:min, values) when values != [], do: Enum.min(values)

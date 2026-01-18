@@ -175,7 +175,7 @@ defmodule Prismatic.QueryPagination do
 
       # Determine if there are more results
       {page_data, has_more} =
-        if length(results) > page_size do
+        if Enum.count(results) > page_size do
           {Enum.take(results, page_size), true}
         else
           {results, false}
@@ -274,7 +274,7 @@ defmodule Prismatic.QueryPagination do
       results = Repo.all(paginated_query)
 
       {page_data, has_more} =
-        if length(results) > page_size do
+        if Enum.count(results) > page_size do
           {Enum.take(results, page_size), true}
         else
           {results, false}

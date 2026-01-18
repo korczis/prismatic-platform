@@ -85,8 +85,8 @@ defmodule Prismatic.LLM.SocietyBridge do
         :delegation_analysis,
         0,
         %{
-          actionable_items: length(actionable_items),
-          delegated_tasks: length(task_ids),
+          actionable_items: Enum.count(actionable_items),
+          delegated_tasks: Enum.count(task_ids),
           societies_involved: get_involved_societies(delegation_plan)
         }
       ])
@@ -94,8 +94,8 @@ defmodule Prismatic.LLM.SocietyBridge do
       # Emit telemetry
       :telemetry.execute(
         [:prismatic, :llm, :society, :delegation],
-        %{tasks_created: length(task_ids)},
-        %{actionable_items: length(actionable_items)}
+        %{tasks_created: Enum.count(task_ids)},
+        %{actionable_items: Enum.count(actionable_items)}
       )
 
       {:ok, task_ids}
@@ -198,7 +198,7 @@ defmodule Prismatic.LLM.SocietyBridge do
      %{
        query_analysis: query_analysis,
        recommendations: recommendations,
-       total_societies: length(available_societies),
+       total_societies: Enum.count(available_societies),
        analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
@@ -378,7 +378,7 @@ defmodule Prismatic.LLM.SocietyBridge do
     # Split on sentence boundaries
     sentences = String.split(text, ~r/[.!?]+\s*/)
 
-    if length(sentences) > 1 do
+    if Enum.count(sentences) > 1 do
       {complete, remaining} = Enum.split(sentences, -1)
       {complete, List.first(remaining) || ""}
     else
@@ -446,7 +446,7 @@ defmodule Prismatic.LLM.SocietyBridge do
     %{
       query: query,
       detected_patterns: detected_patterns,
-      word_count: length(String.split(query)),
+      word_count: Enum.count(String.split(query)),
       complexity: estimate_query_complexity(query),
       urgency: estimate_query_urgency(query)
     }
@@ -488,8 +488,9 @@ defmodule Prismatic.LLM.SocietyBridge do
       end
 
     base_score =
-      if pattern_matches != [] do
-        Enum.sum(pattern_matches) / length(pattern_matches)
+      if Enum.any?(pattern_matches) do
+        pattern_count = Enum.count(pattern_matches)
+        Enum.sum(pattern_matches) / pattern_count
       else
         0.0
       end
@@ -637,7 +638,7 @@ defmodule Prismatic.LLM.SocietyBridge do
     complexity_factors = [
       String.length(query) > 100,
       String.contains?(query, ["and", "or", "but", "however"]),
-      length(String.split(query)) > 20,
+      Enum.count(String.split(query)) > 20,
       # Contains numbers
       Regex.match?(~r/\d+/, query),
       String.contains?(query, ["requirements", "specifications", "architecture"])

@@ -889,7 +889,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
       |> Enum.map(& &1.confidence)
       |> Enum.sum()
 
-    count = length(verdicts)
+    count = Enum.count(verdicts)
     average_confidence = if count > 0, do: total_weight / count, else: 0.0
     normalized_score = if total_weight > 0, do: total_weighted_score / total_weight, else: 0.0
 
@@ -1004,8 +1004,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
   # Undecidable analysis
   defp assess_evidence_sufficiency(%{evidence: nil}), do: false
-  defp assess_evidence_sufficiency(%{evidence: evidence}) when length(evidence) < 2, do: false
-  defp assess_evidence_sufficiency(_), do: true
+
+  defp assess_evidence_sufficiency(%{evidence: evidence}) do
+    Enum.count(evidence) >= 2
+  end
 
   defp assess_reasoning_completeness(%{reasoning: nil}), do: false
 
@@ -1014,8 +1016,10 @@ defmodule Prismatic.Epistemic.VerdictSchema do
   end
 
   defp assess_source_diversity(%{sources: nil}), do: false
-  defp assess_source_diversity(%{sources: sources}) when length(sources) < 2, do: false
-  defp assess_source_diversity(_), do: true
+
+  defp assess_source_diversity(%{sources: sources}) do
+    Enum.count(sources) >= 2
+  end
 
   defp recommend_undecidable_action(true, current) when current != :undecidable,
     do: "change_to_undecidable"
@@ -1034,7 +1038,7 @@ defmodule Prismatic.Epistemic.VerdictSchema do
 
   defp check_conflicting_evidence(%{evidence: evidence}) do
     # Check if evidence contains contradictory claims
-    length(evidence) > 1 and check_evidence_contradiction(%{evidence: evidence})
+    Enum.count(evidence) > 1 and check_evidence_contradiction(%{evidence: evidence})
   end
 
   defp check_novel_situation(%{context: context}) do

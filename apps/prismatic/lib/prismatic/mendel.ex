@@ -833,7 +833,7 @@ defmodule Prismatic.Mendel do
 
   defp crossover_patterns(patterns) do
     # Create new patterns by combining existing ones
-    if length(patterns) < 2 do
+    if Enum.count(patterns) < 2 do
       []
     else
       patterns

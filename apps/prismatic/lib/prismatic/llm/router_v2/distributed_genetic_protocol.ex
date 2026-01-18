@@ -629,7 +629,7 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticProtocol do
 
   def calculate_network_fitness(reports) do
     fitnesses = Enum.map(reports, & &1.fitness)
-    Enum.sum(fitnesses) / length(fitnesses)
+    Enum.sum(fitnesses) / Enum.count(fitnesses)
   end
 
   # ============================================================================

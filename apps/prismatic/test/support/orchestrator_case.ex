@@ -224,8 +224,9 @@ defmodule Prismatic.Test.OrchestratorCase do
   end
 
   defp percentile(sorted_list, p) do
-    index = round(length(sorted_list) * p) - 1
-    index = max(0, min(index, length(sorted_list) - 1))
+    sorted_list_count = Enum.count(sorted_list)
+    index = round(sorted_list_count * p) - 1
+    index = max(0, min(index, sorted_list_count - 1))
     Enum.at(sorted_list, index)
   end
 
@@ -317,7 +318,7 @@ defmodule Prismatic.Test.OrchestratorCase do
   ## Examples
 
       verify_replay_timeline(run_id, fn timeline ->
-        assert length(timeline) >= 3
+        assert Enum.count(timeline) >= 3
         assert Enum.any?(timeline, &(&1.event_type == :step_finished))
       end)
   """

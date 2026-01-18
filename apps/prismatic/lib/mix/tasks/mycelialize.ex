@@ -263,7 +263,7 @@ defmodule Mix.Tasks.Mycelialize do
       |> Enum.map(&safe_domain_atom/1)
       |> Enum.reject(&is_nil/1)
 
-    if length(domains) < 2 do
+    if Enum.count(domains) < 2 do
       Mix.shell().error("At least 2 domains required for connection")
       Mix.shell().info("Usage: mix mycelialize connect domain1 domain2 [--bidirectional]")
       exit({:shutdown, 1})
@@ -696,7 +696,7 @@ defmodule Mix.Tasks.Mycelialize do
     UI.section_header("HEALING COMPLETE")
 
     UI.panel("Healing Summary", [
-      {"Issues Detected", length(issues)},
+      {"Issues Detected", Enum.count(issues)},
       {"Issues Healed", healed}
     ])
 
@@ -794,7 +794,7 @@ defmodule Mix.Tasks.Mycelialize do
 
       if recommendations != [] do
         UI.newline()
-        UI.info("Recommendations", "#{length(recommendations)} items")
+        UI.info("Recommendations", "#{Enum.count(recommendations)} items")
 
         Enum.each(recommendations, fn rec ->
           IO.puts("  - #{rec}")

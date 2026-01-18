@@ -693,12 +693,13 @@ defmodule Prismatic.Collective.SwarmCoordinator do
 
     # Onlooker bee phase (probability-based selection)
     total_fitness = Enum.sum(Enum.map(sources_after_employed, & &1.fitness))
+    sources_count = Enum.count(sources_after_employed)
 
     probabilities =
       Enum.map(sources_after_employed, fn bee ->
         if total_fitness > 0,
           do: bee.fitness / total_fitness,
-          else: 1.0 / length(sources_after_employed)
+          else: 1.0 / sources_count
       end)
 
     sources_after_onlooker =

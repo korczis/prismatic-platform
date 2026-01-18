@@ -39,7 +39,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Inferencer do
 
   @spec forward_chain(term(), term()) :: term()
   def forward_chain(state, iteration) do
-    initial_fact_count = length(state.facts)
+    initial_fact_count = Enum.count(state.facts)
 
     # Try to apply each rule
     new_facts =
@@ -52,7 +52,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Inferencer do
     all_facts = (state.facts ++ new_facts) |> Enum.uniq()
 
     # If no new facts were added, we're done
-    if length(all_facts) == initial_fact_count do
+    if Enum.count(all_facts) == initial_fact_count do
       state
     else
       # Continue with new facts

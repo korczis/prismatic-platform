@@ -159,7 +159,7 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
         domain_distribution: get_domain_distribution(),
         processing_latency_ms: get_pattern_processing_latency(),
         external_source_active: get_external_source_status(),
-        broadway_info: Broadway.producer_names(broadway_name) |> length()
+        broadway_info: Broadway.producer_names(broadway_name) |> Enum.count()
       }
     rescue
       _ -> %{error: "Pipeline not running"}

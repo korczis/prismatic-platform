@@ -663,7 +663,7 @@ defmodule Prismatic.Formal.Lean4Adapter do
       end)
 
     unique_emails = Enum.uniq(emails)
-    email_unique = length(emails) == length(unique_emails)
+    email_unique = Enum.count(emails) == Enum.count(unique_emails)
 
     if email_unique do
       {:ok,

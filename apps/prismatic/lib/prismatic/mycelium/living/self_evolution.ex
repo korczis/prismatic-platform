@@ -221,7 +221,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
     status = %{
       generation: state.generation,
       evolution_mode: state.evolution_mode,
-      capabilities_count: length(state.capabilities),
+      capabilities_count: Enum.count(state.capabilities),
       current_fitness: get_latest_fitness(state),
       stats: state.stats,
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
@@ -244,10 +244,10 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
   @impl true
   def handle_call(:get_knowledge, _from, state) do
     summary = %{
-      experiences_count: length(state.knowledge_base.experiences),
-      patterns_count: length(state.knowledge_base.patterns),
-      insights_count: length(state.knowledge_base.insights),
-      adaptations_count: length(state.knowledge_base.adaptations),
+      experiences_count: Enum.count(state.knowledge_base.experiences),
+      patterns_count: Enum.count(state.knowledge_base.patterns),
+      insights_count: Enum.count(state.knowledge_base.insights),
+      adaptations_count: Enum.count(state.knowledge_base.adaptations),
       knowledge_age_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
     }
 
@@ -303,7 +303,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
 
     # Trigger pattern learning if enough experiences
     new_knowledge =
-      if rem(length(new_experiences), 50) == 0 do
+      if rem(Enum.count(new_experiences), 50) == 0 do
         learn_patterns_from_experiences(new_knowledge)
       else
         new_knowledge
@@ -359,7 +359,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
           | evolutions_run: state.stats.evolutions_run + 1,
             improvements_applied: state.stats.improvements_applied + improvements_applied,
             capabilities_discovered:
-              state.stats.capabilities_discovered + length(new_capabilities)
+              state.stats.capabilities_discovered + Enum.count(new_capabilities)
         }
     }
 
@@ -401,7 +401,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
       external_introspection: introspection_result,
       local_analysis: %{
         generation: state.generation,
-        capabilities_count: length(state.capabilities),
+        capabilities_count: Enum.count(state.capabilities),
         knowledge_size: calculate_knowledge_size(state.knowledge_base),
         fitness_trend: analyze_fitness_trend(state.fitness_history),
         evolution_health: assess_evolution_health(state)
@@ -434,8 +434,10 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
     if Enum.empty?(state.capabilities) do
       0.5
     else
+      capabilities_count = Enum.count(state.capabilities)
+
       avg_fitness =
-        Enum.sum(Enum.map(state.capabilities, & &1.fitness)) / length(state.capabilities)
+        Enum.sum(Enum.map(state.capabilities, & &1.fitness)) / capabilities_count
 
       avg_fitness
     end
@@ -451,7 +453,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
     # Based on experience learning
     if state.stats.experiences_recorded > 0 do
       patterns_per_experience =
-        length(state.knowledge_base.patterns) / state.stats.experiences_recorded
+        Enum.count(state.knowledge_base.patterns) / state.stats.experiences_recorded
 
       min(1.0, patterns_per_experience * 10)
     else
@@ -461,8 +463,8 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
 
   defp calculate_intelligence_fitness(state) do
     # Based on knowledge synthesis
-    insights = length(state.knowledge_base.insights)
-    patterns = length(state.knowledge_base.patterns)
+    insights = Enum.count(state.knowledge_base.insights)
+    patterns = Enum.count(state.knowledge_base.patterns)
     min(1.0, (insights + patterns) / 50)
   end
 
@@ -620,7 +622,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
     insight = %{
       type: :evolution_cycle,
       introspection_summary: summarize_introspection(introspection),
-      improvements_count: length(improvements),
+      improvements_count: Enum.count(improvements),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
@@ -687,20 +689,20 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
   end
 
   defp calculate_knowledge_size(knowledge) do
-    length(knowledge.experiences) +
-      length(knowledge.patterns) +
-      length(knowledge.insights) +
-      length(knowledge.adaptations)
+    Enum.count(knowledge.experiences) +
+      Enum.count(knowledge.patterns) +
+      Enum.count(knowledge.insights) +
+      Enum.count(knowledge.adaptations)
   end
 
   defp analyze_fitness_trend(history) do
-    if length(history) >= 3 do
+    if Enum.count(history) >= 3 do
       [recent1, recent2, recent3 | _] = history
 
       recent_avg =
         (average_fitness(recent1) + average_fitness(recent2) + average_fitness(recent3)) / 3
 
-      if length(history) >= 6 do
+      if Enum.count(history) >= 6 do
         older = Enum.slice(history, 3, 3)
         older_avg = Enum.sum(Enum.map(older, &average_fitness/1)) / 3
 
@@ -723,7 +725,8 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
     if Enum.empty?(values) do
       0.5
     else
-      Enum.sum(values) / length(values)
+      values_count = Enum.count(values)
+      Enum.sum(values) / values_count
     end
   end
 
@@ -777,7 +780,7 @@ defmodule Prismatic.Mycelium.Living.SelfEvolution do
       |> Enum.group_by(& &1.type)
       |> Enum.map(fn {type, experiences} ->
         success_count = Enum.count(experiences, & &1.success)
-        total = length(experiences)
+        total = Enum.count(experiences)
 
         %{
           type: type,

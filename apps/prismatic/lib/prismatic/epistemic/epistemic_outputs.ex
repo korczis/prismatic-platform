@@ -97,12 +97,14 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     confidence = confidence_assessment(hypotheses)
 
     # Generate executive summary
+    hypothesis_count = Enum.count(hypotheses)
+
     executive =
       generate_executive_summary(
         risk_map,
         consistency,
         confidence,
-        length(hypotheses)
+        hypothesis_count
       )
 
     report = %Report{
@@ -120,7 +122,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       observer_perspectives: observer_perspectives,
       confidence_assessment: confidence,
       metadata: %{
-        hypothesis_count: length(hypotheses),
+        hypothesis_count: hypothesis_count,
         generated_by: "Prismatic.Epistemic.EpistemicOutputs",
         version: "1.0.0"
       },
@@ -155,7 +157,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       |> Enum.map(fn {level, items} ->
         {level,
          %{
-           count: length(items),
+           count: Enum.count(items),
            hypotheses:
              Enum.map(items, fn {h, a} ->
                %{
@@ -170,11 +172,11 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       |> Map.new()
 
     # Calculate aggregate metrics
-    total = length(hypotheses)
+    total = Enum.count(hypotheses)
 
     high_risk =
-      length(Map.get(by_level, :high, %{hypotheses: []}).hypotheses) +
-        length(Map.get(by_level, :critical, %{hypotheses: []}).hypotheses)
+      Enum.count(Map.get(by_level, :high, %{hypotheses: []}).hypotheses) +
+        Enum.count(Map.get(by_level, :critical, %{hypotheses: []}).hypotheses)
 
     %{
       total_hypotheses: total,
@@ -193,7 +195,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
       [_ | _] ->
         scores = Enum.map(analyses, fn {_, a} -> a.risk_score end)
-        avg = Enum.sum(scores) / length(scores)
+        count = Enum.count(scores)
+        avg = Enum.sum(scores) / count
 
         cond do
           avg >= 0.6 -> :high
@@ -262,8 +265,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     # Check if supporting and contradicting evidence ratios are reasonable
     ratios =
       Enum.map(hypotheses, fn h ->
-        supporting = length(h.supporting_evidence || [])
-        contradicting = length(h.contradicting_evidence || [])
+        supporting = Enum.count(h.supporting_evidence || [])
+        contradicting = Enum.count(h.contradicting_evidence || [])
         total = supporting + contradicting
 
         if total > 0 do
@@ -276,17 +279,18 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         end
       end)
 
-    score = if ratios != [], do: Enum.sum(ratios) / length(ratios), else: 0.5
+    ratio_count = Enum.count(ratios)
+    score = if ratio_count > 0, do: Enum.sum(ratios) / ratio_count, else: 0.5
 
     %{
       score: Float.round(score, 3),
       assessment: score_to_assessment(score),
-      details: "Evidence ratio analysis across #{length(hypotheses)} hypotheses"
+      details: "Evidence ratio analysis across #{Enum.count(hypotheses)} hypotheses"
     }
   end
 
   defp calculate_cross_hypothesis_consistency(hypotheses) do
-    if length(hypotheses) < 2 do
+    if Enum.count(hypotheses) < 2 do
       %{score: 1.0, assessment: :not_applicable, details: "Need 2+ hypotheses for cross-analysis"}
     else
       # Check if related hypotheses have consistent confidence levels
@@ -308,7 +312,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   end
 
   defp calculate_temporal_consistency(hypotheses) do
-    if length(hypotheses) < 2 do
+    if Enum.count(hypotheses) < 2 do
       %{
         score: 1.0,
         assessment: :not_applicable,
@@ -322,7 +326,9 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         |> Enum.filter(&(&1.confidence_history != nil))
         |> Enum.flat_map(& &1.confidence_history)
 
-      if length(histories) < 3 do
+      history_count = Enum.count(histories)
+
+      if history_count < 3 do
         %{
           score: 0.8,
           assessment: :limited_data,
@@ -336,7 +342,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         %{
           score: Float.round(stability, 3),
           assessment: score_to_assessment(stability),
-          data_points: length(histories),
+          data_points: history_count,
           details: "Confidence stability over time"
         }
       end
@@ -399,7 +405,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
   @spec detect_phase_shifts([Hypothesis.t()]) :: [map()]
   def detect_phase_shifts(hypotheses) when is_list(hypotheses) do
     hypotheses
-    |> Enum.filter(&(&1.confidence_history != nil && length(&1.confidence_history) > 1))
+    |> Enum.filter(&(&1.confidence_history != nil && Enum.count(&1.confidence_history) > 1))
     |> Enum.flat_map(&detect_shifts_in_history/1)
     |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
   end
@@ -480,18 +486,20 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     groups =
       hypotheses
       |> Enum.group_by(&String.downcase(String.slice(&1.claim, 0, 50)))
-      |> Enum.filter(fn {_, group} -> length(group) > 1 end)
+      |> Enum.filter(fn {_, group} -> Enum.count(group) > 1 end)
 
     suggestions =
       if groups != [] do
         unify_suggestions =
           Enum.map(groups, fn {_, group} ->
+            group_count = Enum.count(group)
+
             %{
               action: :unify,
               hypothesis_ids: Enum.map(group, & &1.id),
               claim_pattern: truncate(List.first(group).claim, 60),
-              count: length(group),
-              reason: "#{length(group)} similar hypotheses from different perspectives",
+              count: group_count,
+              reason: "#{group_count} similar hypotheses from different perspectives",
               recommendation:
                 "Consider consolidating into single hypothesis with multi-observer analysis"
             }
@@ -542,15 +550,17 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       observer_hypotheses = Enum.filter(hypotheses, &(&1.observer_model == observer))
 
       if observer_hypotheses != [] do
+        hypothesis_count = Enum.count(observer_hypotheses)
+
         avg_confidence =
           observer_hypotheses
           |> Enum.map(& &1.current_confidence)
           |> Enum.sum()
-          |> Kernel./(length(observer_hypotheses))
+          |> Kernel./(hypothesis_count)
 
         %{
           observer: observer,
-          hypothesis_count: length(observer_hypotheses),
+          hypothesis_count: hypothesis_count,
           average_confidence: Float.round(avg_confidence, 3),
           high_confidence_count: Enum.count(observer_hypotheses, &(&1.current_confidence >= 0.7)),
           low_confidence_count: Enum.count(observer_hypotheses, &(&1.current_confidence < 0.4))
@@ -578,21 +588,23 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
 
       [_ | _] ->
         confidences = Enum.map(hypotheses, & &1.current_confidence)
+        confidence_count = Enum.count(confidences)
 
         %{
           status: :complete,
-          average: Float.round(Enum.sum(confidences) / length(confidences), 3),
+          average: Float.round(Enum.sum(confidences) / confidence_count, 3),
           median: Float.round(median(confidences), 3),
           min: Float.round(Enum.min(confidences), 3),
           max: Float.round(Enum.max(confidences), 3),
-          high_confidence_ratio: Enum.count(confidences, &(&1 >= 0.7)) / length(confidences),
+          high_confidence_ratio: Enum.count(confidences, &(&1 >= 0.7)) / confidence_count,
           assessment: overall_confidence_assessment(confidences)
         }
     end
   end
 
   defp overall_confidence_assessment(confidences) do
-    avg = Enum.sum(confidences) / length(confidences)
+    count = Enum.count(confidences)
+    avg = Enum.sum(confidences) / count
 
     cond do
       avg >= 0.7 -> "High overall confidence - conclusions are relatively reliable"
@@ -654,8 +666,8 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
         confidence: Float.round(h.current_confidence, 3),
         confidence_range: h.confidence_range,
         status: h.status,
-        supporting_count: length(h.supporting_evidence || []),
-        contradicting_count: length(h.contradicting_evidence || []),
+        supporting_count: Enum.count(h.supporting_evidence || []),
+        contradicting_count: Enum.count(h.contradicting_evidence || []),
         created_at: h.created_at
       }
     end)
@@ -697,7 +709,7 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
       end
 
     recs =
-      if length(hypotheses) < 5 do
+      if Enum.count(hypotheses) < 5 do
         ["Limited hypothesis count. Results may not be representative." | recs]
       else
         recs
@@ -736,19 +748,23 @@ defmodule Prismatic.Epistemic.EpistemicOutputs do
     "#{Float.round(value * 100, 1)}%"
   end
 
-  defp variance(values) when length(values) < 2, do: 0.0
-
   defp variance(values) do
-    mean = Enum.sum(values) / length(values)
-    squared_diffs = Enum.map(values, fn v -> :math.pow(v - mean, 2) end)
-    Enum.sum(squared_diffs) / length(values)
+    count = Enum.count(values)
+
+    if count < 2 do
+      0.0
+    else
+      mean = Enum.sum(values) / count
+      squared_diffs = Enum.map(values, fn v -> :math.pow(v - mean, 2) end)
+      Enum.sum(squared_diffs) / count
+    end
   end
 
   defp median([]), do: 0.0
 
   defp median(values) do
     sorted = Enum.sort(values)
-    len = length(sorted)
+    len = Enum.count(sorted)
     mid = div(len, 2)
 
     if rem(len, 2) == 0 do

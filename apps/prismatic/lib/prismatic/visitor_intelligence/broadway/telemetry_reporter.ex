@@ -120,7 +120,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.TelemetryReporter do
     processing_time = System.monotonic_time(:microsecond) - start_time
 
     # Record batch metrics
-    new_state = record_batch_metrics(new_state, length(events), processing_time)
+    new_state = record_batch_metrics(new_state, Enum.count(events), processing_time)
 
     {:noreply, [], new_state}
   end
@@ -367,7 +367,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.TelemetryReporter do
 
   defp compute_percentiles(values) do
     sorted = Enum.sort(values)
-    len = length(sorted)
+    len = Enum.count(sorted)
 
     %{
       p50: percentile_at(sorted, len, 0.50),
@@ -387,7 +387,7 @@ defmodule Prismatic.VisitorIntelligence.Broadway.TelemetryReporter do
   defp compute_average([]), do: 0.0
 
   defp compute_average(values) do
-    Enum.sum(values) / length(values)
+    Enum.sum(values) / Enum.count(values)
   end
 
   @spec compute_error_rate(reporter_state()) :: float()

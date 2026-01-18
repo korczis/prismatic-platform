@@ -480,7 +480,7 @@ defmodule Prismatic.LLM.IR.V2 do
     # Convert O(n) length comparison to O(1) using MapSet size
     step_ids_set = MapSet.new(step_ids)
 
-    if length(step_ids) == MapSet.size(step_ids_set) do
+    if Enum.count(step_ids) == MapSet.size(step_ids_set) do
       :ok
     else
       unique_ids = Enum.uniq(step_ids)
@@ -570,10 +570,10 @@ defmodule Prismatic.LLM.IR.V2 do
   end
 
   defp calculate_completion_percentage(progress, steps) do
-    total_steps = length(steps)
+    total_steps = Enum.count(steps)
 
     if total_steps > 0 do
-      completed_count = length(progress.completed_steps)
+      completed_count = Enum.count(progress.completed_steps)
       percentage = completed_count / total_steps * 100.0
       Map.put(progress, :completion_percentage, Float.round(percentage, 2))
     else

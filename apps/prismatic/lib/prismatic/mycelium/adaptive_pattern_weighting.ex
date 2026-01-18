@@ -233,8 +233,12 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
         average_weight =
           case weight_entries do
-            [] -> 0.0
-            weights -> Enum.sum(weights) / length(weights)
+            [] ->
+              0.0
+
+            weights ->
+              weight_count = Enum.count(weights)
+              Enum.sum(weights) / weight_count
           end
 
         %{

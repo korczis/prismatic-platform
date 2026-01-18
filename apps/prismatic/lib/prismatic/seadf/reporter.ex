@@ -299,8 +299,8 @@ defmodule Prismatic.SEADF.Reporter do
 
       report = %{
         discovery_summary: %{
-          patterns_discovered: length(patterns_discovered),
-          innovations_applied: length(innovations_applied),
+          patterns_discovered: Enum.count(patterns_discovered),
+          innovations_applied: Enum.count(innovations_applied),
           discovery_timestamp: Map.get(pattern_data, :timestamp, DateTime.utc_now())
         },
         pattern_analysis: pattern_analysis,
@@ -314,7 +314,7 @@ defmodule Prismatic.SEADF.Reporter do
       store_report("pattern_discovery", report)
 
       Logger.info(
-        "[SEADF.Reporter] Pattern report generated: #{length(patterns_discovered)} patterns, #{length(innovations_applied)} innovations"
+        "[SEADF.Reporter] Pattern report generated: #{Enum.count(patterns_discovered)} patterns, #{Enum.count(innovations_applied)} innovations"
       )
 
       {:ok, report}
@@ -346,9 +346,9 @@ defmodule Prismatic.SEADF.Reporter do
 
       report = %{
         sync_summary: %{
-          documents_updated: length(documents_updated),
-          targets_processed: length(sync_targets),
-          errors_encountered: length(errors),
+          documents_updated: Enum.count(documents_updated),
+          targets_processed: Enum.count(sync_targets),
+          errors_encountered: Enum.count(errors),
           sync_timestamp: Map.get(sync_results, :timestamp, DateTime.utc_now())
         },
         document_changes: documents_updated,
@@ -362,7 +362,7 @@ defmodule Prismatic.SEADF.Reporter do
       store_report("knowledge_sync", report)
 
       Logger.info(
-        "[SEADF.Reporter] Sync report generated: #{length(documents_updated)} documents updated"
+        "[SEADF.Reporter] Sync report generated: #{Enum.count(documents_updated)} documents updated"
       )
 
       {:ok, report}
@@ -443,7 +443,7 @@ defmodule Prismatic.SEADF.Reporter do
   defp count_total_opportunities(scan_data) do
     Enum.reduce(scan_data, 0, fn {_key, value}, acc ->
       cond do
-        is_list(value) -> acc + length(value)
+        is_list(value) -> acc + Enum.count(value)
         is_map(value) -> acc + map_size(value)
         true -> acc
       end
@@ -492,13 +492,13 @@ defmodule Prismatic.SEADF.Reporter do
   defp count_fixes_applied(execution_result) do
     execution_result
     |> Map.get(:fixes_applied, [])
-    |> length()
+    |> Enum.count()
   end
 
   defp count_failures(execution_result) do
     execution_result
     |> Map.get(:failures, [])
-    |> length()
+    |> Enum.count()
   end
 
   defp calculate_success_rate(fixes_applied, failures) do
@@ -514,7 +514,7 @@ defmodule Prismatic.SEADF.Reporter do
   defp count_rollbacks(execution_result) do
     execution_result
     |> Map.get(:rollbacks, [])
-    |> length()
+    |> Enum.count()
   end
 
   defp count_violations_eliminated(assessment) do
@@ -673,13 +673,15 @@ defmodule Prismatic.SEADF.Reporter do
         acc + Map.get(innovation, :impact_score, 0.0)
       end)
 
+    innovations_count = Enum.count(innovations)
+
     %{
-      total_innovations: length(innovations),
+      total_innovations: innovations_count,
       total_impact: total_impact,
       average_impact:
         case innovations do
           [] -> 0.0
-          [_ | _] -> total_impact / length(innovations)
+          [_ | _] -> total_impact / innovations_count
         end,
       high_impact_count: Enum.count(innovations, &(Map.get(&1, :impact_score, 0.0) > 8.0))
     }
@@ -687,14 +689,16 @@ defmodule Prismatic.SEADF.Reporter do
 
   defp assess_pattern_reusability(patterns) do
     reusable_patterns = Enum.filter(patterns, &(Map.get(&1, :reusability_score, 0.0) > 7.0))
+    patterns_count = Enum.count(patterns)
+    reusable_count = Enum.count(reusable_patterns)
 
     %{
-      total_patterns: length(patterns),
-      reusable_patterns: length(reusable_patterns),
+      total_patterns: patterns_count,
+      reusable_patterns: reusable_count,
       reusability_percentage:
         case patterns do
           [] -> 0.0
-          [_ | _] -> length(reusable_patterns) / length(patterns) * 100.0
+          [_ | _] -> reusable_count / patterns_count * 100.0
         end
     }
   end
@@ -761,7 +765,7 @@ defmodule Prismatic.SEADF.Reporter do
   defp calculate_framework_health(statuses) do
     health_scores = Enum.map(statuses, &extract_health_score/1)
     total_health = Enum.sum(health_scores)
-    average_health = total_health / length(health_scores)
+    average_health = total_health / Enum.count(health_scores)
     Float.round(average_health, 1)
   end
 
@@ -803,9 +807,9 @@ defmodule Prismatic.SEADF.Reporter do
 
   defp generate_scan_recommendations(scan_data) do
     # Add priority-based recommendations
-    credo_count = length(Map.get(scan_data, :credo_violations, []))
-    dialyzer_count = length(Map.get(scan_data, :dialyzer_warnings, []))
-    compilation_count = length(Map.get(scan_data, :compilation_warnings, []))
+    credo_count = Enum.count(Map.get(scan_data, :credo_violations, []))
+    dialyzer_count = Enum.count(Map.get(scan_data, :dialyzer_warnings, []))
+    compilation_count = Enum.count(Map.get(scan_data, :compilation_warnings, []))
 
     recommendations =
       []
@@ -867,8 +871,8 @@ defmodule Prismatic.SEADF.Reporter do
         ["Continue with next batch of opportunities", "Monitor for regressions"]
 
       :partial ->
-        failures = count_failures(execution_result)
-        ["Investigate #{failures} failed fixes", "Consider rollback for critical failures"]
+        failures_count = count_failures(execution_result)
+        ["Investigate #{failures_count} failed fixes", "Consider rollback for critical failures"]
 
       :failed ->
         ["Perform immediate rollback", "Analyze root cause of failures", "Enhance fix strategies"]
@@ -902,7 +906,7 @@ defmodule Prismatic.SEADF.Reporter do
 
     case errors do
       [] -> ["Knowledge sync is healthy", "Continue regular synchronization"]
-      [_ | _] -> ["Resolve #{length(errors)} sync errors", "Investigate sync target connectivity"]
+      [_ | _] -> ["Resolve #{Enum.count(errors)} sync errors", "Investigate sync target connectivity"]
     end
   end
 

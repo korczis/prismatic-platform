@@ -316,17 +316,17 @@ defmodule Prismatic.Transcendence.Metrics do
       },
       details: %{
         innovation: %{
-          events_count: length(state.innovation_events),
+          events_count: Enum.count(state.innovation_events),
           breakthrough_count: count_breakthroughs(state.innovation_events),
           incremental_count: count_incrementals(state.innovation_events)
         },
         emergence: %{
-          patterns_detected: length(state.emergence_patterns),
+          patterns_detected: Enum.count(state.emergence_patterns),
           max_complexity_level: get_max_complexity(state.emergence_patterns),
           self_organizing_count: count_self_organizing(state.emergence_patterns)
         },
         meta_intelligence: %{
-          evolution_cycles: length(state.meta_evolution_history),
+          evolution_cycles: Enum.count(state.meta_evolution_history),
           improvement_trend: calculate_improvement_trend(state.meta_evolution_history)
         },
         synthesis: %{
@@ -660,7 +660,7 @@ defmodule Prismatic.Transcendence.Metrics do
     else
       breakthrough_count = Enum.count(recent_events, fn e -> e.type == :breakthrough end)
       incremental_count = Enum.count(recent_events, fn e -> e.type == :incremental end)
-      total_count = length(recent_events)
+      total_count = Enum.count(recent_events)
 
       # Score formula: breakthroughs are worth 3x incrementals
       raw_score = (breakthrough_count * 3 + incremental_count) / max(1, total_count) * 100
@@ -680,27 +680,29 @@ defmodule Prismatic.Transcendence.Metrics do
   defp calculate_emergence_complexity_score(patterns) when patterns == [], do: 0.0
 
   defp calculate_emergence_complexity_score(patterns) do
+    pattern_count = Enum.count(patterns)
+
     # Average complexity level (1-5 scale)
     avg_complexity =
       patterns
       |> Enum.map(& &1.complexity_level)
       |> Enum.sum()
-      |> Kernel./(length(patterns))
+      |> Kernel./(pattern_count)
 
     # Self-organizing bonus
     self_organizing_ratio =
-      Enum.count(patterns, & &1.self_organizing) / max(1, length(patterns))
+      Enum.count(patterns, & &1.self_organizing) / max(1, pattern_count)
 
     # Cross-domain emergence bonus
     cross_domain_ratio =
-      Enum.count(patterns, & &1.cross_domain) / max(1, length(patterns))
+      Enum.count(patterns, & &1.cross_domain) / max(1, pattern_count)
 
     # Propagation depth bonus
     avg_propagation =
       patterns
       |> Enum.map(& &1.propagation_depth)
       |> Enum.sum()
-      |> Kernel./(length(patterns))
+      |> Kernel./(pattern_count)
 
     # Combined score
     complexity_score = avg_complexity / 5 * 40
@@ -715,12 +717,16 @@ defmodule Prismatic.Transcendence.Metrics do
   defp calculate_meta_intelligence_score(history) when history == [], do: 0.0
 
   defp calculate_meta_intelligence_score(history) do
-    if length(history) < 2 do
+    history_count = Enum.count(history)
+
+    if history_count < 2 do
       20.0
     else
       # Calculate improvement trend
       recent = Enum.take(history, 10)
+      recent_count = Enum.count(recent)
       improvements = Enum.map(recent, &Map.get(&1, :average_improvement, 0.0))
+      improvements_count = Enum.count(improvements)
 
       # Trend analysis
       trend = calculate_trend(improvements)
@@ -736,7 +742,7 @@ defmodule Prismatic.Transcendence.Metrics do
           end
         end)
         |> Enum.sum()
-        |> Kernel./(length(recent))
+        |> Kernel./(recent_count)
 
       # Learning curve (improvement over time)
       learning_bonus =
@@ -748,7 +754,7 @@ defmodule Prismatic.Transcendence.Metrics do
 
       # Consistency bonus
       consistency =
-        if length(improvements) > 1 do
+        if improvements_count > 1 do
           variance = calculate_variance(improvements)
           max(0, 15 - variance * 10)
         else
@@ -791,13 +797,13 @@ defmodule Prismatic.Transcendence.Metrics do
 
     %{
       last_24h: %{
-        total: length(recent_24h),
+        total: Enum.count(recent_24h),
         breakthroughs: count_breakthroughs(recent_24h),
         incrementals: count_incrementals(recent_24h),
         autonomous: Enum.count(recent_24h, & &1.autonomous)
       },
       last_7d: %{
-        total: length(recent_7d),
+        total: Enum.count(recent_7d),
         breakthroughs: count_breakthroughs(recent_7d),
         incrementals: count_incrementals(recent_7d),
         avg_magnitude: calculate_avg_magnitude(recent_7d)
@@ -809,12 +815,14 @@ defmodule Prismatic.Transcendence.Metrics do
   end
 
   defp calculate_emergence_complexity_detailed(patterns) do
+    pattern_count = Enum.count(patterns)
+
     %{
-      total_patterns: length(patterns),
+      total_patterns: pattern_count,
       by_complexity_level: group_by_complexity(patterns),
       self_organizing_ratio:
-        Enum.count(patterns, & &1.self_organizing) / max(1, length(patterns)),
-      cross_domain_ratio: Enum.count(patterns, & &1.cross_domain) / max(1, length(patterns)),
+        Enum.count(patterns, & &1.self_organizing) / max(1, pattern_count),
+      cross_domain_ratio: Enum.count(patterns, & &1.cross_domain) / max(1, pattern_count),
       max_propagation_depth: get_max_propagation(patterns),
       avg_propagation_depth: get_avg_propagation(patterns),
       complexity_score: calculate_emergence_complexity_score(patterns),
@@ -824,7 +832,7 @@ defmodule Prismatic.Transcendence.Metrics do
 
   defp calculate_meta_intelligence_detailed(history) do
     %{
-      evolution_cycles: length(history),
+      evolution_cycles: Enum.count(history),
       improvement_trend: calculate_improvement_trend(history),
       success_rate: calculate_evolution_success_rate(history),
       learning_curve: calculate_learning_curve(history),
@@ -912,7 +920,8 @@ defmodule Prismatic.Transcendence.Metrics do
     successes / attempts
   end
 
-  defp calculate_improvement_trend(history) when length(history) < 2, do: :insufficient_data
+  defp calculate_improvement_trend([]), do: :insufficient_data
+  defp calculate_improvement_trend([_]), do: :insufficient_data
 
   defp calculate_improvement_trend(history) do
     recent = Enum.take(history, 5)
@@ -938,7 +947,7 @@ defmodule Prismatic.Transcendence.Metrics do
     history
     |> Enum.map(&Map.get(&1, :average_improvement, 0.0))
     |> Enum.sum()
-    |> Kernel./(length(history))
+    |> Kernel./(Enum.count(history))
   end
 
   defp calculate_avg_magnitude(events) when events == [], do: 0.0
@@ -947,17 +956,18 @@ defmodule Prismatic.Transcendence.Metrics do
     events
     |> Enum.map(& &1.magnitude)
     |> Enum.sum()
-    |> Kernel./(length(events))
+    |> Kernel./(Enum.count(events))
   end
 
   defp count_domains_affected(events) do
     events
     |> Enum.map(& &1.domain)
     |> Enum.uniq()
-    |> length()
+    |> Enum.count()
   end
 
-  defp calculate_innovation_trend(events) when length(events) < 2, do: :insufficient_data
+  defp calculate_innovation_trend([]), do: :insufficient_data
+  defp calculate_innovation_trend([_]), do: :insufficient_data
 
   defp calculate_innovation_trend(events) do
     cutoff = DateTime.utc_now() |> DateTime.add(-86400, :second)
@@ -973,7 +983,7 @@ defmodule Prismatic.Transcendence.Metrics do
   defp group_by_complexity(patterns) do
     patterns
     |> Enum.group_by(& &1.complexity_level)
-    |> Enum.map(fn {level, p} -> {level, length(p)} end)
+    |> Enum.map(fn {level, p} -> {level, Enum.count(p)} end)
     |> Map.new()
   end
 
@@ -989,10 +999,11 @@ defmodule Prismatic.Transcendence.Metrics do
     patterns
     |> Enum.map(& &1.propagation_depth)
     |> Enum.sum()
-    |> Kernel./(length(patterns))
+    |> Kernel./(Enum.count(patterns))
   end
 
-  defp calculate_emergence_trend(patterns) when length(patterns) < 2, do: :insufficient_data
+  defp calculate_emergence_trend([]), do: :insufficient_data
+  defp calculate_emergence_trend([_]), do: :insufficient_data
 
   defp calculate_emergence_trend(patterns) do
     recent = Enum.take(patterns, 5)
@@ -1001,8 +1012,10 @@ defmodule Prismatic.Transcendence.Metrics do
     if Enum.empty?(older) do
       :insufficient_data
     else
-      recent_complexity = Enum.sum(Enum.map(recent, & &1.complexity_level)) / length(recent)
-      older_complexity = Enum.sum(Enum.map(older, & &1.complexity_level)) / length(older)
+      recent_count = Enum.count(recent)
+      older_count = Enum.count(older)
+      recent_complexity = Enum.sum(Enum.map(recent, & &1.complexity_level)) / recent_count
+      older_complexity = Enum.sum(Enum.map(older, & &1.complexity_level)) / older_count
 
       cond do
         recent_complexity > older_complexity -> :increasing_complexity
@@ -1024,10 +1037,12 @@ defmodule Prismatic.Transcendence.Metrics do
       end
     end)
     |> Enum.sum()
-    |> Kernel./(length(history))
+    |> Kernel./(Enum.count(history))
   end
 
-  defp calculate_learning_curve(history) when length(history) < 3, do: :insufficient_data
+  defp calculate_learning_curve([]), do: :insufficient_data
+  defp calculate_learning_curve([_]), do: :insufficient_data
+  defp calculate_learning_curve([_, _]), do: :insufficient_data
 
   defp calculate_learning_curve(history) do
     improvements =
@@ -1045,7 +1060,15 @@ defmodule Prismatic.Transcendence.Metrics do
     end
   end
 
-  defp generate_meta_recommendations(history) when length(history) < 3 do
+  defp generate_meta_recommendations([]) do
+    ["Need more evolution cycles for recommendations"]
+  end
+
+  defp generate_meta_recommendations([_]) do
+    ["Need more evolution cycles for recommendations"]
+  end
+
+  defp generate_meta_recommendations([_, _]) do
     ["Need more evolution cycles for recommendations"]
   end
 
@@ -1086,10 +1109,11 @@ defmodule Prismatic.Transcendence.Metrics do
     end
   end
 
-  defp calculate_trend(values) when length(values) < 2, do: 0.0
+  defp calculate_trend([]), do: 0.0
+  defp calculate_trend([_]), do: 0.0
 
   defp calculate_trend(values) do
-    n = length(values)
+    n = Enum.count(values)
     indexed = Enum.with_index(values)
 
     sum_x = n * (n - 1) / 2
@@ -1106,15 +1130,17 @@ defmodule Prismatic.Transcendence.Metrics do
     end
   end
 
-  defp calculate_variance(values) when length(values) < 2, do: 0.0
+  defp calculate_variance([]), do: 0.0
+  defp calculate_variance([_]), do: 0.0
 
   defp calculate_variance(values) do
-    mean = Enum.sum(values) / length(values)
+    values_count = Enum.count(values)
+    mean = Enum.sum(values) / values_count
 
     values
     |> Enum.map(fn v -> (v - mean) * (v - mean) end)
     |> Enum.sum()
-    |> Kernel./(length(values))
+    |> Kernel./(values_count)
   end
 
   defp filter_history_by_time(history, nil), do: history

@@ -711,7 +711,7 @@ defmodule Prismatic.Quantum.SessionEntanglement do
         {:error, :session_not_found}
 
       session ->
-        if length(session.entanglements) >= @max_entanglements_per_session do
+        if Enum.count(session.entanglements) >= @max_entanglements_per_session do
           {:error, :entanglement_limit_reached}
         else
           :ok

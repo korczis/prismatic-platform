@@ -314,9 +314,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
         metadata: metadata,
         signals: signals,
         stats: %{
-          artifact_count: length(processed_artifacts),
-          metadata_count: length(metadata),
-          signal_count: length(signals)
+          artifact_count: Enum.count(processed_artifacts),
+          metadata_count: Enum.count(metadata),
+          signal_count: Enum.count(signals)
         }
       }
 
@@ -516,14 +516,16 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       end)
 
     Enum.flat_map(by_day, fn {date, artifacts} ->
-      if length(artifacts) > 10 do
+      artifact_count = Enum.count(artifacts)
+
+      if artifact_count > 10 do
         [
           create_weak_signal(
             :temporal_pattern,
             %{
               pattern: "activity_burst",
               date: date,
-              count: length(artifacts)
+              count: artifact_count
             },
             Enum.map(artifacts, & &1.id)
           )
@@ -702,10 +704,10 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
           role: role_hypotheses,
           conflicts: conflicts,
           stats: %{
-            perception_count: length(all_hypotheses),
-            reputation_count: length(reputation_hypotheses),
-            role_count: length(role_hypotheses),
-            conflict_count: length(conflicts)
+            perception_count: Enum.count(all_hypotheses),
+            reputation_count: Enum.count(reputation_hypotheses),
+            role_count: Enum.count(role_hypotheses),
+            conflict_count: Enum.count(conflicts)
           }
         }
 
@@ -822,9 +824,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
         weak_signals: format_weak_signals(evidence_graph.signals),
         validation_summary: %{
           total_hypotheses_generated:
-            length(validation_result.validated) + length(validation_result.rejected),
-          hypotheses_validated: length(validation_result.validated),
-          hypotheses_rejected: length(validation_result.rejected),
+            Enum.count(validation_result.validated) + Enum.count(validation_result.rejected),
+          hypotheses_validated: Enum.count(validation_result.validated),
+          hypotheses_rejected: Enum.count(validation_result.rejected),
           critical_violations:
             Enum.count(validation_result.violations, &(&1.severity == :critical)),
           recommendations: validation_result.recommendations
@@ -846,9 +848,9 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
   end
 
   defp generate_summary(evidence_graph, validation_result) do
-    artifact_count = length(Map.get(evidence_graph, :artifacts, []))
-    signal_count = length(Map.get(evidence_graph, :signals, []))
-    hypothesis_count = length(validation_result.validated)
+    artifact_count = Enum.count(Map.get(evidence_graph, :artifacts, []))
+    signal_count = Enum.count(Map.get(evidence_graph, :signals, []))
+    hypothesis_count = Enum.count(validation_result.validated)
 
     """
     Self-Deep Epistemic Analysis Report
@@ -922,7 +924,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       confidence_range: Map.get(hypothesis, :confidence_range),
       key_attributes: get_key_attributes(hypothesis),
       counterfactual_conditions: Map.get(hypothesis, :counterfactual_conditions, []),
-      evidence_count: length(Map.get(hypothesis, :evidence_ids, []))
+      evidence_count: Enum.count(Map.get(hypothesis, :evidence_ids, []))
     }
   end
 
@@ -965,9 +967,11 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       lows = Enum.map(ranges, fn {low, _} -> low end)
       highs = Enum.map(ranges, fn {_, high} -> high end)
 
+      count = Enum.count(lows)
+
       %{
-        average_low: Enum.sum(lows) / length(lows),
-        average_high: Enum.sum(highs) / length(highs),
+        average_low: Enum.sum(lows) / count,
+        average_high: Enum.sum(highs) / count,
         min_confidence: Enum.min(lows),
         max_confidence: Enum.max(highs),
         distribution: %{
@@ -986,7 +990,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
     |> Enum.map(fn {observer, hyps} ->
       %{
         observer_type: observer,
-        hypothesis_count: length(hyps),
+        hypothesis_count: Enum.count(hyps),
         key_perceptions:
           Enum.flat_map(hyps, &Map.get(&1, :perceived_attributes, []))
           |> Enum.frequencies()
@@ -1027,7 +1031,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
         high < 0.5
       end)
 
-    low_confidence_count = length(low_confidence)
+    low_confidence_count = Enum.count(low_confidence)
 
     warnings =
       if low_confidence_count > 0 do
@@ -1043,7 +1047,7 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
         Enum.empty?(conditions)
       end)
 
-    missing_count = length(missing_counterfactuals)
+    missing_count = Enum.count(missing_counterfactuals)
 
     warnings =
       if missing_count > 0 do
@@ -1067,10 +1071,11 @@ defmodule Prismatic.Epistemic.SelfDeep.Pipeline do
       signals: Map.get(existing, :signals, []) ++ Map.get(new, :signals, []),
       stats: %{
         artifact_count:
-          length(Map.get(existing, :artifacts, [])) + length(Map.get(new, :artifacts, [])),
+          Enum.count(Map.get(existing, :artifacts, [])) + Enum.count(Map.get(new, :artifacts, [])),
         metadata_count:
-          length(Map.get(existing, :metadata, [])) + length(Map.get(new, :metadata, [])),
-        signal_count: length(Map.get(existing, :signals, [])) + length(Map.get(new, :signals, []))
+          Enum.count(Map.get(existing, :metadata, [])) + Enum.count(Map.get(new, :metadata, [])),
+        signal_count:
+          Enum.count(Map.get(existing, :signals, [])) + Enum.count(Map.get(new, :signals, []))
       }
     }
   end

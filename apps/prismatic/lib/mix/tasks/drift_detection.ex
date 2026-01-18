@@ -238,7 +238,7 @@ defmodule Mix.Tasks.DriftDetection do
     if Enum.empty?(trinity_issues) do
       Mix.shell().info("✅ Trinity Bridge synchronized")
     else
-      Mix.shell().error("❌ Trinity Bridge drift detected: #{length(trinity_issues)} issues")
+      Mix.shell().error("❌ Trinity Bridge drift detected: #{Enum.count(trinity_issues)} issues")
 
       if options[:verbose] do
         Enum.each(trinity_issues, fn issue ->
@@ -304,7 +304,7 @@ defmodule Mix.Tasks.DriftDetection do
           &(Path.wildcard(pattern) |> Enum.member?(&1) or
               String.ends_with?(&1, String.trim_leading(pattern, "*")))
         )
-        |> length()
+        |> Enum.count()
 
       {:error, _} ->
         0
@@ -545,7 +545,7 @@ defmodule Mix.Tasks.DriftDetection do
     abs(drift_state.agents.drift) +
       abs(drift_state.commands.drift) +
       abs(drift_state.workflows.drift) +
-      length(drift_state.trinity_bridge.issues) +
+      Enum.count(drift_state.trinity_bridge.issues) +
       if drift_state.aiad_index.status == :error, do: 5, else: 0
   end
 
@@ -553,7 +553,7 @@ defmodule Mix.Tasks.DriftDetection do
   defp detect_critical_drift(drift_state) do
     abs(drift_state.agents.drift) > 10 or
       abs(drift_state.commands.drift) > 10 or
-      length(drift_state.trinity_bridge.issues) > 3
+      Enum.count(drift_state.trinity_bridge.issues) > 3
   end
 
   # Status printing helpers
@@ -571,7 +571,7 @@ defmodule Mix.Tasks.DriftDetection do
     if Enum.empty?(bridge.issues) do
       Mix.shell().info("   ✅ #{name}: synchronized")
     else
-      Mix.shell().error("   ❌ #{name}: #{length(bridge.issues)} issues")
+      Mix.shell().error("   ❌ #{name}: #{Enum.count(bridge.issues)} issues")
     end
   end
 

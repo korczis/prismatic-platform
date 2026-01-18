@@ -560,7 +560,8 @@ defmodule Prismatic.Cache.Intelligence do
     }
   end
 
-  defp calculate_avg_interval(access_times) when length(access_times) < 2, do: 0.0
+  defp calculate_avg_interval(access_times) when access_times == [] or tl(access_times) == [],
+    do: 0.0
 
   defp calculate_avg_interval(access_times) do
     intervals =
@@ -571,7 +572,7 @@ defmodule Prismatic.Cache.Intelligence do
       end)
 
     case intervals do
-      [_ | _] -> Enum.sum(intervals) / length(intervals)
+      [_ | _] -> Enum.sum(intervals) / Enum.count(intervals)
       [] -> 0.0
     end
   end

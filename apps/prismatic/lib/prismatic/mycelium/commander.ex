@@ -438,7 +438,7 @@ defmodule Prismatic.Mycelium.Commander do
         # Validate domains
         valid_domains = Enum.filter(domains, &(&1 in @domains))
 
-        if length(valid_domains) < 2 do
+        if Enum.count(valid_domains) < 2 do
           {:error, :insufficient_domains}
         else
           # Create connections
@@ -1041,10 +1041,12 @@ defmodule Prismatic.Mycelium.Commander do
       end)
 
     # Add recommendations based on issues
+    issue_count = Enum.count(issues)
+
     recommendations =
-      if length(issues) > 5 do
+      if issue_count > 5 do
         [
-          "Run 'mix mycelialize heal' to address #{length(issues)} network issues"
+          "Run 'mix mycelialize heal' to address #{issue_count} network issues"
           | recommendations
         ]
       else

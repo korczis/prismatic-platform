@@ -514,11 +514,11 @@ defmodule Prismatic.LLM.UnifiedCommand do
 
     defp count_models(models) when is_map(models) do
       Enum.reduce(models, 0, fn {_provider, model_list}, acc ->
-        acc + length(model_list)
+        acc + Enum.count(model_list)
       end)
     end
 
-    defp count_models(models) when is_list(models), do: length(models)
+    defp count_models(models) when is_list(models), do: Enum.count(models)
   end
 
   defmodule HealthAction do
@@ -689,7 +689,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
       task = prompt
 
       Logger.info(
-        "LLM Unified: Starting comparison across #{length(providers)} providers (#{trace_id})"
+        "LLM Unified: Starting comparison across #{Enum.count(providers)} providers (#{trace_id})"
       )
 
       results =
@@ -775,7 +775,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
           successful_results
           |> Enum.map(& &1.latency_ms)
           |> Enum.sum()
-          |> Kernel./(length(successful_results))
+          |> Kernel./(Enum.count(successful_results))
 
         total_cost = Enum.sum(Enum.map(results, & &1.cost))
 
@@ -810,7 +810,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
       test_prompt = "Explain the benefits of functional programming in 2 paragraphs."
 
       Logger.info(
-        "LLM Unified: Starting benchmark with #{iterations} iterations across #{length(providers)} providers (#{trace_id})"
+        "LLM Unified: Starting benchmark with #{iterations} iterations across #{Enum.count(providers)} providers (#{trace_id})"
       )
 
       benchmark_results =
@@ -874,15 +874,20 @@ defmodule Prismatic.LLM.UnifiedCommand do
         latencies = Enum.map(successful_results, & &1.latency_ms)
         tokens = Enum.map(successful_results, & &1.tokens)
         quality_scores = Enum.map(successful_results, & &1.quality_score)
+        successful_count = Enum.count(successful_results)
+        results_count = Enum.count(results)
+        latencies_count = Enum.count(latencies)
+        tokens_count = Enum.count(tokens)
+        quality_scores_count = Enum.count(quality_scores)
 
         %{
           provider: provider,
-          success_rate: length(successful_results) / length(results),
-          avg_latency_ms: Enum.sum(latencies) / length(latencies),
+          success_rate: successful_count / results_count,
+          avg_latency_ms: Enum.sum(latencies) / latencies_count,
           min_latency_ms: Enum.min(latencies),
           max_latency_ms: Enum.max(latencies),
-          avg_tokens: Enum.sum(tokens) / length(tokens),
-          avg_quality: Enum.sum(quality_scores) / length(quality_scores),
+          avg_tokens: Enum.sum(tokens) / tokens_count,
+          avg_quality: Enum.sum(quality_scores) / quality_scores_count,
           total_iterations: iterations
         }
       end
@@ -900,7 +905,7 @@ defmodule Prismatic.LLM.UnifiedCommand do
           fastest_provider: fastest.provider,
           most_reliable: most_reliable.provider,
           best_quality: best_quality.provider,
-          overall_avg_latency: Enum.sum(Enum.map(results, & &1.avg_latency_ms)) / length(results)
+          overall_avg_latency: Enum.sum(Enum.map(results, & &1.avg_latency_ms)) / Enum.count(results)
         }
       end
     end

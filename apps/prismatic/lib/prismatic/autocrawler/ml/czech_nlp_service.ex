@@ -746,19 +746,20 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
     # Completeness: based on presence of expected entities
     entities = do_extract_entities(text)
     entity_types = entities |> Enum.map(& &1.type) |> Enum.uniq()
-    completeness = min(length(entity_types) / 5.0, 1.0)
+    completeness = min(Enum.count(entity_types) / 5.0, 1.0)
 
     # Validity: based on entity confidence scores
     validity =
       if Enum.empty?(entities) do
         0.5
       else
-        entities |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(length(entities))
+        entities_count = Enum.count(entities)
+        entities |> Enum.map(& &1.confidence) |> Enum.sum() |> Kernel./(entities_count)
       end
 
     # Consistency: based on text structure and patterns
-    word_count = text |> String.split(~r/\s+/) |> length()
-    sentence_count = text |> String.split(~r/[.!?]+/) |> length()
+    word_count = text |> String.split(~r/\s+/) |> Enum.count()
+    sentence_count = text |> String.split(~r/[.!?]+/) |> Enum.count()
     avg_sentence_length = if sentence_count > 0, do: word_count / sentence_count, else: 0
 
     consistency =
@@ -798,18 +799,20 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
       |> Enum.filter(fn {_word, count} -> count >= min_frequency end)
 
     # Calculate relevance scores
+    tokens_count = Enum.count(tokens)
+
     frequencies
     |> Enum.map(fn {word, count} ->
-      relevance = calculate_keyword_relevance(word, count, length(tokens))
+      relevance = calculate_keyword_relevance(word, count, tokens_count)
       %{keyword: word, frequency: count, relevance: Float.round(relevance, 3)}
     end)
     |> Enum.sort_by(& &1.relevance, :desc)
     |> Enum.take(max_keywords)
   end
 
-  defp calculate_keyword_relevance(word, frequency, total_tokens) do
+  defp calculate_keyword_relevance(word, frequency, total_tokens_count) do
     # TF component
-    tf = frequency / max(total_tokens, 1)
+    tf = frequency / max(total_tokens_count, 1)
 
     # Business relevance bonus
     business_bonus = if String.downcase(word) in @business_keywords, do: 0.5, else: 0.0
@@ -852,7 +855,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
 
   defp do_detect_czech(text) do
     # Count Czech-specific characters
-    czech_chars = Regex.scan(~r/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/u, text) |> length()
+    czech_chars = Regex.scan(~r/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/u, text) |> Enum.count()
 
     # Count Czech words
     words = do_tokenize(text, [])
@@ -864,7 +867,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
           Regex.match?(~r/[áčďéěíňóřšťúůýž]/i, word)
       end)
 
-    total_words = length(words)
+    total_words = Enum.count(words)
     total_chars = String.length(text)
 
     czech_char_ratio = if total_chars > 0, do: czech_chars / total_chars, else: 0

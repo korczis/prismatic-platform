@@ -380,11 +380,11 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
     status = %{
       domains: Map.keys(@domains),
       domain_app_counts:
-        Enum.map(@domains, fn {domain, apps} -> {domain, length(apps)} end) |> Map.new(),
-      total_apps: @domains |> Map.values() |> List.flatten() |> length(),
+        Enum.map(@domains, fn {domain, apps} -> {domain, Enum.count(apps)} end) |> Map.new(),
+      total_apps: @domains |> Map.values() |> List.flatten() |> Enum.count(),
       universal_patterns: @universal_patterns,
-      evolution_count: length(state.evolution_history),
-      active_evolutions: length(state.active_evolutions),
+      evolution_count: Enum.count(state.evolution_history),
+      active_evolutions: Enum.count(state.active_evolutions),
       mycelial_health: assess_mycelial_health(state),
       last_evolution: List.first(state.evolution_history)
     }
@@ -442,8 +442,9 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
           evolve_apps_sequential(apps, patterns, state)
         end
 
+      results_count = Enum.count(results)
       success_count = Enum.count(results, fn r -> r.status == :success end)
-      success_rate = success_count / max(1, length(results)) * 100
+      success_rate = success_count / max(1, results_count) * 100
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -469,7 +470,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
 
       Logger.info(
         "[CrossDomainEvolver] Domain #{domain} evolved: " <>
-          "#{success_count}/#{length(apps)} apps, #{Float.round(success_rate, 1)}% success"
+          "#{success_count}/#{Enum.count(apps)} apps, #{Float.round(success_rate, 1)}% success"
       )
 
       {:ok, result}
@@ -517,7 +518,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
 
     Logger.info(
       "[CrossDomainEvolver] All domains evolved: " <>
-        "#{length(success_results)}/#{length(domains)} domains, #{duration_ms}ms"
+        "#{Enum.count(success_results)}/#{Enum.count(domains)} domains, #{duration_ms}ms"
     )
 
     {:ok, results}
@@ -537,13 +538,15 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
 
         success_count = Enum.count(app_results, &(&1.status == :success))
 
+        apps_count = Enum.count(apps)
+
         %{
           domain: domain,
           pattern: pattern,
           apps: apps,
           success_count: success_count,
-          total_apps: length(apps),
-          success_rate: success_count / max(1, length(apps)) * 100
+          total_apps: apps_count,
+          success_rate: success_count / max(1, apps_count) * 100
         }
       end)
 
@@ -615,9 +618,11 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
     success_count = Enum.count(pattern_results, &(&1.status == :success))
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
+    patterns_count = Enum.count(patterns)
+
     status =
       cond do
-        success_count == length(patterns) -> :success
+        success_count == patterns_count -> :success
         success_count > 0 -> :partial
         true -> :failed
       end
@@ -626,7 +631,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
       app: app,
       status: status,
       patterns_applied: success_count,
-      patterns_total: length(patterns),
+      patterns_total: patterns_count,
       pattern_results: pattern_results,
       duration_ms: duration_ms
     }
@@ -731,7 +736,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
     in_degree =
       Enum.reduce(domains, %{}, fn domain, acc ->
         deps = Map.get(@domain_dependencies, domain, [])
-        Map.put(acc, domain, length(deps))
+        Map.put(acc, domain, Enum.count(deps))
       end)
 
     # Find domains with no dependencies
@@ -801,7 +806,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
       {domain,
        %{
          apps: apps,
-         app_count: length(apps),
+         app_count: Enum.count(apps),
          dependencies: Map.get(@domain_dependencies, domain, []),
          last_evolution: nil,
          evolution_count: 0

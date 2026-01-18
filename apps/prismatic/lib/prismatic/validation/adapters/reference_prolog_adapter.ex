@@ -141,8 +141,8 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
           contradictions: Enum.map(contradictions, &format_contradiction/1),
           inferred_facts: format_facts(inferred_state.facts -- state.facts),
           query_result: query_result,
-          facts_count: length(inferred_state.facts),
-          rules_count: length(rules)
+          facts_count: Enum.count(inferred_state.facts),
+          rules_count: Enum.count(rules)
         },
         artifacts: %{
           all_facts: format_facts(inferred_state.facts),
@@ -222,12 +222,12 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
     facts
     |> Enum.filter(fn {_predicate, args} -> args != [] end)
     |> Enum.group_by(fn {predicate, [arg | _]} -> {predicate, arg} end)
-    |> Enum.filter(fn {_key, group} -> length(group) > 1 end)
+    |> Enum.filter(fn {_key, group} -> Enum.count(group) > 1 end)
     |> Enum.flat_map(fn {{predicate, arg}, group} ->
       # Check if different values for same predicate+arg
       values = Enum.map(group, fn {_, args} -> List.last(args) end) |> Enum.uniq()
 
-      if length(values) > 1 do
+      if Enum.count(values) > 1 do
         [{predicate, arg, values}]
       else
         []
@@ -239,7 +239,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
     base_confidence = 1.0
 
     # Reduce confidence for contradictions
-    contradiction_penalty = length(contradictions) * 0.2
+    contradiction_penalty = Enum.count(contradictions) * 0.2
 
     # Reduce confidence if query failed
     query_penalty =

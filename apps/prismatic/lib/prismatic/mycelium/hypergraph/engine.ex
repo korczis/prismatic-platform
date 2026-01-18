@@ -166,8 +166,12 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
   - `{:ok, hyperedge_id}` - Hyperedge created
   """
   @spec add_hyperedge([node_ref()], map()) :: {:ok, hyperedge_id()} | {:error, term()}
-  def add_hyperedge(nodes, metadata \\ %{}) when length(nodes) >= 2 do
-    GenServer.call(__MODULE__, {:add_hyperedge, nodes, metadata})
+  def add_hyperedge(nodes, metadata \\ %{}) do
+    if Enum.count(nodes) >= 2 do
+      GenServer.call(__MODULE__, {:add_hyperedge, nodes, metadata})
+    else
+      {:error, :insufficient_nodes}
+    end
   end
 
   @doc """
@@ -369,7 +373,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
   @impl true
   def handle_call({:add_hyperedge, nodes, metadata}, _from, state) do
-    if length(nodes) > state.config.max_edge_size do
+    if Enum.count(nodes) > state.config.max_edge_size do
       {:reply, {:error, :edge_too_large}, state}
     else
       edge_id = generate_edge_id()
@@ -421,7 +425,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       new_metrics = %{state.metrics | edges_added: state.metrics.edges_added + 1}
 
       Logger.debug(
-        "[HypergraphEngine] Added hyperedge #{edge_id} connecting #{length(nodes)} nodes"
+        "[HypergraphEngine] Added hyperedge #{edge_id} connecting #{Enum.count(nodes)} nodes"
       )
 
       {:reply, {:ok, edge_id}, %{state | metrics: new_metrics}}
@@ -504,7 +508,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
     new_metrics = %{
       state.metrics
-      | patterns_detected: state.metrics.patterns_detected + length(patterns)
+      | patterns_detected: state.metrics.patterns_detected + Enum.count(patterns)
     }
 
     {:reply, {:ok, patterns}, %{state | metrics: new_metrics}}
@@ -518,7 +522,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
     new_metrics = %{
       state.metrics
-      | patterns_detected: state.metrics.patterns_detected + length(patterns)
+      | patterns_detected: state.metrics.patterns_detected + Enum.count(patterns)
     }
 
     {:reply, {:ok, patterns}, %{state | metrics: new_metrics}}
@@ -555,8 +559,8 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       node_count: :ets.info(@nodes_table, :size),
       edge_count: :ets.info(@edges_table, :size),
       domain_partitions:
-        Enum.map(state.domain_partitions, fn {k, v} -> {k, length(v)} end) |> Map.new(),
-      temporal_memory_size: length(state.temporal_memory),
+        Enum.map(state.domain_partitions, fn {k, v} -> {k, Enum.count(v)} end) |> Map.new(),
+      temporal_memory_size: Enum.count(state.temporal_memory),
       metrics: state.metrics
     }
 
@@ -646,9 +650,11 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
     patterns = []
 
     # Hub pattern: node connected to many edges
+    edge_count = Enum.count(edges)
+
     patterns =
-      if length(edges) >= 3 do
-        confidence = min(length(edges) / 10.0, 1.0)
+      if edge_count >= 3 do
+        confidence = min(edge_count / 10.0, 1.0)
 
         if confidence >= min_confidence do
           hub_pattern = %{
@@ -657,7 +663,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
             edges: edge_ids,
             confidence: confidence,
             detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            metadata: %{edge_count: length(edges)}
+            metadata: %{edge_count: edge_count}
           }
 
           if pattern_types == nil or :hub in pattern_types do
@@ -695,8 +701,10 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       |> Enum.filter(fn {_, count} -> count >= 2 end)
       |> Enum.map(fn {node, _} -> node end)
 
-    if length(clique_candidates) >= 2 do
-      confidence = min(length(clique_candidates) / 5.0, 1.0)
+    clique_count = Enum.count(clique_candidates)
+
+    if clique_count >= 2 do
+      confidence = min(clique_count / 5.0, 1.0)
 
       if confidence >= min_confidence do
         clique_pattern = %{
@@ -705,7 +713,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
           edges: Enum.map(edges, & &1.id),
           confidence: confidence,
           detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          metadata: %{clique_size: length(clique_candidates) + 1}
+          metadata: %{clique_size: clique_count + 1}
         }
 
         if pattern_types == nil or :clique in pattern_types do
@@ -733,8 +741,10 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       |> Enum.uniq()
       |> Enum.reject(&(&1 == node_type))
 
-    if length(connected_domains) >= 2 do
-      confidence = min(length(connected_domains) / 4.0, 1.0)
+    domain_count = Enum.count(connected_domains)
+
+    if domain_count >= 2 do
+      confidence = min(domain_count / 4.0, 1.0)
 
       if confidence >= min_confidence do
         bridge_pattern = %{
@@ -816,8 +826,10 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
         {e1.id, e2.id, MapSet.to_list(overlap)}
       end
 
-    if length(edge_pairs) >= 3 do
-      confidence = min(length(edge_pairs) / 10.0, 1.0)
+    edge_pairs_count = Enum.count(edge_pairs)
+
+    if edge_pairs_count >= 3 do
+      confidence = min(edge_pairs_count / 10.0, 1.0)
 
       if confidence >= min_confidence do
         [
@@ -827,7 +839,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
             edges: Enum.flat_map(edge_pairs, fn {e1, e2, _} -> [e1, e2] end) |> Enum.uniq(),
             confidence: confidence,
             detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            metadata: %{chain_length: length(edge_pairs)}
+            metadata: %{chain_length: edge_pairs_count}
           }
         ]
       else
@@ -840,7 +852,9 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
 
   defp detect_community_patterns(edges, min_confidence) do
     # Detect densely connected subgraphs
-    if length(edges) < 3 do
+    edges_count = Enum.count(edges)
+
+    if edges_count < 3 do
       []
     else
       # Simple density-based community detection
@@ -849,7 +863,8 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
         |> Enum.flat_map(fn edge -> edge.nodes end)
         |> Enum.uniq()
 
-      density = length(edges) / (length(all_nodes) * (length(all_nodes) - 1) / 2)
+      all_nodes_count = Enum.count(all_nodes)
+      density = edges_count / (all_nodes_count * (all_nodes_count - 1) / 2)
 
       if density > 0.3 and density >= min_confidence do
         [
@@ -859,7 +874,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
             edges: Enum.map(edges, & &1.id),
             confidence: density,
             detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-            metadata: %{size: length(all_nodes), edge_count: length(edges)}
+            metadata: %{size: all_nodes_count, edge_count: edges_count}
           }
         ]
       else
@@ -888,15 +903,17 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
       type_frequencies = Enum.group_by(recent, & &1.type)
 
       type_frequencies
-      |> Enum.filter(fn {_, events} -> length(events) >= 5 end)
+      |> Enum.filter(fn {_, events} -> Enum.count(events) >= 5 end)
       |> Enum.map(fn {type, events} ->
+        events_count = Enum.count(events)
+
         %{
           type: :temporal_burst,
           event_type: type,
-          count: length(events),
+          count: events_count,
           first_occurrence: List.last(events).timestamp,
           last_occurrence: hd(events).timestamp,
-          confidence: min(length(events) / 20.0, 1.0)
+          confidence: min(events_count / 20.0, 1.0)
         }
       end)
     end
@@ -926,7 +943,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
         type_match and node_type_match
       end)
 
-    if length(matching_edges) >= min_edges do
+    if Enum.count(matching_edges) >= min_edges do
       matching_edges
     else
       []
@@ -937,7 +954,7 @@ defmodule Prismatic.Mycelium.Hypergraph.Engine do
     # Compute degree centrality in hypergraph context
     edge_ids = :ets.lookup(@incidence_table, node_ref) |> Enum.map(fn {_, id} -> id end)
 
-    degree = length(edge_ids)
+    degree = Enum.count(edge_ids)
     total_nodes = :ets.info(@nodes_table, :size)
 
     if total_nodes > 1 do

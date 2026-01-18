@@ -398,7 +398,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
         seadf_status: %{
           framework_health: calculate_framework_health(subsystem_statuses),
           active_subsystems: count_active_subsystems(subsystem_statuses),
-          innovations_this_cycle: length(innovation_summary),
+          innovations_this_cycle: Enum.count(innovation_summary),
           automation_efficiency: calculate_automation_efficiency(performance_trends)
         },
         key_achievements: compile_key_achievements(state),
@@ -776,7 +776,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   defp format_value(value), do: format_simple_value(value)
 
   defp format_simple_value(value) when is_map(value), do: "#{map_size(value)} items"
-  defp format_simple_value(value) when is_list(value), do: "#{length(value)} items"
+  defp format_simple_value(value) when is_list(value), do: "#{Enum.count(value)} items"
   defp format_simple_value(value), do: to_string(value)
 
   defp generate_report_id do
@@ -901,12 +901,12 @@ defmodule Prismatic.SEADF.AutonomousReporter do
              [".aiad/agents/", "-name", "*.agent.md", "-newer", ".git/logs/HEAD"],
              stderr_to_stdout: true
            ) do
-        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+        {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
         _ -> 0
       end
 
     [
-      %{type: "Innovation Patterns", count: length(recent_patterns), details: recent_patterns},
+      %{type: "Innovation Patterns", count: Enum.count(recent_patterns), details: recent_patterns},
       %{type: "New Agents", count: recent_agents, details: "Recently created agent definitions"},
       %{
         type: "Cross-Domain Integration",
@@ -1339,7 +1339,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
           if memory_line do
             parts = String.split(memory_line) |> Enum.reject(&(&1 == ""))
 
-            if length(parts) >= 3 do
+            if Enum.count(parts) >= 3 do
               total = String.to_integer(Enum.at(parts, 1))
               used = String.to_integer(Enum.at(parts, 2))
               usage_pct = round(used / total * 100)
@@ -1381,7 +1381,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case System.cmd("git", ["log", "--oneline", "--since='24 hours ago'", "--grep=🤖"],
            stderr_to_stdout: true
          ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
       _ -> 0
     end
   end
@@ -1593,7 +1593,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
   # Helper functions for platform metrics
   defp count_umbrella_apps do
     case System.cmd("find", ["apps/", "-name", "mix.exs", "-type", "f"], stderr_to_stdout: true) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
       # fallback
       _ -> 44
     end
@@ -1635,7 +1635,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case System.cmd("find", [".aiad/agents/", "-name", "*.agent.md", "-type", "f"],
            stderr_to_stdout: true
          ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
       # fallback
       _ -> 258
     end
@@ -1645,7 +1645,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
     case System.cmd("find", [".claude/commands/", "-name", "*.cmd.md", "-type", "f"],
            stderr_to_stdout: true
          ) do
-      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> length()
+      {output, 0} -> output |> String.split("\n") |> Enum.reject(&(&1 == "")) |> Enum.count()
       # fallback
       _ -> 105
     end
@@ -1707,7 +1707,7 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
     recommendations =
       if !Enum.empty?(incidents) do
-        ["Review and address #{length(incidents)} recent safety incidents" | recommendations]
+        ["Review and address #{Enum.count(incidents)} recent safety incidents" | recommendations]
       else
         recommendations
       end

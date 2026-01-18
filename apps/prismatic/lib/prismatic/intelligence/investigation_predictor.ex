@@ -284,10 +284,11 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
     with {:ok, duration} <- estimate_duration(investigation_type, patterns),
          {:ok, sources} <- recommend_sources_for_type(investigation_type, patterns) do
       # Estimate API calls (assume 2-3 per source)
-      api_calls = (length(sources) * 2.5) |> trunc()
+      source_count = Enum.count(sources)
+      api_calls = (source_count * 2.5) |> trunc()
 
       # Estimate data volume (rough estimate: 10-20 KB per source)
-      data_volume_kb = (length(sources) * 15) |> trunc()
+      data_volume_kb = (source_count * 15) |> trunc()
 
       requirements = %{
         estimated_duration_ms: duration,
@@ -450,7 +451,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
       end
 
     # Calculate risk score (0.0 = low risk, 1.0 = high risk)
-    risk_score = length(risk_factors) * 0.2
+    risk_score = Enum.count(risk_factors) * 0.2
 
     {:ok, min(1.0, risk_score)}
   end
@@ -578,17 +579,19 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
       end)
 
     variance_factor =
-      if length(frequencies) > 1 do
-        mean = Enum.sum(frequencies) / length(frequencies)
+      case Enum.count(frequencies) do
+        count when count > 1 ->
+          mean = Enum.sum(frequencies) / count
 
-        variance =
-          Enum.reduce(frequencies, 0.0, fn f, acc -> acc + :math.pow(f - mean, 2) end) /
-            length(frequencies)
+          variance =
+            Enum.reduce(frequencies, 0.0, fn f, acc -> acc + :math.pow(f - mean, 2) end) /
+              count
 
-        # Lower variance = higher consistency (invert and normalize)
-        max(0.5, 1.0 - min(0.5, variance / mean))
-      else
-        0.75
+          # Lower variance = higher consistency (invert and normalize)
+          max(0.5, 1.0 - min(0.5, variance / mean))
+
+        _ ->
+          0.75
       end
 
     # Weighted average of factors

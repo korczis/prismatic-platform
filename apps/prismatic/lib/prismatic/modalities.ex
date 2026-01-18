@@ -1107,7 +1107,7 @@ defmodule Prismatic.Modalities do
   defp validate_vector_value(value, domain_spec) when is_list(value) do
     expected_dimensions = Map.get(domain_spec, :dimensions, 3)
 
-    if length(value) == expected_dimensions and Enum.all?(value, &is_number/1) do
+    if Enum.count(value) == expected_dimensions and Enum.all?(value, &is_number/1) do
       :ok
     else
       {:error, :invalid_vector_dimensions}
@@ -1137,7 +1137,7 @@ defmodule Prismatic.Modalities do
 
   defp calculate_delta(old_value, new_value) when is_list(old_value) and is_list(new_value) do
     # Calculate Euclidean distance for vectors
-    if length(old_value) == length(new_value) do
+    if Enum.count(old_value) == Enum.count(new_value) do
       Enum.zip(old_value, new_value)
       |> Enum.map(fn {old, new} -> (new - old) * (new - old) end)
       |> Enum.sum()
@@ -1159,7 +1159,7 @@ defmodule Prismatic.Modalities do
 
     case scalar_values do
       [] -> 0.0
-      [_ | _] -> Enum.sum(scalar_values) / length(scalar_values)
+      [_ | _] -> Enum.sum(scalar_values) / Enum.count(scalar_values)
     end
   end
 
@@ -1205,18 +1205,20 @@ defmodule Prismatic.Modalities do
             end)
             |> Enum.filter(&(&1 != nil))
 
-          if length(values) < 2 do
+          values_count = Enum.count(values)
+
+          if values_count < 2 do
             # Not enough data points for variance
             0.3
           else
             # Calculate standard deviation as volatility measure
-            mean = Enum.sum(values) / length(values)
+            mean = Enum.sum(values) / values_count
 
             variance =
               values
               |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
               |> Enum.sum()
-              |> Kernel./(length(values))
+              |> Kernel./(values_count)
 
             volatility = :math.sqrt(variance)
             Float.round(volatility, 3)
@@ -1388,7 +1390,7 @@ defmodule Prismatic.Modalities do
 
           # Group events into time bins
           bin_duration_seconds =
-            if length(time_bins) > 1 do
+            if Enum.count(time_bins) > 1 do
               DateTime.diff(Enum.at(time_bins, 1), Enum.at(time_bins, 0), :second)
             else
               3600
@@ -1431,7 +1433,7 @@ defmodule Prismatic.Modalities do
                 avg_value =
                   case values do
                     [] -> nil
-                    [_ | _] -> Enum.sum(values) / length(values)
+                    [_ | _] -> Enum.sum(values) / Enum.count(values)
                   end
 
                 last_value = List.last(values)
@@ -1439,7 +1441,7 @@ defmodule Prismatic.Modalities do
                 %{
                   time: bin_start,
                   value: last_value,
-                  change_count: length(bin_events),
+                  change_count: Enum.count(bin_events),
                   avg_value: avg_value
                 }
             end
@@ -1983,7 +1985,7 @@ defmodule Prismatic.Modalities do
       |> String.graphemes()
       |> Enum.map(&String.to_integer/1)
 
-    if length(digits) == 8 do
+    if Enum.count(digits) == 8 do
       weights = [8, 7, 6, 5, 4, 3, 2]
 
       weighted_sum =

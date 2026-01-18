@@ -454,12 +454,21 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
     }
   end
 
-  defp compute_trend(history) when length(history) < 3, do: :insufficient_data
-
   defp compute_trend(history) do
-    recent = history |> Enum.take(10) |> Enum.map(fn {prox, _} -> prox end)
+    history_count = Enum.count(history)
 
-    if length(recent) < 2 do
+    if history_count < 3 do
+      :insufficient_data
+    else
+      compute_trend_internal(history)
+    end
+  end
+
+  defp compute_trend_internal(history) do
+    recent = history |> Enum.take(10) |> Enum.map(fn {prox, _} -> prox end)
+    recent_count = Enum.count(recent)
+
+    if recent_count < 2 do
       :insufficient_data
     else
       first = List.last(recent)

@@ -161,8 +161,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
         {:error, :unsafe_consensus,
          %{
            reason: :quorum_not_met,
-           participating: length(consensus.participating_agents),
-           required: ceil(length(agents_list) * @quorum_threshold)
+           participating: Enum.count(consensus.participating_agents),
+           required: ceil(Enum.count(agents_list) * @quorum_threshold)
          }}
 
       byzantine_fraction(agents_list) > @byzantine_tolerance ->
@@ -220,7 +220,7 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     if Enum.empty?(active_unsafe) do
       {:ok, :valid}
     else
-      {:error, {:unsafe_active_consensuses, length(active_unsafe)}}
+      {:error, {:unsafe_active_consensuses, Enum.count(active_unsafe)}}
     end
   end
 
@@ -340,9 +340,9 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
       quorum_threshold: state.quorum_threshold,
       max_convergence_rounds: state.max_convergence_rounds,
       active_consensus_count: map_size(state.active_consensuses),
-      consensus_history_count: length(state.consensus_history),
+      consensus_history_count: Enum.count(state.consensus_history),
       verification_count: state.verification_count,
-      unsafe_attempt_count: length(state.unsafe_attempts),
+      unsafe_attempt_count: Enum.count(state.unsafe_attempts),
       status: if(Enum.empty?(state.unsafe_attempts), do: :safe, else: :unsafe_attempts_detected),
       uptime_seconds:
         DateTime.diff(
@@ -478,7 +478,7 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
       [:prismatic, :safety_theorems, :planetary_consensus, :check],
       %{
         active_count: map_size(state.active_consensuses),
-        unsafe_attempts: length(state.unsafe_attempts)
+        unsafe_attempts: Enum.count(state.unsafe_attempts)
       },
       %{
         theorem_id: state.theorem_id,
@@ -513,22 +513,21 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     do: %{decision: nil, participating_agents: [], safety_verified: false, convergence_rounds: 0}
 
   defp has_quorum?(agents, consensus) do
-    participating = length(consensus.participating_agents)
-    total = length(agents)
+    participating = Enum.count(consensus.participating_agents)
+    total = Enum.count(agents)
 
     total > 0 and participating >= ceil(total * @quorum_threshold)
   end
 
   defp byzantine_fraction(agents) do
-    total = length(agents)
+    total = Enum.count(agents)
 
     if total == 0 do
       0.0
     else
       byzantine_count =
         agents
-        |> Enum.filter(fn a -> Map.get(a, :trustworthiness, 1.0) < 0.5 end)
-        |> length()
+        |> Enum.count(fn a -> Map.get(a, :trustworthiness, 1.0) < 0.5 end)
 
       byzantine_count / total
     end
@@ -560,7 +559,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
 
     if honest_fraction >= @quorum_threshold do
       # Converges in O(log n) rounds for honest majority
-      rounds = min(ceil(:math.log2(max(length(agents), 1)) * 3), max_rounds)
+      agent_count = Enum.count(agents)
+      rounds = min(ceil(:math.log2(max(agent_count, 1)) * 3), max_rounds)
       {rounds, true}
     else
       # Does not converge with Byzantine majority

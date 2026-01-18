@@ -291,7 +291,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
     # Discover AIAD agents
     agents = discover_aiad_agents()
-    agent_count = length(agents)
+    agent_count = Enum.count(agents)
 
     Logger.info("[PatternPropagator] Discovered #{agent_count} agents")
 
@@ -343,7 +343,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
     # Discover AIAD commands
     commands = discover_aiad_commands()
-    command_count = length(commands)
+    command_count = Enum.count(commands)
 
     Logger.info("[PatternPropagator] Discovered #{command_count} commands")
 
@@ -395,7 +395,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
     # Discover AIAD pipelines
     pipelines = discover_aiad_pipelines()
-    pipeline_count = length(pipelines)
+    pipeline_count = Enum.count(pipelines)
 
     Logger.info("[PatternPropagator] Discovered #{pipeline_count} pipelines")
 
@@ -475,7 +475,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
     # Emit network_stress signal if issues detected
     if issues != [] do
       emit_signal(:network_stress, :moderate, %{
-        issues_detected: length(issues),
+        issues_detected: Enum.count(issues),
         issues: issues,
         source: :health_monitor
       })
@@ -879,7 +879,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
 
   defp count_pipeline_steps(content) do
     Regex.scan(~r/step\s*\d+/i, content)
-    |> length()
+    |> Enum.count()
   end
 
   defp extract_involved_agents(content) do
@@ -1126,7 +1126,7 @@ defmodule Prismatic.Mycelium.PatternPropagator do
   defp calculate_success_rate(agents, commands, pipelines, health) do
     results = [agents, commands, pipelines, health]
     successful = Enum.count(results, fn r -> match?({:ok, _}, r) end)
-    total = length(results)
+    total = Enum.count(results)
 
     if total > 0 do
       (successful / total * 100) |> Float.round(1)

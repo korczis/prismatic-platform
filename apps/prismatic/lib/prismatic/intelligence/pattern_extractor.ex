@@ -370,17 +370,21 @@ defmodule Prismatic.Intelligence.PatternExtractor do
     # Calculate success rate by investigation type
     success_rate_by_type = calculate_success_rates_by_type(session_contexts)
 
+    total_count = Enum.count(session_contexts)
+    successful_count = Enum.count(successful)
+    failed_count = Enum.count(failed)
+
     correlations = %{
       success_factors: success_factors,
       failure_modes: failure_modes,
       success_rate_by_type: success_rate_by_type,
       metadata: %{
-        total_investigations: length(session_contexts),
-        successful_count: length(successful),
-        failed_count: length(failed),
+        total_investigations: total_count,
+        successful_count: successful_count,
+        failed_count: failed_count,
         overall_success_rate:
-          if(session_contexts != [],
-            do: length(successful) / length(session_contexts),
+          if(total_count > 0,
+            do: successful_count / total_count,
             else: 0.0
           )
       }
@@ -475,15 +479,19 @@ defmodule Prismatic.Intelligence.PatternExtractor do
       end)
 
     # Group by phase sequence
+    sessions_count = Enum.count(sessions)
+
     phase_sequences =
       workflows
       |> Enum.group_by(fn w -> w.phases end)
       |> Enum.map(fn {phases, matching_workflows} ->
+        matching_count = Enum.count(matching_workflows)
+
         %{
           type: :workflow,
           phases: phases,
-          confidence: length(matching_workflows) / length(sessions),
-          frequency: length(matching_workflows),
+          confidence: if(sessions_count > 0, do: matching_count / sessions_count, else: 0.0),
+          frequency: matching_count,
           evidence: matching_workflows,
           metadata: %{
             avg_duration_ms: avg_duration(matching_workflows),
@@ -648,7 +656,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
     entity_index
     |> Enum.group_by(fn {_id, entity} -> Enum.sort(entity.investigations) end)
     |> Map.values()
-    |> Enum.filter(fn entities -> length(entities) > 1 end)
+    |> Enum.filter(fn entities -> Enum.count(entities) > 1 end)
     |> Enum.map(fn entities ->
       entity_ids = Enum.map(entities, fn {id, _} -> id end)
 
@@ -750,12 +758,16 @@ defmodule Prismatic.Intelligence.PatternExtractor do
 
   @spec extract_failure_modes([SessionContext.t()]) :: [map()]
   defp extract_failure_modes(failed_sessions) do
+    failed_sessions_count = Enum.count(failed_sessions)
+
     failed_sessions
     |> Enum.group_by(fn ctx -> categorize_failure_mode(ctx.error_message) end)
     |> Enum.map(fn {mode, sessions} ->
+      sessions_count = Enum.count(sessions)
+
       %{
         mode: mode,
-        frequency: length(sessions) / max(1, length(failed_sessions)),
+        frequency: if(failed_sessions_count > 0, do: sessions_count / failed_sessions_count, else: 0.0),
         triggers:
           sessions
           |> Enum.map(fn ctx -> ctx.error_message end)
@@ -934,15 +946,17 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   defp avg([]), do: 0.0
 
   defp avg(numbers) do
-    Enum.sum(numbers) / length(numbers)
+    count = Enum.count(numbers)
+    if count > 0, do: Enum.sum(numbers) / count, else: 0.0
   end
 
   @spec success_rate([map()]) :: float()
   defp success_rate(workflows) do
+    workflows_count = Enum.count(workflows)
     success_count = Enum.count(workflows, fn w -> w.success end)
 
-    if workflows != [],
-      do: success_count / length(workflows),
+    if workflows_count > 0,
+      do: success_count / workflows_count,
       else: 0.0
   end
 

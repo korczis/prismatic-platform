@@ -375,7 +375,8 @@ defmodule PVM do
     dependencies = Map.get(workflow_definition, :dependencies, %{})
     execution_options = Map.get(workflow_definition, :execution_options, %{})
 
-    Logger.info("PVM: Executing #{length(steps)} workflow steps")
+    steps_count = Enum.count(steps)
+    Logger.info("PVM: Executing #{steps_count} workflow steps")
 
     # Execute steps based on dependencies
     with {:ok, execution_plan} <- create_execution_plan(steps, dependencies),
@@ -383,8 +384,8 @@ defmodule PVM do
            execute_steps_by_plan(execution_plan, ir_result, execution_context, execution_options) do
       workflow_result = %{
         status: :completed,
-        steps_completed: length(steps),
-        steps_total: length(steps),
+        steps_completed: steps_count,
+        steps_total: steps_count,
         execution_path: Enum.map(execution_plan, & &1.name),
         step_results: step_results,
         final_state: compute_final_state(step_results),
@@ -417,7 +418,7 @@ defmodule PVM do
       step_names
       |> Enum.sort_by(fn name ->
         deps = Map.get(dependencies, name, [])
-        length(deps)
+        Enum.count(deps)
       end)
 
     # Return steps in dependency order
@@ -464,8 +465,13 @@ defmodule PVM do
         end)
 
       # Wait for all tasks in group to complete
-      case Task.yield_many(tasks, 30_000) do
-        results when length(results) == length(step_group) ->
+      results = Task.yield_many(tasks, 30_000)
+      step_group_count = Enum.count(step_group)
+
+      results_count = Enum.count(results)
+
+      case results do
+        results when results_count == step_group_count ->
           step_results =
             Enum.reduce(Enum.zip(step_group, results), accumulated_results, fn {step,
                                                                                 {_task, result}},
@@ -500,7 +506,7 @@ defmodule PVM do
     grouped =
       execution_plan
       |> Enum.group_by(fn step ->
-        length(Map.get(step, :dependencies, []))
+        Enum.count(Map.get(step, :dependencies, []))
       end)
 
     # Return groups in dependency order
@@ -626,7 +632,7 @@ defmodule PVM do
        status: :completed,
        enriched_data: enriched_data,
        confidence_boost: confidence_boost,
-       source_count: length(sources)
+       source_count: Enum.count(sources)
      }}
   end
 
@@ -647,7 +653,7 @@ defmodule PVM do
       end)
 
     confidence_scores = Enum.map(analysis_results, &Map.get(&1, :confidence, 0.5))
-    average_confidence = Enum.sum(confidence_scores) / length(confidence_scores)
+    average_confidence = Enum.sum(confidence_scores) / Enum.count(confidence_scores)
 
     {:ok,
      %{
@@ -686,7 +692,7 @@ defmodule PVM do
            status: :completed,
            coordination_type: coordination_type,
            coordination_results: results,
-           targets_contacted: length(targets)
+           targets_contacted: Enum.count(targets)
          }}
 
       {:error, reason} ->
@@ -1253,7 +1259,8 @@ defmodule PVM do
 
   defp weighted_average_results(step_results, target_steps) do
     results = Enum.map(target_steps, &Map.get(step_results, &1, %{}))
-    weights = Enum.map(results, fn _ -> 1.0 / length(results) end)
+    results_count = Enum.count(results)
+    weights = Enum.map(results, fn _ -> 1.0 / results_count end)
 
     %{
       aggregation_method: :weighted_average,
@@ -1276,7 +1283,7 @@ defmodule PVM do
     %{
       aggregation_method: :simple,
       combined_results: Enum.map(target_steps, &Map.get(step_results, &1, %{})),
-      result_count: length(target_steps)
+      result_count: Enum.count(target_steps)
     }
   end
 
@@ -1314,11 +1321,12 @@ defmodule PVM do
   end
 
   defp calculate_agreement_level(results) do
-    if length(results) < 2 do
-      1.0
-    else
-      # Simplified agreement calculation
-      0.75
+    case results do
+      [] -> 1.0
+      [_] -> 1.0
+      [_, _ | _] ->
+        # Simplified agreement calculation
+        0.75
     end
   end
 
@@ -1356,9 +1364,11 @@ defmodule PVM do
       Map.values(step_results)
       |> Enum.map(&Map.get(&1, :execution_time_ms, 0))
 
+    step_times_count = Enum.count(step_times)
+
     %{
       total_execution_time_ms: Enum.sum(step_times),
-      average_step_time_ms: Enum.sum(step_times) / length(step_times),
+      average_step_time_ms: Enum.sum(step_times) / step_times_count,
       fastest_step_ms: Enum.min(step_times),
       slowest_step_ms: Enum.max(step_times),
       processes_spawned: Map.get(execution_context.performance_metrics, :processes_spawned, 0),
@@ -1436,7 +1446,7 @@ defmodule PVM do
     if Enum.empty?(step_confidences) do
       ir_confidence
     else
-      average_step_confidence = Enum.sum(step_confidences) / length(step_confidences)
+      average_step_confidence = Enum.sum(step_confidences) / Enum.count(step_confidences)
       (ir_confidence + average_step_confidence) / 2
     end
   end
@@ -1447,7 +1457,7 @@ defmodule PVM do
       |> Enum.map(&Map.get(&1, :status, :unknown))
 
     failed_count = Enum.count(statuses, &(&1 == :failed))
-    total_count = length(statuses)
+    total_count = Enum.count(statuses)
 
     cond do
       failed_count == 0 -> :success

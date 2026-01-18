@@ -57,9 +57,12 @@ defmodule Prismatic.Session.ProgressCalculator do
       if duration_minutes > 0, do: session_state.total_actions / duration_minutes, else: 0
 
     files_per_action =
-      if session_state.total_actions > 0,
-        do: length(session_state.files_modified) / session_state.total_actions,
-        else: 0
+      if session_state.total_actions > 0 do
+        files_count = Enum.count(session_state.files_modified)
+        files_count / session_state.total_actions
+      else
+        0
+      end
 
     %{
       duration_minutes: duration_minutes,

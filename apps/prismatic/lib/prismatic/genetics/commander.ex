@@ -793,7 +793,7 @@ defmodule Prismatic.Genetics.Commander do
       avg_fitness: get_average_fitness(state),
       best_fitness: get_best_fitness(state),
       diversity: get_diversity_index(state),
-      evolution_history_count: length(state.evolution_history),
+      evolution_history_count: Enum.count(state.evolution_history),
       health_status: state.health_status,
       has_external_evaluator: not is_nil(state.fitness_evaluator),
       mutation_rate: state.mutation_rate,
@@ -1438,7 +1438,7 @@ defmodule Prismatic.Genetics.Commander do
 
         case fitnesses do
           [] -> 0.0
-          [_ | _] -> Enum.sum(fitnesses) / length(fitnesses)
+          [_ | _] -> Enum.sum(fitnesses) / Enum.count(fitnesses)
         end
     end
   end
@@ -1694,7 +1694,7 @@ defmodule Prismatic.Genetics.Commander do
           0.0
 
         [_ | _] ->
-          Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / length(evaluated_individuals)
+          Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / Enum.count(evaluated_individuals)
       end
 
     %{
@@ -1717,7 +1717,7 @@ defmodule Prismatic.Genetics.Commander do
 
     case fitnesses do
       [] -> 0.0
-      [_ | _] -> Enum.sum(fitnesses) / length(fitnesses)
+      [_ | _] -> Enum.sum(fitnesses) / Enum.count(fitnesses)
     end
   end
 
@@ -1725,14 +1725,15 @@ defmodule Prismatic.Genetics.Commander do
   defp calculate_diversity(population) do
     # Simple diversity metric based on fitness variance
     fitnesses = Enum.map(population.individuals, & &1.fitness)
+    fitnesses_count = Enum.count(fitnesses)
 
-    if length(fitnesses) < 2 do
+    if fitnesses_count < 2 do
       1.0
     else
-      mean = Enum.sum(fitnesses) / length(fitnesses)
+      mean = Enum.sum(fitnesses) / fitnesses_count
 
       variance =
-        Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / length(fitnesses)
+        Enum.sum(Enum.map(fitnesses, fn f -> (f - mean) * (f - mean) end)) / fitnesses_count
 
       # Normalize to 0-1 range
       min(1.0, :math.sqrt(variance) * 5)
@@ -1751,9 +1752,11 @@ defmodule Prismatic.Genetics.Commander do
 
     selected =
       if remaining_slots > 0 and rest != [] do
+        rest_count = Enum.count(rest)
+
         Enum.map(1..remaining_slots, fn _ ->
           # Tournament of 3
-          candidates = Enum.take_random(rest, min(3, length(rest)))
+          candidates = Enum.take_random(rest, min(3, rest_count))
           Enum.max_by(candidates, & &1.fitness)
         end)
       else
@@ -1789,7 +1792,7 @@ defmodule Prismatic.Genetics.Commander do
   @spec crossover_pair(Individual.t(), Individual.t()) :: [Individual.t()]
   defp crossover_pair(parent1, parent2) do
     # Single-point crossover on chromosomes
-    point = :rand.uniform(max(1, min(length(parent1.chromosomes), length(parent2.chromosomes))))
+    point = :rand.uniform(max(1, min(Enum.count(parent1.chromosomes), Enum.count(parent2.chromosomes))))
 
     {p1_head, p1_tail} = Enum.split(parent1.chromosomes, point)
     {p2_head, p2_tail} = Enum.split(parent2.chromosomes, point)
@@ -1822,7 +1825,7 @@ defmodule Prismatic.Genetics.Commander do
         individual
 
       [_ | _] ->
-        idx = :rand.uniform(length(individual.chromosomes)) - 1
+        idx = :rand.uniform(Enum.count(individual.chromosomes)) - 1
 
         mutated_chromosomes =
           List.update_at(individual.chromosomes, idx, fn chromo ->

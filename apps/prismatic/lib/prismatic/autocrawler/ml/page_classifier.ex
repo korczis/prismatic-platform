@@ -856,7 +856,7 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         # Language as numeric (en=1, cs=2, de=3, other=0)
         encode_language(text_features.language_detected),
         # Content categories as count
-        length(text_features.content_categories || []) / 10.0,
+        Enum.count(text_features.content_categories || []) / 10.0,
         normalize_feature(text_features.total_text_length, %{mean: 5000.0, std: 8000.0}),
 
         # Response features (11)
@@ -867,8 +867,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         normalize_feature(response_features.redirect_count, %{mean: 0.2, std: 0.5}),
         normalize_feature(response_features.compression_ratio, %{mean: 0.8, std: 0.2}),
         normalize_feature(response_features.header_count, feature_stats.header_count),
-        length(response_features.cache_directives || []) / 5.0,
-        length(response_features.security_headers || []) / 6.0,
+        Enum.count(response_features.cache_directives || []) / 5.0,
+        Enum.count(response_features.security_headers || []) / 6.0,
         encode_server_technology(response_features.server_technology),
         # Charset presence
         if(response_features.charset, do: 1.0, else: 0.0)

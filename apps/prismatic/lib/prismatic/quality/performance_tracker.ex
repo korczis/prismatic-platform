@@ -319,15 +319,21 @@ defmodule Prismatic.Quality.PerformanceTracker do
   end
 
   @spec calculate_trends([map()]) :: map()
-  defp calculate_trends(entries) when length(entries) < 2 do
-    %{
-      trend: :insufficient_data,
-      data_points: length(entries),
-      message: "Need at least 2 data points for trend analysis"
-    }
+  defp calculate_trends(entries) do
+    entries_count = Enum.count(entries)
+
+    if entries_count < 2 do
+      %{
+        trend: :insufficient_data,
+        data_points: entries_count,
+        message: "Need at least 2 data points for trend analysis"
+      }
+    else
+      do_calculate_trends(entries, entries_count)
+    end
   end
 
-  defp calculate_trends(entries) do
+  defp do_calculate_trends(entries, entries_count) do
     # Group by benchmark name and calculate trends
     all_benchmarks =
       entries
@@ -350,7 +356,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
         {name,
          %{
            trend: trend_direction,
-           samples: length(values),
+           samples: Enum.count(values),
            first: List.first(values),
            last: List.last(values),
            change_pct: calculate_change_pct(values)
@@ -362,13 +368,14 @@ defmodule Prismatic.Quality.PerformanceTracker do
 
     %{
       overall: overall_trend,
-      data_points: length(entries),
+      data_points: entries_count,
       benchmarks: trends
     }
   end
 
+
   @spec calculate_trend_direction([float()]) :: :improving | :stable | :degrading
-  defp calculate_trend_direction(values) when length(values) < 2, do: :stable
+  defp calculate_trend_direction(values) when values == [] or tl(values) == [], do: :stable
 
   defp calculate_trend_direction(values) do
     first = List.first(values)
@@ -384,7 +391,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
   end
 
   @spec calculate_change_pct([float()]) :: float()
-  defp calculate_change_pct(values) when length(values) < 2, do: 0.0
+  defp calculate_change_pct(values) when values == [] or tl(values) == [], do: 0.0
 
   defp calculate_change_pct(values) do
     first = List.first(values)
@@ -401,7 +408,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
   defp determine_overall_trend(trends) do
     improving = Enum.count(trends, &(&1.trend == :improving))
     degrading = Enum.count(trends, &(&1.trend == :degrading))
-    total = length(trends)
+    total = Enum.count(trends)
 
     cond do
       total == 0 -> :stable
@@ -428,7 +435,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
         |> Enum.map(&get_avg_us/1)
         |> Enum.filter(&(&1 > 0))
         |> then(fn vals ->
-          if vals != [], do: Enum.sum(vals) / length(vals), else: 0
+          if vals != [], do: Enum.sum(vals) / Enum.count(vals), else: 0
         end)
 
       {key, avg}

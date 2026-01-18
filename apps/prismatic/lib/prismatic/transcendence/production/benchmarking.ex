@@ -1145,10 +1145,11 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
         match?({:ok, _}, r.result)
       end)
 
-    total_operations = length(results)
+    total_operations = Enum.count(results)
+    execution_times_count = Enum.count(execution_times)
 
     %{
-      execution_time_ms: Enum.sum(execution_times) / length(execution_times),
+      execution_time_ms: Enum.sum(execution_times) / execution_times_count,
       memory_usage_mb: calculate_memory_usage(results),
       cpu_utilization_percent: estimate_cpu_utilization(total_duration_ms, config),
       throughput_ops_sec: total_operations / (total_duration_ms / 1000),
@@ -1169,25 +1170,28 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     threat_level_metrics =
       Map.new(by_threat_level, fn {level, level_results} ->
         level_response_times = Enum.map(level_results, & &1.response_time_ms)
+        level_response_times_count = Enum.count(level_response_times)
 
         {level,
          %{
-           avg_response_time_ms: Enum.sum(level_response_times) / length(level_response_times),
+           avg_response_time_ms: Enum.sum(level_response_times) / level_response_times_count,
            max_response_time_ms: Enum.max(level_response_times),
            min_response_time_ms: Enum.min(level_response_times),
-           operations_count: length(level_results)
+           operations_count: Enum.count(level_results)
          }}
       end)
 
+    response_times_count = Enum.count(response_times)
+
     %{
-      overall_avg_response_time_ms: Enum.sum(response_times) / length(response_times),
+      overall_avg_response_time_ms: Enum.sum(response_times) / response_times_count,
       overall_max_response_time_ms: Enum.max(response_times),
       overall_min_response_time_ms: Enum.min(response_times),
       p50_response_time_ms: percentile(response_times, 0.5),
       p95_response_time_ms: percentile(response_times, 0.95),
       p99_response_time_ms: percentile(response_times, 0.99),
       threat_level_breakdown: threat_level_metrics,
-      total_operations: length(results)
+      total_operations: Enum.count(results)
     }
   end
 
@@ -1195,7 +1199,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     all_operations = List.flatten(worker_results)
     execution_times = Enum.map(all_operations, & &1.execution_time_ms)
 
-    total_operations = length(all_operations)
+    total_operations = Enum.count(all_operations)
+    execution_times_count = Enum.count(execution_times)
     duration_seconds = Map.get(config, :duration_seconds, 60)
     concurrent_workers = Map.get(config, :concurrent_operations, 10)
 
@@ -1203,7 +1208,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
       total_operations: total_operations,
       operations_per_second: total_operations / duration_seconds,
       operations_per_worker: total_operations / concurrent_workers,
-      avg_execution_time_ms: Enum.sum(execution_times) / length(execution_times),
+      avg_execution_time_ms: Enum.sum(execution_times) / execution_times_count,
       p50_execution_time_ms: percentile(execution_times, 0.5),
       p95_execution_time_ms: percentile(execution_times, 0.95),
       p99_execution_time_ms: percentile(execution_times, 0.99),
@@ -1529,10 +1534,10 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     load_tests = Enum.filter(benchmark_results, &(&1.benchmark_type == :load))
 
     %{
-      total_benchmarks: length(benchmark_results),
-      component_benchmarks: length(components),
-      integration_benchmarks: length(integrations),
-      load_tests: length(load_tests),
+      total_benchmarks: Enum.count(benchmark_results),
+      component_benchmarks: Enum.count(components),
+      integration_benchmarks: Enum.count(integrations),
+      load_tests: Enum.count(load_tests),
       avg_execution_time_ms: calculate_avg_execution_time(benchmark_results),
       performance_trend: calculate_performance_trend(benchmark_results),
       overall_health: assess_overall_performance_health(benchmark_results)
@@ -1580,7 +1585,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
         sorted_results = Enum.sort_by(results, & &1.completed_at)
 
         trend =
-          if length(sorted_results) >= 2 do
+          if Enum.count(sorted_results) >= 2 do
             calculate_trend_direction(sorted_results)
           else
             :insufficient_data
@@ -1787,8 +1792,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
 
   defp percentile(values, percentile) when is_list(values) and values != [] do
     sorted_values = Enum.sort(values)
-    count = length(sorted_values)
-    index = round((count - 1) * percentile)
+    values_count = Enum.count(sorted_values)
+    index = round((values_count - 1) * percentile)
     Enum.at(sorted_values, index)
   end
 
@@ -1815,7 +1820,8 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
     error_score = max(0, 100 - error_rate / error_threshold * 100)
     scores = [error_score | scores]
 
-    avg_score = Enum.sum(scores) / length(scores)
+    scores_count = Enum.count(scores)
+    avg_score = Enum.sum(scores) / scores_count
 
     cond do
       avg_score >= 90 -> :excellent
@@ -2012,15 +2018,17 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
         Map.get(result.metrics, :execution_time_ms, 0)
       end)
 
-    if Enum.empty?(execution_times) do
+    execution_times_count = Enum.count(execution_times)
+
+    if execution_times_count == 0 do
       0.0
     else
-      Enum.sum(execution_times) / length(execution_times)
+      Enum.sum(execution_times) / execution_times_count
     end
   end
 
   defp calculate_performance_trend(benchmark_results) do
-    if length(benchmark_results) < 2 do
+    if Enum.count(benchmark_results) < 2 do
       :insufficient_data
     else
       sorted_results = Enum.sort_by(benchmark_results, & &1.completed_at)
@@ -2046,7 +2054,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
         benchmark_results
         |> Enum.map(fn result -> Map.get(result.metrics, :error_rate_percent, 0) end)
         |> Enum.sum()
-        |> (fn total -> total / length(benchmark_results) end).()
+        |> (fn total -> total / Enum.count(benchmark_results) end).()
 
       cond do
         avg_error_rate < 1.0 -> :healthy
@@ -2058,7 +2066,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp calculate_component_trend(results) do
-    if length(results) < 2 do
+    if Enum.count(results) < 2 do
       :insufficient_data
     else
       sorted = Enum.sort_by(results, & &1.completed_at)
@@ -2081,7 +2089,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp calculate_overall_trend(benchmark_results) do
-    if length(benchmark_results) < 3 do
+    if Enum.count(benchmark_results) < 3 do
       :insufficient_data
     else
       # Group by component and calculate trend for each
@@ -2108,7 +2116,7 @@ defmodule Prismatic.Transcendence.Production.Benchmarking do
   end
 
   defp calculate_trend_direction(sorted_results) do
-    if length(sorted_results) < 2 do
+    if Enum.count(sorted_results) < 2 do
       :insufficient_data
     else
       # Simple trend based on first and last result

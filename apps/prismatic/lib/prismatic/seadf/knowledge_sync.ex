@@ -168,7 +168,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       patterns_learned: state.patterns_learned,
       docs_updated: state.docs_updated,
       sync_queue_length: :queue.len(state.sync_queue),
-      learning_buffer_size: length(state.learning_buffer),
+      learning_buffer_size: Enum.count(state.learning_buffer),
       sync_targets: map_sync_target_status(state.sync_targets)
     }
 
@@ -197,7 +197,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       patterns_learned: state.patterns_learned,
       docs_updated: state.docs_updated,
       sync_queue_length: :queue.len(state.sync_queue),
-      learning_buffer_size: length(state.learning_buffer),
+      learning_buffer_size: Enum.count(state.learning_buffer),
       sync_targets: map_sync_target_status(state.sync_targets),
       health: :healthy
     }
@@ -252,7 +252,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     }
 
     # Trigger pattern learning if buffer is full
-    if length(new_buffer) >= @max_learning_buffer do
+    if Enum.count(new_buffer) >= @max_learning_buffer do
       schedule_pattern_compilation()
     end
 
@@ -385,7 +385,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       registry_path = ".claude/AGENT_REGISTRY.md"
       File.write(registry_path, registry_content)
 
-      Logger.info("[SEADF.KnowledgeSync] Updated AGENT_REGISTRY.md with #{length(agents)} agents")
+      Logger.info("[SEADF.KnowledgeSync] Updated AGENT_REGISTRY.md with #{Enum.count(agents)} agents")
       {:ok, :updated}
     rescue
       error ->
@@ -408,7 +408,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       File.write(registry_path, registry_content)
 
       Logger.info(
-        "[SEADF.KnowledgeSync] Updated COMMAND_REGISTRY.md with #{length(commands)} commands"
+        "[SEADF.KnowledgeSync] Updated COMMAND_REGISTRY.md with #{Enum.count(commands)} commands"
       )
 
       {:ok, :updated}
@@ -433,7 +433,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       File.write(index_path, index_content)
 
       Logger.info(
-        "[SEADF.KnowledgeSync] Updated KNOWLEDGE_INDEX.md with #{length(markdown_files)} documents"
+        "[SEADF.KnowledgeSync] Updated KNOWLEDGE_INDEX.md with #{Enum.count(markdown_files)} documents"
       )
 
       {:ok, :updated}
@@ -539,7 +539,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
         String.ends_with?(file, ".ex") or String.ends_with?(file, ".exs")
       end)
 
-    length(files)
+    Enum.count(files)
   end
 
   defp estimate_lines_of_code do
@@ -550,17 +550,17 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp count_umbrella_apps do
     {:ok, dirs} = PrismaticCore.GitTrees.list_subdirs("apps/")
-    length(dirs)
+    Enum.count(dirs)
   end
 
   defp count_aiad_agents do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/agents/", extension: ".agent.md")
-    length(files)
+    Enum.count(files)
   end
 
   defp count_aiad_commands do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/commands/", extension: ".cmd.md")
-    length(files)
+    Enum.count(files)
   end
 
   defp count_test_files do
@@ -571,7 +571,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       |> String.split("\n", trim: true)
       |> Enum.filter(&String.ends_with?(&1, "_test.exs"))
 
-    length(files)
+    Enum.count(files)
   end
 
   defp count_documentation_files do
@@ -582,17 +582,17 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       |> String.split("\n", trim: true)
       |> Enum.filter(&String.ends_with?(&1, ".md"))
 
-    length(files)
+    Enum.count(files)
   end
 
   defp count_workflows do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".claude/workflows/", extension: ".md")
-    length(files)
+    Enum.count(files)
   end
 
   defp count_pipelines do
     {:ok, files} = PrismaticCore.GitTrees.list_files(".aiad/pipelines/", extension: ".pipe.md")
-    length(files)
+    Enum.count(files)
   end
 
   defp get_current_quality_score do
@@ -668,7 +668,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     # AIAD Agent Registry (Automatically Generated)
 
     **Last Updated**: #{DateTime.to_iso8601(DateTime.utc_now())}
-    **Total Agents**: #{length(agents)}
+    **Total Agents**: #{Enum.count(agents)}
     **Status**: Production Ready - All agents AIAD-compatible
 
     ## Agent Catalog
@@ -700,7 +700,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     # AIAD Command Registry (Automatically Generated)
 
     **Last Updated**: #{DateTime.to_iso8601(DateTime.utc_now())}
-    **Total Commands**: #{length(commands)}
+    **Total Commands**: #{Enum.count(commands)}
     **Status**: Production Ready - All commands AIAD-integrated
 
     ## Command Catalog
@@ -731,7 +731,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     # Knowledge Index (Automatically Generated)
 
     **Last Updated**: #{DateTime.to_iso8601(DateTime.utc_now())}
-    **Total Documents**: #{length(markdown_files)}
+    **Total Documents**: #{Enum.count(markdown_files)}
     **Coverage**: Platform-wide cross-reference system
 
     ## Document Categories
@@ -753,7 +753,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
     category_sections =
       Enum.map(categorized, fn {category, files} ->
         """
-        ### #{category} (#{length(files)} files)
+        ### #{category} (#{Enum.count(files)} files)
 
         #{Enum.map(files, fn file -> "- [#{Path.basename(file)}](#{file})" end) |> Enum.join("\n")}
 
@@ -767,7 +767,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp compile_knowledge_base(learning_buffer) do
     Logger.info(
-      "[SEADF.KnowledgeSync] Compiling knowledge base from #{length(learning_buffer)} patterns"
+      "[SEADF.KnowledgeSync] Compiling knowledge base from #{Enum.count(learning_buffer)} patterns"
     )
 
     try do
@@ -793,7 +793,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
       {:ok,
        %{
-         patterns_compiled: length(learning_buffer),
+         patterns_compiled: Enum.count(learning_buffer),
          pattern_types: map_size(grouped_patterns),
          compilation_results: compilation_results
        }}
@@ -805,7 +805,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp compile_pattern_type(pattern_type, patterns) do
     Logger.debug(
-      "[SEADF.KnowledgeSync] Compiling #{length(patterns)} patterns of type: #{pattern_type}"
+      "[SEADF.KnowledgeSync] Compiling #{Enum.count(patterns)} patterns of type: #{pattern_type}"
     )
 
     # Analyze patterns for common elements
@@ -819,7 +819,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     %{
       type: pattern_type,
-      count: length(patterns),
+      count: Enum.count(patterns),
       template: template,
       effectiveness: effectiveness,
       common_elements: common_elements
@@ -828,11 +828,13 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
   defp extract_common_elements(patterns) do
     # Find common elements across patterns of the same type
-    if length(patterns) < 2 do
-      []
-    else
-      # Simplified extraction - would be more sophisticated in real implementation
-      []
+    case patterns do
+      [_, _ | _] ->
+        # Simplified extraction - would be more sophisticated in real implementation
+        []
+
+      _ ->
+        []
     end
   end
 
@@ -853,9 +855,11 @@ defmodule Prismatic.SEADF.KnowledgeSync do
         Map.get(pattern, :success, false)
       end)
 
+    patterns_count = Enum.count(patterns)
+
     %{
-      success_rate: if(!Enum.empty?(patterns), do: successful / length(patterns) * 100, else: 0),
-      total_applications: length(patterns),
+      success_rate: if(!Enum.empty?(patterns), do: successful / patterns_count * 100, else: 0),
+      total_applications: patterns_count,
       successful_applications: successful
     }
   end
@@ -866,7 +870,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
 
     **Last Updated**: #{DateTime.to_iso8601(DateTime.utc_now())}
     **Pattern Types**: #{map_size(grouped_patterns)}
-    **Total Patterns**: #{grouped_patterns |> Map.values() |> List.flatten() |> length()}
+    **Total Patterns**: #{grouped_patterns |> Map.values() |> List.flatten() |> Enum.count()}
 
     This library contains proven patterns learned from autonomous development operations.
 
@@ -881,7 +885,7 @@ defmodule Prismatic.SEADF.KnowledgeSync do
         """
         ### #{String.capitalize(to_string(pattern_type))} Patterns
 
-        **Count**: #{length(patterns)}
+        **Count**: #{Enum.count(patterns)}
         **Success Rate**: #{Float.round(effectiveness.success_rate, 1)}%
         **Applications**: #{effectiveness.total_applications}
 

@@ -156,7 +156,7 @@ defmodule Mix.Tasks.EvolvePatterns do
 
     case Prismatic.Evolution.AutonomousPatternApplicator.scan_codebase(limit: limit) do
       {:ok, opportunities} ->
-        Mix.shell().info("\nFound #{length(opportunities)} optimization opportunities:\n")
+        Mix.shell().info("\nFound #{Enum.count(opportunities)} optimization opportunities:\n")
 
         opportunities
         |> Enum.take(if(verbose, do: 50, else: 20))
@@ -172,9 +172,11 @@ defmodule Mix.Tasks.EvolvePatterns do
           end
         end)
 
-        if length(opportunities) > 20 and not verbose do
+        opportunities_count = Enum.count(opportunities)
+
+        if opportunities_count > 20 and not verbose do
           Mix.shell().info(
-            "\n  ... and #{length(opportunities) - 20} more (use --verbose to see all)"
+            "\n  ... and #{opportunities_count - 20} more (use --verbose to see all)"
           )
         end
 
@@ -182,7 +184,7 @@ defmodule Mix.Tasks.EvolvePatterns do
         type_summary =
           opportunities
           |> Enum.group_by(& &1.pattern_type)
-          |> Enum.map(fn {type, opps} -> {type, length(opps)} end)
+          |> Enum.map(fn {type, opps} -> {type, Enum.count(opps)} end)
           |> Enum.sort_by(&elem(&1, 1), :desc)
 
         Mix.shell().info("\nSummary by Pattern Type:")
@@ -300,7 +302,7 @@ defmodule Mix.Tasks.EvolvePatterns do
 
         Application Complete!
         ----------------------
-        Files Processed:   #{length(results)}
+        Files Processed:   #{Enum.count(results)}
         Files Modified:    #{files_modified}
         Patterns Applied:  #{total_applied}
         """)

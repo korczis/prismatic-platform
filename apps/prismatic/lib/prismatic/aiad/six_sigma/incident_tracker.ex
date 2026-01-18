@@ -224,7 +224,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
     case list_incidents(limit: 1000) do
       {:ok, incidents} ->
         stats = %{
-          total: length(incidents),
+          total: Enum.count(incidents),
           by_type: count_by_field(incidents, :type),
           by_severity: count_by_field(incidents, :severity),
           last_24h: count_recent(incidents, 24),
@@ -459,7 +459,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
         Map.merge(base, %{
           gate: details[:gate],
           exit_code: details[:exit_code],
-          violation_count: length(details[:violations] || [])
+          violation_count: Enum.count(details[:violations] || [])
         })
     end
   end
@@ -610,10 +610,10 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
     previous = Map.get(details, :previous, %{})
 
     current_violations =
-      Map.get(current, :violation_count) || length(Map.get(current, :violations, []))
+      Map.get(current, :violation_count) || Enum.count(Map.get(current, :violations, []))
 
     previous_violations =
-      Map.get(previous, :violation_count) || length(Map.get(previous, :violations, []))
+      Map.get(previous, :violation_count) || Enum.count(Map.get(previous, :violations, []))
 
     %{
       violation_delta: current_violations - previous_violations,
@@ -639,7 +639,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   defp count_by_field(incidents, field) do
     incidents
     |> Enum.group_by(&Map.get(&1, field))
-    |> Enum.map(fn {key, items} -> {key, length(items)} end)
+    |> Enum.map(fn {key, items} -> {key, Enum.count(items)} end)
     |> Map.new()
   end
 
@@ -658,7 +658,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
 
   defp build_ci_summary(incidents) do
     stats = %{
-      total: length(incidents),
+      total: Enum.count(incidents),
       critical: Enum.count(incidents, &(&1.severity == :critical || &1.severity == "critical")),
       high: Enum.count(incidents, &(&1.severity == :high || &1.severity == "high")),
       medium: Enum.count(incidents, &(&1.severity == :medium || &1.severity == "medium")),

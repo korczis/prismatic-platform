@@ -402,7 +402,7 @@ defmodule Prismatic.Evidence.Snapshot do
         [single] -> single
       end)
 
-    if length(next_level) == 1 do
+    if Enum.count(next_level) == 1 do
       hd(next_level)
     else
       compute_merkle_root(next_level)

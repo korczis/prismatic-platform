@@ -474,11 +474,12 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
     sorted = Enum.sort_by(population, & &1.fitness, :desc)
 
     # Elite preservation
-    elite_count = round(length(population) * config.elite_ratio)
+    population_count = Enum.count(population)
+    elite_count = round(population_count * config.elite_ratio)
     elite = Enum.take(sorted, elite_count)
 
     # Create offspring
-    offspring_count = length(population) - elite_count
+    offspring_count = population_count - elite_count
 
     offspring =
       for _ <- 1..offspring_count do
@@ -503,7 +504,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
   defp tournament_select(population, tournament_size) do
     tournament_size
-    |> min(length(population))
+    |> min(Enum.count(population))
     |> then(&Enum.take_random(population, &1))
     |> Enum.max_by(& &1.fitness)
   end
@@ -515,9 +516,10 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
     # Choose crossover points
     num_points = 2 + :rand.uniform(2)
+    genes1_count = Enum.count(genes1)
 
     points =
-      1..length(genes1)
+      1..genes1_count
       |> Enum.take_random(num_points)
       |> Enum.sort()
 
@@ -577,16 +579,17 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
   end
 
   defp inject_population_diversity(population, ratio, _config) do
-    replace_count = round(length(population) * ratio)
+    population_count = Enum.count(population)
+    replace_count = round(population_count * ratio)
 
     # Keep best individuals
     sorted = Enum.sort_by(population, & &1.fitness, :desc)
-    keep = Enum.take(sorted, length(population) - replace_count)
+    keep = Enum.take(sorted, population_count - replace_count)
 
     # Create new random individuals
     new_individuals =
       for i <- 1..replace_count do
-        create_random_chromosome(i + length(population))
+        create_random_chromosome(i + population_count)
       end
 
     keep ++ new_individuals
@@ -637,25 +640,25 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
   defp evaluate_quality_fitness(genes) do
     # First 5 genes represent quality parameters
     quality_genes = Enum.take(genes, 5)
-    Enum.sum(quality_genes) / length(quality_genes)
+    Enum.sum(quality_genes) / Enum.count(quality_genes)
   end
 
   defp evaluate_performance_fitness(genes) do
     # Genes 6-10 represent performance parameters
     perf_genes = genes |> Enum.drop(5) |> Enum.take(5)
-    Enum.sum(perf_genes) / max(1, length(perf_genes))
+    Enum.sum(perf_genes) / max(1, Enum.count(perf_genes))
   end
 
   defp evaluate_safety_fitness(genes) do
     # Genes 11-15 represent safety parameters
     safety_genes = genes |> Enum.drop(10) |> Enum.take(5)
-    Enum.sum(safety_genes) / max(1, length(safety_genes))
+    Enum.sum(safety_genes) / max(1, Enum.count(safety_genes))
   end
 
   defp evaluate_evolution_speed_fitness(genes) do
     # Genes 16-20 represent evolution speed parameters
     speed_genes = genes |> Enum.drop(15) |> Enum.take(5)
-    Enum.sum(speed_genes) / max(1, length(speed_genes))
+    Enum.sum(speed_genes) / max(1, Enum.count(speed_genes))
   end
 
   defp calculate_weighted_fitness(objectives) do
@@ -681,13 +684,14 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
   defp calculate_balance_bonus(objectives) do
     values = Map.values(objectives)
-    mean = Enum.sum(values) / max(1, length(values))
+    values_count = Enum.count(values)
+    mean = Enum.sum(values) / max(1, values_count)
 
     variance =
       values
       |> Enum.map(fn v -> (v - mean) * (v - mean) end)
       |> Enum.sum()
-      |> Kernel./(max(1, length(values)))
+      |> Kernel./(max(1, values_count))
 
     # Lower variance = higher bonus (max 0.05)
     0.05 * (1.0 - min(1.0, :math.sqrt(variance) * 2))
@@ -720,12 +724,13 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
   defp calculate_population_stats([_ | _] = population) do
     fitnesses = Enum.map(population, & &1.fitness)
+    fitnesses_count = Enum.count(fitnesses)
 
     %{
-      population_size: length(population),
+      population_size: Enum.count(population),
       min_fitness: Enum.min(fitnesses),
       max_fitness: Enum.max(fitnesses),
-      mean_fitness: Enum.sum(fitnesses) / length(fitnesses),
+      mean_fitness: Enum.sum(fitnesses) / fitnesses_count,
       fitness_variance: calculate_variance(fitnesses),
       diversity: calculate_diversity(population),
       generation_distribution: calculate_generation_distribution(population)
@@ -734,27 +739,32 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
   defp calculate_population_stats(_), do: %{population_size: 0}
 
-  defp calculate_variance(values) when length(values) > 1 do
-    mean = Enum.sum(values) / length(values)
+  defp calculate_variance(values) do
+    values_count = Enum.count(values)
 
-    sum_squared =
-      values
-      |> Enum.map(fn v -> (v - mean) * (v - mean) end)
-      |> Enum.sum()
+    if values_count > 1 do
+      mean = Enum.sum(values) / values_count
 
-    sum_squared / (length(values) - 1)
+      sum_squared =
+        values
+        |> Enum.map(fn v -> (v - mean) * (v - mean) end)
+        |> Enum.sum()
+
+      sum_squared / (values_count - 1)
+    else
+      0.0
+    end
   end
-
-  defp calculate_variance(_), do: 0.0
 
   defp calculate_diversity(population) do
     # Measure genetic diversity using pairwise gene differences
     genes_list = Enum.map(population, & &1.genes)
+    genes_list_count = Enum.count(genes_list)
 
-    if length(genes_list) < 2 do
+    if genes_list_count < 2 do
       0.0
     else
-      sample_size = min(20, length(genes_list))
+      sample_size = min(20, genes_list_count)
       sample = Enum.take_random(genes_list, sample_size)
 
       pairs =
@@ -763,7 +773,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
         end
 
       if pairs != [] do
-        Enum.sum(pairs) / length(pairs)
+        Enum.sum(pairs) / Enum.count(pairs)
       else
         0.0
       end
@@ -778,13 +788,13 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
         acc + abs(g1 - g2)
       end)
 
-    sum / max(1, length(pairs))
+    sum / max(1, Enum.count(pairs))
   end
 
   defp calculate_generation_distribution(population) do
     population
     |> Enum.group_by(& &1.generation)
-    |> Enum.map(fn {gen, chromosomes} -> {gen, length(chromosomes)} end)
+    |> Enum.map(fn {gen, chromosomes} -> {gen, Enum.count(chromosomes)} end)
     |> Map.new()
   end
 

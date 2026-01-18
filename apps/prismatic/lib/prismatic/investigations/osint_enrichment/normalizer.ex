@@ -122,8 +122,10 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
         |> Enum.map(&add_consistency_score(&1, entities))
         |> Enum.filter(&(&1.consistency_score >= min_confidence))
 
-      if strict_mode and length(validated) < length(entities) do
-        rejected_count = length(entities) - length(validated)
+      validated_count = Enum.count(validated)
+      entities_count = Enum.count(entities)
+      if strict_mode and validated_count < entities_count do
+        rejected_count = entities_count - validated_count
 
         {:error, :validation_failed,
          %{rejected_entities: rejected_count, min_confidence: min_confidence}}
@@ -322,15 +324,16 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
   defp add_consistency_score(entity, all_entities) do
     # Simple consistency scoring based on field agreement with other entities
     # In production, this would be more sophisticated
+    all_entities_count = Enum.count(all_entities)
 
     score =
-      if length(all_entities) == 1 do
+      if all_entities_count == 1 do
         # Single entity, assume consistent
         1.0
       else
         # Check for name/identifier consistency across entities
         same_name_count = Enum.count(all_entities, &(&1.name == entity.name))
-        name_consistency = same_name_count / length(all_entities)
+        name_consistency = same_name_count / all_entities_count
 
         # Could add more sophisticated consistency checks here
         name_consistency

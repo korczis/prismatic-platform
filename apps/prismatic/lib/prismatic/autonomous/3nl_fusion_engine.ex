@@ -335,8 +335,8 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L1Logic do
       findings: facts ++ rules.inferences,
       recommendations: generate_recommendations(rules),
       metadata: %{
-        fact_count: length(facts),
-        rule_count: length(rules.applied),
+        fact_count: Enum.count(facts),
+        rule_count: Enum.count(rules.applied),
         consistency_score: consistency.score
       },
       severity: determine_severity(facts),
@@ -444,9 +444,9 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L2Neural do
       findings: patterns ++ anomalies,
       recommendations: generate_recommendations(patterns, anomalies),
       metadata: %{
-        pattern_count: length(patterns),
-        anomaly_count: length(anomalies),
-        embedding_dim: length(embeddings)
+        pattern_count: Enum.count(patterns),
+        anomaly_count: Enum.count(anomalies),
+        embedding_dim: Enum.count(embeddings)
       },
       severity:
         if(Enum.any?(anomalies, &(&1.severity == :critical)), do: :critical, else: :medium),
@@ -490,7 +490,7 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L2Neural do
 
   defp calculate_confidence(patterns, anomalies) do
     pattern_conf = if Enum.empty?(patterns), do: 0.5, else: 0.85
-    anomaly_penalty = length(anomalies) * 0.05
+    anomaly_penalty = Enum.count(anomalies) * 0.05
     max(0.0, pattern_conf - anomaly_penalty)
   end
 
@@ -501,7 +501,7 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L2Neural do
   end
 
   defp calculate_impact(patterns) do
-    if length(patterns) > 2, do: :high, else: :medium
+    if Enum.count(patterns) > 2, do: :high, else: :medium
   end
 end
 
@@ -529,7 +529,7 @@ defmodule Prismatic.Autonomous.ThreeNLFusionEngine.L3Linguistic do
       findings: entities ++ [sentiment],
       recommendations: generate_recommendations(sentiment, context),
       metadata: %{
-        entity_count: length(entities),
+        entity_count: Enum.count(entities),
         sentiment_score: sentiment.score,
         summary_length: String.length(summary)
       },

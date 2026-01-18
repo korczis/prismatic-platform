@@ -347,13 +347,14 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
 
       end_time = System.monotonic_time(:millisecond)
 
+      content_count = Enum.count(contents)
       updated_stats = %{
         state.stats
-        | classifications: state.stats.classifications + length(contents)
+        | classifications: state.stats.classifications + content_count
       }
 
       Logger.debug(
-        "[ContentClassifier] Classified #{length(contents)} pages in #{end_time - start_time}ms"
+        "[ContentClassifier] Classified #{content_count} pages in #{end_time - start_time}ms"
       )
 
       {:reply, {:ok, results}, %{state | stats: updated_stats}}
@@ -574,18 +575,20 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
     value_batch = value_predict.(state.value_params, input)
 
     # Process each result
-    batch_size = length(contents)
+    batch_size = Enum.count(contents)
+    page_type_count = Enum.count(@page_types)
+    domain_count = Enum.count(@content_domains)
 
     0..(batch_size - 1)
     |> Enum.map(fn idx ->
       features = Enum.at(feature_list, idx)
 
-      page_type_probs = Nx.slice(page_type_batch, [idx, 0], [1, length(@page_types)])
+      page_type_probs = Nx.slice(page_type_batch, [idx, 0], [1, page_type_count])
       page_type_idx = Nx.argmax(page_type_probs) |> Nx.to_number()
       page_type = Enum.at(@page_types, page_type_idx)
       page_type_conf = Nx.reduce_max(page_type_probs) |> Nx.to_number()
 
-      domain_probs = Nx.slice(domain_batch, [idx, 0], [1, length(@content_domains)])
+      domain_probs = Nx.slice(domain_batch, [idx, 0], [1, domain_count])
       domain_idx = Nx.argmax(domain_probs) |> Nx.to_number()
       domain = Enum.at(@content_domains, domain_idx)
       domain_conf = Nx.reduce_max(domain_probs) |> Nx.to_number()
@@ -644,9 +647,9 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
     words = String.split(text_lower, ~r/\s+/, trim: true)
     sentences = String.split(text, ~r/[.!?]+/, trim: true)
 
-    unique_words = Enum.uniq(words) |> length()
-    word_count = length(words)
-    sentence_count = max(1, length(sentences))
+    unique_words = Enum.uniq(words) |> Enum.count()
+    word_count = Enum.count(words)
+    sentence_count = max(1, Enum.count(sentences))
 
     # Czech detection
     czech_words = Enum.count(words, &MapSet.member?(czech_patterns.common_words, &1))
@@ -671,7 +674,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       avg_sentence_length: word_count / sentence_count,
       vocabulary_richness: if(word_count > 0, do: unique_words / word_count, else: 0.0),
       title_length: String.length(title || ""),
-      title_word_count: length(String.split(title || "", ~r/\s+/, trim: true)),
+      title_word_count: Enum.count(String.split(title || "", ~r/\s+/, trim: true)),
       has_title: if(title && String.length(title) > 0, do: 1.0, else: 0.0),
       uppercase_ratio: calculate_uppercase_ratio(text),
       digit_ratio: calculate_digit_ratio(text),
@@ -816,7 +819,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
 
     %{
       url_length: String.length(url),
-      path_depth: length(String.split(path, "/", trim: true)),
+      path_depth: Enum.count(String.split(path, "/", trim: true)),
       has_query: if(uri.query, do: 1.0, else: 0.0),
       is_https: if(uri.scheme == "https", do: 1.0, else: 0.0),
       is_www: if(String.starts_with?(host, "www."), do: 1.0, else: 0.0),
@@ -1064,28 +1067,28 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
   # Helper functions
   defp calculate_uppercase_ratio(text) do
     chars = String.graphemes(text)
-    total = max(1, length(chars))
+    total = max(1, Enum.count(chars))
     uppercase = Enum.count(chars, &(&1 =~ ~r/[A-Z]/))
     uppercase / total
   end
 
   defp calculate_digit_ratio(text) do
     chars = String.graphemes(text)
-    total = max(1, length(chars))
+    total = max(1, Enum.count(chars))
     digits = Enum.count(chars, &(&1 =~ ~r/\d/))
     digits / total
   end
 
   defp calculate_punctuation_ratio(text) do
     chars = String.graphemes(text)
-    total = max(1, length(chars))
+    total = max(1, Enum.count(chars))
     punct = Enum.count(chars, &(&1 =~ ~r/[.!?,;:]/))
     punct / total
   end
 
   defp calculate_special_char_ratio(text) do
     chars = String.graphemes(text)
-    total = max(1, length(chars))
+    total = max(1, Enum.count(chars))
     special = Enum.count(chars, &(&1 =~ ~r/[^\w\s]/))
     special / total
   end
@@ -1093,7 +1096,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
   defp count_paragraphs(text) do
     text
     |> String.split(~r/\n\n+/)
-    |> length()
+    |> Enum.count()
   end
 
   defp count_list_items(text) do
@@ -1101,7 +1104,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
   end
 
   defp count_pattern(text, pattern) do
-    Regex.scan(pattern, text) |> length()
+    Regex.scan(pattern, text) |> Enum.count()
   end
 
   defp count_keywords(nil), do: 0

@@ -539,7 +539,7 @@ defmodule Prismatic.GitLab.WebhookHandler do
             timestamp > window_start
           end)
 
-        if length(recent_requests) >= state.rate_limit_max do
+        if Enum.count(recent_requests) >= state.rate_limit_max do
           {:error, :rate_limited}
         else
           :ok

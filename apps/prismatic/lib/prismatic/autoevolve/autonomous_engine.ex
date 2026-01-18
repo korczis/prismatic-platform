@@ -338,8 +338,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
       cycle_stats: state.cycle_stats,
       kill_switch_active: state.kill_switch,
       last_quality_score: state.last_quality_score,
-      observers_count: length(state.observers),
-      audit_entries: length(state.audit_trail)
+      observers_count: Enum.count(state.observers),
+      audit_entries: Enum.count(state.audit_trail)
     }
 
     {:reply, status, state}
@@ -653,7 +653,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         Logger.error("Invariants violated, forcing decision",
           cycle_id: cycle_state.cycle_id,
           forced_decision: forced_decision,
-          violations: length(violations)
+          violations: Enum.count(violations)
         )
 
         new_cycle_state = %{cycle_state | current_state: :writeback, decision: forced_decision}
@@ -680,8 +680,8 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
     Logger.info("Cycle completed",
       cycle_id: cycle_state.cycle_id,
       decision: cycle_state.decision,
-      evidence_artifacts: length(cycle_state.evidence.artifacts),
-      commits: length(cycle_state.commits)
+      evidence_artifacts: Enum.count(cycle_state.evidence.artifacts),
+      commits: Enum.count(cycle_state.commits)
     )
 
     # Convert to legacy format for compatibility
@@ -784,7 +784,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
         case implementation_result do
           {:ok, result} ->
             Logger.info("Implementation successful",
-              files_modified: length(Map.get(result, :files_modified, [])),
+              files_modified: Enum.count(Map.get(result, :files_modified, [])),
               duration_ms: duration
             )
 
@@ -824,7 +824,7 @@ defmodule Prismatic.Autoevolve.AutonomousEngine do
 
     # Check for risks that materialized
     final_debt_entries =
-      if length(cycle_state.commits) > 3 do
+      if Enum.count(cycle_state.commits) > 3 do
         [
           %{
             type: :excessive_changes,

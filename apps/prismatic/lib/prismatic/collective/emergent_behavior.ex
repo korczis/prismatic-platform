@@ -323,7 +323,7 @@ defmodule Prismatic.Collective.EmergentBehavior do
     new_interactions = [interaction | state.interactions]
 
     trimmed_interactions =
-      if length(new_interactions) > state.config.max_interactions do
+      if Enum.count(new_interactions) > state.config.max_interactions do
         Enum.take(new_interactions, state.config.max_interactions)
       else
         new_interactions
@@ -609,14 +609,15 @@ defmodule Prismatic.Collective.EmergentBehavior do
     # Group by interaction type and agent combinations
     interactions
     |> Enum.group_by(fn i -> {i.type, Enum.sort(i.agents)} end)
-    |> Enum.filter(fn {_key, items} -> length(items) >= min_occurrences end)
+    |> Enum.filter(fn {_key, items} -> Enum.count(items) >= min_occurrences end)
     |> Enum.map(fn {{type, agents}, items} ->
       first_item = List.last(items)
       last_item = List.first(items)
 
       # Calculate metrics
       outcomes = Enum.map(items, & &1.outcome)
-      success_rate = Enum.count(outcomes, &(&1 == :success)) / length(outcomes)
+      outcomes_count = Enum.count(outcomes)
+      success_rate = Enum.count(outcomes, &(&1 == :success)) / outcomes_count
 
       %{
         id: generate_pattern_id(type, agents),
@@ -652,8 +653,9 @@ defmodule Prismatic.Collective.EmergentBehavior do
       numeric_values = Enum.filter(values, &is_number/1)
 
       avg =
-        if !Enum.empty?(numeric_values) do
-          Enum.sum(numeric_values) / length(numeric_values)
+        if Enum.any?(numeric_values) do
+          numeric_count = Enum.count(numeric_values)
+          Enum.sum(numeric_values) / numeric_count
         else
           0
         end

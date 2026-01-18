@@ -1455,7 +1455,7 @@ defmodule Prismatic.Cognition do
         |> Enum.reject(&is_nil/1)
         |> case do
           [] -> 0.5
-          strengths -> Enum.sum(strengths) / length(strengths)
+          strengths -> Enum.sum(strengths) / Enum.count(strengths)
         end
       else
         0.5
@@ -1470,7 +1470,7 @@ defmodule Prismatic.Cognition do
       modality_events
       |> Enum.map(& &1.event_data.modality_id)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
     adaptability = min(unique_modalities / 10, 1.0)
 

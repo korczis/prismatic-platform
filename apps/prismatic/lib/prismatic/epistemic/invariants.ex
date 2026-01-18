@@ -311,7 +311,7 @@ defmodule Prismatic.Epistemic.Invariants do
           Map.get(node, :supporting_evidence) ||
           []
 
-      unique_sources = evidence_sources |> Enum.uniq() |> length()
+      unique_sources = evidence_sources |> Enum.uniq() |> Enum.count()
 
       if unique_sources < @min_evidence_for_identity do
         violation = %Violation{
@@ -421,8 +421,8 @@ defmodule Prismatic.Epistemic.Invariants do
          "Hypothesis is undecidable due to conflicting or insufficient evidence."}
 
       # DOWNGRADE: Significant contradicting evidence
-      length(contradicting) > 2 and confidence < 0.6 ->
-        reason = "#{length(contradicting)} contradicting evidence items. Confidence degraded."
+      Enum.count(contradicting) > 2 and confidence < 0.6 ->
+        reason = "#{Enum.count(contradicting)} contradicting evidence items. Confidence degraded."
         {:downgrade, %{degraded_confidence: confidence * 0.8, flag: :contradictions}, reason}
 
       # DOWNGRADE: Status is weakened
@@ -479,7 +479,7 @@ defmodule Prismatic.Epistemic.Invariants do
       end)
 
     passed = Enum.count(results, fn {_, result} -> result == {:ok, :valid} end)
-    failed = length(results) - passed
+    failed = Enum.count(results) - passed
 
     all_violations =
       results
@@ -491,12 +491,12 @@ defmodule Prismatic.Epistemic.Invariants do
     by_invariant =
       all_violations
       |> Enum.group_by(& &1.invariant_id)
-      |> Enum.map(fn {inv_id, violations} -> {inv_id, length(violations)} end)
+      |> Enum.map(fn {inv_id, violations} -> {inv_id, Enum.count(violations)} end)
       |> Map.new()
 
     %{
       valid: failed == 0,
-      total: length(nodes),
+      total: Enum.count(nodes),
       passed: passed,
       failed: failed,
       violations: all_violations,

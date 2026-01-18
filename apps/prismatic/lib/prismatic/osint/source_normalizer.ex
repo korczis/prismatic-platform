@@ -230,7 +230,7 @@ defmodule Prismatic.OSINT.SourceNormalizer do
 
     canonical
     |> Map.put(:aliases, aliases)
-    |> Map.put(:merged_count, length(sources))
+    |> Map.put(:merged_count, Enum.count(sources))
     |> Map.put(:merged_at, DateTime.utc_now() |> DateTime.truncate(:second))
     |> Map.put(:quality_score, canonical_score)
     |> Map.put(:merged_metadata, merged_metadata)
@@ -349,8 +349,8 @@ defmodule Prismatic.OSINT.SourceNormalizer do
   """
   @spec generate_deduplication_report([map()], [map()]) :: map()
   def generate_deduplication_report(original_sources, deduplicated_sources) do
-    original_count = length(original_sources)
-    dedup_count = length(deduplicated_sources)
+    original_count = Enum.count(original_sources)
+    dedup_count = Enum.count(deduplicated_sources)
 
     reduction =
       if original_count > 0, do: (original_count - dedup_count) / original_count * 100, else: 0.0
@@ -487,8 +487,8 @@ defmodule Prismatic.OSINT.SourceNormalizer do
     s1_chars = String.graphemes(s1)
     s2_chars = String.graphemes(s2)
 
-    s1_len = length(s1_chars)
-    s2_len = length(s2_chars)
+    s1_len = Enum.count(s1_chars)
+    s2_len = Enum.count(s2_chars)
 
     cond do
       s1_len == 0 ->
@@ -652,7 +652,7 @@ defmodule Prismatic.OSINT.SourceNormalizer do
       # Has API
       if(api_url != "" and api_url != nil, do: 0.3, else: 0.0),
       # Multiple data formats
-      if(is_list(data_formats) and length(data_formats) > 1, do: 0.25, else: 0.0),
+      if(is_list(data_formats) and Enum.count(data_formats) > 1, do: 0.25, else: 0.0),
       # Has structured formats
       if(has_structured_format?(data_formats), do: 0.25, else: 0.0),
       # Has official URL

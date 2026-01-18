@@ -25,7 +25,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Unifier do
   """
   @spec unify(fact(), fact()) :: {:ok, substitution()} | {:error, :unification_failed}
   def unify({pred1, args1}, {pred2, args2}) do
-    if pred1 == pred2 and length(args1) == length(args2) do
+    if pred1 == pred2 and Enum.count(args1) == Enum.count(args2) do
       case unify_args(args1, args2, %{}) do
         {:ok, subst} -> {:ok, subst}
         :error -> {:error, :unification_failed}

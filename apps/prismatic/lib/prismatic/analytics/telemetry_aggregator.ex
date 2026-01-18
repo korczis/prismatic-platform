@@ -403,7 +403,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     events = get_events_in_window(start_time)
 
     if duration_seconds > 0 do
-      length(events) / duration_seconds
+      Enum.count(events) / duration_seconds
     else
       0.0
     end
@@ -413,7 +413,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     {start_time, _duration} = get_timeframe_window(timeframe)
     events = get_events_in_window(start_time)
 
-    total = length(events)
+    total = Enum.count(events)
     errors = Enum.count(events, fn {_, data} -> data.type == :error end)
 
     if total > 0 do
@@ -434,7 +434,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
     case durations do
       [] -> 0.0
-      [_ | _] -> Enum.sum(durations) / length(durations)
+      [_ | _] -> Enum.sum(durations) / Enum.count(durations)
     end
   end
 
@@ -558,8 +558,8 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     errors = Enum.filter(events, fn {_, data} -> data.type == :error end)
 
     # Calculate current error rate
-    total = length(events)
-    error_count = length(errors)
+    total = Enum.count(events)
+    error_count = Enum.count(errors)
     current_rate = if total > 0, do: error_count / total, else: 0.0
 
     # Get error types distribution
@@ -595,7 +595,8 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     events = get_events_in_window(start_time)
 
     # Calculate current throughput
-    current_rate = if duration_seconds > 0, do: length(events) / duration_seconds, else: 0.0
+    event_count = Enum.count(events)
+    current_rate = if duration_seconds > 0, do: event_count / duration_seconds, else: 0.0
 
     # Calculate peak throughput in sub-windows
     peak_throughput = calculate_peak_throughput(events, timeframe)
@@ -653,7 +654,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     else
       errors
       |> Enum.group_by(fn {timestamp, _} -> div(timestamp, window_size) end)
-      |> Enum.map(fn {_, window_errors} -> length(window_errors) end)
+      |> Enum.map(fn {_, window_errors} -> Enum.count(window_errors) end)
       |> Enum.max()
     end
   end
@@ -678,7 +679,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
       events
       |> Enum.group_by(fn {timestamp, _} -> div(timestamp, window_size) end)
       |> Enum.map(fn {_, window_events} ->
-        length(window_events) / window_duration_seconds
+        Enum.count(window_events) / window_duration_seconds
       end)
       |> Enum.max()
     end
@@ -686,7 +687,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp calculate_average_throughput(events, duration_seconds) do
     if duration_seconds > 0 and not Enum.empty?(events) do
-      length(events) / duration_seconds
+      Enum.count(events) / duration_seconds
     else
       0.0
     end

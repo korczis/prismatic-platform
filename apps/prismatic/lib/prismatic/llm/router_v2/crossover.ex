@@ -285,8 +285,11 @@ defmodule Prismatic.LLM.RouterV2.Crossover do
   - `{parent1, parent2}` - Two selected parent genomes
   """
   @spec tournament_select([Genome.t()], non_neg_integer()) :: {Genome.t(), Genome.t()}
-  def tournament_select(population, tournament_size \\ 4)
-      when length(population) >= 2 do
+  def tournament_select(population, tournament_size \\ 4) do
+    if Enum.count(population) < 2 do
+      raise ArgumentError, "Population must have at least 2 members"
+    end
+
     parent1 = run_tournament(population, tournament_size)
     parent2 = run_tournament(population -- [parent1], tournament_size)
 

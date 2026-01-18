@@ -521,6 +521,7 @@ defmodule Prismatic.Transcendence.Dashboard do
 
   defp build_network_graph(synthesis) do
     domains = synthesis.domains_connected
+    domains_count = Enum.count(domains)
 
     nodes =
       Enum.with_index(domains)
@@ -528,8 +529,8 @@ defmodule Prismatic.Transcendence.Dashboard do
         %{
           id: domain,
           label: to_string(domain),
-          x: :math.cos(idx * 2 * :math.pi() / max(1, length(domains))) * 100,
-          y: :math.sin(idx * 2 * :math.pi() / max(1, length(domains))) * 100
+          x: :math.cos(idx * 2 * :math.pi() / max(1, domains_count)) * 100,
+          y: :math.sin(idx * 2 * :math.pi() / max(1, domains_count)) * 100
         }
       end)
 
@@ -543,11 +544,13 @@ defmodule Prismatic.Transcendence.Dashboard do
         }
       end
 
+    edges_count = Enum.count(edges)
+
     %{
       nodes: nodes,
       edges: edges,
       metrics: %{
-        connectivity: length(edges) / max(1, length(domains)),
+        connectivity: edges_count / max(1, domains_count),
         efficiency: synthesis.efficiency
       }
     }
@@ -627,7 +630,7 @@ defmodule Prismatic.Transcendence.Dashboard do
 
   defp calculate_trend do
     case Metrics.get_score_history(limit: 10) do
-      {:ok, history} when length(history) >= 2 ->
+      {:ok, [_, _ | _] = history} ->
         recent = Enum.take(history, 5) |> Enum.map(& &1.score) |> Enum.sum()
         older = Enum.drop(history, 5) |> Enum.take(5) |> Enum.map(& &1.score) |> Enum.sum()
 

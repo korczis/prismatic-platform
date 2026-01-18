@@ -213,8 +213,8 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     }
 
     Logger.info(
-      "[PatternEvolutionEngine] Initialized with #{length(population)} patterns, " <>
-        "#{length(@seed_patterns)} seed patterns"
+      "[PatternEvolutionEngine] Initialized with #{Enum.count(population)} patterns, " <>
+        "#{Enum.count(@seed_patterns)} seed patterns"
     )
 
     # Schedule automatic evolution
@@ -380,7 +380,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
       end)
 
     # Generate mutations to fill population
-    additional_needed = target_size - length(base_patterns)
+    additional_needed = target_size - Enum.count(base_patterns)
 
     if additional_needed > 0 do
       mutated =
@@ -401,7 +401,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
     evaluated_population = evaluate_population(population)
 
     # 2. Select elite (elitism)
-    elite_count = trunc(length(population) * config.elitism_rate)
+    elite_count = trunc(Enum.count(population) * config.elitism_rate)
     elite = select_elite(evaluated_population, elite_count)
 
     # 3. Generate offspring through crossover and mutation
@@ -476,7 +476,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
 
   defp tournament_select(population, tournament_size) do
     population
-    |> Enum.take_random(min(tournament_size, length(population)))
+    |> Enum.take_random(min(tournament_size, Enum.count(population)))
     |> Enum.max_by(& &1.fitness)
   end
 
@@ -648,7 +648,7 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
 
       [_ | _] ->
         total = Enum.reduce(population, 0.0, fn p, acc -> acc + p.fitness end)
-        total / length(population)
+        total / Enum.count(population)
     end
   end
 
@@ -673,18 +673,19 @@ defmodule Prismatic.Evolution.PatternEvolutionEngine do
 
   defp calculate_diversity(population) do
     # Measure diversity by unique pattern types and template variations
-    unique_types = population |> Enum.map(& &1.type) |> Enum.uniq() |> length()
+    unique_types = population |> Enum.map(& &1.type) |> Enum.uniq() |> Enum.count()
 
     unique_templates =
-      population |> Enum.map(& &1.replacement_template) |> Enum.uniq() |> length()
+      population |> Enum.map(& &1.replacement_template) |> Enum.uniq() |> Enum.count()
 
-    (unique_types + unique_templates) / (2 * length(population))
+    population_count = Enum.count(population)
+    (unique_types + unique_templates) / (2 * population_count)
   end
 
   defp count_pattern_types(population) do
     population
     |> Enum.group_by(& &1.type)
-    |> Enum.map(fn {type, patterns} -> {type, length(patterns)} end)
+    |> Enum.map(fn {type, patterns} -> {type, Enum.count(patterns)} end)
     |> Enum.into(%{})
   end
 

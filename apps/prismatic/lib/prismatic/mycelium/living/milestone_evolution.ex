@@ -316,12 +316,12 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     stats = %{
       generation: state.generation,
       populations: %{
-        prioritization: length(state.populations.prioritization),
-        allocation: length(state.populations.allocation),
-        validation: length(state.populations.validation)
+        prioritization: Enum.count(state.populations.prioritization),
+        allocation: Enum.count(state.populations.allocation),
+        validation: Enum.count(state.populations.validation)
       },
       predictions_cached: map_size(state.predictions),
-      introspection_decisions: length(state.introspection_state.decision_history),
+      introspection_decisions: Enum.count(state.introspection_state.decision_history),
       config: state.config,
       stats: state.stats,
       fitness_history:
@@ -485,7 +485,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       if params.urgency_decay_rate > 0.08, do: -0.1, else: 0.0
 
     # Ticket count bonus (more data = more reliable fitness)
-    ticket_bonus = min(0.15, length(tickets) * 0.01)
+    ticket_bonus = min(0.15, Enum.count(tickets) * 0.01)
 
     min(
       1.0,
@@ -630,7 +630,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       end
 
     # Dependency component (more dependencies = higher priority)
-    dependency_factor = min(1.0, length(ticket.dependencies) * 0.15)
+    dependency_factor = min(1.0, Enum.count(ticket.dependencies) * 0.15)
 
     # Status component
     status_factor =
@@ -692,7 +692,8 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
 
       [_ | _] = history ->
         recent = Enum.take(history, 5)
-        Enum.sum(recent) / length(recent)
+        recent_count = Enum.count(recent)
+        Enum.sum(recent) / recent_count
     end
   end
 
@@ -721,7 +722,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
       end
 
     risks =
-      if length(milestone.tickets) > 20 do
+      if Enum.count(milestone.tickets) > 20 do
         ["High ticket count - scope may need review" | risks]
       else
         risks
@@ -738,8 +739,8 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp calculate_prediction_confidence(milestone, state) do
-    data_quality = min(1.0, length(milestone.tickets) / 10)
-    history_quality = min(1.0, length(state.fitness_history) / 20)
+    data_quality = min(1.0, Enum.count(milestone.tickets) / 10)
+    history_quality = min(1.0, Enum.count(state.fitness_history) / 20)
     evolution_maturity = min(1.0, state.generation / 50)
 
     (data_quality + history_quality + evolution_maturity) / 3
@@ -772,34 +773,36 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
     decisions
     |> Enum.group_by(& &1.operation)
     |> Enum.map(fn {op, ops} ->
-      %{operation: op, frequency: length(ops), pattern_strength: length(ops) / 100}
+      ops_count = Enum.count(ops)
+      %{operation: op, frequency: ops_count, pattern_strength: ops_count / 100}
     end)
   end
 
   defp assess_population_health(populations) do
     Enum.map(populations, fn {name, pop} ->
-      avg_fitness = Enum.sum(Enum.map(pop, & &1.fitness)) / max(1, length(pop))
+      pop_count = Enum.count(pop)
+      avg_fitness = Enum.sum(Enum.map(pop, & &1.fitness)) / max(1, pop_count)
       diversity = calculate_diversity(pop)
       {name, %{avg_fitness: Float.round(avg_fitness, 3), diversity: Float.round(diversity, 3)}}
     end)
     |> Map.new()
   end
 
+  defp calculate_diversity([]), do: 1.0
+  defp calculate_diversity([_]), do: 1.0
+
   defp calculate_diversity(population) do
-    if length(population) < 2 do
-      1.0
-    else
-      fitnesses = Enum.map(population, & &1.fitness)
-      mean = Enum.sum(fitnesses) / length(fitnesses)
+    fitnesses = Enum.map(population, & &1.fitness)
+    fitnesses_count = Enum.count(fitnesses)
+    mean = Enum.sum(fitnesses) / fitnesses_count
 
-      variance =
-        fitnesses
-        |> Enum.map(fn f -> (f - mean) * (f - mean) end)
-        |> Enum.sum()
-        |> Kernel./(length(fitnesses))
+    variance =
+      fitnesses
+      |> Enum.map(fn f -> (f - mean) * (f - mean) end)
+      |> Enum.sum()
+      |> Kernel./(fitnesses_count)
 
-      min(1.0, :math.sqrt(variance) * 2)
-    end
+    min(1.0, :math.sqrt(variance) * 2)
   end
 
   defp calculate_prediction_accuracy(learning_state) do
@@ -811,7 +814,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp assess_decision_quality(decisions) do
-    if length(decisions) > 5 do
+    if Enum.count(decisions) > 5 do
       0.7 + :rand.uniform() * 0.2
     else
       0.5
@@ -825,7 +828,8 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
 
       [_ | _] ->
         strengths = Enum.map(patterns, & &1.pattern_strength)
-        Enum.sum(strengths) / length(strengths)
+        strengths_count = Enum.count(strengths)
+        Enum.sum(strengths) / strengths_count
     end
   end
 
@@ -850,7 +854,7 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp calculate_learning_rate(state) do
-    if length(state.fitness_history) >= 2 do
+    if Enum.count(state.fitness_history) >= 2 do
       recent = Enum.take(state.fitness_history, 5)
       older = Enum.drop(state.fitness_history, 5) |> Enum.take(5)
 
@@ -859,8 +863,10 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
           0.5
 
         [_ | _] ->
-          recent_avg = Enum.sum(recent) / length(recent)
-          older_avg = Enum.sum(older) / length(older)
+          recent_count = Enum.count(recent)
+          older_count = Enum.count(older)
+          recent_avg = Enum.sum(recent) / recent_count
+          older_avg = Enum.sum(older) / older_count
           max(0.0, min(1.0, (recent_avg - older_avg + 1) / 2))
       end
     else
@@ -875,9 +881,10 @@ defmodule Prismatic.Mycelium.Living.MilestoneEvolution do
   end
 
   defp analyze_evolution_trajectory(fitness_history) do
-    if length(fitness_history) >= 5 do
+    if Enum.count(fitness_history) >= 5 do
       recent = Enum.take(fitness_history, 5)
-      avg = Enum.sum(recent) / length(recent)
+      recent_count = Enum.count(recent)
+      avg = Enum.sum(recent) / recent_count
 
       cond do
         avg > 0.8 -> :optimal

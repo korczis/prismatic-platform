@@ -287,7 +287,7 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
   @spec handle_call(term(), GenServer.from(), %__MODULE__{}) ::
           {:reply, term(), %__MODULE__{}}
   def handle_call({:create_superposition, paths, opts}, _from, state) do
-    if length(paths) > @max_simultaneous_paths do
+    if Enum.count(paths) > @max_simultaneous_paths do
       {:reply, {:error, :too_many_paths}, state}
     else
       superposition_id = generate_superposition_id()
@@ -491,9 +491,11 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
         # Normalize probabilities
         total_prob = Enum.reduce(probabilities, 0.0, fn {_, p}, acc -> acc + p end)
 
+        probabilities_count = Enum.count(probabilities)
+
         normalized =
           Enum.map(probabilities, fn {path, p} ->
-            {path, if(total_prob > 0, do: p / total_prob, else: 1.0 / length(probabilities))}
+            {path, if(total_prob > 0, do: p / total_prob, else: 1.0 / probabilities_count)}
           end)
 
         # Select path based on probability (quantum measurement)

@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Deps.Health do
           lines
           |> Enum.filter(fn line ->
             parts = String.split(line)
-            length(parts) >= 3 and Enum.at(parts, 1) != Enum.at(parts, 2)
+            Enum.count(parts) >= 3 and Enum.at(parts, 1) != Enum.at(parts, 2)
           end)
           |> Enum.map(fn line ->
             parts = String.split(line)
@@ -148,11 +148,13 @@ defmodule Mix.Tasks.Deps.Health do
         if Enum.empty?(outdated) do
           {:ok, %{count: 0, packages: [], message: "All dependencies up to date"}}
         else
+          outdated_count = Enum.count(outdated)
+
           {:warn,
            %{
-             count: length(outdated),
+             count: outdated_count,
              packages: outdated,
-             message: "#{length(outdated)} outdated packages"
+             message: "#{outdated_count} outdated packages"
            }}
         end
     end
@@ -174,6 +176,8 @@ defmodule Mix.Tasks.Deps.Health do
     if Enum.empty?(license_issues) do
       {:ok, %{issues: 0, packages: [], message: "All licenses compliant"}}
     else
+      license_issues_count = Enum.count(license_issues)
+
       packages =
         Enum.map(license_issues, fn {name, license, status} ->
           %{name: name, license: license || "unknown", status: status}
@@ -181,9 +185,9 @@ defmodule Mix.Tasks.Deps.Health do
 
       {:warn,
        %{
-         issues: length(license_issues),
+         issues: license_issues_count,
          packages: packages,
-         message: "#{length(license_issues)} license issues"
+         message: "#{license_issues_count} license issues"
        }}
     end
   rescue
@@ -208,11 +212,13 @@ defmodule Mix.Tasks.Deps.Health do
         if Enum.empty?(unused) do
           {:ok, %{count: 0, packages: [], message: "No unused dependencies"}}
         else
+          unused_count = Enum.count(unused)
+
           {:warn,
            %{
-             count: length(unused),
+             count: unused_count,
              packages: unused,
-             message: "#{length(unused)} unused dependencies"
+             message: "#{unused_count} unused dependencies"
            }}
         end
     end
@@ -226,22 +232,24 @@ defmodule Mix.Tasks.Deps.Health do
     grouped =
       deps
       |> Enum.group_by(fn dep -> dep.app end)
-      |> Enum.filter(fn {_, deps} -> length(deps) > 1 end)
+      |> Enum.filter(fn {_, group_deps} -> Enum.count(group_deps) > 1 end)
 
     if Enum.empty?(grouped) do
       {:ok, %{count: 0, packages: [], message: "No duplicate dependencies"}}
     else
       packages =
-        Enum.map(grouped, fn {name, deps} ->
-          versions = Enum.map(deps, fn d -> to_string(d.requirement || "unknown") end)
+        Enum.map(grouped, fn {name, group_deps} ->
+          versions = Enum.map(group_deps, fn d -> to_string(d.requirement || "unknown") end)
           %{name: name, versions: versions}
         end)
 
+      packages_count = Enum.count(packages)
+
       {:warn,
        %{
-         count: length(packages),
+         count: packages_count,
          packages: packages,
-         message: "#{length(packages)} packages with multiple versions"
+         message: "#{packages_count} packages with multiple versions"
        }}
     end
   rescue
@@ -250,16 +258,17 @@ defmodule Mix.Tasks.Deps.Health do
 
   defp collect_dep_stats do
     deps = Mix.Dep.cached()
+    deps_count = Enum.count(deps)
 
     direct =
       deps
       |> Enum.filter(fn dep -> dep.top_level end)
-      |> length()
+      |> Enum.count()
 
-    transitive = length(deps) - direct
+    transitive = deps_count - direct
 
     %{
-      total: length(deps),
+      total: deps_count,
       direct: direct,
       transitive: transitive
     }
@@ -336,7 +345,7 @@ defmodule Mix.Tasks.Deps.Health do
     if Enum.empty?(scores) do
       100
     else
-      (Enum.sum(scores) / length(scores))
+      (Enum.sum(scores) / Enum.count(scores))
       |> Float.round(1)
     end
   end
@@ -402,8 +411,10 @@ defmodule Mix.Tasks.Deps.Health do
         end
       end)
 
-      if length(data.packages) > 5 do
-        IO.puts("       \e[90m... and #{length(data.packages) - 5} more\e[0m")
+      packages_count = Enum.count(data.packages)
+
+      if packages_count > 5 do
+        IO.puts("       \e[90m... and #{packages_count - 5} more\e[0m")
       end
     end
   end

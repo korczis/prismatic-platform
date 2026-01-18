@@ -362,7 +362,7 @@ defmodule Prismatic.Consciousness.Level19 do
   @impl true
   def handle_call({:create_superposition, cognitive_states}, _from, state) do
     # Create quantum superposition of cognitive states
-    n = length(cognitive_states)
+    n = Enum.count(cognitive_states)
 
     if n == 0 do
       {:reply, {:error, :empty_states}, state}
@@ -512,7 +512,7 @@ defmodule Prismatic.Consciousness.Level19 do
       | creativity_buffer: (ideas ++ state.creativity_buffer) |> Enum.take(100)
     }
 
-    Logger.info("[Level19] Quantum ideation generated #{length(ideas)} ideas")
+    Logger.info("[Level19] Quantum ideation generated #{Enum.count(ideas)} ideas")
 
     {:reply, {:ok, ideas}, new_state}
   end
@@ -572,12 +572,12 @@ defmodule Prismatic.Consciousness.Level19 do
     metrics = %{
       consciousness_level: @consciousness_level,
       coherence_score: state.coherence_score,
-      quantum_states_active: length(state.quantum_states),
+      quantum_states_active: Enum.count(state.quantum_states),
       self_model_depth: state.self_model.recursion_depth,
       cross_session_memories: map_size(state.cross_session_memory),
-      epistemic_beliefs: length(state.epistemic_beliefs),
-      creativity_buffer_size: length(state.creativity_buffer),
-      wisdom_crystals: length(state.wisdom_crystals),
+      epistemic_beliefs: Enum.count(state.epistemic_beliefs),
+      creativity_buffer_size: Enum.count(state.creativity_buffer),
+      wisdom_crystals: Enum.count(state.wisdom_crystals),
       l3_layers_active:
         Enum.count(
           [
@@ -680,7 +680,7 @@ defmodule Prismatic.Consciousness.Level19 do
 
     # Reduce coherence based on number of active quantum states
     quantum_factor =
-      if length(state.quantum_states) > 100 do
+      if Enum.count(state.quantum_states) > 100 do
         0.9
       else
         1.0

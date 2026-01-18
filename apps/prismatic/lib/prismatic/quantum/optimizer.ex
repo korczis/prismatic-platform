@@ -598,10 +598,11 @@ defmodule Prismatic.Quantum.Optimizer do
   defp mutate_agent_assignment(solution, strength) when is_map(solution) do
     # Swap some assignments based on mutation strength
     keys = Map.keys(solution)
-    num_swaps = max(1, round(length(keys) * strength))
+    keys_count = Enum.count(keys)
+    num_swaps = max(1, round(keys_count * strength))
 
     Enum.reduce(1..num_swaps, solution, fn _, sol ->
-      if length(keys) >= 2 do
+      if keys_count >= 2 do
         [k1, k2] = Enum.take_random(keys, 2)
         v1 = Map.get(sol, k1)
         v2 = Map.get(sol, k2)
@@ -616,12 +617,15 @@ defmodule Prismatic.Quantum.Optimizer do
 
   defp mutate_pipeline_schedule(solution, strength) when is_list(solution) do
     # Shuffle some elements
-    num_shuffles = max(1, round(length(solution) * strength))
+    solution_count = Enum.count(solution)
+    num_shuffles = max(1, round(solution_count * strength))
 
     Enum.reduce(1..num_shuffles, solution, fn _, sol ->
-      if length(sol) >= 2 do
-        idx1 = :rand.uniform(length(sol)) - 1
-        idx2 = :rand.uniform(length(sol)) - 1
+      sol_count = Enum.count(sol)
+
+      if sol_count >= 2 do
+        idx1 = :rand.uniform(sol_count) - 1
+        idx2 = :rand.uniform(sol_count) - 1
         swap_at(sol, idx1, idx2)
       else
         sol
@@ -746,7 +750,8 @@ defmodule Prismatic.Quantum.Optimizer do
       end)
 
     energies = Enum.map(samples, &calculate_energy(&1, problem))
-    Enum.sum(energies) / length(energies)
+    energies_count = Enum.count(energies)
+    Enum.sum(energies) / energies_count
   end
 
   defp update_qaoa_params(params, _problem, learning_rate) do
@@ -836,7 +841,8 @@ defmodule Prismatic.Quantum.Optimizer do
       end)
 
     # Diffusion operator
-    mean = Enum.sum(flipped) / length(flipped)
+    flipped_count = Enum.count(flipped)
+    mean = Enum.sum(flipped) / flipped_count
 
     Enum.map(flipped, fn amp ->
       2 * mean - amp

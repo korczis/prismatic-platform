@@ -738,25 +738,27 @@ defmodule Prismatic.Mycelium.AgentSociety do
     status_counts =
       agents
       |> Enum.group_by(& &1.status)
-      |> Enum.map(fn {status, agents} -> {status, length(agents)} end)
+      |> Enum.map(fn {status, status_agents} -> {status, Enum.count(status_agents)} end)
       |> Map.new()
 
+    agent_count = Enum.count(agents)
+
     average_load =
-      if agents != [] do
-        Enum.sum(Enum.map(agents, & &1.load)) / length(agents)
+      if agent_count > 0 do
+        Enum.sum(Enum.map(agents, & &1.load)) / agent_count
       else
         0.0
       end
 
     average_health =
-      if agents != [] do
-        Enum.sum(Enum.map(agents, & &1.health)) / length(agents)
+      if agent_count > 0 do
+        Enum.sum(Enum.map(agents, & &1.health)) / agent_count
       else
         0.0
       end
 
     %{
-      total_agents: length(agents),
+      total_agents: agent_count,
       available: Map.get(status_counts, :available, 0),
       busy: Map.get(status_counts, :busy, 0),
       offline: Map.get(status_counts, :offline, 0),

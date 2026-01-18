@@ -415,7 +415,7 @@ defmodule Prismatic.Traits do
     traits = list_entity_traits(entity_type, entity_id)
 
     %{
-      total_traits: length(traits),
+      total_traits: Enum.count(traits),
       avg_strength: calculate_average_strength(traits),
       avg_confidence: calculate_average_confidence(traits),
       categories: group_traits_by_category(traits),
@@ -473,14 +473,14 @@ defmodule Prismatic.Traits do
   defp calculate_average_strength(traits) do
     case traits do
       [] -> 0.0
-      [_ | _] -> Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
+      [_ | _] -> Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(Enum.count(traits))
     end
   end
 
   defp calculate_average_confidence(traits) do
     case traits do
       [] -> 0.0
-      [_ | _] -> Enum.map(traits, & &1.confidence) |> Enum.sum() |> Kernel./(length(traits))
+      [_ | _] -> Enum.map(traits, & &1.confidence) |> Enum.sum() |> Kernel./(Enum.count(traits))
     end
   end
 
@@ -488,7 +488,7 @@ defmodule Prismatic.Traits do
     traits
     |> Enum.group_by(& &1.trait.category)
     |> Enum.map(fn {category, category_traits} ->
-      {category, length(category_traits)}
+      {category, Enum.count(category_traits)}
     end)
     |> Map.new()
   end

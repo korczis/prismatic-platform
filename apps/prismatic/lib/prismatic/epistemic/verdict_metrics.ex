@@ -141,7 +141,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       metadata: %{
         lean4_used: Map.get(trinity_result, :lean4_used, false),
         kuzu_queries: Map.get(trinity_result, :kuzu_queries, 0),
-        prolog_rules: Map.get(trinity_result, :prolog_rules, []) |> length()
+        prolog_rules: Map.get(trinity_result, :prolog_rules, []) |> Enum.count()
       }
     }
   end
@@ -240,7 +240,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       timestamp: DateTime.utc_now(),
       metadata: %{
         engines_used: Map.get(osint_result, :engines_used, []),
-        sources_count: Map.get(osint_result, :intelligence_sources, []) |> length(),
+        sources_count: Map.get(osint_result, :intelligence_sources, []) |> Enum.count(),
         corroboration_level: Map.get(osint_result, :corroboration_level, 0)
       }
     }
@@ -318,7 +318,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       metadata: %{
         model: Map.get(llm_result, :model),
         tokens_used: Map.get(llm_result, :total_tokens, 0),
-        reasoning_steps: Map.get(llm_result, :reasoning_steps, []) |> length()
+        reasoning_steps: Map.get(llm_result, :reasoning_steps, []) |> Enum.count()
       }
     }
   end
@@ -536,7 +536,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   defp calculate_osint_evidence_quality(result) do
     sources = Map.get(result, :intelligence_sources, [])
-    source_count = length(sources)
+    source_count = Enum.count(sources)
 
     # Up to 0.5 for 5+ sources
     base_quality = min(source_count / 5.0, 0.5)
@@ -558,7 +558,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   defp calculate_llm_evidence_quality(result) do
     reasoning_steps = Map.get(result, :reasoning_steps, [])
-    step_count = length(reasoning_steps)
+    step_count = Enum.count(reasoning_steps)
 
     # Up to 0.4 for reasoning depth
     base_quality = min(step_count / 5.0, 0.4)
@@ -570,8 +570,8 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
 
   # Reasoning quality calculations
   defp calculate_trinity_reasoning_quality(result) do
-    prolog_rules = Map.get(result, :prolog_rules, []) |> length()
-    rule_quality = min(prolog_rules / 10.0, 0.4)
+    prolog_rules_count = Map.get(result, :prolog_rules, []) |> Enum.count()
+    rule_quality = min(prolog_rules_count / 10.0, 0.4)
 
     lean4_quality = if Map.get(result, :lean4_used, false), do: 0.4, else: 0.0
     consistency = if Map.get(result, :prolog_consistent, false), do: 0.2, else: 0.0
@@ -592,8 +592,8 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   end
 
   defp calculate_osint_reasoning_quality(result) do
-    engines_used = Map.get(result, :engines_used, []) |> length()
-    engine_quality = min(engines_used / 4.0, 0.4)
+    engines_count = Map.get(result, :engines_used, []) |> Enum.count()
+    engine_quality = min(engines_count / 4.0, 0.4)
 
     assessment_depth = Map.get(result, :assessment_depth, 0) * 0.3
     cross_referencing = if Map.get(result, :cross_referenced, false), do: 0.3, else: 0.0
@@ -610,8 +610,8 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
   end
 
   defp calculate_llm_reasoning_quality(result) do
-    reasoning_steps = Map.get(result, :reasoning_steps, []) |> length()
-    step_quality = min(reasoning_steps / 5.0, 0.4)
+    reasoning_steps_count = Map.get(result, :reasoning_steps, []) |> Enum.count()
+    step_quality = min(reasoning_steps_count / 5.0, 0.4)
 
     coherence = Map.get(result, :reasoning_coherence, 0.5) * 0.3
     grounding = if Map.get(result, :grounded_in_context, false), do: 0.3, else: 0.0
@@ -716,7 +716,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
     if Enum.empty?(values) do
       nil
     else
-      Enum.sum(values) / length(values)
+      Enum.sum(values) / Enum.count(values)
     end
   end
 
@@ -760,7 +760,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       Enum.map(sorted_metrics, &Map.get(&1, field))
       |> Enum.filter(&(not is_nil(&1)))
 
-    if length(values) < 2 do
+    if Enum.count(values) < 2 do
       %{direction: :stable, magnitude: 0.0}
     else
       first = hd(values)
@@ -831,7 +831,7 @@ defmodule Prismatic.Epistemic.VerdictMetrics do
       metrics.confidence_score || 0.5
     ]
 
-    Enum.sum(factors) / length(factors)
+    Enum.sum(factors) / Enum.count(factors)
   end
 
   defp categorize_health(score) do

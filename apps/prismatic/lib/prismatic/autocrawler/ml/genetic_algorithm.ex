@@ -261,7 +261,7 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
   @spec rank_select(population()) :: individual()
   def rank_select(population) do
     ranked = Enum.sort_by(population, & &1.fitness)
-    n = length(ranked)
+    n = Enum.count(ranked)
 
     # Linear ranking: probability = (2 * rank) / (n * (n + 1))
     probabilities =
@@ -293,7 +293,7 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
   @spec single_point_crossover(map(), map()) :: {map(), map()}
   def single_point_crossover(parent1, parent2) do
     genes = Map.keys(parent1)
-    point = :rand.uniform(length(genes))
+    point = :rand.uniform(Enum.count(genes))
 
     {genes1, genes2} = Enum.split(genes, point)
 
@@ -309,7 +309,7 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
   @spec two_point_crossover(map(), map()) :: {map(), map()}
   def two_point_crossover(parent1, parent2) do
     genes = Map.keys(parent1)
-    n = length(genes)
+    n = Enum.count(genes)
 
     point1 = :rand.uniform(max(n - 1, 1))
     point2 = point1 + :rand.uniform(max(n - point1, 1))
@@ -456,11 +456,13 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
   Returns value between 0 (no diversity) and 1 (max diversity).
   """
   @spec calculate_population_diversity(population()) :: float()
-  def calculate_population_diversity(population) when length(population) < 2, do: 1.0
+  def calculate_population_diversity([]), do: 1.0
+  def calculate_population_diversity([_]), do: 1.0
 
   def calculate_population_diversity(population) do
     # Sample pairs for efficiency
-    sample_size = min(length(population), 20)
+    population_count = Enum.count(population)
+    sample_size = min(population_count, 20)
     sampled = Enum.take_random(population, sample_size)
 
     pairs =
@@ -474,7 +476,10 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
       avg_distance =
         pairs
         |> Enum.map(fn {a, b} -> chromosome_distance(a.chromosome, b.chromosome) end)
-        |> then(fn distances -> Enum.sum(distances) / length(distances) end)
+        |> then(fn distances ->
+          count = Enum.count(distances)
+          Enum.sum(distances) / count
+        end)
 
       # Normalize to 0-1 range
       min(1.0, avg_distance / 2.0)
@@ -546,25 +551,31 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
   defp check_convergence([], _threshold), do: false
   defp check_convergence([_], _threshold), do: false
 
-  defp check_convergence(history, threshold) when length(history) >= 10 do
-    recent = Enum.take(history, 10)
-    fitnesses = Enum.map(recent, & &1.best_fitness)
+  defp check_convergence(history, threshold) do
+    history_count = Enum.count(history)
 
-    if length(fitnesses) < 2 do
-      false
+    if history_count >= 10 do
+      recent = Enum.take(history, 10)
+      fitnesses = Enum.map(recent, & &1.best_fitness)
+
+      if Enum.count(fitnesses) < 2 do
+        false
+      else
+        std_dev = standard_deviation(fitnesses)
+        std_dev < threshold
+      end
     else
-      std_dev = standard_deviation(fitnesses)
-      std_dev < threshold
+      false
     end
   end
 
-  defp check_convergence(_history, _threshold), do: false
-
-  defp standard_deviation(values) when length(values) < 2, do: 0.0
+  defp standard_deviation([]), do: 0.0
+  defp standard_deviation([_]), do: 0.0
 
   defp standard_deviation(values) do
-    mean = Enum.sum(values) / length(values)
-    variance = Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end)) / length(values)
+    count = Enum.count(values)
+    mean = Enum.sum(values) / count
+    variance = Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end)) / count
     :math.sqrt(variance)
   end
 
@@ -654,15 +665,17 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
 
   defp calculate_generation_stats(population, diversity, mutation_rate) do
     fitnesses = Enum.map(population, & &1.fitness)
+    fitnesses_count = Enum.count(fitnesses)
+    population_count = Enum.count(population)
 
     %{
       best_fitness: Enum.max(fitnesses),
       worst_fitness: Enum.min(fitnesses),
-      avg_fitness: Enum.sum(fitnesses) / length(fitnesses),
+      avg_fitness: Enum.sum(fitnesses) / fitnesses_count,
       diversity: diversity,
       mutation_rate: mutation_rate,
-      population_size: length(population),
-      avg_age: Enum.sum(Enum.map(population, & &1.age)) / length(population)
+      population_size: population_count,
+      avg_age: Enum.sum(Enum.map(population, & &1.age)) / population_count
     }
   end
 
@@ -746,6 +759,6 @@ defmodule Prismatic.AutoCrawler.ML.GeneticAlgorithm do
         end
       end)
 
-    Enum.sum(distances) / max(length(distances), 1)
+    Enum.sum(distances) / max(Enum.count(distances), 1)
   end
 end

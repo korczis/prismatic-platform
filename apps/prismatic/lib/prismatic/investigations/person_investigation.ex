@@ -174,8 +174,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       Logger.info("ARCHER SUPREME investigation completed successfully",
         investigation_id: investigation_id,
         duration_ms: duration_ms,
-        companies_found: length(companies),
-        legal_records: length(legal_history)
+        companies_found: Enum.count(companies),
+        legal_records: Enum.count(legal_history)
       )
 
       # Register with mycelial network for pattern learning and coordination
@@ -497,7 +497,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
         String.jaro_distance(String.downcase(name), String.downcase(result_name)) > 0.8
       end)
 
-    total_results = length(results)
+    total_results = Enum.count(results)
 
     case total_results do
       0 -> 0.0
@@ -547,9 +547,11 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     risk_factors = []
 
     # Check for high number of companies
+    companies_count = Enum.count(companies)
+
     risk_factors =
-      if length(companies) > 10 do
-        ["High number of associated companies (#{length(companies)})" | risk_factors]
+      if companies_count > 10 do
+        ["High number of associated companies (#{companies_count})" | risk_factors]
       else
         risk_factors
       end
@@ -577,7 +579,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
   defp calculate_overall_risk_score(risk_factors) do
     # Simple risk scoring based on number and severity of factors
-    base_score = length(risk_factors) * 0.1
+    base_score = Enum.count(risk_factors) * 0.1
 
     severity_multiplier =
       risk_factors
@@ -661,20 +663,15 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   end
 
   defp count_queries_executed(_person_data, companies, legal_history) do
-    # Initial person search
-    queries = 1
-    # Company enrichment queries
-    queries = queries + length(companies)
-    # Legal record queries
-    queries = queries + length(legal_history)
-    queries
+    # Initial person search (1) + company enrichment + legal record queries
+    1 + Enum.count(companies) + Enum.count(legal_history)
   end
 
   defp count_data_points(person_data, companies, legal_history) do
-    person_points = length(person_data.registry_results)
-    # Name, ICO, status per company
-    company_points = Enum.sum(Enum.map(companies, fn _ -> 3 end))
-    legal_points = length(legal_history)
+    person_points = Enum.count(person_data.registry_results)
+    # Name, ICO, status per company (3 points each)
+    company_points = Enum.count(companies) * 3
+    legal_points = Enum.count(legal_history)
 
     person_points + company_points + legal_points
   end
@@ -742,8 +739,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       type: :high_risk_indicator,
       risk_level: report.risk_assessment.level,
       risk_factors: report.risk_assessment.factors,
-      companies_count: length(report.companies),
-      legal_records_count: length(report.legal_history),
+      companies_count: Enum.count(report.companies),
+      legal_records_count: Enum.count(report.legal_history),
       source_investigation: report.investigation_metadata.investigation_id,
       confidence: report.risk_assessment.overall_score,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)

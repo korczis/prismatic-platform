@@ -152,7 +152,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     Mix.shell().info("Analyzing codebase for quality debt...\n")
 
     files = get_target_files(opts)
-    Mix.shell().info("Scanning #{length(files)} files...\n")
+    Mix.shell().info("Scanning #{Enum.count(files)} files...\n")
 
     results =
       @cascade_patterns
@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Cascade.Apply do
 
         {pattern_id,
          %{
-           count: length(violations),
+           count: Enum.count(violations),
            severity: config.severity,
            description: config.description,
            safe: config.safe,
@@ -230,7 +230,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     content
     |> String.slice(0, safe_position)
     |> String.split("\n")
-    |> length()
+    |> Enum.count()
   end
 
   defp print_analysis_results(results) do
@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Cascade.Apply do
     if Enum.empty?(violations) do
       Mix.shell().info("No violations found for pattern #{pattern_id}")
     else
-      Mix.shell().info("Found #{length(violations)} violations")
+      Mix.shell().info("Found #{Enum.count(violations)} violations")
 
       if opts[:dry_run] do
         Mix.shell().info("\n[DRY RUN] Would fix:")
@@ -359,11 +359,12 @@ defmodule Mix.Tasks.Cascade.Apply do
           {pattern_id, 0}
         else
           if opts[:dry_run] do
+            violation_count = Enum.count(violations)
             Mix.shell().info(
-              "[DRY RUN] #{pattern_id}: Would fix #{length(violations)} violations"
+              "[DRY RUN] #{pattern_id}: Would fix #{violation_count} violations"
             )
 
-            {pattern_id, length(violations)}
+            {pattern_id, violation_count}
           else
             fixed_count = apply_pattern_fixes(violations, pattern_id, config, opts)
             {pattern_id, fixed_count}
@@ -410,7 +411,7 @@ defmodule Mix.Tasks.Cascade.Apply do
         end
       end)
 
-    Mix.shell().info("#{pattern_id}: Fixed #{fixed_count}/#{length(violations)} violations")
+    Mix.shell().info("#{pattern_id}: Fixed #{fixed_count}/#{Enum.count(violations)} violations")
     fixed_count
   end
 

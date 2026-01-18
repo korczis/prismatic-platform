@@ -89,7 +89,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
     node_type_filter = Keyword.get(options, :node_types, nil)
     edge_type_filter = Keyword.get(options, :edge_types, nil)
 
-    Logger.info("Expanding graph from #{length(start_nodes)} nodes to depth #{max_depth}")
+    Logger.info("Expanding graph from #{Enum.count(start_nodes)} nodes to depth #{max_depth}")
 
     try do
       # BFS expansion with cycle detection
@@ -221,7 +221,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
     edge_type_filter = Keyword.get(options, :edge_types, nil)
 
     Logger.info(
-      "Extracting subgraph with #{length(node_ids)} nodes, strategy: #{edge_strategy}, depth: #{depth}"
+      "Extracting subgraph with #{Enum.count(node_ids)} nodes, strategy: #{edge_strategy}, depth: #{depth}"
     )
 
     try do
@@ -395,7 +395,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
             end
         end
 
-      Logger.info("Found #{length(paths)} path(s) from #{source} to #{target}")
+      Logger.info("Found #{Enum.count(paths)} path(s) from #{source} to #{target}")
       {:ok, paths}
     rescue
       error ->
@@ -506,70 +506,67 @@ defmodule Prismatic.LinkAnalysis.Transform do
     find_all_paths_bfs(graph, queue, target, max_depth, max_paths, edge_filter, [])
   end
 
-  defp find_all_paths_bfs(_graph, queue, _target, _max_depth, max_paths, _edge_filter, paths)
-       when length(paths) >= max_paths do
-    # Reached max paths limit
-    case :queue.out(queue) do
-      {:empty, _} -> paths
-      # Stop even if queue not empty
-      _ -> paths
-    end
-  end
-
   defp find_all_paths_bfs(graph, queue, target, max_depth, max_paths, edge_filter, paths) do
-    case :queue.out(queue) do
-      {{:value, {node_id, current_path, depth}}, remaining_queue} ->
-        cond do
-          # Found target - add path to results
-          node_id == target ->
-            find_all_paths_bfs(
-              graph,
-              remaining_queue,
-              target,
-              max_depth,
-              max_paths,
-              edge_filter,
-              [current_path | paths]
-            )
+    path_count = Enum.count(paths)
 
-          # Max depth reached - skip this path
-          depth >= max_depth ->
-            find_all_paths_bfs(
-              graph,
-              remaining_queue,
-              target,
-              max_depth,
-              max_paths,
-              edge_filter,
-              paths
-            )
+    if path_count >= max_paths do
+      # Reached max paths limit
+      paths
+    else
+      case :queue.out(queue) do
+        {{:value, {node_id, current_path, depth}}, remaining_queue} ->
+          cond do
+            # Found target - add path to results
+            node_id == target ->
+              find_all_paths_bfs(
+                graph,
+                remaining_queue,
+                target,
+                max_depth,
+                max_paths,
+                edge_filter,
+                [current_path | paths]
+              )
 
-          # Continue exploring
-          true ->
-            # Find neighbors not in current path (avoid cycles)
-            path_set = MapSet.new(current_path)
+            # Max depth reached - skip this path
+            depth >= max_depth ->
+              find_all_paths_bfs(
+                graph,
+                remaining_queue,
+                target,
+                max_depth,
+                max_paths,
+                edge_filter,
+                paths
+              )
 
-            neighbors =
-              graph.edges
-              |> Enum.filter(fn {_edge_id, edge} ->
-                edge.source == node_id &&
-                  (!edge_filter || edge.type in edge_filter) &&
-                  !MapSet.member?(path_set, edge.target)
-              end)
-              |> Enum.map(fn {_edge_id, edge} -> edge.target end)
+            # Continue exploring
+            true ->
+              # Find neighbors not in current path (avoid cycles)
+              path_set = MapSet.new(current_path)
 
-            # Add neighbors to queue with extended paths
-            new_queue =
-              Enum.reduce(neighbors, remaining_queue, fn neighbor, q ->
-                new_path = current_path ++ [neighbor]
-                :queue.in({neighbor, new_path, depth + 1}, q)
-              end)
+              neighbors =
+                graph.edges
+                |> Enum.filter(fn {_edge_id, edge} ->
+                  edge.source == node_id &&
+                    (!edge_filter || edge.type in edge_filter) &&
+                    !MapSet.member?(path_set, edge.target)
+                end)
+                |> Enum.map(fn {_edge_id, edge} -> edge.target end)
 
-            find_all_paths_bfs(graph, new_queue, target, max_depth, max_paths, edge_filter, paths)
-        end
+              # Add neighbors to queue with extended paths
+              new_queue =
+                Enum.reduce(neighbors, remaining_queue, fn neighbor, q ->
+                  new_path = current_path ++ [neighbor]
+                  :queue.in({neighbor, new_path, depth + 1}, q)
+                end)
 
-      {:empty, _} ->
-        paths
+              find_all_paths_bfs(graph, new_queue, target, max_depth, max_paths, edge_filter, paths)
+          end
+
+        {:empty, _} ->
+          paths
+      end
     end
   end
 
@@ -615,7 +612,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
       enriched_nodes =
         if enrich_nodes do
           node_list = Map.to_list(graph.nodes)
-          Logger.info("Enriching #{length(node_list)} nodes...")
+          Logger.info("Enriching #{Enum.count(node_list)} nodes...")
 
           enriched_list =
             if parallel do
@@ -633,7 +630,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
       enriched_edges =
         if enrich_edges do
           edge_list = Map.to_list(graph.edges)
-          Logger.info("Enriching #{length(edge_list)} edges...")
+          Logger.info("Enriching #{Enum.count(edge_list)} edges...")
 
           enriched_list =
             if parallel do
@@ -852,7 +849,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
       end
 
     # Normalize by number of node pairs
-    node_count = length(node_ids)
+    node_count = Enum.count(node_ids)
 
     normalization_factor =
       if node_count > 2 do
@@ -877,7 +874,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
           case dijkstra_shortest_path(graph, source_id, target_id, 999, nil) do
             nil -> :infinity
             # Path length in edges
-            path -> length(path) - 1
+            path -> Enum.count(path) - 1
           end
         end
 
@@ -886,7 +883,8 @@ defmodule Prismatic.LinkAnalysis.Transform do
 
       closeness =
         if reachable_distances != [] do
-          avg_distance = Enum.sum(reachable_distances) / length(reachable_distances)
+          reachable_count = Enum.count(reachable_distances)
+          avg_distance = Enum.sum(reachable_distances) / reachable_count
           1.0 / avg_distance
         else
           0.0
@@ -899,7 +897,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
   # PageRank algorithm: iterative importance calculation
   defp calculate_pagerank(graph, damping \\ 0.85, max_iterations \\ 100, tolerance \\ 0.0001) do
     node_ids = Map.keys(graph.nodes)
-    node_count = length(node_ids)
+    node_count = Enum.count(node_ids)
 
     # Initialize all nodes with equal rank
     initial_rank = 1.0 / node_count
@@ -933,7 +931,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
             end
           end)
           |> Enum.map(fn {source_id, source_rank} ->
-            out_degree = length(Map.get(outgoing, source_id, []))
+            out_degree = Enum.count(Map.get(outgoing, source_id, []))
             source_rank / out_degree
           end)
           |> Enum.sum()
@@ -1005,10 +1003,10 @@ defmodule Prismatic.LinkAnalysis.Transform do
         end
 
       # Filter by minimum size
-      filtered_communities = Enum.filter(communities, &(length(&1) >= min_community_size))
+      filtered_communities = Enum.filter(communities, &(Enum.count(&1) >= min_community_size))
 
       Logger.info(
-        "Community detection complete: #{length(filtered_communities)} communities found"
+        "Community detection complete: #{Enum.count(filtered_communities)} communities found"
       )
 
       {:ok, filtered_communities}

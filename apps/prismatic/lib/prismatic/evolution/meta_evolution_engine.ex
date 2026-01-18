@@ -283,7 +283,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     # Emit startup telemetry
     :telemetry.execute(
       [:prismatic, :evolution, :meta, :started],
-      %{population_size: length(parameter_population)},
+      %{population_size: Enum.count(parameter_population)},
       %{config: config}
     )
 
@@ -323,12 +323,12 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   @impl true
   def handle_call(:status, _from, state) do
     status = %{
-      population_size: length(state.parameter_population),
+      population_size: Enum.count(state.parameter_population),
       best_genome: summarize_genome(state.best_genome),
       meta_generation: state.meta_evolution_state.generation,
       quality_baseline: state.quality_tracker.baseline,
       current_quality: state.quality_tracker.current,
-      transcendence_cycles: length(state.transcendence_history),
+      transcendence_cycles: Enum.count(state.transcendence_history),
       last_transcendence: state.last_transcendence,
       convergence_status: analyze_convergence(state)
     }
@@ -477,7 +477,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       evaluated = evaluate_parameter_genomes(pop, state)
 
       # Step 2: Select best genomes
-      selected = meta_tournament_selection(evaluated, div(length(pop), 2))
+      pop_count = Enum.count(pop)
+      selected = meta_tournament_selection(evaluated, div(pop_count, 2))
 
       # Step 3: Apply meta-crossover
       crossed = apply_meta_crossover(selected, state)
@@ -490,10 +491,11 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       elite_genomes = Enum.map(elite, &elem(&1, 0))
 
       # Combine and trim to population size
+      population_count = Enum.count(population)
       new_pop =
         Enum.take(
           Enum.uniq_by(elite_genomes ++ mutated, & &1.id),
-          length(population)
+          population_count
         )
 
       # Track improvements
@@ -623,11 +625,12 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp meta_tournament_selection(evaluated, count) do
     tournament_size = 3
+    evaluated_count = Enum.count(evaluated)
 
     Enum.map(1..count, fn _ ->
       tournament =
         evaluated
-        |> Enum.take_random(min(tournament_size, length(evaluated)))
+        |> Enum.take_random(min(tournament_size, evaluated_count))
         |> Enum.max_by(fn {_genome, fitness} -> fitness end)
 
       elem(tournament, 0)
@@ -859,7 +862,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     ]
 
     # Fill remaining population with random variations
-    random_count = config.meta_population_size - length(variations) - 1
+    variations_count = Enum.count(variations)
+    random_count = config.meta_population_size - variations_count - 1
     random_genomes = Enum.map(1..random_count, fn _ -> create_random_genome() end)
 
     [base_genome | variations] ++ random_genomes
@@ -1012,7 +1016,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       best_genome: best_genome,
       genome_improvements: Enum.reverse(meta_stats.improvements),
       solution_improvements: [],
-      meta_generations: length(meta_stats.improvements),
+      meta_generations: Enum.count(meta_stats.improvements),
       quality_preserved: state.quality_tracker.current >= @quality_baseline,
       transcendence_score: transcendence_score
     }
@@ -1062,7 +1066,8 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   end
 
   defp calculate_genome_diversity(population) do
-    if length(population) < 2 do
+    population_count = Enum.count(population)
+    if population_count < 2 do
       0.0
     else
       # Calculate average pairwise distance
@@ -1076,7 +1081,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
             acc + calculate_genome_distance(g1, g2)
           end)
 
-        total_distance / length(pairs)
+        total_distance / Enum.count(pairs)
       end
     end
   end
@@ -1152,19 +1157,21 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
       if Enum.any?(genes_list, &is_nil/1) or Enum.any?(genes_list, &Enum.empty?/1) do
         0.0
       else
-        gene_length = length(hd(genes_list))
+        gene_length = Enum.count(hd(genes_list))
 
         mean_genes =
           Enum.map(0..(gene_length - 1), fn i ->
             values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
-            Enum.sum(values) / length(values)
+            values_count = Enum.count(values)
+            Enum.sum(values) / values_count
           end)
 
         variance =
           Enum.map(0..(gene_length - 1), fn i ->
             mean = Enum.at(mean_genes, i, 0.0)
             values = Enum.map(genes_list, fn genes -> Enum.at(genes, i, 0.0) end)
-            var = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+            values_count = Enum.count(values)
+            var = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / values_count
             var
           end)
           |> Enum.sum()
@@ -1198,9 +1205,10 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp analyze_convergence(state) do
     history = state.meta_evolution_state.fitness_history
+    history_count = Enum.count(history)
 
     cond do
-      length(history) < 3 ->
+      history_count < 3 ->
         :insufficient_data
 
       fitness_converged?(history) ->
@@ -1216,8 +1224,9 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp fitness_converged?(history) do
     recent = Enum.take(history, 5)
+    recent_count = Enum.count(recent)
 
-    if length(recent) < 5 do
+    if recent_count < 5 do
       false
     else
       variance = calculate_variance(recent)
@@ -1228,12 +1237,14 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
   defp fitness_improving?(history) do
     recent = Enum.take(history, 5)
     older = Enum.drop(history, 5) |> Enum.take(5)
+    recent_count = Enum.count(recent)
+    older_count = Enum.count(older)
 
-    if length(recent) < 3 or length(older) < 3 do
+    if recent_count < 3 or older_count < 3 do
       false
     else
-      recent_avg = Enum.sum(Enum.filter(recent, &is_number/1)) / length(recent)
-      older_avg = Enum.sum(Enum.filter(older, &is_number/1)) / length(older)
+      recent_avg = Enum.sum(Enum.filter(recent, &is_number/1)) / recent_count
+      older_avg = Enum.sum(Enum.filter(older, &is_number/1)) / older_count
       recent_avg > older_avg
     end
   end
@@ -1244,8 +1255,9 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
     if Enum.empty?(values) do
       0.0
     else
-      mean = Enum.sum(values) / length(values)
-      Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
+      values_count = Enum.count(values)
+      mean = Enum.sum(values) / values_count
+      Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / values_count
     end
   end
 

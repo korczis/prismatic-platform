@@ -629,7 +629,9 @@ defmodule Prismatic.Mycelium.Coordinator do
             Map.get(activity, :type) == :decision
           end)
 
-        if length(decision_events) > 1 do
+        decision_events_count = Enum.count(decision_events)
+
+        if decision_events_count > 1 do
           # Calculate decision synchronization
           decision_times = Enum.map(decision_events, &Map.get(&1, :timestamp, 0))
           time_variance = calculate_time_variance(decision_times)
@@ -640,11 +642,11 @@ defmodule Prismatic.Mycelium.Coordinator do
             [
               %{
                 type: :collective_decision_making,
-                confidence: min(1.0, length(decision_events) / 5.0),
-                participants: length(decision_events),
+                confidence: min(1.0, decision_events_count / 5.0),
+                participants: decision_events_count,
                 synchronization: 1.0 / (1.0 + time_variance / 100),
                 description:
-                  "Collective decision making detected (#{length(decision_events)} participants)"
+                  "Collective decision making detected (#{decision_events_count} participants)"
               }
             ]
           else
@@ -667,9 +669,11 @@ defmodule Prismatic.Mycelium.Coordinator do
       network_topology = Map.get(state, :network_topology, %{})
       coordination_events = Map.get(state, :coordination_events, [])
 
-      if length(coordination_events) > 3 do
+      coordination_events_count = Enum.count(coordination_events)
+
+      if coordination_events_count > 3 do
         # Look for distributed coordination patterns
-        coordination_density = length(coordination_events) / max(1, map_size(network_topology))
+        coordination_density = coordination_events_count / max(1, map_size(network_topology))
 
         # Calculate coordination effectiveness
         successful_coords =
@@ -677,7 +681,7 @@ defmodule Prismatic.Mycelium.Coordinator do
             Map.get(event, :success, false)
           end)
 
-        success_rate = successful_coords / length(coordination_events)
+        success_rate = successful_coords / coordination_events_count
 
         if coordination_density > 0.3 and success_rate > 0.7 do
           [
@@ -686,7 +690,7 @@ defmodule Prismatic.Mycelium.Coordinator do
               confidence: min(1.0, coordination_density * success_rate),
               density: coordination_density,
               success_rate: success_rate,
-              total_events: length(coordination_events),
+              total_events: coordination_events_count,
               description:
                 "Swarm coordination behavior detected (#{Float.round(success_rate * 100, 1)}% success rate)"
             }
@@ -708,7 +712,9 @@ defmodule Prismatic.Mycelium.Coordinator do
       structural_changes = Map.get(state, :structural_changes, [])
       emergent_properties = Map.get(state, :emergent_properties, [])
 
-      if length(structural_changes) > 2 do
+      structural_changes_count = Enum.count(structural_changes)
+
+      if structural_changes_count > 2 do
         # Look for spontaneous organization patterns
         organization_events =
           Enum.filter(structural_changes, fn change ->
@@ -722,19 +728,22 @@ defmodule Prismatic.Mycelium.Coordinator do
               Map.get(event, :coherence_score, 0.5)
             end)
 
-          avg_coherence = Enum.sum(coherence_scores) / length(coherence_scores)
+          coherence_scores_count = Enum.count(coherence_scores)
+          avg_coherence = Enum.sum(coherence_scores) / coherence_scores_count
 
           # Check for emergent properties
-          properties_count = length(emergent_properties)
+          properties_count = Enum.count(emergent_properties)
 
           if avg_coherence > 0.6 and properties_count > 0 do
+            organization_events_count = Enum.count(organization_events)
+
             [
               %{
                 type: :self_organization,
                 confidence: min(1.0, avg_coherence + properties_count / 10.0),
                 coherence: avg_coherence,
                 emergent_properties: properties_count,
-                organization_events: length(organization_events),
+                organization_events: organization_events_count,
                 description:
                   "Self-organization phenomena detected (#{Float.round(avg_coherence * 100, 1)}% coherence)"
               }
@@ -755,9 +764,11 @@ defmodule Prismatic.Mycelium.Coordinator do
 
   # Helper function to calculate time variance
   defp calculate_time_variance(times) do
-    if length(times) > 1 do
-      mean = Enum.sum(times) / length(times)
-      variance = Enum.sum(Enum.map(times, &:math.pow(&1 - mean, 2))) / length(times)
+    times_count = Enum.count(times)
+
+    if times_count > 1 do
+      mean = Enum.sum(times) / times_count
+      variance = Enum.sum(Enum.map(times, &:math.pow(&1 - mean, 2))) / times_count
       :math.sqrt(variance)
     else
       0.0

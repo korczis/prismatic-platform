@@ -600,7 +600,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     %{
       city: city_name,
       results: results,
-      count: length(results),
+      count: Enum.count(results),
       searched_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   rescue
@@ -818,7 +818,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         %{
           has_insolvency: results != [],
           active_cases: filter_active_cases(results),
-          total_cases: length(results)
+          total_cases: Enum.count(results)
         }
 
       {:error, _} ->
@@ -832,7 +832,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         %{
           has_proceedings: results != [],
           recent_cases: filter_recent_cases(results),
-          total_cases: length(results)
+          total_cases: Enum.count(results)
         }
 
       {:error, _} ->
@@ -862,7 +862,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         %{
           has_liens: liens != [],
           liens: liens,
-          properties_checked: length(properties)
+          properties_checked: Enum.count(properties)
         }
 
       {:error, _} ->
@@ -1121,14 +1121,14 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp count_searched_registries(results) do
     Map.keys(results)
     |> Enum.reject(&(&1 == :summary))
-    |> length()
+    |> Enum.count()
   end
 
   defp count_total_matches(results) do
     results
     |> Map.values()
     |> Enum.filter(&(is_map(&1) and Map.get(&1, :status) == :success))
-    |> Enum.map(&length(Map.get(&1, :data, [])))
+    |> Enum.map(&Enum.count(Map.get(&1, :data, [])))
     |> Enum.sum()
   end
 

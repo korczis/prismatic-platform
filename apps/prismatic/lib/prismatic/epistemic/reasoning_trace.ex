@@ -107,7 +107,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       metadata: %{
         verification_id: Map.get(trinity_result, :verification_id),
         lean4_used: Map.get(trinity_result, :lean4_used, false),
-        prolog_rules_applied: Map.get(trinity_result, :prolog_rules, []) |> length()
+        prolog_rules_applied: Map.get(trinity_result, :prolog_rules, []) |> Enum.count()
       }
     }
   end
@@ -167,7 +167,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       metadata: %{
         investigation_id: Map.get(osint_result, :investigation_id),
         engines_used: Map.get(osint_result, :engines_used, []),
-        sources_count: Map.get(osint_result, :intelligence_sources, []) |> length()
+        sources_count: Map.get(osint_result, :intelligence_sources, []) |> Enum.count()
       }
     }
   end
@@ -228,7 +228,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         model: Map.get(llm_result, :model),
         prompt_tokens: Map.get(llm_result, :prompt_tokens),
         completion_tokens: Map.get(llm_result, :completion_tokens),
-        reasoning_depth: Map.get(llm_result, :reasoning_steps, []) |> length()
+        reasoning_depth: Map.get(llm_result, :reasoning_steps, []) |> Enum.count()
       }
     }
   end
@@ -744,7 +744,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
       [_ | _] ->
         valid_connections = Enum.count(connections, & &1.validity)
-        total_connections = length(connections)
+        total_connections = Enum.count(connections)
 
         if total_connections == 0 do
           1.0
@@ -760,7 +760,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         Enum.count(steps, fn step ->
           not Enum.empty?(step.evidence_refs || [])
         end),
-      total_steps: length(steps),
+      total_steps: Enum.count(steps),
       average_evidence_per_step: calculate_average_evidence(steps)
     }
   end
@@ -773,10 +773,11 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
       [_ | _] ->
         total_evidence =
           steps
-          |> Enum.map(&length(&1.evidence_refs || []))
+          |> Enum.map(&Enum.count(&1.evidence_refs || []))
           |> Enum.sum()
 
-        total_evidence / length(steps)
+        step_count = Enum.count(steps)
+        total_evidence / step_count
     end
   end
 
@@ -786,18 +787,22 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         0.0
 
       [_ | _] ->
+        step_count = Enum.count(steps)
+
         factors = [
           # Normalized step count (5 steps = perfect)
-          length(steps) / 5.0,
+          step_count / 5.0,
           calculate_simple_consistency(steps, connections),
           calculate_evidence_completeness(steps),
           calculate_logical_flow_completeness(connections)
         ]
 
         # Average of factors, capped at 1.0
+        factor_count = Enum.count(factors)
+
         factors
         |> Enum.sum()
-        |> Kernel./(length(factors))
+        |> Kernel./(factor_count)
         |> min(1.0)
     end
   end
@@ -816,7 +821,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         0.0
 
       [_ | _] ->
-        steps_with_evidence / length(steps)
+        step_count = Enum.count(steps)
+        steps_with_evidence / step_count
     end
   end
 
@@ -827,7 +833,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
       [_ | _] ->
         valid_connections = Enum.count(connections, & &1.validity)
-        valid_connections / length(connections)
+        connection_count = Enum.count(connections)
+        valid_connections / connection_count
     end
   end
 
@@ -873,7 +880,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     Enum.any?(steps, fn step ->
       step.type in [:decision_synthesis, :intelligence_assessment] and
         step.confidence > 0.8 and
-        length(step.evidence_refs || []) < 2
+        Enum.count(step.evidence_refs || []) < 2
     end)
   end
 
@@ -900,7 +907,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
   defp detect_hasty_steps(%{steps: steps}) do
     Enum.filter(steps, fn step ->
-      step.confidence > 0.8 and length(step.evidence_refs || []) < 2
+      step.confidence > 0.8 and Enum.count(step.evidence_refs || []) < 2
     end)
     |> Enum.map(& &1.id)
   end
@@ -978,7 +985,7 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         1.0
 
       [_ | _] ->
-        violation_penalty = length(violations) * 0.1
+        violation_penalty = Enum.count(violations) * 0.1
         max(0.0, 1.0 - violation_penalty)
     end
   end
@@ -987,15 +994,17 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
     violations
     |> Enum.group_by(& &1.type)
     |> Enum.map(fn {type, type_violations} ->
+      violation_count = Enum.count(type_violations)
+
       case type do
         :confidence_jump ->
           "Consider adding intermediate reasoning steps to justify confidence increases"
 
         :invalid_logical_connection ->
-          "Review logical connections - #{length(type_violations)} invalid connections found"
+          "Review logical connections - #{violation_count} invalid connections found"
 
         :high_confidence_no_evidence ->
-          "Provide evidence for high-confidence claims in #{length(type_violations)} steps"
+          "Provide evidence for high-confidence claims in #{violation_count} steps"
       end
     end)
   end
@@ -1044,7 +1053,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
 
       [_ | _] ->
         scores = Enum.map(analyses, &Map.get(&1, :consistency_score, 0.0))
-        avg_consistency = Enum.sum(scores) / length(analyses)
+        analysis_count = Enum.count(analyses)
+        avg_consistency = Enum.sum(scores) / analysis_count
 
         %{
           has_gaps: Enum.any?(analyses, &Map.get(&1, :has_gaps, false)),
@@ -1079,7 +1089,8 @@ defmodule Prismatic.Epistemic.ReasoningTrace do
         0.0
 
       [_ | _] ->
-        Enum.sum(scores) / length(scores)
+        score_count = Enum.count(scores)
+        Enum.sum(scores) / score_count
     end
   end
 end

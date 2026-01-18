@@ -228,8 +228,8 @@ defmodule Prismatic.FormalVerification.Engine do
   @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
-      lean4_proofs_loaded: length(state.lean4_proofs),
-      prolog_rules_loaded: length(state.prolog_rules),
+      lean4_proofs_loaded: Enum.count(state.lean4_proofs),
+      prolog_rules_loaded: Enum.count(state.prolog_rules),
       last_verification: state.last_verification,
       verification_count: state.verification_count,
       success_count: state.success_count,
@@ -286,8 +286,8 @@ defmodule Prismatic.FormalVerification.Engine do
     prolog_rules = load_prolog_rules()
 
     Logger.info(
-      "[FormalVerification.Engine] Loaded #{length(lean4_proofs)} Lean4 proofs, " <>
-        "#{length(prolog_rules)} Prolog rules"
+      "[FormalVerification.Engine] Loaded #{Enum.count(lean4_proofs)} Lean4 proofs, " <>
+        "#{Enum.count(prolog_rules)} Prolog rules"
     )
 
     new_state = %{
@@ -442,8 +442,8 @@ defmodule Prismatic.FormalVerification.Engine do
       end
 
     # Check for theorem declarations have proofs
-    theorem_count = length(Regex.scan(~r/theorem\s+\w+/, content))
-    proof_count = length(Regex.scan(~r/:=\s*by/, content))
+    theorem_count = Enum.count(Regex.scan(~r/theorem\s+\w+/, content))
+    proof_count = Enum.count(Regex.scan(~r/:=\s*by/, content))
 
     errors =
       if theorem_count > 0 and proof_count == 0 do
@@ -496,8 +496,8 @@ defmodule Prismatic.FormalVerification.Engine do
     errors = []
 
     # Check for period at end of clauses
-    clause_count = length(Regex.scan(~r/\.\s*$/m, content))
-    _declaration_count = length(Regex.scan(~r/:-|-->/, content))
+    clause_count = Enum.count(Regex.scan(~r/\.\s*$/m, content))
+    _declaration_count = Enum.count(Regex.scan(~r/:-|-->/, content))
 
     # Basic structure validation
     errors =
@@ -530,8 +530,8 @@ defmodule Prismatic.FormalVerification.Engine do
       {:ok,
        %{
          type: type,
-         total: length(results),
-         passed: length(successes),
+         total: Enum.count(results),
+         passed: Enum.count(successes),
          failed: 0,
          details: Enum.map(successes, fn {:ok, detail} -> detail end)
        }}
@@ -539,9 +539,9 @@ defmodule Prismatic.FormalVerification.Engine do
       {:error,
        %{
          type: type,
-         total: length(results),
-         passed: length(successes),
-         failed: length(failures),
+         total: Enum.count(results),
+         passed: Enum.count(successes),
+         failed: Enum.count(failures),
          errors: Enum.map(failures, fn {:error, detail} -> detail end)
        }}
     end
@@ -822,7 +822,8 @@ defmodule Prismatic.FormalVerification.Engine do
         _ -> false
       end)
 
-    if Enum.empty?(results), do: 100, else: round(passed / length(results) * 100)
+    results_count = Enum.count(results)
+    if results_count == 0, do: 100, else: round(passed / results_count * 100)
   end
 
   defp count_passed(results) do
@@ -956,7 +957,7 @@ defmodule Prismatic.FormalVerification.Engine do
 
         {:ok,
          %{
-           agents_verified: length(agent_files),
+           agents_verified: Enum.count(agent_files),
            total_agents: 375,
            completion_rate: compliance,
            specs_valid: compliance >= 0.9,
@@ -974,7 +975,7 @@ defmodule Prismatic.FormalVerification.Engine do
         command_files = find_command_files()
         compliance = check_command_compliance(command_files)
 
-        {:ok, %{commands: length(command_files), compliance: compliance}}
+        {:ok, %{commands: Enum.count(command_files), compliance: compliance}}
       end
     }
   end
@@ -986,12 +987,13 @@ defmodule Prismatic.FormalVerification.Engine do
         generations = get_agent_generations()
         unique_generations = Enum.uniq(generations)
 
-        if length(unique_generations) == 1 do
+        generations_count = Enum.count(generations)
+        if Enum.count(unique_generations) == 1 do
           {:ok,
-           %{generation: hd(unique_generations), agents: length(generations), consistent: true}}
+           %{generation: hd(unique_generations), agents: generations_count, consistent: true}}
         else
           {:error,
-           %{generations: unique_generations, agents: length(generations), consistent: false}}
+           %{generations: unique_generations, agents: generations_count, consistent: false}}
         end
       end
     }
@@ -1022,7 +1024,7 @@ defmodule Prismatic.FormalVerification.Engine do
        Map.merge(
          %{
            trinity_bridge: :verified,
-           checks_passed: length(successes),
+           checks_passed: Enum.count(successes),
            checks_failed: 0,
            details: Enum.map(successes, fn {:ok, detail} -> detail end)
          },
@@ -1032,8 +1034,8 @@ defmodule Prismatic.FormalVerification.Engine do
       {:error,
        %{
          trinity_bridge: :failed,
-         checks_passed: length(successes),
-         checks_failed: length(failures),
+         checks_passed: Enum.count(successes),
+         checks_failed: Enum.count(failures),
          failures: Enum.map(failures, fn {:error, detail} -> detail end)
        }}
     end
@@ -1054,7 +1056,7 @@ defmodule Prismatic.FormalVerification.Engine do
        Map.merge(
          %{
            aiad_specs: :compliant,
-           checks_passed: length(successes),
+           checks_passed: Enum.count(successes),
            checks_failed: 0,
            details: Enum.map(successes, fn {:ok, detail} -> detail end)
          },
@@ -1064,8 +1066,8 @@ defmodule Prismatic.FormalVerification.Engine do
       {:error,
        %{
          aiad_specs: :non_compliant,
-         checks_passed: length(successes),
-         checks_failed: length(failures),
+         checks_passed: Enum.count(successes),
+         checks_failed: Enum.count(failures),
          failures: Enum.map(failures, fn {:error, detail} -> detail end)
        }}
     end

@@ -274,13 +274,18 @@ defmodule Prismatic.LLM.RouterV2.Mutation do
   defp cast_to_type(value, _), do: value
 
   @spec determine_adaptive_strategy([float()]) :: {atom(), float()}
-  defp determine_adaptive_strategy(fitness_history) when length(fitness_history) < 5 do
-    # Early evolution: maximum exploration
-    {:uniform, 1.5}
+  defp determine_adaptive_strategy(fitness_history) do
+    if Enum.count(fitness_history) < 5 do
+      # Early evolution: maximum exploration
+      {:uniform, 1.5}
+    else
+      do_determine_adaptive_strategy(fitness_history)
+    end
   end
 
-  defp determine_adaptive_strategy(fitness_history) do
+  defp do_determine_adaptive_strategy(fitness_history) do
     recent = Enum.take(fitness_history, 10)
+    recent_count = Enum.count(recent)
 
     # Calculate fitness progress (improvement rate)
     progress =
@@ -288,16 +293,16 @@ defmodule Prismatic.LLM.RouterV2.Mutation do
       |> Enum.chunk_every(2, 1, :discard)
       |> Enum.map(fn [newer, older] -> newer - older end)
       |> Enum.sum()
-      |> Kernel./(length(recent) - 1)
+      |> Kernel./(recent_count - 1)
 
     # Calculate variance (stagnation detection)
-    avg = Enum.sum(recent) / length(recent)
+    avg = Enum.sum(recent) / recent_count
 
     variance =
       recent
       |> Enum.map(fn f -> (f - avg) * (f - avg) end)
       |> Enum.sum()
-      |> Kernel./(length(recent))
+      |> Kernel./(recent_count)
 
     cond do
       # Stagnation detected (very low variance)

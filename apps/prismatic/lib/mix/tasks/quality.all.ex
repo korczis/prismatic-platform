@@ -292,7 +292,7 @@ defmodule Mix.Tasks.Quality.All do
       status: if(Enum.empty?(violations), do: :pass, else: :fail),
       name: "Memory Safety",
       violations: violations,
-      count: length(violations)
+      count: Enum.count(violations)
     }
   end
 
@@ -320,7 +320,7 @@ defmodule Mix.Tasks.Quality.All do
       status: if(Enum.empty?(violations), do: :pass, else: :fail),
       name: "Timing Patterns",
       violations: violations,
-      count: length(violations)
+      count: Enum.count(violations)
     }
   end
 
@@ -348,7 +348,7 @@ defmodule Mix.Tasks.Quality.All do
       status: if(Enum.empty?(todos_without_tickets), do: :pass, else: :warning),
       name: "TODO Validation",
       violations: todos_without_tickets,
-      count: length(todos_without_tickets)
+      count: Enum.count(todos_without_tickets)
     }
   end
 
@@ -367,7 +367,7 @@ defmodule Mix.Tasks.Quality.All do
           status: :fail,
           name: "Code Formatting",
           violations: unformatted,
-          count: length(unformatted)
+          count: Enum.count(unformatted)
         }
     end
   end
@@ -385,7 +385,7 @@ defmodule Mix.Tasks.Quality.All do
           status: if(exit_code == 0, do: :pass, else: :fail),
           name: "Credo Analysis",
           violations: Enum.map(issues, & &1["filename"]),
-          count: length(issues)
+          count: Enum.count(issues)
         }
     end
   rescue
@@ -417,7 +417,7 @@ defmodule Mix.Tasks.Quality.All do
           status: :fail,
           name: "Compilation (#{env})",
           violations: warnings,
-          count: length(warnings)
+          count: Enum.count(warnings)
         }
     end
   end
@@ -486,11 +486,13 @@ defmodule Mix.Tasks.Quality.All do
           |> String.split("\n")
           |> Enum.filter(&String.contains?(&1, ".ex:"))
 
+        warnings_count = Enum.count(warnings)
+
         %{
-          status: if(length(warnings) > 50, do: :fail, else: :warning),
+          status: if(warnings_count > 50, do: :fail, else: :warning),
           name: "Dialyzer",
           violations: Enum.take(warnings, 10),
-          count: length(warnings)
+          count: warnings_count
         }
     end
   rescue
@@ -512,7 +514,7 @@ defmodule Mix.Tasks.Quality.All do
           status: :fail,
           name: "Test Suite",
           violations: Enum.take(failures, 10),
-          count: length(failures)
+          count: Enum.count(failures)
         }
     end
   end

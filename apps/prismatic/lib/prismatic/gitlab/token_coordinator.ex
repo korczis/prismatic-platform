@@ -236,7 +236,7 @@ defmodule Prismatic.GitLab.TokenCoordinator do
         DateTime.compare(timestamp, window_start) == :gt
       end)
 
-    if length(recent_requests) < @max_requests_per_minute do
+    if Enum.count(recent_requests) < @max_requests_per_minute do
       # Update rate limiter
       updated_limiter = %{rate_limiter | requests: recent_requests}
       new_limiters = Map.put(state.rate_limiters, project_id, updated_limiter)

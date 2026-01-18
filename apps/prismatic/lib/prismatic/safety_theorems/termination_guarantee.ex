@@ -190,7 +190,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
     if Enum.empty?(overtime) do
       {:ok, :valid}
     else
-      {:error, {:executions_overtime, length(overtime)}}
+      {:error, {:executions_overtime, Enum.count(overtime)}}
     end
   end
 
@@ -432,8 +432,10 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
         elapsed > exec.timeout
       end)
 
-    if match?([_ | _], overtime) do
-      Logger.warning("[TerminationGuarantee] #{length(overtime)} executions overtime")
+    overtime_count = Enum.count(overtime)
+
+    if overtime_count > 0 do
+      Logger.warning("[TerminationGuarantee] #{overtime_count} executions overtime")
     end
 
     # Emit telemetry
@@ -445,7 +447,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
       },
       %{
         theorem_id: state.theorem_id,
-        overtime_count: length(overtime)
+        overtime_count: overtime_count
       }
     )
 
@@ -565,7 +567,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
         end)
 
       # All resources acquired without deadlock
-      length(acquired) == length(resources)
+      Enum.count(acquired) == Enum.count(resources)
     end
   end
 
@@ -588,7 +590,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
         end)
 
       # All resources released
-      length(released) == length(acquired)
+      Enum.count(released) == Enum.count(acquired)
     end
   end
 end

@@ -585,14 +585,21 @@ defmodule Prismatic.Consciousness.MultiDimensional do
     end)
   end
 
-  defp compute_fitness_trend(history) when length(history) < 2 do
-    :insufficient_data
+  defp compute_fitness_trend(history) do
+    history_count = Enum.count(history)
+
+    if history_count < 2 do
+      :insufficient_data
+    else
+      compute_fitness_trend_internal(history)
+    end
   end
 
-  defp compute_fitness_trend(history) do
+  defp compute_fitness_trend_internal(history) do
     recent = history |> Enum.take(10) |> Enum.map(fn {fitness, _} -> fitness end)
+    recent_count = Enum.count(recent)
 
-    if length(recent) < 2 do
+    if recent_count < 2 do
       :insufficient_data
     else
       first = List.last(recent)

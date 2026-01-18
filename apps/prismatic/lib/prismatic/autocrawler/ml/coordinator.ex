@@ -298,7 +298,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
         template: template_result,
         czech_nlp: %{
           entities: processed_text.entities,
-          tokens_count: length(processed_text.tokens),
+          tokens_count: Enum.count(processed_text.tokens),
           language_confidence: detect_czech_confidence(processed_text.normalized)
         },
         embedding_norm: Nx.to_number(Nx.LinAlg.norm(embedding)),
@@ -436,7 +436,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
   @impl GenServer
   def handle_cast({:trigger_retraining, model_id, training_data}, state) do
     Logger.info(
-      "[ML.Coordinator] Queuing retraining for #{model_id} with #{length(training_data)} samples"
+      "[ML.Coordinator] Queuing retraining for #{model_id} with #{Enum.count(training_data)} samples"
     )
 
     new_queue = :queue.in({model_id, training_data, DateTime.utc_now()}, state.retraining_queue)
@@ -567,8 +567,8 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
       normalized: normalized,
       tokens: stemmed_tokens,
       entities: entities,
-      word_count: length(tokens),
-      unique_stems: length(Enum.uniq(stemmed_tokens))
+      word_count: Enum.count(tokens),
+      unique_stems: Enum.count(Enum.uniq(stemmed_tokens))
     }
   end
 
@@ -611,7 +611,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
   defp detect_czech_confidence(text) do
     # Simple heuristic: check for Czech-specific characters and patterns
     czech_chars = ~r/[ěščřžýáíéúůďťňó]/iu
-    czech_matches = length(Regex.scan(czech_chars, text))
+    czech_matches = Enum.count(Regex.scan(czech_chars, text))
     total_chars = String.length(text)
 
     if total_chars > 0 do
@@ -750,7 +750,7 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
   @spec retrain_model(model_id(), list(), state()) :: :ok
   defp retrain_model(model_id, training_data, _state) do
     Logger.info(
-      "[ML.Coordinator] Retraining #{model_id} with #{length(training_data)} samples (stub implementation)"
+      "[ML.Coordinator] Retraining #{model_id} with #{Enum.count(training_data)} samples (stub implementation)"
     )
 
     # TODO: Implement actual retraining logic per model type

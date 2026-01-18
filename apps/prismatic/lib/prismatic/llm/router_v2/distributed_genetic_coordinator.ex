@@ -960,7 +960,7 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
         global_best_fitness: Enum.max(fitnesses),
         global_best_config: Enum.max_by(gene_pool, & &1.fitness).config,
         fitness_distribution: fitnesses,
-        network_average_fitness: Enum.sum(fitnesses) / length(fitnesses)
+        network_average_fitness: Enum.sum(fitnesses) / Enum.count(fitnesses)
       }
     end
   end
@@ -1297,22 +1297,24 @@ defmodule Prismatic.LLM.RouterV2.DistributedGeneticCoordinator do
     end)
   end
 
-  defp calculate_fitness_trend(history) when length(history) < 3, do: :stable
-
   defp calculate_fitness_trend(history) do
-    recent = Enum.take(history, 5)
-    older = Enum.slice(history, 5, 5)
-
-    if Enum.empty?(older) do
+    if Enum.count(history) < 3 do
       :stable
     else
-      recent_avg = Enum.sum(recent) / length(recent)
-      older_avg = Enum.sum(older) / length(older)
+      recent = Enum.take(history, 5)
+      older = Enum.slice(history, 5, 5)
 
-      cond do
-        recent_avg > older_avg * 1.05 -> :improving
-        recent_avg < older_avg * 0.95 -> :declining
-        true -> :stable
+      if Enum.empty?(older) do
+        :stable
+      else
+        recent_avg = Enum.sum(recent) / Enum.count(recent)
+        older_avg = Enum.sum(older) / Enum.count(older)
+
+        cond do
+          recent_avg > older_avg * 1.05 -> :improving
+          recent_avg < older_avg * 0.95 -> :declining
+          true -> :stable
+        end
       end
     end
   end

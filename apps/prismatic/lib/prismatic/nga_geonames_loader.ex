@@ -220,7 +220,7 @@ defmodule Prismatic.NGAGeonamesLoader do
       changeset, acc ->
         new_batch = [changeset | acc.batch]
 
-        if length(new_batch) >= batch_size do
+        if Enum.count(new_batch) >= batch_size do
           {loaded, failed, failed_records} = insert_batch(new_batch)
 
           progress_callback.(%{
@@ -326,6 +326,8 @@ defmodule Prismatic.NGAGeonamesLoader do
       |> String.trim_trailing()
       |> String.split("\t")
 
+    fields_count = Enum.count(fields)
+
     case fields do
       # NGA GNS format (32 or 33 fields - trailing empty field may be trimmed)
       [
@@ -362,7 +364,7 @@ defmodule Prismatic.NGAGeonamesLoader do
         _dialect_cd,
         _display | _rest
       ]
-      when length(fields) >= 32 and length(fields) <= 33 ->
+      when fields_count >= 32 and fields_count <= 33 ->
         parse_nga_gns_record(
           ufi,
           full_name,
@@ -583,7 +585,7 @@ defmodule Prismatic.NGAGeonamesLoader do
     )
     |> case do
       {:ok, result} -> result
-      {:error, _} -> {0, length(changesets), []}
+      {:error, _} -> {0, Enum.count(changesets), []}
     end
   end
 

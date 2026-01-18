@@ -203,39 +203,39 @@ defmodule Prismatic.Formal.TrinityRouter do
   defp count_predicates(text) do
     ~r/\b(is|has|owns|works|manages|belongs|contains|implies|requires|ensures|validates|authenticates|authorizes|proves|verifies)\b/i
     |> Regex.scan(text)
-    |> length()
+    |> Enum.count()
   end
 
   defp count_entities(text) do
     # Count capitalized words (simplified entity detection)
     ~r/\b[A-Z][a-zA-Z]+\b/
     |> Regex.scan(text)
-    |> length()
+    |> Enum.count()
   end
 
   defp count_logical_operators(text) do
     ~r/\b(and|or|not|if|then|unless|when|while|because|since|therefore|thus|implies)\b/i
     |> Regex.scan(text)
-    |> length()
+    |> Enum.count()
   end
 
   defp count_nested_statements(text) do
     # Count parentheses and nested clauses
     paren_count = text |> String.graphemes() |> Enum.count(&(&1 == "("))
-    clause_count = (text |> String.split(",") |> length()) - 1
+    clause_count = (text |> String.split(",") |> Enum.count()) - 1
     paren_count + clause_count
   end
 
   defp count_temporal_elements(text) do
     ~r/\b(before|after|during|while|when|until|since|always|never|sometimes|often)\b/i
     |> Regex.scan(text)
-    |> length()
+    |> Enum.count()
   end
 
   defp count_quantifiers(text) do
     ~r/\b(all|some|every|any|no|none|many|few|most|several)\b/i
     |> Regex.scan(text)
-    |> length()
+    |> Enum.count()
   end
 
   defp calculate_complexity_score(elements, context) do

@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Aiad.SixSigma do
     Mix.shell().info("=" |> String.duplicate(70))
     Mix.shell().info("")
     Mix.shell().info("  Mode: #{mode}")
-    Mix.shell().info("  Gates: #{QualityGuards.gates_for_mode(mode) |> length()}")
+    Mix.shell().info("  Gates: #{QualityGuards.gates_for_mode(mode) |> Enum.count()}")
 
     if verbose do
       Mix.shell().info(
@@ -287,8 +287,9 @@ defmodule Mix.Tasks.Aiad.SixSigma do
       Mix.shell().info("      - #{msg}")
     end)
 
-    if length(violations) > 5 do
-      Mix.shell().info("      ... and #{length(violations) - 5} more")
+    violation_count = Enum.count(violations)
+    if violation_count > 5 do
+      Mix.shell().info("      ... and #{violation_count - 5} more")
     end
   end
 
@@ -400,7 +401,7 @@ defmodule Mix.Tasks.Aiad.SixSigma do
             status: result.status,
             message: result.message,
             duration_ms: result.duration_ms,
-            violation_count: length(result.violations),
+            violation_count: Enum.count(result.violations),
             violations: result.violations,
             metadata: result.metadata
           }
@@ -465,7 +466,7 @@ defmodule Mix.Tasks.Aiad.SixSigma do
             :error -> "ERROR"
           end
 
-        "| #{format_gate_name(gate) |> String.trim()} | #{status_emoji} | #{result.duration_ms}ms | #{length(result.violations)} |"
+        "| #{format_gate_name(gate) |> String.trim()} | #{status_emoji} | #{result.duration_ms}ms | #{Enum.count(result.violations)} |"
       end)
       |> Enum.join("\n")
 

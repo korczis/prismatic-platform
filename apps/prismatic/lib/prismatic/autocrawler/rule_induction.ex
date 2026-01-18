@@ -299,8 +299,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     stats =
       Map.merge(state.stats, %{
         active_site_profiles: map_size(state.site_profiles),
-        global_rules_count: length(state.global_rules),
-        learning_buffer_size: length(state.learning_buffer),
+        global_rules_count: Enum.count(state.global_rules),
+        learning_buffer_size: Enum.count(state.learning_buffer),
         cache_size: :ets.info(state.pattern_cache, :size)
       })
 
@@ -526,13 +526,15 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
       end
 
     # Content category patterns
-    if length(text_features.content_categories) > 2 do
+    categories_count = Enum.count(text_features.content_categories)
+
+    if categories_count > 2 do
       [
         %{
           type: :semantic,
           pattern: :multi_category_content,
           categories: text_features.content_categories,
-          confidence: min(1.0, length(text_features.content_categories) / 5.0)
+          confidence: min(1.0, categories_count / 5.0)
         }
         | patterns
       ]
@@ -553,14 +555,15 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     patterns =
       if uri.path do
         path_segments = String.split(uri.path, "/", trim: true)
+        segments_count = Enum.count(path_segments)
 
-        if length(path_segments) > 2 do
+        if segments_count > 2 do
           [
             %{
               type: :semantic,
               pattern: :deep_url_structure,
-              path_depth: length(path_segments),
-              confidence: min(1.0, length(path_segments) / 5.0)
+              path_depth: segments_count,
+              confidence: min(1.0, segments_count / 5.0)
             }
             | patterns
           ]
@@ -625,7 +628,7 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     history_entry = %{
       timestamp: now,
       page_type: page_type,
-      patterns_learned: length(patterns)
+      patterns_learned: Enum.count(patterns)
     }
 
     updated_history =
@@ -860,8 +863,8 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
           confidence: overall_confidence,
           rules_applied: rules_applied,
           extraction_metadata: %{
-            rules_count: length(rules),
-            successful_extractions: length(extractions),
+            rules_count: Enum.count(rules),
+            successful_extractions: Enum.count(extractions),
             extraction_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         }
@@ -964,14 +967,17 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
 
   defp calculate_overall_confidence(extractions, rules) do
     if !Enum.empty?(extractions) do
+      extractions_count = Enum.count(extractions)
+      rules_count = Enum.count(rules)
+
       avg_extraction_confidence =
         extractions
         |> Enum.map(& &1.confidence)
         |> Enum.sum()
-        |> Kernel./(length(extractions))
+        |> Kernel./(extractions_count)
 
       # Boost confidence if multiple rules agreed
-      agreement_boost = min(0.2, length(extractions) / length(rules))
+      agreement_boost = min(0.2, extractions_count / rules_count)
 
       min(1.0, avg_extraction_confidence + agreement_boost)
     else
@@ -1069,16 +1075,19 @@ defmodule Prismatic.AutoCrawler.RuleInduction do
     recent_history = profile.learning_history |> Enum.take(20)
 
     if !Enum.empty?(recent_history) do
+      recent_history_count = Enum.count(recent_history)
+      learning_history_count = Enum.count(profile.learning_history)
+
       avg_patterns_learned =
         recent_history
         |> Enum.map(& &1.patterns_learned)
         |> Enum.sum()
-        |> Kernel./(length(recent_history))
+        |> Kernel./(recent_history_count)
 
       %{
         learning_velocity: avg_patterns_learned,
         pattern_diversity: map_size(profile.page_type_rules),
-        profile_maturity: min(1.0, length(profile.learning_history) / 50.0)
+        profile_maturity: min(1.0, learning_history_count / 50.0)
       }
     else
       %{learning_velocity: 0.0, pattern_diversity: 0.0, profile_maturity: 0.0}

@@ -290,7 +290,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
       Map.merge(state.translation_stats, %{
         theorem_cache_size: map_size(state.theorem_cache),
         rule_cache_size: map_size(state.rule_cache),
-        recent_consistency_checks: length(state.consistency_checks)
+        recent_consistency_checks: Enum.count(state.consistency_checks)
       })
 
     {:reply, stats, state}
@@ -743,11 +743,11 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
   end
 
   defp rules_equivalent?({:compound, name1, args1}, {:compound, name2, args2}) do
-    name1 == name2 and length(args1) == length(args2)
+    name1 == name2 and Enum.count(args1) == Enum.count(args2)
   end
 
   defp rules_equivalent?({:rule, head1, body1}, {:rule, head2, body2}) do
-    rules_equivalent?(head1, head2) and length(body1) == length(body2)
+    rules_equivalent?(head1, head2) and Enum.count(body1) == Enum.count(body2)
   end
 
   defp rules_equivalent?(_, _), do: false

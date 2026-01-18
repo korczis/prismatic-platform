@@ -376,7 +376,8 @@ defmodule Prismatic.ADR do
       0
     else
       scores = Enum.map(adrs, &ADR.completeness_score/1)
-      (Enum.sum(scores) / length(scores)) |> trunc()
+      scores_count = Enum.count(scores)
+      (Enum.sum(scores) / scores_count) |> trunc()
     end
   end
 end

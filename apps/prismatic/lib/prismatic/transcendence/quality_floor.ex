@@ -156,7 +156,7 @@ defmodule Prismatic.Transcendence.QualityFloor do
     history_size = Keyword.get(opts, :history_size, 10)
 
     case get_quality_history(history_size) do
-      {:ok, history} when length(history) >= 2 ->
+      {:ok, [_, _ | _] = history} ->
         trend = calculate_quality_trend(history)
 
         {:ok,
@@ -322,7 +322,8 @@ defmodule Prismatic.Transcendence.QualityFloor do
     end
   end
 
-  defp calculate_quality_trend(history) when length(history) < 2, do: :insufficient_data
+  defp calculate_quality_trend([]), do: :insufficient_data
+  defp calculate_quality_trend([_]), do: :insufficient_data
 
   defp calculate_quality_trend(history) do
     recent = Enum.take(history, 3)
@@ -331,8 +332,10 @@ defmodule Prismatic.Transcendence.QualityFloor do
     if Enum.empty?(older) do
       :insufficient_data
     else
-      recent_avg = Enum.sum(recent) / length(recent)
-      older_avg = Enum.sum(older) / length(older)
+      recent_count = Enum.count(recent)
+      older_count = Enum.count(older)
+      recent_avg = Enum.sum(recent) / recent_count
+      older_avg = Enum.sum(older) / older_count
 
       cond do
         recent_avg > older_avg + 0.1 -> :improving

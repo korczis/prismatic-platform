@@ -893,15 +893,17 @@ defmodule Prismatic.VisitorIntelligence.Telemetry do
       :ets.delete(state.event_buffer, timestamp)
     end)
 
-    Logger.debug("Analytics buffer flushed", events_archived: length(events_to_archive))
+    Logger.debug("Analytics buffer flushed", events_archived: Enum.count(events_to_archive))
   end
 
   defp retrain_ml_models(current_models, event_buffer) do
     # Collect training data from recent events
     training_data = collect_training_data(event_buffer)
 
-    if length(training_data) > 1000 do
-      Logger.info("Retraining ML models", training_samples: length(training_data))
+    training_data_count = Enum.count(training_data)
+
+    if training_data_count > 1000 do
+      Logger.info("Retraining ML models", training_samples: training_data_count)
 
       # Retrain each model with new data
       updated_models =

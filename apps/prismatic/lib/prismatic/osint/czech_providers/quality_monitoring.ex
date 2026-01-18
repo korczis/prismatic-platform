@@ -171,7 +171,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
       provider_count: map_size(state.quality_metrics),
       providers_by_quality: categorize_providers_by_quality(state.quality_metrics),
       last_updated: state.last_quality_check,
-      active_alerts_count: length(state.active_alerts),
+      active_alerts_count: Enum.count(state.active_alerts),
       trend_direction: get_quality_trend_direction(state.trend_data)
     }
 
@@ -235,7 +235,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
       critical_alerts: filter_alerts_by_severity(state.active_alerts, :critical),
       warning_alerts: filter_alerts_by_severity(state.active_alerts, :warning),
       info_alerts: filter_alerts_by_severity(state.active_alerts, :info),
-      total_count: length(state.active_alerts),
+      total_count: Enum.count(state.active_alerts),
       oldest_alert: find_oldest_alert(state.active_alerts)
     }
 
@@ -493,11 +493,14 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     # Calculate summary statistics
     quality_scores = provider_metrics |> Enum.map(fn {_id, m} -> m.overall_quality end)
 
+    providers_count = Enum.count(providers)
+    quality_scores_count = Enum.count(quality_scores)
+
     summary = %{
-      total_providers: length(providers),
+      total_providers: providers_count,
       average_quality:
-        if(quality_scores != [],
-          do: Enum.sum(quality_scores) / length(quality_scores),
+        if(quality_scores_count > 0,
+          do: Enum.sum(quality_scores) / quality_scores_count,
           else: 0
         ),
       min_quality: if(quality_scores != [], do: Enum.min(quality_scores), else: 0),
@@ -545,13 +548,17 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
               get_in(score, [:dimensions, key]) || 0.0
             end)
 
-          {key, Enum.sum(dimension_scores) / length(dimension_scores)}
+          dimension_scores_count = Enum.count(dimension_scores)
+          {key, Enum.sum(dimension_scores) / dimension_scores_count}
         end
 
+      overall_scores_count = Enum.count(overall_scores)
+      quality_scores_count = Enum.count(quality_scores)
+
       %{
-        overall_quality: Enum.sum(overall_scores) / length(overall_scores),
+        overall_quality: Enum.sum(overall_scores) / overall_scores_count,
         quality_dimensions: Map.new(aggregated_dimensions),
-        sample_count: length(quality_scores),
+        sample_count: quality_scores_count,
         last_validated: DateTime.utc_now(),
         status: :validated
       }
@@ -582,8 +589,10 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     # Cross-backend consistency checks
     consistency_results = perform_cross_backend_consistency_checks()
 
+    backends_count = Enum.count(storage_backends)
+
     summary = %{
-      backends_tested: length(storage_backends),
+      backends_tested: backends_count,
       backends_healthy:
         Enum.count(backend_metrics, fn {_backend, metrics} ->
           metrics.status == :healthy
@@ -717,7 +726,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     end
 
     # Calculate overall consistency score
-    total_tests = length(test_entries)
+    total_tests = Enum.count(test_entries)
     consistent_tests = Enum.count(consistency_results, fn {_key, result} -> result.consistent end)
 
     %{
@@ -887,7 +896,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         metrics.overall_quality
       end
 
-    Enum.sum(quality_scores) / length(quality_scores)
+    quality_scores_count = Enum.count(quality_scores)
+    Enum.sum(quality_scores) / quality_scores_count
   end
 
   defp categorize_providers_by_quality(quality_metrics) do
@@ -987,7 +997,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
               qualities
               |> Enum.map(fn {_timestamp, quality} -> quality end)
               |> Enum.sum()
-              |> Kernel./(length(qualities))
+              |> Kernel./(Enum.count(qualities))
 
             {timestamp, avg_quality}
           end)
@@ -997,19 +1007,22 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         0.0
       end
 
+    historical_data_count = Enum.count(historical_data)
+
     %{
       overall_trend: overall_trend,
       provider_trends: provider_trends,
-      data_points_analyzed: length(historical_data),
+      data_points_analyzed: historical_data_count,
       analysis_window_hours: 24
     }
   end
 
-  defp calculate_linear_trend(data_points) when length(data_points) < 2, do: 0.0
+  defp calculate_linear_trend([]), do: 0.0
+  defp calculate_linear_trend([_]), do: 0.0
 
   defp calculate_linear_trend(data_points) do
     # Simple linear regression to calculate trend
-    n = length(data_points)
+    n = Enum.count(data_points)
 
     {sum_x, sum_y, sum_xy, sum_x2} =
       Enum.reduce(data_points, {0, 0, 0, 0}, fn {x, y}, {acc_x, acc_y, acc_xy, acc_x2} ->
@@ -1034,7 +1047,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
     provider_rankings = state.provider_rankings || []
 
     overall_score = calculate_overall_quality_score(quality_metrics)
-    alert_count = length(active_alerts)
+    alert_count = Enum.count(active_alerts)
     top_providers = Enum.take(provider_rankings, 3)
 
     %{
@@ -1083,9 +1096,11 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         }
       end)
 
+    rankings_count = Enum.count(rankings)
+
     %{
       analysis: %{
-        total_providers: length(rankings),
+        total_providers: rankings_count,
         provider_details: provider_details,
         average_score: calculate_average_score(rankings),
         score_distribution: calculate_score_distribution(rankings)
@@ -1122,7 +1137,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         degradation_events: identify_quality_degradation_events(trend_data),
         improvement_events: identify_quality_improvement_events(trend_data),
         analysis_window_hours: hours_back,
-        data_points: length(trend_data)
+        data_points: Enum.count(trend_data)
       }
     }
   end
@@ -1133,12 +1148,12 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
     %{
       alerts: %{
-        active_count: length(active_alerts),
+        active_count: Enum.count(active_alerts),
         active_alerts: Enum.take(active_alerts, 10),
-        critical_count: length(filter_alerts_by_severity(active_alerts, :critical)),
-        warning_count: length(filter_alerts_by_severity(active_alerts, :warning)),
-        info_count: length(filter_alerts_by_severity(active_alerts, :info)),
-        history_count: length(alert_history),
+        critical_count: Enum.count(filter_alerts_by_severity(active_alerts, :critical)),
+        warning_count: Enum.count(filter_alerts_by_severity(active_alerts, :warning)),
+        info_count: Enum.count(filter_alerts_by_severity(active_alerts, :info)),
+        history_count: Enum.count(alert_history),
         oldest_active: find_oldest_alert(active_alerts)
       }
     }
@@ -1185,7 +1200,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
     # Alert-based recommendations
     critical_alerts = filter_alerts_by_severity(active_alerts, :critical)
-    critical_count = length(critical_alerts)
+    critical_count = Enum.count(critical_alerts)
 
     recommendations =
       if critical_count > 0 do
@@ -1201,10 +1216,12 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         recommendations
       end
 
+    recommendations_count = Enum.count(recommendations)
+
     %{
       recommendations: %{
         items: Enum.reverse(recommendations),
-        count: length(recommendations),
+        count: recommendations_count,
         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
@@ -1239,7 +1256,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
       |> Enum.filter(&is_map/1)
       |> Enum.map(&Map.get(&1, :score, 0.0))
 
-    if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
+    scores_count = Enum.count(scores)
+    if scores_count == 0, do: 0.0, else: Enum.sum(scores) / scores_count
   end
 
   defp determine_system_status(_score, alert_count) when alert_count > 5, do: :degraded
@@ -1251,7 +1269,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
 
   defp calculate_average_score(rankings) do
     scores = Enum.map(rankings, &Map.get(&1, :score, 0.0))
-    Enum.sum(scores) / length(scores)
+    scores_count = Enum.count(scores)
+    Enum.sum(scores) / scores_count
   end
 
   defp calculate_score_distribution(rankings) do
@@ -1265,7 +1284,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
         true -> :poor
       end
     end)
-    |> Enum.map(fn {category, scores} -> {category, length(scores)} end)
+    |> Enum.map(fn {category, scores} -> {category, Enum.count(scores)} end)
     |> Enum.into(%{})
   end
 

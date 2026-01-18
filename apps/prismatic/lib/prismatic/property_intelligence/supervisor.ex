@@ -106,7 +106,7 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
   def child_count do
     __MODULE__
     |> Supervisor.which_children()
-    |> length()
+    |> Enum.count()
   end
 
   @doc """

@@ -289,8 +289,8 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
     cond do
       # All before keys present in after -> likely valid
       Enum.all?(before_keys, &(&1 in after_keys)) -> :proven
-      # Most keys preserved -> probably valid (O(1) non-empty check + bounded O(3) length check)
-      match?([_ | _], before_keys) and length(after_keys -- before_keys) < 3 -> :proven
+      # Most keys preserved -> probably valid (O(1) non-empty check + bounded O(3) count check)
+      match?([_ | _], before_keys) and Enum.count(after_keys -- before_keys) < 3 -> :proven
       # Otherwise uncertain
       true -> :unproven
     end
@@ -324,7 +324,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   end
 
   defp calculate_state_size(state) when is_map(state), do: map_size(state)
-  defp calculate_state_size(state) when is_list(state), do: length(state)
+  defp calculate_state_size(state) when is_list(state), do: Enum.count(state)
   defp calculate_state_size(_state), do: 1
 
   # === Private Functions - Prolog Reasoning ===
@@ -520,7 +520,7 @@ defmodule Prismatic.Mycelium.Living.FormalLayer do
   end
 
   defp calculate_overall_confidence(properties, invariants, constraints) do
-    total = length(properties) + length(invariants) + length(constraints)
+    total = Enum.count(properties) + Enum.count(invariants) + Enum.count(constraints)
 
     if total == 0 do
       1.0

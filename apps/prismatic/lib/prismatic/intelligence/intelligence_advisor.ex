@@ -658,8 +658,8 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
           severity: :medium,
           entity: entity_id,
           message:
-            "Entity belongs to highly connected cluster of #{length(community.members)} entities",
-          evidence: [%{cluster_size: length(community.members), cohesion: community.cohesion}],
+            "Entity belongs to highly connected cluster of #{Enum.count(community.members)} entities",
+          evidence: [%{cluster_size: Enum.count(community.members), cohesion: community.cohesion}],
           recommended_action: "Investigate related entities in cluster for additional context",
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
@@ -685,7 +685,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
         event_time = Map.get(event, :timestamp, now)
         DateTime.compare(event_time, last_24h) == :gt
       end)
-      |> length()
+      |> Enum.count()
 
     historical_avg =
       events
@@ -693,7 +693,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
         event_time = Map.get(event, :timestamp, now)
         DateTime.compare(event_time, last_7d) == :gt
       end)
-      |> length()
+      |> Enum.count()
       |> Kernel./(7)
 
     # Anomaly if recent activity is 3x historical average
@@ -729,14 +729,16 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
       end)
 
     # Alert if more than 5 new connections
-    if length(new_connections) > 5 do
+    connection_count = Enum.count(new_connections)
+
+    if connection_count > 5 do
       [
         %{
           type: :new_connections,
           severity: :medium,
-          message: "#{length(new_connections)} new connections detected in past week",
+          message: "#{connection_count} new connections detected in past week",
           entity_id: entity_id,
-          metadata: %{count: length(new_connections), connections: Enum.take(new_connections, 5)}
+          metadata: %{count: connection_count, connections: Enum.take(new_connections, 5)}
         }
       ]
     else
@@ -762,12 +764,14 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   @spec detect_investigation_bottlenecks(SessionContext.t(), map(), map()) :: [map()]
   defp detect_investigation_bottlenecks(_ctx, workflow, _patterns) do
     # Detect sequential execution bottleneck
-    if length(workflow.sources_used) > 3 do
+    sources_count = Enum.count(workflow.sources_used)
+
+    if sources_count > 3 do
       [
         %{
           phase: "osint_collection",
           issue: "Sequential source execution",
-          impact: "#{length(workflow.sources_used) * 5}% time increase"
+          impact: "#{sources_count * 5}% time increase"
         }
       ]
     else
@@ -846,7 +850,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
     # 3. Pattern data quality
 
     prediction_confidence = Map.get(prediction, :confidence, 0.7)
-    correlation_confidence = min(1.0, length(correlations) * 0.15)
+    correlation_confidence = min(1.0, Enum.count(correlations) * 0.15)
     pattern_confidence = min(1.0, pattern_count * 0.1)
 
     # Weighted average

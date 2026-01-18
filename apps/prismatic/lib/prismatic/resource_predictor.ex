@@ -312,11 +312,12 @@ defmodule Prismatic.ResourcePredictor do
     end
   end
 
-  defp calculate_trend(data) when length(data) < 2, do: 0.0
+  defp calculate_trend([]), do: 0.0
+  defp calculate_trend([_]), do: 0.0
 
   defp calculate_trend(data) do
     # Simple linear regression slope
-    n = length(data)
+    n = Enum.count(data)
     indexed = Enum.with_index(data, 1)
 
     sum_x = Enum.sum(1..n)

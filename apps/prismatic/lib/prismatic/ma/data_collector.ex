@@ -221,9 +221,11 @@ defmodule Prismatic.MA.DataCollector do
         flags
       end
 
+    case_count = Enum.count(legal.cases)
+
     flags =
-      if length(legal.cases) > 5 do
-        ["Significant litigation history (#{length(legal.cases)} cases)" | flags]
+      if case_count > 5 do
+        ["Significant litigation history (#{case_count} cases)" | flags]
       else
         flags
       end

@@ -439,49 +439,49 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   @spec count_links(Floki.html_tree()) :: non_neg_integer()
   defp count_links(document) do
-    document |> Floki.find("a[href]") |> length()
+    document |> Floki.find("a[href]") |> Enum.count()
   end
 
   @spec count_forms(Floki.html_tree()) :: non_neg_integer()
   defp count_forms(document) do
-    document |> Floki.find("form") |> length()
+    document |> Floki.find("form") |> Enum.count()
   end
 
   @spec count_images(Floki.html_tree()) :: non_neg_integer()
   defp count_images(document) do
-    document |> Floki.find("img") |> length()
+    document |> Floki.find("img") |> Enum.count()
   end
 
   @spec count_tables(Floki.html_tree()) :: non_neg_integer()
   defp count_tables(document) do
-    document |> Floki.find("table") |> length()
+    document |> Floki.find("table") |> Enum.count()
   end
 
   @spec count_lists(Floki.html_tree()) :: non_neg_integer()
   defp count_lists(document) do
-    ul_count = document |> Floki.find("ul") |> length()
-    ol_count = document |> Floki.find("ol") |> length()
+    ul_count = document |> Floki.find("ul") |> Enum.count()
+    ol_count = document |> Floki.find("ol") |> Enum.count()
     ul_count + ol_count
   end
 
   @spec count_headings(Floki.html_tree()) :: non_neg_integer()
   defp count_headings(document) do
-    document |> Floki.find("h1, h2, h3, h4, h5, h6") |> length()
+    document |> Floki.find("h1, h2, h3, h4, h5, h6") |> Enum.count()
   end
 
   @spec count_scripts(Floki.html_tree()) :: non_neg_integer()
   defp count_scripts(document) do
-    document |> Floki.find("script") |> length()
+    document |> Floki.find("script") |> Enum.count()
   end
 
   @spec count_styles(Floki.html_tree()) :: non_neg_integer()
   defp count_styles(document) do
-    document |> Floki.find("style, link[rel='stylesheet']") |> length()
+    document |> Floki.find("style, link[rel='stylesheet']") |> Enum.count()
   end
 
   @spec count_meta_tags(Floki.html_tree()) :: non_neg_integer()
   defp count_meta_tags(document) do
-    document |> Floki.find("meta") |> length()
+    document |> Floki.find("meta") |> Enum.count()
   end
 
   @spec calculate_attribute_diversity(Floki.html_tree()) :: float()
@@ -492,7 +492,7 @@ defmodule Prismatic.AutoCrawler.Parser do
         {_tag, attrs, _children}, {unique_set, total} ->
           attr_names = Enum.map(attrs, fn {name, _value} -> name end)
           new_unique = Enum.reduce(attr_names, unique_set, &MapSet.put(&2, &1))
-          {nil, {new_unique, total + length(attr_names)}}
+          {nil, {new_unique, total + Enum.count(attr_names)}}
 
         _text, acc ->
           {nil, acc}
@@ -507,12 +507,12 @@ defmodule Prismatic.AutoCrawler.Parser do
 
   @spec count_id_attributes(Floki.html_tree()) :: non_neg_integer()
   defp count_id_attributes(document) do
-    document |> Floki.find("[id]") |> length()
+    document |> Floki.find("[id]") |> Enum.count()
   end
 
   @spec count_class_attributes(Floki.html_tree()) :: non_neg_integer()
   defp count_class_attributes(document) do
-    document |> Floki.find("[class]") |> length()
+    document |> Floki.find("[class]") |> Enum.count()
   end
 
   @spec count_custom_attributes(Floki.html_tree()) :: non_neg_integer()
@@ -548,7 +548,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp count_words(text) do
     text
     |> String.split()
-    |> length()
+    |> Enum.count()
   end
 
   @spec count_sentences(String.t()) :: non_neg_integer()
@@ -556,7 +556,7 @@ defmodule Prismatic.AutoCrawler.Parser do
     text
     |> String.split(~r/[.!?]+/)
     |> Enum.filter(&(String.trim(&1) != ""))
-    |> length()
+    |> Enum.count()
   end
 
   @spec count_paragraphs(String.t()) :: non_neg_integer()
@@ -564,14 +564,14 @@ defmodule Prismatic.AutoCrawler.Parser do
     text
     |> String.split(~r/\n\s*\n/)
     |> Enum.filter(&(String.trim(&1) != ""))
-    |> length()
+    |> Enum.count()
   end
 
   @spec calculate_avg_word_length(String.t()) :: float()
   defp calculate_avg_word_length(text) do
     words = String.split(text)
 
-    case length(words) do
+    case Enum.count(words) do
       0 ->
         0.0
 
@@ -585,7 +585,7 @@ defmodule Prismatic.AutoCrawler.Parser do
   defp calculate_avg_sentence_length(text) do
     sentences = String.split(text, ~r/[.!?]+/) |> Enum.filter(&(String.trim(&1) != ""))
 
-    case length(sentences) do
+    case Enum.count(sentences) do
       0 ->
         0.0
 
@@ -704,8 +704,8 @@ defmodule Prismatic.AutoCrawler.Parser do
   @spec calculate_duplicate_ratio(String.t()) :: float()
   defp calculate_duplicate_ratio(text) do
     words = String.split(text)
-    unique_words = words |> Enum.uniq() |> length()
-    total_words = length(words)
+    unique_words = words |> Enum.uniq() |> Enum.count()
+    total_words = Enum.count(words)
 
     case total_words do
       0 -> 0.0

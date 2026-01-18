@@ -68,7 +68,7 @@ defmodule Prismatic.Epistemic.ConflictDetector do
     |> Enum.flat_map(fn {{claim, subject}, grouped} ->
       unique_values = grouped |> Enum.map(& &1.value) |> Enum.uniq()
 
-      if length(unique_values) > 1 do
+      if Enum.count(unique_values) > 1 do
         [
           %{
             id: generate_conflict_id(),
@@ -156,7 +156,7 @@ defmodule Prismatic.Epistemic.ConflictDetector do
   @spec summarize([conflict()]) :: map()
   def summarize(conflicts) do
     %{
-      total: length(conflicts),
+      total: Enum.count(conflicts),
       by_type: Enum.frequencies_by(conflicts, & &1.type),
       by_severity: Enum.frequencies_by(conflicts, & &1.severity),
       critical_count: Enum.count(conflicts, &(&1.severity == :critical)),
@@ -211,12 +211,14 @@ defmodule Prismatic.Epistemic.ConflictDetector do
     end)
   end
 
-  defp has_format_variations?(values) when length(values) < 2, do: false
-
   defp has_format_variations?(values) do
-    normalized = Enum.map(values, &normalize_for_comparison/1)
-    # If normalized values are same but original values differ, it's a format conflict
-    length(Enum.uniq(normalized)) < length(Enum.uniq(values))
+    if Enum.count(values) < 2 do
+      false
+    else
+      normalized = Enum.map(values, &normalize_for_comparison/1)
+      # If normalized values are same but original values differ, it's a format conflict
+      Enum.count(Enum.uniq(normalized)) < Enum.count(Enum.uniq(values))
+    end
   end
 
   defp normalize_for_comparison(value) when is_binary(value) do

@@ -500,7 +500,7 @@ defmodule Prismatic.Quantum.QuantumRollback do
         :ets.delete(@ets_table, id)
         id
       end)
-      |> length()
+      |> Enum.count()
 
     if expired_count > 0 do
       Logger.info("[QuantumRollback] Cleaned up #{expired_count} expired checkpoints")

@@ -98,7 +98,7 @@ defmodule Prismatic.SEADF.Pipeline do
   @impl true
   def handle_cast({:queue_opportunities, opportunities, execution_type}, state) do
     Logger.info(
-      "[SEADF.Pipeline] Queuing #{length(opportunities)} opportunities for #{execution_type}"
+      "[SEADF.Pipeline] Queuing #{Enum.count(opportunities)} opportunities for #{execution_type}"
     )
 
     new_queue =
@@ -991,7 +991,7 @@ defmodule Prismatic.SEADF.Pipeline do
           args
           |> String.split(",")
           |> Enum.reject(&String.contains?(&1, "\\\\"))
-          |> length()
+          |> Enum.count()
 
         {func_name, arity, MapSet.member?(specs, func_name)}
     end)

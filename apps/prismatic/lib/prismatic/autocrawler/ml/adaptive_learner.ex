@@ -426,7 +426,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
     stats = %{
       generation: state.generation,
-      population_size: length(state.population),
+      population_size: Enum.count(state.population),
       best_fitness: Enum.max(fitness_values, fn -> 0.0 end),
       avg_fitness: avg_list(fitness_values),
       min_fitness: Enum.min(fitness_values, fn -> 0.0 end),
@@ -451,7 +451,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
       Map.merge(state.stats, %{
         experience_buffer_size: :ets.info(state.experience_buffer, :size),
         generation: state.generation,
-        population_size: length(state.population),
+        population_size: Enum.count(state.population),
         domain_count: map_size(state.domain_stats),
         drift_detected: state.learning_metrics.drift_detected,
         config: state.config
@@ -605,7 +605,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
     if sum > 0 do
       Enum.map(weights, &(&1 / sum))
     else
-      n = length(weights)
+      n = Enum.count(weights)
       Enum.map(weights, fn _ -> 1.0 / n end)
     end
   end
@@ -734,7 +734,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
       # Sample experiences using prioritized replay
       experiences = sample_experiences(state, state.config.batch_size)
 
-      if length(experiences) < 10 do
+      if Enum.count(experiences) < 10 do
         {:error, :insufficient_samples}
       else
         # Prepare training data
@@ -788,7 +788,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
         metrics = %{
           pattern_loss: pattern_loss,
           fitness_loss: fitness_loss,
-          samples_used: length(experiences),
+          samples_used: Enum.count(experiences),
           drift_detected: drift_detected,
           cycle: state.stats.learning_cycles + 1
         }
@@ -887,7 +887,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   defp detect_drift(current_loss, metrics) do
     history = metrics.loss_history
 
-    if length(history) < 10 do
+    if Enum.count(history) < 10 do
       false
     else
       recent_avg = Enum.take(history, 10) |> avg_list()
@@ -911,11 +911,12 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
       sorted_pop = Enum.sort_by(evaluated_pop, & &1.fitness, :desc)
 
       # Select elite
-      elite_count = floor(length(sorted_pop) * state.config.elite_fraction)
+      pop_size = Enum.count(sorted_pop)
+      elite_count = floor(pop_size * state.config.elite_fraction)
       elite = Enum.take(sorted_pop, elite_count)
 
       # Generate offspring through crossover and mutation
-      offspring_count = length(sorted_pop) - elite_count
+      offspring_count = pop_size - elite_count
       offspring = generate_offspring(sorted_pop, offspring_count, state)
 
       new_population = elite ++ offspring
@@ -1063,7 +1064,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
     case mutation_type do
       :weights ->
-        idx = Enum.random(0..(length(genome.url_priority_weights) - 1))
+        idx = Enum.random(0..(Enum.count(genome.url_priority_weights) - 1))
 
         new_weights =
           genome.url_priority_weights
@@ -1274,7 +1275,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
     [
       String.length(url) / 200.0,
-      length(String.split(path, "/", trim: true)) / 10.0,
+      Enum.count(String.split(path, "/", trim: true)) / 10.0,
       if(uri.query, do: 1.0, else: 0.0),
       if(uri.scheme == "https", do: 1.0, else: 0.0),
       if(String.ends_with?(uri.host || "", ".cz"), do: 1.0, else: 0.0),
@@ -1322,13 +1323,15 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   ## Private Functions - Helpers
 
   @spec pad_to_length([float()], pos_integer()) :: [float()]
-  defp pad_to_length(list, target_length) when length(list) >= target_length do
-    Enum.take(list, target_length)
-  end
-
   defp pad_to_length(list, target_length) do
-    padding = List.duplicate(0.0, target_length - length(list))
-    list ++ padding
+    list_length = Enum.count(list)
+    cond do
+      list_length >= target_length ->
+        Enum.take(list, target_length)
+      true ->
+        padding = List.duplicate(0.0, target_length - list_length)
+        list ++ padding
+    end
   end
 
   @spec extract_domain(String.t()) :: String.t()
@@ -1341,7 +1344,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   @spec calculate_url_entropy(String.t()) :: float()
   defp calculate_url_entropy(url) do
     chars = String.graphemes(url)
-    total = max(1, length(chars))
+    total = max(1, Enum.count(chars))
 
     chars
     |> Enum.frequencies()
@@ -1355,31 +1358,33 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
   @spec avg_list([number()]) :: float()
   defp avg_list([]), do: 0.0
-  defp avg_list(list), do: Enum.sum(list) / length(list)
+  defp avg_list(list), do: Enum.sum(list) / Enum.count(list)
 
   @spec std_dev([number()]) :: float()
   defp std_dev([]), do: 0.0
 
   defp std_dev(list) do
     mean = avg_list(list)
-    variance = Enum.sum(Enum.map(list, fn x -> (x - mean) * (x - mean) end)) / length(list)
+    variance = Enum.sum(Enum.map(list, fn x -> (x - mean) * (x - mean) end)) / Enum.count(list)
     :math.sqrt(variance)
   end
 
   @spec calculate_population_diversity([genome()]) :: float()
-  defp calculate_population_diversity(population) when length(population) < 2, do: 0.0
-
   defp calculate_population_diversity(population) do
-    # Calculate diversity based on weight variance
-    weight_lists = Enum.map(population, & &1.url_priority_weights)
+    if Enum.count(population) < 2 do
+      0.0
+    else
+      # Calculate diversity based on weight variance
+      weight_lists = Enum.map(population, & &1.url_priority_weights)
 
-    diversities =
-      Enum.map(0..(length(hd(weight_lists)) - 1), fn idx ->
-        values = Enum.map(weight_lists, &Enum.at(&1, idx))
-        std_dev(values)
-      end)
+      diversities =
+        Enum.map(0..(Enum.count(hd(weight_lists)) - 1), fn idx ->
+          values = Enum.map(weight_lists, &Enum.at(&1, idx))
+          std_dev(values)
+        end)
 
-    avg_list(diversities)
+      avg_list(diversities)
+    end
   end
 
   @spec schedule_learning(pos_integer()) :: reference()

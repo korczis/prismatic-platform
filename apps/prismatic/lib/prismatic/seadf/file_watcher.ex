@@ -185,7 +185,7 @@ defmodule Prismatic.SEADF.FileWatcher do
     status = %{
       watching: state.watching,
       paused: state.paused,
-      pending_changes: length(state.pending_changes),
+      pending_changes: Enum.count(state.pending_changes),
       last_trigger: state.last_trigger,
       change_counts: state.change_counts,
       config: state.config
@@ -314,7 +314,7 @@ defmodule Prismatic.SEADF.FileWatcher do
         state
 
       [_ | _] = changes ->
-        Logger.info("[SEADF.FileWatcher] Processing #{length(changes)} changes")
+        Logger.info("[SEADF.FileWatcher] Processing #{Enum.count(changes)} changes")
 
         # Group changes by type
         by_type = Enum.group_by(changes, & &1.type)
@@ -337,7 +337,7 @@ defmodule Prismatic.SEADF.FileWatcher do
 
     cond do
       # Critical code changes - full healing cycle
-      length(code_changes) > 5 ->
+      Enum.count(code_changes) > 5 ->
         :full_healing_cycle
 
       # Code changes - quality check
@@ -391,7 +391,7 @@ defmodule Prismatic.SEADF.FileWatcher do
 
     # Broadcast changes
     Blackboard.put("seadf", "file_watcher:last_changes", %{
-      count: length(changes),
+      count: Enum.count(changes),
       response: response,
       timestamp: DateTime.utc_now()
     })

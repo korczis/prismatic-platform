@@ -151,7 +151,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
       evidence_refs: state.evidence_refs,
 
       # External effects tracking
-      external_effects_count: length(state.external_effects),
+      external_effects_count: Enum.count(state.external_effects),
       external_effects: state.external_effects,
       effect_types: categorize_effects(state.external_effects),
 
@@ -215,7 +215,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   @impl true
   def handle_call(:analyze_patterns, _from, state) do
     analysis = %{
-      pattern_count: length(state.pattern_history),
+      pattern_count: Enum.count(state.pattern_history),
       common_patterns: find_common_patterns(state.pattern_history),
       anomalies: detect_anomalies(state.pattern_history),
       trends: analyze_trends(state.pattern_history),
@@ -235,7 +235,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
     # All should be identical for determinism
     result =
-      if length(Enum.uniq(refs)) == 1 do
+      if Enum.count(Enum.uniq(refs)) == 1 do
         {:ok, :deterministic}
       else
         {:error, :non_deterministic}
@@ -378,7 +378,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
   defp categorize_effects(effects) do
     Enum.group_by(effects, & &1.type)
-    |> Enum.map(fn {type, items} -> {type, length(items)} end)
+    |> Enum.map(fn {type, items} -> {type, Enum.count(items)} end)
     |> Map.new()
   end
 
@@ -386,15 +386,15 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
     # Analyze tenant contexts for potential violations
     state.tenant_contexts
     |> Enum.filter(fn {_tenant, context} -> context.violation_detected end)
-    |> length()
+    |> Enum.count()
   end
 
   defp analyze_patterns_from_history(history) do
     %{
-      total_patterns: length(history),
+      total_patterns: Enum.count(history),
       by_type:
         Enum.group_by(history, & &1.type)
-        |> Enum.map(fn {k, v} -> {k, length(v)} end)
+        |> Enum.map(fn {k, v} -> {k, Enum.count(v)} end)
         |> Map.new(),
       temporal_distribution: temporal_distribution(history)
     }
@@ -405,7 +405,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
     Enum.group_by(history, fn item ->
       item.timestamp.hour
     end)
-    |> Enum.map(fn {hour, items} -> {hour, length(items)} end)
+    |> Enum.map(fn {hour, items} -> {hour, Enum.count(items)} end)
     |> Map.new()
   end
 
@@ -418,7 +418,7 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
         most_common =
           recent
           |> Enum.group_by(& &1.type)
-          |> Enum.max_by(fn {_type, items} -> length(items) end, fn -> {:unknown, []} end)
+          |> Enum.max_by(fn {_type, items} -> Enum.count(items) end, fn -> {:unknown, []} end)
           |> elem(0)
 
         %{predicted_next_type: most_common, confidence: 0.7}
@@ -431,16 +431,16 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   defp find_common_patterns(history) do
     history
     |> Enum.group_by(& &1.type)
-    |> Enum.sort_by(fn {_type, items} -> -length(items) end)
+    |> Enum.sort_by(fn {_type, items} -> -Enum.count(items) end)
     |> Enum.take(5)
-    |> Enum.map(fn {type, items} -> %{type: type, count: length(items)} end)
+    |> Enum.map(fn {type, items} -> %{type: type, count: Enum.count(items)} end)
   end
 
   defp detect_anomalies(history) do
     # Detect unusual patterns
     case history do
       [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ | _] ->
-        avg_per_hour = length(history) / 24
+        avg_per_hour = Enum.count(history) / 24
         current_hour = DateTime.utc_now().hour
 
         current_hour_count =
@@ -464,8 +464,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
         recent = Enum.take(history, 5)
         older = Enum.slice(history, 5, 5)
 
-        recent_rate = length(recent)
-        older_rate = length(older)
+        recent_rate = Enum.count(recent)
+        older_rate = Enum.count(older)
 
         cond do
           recent_rate > older_rate * 1.5 -> :increasing
@@ -487,7 +487,9 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   defp maybe_add_idempotent_suggestion(suggestions, history) do
     non_idempotent = Enum.count(history, fn item -> not item.idempotent end)
 
-    if non_idempotent > length(history) * 0.5 do
+    history_count = Enum.count(history)
+
+    if non_idempotent > history_count * 0.5 do
       ["Consider making more external effects idempotent for safer replay" | suggestions]
     else
       suggestions
@@ -495,10 +497,11 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   end
 
   defp maybe_add_tenant_diversity_suggestion(suggestions, history) do
-    tenant_count = history |> Enum.map(& &1.tenant_id) |> Enum.uniq() |> length()
+    tenant_count = history |> Enum.map(& &1.tenant_id) |> Enum.uniq() |> Enum.count()
+    history_count = Enum.count(history)
 
     # Check if history has at least 50 entries and only one tenant
-    if tenant_count == 1 and length(history) >= 50 do
+    if tenant_count == 1 and history_count >= 50 do
       ["Single tenant detected - ensure multi-tenant testing" | suggestions]
     else
       suggestions
@@ -542,8 +545,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
       # State analysis
       state_size: :erlang.external_size(state),
       evidence_refs_count: map_size(state.evidence_refs),
-      effects_tracked: length(state.external_effects),
-      patterns_learned: length(state.pattern_history),
+      effects_tracked: Enum.count(state.external_effects),
+      patterns_learned: Enum.count(state.pattern_history),
 
       # Cognitive assessment
       cognitive_load: calculate_cognitive_load(state),
@@ -558,8 +561,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
     # Estimate cognitive load based on state complexity
     base_load = 0.1
     refs_load = map_size(state.evidence_refs) * 0.01
-    effects_load = length(state.external_effects) * 0.001
-    patterns_load = length(state.pattern_history) * 0.0001
+    effects_load = Enum.count(state.external_effects) * 0.001
+    patterns_load = Enum.count(state.pattern_history) * 0.0001
 
     min(1.0, base_load + refs_load + effects_load + patterns_load)
   end

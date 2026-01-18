@@ -296,7 +296,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
         get_in(record, [:performance, :success]) == true
       end)
 
-    successful / length(window)
+    successful / Enum.count(window)
   end
 
   @spec calculate_latency_efficiency([performance_record()]) :: float()
@@ -330,7 +330,7 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
       {1.0, 0.0}
     else
       # Base stability from handoff frequency
-      handoff_rate = length(recent_handoffs) / @stability_window_size
+      handoff_rate = Enum.count(recent_handoffs) / @stability_window_size
       base_stability = 1.0 - handoff_rate
 
       # Penalize rapid oscillation (A->B->A->B patterns)
@@ -342,28 +342,30 @@ defmodule Prismatic.LLM.RouterV2.Fitness do
   end
 
   @spec calculate_oscillation_penalty([handoff_record()]) :: float()
-  defp calculate_oscillation_penalty(handoffs) when length(handoffs) < 4, do: 0.0
-
   defp calculate_oscillation_penalty(handoffs) do
-    # Detect A->B->A->B patterns (ping-pong)
-    patterns =
-      handoffs
-      |> Enum.chunk_every(4, 1, :discard)
-      |> Enum.count(fn
-        [h1, h2, h3, h4] ->
-          h1.to_provider == h3.to_provider and
-            h2.to_provider == h4.to_provider and
-            h1.to_provider != h2.to_provider
+    if Enum.count(handoffs) < 4 do
+      0.0
+    else
+      # Detect A->B->A->B patterns (ping-pong)
+      patterns =
+        handoffs
+        |> Enum.chunk_every(4, 1, :discard)
+        |> Enum.count(fn
+          [h1, h2, h3, h4] ->
+            h1.to_provider == h3.to_provider and
+              h2.to_provider == h4.to_provider and
+              h1.to_provider != h2.to_provider
 
-        _ ->
-          false
-      end)
+          _ ->
+            false
+        end)
 
-    # 5% penalty per oscillation pattern detected
-    patterns * 0.05
+      # 5% penalty per oscillation pattern detected
+      patterns * 0.05
+    end
   end
 
   @spec average([number()]) :: float()
   defp average([]), do: 0.0
-  defp average(list), do: Enum.sum(list) / length(list)
+  defp average(list), do: Enum.sum(list) / Enum.count(list)
 end

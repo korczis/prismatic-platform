@@ -470,7 +470,9 @@ defmodule Prismatic.IR.SignalGenerator do
       end)
       |> Enum.filter(&is_number/1)
 
-    if length(confidences) >= 2 do
+    confidences_count = Enum.count(confidences)
+
+    if confidences_count >= 2 do
       variance = calculate_variance(confidences)
 
       if variance > @confidence_variance_threshold do
@@ -481,7 +483,7 @@ defmodule Prismatic.IR.SignalGenerator do
             confidence: 0.72,
             details: %{variance: variance, threshold: @confidence_variance_threshold},
             evidence: [
-              %{type: "confidence_distribution", variance: variance, count: length(confidences)}
+              %{type: "confidence_distribution", variance: variance, count: confidences_count}
             ]
           }
         ]
@@ -732,17 +734,21 @@ defmodule Prismatic.IR.SignalGenerator do
   end
 
   @spec calculate_variance([number()]) :: float()
-  defp calculate_variance(numbers) when length(numbers) < 2, do: 0.0
-
   defp calculate_variance(numbers) do
-    mean = Enum.sum(numbers) / length(numbers)
+    numbers_count = Enum.count(numbers)
 
-    sum_squared_diff =
-      Enum.reduce(numbers, 0.0, fn x, acc ->
-        acc + :math.pow(x - mean, 2)
-      end)
+    if numbers_count < 2 do
+      0.0
+    else
+      mean = Enum.sum(numbers) / numbers_count
 
-    sum_squared_diff / length(numbers)
+      sum_squared_diff =
+        Enum.reduce(numbers, 0.0, fn x, acc ->
+          acc + :math.pow(x - mean, 2)
+        end)
+
+      sum_squared_diff / numbers_count
+    end
   end
 
   ## ============================================================================

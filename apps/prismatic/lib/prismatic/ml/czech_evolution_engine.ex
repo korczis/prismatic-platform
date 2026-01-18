@@ -158,7 +158,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
       genetic_populations: map_size(state.genetic_populations),
       performance_samples: get_performance_sample_count(),
       retrain_pending: state.retrain_pending,
-      learning_buffer_size: length(state.learning_buffer)
+      learning_buffer_size: Enum.count(state.learning_buffer)
     }
 
     {:reply, {:ok, status}, state}
@@ -195,7 +195,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
     # Check if we need to retrain
     new_state =
-      if length(updated_buffer) >= @model_retrain_threshold do
+      if Enum.count(updated_buffer) >= @model_retrain_threshold do
         %{state | learning_buffer: [], retrain_pending: true}
       else
         %{state | learning_buffer: updated_buffer}
@@ -656,7 +656,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   defp pattern_to_chromosome(pattern) do
     %{
       confidence: pattern.confidence,
-      selector_count: length(pattern.selectors || []),
+      selector_count: Enum.count(pattern.selectors || []),
       regex_complexity: estimate_regex_complexity(pattern.regex),
       has_regex: pattern.regex != nil,
       has_selectors: not Enum.empty?(pattern.selectors || [])
@@ -677,7 +677,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     pattern = Regex.source(regex)
     # Estimate complexity based on pattern length and special chars
     base = min(String.length(pattern) / 20.0, 1.0)
-    special_chars = length(Regex.scan(~r/[\[\]\(\)\*\+\?\{\}\\]/, pattern))
+    special_chars = Enum.count(Regex.scan(~r/[\[\]\(\)\*\+\?\{\}\\]/, pattern))
     complexity = base + special_chars * 0.05
     min(complexity, 1.0)
   end
@@ -696,7 +696,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
       "span.status"
     ]
 
-    Enum.take_random(all_selectors, min(count, length(all_selectors)))
+    Enum.take_random(all_selectors, min(count, Enum.count(all_selectors)))
   end
 
   defp clamp(value, min_val, max_val) do
@@ -863,7 +863,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
         |> Enum.map(fn data -> Map.get(data.metrics, :response_time, 5000) end)
         |> Enum.sum()
 
-      total_time / length(performance_data)
+      total_time / Enum.count(performance_data)
     else
       # Default
       5000
@@ -877,7 +877,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
       successful =
         Enum.count(performance_data, fn data -> Map.get(data.metrics, :success, false) end)
 
-      successful / length(performance_data)
+      successful / Enum.count(performance_data)
     else
       # Default
       0.5
@@ -910,7 +910,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   end
 
   defp summarize_genetic_status(populations) do
-    total_patterns = populations |> Map.values() |> Enum.map(&length/1) |> Enum.sum()
+    total_patterns = populations |> Map.values() |> Enum.map(&Enum.count/1) |> Enum.sum()
     avg_fitness = calculate_avg_fitness(populations)
 
     %{
@@ -925,7 +925,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
 
     if not Enum.empty?(all_individuals) do
       total_fitness = all_individuals |> Enum.map(& &1.fitness) |> Enum.sum()
-      total_fitness / length(all_individuals)
+      total_fitness / Enum.count(all_individuals)
     else
       0.5
     end

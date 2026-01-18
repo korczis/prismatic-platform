@@ -187,8 +187,12 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   - `{:ok, crossbreed_result}` - Crossbreeding results
   """
   @spec crossbreed([String.t()], keyword()) :: {:ok, crossbreed_result()} | {:error, term()}
-  def crossbreed(agent_ids, opts \\ []) when length(agent_ids) >= 2 do
-    GenServer.call(__MODULE__, {:crossbreed, agent_ids, opts}, @evolution_timeout)
+  def crossbreed(agent_ids, opts \\ []) when is_list(agent_ids) do
+    if Enum.count(agent_ids) < 2 do
+      {:error, :need_at_least_two_agents}
+    else
+      GenServer.call(__MODULE__, {:crossbreed, agent_ids, opts}, @evolution_timeout)
+    end
   end
 
   @doc """
@@ -393,7 +397,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
         ),
       config: state.config,
       population_size: map_size(state.population),
-      evolution_history_size: length(state.evolution_history),
+      evolution_history_size: Enum.count(state.evolution_history),
       metrics: state.metrics,
       fitness_distribution: calculate_fitness_distribution(state.population)
     }
@@ -700,7 +704,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     base_fitness = agent.fitness
 
     # Capability bonus
-    capability_bonus = length(agent.capabilities) * 0.02
+    capability_bonus = Enum.count(agent.capabilities) * 0.02
 
     # Generation penalty (older agents slightly penalized for diversity)
     generation_penalty = agent.generation * 0.001
@@ -792,7 +796,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     [parent1, parent2 | _] = parents
 
     # Single-point crossover
-    cap_len = min(length(parent1.capabilities), length(parent2.capabilities))
+    p1_cap_count = Enum.count(parent1.capabilities)
+    p2_cap_count = Enum.count(parent2.capabilities)
+    cap_len = min(p1_cap_count, p2_cap_count)
     crossover_point = :rand.uniform(max(1, cap_len))
 
     inherited_capabilities =
@@ -823,7 +829,8 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp calculate_offspring_fitness(parents) do
     # Average parent fitness with small random variation
-    avg_fitness = Enum.sum(Enum.map(parents, & &1.fitness)) / length(parents)
+    parents_count = Enum.count(parents)
+    avg_fitness = Enum.sum(Enum.map(parents, & &1.fitness)) / parents_count
     # +/- 5%
     variation = (:rand.uniform() - 0.5) * 0.1
     min(1.0, max(0.0, avg_fitness + variation))
@@ -942,8 +949,9 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
     end)
 
     # Calculate statistics
+    final_population_count = Enum.count(final_population)
     avg_fitness =
-      Enum.sum(Enum.map(final_population, & &1.fitness)) / max(1, length(final_population))
+      Enum.sum(Enum.map(final_population, & &1.fitness)) / max(1, final_population_count)
 
     best_fitness = final_population |> Enum.map(& &1.fitness) |> Enum.max(fn -> 0.0 end)
 
@@ -1040,7 +1048,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
   defp default_fitness_function(agent) do
     # Default fitness based on capabilities and generation
     base = 0.5
-    capability_bonus = length(agent.capabilities) * 0.05
+    capability_bonus = Enum.count(agent.capabilities) * 0.05
     min(1.0, base + capability_bonus)
   end
 
@@ -1068,7 +1076,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
   defp calculate_fitness_distribution(population) do
     fitnesses = Map.values(population) |> Enum.map(& &1.fitness)
-    count = length(fitnesses)
+    count = Enum.count(fitnesses)
     sum = Enum.sum(fitnesses)
     avg = sum / count
     variance = Enum.sum(Enum.map(fitnesses, fn f -> (f - avg) * (f - avg) end)) / count

@@ -104,7 +104,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
       assert_signal_fact(kb, signal)
     end)
 
-    Logger.debug("Loaded #{length(artifacts)} artifacts and #{length(signals)} signals")
+    Logger.debug("Loaded #{Enum.count(artifacts)} artifacts and #{Enum.count(signals)} signals")
     :ok
   end
 
@@ -345,7 +345,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     # Find conflicting interpretations
     all_hypotheses
     |> Enum.group_by(&Map.get(&1, :perceived_attributes))
-    |> Enum.filter(fn {_attrs, hyps} -> length(hyps) > 1 end)
+    |> Enum.filter(fn {_attrs, hyps} -> Enum.count(hyps) > 1 end)
     |> Enum.map(fn {attrs, conflicting_hyps} ->
       %{
         attributes: attrs,
@@ -681,7 +681,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     evidence_ids = extract_list(Map.get(solution, "EvidenceIds"), [])
 
     # Calculate confidence range (uncertainty spread)
-    spread = calculate_confidence_spread(confidence, length(evidence_ids))
+    spread = calculate_confidence_spread(confidence, Enum.count(evidence_ids))
     confidence_range = {max(0.0, confidence - spread), min(1.0, confidence + spread)}
 
     case PerceptionHypothesis.new(%{
@@ -714,9 +714,9 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
       end)
 
     avg_confidence =
-      if confidences == [], do: 0.5, else: Enum.sum(confidences) / length(confidences)
+      if confidences == [], do: 0.5, else: Enum.sum(confidences) / Enum.count(confidences)
 
-    spread = calculate_confidence_spread(avg_confidence, length(signals))
+    spread = calculate_confidence_spread(avg_confidence, Enum.count(signals))
 
     case ReputationHypothesis.new(%{
            domain: domain,
@@ -737,7 +737,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     confidence = extract_float(Map.get(solution, "Confidence"), 0.5)
     evidence_ids = extract_list(Map.get(solution, "EvidenceIds"), [])
 
-    spread = calculate_confidence_spread(confidence, length(evidence_ids))
+    spread = calculate_confidence_spread(confidence, Enum.count(evidence_ids))
 
     case RoleHypothesis.new(%{
            role_type: role_type,
@@ -825,11 +825,11 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
       confidences = Enum.map(observations, fn {_, _, {low, high}} -> (low + high) / 2 end)
 
       variance =
-        if length(confidences) > 1, do: __MODULE__.Statistics.variance(confidences), else: 0.0
+        if Enum.count(confidences) > 1, do: __MODULE__.Statistics.variance(confidences), else: 0.0
 
       {attr,
        %{
-         observer_count: length(observations),
+         observer_count: Enum.count(observations),
          variance: variance,
          observers: Enum.map(observations, fn {_, obs, _} -> obs end) |> Enum.uniq()
        }}
@@ -843,7 +843,7 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     ranges = Enum.map(hypotheses, &Map.get(&1, :confidence_range, {0.5, 0.5}))
     midpoints = Enum.map(ranges, fn {low, high} -> (low + high) / 2 end)
 
-    if length(midpoints) > 1 do
+    if Enum.count(midpoints) > 1 do
       __MODULE__.Statistics.variance(midpoints)
     else
       0.0
@@ -855,9 +855,9 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     negative_weight = 0.5
     inconsistency_weight = 0.2
 
-    ambiguity_score = min(1.0, length(ambiguities) * 0.1)
-    negative_score = min(1.0, length(negative_risks) * 0.15)
-    inconsistency_score = min(1.0, length(inconsistencies) * 0.2)
+    ambiguity_score = min(1.0, Enum.count(ambiguities) * 0.1)
+    negative_score = min(1.0, Enum.count(negative_risks) * 0.15)
+    inconsistency_score = min(1.0, Enum.count(inconsistencies) * 0.2)
 
     ambiguity_weight * ambiguity_score +
       negative_weight * negative_score +
@@ -868,15 +868,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     recommendations =
       []
       |> maybe_add_recommendation(
-        length(ambiguities) > 3,
+        Enum.count(ambiguities) > 3,
         "Consider clarifying ambiguous signals with explicit statements"
       )
       |> maybe_add_recommendation(
-        length(negative_risks) > 2,
+        Enum.count(negative_risks) > 2,
         "Address potential negative perception triggers"
       )
       |> maybe_add_recommendation(
-        length(inconsistencies) > 1,
+        Enum.count(inconsistencies) > 1,
         "Review and reconcile inconsistent signals"
       )
 
@@ -913,14 +913,15 @@ defmodule Prismatic.Epistemic.SelfDeep.PrologLayer do
     def variance([_]), do: 0.0
 
     def variance(values) do
-      mean = Enum.sum(values) / length(values)
+      count = Enum.count(values)
+      mean = Enum.sum(values) / count
 
       sum_squared_diff =
         Enum.reduce(values, 0.0, fn v, acc ->
           acc + :math.pow(v - mean, 2)
         end)
 
-      sum_squared_diff / length(values)
+      sum_squared_diff / count
     end
   end
 end

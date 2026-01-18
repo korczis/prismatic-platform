@@ -261,7 +261,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
       |> then(&Regex.scan(~r/<([a-z][a-z0-9]*)\s/i, &1))
       |> Enum.map(fn [_, tag] -> tag end)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
     # Approximate nesting depth by counting nested div/section tags
     max_depth = estimate_nesting_depth(html)
@@ -309,7 +309,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec count_pattern(String.t(), Regex.t()) :: non_neg_integer()
   defp count_pattern(html, pattern) do
     case Regex.scan(pattern, html) do
-      matches when is_list(matches) -> length(matches)
+      matches when is_list(matches) -> Enum.count(matches)
       _ -> 0
     end
   end
@@ -322,7 +322,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     |> Enum.map(fn chunk ->
       chunk
       |> then(&Regex.scan(~r/<[a-z][^>]*>/i, &1))
-      |> length()
+      |> Enum.count()
     end)
     |> Enum.max(fn -> 0 end)
     |> min(20)
@@ -504,7 +504,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
       updated_stats = %{
         updated_state.stats
-        | total_pages_analyzed: updated_state.stats.total_pages_analyzed + length(page_data),
+        | total_pages_analyzed: updated_state.stats.total_pages_analyzed + Enum.count(page_data),
           templates_created: updated_state.stats.templates_created + new_templates_count,
           duplicates_detected: updated_state.stats.duplicates_detected + duplicates_count,
           avg_clustering_time_ms:
@@ -642,15 +642,16 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     all_features = feature_values ++ derived_features
 
     # Pad or truncate to fingerprint size
+    feature_count = Enum.count(all_features)
     final_features =
-      case length(all_features) do
-        len when len < @fingerprint_size ->
-          all_features ++ List.duplicate(0.0, @fingerprint_size - len)
+      cond do
+        feature_count < @fingerprint_size ->
+          all_features ++ List.duplicate(0.0, @fingerprint_size - feature_count)
 
-        len when len > @fingerprint_size ->
+        feature_count > @fingerprint_size ->
           Enum.take(all_features, @fingerprint_size)
 
-        _ ->
+        true ->
           all_features
       end
 
@@ -913,7 +914,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     # Find templates that should be merged
     templates_list = Map.values(state.templates)
 
-    if length(templates_list) < 2 do
+    if Enum.count(templates_list) < 2 do
       state
     else
       # Compute pairwise similarities
@@ -930,8 +931,9 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   @spec find_merge_candidates([template_cluster()], float()) :: [{String.t(), String.t()}]
   defp find_merge_candidates(templates, threshold) do
     # Simple pairwise comparison for merging
-    for i <- 0..(length(templates) - 2),
-        j <- (i + 1)..(length(templates) - 1) do
+    template_count = Enum.count(templates)
+    for i <- 0..(template_count - 2),
+        j <- (i + 1)..(template_count - 1) do
       template1 = Enum.at(templates, i)
       template2 = Enum.at(templates, j)
 

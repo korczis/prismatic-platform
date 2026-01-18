@@ -509,12 +509,14 @@ defmodule Prismatic.Formal.EpistemicIR do
   end
 
   defp summarize_evidence(evidence_nodes) do
+    evidence_count = Enum.count(evidence_nodes)
+
     %{
-      total_evidence: length(evidence_nodes),
+      total_evidence: evidence_count,
       sources: Enum.map(evidence_nodes, & &1.provenance) |> Enum.uniq(),
       avg_confidence:
         if(evidence_nodes != [],
-          do: Enum.sum(Enum.map(evidence_nodes, & &1.confidence)) / length(evidence_nodes),
+          do: Enum.sum(Enum.map(evidence_nodes, & &1.confidence)) / evidence_count,
           else: 0.0
         )
     }

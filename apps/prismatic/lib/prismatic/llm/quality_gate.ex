@@ -410,7 +410,7 @@ defmodule Prismatic.LLM.QualityGate do
       end
 
     # Check for unclosed code blocks
-    code_block_count = length(Regex.scan(~r/```/, content))
+    code_block_count = Enum.count(Regex.scan(~r/```/, content))
 
     issues =
       if rem(code_block_count, 2) != 0 do
@@ -593,12 +593,14 @@ defmodule Prismatic.LLM.QualityGate do
 
   defp detect_excessive_repetition(content) do
     words = String.split(content, ~r/\s+/)
+    words_count = Enum.count(words)
 
-    if length(words) > 20 do
+    if words_count > 20 do
       # Check for repeated sequences
       chunks = Enum.chunk_every(words, 5, 1, :discard)
       unique_chunks = Enum.uniq(chunks)
-      length(unique_chunks) / length(chunks) < 0.5
+      chunks_count = Enum.count(chunks)
+      Enum.count(unique_chunks) / chunks_count < 0.5
     else
       false
     end
@@ -705,8 +707,8 @@ defmodule Prismatic.LLM.QualityGate do
   defp valid_markdown?(content) do
     # Basic markdown validation
     # Check for balanced headers, lists, etc.
-    header_count = length(Regex.scan(~r/^#+\s/m, content))
-    list_count = length(Regex.scan(~r/^[-*+]\s/m, content))
+    header_count = Enum.count(Regex.scan(~r/^#+\s/m, content))
+    list_count = Enum.count(Regex.scan(~r/^[-*+]\s/m, content))
 
     # Very basic check - could be expanded
     header_count >= 0 and list_count >= 0
@@ -742,12 +744,13 @@ defmodule Prismatic.LLM.QualityGate do
   defp calculate_coherence_score(content) do
     # Sentence count and average length analysis
     sentences = String.split(content, ~r/[.!?]+/)
+    sentences_count = Enum.count(sentences)
 
-    if length(sentences) < 2 do
+    if sentences_count < 2 do
       0.7
     else
       avg_length =
-        Enum.reduce(sentences, 0, fn s, acc -> acc + String.length(s) end) / length(sentences)
+        Enum.reduce(sentences, 0, fn s, acc -> acc + String.length(s) end) / sentences_count
 
       cond do
         avg_length < 20 -> 0.6

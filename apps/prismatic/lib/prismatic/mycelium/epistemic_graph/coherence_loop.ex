@@ -385,7 +385,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
     end
   end
 
-  defp find_contradictory_pairs(nodes, _edges) when length(nodes) < 2, do: []
+  defp find_contradictory_pairs([], _edges), do: []
+  defp find_contradictory_pairs([_single], _edges), do: []
 
   defp find_contradictory_pairs(nodes, edges) do
     for n1 <- nodes,
@@ -521,14 +522,16 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
         edge.to_node_id == belief_node.id and edge.relation_type == :supports
       end)
 
-    if length(supporting_edges) < 2 do
+    support_count = Enum.count(supporting_edges)
+
+    if support_count < 2 do
       [
         create_violation(
           :missing_evidence,
           :medium,
           [belief_node.id],
           "High confidence belief lacks sufficient supporting evidence",
-          %{confidence: belief_node.confidence, support_count: length(supporting_edges)}
+          %{confidence: belief_node.confidence, support_count: support_count}
         )
       ]
     else
@@ -696,7 +699,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
     if Enum.empty?(nodes) do
       1.0
     else
-      violation_penalty = length(violations) / length(nodes)
+      violation_count = Enum.count(violations)
+      node_count = Enum.count(nodes)
+      violation_penalty = violation_count / node_count
       max(0.0, 1.0 - violation_penalty)
     end
   end
@@ -750,7 +755,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
           end
         end)
 
-      Enum.sum(consistency_scores) / length(consistency_scores)
+      score_count = Enum.count(consistency_scores)
+      Enum.sum(consistency_scores) / score_count
     end
   end
 

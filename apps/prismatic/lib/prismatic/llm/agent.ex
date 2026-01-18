@@ -571,7 +571,7 @@ defmodule Prismatic.LLM.Agent do
     max_context_tokens = Map.get(config, :max_context_tokens, 8000)
 
     # If no truncation needed, return all messages
-    if length(conversation.context_window) <= 10 do
+    if Enum.count(conversation.context_window) <= 10 do
       conversation.context_window
     else
       # Implement sliding window truncation strategy

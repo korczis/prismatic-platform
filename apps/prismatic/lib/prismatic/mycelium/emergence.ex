@@ -466,13 +466,14 @@ defmodule Prismatic.Mycelium.Emergence do
             Map.get(event.data || %{}, :optimization, false)
           end)
 
-        optimization_rate = optimization_count / length(routing_events)
+        routing_events_count = Enum.count(routing_events)
+        optimization_rate = optimization_count / routing_events_count
 
         if optimization_rate > threshold do
           %{
             type: :pathway_optimization,
             confidence: min(1.0, optimization_rate * 2),
-            metrics: %{optimization_rate: optimization_rate, total_events: length(routing_events)},
+            metrics: %{optimization_rate: optimization_rate, total_events: routing_events_count},
             description:
               "Network pathways showing optimization patterns (#{Float.round(optimization_rate * 100, 1)}% optimization rate)"
           }
@@ -494,10 +495,13 @@ defmodule Prismatic.Mycelium.Emergence do
     try do
       load_events = Enum.filter(observations, &(&1.type == :load or &1.type == :traffic))
 
-      if length(load_events) > 2 do
+      load_events_count = Enum.count(load_events)
+
+      if load_events_count > 2 do
         loads = Enum.map(load_events, &Map.get(&1.data || %{}, :node_load, 0.5))
-        mean_load = Enum.sum(loads) / length(loads)
-        variance = Enum.sum(Enum.map(loads, &:math.pow(&1 - mean_load, 2))) / length(loads)
+        loads_count = Enum.count(loads)
+        mean_load = Enum.sum(loads) / loads_count
+        variance = Enum.sum(Enum.map(loads, &:math.pow(&1 - mean_load, 2))) / loads_count
         evenness = 1.0 / (1.0 + :math.sqrt(variance))
 
         if evenness > threshold do
@@ -533,13 +537,14 @@ defmodule Prismatic.Mycelium.Emergence do
             Map.get(event.data || %{}, :adaptation, false)
           end)
 
-        adaptation_rate = adaptations / length(topology_events)
+        topology_events_count = Enum.count(topology_events)
+        adaptation_rate = adaptations / topology_events_count
 
         if adaptation_rate > threshold do
           %{
             type: :network_plasticity,
             confidence: min(1.0, adaptation_rate * 3),
-            metrics: %{adaptation_rate: adaptation_rate, total_changes: length(topology_events)},
+            metrics: %{adaptation_rate: adaptation_rate, total_changes: topology_events_count},
             description:
               "Network showing adaptive topology changes (#{Float.round(adaptation_rate * 100, 1)}% adaptation rate)"
           }
@@ -568,13 +573,14 @@ defmodule Prismatic.Mycelium.Emergence do
             Map.get(event.data || %{}, :success, false)
           end)
 
-        success_rate = successful_recoveries / length(recoveries)
+        recoveries_count = Enum.count(recoveries)
+        success_rate = successful_recoveries / recoveries_count
 
         if success_rate > threshold do
           %{
             type: :failure_recovery,
             confidence: success_rate,
-            metrics: %{success_rate: success_rate, recovery_events: length(recoveries)},
+            metrics: %{success_rate: success_rate, recovery_events: recoveries_count},
             description:
               "Network showing autonomous failure recovery (#{Float.round(success_rate * 100, 1)}% success rate)"
           }
@@ -597,7 +603,9 @@ defmodule Prismatic.Mycelium.Emergence do
       performance_events =
         Enum.filter(observations, &(&1.type == :performance or &1.type == :behavior))
 
-      if length(performance_events) > 3 do
+      performance_events_count = Enum.count(performance_events)
+
+      if performance_events_count > 3 do
         improvements =
           Enum.count(performance_events, fn event ->
             Map.get(event.data || %{}, :improvement, false)
@@ -609,7 +617,7 @@ defmodule Prismatic.Mycelium.Emergence do
         earlier_avg = Enum.take(performances, 3) |> Enum.sum() |> (&(&1 / 3)).()
         trend = recent_avg - earlier_avg
 
-        improvement_rate = improvements / length(performance_events)
+        improvement_rate = improvements / performance_events_count
         learning_score = (improvement_rate + max(0, trend)) / 2
 
         if learning_score > threshold do

@@ -513,9 +513,9 @@ defmodule Prismatic.Formal.TrinityBridge do
          constraints_satisfied: constraint_results.satisfied,
          invariants_hold: invariant_results.valid,
          validation_details: %{
-           node_count: length(nodes),
-           edge_count: length(edges),
-           constraint_count: length(constraints)
+           node_count: Enum.count(nodes),
+           edge_count: Enum.count(edges),
+           constraint_count: Enum.count(constraints)
          },
          performance: %{
            validation_time: node_results.time + edge_results.time + constraint_results.time
@@ -553,10 +553,10 @@ defmodule Prismatic.Formal.TrinityBridge do
       {:ok,
        %{
          inference_successful: !Enum.empty?(solutions),
-         solution_count: length(solutions),
+         solution_count: Enum.count(solutions),
          solutions: solutions,
          query_executed: query,
-         rules_loaded: length(rules),
+         rules_loaded: Enum.count(rules),
          performance: %{
            # Simplified for now
            rule_parsing_time: 0,
@@ -586,7 +586,7 @@ defmodule Prismatic.Formal.TrinityBridge do
       successful_proofs =
         Enum.count(proof_results, fn {_, result} -> result.status == :proved end)
 
-      total_proofs = length(proof_results)
+      total_proofs = Enum.count(proof_results)
 
       {:ok,
        %{
@@ -697,7 +697,7 @@ defmodule Prismatic.Formal.TrinityBridge do
 
     %{
       valid: valid_nodes,
-      node_count: length(nodes),
+      node_count: Enum.count(nodes),
       time: end_time - start_time
     }
   end
@@ -727,7 +727,7 @@ defmodule Prismatic.Formal.TrinityBridge do
 
     %{
       valid: valid_edges,
-      edge_count: length(edges),
+      edge_count: Enum.count(edges),
       time: end_time - start_time
     }
   end
@@ -758,7 +758,7 @@ defmodule Prismatic.Formal.TrinityBridge do
 
     %{
       satisfied: satisfied,
-      constraint_count: length(constraints),
+      constraint_count: Enum.count(constraints),
       time: end_time - start_time
     }
   end
@@ -945,7 +945,7 @@ defmodule Prismatic.Formal.TrinityBridge do
          theorem: "identity_verification_completeness",
          proof: "by exact identity_verification_completeness_proof",
          context_satisfies_conditions: true,
-         verified_entities: length(entities)
+         verified_entities: Enum.count(entities)
        }}
     else
       {:error, "Not all entities have required identifiers for identity verification"}
@@ -965,7 +965,7 @@ defmodule Prismatic.Formal.TrinityBridge do
          theorem: "relationship_transitivity",
          proof: "by exact relationship_transitivity_proof",
          transitive_chains_found: true,
-         relationship_count: length(relationships)
+         relationship_count: Enum.count(relationships)
        }}
     else
       {:error, "No transitive relationship chains found"}
@@ -1158,7 +1158,7 @@ defmodule Prismatic.Formal.TrinityBridge do
   defp check_transitive_relationships(relationships) do
     # Simple check for transitive relationship patterns
     # In production, this would be more sophisticated
-    length(relationships) >= 2
+    Enum.count(relationships) >= 2
   end
 
   defp merge_contexts(data, prolog_data) do

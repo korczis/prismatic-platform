@@ -379,15 +379,15 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       end)
 
     %{
-      total_loaded: length(loaded),
-      mycelium_modules: length(mycelium_modules),
+      total_loaded: Enum.count(loaded),
+      mycelium_modules: Enum.count(mycelium_modules),
       modules_detail: Enum.take(mycelium_modules, 20)
     }
   end
 
   defp get_module_functions_count(module) do
     try do
-      module.__info__(:functions) |> length()
+      module.__info__(:functions) |> Enum.count()
     rescue
       _ -> 0
     end
@@ -419,14 +419,14 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       [_ | _] ->
         # Calculate consistency based on pattern stability
         strengths = Enum.map(patterns, fn p -> Map.get(p, :strength, 0.5) end)
-        Enum.sum(strengths) / length(strengths)
+        Enum.sum(strengths) / Enum.count(strengths)
     end
   end
 
   defp calculate_cognitive_load(state) do
     base_load = 0.1
-    decision_load = min(0.3, length(state.decision_history) * 0.0003)
-    pattern_load = min(0.2, length(state.reasoning_patterns) * 0.01)
+    decision_load = min(0.3, Enum.count(state.decision_history) * 0.0003)
+    pattern_load = min(0.2, Enum.count(state.reasoning_patterns) * 0.01)
     monitoring_load = if state.monitoring_active, do: 0.1, else: 0.0
 
     min(1.0, base_load + decision_load + pattern_load + monitoring_load)
@@ -457,15 +457,16 @@ defmodule Prismatic.Mycelium.Living.Introspection do
         by_type =
           history
           |> Enum.group_by(& &1.type)
-          |> Enum.map(fn {type, items} -> {type, length(items)} end)
+          |> Enum.map(fn {type, items} -> {type, Enum.count(items)} end)
           |> Map.new()
 
+        history_count = Enum.count(history)
         success_count = Enum.count(history, & &1.success)
 
         %{
-          total: length(history),
+          total: history_count,
           by_type: by_type,
-          success_rate: success_count / length(history),
+          success_rate: success_count / history_count,
           recent: Enum.take(history, 5)
         }
     end
@@ -497,7 +498,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp analyze_memory_trend(history) do
-    if length(history) >= 2 do
+    if Enum.count(history) >= 2 do
       recent = Enum.take(history, 5)
       older = Enum.drop(history, 5) |> Enum.take(5)
 
@@ -506,8 +507,10 @@ defmodule Prismatic.Mycelium.Living.Introspection do
           :insufficient_data
 
         [_ | _] ->
-          recent_avg = Enum.sum(Enum.map(recent, &get_memory_total/1)) / length(recent)
-          older_avg = Enum.sum(Enum.map(older, &get_memory_total/1)) / length(older)
+          recent_count = Enum.count(recent)
+          older_count = Enum.count(older)
+          recent_avg = Enum.sum(Enum.map(recent, &get_memory_total/1)) / recent_count
+          older_avg = Enum.sum(Enum.map(older, &get_memory_total/1)) / older_count
 
           cond do
             recent_avg > older_avg * 1.2 -> :increasing
@@ -542,7 +545,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
       end
 
     optimizations =
-      if length(state.decision_history) > 500 do
+      if Enum.count(state.decision_history) > 500 do
         ["Consider pruning old decision history to reduce memory" | optimizations]
       else
         optimizations
@@ -586,7 +589,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
 
     # Recency bias detection
     biases =
-      if length(state.decision_history) > 20 do
+      if Enum.count(state.decision_history) > 20 do
         recent = Enum.take(state.decision_history, 10)
         older = Enum.slice(state.decision_history, 10, 10)
 
@@ -764,13 +767,14 @@ defmodule Prismatic.Mycelium.Living.Introspection do
           history
           |> Enum.group_by(& &1.type)
           |> Enum.map(fn {type, decisions} ->
-            success_rate = Enum.count(decisions, & &1.success) / length(decisions)
+            decisions_count = Enum.count(decisions)
+            success_rate = Enum.count(decisions, & &1.success) / decisions_count
 
             %{
               type: type,
-              count: length(decisions),
+              count: decisions_count,
               success_rate: Float.round(success_rate, 3),
-              strength: min(1.0, length(decisions) / 50)
+              strength: min(1.0, decisions_count / 50)
             }
           end)
           |> Enum.sort_by(& &1.count, :desc)
@@ -784,7 +788,7 @@ defmodule Prismatic.Mycelium.Living.Introspection do
   end
 
   defp analyze_decision_trends(history) do
-    if length(history) >= 10 do
+    if Enum.count(history) >= 10 do
       recent = Enum.take(history, 5)
       older = Enum.slice(history, 5, 5)
 

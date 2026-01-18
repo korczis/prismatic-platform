@@ -417,10 +417,12 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl do
     training_data = collect_training_data(state.analytics_buffer)
 
     # Retrain model if sufficient data available
+    training_data_count = Enum.count(training_data)
+
     updated_model =
-      if length(training_data) > 1000 do
+      if training_data_count > 1000 do
         {:ok, new_model} = MLEngine.retrain_model(state.ml_model, training_data)
-        Logger.info("ML model successfully updated", training_samples: length(training_data))
+        Logger.info("ML model successfully updated", training_samples: training_data_count)
         new_model
       else
         state.ml_model
@@ -807,7 +809,7 @@ defmodule Prismatic.VisitorIntelligence.FeatureControl.MLEngine do
   end
 
   def retrain_model(current_model, training_data) do
-    Logger.info("Retraining feature flag model", samples: length(training_data))
+    Logger.info("Retraining feature flag model", samples: Enum.count(training_data))
 
     # In production, this would implement actual model training
     # For now, return the current model

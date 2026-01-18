@@ -324,7 +324,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
     new_metrics = %{
       state.metrics
-      | sequences_detected: state.metrics.sequences_detected + length(sequences)
+      | sequences_detected: state.metrics.sequences_detected + Enum.count(sequences)
     }
 
     {:reply, {:ok, sequences}, %{state | metrics: new_metrics}}
@@ -554,15 +554,17 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     # Get recent events for sequence detection
     events = :queue.to_list(buffer) |> Enum.take(100)
 
-    if length(events) < 3 do
+    if Enum.count(events) < 3 do
       cache
     else
       # Look for sequences ending with this event
       recent_types = Enum.map(Enum.take(events, 5), & &1.type)
 
       # Build sequences of length 2-5
+      recent_types_count = Enum.count(recent_types)
+
       new_sequences =
-        for len <- 2..min(5, length(recent_types)) do
+        for len <- 2..min(5, recent_types_count) do
           seq_types = Enum.take(recent_types, len)
           key = Enum.join(Enum.map(seq_types, &Atom.to_string/1), "->")
 
@@ -593,7 +595,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   defp mine_sequences(buffer, min_occurrences, min_length, max_length) do
     events = :queue.to_list(buffer)
 
-    if length(events) < min_length do
+    if Enum.count(events) < min_length do
       []
     else
       event_types = Enum.map(events, & &1.type)
@@ -621,11 +623,15 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
     end
   end
 
-  defp chunk_with_overlap(list, size) when length(list) < size, do: []
-
   defp chunk_with_overlap(list, size) do
-    0..(length(list) - size)
-    |> Enum.map(fn i -> Enum.slice(list, i, size) end)
+    list_length = Enum.count(list)
+
+    if list_length < size do
+      []
+    else
+      0..(list_length - size)
+      |> Enum.map(fn i -> Enum.slice(list, i, size) end)
+    end
   end
 
   defp make_prediction(prefix, sequence_cache, min_confidence) do
@@ -640,7 +646,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
       |> Enum.map(fn {key, seq} ->
         # Extract the next event after prefix
         parts = String.split(key, "->")
-        next_event = Enum.at(parts, length(prefix))
+        next_event = Enum.at(parts, Enum.count(prefix))
 
         if next_event do
           # Use String.to_existing_atom for memory safety (avoid atom table exhaustion)
@@ -731,7 +737,9 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
     by_type
     |> Enum.flat_map(fn {type, type_events} ->
-      if length(type_events) >= 5 do
+      type_events_count = Enum.count(type_events)
+
+      if type_events_count >= 5 do
         # Check for temporal clustering
         timestamps =
           type_events
@@ -744,18 +752,19 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.map(fn [t1, t2] -> t2 - t1 end)
 
-        avg_interval = if intervals == [], do: 0, else: Enum.sum(intervals) / length(intervals)
+        intervals_count = Enum.count(intervals)
+        avg_interval = if intervals_count == 0, do: 0, else: Enum.sum(intervals) / intervals_count
 
         # Check for burst (short intervals)
-        if avg_interval < 60 and length(type_events) >= 5 do
+        if avg_interval < 60 and type_events_count >= 5 do
           [
             %{
               type: :burst,
               event_type: type,
-              count: length(type_events),
+              count: type_events_count,
               duration_seconds: List.last(timestamps) - hd(timestamps),
-              intensity: length(type_events) / max(1, List.last(timestamps) - hd(timestamps)),
-              confidence: min(length(type_events) / 10.0, 1.0)
+              intensity: type_events_count / max(1, List.last(timestamps) - hd(timestamps)),
+              confidence: min(type_events_count / 10.0, 1.0)
             }
           ]
         else
@@ -773,7 +782,9 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
     by_type
     |> Enum.flat_map(fn {type, type_events} ->
-      if length(type_events) >= 4 do
+      type_events_count = Enum.count(type_events)
+
+      if type_events_count >= 4 do
         # Check for regular intervals
         timestamps =
           type_events
@@ -785,11 +796,13 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
           |> Enum.chunk_every(2, 1, :discard)
           |> Enum.map(fn [t1, t2] -> t2 - t1 end)
 
-        if length(intervals) >= 3 do
-          avg_interval = Enum.sum(intervals) / length(intervals)
+        intervals_count = Enum.count(intervals)
+
+        if intervals_count >= 3 do
+          avg_interval = Enum.sum(intervals) / intervals_count
 
           variance =
-            Enum.sum(Enum.map(intervals, &:math.pow(&1 - avg_interval, 2))) / length(intervals)
+            Enum.sum(Enum.map(intervals, &:math.pow(&1 - avg_interval, 2))) / intervals_count
 
           std_dev = :math.sqrt(variance)
 
@@ -802,7 +815,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
                 period_seconds: round(avg_interval),
                 variance: variance,
                 confidence: 1.0 - min(std_dev / avg_interval, 0.5),
-                occurrences: length(type_events)
+                occurrences: type_events_count
               }
             ]
           else
@@ -829,11 +842,14 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
 
       hours = Map.keys(by_hour) |> Enum.sort()
 
-      if length(hours) >= 3 do
-        counts = Enum.map(hours, &length(Map.get(by_hour, &1, [])))
+      if Enum.count(hours) >= 3 do
+        counts = Enum.map(hours, &Enum.count(Map.get(by_hour, &1, [])))
 
         # Simple linear trend detection
-        {slope, _intercept} = linear_regression(Enum.to_list(0..(length(counts) - 1)), counts)
+        counts_length = Enum.count(counts)
+        {slope, _intercept} = linear_regression(Enum.to_list(0..(counts_length - 1)), counts)
+
+        hours_count = Enum.count(hours)
 
         cond do
           slope > 0.5 ->
@@ -842,7 +858,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
                 type: :trend,
                 direction: :increasing,
                 slope: slope,
-                hours_analyzed: length(hours),
+                hours_analyzed: hours_count,
                 confidence: min(abs(slope), 1.0)
               }
             ]
@@ -853,7 +869,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
                 type: :trend,
                 direction: :decreasing,
                 slope: slope,
-                hours_analyzed: length(hours),
+                hours_analyzed: hours_count,
                 confidence: min(abs(slope), 1.0)
               }
             ]
@@ -868,7 +884,7 @@ defmodule Prismatic.Mycelium.Hypergraph.TemporalMemory do
   end
 
   defp linear_regression(xs, ys) do
-    n = length(xs)
+    n = Enum.count(xs)
 
     if n == 0 do
       {0.0, 0.0}

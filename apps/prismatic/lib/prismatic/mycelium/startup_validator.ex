@@ -106,7 +106,7 @@ defmodule Prismatic.Mycelium.StartupValidator do
       Enum.empty?(not_running) ->
         :healthy
 
-      length(not_running) == length(mcp_processes) ->
+      Enum.count(not_running) == Enum.count(mcp_processes) ->
         {:error, :mcp_not_started, Enum.map(not_running, &elem(&1, 0))}
 
       true ->

@@ -349,7 +349,7 @@ defmodule Prismatic.Formal.Trinity3NLFusion do
     }
 
     # Validate the graph representation
-    is_connected = length(layer1_as_graph.edges) >= length(layer1_as_graph.nodes) - 1
+    is_connected = Enum.count(layer1_as_graph.edges) >= Enum.count(layer1_as_graph.nodes) - 1
     has_clear_roles = Enum.all?(layer1_as_graph.nodes, &Map.has_key?(&1, :type))
     no_cycles = not has_semantic_cycle?(layer1_as_graph)
 

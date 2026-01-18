@@ -221,9 +221,15 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   """
   @spec check_superposition([complex()], [atom()], [boolean()]) ::
           {:ok, :safe} | {:error, :unsafe_basis_state, atom()}
-  def check_superposition(amplitudes, basis_states, safety_flags)
-      when length(amplitudes) == length(basis_states) and
-             length(basis_states) == length(safety_flags) do
+  def check_superposition(amplitudes, basis_states, safety_flags) do
+    amp_count = Enum.count(amplitudes)
+    basis_count = Enum.count(basis_states)
+    flag_count = Enum.count(safety_flags)
+
+    if amp_count != basis_count or basis_count != flag_count do
+      raise ArgumentError, "amplitudes, basis_states, and safety_flags must have the same length"
+    end
+
     unsafe_states =
       Enum.zip([basis_states, safety_flags])
       |> Enum.filter(fn {_state, safe} -> not safe end)
@@ -299,8 +305,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
       current_coherence: state.current_coherence,
       coherence_threshold: state.coherence_threshold,
       verification_count: state.verification_count,
-      violation_count: length(state.coherence_violations),
-      collapse_count: length(state.collapse_history),
+      violation_count: Enum.count(state.coherence_violations),
+      collapse_count: Enum.count(state.collapse_history),
       status:
         if(state.current_coherence >= state.coherence_threshold, do: :coherent, else: :incoherent),
       uptime_seconds:

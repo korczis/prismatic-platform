@@ -171,8 +171,10 @@ defmodule Mix.Tasks.GitTrees do
 
     files = git_ls_tree_names(path)
 
+    files_count = Enum.count(files)
+
     if Keyword.get(opts, :json) do
-      output_json(%{path: path, files: Enum.take(files, limit), count: length(files)})
+      output_json(%{path: path, files: Enum.take(files, limit), count: files_count})
     else
       unless Keyword.get(opts, :quiet) do
         header("Files in: #{path}")
@@ -183,7 +185,7 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.each(fn file -> Mix.shell().info(file) end)
 
       unless Keyword.get(opts, :quiet) do
-        Mix.shell().info("\nTotal: #{length(files)} files")
+        Mix.shell().info("\nTotal: #{files_count} files")
       end
     end
   end
@@ -213,8 +215,10 @@ defmodule Mix.Tasks.GitTrees do
           git_ls_tree_names(".")
           |> Enum.filter(&Regex.match?(regex, &1))
 
+        files_count = Enum.count(files)
+
         if Keyword.get(opts, :json) do
-          output_json(%{pattern: pattern, files: Enum.take(files, limit), count: length(files)})
+          output_json(%{pattern: pattern, files: Enum.take(files, limit), count: files_count})
         else
           unless Keyword.get(opts, :quiet) do
             header("Files matching: #{pattern}")
@@ -225,7 +229,7 @@ defmodule Mix.Tasks.GitTrees do
           |> Enum.each(fn file -> Mix.shell().info(file) end)
 
           unless Keyword.get(opts, :quiet) do
-            Mix.shell().info("\nFound: #{length(files)} files")
+            Mix.shell().info("\nFound: #{files_count} files")
           end
         end
     end
@@ -303,7 +307,7 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.take(limit)
 
     if Keyword.get(opts, :json) do
-      output_json(%{files: files, count: length(files)})
+      output_json(%{files: files, count: Enum.count(files)})
     else
       header("Recently Modified Files (top #{limit})")
 
@@ -318,13 +322,15 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.map(&String.replace(&1, ~r|apps/([^/]+)/mix.exs|, "\\1"))
       |> Enum.sort()
 
+    apps_count = Enum.count(apps)
+
     if Keyword.get(opts, :json) do
-      output_json(%{apps: apps, count: length(apps)})
+      output_json(%{apps: apps, count: apps_count})
     else
       header("Umbrella Applications")
 
       Enum.each(apps, &Mix.shell().info("  #{&1}"))
-      Mix.shell().info("\nTotal: #{length(apps)} apps")
+      Mix.shell().info("\nTotal: #{apps_count} apps")
     end
   end
 
@@ -336,8 +342,10 @@ defmodule Mix.Tasks.GitTrees do
       git_ls_tree_names(path)
       |> Enum.filter(&String.match?(&1, ~r/\.(ex|exs)$/))
 
+    files_count = Enum.count(files)
+
     if Keyword.get(opts, :json) do
-      output_json(%{path: path, files: Enum.take(files, limit), count: length(files)})
+      output_json(%{path: path, files: Enum.take(files, limit), count: files_count})
     else
       unless Keyword.get(opts, :quiet) do
         header("Elixir Files: #{path}")
@@ -348,7 +356,7 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.each(fn file -> Mix.shell().info(file) end)
 
       unless Keyword.get(opts, :quiet) do
-        Mix.shell().info("\nTotal: #{length(files)} Elixir files")
+        Mix.shell().info("\nTotal: #{files_count} Elixir files")
       end
     end
   end
@@ -361,8 +369,10 @@ defmodule Mix.Tasks.GitTrees do
       git_ls_tree_names(path)
       |> Enum.filter(&String.ends_with?(&1, ".md"))
 
+    files_count = Enum.count(files)
+
     if Keyword.get(opts, :json) do
-      output_json(%{path: path, files: Enum.take(files, limit), count: length(files)})
+      output_json(%{path: path, files: Enum.take(files, limit), count: files_count})
     else
       unless Keyword.get(opts, :quiet) do
         header("Documentation Files: #{path}")
@@ -373,7 +383,7 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.each(fn file -> Mix.shell().info(file) end)
 
       unless Keyword.get(opts, :quiet) do
-        Mix.shell().info("\nTotal: #{length(files)} markdown files")
+        Mix.shell().info("\nTotal: #{files_count} markdown files")
       end
     end
   end
@@ -387,7 +397,7 @@ defmodule Mix.Tasks.GitTrees do
     apps =
       git_ls_tree_names("apps/")
       |> Enum.filter(&String.ends_with?(&1, "/mix.exs"))
-      |> length()
+      |> Enum.count()
 
     ext_counts =
       all_files
@@ -400,10 +410,10 @@ defmodule Mix.Tasks.GitTrees do
       |> Enum.take(10)
 
     stats = %{
-      total_files: length(all_files),
-      elixir_files: length(elixir_files),
-      test_files: length(test_files),
-      markdown_files: length(md_files),
+      total_files: Enum.count(all_files),
+      elixir_files: Enum.count(elixir_files),
+      test_files: Enum.count(test_files),
+      markdown_files: Enum.count(md_files),
       umbrella_apps: apps,
       top_extensions: Map.new(ext_counts)
     }
@@ -562,12 +572,14 @@ defmodule Mix.Tasks.GitTrees do
           {:ok, cache} ->
             case PrismaticCore.GitTrees.semantic_search(cache, search_type, query) do
               {:ok, results} ->
+                results_count = Enum.count(results)
+
                 if Keyword.get(opts, :json) do
                   output_json(%{
                     query: query,
                     type: search_type,
                     results: results,
-                    count: length(results)
+                    count: results_count
                   })
                 else
                   unless Keyword.get(opts, :quiet) do
@@ -590,7 +602,7 @@ defmodule Mix.Tasks.GitTrees do
                   end)
 
                   unless Keyword.get(opts, :quiet) do
-                    Mix.shell().info("\nFound: #{length(results)} matches")
+                    Mix.shell().info("\nFound: #{results_count} matches")
                   end
                 end
 
@@ -638,8 +650,10 @@ defmodule Mix.Tasks.GitTrees do
           patterns
           |> Enum.each(fn {pattern_type, items} ->
             if not Enum.empty?(items) do
+              items_count = Enum.count(items)
+
               Mix.shell().info(
-                "\n🔍 #{String.upcase(to_string(pattern_type))}: #{length(items)} issues"
+                "\n🔍 #{String.upcase(to_string(pattern_type))}: #{items_count} issues"
               )
 
               items
@@ -648,8 +662,8 @@ defmodule Mix.Tasks.GitTrees do
                 Mix.shell().info("  #{item.file}:#{item.line || "?"} - #{item.message}")
               end)
 
-              if length(items) > 20 do
-                Mix.shell().info("  ... and #{length(items) - 20} more")
+              if items_count > 20 do
+                Mix.shell().info("  ... and #{items_count - 20} more")
               end
             end
           end)
@@ -682,12 +696,14 @@ defmodule Mix.Tasks.GitTrees do
           {:ok, cache} ->
             case PrismaticCore.GitTrees.instant_lookup(cache, lookup_type, query) do
               {:ok, results} ->
+                results_count = Enum.count(results)
+
                 if Keyword.get(opts, :json) do
                   output_json(%{
                     query: query,
                     type: lookup_type,
                     results: results,
-                    count: length(results)
+                    count: results_count
                   })
                 else
                   unless Keyword.get(opts, :quiet) do
@@ -701,7 +717,7 @@ defmodule Mix.Tasks.GitTrees do
                   end)
 
                   unless Keyword.get(opts, :quiet) do
-                    Mix.shell().info("\nFound: #{length(results)} results")
+                    Mix.shell().info("\nFound: #{results_count} results")
                   end
                 end
 
@@ -752,7 +768,7 @@ defmodule Mix.Tasks.GitTrees do
               concurrency: concurrency
             })
           else
-            header("Batch File Listing (#{length(paths)} paths, #{concurrency} concurrent)")
+            header("Batch File Listing (#{Enum.count(paths)} paths, #{concurrency} concurrent)")
 
             Enum.each(results, &print_batch_list_result(&1, opts))
 
@@ -794,7 +810,7 @@ defmodule Mix.Tasks.GitTrees do
             })
           else
             header(
-              "Batch Pattern Search (#{length(patterns)} patterns, #{concurrency} concurrent)"
+              "Batch Pattern Search (#{Enum.count(patterns)} patterns, #{concurrency} concurrent)"
             )
 
             Enum.each(results, &print_batch_find_result(&1, opts))
@@ -855,7 +871,7 @@ defmodule Mix.Tasks.GitTrees do
             ext_info = if extension, do: " (#{extension})", else: ""
 
             header(
-              "Batch File Count#{ext_info} (#{length(paths)} paths, #{concurrency} concurrent)"
+              "Batch File Count#{ext_info} (#{Enum.count(paths)} paths, #{concurrency} concurrent)"
             )
 
             results
@@ -920,7 +936,7 @@ defmodule Mix.Tasks.GitTrees do
             })
           else
             header(
-              "Extension Search (#{length(extensions)} extensions, #{concurrency} concurrent)"
+              "Extension Search (#{Enum.count(extensions)} extensions, #{concurrency} concurrent)"
             )
 
             Enum.each(counts, fn {ext, count} ->
@@ -1035,7 +1051,7 @@ defmodule Mix.Tasks.GitTrees do
   end
 
   defp print_file_list_result(path, files, opts) do
-    Mix.shell().info("\n#{IO.ANSI.green()}#{path}#{IO.ANSI.reset()}: #{length(files)} files")
+    Mix.shell().info("\n#{IO.ANSI.green()}#{path}#{IO.ANSI.reset()}: #{Enum.count(files)} files")
 
     unless Keyword.get(opts, :quiet) do
       print_file_preview(files)
@@ -1047,8 +1063,10 @@ defmodule Mix.Tasks.GitTrees do
     |> Enum.take(10)
     |> Enum.each(fn file -> Mix.shell().info("  #{file}") end)
 
-    if length(files) > 10 do
-      Mix.shell().info("  ... and #{length(files) - 10} more")
+    files_count = Enum.count(files)
+
+    if files_count > 10 do
+      Mix.shell().info("  ... and #{files_count - 10} more")
     end
   end
 
@@ -1067,7 +1085,7 @@ defmodule Mix.Tasks.GitTrees do
   end
 
   defp print_find_result(pattern, files, opts) do
-    Mix.shell().info("\n#{IO.ANSI.green()}#{pattern}#{IO.ANSI.reset()}: #{length(files)} files")
+    Mix.shell().info("\n#{IO.ANSI.green()}#{pattern}#{IO.ANSI.reset()}: #{Enum.count(files)} files")
 
     unless Keyword.get(opts, :quiet) do
       print_file_preview(files)

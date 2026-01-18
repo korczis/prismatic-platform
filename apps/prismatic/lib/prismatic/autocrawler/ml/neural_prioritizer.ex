@@ -307,6 +307,8 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
     try do
       batch_size = state.config.batch_size
 
+      urls_count = Enum.count(urls)
+
       results =
         urls
         |> Enum.chunk_every(batch_size)
@@ -318,11 +320,11 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
       updated_stats = %{
         state.stats
-        | scores_computed: state.stats.scores_computed + length(urls)
+        | scores_computed: state.stats.scores_computed + urls_count
       }
 
       Logger.debug(
-        "[NeuralPrioritizer] Scored #{length(urls)} URLs in #{end_time - start_time}ms"
+        "[NeuralPrioritizer] Scored #{urls_count} URLs in #{end_time - start_time}ms"
       )
 
       {:reply, {:ok, results}, %{state | stats: updated_stats}}
@@ -603,7 +605,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
       |> String.downcase()
 
     %{
-      path_depth: length(path_segments),
+      path_depth: Enum.count(path_segments),
       path_length: String.length(path),
       query_param_count: map_size(query_params),
       query_length: String.length(uri.query || ""),
@@ -624,7 +626,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
     # Character distributions
     chars = String.graphemes(url)
-    total_chars = max(length(chars), 1)
+    total_chars = max(Enum.count(chars), 1)
 
     digits = Enum.count(chars, &(&1 =~ ~r/\d/))
     specials = Enum.count(chars, &(&1 =~ ~r/[^\w\/\.\-]/))
@@ -635,7 +637,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
     %{
       url_length: String.length(url),
-      path_token_count: length(tokens),
+      path_token_count: Enum.count(tokens),
       avg_token_length: avg_list_value(Enum.map(tokens, &String.length/1)),
       max_token_length: max_list_value(Enum.map(tokens, &String.length/1)),
       digit_ratio: digits / total_chars,
@@ -664,7 +666,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
     host_parts = String.split(host, ".")
 
     tld = List.last(host_parts) || ""
-    subdomain_depth = max(0, length(host_parts) - 2)
+    subdomain_depth = max(0, Enum.count(host_parts) - 2)
 
     %{
       domain_length: String.length(host),
@@ -822,13 +824,15 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
         )
 
       # Calculate improvement metrics
+      samples_count = Enum.count(samples)
+
       metrics = %{
-        samples_used: length(samples),
+        samples_used: samples_count,
         epochs: 5,
         trained_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      Logger.info("[NeuralPrioritizer] Online learning completed with #{length(samples)} samples")
+      Logger.info("[NeuralPrioritizer] Online learning completed with #{samples_count} samples")
 
       {:ok, updated_params, metrics}
     rescue
@@ -1010,7 +1014,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
   defp calculate_entropy(string) do
     chars = String.graphemes(string)
-    total = length(chars)
+    total = Enum.count(chars)
 
     if total == 0 do
       0.0
@@ -1027,7 +1031,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
   end
 
   defp avg_list_value([]), do: 0.0
-  defp avg_list_value(list), do: Enum.sum(list) / length(list)
+  defp avg_list_value(list), do: Enum.sum(list) / Enum.count(list)
 
   defp max_list_value([]), do: 0
   defp max_list_value(list), do: Enum.max(list)

@@ -100,8 +100,8 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
          {:ok, session_issue} <-
            maybe_create_session_tracker(consultation_result, issues, session_tracking, opts) do
       result = %{
-        action_items_found: length(action_items),
-        issues_created: length(issues),
+        action_items_found: Enum.count(action_items),
+        issues_created: Enum.count(issues),
         session_issue: session_issue,
         issues: issues,
         consultation_id: Map.get(consultation_result, :id)
@@ -249,7 +249,7 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
       metadata: %{
         session_id: session_id,
         consultation_type: consultation_type,
-        issues_created: length(created_issues),
+        issues_created: Enum.count(created_issues),
         issue_ids: Enum.map(created_issues, & &1.external_id),
         created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -442,13 +442,13 @@ defmodule Prismatic.Issues.ChatGPTGitLabBridge do
 
     #{summary}
 
-    ### Created Issues (#{length(created_issues)})
+    ### Created Issues (#{Enum.count(created_issues)})
 
     #{issue_links}
 
     ### Metadata
 
-    - **Action Items Extracted**: #{length(created_issues)}
+    - **Action Items Extracted**: #{Enum.count(created_issues)}
     - **Auto-Generated**: Yes
     - **Integration**: ChatGPT → GitLab Bridge
 

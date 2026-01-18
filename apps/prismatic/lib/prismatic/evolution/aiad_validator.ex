@@ -317,7 +317,7 @@ defmodule Prismatic.Evolution.AIADValidator do
       invariant_count: count_invariants(state.parsed_dsl),
       last_validation: format_last_validation(state.last_validation),
       audit_enabled: state.audit_enabled,
-      history_count: length(state.validation_history),
+      history_count: Enum.count(state.validation_history),
       evolution_allowed: get_evolution_allowed(state)
     }
 
@@ -579,7 +579,7 @@ defmodule Prismatic.Evolution.AIADValidator do
       |> List.flatten()
 
     %{
-      total: length(all_results),
+      total: Enum.count(all_results),
       passed: Enum.count(all_results, &(&1.status == :pass)),
       failed: Enum.count(all_results, &(&1.status == :fail)),
       skipped: Enum.count(all_results, &(&1.status == :skip)),
@@ -592,7 +592,7 @@ defmodule Prismatic.Evolution.AIADValidator do
   defp count_invariants(parsed_dsl) do
     parsed_dsl.invariants
     |> Map.values()
-    |> Enum.map(&length/1)
+    |> Enum.map(&Enum.count/1)
     |> Enum.sum()
   end
 
@@ -775,7 +775,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       # File.ls! used for validation - checking tracked session files
       # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       file_list = File.ls!(full_path)
-      sessions = file_list |> Enum.filter(&String.ends_with?(&1, ".md")) |> length()
+      sessions = file_list |> Enum.filter(&String.ends_with?(&1, ".md")) |> Enum.count()
 
       if sessions >= min_sessions do
         {:ok, "Audit trail verified with #{sessions} sessions"}
@@ -860,7 +860,7 @@ defmodule Prismatic.Evolution.AIADValidator.Validators do
       # File.ls! used for validation - checking tracked ADR files
       # credo:disable-for-next-line Prismatic.Credo.Check.PathWildcardInLib
       file_list = File.ls!(full_path)
-      adr_count = file_list |> Enum.filter(&String.starts_with?(&1, "ADR-")) |> length()
+      adr_count = file_list |> Enum.filter(&String.starts_with?(&1, "ADR-")) |> Enum.count()
 
       if adr_count >= min_count do
         {:ok, "ADR coverage verified: #{adr_count} ADRs found"}

@@ -158,7 +158,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
         execution_timeline: build_execution_timeline(start_time, execution_time),
         result_summary: %{
           execution_time_ms: execution_time,
-          agents_coordinated: length(agent_society),
+          agents_coordinated: Enum.count(agent_society),
           intelligence_points_gathered: count_intelligence_points(result_aggregation),
           tactical_actions_executed: count_tactical_actions(response_execution),
           czech_context_integration: czech_integration.integration_successful,
@@ -263,7 +263,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
         case assignment_result do
           {:ok, assigned_agents} ->
-            Logger.info("✅ Agent society formed: #{length(assigned_agents)} agents")
+            Logger.info("✅ Agent society formed: #{Enum.count(assigned_agents)} agents")
             {:ok, assigned_agents}
 
           {:error, reason} ->
@@ -502,7 +502,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
              Enum.map(requested_agents, fn agent_id ->
                %{agent_id: agent_id, status: "available", load: :rand.uniform(50)}
              end),
-           total_available: length(requested_agents),
+           total_available: Enum.count(requested_agents),
            query_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
@@ -648,7 +648,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
            context_data: context_data
          }) do
       {:ok, _result} ->
-        Logger.info("✅ Context shared with #{length(agent_society)} agents")
+        Logger.info("✅ Context shared with #{Enum.count(agent_society)} agents")
         :ok
 
       {:error, reason} ->
@@ -763,7 +763,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
   @spec coordinate_agent_responses([String.t()], map()) :: map()
   defp coordinate_agent_responses(agent_society, blackboard) do
     %{
-      agents_coordinated: length(agent_society),
+      agents_coordinated: Enum.count(agent_society),
       coordination_method: "blackboard_sharing",
       blackboard_key: blackboard.key,
       coordination_status: :active,
@@ -963,7 +963,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
     response_execution
     |> Map.get(:tactical_response, %{})
     |> Map.get(:actions_taken, [])
-    |> length()
+    |> Enum.count()
   end
 
   @spec determine_overall_success(map(), map()) :: boolean()
@@ -983,7 +983,7 @@ defmodule Prismatic.OSINT.MCPTacticalCoordinator do
 
   @spec track_agent_performance([String.t()], map()) :: map()
   defp track_agent_performance(agent_society, _tactical_response) do
-    %{agents_tracked: length(agent_society), performance_data_collected: true}
+    %{agents_tracked: Enum.count(agent_society), performance_data_collected: true}
   end
 
   @spec verify_czech_compliance(mcp_tactical_request(), map()) :: boolean()

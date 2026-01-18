@@ -101,7 +101,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       authority: @enforcement_level,
       precision: @precision_requirement,
       files_scanned: scan_results.files_scanned,
-      violations_found: length(scan_results.violations),
+      violations_found: Enum.count(scan_results.violations),
       violations_fixed: fix_results.fixed,
       violations_failed: fix_results.failed,
       compliance_rate: calculate_compliance_rate(scan_results, fix_results),
@@ -228,7 +228,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
       {:allowed, "All staged files meet pedantic timestamp requirements"}
     else
       Logger.error(
-        "[PedanticTimestamp] ❌ PRE-COMMIT BLOCKED: #{length(violations)} timestamp violations"
+        "[PedanticTimestamp] ❌ PRE-COMMIT BLOCKED: #{Enum.count(violations)} timestamp violations"
       )
 
       violation_summary = summarize_violations(violations)
@@ -254,7 +254,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     scan_results = execute_platform_scan([])
 
     total = scan_results.files_scanned
-    violations = length(scan_results.violations)
+    violations = Enum.count(scan_results.violations)
     compliant = total - violations
 
     %{
@@ -272,7 +272,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   defp execute_platform_scan(_options) do
     files_to_scan = discover_files_for_enforcement()
 
-    Logger.info("[PedanticTimestamp] 📊 Scanning #{length(files_to_scan)} files for violations...")
+    Logger.info("[PedanticTimestamp] 📊 Scanning #{Enum.count(files_to_scan)} files for violations...")
 
     violations =
       Enum.flat_map(files_to_scan, fn filepath ->
@@ -285,10 +285,10 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
         end
       end)
 
-    Logger.info("[PedanticTimestamp] 📊 Scan complete: #{length(violations)} violations found")
+    Logger.info("[PedanticTimestamp] 📊 Scan complete: #{Enum.count(violations)} violations found")
 
     %{
-      files_scanned: length(files_to_scan),
+      files_scanned: Enum.count(files_to_scan),
       violations: violations
     }
   end
@@ -435,7 +435,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     content
     |> String.slice(0, position)
     |> String.split("\n")
-    |> length()
+    |> Enum.count()
   end
 
   defp fix_content_violations(content) do
@@ -450,7 +450,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   defp fix_microsecond_timestamps(content) do
     microsecond_pattern = ~r/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.(\d{6})(Z)/
 
-    fix_count = length(Regex.scan(microsecond_pattern, content))
+    fix_count = Enum.count(Regex.scan(microsecond_pattern, content))
 
     fixed_content =
       Regex.replace(microsecond_pattern, content, fn _full, date_time, microseconds, z ->
@@ -468,7 +468,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     results =
       Enum.map(grouped_by_file, fn {filepath, file_violations} ->
         Logger.info(
-          "[PedanticTimestamp] 🔧 Fixing #{length(file_violations)} violations in #{filepath}"
+          "[PedanticTimestamp] 🔧 Fixing #{Enum.count(file_violations)} violations in #{filepath}"
         )
 
         fix_file_violations(filepath, false)
@@ -487,7 +487,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
     # Re-scan to verify all violations were fixed
     post_fix_scan = execute_platform_scan([])
 
-    remaining_violations = length(post_fix_scan.violations)
+    remaining_violations = Enum.count(post_fix_scan.violations)
 
     if remaining_violations == 0 do
       Logger.info("[PedanticTimestamp] ✅ ENFORCEMENT SUCCESS: Zero violations remaining")
@@ -503,7 +503,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
   defp calculate_compliance_rate(scan_results, fix_results) do
     total_files = scan_results.files_scanned
-    total_violations = length(scan_results.violations)
+    total_violations = Enum.count(scan_results.violations)
     fixed_violations = fix_results.fixed
 
     remaining_violations = total_violations - fixed_violations
@@ -549,7 +549,7 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
 
     summary =
       Enum.map(violation_types, fn {type, type_violations} ->
-        "#{length(type_violations)} #{type} violations"
+        "#{Enum.count(type_violations)} #{type} violations"
       end)
       |> Enum.join(", ")
 

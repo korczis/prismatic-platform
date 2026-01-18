@@ -282,7 +282,7 @@ defmodule Prismatic.Scoring do
       coherence_distribution: distribution_buckets(results, :response_coherence),
       latency_timeline: latency_timeline(results),
       summary: %{
-        total_count: length(results),
+        total_count: Enum.count(results),
         avg_success: average_metric(results, :task_success),
         avg_coherence: average_metric(results, :response_coherence),
         avg_p50_latency: average_latency(results, :p50)
@@ -433,7 +433,7 @@ defmodule Prismatic.Scoring do
 
   defp length_quality_score(%{text: text}) when is_binary(text) do
     # Fallback: approximate tokens as words
-    word_count = String.split(text, ~r/\s+/) |> length()
+    word_count = text |> String.split(~r/\s+/) |> Enum.count()
     length_quality_score(%{tokens: word_count})
   end
 
@@ -479,7 +479,7 @@ defmodule Prismatic.Scoring do
 
   # Calculate percentile from sorted list
   defp percentile(sorted_list, percentile) do
-    count = length(sorted_list)
+    count = Enum.count(sorted_list)
     index = round(count * percentile / 100) - 1
     index = max(0, min(index, count - 1))
     Enum.at(sorted_list, index)
@@ -553,7 +553,7 @@ defmodule Prismatic.Scoring do
       sum =
         Enum.reduce(results, 0.0, fn result, acc -> acc + Map.get(result, metric_key, 0.0) end)
 
-      Float.round(sum / length(results), 1)
+      Float.round(sum / Enum.count(results), 1)
     end
   end
 
@@ -567,7 +567,7 @@ defmodule Prismatic.Scoring do
           acc + Map.get(result.latency_analysis, percentile_key, 0)
         end)
 
-      round(sum / length(results))
+      round(sum / Enum.count(results))
     end
   end
 end
