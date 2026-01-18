@@ -5,10 +5,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
   alias SparklineWeb.JsonUtils
+  require Logger
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
   alias Sparkline.Auth.UserToken
+  alias Sparkline.Billing.WelcomeCredits
   alias Sparkline.Repo
   alias Sparkline.Workspace
 
@@ -102,9 +104,11 @@ defmodule SparklineWeb.Api.V1.AuthController do
     # STAGING HARD GATE: Validate email domain before proceeding
     with :ok <- validate_registration_allowed(user_params["email"] || user_params[:email]),
          {:ok, user} <- Auth.register_user(user_params),
-         {:ok, _workspace} <- create_default_workspace(user),
+         {:ok, workspace} <- create_default_workspace(user),
          # Send confirmation email to new user with graceful error handling
          _ <- send_confirmation_email_safe(user, conn),
+         # Allocate welcome credits with graceful error handling
+         _ <- allocate_welcome_credits_safe(workspace, user, conn),
          {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
       conn
       |> put_status(:created)
@@ -494,6 +498,59 @@ defmodule SparklineWeb.Api.V1.AuthController do
   end
 
   # Private functions
+
+  defp allocate_welcome_credits_safe(workspace, user, conn) do
+    # Safely allocate welcome credits without failing registration
+    # Extract request_id from conn for logging correlation
+    request_id = get_req_header(conn, "x-request-id") |> List.first()
+
+    case WelcomeCredits.allocate_welcome_credits(workspace.id, user.id) do
+      {:ok, balance} ->
+        Logger.info("Welcome credits allocated successfully during registration",
+          request_id: request_id,
+          user_id: user.id,
+          workspace_id: workspace.id,
+          email: user.email,
+          new_balance: balance
+        )
+
+        :ok
+
+      {:ok, :disabled} ->
+        Logger.info("Welcome credits allocation skipped - feature disabled",
+          request_id: request_id,
+          user_id: user.id,
+          workspace_id: workspace.id,
+          email: user.email
+        )
+
+        :ok
+
+      {:error, :already_allocated} ->
+        Logger.info("Welcome credits already allocated - this is expected for existing users",
+          request_id: request_id,
+          user_id: user.id,
+          workspace_id: workspace.id,
+          email: user.email
+        )
+
+        :ok
+
+      {:error, reason} ->
+        # Log the error but don't fail registration
+        Logger.error("Failed to allocate welcome credits during registration - registration will proceed",
+          request_id: request_id,
+          user_id: user.id,
+          workspace_id: workspace.id,
+          email: user.email,
+          error: inspect(reason)
+        )
+
+        # Return :ok to allow registration to continue
+        # Users can be manually credited or retry logic can be implemented later
+        :ok
+    end
+  end
 
   defp email_delivery_module do
     # Use staging wrapper if configured (check both MIX_ENV and ENVIRONMENT)
