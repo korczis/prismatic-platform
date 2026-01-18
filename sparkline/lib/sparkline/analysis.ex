@@ -37,7 +37,7 @@ defmodule Sparkline.Analysis do
              |> Repo.insert() do
           {:ok, analysis} ->
             # Enforce retention within same transaction
-            enforce_retention(workspace_id, 10)
+            enforce_retention(workspace_id, 15)
             analysis
 
           {:error, changeset} ->
@@ -297,7 +297,7 @@ defmodule Sparkline.Analysis do
   Creates an analysis and manages retention.
   After creating, keeps only the N most recent analyses for the workspace.
   """
-  def create_analysis_with_retention(attrs, workspace_id, keep_count \\ 10) do
+  def create_analysis_with_retention(attrs, workspace_id, keep_count \\ 15) do
     # Add workspace_id to attrs
     attrs_with_workspace = Map.put(attrs, :workspace_id, workspace_id)
 
@@ -324,7 +324,7 @@ defmodule Sparkline.Analysis do
   Cleans up old analyses for a workspace, keeping only the N most recent.
   This is done efficiently in a single query.
   """
-  def cleanup_old_analyses(workspace_id, keep_count \\ 10) do
+  def cleanup_old_analyses(workspace_id, keep_count \\ 15) do
     # Subquery to find the IDs to keep (newest N)
     keep_ids_query =
       from a in Analysis,
@@ -375,7 +375,7 @@ defmodule Sparkline.Analysis do
   Soft-archives older analyses beyond the limit.
   Must be called within a transaction for consistency.
   """
-  def enforce_retention(workspace_id, keep_count \\ 10) do
+  def enforce_retention(workspace_id, keep_count \\ 15) do
     # Subquery to find the IDs to keep (newest N)
     keep_ids_query =
       from a in Analysis,

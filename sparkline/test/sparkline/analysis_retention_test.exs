@@ -17,9 +17,9 @@ defmodule Sparkline.AnalysisRetentionTest do
       {:ok, workspace_id: workspace.id}
     end
 
-    test "enforces maximum 10 active analyses per workspace", %{workspace_id: workspace_id} do
-      # Create 11 analyses for the same workspace
-      for i <- 1..11 do
+    test "enforces maximum 15 active analyses per workspace", %{workspace_id: workspace_id} do
+      # Create 16 analyses for the same workspace
+      for i <- 1..16 do
         attrs = %{
           "workspace_id" => workspace_id,
           "input_type" => "text",
@@ -34,7 +34,7 @@ defmodule Sparkline.AnalysisRetentionTest do
         Process.sleep(10)
       end
 
-      # Check that exactly 10 analyses are active (not archived)
+      # Check that exactly 15 analyses are active (not archived)
       active_analyses =
         Repo.all(
           from a in AnalysisSchema,
@@ -43,15 +43,15 @@ defmodule Sparkline.AnalysisRetentionTest do
             order_by: [desc: a.inserted_at]
         )
 
-      assert length(active_analyses) == 10
+      assert length(active_analyses) == 15
 
-      # Check that the newest 10 are kept (indices 2-11)
+      # Check that the newest 15 are kept (indices 2-16)
       indices =
         active_analyses
         |> Enum.map(fn a -> a.input_metadata["index"] end)
         |> Enum.sort()
 
-      assert indices == [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      assert indices == [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
       # Verify the oldest one (index 1) is archived
       oldest =
@@ -69,8 +69,8 @@ defmodule Sparkline.AnalysisRetentionTest do
       other_workspace = workspace_fixture(user)
       other_workspace_id = other_workspace.id
 
-      # Create 11 analyses for first workspace
-      for i <- 1..11 do
+      # Create 16 analyses for first workspace
+      for i <- 1..16 do
         attrs = %{
           "workspace_id" => workspace_id,
           "input_type" => "text",
@@ -93,7 +93,7 @@ defmodule Sparkline.AnalysisRetentionTest do
         assert {:ok, _} = Analysis.create_analysis(attrs)
       end
 
-      # First workspace should have 10 active
+      # First workspace should have 15 active
       workspace1_active =
         Repo.all(
           from a in AnalysisSchema,
@@ -101,7 +101,7 @@ defmodule Sparkline.AnalysisRetentionTest do
             where: is_nil(a.archived_at)
         )
 
-      assert length(workspace1_active) == 10
+      assert length(workspace1_active) == 15
 
       # Second workspace should have all 5 active
       workspace2_active =
@@ -115,8 +115,8 @@ defmodule Sparkline.AnalysisRetentionTest do
     end
 
     test "newest analyses are kept when limit exceeded", %{workspace_id: workspace_id} do
-      # Create initial 10 analyses
-      for i <- 1..10 do
+      # Create initial 15 analyses
+      for i <- 1..15 do
         attrs = %{
           "workspace_id" => workspace_id,
           "input_type" => "text",
@@ -130,7 +130,7 @@ defmodule Sparkline.AnalysisRetentionTest do
       end
 
       # Create 3 more new analyses
-      for i <- 11..13 do
+      for i <- 16..18 do
         attrs = %{
           "workspace_id" => workspace_id,
           "input_type" => "text",
@@ -143,7 +143,7 @@ defmodule Sparkline.AnalysisRetentionTest do
         Process.sleep(10)
       end
 
-      # Should have 10 active analyses
+      # Should have 15 active analyses
       active_analyses =
         Repo.all(
           from a in AnalysisSchema,
@@ -152,15 +152,15 @@ defmodule Sparkline.AnalysisRetentionTest do
             order_by: [desc: a.inserted_at]
         )
 
-      assert length(active_analyses) == 10
+      assert length(active_analyses) == 15
 
-      # The newest 10 should be indices 4-13
+      # The newest 15 should be indices 4-18
       indices =
         active_analyses
         |> Enum.map(fn a -> a.input_metadata["index"] end)
         |> Enum.sort()
 
-      assert indices == [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+      assert indices == [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     end
 
     test "create returns id and status immediately", %{workspace_id: workspace_id} do

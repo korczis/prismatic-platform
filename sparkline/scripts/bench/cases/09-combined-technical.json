@@ -1,0 +1,12 @@
+{
+  "title": "Combined - Technical Deep Dive",
+  "content": "Just optimized our API response time from 2.3s to 47ms. The secret? We moved from REST to GraphQL with DataLoader pattern for N+1 query elimination. Combined with Redis caching and connection pooling, we achieved 98.7% cache hit rate. Architecture diagram shows the transformation. Full write-up in comments.",
+  "image_url": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+  "platform": "linkedin",
+  "metadata": {
+    "campaign": "benchmark-combined-technical",
+    "test_type": "text_image_combined",
+    "expected_modality": "educational"
+  },
+  "interpret": true
+}

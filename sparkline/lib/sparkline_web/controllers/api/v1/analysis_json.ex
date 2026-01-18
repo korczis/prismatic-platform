@@ -170,6 +170,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     |> normalize_processing_time_to_meta()
     |> normalize_input_type_golden_safe()
     |> enforce_golden_field_compliance()
+    |> append_viral_detection_clarification()
   end
 
   # STEP 3: Enforces Golden CORE + Extensions model
@@ -232,6 +233,46 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     result
   end
   defp normalize_input_type_golden_safe(result), do: result
+
+  # VIRAL DETECTION CLARIFICATION: Append extension explaining virality analysis
+  # Adds explanatory context when viral potential is detected (>50%)
+  # This ensures users understand virality predictions are indicators, not guarantees
+  defp append_viral_detection_clarification(result) when is_map(result) do
+    viral_potential = get_in(result, ["analysis_traits", "virality_scores", "viral_potential"])
+
+    # Check if viral potential is significant (above 0.5 threshold)
+    viral_detected = is_number(viral_potential) and viral_potential > 0.5
+
+    if viral_detected do
+      # Add clarification to explanations.why
+      current_why = get_in(result, ["explanations", "why"]) || []
+
+      viral_clarification = "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes"
+
+      # Only add if not already present (check for string content)
+      if Enum.any?(current_why, fn item ->
+        (is_binary(item) and item =~ "Virality potential detected") or
+        (is_map(item) and Map.get(item, "content", "") =~ "Virality potential detected")
+      end) do
+        result
+      else
+        # Add as string to match existing format
+        updated_why = current_why ++ [viral_clarification]
+
+        # Ensure explanations exists before trying to put_in
+        result_with_explanations = if Map.has_key?(result, "explanations") do
+          result
+        else
+          Map.put(result, "explanations", %{})
+        end
+
+        put_in(result_with_explanations, ["explanations", "why"], updated_why)
+      end
+    else
+      result
+    end
+  end
+  defp append_viral_detection_clarification(result), do: result
 
   # Legacy rendering path for old data (before canonical fix)
   defp render_legacy_result(analysis, result) do

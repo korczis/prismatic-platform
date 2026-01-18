@@ -1,0 +1,11 @@
+{
+  "title": "Text Only - Clickbait/Provocative",
+  "content": "99% of people are using LinkedIn WRONG. Here's the brutal truth: Your 500+ connections mean nothing if you're not doing THIS one thing. I tested 73 different strategies and only ONE actually works. Stop wasting time on meaningless posts and start doing what actually drives results. The answer will shock you... (thread below 👇)",
+  "platform": "linkedin",
+  "metadata": {
+    "campaign": "benchmark-text-clickbait",
+    "test_type": "text_only",
+    "expected_modality": "controversial"
+  },
+  "interpret": true
+}

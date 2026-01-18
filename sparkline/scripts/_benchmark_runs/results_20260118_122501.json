@@ -1,0 +1,664 @@
+[
+  {
+    "test_id": "quick_test_001",
+    "test_case": {
+      "id": "quick_test_001",
+      "content": "Just shipped a major update to our API. Response times are now 50% faster!",
+      "platform": "linkedin",
+      "title": "Quick Test 1",
+      "campaign": "quick_benchmark"
+    },
+    "response": {
+      "analysis": {
+        "confidence": 0.6,
+        "decision": "revise_content",
+        "decision_basis": "content_quality_assessment",
+        "decision_label": "Revise content",
+        "epistemic_status": "moderate_confidence",
+        "score": 0.32,
+        "uncertainty": 0.1
+      },
+      "analysis_traits": {
+        "insights": [
+          "LOW viral potential - limited viral characteristics present",
+          "Emotional resonance is the primary viral driver",
+          "Top viral drivers: emotional contagion, stress expression, confidence expression"
+        ],
+        "method": "direct_trait_scoring",
+        "status": "complete",
+        "trait_profile": {
+          "_timestamp": "2026-01-18T11:25:03.456301Z",
+          "_version": "1.0.0",
+          "achievement_orientation": 0.5,
+          "agreeableness": 0.5,
+          "analytical_thinking": 0.46,
+          "assertiveness": 0.5,
+          "conscientiousness": 0.5,
+          "creativity": 0.5,
+          "curiosity": 0.5,
+          "empathy": 0.5,
+          "enthusiasm": 0.5,
+          "extraversion": 0.56,
+          "leadership": 0.4,
+          "neuroticism": 0.605,
+          "openness": 0.5,
+          "persistence": 0.5,
+          "risk_taking": 0.505,
+          "social_confidence": 0.56,
+          "warmth": 0.5
+        },
+        "virality_scores": {
+          "_version": "1.0.0",
+          "active_modalities": 27,
+          "comment_score": 0.516,
+          "confidence": 0.849,
+          "dominant_category": "emotional_contagion",
+          "limitations": [
+            "Canonical scores are semantic approximations mapped from domain-specific subscores",
+            "Risk score uses inverted engagement logic (high engagement = low numeric score)",
+            "Modality-based scoring depends on psychological trait detection accuracy",
+            "Zero scores indicate measured absence of trait expression, not missing measurement data"
+          ],
+          "modality_scores": {
+            "alternative_consideration": 0.5,
+            "competition_engagement": 0.5,
+            "confidence_expression": 0.56,
+            "creative_risk_taking": 0.505,
+            "emotional_authenticity": 0.5,
+            "emotional_contagion": 0.605,
+            "energy_display": 0.56,
+            "expertise_demonstration": 0.5,
+            "group_contribution": 0.5,
+            "humor": 0.45,
+            "influence_tactics": 0.5,
+            "joy_expression": 0.5,
+            "metaphor_usage": 0.5,
+            "original_ideas": 0.5,
+            "problem_reframing": 0.46,
+            "question_formulation": 0.5,
+            "recognition_seeking": 0.5,
+            "resilience_display": 0.395,
+            "risk_assessment": 0.495,
+            "social_initiation": 0.56,
+            "storytelling": 0.5,
+            "stress_expression": 0.605,
+            "success_celebration": 0.5,
+            "surprise_reactions": 0.4,
+            "teaching_approach": 0.4,
+            "trust_building": 0.5,
+            "wisdom_expression": 0.46
+          },
+          "reach_score": 0.514,
+          "risk_score": 0.507,
+          "semantics": {
+            "comment_score": "Emotional engagement potential - not all comments are emotionally driven",
+            "reach_score": "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+            "risk_score": "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown (no engagement traits measured). Does NOT measure content controversy or brand safety.",
+            "share_score": "Content shareability score based on narrative structure and presentation quality"
+          },
+          "share_score": 0.465,
+          "subscores": {
+            "content_shareability": 0.465,
+            "emotional_contagion": 0.516,
+            "engagement_triggers": 0.493,
+            "social_amplification": 0.514
+          },
+          "version": "virality_v1",
+          "viral_potential": 0.499,
+          "weights_applied": {
+            "content_shareability": 0.25,
+            "emotional_contagion": 0.35,
+            "engagement_triggers": 0.15,
+            "social_amplification": 0.25
+          }
+        }
+      },
+      "counterfactuals": [
+        {
+          "change": "structure_bullet_points",
+          "confidence": 0.86,
+          "delta": 0.24,
+          "explanation": "Transform to: Convert to scannable bullet points could improve engagement by 24.0%"
+        },
+        {
+          "change": "headline_question_hook",
+          "confidence": 0.85,
+          "delta": 0.23,
+          "explanation": "Curious About Just shipped a major update to our api. response times are now 50% faster!? could improve engagement by 23.0%"
+        },
+        {
+          "change": "headline_power_words",
+          "confidence": 0.82,
+          "delta": 0.27,
+          "explanation": "Exclusive: Just shipped a major update to our api. response times are now 50% faster could improve engagement by 27.0%"
+        },
+        {
+          "change": "timing_optimization",
+          "confidence": 0.88,
+          "delta": 0.18,
+          "explanation": "Schedule for 12pm (peak engagement time) could improve engagement by 18.0%"
+        },
+        {
+          "change": "headline_personalization",
+          "confidence": 0.83,
+          "delta": 0.21,
+          "explanation": "Your Path to Better Just shipped a major update to our api. response times are now 50% faster! could improve engagement by 21.0%"
+        }
+      ],
+      "counterfactuals_all": [
+        {
+          "change": "structure_bullet_points",
+          "confidence": 0.86,
+          "delta": 0.24,
+          "explanation": "Transform to: Convert to scannable bullet points could improve engagement by 24.0%"
+        },
+        {
+          "change": "headline_question_hook",
+          "confidence": 0.85,
+          "delta": 0.23,
+          "explanation": "Curious About Just shipped a major update to our api. response times are now 50% faster!? could improve engagement by 23.0%"
+        },
+        {
+          "change": "headline_power_words",
+          "confidence": 0.82,
+          "delta": 0.27,
+          "explanation": "Exclusive: Just shipped a major update to our api. response times are now 50% faster could improve engagement by 27.0%"
+        },
+        {
+          "change": "timing_optimization",
+          "confidence": 0.88,
+          "delta": 0.18,
+          "explanation": "Schedule for 12pm (peak engagement time) could improve engagement by 18.0%"
+        },
+        {
+          "change": "headline_personalization",
+          "confidence": 0.83,
+          "delta": 0.21,
+          "explanation": "Your Path to Better Just shipped a major update to our api. response times are now 50% faster! could improve engagement by 21.0%"
+        }
+      ],
+      "debug_available": true,
+      "explanations": {
+        "assumptions": [
+          "Target audience is general",
+          "Content goal is engagement",
+          "Platform algorithms favor engagement",
+          "Historical patterns predict future performance"
+        ],
+        "limits": [
+          "Cannot predict external events impact",
+          "Limited to textual analysis"
+        ],
+        "why": [
+          "Content has 50.0% viral probability",
+          "Content optimized for linkedin"
+        ]
+      },
+      "extensions": {},
+      "interpretation": {
+        "headline": "Content revision recommended to improve engagement",
+        "summary": "The analysis recommends revising the content to improve engagement based on specific opportunities identified.",
+        "what_is_happening": "The analysis suggests the content could be improved by transforming to scannable bullet points, using a question-based headline, and incorporating power words. Weak signals indicate the content may be time-sensitive and could benefit from community-building language.",
+        "why_this_limits": "The current structure, headline, and language choices are estimated to limit engagement by up to 27%. Revising these elements could increase engagement potential."
+      },
+      "meta": {
+        "counterfactuals_total": 5,
+        "deterministic": true,
+        "deterministic_seed": 620890812,
+        "engine_version": "1.3.0",
+        "input_type": "combined",
+        "processing_time_ms": 2784,
+        "request_id": "cf0b5c27-e0ee-44ed-95b9-3f12a2c63d6b",
+        "timestamp": "2026-01-18T11:25:04.732767Z",
+        "vision": {
+          "analyzed": true,
+          "confidence": 0.6,
+          "duration_ms": 1504,
+          "provider": "anthropic",
+          "status": "success"
+        },
+        "vision_analyzed": true,
+        "warnings": [
+          {
+            "code": "interpretation_llm_used",
+            "details": {
+              "provider": "anthropic"
+            },
+            "message": "LLM interpretation was used for this response"
+          }
+        ]
+      },
+      "platform_intelligence": {
+        "cross_posting_strategy": {
+          "adaptations_needed": true,
+          "primary": "linkedin",
+          "reasoning": "Post first on linkedin where content fits best",
+          "secondary": "facebook",
+          "tertiary": "tiktok",
+          "timing": {
+            "primary_delay": 0,
+            "secondary_delay": 60,
+            "tertiary_delay": 240
+          }
+        },
+        "decision_gates": {
+          "facebook": {
+            "expected_reach_multiplier": 3.0,
+            "gate_pass_probability": 0.5,
+            "gate_type": "meaningful_interaction",
+            "meaningful_interaction_rate": 0.014,
+            "measured_value": 0.07,
+            "notes": "Facebook algorithm prioritizes 'meaningful social interactions' - posts that spark conversations. Comments and shares weighted 3-4x more than likes. 3% engagement rate with meaningful interactions triggers broader News Feed distribution.",
+            "passes_gate": true,
+            "threshold": 0.03
+          },
+          "instagram": {
+            "expected_reach_multiplier": 1.0,
+            "explore_eligible": false,
+            "explore_threshold": 0.1,
+            "gate_pass_probability": 0.2,
+            "gate_type": "early_engagement_window",
+            "measured_value": 0.02,
+            "notes": "Instagram algorithm evaluates posts in 30-minute windows. 5% follower engagement triggers expanded reach, 10% can reach Explore. Saves are the strongest positive signal.",
+            "passes_gate": false,
+            "threshold": 0.05
+          },
+          "linkedin": {
+            "boost_eligible": false,
+            "expected_reach_multiplier": 1.0,
+            "gate_pass_probability": 0.025,
+            "gate_type": "engagement_ratio",
+            "measured_value": 0.001,
+            "notes": "LinkedIn algorithm prioritizes 'dwell time' and meaningful engagement. Comments are weighted much higher than reactions. Research suggests 2% engagement rate triggers distribution boost.",
+            "passes_gate": false,
+            "threshold": 0.02
+          },
+          "tiktok": {
+            "delayed_viral_potential": false,
+            "expected_reach_multiplier": 1.0,
+            "fyp_eligible": false,
+            "gate_pass_probability": 0.018,
+            "gate_type": "performance_score",
+            "measured_views": 200,
+            "notes": "TikTok's algorithm focuses on completion rate and replay rate. 1000+ views in first hour with 60%+ completion typically triggers FYP testing. Algorithm runs in waves - can go viral days later.",
+            "passes_view_gate": false,
+            "performance_score": 0.226,
+            "view_threshold": 1000
+          },
+          "x": {
+            "expected_reach_multiplier": 1.0,
+            "gate_pass_probability": 0.405,
+            "gate_type": "retweet_velocity",
+            "measured_value": 0.008,
+            "notes": "X algorithm heavily weights retweet velocity in first hour. 1% RT rate from followers typically triggers broader distribution. Verified accounts receive ~30% boost.",
+            "passes_gate": false,
+            "threshold": 0.01,
+            "viral_amplification_likely": false
+          }
+        },
+        "decision_gates_available": true,
+        "decision_gates_summary": {
+          "average_gate_probability": 0.23,
+          "best_platform": "facebook",
+          "best_platform_probability": 0.5,
+          "recommended_platforms": [
+            "facebook"
+          ],
+          "viral_detection_threshold": 0.1,
+          "viral_potential_detected": false
+        },
+        "gates_passed": [
+          "facebook"
+        ],
+        "optimal_platform": "facebook",
+        "platform": "linkedin",
+        "platform_gates_mode": "decision_gates",
+        "platform_scores": {
+          "facebook": 0.4,
+          "instagram": 0.375,
+          "linkedin": 0.35,
+          "tiktok": 0.4,
+          "x": 0.425
+        },
+        "platform_specific_edits": [],
+        "rules_applied": []
+      }
+    },
+    "metrics": {
+      "interpretation_status": "interpretation_llm_used",
+      "llm_success": true,
+      "duration_ms": 3000
+    }
+  },
+  {
+    "test_id": "quick_test_002",
+    "test_case": {
+      "id": "quick_test_002",
+      "content": "The secret to viral content? Stop trying to go viral. Focus on value instead.",
+      "platform": "twitter",
+      "title": "Quick Test 2",
+      "campaign": "quick_benchmark"
+    },
+    "response": {
+      "analysis": {
+        "confidence": 0.6,
+        "decision": "revise_content",
+        "decision_basis": "content_quality_assessment",
+        "decision_label": "Revise content",
+        "epistemic_status": "moderate_confidence",
+        "score": 0.34,
+        "uncertainty": 0.05
+      },
+      "analysis_traits": {
+        "insights": [
+          "MODERATE viral potential - content has good shareability factors",
+          "Interactive elements encourage engagement",
+          "Top viral drivers: question formulation, competition engagement, recognition seeking"
+        ],
+        "method": "direct_trait_scoring",
+        "status": "complete",
+        "trait_profile": {
+          "_timestamp": "2026-01-18T11:25:07.033005Z",
+          "_version": "1.0.0",
+          "achievement_orientation": 0.7,
+          "agreeableness": 0.5,
+          "analytical_thinking": 0.48,
+          "assertiveness": 0.5,
+          "conscientiousness": 0.6,
+          "creativity": 0.65,
+          "curiosity": 0.8,
+          "empathy": 0.6,
+          "enthusiasm": 0.5,
+          "extraversion": 0.5,
+          "leadership": 0.4,
+          "neuroticism": 0.3,
+          "openness": 0.665,
+          "persistence": 0.5,
+          "risk_taking": 0.53,
+          "social_confidence": 0.5,
+          "warmth": 0.5
+        },
+        "virality_scores": {
+          "_version": "1.0.0",
+          "active_modalities": 25,
+          "comment_score": 0.494,
+          "confidence": 0.867,
+          "dominant_category": "engagement_triggers",
+          "limitations": [
+            "Canonical scores are semantic approximations mapped from domain-specific subscores",
+            "Risk score uses inverted engagement logic (high engagement = low numeric score)",
+            "Modality-based scoring depends on psychological trait detection accuracy",
+            "Zero scores indicate measured absence of trait expression, not missing measurement data"
+          ],
+          "modality_scores": {
+            "alternative_consideration": 0.665,
+            "competition_engagement": 0.7,
+            "confidence_expression": 0.5,
+            "creative_risk_taking": 0.53,
+            "emotional_authenticity": 0.665,
+            "emotional_contagion": 0.3,
+            "energy_display": 0.5,
+            "expertise_demonstration": 0.6,
+            "group_contribution": 0.5,
+            "humor": 0.599,
+            "influence_tactics": 0.5,
+            "joy_expression": 0.5,
+            "metaphor_usage": 0.65,
+            "original_ideas": 0.65,
+            "problem_reframing": 0.48,
+            "question_formulation": 0.8,
+            "recognition_seeking": 0.7,
+            "resilience_display": 0.7,
+            "risk_assessment": 0.47,
+            "social_initiation": 0.5,
+            "storytelling": 0.65,
+            "stress_expression": 0.3,
+            "success_celebration": 0.7,
+            "surprise_reactions": 0.532,
+            "teaching_approach": 0.4,
+            "trust_building": 0.5,
+            "wisdom_expression": 0.48
+          },
+          "reach_score": 0.54,
+          "risk_score": 0.363,
+          "semantics": {
+            "comment_score": "Emotional engagement potential - not all comments are emotionally driven",
+            "reach_score": "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+            "risk_score": "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown (no engagement traits measured). Does NOT measure content controversy or brand safety.",
+            "share_score": "Content shareability score based on narrative structure and presentation quality"
+          },
+          "share_score": 0.565,
+          "subscores": {
+            "content_shareability": 0.565,
+            "emotional_contagion": 0.494,
+            "engagement_triggers": 0.637,
+            "social_amplification": 0.54
+          },
+          "version": "virality_v1",
+          "viral_potential": 0.545,
+          "weights_applied": {
+            "content_shareability": 0.25,
+            "emotional_contagion": 0.35,
+            "engagement_triggers": 0.15,
+            "social_amplification": 0.25
+          }
+        }
+      },
+      "counterfactuals": [
+        {
+          "change": "structure_bullet_points",
+          "confidence": 0.86,
+          "delta": 0.24,
+          "explanation": "Transform to: Convert to scannable bullet points could improve engagement by 24.0%"
+        },
+        {
+          "change": "headline_number_hook",
+          "confidence": 0.88,
+          "delta": 0.19,
+          "explanation": "5 Ways to Improve Your Secret to viral content? stop trying to go viral. focus on value instead. could improve engagement by 19.0%"
+        },
+        {
+          "change": "timing_optimization",
+          "confidence": 0.85,
+          "delta": 0.2,
+          "explanation": "Schedule for 12pm (peak engagement time) could improve engagement by 20.0%"
+        },
+        {
+          "change": "headline_personalization",
+          "confidence": 0.83,
+          "delta": 0.21,
+          "explanation": "Your Path to Better Secret to viral content? stop trying to go viral. focus on value instead. could improve engagement by 21.0%"
+        },
+        {
+          "change": "structure_short_paragraphs",
+          "confidence": 0.82,
+          "delta": 0.15,
+          "explanation": "Transform to: Break into 1-2 sentence paragraphs could improve engagement by 15.0%"
+        }
+      ],
+      "counterfactuals_all": [
+        {
+          "change": "structure_bullet_points",
+          "confidence": 0.86,
+          "delta": 0.24,
+          "explanation": "Transform to: Convert to scannable bullet points could improve engagement by 24.0%"
+        },
+        {
+          "change": "headline_number_hook",
+          "confidence": 0.88,
+          "delta": 0.19,
+          "explanation": "5 Ways to Improve Your Secret to viral content? stop trying to go viral. focus on value instead. could improve engagement by 19.0%"
+        },
+        {
+          "change": "timing_optimization",
+          "confidence": 0.85,
+          "delta": 0.2,
+          "explanation": "Schedule for 12pm (peak engagement time) could improve engagement by 20.0%"
+        },
+        {
+          "change": "headline_personalization",
+          "confidence": 0.83,
+          "delta": 0.21,
+          "explanation": "Your Path to Better Secret to viral content? stop trying to go viral. focus on value instead. could improve engagement by 21.0%"
+        },
+        {
+          "change": "structure_short_paragraphs",
+          "confidence": 0.82,
+          "delta": 0.15,
+          "explanation": "Transform to: Break into 1-2 sentence paragraphs could improve engagement by 15.0%"
+        }
+      ],
+      "debug_available": true,
+      "explanations": {
+        "assumptions": [
+          "Target audience is general",
+          "Content goal is engagement",
+          "Platform algorithms favor engagement",
+          "Historical patterns predict future performance"
+        ],
+        "limits": [
+          "Cannot predict external events impact",
+          "Limited to textual analysis"
+        ],
+        "why": [
+          "Content has 55.0% viral probability",
+          "Content optimized for x"
+        ]
+      },
+      "extensions": {},
+      "interpretation": {
+        "headline": "Content requires revision to improve engagement",
+        "summary": "The content analysis recommends revisions to the structure, headline, and timing to enhance the engagement potential.",
+        "what_is_happening": "The analysis indicates the content has a low engagement score of 0.34, and suggests several changes that could improve performance, including converting to scannable bullet points, using a more engaging headline, and optimizing the timing of publication.",
+        "why_this_limits": "The analysis shows the current content structure, headline, and timing are limiting its engagement potential, with estimated improvements of 24%, 19%, and 20% respectively if these changes are implemented."
+      },
+      "meta": {
+        "counterfactuals_total": 5,
+        "deterministic": true,
+        "deterministic_seed": 1674366503,
+        "engine_version": "1.3.0",
+        "input_type": "combined",
+        "processing_time_ms": 2857,
+        "request_id": "08f7336a-0301-4dde-8eaf-0af8b8b97343",
+        "timestamp": "2026-01-18T11:25:08.466566Z",
+        "vision": {
+          "analyzed": true,
+          "confidence": 0.6,
+          "duration_ms": 1421,
+          "provider": "anthropic",
+          "status": "success"
+        },
+        "vision_analyzed": true,
+        "warnings": [
+          {
+            "code": "interpretation_llm_used",
+            "details": {
+              "provider": "anthropic"
+            },
+            "message": "LLM interpretation was used for this response"
+          }
+        ]
+      },
+      "platform_intelligence": {
+        "cross_posting_strategy": {
+          "adaptations_needed": true,
+          "primary": "x",
+          "reasoning": "Post first on x where content fits best",
+          "secondary": "facebook",
+          "tertiary": "tiktok",
+          "timing": {
+            "primary_delay": 0,
+            "secondary_delay": 60,
+            "tertiary_delay": 240
+          }
+        },
+        "decision_gates": {
+          "facebook": {
+            "expected_reach_multiplier": 3.0,
+            "gate_pass_probability": 0.5,
+            "gate_type": "meaningful_interaction",
+            "meaningful_interaction_rate": 0.014,
+            "measured_value": 0.07,
+            "notes": "Facebook algorithm prioritizes 'meaningful social interactions' - posts that spark conversations. Comments and shares weighted 3-4x more than likes. 3% engagement rate with meaningful interactions triggers broader News Feed distribution.",
+            "passes_gate": true,
+            "threshold": 0.03
+          },
+          "instagram": {
+            "expected_reach_multiplier": 1.0,
+            "explore_eligible": false,
+            "explore_threshold": 0.1,
+            "gate_pass_probability": 0.2,
+            "gate_type": "early_engagement_window",
+            "measured_value": 0.02,
+            "notes": "Instagram algorithm evaluates posts in 30-minute windows. 5% follower engagement triggers expanded reach, 10% can reach Explore. Saves are the strongest positive signal.",
+            "passes_gate": false,
+            "threshold": 0.05
+          },
+          "linkedin": {
+            "boost_eligible": false,
+            "expected_reach_multiplier": 1.0,
+            "gate_pass_probability": 0.025,
+            "gate_type": "engagement_ratio",
+            "measured_value": 0.001,
+            "notes": "LinkedIn algorithm prioritizes 'dwell time' and meaningful engagement. Comments are weighted much higher than reactions. Research suggests 2% engagement rate triggers distribution boost.",
+            "passes_gate": false,
+            "threshold": 0.02
+          },
+          "tiktok": {
+            "delayed_viral_potential": false,
+            "expected_reach_multiplier": 1.0,
+            "fyp_eligible": false,
+            "gate_pass_probability": 0.018,
+            "gate_type": "performance_score",
+            "measured_views": 200,
+            "notes": "TikTok's algorithm focuses on completion rate and replay rate. 1000+ views in first hour with 60%+ completion typically triggers FYP testing. Algorithm runs in waves - can go viral days later.",
+            "passes_view_gate": false,
+            "performance_score": 0.226,
+            "view_threshold": 1000
+          },
+          "x": {
+            "expected_reach_multiplier": 1.0,
+            "gate_pass_probability": 0.405,
+            "gate_type": "retweet_velocity",
+            "measured_value": 0.008,
+            "notes": "X algorithm heavily weights retweet velocity in first hour. 1% RT rate from followers typically triggers broader distribution. Verified accounts receive ~30% boost.",
+            "passes_gate": false,
+            "threshold": 0.01,
+            "viral_amplification_likely": false
+          }
+        },
+        "decision_gates_available": true,
+        "decision_gates_summary": {
+          "average_gate_probability": 0.23,
+          "best_platform": "facebook",
+          "best_platform_probability": 0.5,
+          "recommended_platforms": [
+            "facebook"
+          ],
+          "viral_detection_threshold": 0.1,
+          "viral_potential_detected": false
+        },
+        "gates_passed": [
+          "facebook"
+        ],
+        "optimal_platform": "facebook",
+        "platform": "x",
+        "platform_gates_mode": "decision_gates",
+        "platform_scores": {
+          "facebook": 0.45,
+          "instagram": 0.375,
+          "linkedin": 0.35,
+          "tiktok": 0.5,
+          "x": 0.45
+        },
+        "platform_specific_edits": [],
+        "rules_applied": []
+      }
+    },
+    "metrics": {
+      "interpretation_status": "interpretation_llm_used",
+      "llm_success": true,
+      "duration_ms": 4000
+    }
+  }
+]

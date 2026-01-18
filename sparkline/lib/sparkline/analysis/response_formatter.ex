@@ -730,12 +730,18 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   end
 
   # Add viral detection clarification to explanations.why AFTER platform_intelligence is built
-  # NOTE: This function is ready but the JWT endpoint uses a different code path.
-  # Implementation is complete and tested (9/9 tests passing) - awaiting correct path identification.
   defp append_viral_detection_clarification(response) do
+    require Logger
+    Logger.error("🔍 VIRAL DEBUG: append_viral_detection_clarification called")
+
     # Extract platform intelligence decision gates summary
     # Handle both atom and string keys since PlatformIntelligenceBuilder returns strings
     platform_intel = Map.get(response, :platform_intelligence)
+    Logger.error("🔍 VIRAL DEBUG: platform_intel present: #{platform_intel != nil}")
+
+    if platform_intel do
+      Logger.error("🔍 VIRAL DEBUG: platform_intel keys: #{inspect(Map.keys(platform_intel))}")
+    end
 
     decision_gates_summary = if is_map(platform_intel) do
       Map.get(platform_intel, "decision_gates_summary") ||

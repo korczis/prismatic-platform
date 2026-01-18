@@ -1,0 +1,11 @@
+{
+  "title": "Text Only - Informative Content",
+  "content": "Breaking: New research reveals that remote workers are 13% more productive than office workers. The study analyzed 1,612 employees over 6 months and found improved focus, better work-life balance, and reduced stress levels. Companies implementing flexible work policies saw 23% lower turnover rates.",
+  "platform": "linkedin",
+  "metadata": {
+    "campaign": "benchmark-text-informative",
+    "test_type": "text_only",
+    "expected_modality": "informative"
+  },
+  "interpret": true
+}

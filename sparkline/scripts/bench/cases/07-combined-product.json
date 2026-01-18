@@ -1,0 +1,12 @@
+{
+  "title": "Combined - Product Announcement",
+  "content": "Excited to announce our new AI-powered analytics dashboard! 🚀 After months of development, we've created something that transforms raw data into actionable insights in seconds. Early users report 3x faster decision-making. Check out the interface below - what features would you want to see?",
+  "image_url": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+  "platform": "linkedin",
+  "metadata": {
+    "campaign": "benchmark-combined-product",
+    "test_type": "text_image_combined",
+    "expected_modality": "announcement"
+  },
+  "interpret": true
+}

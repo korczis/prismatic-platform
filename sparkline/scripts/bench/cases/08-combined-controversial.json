@@ -1,0 +1,12 @@
+{
+  "title": "Combined - Controversial Opinion",
+  "content": "Unpopular opinion: The 40-hour work week is dead. This graph shows productivity vs hours worked. Notice the sharp decline after 32 hours? We're literally wasting 20% of our time pretending to be productive. Companies clinging to 9-5 are hemorrhaging talent to those who understand this data.",
+  "image_url": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+  "platform": "x",
+  "metadata": {
+    "campaign": "benchmark-combined-controversial",
+    "test_type": "text_image_combined",
+    "expected_modality": "controversial"
+  },
+  "interpret": true
+}

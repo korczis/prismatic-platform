@@ -2339,9 +2339,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         }
       }
 
-      # Save analysis with retention management (keeps only 10 most recent)
+      # Save analysis with retention management (keeps only 15 most recent)
       Task.start(fn ->
-        case Sparkline.Analysis.create_analysis_with_retention(attrs, workspace_id, 10) do
+        case Sparkline.Analysis.create_analysis_with_retention(attrs, workspace_id, 15) do
           {:ok, _analysis} ->
             Logger.info("Analysis saved to history for workspace #{workspace_id}")
 
