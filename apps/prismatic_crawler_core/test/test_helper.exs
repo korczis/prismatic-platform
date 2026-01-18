@@ -1,7 +1,7 @@
 ExUnit.start()
 
-# Load support files if they exist
-Code.require_file("support/crawler_helpers.ex", __DIR__)
+# Support files are automatically compiled via elixirc_paths in mix.exs
+# No need to manually require them
 
 # Ensure required applications are started for crawler tests
 Application.ensure_all_started(:httpoison)

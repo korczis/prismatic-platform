@@ -1,7 +1,7 @@
 ExUnit.start()
 
-# Load test support files
-Code.require_file("support/async_test_helpers.ex", __DIR__)
+# Support files are automatically compiled via elixirc_paths in mix.exs
+# No need to manually require them
 
 # Ensure required applications are started
 Application.ensure_all_started(:phoenix_pubsub)

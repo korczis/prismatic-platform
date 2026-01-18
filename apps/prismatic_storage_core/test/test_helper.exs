@@ -1,5 +1,5 @@
-# Load support files
-Code.require_file("support/property_generators.ex", __DIR__)
+# Support files are automatically compiled via elixirc_paths in mix.exs
+# No need to manually require them
 
 # Exclude doctest for trait modules with example MyAdapter that isn't defined
 ExUnit.start(exclude: [:doctest])

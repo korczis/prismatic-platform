@@ -63,7 +63,7 @@ defmodule PrismaticStorageCore.Property.StorablePropertyTest do
   end
 
   # Generator for batch of key-value pairs
-  defp storage_batch(opts \\ []) do
+  defp storage_batch(opts) do
     min_size = Keyword.get(opts, :min_size, 1)
     max_size = Keyword.get(opts, :max_size, 20)
 
