@@ -388,6 +388,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   def create_jwt(conn, params) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
 
+    # Debug logging for image awareness
+    if params["image_url"] do
+      Logger.info("VISION DEBUG: Received image_url in params",
+        image_url: params["image_url"],
+        has_content: params["content"] != nil
+      )
+    end
+
     # Ensure user is authenticated
     if user == nil do
       conn
@@ -434,6 +442,15 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           |> Map.put("workspace_id", workspace_id)
           |> Map.put("api_key_id", api_key.id)
           |> store_interpret_flag(interpret)
+
+        # Debug logging for vision awareness
+        if analysis_params["input_metadata"]["image_url"] do
+          Logger.info("VISION DEBUG: After normalization",
+            input_type: analysis_params["input_type"],
+            has_image_url_in_metadata: analysis_params["input_metadata"]["image_url"] != nil,
+            image_url: analysis_params["input_metadata"]["image_url"]
+          )
+        end
 
         with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
           conn
@@ -918,12 +935,76 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
          {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
 
-      # Always return canonical, adjust status code based on completion
-      status_code = if completed.status == "completed", do: :ok, else: :accepted
+      # FINGERPRINT FIX: Ensure synchronous path also includes deployment fingerprint
+      # Add deployment fingerprint fields to the existing meta if completed
+      if completed.status == "completed" && completed.result_data do
+        # Add deployment fingerprint to existing result_data meta
+        updated_result_data = add_deployment_fingerprint_to_meta(completed.result_data)
+        updated_analysis = %{completed | result_data: updated_result_data}
 
-      conn
-      |> put_status(status_code)
-      |> render(:canonical, analysis: completed)
+        conn
+        |> put_status(:ok)
+        |> render(:canonical, analysis: updated_analysis)
+      else
+        # For non-completed or analyses without result_data, use as-is
+        status_code = if completed.status == "completed", do: :ok, else: :accepted
+
+        conn
+        |> put_status(status_code)
+        |> render(:canonical, analysis: completed)
+      end
+    end
+  end
+
+  # Helper to add deployment fingerprint fields to existing result_data meta
+  defp add_deployment_fingerprint_to_meta(result_data) when is_map(result_data) do
+    existing_meta = Map.get(result_data, "meta", %{})
+
+    # Build fingerprint fields (same logic as ResponseFormatter)
+    fingerprint_fields = %{
+      "build_sha" => System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") || Application.get_env(:sparkline, :build_sha),
+      "build_time_utc" => System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
+      "release_id" => System.get_env("FLY_ALLOC_ID") || System.get_env("FLY_RELEASE_VERSION"),
+      "app_name" => System.get_env("FLY_APP_NAME") || "sparkline-staging",
+      "env" => determine_environment()
+    }
+
+    # Remove nil values
+    fingerprint_fields = Enum.reject(fingerprint_fields, fn {_, v} -> is_nil(v) end) |> Map.new()
+
+    # Merge fingerprint into existing meta
+    updated_meta = Map.merge(existing_meta, fingerprint_fields)
+
+    # Update the result_data with enhanced meta
+    Map.put(result_data, "meta", updated_meta)
+  end
+  defp add_deployment_fingerprint_to_meta(result_data), do: result_data
+
+  # Helper functions for fingerprinting (copied from ResponseFormatter)
+  defp determine_environment do
+    cond do
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" -> "staging"
+      System.get_env("FLY_APP_NAME") == "sparkline" -> "production"
+      System.get_env("MIX_ENV") == "prod" -> "production"
+      System.get_env("MIX_ENV") == "dev" -> "development"
+      System.get_env("MIX_ENV") == "test" -> "test"
+      true -> "unknown"
+    end
+  end
+
+  defp build_time_fallback do
+    case :application.get_key(:sparkline, :vsn) do
+      {:ok, _vsn} ->
+        case Process.get(:build_time_cached) do
+          nil ->
+            timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+            Process.put(:build_time_cached, timestamp)
+            timestamp
+          cached ->
+            cached
+        end
+      _ ->
+        nil
     end
   end
 

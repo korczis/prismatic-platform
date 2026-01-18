@@ -13,6 +13,12 @@ RUN apk add --no-cache \
 # Set environment variables
 ENV MIX_ENV=prod
 
+# Capture build metadata (these will be available as build args from fly deploy)
+ARG BUILD_SHA
+ARG BUILD_TIME
+ENV BUILD_SHA=${BUILD_SHA}
+ENV BUILD_TIME=${BUILD_TIME}
+
 # Create app directory
 WORKDIR /app
 
@@ -55,6 +61,12 @@ RUN MIX_ENV=prod mix release
 
 # Runtime stage
 FROM alpine:3.18 AS runtime
+
+# Pass build metadata to runtime
+ARG BUILD_SHA
+ARG BUILD_TIME
+ENV BUILD_SHA=${BUILD_SHA}
+ENV BUILD_TIME=${BUILD_TIME}
 
 # Install runtime dependencies
 RUN apk add --no-cache \

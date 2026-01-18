@@ -128,7 +128,9 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
       case get_in(response_body, ["meta", "input_type"]) do
         nil -> violations  # Optional field
         "text" -> violations  # Golden-safe
-        other -> ["meta.input_type is not Golden-safe: #{inspect(other)} (should be 'text')" | violations]
+        "combined" -> violations  # Golden-safe (when image_url provided)
+        "image" -> violations  # Golden-safe
+        other -> ["meta.input_type is not Golden-safe: #{inspect(other)} (should be 'text', 'combined', or 'image')" | violations]
       end
 
     # Handle violations based on environment

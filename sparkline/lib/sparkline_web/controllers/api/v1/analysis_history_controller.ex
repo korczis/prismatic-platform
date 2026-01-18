@@ -52,35 +52,46 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
   )
 
   def index(conn, params) do
-    workspace_id = conn.assigns.current_workspace_id
+    workspace_id = conn.assigns[:current_workspace_id]
 
-    # Parse and validate limit parameter
-    limit =
-      case params["limit"] do
-        nil ->
-          10
+    # Guard against nil workspace_id to prevent 500 errors
+    if is_nil(workspace_id) do
+      conn
+      |> put_status(:forbidden)
+      |> JsonUtils.safe_json(%{
+        error: %{
+          code: "workspace_required",
+          message: "No workspace context available. Please ensure you have access to a workspace."
+        }
+      })
+    else
+      # Parse and validate limit parameter
+      limit =
+        case params["limit"] do
+          nil ->
+            10
 
-        limit_str when is_binary(limit_str) ->
-          case Integer.parse(limit_str) do
-            {num, ""} when num > 0 ->
-              # Clamp to maximum of 100
-              min(num, 100)
+          limit_str when is_binary(limit_str) ->
+            case Integer.parse(limit_str) do
+              {num, ""} when num > 0 ->
+                # Clamp to maximum of 100
+                min(num, 100)
 
-            _ ->
-              10
-          end
+              _ ->
+                10
+            end
 
-        limit when is_integer(limit) and limit > 0 ->
-          # Clamp to maximum of 100
-          min(limit, 100)
+          limit when is_integer(limit) and limit > 0 ->
+            # Clamp to maximum of 100
+            min(limit, 100)
 
-        _ ->
-          10
-      end
+          _ ->
+            10
+        end
 
-    try do
-      # Fetch analyses with limit
-      analyses = Analysis.list_workspace_analyses(workspace_id, limit: limit)
+      try do
+        # Fetch analyses with limit
+        analyses = Analysis.list_workspace_analyses(workspace_id, limit: limit)
 
       # Format response
       response = %{
@@ -91,20 +102,21 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
         }
       }
 
-      conn
-      |> put_status(:ok)
-      |> JsonUtils.safe_json(response)
-    rescue
-      error ->
         conn
-        |> put_status(:internal_server_error)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "database_error",
-            message: "Failed to retrieve analysis history",
-            details: inspect(error)
-          }
-        })
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(response)
+      rescue
+        error ->
+          conn
+          |> put_status(:internal_server_error)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "database_error",
+              message: "Failed to retrieve analysis history",
+              details: inspect(error)
+            }
+          })
+      end
     end
   end
 
@@ -142,9 +154,20 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
   )
 
   def delete(conn, %{"id" => id}) do
-    workspace_id = conn.assigns.current_workspace_id
+    workspace_id = conn.assigns[:current_workspace_id]
 
-    case Analysis.delete_workspace_analysis(id, workspace_id) do
+    # Guard against nil workspace_id to prevent 500 errors
+    if is_nil(workspace_id) do
+      conn
+      |> put_status(:forbidden)
+      |> JsonUtils.safe_json(%{
+        error: %{
+          code: "workspace_required",
+          message: "No workspace context available. Please ensure you have access to a workspace."
+        }
+      })
+    else
+      case Analysis.delete_workspace_analysis(id, workspace_id) do
       {:ok, _} ->
         conn
         |> send_resp(:no_content, "")
@@ -169,6 +192,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
             details: inspect(reason)
           }
         })
+      end
     end
   end
 

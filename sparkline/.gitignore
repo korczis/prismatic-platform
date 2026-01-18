@@ -42,3 +42,7 @@ npm-debug.log
 .env
 .env.local
 
+# Smoke test output
+_last_engine_response.json
+scripts/_smoke_runs/
+

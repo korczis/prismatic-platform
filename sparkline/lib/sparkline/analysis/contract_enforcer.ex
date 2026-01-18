@@ -34,7 +34,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     # Meta Structure (8 invariants)
     {:meta_engine_version, :hard, "meta.engine_version must be '1.3.0'"},
     {:meta_deterministic, :hard, "meta.deterministic must be true"},
-    {:meta_input_type_enum, :hard, "meta.input_type must be 'text' (Golden-safe)"},
+    {:meta_input_type_enum, :hard, "meta.input_type must be valid enum (text/image/combined)"},
     {:meta_vision_analyzed_boolean, :hard, "meta.vision_analyzed must be boolean"},
     {:meta_timestamp_iso8601, :hard, "meta.timestamp must be valid ISO8601"},
     {:meta_request_id_string, :soft, "meta.request_id must be string"},
@@ -148,8 +148,8 @@ defmodule Sparkline.Analysis.ContractEnforcer do
   defp passes_invariant?(:meta_deterministic, _), do: false
 
   defp passes_invariant?(:meta_input_type_enum, %{"meta" => meta}) do
-    # STEP 4: Golden Contract - only "text" is allowed
-    meta["input_type"] == "text"
+    # Allow valid input types: text, image, combined, and degraded variants
+    meta["input_type"] in ["text", "image", "combined", "image_degraded", "text_with_rejected_image"]
   end
   defp passes_invariant?(:meta_input_type_enum, _), do: false
 

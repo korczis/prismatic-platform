@@ -92,9 +92,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
   Accepts both nested format ({"user": {...}}) and flat format ({email, password})
   for better API compatibility with different frontend frameworks.
+
+  STAGING ENVIRONMENT HARD GATE:
+  - Only emails with @futuretics.com domain can register on staging
+  - Returns 403 Forbidden for non-futuretics emails on staging
+  - Production remains unrestricted
   """
   def register(conn, %{"user" => user_params}) do
-    with {:ok, user} <- Auth.register_user(user_params),
+    # STAGING HARD GATE: Validate email domain before proceeding
+    with :ok <- validate_registration_allowed(user_params["email"] || user_params[:email]),
+         {:ok, user} <- Auth.register_user(user_params),
          {:ok, _workspace} <- create_default_workspace(user),
          # Send confirmation email to new user with graceful error handling
          _ <- send_confirmation_email_safe(user, conn),
@@ -113,8 +120,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
   def register(conn, params) when is_map(params) do
     # Check if this looks like a flat registration request
     if Map.has_key?(params, "email") or Map.has_key?(params, "password") do
-      # Wrap flat params in "user" key and delegate
-      register(conn, %{"user" => params})
+      # STAGING HARD GATE: Validate email domain before proceeding
+      email = params["email"] || params[:email]
+      case validate_registration_allowed(email) do
+        :ok ->
+          # Wrap flat params in "user" key and delegate
+          register(conn, %{"user" => params})
+        error ->
+          # Return the error from validation
+          error
+      end
     else
       # Invalid format - return JSON directly
       conn
@@ -575,4 +590,35 @@ defmodule SparklineWeb.Api.V1.AuthController do
       "https://sparkline-five.lovable.app"
     end
   end
+
+  # STAGING REGISTRATION HARD GATE IMPLEMENTATION
+  @doc false
+  @spec staging_environment?() :: boolean()
+  defp staging_environment? do
+    # Check both MIX_ENV and ENVIRONMENT variables for staging detection
+    System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging"
+  end
+
+  @doc false
+  @spec validate_registration_allowed(String.t() | nil) :: :ok | {:error, :registration_not_allowed}
+  defp validate_registration_allowed(nil), do: :ok
+  defp validate_registration_allowed(email) when is_binary(email) do
+    if staging_environment?() do
+      # Extract domain from email (case-insensitive)
+      domain = email
+               |> String.downcase()
+               |> String.split("@")
+               |> List.last()
+
+      if domain == "futuretics.com" do
+        :ok
+      else
+        {:error, :registration_not_allowed}
+      end
+    else
+      # Production and other environments - no restrictions
+      :ok
+    end
+  end
+  defp validate_registration_allowed(_), do: :ok
 end

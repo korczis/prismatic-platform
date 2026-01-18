@@ -225,19 +225,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
   defp normalize_processing_time_to_meta(result), do: result
 
-  # CONTRACT ENFORCEMENT: Normalize input_type to Golden-safe values
+  # CONTRACT ENFORCEMENT: Preserve actual input type for correct metadata reporting
   defp normalize_input_type_golden_safe(result) when is_map(result) do
-    case get_in(result, ["meta", "input_type"]) do
-      nil -> result
-      current_input_type ->
-        # Step 4: Only "text" is Golden-proven. Normalize all others to "text"
-        normalized_input_type = case current_input_type do
-          "text" -> "text"  # Golden-safe
-          _ -> "text"       # Golden-safe fallback
-        end
-
-        put_in(result, ["meta", "input_type"], normalized_input_type)
-    end
+    # No longer force all input types to "text" - preserve the actual input type
+    # The ResponseFormatter already provides the correct input_type value
+    result
   end
   defp normalize_input_type_golden_safe(result), do: result
 

@@ -1541,18 +1541,30 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp generate_why_explanations(analysis_result) do
     reasons = []
 
-    # Viral probability explanation
-    viral_prob = get_in(analysis_result, [:distribution_simulation, :viral_probability]) || 0
+    # Use viral potential from trait_analysis (same source as analysis_traits.virality_scores)
+    viral_prob =
+      get_in(analysis_result, [:trait_analysis, :virality_scores, :viral_potential]) ||
+        get_in(analysis_result, [:distribution_simulation, :viral_probability]) || 0
 
     reasons =
       if viral_prob > 0.3 do
-        reasons ++
-          [
-            "Content has #{Float.round(viral_prob * 100, 0)}% viral probability based on Monte Carlo simulation"
-          ]
+        reasons ++ ["Content has #{Float.round(viral_prob * 100, 1)}% viral potential"]
       else
-        reasons ++ ["Limited viral potential detected (#{Float.round(viral_prob * 100, 0)}%)"]
+        reasons ++ ["Limited viral potential (#{Float.round(viral_prob * 100, 1)}%)"]
       end
+
+    # Add clarifying sentence about viral_potential_detected if decision_gates_summary exists
+    viral_detected = get_in(analysis_result, [:platform_intelligence, :decision_gates_summary, :viral_potential_detected])
+    detection_threshold = get_in(analysis_result, [:platform_intelligence, :decision_gates_summary, :viral_detection_threshold]) || 0.1
+
+    reasons = if viral_detected != nil do
+      detection_status = if viral_detected, do: "true", else: "false"
+      threshold_percent = Float.round(detection_threshold * 100, 1)
+      reason_text = "Viral detection is #{detection_status} (threshold: #{threshold_percent}% from distribution simulation)"
+      reasons ++ [reason_text]
+    else
+      reasons
+    end
 
     # Platform optimization explanation
     primary_platform = get_in(analysis_result, [:platform_gates, :primary_platform])

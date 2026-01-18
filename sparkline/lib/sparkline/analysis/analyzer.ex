@@ -80,8 +80,16 @@ defmodule Sparkline.Analysis.Analyzer do
       })
 
     # Check if vision analysis is needed
+    Logger.info("VISION DEBUG: Analyzer checking vision conditions",
+      input_type: analysis.input_type,
+      has_image_url_in_metadata: analysis.input_metadata["image_url"] != nil,
+      image_url_value: analysis.input_metadata["image_url"],
+      will_analyze_vision: analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] != nil
+    )
+
     vision_result =
       if analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] do
+        Logger.info("VISION DEBUG: Starting vision analysis")
         try do
           # Run vision analysis with base epistemic confidence from text
           base_confidence = if analysis.input_content, do: 0.65, else: 0.5
@@ -128,6 +136,15 @@ defmodule Sparkline.Analysis.Analyzer do
             {:error, {:vision_failed, Exception.message(e)}}
         end
       else
+        Logger.info("VISION DEBUG: Skipping vision analysis",
+          input_type: analysis.input_type,
+          has_image_url: analysis.input_metadata["image_url"] != nil,
+          reason: if analysis.input_type not in ["image", "combined"] do
+            "input_type not image or combined: #{analysis.input_type}"
+          else
+            "no image_url in metadata"
+          end
+        )
         nil
       end
 
@@ -263,13 +280,35 @@ defmodule Sparkline.Analysis.Analyzer do
             _ -> :text  # Default fallback
           end
 
+          # Prepare input_metadata with vision analysis results
+          updated_metadata =
+            case vision_result do
+              {:ok, vision_data} when is_map(vision_data) ->
+                analysis.input_metadata
+                |> Map.put("vision_status", "success")
+                |> Map.put("vision_analyzed", true)
+                |> Map.put("vision_duration_ms", Map.get(vision_data, :processing_time_ms))
+                |> Map.put("vision_results", vision_data)
+
+              {:error, {:vision_failed, reason}} ->
+                analysis.input_metadata
+                |> Map.put("vision_status", "failed")
+                |> Map.put("vision_analyzed", false)
+                |> Map.put("vision_error", reason)
+
+              _ ->
+                analysis.input_metadata
+                |> Map.put("vision_status", "skipped")
+                |> Map.put("vision_analyzed", false)
+            end
+
           input = %Sparkline.Analysis.Input{
             content: analysis.input_content,
             image_url: analysis.input_metadata["image_url"],
             input_type: safe_input_type,
             platform: analysis.input_metadata["platform"] || "x",
             timing: analysis.input_metadata["timing"],
-            input_metadata: analysis.input_metadata,
+            input_metadata: updated_metadata,
             has_image: analysis.input_type in ["image", "combined"],
             request_id: analysis.id
           }

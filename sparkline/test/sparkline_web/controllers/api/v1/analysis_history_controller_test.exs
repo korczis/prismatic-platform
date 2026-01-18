@@ -243,6 +243,42 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     end
   end
 
+  describe "workspace context validation" do
+    test "GET /api/v1/history returns 403 when workspace_id is nil", %{conn: conn} do
+      # Create a user without any workspace membership
+      user_without_workspace = insert(:user)
+      {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
+
+      # Make request with a user who has no workspace
+      conn =
+        conn
+        |> put_req_header("authorization", "Bearer #{jwt_token}")
+        |> get("/api/v1/history")
+
+      assert %{"error" => error} = json_response(conn, 403)
+      assert error["code"] == "workspace_required"
+      assert error["message"] =~ "No workspace context available"
+    end
+
+    test "DELETE /api/v1/history/:id returns 403 when workspace_id is nil", %{conn: conn} do
+      # Create a user without any workspace membership
+      user_without_workspace = insert(:user)
+      {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
+
+      analysis_id = Ecto.UUID.generate()
+
+      # Make request with a user who has no workspace
+      conn =
+        conn
+        |> put_req_header("authorization", "Bearer #{jwt_token}")
+        |> delete("/api/v1/history/#{analysis_id}")
+
+      assert %{"error" => error} = json_response(conn, 403)
+      assert error["code"] == "workspace_required"
+      assert error["message"] =~ "No workspace context available"
+    end
+  end
+
   describe "DELETE /api/v1/history/:id" do
     test "deletes analysis from workspace", %{conn: conn, analyses: analyses} do
       analysis = List.first(analyses)

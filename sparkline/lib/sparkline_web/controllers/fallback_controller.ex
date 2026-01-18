@@ -42,6 +42,15 @@ defmodule SparklineWeb.FallbackController do
     render_error(conn, 403, "forbidden", "You don't have permission to access this resource")
   end
 
+  def call(conn, {:error, :registration_not_allowed}) do
+    render_error(
+      conn,
+      403,
+      "registration_not_allowed",
+      "Registration is restricted on this environment. Only @futuretics.com email addresses are allowed."
+    )
+  end
+
   def call(conn, {:error, :bad_request}) do
     render_error(conn, 400, "bad_request", "Invalid request")
   end
