@@ -74,6 +74,14 @@ defmodule Sparkline.Vision.AnalyzerBehaviour do
               {:ok, map()} | {:error, term()}
 end
 
+defmodule Sparkline.Analysis.InterpretationLLM.Behaviour do
+  @moduledoc """
+  Behaviour for LLM interpretation.
+  """
+
+  @callback interpret(map()) :: {:ok, map()} | {:error, term()}
+end
+
 defmodule Sparkline.Mocks do
   @moduledoc """
   Mock definitions for external services used in testing.
@@ -93,6 +101,9 @@ defmodule Sparkline.Mocks do
   # Image ingestion mocks
   Mox.defmock(Sparkline.Image.IngestorMock, for: Sparkline.Image.IngestorBehaviour)
   Mox.defmock(Sparkline.Vision.AnalyzerMock, for: Sparkline.Vision.AnalyzerBehaviour)
+
+  # InterpretationLLM mock
+  Mox.defmock(Sparkline.Analysis.InterpretationLLM.Mock, for: Sparkline.Analysis.InterpretationLLM.Behaviour)
 
   # Add a delegation to Mox.expect for convenience
   defdelegate expect(mock, name, code), to: Mox

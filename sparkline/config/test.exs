@@ -29,6 +29,9 @@ config :swoosh, :api_client, false
 # Enable dev routes in test for DevSparklineConsoleController testing
 config :sparkline, dev_routes: true
 
+# Configure InterpretationLLM to use mock in test environment
+config :sparkline, interpretation_llm_impl: Sparkline.Analysis.InterpretationLLM.Mock
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

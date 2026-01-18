@@ -261,7 +261,13 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
         case InterpretationLLM.interpret(core_analysis) do
           {:ok, llm_interpretation} ->
-            {llm_interpretation, initial_warnings}
+            # Add warning for LLM success case (Variant B implementation)
+            llm_success_warning = %{
+              code: "interpretation_llm_used",
+              message: "LLM interpretation was used for this response",
+              details: %{provider: "anthropic"}
+            }
+            {llm_interpretation, initial_warnings ++ [llm_success_warning]}
 
           {:error, reason} ->
             Logger.debug("LLM interpretation failed: #{inspect(reason)}, using fallback")

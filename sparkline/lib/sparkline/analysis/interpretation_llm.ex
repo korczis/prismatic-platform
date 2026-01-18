@@ -45,6 +45,23 @@ defmodule Sparkline.Analysis.InterpretationLLM do
   """
   @spec interpret(engine_response()) :: {:ok, interpretation_result()} | {:error, term()}
   def interpret(engine_response) when is_map(engine_response) do
+    # Delegate to mock in test environment for better testability
+    if impl = impl() do
+      impl.interpret(engine_response)
+    else
+      do_interpret(engine_response)
+    end
+  end
+
+  def interpret(_), do: {:error, :invalid_input}
+
+  # Returns the implementation module (mock in test, nil in prod/dev)
+  defp impl do
+    Application.get_env(:sparkline, :interpretation_llm_impl)
+  end
+
+  # Actual implementation logic
+  defp do_interpret(engine_response) do
     # Check for API key first
     api_key = get_api_key()
 
@@ -66,8 +83,6 @@ defmodule Sparkline.Analysis.InterpretationLLM do
       end
     end
   end
-
-  def interpret(_), do: {:error, :invalid_input}
 
   # Private functions
 
