@@ -349,8 +349,8 @@ SCRATCH.md
 dev_data/
 sample_data/
 
-# Performance benchmarks
-benchmarks/
+# Performance benchmarks (output files only, app benchmark sources tracked)
+/benchmarks/
 bench_results/
 
 # ------------------------------------------------------------------------------

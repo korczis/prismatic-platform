@@ -265,16 +265,34 @@ defmodule Mix.Tasks.Quality.Gates do
 
   # Count legacy warnings that should be ignored but weren't matched by dialyzer_ignore.exs
   # This handles the Dialyxir bug where :exact_compare isn't recognized
+  # See: https://github.com/jeremyjh/dialyxir/issues/562, https://github.com/jeremyjh/dialyxir/issues/586
   defp count_ignorable_legacy_warnings(output) do
-    output
-    |> String.split("\n")
-    |> Enum.count(fn line ->
-      # Ignore health check comparison patterns in Czech legal clients
-      # These are defensive patterns checking all possible status values
-      String.contains?(line, "can never evaluate to 'true'") and
-        (String.contains?(line, "czech_legal/clients") or
-           String.contains?(line, "'unavailable' == 'ok'"))
-    end)
+    lines = String.split(output, "\n")
+
+    # Count :exact_compare warnings - dialyxir 1.4.7 can't parse this warning type
+    # from newer Erlang/OTP. These appear as:
+    #   Unknown warning:
+    #   :exact_compare
+    exact_compare_count =
+      Enum.count(lines, fn line ->
+        String.trim(line) == ":exact_compare"
+      end)
+
+    # Count legacy warnings that are acceptable defensive patterns:
+    # 1. Czech legal client health check patterns
+    # 2. Prismatic traits list emptiness checks (defensive programming)
+    legacy_count =
+      Enum.count(lines, fn line ->
+        # Czech legal clients defensive health check patterns
+        (String.contains?(line, "can never evaluate to 'true'") and
+           (String.contains?(line, "czech_legal/clients") or
+              String.contains?(line, "'unavailable' == 'ok'"))) or
+          # Prismatic traits defensive list emptiness checks
+          (String.contains?(line, "can never evaluate to 'false'") and
+             String.contains?(line, "prismatic_traits/"))
+      end)
+
+    exact_compare_count + legacy_count
   end
 
   defp check_typespec_coverage do

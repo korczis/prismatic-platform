@@ -155,6 +155,13 @@ defmodule PrismaticClaude.TaskContext do
     calculate_text_entropy(text)
   end
 
+  defp calculate_content_entropy(content) when is_binary(content) do
+    # Direct string content
+    calculate_text_entropy(content)
+  end
+
+  defp calculate_content_entropy(_), do: 0.3
+
   defp extract_text_content(%{user: user, system: system}) do
     "#{system} #{user}"
   end
