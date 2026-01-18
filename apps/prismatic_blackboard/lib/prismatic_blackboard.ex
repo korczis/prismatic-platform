@@ -98,16 +98,18 @@ defmodule PrismaticBlackboard do
   end
 
   @doc """
-  Executes child spec.
+  Returns a child specification for starting under a supervisor.
 
-    iex> PrismaticBlackboard.child_spec([])
-    result
+  ## Examples
 
-    iex> PrismaticBlackboard.child_spec([])
-    result
+      iex> spec = PrismaticBlackboard.child_spec([])
+      iex> spec.type
+      :worker
 
-    iex> PrismaticBlackboard.child_spec([])
-    result
+      iex> spec = PrismaticBlackboard.child_spec(name: :my_blackboard)
+      iex> spec.id
+      :my_blackboard
+
   """
   @spec child_spec(list()) :: term()
   def child_spec(opts) do
@@ -237,18 +239,8 @@ defmodule PrismaticBlackboard do
     :"blackboard_#{:erlang.pid_to_list(blackboard)}_#{operation}_circuit"
   end
 
-  defp get_performance_summary(blackboard) do
-    %{
-      uptime_seconds: get_uptime(blackboard),
-      total_operations: get_total_operations(blackboard),
-      operations_per_second: get_operations_per_second(blackboard),
-      avg_response_time_ms: get_avg_response_time(blackboard)
-    }
+  defp get_performance_summary(_blackboard) do
+    # Use real metrics from Storage.Supervisor
+    PrismaticBlackboard.Storage.Supervisor.get_metrics()
   end
-
-  # Performance metrics helpers (placeholders for real implementation)
-  defp get_uptime(_blackboard), do: 0
-  defp get_total_operations(_blackboard), do: 0
-  defp get_operations_per_second(_blackboard), do: 0.0
-  defp get_avg_response_time(_blackboard), do: 0.0
 end

@@ -1,20 +1,35 @@
 defmodule PrismaticClaude.API.BlackboardAdapter do
   @moduledoc """
-  🔌 Safe Bridge to Prismatic Blackboard
+  🔌 Safe Bridge to Prismatic Blackboard Systems
 
-  Conditional delegation to PrismaticClaude.Blackboard with intelligent fallback
-  to disk storage when the organism's memory is not available.
+  Three-tier storage architecture with intelligent fallback between memory systems:
+
+  ## Storage Tiers
+
+  1. **Tier 1 - Organism Memory** (`PrismaticClaude.Blackboard`)
+     - Living memory with TaskContext integration
+     - Biological memory patterns (hot/warm/cold)
+     - Pattern emergence and evolution tracking
+
+  2. **Tier 2 - Enterprise Blackboard** (`PrismaticBlackboard`)
+     - Production-grade biological memory architecture
+     - Circuit breaker protection and health monitoring
+     - Advanced query language (MongoDB/Elasticsearch-style)
+
+  3. **Tier 3 - Disk Storage** (JSON fallback)
+     - Last-resort persistence when memory systems unavailable
+     - Graceful degradation for maximum reliability
 
   ## Safety Protocol
 
-  1. **Try Organism Memory**: Use Blackboard if available and functional
-  2. **Graceful Degradation**: Fall back to disk replay when needed
-  3. **Never Crash**: Always provide a safe storage path
-  4. **Full Telemetry**: Track all operations and failures
+  1. **Tiered Fallback**: Automatically cascades through available storage
+  2. **Never Crash**: Always provides a safe storage path
+  3. **Full Telemetry**: Tracks all operations, tier usage, and failures
+  4. **Graceful Degradation**: Maintains operation in degraded conditions
 
-  This ensures the organism can operate even in degraded conditions,
-  maintaining perfect API compatibility while preserving all interactions
-  for future learning and replay.
+  This ensures the organism can operate even when individual memory systems
+  are unavailable, maintaining perfect API compatibility while preserving all
+  interactions for future learning and replay.
   """
 
   require Logger
@@ -29,11 +44,15 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   @spec put(term(), term(), term(), term()) :: term()
   def put(scope, key, value, opts \\ []) do
     cond do
-      # Try organism's living memory first
+      # Tier 1: Try organism's living memory first
       organism_memory_available?() ->
         try_organism_storage(scope, key, value, opts)
 
-      # Fallback to disk storage
+      # Tier 2: Try enterprise blackboard
+      enterprise_blackboard_available?() ->
+        try_enterprise_storage(scope, key, value, opts)
+
+      # Tier 3: Fallback to disk storage
       true ->
         disk_storage_fallback(scope, key, value, opts)
     end
@@ -57,9 +76,15 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   @spec get(term(), term(), term()) :: term()
   def get(scope, key, default \\ nil) do
     cond do
+      # Tier 1: Try organism's living memory first
       organism_memory_available?() ->
         try_organism_retrieval(scope, key, default)
 
+      # Tier 2: Try enterprise blackboard
+      enterprise_blackboard_available?() ->
+        try_enterprise_retrieval(scope, key, default)
+
+      # Tier 3: Fallback to disk storage
       true ->
         disk_retrieval_fallback(scope, key, default)
     end
@@ -83,8 +108,89 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
 
   defp organism_memory_available? do
     Code.ensure_loaded?(PrismaticClaude.Blackboard) and
-    function_exported?(PrismaticClaude.Blackboard, :record_nutrient_entry, 1) and
-    GenServer.whereis(PrismaticClaude.Blackboard) != nil
+      function_exported?(PrismaticClaude.Blackboard, :record_nutrient_entry, 1) and
+      GenServer.whereis(PrismaticClaude.Blackboard) != nil
+  end
+
+  defp enterprise_blackboard_available? do
+    Code.ensure_loaded?(PrismaticBlackboard) and
+      function_exported?(PrismaticBlackboard, :put, 2) and
+      enterprise_blackboard_running?()
+  end
+
+  defp enterprise_blackboard_running? do
+    # Check if default memory instance is running
+    Code.ensure_loaded?(PrismaticBlackboard.Storage.Supervisor) and
+      function_exported?(PrismaticBlackboard.Storage.Supervisor, :default_memory, 0) and
+      PrismaticBlackboard.Storage.Supervisor.default_memory() != nil
+  rescue
+    _ -> false
+  end
+
+  defp try_enterprise_storage(scope, key, value, _opts) do
+    # Store in enterprise blackboard as a memory frame
+    blackboard = PrismaticBlackboard.Storage.Supervisor.default_memory()
+
+    frame = %{
+      id: "#{scope}_#{sanitize_key(key)}",
+      type: to_string(scope),
+      content: value,
+      metadata: %{
+        scope: scope,
+        key: key,
+        stored_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        storage_tier: :enterprise
+      }
+    }
+
+    case PrismaticBlackboard.put(blackboard, frame) do
+      :ok ->
+        :telemetry.execute([:blackboard, :write], %{
+          bytes: estimate_byte_size(value)
+        }, %{
+          scope: scope,
+          key: key,
+          storage: :enterprise
+        })
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Enterprise storage failed: #{inspect(reason)}, falling back to disk")
+        disk_storage_fallback(scope, key, value, [])
+    end
+  rescue
+    error ->
+      Logger.warning("Enterprise storage error: #{inspect(error)}, falling back to disk")
+      disk_storage_fallback(scope, key, value, [])
+  end
+
+  defp try_enterprise_retrieval(scope, key, default) do
+    blackboard = PrismaticBlackboard.Storage.Supervisor.default_memory()
+    frame_id = "#{scope}_#{sanitize_key(key)}"
+
+    case PrismaticBlackboard.get(blackboard, frame_id) do
+      {:ok, %{content: content}} ->
+        :telemetry.execute([:blackboard, :read], %{}, %{
+          scope: scope,
+          key: key,
+          storage: :enterprise,
+          hit: true
+        })
+
+        content
+
+      {:error, :not_found} ->
+        # Try disk fallback
+        disk_retrieval_fallback(scope, key, default)
+
+      {:error, _reason} ->
+        default
+    end
+  rescue
+    error ->
+      Logger.warning("Enterprise retrieval error: #{inspect(error)}, using default")
+      default
   end
 
   defp try_organism_storage(scope, key, value, _opts) do
@@ -184,16 +290,23 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   end
 
   defp store_generic_in_organism(scope, key, value) do
-    # Generic storage - could use ETS or other organism memory
-    # For now, we'll use the disk fallback for unknown scopes
-    disk_storage_fallback(scope, key, value, [])
+    # Generic storage - try enterprise blackboard first, then disk
+    if enterprise_blackboard_available?() do
+      try_enterprise_storage(scope, key, value, [])
+    else
+      disk_storage_fallback(scope, key, value, [])
+    end
   end
 
   defp retrieve_replay_from_organism(key, default) do
     # Try to retrieve replay from organism memory
     # This is complex because replays might be stored as TaskContext
-    # For now, fall back to disk
-    disk_retrieval_fallback(:replay, key, default)
+    # Try enterprise blackboard, then disk
+    if enterprise_blackboard_available?() do
+      try_enterprise_retrieval(:replay, key, default)
+    else
+      disk_retrieval_fallback(:replay, key, default)
+    end
   end
 
   defp retrieve_metrics_from_organism(key, default) do
@@ -210,13 +323,21 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   end
 
   defp retrieve_config_from_organism(key, default) do
-    # Try to retrieve config from organism
-    disk_retrieval_fallback(:config, key, default)
+    # Try to retrieve config from organism, then enterprise, then disk
+    if enterprise_blackboard_available?() do
+      try_enterprise_retrieval(:config, key, default)
+    else
+      disk_retrieval_fallback(:config, key, default)
+    end
   end
 
-  defp retrieve_generic_from_organism(_scope, _key, default) do
-    # Generic retrieval - fall back to disk for now
-    default
+  defp retrieve_generic_from_organism(scope, key, default) do
+    # Generic retrieval - try enterprise blackboard, then disk
+    if enterprise_blackboard_available?() do
+      try_enterprise_retrieval(scope, key, default)
+    else
+      disk_retrieval_fallback(scope, key, default)
+    end
   end
 
   defp disk_storage_fallback(scope, key, value, _opts) do
