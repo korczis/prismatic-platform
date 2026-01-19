@@ -10,11 +10,11 @@ defmodule Sparkline.Billing.WelcomeCredits do
   Application config:
       config :sparkline, Sparkline.Billing.WelcomeCredits,
         enabled: true,
-        amount_cents: 200
+        amount_credits: 2
 
   Environment variables:
       WELCOME_CREDITS_ENABLED=true|false
-      WELCOME_CREDITS_AMOUNT=200
+      WELCOME_CREDITS_AMOUNT=2
 
   ## Product Rules
 
@@ -35,7 +35,7 @@ defmodule Sparkline.Billing.WelcomeCredits do
   require Logger
   alias Sparkline.Billing.CreditLedgerRepository
 
-  @default_amount_cents 200
+  @default_amount_credits 2
   @default_enabled true
 
   @doc """
@@ -50,7 +50,7 @@ defmodule Sparkline.Billing.WelcomeCredits do
   ## Example
 
       iex> WelcomeCredits.allocate_welcome_credits(workspace_id, user_id)
-      {:ok, #Decimal<200.00>}
+      {:ok, #Decimal<2.00>}
 
       iex> WelcomeCredits.allocate_welcome_credits(workspace_id, user_id)
       {:error, :already_allocated}
@@ -77,7 +77,7 @@ defmodule Sparkline.Billing.WelcomeCredits do
           Logger.info("Welcome credits allocated successfully",
             workspace_id: workspace_id,
             user_id: user_id,
-            amount_cents: amount,
+            amount_credits: amount,
             new_balance: balance,
             reference_id: reference_id
           )
@@ -122,7 +122,7 @@ defmodule Sparkline.Billing.WelcomeCredits do
       false
 
       iex> WelcomeCredits.allocate_welcome_credits(workspace_id, "user-123")
-      {:ok, #Decimal<200.00>}
+      {:ok, #Decimal<2.00>}
 
       iex> WelcomeCredits.already_allocated?("user-123")
       true
@@ -140,29 +140,29 @@ defmodule Sparkline.Billing.WelcomeCredits do
   end
 
   @doc """
-  Returns the configured welcome credits amount in cents.
+  Returns the configured welcome credits amount.
 
   Priority:
   1. WELCOME_CREDITS_AMOUNT environment variable
-  2. Application config amount_cents
-  3. Default: 200 cents (2.00 credits)
+  2. Application config amount_credits
+  3. Default: 2 credits
   """
   @spec welcome_amount() :: Decimal.t()
   def welcome_amount do
-    amount_cents =
+    amount_credits =
       case System.get_env("WELCOME_CREDITS_AMOUNT") do
         nil ->
           Application.get_env(:sparkline, __MODULE__, [])
-          |> Keyword.get(:amount_cents, @default_amount_cents)
+          |> Keyword.get(:amount_credits, @default_amount_credits)
 
         env_amount ->
           case Integer.parse(env_amount) do
             {amount, ""} when amount > 0 -> amount
-            _ -> @default_amount_cents
+            _ -> @default_amount_credits
           end
       end
 
-    Decimal.new(amount_cents)
+    Decimal.new(amount_credits)
   end
 
   @doc """
@@ -193,15 +193,15 @@ defmodule Sparkline.Billing.WelcomeCredits do
 
   # Private helpers
 
-  defp format_amount(decimal_cents) do
-    dollars = Decimal.div(decimal_cents, 100)
+  defp format_amount(decimal_credits) do
+    # Credits are already in the correct unit (not cents)
     # Format with exactly 2 decimal places
-    formatted_dollars =
-      dollars
+    formatted_credits =
+      decimal_credits
       |> Decimal.to_float()
       |> Float.round(2)
       |> :erlang.float_to_binary([{:decimals, 2}])
 
-    "$#{formatted_dollars}"
+    "$#{formatted_credits}"
   end
 end

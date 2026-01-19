@@ -17,15 +17,15 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
       {:ok, user: user, workspace: workspace}
     end
 
-    test "allocates 200 cents by default", %{workspace: workspace, user: user} do
+    test "allocates 2 credits by default", %{workspace: workspace, user: user} do
       assert {:ok, balance} = WelcomeCredits.allocate_welcome_credits(workspace.id, user.id)
-      assert Decimal.equal?(balance, Decimal.new(200))
+      assert Decimal.equal?(balance, Decimal.new(2))
 
       # Verify transaction was created
       transaction = Repo.get_by(CreditTransaction, reference_id: "welcome_bonus_#{user.id}")
       assert transaction
       assert transaction.transaction_type == "credit"
-      assert Decimal.equal?(transaction.amount, Decimal.new(200))
+      assert Decimal.equal?(transaction.amount, Decimal.new(2))
       assert transaction.description == "Welcome bonus - $2.00 free analysis credits"
       assert transaction.reference_type == "purchase"
       assert transaction.reference_id == "welcome_bonus_#{user.id}"
@@ -37,7 +37,7 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
     test "prevents duplicate allocations via idempotency", %{workspace: workspace, user: user} do
       # First allocation succeeds
       assert {:ok, balance1} = WelcomeCredits.allocate_welcome_credits(workspace.id, user.id)
-      assert Decimal.equal?(balance1, Decimal.new(200))
+      assert Decimal.equal?(balance1, Decimal.new(2))
 
       # Second allocation should detect duplicate and not create a new record
       # Note: Due to PostgreSQL transaction behavior, the error returned might be
@@ -79,17 +79,17 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
     test "respects configurable amount via application config" do
       # Set custom amount via application config
       old_config = Application.get_env(:sparkline, WelcomeCredits, [])
-      Application.put_env(:sparkline, WelcomeCredits, enabled: true, amount_cents: 500)
+      Application.put_env(:sparkline, WelcomeCredits, enabled: true, amount_credits: 5)
 
       try do
         user = user_fixture()
         workspace = workspace_fixture(user)
 
         assert {:ok, balance} = WelcomeCredits.allocate_welcome_credits(workspace.id, user.id)
-        assert Decimal.equal?(balance, Decimal.new(500))
+        assert Decimal.equal?(balance, Decimal.new(5))
 
         transaction = Repo.get_by(CreditTransaction, reference_id: "welcome_bonus_#{user.id}")
-        assert Decimal.equal?(transaction.amount, Decimal.new(500))
+        assert Decimal.equal?(transaction.amount, Decimal.new(5))
         assert transaction.description == "Welcome bonus - $5.00 free analysis credits"
       after
         Application.put_env(:sparkline, WelcomeCredits, old_config)
@@ -98,17 +98,17 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
 
     test "respects configurable amount via environment variable" do
       # Set environment variable
-      System.put_env("WELCOME_CREDITS_AMOUNT", "300")
+      System.put_env("WELCOME_CREDITS_AMOUNT", "3")
 
       try do
         user = user_fixture()
         workspace = workspace_fixture(user)
 
         assert {:ok, balance} = WelcomeCredits.allocate_welcome_credits(workspace.id, user.id)
-        assert Decimal.equal?(balance, Decimal.new(300))
+        assert Decimal.equal?(balance, Decimal.new(3))
 
         transaction = Repo.get_by(CreditTransaction, reference_id: "welcome_bonus_#{user.id}")
-        assert Decimal.equal?(transaction.amount, Decimal.new(300))
+        assert Decimal.equal?(transaction.amount, Decimal.new(3))
         assert transaction.description == "Welcome bonus - $3.00 free analysis credits"
       after
         System.delete_env("WELCOME_CREDITS_AMOUNT")
@@ -118,7 +118,7 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
     test "returns :disabled when feature is disabled via config" do
       # Disable via application config
       old_config = Application.get_env(:sparkline, WelcomeCredits, [])
-      Application.put_env(:sparkline, WelcomeCredits, enabled: false, amount_cents: 200)
+      Application.put_env(:sparkline, WelcomeCredits, enabled: false, amount_credits: 2)
 
       try do
         user = user_fixture()
@@ -178,15 +178,15 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
 
   describe "welcome_amount/0" do
     test "returns default amount when no config is set" do
-      assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(200))
+      assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(2))
     end
 
     test "returns configured amount from application config" do
       old_config = Application.get_env(:sparkline, WelcomeCredits, [])
-      Application.put_env(:sparkline, WelcomeCredits, amount_cents: 750)
+      Application.put_env(:sparkline, WelcomeCredits, amount_credits: 7)
 
       try do
-        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(750))
+        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(7))
       after
         Application.put_env(:sparkline, WelcomeCredits, old_config)
       end
@@ -194,11 +194,11 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
 
     test "returns amount from environment variable with priority over config" do
       old_config = Application.get_env(:sparkline, WelcomeCredits, [])
-      Application.put_env(:sparkline, WelcomeCredits, amount_cents: 500)
-      System.put_env("WELCOME_CREDITS_AMOUNT", "1000")
+      Application.put_env(:sparkline, WelcomeCredits, amount_credits: 5)
+      System.put_env("WELCOME_CREDITS_AMOUNT", "10")
 
       try do
-        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(1000))
+        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(10))
       after
         Application.put_env(:sparkline, WelcomeCredits, old_config)
         System.delete_env("WELCOME_CREDITS_AMOUNT")
@@ -209,7 +209,7 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
       System.put_env("WELCOME_CREDITS_AMOUNT", "invalid")
 
       try do
-        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(200))
+        assert Decimal.equal?(WelcomeCredits.welcome_amount(), Decimal.new(2))
       after
         System.delete_env("WELCOME_CREDITS_AMOUNT")
       end
