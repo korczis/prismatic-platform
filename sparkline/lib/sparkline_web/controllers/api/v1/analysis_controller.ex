@@ -80,7 +80,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       # This ensures identical response shape for async and sync endpoints
       conn
       |> put_status(:accepted)
-      |> render(:canonical, analysis: analysis)
+      |> render(:canonical, analysis: analysis, conn: conn)
     end
   end
 
@@ -126,7 +126,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
       conn
       |> put_status(status_code)
-      |> render(:canonical, analysis: analysis)
+      |> render(:canonical, analysis: analysis, conn: conn)
     else
       nil -> {:error, :not_found}
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
@@ -570,7 +570,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
       conn
       |> put_status(status_code)
-      |> render(:canonical, analysis: analysis)
+      |> render(:canonical, analysis: analysis, conn: conn)
     else
       nil -> {:error, :not_found}
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
@@ -944,14 +944,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
         conn
         |> put_status(:ok)
-        |> render(:canonical, analysis: updated_analysis)
+        |> render(:canonical, analysis: updated_analysis, conn: conn)
       else
         # For non-completed or analyses without result_data, use as-is
         status_code = if completed.status == "completed", do: :ok, else: :accepted
 
         conn
         |> put_status(status_code)
-        |> render(:canonical, analysis: completed)
+        |> render(:canonical, analysis: completed, conn: conn)
       end
     end
   end

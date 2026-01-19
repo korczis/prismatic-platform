@@ -9,7 +9,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   with 27 invariants via ContractEnforcer module.
   """
 
-  alias Sparkline.Analysis.{ContractEnforcer, Decision, InterpretationLayer, InterpretationLLM}
+  alias Sparkline.Analysis.{ContractEnforcer, Decision, InterpretationLayer, InterpretationLLM, DecisionLayerV2}
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
 
   require Logger
@@ -21,8 +21,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   - analysis_result: The raw analysis result from CORE engine
   - input: The Input struct with request context
   - interpret: Boolean flag to enable LLM interpretation (default: false)
+  - opts: Additional options including conn for feature detection
   """
-  def format_response(analysis_result, input, interpret \\ false) do
+  def format_response(analysis_result, input, interpret \\ false, opts \\ []) do
     # Extract key metrics
     confidence = extract_confidence(analysis_result)
     uncertainty = calculate_uncertainty(analysis_result)
@@ -43,6 +44,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         interpret
       )
 
+    # Build extensions with decision_layer if enabled
+    extensions = build_extensions(analysis_result, opts)
+
     # Build response structure with canonical contract enforcement
     response = %{
       meta: build_meta(input, analysis_result, warnings),
@@ -62,7 +66,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       counterfactuals_all: format_all_counterfactuals(analysis_result),
       explanations: build_explanations(analysis_result),
       debug_available: true,
-      extensions: %{}  # CANONICAL: Future extensibility placeholder
+      extensions: extensions
     }
 
     # FINAL ASSEMBLY: Add viral detection clarification AFTER platform_intelligence is built
@@ -769,6 +773,36 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       end
     else
       response
+    end
+  end
+
+  # Build extensions map with decision_layer if enabled
+  defp build_extensions(analysis_result, opts) do
+    conn = Keyword.get(opts, :conn)
+
+    # Check if DecisionLayerV2 should be enabled
+    decision_layer_enabled = cond do
+      # No conn provided - check environment
+      is_nil(conn) ->
+        # Check for staging environment or env variable
+        Application.get_env(:sparkline, :is_staging, false) ||
+        System.get_env("DECISION_LAYER_V2") == "1"
+
+      # Conn provided - use DecisionLayerV2.enabled? logic
+      true ->
+        DecisionLayerV2.enabled?(conn)
+    end
+
+    if decision_layer_enabled do
+      # Generate decision layer interpretation
+      decision_layer_data = DecisionLayerV2.interpret(analysis_result)
+
+      %{
+        decision_layer: decision_layer_data
+      }
+    else
+      # Return empty extensions when not enabled
+      %{}
     end
   end
 

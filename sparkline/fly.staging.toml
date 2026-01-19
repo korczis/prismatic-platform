@@ -54,6 +54,13 @@ kill_signal = 'SIGTERM'
   ENVIRONMENT = 'staging'
   STAGING_ENV = 'true'
 
+  # Staging Test Mode Configuration
+  # CRITICAL: These enable test authentication for Swagger UI
+  STAGING_TEST_AUTH = 'true'
+  STAGING_TEST_API_KEY = '***REMOVED***'
+  SWAGGER_TEST_MODE = 'true'
+  SWAGGER_TEST_API_KEY = 'sk_test_staging_swagger'
+
 [[mounts]]
   source = 'sparkline_staging_data'
   destination = '/app/tmp'

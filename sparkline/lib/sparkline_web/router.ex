@@ -104,6 +104,8 @@ defmodule SparklineWeb.Router do
   end
 
   pipeline :api_auth do
+    # In staging, check for test auth first before normal auth
+    plug SparklineWeb.Plugs.StagingTestAuth
     plug SparklineWeb.Plugs.ApiAuth
   end
 
@@ -222,6 +224,7 @@ defmodule SparklineWeb.Router do
         live "/usage", App.UsageLive, :index
         live "/subscription", App.SubscriptionLive, :index
         live "/settings", App.SettingsLive, :index
+        live "/business-dashboard", BusinessDashboardLive, :index
       end
     end
 
@@ -241,7 +244,7 @@ defmodule SparklineWeb.Router do
 
   # Swagger UI endpoint (protected with basic auth in production)
   scope "/api" do
-    pipe_through [:api, :api_spec, :swagger_ui_auth, SparklineWeb.Plugs.DynamicApiSpec]
+    pipe_through [:api, :api_spec, :swagger_ui_auth, SparklineWeb.Plugs.DynamicApiSpec, SparklineWeb.Plugs.SwaggerAuthInjector]
 
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/openapi",

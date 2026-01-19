@@ -164,7 +164,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp interpret_score_meaning(viral_potential, confidence) do
     # ENGAGEMENT CONFIDENCE FRAMEWORK - Never call baseline content "low"
-    {engagement_level, confidence_indicator} = cond do
+    {engagement_level, _confidence_indicator} = cond do
       viral_potential >= 0.65 ->
         {"strong engagement confidence", "high"}
       viral_potential >= 0.55 ->

@@ -40,12 +40,15 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   This is for Lovable integration - returns the exact canonical format.
   CRITICAL: Must return IDENTICAL structure for all states (processing/completed/failed).
   """
-  def canonical(%{analysis: analysis}) do
+  def canonical(%{analysis: analysis} = assigns) do
     # ALWAYS return canonical skeleton, regardless of status
     # The only differences are values within fields, NOT the structure
 
     # SINGLE CANONICAL AUTHORITY: All JWT responses pass through this enforcement
-    enforce_golden_compliance(analysis.result_data || %{}, analysis)
+    base_response = enforce_golden_compliance(analysis.result_data || %{}, analysis)
+
+    # Add decision_layer to extensions if enabled
+    add_decision_layer_extension(base_response, analysis, assigns)
   end
 
   defp data(%Analysis{} = analysis) do
@@ -1482,4 +1485,41 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   # These helper functions are no longer needed since ResponseFormatter
   # ensures the canonical structure is already persisted.
   # Keeping minimal helpers for backward compatibility with old data.
+
+  # Add decision_layer to extensions if enabled
+  defp add_decision_layer_extension(response, analysis, assigns) do
+    # Check if we have conn in assigns
+    conn = Map.get(assigns, :conn)
+
+    # Only add decision_layer for completed analyses with result_data
+    if analysis.status == "completed" && analysis.result_data do
+      # Check if DecisionLayerV2 is enabled
+      decision_layer_enabled = cond do
+        # No conn provided - check environment
+        is_nil(conn) ->
+          # Check for staging environment or env variable
+          Application.get_env(:sparkline, :is_staging, false) ||
+          System.get_env("DECISION_LAYER_V2") == "1"
+
+        # Conn provided - use DecisionLayerV2.enabled? logic
+        true ->
+          Sparkline.Analysis.DecisionLayerV2.enabled?(conn)
+      end
+
+      if decision_layer_enabled do
+        # Generate decision layer interpretation
+        decision_layer_data = Sparkline.Analysis.DecisionLayerV2.interpret(analysis.result_data)
+
+        # Add to extensions
+        existing_extensions = Map.get(response, "extensions", %{})
+        updated_extensions = Map.put(existing_extensions, "decision_layer", decision_layer_data)
+
+        Map.put(response, "extensions", updated_extensions)
+      else
+        response
+      end
+    else
+      response
+    end
+  end
 end

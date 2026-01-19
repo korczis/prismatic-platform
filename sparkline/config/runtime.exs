@@ -208,7 +208,11 @@ if config_env() == :prod do
     # Check if this is a staging environment (Fly internal postgres)
     is_staging =
       System.get_env("ENVIRONMENT") == "staging" ||
-        String.contains?(database_url, "sparkline-staging-db.flycast")
+        String.contains?(database_url, "sparkline-staging-db.flycast") ||
+        System.get_env("FLY_APP_NAME") == "sparkline-staging"
+
+    # Set staging flag in application config for DecisionLayerV2
+    config :sparkline, :is_staging, is_staging
 
     # Different SSL config for staging vs production
     ssl_config =

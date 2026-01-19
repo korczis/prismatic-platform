@@ -21,7 +21,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
 
   # Deprecation thresholds from RFC
   @format_bias_tolerance 5  # Max allowed point difference for adversarial cases
-  @variance_failure_threshold 0.4  # Max variance before metric becomes unreliable
+  # @variance_failure_threshold 0.4  # Max variance before metric becomes unreliable # Unused
   @uncertainty_suppression_threshold 0.15  # Below this signal strength, suppress scores
 
   # Canonical MVP modality registry - same as V1 for compatibility
@@ -511,8 +511,10 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     insights = insights ++ [overall_insight(viral_potential)]
 
     # Add calibration-specific insight for V2
-    if Map.get(virality_result, :version) == @scorer_version do
-      insights = insights ++ [calibration_insight(virality_result)]
+    insights = if Map.get(virality_result, :version) == @scorer_version do
+      insights ++ [calibration_insight(virality_result)]
+    else
+      insights
     end
 
     dominant_category = Map.get(virality_result, :dominant_category)

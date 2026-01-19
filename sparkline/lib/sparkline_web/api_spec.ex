@@ -88,7 +88,17 @@ defmodule SparklineWeb.ApiSpec do
             API Key authentication using Bearer scheme for programmatic access.
 
             To authenticate with API Key:
-            1. Generate an API key from your workspace settings or use the provisioning endpoint
+
+            **FOR STAGING (api.viral.expert)**:
+            1. First obtain a JWT token:
+               - POST /api/v1/auth/register to create account
+               - POST /api/v1/auth/login to get JWT token
+            2. Use JWT to provision API key:
+               - POST /api/v1/sparkline_api_key with JWT Bearer token
+            3. Use the API key in this field (without 'Bearer' prefix)
+
+            **FOR PRODUCTION**:
+            1. Generate an API key from your workspace settings
             2. Click the 'Authorize' button at the top of this page
             3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)
             4. Click 'Authorize'
