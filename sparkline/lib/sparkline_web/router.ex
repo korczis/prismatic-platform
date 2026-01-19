@@ -224,7 +224,7 @@ defmodule SparklineWeb.Router do
         live "/usage", App.UsageLive, :index
         live "/subscription", App.SubscriptionLive, :index
         live "/settings", App.SettingsLive, :index
-        live "/business-dashboard", BusinessDashboardLive, :index
+        live "/business-dashboard", App.BusinessDashboardLive, :index
       end
     end
 

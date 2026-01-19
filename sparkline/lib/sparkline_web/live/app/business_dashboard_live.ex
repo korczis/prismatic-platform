@@ -1,4 +1,4 @@
-defmodule SparklineWeb.BusinessDashboardLive do
+defmodule SparklineWeb.App.BusinessDashboardLive do
   @moduledoc """
   Phase 1 Business Dashboard LiveView.
 
