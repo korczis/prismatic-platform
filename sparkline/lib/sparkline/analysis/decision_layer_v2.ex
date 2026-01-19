@@ -116,7 +116,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       "interpretation" => %{
         "baseline_normalization" => score_meaning,
         "primary_limiting_factors" => limiting_factors,
-        "why_this_is_not_low" => build_positive_rationale(viral_potential, subscores),
+        "why_this_is_not_low" => build_positive_rationale(viral_potential, subscores, canonical_decision),
         "what_to_do_next" => improvements
       }
     }
@@ -397,7 +397,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       model_confidence < 0.4 || weak_indicators >= 2 || viral_potential < 0.35 ->
         "safe_but_weak_signal"
 
-      # SAFE TO POST: Everything else (includes ALL baseline 45-55% content)
+      # BASELINE CONTENT: Everything else (includes ALL baseline 45-55% content)
       true ->
         "safe_to_post"
     end
@@ -560,11 +560,11 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
       # Standard recommendations when canonical allows
       {"high_engagement_potential", _} ->
-        "Post with confidence - strong engagement indicators detected"
+        "Strong engagement indicators detected - content appears ready"
       {"safe_but_weak_signal", _} ->
         "Consider testing with smaller audience first"
       {"safe_to_post", _} ->
-        "Ready to post - baseline engagement expected"
+        "Baseline engagement expected - content meets standards"
 
       # Fallback for new decision types
       _ ->
@@ -572,8 +572,10 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     end
   end
 
-  defp build_positive_rationale(viral_potential, subscores) do
-    # TRUTH CONSTRAINT: Never contradict the subscores
+  defp build_positive_rationale(viral_potential, subscores, canonical_decision) do
+    # CANONICAL SUPREMACY: Message must align with canonical decision
+    # Never use "posting confidence" language when canonical blocks/revises
+
     strong_areas = []
 
     # Check shareability
@@ -592,16 +594,32 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       strong_areas
     end
 
-    # Always find something positive about baseline content
-    if Enum.empty?(strong_areas) do
+    # Build message respecting canonical decision
+    base_message = if Enum.empty?(strong_areas) do
       cond do
         viral_potential >= 0.45 ->
-          "Content shows baseline engagement characteristics (#{format_percentage(viral_potential)}), indicating measurable signal above random noise."
+          "Content shows baseline engagement characteristics (#{format_percentage(viral_potential)}), indicating measurable signal above random noise"
         true ->
-          "Content has minimal negative indicators and shows some measurable engagement patterns."
+          "Content has minimal negative indicators and shows some measurable engagement patterns"
       end
     else
-      Enum.join(strong_areas, ". ") <> ". These factors support posting confidence."
+      Enum.join(strong_areas, ". ")
+    end
+
+    # Append context based on canonical decision
+    case canonical_decision do
+      "do_not_post" ->
+        base_message <> ". However, content quality assessment prevents recommendation"
+
+      "revise_content" ->
+        base_message <> ". These signals could strengthen with content refinement"
+
+      "post" ->
+        base_message <> ". These factors indicate engagement readiness"
+
+      _ ->
+        # Unknown/nil canonical - neutral framing
+        base_message <> ". These are measurable engagement indicators"
     end
   end
 end

@@ -256,6 +256,13 @@ defmodule SparklineWeb.Router do
       }
   end
 
+  # Admin Business Dashboard (protected with basic auth like SwaggerUI)
+  scope "/admin", SparklineWeb do
+    pipe_through [:browser, :swagger_ui_auth]
+
+    live "/business-dashboard", App.BusinessDashboardLive, :index
+  end
+
   # =========================================================================
   # Sparkline API v1 - FROZEN as of v1.0.0
   # =========================================================================

@@ -11,7 +11,7 @@ defmodule Sparkline.Analysis.EngagementConfidence do
 
   - `"high_engagement_potential"` - Strong engagement indicators (65%+ viral potential)
   - `"safe_to_post"` - Baseline content meeting minimum standards
-  - `"safe_but_weak_signal"` - Content safe to post but with weak signals
+  - `"safe_but_weak_signal"` - Content with weak signals needing improvement
 
   ## Mapping to Canonical Decisions
 
@@ -79,7 +79,7 @@ defmodule Sparkline.Analysis.EngagementConfidence do
       model_confidence < 0.4 || weak_indicators >= 2 || viral_potential < 0.35 ->
         @safe_but_weak
 
-      # SAFE TO POST: Everything else (includes ALL baseline 45-55% content)
+      # BASELINE CONTENT: Everything else (includes ALL baseline 45-55% content)
       true ->
         @safe_to_post
     end
@@ -148,8 +148,8 @@ defmodule Sparkline.Analysis.EngagementConfidence do
   """
   @spec label(engagement_level()) :: String.t()
   def label(@high_engagement), do: "High engagement potential"
-  def label(@safe_to_post), do: "Safe to post"
-  def label(@safe_but_weak), do: "Safe but weak signal"
+  def label(@safe_to_post), do: "Baseline engagement"
+  def label(@safe_but_weak), do: "Weak signal detected"
   def label(_), do: "Unknown"
 
   @doc """
@@ -188,7 +188,7 @@ defmodule Sparkline.Analysis.EngagementConfidence do
         "Content shows strong engagement potential (#{viral_pct}% viral potential) with #{strong_indicators} strong indicators. Model confidence: #{conf_pct}%."
 
       @safe_to_post ->
-        "Content meets baseline posting standards (#{viral_pct}% viral potential). Model confidence: #{conf_pct}%."
+        "Content shows baseline engagement metrics (#{viral_pct}% viral potential). Model confidence: #{conf_pct}%."
 
       @safe_but_weak ->
         reason = cond do
@@ -197,7 +197,7 @@ defmodule Sparkline.Analysis.EngagementConfidence do
           viral_potential < 0.35 -> "limited viral potential (#{viral_pct}%)"
           true -> "overall weak signals"
         end
-        "Content is safe to post but shows #{reason}. Consider enhancement for better engagement."
+        "Content shows #{reason}. Consider enhancement for better engagement."
 
       _ ->
         "Unknown engagement confidence level."
