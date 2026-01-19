@@ -65,6 +65,16 @@ defmodule SparklineWeb.Router do
     plug SparklineWeb.Plugs.SwaggerBasicAuth
   end
 
+  # Admin pipeline for business dashboard - Basic Auth + minimal browser support for LiveView
+  pipeline :admin do
+    plug SparklineWeb.Plugs.SwaggerBasicAuth
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {SparklineWeb.Layouts, :root}
+    plug :put_secure_browser_headers
+  end
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -258,7 +268,7 @@ defmodule SparklineWeb.Router do
 
   # Admin Business Dashboard (protected with basic auth like SwaggerUI)
   scope "/admin", SparklineWeb do
-    pipe_through [:browser, :swagger_ui_auth]
+    pipe_through :admin
 
     live "/business-dashboard", App.BusinessDashboardLive, :index
   end
