@@ -25,6 +25,120 @@ defmodule SparklineWeb.Api.V1.DevController do
     alias Sparkline.Auth
     alias Sparkline.Auth.UserToken
     alias Sparkline.Repo
+
+    operation(:get_test_jwt,
+      summary: "Generate test JWT token for staging API testing",
+      description: """
+      Generates a JWT token for a test user in staging environment.
+
+      **STAGING ONLY** - This endpoint is only available when STAGING_ENV=true.
+
+      Creates a test user and workspace if they don't exist, then returns a valid JWT
+      token for testing the analyze_jwt endpoint.
+      """,
+      responses: %{
+        200 =>
+          {"JWT token generated successfully", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevJwtTokenResponse"}},
+        403 =>
+          {"Not available in this environment", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
+      },
+      tags: ["Development"]
+    )
+
+    @doc """
+    Generates a test JWT token for staging API testing.
+
+    STAGING ONLY - Creates/finds a test user and generates a valid JWT token
+    for testing the analyze_jwt endpoint.
+    """
+    def get_test_jwt(conn, _params) do
+      # Only available in staging environment
+      if staging_environment?() do
+        case create_or_find_test_user() do
+          {:ok, user} ->
+            case Sparkline.Auth.Guardian.encode_and_sign(user) do
+              {:ok, token, _claims} ->
+                conn
+                |> put_status(:ok)
+                |> JsonUtils.safe_json(%{
+                  jwt_token: token,
+                  user: %{
+                    id: user.id,
+                    email: user.email,
+                    workspace_id: user.workspace_id
+                  },
+                  message: "Test JWT token generated for staging",
+                  test_command: "curl -H 'Authorization: Bearer #{token}' https://api.viral.expert/api/v1/analyze_jwt"
+                })
+
+              {:error, reason} ->
+                conn
+                |> put_status(:internal_server_error)
+                |> JsonUtils.safe_json(%{
+                  error: %{
+                    code: "jwt_generation_failed",
+                    message: "Failed to generate JWT token: #{inspect(reason)}"
+                  }
+                })
+            end
+
+          {:error, reason} ->
+            conn
+            |> put_status(:internal_server_error)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "user_creation_failed",
+                message: "Failed to create test user: #{inspect(reason)}"
+              }
+            })
+        end
+      else
+        conn
+        |> put_status(:forbidden)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "not_available",
+            message: "JWT test endpoint only available in staging environment"
+          }
+        })
+      end
+    end
+
+    defp staging_environment? do
+      System.get_env("STAGING_ENV") == "true" ||
+        System.get_env("ENVIRONMENT") == "staging"
+    end
+
+    defp create_or_find_test_user do
+      email = "staging-test@futuretics.com"
+
+      case Auth.get_user_by_email(email) do
+        nil ->
+          # Create new test user
+          user_params = %{
+            email: email,
+            password: "staging_test_password_123",
+            password_confirmation: "staging_test_password_123",
+            confirmed_at: DateTime.utc_now(),
+            workspace_id: "staging-test-workspace"
+          }
+
+          case Auth.register_user(user_params) do
+            {:ok, user} ->
+              # Confirm the user immediately
+              Auth.confirm_user(user)
+              {:ok, user}
+
+            error -> error
+          end
+
+        user ->
+          {:ok, user}
+      end
+    end
+
     operation(:get_confirmation_token,
       summary: "Get confirmation token for development testing",
       description: """
@@ -194,6 +308,12 @@ defmodule SparklineWeb.Api.V1.DevController do
     end
   else
     # Production build - endpoints return 404
+    def get_test_jwt(conn, _params) do
+      conn
+      |> put_status(:not_found)
+      |> JsonUtils.safe_json(%{error: %{code: "not_found", message: "Endpoint not available"}})
+    end
+
     def get_confirmation_token(conn, _params) do
       conn
       |> put_status(:not_found)

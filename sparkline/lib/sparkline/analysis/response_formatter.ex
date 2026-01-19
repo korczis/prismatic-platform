@@ -44,10 +44,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         interpret
       )
 
-    # Build extensions with decision_layer if enabled
-    extensions = build_extensions(analysis_result, opts)
-
-    # Build response structure with canonical contract enforcement
+    # Build response structure FIRST (without extensions)
     response = %{
       meta: build_meta(input, analysis_result, warnings),
       analysis: %{
@@ -66,8 +63,15 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       counterfactuals_all: format_all_counterfactuals(analysis_result),
       explanations: build_explanations(analysis_result),
       debug_available: true,
-      extensions: extensions
+      extensions: %{}  # Placeholder, will be updated
     }
+
+    # Build extensions with decision_layer if enabled
+    # Pass the COMPLETE response (with canonical decision) to build_extensions
+    extensions = build_extensions(response, analysis_result, opts)
+
+    # Update response with extensions
+    response = Map.put(response, :extensions, extensions)
 
     # FINAL ASSEMBLY: Add viral detection clarification AFTER platform_intelligence is built
     response = append_viral_detection_clarification(response)
@@ -779,7 +783,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   end
 
   # Build extensions map with decision_layer if enabled
-  defp build_extensions(analysis_result, opts) do
+  defp build_extensions(formatted_response, _original_analysis_result, opts) do
     conn = Keyword.get(opts, :conn)
     enable_decision_layer = Keyword.get(opts, :enable_decision_layer, false)
 
@@ -802,7 +806,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     if decision_layer_enabled do
       # Generate decision layer interpretation
-      decision_layer_data = DecisionLayerV2.interpret(analysis_result)
+      # Pass FORMATTED response (with canonical decision) to DecisionLayerV2
+      decision_layer_data = DecisionLayerV2.interpret(formatted_response)
 
       %{
         decision_layer: decision_layer_data

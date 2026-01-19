@@ -418,18 +418,9 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
         case Repo.insert(user_token) do
           {:ok, _} ->
-            # Build confirmation URL
-            base_url =
-              case System.get_env("ENVIRONMENT") do
-                "staging" ->
-                  "sparkline-staging.fly.dev"
-
-                _ ->
-                  Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] ||
-                    "sparkline.fly.dev"
-              end
-
-            confirmation_url = "https://#{base_url}/api/v1/auth/confirm?token=#{encoded_token}"
+            # Build confirmation URL with proper branding
+            base_url = get_public_api_url()
+            confirmation_url = "#{base_url}/api/v1/auth/confirm?token=#{encoded_token}"
 
             # Send via staging wrapper
             email_module.deliver_confirmation_instructions(user, confirmation_url)
@@ -505,6 +496,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
     request_id = get_req_header(conn, "x-request-id") |> List.first()
 
     case WelcomeCredits.allocate_welcome_credits(workspace.id, user.id) do
+      {:ok, :disabled} ->
+        Logger.info("Welcome credits allocation skipped - feature disabled",
+          request_id: request_id,
+          user_id: user.id,
+          workspace_id: workspace.id,
+          email: user.email
+        )
+
+        :ok
+
       {:ok, balance} ->
         Logger.info("Welcome credits allocated successfully during registration",
           request_id: request_id,
@@ -512,16 +513,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
           workspace_id: workspace.id,
           email: user.email,
           new_balance: balance
-        )
-
-        :ok
-
-      {:ok, :disabled} ->
-        Logger.info("Welcome credits allocation skipped - feature disabled",
-          request_id: request_id,
-          user_id: user.id,
-          workspace_id: workspace.id,
-          email: user.email
         )
 
         :ok
@@ -570,24 +561,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
     })
   end
 
+
   defp send_confirmation_email_safe(user, _conn) do
     # Send confirmation email with graceful error handling
-    # Using environment-appropriate URL (check both MIX_ENV and ENVIRONMENT)
-    base_url =
-      cond do
-        System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" ->
-          "sparkline-staging.fly.dev"
-
-        System.get_env("MIX_ENV") in ["prod", "production"] ||
-            System.get_env("ENVIRONMENT") == "production" ->
-          Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] ||
-            "sparkline.fly.dev"
-
-        true ->
-          "localhost:4002"
-      end
-
-    confirmation_url = fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
+    # Using proper branded URL for all emails
+    base_url = get_public_api_url()
+    confirmation_url = fn token -> "#{base_url}/api/v1/auth/confirm?token=#{token}" end
     email_module = email_delivery_module()
 
     try do
@@ -645,6 +624,31 @@ defmodule SparklineWeb.Api.V1.AuthController do
       # Fallback to default Lovable URL
       # This ensures backward compatibility if FRONTEND_URL is not set
       "https://sparkline-five.lovable.app"
+    end
+  end
+
+  @doc false
+  @spec get_public_api_url() :: String.t()
+  defp get_public_api_url do
+    # Use proper branded domain for all user-facing URLs
+    # This ensures emails show api.viral.expert instead of internal infrastructure domains
+    cond do
+      # First check for explicit PUBLIC_API_URL environment variable
+      public_url = System.get_env("PUBLIC_API_URL") ->
+        public_url
+
+      # Staging environment uses api.viral.expert
+      System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" ->
+        "https://api.viral.expert"
+
+      # Production environment also uses api.viral.expert for consistent branding
+      System.get_env("MIX_ENV") in ["prod", "production"] ||
+          System.get_env("ENVIRONMENT") == "production" ->
+        "https://api.viral.expert"
+
+      # Local development
+      true ->
+        "http://localhost:4002"
     end
   end
 

@@ -106,6 +106,55 @@ defmodule SparklineWeb.Schemas.DevApi do
     })
   end
 
+  defmodule JwtTokenResponse do
+    @moduledoc """
+    Response containing a JWT token for staging API testing.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "DevJwtTokenResponse",
+      description: "Development JWT token response for staging testing",
+      type: :object,
+      required: [:jwt_token, :user, :message],
+      properties: %{
+        jwt_token: %Schema{
+          type: :string,
+          description: "JWT Bearer token for authorization",
+          example: "***REMOVED***"
+        },
+        user: %Schema{
+          type: :object,
+          description: "Test user information",
+          properties: %{
+            id: %Schema{type: :integer, example: 123},
+            email: %Schema{type: :string, example: "staging-test@futuretics.com"},
+            workspace_id: %Schema{type: :string, example: "staging-test-workspace"}
+          }
+        },
+        message: %Schema{
+          type: :string,
+          description: "Informational message",
+          example: "Test JWT token generated for staging"
+        },
+        test_command: %Schema{
+          type: :string,
+          description: "Example curl command for testing",
+          example: "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
+        }
+      },
+      example: %{
+        jwt_token: "***REMOVED***.eyJhdWQiOiJzcGFya2xpbmUiLCJleHAiOjE3MzgwNzY5NDUsImlhdCI6MTczNzk5MDU0NSwiaXNzIjoic3BhcmtsaW5lIiwianRpIjoiODc0ZjRjNTEtNTgwYy00NzI3LWJhNjktMDVkZmRmZmNlMGE5IiwibmJmIjoxNzM3OTkwNTQ0LCJzdWIiOiIxMjMifQ...",
+        user: %{
+          id: 123,
+          email: "staging-test@futuretics.com",
+          workspace_id: "staging-test-workspace"
+        },
+        message: "Test JWT token generated for staging",
+        test_command: "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
+      }
+    })
+  end
+
   defmodule ErrorResponse do
     @moduledoc """
     Error response for development endpoints.
@@ -120,7 +169,7 @@ defmodule SparklineWeb.Schemas.DevApi do
         error: %Schema{
           type: :string,
           description: "Error code",
-          enum: ["not_found", "already_confirmed", "token_generation_failed"],
+          enum: ["not_found", "already_confirmed", "token_generation_failed", "not_available"],
           example: "not_found"
         },
         message: %Schema{

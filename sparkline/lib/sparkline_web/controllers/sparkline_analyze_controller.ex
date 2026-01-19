@@ -1394,7 +1394,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       end
 
     # Build the final response
-    %{
+    base_response = %{
       meta: %{
         # Updated for enhanced contract with vision support
         engine_version: "1.3.0",
@@ -1430,9 +1430,50 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       # Remove raw output for production - available via debug endpoint
       debug_available: true
     }
+
+    # Add extensions field (initially empty)
+    response_with_extensions = Map.put(base_response, :extensions, %{})
+
+    # Inject decision_layer if enabled (in staging by default)
+    inject_decision_layer(response_with_extensions, input)
   end
 
   # Removed unused build_summary function as we now use the new format_response
+
+  # Inject decision_layer into extensions field if enabled
+  defp inject_decision_layer(response, input) do
+    # Check if DecisionLayerV2 should be enabled
+    # For staging: default ON unless explicitly disabled
+    decision_layer_enabled =
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
+      System.get_env("STAGING_ENV") == "true" ||
+      System.get_env("DECISION_LAYER_V2") == "1" ||
+      Application.get_env(:sparkline, :is_staging, false)
+
+    if decision_layer_enabled do
+      Logger.info("DECISION_LAYER_INJECTION: Injecting decision_layer",
+        request_id: input.request_id,
+        app_name: System.get_env("FLY_APP_NAME"),
+        staging_env: System.get_env("STAGING_ENV")
+      )
+
+      # Generate decision layer data
+      decision_layer_data = Sparkline.Analysis.DecisionLayerV2.interpret(response)
+
+      # Add to extensions
+      existing_extensions = Map.get(response, :extensions, %{})
+      updated_extensions = Map.put(existing_extensions, :decision_layer, decision_layer_data)
+
+      Map.put(response, :extensions, updated_extensions)
+    else
+      Logger.debug("DECISION_LAYER_INJECTION: Skipped (not enabled)",
+        request_id: input.request_id,
+        app_name: System.get_env("FLY_APP_NAME"),
+        staging_env: System.get_env("STAGING_ENV")
+      )
+      response
+    end
+  end
 
   # New helper functions for product-grade response
 

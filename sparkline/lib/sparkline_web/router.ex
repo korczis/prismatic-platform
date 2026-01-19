@@ -291,6 +291,9 @@ defmodule SparklineWeb.Router do
       post "/request_confirmation", AuthController, :request_confirmation
       get "/confirm", AuthController, :confirm_email
     end
+
+    # Staging-only endpoints (protected by environment check)
+    get "/staging/mint_token", StagingMintController, :mint_token
   end
 
   # Authenticated endpoints with JWT (no workspace needed)
@@ -426,6 +429,9 @@ defmodule SparklineWeb.Router do
       # Token retrieval endpoints for testing auth flows
       get "/confirmation_token", DevController, :get_confirmation_token
       get "/reset_token", DevController, :get_reset_token
+
+      # JWT token generation for staging testing (STAGING_ENV only)
+      get "/jwt_token", DevController, :get_test_jwt
     end
 
     # Development billing sandbox endpoints for Swagger UI testing

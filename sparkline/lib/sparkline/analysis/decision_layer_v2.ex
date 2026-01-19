@@ -87,6 +87,10 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
   """
   @spec interpret(map()) :: map()
   def interpret(analysis_result) when is_map(analysis_result) do
+    # CANONICAL SUPREMACY: Extract canonical decision FIRST
+    canonical_decision = get_in(analysis_result, ["analysis", "decision"]) ||
+                        get_in(analysis_result, [:analysis, :decision])
+
     # Extract core metrics
     viral_potential = extract_viral_potential(analysis_result)
     subscores = extract_subscores(analysis_result)
@@ -101,8 +105,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     _next_action = recommend_next_action(viral_potential, subscores, platform_intel)
     _confidence_limits = describe_confidence_and_limits(confidence, analysis_result)
 
-    # ENGAGEMENT CONFIDENCE DECISION LOGIC
-    engagement_decision_data = determine_engagement_confidence(viral_potential, confidence, subscores, platform_intel)
+    # ENGAGEMENT CONFIDENCE DECISION LOGIC - NOW WITH CANONICAL SUPREMACY
+    engagement_decision_data = determine_engagement_confidence(viral_potential, confidence, subscores, platform_intel, canonical_decision)
 
     # Return structured interpretation in required format
     %{
@@ -121,17 +125,22 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
   # Extraction helpers - safely navigate the response structure
 
   defp extract_viral_potential(analysis) do
-    # Try multiple paths where viral_potential might be
+    # Try multiple paths where viral_potential might be (both string and atom keys)
     get_in(analysis, ["analysis_traits", "virality_scores", "viral_potential"]) ||
+    get_in(analysis, [:analysis_traits, :virality_scores, :viral_potential]) ||
     get_in(analysis, ["viral_potential"]) ||
+    get_in(analysis, [:viral_potential]) ||
     get_in(analysis, ["analysis", "score"]) ||
+    get_in(analysis, [:analysis, :score]) ||
     0.5  # Safe default
   end
 
   defp extract_subscores(analysis) do
     subscores =
       get_in(analysis, ["analysis_traits", "virality_scores", "subscores"]) ||
+      get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
       get_in(analysis, ["subscores"]) ||
+      get_in(analysis, [:subscores]) ||
       %{}
 
     # Ensure all expected subscores exist
@@ -147,18 +156,25 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
   end
 
   defp extract_platform_intelligence(analysis) do
-    get_in(analysis, ["platform_intelligence"]) || %{}
+    get_in(analysis, ["platform_intelligence"]) ||
+    get_in(analysis, [:platform_intelligence]) ||
+    %{}
   end
 
   defp extract_confidence(analysis) do
     get_in(analysis, ["analysis", "confidence"]) ||
+    get_in(analysis, [:analysis, :confidence]) ||
     get_in(analysis, ["confidence_score"]) ||
+    get_in(analysis, [:confidence_score]) ||
     get_in(analysis, ["meta", "confidence"]) ||
+    get_in(analysis, [:meta, :confidence]) ||
     0.5
   end
 
   defp extract_traits(analysis) do
-    get_in(analysis, ["analysis_traits"]) || %{}
+    get_in(analysis, ["analysis_traits"]) ||
+    get_in(analysis, [:analysis_traits]) ||
+    %{}
   end
 
   # Interpretation logic - deterministic transformations
@@ -362,15 +378,17 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   # ENGAGEMENT CONFIDENCE DECISION FUNCTIONS
 
-  defp determine_engagement_confidence(viral_potential, model_confidence, subscores, platform_intel) do
-    # ABSOLUTE RULE: Never reject baseline content
-    # ENGAGEMENT CONFIDENCE FRAMEWORK: 3 states only
+  defp determine_engagement_confidence(viral_potential, model_confidence, subscores, platform_intel, canonical_decision) do
+    # CANONICAL SUPREMACY INVARIANT: Decision layer MUST respect canonical decision
+    # If canonical says "do_not_post", decision_layer CANNOT say "safe_to_post"
+    # If canonical says "revise_content", decision_layer SHOULD reflect caution
 
     # Analyze overall engagement signals
     strong_indicators = count_strong_indicators(viral_potential, subscores, platform_intel)
     weak_indicators = count_weak_indicators(subscores)
 
-    decision = cond do
+    # First determine raw engagement decision
+    raw_decision = cond do
       # HIGH ENGAGEMENT POTENTIAL: 65%+ with good subscores
       viral_potential >= 0.65 && strong_indicators >= 2 ->
         "high_engagement_potential"
@@ -384,15 +402,44 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
         "safe_to_post"
     end
 
-    # Build decision explanation
-    explanation = build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators)
+    # CANONICAL SUPREMACY GATE: Override decision if canonical is restrictive
+    decision = case canonical_decision do
+      "do_not_post" ->
+        # NEVER say "safe" when canonical says "do not post"
+        case raw_decision do
+          "high_engagement_potential" -> "engagement_blocked_by_quality"
+          "safe_to_post" -> "not_recommended"
+          "safe_but_weak_signal" -> "not_recommended"
+        end
+
+      "revise_content" ->
+        # Be cautious when canonical says revise
+        case raw_decision do
+          "high_engagement_potential" -> "high_potential_needs_revision"
+          "safe_to_post" -> "revision_recommended"
+          _ -> raw_decision
+        end
+
+      _ ->
+        # "post" or nil - use raw decision
+        raw_decision
+    end
+
+    # Build decision explanation with canonical context
+    explanation = build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators, canonical_decision)
+
+    # Build posting recommendation that respects canonical
+    posting_recommendation = build_posting_recommendation(decision, canonical_decision)
 
     %{
       "decision" => decision,
       "confidence_level" => map_confidence_level(viral_potential, model_confidence),
       "engagement_type" => predict_engagement_type(viral_potential, subscores),
       "explanation" => explanation,
-      "posting_recommendation" => build_posting_recommendation(decision)
+      "posting_recommendation" => posting_recommendation,
+      "canonical_decision" => canonical_decision || "unknown",
+      "authority" => "interpretation_only",
+      "invariants" => ["canonical_supremacy_enforced"]
     }
   end
 
@@ -457,34 +504,71 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     end
   end
 
-  defp build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators) do
+  defp build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators, canonical_decision) do
     case decision do
       "high_engagement_potential" ->
         "Strong engagement signals detected (#{strong_indicators} positive indicators, #{format_percentage(viral_potential)} engagement confidence). Content shows clear engagement potential."
 
+      "engagement_blocked_by_quality" ->
+        "Content has engagement potential (#{format_percentage(viral_potential)}) but quality assessment prevents recommendation. Address content quality issues first."
+
+      "not_recommended" ->
+        "Content not recommended for posting based on quality assessment. Engagement metrics: #{format_percentage(viral_potential)} viral potential."
+
+      "high_potential_needs_revision" ->
+        "High engagement potential detected (#{format_percentage(viral_potential)}) but content needs revision before posting."
+
+      "revision_recommended" ->
+        "Content shows baseline engagement (#{format_percentage(viral_potential)}) but revision is recommended before posting."
+
       "safe_but_weak_signal" ->
         cond do
           model_confidence < 0.4 ->
-            "Safe to post but model confidence is limited (#{format_percentage(model_confidence)}). Engagement uncertain but no negative indicators."
+            if canonical_decision == "do_not_post" do
+              "Model confidence is limited (#{format_percentage(model_confidence)}). Content not recommended based on quality assessment."
+            else
+              "Model confidence is limited (#{format_percentage(model_confidence)}). Engagement uncertain but no blocking factors."
+            end
           weak_indicators >= 2 ->
-            "Safe to post but #{weak_indicators} weak engagement signals detected. Consider improvements but posting is not blocked."
+            "#{weak_indicators} weak engagement signals detected. Consider improvements before posting."
           true ->
-            "Safe to post with weak engagement indicators (#{format_percentage(viral_potential)}). No negative factors but limited positive signals."
+            "Weak engagement indicators (#{format_percentage(viral_potential)}). Limited positive signals detected."
         end
 
       "safe_to_post" ->
-        "Content is safe to post with #{format_percentage(viral_potential)} engagement confidence. Shows baseline engagement potential without negative indicators."
+        "Content shows #{format_percentage(viral_potential)} engagement confidence. Baseline engagement potential detected."
+
+      _ ->
+        "Engagement assessment: #{format_percentage(viral_potential)} viral potential."
     end
   end
 
-  defp build_posting_recommendation(decision) do
-    case decision do
-      "high_engagement_potential" ->
+  defp build_posting_recommendation(decision, canonical_decision) do
+    # CANONICAL SUPREMACY: Never say "Safe to post" when canonical says otherwise
+    case {decision, canonical_decision} do
+      # When canonical blocks posting
+      {_, "do_not_post"} ->
+        "Not recommended for posting - content does not meet quality standards"
+
+      # When canonical suggests revision
+      {"high_potential_needs_revision", "revise_content"} ->
+        "Revise content to unlock high engagement potential"
+      {"revision_recommended", "revise_content"} ->
+        "Content revision recommended before posting"
+      {_, "revise_content"} ->
+        "Consider revising content before posting"
+
+      # Standard recommendations when canonical allows
+      {"high_engagement_potential", _} ->
         "Post with confidence - strong engagement indicators detected"
-      "safe_but_weak_signal" ->
-        "Safe to post - consider testing with smaller audience first"
-      "safe_to_post" ->
-        "Safe to post - baseline engagement expected"
+      {"safe_but_weak_signal", _} ->
+        "Consider testing with smaller audience first"
+      {"safe_to_post", _} ->
+        "Ready to post - baseline engagement expected"
+
+      # Fallback for new decision types
+      _ ->
+        "Review content before posting"
     end
   end
 
