@@ -1507,8 +1507,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       end
 
       if decision_layer_enabled do
-        # Generate decision layer interpretation
-        decision_layer_data = Sparkline.Analysis.DecisionLayerV2.interpret(analysis.result_data)
+        # FIX: Pass the formatted response, not raw result_data
+        # DecisionLayerV2.interpret expects the formatted response structure
+        # with analysis_traits, virality_scores, etc. already extracted
+        decision_layer_data = Sparkline.Analysis.DecisionLayerV2.interpret(response)
 
         # Add to extensions
         existing_extensions = Map.get(response, "extensions", %{})

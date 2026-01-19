@@ -316,7 +316,18 @@ defmodule Sparkline.Analysis.Analyzer do
           # Format response with canonical structure (including explanations, debug_available, etc)
           # Extract interpret flag from analysis metadata (for parity with sync endpoint)
           interpret = Map.get(analysis.metadata, "interpret", false)
-          formatted_result = ResponseFormatter.format_response(result, input, interpret)
+
+          # FIX: Pass opts to enable DecisionLayerV2 for async processing
+          # Since we don't have conn in async context, pass staging flag directly
+          opts = []
+          opts = if Application.get_env(:sparkline, :is_staging, false) do
+            # For staging, always enable DecisionLayerV2 in async processing
+            Keyword.put(opts, :enable_decision_layer, true)
+          else
+            opts
+          end
+
+          formatted_result = ResponseFormatter.format_response(result, input, interpret, opts)
 
           {:ok, formatted_result}
         catch

@@ -102,12 +102,13 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     _confidence_limits = describe_confidence_and_limits(confidence, analysis_result)
 
     # ENGAGEMENT CONFIDENCE DECISION LOGIC
-    engagement_decision = determine_engagement_confidence(viral_potential, confidence, subscores, platform_intel)
+    engagement_decision_data = determine_engagement_confidence(viral_potential, confidence, subscores, platform_intel)
 
     # Return structured interpretation in required format
     %{
       "version" => @version,
-      "engagement_decision" => engagement_decision,
+      "engagement_decision" => engagement_decision_data["decision"],
+      "engagement_confidence" => engagement_decision_data,
       "interpretation" => %{
         "baseline_normalization" => score_meaning,
         "primary_limiting_factors" => limiting_factors,

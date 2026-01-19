@@ -53,7 +53,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     # Additional Canonical Invariants (7 invariants)
     {:counterfactuals_array_min, :soft, "counterfactuals should ideally have at least 3 items"},
     {:counterfactuals_all_array, :soft, "counterfactuals_all must be array if present"},
-    {:extensions_map, :soft, "extensions must be empty map"},
+    {:extensions_map, :soft, "extensions must be map (may contain decision_layer)"},
     {:debug_available_true, :hard, "debug_available must be true"},
     {:platform_intelligence_structure, :soft, "platform_intelligence must have canonical structure"},
     {:analysis_traits_structure, :soft, "analysis_traits must have canonical structure"},
@@ -254,7 +254,8 @@ defmodule Sparkline.Analysis.ContractEnforcer do
   defp passes_invariant?(:counterfactuals_all_array, _), do: false
 
   defp passes_invariant?(:extensions_map, %{"extensions" => ext}) do
-    is_map(ext) and map_size(ext) == 0
+    # Extensions must be a map, but may contain decision_layer
+    is_map(ext) and (map_size(ext) == 0 or Map.has_key?(ext, "decision_layer"))
   end
   defp passes_invariant?(:extensions_map, %{}), do: true # Can be missing for SOFT
   defp passes_invariant?(:extensions_map, _), do: false

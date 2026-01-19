@@ -146,6 +146,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
             "meta" -> :meta
             "analysis" -> :analysis
             "confidence" -> :confidence
+            "extensions" -> :extensions
+            "decision_layer" -> :decision_layer
             # Keep everything else as string to avoid atom table exhaustion
             _ -> k
           end
@@ -779,9 +781,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   # Build extensions map with decision_layer if enabled
   defp build_extensions(analysis_result, opts) do
     conn = Keyword.get(opts, :conn)
+    enable_decision_layer = Keyword.get(opts, :enable_decision_layer, false)
 
     # Check if DecisionLayerV2 should be enabled
     decision_layer_enabled = cond do
+      # Explicit enable flag (for async processing)
+      enable_decision_layer ->
+        true
+
       # No conn provided - check environment
       is_nil(conn) ->
         # Check for staging environment or env variable
