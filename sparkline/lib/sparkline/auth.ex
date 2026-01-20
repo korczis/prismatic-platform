@@ -47,8 +47,11 @@ defmodule Sparkline.Auth do
     key_prefix = String.slice(raw_key, 0, 8)
     key_hash = hash_api_key(raw_key)
 
+    # Ensure all keys are strings for Ecto changeset compatibility
     attrs =
       attrs
+      |> Enum.map(fn {k, v} -> {to_string(k), v} end)
+      |> Map.new()
       |> Map.put("workspace_id", workspace_id)
       |> Map.put("key_hash", key_hash)
       |> Map.put("key_prefix", key_prefix)

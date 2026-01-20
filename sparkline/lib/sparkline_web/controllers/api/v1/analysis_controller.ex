@@ -8,6 +8,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis
+  alias Sparkline.Analysis.{Input, ValidityGateIntegration}
 
   require Logger
 
@@ -416,7 +417,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         |> assign(:current_workspace, workspace)
         |> assign(:current_api_key, api_key)
 
-      if wait do
+      # ValidityGate: Check content validity BEFORE credit consumption
+      case validate_content_before_analysis(params) do
+        :ok ->
+          # Content is valid, proceed with analysis
+          if wait do
         # Synchronous mode - wait for completion and return canonical
         create_and_wait(conn, params, timeout_ms)
       else
@@ -457,6 +462,56 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           |> put_status(:accepted)
           |> render(:canonical, analysis: analysis)
         end
+          end
+
+        {:error, :needs_context, result} ->
+          # Content needs more context - return 200 with guidance, no credits consumed
+          Logger.info("ValidityGate: Content needs more context",
+            confidence: result.confidence,
+            reason: result.reason
+          )
+
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(%{
+            status: "needs_clarification",
+            message: result.reason || "Content needs more detail for comprehensive analysis",
+            suggestion: "Please provide more context, details, or a longer description",
+            confidence: result.confidence
+          })
+
+        {:error, :invalid_nonsense, error_details} ->
+          # Invalid/nonsense content - return 422, no credits consumed
+          Logger.info("ValidityGate: Invalid content rejected",
+            failure_code: error_details.failure_code,
+            confidence: error_details.confidence,
+            reason: error_details.reason
+          )
+
+          conn
+          |> put_status(:unprocessable_entity)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "invalid_input",
+              message: error_details.reason || "Input appears to be nonsensical or gibberish",
+              suggestion: "Please provide meaningful content for analysis",
+              failure_code: error_details.failure_code
+            }
+          })
+
+        {:error, :invalid_input, reason} ->
+          # Structural validation failed - return 400
+          Logger.info("ValidityGate: Input validation failed", reason: reason)
+
+          conn
+          |> put_status(:bad_request)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "invalid_input",
+              message: "Input validation failed",
+              details: inspect(reason)
+            }
+          })
       end
     else
       {:error, :bad_request, message} ->
@@ -1005,6 +1060,35 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         end
       _ ->
         nil
+    end
+  end
+
+  # ValidityGate integration - validates content before credit consumption
+  defp validate_content_before_analysis(params) do
+    # Create Input struct from params for validation
+    input = Input.from_params(params)
+
+    # Perform structural validation first
+    with {:ok, validated_input} <- Input.validate(input),
+         # Then check content validity using three-tier gate
+         validity_result <- ValidityGateIntegration.check_content_validity(validated_input) do
+      case validity_result do
+        :ok ->
+          # Content ready for full analysis
+          :ok
+
+        {:needs_context, result} ->
+          # Content needs more context - return structured error
+          {:error, :needs_context, result}
+
+        {:error, {:invalid_content, error_details}} ->
+          # Invalid/nonsense content - return structured error
+          {:error, :invalid_nonsense, error_details}
+      end
+    else
+      {:error, reason} ->
+        # Input validation failed (structural issues)
+        {:error, :invalid_input, reason}
     end
   end
 

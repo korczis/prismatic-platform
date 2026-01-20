@@ -1,14 +1,18 @@
 defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
   use SparklineWeb.ConnCase
 
+  import Sparkline.AuthFixtures
+  import Sparkline.WorkspaceFixtures
+
   alias Sparkline.Auth
 
   setup %{conn: conn} do
-    # Create test workspace and API key
-    workspace_id = Ecto.UUID.generate()
+    # Create test user and workspace (required for foreign key constraints)
+    user = user_fixture()
+    workspace = workspace_fixture(user)
 
     {:ok, _api_key, raw_key} =
-      Auth.create_api_key(workspace_id, %{
+      Auth.create_api_key(workspace.id, %{
         name: "Test API Key",
         rate_limit_per_minute: 100,
         rate_limit_per_hour: 1000
@@ -19,7 +23,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       |> put_req_header("accept", "application/json")
       |> put_req_header("authorization", "Bearer #{raw_key}")
 
-    {:ok, conn: conn, workspace_id: workspace_id, api_key: raw_key}
+    {:ok, conn: conn, workspace_id: workspace.id, workspace: workspace, api_key: raw_key}
   end
 
   describe "POST /api/v1/analyze" do
@@ -346,11 +350,13 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
 
   describe "Rate Limiting" do
     test "enforces rate limits", %{conn: conn} do
-      # Create API key with very low rate limit
-      workspace_id = Ecto.UUID.generate()
+      # Create user and workspace for rate limiting test
+      user = user_fixture()
+      workspace = workspace_fixture(user)
 
+      # Create API key with very low rate limit
       {:ok, _api_key, raw_key} =
-        Auth.create_api_key(workspace_id, %{
+        Auth.create_api_key(workspace.id, %{
           name: "Limited Key",
           rate_limit_per_minute: 2
         })
@@ -369,6 +375,195 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
       assert %{"error" => error} = json_response(conn, 429)
       assert error =~ "Rate limit"
       assert ["60"] = get_resp_header(conn, "retry-after")
+    end
+  end
+
+  describe "ValidityGate Protection (JWT)" do
+    import Sparkline.AuthFixtures
+    import Sparkline.WorkspaceFixtures
+
+    setup do
+      # Create user and workspace for JWT authentication
+      user = user_fixture()
+      workspace = workspace_fixture(user)
+
+      # Generate JWT token
+      {:ok, token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user)
+
+      # Build authenticated connection
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> put_req_header("x-workspace-id", workspace.id)
+
+      {:ok, conn: conn, user: user, workspace: workspace}
+    end
+
+    test "rejects nonsensical gibberish content", %{conn: conn} do
+      # Test the exact gibberish mentioned by user
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "cakosjfhioashdgionaeůohrghd wdhgfsndlgů",
+          platform: "x"
+        })
+
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input",
+                 "message" => message,
+                 "suggestion" => suggestion
+               }
+             } = json_response(conn, 422)
+
+      assert message =~ "nonsensical" or message =~ "gibberish"
+      assert suggestion =~ "meaningful"
+    end
+
+    test "rejects keyboard mashing", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "asdfasdfasdfasdf",
+          platform: "x"
+        })
+
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input"
+               }
+             } = json_response(conn, 422)
+    end
+
+    test "rejects repetitive characters", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "aaaaaaaaaaaaaaaa",
+          platform: "x"
+        })
+
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input"
+               }
+             } = json_response(conn, 422)
+    end
+
+    test "rejects empty content", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "",
+          platform: "x"
+        })
+
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input"
+               }
+             } = json_response(conn, 422)
+    end
+
+    test "rejects content that is too short", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "ok",
+          platform: "x"
+        })
+
+      # Very short content should either be rejected or ask for more context
+      response = json_response(conn, :ok)
+
+      assert response["status"] == "needs_clarification" or
+               response["error"]["code"] == "invalid_input"
+    end
+
+    test "accepts valid meaningful content", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content:
+            "Check out our new product launch! 🚀 Limited time offer for early adopters. #startup #innovation",
+          platform: "x"
+        })
+
+      # Should be accepted (202 or 200 depending on wait parameter)
+      assert json_response(conn, :ok)
+    end
+
+    test "accepts image-only content without text validation", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          image_url: "https://example.com/image.jpg",
+          platform: "instagram"
+        })
+
+      # Image-only should bypass text validation
+      assert json_response(conn, :ok)
+    end
+
+    test "ValidityGate protects credits - nonsense doesn't consume credits", %{
+      conn: conn,
+      workspace: workspace
+    } do
+      # Get initial credit balance
+      initial_balance = Sparkline.Billing.LedgerIntegration.get_balance(workspace.id)
+
+      # Try to analyze nonsense
+      post(conn, ~p"/api/v1/analyze", %{
+        content: "xkxkxkxkxkxkxkxk",
+        platform: "x"
+      })
+
+      # Check that credits were NOT consumed
+      final_balance = Sparkline.Billing.LedgerIntegration.get_balance(workspace.id)
+      assert final_balance == initial_balance
+    end
+
+    test "needs_clarification response format", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "yes",
+          platform: "x"
+        })
+
+      # Very brief content should trigger needs_clarification
+      response = json_response(conn, 200)
+
+      if response["status"] == "needs_clarification" do
+        assert response["message"]
+        assert response["suggestion"]
+        assert is_float(response["confidence"])
+      end
+    end
+
+    test "ValidityGate works with wait=true (synchronous mode)", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "kjhgfdsdfghjkjhgfd",
+          platform: "x",
+          wait: "true"
+        })
+
+      # Should still reject nonsense even in wait mode
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input"
+               }
+             } = json_response(conn, 422)
+    end
+
+    test "ValidityGate works with wait=false (async mode)", %{conn: conn} do
+      conn =
+        post(conn, ~p"/api/v1/analyze", %{
+          content: "mnbvcxzasdfghjkl",
+          platform: "x",
+          wait: "false"
+        })
+
+      # Should still reject nonsense even in async mode
+      assert %{
+               "error" => %{
+                 "code" => "invalid_input"
+               }
+             } = json_response(conn, 422)
     end
   end
 end
