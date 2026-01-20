@@ -35,7 +35,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
 
       # Verify extension structure
       extension = get_in(result, ["extensions", "counterfactuals"])
-      assert extension["version"] == "v1.2"  # Updated for contract hardening
+      assert extension["version"] == "v1.3"  # Step 3.2: Polish phase
       assert extension["enabled"] == true
       assert extension["status"] == "tier_1_2_3_active"
       assert String.contains?(extension["message"], "All tiers active")
@@ -84,6 +84,31 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       assert Enum.all?(all_items, fn item ->
         Map.has_key?(item, "ui_priority") and item["ui_priority"] in [1, 2, 3]
       end)
+
+      # STEP 3.2 TESTS: Verify neutral proxy mapping and semantic field names
+      # Test that Big Five traits are mapped to neutral proxies
+      tier_2_signals = Enum.flat_map(tier_2, fn item ->
+        [item["signal_source"] || "", item["signal_key"] || ""]
+      end)
+
+      # Verify NO Big Five trait names in signals
+      refute Enum.any?(tier_2_signals, &String.contains?(&1, "neuroticism"))
+      refute Enum.any?(tier_2_signals, &String.contains?(&1, "openness"))
+      refute Enum.any?(tier_2_signals, &String.contains?(&1, "conscientiousness"))
+      refute Enum.any?(tier_2_signals, &String.contains?(&1, "extraversion"))
+      refute Enum.any?(tier_2_signals, &String.contains?(&1, "agreeableness"))
+
+      # Verify gate items use semantic field name
+      gate_items = Enum.filter(tier_2, fn item ->
+        item["type"] == "platform_gate_optimization"
+      end)
+
+      if length(gate_items) > 0 do
+        assert Enum.all?(gate_items, fn item ->
+          Map.has_key?(item, "near_miss_probability_threshold") and
+          not Map.has_key?(item, "gate_threshold")
+        end)
+      end
     end
 
     test "tier 1 selection from legacy counterfactuals works correctly" do
@@ -344,7 +369,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       assert length(contents) == length(Enum.uniq(contents))
     end
 
-    test "ISSUE 3: Tier 2 provides actionable content with examples and metrics" do
+    test "STEP 3.2: Tier 2 provides fully actionable content language" do
       analysis = create_analysis_with_tier2_signals()
       System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
       assigns = %{analysis: analysis}
@@ -356,16 +381,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       trait_items = Enum.filter(tier_2, & &1["type"] == "trait_optimization")
       assert Enum.all?(trait_items, fn item ->
         content = item["content"]
-        # Should have concrete actions and metrics, not generic "optimize trait" language
+        # Must have concrete actions that answer "What exactly do I type or change?"
         String.contains?(content, [
-          "Add", "Include", "Use", "Example:", "+", "%", "Start with",
-          "personal pronouns", "specific", "numbered list"
+          "Add", "Include", "Use", "Create", "Replace", "Break into",
+          "Start with", "End with", "Format:", "Example:", "+", "%"
         ])
       end)
 
-      # Forbidden: generic optimization language
+      # STEP 3.2 REQUIREMENT: NO vague optimization language
       assert not Enum.any?(trait_items, fn item ->
-        String.contains?(item["content"], ["optimize headline_attention", "optimize emotional"])
+        content = item["content"]
+        String.contains?(content, [
+          "optimize trait", "optimize element", "optimize profile",
+          "enhance trait", "improve element"
+        ])
       end)
 
       # Check gate optimization items
