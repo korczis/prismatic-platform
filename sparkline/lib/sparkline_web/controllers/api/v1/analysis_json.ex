@@ -47,8 +47,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # SINGLE CANONICAL AUTHORITY: All JWT responses pass through this enforcement
     base_response = enforce_golden_compliance(analysis.result_data || %{}, analysis)
 
-    # Add decision_layer to extensions if enabled
-    add_decision_layer_extension(base_response, analysis, assigns)
+    # Add extensions if enabled
+    base_response
+    |> add_decision_layer_extension(analysis, assigns)
+    |> add_stratified_counterfactuals_extension(analysis, assigns)
   end
 
   defp data(%Analysis{} = analysis) do
@@ -1524,4 +1526,334 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       response
     end
   end
+
+  # STRATIFIED COUNTERFACTUALS EXTENSION - STEP 1: SKELETON ONLY
+  # Feature flag check for stratified counterfactuals extension
+  defp stratified_counterfactuals_enabled?() do
+    System.get_env("STRATIFIED_COUNTERFACTUALS") == "true"
+  end
+
+  # Add stratified counterfactuals extension with Tier 1, 2, and 3
+  defp add_stratified_counterfactuals_extension(response, _analysis, _assigns) do
+    if stratified_counterfactuals_enabled?() do
+      # Get canonical decision for proper framing
+      canonical_decision =
+        case response do
+          %{"analysis" => %{"decision" => decision}} when is_binary(decision) -> decision
+          _ -> "post"
+        end
+
+      # Generate Tier 1 (Fundamentals from legacy counterfactuals)
+      tier_1_items = select_tier_1_items(response["counterfactuals"] || [], canonical_decision)
+
+      # Generate Tier 2 (Strategic from traits and gates)
+      tier_2_items = select_tier_2_items(response, canonical_decision)
+
+      # Generate Tier 3 (Experimental)
+      tier_3_items = select_tier_3_items(response, tier_1_items, tier_2_items, canonical_decision)
+
+      # Combine all tiers
+      all_items = tier_1_items ++ tier_2_items ++ tier_3_items
+
+      extension_data = %{
+        "version" => "v1",
+        "enabled" => true,
+        "status" => "tier_1_2_3_active",
+        "message" => "Stratified counterfactuals - All tiers active (Fundamentals + Strategic + Experimental)",
+        "stratified" => %{
+          "tier_1" => tier_1_items,
+          "tier_2" => tier_2_items,
+          "tier_3" => tier_3_items,
+          "all" => all_items
+        }
+      }
+
+      # Add to extensions (create extensions map if it doesn't exist)
+      existing_extensions = Map.get(response, "extensions", %{})
+      updated_extensions = Map.put(existing_extensions, "counterfactuals", extension_data)
+
+      Map.put(response, "extensions", updated_extensions)
+    else
+      # Extension disabled - return response unchanged
+      response
+    end
+  end
+
+  # TIER 1: Select 2-3 items from legacy counterfactuals with intent deduplication
+  defp select_tier_1_items(legacy_counterfactuals, canonical_decision) when is_list(legacy_counterfactuals) do
+    legacy_counterfactuals
+    |> Enum.with_index(fn item, index ->
+      %{
+        "type" => item["type"] || "general",
+        "content" => frame_for_decision(item["content"] || "", canonical_decision),
+        "delta" => item["delta"] || 0.0,
+        "confidence" => item["confidence"] || 0.0,
+        "source_index" => index,
+        "tier" => "fundamentals",
+        "category" => determine_category_from_type(item["type"] || "general")
+      }
+    end)
+    |> Enum.group_by(fn item -> item["type"] end)
+    |> Enum.map(fn {_type, items} ->
+      # Select best item from each type group (highest delta, then confidence, then lowest index)
+      Enum.sort_by(items, fn item -> {-item["delta"], -item["confidence"], item["source_index"]} end)
+      |> List.first()
+    end)
+    |> Enum.sort_by(fn item -> {-item["delta"], -item["confidence"], item["source_index"]} end)
+    |> Enum.take(3) # Max 3 items for Tier 1
+  end
+
+  defp select_tier_1_items(_legacy_counterfactuals, _canonical_decision), do: []
+
+  # TIER 2: Strategic counterfactuals from traits and platform gates
+  defp select_tier_2_items(response, canonical_decision) do
+    traits_items = select_trait_based_items(response["analysis_traits"] || %{}, canonical_decision)
+    gates_items = select_gate_based_items(get_in(response, ["platform_intelligence", "decision_gates"]) || %{}, canonical_decision)
+
+    # Combine and limit to 3 total items
+    (traits_items ++ gates_items)
+    |> Enum.take(3)
+  end
+
+  # TIER 3: Experimental counterfactuals (0-2 items)
+  defp select_tier_3_items(response, tier_1_items, tier_2_items, canonical_decision) do
+    # Only generate experiments for certain conditions
+    _analysis_confidence =
+      case response do
+        %{"analysis" => %{"confidence" => confidence}} when is_number(confidence) -> confidence
+        _ -> 0.0
+      end
+
+    traits = response["analysis_traits"] || %{}
+    gates =
+      case response do
+        %{"platform_intelligence" => %{"decision_gates" => gates}} when is_map(gates) -> gates
+        _ -> %{}
+      end
+
+    existing_types = (tier_1_items ++ tier_2_items) |> Enum.map(& &1["type"]) |> MapSet.new()
+
+    experiments = []
+
+    # Experiment 1: High-leverage trait with uncertainty (if conditions met)
+    experiments = if should_generate_trait_experiment?(traits, canonical_decision, existing_types) do
+      experiments ++ [generate_trait_experiment(traits, canonical_decision)]
+    else
+      experiments
+    end
+
+    # Experiment 2: Platform-specific growth hack (if conditions met)
+    experiments = if should_generate_platform_experiment?(gates, canonical_decision, existing_types) do
+      experiments ++ [generate_platform_experiment(gates, canonical_decision)]
+    else
+      experiments
+    end
+
+    # Limit to 2 experiments maximum
+    Enum.take(experiments, 2)
+  end
+
+  # Helper functions for Tier 1
+  defp determine_category_from_type(type) do
+    case type do
+      "headline" -> "content"
+      "format" -> "structural"
+      "timing" -> "distributional"
+      "platform" -> "distributional"
+      "audience" -> "distributional"
+      "cta" -> "content"
+      "length" -> "structural"
+      "tone" -> "content"
+      "visual" -> "structural"
+      _ -> "content"
+    end
+  end
+
+  # Helper functions for Tier 2 - Trait-based items
+  defp select_trait_based_items(traits, canonical_decision) when is_map(traits) do
+    actionable_traits = ["headline_attention", "emotional_hooks", "urgency_signals", "curiosity_gaps", "social_proof"]
+
+    traits
+    |> Enum.filter(fn {key, value} ->
+      key in actionable_traits and is_number(value) and value < 0.7
+    end)
+    |> Enum.sort_by(fn {_key, value} -> value end) # Lowest scores first
+    |> Enum.take(2) # Max 2 trait-based items
+    |> Enum.map(fn {trait_key, trait_value} ->
+      %{
+        "type" => "trait_optimization",
+        "content" => generate_trait_advice(trait_key, trait_value, canonical_decision),
+        "signal_source" => "analysis_traits.#{trait_key}",
+        "signal_key" => trait_key,
+        "signal_value" => trait_value,
+        "threshold_crossed" => if(trait_value < 0.5, do: "low", else: "medium"),
+        "improvement_potential" => calculate_improvement_potential(trait_value),
+        "tier" => "strategic",
+        "category" => "content_optimization"
+      }
+    end)
+  end
+  defp select_trait_based_items(_, _), do: []
+
+  # Helper functions for Tier 2 - Gate-based items
+  defp select_gate_based_items(gates, canonical_decision) when is_map(gates) do
+    gates
+    |> Enum.filter(fn {_platform, gate_data} ->
+      is_map(gate_data) and
+      is_number(gate_data["probability"]) and
+      gate_data["probability"] >= 0.65 and
+      gate_data["probability"] <= 0.75
+    end)
+    |> Enum.sort_by(fn {_platform, gate_data} -> -gate_data["probability"] end)
+    |> Enum.take(2) # Max 2 gate-based items
+    |> Enum.map(fn {platform, gate_data} ->
+      %{
+        "type" => "platform_gate_optimization",
+        "content" => generate_gate_advice(platform, gate_data, canonical_decision),
+        "signal_source" => "platform_intelligence.decision_gates.#{platform}",
+        "signal_key" => "probability",
+        "signal_value" => gate_data["probability"],
+        "threshold_crossed" => "near_miss",
+        "gate_threshold" => 0.70,
+        "tier" => "strategic",
+        "category" => "platform_optimization"
+      }
+    end)
+  end
+  defp select_gate_based_items(_, _), do: []
+
+  # Generate trait advice with decision framing
+  defp generate_trait_advice(trait_key, trait_value, canonical_decision) do
+    base_advice = case trait_key do
+      "headline_attention" -> "strengthen headline hook - score (#{Float.round(trait_value, 2)}) suggests lead with compelling question or bold statement"
+      "emotional_hooks" -> "strengthen emotional connection - score (#{Float.round(trait_value, 2)}) suggests adding personal story or relatable experience"
+      "urgency_signals" -> "create time sensitivity - score (#{Float.round(trait_value, 2)}) suggests adding deadline or timely reference"
+      "curiosity_gaps" -> "build curiosity - score (#{Float.round(trait_value, 2)}) suggests adding mystery or surprising element"
+      "social_proof" -> "add credibility signals - score (#{Float.round(trait_value, 2)}) suggests including testimonials or statistics"
+      _ -> "improve content engagement - score (#{Float.round(trait_value, 2)}) suggests enhancement"
+    end
+
+    frame_for_decision(base_advice, canonical_decision)
+  end
+
+  # Generate gate advice with decision framing
+  defp generate_gate_advice(platform, gate_data, canonical_decision) do
+    probability = gate_data["probability"]
+
+    base_advice = case platform do
+      "x" -> "optimize for X engagement - probability (#{Float.round(probability, 2)}) near threshold, consider trending elements"
+      "linkedin" -> "enhance professional appeal - probability (#{Float.round(probability, 2)}) suggests industry insights"
+      "instagram" -> "improve visual appeal - probability (#{Float.round(probability, 2)}) suggests aesthetic enhancement"
+      "tiktok" -> "boost viral potential - probability (#{Float.round(probability, 2)}) suggests trending elements"
+      "facebook" -> "enhance community engagement - probability (#{Float.round(probability, 2)}) suggests discussion triggers"
+      _ -> "optimize platform performance - probability (#{Float.round(probability, 2)}) suggests platform-specific improvements"
+    end
+
+    frame_for_decision(base_advice, canonical_decision)
+  end
+
+  # Helper functions for Tier 3 experiments
+  defp should_generate_trait_experiment?(traits, canonical_decision, existing_types) do
+    # Only generate if we have high-potential traits not covered in lower tiers
+    has_high_potential = Enum.any?(traits, fn {_key, value} ->
+      is_number(value) and value >= 0.3 and value < 0.6
+    end)
+
+    not_covered = not MapSet.member?(existing_types, "experimental_trait")
+    decision_allows = canonical_decision in ["post", "revise_content"]
+
+    has_high_potential and not_covered and decision_allows
+  end
+
+  defp should_generate_platform_experiment?(gates, canonical_decision, existing_types) do
+    # Only generate if we have opportunities for experimental growth tactics
+    has_opportunity = Enum.any?(gates, fn {_platform, gate_data} ->
+      is_map(gate_data) and
+      is_number(gate_data["probability"]) and
+      gate_data["probability"] >= 0.60 and
+      gate_data["probability"] < 0.80
+    end)
+
+    not_covered = not MapSet.member?(existing_types, "experimental_platform")
+    decision_allows = canonical_decision in ["post", "revise_content"]
+
+    has_opportunity and not_covered and decision_allows
+  end
+
+  defp generate_trait_experiment(traits, canonical_decision) do
+    # Find best experimental trait opportunity
+    experimental_trait = traits
+    |> Enum.filter(fn {_key, value} ->
+      is_number(value) and value >= 0.3 and value < 0.6
+    end)
+    |> Enum.sort_by(fn {_key, value} -> -(0.6 - value) end) # Closest to threshold
+    |> List.first()
+
+    {trait_key, trait_value} = experimental_trait || {"engagement_potential", 0.45}
+
+    base_content = "EXPERIMENT: Advanced #{String.replace(trait_key, "_", " ")} optimization - score (#{Float.round(trait_value, 2)}) suggests experimental approach with A/B testing potential"
+
+    %{
+      "type" => "experimental_trait",
+      "content" => frame_for_decision(base_content, canonical_decision),
+      "signal_source" => "analysis_traits.#{trait_key}",
+      "signal_value" => trait_value,
+      "experiment_type" => "trait_leverage",
+      "effort_level" => "high",
+      "risk_level" => "medium",
+      "tier" => "experimental",
+      "category" => "controlled_experiment"
+    }
+  end
+
+  defp generate_platform_experiment(gates, canonical_decision) do
+    # Find best experimental platform opportunity
+    experimental_gate = gates
+    |> Enum.filter(fn {_platform, gate_data} ->
+      is_map(gate_data) and
+      is_number(gate_data["probability"]) and
+      gate_data["probability"] >= 0.60 and
+      gate_data["probability"] < 0.80
+    end)
+    |> Enum.sort_by(fn {_platform, gate_data} -> -gate_data["probability"] end)
+    |> List.first()
+
+    {platform, gate_data} = experimental_gate || {"x", %{"probability" => 0.65}}
+    probability = gate_data["probability"]
+
+    base_content = "EXPERIMENT: #{String.upcase(platform)} growth tactic - probability (#{Float.round(probability, 2)}) suggests experimental engagement strategy with measurable testing"
+
+    %{
+      "type" => "experimental_platform",
+      "content" => frame_for_decision(base_content, canonical_decision),
+      "signal_source" => "platform_intelligence.decision_gates.#{platform}",
+      "signal_value" => probability,
+      "experiment_type" => "platform_growth",
+      "effort_level" => "medium",
+      "risk_level" => "low",
+      "tier" => "experimental",
+      "category" => "controlled_experiment"
+    }
+  end
+
+  # Frame advice based on canonical decision
+  defp frame_for_decision(base_advice, canonical_decision) do
+    case canonical_decision do
+      "do_not_post" -> "If revising content for future use, " <> base_advice
+      "revise_content" -> "To improve content before posting, " <> base_advice
+      "post" -> "To optimize current content performance, " <> base_advice
+      _ -> "To improve content, " <> base_advice
+    end
+  end
+
+  # Calculate improvement potential based on current value
+  defp calculate_improvement_potential(current_value) when is_number(current_value) do
+    case current_value do
+      v when v < 0.3 -> 0.4
+      v when v < 0.5 -> 0.25
+      v when v < 0.7 -> 0.15
+      _ -> 0.0
+    end
+  end
+  defp calculate_improvement_potential(_), do: 0.0
 end
