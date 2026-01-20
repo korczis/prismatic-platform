@@ -1,6 +1,6 @@
 defmodule SparklineWeb.ApiSpec do
   @moduledoc """
-  OpenAPI specification for Sparkline API
+  OpenAPI specification for Viral Expert API
   """
 
   alias OpenApiSpex.{OpenApi, Server, Info}
@@ -26,12 +26,12 @@ defmodule SparklineWeb.ApiSpec do
   def spec do
     %OpenApi{
       info: %Info{
-        title: "Sparkline CORE Analysis API",
+        title: "Viral Expert CORE Analysis API",
         version: "1.1.0",
         description: """
-        ## Sparkline CORE Analysis Engine
+        ## Viral Expert CORE Analysis Engine
 
-        Production API for the Sparkline CORE v1.1.0 strategic content analysis engine.
+        Production API for the Viral Expert CORE v1.1.0 strategic content analysis engine.
 
         ### Single Mode Operation:
         - **CORE Mode ONLY**: Full epistemic analysis with Monte Carlo simulation (~8s)

@@ -10,10 +10,10 @@ defmodule Sparkline.Mailer do
     email =
       new()
       |> to({user.email, user.email})
-      |> from({"Sparkline", "noreply@viral.expert"})
-      |> subject("Confirm your Sparkline account")
+      |> from({"Viral Expert", "noreply@viral.expert"})
+      |> subject("Confirm your Viral Expert account")
       |> html_body("""
-      <h2>Welcome to Sparkline!</h2>
+      <h2>Welcome to Viral Expert!</h2>
       <p>Please confirm your email address by clicking the link below:</p>
       <p><a href="#{url}">Confirm Email</a></p>
       <p>Or copy and paste this URL into your browser:</p>
@@ -21,7 +21,7 @@ defmodule Sparkline.Mailer do
       <p>If you didn't create an account with us, please ignore this email.</p>
       """)
       |> text_body("""
-      Welcome to Sparkline!
+      Welcome to Viral Expert!
 
       Please confirm your email address by visiting:
 
@@ -40,8 +40,8 @@ defmodule Sparkline.Mailer do
     email =
       new()
       |> to({user.email, user.email})
-      |> from({"Sparkline", "noreply@viral.expert"})
-      |> subject("Reset your Sparkline password")
+      |> from({"Viral Expert", "noreply@viral.expert"})
+      |> subject("Reset your Viral Expert password")
       |> html_body("""
       <h2>Password Reset Request</h2>
       <p>We received a request to reset your password. Click the link below to set a new password:</p>
@@ -166,7 +166,7 @@ defmodule Sparkline.Mailer do
             </ul>
 
             <div style="text-align: center;">
-              <a href="https://api.viral.expert/dashboard" class="button">Go to Dashboard</a>
+              <a href="https://viral.expert" class="button">Go to Dashboard</a>
             </div>
 
             <div class="footer">
@@ -175,7 +175,7 @@ defmodule Sparkline.Mailer do
               <p>Thank you for choosing Viral Expert!</p>
               <p style="margin-top: 20px;">
                 <strong>Viral Expert</strong><br>
-                <a href="https://api.viral.expert" style="color: #667eea;">api.viral.expert</a>
+                <a href="https://viral.expert" style="color: #667eea;">viral.expert</a>
               </p>
             </div>
           </div>
@@ -204,8 +204,8 @@ defmodule Sparkline.Mailer do
       - Analyze engagement metrics
       - Access advanced AI features
 
-      Need help getting started? Visit our documentation at:
-      https://api.viral.expert/docs
+      Need help getting started? Visit:
+      https://viral.expert
 
       If you have any questions about this transaction, please contact our support team
       and reference Payment ID: #{payment_id}

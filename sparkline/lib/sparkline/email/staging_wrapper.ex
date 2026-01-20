@@ -451,8 +451,8 @@ defmodule Sparkline.Email.StagingWrapper do
     - Analyze engagement metrics
     - Access advanced AI features
 
-    Need help getting started? Visit our documentation at:
-    https://api.viral.expert/docs
+    Need help getting started? Visit:
+    https://viral.expert
 
     If you have any questions about this transaction, please contact our support team
     and reference Payment ID: #{payment_id}
@@ -531,7 +531,7 @@ defmodule Sparkline.Email.StagingWrapper do
           </ul>
 
           <div style="text-align: center;">
-            <a href="https://api.viral.expert/dashboard" class="button">Go to Dashboard</a>
+            <a href="https://viral.expert" class="button">Go to Dashboard</a>
           </div>
 
           <div class="footer">
@@ -540,7 +540,7 @@ defmodule Sparkline.Email.StagingWrapper do
             <p>Thank you for choosing Viral Expert!</p>
             <p style="margin-top: 20px;">
               <strong>Viral Expert</strong><br>
-              <a href="https://api.viral.expert" style="color: #667eea;">api.viral.expert</a>
+              <a href="https://viral.expert" style="color: #667eea;">viral.expert</a>
             </p>
           </div>
         </div>

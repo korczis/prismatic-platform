@@ -35,7 +35,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
 
       # Verify extension structure
       extension = get_in(result, ["extensions", "counterfactuals"])
-      assert extension["version"] == "v1"
+      assert extension["version"] == "v1.2"  # Updated for contract hardening
       assert extension["enabled"] == true
       assert extension["status"] == "tier_1_2_3_active"
       assert String.contains?(extension["message"], "All tiers active")
@@ -76,9 +76,14 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
         end)
       end
 
-      # Verify all array combines all tiers
+      # Verify all array combines all tiers with ui_priority
       all_items = stratified["all"]
       assert length(all_items) == length(tier_1) + length(tier_2) + length(tier_3)
+
+      # ISSUE 2 FIX TEST: Verify ui_priority field on all items
+      assert Enum.all?(all_items, fn item ->
+        Map.has_key?(item, "ui_priority") and item["ui_priority"] in [1, 2, 3]
+      end)
     end
 
     test "tier 1 selection from legacy counterfactuals works correctly" do
@@ -130,8 +135,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
           assert item["tier"] == "strategic"
           assert item["category"] == "content_optimization"
           assert String.contains?(item["signal_source"], "analysis_traits")
-          assert item["signal_value"] < 0.7
-          assert String.contains?(item["content"], "score (")
+          assert item["signal_value"] < 0.85  # Expanded range for traits
+          assert String.contains?(item["content"], ["+", "%"])  # Look for metrics instead
         end)
       end
 
@@ -142,8 +147,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
           assert item["tier"] == "strategic"
           assert item["category"] == "platform_optimization"
           assert String.contains?(item["signal_source"], "decision_gates")
-          assert item["signal_value"] >= 0.65 and item["signal_value"] <= 0.75
-          assert String.contains?(item["content"], "probability (")
+          assert item["signal_value"] >= 0.3 and item["signal_value"] <= 0.8  # Expanded range
+          assert String.contains?(item["content"], ["+", "%"])  # Look for metrics
         end)
       end
     end
@@ -165,7 +170,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
           assert item["tier"] == "experimental"
           assert item["category"] == "controlled_experiment"
           assert String.starts_with?(item["content"], "To optimize current content performance, EXPERIMENT:")
-          assert item["type"] in ["experimental_trait", "experimental_platform"]
+          assert item["type"] in ["experimental_modality", "experimental_platform"]
           assert item["effort_level"] in ["low", "medium", "high"]
           assert item["risk_level"] in ["low", "medium", "high"]
         end)
@@ -255,6 +260,188 @@ defmodule SparklineWeb.Api.V1.AnalysisJSONStratifiedCounterfactualsTest do
       # Assert all stratified data is identical
       assert stratified_1 == stratified_2
       assert stratified_2 == stratified_3
+    end
+
+    test "ISSUE 1: Tier 1 has concrete actionable content from legacy explanations" do
+      # Create analysis with legacy counterfactuals that have explanations
+      analysis = %{
+        id: "test-issue-1",
+        status: "completed",
+        result_data: %{
+          "meta" => %{"deterministic" => true},
+          "analysis" => %{"decision" => "post"},
+          "counterfactuals" => [
+            %{
+              "type" => "headline",
+              "explanation" => "Transform to: Add specific numbers like '5 ways' or '73% of users'",
+              "delta" => 0.15,
+              "confidence" => 0.85
+            },
+            %{
+              "type" => "timing",
+              "content" => "Generic timing advice",  # No explanation, should get concrete content
+              "delta" => 0.10,
+              "confidence" => 0.70
+            }
+          ],
+          "counterfactuals_all" => [],
+          "analysis_traits" => %{},
+          "platform_intelligence" => %{},
+          "interpretation" => %{},
+          "explanations" => %{},
+          "debug_available" => false
+        }
+      }
+
+      System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
+      assigns = %{analysis: analysis}
+      result = AnalysisJSON.canonical(assigns)
+
+      tier_1 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_1"])
+
+      # Check that explanations are used when available and are concrete
+      headline_item = Enum.find(tier_1, & &1["type"] == "headline")
+      if headline_item do
+        assert String.contains?(headline_item["content"], "Add specific numbers")
+        assert not String.contains?(headline_item["content"], "Transform to:")  # Prefix stripped
+      end
+
+      # Check that missing explanations get concrete generated content
+      timing_item = Enum.find(tier_1, & &1["type"] == "timing")
+      if timing_item do
+        assert String.contains?(timing_item["content"], "9-10am or 7-8pm")  # Specific times
+        assert not String.contains?(timing_item["content"], "generic")
+      end
+
+      # At least one of them should be present
+      assert headline_item || timing_item
+    end
+
+    test "ISSUE 2: All contract provides UI-ready flattened list with ui_priority" do
+      analysis = create_full_analysis()
+      System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
+      assigns = %{analysis: analysis}
+      result = AnalysisJSON.canonical(assigns)
+
+      extension = get_in(result, ["extensions", "counterfactuals"])
+      contract = extension["contract"]
+      all_items = get_in(extension, ["stratified", "all"])
+
+      # Verify contract metadata
+      assert contract["all_format"] == "ui_ready_flattened_list"
+      assert contract["ui_priority_contract"] == "1=fundamentals, 2=strategic, 3=experimental"
+      assert contract["no_duplication"] == true
+
+      # Verify all items have ui_priority field
+      assert Enum.all?(all_items, & Map.has_key?(&1, "ui_priority"))
+
+      # Verify stable ordering: tier 1 before tier 2 before tier 3
+      priorities = Enum.map(all_items, & &1["ui_priority"])
+      assert priorities == Enum.sort(priorities)  # Should be sorted
+
+      # Verify no duplication (unique items)
+      contents = Enum.map(all_items, & &1["content"])
+      assert length(contents) == length(Enum.uniq(contents))
+    end
+
+    test "ISSUE 3: Tier 2 provides actionable content with examples and metrics" do
+      analysis = create_analysis_with_tier2_signals()
+      System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
+      assigns = %{analysis: analysis}
+      result = AnalysisJSON.canonical(assigns)
+
+      tier_2 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_2"])
+
+      # Check trait optimization items
+      trait_items = Enum.filter(tier_2, & &1["type"] == "trait_optimization")
+      assert Enum.all?(trait_items, fn item ->
+        content = item["content"]
+        # Should have concrete actions and metrics, not generic "optimize trait" language
+        String.contains?(content, [
+          "Add", "Include", "Use", "Example:", "+", "%", "Start with",
+          "personal pronouns", "specific", "numbered list"
+        ])
+      end)
+
+      # Forbidden: generic optimization language
+      assert not Enum.any?(trait_items, fn item ->
+        String.contains?(item["content"], ["optimize headline_attention", "optimize emotional"])
+      end)
+
+      # Check gate optimization items
+      gate_items = Enum.filter(tier_2, & &1["type"] == "platform_gate_optimization")
+      assert Enum.all?(gate_items, fn item ->
+        content = item["content"]
+        # Should have platform-specific actions with examples
+        String.contains?(content, [
+          "hashtags", "carousel", "trending", "Example:", "+", "%",
+          "hook", "visual", "audio"
+        ])
+      end)
+    end
+
+    test "ISSUE 4: Tier 3 uses safe content modality framing, not Big Five labels" do
+      # Create analysis with Big Five traits that could trigger experiments
+      analysis = %{
+        id: "test-issue-4",
+        status: "completed",
+        result_data: %{
+          "meta" => %{"deterministic" => true},
+          "analysis" => %{"decision" => "post", "confidence" => 0.7},
+          "analysis_traits" => %{
+            "openness" => 0.45,  # Mid-range for experiment
+            "neuroticism" => 0.55,  # Big Five trait - should be reframed
+            "extraversion" => 0.40
+          },
+          "platform_intelligence" => %{
+            "decision_gates" => %{
+              "x" => %{"probability" => 0.50}
+            }
+          },
+          "counterfactuals" => [],
+          "counterfactuals_all" => [],
+          "interpretation" => %{},
+          "explanations" => %{},
+          "debug_available" => false
+        }
+      }
+
+      System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
+      assigns = %{analysis: analysis}
+      result = AnalysisJSON.canonical(assigns)
+
+      tier_3 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_3"])
+
+      if length(tier_3) > 0 do
+        # Verify no Big Five labels appear in content
+        assert not Enum.any?(tier_3, fn item ->
+          content = String.downcase(item["content"])
+          String.contains?(content, [
+            "neuroticism", "openness", "conscientiousness",
+            "extraversion", "agreeableness", "big five"
+          ])
+        end)
+
+        # Verify safe content modality language is used
+        assert Enum.all?(tier_3, fn item ->
+          # Check type is safe
+          assert item["type"] in ["experimental_modality", "experimental_platform"]
+
+          # Check content uses safe framing
+          content = item["content"]
+          String.contains?(content, [
+            "EXPERIMENT:", "content", "modality", "performance",
+            "engagement", "optimization", "testing"
+          ])
+        end)
+
+        # Check signal sources don't reference psychological traits
+        assert Enum.all?(tier_3, fn item ->
+          source = item["signal_source"]
+          String.contains?(source, "content_signals") or
+          String.contains?(source, "platform_intelligence")
+        end)
+      end
     end
 
     test "legacy fields preservation with extension enabled" do
