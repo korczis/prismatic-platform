@@ -15,11 +15,6 @@ defmodule PrismaticBrowser.Sources.RzpPropertyTest do
 
   alias PrismaticBrowser.Sources.Rzp
 
-  # Generator helpers
-  defp _non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp _positive_integer, do: StreamData.positive_integer()
-  defp _non_neg_integer, do: StreamData.non_negative_integer()
-
   @tag :property
   property "search_by_ico/3 satisfies properties" do
     check all session <- StreamData.term(),

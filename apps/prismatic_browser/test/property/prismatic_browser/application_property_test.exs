@@ -15,11 +15,6 @@ defmodule PrismaticBrowser.ApplicationPropertyTest do
 
   alias PrismaticBrowser.Application
 
-  # Generator helpers
-  defp _non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp _positive_integer, do: StreamData.positive_integer()
-  defp _non_neg_integer, do: StreamData.non_negative_integer()
-
   @tag :property
   property "start/2 satisfies properties" do
     check all type <- StreamData.term(),
