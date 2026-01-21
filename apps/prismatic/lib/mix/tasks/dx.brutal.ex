@@ -154,8 +154,8 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   defp analyze_high_level_reality(forensics, scope) do
     commit_count = length(forensics.commits)
-    file_changes = forensics.file_changes
-    themes = extract_themes(forensics.commits)
+    _file_changes = forensics.file_changes
+    _themes = extract_themes(forensics.commits)
 
     case scope do
       "dx" ->
@@ -196,7 +196,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     end
   end
 
-  defp categorize_changes(forensics, scope) do
+  defp categorize_changes(forensics, _scope) do
     commits = forensics.commits
 
     %{
@@ -207,7 +207,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     }
   end
 
-  defp identify_clusters(forensics, scope) do
+  defp identify_clusters(forensics, _scope) do
     commits = forensics.commits
 
     %{
@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     }
   end
 
-  defp infer_motivation(forensics, scope) do
+  defp infer_motivation(forensics, _scope) do
     commits = forensics.commits
     patterns = analyze_commit_patterns(commits)
 
@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     }
   end
 
-  defp detect_quality_signals(forensics, scope) do
+  defp detect_quality_signals(_forensics, _scope) do
     %{
       positive_signals: [
         "Systematic git forensics tooling implementation",
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     }
   end
 
-  defp compile_cost_ledger(forensics, scope) do
+  defp compile_cost_ledger(_forensics, _scope) do
     %{
       gained: [
         "Git forensics capability for reality assessment",
@@ -277,7 +277,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     }
   end
 
-  defp generate_verdict(forensics, scope, style) do
+  defp generate_verdict(forensics, _scope, style) do
     commit_count = length(forensics.commits)
 
     case style do

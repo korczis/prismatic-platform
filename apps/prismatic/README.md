@@ -2,15 +2,16 @@
 
 [![Status](https://img.shields.io/badge/status-active-success.svg)]()
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
-[![Elixir](https://img.shields.io/badge/elixir-1.15+-purple.svg)]()
-[![OTP](https://img.shields.io/badge/OTP-26+-red.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
 ## 📑 Navigation
 
-- **[← Back to Apps](../README.md)** - All applications
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AGENTS.md](./AGENTS.md)** - Agent deployment patterns
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
 ---
 
@@ -387,12 +388,43 @@ mix test --cover
 mix test.watch
 ```
 
+## AIAD Integration
+
+This application is integrated with the **AIAD (AI-Assisted Development)** ecosystem.
+
+### Related Agents
+
+| Agent | Domain | Purpose |
+|-------|--------|---------|
+| **[supreme-commander](../../.aiad/agents/supreme-commander.agent.md)** | Platform | Platform-wide strategic authority |
+| **[archer-supreme](../../.aiad/agents/archer-supreme.agent.md)** | Operations | Impossible mission execution |
+| **[tactical-command](../../.aiad/agents/tactical-command.agent.md)** | Coordination | Multi-domain coordination |
+| **[osint-intelligence-operative](../../.aiad/agents/osint-intelligence-operative.agent.md)** | OSINT | Intelligence gathering |
+| **[risk-intelligence-commander](../../.aiad/agents/risk-intelligence-commander.agent.md)** | Analysis | Risk assessment |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/orchestrate` | AI-powered task routing (10× efficiency) |
+| `/investigate` | Comprehensive OSINT investigation |
+| `/archer-supreme` | Ultimate authority for impossible missions |
+| `/emergency` | Crisis response with supreme authority |
+
+### Doctrine Compliance
+
+- **NO MERCY, NO DOUBTS** - Universal execution doctrine enforced
+- **Stack-Based Conversation Mode** - Epistemic architecture enabled
+- **Quality Gates** - 100/100 quality score maintained
+
 ## Documentation
 
 - **[CLAUDE.md](./CLAUDE.md)** - Complete technical reference with OTP architecture deep-dive
 - **[AGENTS.md](./AGENTS.md)** - Agent deployment guide and coordination patterns
 - **[Root Documentation](../../CLAUDE.md)** - Platform-wide guidelines and policies
-- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - 38+ specialized agents
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - 393+ specialized agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - 189+ slash commands
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development framework
 - **[OSINT Sources](../../.claude/knowledge/06-osint/)** - 27K+ intelligence sources
 
 ## Contributing

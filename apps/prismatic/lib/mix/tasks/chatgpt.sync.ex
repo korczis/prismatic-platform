@@ -123,7 +123,7 @@ defmodule Mix.Tasks.Chatgpt.Sync do
     script_path = Path.join([File.cwd!(), "scripts", "chatgpt-project-sync.sh"])
 
     if File.exists?(script_path) do
-      {output, exit_code} = System.cmd("bash", [script_path | script_args], into: IO.stream())
+      {_output, exit_code} = System.cmd("bash", [script_path | script_args], into: IO.stream())
 
       if exit_code == 0 do
         Mix.shell().info("\n#{IO.ANSI.green()}✓ Sync completed successfully#{IO.ANSI.reset()}")

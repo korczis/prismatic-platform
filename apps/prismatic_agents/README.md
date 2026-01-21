@@ -1,10 +1,21 @@
 # Prismatic Agents - Enterprise Agent Runtime
 
-[![Status](https://img.shields.io/badge/status-production-green.svg)](https://github.com/your-org/prismatic-platform)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/your-org/prismatic-platform)
-[![Docs](https://img.shields.io/badge/docs-hexdocs-purple.svg)](https://hexdocs.pm/prismatic_agents)
+[![Status](https://img.shields.io/badge/status-production-green.svg)]()
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
-> Enterprise-grade agent registry, runtime, and coordination system managing 100+ specialized AI agents across hierarchical command structures.
+> Enterprise-grade agent registry, runtime, and coordination system managing **393+ specialized AI agents** across hierarchical command structures.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AGENTS.md](./AGENTS.md)** - Agent deployment patterns
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -14,7 +25,7 @@ Built on Elixir/OTP foundations with GenServer, DynamicSupervisor, Registry, and
 
 ## Key Features
 
-### Agent Registry (100+ Specialized Agents)
+### Agent Registry (393+ Specialized Agents)
 - Dynamic agent registration and discovery
 - Hierarchical organization (Supreme → Strategic → Tactical → Domain → Specialized)
 - ETS-backed metadata storage for sub-millisecond lookups
@@ -214,7 +225,7 @@ Task Execution
 - **Charlie Squad**: OSINT, reconnaissance, intelligence gathering (24/7 surveillance)
 - **Delta Squad**: High-precision specialized missions (surgical accuracy)
 
-### Domain Specialists (100+)
+### Domain Specialists (300+)
 - Storage Domain: Storage Core Architect, Database Specialist, Migration Orchestrator
 - Web Interface: Phoenix LiveView Specialist, UI Flowbite Specialist
 - Analytics: Analytics Intelligence Commander, Performance Engineer
@@ -223,13 +234,49 @@ Task Execution
 - Financial Analysis: 10+ financial intelligence agents
 - Legal Intelligence: 10+ legal research and analysis agents
 
+## AIAD Integration
+
+This application is the **runtime foundation** for the AIAD (AI-Assisted Development) ecosystem.
+
+### Agent Hierarchy Levels
+
+| Level | Authority | Examples |
+|-------|-----------|----------|
+| **Supreme** | Platform-wide | supreme-commander, archer-supreme |
+| **Strategic** | Multi-domain | tactical-command, strategic-command |
+| **Domain** | Single domain | osint-commander, storage-architect |
+| **Specialized** | Specific tasks | email-osint, risk-assessor |
+
+### Key Agents
+
+| Agent | Purpose | Tools |
+|-------|---------|-------|
+| **[archer-supreme](../../.aiad/agents/archer-supreme.agent.md)** | Impossible missions | All tools |
+| **[tactical-command](../../.aiad/agents/tactical-command.agent.md)** | Multi-squad coordination | Task, Bash, Read, Write |
+| **[osint-intelligence-operative](../../.aiad/agents/osint-intelligence-operative.agent.md)** | Intelligence gathering | WebFetch, Grep, Task |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/agents` | Agent registry browser |
+| `/orchestrate` | AI-powered task routing |
+| `/archer-supreme` | Ultimate authority operations |
+
+### Doctrine Compliance
+
+- **NO MERCY, NO DOUBTS** - Universal execution doctrine
+- **Generation 18** - Full Autonomy with Mathematical Safety Proofs
+- **Mycelial Network** - 100% agent coverage (393/393)
+
 ## Documentation
 
 - **[CLAUDE.md](./CLAUDE.md)** - Complete development guide with API reference
-- **[AGENTS.md](./AGENTS.md)** - Comprehensive 100+ agent registry and specifications
+- **[AGENTS.md](./AGENTS.md)** - Comprehensive 393+ agent registry and specifications
 - **[Root Documentation](../../CLAUDE.md)** - Platform-wide documentation
 - **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - Complete agent hierarchy
-- **[Agent Specifications](../../.claude/agents/registry.md)** - Individual agent details
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - 189+ slash commands
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development framework
 
 ## Related Resources
 
