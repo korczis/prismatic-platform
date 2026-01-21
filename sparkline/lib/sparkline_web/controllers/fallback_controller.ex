@@ -219,6 +219,11 @@ defmodule SparklineWeb.FallbackController do
     render_error(conn, 422, "credit_failed", "Credit operation failed")
   end
 
+  # ENGINE v1.6.2 P0 FIX: Add handler for validation_failed errors
+  def call(conn, {:error, :validation_failed, message}) do
+    render_error(conn, 422, "validation_failed", message)
+  end
+
   # Generic error handler for atoms
   def call(conn, {:error, reason}) when is_atom(reason) do
     render_error(conn, 422, to_string(reason), "An error occurred")

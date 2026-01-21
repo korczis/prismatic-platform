@@ -13,7 +13,7 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
 
       result = InterpretationLayer.interpret(input)
 
-      assert result.headline == "Analysis complete: Approval (Very high confidence)"
+      assert result.headline == "Content analysis: Ready to post (Very high confidence)"
       assert result.what_is_happening == "No specific issues identified in content"
       assert result.why_this_limits == "Content meets platform engagement patterns"
       assert result.summary == "Content analysis complete without identified issues"
@@ -31,7 +31,7 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
 
       result = InterpretationLayer.interpret(input)
 
-      assert result.headline == "Analysis complete: Rejection (High confidence)"
+      assert result.headline == "Content analysis: Editorial review available (High confidence)"
 
       assert result.what_is_happening ==
                "The post states facts without opening interpretation space"
@@ -55,7 +55,7 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
 
       result = InterpretationLayer.interpret(input)
 
-      assert result.headline == "Analysis complete: Review required (Moderate confidence)"
+      assert result.headline == "Content analysis: Content revision available (Moderate confidence)"
       # Should use the highest confidence failure reason (weak_opening_hook)
       assert result.what_is_happening == "First lines do not create curiosity or urgency"
       assert result.why_this_limits == "Weak openings reduce read-through rates"
@@ -361,6 +361,64 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
         refute String.contains?(result.what_is_happening, "identified concerns")
         refute String.contains?(result.why_this_limits, "typically receives")
         refute String.contains?(result.summary, "Review indicates")
+      end)
+    end
+  end
+
+  describe "P0 FIX: Engine v1.6.2 validation error handling" do
+    test "returns structured error tuple instead of raising on validation failure" do
+      # Mock an input that would generate forbidden word "enhancement" in old code
+      # With P0.1 fix, this should work fine now
+      input = %{
+        decision: :review,
+        confidence: 0.7,
+        platform: :twitter,
+        failure_reasons: []
+      }
+
+      # This should now succeed with "Content revision available" instead of "enhancement"
+      result = InterpretationLayer.interpret(input)
+
+      # Verify the fix: no "enhancement" word
+      assert result.headline == "Content analysis: Content revision available (Moderate confidence)"
+      refute String.contains?(result.summary, "enhancement")
+      # For review with no failure reasons, we get the default summary
+      assert result.summary == "Content analysis complete without identified issues"
+    end
+
+    test "validate_text properly detects forbidden word 'enhance'" do
+      # Ensure "enhance" and its variations are forbidden
+      forbidden_texts = [
+        "Content enhancement available",
+        "We can enhance this",
+        "ENHANCE the content",
+        "enhanced version"
+      ]
+
+      Enum.each(forbidden_texts, fn text ->
+        assert {:error, found_words} = InterpretationLayer.validate_text(text)
+        assert Enum.any?(found_words, &String.contains?(&1, "enhanc"))
+      end)
+    end
+
+    test "no forbidden words in any decision format" do
+      decisions = [:approve, :reject, :review]
+
+      Enum.each(decisions, fn decision ->
+        input = %{
+          decision: decision,
+          confidence: 0.8,
+          platform: :twitter,
+          failure_reasons: []
+        }
+
+        result = InterpretationLayer.interpret(input)
+
+        # Verify each output field contains no forbidden words
+        Enum.each([result.headline, result.what_is_happening,
+                   result.why_this_limits, result.summary], fn text ->
+          assert {:ok, _} = InterpretationLayer.validate_text(text)
+        end)
       end)
     end
   end

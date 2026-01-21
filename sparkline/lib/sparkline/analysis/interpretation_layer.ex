@@ -134,17 +134,23 @@ defmodule Sparkline.Analysis.InterpretationLayer do
         summary: "Post written as statement rather than invitation"
       }
   """
-  @spec interpret(input()) :: output()
+  @spec interpret(input()) :: output() | {:error, atom(), String.t()}
   def interpret(input) do
     validate_input!(input)
 
-    %{
+    output = %{
       headline: generate_headline(input),
       what_is_happening: generate_what_is_happening(input),
       why_this_limits: generate_why_this_limits(input),
       summary: generate_summary(input)
     }
-    |> validate_output!()
+
+    # ENGINE v1.6.2 P0 FIX: Use LLM rewriter if forbidden words detected
+    # This ensures output never contains forbidden words
+    case validate_and_rewrite_output(output) do
+      {:error, _, _} = error -> error
+      validated_output -> validated_output
+    end
   end
 
   @doc """
@@ -205,11 +211,13 @@ defmodule Sparkline.Analysis.InterpretationLayer do
     input
   end
 
+  # ENGINE v1.6.0 BEHAVIORAL FIX: BRAVO SQUAD - Neutral editorial headlines
   defp generate_headline(%{decision: decision, confidence: confidence}) do
     confidence_text = format_confidence(confidence)
     decision_text = format_decision(decision)
 
-    "Analysis complete: #{decision_text} (#{confidence_text} confidence)"
+    # Use editorial framing, not rejection language
+    "Content analysis: #{decision_text} (#{confidence_text} confidence)"
   end
 
   defp generate_what_is_happening(%{failure_reasons: []}) do
@@ -263,21 +271,93 @@ defmodule Sparkline.Analysis.InterpretationLayer do
   defp format_confidence(confidence) when confidence >= 0.4, do: "Low"
   defp format_confidence(_), do: "Very low"
 
-  defp format_decision(:approve), do: "Approval"
-  defp format_decision(:reject), do: "Rejection"
-  defp format_decision(:review), do: "Review required"
+  # ENGINE v1.6.0 BEHAVIORAL FIX: BRAVO SQUAD - Editorial language
+  defp format_decision(:approve), do: "Ready to post"
+  defp format_decision(:reject), do: "Editorial review available"  # No longer "Rejection", avoid forbidden words
+  defp format_decision(:review), do: "Content revision available"  # Avoid words: optimization, enhancement, improvement
 
-  defp validate_output!(output) do
-    Enum.each(output, fn {key, value} ->
-      case validate_text(value) do
-        {:ok, _} ->
-          :ok
+  # ENGINE v1.6.2 P0 FIX: New function that attempts LLM rewriting
+  defp validate_and_rewrite_output(output) do
+    # First check if any forbidden words exist
+    validation_errors =
+      output
+      |> Enum.flat_map(fn {key, value} ->
+        case validate_text(value) do
+          {:ok, _} ->
+            []
 
-        {:error, forbidden_words} ->
-          raise "Output validation failed for #{key}. Forbidden words found: #{Enum.join(forbidden_words, ", ")}"
+          {:error, forbidden_words} ->
+            [{key, forbidden_words, value}]
+        end
+      end)
+
+    case validation_errors do
+      [] ->
+        # No forbidden words, return as-is
+        output
+
+      errors ->
+        # Attempt to rewrite using LLM
+        rewritten_output = attempt_llm_rewrite(output, errors)
+
+        # Validate the rewritten output
+        case validate_output!(rewritten_output) do
+          {:error, _, _} = error ->
+            # If still invalid after rewriting, return error
+            error
+          valid_output ->
+            valid_output
+        end
+    end
+  end
+
+  defp attempt_llm_rewrite(output, errors) do
+    # Try to rewrite each field with forbidden words
+    Enum.reduce(errors, output, fn {key, _forbidden_words, original_text}, acc ->
+      case Sparkline.Analysis.OutputRewriteLLM.rewrite(%{
+        text: original_text,
+        context: "interpretation",
+        field_name: to_string(key)
+      }) do
+        {:ok, rewritten} ->
+          Map.put(acc, key, rewritten)
+        {:error, _reason} ->
+          # Keep original if rewrite fails - validation will catch it
+          acc
       end
     end)
+  end
 
-    output
+  defp validate_output!(output) do
+    # ENGINE v1.6.2 P0 FIX: Return structured error instead of raising
+    # This prevents HTTP 500 errors and ensures proper error handling
+    validation_errors =
+      output
+      |> Enum.flat_map(fn {key, value} ->
+        case validate_text(value) do
+          {:ok, _} ->
+            []
+
+          {:error, forbidden_words} ->
+            [{key, forbidden_words}]
+        end
+      end)
+
+    case validation_errors do
+      [] ->
+        output
+
+      errors ->
+        # Return structured error tuple for proper controller handling
+        error_details =
+          errors
+          |> Enum.map(fn {key, words} ->
+            "#{key}: #{Enum.join(words, ", ")}"
+          end)
+          |> Enum.join("; ")
+
+        {:error, :validation_failed,
+         "Output validation failed. Forbidden words found: #{error_details}"}
+    end
   end
 end
