@@ -55,8 +55,14 @@ workflow:
     # Skip pipeline for [skip ci] or [ci skip] in commit message
     - if: $CI_COMMIT_MESSAGE =~ /\[(skip ci|ci skip)\]/i
       when: never
-    # Skip for documentation-only changes
-    - if: $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
+    # PRIORITY: Web triggers (manual from GitLab UI) - always run
+    - if: $CI_PIPELINE_SOURCE == "web"
+    # PRIORITY: API triggers (glab, curl, etc.) - always run
+    - if: $CI_PIPELINE_SOURCE == "api"
+    # PRIORITY: Scheduled pipelines - always run
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    # Skip for documentation-only changes (only for push events)
+    - if: $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"
       changes:
         - "**/*.md"
         - "docs/**/*"
@@ -68,12 +74,6 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     # Tag pipelines (releases)
     - if: $CI_COMMIT_TAG
-    # Scheduled pipelines
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-    # Web triggers
-    - if: $CI_PIPELINE_SOURCE == "web"
-    # API triggers
-    - if: $CI_PIPELINE_SOURCE == "api"
 
 # =============================================================================
 # Pipeline Stages
