@@ -132,32 +132,50 @@ defmodule Prismatic.Mycelium.Helpers do
 
   @doc """
   Returns Commander status.
+
+  Gracefully handles cases where Commander GenServer is not running.
   """
   @spec commander_status() :: map()
   def commander_status do
-    case Commander.status() do
-      {:ok, status} ->
-        status
+    try do
+      case Commander.status() do
+        {:ok, status} ->
+          status
 
-      {:error, _} ->
-        %{
-          status: :unavailable,
-          commander_id: nil,
-          uptime_seconds: 0,
-          metrics: %{},
-          evolution_generation: 0
-        }
+        {:error, _} ->
+          default_commander_status()
+      end
+    catch
+      :exit, _ ->
+        Logger.debug("[Helpers] Commander not running, returning default status")
+        default_commander_status()
     end
+  end
+
+  defp default_commander_status do
+    %{
+      status: :unavailable,
+      commander_id: nil,
+      uptime_seconds: 0,
+      metrics: %{},
+      evolution_generation: 0
+    }
   end
 
   @doc """
   Returns true if Commander is active.
+
+  Returns false if Commander GenServer is not running.
   """
   @spec commander_active?() :: boolean()
   def commander_active? do
-    case Commander.status() do
-      {:ok, %{status: :active}} -> true
-      _ -> false
+    try do
+      case Commander.status() do
+        {:ok, %{status: :active}} -> true
+        _ -> false
+      end
+    catch
+      :exit, _ -> false
     end
   end
 
