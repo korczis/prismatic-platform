@@ -1,11 +1,65 @@
-# /cascade - CASCADE Quality Elimination Command
+# /cascade - CASCADE Quality Scanner Command
 
 **Command**: `/cascade`
-**Version**: 2.0.0 (Enhanced from ARCHER SUPREME CASCADE Success)
+**Version**: 2.1.0 (Working Implementation - 2026-01-21)
 **Agent**: `cascade-quality-specialist.agent.md`
 **Authority**: Tactical Quality Expert
 **Domain**: Quality Assurance + Pattern Elimination
 **Classification**: Zero-Regression Quality Improvement
+
+## Quick Start (New v2.1 Implementation)
+
+```bash
+# Scan entire codebase for quality violations
+mix cascade.scan
+
+# Scan with summary only
+mix cascade.scan --summary
+
+# Critical violations only
+mix cascade.scan --critical --min-confidence 0.90
+
+# Auto-fix high-confidence violations
+mix cascade.fix
+
+# Preview fixes without applying
+mix cascade.fix --dry-run
+
+# Interactive fix review
+mix cascade.fix --interactive
+
+# Install pre-commit hooks
+./.githooks/install-cascade-hooks.sh
+```
+
+## Implementation Status (v2.1)
+
+| Component | Status | Location |
+|-----------|--------|----------|
+| PatternDB | **40 patterns** | `apps/prismatic/lib/prismatic/cascade/pattern_db.ex` |
+| Scanner | **Working** | `apps/prismatic/lib/prismatic/cascade/scanner.ex` |
+| Fixer | **Working** | `apps/prismatic/lib/prismatic/cascade/fixer.ex` |
+| Mix Tasks | **Available** | `mix cascade.scan`, `mix cascade.fix` |
+| Pre-commit | **Available** | `.githooks/pre-commit-cascade` |
+| Tests | **18 passing** | `test/prismatic/cascade/` |
+
+## 13 Quality Domains Covered
+
+| Domain | Patterns | Severity | Example |
+|--------|----------|----------|---------|
+| Dialyzer (D1) | 4 | High-Critical | Type mismatches |
+| Credo (D2) | 5 | Low-Medium | Code style |
+| Compilation (D3) | 5 | Low-Critical | Unused vars |
+| DateTime (D4) | 1 | Medium | Precision issues |
+| Guards (D5) | 4 | High | Invalid guards |
+| @impl (D6) | 4 | Low | Missing @impl |
+| Memory (D7) | 2 | **Critical** | String.to_atom |
+| Performance (D8) | 6 | Medium-High | O(n) patterns |
+| Regression (D9) | 1 | Critical | Breaking changes |
+| Timing (D10) | 1 | High | Process.sleep |
+| TODO (D11) | 1 | Low | Stale TODOs |
+| Typespec (D12) | 4 | Low-Medium | Missing @spec |
+| Map Access (D13) | 2 | Medium-High | Unsafe access |
 
 ## Command Specification
 
