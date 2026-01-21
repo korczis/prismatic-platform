@@ -352,6 +352,52 @@ end
 - **Support Information**: Contact information and support escalation paths
 - **Historical Analysis**: Error pattern analysis for continuous improvement
 
+## GitLab CI/CD Integration (NEW - 2026-01-21)
+
+### Automatic Sync on Merge to Main
+
+The sync runs automatically on every merge to main branch via `.gitlab-ci/chatgpt-sync.yml`:
+
+```yaml
+chatgpt:sync:main:
+  stage: audit
+  script:
+    - ./scripts/pack-sources.sh --manifest
+    - ./scripts/chatgpt-project-sync.sh --method all --notify
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+```
+
+### Required CI/CD Variables
+
+Set in GitLab CI/CD Settings > Variables:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `OPENAI_API_KEY` | Yes | OpenAI API key |
+| `PRISMATIC_ASSISTANT_ID` | No | Existing assistant to update |
+| `SLACK_WEBHOOK_URL` | No | Slack notifications |
+| `AWS_S3_BUCKET` | No | S3 bucket for backup |
+
+### Sync Methods (Priority Order)
+
+1. **OpenAI Assistants API** - Creates/updates Assistant with project files
+2. **S3 Backup** - Stores archive for manual retrieval
+
+### Mix Task
+
+```bash
+mix chatgpt.sync              # Auto-detect method
+mix chatgpt.sync --method all # Try all methods
+mix chatgpt.sync --notify     # With notifications
+```
+
+### Shell Script
+
+```bash
+./scripts/chatgpt-project-sync.sh --method all --notify
+```
+
 ## ARCHER SUPREME AUTHORIZATION
 
 **Synchronization Authority**: STRATEGIC SUPREME
