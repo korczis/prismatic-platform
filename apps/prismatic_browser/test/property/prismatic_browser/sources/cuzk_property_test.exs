@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.Sources.CuzkPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.Sources.Cuzk
-
   @tag :property
   property "search_properties/2 satisfies properties" do
     check all session <- StreamData.term(),

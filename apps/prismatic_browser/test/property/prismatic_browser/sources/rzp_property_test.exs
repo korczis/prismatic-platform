@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.Sources.RzpPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.Sources.Rzp
-
   @tag :property
   property "search_by_ico/3 satisfies properties" do
     check all session <- StreamData.term(),
@@ -24,12 +22,14 @@ defmodule PrismaticBrowser.Sources.RzpPropertyTest do
       result = PrismaticBrowser.Sources.RZP.search_by_ico(session, ico, opts)
       assert result != nil or is_nil(result)
 
-      # Ordering: result is sorted
-      result = PrismaticBrowser.Sources.RZP.search_by_ico(session, ico, opts)
-      if is_list(result) and length(result) > 1 do
-        assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
-      end
+      # Ordering: result is sorted (handle {:ok, list} and {:error, _} tuples)
+      case result do
+        {:ok, items} when is_list(items) and length(items) > 1 ->
+          assert items == Enum.sort(items) or items == Enum.sort(items, :desc)
 
+        _ ->
+          :ok
+      end
     end
   end
 

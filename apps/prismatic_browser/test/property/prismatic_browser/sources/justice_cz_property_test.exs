@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.Sources.JusticeCzPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.Sources.JusticeCz
-
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 

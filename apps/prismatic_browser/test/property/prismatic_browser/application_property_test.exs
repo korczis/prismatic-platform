@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.ApplicationPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.Application
-
   @tag :property
   property "start/2 satisfies properties" do
     check all type <- StreamData.term(),

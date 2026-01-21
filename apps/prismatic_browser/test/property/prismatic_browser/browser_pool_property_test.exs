@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.BrowserPoolPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.BrowserPool
-
   @tag :property
   property "execute/1 satisfies properties" do
     check all fun <- StreamData.term() do

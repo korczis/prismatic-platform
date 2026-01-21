@@ -13,8 +13,6 @@ defmodule PrismaticBrowser.Sources.InfoSoudCzPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticBrowser.Sources.InfoSoudCz
-
   @tag :property
   property "search_proceedings/2 satisfies properties" do
     check all session <- StreamData.term(),
