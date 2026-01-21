@@ -131,6 +131,23 @@ if is_prod do
     anthropic_api_key: System.get_env("ANTHROPIC_API_KEY")
 
   # ============================================================================
+  # OLLAMA LOCAL LLM CONFIGURATION
+  # ============================================================================
+  # Production deployment: prismatic-ollama.internal:11434 (Fly.io internal network)
+  # Development: localhost:11434
+  # Deploy script: ./scripts/deploy-ollama.sh
+  config :prismatic, Prismatic.LLM.Adapters.OllamaAdapter,
+    base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+    default_model: System.get_env("OLLAMA_DEFAULT_MODEL", "qwen3:8b"),
+    timeout: String.to_integer(System.get_env("OLLAMA_TIMEOUT", "120000"))
+
+  config :prismatic, Prismatic.Embeddings.Providers.Ollama,
+    base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+    model: System.get_env("OLLAMA_EMBEDDINGS_MODEL", "nomic-embed-text"),
+    dimensions: 768,
+    timeout: 30_000
+
+  # ============================================================================
   # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
   # ============================================================================
   # These secrets MUST be configured via environment variables in production.
@@ -168,8 +185,21 @@ if is_prod do
         timeout: 60_000
       },
       "ollama" => %{
+        # Production: http://prismatic-ollama.internal:11434
+        # Development: http://localhost:11434
         base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
-        timeout: 120_000
+        timeout: 120_000,
+        max_retries: 3,
+        retry_delay: 1_000,
+        # Preferred models for different tasks
+        models: %{
+          code: System.get_env("OLLAMA_CODE_MODEL", "qwen3:8b"),
+          analysis: System.get_env("OLLAMA_ANALYSIS_MODEL", "qwen3:8b"),
+          embeddings: System.get_env("OLLAMA_EMBEDDINGS_MODEL", "nomic-embed-text")
+        },
+        # Health check configuration
+        health_endpoint: "/api/tags",
+        health_timeout: 5_000
       },
       "lmstudio" => %{
         base_url: System.get_env("LMSTUDIO_BASE_URL", "http://localhost:1234/v1"),
