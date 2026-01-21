@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   use Mix.Task
 
-  alias Prismatic.Core.GitForensics
+  alias PrismaticCore.GitForensics
 
   @switches [
     style: :string,
@@ -89,7 +89,15 @@ defmodule Mix.Tasks.Dx.Brutal do
     end
 
     # Execute git forensics analysis
-    forensics_result = GitForensics.analyze_period(days)
+    forensics_result =
+      case GitForensics.extract_commits(days: days) do
+        {:ok, commits} ->
+          %{commits: commits, file_changes: count_file_changes(commits)}
+
+        {:error, reason} ->
+          IO.puts("Error extracting commits: #{inspect(reason)}")
+          %{commits: [], file_changes: 0}
+      end
 
     # Generate brutalist analysis
     analysis = generate_brutalist_analysis(forensics_result, scope, style, days)
@@ -300,7 +308,9 @@ defmodule Mix.Tasks.Dx.Brutal do
     |> Enum.frequencies()
   end
 
-  defp extract_commit_theme(%{message: message}) do
+  defp extract_commit_theme(commit) do
+    message = get_message(commit)
+
     cond do
       String.contains?(message, ["docs", "documentation"]) -> "documentation"
       String.contains?(message, ["feat", "feature"]) -> "feature"
@@ -317,7 +327,10 @@ defmodule Mix.Tasks.Dx.Brutal do
     |> length()
   end
 
-  defp classify_commit_impact(%{message: message, files_changed: file_count}) do
+  defp classify_commit_impact(commit) do
+    message = get_message(commit)
+    file_count = Map.get(commit, :files_changed, 0)
+
     cond do
       String.contains?(message, ["feat", "ARCHER SUPREME", "brutalist"]) -> :high_impact
       String.contains?(message, ["docs", "chore"]) -> :maintenance
@@ -329,7 +342,7 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   defp filter_commits_by_theme(commits, theme) do
     commits
-    |> Enum.filter(&String.contains?(&1.message, [theme]))
+    |> Enum.filter(&String.contains?(get_message(&1), [theme]))
     |> length()
   end
 
@@ -344,12 +357,22 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   defp count_complexity_increases(commits) do
     commits
-    |> Enum.count(&(&1.files_changed > 10))
+    |> Enum.count(&(Map.get(&1, :files_changed, 0) > 10))
   end
 
   defp count_systematic_improvements(commits) do
     commits
-    |> Enum.count(&String.contains?(&1.message, ["systematic", "framework", "infrastructure"]))
+    |> Enum.count(&String.contains?(get_message(&1), ["systematic", "framework", "infrastructure"]))
+  end
+
+  defp count_file_changes(commits) do
+    commits
+    |> Enum.reduce(0, fn commit, acc -> acc + Map.get(commit, :files_changed, 0) end)
+  end
+
+  # Helper to get commit message (handles both :message and :subject fields)
+  defp get_message(commit) do
+    Map.get(commit, :message) || Map.get(commit, :subject) || ""
   end
 
   # Output formatting
