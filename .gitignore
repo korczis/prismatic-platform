@@ -465,3 +465,6 @@ garden/github/
 
 # Hawkeye development logs and temporary files
 .hawkeye/
+
+# SQLite in-memory database artifacts
+:memory:_*
