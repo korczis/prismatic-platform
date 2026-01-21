@@ -16,9 +16,9 @@ defmodule PrismaticBrowser.Sources.JusticeCzPropertyTest do
   alias PrismaticBrowser.Sources.JusticeCz
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp _non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp _positive_integer, do: StreamData.positive_integer()
+  defp _non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search_company/3 satisfies properties" do
@@ -49,11 +49,11 @@ defmodule PrismaticBrowser.Sources.JusticeCzPropertyTest do
 
   @tag :property
   property "download_financial_statements/3 satisfies properties" do
-    check all _session <- StreamData.term(),
+    check all session <- StreamData.term(),
             ico <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticBrowser.Sources.JusticeCz.download_financial_statements(_session, ico, opts)
+      result = PrismaticBrowser.Sources.JusticeCz.download_financial_statements(session, ico, opts)
       assert result != nil or is_nil(result)
 
     end

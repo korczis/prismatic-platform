@@ -16,9 +16,9 @@ defmodule PrismaticBrowser.Sources.CuzkPropertyTest do
   alias PrismaticBrowser.Sources.Cuzk
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp _non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp _positive_integer, do: StreamData.positive_integer()
+  defp _non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search_properties/2 satisfies properties" do
