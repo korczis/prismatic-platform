@@ -525,10 +525,9 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   end
 
   # Safe process name generation to prevent atom table exhaustion
-  # Uses Module.concat which creates atoms safely from existing atom components
+  # Uses {:global, tuple} naming which doesn't create atoms from user input
   defp safe_supervisor_name(node_id, suffix) when is_atom(suffix) do
-    # Create a deterministic but safe atom name using Module.concat
-    base = Module.concat([__MODULE__, Supervisors])
-    Module.concat([base, String.to_atom("node_#{node_id}"), suffix])
+    # Create a deterministic but safe global name using tuples (no atom creation)
+    {:global, {__MODULE__, :supervisor, node_id, suffix}}
   end
 end
