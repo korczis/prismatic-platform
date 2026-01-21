@@ -535,7 +535,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
         current_time - issue_record.timestamp < 300_000
       end)
 
-    issue_count = length(recent_issues)
+    issue_count = Enum.count(recent_issues)
     cross_domain_issues = count_cross_domain_issues(state, current_time)
 
     cond do
@@ -578,7 +578,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       # 10 minutes
       current_time - issue_record.timestamp < 600_000
     end)
-    |> length()
+    |> Enum.count()
   end
 
   defp update_domain_coordinator(coordinators, domain, issue, timestamp) do
@@ -623,14 +623,14 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
       active_agents: map_size(state.deployed_agents),
       domain_status: generate_domain_status(state.domain_coordinators),
       recent_escalations: Enum.take(state.escalation_history, 10),
-      healing_pipeline_length: length(state.healing_pipeline)
+      healing_pipeline_length: Enum.count(state.healing_pipeline)
     }
   end
 
   defp generate_domain_status(domain_coordinators) do
     Enum.map(domain_coordinators, fn {domain, coordinator} ->
       active_issues = Map.get(coordinator, :active_issues, [])
-      active_issue_count = length(active_issues)
+      active_issue_count = Enum.count(active_issues)
 
       %{
         domain: domain,
@@ -650,7 +650,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     high_issue_domains =
       Enum.filter(state.domain_coordinators, fn {_domain, coordinator} ->
         active_issues = Map.get(coordinator, :active_issues, [])
-        length(active_issues) >= 3
+        Enum.count(active_issues) >= 3
       end)
 
     recommendations =
@@ -674,7 +674,7 @@ defmodule Prismatic.Healing.SupremeOrchestrator do
     total_issues =
       state.domain_coordinators
       |> Enum.map(fn {_domain, coordinator} ->
-        length(Map.get(coordinator, :active_issues, []))
+        Enum.count(Map.get(coordinator, :active_issues, []))
       end)
       |> Enum.sum()
 

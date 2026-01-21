@@ -563,7 +563,7 @@ defmodule PrismaticTest.Fixtures do
           |> Enum.map(& &1.from)
 
         # Create random management hierarchy
-        if length(employees) >= 2 do
+        if Enum.count(employees) >= 2 do
           [manager | reports] = employees
 
           Enum.map(reports, fn report ->
@@ -581,11 +581,11 @@ defmodule PrismaticTest.Fixtures do
       nodes: people ++ companies,
       relationships: friendships ++ employments ++ managements,
       metadata: %{
-        people_count: length(people),
-        company_count: length(companies),
-        friendship_count: length(friendships),
-        employment_count: length(employments),
-        management_count: length(managements)
+        people_count: Enum.count(people),
+        company_count: Enum.count(companies),
+        friendship_count: Enum.count(friendships),
+        employment_count: Enum.count(employments),
+        management_count: Enum.count(managements)
       }
     }
   end
@@ -624,7 +624,7 @@ defmodule PrismaticTest.Fixtures do
       metadata: %{
         depth: depth,
         branching_factor: branching_factor,
-        total_nodes: length(nodes)
+        total_nodes: Enum.count(nodes)
       }
     }
   end

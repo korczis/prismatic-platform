@@ -571,7 +571,7 @@ defmodule Prismatic.Mendel.Planner do
   defp calculate_in_degrees(task_ids, dependencies) do
     Enum.reduce(task_ids, %{}, fn task_id, acc ->
       deps = Map.get(dependencies, task_id, [])
-      Map.put(acc, task_id, length(deps))
+      Map.put(acc, task_id, Enum.count(deps))
     end)
   end
 
@@ -598,13 +598,14 @@ defmodule Prismatic.Mendel.Planner do
       0.0
     else
       complexities = tasks |> Map.values() |> Enum.map(& &1.complexity)
-      mean = Enum.sum(complexities) / length(complexities)
+      complexities_count = Enum.count(complexities)
+      mean = Enum.sum(complexities) / complexities_count
 
       variance =
         complexities
         |> Enum.map(fn c -> :math.pow(c - mean, 2) end)
         |> Enum.sum()
-        |> Kernel./(length(complexities))
+        |> Kernel./(complexities_count)
 
       :math.sqrt(variance)
     end
@@ -676,7 +677,7 @@ defmodule Prismatic.Mendel.Planner do
       |> Enum.flat_map(& &1.requirements.external_services)
       |> Enum.uniq()
 
-    count = length(external_services)
+    count = Enum.count(external_services)
 
     cond do
       count == 0 -> :none
@@ -749,7 +750,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp assess_dependency_risk(dependencies) do
-    max_deps = dependencies |> Map.values() |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    max_deps = dependencies |> Map.values() |> Enum.map(&Enum.count/1) |> Enum.max(fn -> 0 end)
 
     cond do
       max_deps >= 5 -> :high
@@ -775,7 +776,7 @@ defmodule Prismatic.Mendel.Planner do
       |> Enum.flat_map(& &1.requirements.external_services)
       |> Enum.uniq()
 
-    count = length(all_services)
+    count = Enum.count(all_services)
 
     cond do
       count == 0 -> :none

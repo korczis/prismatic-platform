@@ -332,7 +332,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     overall_fitness =
       case agent_fitness do
         [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / length(agent_fitness)
+        [_ | _] -> Enum.sum(Enum.map(agent_fitness, & &1.fitness)) / Enum.count(agent_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: agent_fitness}}
@@ -357,7 +357,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     overall_fitness =
       case command_fitness do
         [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(command_fitness, & &1.fitness)) / length(command_fitness)
+        [_ | _] -> Enum.sum(Enum.map(command_fitness, & &1.fitness)) / Enum.count(command_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: command_fitness}}
@@ -382,7 +382,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     overall_fitness =
       case workflow_fitness do
         [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / length(workflow_fitness)
+        [_ | _] -> Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / Enum.count(workflow_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: workflow_fitness}}
@@ -407,7 +407,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     overall_fitness =
       case pattern_fitness do
         [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / length(pattern_fitness)
+        [_ | _] -> Enum.sum(Enum.map(pattern_fitness, & &1.fitness)) / Enum.count(pattern_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: pattern_fitness}}
@@ -503,7 +503,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
       end)
 
     Logger.info(
-      "Validated #{length(validated)} out of #{length(applied_improvements)} improvements"
+      "Validated #{Enum.count(validated)} out of #{Enum.count(applied_improvements)} improvements"
     )
 
     {:ok, validated}
@@ -556,7 +556,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
           calculate_fitness_distribution(cycle_results.fitness_snapshot),
         improvement_rate_per_iteration: calculate_improvement_rate(cycle_results),
         convergence_progress: calculate_convergence_progress(cycle_results.fitness_snapshot),
-        active_evolution_count: length(cycle_results.improvements),
+        active_evolution_count: Enum.count(cycle_results.improvements),
         mycelial_propagation_rate: calculate_propagation_rate(cycle_results.propagation_results)
     }
   end
@@ -574,7 +574,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
       [_ | _] ->
         total_improvement = Enum.sum(Enum.map(cycle_results.improvements, & &1.fitness_change))
-        total_improvement / length(cycle_results.improvements)
+        total_improvement / Enum.count(cycle_results.improvements)
     end
   end
 
@@ -593,7 +593,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
   end
 
   defp update_convergence_status(current_status, fitness_history, config) do
-    if length(fitness_history) < 3 do
+    if Enum.count(fitness_history) < 3 do
       # Need more history to determine convergence
       %{current_status | iterations_since: current_status.iterations_since + 1}
     else
@@ -637,11 +637,15 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
     end
   end
 
-  defp calculate_fitness_trend(fitness_history) when length(fitness_history) < 2 do
-    :insufficient_data
+  defp calculate_fitness_trend(fitness_history) do
+    if Enum.count(fitness_history) < 2 do
+      :insufficient_data
+    else
+      do_calculate_fitness_trend(fitness_history)
+    end
   end
 
-  defp calculate_fitness_trend(fitness_history) do
+  defp do_calculate_fitness_trend(fitness_history) do
     recent_fitness = Enum.take(fitness_history, 5) |> Enum.map(& &1.overall_fitness)
     first = List.last(recent_fitness)
     last = List.first(recent_fitness)

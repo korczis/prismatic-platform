@@ -337,7 +337,7 @@ defmodule Prismatic.LLM.Pipeline do
         # Emit telemetry
         :telemetry.execute(
           [:prismatic, :pipeline, :context, :assembled],
-          %{token_count: total_tokens, sources_count: length(final_context.sources)},
+          %{token_count: total_tokens, sources_count: Enum.count(final_context.sources)},
           %{session_id: session_id}
         )
 
@@ -446,7 +446,7 @@ defmodule Prismatic.LLM.Pipeline do
       # Emit telemetry
       :telemetry.execute(
         [:prismatic, :pipeline, :memory, :retrieved],
-        %{memories_count: length(memories)},
+        %{memories_count: Enum.count(memories)},
         %{session_id: session_id, query_length: String.length(query)}
       )
 
@@ -705,7 +705,7 @@ defmodule Prismatic.LLM.Pipeline do
         # Emit telemetry for validation failure
         :telemetry.execute(
           [:prismatic, :pipeline, :validation, :failed],
-          %{violations_count: length(violations)},
+          %{violations_count: Enum.count(violations)},
           %{session_id: pipeline.session_id, violations: violations}
         )
 

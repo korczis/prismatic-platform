@@ -141,7 +141,7 @@ defmodule Prismatic.Orchestrator.ArtifactSearch do
 
       success_count = Enum.count(results, &(&1 == :ok))
 
-      Logger.info("Batch indexed artifacts", total: length(artifacts), success: success_count)
+      Logger.info("Batch indexed artifacts", total: Enum.count(artifacts), success: success_count)
 
       {:ok, success_count}
     rescue

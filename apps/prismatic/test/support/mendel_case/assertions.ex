@@ -141,7 +141,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if failures != [] do
+    if Enum.any?(failures) do
       flunk("""
       Circuit breaker assertion failed
 
@@ -212,7 +212,7 @@ defmodule Prismatic.MendelCase.Assertions do
         not Map.has_key?(plan, field)
       end)
 
-    if missing_fields != [] do
+    if Enum.any?(missing_fields) do
       flunk("Plan missing required fields: #{inspect(missing_fields)}")
     end
 
@@ -307,7 +307,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if violations != [] do
+    if Enum.any?(violations) do
       flunk("""
       Resource usage assertion failed
 
@@ -346,7 +346,7 @@ defmodule Prismatic.MendelCase.Assertions do
   """
   def assert_latency_percentiles(latencies, requirements) do
     sorted_latencies = Enum.sort(latencies)
-    count = length(sorted_latencies)
+    count = Enum.count(sorted_latencies)
 
     violations =
       Enum.reduce(requirements, [], fn {percentile, max_latency}, acc ->
@@ -361,7 +361,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if violations != [] do
+    if Enum.any?(violations) do
       flunk("""
       Latency percentile assertion failed
 
@@ -404,7 +404,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if mismatches != [] do
+    if Enum.any?(mismatches) do
       flunk("""
       Component coordination assertion failed
 
@@ -476,7 +476,7 @@ defmodule Prismatic.MendelCase.Assertions do
   Assert that learning engine shows improvement over time.
   """
   def assert_learning_improvement(learning_metrics, improvement_threshold \\ 0.05) do
-    if length(learning_metrics) < 2 do
+    if Enum.count(learning_metrics) < 2 do
       flunk("Need at least 2 learning metric samples to assert improvement")
     end
 
@@ -493,13 +493,13 @@ defmodule Prismatic.MendelCase.Assertions do
       Actual improvement: #{Float.round(improvement * 100, 2)}%
       First performance: #{first_metric.performance}
       Last performance: #{last_metric.performance}
-      Samples: #{length(learning_metrics)}
+      Samples: #{Enum.count(learning_metrics)}
       """)
     end
 
     %{
       improvement_rate: improvement,
-      samples: length(learning_metrics),
+      samples: Enum.count(learning_metrics),
       first_performance: first_metric.performance,
       last_performance: last_metric.performance
     }
@@ -509,7 +509,7 @@ defmodule Prismatic.MendelCase.Assertions do
   Assert that multi-armed bandit exploration/exploitation balance is appropriate.
   """
   def assert_bandit_balance(bandit_decisions, expected_exploration_rate) do
-    total_decisions = length(bandit_decisions)
+    total_decisions = Enum.count(bandit_decisions)
     explorations = Enum.count(bandit_decisions, fn decision -> decision.type == :exploration end)
     actual_exploration_rate = explorations / total_decisions
 
@@ -557,7 +557,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if violations != [] do
+    if Enum.any?(violations) do
       flunk("""
       Telemetry events assertion failed
 
@@ -590,7 +590,7 @@ defmodule Prismatic.MendelCase.Assertions do
         end
       end)
 
-    if violations != [] do
+    if Enum.any?(violations) do
       flunk("""
       Metric statistics assertion failed
 
@@ -599,7 +599,7 @@ defmodule Prismatic.MendelCase.Assertions do
 
       Expected statistics: #{inspect(expected_stats)}
       Actual statistics: #{inspect(actual_stats)}
-      Sample size: #{length(metric_values)}
+      Sample size: #{Enum.count(metric_values)}
       """)
     end
 
@@ -740,7 +740,7 @@ defmodule Prismatic.MendelCase.Assertions do
           cap in available_capabilities
         end)
 
-      matching_capabilities / length(required_capabilities)
+      matching_capabilities / Enum.count(required_capabilities)
     end
   end
 
@@ -770,7 +770,7 @@ defmodule Prismatic.MendelCase.Assertions do
   end
 
   defp calculate_percentile(sorted_values, percentile) do
-    count = length(sorted_values)
+    count = Enum.count(sorted_values)
     index = round(percentile / 100 * count) - 1
     index = max(0, min(index, count - 1))
     Enum.at(sorted_values, index)
@@ -806,7 +806,7 @@ defmodule Prismatic.MendelCase.Assertions do
   end
 
   defp calculate_metric_statistics(values) do
-    count = length(values)
+    count = Enum.count(values)
 
     if count == 0 do
       %{count: 0}

@@ -674,7 +674,7 @@ defmodule Prismatic.LLM.RouterV2 do
   def handle_call(:get_stats, _from, state) do
     stats = %{
       task_count: map_size(state.task_affinities),
-      handoff_history_size: length(state.handoff_history),
+      handoff_history_size: Enum.count(state.handoff_history),
       telemetry: state.telemetry_stats,
       config: state.config,
       recent_handoffs: Enum.take(state.handoff_history, 10),
@@ -693,8 +693,8 @@ defmodule Prismatic.LLM.RouterV2 do
     stats = %{
       mycelial_propagations: state.telemetry_stats.mycelial_propagations,
       learnings_extracted: state.telemetry_stats.mycelial_learnings_extracted,
-      request_history_size: length(state.mycelial_state.request_history),
-      performance_window_size: length(state.mycelial_state.performance_window),
+      request_history_size: Enum.count(state.mycelial_state.request_history),
+      performance_window_size: Enum.count(state.mycelial_state.performance_window),
       learning_patterns: map_size(state.mycelial_state.learning_patterns),
       genetic_optimization: %{
         enabled: state.config.enable_genetic_optimization,
@@ -1146,7 +1146,7 @@ defmodule Prismatic.LLM.RouterV2 do
 
   defp learning_pattern_detected?(state) do
     # Simple pattern detection: Check if we have enough data
-    window_size = length(state.mycelial_state.performance_window)
+    window_size = Enum.count(state.mycelial_state.performance_window)
     window_size >= 10 and rem(window_size, 25) == 0
   end
 
@@ -1323,7 +1323,7 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   defp estimate_request_complexity(request) do
-    message_count = length(Map.get(request, :messages, []))
+    message_count = Enum.count(Map.get(request, :messages, []))
     has_attachments = not Enum.empty?(Map.get(request, :attachments, []))
 
     cond do
@@ -1420,7 +1420,7 @@ defmodule Prismatic.LLM.RouterV2 do
         avg_latency_ms: 0.0
       }
     else
-      total_requests = length(window)
+      total_requests = Enum.count(window)
       successful_requests = Enum.count(window, & &1.success)
       total_cost = Enum.sum(Enum.map(window, &(&1.cost || 0.0)))
       total_latency = Enum.sum(Enum.map(window, &(&1.response_time_ms || 0)))

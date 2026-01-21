@@ -117,13 +117,13 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
     # Build result
     validation = %{
-      valid: errors == [],
+      valid: Enum.empty?(errors),
       errors: errors,
       warnings: warnings,
       resource_estimate: resource_estimate,
       feasibility: feasibility,
       metadata: %{
-        total_jobs: length(jobs),
+        total_jobs: Enum.count(jobs),
         validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         validator_version: "1.0.0"
       }
@@ -177,7 +177,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     cycle_check = DAGRenderer.detect_cycles(jobs)
 
     cond do
-      missing_deps != [] ->
+      Enum.any?(missing_deps) ->
         {:error, {:missing_dependencies, missing_deps}}
 
       match?({:error, _}, cycle_check) ->
@@ -217,7 +217,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     # Get execution levels for parallelism analysis
     {:ok, levels} = DAGRenderer.get_execution_levels(jobs)
 
-    max_parallel = levels |> Map.values() |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    max_parallel = levels |> Map.values() |> Enum.map(&Enum.count/1) |> Enum.max(fn -> 0 end)
 
     # Estimate duration based on job types and levels
     estimated_duration = estimate_duration(jobs, levels)
@@ -233,7 +233,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       estimated_memory_mb: estimated_memory,
       estimated_cpu_cores: estimated_cpu,
       max_parallel_jobs: max_parallel,
-      total_jobs: length(jobs)
+      total_jobs: Enum.count(jobs)
     }
   end
 
@@ -333,8 +333,8 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
     # Errors
     lines =
-      if validation.errors != [] do
-        error_section = ["ERRORS (#{length(validation.errors)}):"]
+      if Enum.any?(validation.errors) do
+        error_section = ["ERRORS (#{Enum.count(validation.errors)}):"]
 
         error_lines =
           Enum.map(validation.errors, fn error ->
@@ -348,8 +348,8 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
     # Warnings
     lines =
-      if validation.warnings != [] do
-        warning_section = ["WARNINGS (#{length(validation.warnings)}):"]
+      if Enum.any?(validation.warnings) do
+        warning_section = ["WARNINGS (#{Enum.count(validation.warnings)}):"]
 
         warning_lines =
           Enum.map(validation.warnings, fn warning ->
@@ -470,7 +470,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     warnings = []
 
     {:ok, levels} = DAGRenderer.get_execution_levels(jobs)
-    max_parallel = levels |> Map.values() |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    max_parallel = levels |> Map.values() |> Enum.map(&Enum.count/1) |> Enum.max(fn -> 0 end)
 
     # Warn if too many parallel jobs
     warnings =
@@ -488,8 +488,10 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       end
 
     # Warn if no parallelism
+    job_count = Enum.count(jobs)
+
     warnings =
-      if max_parallel == 1 and length(jobs) > 3 do
+      if max_parallel == 1 and job_count > 3 do
         warning = %{
           type: :low_parallelism,
           severity: :info,
@@ -572,11 +574,13 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     }
 
     # Average CPU per job
+    job_count = Enum.count(jobs)
+
     avg_cpu =
       jobs
       |> Enum.map(fn job -> Map.get(type_cpu, job.type, 0.5) end)
       |> Enum.sum()
-      |> Kernel./(length(jobs))
+      |> Kernel./(job_count)
 
     # Multiply by max parallel jobs
     max_parallel * avg_cpu
@@ -672,14 +676,16 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     # Check for under-utilized parallelism
     sequential_chains = find_sequential_chains(jobs, levels)
 
+    chain_count = Enum.count(sequential_chains)
+
     suggestions =
-      if length(sequential_chains) > 3 do
+      if chain_count > 3 do
         [
           %{
             type: :increase_parallelism,
             priority: :high,
             description:
-              "Found #{length(sequential_chains)} sequential chains that could be parallelized",
+              "Found #{chain_count} sequential chains that could be parallelized",
             impact:
               "Could reduce execution time by ~#{calculate_parallelism_savings(sequential_chains)}%",
             implementation:
@@ -693,7 +699,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       end
 
     # Check for over-parallelization
-    max_parallel = levels |> Map.values() |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    max_parallel = levels |> Map.values() |> Enum.map(&Enum.count/1) |> Enum.max(fn -> 0 end)
 
     suggestions =
       if max_parallel > 30 do
@@ -771,16 +777,18 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     high_dep_jobs =
       jobs
       |> Enum.filter(fn job ->
-        length(job.dependencies || []) > 5
+        Enum.count(job.dependencies || []) > 5
       end)
 
     suggestions =
-      if high_dep_jobs != [] do
+      if Enum.any?(high_dep_jobs) do
+        high_dep_count = Enum.count(high_dep_jobs)
+
         [
           %{
             type: :simplify_dependencies,
             priority: :medium,
-            description: "Found #{length(high_dep_jobs)} jobs with >5 dependencies",
+            description: "Found #{high_dep_count} jobs with >5 dependencies",
             impact: "Simplify dependency graph for better maintainability",
             implementation: "Consider introducing aggregation jobs to reduce fan-in",
             estimated_improvement: "Improved graph clarity"
@@ -795,12 +803,14 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     redundant_deps = find_redundant_dependencies(jobs)
 
     suggestions =
-      if redundant_deps != [] do
+      if Enum.any?(redundant_deps) do
+        redundant_count = Enum.count(redundant_deps)
+
         [
           %{
             type: :remove_redundant_dependencies,
             priority: :low,
-            description: "Found #{length(redundant_deps)} redundant dependency relationships",
+            description: "Found #{redundant_count} redundant dependency relationships",
             impact: "Simplify dependency graph",
             implementation: "Remove transitive dependencies that are implied by other paths",
             estimated_improvement: "Cleaner dependency graph"
@@ -822,11 +832,11 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     job_type_counts =
       jobs
       |> Enum.group_by(& &1.type)
-      |> Enum.map(fn {type, jobs} -> {type, length(jobs)} end)
+      |> Enum.map(fn {type, type_jobs} -> {type, Enum.count(type_jobs)} end)
       |> Enum.filter(fn {_type, count} -> count > 5 end)
 
     suggestions =
-      if job_type_counts != [] do
+      if Enum.any?(job_type_counts) do
         {type, count} = hd(job_type_counts)
 
         [
@@ -859,7 +869,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
   defp find_sequential_chains(_jobs, levels) do
     # Find chains where jobs execute sequentially (each level has only 1 job)
     levels
-    |> Enum.filter(fn {_level, level_jobs} -> length(level_jobs) == 1 end)
+    |> Enum.filter(fn {_level, level_jobs} -> Enum.count(level_jobs) == 1 end)
     |> Enum.map(fn {_level, level_jobs} -> hd(level_jobs) end)
     |> chunk_consecutive_jobs()
   end
@@ -867,14 +877,14 @@ defmodule Prismatic.Orchestrator.PlanValidator do
   @spec chunk_consecutive_jobs([Job.t()]) :: [[Job.t()]]
   defp chunk_consecutive_jobs(jobs) do
     jobs
-    |> Enum.chunk_by(fn job -> (job.dependencies || []) != [] end)
-    |> Enum.filter(fn chunk -> length(chunk) > 2 end)
+    |> Enum.chunk_by(fn job -> Enum.any?(job.dependencies || []) end)
+    |> Enum.filter(fn chunk -> Enum.count(chunk) > 2 end)
   end
 
   @spec calculate_parallelism_savings([[Job.t()]]) :: integer()
   defp calculate_parallelism_savings(chains) do
     # Estimate percentage savings from parallelizing sequential chains
-    total_sequential = chains |> Enum.map(&length/1) |> Enum.sum()
+    total_sequential = chains |> Enum.map(&Enum.count/1) |> Enum.sum()
     min(total_sequential * 10, 70)
   end
 

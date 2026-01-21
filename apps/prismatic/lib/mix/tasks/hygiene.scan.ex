@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
     Mix.shell().info("")
 
     files = collect_files()
-    Mix.shell().info("Scanning #{length(files)} Elixir source files...")
+    Mix.shell().info("Scanning #{Enum.count(files)} Elixir source files...")
     Mix.shell().info("")
 
     results = scan_files(files, whitelist)
@@ -200,7 +200,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
 
   defp output_text(results) do
     total_violations =
-      Enum.reduce(results, 0, fn {_, violations}, acc -> acc + length(violations) end)
+      Enum.reduce(results, 0, fn {_, violations}, acc -> acc + Enum.count(violations) end)
 
     if total_violations == 0 do
       Mix.shell().info("✅ No violations detected")
@@ -213,11 +213,11 @@ defmodule Mix.Tasks.Hygiene.Scan do
     Enum.each(violations(), fn {type, config} ->
       violations_list = Map.get(results, type, [])
 
-      if violations_list != [] do
+      if Enum.any?(violations_list) do
         severity_icon = if config.severity == :error, do: "❌", else: "⚠️ "
         Mix.shell().info("")
         Mix.shell().info("#{severity_icon} #{String.upcase(to_string(type))}: #{config.message}")
-        Mix.shell().info("   Count: #{length(violations_list)}")
+        Mix.shell().info("   Count: #{Enum.count(violations_list)}")
         Mix.shell().info("   Severity: #{config.severity}")
         Mix.shell().info("")
         Mix.shell().info("   💡 #{config.suggestion}")
@@ -231,8 +231,8 @@ defmodule Mix.Tasks.Hygiene.Scan do
           Mix.shell().info("")
         end)
 
-        if length(violations_list) > 5 do
-          Mix.shell().info("   ... and #{length(violations_list) - 5} more violations")
+        if Enum.count(violations_list) > 5 do
+          Mix.shell().info("   ... and #{Enum.count(violations_list) - 5} more violations")
           Mix.shell().info("")
         end
       end
@@ -281,7 +281,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
     |> Enum.flat_map(fn {_type, violations} -> violations end)
     |> Enum.group_by(& &1.file)
     |> Enum.map(fn {file, violations} ->
-      {file, length(violations)}
+      {file, Enum.count(violations)}
     end)
     |> Enum.into(%{})
   end
@@ -293,7 +293,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
     |> Enum.filter(fn {type, _violations} ->
       violation_rules[type].severity == :error
     end)
-    |> Enum.reduce(0, fn {_type, violations}, acc -> acc + length(violations) end)
+    |> Enum.reduce(0, fn {_type, violations}, acc -> acc + Enum.count(violations) end)
   end
 
   defp count_warnings(results) do
@@ -303,6 +303,6 @@ defmodule Mix.Tasks.Hygiene.Scan do
     |> Enum.filter(fn {type, _violations} ->
       violation_rules[type].severity == :warning
     end)
-    |> Enum.reduce(0, fn {_type, violations}, acc -> acc + length(violations) end)
+    |> Enum.reduce(0, fn {_type, violations}, acc -> acc + Enum.count(violations) end)
   end
 end

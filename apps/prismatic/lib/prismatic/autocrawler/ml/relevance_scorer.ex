@@ -289,7 +289,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
       # Update statistics
       updated_stats = %{
         state.stats
-        | scores_computed: state.stats.scores_computed + length(page_data),
+        | scores_computed: state.stats.scores_computed + Enum.count(page_data),
           avg_inference_time_ms:
             update_avg_inference_time(
               state.stats.avg_inference_time_ms,
@@ -646,7 +646,7 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
         # Check for subdomain patterns
         domain_parts = String.split(domain, ".")
 
-        if length(domain_parts) >= 2 do
+        if Enum.count(domain_parts) >= 2 do
           root_domain = Enum.take(domain_parts, -2) |> Enum.join(".")
           # Default authority
           Map.get(@domain_authority, root_domain, 0.5)
@@ -836,13 +836,14 @@ defmodule Prismatic.AutoCrawler.ML.RelevanceScorer do
   defp calculate_variance([]), do: 0.0
 
   defp calculate_variance(values) do
-    mean = Enum.sum(values) / length(values)
+    values_count = Enum.count(values)
+    mean = Enum.sum(values) / values_count
 
     variance =
       values
       |> Enum.map(&((&1 - mean) ** 2))
       |> Enum.sum()
-      |> Kernel./(length(values))
+      |> Kernel./(values_count)
 
     min(1.0, variance)
   end

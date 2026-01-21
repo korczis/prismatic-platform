@@ -118,10 +118,12 @@ defmodule Prismatic.Coherence.Orchestrator do
             :millisecond
           )
 
+        tickets_count = Enum.count(tickets)
+
         result = %{
-          violations_detected: length(violations),
-          tickets_generated: length(tickets),
-          tickets_enqueued: length(tickets),
+          violations_detected: Enum.count(violations),
+          tickets_generated: tickets_count,
+          tickets_enqueued: tickets_count,
           duration_ms: duration_ms,
           success: true
         }
@@ -441,7 +443,7 @@ defmodule Prismatic.Coherence.Orchestrator do
   defp emit_orchestration_started(frames) do
     :telemetry.execute(
       [:prismatic, :coherence, :orchestration, :started],
-      %{count: 1, frames_count: length(frames)},
+      %{count: 1, frames_count: Enum.count(frames)},
       %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }

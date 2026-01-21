@@ -302,7 +302,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
       active_propagations: map_size(state.active_propagations),
       metrics: state.metrics,
       health: state.health.overall,
-      emergent_patterns_count: length(state.emergent_patterns)
+      emergent_patterns_count: Enum.count(state.emergent_patterns)
     }
 
     {:reply, {:ok, status}, state}
@@ -617,7 +617,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
           cond do
             not editor_state.enabled -> :disabled
             not editor_state.connected -> :disconnected
-            length(editor_state.errors) > 5 -> :degraded
+            Enum.count(editor_state.errors) > 5 -> :degraded
             true -> :healthy
           end
 
@@ -657,9 +657,12 @@ defmodule Prismatic.AIAD.MycelialBridge do
     # Analyze propagation history for emergent patterns
     patterns = analyze_for_emergence(state.propagation_history)
 
-    if length(patterns) > length(state.emergent_patterns) do
+    patterns_count = Enum.count(patterns)
+    existing_count = Enum.count(state.emergent_patterns)
+
+    if patterns_count > existing_count do
       new_patterns = patterns -- state.emergent_patterns
-      Logger.info("[MycelialBridge] Detected #{length(new_patterns)} new emergent patterns")
+      Logger.info("[MycelialBridge] Detected #{Enum.count(new_patterns)} new emergent patterns")
 
       Enum.each(new_patterns, fn pattern ->
         emit_telemetry(:emergence_detected, pattern)
@@ -667,14 +670,14 @@ defmodule Prismatic.AIAD.MycelialBridge do
       end)
     end
 
-    new_metrics = %{state.metrics | emergent_patterns_detected: length(patterns)}
+    new_metrics = %{state.metrics | emergent_patterns_detected: patterns_count}
 
     %{state | emergent_patterns: patterns, metrics: new_metrics}
   end
 
   defp analyze_for_emergence(history) do
     # Simple emergence detection based on propagation patterns
-    if length(history) < 5 do
+    if Enum.count(history) < 5 do
       []
     else
       recent = Enum.take(history, 20)
@@ -698,14 +701,16 @@ defmodule Prismatic.AIAD.MycelialBridge do
       end)
 
     grouped
-    |> Enum.filter(fn {_time, entries} -> length(entries) >= 3 end)
+    |> Enum.filter(fn {_time, entries} -> Enum.count(entries) >= 3 end)
     |> Enum.map(fn {time, entries} ->
+      entry_count = Enum.count(entries)
+
       %{
         type: :synchronized_propagation,
         timestamp: time,
-        count: length(entries),
+        count: entry_count,
         pattern_types: Enum.map(entries, & &1.pattern_type) |> Enum.uniq(),
-        confidence: min(1.0, length(entries) / 5.0)
+        confidence: min(1.0, entry_count / 5.0)
       }
     end)
   end
@@ -724,7 +729,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
       %{
         type: :cascade_propagation,
         timestamp: hd(chunk).timestamp,
-        chain_length: length(chunk),
+        chain_length: Enum.count(chunk),
         total_latency_ms: Enum.sum(Enum.map(chunk, & &1.latency_ms)),
         confidence: 0.7
       }
@@ -784,7 +789,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
          health: editor_state.health,
          last_sync: editor_state.last_sync,
          patterns_synced: editor_state.patterns_synced,
-         error_count: length(editor_state.errors)
+         error_count: Enum.count(editor_state.errors)
        }}
     end)
     |> Map.new()

@@ -246,7 +246,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       performance_metrics: state.performance_metrics,
       uptime: calculate_uptime(state.deployment_start_time),
       last_health_check: state.last_health_check,
-      error_count: length(state.error_log)
+      error_count: Enum.count(state.error_log)
     }
 
     {:reply, status, state}
@@ -667,10 +667,12 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         state.circuit_state == :open
       end)
 
+    provider_ids_count = Enum.count(provider_ids)
+
     %{
-      status: if(open_breakers > length(provider_ids) / 2, do: :unhealthy, else: :healthy),
+      status: if(open_breakers > provider_ids_count / 2, do: :unhealthy, else: :healthy),
       open_breakers: open_breakers,
-      total_providers: length(provider_ids),
+      total_providers: provider_ids_count,
       provider_states: Map.new(breaker_states)
     }
   end
@@ -706,10 +708,11 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       # Last 24 hours
       recent_quality_scores = QualityScorer.get_recent_quality_metrics(24 * 60)
 
-      if recent_quality_scores == [] do
+      if Enum.empty?(recent_quality_scores) do
         %{status: :unknown, reason: :no_recent_data}
       else
-        avg_quality = Enum.sum(recent_quality_scores) / length(recent_quality_scores)
+        scores_count = Enum.count(recent_quality_scores)
+        avg_quality = Enum.sum(recent_quality_scores) / scores_count
 
         status =
           cond do
@@ -722,7 +725,7 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
         %{
           status: status,
           average_quality: avg_quality,
-          sample_count: length(recent_quality_scores),
+          sample_count: scores_count,
           min_quality: Enum.min(recent_quality_scores),
           max_quality: Enum.max(recent_quality_scores)
         }
@@ -861,12 +864,14 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
     # Last 60 minutes
     recent_scores = QualityScorer.get_recent_quality_metrics(60)
 
-    if recent_scores != [] do
+    if Enum.any?(recent_scores) do
+      scores_count = Enum.count(recent_scores)
+
       %{
-        average_quality: Enum.sum(recent_scores) / length(recent_scores),
+        average_quality: Enum.sum(recent_scores) / scores_count,
         min_quality: Enum.min(recent_scores),
         max_quality: Enum.max(recent_scores),
-        sample_count: length(recent_scores)
+        sample_count: scores_count
       }
     else
       %{average_quality: 0, sample_count: 0}

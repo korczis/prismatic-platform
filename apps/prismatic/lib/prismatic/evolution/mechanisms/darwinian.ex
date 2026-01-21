@@ -116,7 +116,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
   @impl true
   def evolve(population, state) do
     Logger.debug(
-      "[Darwinian] Evolving population of #{length(population)} under #{state.config.environment} pressure"
+      "[Darwinian] Evolving population of #{Enum.count(population)} under #{state.config.environment} pressure"
     )
 
     start_time = System.monotonic_time(:millisecond)
@@ -154,7 +154,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
     emit_telemetry(
       :evolved,
-      %{duration_ms: duration, survivors: length(survivors), offspring: length(offspring)},
+      %{duration_ms: duration, survivors: Enum.count(survivors), offspring: Enum.count(offspring)},
       %{
         environment: state.config.environment,
         niches_active: map_size(new_state.niche_populations)
@@ -183,7 +183,8 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     selection_pressure = state.config.selection_pressure
 
     sorted = Enum.sort_by(evaluated_population, fn {_, fitness} -> fitness end, :desc)
-    survivor_count = max(2, round(length(sorted) * survival_rate))
+    sorted_count = Enum.count(sorted)
+    survivor_count = max(2, round(sorted_count * survival_rate))
 
     # Apply selection pressure - higher pressure means stricter selection
     survivors =
@@ -191,7 +192,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       |> Enum.with_index()
       |> Enum.filter(fn {{_, fitness}, index} ->
         # Probability of survival decreases with rank
-        survival_prob = fitness * (1 - index / length(sorted) * selection_pressure)
+        survival_prob = fitness * (1 - index / sorted_count * selection_pressure)
         :rand.uniform() < survival_prob or index < survivor_count
       end)
       |> Enum.take(survivor_count)
@@ -210,11 +211,14 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       |> Enum.filter(fn {_, fitness} -> fitness >= 0.75 end)
       |> Enum.map(fn {ind, _} -> ind end)
 
+    well_adapted_count = Enum.count(well_adapted)
+    population_count = Enum.count(population)
+
     {:ok,
      %{
-       patterns_propagated: length(well_adapted),
+       patterns_propagated: well_adapted_count,
        success_rate:
-         if(!Enum.empty?(population), do: length(well_adapted) / length(population), else: 0),
+         if(population_count > 0, do: well_adapted_count / population_count, else: 0),
        target_domains: get_active_niches(state),
        duration_ms: 0
      }}
@@ -235,8 +239,8 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       convergence_status: determine_convergence(best_fitness, state),
       duration_ms: 0,
       active_niches: map_size(state.niche_populations),
-      extinctions: length(state.extinction_events),
-      speciations: length(state.speciation_events)
+      extinctions: Enum.count(state.extinction_events),
+      speciations: Enum.count(state.speciation_events)
     }
 
     final_state = %{state | best_fitness: best_fitness}
@@ -413,19 +417,20 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
     # Fitness-proportional selection
     total_fitness = Enum.sum(Enum.map(evaluated, fn {_, f} -> f end))
+    evaluated_count = Enum.count(evaluated)
 
     survivors =
       if total_fitness > 0 do
         evaluated
         |> Enum.filter(fn {_, fitness} ->
           survival_probability =
-            fitness / total_fitness * length(evaluated) * state.config.survival_rate
+            fitness / total_fitness * evaluated_count * state.config.survival_rate
 
           :rand.uniform() < survival_probability
         end)
         |> Enum.map(fn {ind, _} -> ind end)
       else
-        Enum.take(population, round(length(population) * state.config.survival_rate))
+        Enum.take(population, round(Enum.count(population) * state.config.survival_rate))
       end
 
     {:ok, survivors}
@@ -437,7 +442,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
   defp partition_into_niches(population, state) do
     niches = [:performance, :reliability, :efficiency, :innovation, :hybrid]
-    niche_count = min(state.config.niche_count, length(niches))
+    niche_count = min(state.config.niche_count, Enum.count(niches))
     active_niches = Enum.take(niches, niche_count)
 
     Enum.map(population, fn individual ->
@@ -471,22 +476,22 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     end)
   end
 
-  defp reproduce_niche(niche_population, _state) when length(niche_population) < 2 do
-    niche_population
-  end
+  defp reproduce_niche(niche_population, state) when is_list(niche_population) do
+    if Enum.count(niche_population) < 2 do
+      niche_population
+    else
+      offspring_count = div(Enum.count(niche_population), 2)
 
-  defp reproduce_niche(niche_population, state) do
-    offspring_count = div(length(niche_population), 2)
+      offspring =
+        Enum.map(1..offspring_count, fn _ ->
+          [parent1, parent2] = Enum.take_random(niche_population, 2)
+          {:ok, child} = crossover(parent1, parent2, state)
+          {:ok, mutated} = mutate(child, state)
+          mutated
+        end)
 
-    offspring =
-      Enum.map(1..offspring_count, fn _ ->
-        [parent1, parent2] = Enum.take_random(niche_population, 2)
-        {:ok, child} = crossover(parent1, parent2, state)
-        {:ok, mutated} = mutate(child, state)
-        mutated
-      end)
-
-    niche_population ++ offspring
+      niche_population ++ offspring
+    end
   end
 
   defp adaptive_radiation(population, _state) do
@@ -542,7 +547,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
   defp count_niches(population) do
     population
     |> Enum.group_by(&Map.get(&1, :niche, :hybrid))
-    |> Enum.map(fn {niche, pop} -> {niche, length(pop)} end)
+    |> Enum.map(fn {niche, pop} -> {niche, Enum.count(pop)} end)
     |> Map.new()
   end
 
@@ -586,7 +591,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
       population
       |> Enum.map(fn ind -> Map.get(ind, :fitness, 0.5) end)
       |> Enum.sum()
-      |> Kernel./(length(population))
+      |> Kernel./(Enum.count(population))
     end
   end
 

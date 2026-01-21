@@ -207,7 +207,7 @@ defmodule Mix.Tasks.Docs.Validate do
         extract_links_from_file(file)
       end)
 
-    log_verbose(verbose, "  Found #{length(all_links)} link(s) to validate")
+    log_verbose(verbose, "  Found #{Enum.count(all_links)} link(s) to validate")
 
     # Validate each link
     {broken_links, warnings} =
@@ -216,9 +216,9 @@ defmodule Mix.Tasks.Docs.Validate do
       |> Enum.split_with(fn {status, _} -> status == :error end)
 
     %{
-      errors: length(broken_links),
-      warnings_count: length(warnings),
-      info: length(all_links) - length(broken_links) - length(warnings),
+      errors: Enum.count(broken_links),
+      warnings_count: Enum.count(warnings),
+      info: Enum.count(all_links) - Enum.count(broken_links) - Enum.count(warnings),
       broken_links: broken_links,
       warnings: warnings
     }
@@ -243,8 +243,8 @@ defmodule Mix.Tasks.Docs.Validate do
       Enum.split_with(issues, fn {severity, _} -> severity == :error end)
 
     %{
-      errors: length(errors),
-      warnings: length(warnings),
+      errors: Enum.count(errors),
+      warnings: Enum.count(warnings),
       info: 0,
       error_details: errors,
       warning_details: warnings
@@ -297,7 +297,7 @@ defmodule Mix.Tasks.Docs.Validate do
       end)
 
     %{
-      errors: length(missing_assets),
+      errors: Enum.count(missing_assets),
       warnings: 0,
       info: 0,
       missing_assets: missing_assets
@@ -328,7 +328,7 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       errors: 0,
-      warnings: length(stale_files),
+      warnings: Enum.count(stale_files),
       info: 0,
       stale_files:
         Enum.map(stale_files, fn file ->
@@ -476,7 +476,7 @@ defmodule Mix.Tasks.Docs.Validate do
       # Check code block language tags
       issues = issues ++ check_code_blocks(content, relative_path)
 
-      log_verbose(verbose, "    #{relative_path}: #{length(issues)} issue(s)")
+      log_verbose(verbose, "    #{relative_path}: #{Enum.count(issues)} issue(s)")
 
       issues
     rescue
@@ -549,9 +549,9 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       category: "Apps",
-      total: length(app_dirs),
+      total: Enum.count(app_dirs),
       documented: documented,
-      coverage: if(app_dirs != [], do: round(documented / length(app_dirs) * 100), else: 100)
+      coverage: if(Enum.any?(app_dirs), do: round(documented / Enum.count(app_dirs) * 100), else: 100)
     }
   end
 
@@ -575,10 +575,10 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       category: "Agents",
-      total: length(agent_files),
+      total: Enum.count(agent_files),
       documented: documented,
       coverage:
-        if(agent_files != [], do: round(documented / length(agent_files) * 100), else: 100)
+        if(Enum.any?(agent_files), do: round(documented / Enum.count(agent_files) * 100), else: 100)
     }
   end
 
@@ -601,11 +601,11 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       category: "Commands",
-      total: length(command_files),
+      total: Enum.count(command_files),
       documented: documented,
       coverage:
-        if(command_files != [],
-          do: round(documented / length(command_files) * 100),
+        if(Enum.any?(command_files),
+          do: round(documented / Enum.count(command_files) * 100),
           else: 100
         )
     }
@@ -723,16 +723,16 @@ defmodule Mix.Tasks.Docs.Validate do
         Mix.shell().info("  Coverage: #{result.coverage_percent}%")
       end
 
-      if Map.has_key?(result, :broken_links) and result.broken_links != [] do
-        Mix.shell().info("  Broken links: #{length(result.broken_links)}")
+      if Map.has_key?(result, :broken_links) and Enum.any?(result.broken_links) do
+        Mix.shell().info("  Broken links: #{Enum.count(result.broken_links)}")
 
         Enum.take(result.broken_links, 5)
         |> Enum.each(fn {:error, link} ->
           Mix.shell().error("    - #{link.source_file}: #{link.url}")
         end)
 
-        if length(result.broken_links) > 5 do
-          Mix.shell().info("    ... and #{length(result.broken_links) - 5} more")
+        if Enum.count(result.broken_links) > 5 do
+          Mix.shell().info("    ... and #{Enum.count(result.broken_links) - 5} more")
         end
       end
 

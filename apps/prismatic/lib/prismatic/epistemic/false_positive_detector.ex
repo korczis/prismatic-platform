@@ -183,7 +183,7 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     contradicting = hypothesis.contradicting_evidence || []
     evidence_map = hypothesis.evidence_strength_map || %{}
 
-    total_evidence = length(supporting) + length(contradicting)
+    total_evidence = Enum.count(supporting) + Enum.count(contradicting)
 
     # Check source diversity
     sources =
@@ -192,7 +192,7 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
       |> Enum.map(&Map.get(&1, :source_type, :unknown))
       |> Enum.uniq()
 
-    source_diversity = length(sources)
+    source_diversity = Enum.count(sources)
 
     # Check single-source dominance
     source_counts =
@@ -264,21 +264,23 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     contradicting = hypothesis.contradicting_evidence || []
     evidence_map = hypothesis.evidence_strength_map || %{}
 
-    if length(contradicting) < 2 do
+    if Enum.count(contradicting) < 2 do
       []
     else
       # Group contradictions by type
       contradicting
       |> Enum.map(fn id -> {id, Map.get(evidence_map, id, %{})} end)
       |> Enum.group_by(fn {_id, info} -> Map.get(info, :contradiction_type, :general) end)
-      |> Enum.filter(fn {_type, items} -> length(items) >= 2 end)
+      |> Enum.filter(fn {_type, items} -> Enum.count(items) >= 2 end)
       |> Enum.map(fn {type, items} ->
+        items_count = Enum.count(items)
+
         %{
           type: type,
-          count: length(items),
+          count: items_count,
           evidence_ids: Enum.map(items, fn {id, _} -> id end),
-          is_cluster: length(items) >= @contradiction_cluster_threshold,
-          severity: cluster_severity(length(items))
+          is_cluster: items_count >= @contradiction_cluster_threshold,
+          severity: cluster_severity(items_count)
         }
       end)
     end
@@ -321,12 +323,13 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
 
     # Check if hypothesis has multiple potential meanings
     counterfactuals = hypothesis.counterfactuals || []
+    counterfactuals_count = Enum.count(counterfactuals)
 
-    if length(counterfactuals) > 3 do
+    if counterfactuals_count > 3 do
       [
         %{
           type: :multiple_invalidation_paths,
-          count: length(counterfactuals),
+          count: counterfactuals_count,
           interpretation: "Many ways to invalidate suggests hypothesis is fragile"
         }
         | spikes
@@ -555,14 +558,14 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
     contradiction_score =
       if not Enum.empty?(contradictions) do
         significant = Enum.count(contradictions, & &1.is_cluster)
-        min(1.0, significant * 0.3 + length(contradictions) * 0.1)
+        min(1.0, significant * 0.3 + Enum.count(contradictions) * 0.1)
       else
         0.0
       end
 
     ambiguity_score =
       if not Enum.empty?(ambiguity_spikes) do
-        min(1.0, length(ambiguity_spikes) * 0.25)
+        min(1.0, Enum.count(ambiguity_spikes) * 0.25)
       else
         0.0
       end
@@ -709,10 +712,11 @@ defmodule Prismatic.Epistemic.FalsePositiveDetector do
 
     risk_scores = Enum.map(analyses, & &1.risk_score)
     risk_levels = Enum.frequencies(Enum.map(analyses, & &1.risk_level))
+    analyses_count = Enum.count(analyses)
 
     %{
-      total_analyzed: length(analyses),
-      average_risk_score: Float.round(Enum.sum(risk_scores) / length(risk_scores), 3),
+      total_analyzed: analyses_count,
+      average_risk_score: Float.round(Enum.sum(risk_scores) / analyses_count, 3),
       max_risk_score: Enum.max(risk_scores),
       min_risk_score: Enum.min(risk_scores),
       risk_level_distribution: risk_levels,

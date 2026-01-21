@@ -119,7 +119,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
 
     Logger.info(
       "Starting DAG scheduler for session #{state.session.id} " <>
-        "(#{length(state.jobs)} jobs, max_concurrency: #{max_concurrency})"
+        "(#{Enum.count(state.jobs)} jobs, max_concurrency: #{max_concurrency})"
     )
 
     # Build execution plan
@@ -157,9 +157,9 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
   """
   @spec execution_stats(execution_state()) :: map()
   def execution_stats(state) do
-    completed = length(state.completed_jobs)
-    failed = length(state.errors)
-    total = length(state.jobs)
+    completed = Enum.count(state.completed_jobs)
+    failed = Enum.count(state.errors)
+    total = Enum.count(state.jobs)
 
     completed_job_ids = MapSet.new(state.completed_jobs, & &1.id)
 
@@ -172,8 +172,8 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
       total_jobs: total,
       completed_jobs: completed,
       failed_jobs: failed,
-      pending_jobs: length(pending_jobs),
-      artifacts_created: length(state.artifacts),
+      pending_jobs: Enum.count(pending_jobs),
+      artifacts_created: Enum.count(state.artifacts),
       success_rate: if(total > 0, do: completed / total * 100, else: 0.0)
     }
   end
@@ -192,7 +192,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
     |> Enum.with_index()
     |> Enum.reduce_while({:ok, state}, fn {level_job_ids, level_num}, {:ok, current_state} ->
       Logger.info(
-        "Executing level #{level_num}: #{length(level_job_ids)} jobs " <>
+        "Executing level #{level_num}: #{Enum.count(level_job_ids)} jobs " <>
           "(session: #{current_state.session.id})"
       )
 
@@ -306,7 +306,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
         job.session_id,
         %{
           job_id: job.id,
-          artifacts_count: length(artifacts),
+          artifacts_count: Enum.count(artifacts),
           execution_mode: :parallel
         }
       )

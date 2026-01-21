@@ -434,7 +434,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
 
   defp calculate_overall_confidence(entities) do
     sum = Enum.reduce(entities, 0.0, fn entity, acc -> acc + entity.confidence end)
-    Float.round(sum / length(entities), 2)
+    Float.round(sum / Enum.count(entities), 2)
   end
 
   defp ensure_float(value) when is_float(value), do: min(max(value, 0.0), 1.0)

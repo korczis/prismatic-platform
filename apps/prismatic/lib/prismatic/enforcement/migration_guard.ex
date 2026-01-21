@@ -126,7 +126,7 @@ defmodule Prismatic.Enforcement.MigrationGuard do
   def safe_to_migrate? do
     case status() do
       {:ok, %{healthy: true}} -> true
-      {:ok, %{pending_migrations: pending}} when is_list(pending) -> length(pending) < 5
+      {:ok, %{pending_migrations: pending}} when is_list(pending) -> Enum.count(pending) < 5
       _ -> false
     end
   end
@@ -183,7 +183,7 @@ defmodule Prismatic.Enforcement.MigrationGuard do
 
       :pending ->
         Logger.warning(
-          "[MigrationGuard] #{length(new_state.pending_migrations)} pending migrations - proceeding anyway"
+          "[MigrationGuard] #{Enum.count(new_state.pending_migrations)} pending migrations - proceeding anyway"
         )
 
       _ ->
@@ -295,8 +295,8 @@ defmodule Prismatic.Enforcement.MigrationGuard do
   defp reason_for_status(state) do
     case state.status do
       :ok -> :healthy
-      :pending -> {:pending_migrations, length(state.pending_migrations)}
-      :failed -> {:failed_migrations, length(state.failed_migrations)}
+      :pending -> {:pending_migrations, Enum.count(state.pending_migrations)}
+      :failed -> {:failed_migrations, Enum.count(state.failed_migrations)}
       :unknown -> :not_checked
     end
   end

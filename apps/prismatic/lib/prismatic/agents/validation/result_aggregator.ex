@@ -287,7 +287,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     strategy = Keyword.get(opts, :strategy, :voting)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
 
-    Logger.info("Resolving #{length(conflicts)} conflicts using #{strategy} strategy")
+    Logger.info("Resolving #{Enum.count(conflicts)} conflicts using #{strategy} strategy")
 
     case strategy do
       :voting ->
@@ -520,12 +520,12 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
     # Calculate confidence variance
     confidence_values = Enum.map(confidences, &elem(&1, 1))
-    mean_confidence = Enum.sum(confidence_values) / length(confidence_values)
+    mean_confidence = Enum.sum(confidence_values) / Enum.count(confidence_values)
 
     variance =
       Enum.reduce(confidence_values, 0.0, fn conf, acc ->
         acc + :math.pow(conf - mean_confidence, 2)
-      end) / length(confidence_values)
+      end) / Enum.count(confidence_values)
 
     # High variance indicates conflict
     # Threshold for significant disagreement
@@ -633,7 +633,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
         meta_conf != nil
       end)
 
-    if length(valid_meta_confidences) >= 2 do
+    if Enum.count(valid_meta_confidences) >= 2 do
       # Calculate disagreement in meta-confidence
       meta_values = Enum.map(valid_meta_confidences, &elem(&1, 1))
       meta_variance = calculate_variance(meta_values)
@@ -928,7 +928,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       :prolog ->
         %{
           logical_consistency: Map.get(result, :logical_consistency),
-          contradictions_found: length(Map.get(result, :contradictions, []))
+          contradictions_found: Enum.count(Map.get(result, :contradictions, []))
         }
 
       :lean4 ->
@@ -972,14 +972,15 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     if Enum.empty?(values) do
       0.0
     else
-      mean = Enum.sum(values) / length(values)
+      count = Enum.count(values)
+      mean = Enum.sum(values) / count
 
       variance_sum =
         Enum.reduce(values, 0.0, fn val, acc ->
           acc + :math.pow(val - mean, 2)
         end)
 
-      variance_sum / length(values)
+      variance_sum / count
     end
   end
 
@@ -1087,7 +1088,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
         extract_confidence(result)
       end)
 
-    if length(confidences) < 2 do
+    if Enum.count(confidences) < 2 do
       1.0
     else
       variance = calculate_variance(confidences)

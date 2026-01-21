@@ -274,7 +274,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
         :ets.insert(@pareto_table, {key, point})
       end)
 
-      {:reply, :ok, %{state | pareto_size: length(with_crowding)}}
+      {:reply, :ok, %{state | pareto_size: Enum.count(with_crowding)}}
     end
   end
 
@@ -295,9 +295,9 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
       :ets.delete(@cache_table, key)
     end)
 
-    if expired_keys != [] do
+    if Enum.any?(expired_keys) do
       Logger.debug(
-        "[EvoStats.FitnessLandscape] Cleaned up #{length(expired_keys)} expired entries"
+        "[EvoStats.FitnessLandscape] Cleaned up #{Enum.count(expired_keys)} expired entries"
       )
     end
 
@@ -339,9 +339,9 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
     at_least_as_good and strictly_better
   end
 
-  defp calculate_crowding_distances(points) when length(points) <= 2 do
-    Enum.map(points, fn p -> %{p | crowding_distance: :infinity} end)
-  end
+  defp calculate_crowding_distances([]), do: []
+  defp calculate_crowding_distances([p]), do: [%{p | crowding_distance: :infinity}]
+  defp calculate_crowding_distances([p1, p2]), do: [%{p1 | crowding_distance: :infinity}, %{p2 | crowding_distance: :infinity}]
 
   defp calculate_crowding_distances(points) do
     objectives = points |> List.first() |> Map.get(:objectives) |> Map.keys()
@@ -362,7 +362,7 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
           |> Enum.sort_by(fn {_i, p} -> Map.get(p.objectives, obj, 0) end)
           |> Enum.map(fn {i, _p} -> i end)
 
-        n = length(sorted)
+        n = Enum.count(sorted)
 
         # Boundary points get infinite distance
         first_idx = List.first(sorted)

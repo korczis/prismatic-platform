@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Quality.Adr do
       if violations == [] do
         Mix.shell().info("  ✅ All accepted ADRs meet minimum completeness (70/100)\n")
       else
-        Mix.shell().error("  ❌ #{length(violations)} ADRs below minimum completeness:")
+        Mix.shell().error("  ❌ #{Enum.count(violations)} ADRs below minimum completeness:")
 
         Enum.each(violations, fn adr ->
           score = Prismatic.ADR.ADR.completeness_score(adr)
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Quality.Adr do
       if violations == [] do
         Mix.shell().info("  ✅ All cross-references valid\n")
       else
-        Mix.shell().error("  ❌ #{length(violations)} invalid cross-references:")
+        Mix.shell().error("  ❌ #{Enum.count(violations)} invalid cross-references:")
 
         violations
         |> Enum.take(10)
@@ -142,8 +142,8 @@ defmodule Mix.Tasks.Quality.Adr do
           )
         end)
 
-        if length(violations) > 10 do
-          Mix.shell().error("     ... and #{length(violations) - 10} more")
+        if Enum.count(violations) > 10 do
+          Mix.shell().error("     ... and #{Enum.count(violations) - 10} more")
         end
 
         Mix.shell().info("")
@@ -169,7 +169,7 @@ defmodule Mix.Tasks.Quality.Adr do
       if violations == [] do
         Mix.shell().info("  ✅ All critical/high ADRs have impact baselines\n")
       else
-        Mix.shell().error("  ❌ #{length(violations)} ADRs missing impact baselines:")
+        Mix.shell().error("  ❌ #{Enum.count(violations)} ADRs missing impact baselines:")
 
         Enum.each(violations, fn adr ->
           Mix.shell().error(
@@ -199,7 +199,7 @@ defmodule Mix.Tasks.Quality.Adr do
       if violations == [] do
         Mix.shell().info("  ✅ All ADR files synchronized\n")
       else
-        Mix.shell().error("  ❌ #{length(violations)} ADRs out of sync:")
+        Mix.shell().error("  ❌ #{Enum.count(violations)} ADRs out of sync:")
 
         Enum.each(violations, fn adr ->
           status =
@@ -229,7 +229,7 @@ defmodule Mix.Tasks.Quality.Adr do
       if violations == [] do
         Mix.shell().info("  ✅ All ADRs have required fields\n")
       else
-        Mix.shell().error("  ❌ #{length(violations)} ADRs with missing fields:")
+        Mix.shell().error("  ❌ #{Enum.count(violations)} ADRs with missing fields:")
 
         Enum.each(violations, fn adr ->
           missing = get_missing_fields(adr)

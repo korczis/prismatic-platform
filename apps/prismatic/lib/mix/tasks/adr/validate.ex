@@ -92,9 +92,9 @@ defmodule Mix.Tasks.Adr.Validate do
 
     %{
       adr: adr,
-      errors: length(errors),
-      warnings: length(warnings),
-      fixes: length(fixes_applied),
+      errors: Enum.count(errors),
+      warnings: Enum.count(warnings),
+      fixes: Enum.count(fixes_applied),
       error_list: errors,
       warning_list: warnings,
       fixes_list: fixes_applied
@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Adr.Validate do
 
   @spec print_summary([map()], boolean()) :: :ok
   defp print_summary(results, strict) do
-    total = length(results)
+    total = Enum.count(results)
     passed = Enum.count(results, fn r -> r.errors == 0 && r.warnings == 0 end)
     with_warnings = Enum.count(results, fn r -> r.errors == 0 && r.warnings > 0 end)
     failed = Enum.count(results, fn r -> r.errors > 0 end)

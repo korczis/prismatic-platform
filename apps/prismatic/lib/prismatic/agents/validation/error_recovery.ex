@@ -150,7 +150,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       recovery_rate: calculate_recovery_rate(recovery_manager.recovery_stats),
       circuit_breaker_state: recovery_manager.circuit_breaker_state,
       current_retries: recovery_manager.current_retries,
-      error_history_count: length(recovery_manager.error_history),
+      error_history_count: Enum.count(recovery_manager.error_history),
       recent_errors: get_recent_errors(recovery_manager.error_history, 10)
     }
 
@@ -521,14 +521,15 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
 
   defp should_open_circuit_breaker?(recovery_manager) do
     recent_errors = get_recent_errors(recovery_manager.error_history, 10)
+    recent_errors_count = Enum.count(recent_errors)
 
-    if length(recent_errors) >= 5 do
+    if recent_errors_count >= 5 do
       severe_errors =
         Enum.count(recent_errors, fn error ->
           error.classification.severity in [:critical, :high]
         end)
 
-      severe_error_rate = severe_errors / length(recent_errors)
+      severe_error_rate = severe_errors / recent_errors_count
       severe_error_rate > 0.6
     else
       false

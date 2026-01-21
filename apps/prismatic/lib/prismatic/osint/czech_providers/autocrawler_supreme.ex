@@ -295,7 +295,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Schedule periodic evolution
     schedule_evolution_cycle()
 
-    Logger.info("✅ AutocrawlerSupreme initialized with #{length(active_adapters)} adapters")
+    Logger.info("✅ AutocrawlerSupreme initialized with #{Enum.count(active_adapters)} adapters")
 
     {:ok, state}
   end
@@ -747,7 +747,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     update_performance_metrics(identifier, enhanced_results, duration_ms, state)
 
     Logger.info(
-      "✅ Adaptive crawl completed in #{duration_ms}ms with #{length(enhanced_results)} results"
+      "✅ Adaptive crawl completed in #{duration_ms}ms with #{Enum.count(enhanced_results)} results"
     )
 
     {:ok, enhanced_results}
@@ -1029,7 +1029,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       identifier: identifier,
       identifier_type: classify_identifier_type(identifier),
       duration_ms: duration_ms,
-      result_count: length(results),
+      result_count: Enum.count(results),
       success_rate: calculate_success_rate(results),
       avg_quality: calculate_avg_quality(results),
       adapters_used: extract_adapters_used(results)
@@ -1052,7 +1052,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
             Map.get(result, :quality_score, 0) > 0.5
           end)
 
-        successful / length(results)
+        successful / Enum.count(results)
     end
   end
 
@@ -1067,7 +1067,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
             acc + Map.get(result, :quality_score, 0.0)
           end)
 
-        total_quality / length(results)
+        total_quality / Enum.count(results)
     end
   end
 
@@ -1082,7 +1082,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Keep only the latest 10000 records
     all_keys = :ets.select(table, [{{:"$1", :_}, [], [:"$1"]}])
 
-    if length(all_keys) > 10000 do
+    if Enum.count(all_keys) > 10000 do
       sorted_keys = Enum.sort(all_keys, :desc)
       keys_to_delete = Enum.drop(sorted_keys, 10000)
 
@@ -1141,12 +1141,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
         recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
-        |> div(length(recent_performance))
+        |> div(Enum.count(recent_performance))
 
       success_rate =
         recent_performance
         |> Enum.count(&Map.get(&1, :success, false))
-        |> Kernel./(length(recent_performance))
+        |> Kernel./(Enum.count(recent_performance))
 
       %{
         avg_duration_ms: avg_duration,
@@ -1177,12 +1177,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
         recent_avg =
           Enum.map(recent, &Map.get(&1, :duration_ms, 0))
           |> Enum.sum()
-          |> div(length(recent))
+          |> div(Enum.count(recent))
 
         older_avg =
           Enum.map(older, &Map.get(&1, :duration_ms, 0))
           |> Enum.sum()
-          |> div(length(older))
+          |> div(Enum.count(older))
 
         cond do
           recent_avg < older_avg * 0.9 -> :improving
@@ -1208,10 +1208,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   end
 
   defp calculate_knowledge_base_size(state) do
-    successful = length(state.knowledge_base.successful_patterns || [])
-    failed = length(state.knowledge_base.failed_patterns || [])
-
-    successful + failed
+    Enum.count(state.knowledge_base.successful_patterns || []) +
+      Enum.count(state.knowledge_base.failed_patterns || [])
   end
 
   defp calculate_learning_velocity(state) do
@@ -1262,14 +1260,14 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Analyze performance data to identify bottlenecks
     performance_data = :ets.tab2list(state.ets_tables.performance)
 
-    if length(performance_data) > 10 do
+    if Enum.count(performance_data) > 10 do
       # Analyze duration patterns
       durations =
         Enum.map(performance_data, fn {_ts, data} ->
           Map.get(data, :duration_ms, 0)
         end)
 
-      avg_duration = Enum.sum(durations) / length(durations)
+      avg_duration = Enum.sum(durations) / Enum.count(durations)
       max_duration = Enum.max(durations)
 
       cond do
@@ -1425,8 +1423,8 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
     result = %{
       generation: state.evolution_generation + 1,
-      candidates_tested: length(tested_candidates),
-      improvements_applied: length(selected_improvements),
+      candidates_tested: Enum.count(tested_candidates),
+      improvements_applied: Enum.count(selected_improvements),
       performance_change: calculate_performance_change(performance_analysis),
       timestamp: DateTime.utc_now()
     }
@@ -1446,7 +1444,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       ])
 
     %{
-      total_crawls: length(recent_data),
+      total_crawls: Enum.count(recent_data),
       avg_duration: calculate_avg_duration(recent_data),
       success_rate: calculate_success_rate_from_data(recent_data),
       error_patterns: identify_error_patterns(recent_data),
@@ -1466,7 +1464,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
             acc + Map.get(item, :duration_ms, 0)
           end)
 
-        total / length(data)
+        total / Enum.count(data)
     end
   end
 
@@ -1481,7 +1479,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
             Map.get(item, :success_rate, 0) > 0.5
           end)
 
-        successful / length(data)
+        successful / Enum.count(data)
     end
   end
 
@@ -1604,7 +1602,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       Map.put(state.knowledge_base, :successful_patterns, updated_patterns)
 
     # In production, would persist this to storage
-    Logger.info("💾 Updated knowledge base with #{length(improvements)} new patterns")
+    Logger.info("💾 Updated knowledge base with #{Enum.count(improvements)} new patterns")
   end
 
   defp update_models_with_evolution_data(improvements, _state) do
@@ -1617,7 +1615,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # 3. Validate model improvements
     # 4. Deploy updated models
 
-    Logger.info("✅ ML models updated with #{length(improvements)} evolution improvements")
+    Logger.info("✅ ML models updated with #{Enum.count(improvements)} evolution improvements")
   end
 
   defp calculate_performance_change(_analysis) do
@@ -1646,9 +1644,9 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     integrated_count = integrate_new_registries(validated_registries, state)
 
     result = %{
-      discovered_count: length(discovered_urls),
-      analyzed_count: length(analyzed_registries),
-      validated_count: length(validated_registries),
+      discovered_count: Enum.count(discovered_urls),
+      analyzed_count: Enum.count(analyzed_registries),
+      validated_count: Enum.count(validated_registries),
       integrated_count: integrated_count,
       timestamp: DateTime.utc_now()
     }
@@ -1853,7 +1851,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       :ets.insert(state.ets_tables.discovery, {registry.url, registry})
     end)
 
-    length(validated_registries)
+    Enum.count(validated_registries)
   end
 
   defp compile_health_status(state) do
@@ -1930,17 +1928,19 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
     # Assess performance health based on recent metrics
     recent_performance = Enum.take(state.performance_history, 50)
 
-    if length(recent_performance) > 5 do
+    recent_count = Enum.count(recent_performance)
+
+    if recent_count > 5 do
       avg_duration =
         recent_performance
         |> Enum.map(&Map.get(&1, :duration_ms, 0))
         |> Enum.sum()
-        |> div(length(recent_performance))
+        |> div(recent_count)
 
       success_rate =
         recent_performance
         |> Enum.count(&Map.get(&1, :success, false))
-        |> Kernel./(length(recent_performance))
+        |> Kernel./(recent_count)
 
       %{
         avg_duration_ms: avg_duration,
@@ -1950,12 +1950,12 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
             do: :excellent,
             else: if(success_rate > 0.8, do: :good, else: :degraded)
           ),
-        sample_size: length(recent_performance)
+        sample_size: recent_count
       }
     else
       %{
         status: :insufficient_data,
-        sample_size: length(recent_performance)
+        sample_size: recent_count
       }
     end
   end
@@ -2005,7 +2005,7 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
       pattern_model: pattern_model_result,
       quality_model: quality_model_result,
       optimization_model: optimization_model_result,
-      training_samples: length(training_data),
+      training_samples: Enum.count(training_data),
       updated_at: DateTime.utc_now()
     }
 
@@ -2035,14 +2035,15 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
   defp update_pattern_model(training_data, _current_model) do
     # Update pattern recognition model with new training data
     # In production, this would perform actual model training
+    sample_count = Enum.count(training_data)
 
-    Logger.info("📊 Updating pattern recognition model with #{length(training_data)} samples")
+    Logger.info("📊 Updating pattern recognition model with #{sample_count} samples")
 
     # Simulate model training results
     %{
       status: :updated,
       accuracy_improvement: 0.02,
-      training_samples: length(training_data),
+      training_samples: sample_count,
       model_version: "#{@ml_model_version}_#{System.unique_integer()}",
       updated_at: DateTime.utc_now()
     }
@@ -2050,12 +2051,13 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
   defp update_quality_model(training_data, _current_model) do
     # Update quality assessment model with new training data
-    Logger.info("📊 Updating quality assessment model with #{length(training_data)} samples")
+    sample_count = Enum.count(training_data)
+    Logger.info("📊 Updating quality assessment model with #{sample_count} samples")
 
     %{
       status: :updated,
       accuracy_improvement: 0.015,
-      training_samples: length(training_data),
+      training_samples: sample_count,
       model_version: "#{@ml_model_version}_#{System.unique_integer()}",
       updated_at: DateTime.utc_now()
     }
@@ -2063,12 +2065,13 @@ defmodule Prismatic.OSINT.CzechProviders.AutocrawlerSupreme do
 
   defp update_optimization_model(training_data, _current_model) do
     # Update optimization model with new training data
-    Logger.info("📊 Updating optimization model with #{length(training_data)} samples")
+    sample_count = Enum.count(training_data)
+    Logger.info("📊 Updating optimization model with #{sample_count} samples")
 
     %{
       status: :updated,
       accuracy_improvement: 0.018,
-      training_samples: length(training_data),
+      training_samples: sample_count,
       model_version: "#{@ml_model_version}_#{System.unique_integer()}",
       updated_at: DateTime.utc_now()
     }

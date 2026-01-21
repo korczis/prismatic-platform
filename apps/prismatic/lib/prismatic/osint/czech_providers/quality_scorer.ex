@@ -348,21 +348,21 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     historical_scores = get_historical_scores(provider_id, days)
 
     avg_quality =
-      if historical_scores != [] do
-        Enum.sum(historical_scores) / length(historical_scores)
+      if Enum.any?(historical_scores) do
+        Enum.sum(historical_scores) / Enum.count(historical_scores)
       else
         # Default neutral score
         0.5
       end
 
     quality_trend =
-      if include_trends and historical_scores != [] do
+      if include_trends and Enum.any?(historical_scores) do
         calculate_trend(historical_scores)
       else
         :stable
       end
 
-    reliability_class = classify_reliability(avg_quality, length(historical_scores))
+    reliability_class = classify_reliability(avg_quality, Enum.count(historical_scores))
 
     %{
       provider_id: provider_id,
@@ -470,7 +470,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     # This would implement actual ML model training
     # For now, return success to maintain API compatibility
     Logger.info(
-      "[QualityScorer] Training #{model_type} model with #{length(training_data)} samples"
+      "[QualityScorer] Training #{model_type} model with #{Enum.count(training_data)} samples"
     )
 
     :ok
@@ -517,17 +517,20 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
         end
       end)
 
+    required_fields_count = Enum.count(required_fields)
+    optional_fields_count = Enum.count(optional_fields)
+
     required_score =
-      if required_fields != [] do
-        required_present / length(required_fields)
+      if required_fields_count > 0 do
+        required_present / required_fields_count
       else
         1.0
       end
 
     # Bonus for optional fields (max 10% improvement)
     optional_bonus =
-      if optional_fields != [] do
-        min(0.1, optional_present / length(optional_fields) * 0.1)
+      if optional_fields_count > 0 do
+        min(0.1, optional_present / optional_fields_count * 0.1)
       else
         0.0
       end
@@ -669,7 +672,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
       |> Enum.filter(&is_number/1)
       |> case do
         [] -> 0.5
-        values -> Enum.sum(values) / length(values)
+        values -> Enum.sum(values) / Enum.count(values)
       end
 
     min(1.0, max(0.0, avg_value))
@@ -941,16 +944,18 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
   end
 
   defp calculate_model_confidence(model_scores) do
-    if length(model_scores) <= 1 do
+    scores_count = Enum.count(model_scores)
+
+    if scores_count <= 1 do
       1.0
     else
-      mean = Enum.sum(model_scores) / length(model_scores)
+      mean = Enum.sum(model_scores) / scores_count
 
       variance =
         model_scores
         |> Enum.map(fn score -> :math.pow(score - mean, 2) end)
         |> Enum.sum()
-        |> Kernel./(length(model_scores))
+        |> Kernel./(scores_count)
 
       # Convert variance to confidence (lower variance = higher confidence)
       max(0.5, 1.0 - variance)
@@ -995,15 +1000,17 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
         %{text_length_avg: 0, text_count: 0}
 
       texts ->
+        texts_count = Enum.count(texts)
+
         avg_length =
           texts
           |> Enum.map(&String.length/1)
           |> Enum.sum()
-          |> Kernel./(length(texts))
+          |> Kernel./(texts_count)
 
         %{
           text_length_avg: avg_length,
-          text_count: length(texts)
+          text_count: texts_count
         }
     end
   end
@@ -1030,7 +1037,7 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
         freshness = max(0.0, 1.0 - hours_old / (24 * 7))
 
         %{
-          temporal_count: length(dts),
+          temporal_count: Enum.count(dts),
           temporal_freshness: freshness
         }
     end
@@ -1039,6 +1046,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
   defp extract_structural_features(data, data_type) when is_map(data) do
     required_fields = get_required_fields(data_type)
     optional_fields = get_optional_fields(data_type)
+    required_fields_count = Enum.count(required_fields)
+    optional_fields_count = Enum.count(optional_fields)
 
     required_present =
       required_fields
@@ -1050,9 +1059,9 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
 
     %{
       struct_required_ratio:
-        if(required_fields != [], do: required_present / length(required_fields), else: 1.0),
+        if(required_fields_count > 0, do: required_present / required_fields_count, else: 1.0),
       struct_optional_ratio:
-        if(optional_fields != [], do: optional_present / length(optional_fields), else: 1.0),
+        if(optional_fields_count > 0, do: optional_present / optional_fields_count, else: 1.0),
       struct_total_fields: map_size(data)
     }
   end
@@ -1102,8 +1111,8 @@ defmodule Prismatic.OSINT.CzechProviders.QualityScorer do
     # Calculate freshness based on update frequency
     last_scores = Map.get(provider, :last_quality_scores, [])
 
-    if last_scores != [] do
-      Enum.sum(last_scores) / length(last_scores)
+    if Enum.any?(last_scores) do
+      Enum.sum(last_scores) / Enum.count(last_scores)
     else
       0.7
     end

@@ -255,7 +255,7 @@ defmodule Prismatic.RegisteredApplication do
 
           Enum.each(events, fn event ->
             assert is_list(event)
-            assert length(event) >= 2
+            assert Enum.count(event) >= 2
           end)
         end
       end

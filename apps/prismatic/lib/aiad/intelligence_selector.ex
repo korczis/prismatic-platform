@@ -141,7 +141,7 @@ defmodule AIAD.IntelligenceSelector do
       |> Enum.reject(fn {agent, _score, _priority} -> Map.get(agent, "name") in @core_agents end)
       |> Enum.filter(fn {_agent, score, _priority} -> score >= threshold end)
       |> Enum.sort_by(fn {_agent, score, _priority} -> score end, :desc)
-      |> Enum.take(max_agents - length(core_agents))
+      |> Enum.take(max_agents - Enum.count(core_agents))
 
     selected = core_agents ++ other_agents
 
@@ -230,7 +230,7 @@ defmodule AIAD.IntelligenceSelector do
     |> Enum.reject(&(&1 == 0.0))
     |> case do
       [] -> 0.0
-      non_zero -> Enum.sum(non_zero) / length(non_zero)
+      non_zero -> Enum.sum(non_zero) / Enum.count(non_zero)
     end
   end
 
@@ -319,7 +319,7 @@ defmodule AIAD.IntelligenceSelector do
       []
       |> maybe_add_command(analysis.structure.has_api, "/security-audit")
       |> maybe_add_command(analysis.structure.has_ci_cd, "/deploy")
-      |> maybe_add_command(length(agents) > 10, "/orchestrate")
+      |> maybe_add_command(Enum.count(agents) > 10, "/orchestrate")
 
     {:ok, Enum.uniq(core_commands ++ optional_commands)}
   end
@@ -364,16 +364,16 @@ defmodule AIAD.IntelligenceSelector do
 
     ## Selected Components
 
-    ### Agents (#{length(agents)})
+    ### Agents (#{Enum.count(agents)})
     #{Enum.map_join(agents, "\n", &"- #{&1}")}
 
-    ### Commands (#{length(commands)})
+    ### Commands (#{Enum.count(commands)})
     #{Enum.map_join(commands, "\n", &"- #{&1}")}
 
-    ### Workflows (#{length(workflows)})
+    ### Workflows (#{Enum.count(workflows)})
     #{Enum.map_join(workflows, "\n", &"- #{&1}")}
 
-    ### Protocols (#{length(protocols)})
+    ### Protocols (#{Enum.count(protocols)})
     #{Enum.map_join(protocols, "\n", &"- #{&1}")}
 
     ## Selection Criteria

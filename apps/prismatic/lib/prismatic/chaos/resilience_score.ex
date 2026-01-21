@@ -148,7 +148,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
   @spec aggregate([score()]) :: map()
   def aggregate(scores) when is_list(scores) and scores != [] do
     sorted = Enum.sort(scores)
-    count = length(scores)
+    count = Enum.count(scores)
 
     %{
       mean: calculate_mean(scores),
@@ -173,7 +173,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
   Returns :improving, :stable, or :degrading based on linear regression.
   """
   @spec trend([{DateTime.t(), score()}]) :: :improving | :stable | :degrading
-  def trend(timestamped_scores) when length(timestamped_scores) >= 3 do
+  def trend([_, _, _ | _] = timestamped_scores) do
     # Convert timestamps to numeric indices
     indexed_scores =
       Enum.with_index(timestamped_scores)
@@ -333,12 +333,12 @@ defmodule Prismatic.Chaos.ResilienceScore do
 
   defp calculate_mean(scores) do
     sum = Enum.sum(scores)
-    count = length(scores)
+    count = Enum.count(scores)
     Float.round(sum / count, 2)
   end
 
   defp calculate_median(sorted_scores) do
-    count = length(sorted_scores)
+    count = Enum.count(sorted_scores)
     mid = div(count, 2)
 
     if rem(count, 2) == 0 do
@@ -354,13 +354,13 @@ defmodule Prismatic.Chaos.ResilienceScore do
     variance =
       Enum.map(scores, fn score -> :math.pow(score - mean, 2) end)
       |> Enum.sum()
-      |> Kernel./(length(scores))
+      |> Kernel./(Enum.count(scores))
 
     Float.round(:math.sqrt(variance), 2)
   end
 
   defp percentile(sorted_scores, p) do
-    count = length(sorted_scores)
+    count = Enum.count(sorted_scores)
     index = round(count * p / 100) - 1
     index = max(0, min(index, count - 1))
     Enum.at(sorted_scores, index)
@@ -375,7 +375,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
   end
 
   defp calculate_slope(points) do
-    n = length(points)
+    n = Enum.count(points)
     sum_x = Enum.sum(Enum.map(points, fn {x, _y} -> x end))
     sum_y = Enum.sum(Enum.map(points, fn {_x, y} -> y end))
     sum_xy = Enum.sum(Enum.map(points, fn {x, y} -> x * y end))

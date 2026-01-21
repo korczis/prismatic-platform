@@ -179,7 +179,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     if stats.exists do
       Mix.shell().info("Directory: #{stats.base_path}")
       Mix.shell().info("Total files: #{stats.total_files}")
-      Mix.shell().info("Categories: #{length(stats.categories)}")
+      Mix.shell().info("Categories: #{Enum.count(stats.categories)}")
       Mix.shell().info("")
 
       Mix.shell().info("Category breakdown:")
@@ -211,7 +211,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     Mix.shell().info("=== Directory Validation ===")
     Mix.shell().info("Base path: #{stats.base_path}")
     Mix.shell().info("Total files: #{stats.total_files}")
-    Mix.shell().info("Categories found: #{length(stats.categories)}")
+    Mix.shell().info("Categories found: #{Enum.count(stats.categories)}")
     Mix.shell().info("")
   end
 
@@ -222,7 +222,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     Mix.shell().info("Successful imports: #{result.successful_imports}")
     Mix.shell().info("Failed imports: #{result.failed_imports}")
     Mix.shell().info("Skipped files: #{result.skipped_files}")
-    Mix.shell().info("Categories processed: #{length(result.categories_processed)}")
+    Mix.shell().info("Categories processed: #{Enum.count(result.categories_processed)}")
 
     if verbose and result.failed_imports > 0 do
       show_error_details(result.errors)
@@ -259,8 +259,10 @@ defmodule Mix.Tasks.GoogleDorks.Load do
       Mix.shell().info("")
     end)
 
-    if length(errors) > 10 do
-      Mix.shell().info("... and #{length(errors) - 10} more errors")
+    error_count = Enum.count(errors)
+
+    if error_count > 10 do
+      Mix.shell().info("... and #{error_count - 10} more errors")
     end
   end
 

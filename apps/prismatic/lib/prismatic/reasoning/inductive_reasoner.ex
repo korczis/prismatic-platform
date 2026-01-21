@@ -58,7 +58,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
 
       all_patterns = obs_patterns ++ belief_patterns
 
-      Logger.debug("Inductive reasoning discovered #{length(all_patterns)} patterns")
+      Logger.debug("Inductive reasoning discovered #{Enum.count(all_patterns)} patterns")
       {:ok, all_patterns}
     end
   end
@@ -90,8 +90,8 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
 
   # Private functions
 
-  defp discover_patterns(_store, nodes, _type) when length(nodes) < @minimum_pattern_instances do
-    # Not enough instances to form a pattern
+  defp discover_patterns(_store, nodes, _type) when nodes == [] or tl(nodes) == [] or tl(tl(nodes)) == [] do
+    # Not enough instances to form a pattern (less than 3)
     []
   end
 
@@ -101,7 +101,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
 
     # Create generalizations from clusters with enough instances
     Enum.reduce(clusters, [], fn cluster, acc ->
-      if length(cluster) >= @minimum_pattern_instances do
+      if Enum.count(cluster) >= @minimum_pattern_instances do
         case create_generalization(store, cluster, source_type) do
           {:ok, generalization} -> [generalization | acc]
           {:error, _} -> acc
@@ -164,13 +164,13 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
     common_keys = MapSet.to_list(key_intersection)
 
     value_similarity =
-      if common_keys != [] do
+      if Enum.any?(common_keys) do
         Enum.reduce(common_keys, 0.0, fn key, acc ->
           val1 = Map.get(content1, key)
           val2 = Map.get(content2, key)
 
           acc + value_similarity_score(val1, val2)
-        end) / length(common_keys)
+        end) / Enum.count(common_keys)
       else
         0.0
       end
@@ -215,17 +215,17 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
       cluster
       |> Enum.map(& &1.confidence)
       |> Enum.sum()
-      |> Kernel./(length(cluster))
+      |> Kernel./(Enum.count(cluster))
 
     # Boost confidence based on sample size (larger clusters = higher confidence)
-    sample_size_factor = min(1.0, length(cluster) / 10.0)
+    sample_size_factor = min(1.0, Enum.count(cluster) / 10.0)
     generalization_confidence = avg_confidence * 0.7 + sample_size_factor * 0.3
 
     if generalization_confidence >= @minimum_confidence_for_generalization do
       content = %{
         pattern: pattern_content,
         source_type: source_type,
-        instance_count: length(cluster),
+        instance_count: Enum.count(cluster),
         instance_ids: Enum.map(cluster, & &1.id),
         pattern_description: describe_pattern(pattern_content, source_type)
       }
@@ -237,7 +237,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
              source: :inference,
              metadata: %{
                inductive_reasoning: true,
-               cluster_size: length(cluster),
+               cluster_size: Enum.count(cluster),
                timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
              }
            ) do
@@ -266,7 +266,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
       |> Enum.frequencies()
 
     # Keys that appear in majority of instances
-    common_threshold = div(length(cluster), 2)
+    common_threshold = div(Enum.count(cluster), 2)
 
     common_keys =
       all_keys
@@ -284,12 +284,12 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
       unique_values = Enum.uniq(values)
 
       value =
-        if length(unique_values) == 1 do
+        if Enum.count(unique_values) == 1 do
           List.first(unique_values)
         else
           %{
             type: :variable,
-            value_count: length(unique_values),
+            value_count: Enum.count(unique_values),
             example: List.first(values)
           }
         end

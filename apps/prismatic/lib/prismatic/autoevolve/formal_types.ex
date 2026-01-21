@@ -403,8 +403,10 @@ defmodule Prismatic.Autoevolve.FormalTypes do
         errors
       end
 
+    step_count = Enum.count(plan.steps)
+
     errors =
-      if length(plan.steps) < 3 or length(plan.steps) > 7 do
+      if step_count < 3 or step_count > 7 do
         ["Steps must be between 3 and 7" | errors]
       else
         errors

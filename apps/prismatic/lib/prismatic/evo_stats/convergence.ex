@@ -194,7 +194,7 @@ defmodule Prismatic.EvoStats.Convergence do
     first_fraction = Keyword.get(opts, :first_fraction, 0.1)
     last_fraction = Keyword.get(opts, :last_fraction, 0.5)
 
-    n = length(chain)
+    n = Enum.count(chain)
 
     if n < 50 do
       %{converged: false, z_score: 0.0, p_value: 1.0, error: "Insufficient samples"}
@@ -205,8 +205,11 @@ defmodule Prismatic.EvoStats.Convergence do
       first_portion = Enum.take(chain, first_n)
       last_portion = Enum.take(chain, -last_n)
 
-      mean1 = Enum.sum(first_portion) / length(first_portion)
-      mean2 = Enum.sum(last_portion) / length(last_portion)
+      first_portion_count = Enum.count(first_portion)
+      last_portion_count = Enum.count(last_portion)
+
+      mean1 = Enum.sum(first_portion) / first_portion_count
+      mean2 = Enum.sum(last_portion) / last_portion_count
 
       var1 = calculate_spectral_density(first_portion)
       var2 = calculate_spectral_density(last_portion)
@@ -214,7 +217,7 @@ defmodule Prismatic.EvoStats.Convergence do
       # Geweke z-score
       z_score =
         if var1 + var2 > 0 do
-          (mean1 - mean2) / :math.sqrt(var1 / length(first_portion) + var2 / length(last_portion))
+          (mean1 - mean2) / :math.sqrt(var1 / first_portion_count + var2 / last_portion_count)
         else
           0.0
         end
@@ -247,11 +250,11 @@ defmodule Prismatic.EvoStats.Convergence do
   def gelman_rubin_test(chains, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, 1.1)
 
-    if length(chains) < 2 do
+    if Enum.count(chains) < 2 do
       %{converged: false, r_hat: :infinity, effective_size: 0, error: "Need at least 2 chains"}
     else
       # Ensure all chains have same length
-      min_length = chains |> Enum.map(&length/1) |> Enum.min()
+      min_length = chains |> Enum.map(&Enum.count/1) |> Enum.min()
 
       if min_length < 10 do
         %{converged: false, r_hat: :infinity, effective_size: 0, error: "Chains too short"}
@@ -261,13 +264,14 @@ defmodule Prismatic.EvoStats.Convergence do
         # Calculate chain means and overall mean
         chain_means =
           Enum.map(trimmed_chains, fn chain ->
-            Enum.sum(chain) / length(chain)
+            Enum.sum(chain) / Enum.count(chain)
           end)
 
-        overall_mean = Enum.sum(chain_means) / length(chain_means)
+        chain_means_count = Enum.count(chain_means)
+        overall_mean = Enum.sum(chain_means) / chain_means_count
 
         # Between-chain variance (B)
-        m = length(chains)
+        m = Enum.count(chains)
         n = min_length
 
         b =
@@ -321,7 +325,7 @@ defmodule Prismatic.EvoStats.Convergence do
   """
   @spec effective_sample_size([float()]) :: non_neg_integer()
   def effective_sample_size(chain) do
-    n = length(chain)
+    n = Enum.count(chain)
 
     if n < 10 do
       0
@@ -392,7 +396,7 @@ defmodule Prismatic.EvoStats.Convergence do
          confidence: 0.9,
          generations_analyzed: state.stagnation_count,
          improvement_rate: 0.0,
-         effective_sample_size: length(state.fitness_history),
+         effective_sample_size: Enum.count(state.fitness_history),
          diagnostics: %{
            stagnation_generations: state.stagnation_count,
            last_improvement: state.total_generations - state.last_improvement
@@ -413,9 +417,9 @@ defmodule Prismatic.EvoStats.Convergence do
          %{
            type: :diversity_collapse,
            confidence: 0.95,
-           generations_analyzed: length(state.diversity_history),
+           generations_analyzed: Enum.count(state.diversity_history),
            improvement_rate: 0.0,
-           effective_sample_size: length(state.fitness_history),
+           effective_sample_size: Enum.count(state.fitness_history),
            diagnostics: %{
              current_diversity: current_diversity,
              diversity_threshold: state.config.diversity_threshold
@@ -428,12 +432,14 @@ defmodule Prismatic.EvoStats.Convergence do
   end
 
   defp statistical_significance_test(state) do
-    if length(state.fitness_history) >= 20 do
+    fitness_history_count = Enum.count(state.fitness_history)
+
+    if fitness_history_count >= 20 do
       # Test if recent improvements are statistically significant
       recent_fitness = Enum.take(state.fitness_history, 10)
       older_fitness = Enum.take(state.fitness_history, -10) |> Enum.drop(10)
 
-      if length(older_fitness) >= 5 do
+      if Enum.count(older_fitness) >= 5 do
         t_test_result = welch_t_test(recent_fitness, older_fitness)
 
         if t_test_result.p_value > 1.0 - state.config.confidence_level do
@@ -443,7 +449,7 @@ defmodule Prismatic.EvoStats.Convergence do
              confidence: state.config.confidence_level,
              generations_analyzed: 20,
              improvement_rate: t_test_result.effect_size,
-             effective_sample_size: length(state.fitness_history),
+             effective_sample_size: fitness_history_count,
              diagnostics: %{
                t_statistic: t_test_result.t_statistic,
                p_value: t_test_result.p_value,
@@ -462,7 +468,9 @@ defmodule Prismatic.EvoStats.Convergence do
   end
 
   defp effective_sample_size_test(state) do
-    if length(state.fitness_history) >= 50 do
+    fitness_history_count = Enum.count(state.fitness_history)
+
+    if fitness_history_count >= 50 do
       eff_size = effective_sample_size(state.fitness_history)
 
       if eff_size < state.config.effective_size_threshold do
@@ -470,11 +478,11 @@ defmodule Prismatic.EvoStats.Convergence do
          %{
            type: :statistical_convergence,
            confidence: 0.8,
-           generations_analyzed: length(state.fitness_history),
+           generations_analyzed: fitness_history_count,
            improvement_rate: 0.0,
            effective_sample_size: eff_size,
            diagnostics: %{
-             autocorrelation_length: length(state.fitness_history) / max(1, eff_size),
+             autocorrelation_length: fitness_history_count / max(1, eff_size),
              threshold: state.config.effective_size_threshold
            }
          }}
@@ -492,13 +500,15 @@ defmodule Prismatic.EvoStats.Convergence do
 
   defp calculate_spectral_density(samples) do
     # Simplified spectral density estimation using sample variance
-    if length(samples) < 2 do
+    samples_count = Enum.count(samples)
+
+    if samples_count < 2 do
       0.0
     else
-      mean = Enum.sum(samples) / length(samples)
+      mean = Enum.sum(samples) / samples_count
 
       variance =
-        Enum.sum(Enum.map(samples, fn x -> (x - mean) * (x - mean) end)) / (length(samples) - 1)
+        Enum.sum(Enum.map(samples, fn x -> (x - mean) * (x - mean) end)) / (samples_count - 1)
 
       # Prevent zero variance
       max(0.0001, variance)
@@ -529,8 +539,8 @@ defmodule Prismatic.EvoStats.Convergence do
   end
 
   defp welch_t_test(sample1, sample2) do
-    n1 = length(sample1)
-    n2 = length(sample2)
+    n1 = Enum.count(sample1)
+    n2 = Enum.count(sample2)
 
     if n1 < 2 or n2 < 2 do
       %{t_statistic: 0.0, p_value: 1.0, df: 0, effect_size: 0.0}
@@ -585,7 +595,7 @@ defmodule Prismatic.EvoStats.Convergence do
   end
 
   defp calculate_autocorrelation(chain, max_lag) do
-    n = length(chain)
+    n = Enum.count(chain)
     mean = Enum.sum(chain) / n
 
     # Calculate autocovariances
@@ -618,7 +628,7 @@ defmodule Prismatic.EvoStats.Convergence do
   defp find_autocorr_cutoff(autocorr, threshold \\ 0.1) do
     # Find where autocorrelation drops below threshold
     case Enum.find_index(autocorr, fn corr -> abs(corr) <= threshold end) do
-      nil -> length(autocorr)
+      nil -> Enum.count(autocorr)
       index -> index
     end
   end

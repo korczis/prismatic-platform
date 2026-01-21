@@ -402,12 +402,14 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
         # Last 60 events
         recent_timestamps = Enum.take(timestamps, 60)
 
-        if length(recent_timestamps) >= 2 do
+        recent_count = Enum.count(recent_timestamps)
+
+        if recent_count >= 2 do
           time_span = List.first(recent_timestamps) - List.last(recent_timestamps)
 
           if time_span > 0 do
             # Events per second
-            (length(recent_timestamps) - 1) / (time_span / 1000.0)
+            (recent_count - 1) / (time_span / 1000.0)
           else
             0.0
           end
@@ -420,14 +422,14 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   defp calculate_average_latency(metrics) do
     case metrics.processing_times do
       [] -> 0.0
-      times -> Enum.sum(times) / length(times)
+      times -> Enum.sum(times) / Enum.count(times)
     end
   end
 
   defp calculate_average_throughput(metrics) do
     case metrics.average_throughput_window do
       [] -> 0.0
-      values -> Enum.sum(values) / length(values)
+      values -> Enum.sum(values) / Enum.count(values)
     end
   end
 
@@ -438,7 +440,8 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
 
       times ->
         sorted = Enum.sort(times, :desc)
-        index = round(length(sorted) * 0.05) - 1
+        sorted_count = Enum.count(sorted)
+        index = round(sorted_count * 0.05) - 1
         Enum.at(sorted, max(0, index), 0.0)
     end
   end
@@ -450,7 +453,8 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
 
       times ->
         sorted = Enum.sort(times, :desc)
-        index = round(length(sorted) * 0.01) - 1
+        sorted_count = Enum.count(sorted)
+        index = round(sorted_count * 0.01) - 1
         Enum.at(sorted, max(0, index), 0.0)
     end
   end

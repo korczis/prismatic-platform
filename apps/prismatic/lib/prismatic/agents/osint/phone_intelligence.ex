@@ -329,10 +329,12 @@ defmodule Prismatic.Agents.Osint.PhoneIntelligence do
         do: ["VoIP number - easier to spoof" | risk_factors],
         else: risk_factors
 
+    risk_factors_count = Enum.count(risk_factors)
+
     risk_level =
       cond do
-        length(risk_factors) >= 2 -> "high"
-        length(risk_factors) == 1 -> "medium"
+        risk_factors_count >= 2 -> "high"
+        risk_factors_count == 1 -> "medium"
         true -> "low"
       end
 

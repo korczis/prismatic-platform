@@ -293,7 +293,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
       # Record metrics
       Metrics.record(:evolution_cycle_completed, generations, %{
-        population_size: length(population),
+        population_size: Enum.count(population),
         final_fitness: evolution_stats.final_avg_fitness
       })
 
@@ -392,7 +392,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       generations: state.generation_history,
       fitness_history: state.fitness_history,
       best_individuals: state.best_individuals,
-      total_generations: length(state.generation_history),
+      total_generations: Enum.count(state.generation_history),
       uptime: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
     }
 
@@ -506,7 +506,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
 
   defp run_evolution_cycle(population, generations, config, _state) do
     Logger.info(
-      "Starting evolution cycle: #{generations} generations, population size #{length(population)}"
+      "Starting evolution cycle: #{generations} generations, population size #{Enum.count(population)}"
     )
 
     {final_population, evolution_stats} =
@@ -520,7 +520,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
             current_pop,
             :tournament,
             config.selection_pressure,
-            length(current_pop)
+            Enum.count(current_pop)
           )
 
         # Crossover and Mutation
@@ -530,7 +530,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
         evaluated_offspring = Enum.map(offspring, &evaluate_component_fitness/1)
 
         # Combine with elite from previous generation
-        elite_size = trunc(length(current_pop) * config.elitism_rate)
+        elite_size = trunc(Enum.count(current_pop) * config.elitism_rate)
 
         elite =
           current_pop |> Enum.sort_by(& &1.genome.fitness_score, :desc) |> Enum.take(elite_size)
@@ -538,7 +538,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
         # New population
         new_population =
           (elite ++ evaluated_offspring)
-          |> Enum.take(length(current_pop))
+          |> Enum.take(Enum.count(current_pop))
 
         # Calculate generation stats
         gen_stats = calculate_generation_stats(new_population, generation)
@@ -559,7 +559,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp perform_selection(population, :tournament, selection_pressure, count) do
-    tournament_size = max(2, trunc(length(population) * selection_pressure))
+    tournament_size = max(2, trunc(Enum.count(population) * selection_pressure))
 
     selected =
       1..count
@@ -601,7 +601,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
   end
 
   defp create_offspring(parents, config) do
-    pair_count = div(length(parents), 2)
+    pair_count = div(Enum.count(parents), 2)
 
     parents
     |> Enum.shuffle()
@@ -821,12 +821,12 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     case :rand.uniform(3) do
       # Add element
       1 ->
-        Enum.take_random(value ++ [:new_element], length(value))
+        Enum.take_random(value ++ [:new_element], Enum.count(value))
 
       # Remove element
       2 ->
         case value do
-          [_ | _] -> List.delete_at(value, :rand.uniform(length(value)) - 1)
+          [_ | _] -> List.delete_at(value, :rand.uniform(Enum.count(value)) - 1)
           [] -> value
         end
 
@@ -921,7 +921,7 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
     fitness_scores = Enum.map(population, & &1.genome.fitness_score)
 
     %{
-      size: length(population),
+      size: Enum.count(population),
       avg_fitness: calculate_average_fitness(population),
       max_fitness: Enum.max(fitness_scores),
       min_fitness: Enum.min(fitness_scores),
@@ -936,19 +936,20 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       population
       |> Enum.map(& &1.genome.fitness_score)
       |> Enum.sum()
-      |> Kernel./(length(population))
+      |> Kernel./(Enum.count(population))
     else
       0.0
     end
   end
 
   defp calculate_variance(values) do
-    if length(values) <= 1, do: 0.0
+    count = Enum.count(values)
+    if count <= 1, do: 0.0
 
-    mean = Enum.sum(values) / length(values)
+    mean = Enum.sum(values) / count
 
     variance =
-      Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / length(values)
+      Enum.reduce(values, 0, fn x, acc -> acc + :math.pow(x - mean, 2) end) / count
 
     variance
   end
@@ -959,15 +960,15 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.GeneticOperations do
       population
       |> Enum.map(& &1.genome.traits)
       |> Enum.uniq()
-      |> length()
+      |> Enum.count()
 
-    unique_trait_sets / max(1, length(population))
+    unique_trait_sets / max(1, Enum.count(population))
   end
 
   defp calculate_generation_distribution(population) do
     population
     |> Enum.group_by(& &1.genome.generation)
-    |> Enum.map(fn {generation, components} -> {generation, length(components)} end)
+    |> Enum.map(fn {generation, components} -> {generation, Enum.count(components)} end)
     |> Enum.into(%{})
   end
 

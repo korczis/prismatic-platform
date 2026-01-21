@@ -368,10 +368,12 @@ defmodule Prismatic.Agents.Osint.IpIntelligence do
         do: ["Unknown geolocation" | risk_factors],
         else: risk_factors
 
+    risk_factors_count = Enum.count(risk_factors)
+
     risk_level =
       cond do
-        length(risk_factors) >= 2 -> "medium"
-        length(risk_factors) == 1 -> "low"
+        risk_factors_count >= 2 -> "medium"
+        risk_factors_count == 1 -> "low"
         true -> "minimal"
       end
 

@@ -351,7 +351,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
 
   defp calculate_completeness_score(result) do
     deliverables = Map.get(result, :deliverables, %{})
-    total_expected = Map.get(result, :expected_deliverables, []) |> length()
+    total_expected = Map.get(result, :expected_deliverables, []) |> Enum.count()
 
     if total_expected > 0 do
       map_size(deliverables) / total_expected
@@ -385,7 +385,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
         :extreme -> 1.0
       end
 
-    uncertainty = length(Map.get(coordination_data, :unknowns, [])) * 0.1
+    uncertainty = Enum.count(Map.get(coordination_data, :unknowns, [])) * 0.1
 
     min(1.0, complexity_weight + ambiguity_weight + uncertainty)
   end
@@ -400,7 +400,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
       end
 
     # Adjust for known factors
-    agent_factor = max(0.5, 1.0 / length(Map.get(coordination_data, :agents, [1])))
+    agent_factor = max(0.5, 1.0 / Enum.count(Map.get(coordination_data, :agents, [1])))
 
     priority_factor =
       case Map.get(coordination_data, :priority, :normal) do
@@ -461,10 +461,10 @@ defmodule Prismatic.Societies.BlackboardBridge do
       quality_scores = Enum.map(patterns, & &1.quality_score)
 
       %{
-        avg_quality: Enum.sum(quality_scores) / length(quality_scores),
+        avg_quality: Enum.sum(quality_scores) / Enum.count(quality_scores),
         min_quality: Enum.min(quality_scores),
         max_quality: Enum.max(quality_scores),
-        sample_size: length(patterns)
+        sample_size: Enum.count(patterns)
       }
     else
       %{avg_quality: 0.5, min_quality: 0.0, max_quality: 1.0, sample_size: 0}
@@ -482,9 +482,9 @@ defmodule Prismatic.Societies.BlackboardBridge do
       end)
 
     recommendations =
-      if length(slow_operations) > 5 do
+      if Enum.count(slow_operations) > 5 do
         [
-          "Consider load balancing - detected #{length(slow_operations)} slow operations"
+          "Consider load balancing - detected #{Enum.count(slow_operations)} slow operations"
           | recommendations
         ]
       else
@@ -502,7 +502,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
           |> Map.get(:strategy)
 
         [
-          "Leverage #{top_strategy} strategy - showing #{length(effective_patterns)} high-success patterns"
+          "Leverage #{top_strategy} strategy - showing #{Enum.count(effective_patterns)} high-success patterns"
           | recommendations
         ]
       else
@@ -600,7 +600,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
     summary = Map.get(result, :summary, "Task completed")
     deliverables = Map.get(result, :deliverables, [])
 
-    case length(deliverables) do
+    case Enum.count(deliverables) do
       0 -> summary
       count -> "#{summary} (#{count} deliverables)"
     end

@@ -342,7 +342,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     case data do
       %{status: :success, data: registry_results} ->
-        count = length(registry_results)
+        count = Enum.count(registry_results)
         Mix.shell().info("#{registry_name}: #{count} results")
 
         if count > 0 and count <= 3 do
@@ -394,7 +394,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     Mix.shell().info("👤 PERSON SEARCH RESULTS")
 
     if results.business_connections != [] do
-      Mix.shell().info("Business connections: #{length(results.business_connections)}")
+      Mix.shell().info("Business connections: #{Enum.count(results.business_connections)}")
 
       Enum.take(results.business_connections, 3)
       |> Enum.each(fn business ->
@@ -403,15 +403,15 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end
 
     if results.court_records != [] do
-      Mix.shell().info("Court records: #{length(results.court_records)}")
+      Mix.shell().info("Court records: #{Enum.count(results.court_records)}")
     end
 
     if results.insolvency_records != [] do
-      Mix.shell().info("⚠️  Insolvency records: #{length(results.insolvency_records)}")
+      Mix.shell().info("⚠️  Insolvency records: #{Enum.count(results.insolvency_records)}")
     end
 
     if results.property_ownership != [] do
-      Mix.shell().info("Property ownership: #{length(results.property_ownership)} properties")
+      Mix.shell().info("Property ownership: #{Enum.count(results.property_ownership)} properties")
     end
 
     if risk = results.risk_indicators do
@@ -428,8 +428,9 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     Mix.shell().info("🏠 PROPERTY SEARCH RESULTS")
 
     properties = results.consolidated_properties
+    properties_count = Enum.count(properties)
 
-    Mix.shell().info("Properties found: #{length(properties)}")
+    Mix.shell().info("Properties found: #{properties_count}")
 
     Enum.take(properties, 5)
     |> Enum.each(fn property ->
@@ -438,8 +439,8 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       Mix.shell().info("    Area: #{property.area}")
     end)
 
-    if length(properties) > 5 do
-      Mix.shell().info("  ... and #{length(properties) - 5} more properties")
+    if properties_count > 5 do
+      Mix.shell().info("  ... and #{properties_count - 5} more properties")
     end
   end
 

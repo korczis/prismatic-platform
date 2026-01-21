@@ -30,8 +30,8 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
 
     INVESTIGATION SCOPE: Comprehensive Czech Registry Analysis
     RISK CLASSIFICATION: #{String.upcase(to_string(person_report.risk_assessment.level))} #{risk_indicator(person_report.risk_assessment.level)}
-    BUSINESS NETWORK: #{length(person_report.companies)} associated entities discovered
-    LEGAL INTELLIGENCE: #{length(person_report.legal_history)} legal records identified
+    BUSINESS NETWORK: #{Enum.count(person_report.companies)} associated entities discovered
+    LEGAL INTELLIGENCE: #{Enum.count(person_report.legal_history)} legal records identified
     COMPLIANCE STATUS: #{if person_report.risk_assessment.compliance_status, do: "COMPLIANT", else: "NON-COMPLIANT"}
 
     KEY FINDINGS:
@@ -56,7 +56,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     BUSINESS NETWORK ANALYSIS
     ===============================================================================
 
-    ASSOCIATED ENTITIES: #{length(person_report.companies)} companies discovered
+    ASSOCIATED ENTITIES: #{Enum.count(person_report.companies)} companies discovered
 
     #{format_companies_summary(person_report.companies)}
 
@@ -74,7 +74,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     • Risk Level: #{String.upcase(to_string(person_report.risk_assessment.level))} #{risk_indicator(person_report.risk_assessment.level)}
     • Compliance Status: #{if person_report.risk_assessment.compliance_status, do: "COMPLIANT", else: "NON-COMPLIANT"}
 
-    RISK FACTORS IDENTIFIED (#{length(person_report.risk_assessment.factors)} total):
+    RISK FACTORS IDENTIFIED (#{Enum.count(person_report.risk_assessment.factors)} total):
     #{format_risk_factors(person_report.risk_assessment.factors)}
 
     RECOMMENDED ACTIONS:
@@ -90,7 +90,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     INVESTIGATION PERFORMANCE:
     • Investigation ID: #{person_report.investigation_metadata.investigation_id}
     • Duration: #{person_report.investigation_metadata.duration_ms}ms (#{Float.round(person_report.investigation_metadata.duration_ms / 1000, 2)} seconds)
-    • Sources Queried: #{length(person_report.investigation_metadata.sources_queried)} registries
+    • Sources Queried: #{Enum.count(person_report.investigation_metadata.sources_queried)} registries
     • Total Queries: #{person_report.investigation_metadata.queries_executed} API calls executed
     • Data Points: #{person_report.investigation_metadata.data_points_found} information elements discovered
     • Overall Confidence: #{Float.round(person_report.investigation_metadata.confidence_score * 100, 1)}%
@@ -188,7 +188,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
       end
 
     # Add business network findings
-    companies_count = length(person_report.companies)
+    companies_count = Enum.count(person_report.companies)
 
     findings_after_companies =
       cond do
@@ -209,7 +209,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
       end
 
     # Add legal findings
-    legal_count = length(person_report.legal_history)
+    legal_count = Enum.count(person_report.legal_history)
 
     findings_after_legal =
       if legal_count > 0 do
@@ -292,7 +292,8 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   end
 
   defp format_companies_summary(companies) do
-    summary_count = min(length(companies), 5)
+    companies_count = Enum.count(companies)
+    summary_count = min(companies_count, 5)
 
     company_list =
       companies
@@ -304,8 +305,8 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
       |> Enum.join("\n")
 
     additional_info =
-      if length(companies) > summary_count do
-        "\n  ... and #{length(companies) - summary_count} additional companies"
+      if companies_count > summary_count do
+        "\n  ... and #{companies_count - summary_count} additional companies"
       else
         ""
       end
@@ -318,26 +319,28 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   end
 
   defp analyze_business_network(companies) do
+    companies_count = Enum.count(companies)
     active_count = Enum.count(companies, &(&1.status == "Aktivní"))
-    inactive_count = length(companies) - active_count
+    inactive_count = companies_count - active_count
 
     """
-    • Network Size: #{length(companies)} entities (Active: #{active_count}, Inactive: #{inactive_count})
+    • Network Size: #{companies_count} entities (Active: #{active_count}, Inactive: #{inactive_count})
     • Risk Indicators: #{analyze_network_risks(companies)}
     """
   end
 
   defp analyze_network_risks(companies) do
     risks = []
+    companies_count = Enum.count(companies)
 
     risks_after_count =
-      if length(companies) > 15 do
-        ["High entity count (#{length(companies)})" | risks]
+      if companies_count > 15 do
+        ["High entity count (#{companies_count})" | risks]
       else
         risks
       end
 
-    inactive_pct = Enum.count(companies, &(&1.status != "Aktivní")) / length(companies) * 100
+    inactive_pct = Enum.count(companies, &(&1.status != "Aktivní")) / companies_count * 100
 
     risks_after_inactive =
       if inactive_pct > 30 do
@@ -346,7 +349,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         risks_after_count
       end
 
-    if risks_after_inactive == [] do
+    if Enum.empty?(risks_after_inactive) do
       "No significant network risks identified"
     else
       Enum.join(risks_after_inactive, ", ")
@@ -361,7 +364,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
       LEGAL INTELLIGENCE REPORT
       ===============================================================================
 
-      LEGAL RECORDS IDENTIFIED: #{length(person_report.legal_history)} records
+      LEGAL RECORDS IDENTIFIED: #{Enum.count(person_report.legal_history)} records
 
       #{format_legal_records_summary(person_report.legal_history)}
 
@@ -424,7 +427,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         analysis_after_enforcement
       end
 
-    if analysis_after_court == [] do
+    if Enum.empty?(analysis_after_court) do
       "[CLEAR] Legal records appear to be procedural/administrative in nature"
     else
       Enum.map(analysis_after_court, &("• " <> &1)) |> Enum.join("\n")
@@ -434,7 +437,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp format_date(nil), do: "Unknown"
   defp format_date(date), do: Date.to_string(date)
 
-  defp format_risk_factors(factors) when factors == [] do
+  defp format_risk_factors(factors) when factors == [] or factors == nil do
     "• [CLEAR] No significant risk factors identified"
   end
 
@@ -528,20 +531,22 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   end
 
   defp calculate_source_reliability(sources) do
-    case length(sources) do
-      n when n >= 3 -> 95
-      n when n >= 2 -> 85
-      _ -> 75
+    sources_count = Enum.count(sources)
+
+    cond do
+      sources_count >= 3 -> 95
+      sources_count >= 2 -> 85
+      true -> 75
     end
   end
 
   defp determine_investigation_depth(person_report) do
-    companies = length(person_report.companies)
-    legal_records = length(person_report.legal_history)
+    companies_count = Enum.count(person_report.companies)
+    legal_records_count = Enum.count(person_report.legal_history)
 
     cond do
-      companies >= 5 and legal_records >= 0 -> "Comprehensive"
-      companies >= 2 or legal_records >= 1 -> "Standard"
+      companies_count >= 5 and legal_records_count >= 0 -> "Comprehensive"
+      companies_count >= 2 or legal_records_count >= 1 -> "Standard"
       true -> "Basic"
     end
   end

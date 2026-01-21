@@ -587,7 +587,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
 
         %{
           root_evidence_id: evidence_id,
-          chain_length: length(chain_evidence),
+          chain_length: Enum.count(chain_evidence),
           total_confidence: calculate_chain_confidence(chain_evidence),
           evidence_objects: chain_evidence,
           contradictions: contradictions,
@@ -700,13 +700,15 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
     if Enum.empty?(chain_evidence) do
       %{overall_quality: 0.0}
     else
+      evidence_count = Enum.count(chain_evidence)
+
       avg_confidence =
         chain_evidence
         |> Enum.map(& &1.confidence_score)
         |> Enum.sum()
-        |> Kernel./(length(chain_evidence))
+        |> Kernel./(evidence_count)
 
-      chain_completeness = if length(chain_evidence) > 2, do: 1.0, else: 0.7
+      chain_completeness = if evidence_count > 2, do: 1.0, else: 0.7
       # Would be calculated from timestamp analysis
       temporal_consistency = 0.9
 
@@ -718,7 +720,7 @@ defmodule Prismatic.AutoCrawler.EvidenceLedger do
         avg_confidence: avg_confidence,
         chain_completeness: chain_completeness,
         temporal_consistency: temporal_consistency,
-        evidence_count: length(chain_evidence)
+        evidence_count: evidence_count
       }
     end
   end

@@ -137,7 +137,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   """
   @spec detect_emergent_patterns([event()]) :: [emergent_pattern()]
   def detect_emergent_patterns(events) when is_list(events) do
-    Logger.debug("[CrossDomainAnalyzer] Detecting emergent patterns", event_count: length(events))
+    Logger.debug("[CrossDomainAnalyzer] Detecting emergent patterns", event_count: Enum.count(events))
 
     patterns =
       [
@@ -150,7 +150,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
       |> Enum.reject(&is_nil/1)
 
     Logger.info("[CrossDomainAnalyzer] Emergent patterns detected",
-      pattern_count: length(patterns)
+      pattern_count: Enum.count(patterns)
     )
 
     patterns
@@ -367,12 +367,15 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
     osint_events = filter_events_by_domain(events, :osint)
 
     # Check if IR complexity correlates with OSINT signal volume
-    if ir_events != [] and osint_events != [] do
+    if Enum.any?(ir_events) and Enum.any?(osint_events) do
       # Calculate correlation (simplified for MVP)
       ir_complexities = extract_ir_complexities(ir_events)
       osint_volumes = extract_signal_volumes(osint_events)
 
-      if length(ir_complexities) >= 5 and length(osint_volumes) >= 5 do
+      ir_count = Enum.count(ir_complexities)
+      osint_count = Enum.count(osint_volumes)
+
+      if ir_count >= 5 and osint_count >= 5 do
         correlation_strength = calculate_correlation(ir_complexities, osint_volumes)
 
         if correlation_strength > 0.7 do
@@ -385,7 +388,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
               description:
                 "IR graph complexity predicts OSINT signal volume (correlation: #{Float.round(correlation_strength, 2)})",
               confidence: correlation_strength,
-              sample_size: min(length(ir_complexities), length(osint_volumes)),
+              sample_size: min(ir_count, osint_count),
               evidence: [
                 %{
                   ir_avg_complexity: calculate_avg(ir_complexities),
@@ -409,10 +412,11 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   defp detect_efficiency_gains(events) do
     # Look for decreasing latency patterns over time (collective learning)
     ir_events = filter_events_by_domain(events, :ir_pipeline)
+    ir_event_count = Enum.count(ir_events)
 
-    if length(ir_events) >= 20 do
+    if ir_event_count >= 20 do
       # Split into first half and second half
-      split_point = div(length(ir_events), 2)
+      split_point = div(ir_event_count, 2)
       {first_half, second_half} = Enum.split(ir_events, split_point)
 
       avg_latency_first = calculate_avg_latency(first_half)
@@ -483,10 +487,13 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   @spec detect_collective_learning([event()]) :: [emergent_pattern()]
   defp detect_collective_learning(events) do
     # Look for knowledge accumulation patterns (increasing accuracy over time)
-    if length(events) >= 50 do
+    event_count = Enum.count(events)
+
+    if event_count >= 50 do
       # Check if confidence scores are increasing over time
-      {first_quarter, rest} = Enum.split(events, div(length(events), 4))
-      {_, last_quarter} = Enum.split(rest, 3 * div(length(events), 4))
+      quarter_size = div(event_count, 4)
+      {first_quarter, rest} = Enum.split(events, quarter_size)
+      {_, last_quarter} = Enum.split(rest, 3 * quarter_size)
 
       avg_confidence_early = calculate_avg_confidence(first_quarter)
       avg_confidence_late = calculate_avg_confidence(last_quarter)
@@ -572,9 +579,10 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   @spec check_blackboard_contention([event()]) :: [bottleneck()]
   defp check_blackboard_contention(events) do
     blackboard_events = filter_events_by_domain(events, :blackboard)
+    blackboard_event_count = Enum.count(blackboard_events)
 
     # Check for high frequency of blackboard operations (potential contention)
-    if length(blackboard_events) > 100 do
+    if blackboard_event_count > 100 do
       avg_latency = calculate_avg_latency(blackboard_events)
 
       if avg_latency > 100 do
@@ -585,7 +593,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
             severity: :medium,
             avg_latency_ms: trunc(avg_latency),
             description:
-              "High blackboard operation frequency (#{length(blackboard_events)} ops) with avg latency #{trunc(avg_latency)}ms",
+              "High blackboard operation frequency (#{blackboard_event_count} ops) with avg latency #{trunc(avg_latency)}ms",
             recommendation: "Consider batching blackboard writes or optimizing indexes"
           }
         ]
@@ -617,18 +625,20 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
     # Find groups with multiple executions
     redundant =
       grouped
-      |> Enum.filter(fn {_key, group} -> length(group) > 3 end)
+      |> Enum.filter(fn {_key, group} -> Enum.count(group) > 3 end)
       |> Enum.map(fn {{node_count, complexity}, group} ->
+        group_count = Enum.count(group)
+
         %{
           type: :redundant_reasoning,
           description:
-            "IR graph (#{node_count} nodes, #{complexity}) executed #{length(group)} times",
+            "IR graph (#{node_count} nodes, #{complexity}) executed #{group_count} times",
           potential_savings:
-            "#{trunc((1 - 1 / length(group)) * 100)}% latency reduction via caching",
+            "#{trunc((1 - 1 / group_count) * 100)}% latency reduction via caching",
           recommendation: "Cache IR graph results for identical structures",
           impact: :high,
           evidence: [
-            %{node_count: node_count, complexity: complexity, execution_count: length(group)}
+            %{node_count: node_count, complexity: complexity, execution_count: group_count}
           ]
         }
       end)
@@ -652,15 +662,17 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
     # Find frequently repeated signal patterns
     cacheable =
       grouped
-      |> Enum.filter(fn {_key, group} -> length(group) > 5 end)
+      |> Enum.filter(fn {_key, group} -> Enum.count(group) > 5 end)
       |> Enum.map(fn {{source, category}, group} ->
+        group_count = Enum.count(group)
+
         %{
           type: :cacheable_signals,
-          description: "OSINT signals (#{source}/#{category}) repeated #{length(group)} times",
-          potential_savings: "#{trunc((1 - 1 / length(group)) * 100)}% latency reduction",
+          description: "OSINT signals (#{source}/#{category}) repeated #{group_count} times",
+          potential_savings: "#{trunc((1 - 1 / group_count) * 100)}% latency reduction",
           recommendation: "Cache OSINT signals for 1 hour",
           impact: :high,
-          evidence: [%{source: source, category: category, occurrence_count: length(group)}]
+          evidence: [%{source: source, category: category, occurrence_count: group_count}]
         }
       end)
 
@@ -782,7 +794,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   defp calculate_avg([]), do: 0.0
 
   defp calculate_avg(values) do
-    Enum.sum(values) / length(values)
+    Enum.sum(values) / Enum.count(values)
   end
 
   @spec calculate_avg_latency([event()]) :: float()
@@ -822,7 +834,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   defp has_insight_synthesis_pattern(events) do
     # Check if individual confidences are low but combined they form a pattern
     avg_confidence = calculate_avg_confidence(events)
-    avg_confidence < 0.7 and length(events) >= 3
+    avg_confidence < 0.7 and Enum.count(events) >= 3
   end
 
   @spec correlation_type(atom(), atom()) :: atom()

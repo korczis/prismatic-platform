@@ -699,14 +699,17 @@ defmodule Prismatic.Logging do
   def cleanup_old_logs(keep \\ 10) do
     log_files = list_log_files()
 
-    if length(log_files) > keep do
+    file_count = Enum.count(log_files)
+
+    if file_count > keep do
       files_to_delete = Enum.drop(log_files, keep)
+      deleted_count = Enum.count(files_to_delete)
 
       Enum.each(files_to_delete, &delete_log_file/1)
 
-      {length(files_to_delete), length(log_files) - length(files_to_delete)}
+      {deleted_count, file_count - deleted_count}
     else
-      {0, length(log_files)}
+      {0, file_count}
     end
   end
 
@@ -848,7 +851,7 @@ defmodule Prismatic.Logging do
       end)
 
     %{
-      file_count: length(files),
+      file_count: Enum.count(files),
       total_size_bytes: total_size,
       total_size_mb: Float.round(total_size / 1_048_576, 2),
       current_log: current_log_path(),

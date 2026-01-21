@@ -166,13 +166,13 @@ defmodule Prismatic.Healing.AutoCommitter do
     categories = Map.keys(by_category)
 
     scope =
-      if length(categories) == 1 do
+      if Enum.count(categories) == 1 do
         hd(categories)
       else
         "healing"
       end
 
-    files_count = length(changes_list)
+    files_count = Enum.count(changes_list)
     files_summary = summarize_files(changes_list)
 
     """

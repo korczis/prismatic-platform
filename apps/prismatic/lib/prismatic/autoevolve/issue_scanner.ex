@@ -144,19 +144,20 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       # Fetch raw issues from GitLab
       {:ok, raw_issues} = fetch_gitlab_issues(gitlab_config, options)
 
-      Logger.debug("Fetched #{length(raw_issues)} raw issues from GitLab")
+      raw_issues_count = Enum.count(raw_issues)
+      Logger.debug("Fetched #{raw_issues_count} raw issues from GitLab")
 
       # Filter and enrich issues
       filtered_issues = filter_issues(raw_issues, options)
-      Logger.debug("#{length(filtered_issues)} issues passed initial filtering")
+      Logger.debug("#{Enum.count(filtered_issues)} issues passed initial filtering")
 
       enriched_issues = enrich_issues(filtered_issues, gitlab_config)
-      Logger.debug("Enriched #{length(enriched_issues)} issues with context")
+      Logger.debug("Enriched #{Enum.count(enriched_issues)} issues with context")
 
       # Final autonomous eligibility check
       eligible_issues = Enum.filter(enriched_issues, & &1.autonomous_eligible)
 
-      Logger.info("Found #{length(eligible_issues)} issues eligible for autonomous processing")
+      Logger.info("Found #{Enum.count(eligible_issues)} issues eligible for autonomous processing")
 
       {:ok, eligible_issues}
     rescue
@@ -464,8 +465,9 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       end
 
     effort_levels = [:xsmall, :small, :medium, :large, :xlarge]
+    effort_levels_count = Enum.count(effort_levels)
     current_index = Enum.find_index(effort_levels, &(&1 == base_effort))
-    new_index = max(0, min(length(effort_levels) - 1, current_index + adjustment))
+    new_index = max(0, min(effort_levels_count - 1, current_index + adjustment))
 
     Enum.at(effort_levels, new_index)
   end
@@ -514,7 +516,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   defp get_comment_count(gitlab_config, issue_id) do
     try do
       case GitLabClient.get_issue_notes(gitlab_config, issue_id) do
-        {:ok, notes} -> length(notes)
+        {:ok, notes} -> Enum.count(notes)
         {:error, _reason} -> 0
       end
     rescue
@@ -533,7 +535,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
         # Skip short words
         |> Enum.filter(&(String.length(&1) > 3))
 
-      if not Enum.empty?(title_words) do
+      if Enum.any?(title_words) do
         search_query = Enum.join(title_words, " ")
 
         case GitLabClient.search_issues(gitlab_config, %{
@@ -541,7 +543,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
                state: "closed",
                per_page: 10
              }) do
-          {:ok, similar_issues} -> length(similar_issues)
+          {:ok, similar_issues} -> Enum.count(similar_issues)
           {:error, _reason} -> 0
         end
       else
@@ -607,7 +609,7 @@ defmodule Prismatic.Autoevolve.IssueScanner do
   defp format_implementation_details(update_data) do
     []
     |> maybe_add_detail(update_data.files_modified, fn files ->
-      "- **Files modified**: #{length(files)}"
+      "- **Files modified**: #{Enum.count(files)}"
     end)
     |> maybe_add_detail(update_data.tests_added, fn tests ->
       "- **Tests added**: #{tests}"

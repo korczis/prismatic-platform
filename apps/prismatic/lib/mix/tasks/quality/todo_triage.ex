@@ -159,19 +159,19 @@ defmodule Mix.Tasks.Quality.TodoTriage do
     todos
     |> Enum.group_by(& &1.file)
     |> Enum.filter(fn {_file, file_todos} ->
-      length(file_todos) > @max_todos_per_file
+      Enum.count(file_todos) > @max_todos_per_file
     end)
     |> Enum.map(fn {file, file_todos} ->
       %{
         file: file,
-        count: length(file_todos),
+        count: Enum.count(file_todos),
         limit: @max_todos_per_file
       }
     end)
   end
 
   defp check_platform_limit(todos) do
-    total = length(todos)
+    total = Enum.count(todos)
 
     if total > @max_todos_platform_wide do
       %{
@@ -225,27 +225,30 @@ defmodule Mix.Tasks.Quality.TodoTriage do
     Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
     total_violations =
-      length(invalid_todos) + length(file_violations) + if(platform_violation, do: 1, else: 0)
+      Enum.count(invalid_todos) + Enum.count(file_violations) + if(platform_violation, do: 1, else: 0)
 
     Mix.shell().error("Total violations: #{total_violations}")
     Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
   defp print_report(todos, invalid_todos, file_violations, platform_violation) do
+    todos_count = Enum.count(todos)
+    invalid_count = Enum.count(invalid_todos)
+
     Mix.shell().info("📊 TODO Management Report\n")
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
     Mix.shell().info("📈 Statistics:")
-    Mix.shell().info("  Total TODOs: #{length(todos)}")
-    Mix.shell().info("  Valid TODOs: #{length(todos) - length(invalid_todos)}")
-    Mix.shell().info("  Invalid TODOs: #{length(invalid_todos)}")
-    Mix.shell().info("  Files with TODOs: #{length(Enum.uniq_by(todos, & &1.file))}")
-    Mix.shell().info("  Files exceeding limit: #{length(file_violations)}\n")
+    Mix.shell().info("  Total TODOs: #{todos_count}")
+    Mix.shell().info("  Valid TODOs: #{todos_count - invalid_count}")
+    Mix.shell().info("  Invalid TODOs: #{invalid_count}")
+    Mix.shell().info("  Files with TODOs: #{Enum.count(Enum.uniq_by(todos, & &1.file))}")
+    Mix.shell().info("  Files exceeding limit: #{Enum.count(file_violations)}\n")
 
     Mix.shell().info("📊 Platform Limits:")
 
     Mix.shell().info(
-      "  Platform-wide: #{length(todos)} / #{@max_todos_platform_wide} (#{percentage(length(todos), @max_todos_platform_wide)}%)"
+      "  Platform-wide: #{todos_count} / #{@max_todos_platform_wide} (#{percentage(todos_count, @max_todos_platform_wide)}%)"
     )
 
     Mix.shell().info("  Per-file limit: #{@max_todos_per_file}\n")
@@ -274,8 +277,8 @@ defmodule Mix.Tasks.Quality.TodoTriage do
         Mix.shell().error("    #{todo.content}")
       end)
 
-      if length(invalid_todos) > 10 do
-        Mix.shell().error("  ... and #{length(invalid_todos) - 10} more")
+      if invalid_count > 10 do
+        Mix.shell().error("  ... and #{invalid_count - 10} more")
       end
     end
 

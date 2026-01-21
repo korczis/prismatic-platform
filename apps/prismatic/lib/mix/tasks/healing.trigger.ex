@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Healing.Trigger do
       args != [] ->
         category = List.first(args)
         reason = List.last(args)
-        trigger_healing(category, if(length(args) > 1, do: reason, else: "manual trigger"))
+        trigger_healing(category, if(Enum.count(args) > 1, do: reason, else: "manual trigger"))
 
       true ->
         display_help()

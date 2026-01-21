@@ -460,11 +460,11 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         |> Enum.map(&Map.get(&1, :confidence, 0.5))
         |> case do
           [] -> 0.5
-          confidences -> Enum.sum(confidences) / length(confidences)
+          confidences -> Enum.sum(confidences) / Enum.count(confidences)
         end
       end)
       |> Enum.sum()
-      |> Kernel./(length(findings))
+      |> Kernel./(Enum.count(findings))
     end
   end
 

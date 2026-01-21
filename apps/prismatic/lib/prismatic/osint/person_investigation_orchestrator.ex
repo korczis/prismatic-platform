@@ -140,7 +140,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
     operation_profile = Keyword.get(opts, :operation_profile, :comprehensive)
     collectors = get_collectors_for_profile(operation_profile)
 
-    Logger.info("Running #{length(collectors)} collectors for #{profile.full_name}")
+    Logger.info("Running #{Enum.count(collectors)} collectors for #{profile.full_name}")
 
     # Emit step_started for collectors phase
     emit_collectors_started(investigation, profile, collectors)
@@ -286,12 +286,12 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       name: profile.full_name,
       political_affiliation: profile.political_party,
       political_position: profile.political_position,
-      business_connections: length(profile.business_connections),
-      property_holdings: length(profile.property_ownerships),
-      court_cases: length(profile.court_involvements),
-      media_mentions: length(profile.media_mentions),
-      political_activities: length(profile.political_activities),
-      financial_declarations: length(profile.financial_declarations),
+      business_connections: Enum.count(profile.business_connections),
+      property_holdings: Enum.count(profile.property_ownerships),
+      court_cases: Enum.count(profile.court_involvements),
+      media_mentions: Enum.count(profile.media_mentions),
+      political_activities: Enum.count(profile.political_activities),
+      financial_declarations: Enum.count(profile.financial_declarations),
       overall_risk: profile.risk_score,
       confidence: profile.confidence_score,
       investigation_status: profile.investigation_status
@@ -378,7 +378,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   end
 
   defp calculate_court_risk(court_cases) do
-    case length(court_cases) do
+    case Enum.count(court_cases) do
       0 -> 0
       n when n <= 2 -> 25
       n when n <= 5 -> 50
@@ -408,7 +408,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
         m.sentiment == "negative"
       end)
 
-    total = length(mentions)
+    total = Enum.count(mentions)
 
     if total == 0 do
       0
@@ -425,15 +425,15 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   defp identify_risk_factors(profile) do
     []
     |> maybe_add_risk_factor(
-      profile.court_involvements != [],
+      Enum.any?(profile.court_involvements),
       "Active or past court case involvement"
     )
     |> maybe_add_risk_factor(
-      length(profile.business_connections) > 10,
+      Enum.count(profile.business_connections) > 10,
       "Extensive business connections requiring deeper investigation"
     )
     |> maybe_add_risk_factor(
-      Enum.any?(profile.financial_declarations, fn d -> d.anomaly_flags != [] end),
+      Enum.any?(profile.financial_declarations, fn d -> Enum.any?(d.anomaly_flags || []) end),
       "Financial declaration anomalies detected"
     )
   end
@@ -444,7 +444,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   defp generate_recommendations(profile) do
     []
     |> maybe_add_recommendation(
-      profile.court_involvements != [],
+      Enum.any?(profile.court_involvements),
       "Conduct detailed review of court case involvement and outcomes"
     )
     |> maybe_add_recommendation(
@@ -452,11 +452,11 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       "High risk score detected - assign to senior investigator for review"
     )
     |> maybe_add_recommendation(
-      length(profile.business_connections) > 15,
+      Enum.count(profile.business_connections) > 15,
       "Map complete business network with ownership percentages"
     )
     |> maybe_add_recommendation(
-      length(profile.property_ownerships) > 5,
+      Enum.count(profile.property_ownerships) > 5,
       "Verify property valuations and acquisition methods"
     )
     |> maybe_add_recommendation(
@@ -577,7 +577,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       "person-investigation-#{profile.id}",
       %{
         person_name: profile.full_name,
-        collector_count: length(collectors),
+        collector_count: Enum.count(collectors),
         collectors: Enum.map(collectors, &inspect/1)
       }
     )
@@ -666,7 +666,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
   end
 
   defp summarize_collector_result(result) when is_list(result) do
-    %{record_count: length(result), type: :list}
+    %{record_count: Enum.count(result), type: :list}
   end
 
   defp summarize_collector_result(_result) do

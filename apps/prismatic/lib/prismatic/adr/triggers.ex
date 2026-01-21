@@ -238,7 +238,7 @@ defmodule Prismatic.ADR.Triggers do
         true
 
       # Major refactoring (>500 LOC)
-      length(commit.files) > @min_loc_changed ->
+      Enum.count(commit.files) > @min_loc_changed ->
         true
 
       # Default: not architectural
@@ -263,7 +263,7 @@ defmodule Prismatic.ADR.Triggers do
         commit_hash: commit.hash,
         commit_author: commit.author,
         commit_timestamp: commit.timestamp,
-        files_changed: length(commit.files)
+        files_changed: Enum.count(commit.files)
       }
     }
   end
@@ -291,10 +291,12 @@ defmodule Prismatic.ADR.Triggers do
   end
 
   defp detect_impact_from_commit(commit) do
+    file_count = Enum.count(commit.files)
+
     cond do
-      length(commit.files) > 50 -> :critical
-      length(commit.files) > 20 -> :high
-      length(commit.files) > 5 -> :medium
+      file_count > 50 -> :critical
+      file_count > 20 -> :high
+      file_count > 5 -> :medium
       true -> :low
     end
   end
@@ -308,7 +310,7 @@ defmodule Prismatic.ADR.Triggers do
     **Subject**: #{commit.subject}
     **Timestamp**: #{format_timestamp(commit.timestamp)}
 
-    ## Files Changed (#{length(commit.files)})
+    ## Files Changed (#{Enum.count(commit.files)})
 
     #{Enum.map_join(commit.files, "\n", fn f -> "- #{f.status} `#{f.path}`" end)}
 
@@ -483,7 +485,7 @@ defmodule Prismatic.ADR.Triggers do
       end)
       |> Enum.uniq()
 
-    length(apps) >= 3
+    Enum.count(apps) >= 3
   end
 
   defp build_cross_cutting_trigger(commit) do
@@ -495,7 +497,7 @@ defmodule Prismatic.ADR.Triggers do
 
     %{
       type: :cross_cutting_change,
-      suggested_title: "Cross-Cutting: Changes Across #{length(affected_apps)} Apps",
+      suggested_title: "Cross-Cutting: Changes Across #{Enum.count(affected_apps)} Apps",
       category: :infrastructure,
       impact: :high,
       summary: "Cross-cutting change affecting multiple apps",
@@ -503,7 +505,7 @@ defmodule Prismatic.ADR.Triggers do
       ## Cross-Cutting Change
 
       **Commit**: #{commit.hash}
-      **Affected Apps** (#{length(affected_apps)}):
+      **Affected Apps** (#{Enum.count(affected_apps)}):
 
       #{Enum.map_join(affected_apps, "\n", fn app -> "- `#{app}`" end)}
 

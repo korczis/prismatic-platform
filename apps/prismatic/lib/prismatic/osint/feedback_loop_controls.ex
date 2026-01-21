@@ -182,8 +182,12 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
     true
   end
 
-  def detect_infinite_loop(%{signal_history: signal_history})
-      when length(signal_history) < 2 do
+  def detect_infinite_loop(%{signal_history: []}) do
+    # Need at least 2 iterations to detect loops
+    false
+  end
+
+  def detect_infinite_loop(%{signal_history: [_]}) do
     # Need at least 2 iterations to detect loops
     false
   end
@@ -230,9 +234,8 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
   def check_convergence([]), do: false
   def check_convergence([_single_graph]), do: false
 
-  def check_convergence(graph_history) when length(graph_history) >= 2 do
+  def check_convergence([latest, previous | _rest]) do
     # Compare last two graphs for similarity
-    [latest | [previous | _rest]] = graph_history
 
     similarity = calculate_graph_similarity(latest, previous)
 
@@ -408,13 +411,10 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
 
   @spec check_stalled_execution(loop_state()) :: boolean()
   defp check_stalled_execution(%{
-         signal_history: signal_history,
-         graph_history: graph_history
-       })
-       when length(signal_history) >= 2 and length(graph_history) >= 2 do
+         signal_history: [latest_signals, prev_signals | _],
+         graph_history: [latest_graph, prev_graph | _]
+       }) do
     # Compare last two iterations
-    [latest_signals, prev_signals | _] = signal_history
-    [latest_graph, prev_graph | _] = graph_history
 
     # Not stalled if both signal lists are empty (early iterations)
     if Enum.empty?(latest_signals) and Enum.empty?(prev_signals) do
@@ -436,9 +436,8 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
   defp check_stalled_execution(_state), do: false
 
   @spec check_repeating_patterns([list()]) :: boolean()
-  defp check_repeating_patterns(signal_history) when length(signal_history) >= 3 do
+  defp check_repeating_patterns([latest, prev, older | _]) do
     # Check if last 2 iterations match pattern from 2 iterations ago
-    [latest, prev, older | _] = signal_history
 
     # Skip check if all lists are empty (early iterations)
     if Enum.empty?(latest) and Enum.empty?(prev) and Enum.empty?(older) do
@@ -483,8 +482,8 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
     edges1 = Map.get(graph1, "edges", Map.get(graph1, :edges, []))
     edges2 = Map.get(graph2, "edges", Map.get(graph2, :edges, []))
 
-    node_count_sim = size_similarity(length(nodes1), length(nodes2))
-    edge_count_sim = size_similarity(length(edges1), length(edges2))
+    node_count_sim = size_similarity(Enum.count(nodes1), Enum.count(nodes2))
+    edge_count_sim = size_similarity(Enum.count(edges1), Enum.count(edges2))
     node_type_sim = type_distribution_similarity(nodes1, nodes2)
 
     # Weighted average

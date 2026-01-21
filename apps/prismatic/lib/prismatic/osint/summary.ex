@@ -128,7 +128,7 @@ defmodule Prismatic.OSINT.Summary do
       recommendation: recommendation,
       overall_risk: overall_risk,
       confidence: avg_confidence,
-      findings_count: length(findings),
+      findings_count: Enum.count(findings),
       critical_flags: critical_flags,
       providers_used: providers,
       started_at: started_at,
@@ -159,7 +159,7 @@ defmodule Prismatic.OSINT.Summary do
       overall_risk: summary.overall_risk && to_string(summary.overall_risk),
       confidence: summary.confidence,
       findings_count: summary.findings_count,
-      critical_flags_count: length(summary.critical_flags),
+      critical_flags_count: Enum.count(summary.critical_flags),
       critical_flags: Enum.map(summary.critical_flags, &Finding.to_map/1),
       providers_used: Enum.map(summary.providers_used, &to_string/1),
       started_at: summary.started_at,
@@ -216,15 +216,19 @@ defmodule Prismatic.OSINT.Summary do
 
   defp calculate_average_confidence(findings) do
     sum = Enum.reduce(findings, 0.0, fn f, acc -> acc + (f.confidence || 0.0) end)
-    sum / length(findings)
+    sum / Enum.count(findings)
   end
 
   defp determine_recommendation(:critical, _), do: :no_go
 
-  defp determine_recommendation(:high, critical_flags) when length(critical_flags) >= 2,
-    do: :no_go
+  defp determine_recommendation(:high, critical_flags) do
+    if Enum.count(critical_flags) >= 2 do
+      :no_go
+    else
+      :conditional_go
+    end
+  end
 
-  defp determine_recommendation(:high, _), do: :conditional_go
   defp determine_recommendation(:medium, _), do: :conditional_go
   defp determine_recommendation(:low, _), do: :go
 end

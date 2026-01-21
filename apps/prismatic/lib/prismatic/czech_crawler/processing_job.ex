@@ -234,7 +234,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
     %{
       text: summary <> "...",
       classification: data_classification,
-      word_count: length(String.split(text)),
+      word_count: text |> String.split() |> Enum.count(),
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end

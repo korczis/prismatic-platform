@@ -656,7 +656,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
           name: c.name,
           karma: c.karma,
           badges: c.badges,
-          contributions_count: length(c.contributions)
+          contributions_count: Enum.count(c.contributions)
         }
       end)
 
@@ -774,7 +774,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
         rejected_count >= config.required_reviews ->
           :rejected
 
-        !Enum.empty?(new_reviews) ->
+        Enum.any?(new_reviews) ->
           :in_review
 
         true ->
@@ -794,7 +794,7 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
 
   defp calculate_avg_score(reviews) do
     total = Enum.sum(Enum.map(reviews, & &1.score))
-    total / length(reviews)
+    total / Enum.count(reviews)
   end
 
   # ============================================================================
@@ -903,14 +903,14 @@ defmodule Prismatic.AIAD.Hub.CommunityContribution do
     contributions
     |> Map.values()
     |> Enum.group_by(& &1.type)
-    |> Map.new(fn {type, items} -> {type, length(items)} end)
+    |> Map.new(fn {type, items} -> {type, Enum.count(items)} end)
   end
 
   defp count_by_state(contributions) do
     contributions
     |> Map.values()
     |> Enum.group_by(& &1.state)
-    |> Map.new(fn {state, items} -> {state, length(items)} end)
+    |> Map.new(fn {state, items} -> {state, Enum.count(items)} end)
   end
 
   # ============================================================================

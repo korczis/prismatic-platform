@@ -58,7 +58,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
           end
         end)
 
-      Logger.debug("Deductive reasoning produced #{length(inferred)} new nodes")
+      Logger.debug("Deductive reasoning produced #{Enum.count(inferred)} new nodes")
       {:ok, inferred}
     end
   end
@@ -89,7 +89,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
         end
       end)
 
-    if length(premises) != length(premise_ids) do
+    if Enum.count(premises) != Enum.count(premise_ids) do
       {:error, :some_premises_not_found}
     else
       # Apply deductive rules to premises
@@ -159,14 +159,14 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
   end
 
   # Conjunction: A true, B true → assert (A ∧ B)
-  defp apply_conjunction_rule(conclusions, store, premises) when length(premises) >= 2 do
+  defp apply_conjunction_rule(conclusions, store, [_, _ | _] = premises) do
     # Only apply if all premises have high confidence
     if Enum.all?(premises, &(&1.confidence >= @minimum_premise_confidence)) do
       # Create conjunction node
       conjunct_content = %{
         type: :conjunction,
         premises: Enum.map(premises, & &1.id),
-        claim: "Conjunction of #{length(premises)} premises"
+        claim: "Conjunction of #{Enum.count(premises)} premises"
       }
 
       # Confidence is minimum of all premise confidences
@@ -269,7 +269,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
     end
   end
 
-  defp create_chain_conclusion(store, chain) when is_list(chain) and length(chain) >= 2 do
+  defp create_chain_conclusion(store, [_, _ | _] = chain) do
     # Extract first and last nodes
     [{first_node, _, _} | _] = chain
     {_, _, last_node} = List.last(chain)
@@ -280,13 +280,15 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
         min(acc, min(node.confidence, edge.weight))
       end)
 
+    chain_length = Enum.count(chain)
+
     # Create conclusion: first → last (transitive derivation)
     content = %{
       type: :chain_conclusion,
       from: first_node.id,
       to: last_node.id,
-      chain_length: length(chain),
-      claim: "Transitive derivation through #{length(chain)} steps"
+      chain_length: chain_length,
+      claim: "Transitive derivation through #{chain_length} steps"
     }
 
     case store.insert_node(:belief, content, confidence: chain_confidence, source: :inference) do

@@ -237,7 +237,7 @@ defmodule Prismatic.GeoNames.Loader do
   end
 
   defp process_batch(batch, skip_existing, validate) do
-    batch_size = length(batch)
+    batch_size = Enum.count(batch)
 
     # Validate if requested
     {valid_records, invalid_records} =
@@ -270,8 +270,8 @@ defmodule Prismatic.GeoNames.Loader do
       total: batch_size,
       inserted: inserted_count,
       updated: 0,
-      skipped: length(existing_ids),
-      errors: length(invalid_records),
+      skipped: Enum.count(existing_ids),
+      errors: Enum.count(invalid_records),
       error_details: Enum.take(invalid_records, 10)
     }
   end
@@ -310,9 +310,12 @@ defmodule Prismatic.GeoNames.Loader do
 
   defp validate_format(sample_lines) do
     Enum.reduce_while(sample_lines, :ok, fn line, _acc ->
-      case String.split(line, "\t") do
-        parts when length(parts) == 19 -> {:cont, :ok}
-        _ -> {:halt, {:error, :invalid_format}}
+      parts = String.split(line, "\t")
+
+      if Enum.count(parts) == 19 do
+        {:cont, :ok}
+      else
+        {:halt, {:error, :invalid_format}}
       end
     end)
   end

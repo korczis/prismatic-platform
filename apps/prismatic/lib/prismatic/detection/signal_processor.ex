@@ -143,7 +143,7 @@ defmodule Prismatic.Detection.SignalProcessor do
       {:ok,
        %{
          session_id: session_id,
-         signals_processed: length(signals),
+         signals_processed: Enum.count(signals),
          blackboard_key: generate_blackboard_key(updated_ctx),
          processing_time_ms: processing_time
        }}
@@ -195,8 +195,8 @@ defmodule Prismatic.Detection.SignalProcessor do
        %{
          session_id: session_id,
          detection_results: detection_results,
-         signals_generated: length(signals),
-         signals_stored: length(signals),
+         signals_generated: Enum.count(signals),
+         signals_stored: Enum.count(signals),
          blackboard_ingested: true,
          total_time_ms: total_time
        }}
@@ -459,7 +459,7 @@ defmodule Prismatic.Detection.SignalProcessor do
         processing_time = System.monotonic_time(:millisecond) - start_time
 
         Logger.info(
-          "Detection completed in #{processing_time}ms, generated #{length(signals)} signals"
+          "Detection completed in #{processing_time}ms, generated #{Enum.count(signals)} signals"
         )
 
         {:ok, convert_signals_to_detection_results(signals)}
@@ -573,7 +573,7 @@ defmodule Prismatic.Detection.SignalProcessor do
       end
 
     # Return clean indicator if no issues found
-    if indicators == [] do
+    if Enum.empty?(indicators) do
       [
         %{
           type: :ip,
@@ -642,7 +642,7 @@ defmodule Prismatic.Detection.SignalProcessor do
         indicators
       end
 
-    if indicators == [] do
+    if Enum.empty?(indicators) do
       [
         %{
           type: :domain,
@@ -701,7 +701,7 @@ defmodule Prismatic.Detection.SignalProcessor do
         indicators
       end
 
-    if indicators == [] do
+    if Enum.empty?(indicators) do
       [
         %{
           type: :email,
@@ -767,7 +767,7 @@ defmodule Prismatic.Detection.SignalProcessor do
         indicators
       end
 
-    if indicators == [] do
+    if Enum.empty?(indicators) do
       [
         %{
           type: :url,
@@ -1026,7 +1026,7 @@ defmodule Prismatic.Detection.SignalProcessor do
 
     # Check for multiple hyphens or suspicious keyword combinations
     has_keyword = Enum.any?(phishing_keywords, &String.contains?(domain_lower, &1))
-    has_many_hyphens = String.split(domain, "-") |> length() > 3
+    has_many_hyphens = String.split(domain, "-") |> Enum.count() > 3
     has_suspicious_numbers = String.match?(domain_lower, ~r/[a-z]+\d{2,}[a-z]+/)
 
     (has_keyword and has_many_hyphens) or has_suspicious_numbers

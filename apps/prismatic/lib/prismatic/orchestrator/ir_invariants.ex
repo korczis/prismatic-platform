@@ -123,16 +123,18 @@ defmodule Prismatic.Orchestrator.IRInvariants do
     # Check for disconnected components
     components = find_connected_components(nodes, edges)
 
+    component_count = Enum.count(components)
+
     violations =
-      if length(components) > 1 do
+      if component_count > 1 do
         [
           %{
             type: :disconnected_ir_components,
             severity: :medium,
             description: "IR graph has disconnected components",
             context: %{
-              component_count: length(components),
-              component_sizes: Enum.map(components, &length/1)
+              component_count: component_count,
+              component_sizes: Enum.map(components, &Enum.count/1)
             },
             suggested_fix: "Connect all components or verify intentional separation"
           }
@@ -262,7 +264,7 @@ defmodule Prismatic.Orchestrator.IRInvariants do
             missing_refs
           end
 
-        if missing_refs != [] do
+        if Enum.any?(missing_refs) do
           [
             %{
               type: :invalid_edge_references,
@@ -298,14 +300,16 @@ defmodule Prismatic.Orchestrator.IRInvariants do
     input_nodes = Enum.filter(nodes, &(Map.get(&1, :type) == :input))
     output_nodes = Enum.filter(nodes, &(Map.get(&1, :type) == :output))
 
+    node_count = Enum.count(nodes)
+
     violations =
-      if input_nodes == [] do
+      if Enum.empty?(input_nodes) do
         [
           %{
             type: :missing_input_nodes,
             severity: :medium,
             description: "IR graph has no input nodes",
-            context: %{node_count: length(nodes)},
+            context: %{node_count: node_count},
             suggested_fix: "Add at least one input node"
           }
           | violations
@@ -315,13 +319,13 @@ defmodule Prismatic.Orchestrator.IRInvariants do
       end
 
     violations =
-      if output_nodes == [] do
+      if Enum.empty?(output_nodes) do
         [
           %{
             type: :missing_output_nodes,
             severity: :medium,
             description: "IR graph has no output nodes",
-            context: %{node_count: length(nodes)},
+            context: %{node_count: node_count},
             suggested_fix: "Add at least one output node"
           }
           | violations

@@ -486,9 +486,10 @@ defmodule Mix.Tasks.Mendelize do
     if detailed do
       mutations = Map.get(result, :mutation_details, [])
 
-      if mutations != [] do
+      if Enum.any?(mutations) do
+        mutations_count = Enum.count(mutations)
         UI.newline()
-        UI.info("Mutation Details", "#{length(mutations)} mutations")
+        UI.info("Mutation Details", "#{mutations_count} mutations")
 
         headers = ["#", "Type", "Gene ID", "Impact"]
 
@@ -507,8 +508,8 @@ defmodule Mix.Tasks.Mendelize do
 
         UI.table(headers, rows)
 
-        if length(mutations) > 10 do
-          UI.dim("  ... and #{length(mutations) - 10} more mutations")
+        if mutations_count > 10 do
+          UI.dim("  ... and #{mutations_count - 10} more mutations")
         end
       end
     end
@@ -697,9 +698,9 @@ defmodule Mix.Tasks.Mendelize do
         {"Population Diversity", Float.round(Map.get(genetics_status, :diversity, 0.0), 2)}
       ])
 
-      if recommendations != [] do
+      if Enum.any?(recommendations) do
         UI.newline()
-        UI.info("Recommendations", "#{length(recommendations)} items")
+        UI.info("Recommendations", "#{Enum.count(recommendations)} items")
 
         Enum.each(recommendations, fn rec ->
           IO.puts("  - #{rec}")

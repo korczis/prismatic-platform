@@ -120,7 +120,8 @@ defmodule Prismatic.Autoevolve.ScoringModel do
   """
   @spec score_issues([map()], scoring_context()) :: [scored_issue()]
   def score_issues(issues, context \\ %{}) when is_list(issues) do
-    Logger.info("Scoring #{length(issues)} issues for autonomous processing")
+    issues_count = Enum.count(issues)
+    Logger.info("Scoring #{issues_count} issues for autonomous processing")
 
     scored_issues =
       Enum.map(issues, fn issue ->
@@ -131,7 +132,7 @@ defmodule Prismatic.Autoevolve.ScoringModel do
     sorted_issues = Enum.sort_by(scored_issues, & &1.score, :desc)
 
     Logger.debug(
-      "Scored #{length(scored_issues)} issues, top score: #{(List.first(sorted_issues) || %{score: 0}).score}"
+      "Scored #{issues_count} issues, top score: #{(List.first(sorted_issues) || %{score: 0}).score}"
     )
 
     sorted_issues

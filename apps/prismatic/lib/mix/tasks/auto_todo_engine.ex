@@ -103,7 +103,7 @@ defmodule Mix.Tasks.AutoTodoEngine do
     todos = collect_all_todos()
 
     %{
-      total_count: length(todos),
+      total_count: Enum.count(todos),
       type_a_basic: classify_basic_todos(todos),
       type_b_wellformed: classify_wellformed_todos(todos),
       type_c_meta: classify_meta_todos(todos),
@@ -247,7 +247,7 @@ defmodule Mix.Tasks.AutoTodoEngine do
   end
 
   defp calculate_optimal_target(analysis) do
-    candidate_count = length(analysis.elimination_candidates)
+    candidate_count = Enum.count(analysis.elimination_candidates)
     # Conservative autonomous target
     min(candidate_count, 25)
   end
@@ -355,8 +355,8 @@ defmodule Mix.Tasks.AutoTodoEngine do
     IO.puts("=" |> String.duplicate(50))
     IO.puts("📊 Eliminations Completed: #{results.eliminations_completed}")
     IO.puts("⚡ Success Rate: #{results.success_rate}%")
-    IO.puts("🧠 Patterns Learned: #{length(learning_data.successful_patterns)}")
-    IO.puts("🔄 Adaptations Identified: #{length(learning_data.adaptation_opportunities)}")
+    IO.puts("🧠 Patterns Learned: #{Enum.count(learning_data.successful_patterns)}")
+    IO.puts("🔄 Adaptations Identified: #{Enum.count(learning_data.adaptation_opportunities)}")
     IO.puts("✅ Quality Maintained: #{results.quality_maintained}")
     IO.puts("")
     IO.puts("🚀 Ready for next autonomous cycle...")

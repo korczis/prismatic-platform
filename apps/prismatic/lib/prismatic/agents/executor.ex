@@ -342,7 +342,7 @@ defmodule Prismatic.Agents.Executor do
     breaches = Map.get(data, :breaches, [])
     risk_level = get_in(risk_data, [:data, :risk_level])
 
-    if length(breaches) > 5 and risk_level in ["low", :low] do
+    if Enum.count(breaches) > 5 and risk_level in ["low", :low] do
       [%{type: "risk_mismatch", description: "High breach count but low risk score"} | anomalies]
     else
       anomalies

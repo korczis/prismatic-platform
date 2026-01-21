@@ -686,8 +686,9 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
 
   defp consensus_result(results) do
     successful = Enum.filter(results, &(&1.status == :success))
+    successful_count = Enum.count(successful)
 
-    if length(successful) < 2 do
+    if successful_count < 2 do
       results
     else
       # Simple consensus: return results that agree
@@ -698,7 +699,7 @@ defmodule Prismatic.AIAD.Hub.ProviderOrchestration do
           provider: :consensus,
           status: :success,
           result: %{
-            consensus_count: length(successful),
+            consensus_count: successful_count,
             providers: Enum.map(successful, & &1.provider)
           },
           duration_ms: Enum.max(Enum.map(results, & &1.duration_ms)),

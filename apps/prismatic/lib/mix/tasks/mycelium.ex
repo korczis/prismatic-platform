@@ -64,13 +64,13 @@ defmodule Mix.Tasks.Mycelium do
     paths = ["lib/mix/tasks", "apps/*/lib/mix/tasks"]
     dirs = Enum.flat_map(paths, &Path.wildcard/1)
     files = Enum.flat_map(dirs, fn dir -> Path.wildcard(Path.join(dir, "**/*.ex")) end)
-    length(files)
+    Enum.count(files)
   end
 
   @spec count_just_recipes() :: non_neg_integer()
   defp count_just_recipes do
     case System.cmd("just", ["--summary"], stderr_to_stdout: true) do
-      {output, 0} -> length(String.split(output))
+      {output, 0} -> Enum.count(String.split(output))
       _ -> 0
     end
   rescue
@@ -79,19 +79,19 @@ defmodule Mix.Tasks.Mycelium do
 
   @spec count_scripts() :: non_neg_integer()
   defp count_scripts do
-    length(Path.wildcard("scripts/**/*.sh"))
+    Enum.count(Path.wildcard("scripts/**/*.sh"))
   end
 
   @spec count_hooks() :: non_neg_integer()
   defp count_hooks do
     hooks = Path.wildcard(".githooks/*")
     non_md = Enum.reject(hooks, &String.ends_with?(&1, ".md"))
-    length(non_md)
+    Enum.count(non_md)
   end
 
   @spec count_agents() :: non_neg_integer()
   defp count_agents do
-    length(Path.wildcard(".aiad/agents/**/*.agent.md"))
+    Enum.count(Path.wildcard(".aiad/agents/**/*.agent.md"))
   end
 end
 
@@ -169,13 +169,14 @@ defmodule Mix.Tasks.Mycelium.Discover do
     Enum.each(categories, fn {prefix, name} ->
       matching = Enum.filter(tasks, &String.starts_with?(&1, "mix #{prefix}"))
 
-      if matching != [] do
+      if Enum.any?(matching) do
+        matching_count = Enum.count(matching)
         Mix.shell().info("#{IO.ANSI.yellow()}#{name}:#{IO.ANSI.reset()}")
         display_tasks = Enum.take(matching, 5)
         Enum.each(display_tasks, fn task -> Mix.shell().info("  #{task}") end)
 
-        if length(matching) > 5 do
-          Mix.shell().info("  ... and #{length(matching) - 5} more")
+        if matching_count > 5 do
+          Mix.shell().info("  ... and #{matching_count - 5} more")
         end
 
         Mix.shell().info("")
@@ -246,15 +247,15 @@ defmodule Mix.Tasks.Mycelium.Discover do
     Enum.each(categories, fn {path, name} ->
       scripts = Path.wildcard("#{path}/**/*.sh")
 
-      if scripts != [] do
+      if Enum.any?(scripts) do
         Mix.shell().info(
-          "#{IO.ANSI.yellow()}#{name}:#{IO.ANSI.reset()} #{length(scripts)} scripts"
+          "#{IO.ANSI.yellow()}#{name}:#{IO.ANSI.reset()} #{Enum.count(scripts)} scripts"
         )
       end
     end)
 
     root_scripts = Path.wildcard("scripts/*.sh")
-    Mix.shell().info("#{IO.ANSI.yellow()}Root:#{IO.ANSI.reset()} #{length(root_scripts)} scripts")
+    Mix.shell().info("#{IO.ANSI.yellow()}Root:#{IO.ANSI.reset()} #{Enum.count(root_scripts)} scripts")
 
     :ok
   end
@@ -289,7 +290,8 @@ defmodule Mix.Tasks.Mycelium.Discover do
     """)
 
     agents = Path.wildcard(".aiad/agents/**/*.agent.md")
-    Mix.shell().info("  Total agents: #{length(agents)}")
+    agents_count = Enum.count(agents)
+    Mix.shell().info("  Total agents: #{agents_count}")
 
     display_agents = Enum.take(agents, 5)
 
@@ -299,8 +301,8 @@ defmodule Mix.Tasks.Mycelium.Discover do
       Mix.shell().info("  - #{name}")
     end)
 
-    if length(agents) > 5 do
-      Mix.shell().info("  ... and #{length(agents) - 5} more")
+    if agents_count > 5 do
+      Mix.shell().info("  ... and #{agents_count - 5} more")
     end
 
     :ok
@@ -385,9 +387,11 @@ defmodule Mix.Tasks.Mycelium.Tasks do
     Enum.reduce(categories, 0, fn {prefix, name}, acc ->
       matching = Enum.filter(tasks, &String.contains?(&1, prefix))
 
-      if matching != [] do
+      if Enum.any?(matching) do
+        matching_count = Enum.count(matching)
+
         Mix.shell().info(
-          "#{IO.ANSI.yellow()}#{name}#{IO.ANSI.reset()} (#{length(matching)} tasks)"
+          "#{IO.ANSI.yellow()}#{name}#{IO.ANSI.reset()} (#{matching_count} tasks)"
         )
 
         unless count_only do
@@ -400,7 +404,7 @@ defmodule Mix.Tasks.Mycelium.Tasks do
           Mix.shell().info("")
         end
 
-        acc + length(matching)
+        acc + matching_count
       else
         acc
       end

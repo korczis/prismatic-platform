@@ -249,7 +249,7 @@ defmodule Prismatic.Analytics do
 
   defp count_active_components do
     %{
-      societies: length(Societies.list_active_societies()),
+      societies: Enum.count(Societies.list_active_societies()),
       coordinators: Prismatic.Societies.Runtime.SocietyRegistry.count_running_societies(),
       blackboard_frames: count_blackboard_frames(),
       telemetry_handlers: count_telemetry_handlers()
@@ -313,7 +313,7 @@ defmodule Prismatic.Analytics do
             end)
 
           # Calculate message volume (events per second * duration)
-          event_count = length(agent_events)
+          event_count = Enum.count(agent_events)
           duration_seconds = duration_ms / 1000.0
 
           if duration_seconds > 0 do
@@ -378,7 +378,7 @@ defmodule Prismatic.Analytics do
 
           # Calculate volatility as standard deviation of changes
           volatility =
-            if length(history) > 1 do
+            if Enum.count(history) > 1 do
               values = Enum.map(history, & &1.new_value)
               calculate_volatility(values)
             else
@@ -410,14 +410,15 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_volatility(values) when is_list(values) and length(values) > 1 do
+  defp calculate_volatility([_, _ | _] = values) do
     # Calculate standard deviation as volatility measure
-    mean = Enum.sum(values) / length(values)
+    count = Enum.count(values)
+    mean = Enum.sum(values) / count
 
     variance =
       Enum.reduce(values, 0, fn val, acc ->
         acc + :math.pow(val - mean, 2)
-      end) / length(values)
+      end) / count
 
     :math.sqrt(variance)
   end
@@ -600,7 +601,7 @@ defmodule Prismatic.Analytics do
 
       # Determine secondary pattern from second strongest
       secondary_pattern =
-        if length(traits) > 1 do
+        if Enum.count(traits) > 1 do
           sorted = Enum.sort_by(traits, & &1.strength, :desc)
           second = Enum.at(sorted, 1)
           second && second.trait.slug
@@ -613,7 +614,7 @@ defmodule Prismatic.Analytics do
         if Enum.empty?(traits) do
           0.0
         else
-          Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
+          Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(Enum.count(traits))
         end
 
       # Pattern consistency based on trait stability
@@ -729,7 +730,7 @@ defmodule Prismatic.Analytics do
                 Map.get(data, :type) in [:message, :collaboration, :communication]
             end)
 
-          event_count = length(society_events)
+          event_count = Enum.count(society_events)
 
           # Calculate messages per hour
           {_start_time, duration_ms} = get_timeframe_window(timeframe)
@@ -744,7 +745,7 @@ defmodule Prismatic.Analytics do
 
           # Calculate actual response time from message timestamps
           response_time =
-            if length(society_events) >= 2 do
+            if Enum.count(society_events) >= 2 do
               # Sort events by timestamp
               sorted_events = Enum.sort_by(society_events, fn {timestamp, _data} -> timestamp end)
 
@@ -758,8 +759,8 @@ defmodule Prismatic.Analytics do
                 end)
 
               # Average response time in seconds
-              if deltas != [] do
-                Enum.sum(deltas) / length(deltas)
+              if Enum.any?(deltas) do
+                Enum.sum(deltas) / Enum.count(deltas)
               else
                 120
               end
@@ -919,7 +920,7 @@ defmodule Prismatic.Analytics do
   end
 
   defp count_active_societies do
-    length(Societies.list_active_societies())
+    Enum.count(Societies.list_active_societies())
   rescue
     _ -> 0
   end
@@ -1021,14 +1022,15 @@ defmodule Prismatic.Analytics do
             end)
 
           volatility =
-            if length(values) > 1 do
-              mean = Enum.sum(values) / length(values)
+            if Enum.count(values) > 1 do
+              count = Enum.count(values)
+              mean = Enum.sum(values) / count
 
               variance =
                 values
                 |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
                 |> Enum.sum()
-                |> Kernel./(length(values))
+                |> Kernel./(count)
 
               :math.sqrt(variance)
             else
@@ -1245,7 +1247,7 @@ defmodule Prismatic.Analytics do
   end
 
   defp count_telemetry_handlers do
-    :telemetry.list_handlers([]) |> length()
+    :telemetry.list_handlers([]) |> Enum.count()
   rescue
     _ -> 0
   end

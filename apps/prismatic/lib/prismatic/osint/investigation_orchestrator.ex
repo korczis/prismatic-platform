@@ -401,7 +401,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
             investigation.operation_profile
           )
 
-        Logger.info("Starting investigation #{investigation_id} with #{length(sources)} sources",
+        Logger.info("Starting investigation #{investigation_id} with #{Enum.count(sources)} sources",
           type: investigation.type,
           target: investigation.target
         )
@@ -415,7 +415,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           %{
             type: investigation.type,
             target: investigation.target,
-            source_count: length(sources),
+            source_count: Enum.count(sources),
             operation_profile: investigation.operation_profile
           }
         )
@@ -447,8 +447,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         source_results = Map.put(investigation.source_results, source_name, result)
 
         # Calculate new progress
-        total_sources = length(Map.keys(investigation.task_refs))
-        completed_sources = length(Map.keys(source_results))
+        total_sources = map_size(investigation.task_refs)
+        completed_sources = map_size(source_results)
         progress = min(90, 10 + trunc(completed_sources / total_sources * 80))
 
         updated_investigation = %{
@@ -1239,7 +1239,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     |> Enum.reduce(%{}, fn data, acc ->
       Map.merge(acc, data, fn _k, v1, v2 -> [v1, v2] end)
     end)
-    |> Enum.filter(fn {_k, v} -> is_list(v) and length(v) >= 2 end)
+    |> Enum.filter(fn {_k, v} -> is_list(v) and Enum.count(v) >= 2 end)
     |> Enum.into(%{})
   end
 
@@ -1655,8 +1655,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       progress: investigation.progress,
       started_at: investigation.started_at,
       completed_at: investigation.completed_at,
-      source_count: length(Map.keys(investigation.task_refs)),
-      completed_sources: length(Map.keys(investigation.source_results)),
+      source_count: map_size(investigation.task_refs),
+      completed_sources: map_size(investigation.source_results),
       operation_profile: investigation.operation_profile
     }
   end

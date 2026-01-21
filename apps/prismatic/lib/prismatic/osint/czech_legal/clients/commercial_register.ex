@@ -138,7 +138,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
           |> Enum.map(&extract_company_from_row/1)
           |> Enum.reject(&is_nil/1)
 
-        Logger.info("CommercialRegister parsed #{length(results)} companies for: #{search_term}")
+        Logger.info("CommercialRegister parsed #{Enum.count(results)} companies for: #{search_term}")
         {:ok, results}
 
       {:error, reason} ->
@@ -150,7 +150,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
   defp extract_company_from_row(row) do
     cells = Floki.find(row, "td")
 
-    if length(cells) >= 3 do
+    if Enum.count(cells) >= 3 do
       %{
         company_id: extract_company_id(row),
         company_name: extract_text_from_element(Enum.at(cells, 0)),

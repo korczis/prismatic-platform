@@ -74,7 +74,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
     fuzzy_matching = Keyword.get(opts, :fuzzy_matching, true)
 
     Logger.info("Starting entity unification",
-      entities: length(entities),
+      entities: Enum.count(entities),
       threshold: similarity_threshold
     )
 
@@ -108,12 +108,14 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
       final_unified_entities = Map.merge(unified_entities, standalone_unified)
 
+      entities_count = Enum.count(entities)
+
       stats = %{
-        input_entities: length(entities),
+        input_entities: entities_count,
         unified_entities: map_size(final_unified_entities),
-        duplicate_groups: length(duplicate_groups),
-        reduction_ratio: 1 - map_size(final_unified_entities) / max(length(entities), 1),
-        conflicts_detected: length(conflicts)
+        duplicate_groups: Enum.count(duplicate_groups),
+        reduction_ratio: 1 - map_size(final_unified_entities) / max(entities_count, 1),
+        conflicts_detected: Enum.count(conflicts)
       }
 
       result = %{
@@ -239,7 +241,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
       else
         group = find_similar_entities(entity, entities, threshold, fuzzy_matching)
 
-        if length(group) > 1 do
+        if Enum.count(group) > 1 do
           [group | acc_groups]
         else
           acc_groups
@@ -360,12 +362,12 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
           end
         end)
 
-      Enum.sum(similarities) / length(similarities)
+      Enum.sum(similarities) / Enum.count(similarities)
     end
   end
 
   defp unify_entity_group(entities, confidence_strategy, conflict_resolution) do
-    if length(entities) < 2 do
+    if Enum.count(entities) < 2 do
       {:ok, convert_entity_to_unified(hd(entities))}
     else
       base_entity = select_base_entity(entities, confidence_strategy)
@@ -616,7 +618,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         # Check if there are conflicting values
         unique_values = values_by_source |> Enum.map(&elem(&1, 1)) |> Enum.uniq()
 
-        if length(unique_values) > 1 do
+        if Enum.count(unique_values) > 1 do
           # Conflict detected - check confidence threshold
           confidence_values = Map.values(confidence_scores)
           confidence_spread = Enum.max(confidence_values) - Enum.min(confidence_values)
@@ -716,7 +718,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
       Enum.reduce(attrs_by_key, {%{}, []}, fn {key, attr_values}, {acc_attrs, acc_conflicts} ->
         unique_values = Enum.uniq_by(attr_values, & &1.value)
 
-        if length(unique_values) == 1 do
+        if Enum.count(unique_values) == 1 do
           # No conflict
           {Map.put(acc_attrs, key, hd(unique_values).value), acc_conflicts}
         else
@@ -736,7 +738,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
   end
 
   defp calculate_intra_group_similarities(entities) do
-    if length(entities) < 2 do
+    if Enum.count(entities) < 2 do
       %{}
     else
       for e1 <- entities, e2 <- entities, e1.id != e2.id, into: %{} do
@@ -786,7 +788,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         values = Enum.map(conflicts, & &1.value) |> Enum.filter(&is_number/1)
 
         if values != [] do
-          avg = Enum.sum(values) / length(values)
+          avg = Enum.sum(values) / Enum.count(values)
           %{value: Float.round(avg, 1), resolution_method: :averaged}
         else
           resolve_by_confidence(conflicts)

@@ -433,7 +433,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
         end)
       )
 
-    Map.put(intelligence, :agents_consulted, length(tasks))
+    Map.put(intelligence, :agents_consulted, Enum.count(tasks))
   end
 
   @spec aggregate_tactical_analysis([map()]) :: map()
@@ -443,7 +443,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
       |> Enum.map(&Map.get(&1, :analysis, %{}))
       |> Enum.reduce(%{}, &Map.merge/2)
 
-    Map.put(analysis, :tactical_agents_used, length(tasks))
+    Map.put(analysis, :tactical_agents_used, Enum.count(tasks))
   end
 
   @spec aggregate_specialist_consultation([map()]) :: map()
@@ -453,14 +453,16 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
       |> Enum.map(&Map.get(&1, :consultation, %{}))
       |> Enum.reduce(%{}, &Map.merge/2)
 
-    Map.put(consultation, :specialists_consulted, length(tasks))
+    Map.put(consultation, :specialists_consulted, Enum.count(tasks))
   end
 
   # Analysis and Metrics
 
   @spec assess_reconnaissance_confidence(map()) :: :low | :medium | :high | :critical
   defp assess_reconnaissance_confidence(%{warnings_found: count, categories: categories})
-       when count > 300 and length(categories) >= 4, do: :critical
+       when count > 300 do
+    if Enum.count(categories) >= 4, do: :critical, else: :high
+  end
 
   defp assess_reconnaissance_confidence(%{warnings_found: count}) when count > 100, do: :high
   defp assess_reconnaissance_confidence(_), do: :medium
@@ -518,7 +520,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
     phases
     |> Enum.flat_map(&Map.get(&1, :agents_used, []))
     |> Enum.uniq()
-    |> length()
+    |> Enum.count()
   end
 
   @spec assess_confidence([map()]) :: :low | :medium | :high
@@ -533,7 +535,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
         :critical -> 4
       end)
 
-    avg_confidence = Enum.sum(confidences) / length(confidences)
+    avg_confidence = Enum.sum(confidences) / Enum.count(confidences)
 
     cond do
       avg_confidence >= 3.0 -> :high

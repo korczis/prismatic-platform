@@ -349,7 +349,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     {:ok, coverage_history} = get_historical_coverage(branch, commits_count)
 
     case coverage_history do
-      history when length(history) >= 2 ->
+      [_, _ | _] = history ->
         trend = calculate_trend_statistics(history)
 
         Logger.info("Coverage trend analysis complete",
@@ -362,7 +362,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
 
       history ->
         Logger.warning("Insufficient coverage history for trend analysis",
-          entries: length(history)
+          entries: Enum.count(history)
         )
 
         {:error, :insufficient_data}
@@ -463,7 +463,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
       end)
       |> Enum.uniq()
 
-    files_total = length(all_percentages)
+    files_total = Enum.count(all_percentages)
 
     # A file is considered "covered" if it has > 0% coverage
     # Some projects use a higher threshold (e.g., 50% or 80%)
@@ -550,7 +550,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
       |> Enum.map(fn [_, path] -> path end)
       |> Enum.uniq()
 
-    total = length(paths)
+    total = Enum.count(paths)
 
     # Check if each path has associated coverage data
     covered =
@@ -790,7 +790,7 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     %{
       direction: direction,
       percentage_change: change,
-      commits_analyzed: length(coverage_history),
+      commits_analyzed: Enum.count(coverage_history),
       # Placeholder confidence score
       confidence: 0.75
     }

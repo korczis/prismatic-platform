@@ -192,7 +192,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   end
 
   defp process_batch_frames(frames_data) do
-    Mix.shell().info("Creating #{length(frames_data)} frames from batch...")
+    frames_count = Enum.count(frames_data)
+    Mix.shell().info("Creating #{frames_count} frames from batch...")
 
     results =
       Enum.map(frames_data, fn frame_data ->
@@ -206,7 +207,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
       end)
 
     successful = Enum.count(results, &match?({:ok, _}, &1))
-    failed = length(results) - successful
+    failed = Enum.count(results) - successful
 
     Mix.shell().info("✅ Created #{successful} frames successfully")
 
@@ -576,7 +577,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
       :ok
     end
 
-    Mix.shell().info("📄 Found #{length(frames)} frame(s)")
+    Mix.shell().info("📄 Found #{Enum.count(frames)} frame(s)")
     Mix.shell().info(String.duplicate("=", 80))
 
     Enum.each(frames, fn frame ->
@@ -922,7 +923,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
     end
 
     unless Map.get(opts, :force) do
-      response = Mix.shell().prompt("Delete #{length(frame_ids)} frame(s)? (y/N): ")
+      response = Mix.shell().prompt("Delete #{Enum.count(frame_ids)} frame(s)? (y/N): ")
 
       if String.downcase(response) != "y" do
         Mix.shell().info("Deletion cancelled.")
@@ -932,7 +933,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
 
     results = Enum.map(frame_ids, &delete_frame/1)
     successful = Enum.count(results, &match?(:ok, &1))
-    failed = length(results) - successful
+    failed = Enum.count(results) - successful
 
     Mix.shell().info("✅ Deleted #{successful} frame(s)")
 
@@ -1223,7 +1224,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
     if output_file do
       write_output_file(content, output_file, compress)
-      Mix.shell().info("✅ Exported #{length(frames)} frame(s) to #{output_file}")
+      Mix.shell().info("✅ Exported #{Enum.count(frames)} frame(s) to #{output_file}")
     else
       if compress do
         Mix.shell().error("Cannot compress output to stdout. Use --output option.")
@@ -1581,7 +1582,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
   end
 
   defp display_search_table(results) do
-    Mix.shell().info("🔍 Found #{length(results)} matching frame(s)")
+    Mix.shell().info("🔍 Found #{Enum.count(results)} matching frame(s)")
     Mix.shell().info(String.duplicate("=", 80))
 
     Enum.each(results, fn frame ->

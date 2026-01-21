@@ -278,8 +278,8 @@ defmodule AIAD.Bridge.ConflictResolver do
   @spec validate_resolution(list(conflict()), list(resolution_result())) ::
           :ok | {:error, term()}
   def validate_resolution(conflicts, resolutions) do
-    conflict_count = length(conflicts)
-    resolution_count = length(resolutions)
+    conflict_count = Enum.count(conflicts)
+    resolution_count = Enum.count(resolutions)
 
     if conflict_count == resolution_count do
       # Verify all conflicts have corresponding resolutions
@@ -409,7 +409,7 @@ defmodule AIAD.Bridge.ConflictResolver do
       end
     else
       if verbose do
-        IO.puts("✅ Resolved #{length(resolutions)} conflicts (AIAD wins)")
+        IO.puts("✅ Resolved #{Enum.count(resolutions)} conflicts (AIAD wins)")
       end
     end
 
@@ -439,7 +439,7 @@ defmodule AIAD.Bridge.ConflictResolver do
       end
     else
       if verbose do
-        IO.puts("✅ Resolved #{length(resolutions)} conflicts (Registry wins)")
+        IO.puts("✅ Resolved #{Enum.count(resolutions)} conflicts (Registry wins)")
       end
     end
 
@@ -481,7 +481,7 @@ defmodule AIAD.Bridge.ConflictResolver do
           # Some conflicts remain unresolved
           if verbose do
             IO.puts(
-              "⚠️  Agent #{agent_id}: #{length(remaining_conflicts)} conflicts could not be auto-merged"
+              "⚠️  Agent #{agent_id}: #{Enum.count(remaining_conflicts)} conflicts could not be auto-merged"
             )
           end
 
@@ -489,7 +489,7 @@ defmodule AIAD.Bridge.ConflictResolver do
         end
       end)
 
-    if length(all_resolutions) < length(conflicts) do
+    if Enum.count(all_resolutions) < Enum.count(conflicts) do
       # Not all conflicts could be auto-merged
       {:error, :partial_auto_merge_failure}
     else
@@ -500,7 +500,7 @@ defmodule AIAD.Bridge.ConflictResolver do
         end
       else
         if verbose do
-          IO.puts("✅ Auto-merged #{length(all_resolutions)} conflicts successfully")
+          IO.puts("✅ Auto-merged #{Enum.count(all_resolutions)} conflicts successfully")
         end
       end
 
@@ -573,7 +573,7 @@ defmodule AIAD.Bridge.ConflictResolver do
   end
 
   defp format_agent_conflicts(agent_id, conflicts, show_diffs, _color) do
-    header = "Agent: #{agent_id} (#{length(conflicts)} conflicts)"
+    header = "Agent: #{agent_id} (#{Enum.count(conflicts)} conflicts)"
     separator = String.duplicate("─", String.length(header))
 
     conflict_details =

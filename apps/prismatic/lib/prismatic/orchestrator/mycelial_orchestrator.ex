@@ -198,7 +198,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
       Logger.info("MycelialOrchestrator completed",
         session_id: result.session.id,
         execution_time_ms: execution_time,
-        patterns_applied: length(pattern_analysis.applied_patterns),
+        patterns_applied: Enum.count(pattern_analysis.applied_patterns),
         patterns_learned: map_size(learned_patterns)
       )
 
@@ -428,13 +428,14 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
 
   defp analyze_context_complexity(context) do
     complexity_factors = [
-      Map.has_key?(context, :sources) and length(context.sources || []) > 3,
-      Map.has_key?(context, :agents) and length(context.agents || []) > 2,
+      Map.has_key?(context, :sources) and Enum.count(context.sources || []) > 3,
+      Map.has_key?(context, :agents) and Enum.count(context.agents || []) > 2,
       Map.has_key?(context, :investigation_depth) and context.investigation_depth == :deep,
       Map.has_key?(context, :parallel_execution) and context.parallel_execution == true
     ]
 
-    complexity_score = Enum.count(complexity_factors, & &1) / length(complexity_factors)
+    factor_count = Enum.count(complexity_factors)
+    complexity_score = Enum.count(complexity_factors, & &1) / factor_count
 
     %{
       score: complexity_score,
@@ -533,8 +534,8 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
       input_type: raw_input.identifier_type,
       context_complexity: analyze_context_complexity(raw_input.context).level,
       performance_factors: %{
-        job_count: length(result.jobs),
-        artifact_count: length(result.artifacts),
+        job_count: Enum.count(result.jobs),
+        artifact_count: Enum.count(result.artifacts),
         duration_ms: result.duration_ms
       }
     }
@@ -543,8 +544,8 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   defp extract_resource_pattern(_raw_input, result) do
     %{
       resource_usage: %{
-        jobs_executed: length(result.jobs),
-        artifacts_created: length(result.artifacts),
+        jobs_executed: Enum.count(result.jobs),
+        artifacts_created: Enum.count(result.artifacts),
         efficiency: result.quality_score / (result.duration_ms / 1000)
       }
     }
@@ -655,15 +656,16 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
       is_map(raw_input.context) and map_size(raw_input.context) > 0
     ]
 
-    Enum.count(quality_factors, & &1) / length(quality_factors)
+    factor_count = Enum.count(quality_factors)
+    Enum.count(quality_factors, & &1) / factor_count
   end
 
   defp assess_artifact_quality(artifacts) do
-    if artifacts == [] do
+    if Enum.empty?(artifacts) do
       0.0
     else
       total_confidence = Enum.sum(Enum.map(artifacts, &(&1.confidence_score || 0.5)))
-      total_confidence / length(artifacts)
+      total_confidence / Enum.count(artifacts)
     end
   end
 

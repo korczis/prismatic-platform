@@ -437,7 +437,7 @@ defmodule Prismatic.Darwinization.Commander do
         DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       config: state.config,
       active_evolutions: map_size(state.active_evolutions),
-      completed_evolutions: length(state.completed_evolutions),
+      completed_evolutions: Enum.count(state.completed_evolutions),
       metrics: state.metrics,
       engines: %{
         genetic_engine: engine_status(Darwinization.Mendel.GeneticIREngine),
@@ -979,7 +979,8 @@ defmodule Prismatic.Darwinization.Commander do
       })
 
     best = Enum.max_by(new_pop, & &1.fitness)
-    avg = Enum.sum(Enum.map(new_pop, & &1.fitness)) / length(new_pop)
+    pop_count = Enum.count(new_pop)
+    avg = Enum.sum(Enum.map(new_pop, & &1.fitness)) / pop_count
     diversity = calculate_diversity(new_pop)
 
     %{
@@ -1011,7 +1012,8 @@ defmodule Prismatic.Darwinization.Commander do
       end)
 
     best = Enum.max_by(specialized_pop, & &1.fitness)
-    avg = Enum.sum(Enum.map(specialized_pop, & &1.fitness)) / length(specialized_pop)
+    specialized_count = Enum.count(specialized_pop)
+    avg = Enum.sum(Enum.map(specialized_pop, & &1.fitness)) / specialized_count
 
     %{
       island
@@ -1037,7 +1039,8 @@ defmodule Prismatic.Darwinization.Commander do
 
     # Ring migration
     Enum.map(Enum.with_index(islands), fn {island, idx} ->
-      source_idx = rem(idx - 1 + length(islands), length(islands))
+      islands_count = Enum.count(islands)
+      source_idx = rem(idx - 1 + islands_count, islands_count)
       source_island = Enum.at(islands, source_idx)
 
       # Get migrants from source
@@ -1102,7 +1105,8 @@ defmodule Prismatic.Darwinization.Commander do
   defp calculate_generation_stats(population, gen) do
     fitness_values = Enum.map(population, & &1.fitness)
     best = Enum.max(fitness_values)
-    avg = Enum.sum(fitness_values) / length(fitness_values)
+    fitness_count = Enum.count(fitness_values)
+    avg = Enum.sum(fitness_values) / fitness_count
     diversity = calculate_diversity(population)
 
     %{
@@ -1114,14 +1118,16 @@ defmodule Prismatic.Darwinization.Commander do
   end
 
   defp calculate_diversity(population) do
-    if length(population) < 2 do
+    pop_count = Enum.count(population)
+
+    if pop_count < 2 do
       1.0
     else
       fitness_values = Enum.map(population, & &1.fitness)
-      mean = Enum.sum(fitness_values) / length(fitness_values)
+      mean = Enum.sum(fitness_values) / pop_count
 
       variance =
-        Enum.sum(Enum.map(fitness_values, &:math.pow(&1 - mean, 2))) / length(fitness_values)
+        Enum.sum(Enum.map(fitness_values, &:math.pow(&1 - mean, 2))) / pop_count
 
       min(:math.sqrt(variance) * 5, 1.0)
     end
@@ -1129,7 +1135,8 @@ defmodule Prismatic.Darwinization.Commander do
 
   defp calculate_overall_diversity(islands) do
     diversities = Enum.map(islands, & &1.diversity)
-    Enum.sum(diversities) / max(1, length(diversities))
+    diversities_count = Enum.count(diversities)
+    Enum.sum(diversities) / max(1, diversities_count)
   end
 
   defp build_evolution_config(overrides, defaults) do

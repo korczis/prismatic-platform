@@ -324,12 +324,15 @@ defmodule Prismatic.Issues.CommitLinker do
     valid_links = Enum.filter(verification_results, & &1.bidirectional)
     orphaned_links = Enum.reject(verification_results, & &1.bidirectional)
 
+    links_count = Enum.count(links)
+    valid_links_count = Enum.count(valid_links)
+
     result = %{
-      total_links: length(links),
-      valid_bidirectional_links: length(valid_links),
-      orphaned_links: length(orphaned_links),
+      total_links: links_count,
+      valid_bidirectional_links: valid_links_count,
+      orphaned_links: Enum.count(orphaned_links),
       integrity_score:
-        if(not Enum.empty?(links), do: length(valid_links) / length(links), else: 1.0),
+        if(links_count > 0, do: valid_links_count / links_count, else: 1.0),
       orphaned_details: Enum.take(orphaned_links, 10)
     }
 
@@ -353,7 +356,7 @@ defmodule Prismatic.Issues.CommitLinker do
       last_sync: state.last_sync,
       stats: state.stats,
       sync_in_progress: state.sync_in_progress,
-      links_count: length(state.links)
+      links_count: Enum.count(state.links)
     }
 
     case publish_to_mcp_blackboard(blackboard_data) do
@@ -381,6 +384,8 @@ defmodule Prismatic.Issues.CommitLinker do
       :ets.insert(@ets_table, {{:commit, commit.hash}, commit})
     end)
 
+    commits_count = Enum.count(commits)
+
     # Load GitLab issues (gracefully handle failures)
     case load_gitlab_issues() do
       {:ok, issues} ->
@@ -388,15 +393,17 @@ defmodule Prismatic.Issues.CommitLinker do
           :ets.insert(@ets_table, {{:issue, issue.iid}, issue})
         end)
 
+        issues_count = Enum.count(issues)
+
         new_stats = %{
-          total_commits: length(commits),
-          total_issues: length(issues),
+          total_commits: commits_count,
+          total_issues: issues_count,
           total_links: 0,
           last_gitlab_update: DateTime.utc_now()
         }
 
         Logger.info(
-          "[CommitLinker] Cache warmed: #{length(commits)} commits, #{length(issues)} issues"
+          "[CommitLinker] Cache warmed: #{commits_count} commits, #{issues_count} issues"
         )
 
         {:noreply, %{state | stats: new_stats}}
@@ -405,7 +412,7 @@ defmodule Prismatic.Issues.CommitLinker do
         Logger.info("[CommitLinker] GitLab token not configured, skipping issue loading")
 
         new_stats = %{
-          total_commits: length(commits),
+          total_commits: commits_count,
           total_issues: 0,
           total_links: 0,
           last_gitlab_update: nil
@@ -419,7 +426,7 @@ defmodule Prismatic.Issues.CommitLinker do
         )
 
         new_stats = %{
-          total_commits: length(commits),
+          total_commits: commits_count,
           total_issues: 0,
           total_links: 0,
           last_gitlab_update: nil
@@ -441,15 +448,18 @@ defmodule Prismatic.Issues.CommitLinker do
 
     # Step 1: Load commits
     commits = load_recent_commits(days)
-    Logger.info("[CommitLinker] Step 1/5: Loaded #{length(commits)} commits")
+    commits_count = Enum.count(commits)
+    Logger.info("[CommitLinker] Step 1/5: Loaded #{commits_count} commits")
 
     # Step 2: Load issues
     {:ok, issues} = load_gitlab_issues()
-    Logger.info("[CommitLinker] Step 2/5: Loaded #{length(issues)} issues")
+    issues_count = Enum.count(issues)
+    Logger.info("[CommitLinker] Step 2/5: Loaded #{issues_count} issues")
 
     # Step 3: Analyze and create links
     links = analyze_and_link(commits, issues)
-    Logger.info("[CommitLinker] Step 3/5: Created #{length(links)} links")
+    links_count = Enum.count(links)
+    Logger.info("[CommitLinker] Step 3/5: Created #{links_count} links")
 
     # Step 4: Cache everything
     cache_all(commits, issues, links)
@@ -463,13 +473,14 @@ defmodule Prismatic.Issues.CommitLinker do
         []
       end
 
-    Logger.info("[CommitLinker] Step 5/5: Updated #{length(gitlab_updates)} GitLab issues")
+    gitlab_updates_count = Enum.count(gitlab_updates)
+    Logger.info("[CommitLinker] Step 5/5: Updated #{gitlab_updates_count} GitLab issues")
 
     result = %{
-      commits_analyzed: length(commits),
-      issues_loaded: length(issues),
-      links_created: length(links),
-      gitlab_updates: length(gitlab_updates),
+      commits_analyzed: commits_count,
+      issues_loaded: issues_count,
+      links_created: links_count,
+      gitlab_updates: gitlab_updates_count,
       details: %{
         commits: Enum.map(commits, & &1.short_hash),
         issues: Enum.map(issues, & &1.iid),
@@ -478,9 +489,9 @@ defmodule Prismatic.Issues.CommitLinker do
     }
 
     new_stats = %{
-      total_commits: length(commits),
-      total_issues: length(issues),
-      total_links: length(links),
+      total_commits: commits_count,
+      total_issues: issues_count,
+      total_links: links_count,
       last_gitlab_update: DateTime.utc_now()
     }
 
@@ -655,12 +666,14 @@ defmodule Prismatic.Issues.CommitLinker do
       title_lower = String.downcase(issue.title)
 
       # Direct keyword matches
+      commit_keywords_count = Enum.count(commit_keywords)
+
       keyword_score =
         commit_keywords
         |> Enum.count(fn kw ->
           Map.has_key?(issue_keywords, kw) && issue_keywords[kw] == issue.iid
         end)
-        |> Kernel./(max(length(commit_keywords), 1))
+        |> Kernel./(max(commit_keywords_count, 1))
 
       # Scope match (e.g., commit scope "coverage" matches issue with "coverage" in title)
       scope_score =
@@ -728,7 +741,7 @@ defmodule Prismatic.Issues.CommitLinker do
       case update_gitlab_issue_description(issue.iid, issue_links) do
         {:ok, _} ->
           Logger.info(
-            "[CommitLinker] Updated issue ##{issue.iid} with #{length(issue_links)} commit refs"
+            "[CommitLinker] Updated issue ##{issue.iid} with #{Enum.count(issue_links)} commit refs"
           )
 
           {:ok, issue.iid}
@@ -804,7 +817,7 @@ defmodule Prismatic.Issues.CommitLinker do
                 :ets.insert(@ets_table, {{:link, link.commit_hash, link.issue_iid}, updated_link})
               end)
 
-              {:ok, %{issue_iid: issue_iid, commits_added: length(links)}}
+              {:ok, %{issue_iid: issue_iid, commits_added: Enum.count(links)}}
 
             {:ok, %{status: status, body: body}} ->
               {:error, {:api_error, status, body}}

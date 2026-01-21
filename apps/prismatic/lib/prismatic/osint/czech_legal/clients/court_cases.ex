@@ -363,7 +363,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
           |> Enum.map(&extract_case_from_row(&1, case_type))
           |> Enum.reject(&is_nil/1)
 
-        Logger.info("CourtCases parsed #{length(cases)} cases for search: #{search_term}")
+        Logger.info("CourtCases parsed #{Enum.count(cases)} cases for search: #{search_term}")
         {:ok, cases}
 
       {:error, reason} ->
@@ -476,7 +476,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   defp extract_case_from_row(row, case_type) do
     cells = Floki.find(row, "td")
 
-    if length(cells) >= 3 do
+    if Enum.count(cells) >= 3 do
       %{
         case_number: extract_text_from_element(Enum.at(cells, 0)),
         court: extract_text_from_element(Enum.at(cells, 1)),

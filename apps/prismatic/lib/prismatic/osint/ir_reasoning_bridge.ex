@@ -119,8 +119,10 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
   def signals_to_reasoning_tasks(signals) when is_list(signals) do
     start_time = System.monotonic_time(:millisecond)
 
+    signal_count = Enum.count(signals)
+
     Logger.info("[IRReasoningBridge] Converting signals to reasoning tasks",
-      signal_count: length(signals)
+      signal_count: signal_count
     )
 
     tasks =
@@ -130,15 +132,17 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
+    task_count = Enum.count(tasks)
+
     Logger.info("[IRReasoningBridge] Reasoning tasks created",
-      task_count: length(tasks),
+      task_count: task_count,
       duration_ms: duration_ms
     )
 
     emit_telemetry([:signals_to_tasks, :completed], %{
       duration_ms: duration_ms,
-      signal_count: length(signals),
-      task_count: length(tasks)
+      signal_count: signal_count,
+      task_count: task_count
     })
 
     {:ok, tasks}
@@ -188,7 +192,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
     Logger.info("[IRReasoningBridge] Executing reasoning task",
       task_id: task_id,
       task_type: task.type,
-      signal_count: length(input_signals)
+      signal_count: Enum.count(input_signals)
     )
 
     # Build IR reasoning input from signals
@@ -200,17 +204,19 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
     {:ok, graph} = result
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
+    node_count = Enum.count(Map.get(graph, :nodes, []))
+
     Logger.info("[IRReasoningBridge] Reasoning completed",
       task_id: task_id,
       duration_ms: duration_ms,
-      node_count: length(Map.get(graph, :nodes, []))
+      node_count: node_count
     )
 
     emit_telemetry(
       [:reasoning, :completed],
       %{
         duration_ms: duration_ms,
-        node_count: length(Map.get(graph, :nodes, []))
+        node_count: node_count
       },
       %{
         task_type: task.type
@@ -260,7 +266,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
     start_time = System.monotonic_time(:millisecond)
 
     Logger.info("[IRReasoningBridge] Converting IR results to signals",
-      node_count: length(Map.get(graph, :nodes, []))
+      node_count: Enum.count(Map.get(graph, :nodes, []))
     )
 
     # Generate signals from graph patterns
@@ -274,14 +280,16 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
+    generated_count = Enum.count(signals)
+
     Logger.info("[IRReasoningBridge] Signals generated from IR results",
-      signal_count: length(signals),
+      signal_count: generated_count,
       duration_ms: duration_ms
     )
 
     emit_telemetry([:results_to_signals, :completed], %{
       duration_ms: duration_ms,
-      signal_count: length(signals)
+      signal_count: generated_count
     })
 
     {:ok, signals}
@@ -386,7 +394,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
               %{
                 duration_ms: duration_ms,
                 iterations: result.iterations,
-                signal_count: length(result.all_signals)
+                signal_count: Enum.count(result.all_signals)
               },
               %{
                 converged: result.converged,
@@ -461,8 +469,8 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
       priority: determine_task_priority(signals),
       metadata: %{
         created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        signal_count: length(signals),
-        avg_score: Enum.sum(Enum.map(signals, & &1.score)) / length(signals)
+        signal_count: Enum.count(signals),
+        avg_score: Enum.sum(Enum.map(signals, & &1.score)) / max(Enum.count(signals), 1)
       }
     }
   end
@@ -479,7 +487,8 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
 
   @spec determine_task_priority([Signal.t()]) :: :low | :normal | :high
   defp determine_task_priority(signals) do
-    avg_score = Enum.sum(Enum.map(signals, & &1.score)) / length(signals)
+    signal_count = max(Enum.count(signals), 1)
+    avg_score = Enum.sum(Enum.map(signals, & &1.score)) / signal_count
 
     cond do
       avg_score >= 0.8 -> :high
@@ -531,7 +540,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
       end)
 
     edges =
-      if length(nodes) >= 2 do
+      if Enum.count(nodes) >= 2 do
         [%{from: Enum.at(nodes, 0).id, to: Enum.at(nodes, 1).id, relationship: "correlates_with"}]
       else
         []

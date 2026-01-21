@@ -94,7 +94,7 @@ defmodule Prismatic.Rollback.DrillReporter do
 
     ### Drill Configuration
 
-    - **Scenarios Executed:** #{length(results)}
+    - **Scenarios Executed:** #{Enum.count(results)}
     - **Maximum RTO:** #{format_duration(max_time)}
     - **Strict Mode:** #{if strict_mode, do: "ENABLED", else: "disabled"}
     - **Timestamp:** #{format_datetime(timestamp)}
@@ -115,7 +115,7 @@ defmodule Prismatic.Rollback.DrillReporter do
   # Private Functions - Report Sections
 
   defp generate_executive_summary(results, max_time, strict_mode) do
-    total_scenarios = length(results)
+    total_scenarios = Enum.count(results)
 
     successful_scenarios =
       Enum.count(results, fn r -> r.status in [:success, :simulated] end)
@@ -217,7 +217,7 @@ defmodule Prismatic.Rollback.DrillReporter do
       #### State Verification
 
       - **Items Verified:** #{result.state_verification.verified_items}
-      - **Discrepancies:** #{length(result.state_verification.discrepancies || [])}
+      - **Discrepancies:** #{Enum.count(result.state_verification.discrepancies || [])}
       - **Status:** #{if result.state_verification.success, do: "✅ Passed", else: "❌ Failed"}
       """
     end)
@@ -281,7 +281,7 @@ defmodule Prismatic.Rollback.DrillReporter do
     total_verified = Enum.sum(Enum.map(results, & &1.state_verification.verified_items))
 
     total_discrepancies =
-      Enum.sum(Enum.map(results, fn r -> length(r.state_verification.discrepancies || []) end))
+      Enum.sum(Enum.map(results, fn r -> Enum.count(r.state_verification.discrepancies || []) end))
 
     verification_success =
       Enum.all?(results, fn r -> r.state_verification.success end)
@@ -311,7 +311,7 @@ defmodule Prismatic.Rollback.DrillReporter do
       end)
 
     compliant_count = Enum.count(compliance_data, & &1.compliant)
-    total_count = length(compliance_data)
+    total_count = Enum.count(compliance_data)
     compliance_percentage = Float.round(compliant_count / total_count * 100, 1)
 
     """
@@ -336,9 +336,9 @@ defmodule Prismatic.Rollback.DrillReporter do
     rto_violations = Enum.filter(results, fn r -> r.duration_ms > max_time end)
 
     recommendations =
-      if rto_violations != [] do
+      if Enum.any?(rto_violations) do
         [
-          "**CRITICAL:** #{length(rto_violations)} scenario(s) exceeded RTO. Optimize rollback procedures for: #{Enum.map_join(rto_violations, ", ", & &1.scenario)}"
+          "**CRITICAL:** #{Enum.count(rto_violations)} scenario(s) exceeded RTO. Optimize rollback procedures for: #{Enum.map_join(rto_violations, ", ", & &1.scenario)}"
           | recommendations
         ]
       else
@@ -349,9 +349,9 @@ defmodule Prismatic.Rollback.DrillReporter do
     health_issues = Enum.filter(results, fn r -> r.health_status != :healthy end)
 
     recommendations =
-      if health_issues != [] do
+      if Enum.any?(health_issues) do
         [
-          "**WARNING:** #{length(health_issues)} scenario(s) ended with non-healthy status. Investigate health check failures."
+          "**WARNING:** #{Enum.count(health_issues)} scenario(s) ended with non-healthy status. Investigate health check failures."
           | recommendations
         ]
       else
@@ -363,9 +363,9 @@ defmodule Prismatic.Rollback.DrillReporter do
       Enum.filter(results, fn r -> !r.state_verification.success end)
 
     recommendations =
-      if verification_failures != [] do
+      if Enum.any?(verification_failures) do
         [
-          "**CRITICAL:** #{length(verification_failures)} scenario(s) failed state verification. Data integrity issues detected."
+          "**CRITICAL:** #{Enum.count(verification_failures)} scenario(s) failed state verification. Data integrity issues detected."
           | recommendations
         ]
       else
@@ -404,8 +404,8 @@ defmodule Prismatic.Rollback.DrillReporter do
         failed_scenarios > 0 -> :no_go
         !verification_passed -> :no_go
         !health_healthy -> :no_go
-        strict_mode && rto_compliant < length(results) -> :no_go
-        rto_compliant / length(results) >= 0.8 -> :go
+        strict_mode && rto_compliant < Enum.count(results) -> :no_go
+        rto_compliant / Enum.count(results) >= 0.8 -> :go
         true -> :conditional_go
       end
 
@@ -420,7 +420,7 @@ defmodule Prismatic.Rollback.DrillReporter do
         ### Rationale
 
         - ✅ All scenarios executed successfully
-        - ✅ RTO compliance: #{Float.round(rto_compliant / length(results) * 100, 1)}%
+        - ✅ RTO compliance: #{Float.round(rto_compliant / Enum.count(results) * 100, 1)}%
         - ✅ State verification passed
         - ✅ Health validation passed
 
@@ -444,7 +444,7 @@ defmodule Prismatic.Rollback.DrillReporter do
         #{if failed_scenarios > 0, do: "- ❌ #{failed_scenarios} scenario(s) failed execution\n"}
         #{if !verification_passed, do: "- ❌ State verification failed\n"}
         #{if !health_healthy, do: "- ❌ Health validation failed\n"}
-        #{if strict_mode && rto_compliant < length(results), do: "- ❌ RTO compliance below 100% (strict mode)\n"}
+        #{if strict_mode && rto_compliant < Enum.count(results), do: "- ❌ RTO compliance below 100% (strict mode)\n"}
 
         ### Required Actions
 
@@ -463,7 +463,7 @@ defmodule Prismatic.Rollback.DrillReporter do
 
         ### Conditions
 
-        - ⚠️ RTO compliance: #{Float.round(rto_compliant / length(results) * 100, 1)}% (below 100%)
+        - ⚠️ RTO compliance: #{Float.round(rto_compliant / Enum.count(results) * 100, 1)}% (below 100%)
         - ℹ️ Some scenarios slower than target
         - ✅ Core functionality validated
 
@@ -520,7 +520,7 @@ defmodule Prismatic.Rollback.DrillReporter do
 
   defp calculate_average(list) do
     sum = Enum.sum(list)
-    count = length(list)
+    count = Enum.count(list)
     round(sum / count)
   end
 

@@ -52,7 +52,7 @@ defmodule Prismatic.ADR.PatternMiner do
   def mine_patterns do
     adrs = ADR.list_adrs()
 
-    Logger.info("[Pattern Miner] Mining patterns from #{length(adrs)} ADRs")
+    Logger.info("[Pattern Miner] Mining patterns from #{Enum.count(adrs)} ADRs")
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -142,10 +142,10 @@ defmodule Prismatic.ADR.PatternMiner do
     failed = Enum.filter(adrs, &(&1.status in [:deprecated, :superseded]))
 
     %{
-      total_count: length(adrs),
-      success_count: length(accepted),
-      failure_count: length(failed),
-      success_rate: calculate_success_rate(length(accepted), length(adrs)),
+      total_count: Enum.count(adrs),
+      success_count: Enum.count(accepted),
+      failure_count: Enum.count(failed),
+      success_rate: calculate_success_rate(Enum.count(accepted), Enum.count(adrs)),
       common_approaches: extract_common_approaches(accepted),
       common_pitfalls: extract_common_pitfalls(failed),
       avg_timeline: calculate_avg_timeline(accepted),
@@ -220,8 +220,8 @@ defmodule Prismatic.ADR.PatternMiner do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if decision_times != [] do
-      Enum.sum(decision_times) / length(decision_times)
+    if Enum.any?(decision_times) do
+      Enum.sum(decision_times) / Enum.count(decision_times)
     else
       0.0
     end
@@ -263,7 +263,7 @@ defmodule Prismatic.ADR.PatternMiner do
       %{
         year: year,
         month: month,
-        count: length(month_adrs),
+        count: Enum.count(month_adrs),
         categories: Enum.frequencies_by(month_adrs, & &1.category)
       }
     end)
@@ -274,9 +274,9 @@ defmodule Prismatic.ADR.PatternMiner do
   defp calculate_velocity_trends(adrs) do
     seasonal = detect_seasonal_patterns(adrs)
 
-    if length(seasonal) > 1 do
+    if Enum.count(seasonal) > 1 do
       counts = Enum.map(seasonal, & &1.count)
-      avg = Enum.sum(counts) / length(counts)
+      avg = Enum.sum(counts) / Enum.count(counts)
 
       %{
         average_monthly: avg,
@@ -295,7 +295,7 @@ defmodule Prismatic.ADR.PatternMiner do
     failed = Enum.filter(adrs, &(&1.status in [:deprecated, :superseded]))
 
     %{
-      overall_success_rate: calculate_success_rate(length(accepted), length(adrs)),
+      overall_success_rate: calculate_success_rate(Enum.count(accepted), Enum.count(adrs)),
       success_by_category: calculate_success_by_category(adrs),
       success_indicators: identify_success_indicators(accepted),
       failure_indicators: identify_failure_indicators(failed),
@@ -308,7 +308,7 @@ defmodule Prismatic.ADR.PatternMiner do
     |> Enum.group_by(& &1.category)
     |> Enum.map(fn {category, category_adrs} ->
       accepted = Enum.count(category_adrs, &(&1.status == :accepted))
-      total = length(category_adrs)
+      total = Enum.count(category_adrs)
       {category, calculate_success_rate(accepted, total)}
     end)
     |> Map.new()
@@ -349,11 +349,11 @@ defmodule Prismatic.ADR.PatternMiner do
       adrs
       |> Enum.filter(fn adr ->
         domains = extract_affected_domains(adr)
-        length(domains) > 1
+        Enum.count(domains) > 1
       end)
 
     %{
-      total_cross_domain: length(cross_domain_adrs),
+      total_cross_domain: Enum.count(cross_domain_adrs),
       propagation_patterns: extract_propagation_patterns(cross_domain_adrs),
       domain_coupling: calculate_domain_coupling(adrs),
       cascade_effects: identify_cascade_effects(adrs)
@@ -386,7 +386,7 @@ defmodule Prismatic.ADR.PatternMiner do
          typical_domains: domains,
          propagation_time: calculate_avg_decision_time(adrs),
          success_rate:
-           calculate_success_rate(Enum.count(adrs, &(&1.status == :accepted)), length(adrs))
+           calculate_success_rate(Enum.count(adrs, &(&1.status == :accepted)), Enum.count(adrs))
        }}
     end)
     |> Map.new()
@@ -414,13 +414,13 @@ defmodule Prismatic.ADR.PatternMiner do
     # Find ADRs that reference other ADRs (cascading decisions)
     adrs
     |> Enum.filter(fn adr ->
-      (adr.related_adrs || []) != []
+      Enum.any?(adr.related_adrs || [])
     end)
     |> Enum.map(fn adr ->
       %{
         adr_number: adr.number,
         title: adr.title,
-        triggers_count: length(adr.related_adrs || [])
+        triggers_count: Enum.count(adr.related_adrs || [])
       }
     end)
     |> Enum.sort_by(& &1.triggers_count, :desc)
@@ -452,7 +452,7 @@ defmodule Prismatic.ADR.PatternMiner do
       presence_rate =
         successful_adrs
         |> Enum.count(&(Map.get(&1, field) != nil))
-        |> then(&(&1 / max(length(successful_adrs), 1) * 100))
+        |> then(&(&1 / max(Enum.count(successful_adrs), 1) * 100))
 
       {field, presence_rate}
     end)
@@ -555,8 +555,8 @@ defmodule Prismatic.ADR.PatternMiner do
       end)
       |> Enum.reject(&is_nil/1)
 
-    if timelines != [] do
-      Enum.sum(timelines) / length(timelines)
+    if Enum.any?(timelines) do
+      Enum.sum(timelines) / Enum.count(timelines)
     else
       0.0
     end
@@ -569,7 +569,7 @@ defmodule Prismatic.ADR.PatternMiner do
     |> Enum.map(fn field ->
       {field, Enum.count(adrs, &(Map.get(&1, field) != nil))}
     end)
-    |> Enum.filter(fn {_field, count} -> count / max(length(adrs), 1) > 0.8 end)
+    |> Enum.filter(fn {_field, count} -> count / max(Enum.count(adrs), 1) > 0.8 end)
     |> Enum.map(fn {field, _count} -> field end)
   end
 
@@ -579,14 +579,14 @@ defmodule Prismatic.ADR.PatternMiner do
       |> Enum.map(fn adr ->
         if adr.alternatives do
           # Count number of alternatives mentioned (simple heuristic)
-          String.split(adr.alternatives, "\n") |> length()
+          String.split(adr.alternatives, "\n") |> Enum.count()
         else
           0
         end
       end)
 
-    if alternatives_counts != [] do
-      Enum.sum(alternatives_counts) / length(alternatives_counts)
+    if Enum.any?(alternatives_counts) do
+      Enum.sum(alternatives_counts) / Enum.count(alternatives_counts)
     else
       0.0
     end
@@ -594,12 +594,12 @@ defmodule Prismatic.ADR.PatternMiner do
 
   defp calculate_baseline_presence(adrs) do
     with_baselines = Enum.count(adrs, &(&1.baselines != nil))
-    Float.round(with_baselines / max(length(adrs), 1) * 100, 2)
+    Float.round(with_baselines / max(Enum.count(adrs), 1) * 100, 2)
   end
 
   defp calculate_stakeholder_involvement(adrs) do
-    with_stakeholders = Enum.count(adrs, &(&1.stakeholders != nil and &1.stakeholders != []))
-    Float.round(with_stakeholders / max(length(adrs), 1) * 100, 2)
+    with_stakeholders = Enum.count(adrs, &(&1.stakeholders != nil and Enum.any?(&1.stakeholders)))
+    Float.round(with_stakeholders / max(Enum.count(adrs), 1) * 100, 2)
   end
 
   defp calculate_prototype_usage(adrs) do
@@ -610,7 +610,7 @@ defmodule Prismatic.ADR.PatternMiner do
         String.contains?(metadata_str, ["prototype", "POC", "proof of concept"])
       end)
 
-    Float.round(with_prototypes / max(length(adrs), 1) * 100, 2)
+    Float.round(with_prototypes / max(Enum.count(adrs), 1) * 100, 2)
   end
 
   defp count_missing_field(adrs, field) do

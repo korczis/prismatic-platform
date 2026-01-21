@@ -289,7 +289,7 @@ defmodule Prismatic.LlmPvm.Compiler do
       base_tokens = Tokenizer.estimate_tokens(original_pvm_code)
 
       # Each macro typically expands to 50-150 tokens of instructions
-      macro_expansion_tokens = length(macros) * 85
+      macro_expansion_tokens = Enum.count(macros) * 85
       base_tokens + macro_expansion_tokens
     end
   end

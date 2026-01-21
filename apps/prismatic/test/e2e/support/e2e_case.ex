@@ -103,7 +103,7 @@ defmodule Prismatic.E2ECase do
 
       investigation = complete_investigation("jan.hladik@example.com", :email)
       assert investigation.run.status == :completed
-      assert length(investigation.osint_results) == 3
+      assert Enum.count(investigation.osint_results) == 3
 
       # Custom configuration
       investigation = complete_investigation(
@@ -138,7 +138,7 @@ defmodule Prismatic.E2ECase do
     {:ok, run} =
       Investigations.update_run_progress(run, :ir_analysis, 50, %{
         agents_active: ["risk-intelligence-commander"],
-        artifacts_collected: length(osint_results)
+        artifacts_collected: Enum.count(osint_results)
       })
 
     # Step 6: Simulate IR analysis
@@ -150,7 +150,7 @@ defmodule Prismatic.E2ECase do
         {:ok, run} =
           Investigations.update_run_progress(run, :report_synthesis, 80, %{
             agents_active: [],
-            artifacts_collected: length(osint_results) + length(analysis_results)
+            artifacts_collected: Enum.count(osint_results) + Enum.count(analysis_results)
           })
 
         {:ok, report} = create_test_report(run, case_record, osint_results, analysis_results)
@@ -428,7 +428,7 @@ defmodule Prismatic.E2ECase do
   defp build_summary(case_record, results) do
     """
     E2E Test Investigation complete for #{case_record.identifier}.
-    Collected #{length(results)} artifacts from #{count_unique_agents(results)} agents.
+    Collected #{Enum.count(results)} artifacts from #{count_unique_agents(results)} agents.
     Investigation type: #{case_record.identifier_type}.
     """
   end
@@ -437,7 +437,7 @@ defmodule Prismatic.E2ECase do
     results
     |> Enum.map(& &1.agent_id)
     |> Enum.uniq()
-    |> length()
+    |> Enum.count()
   end
 
   # Uses receive/after pattern instead of Process.sleep for non-blocking wait

@@ -341,10 +341,10 @@ defmodule Prismatic.Coherence.Detector do
       frames
       |> Enum.reject(&Frame.valid?/1)
 
-    if invalid_frames == [] do
+    if Enum.empty?(invalid_frames) do
       {:ok, frames}
     else
-      {:error, {:invalid_frames, length(invalid_frames)}}
+      {:error, {:invalid_frames, Enum.count(invalid_frames)}}
     end
   end
 
@@ -402,9 +402,8 @@ defmodule Prismatic.Coherence.Detector do
     end)
   end
 
-  defp find_contradictions_in_group(frames, _threshold) when length(frames) < 2 do
-    []
-  end
+  defp find_contradictions_in_group([], _threshold), do: []
+  defp find_contradictions_in_group([_single], _threshold), do: []
 
   defp find_contradictions_in_group(frames, _threshold) do
     # Compare all pairs of frames
@@ -437,7 +436,7 @@ defmodule Prismatic.Coherence.Detector do
         val1 != nil and val2 != nil and val1 != val2
       end)
 
-    if contradictions != [] do
+    if Enum.any?(contradictions) do
       %{
         id: Ecto.UUID.generate(),
         type: :contradiction,
@@ -596,7 +595,7 @@ defmodule Prismatic.Coherence.Detector do
   defp emit_detection_started(frames) do
     :telemetry.execute(
       [:prismatic, :coherence, :detection, :started],
-      %{count: 1, frames_count: length(frames)},
+      %{count: 1, frames_count: Enum.count(frames)},
       %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
@@ -608,12 +607,12 @@ defmodule Prismatic.Coherence.Detector do
       [:prismatic, :coherence, :detection, :completed],
       %{
         count: 1,
-        violations_count: length(violations),
+        violations_count: Enum.count(violations),
         duration_microseconds: duration
       },
       %{
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        has_violations: violations != []
+        has_violations: Enum.any?(violations)
       }
     )
 
@@ -626,7 +625,7 @@ defmodule Prismatic.Coherence.Detector do
           violation_id: violation.id,
           type: violation.type,
           severity: violation.severity,
-          affected_frames_count: length(violation.affected_frames)
+          affected_frames_count: Enum.count(violation.affected_frames)
         }
       )
     end)

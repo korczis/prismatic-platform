@@ -224,22 +224,23 @@ defmodule Mix.Tasks.Dx.Fix do
         |> String.split("\n")
         |> Enum.filter(&String.ends_with?(&1, ".ex"))
 
-      Mix.shell().info("│ Found #{length(unformatted)} unformatted files")
+      unformatted_count = Enum.count(unformatted)
+      Mix.shell().info("│ Found #{unformatted_count} unformatted files")
 
       if Map.get(opts, :apply) do
         System.cmd("mix", ["format"], stderr_to_stdout: true)
-        Mix.shell().info("│ ✅ Applied formatting to #{length(unformatted)} files")
-        %{fixes_applied: length(unformatted), fixes_available: 0, errors: 0}
+        Mix.shell().info("│ ✅ Applied formatting to #{unformatted_count} files")
+        %{fixes_applied: unformatted_count, fixes_available: 0, errors: 0}
       else
         Enum.each(Enum.take(unformatted, 5), fn file ->
           Mix.shell().info("│   → #{file}")
         end)
 
-        if length(unformatted) > 5 do
-          Mix.shell().info("│   ... and #{length(unformatted) - 5} more")
+        if unformatted_count > 5 do
+          Mix.shell().info("│   ... and #{unformatted_count - 5} more")
         end
 
-        %{fixes_applied: 0, fixes_available: length(unformatted), errors: 0}
+        %{fixes_applied: 0, fixes_available: unformatted_count, errors: 0}
       end
     end
   end
@@ -268,7 +269,8 @@ defmodule Mix.Tasks.Dx.Fix do
       Mix.shell().info("│ ✅ No unused variables found")
       %{fixes_applied: 0, fixes_available: 0, errors: 0}
     else
-      Mix.shell().info("│ Found #{length(fixes)} unused variables")
+      fixes_count = Enum.count(fixes)
+      Mix.shell().info("│ Found #{fixes_count} unused variables")
 
       if Map.get(opts, :apply) do
         applied = apply_unused_variable_fixes(fixes, opts)
@@ -279,7 +281,7 @@ defmodule Mix.Tasks.Dx.Fix do
           Mix.shell().info("│   → #{file}:#{line} - #{var}")
         end)
 
-        %{fixes_applied: 0, fixes_available: length(fixes), errors: 0}
+        %{fixes_applied: 0, fixes_available: fixes_count, errors: 0}
       end
     end
   end
@@ -329,7 +331,7 @@ defmodule Mix.Tasks.Dx.Fix do
 
       if content != new_content do
         File.write!(file, new_content)
-        acc + length(file_fixes)
+        acc + Enum.count(file_fixes)
       else
         acc
       end
@@ -358,7 +360,8 @@ defmodule Mix.Tasks.Dx.Fix do
       Mix.shell().info("│ ✅ No missing @impl annotations found")
       %{fixes_applied: 0, fixes_available: 0, errors: 0}
     else
-      Mix.shell().info("│ Found #{length(fixes)} missing @impl annotations")
+      fixes_count = Enum.count(fixes)
+      Mix.shell().info("│ Found #{fixes_count} missing @impl annotations")
 
       if Map.get(opts, :apply) do
         applied = apply_impl_fixes(fixes, opts)
@@ -369,7 +372,7 @@ defmodule Mix.Tasks.Dx.Fix do
           Mix.shell().info("│   → #{file}:#{line} - #{callback}")
         end)
 
-        %{fixes_applied: 0, fixes_available: length(fixes), errors: 0}
+        %{fixes_applied: 0, fixes_available: fixes_count, errors: 0}
       end
     end
   end
@@ -444,7 +447,7 @@ defmodule Mix.Tasks.Dx.Fix do
         end)
 
       File.write!(file, Enum.join(new_lines, "\n"))
-      acc + length(file_fixes)
+      acc + Enum.count(file_fixes)
     end)
   end
 
@@ -472,7 +475,8 @@ defmodule Mix.Tasks.Dx.Fix do
       Mix.shell().info("│ ✅ No unsafe map access found")
       %{fixes_applied: 0, fixes_available: 0, errors: 0}
     else
-      Mix.shell().info("│ Found #{length(fixes)} unsafe map access patterns")
+      fixes_count = Enum.count(fixes)
+      Mix.shell().info("│ Found #{fixes_count} unsafe map access patterns")
 
       if Map.get(opts, :apply) do
         applied = apply_unsafe_map_fixes(fixes, opts)
@@ -483,7 +487,7 @@ defmodule Mix.Tasks.Dx.Fix do
           Mix.shell().info("│   → #{file}:#{line} - #{original}")
         end)
 
-        %{fixes_applied: 0, fixes_available: length(fixes), errors: 0}
+        %{fixes_applied: 0, fixes_available: fixes_count, errors: 0}
       end
     end
   end
@@ -536,7 +540,7 @@ defmodule Mix.Tasks.Dx.Fix do
 
       if content != new_content do
         File.write!(file, new_content)
-        acc + length(file_fixes)
+        acc + Enum.count(file_fixes)
       else
         acc
       end
@@ -567,7 +571,8 @@ defmodule Mix.Tasks.Dx.Fix do
       Mix.shell().info("│ ✅ No missing GenServer timeouts found")
       %{fixes_applied: 0, fixes_available: 0, errors: 0}
     else
-      Mix.shell().info("│ Found #{length(fixes)} GenServer calls without timeout")
+      fixes_count = Enum.count(fixes)
+      Mix.shell().info("│ Found #{fixes_count} GenServer calls without timeout")
 
       if Map.get(opts, :apply) do
         applied = apply_timeout_fixes(fixes, opts)
@@ -579,7 +584,7 @@ defmodule Mix.Tasks.Dx.Fix do
         end)
 
         Mix.shell().info("│ ⚠️  Semi-automatic: Review timeouts before applying")
-        %{fixes_applied: 0, fixes_available: length(fixes), errors: 0}
+        %{fixes_applied: 0, fixes_available: fixes_count, errors: 0}
       end
     end
   end
@@ -623,7 +628,7 @@ defmodule Mix.Tasks.Dx.Fix do
 
       if content != new_content do
         File.write!(file, new_content)
-        acc + length(file_fixes)
+        acc + Enum.count(file_fixes)
       else
         acc
       end

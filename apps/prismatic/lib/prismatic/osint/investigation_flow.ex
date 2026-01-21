@@ -67,7 +67,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     source_results = investigation.source_results || []
 
     # Use Flow for large datasets, sequential for small ones
-    if length(source_results) < 50 do
+    if Enum.count(source_results) < 50 do
       correlate_source_results_sequential(investigation)
     else
       correlate_with_flow_parallelization(investigation)
@@ -88,12 +88,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
   - Partitioned sorting by year ranges
   """
   @spec build_timeline_flow(list()) :: list()
-  def build_timeline_flow(source_results) when length(source_results) < 30 do
+  def build_timeline_flow(source_results) do
     # Use sequential for small datasets to avoid overhead
-    build_timeline_sequential(source_results)
+    if Enum.count(source_results) < 30 do
+      build_timeline_sequential(source_results)
+    else
+      do_build_timeline_flow(source_results)
+    end
   end
 
-  def build_timeline_flow(source_results) do
+  defp do_build_timeline_flow(source_results) do
     source_results
     |> StreamlinedFlow.from_enumerable(stages: 4, max_demand: 50)
     |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
@@ -122,12 +126,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
   - **Network building**: O(n²) → O(n²/p) with p parallel stages
   """
   @spec build_relationship_network_flow(list()) :: map()
-  def build_relationship_network_flow(source_results) when length(source_results) < 20 do
+  def build_relationship_network_flow(source_results) do
     # Use sequential for small networks
-    build_relationship_network_sequential(source_results)
+    if Enum.count(source_results) < 20 do
+      build_relationship_network_sequential(source_results)
+    else
+      do_build_relationship_network_flow(source_results)
+    end
   end
 
-  def build_relationship_network_flow(source_results) do
+  defp do_build_relationship_network_flow(source_results) do
     # Parallel node extraction
     nodes_task =
       Task.async(fn ->
@@ -158,13 +166,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     nodes = Task.await(nodes_task, 30_000)
     edges = Task.await(edges_task, 30_000)
 
+    node_count = Enum.count(nodes)
+    edge_count = Enum.count(edges)
+
     %{
       nodes: nodes,
       edges: edges,
       metrics: %{
-        node_count: length(nodes),
-        edge_count: length(edges),
-        density: calculate_network_density(nodes, edges)
+        node_count: node_count,
+        edge_count: edge_count,
+        density: calculate_network_density(node_count, edge_count)
       }
     }
   end
@@ -287,13 +298,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
       end)
       |> Enum.uniq_by(&{&1.from, &1.to, &1.type})
 
+    node_count = Enum.count(nodes)
+    edge_count = Enum.count(edges)
+
     %{
       nodes: nodes,
       edges: edges,
       metrics: %{
-        node_count: length(nodes),
-        edge_count: length(edges),
-        density: calculate_network_density(nodes, edges)
+        node_count: node_count,
+        edge_count: edge_count,
+        density: calculate_network_density(node_count, edge_count)
       }
     }
   end
@@ -523,7 +537,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     # Find facts that appear from multiple sources
     facts
     |> Enum.group_by(&{&1.subject, &1.predicate, &1.object})
-    |> Enum.filter(fn {_fact, sources} -> length(sources) > 1 end)
+    |> Enum.filter(fn {_fact, sources} -> Enum.count(sources) > 1 end)
     |> Enum.map(fn {{subject, predicate, object}, sources} ->
       %{
         subject: subject,
@@ -538,7 +552,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
   defp extract_unique_findings_from_facts(facts) do
     facts
     |> Enum.group_by(&{&1.subject, &1.predicate, &1.object})
-    |> Enum.filter(fn {_fact, sources} -> length(sources) == 1 end)
+    |> Enum.filter(fn {_fact, sources} -> Enum.count(sources) == 1 end)
     |> Enum.map(fn {{subject, predicate, object}, [source]} ->
       %{
         subject: subject,
@@ -685,10 +699,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   # Network analysis utilities
 
-  defp calculate_network_density(nodes, edges) do
-    node_count = length(nodes)
-    edge_count = length(edges)
-
+  defp calculate_network_density(node_count, edge_count) do
     if node_count > 1 do
       max_edges = node_count * (node_count - 1)
       edge_count / max_edges
@@ -700,7 +711,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
   defp calculate_corroboration_confidence(sources) do
     # Higher confidence with more sources, up to a maximum
     base_confidence = 0.7
-    source_bonus = min(length(sources) * 0.1, 0.25)
+    source_bonus = min(Enum.count(sources) * 0.1, 0.25)
     base_confidence + source_bonus
   end
 

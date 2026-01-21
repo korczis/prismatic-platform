@@ -223,7 +223,7 @@ defmodule Prismatic.Embeddings.Client do
           provider: provider,
           duration_ms: duration,
           text_length: String.length(text),
-          embedding_dim: length(embedding)
+          embedding_dim: Enum.count(embedding)
         })
 
         {:ok, embedding}
@@ -261,7 +261,7 @@ defmodule Prismatic.Embeddings.Client do
         emit_telemetry(:batch_success, %{
           provider: provider,
           duration_ms: duration,
-          batch_size: length(texts),
+          batch_size: Enum.count(texts),
           total_chars: Enum.sum(Enum.map(texts, &String.length/1))
         })
 
@@ -271,7 +271,7 @@ defmodule Prismatic.Embeddings.Client do
         emit_telemetry(:batch_failure, %{
           provider: provider,
           duration_ms: duration,
-          batch_size: length(texts),
+          batch_size: Enum.count(texts),
           reason: reason
         })
 

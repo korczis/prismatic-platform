@@ -281,13 +281,14 @@ defmodule Prismatic.LLM.RouterV2.EnhancedGenetics do
   end
 
   @spec count_plateau_generations([float()]) :: integer()
-  defp count_plateau_generations(fitness_history) when length(fitness_history) < 2, do: 0
+  defp count_plateau_generations([]), do: 0
+  defp count_plateau_generations([_]), do: 0
 
   defp count_plateau_generations(fitness_history) do
     fitness_history
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.take_while(fn [current, previous] -> abs(current - previous) < 0.01 end)
-    |> length()
+    |> Enum.count()
   end
 
   @spec adaptive_mutate_parameter(map(), atom(), float(), number(), number(), atom()) :: map()

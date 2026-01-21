@@ -105,7 +105,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
 
   @impl true
   def evolve(population, state) do
-    Logger.debug("[Mendelian] Evolving population of #{length(population)}")
+    Logger.debug("[Mendelian] Evolving population of #{Enum.count(population)}")
     start_time = System.monotonic_time(:millisecond)
 
     # Step 1: Evaluate fitness
@@ -115,7 +115,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
     sorted = Enum.sort_by(evaluated, fn {_, fitness} -> fitness end, :desc)
 
     # Step 3: Elitism - preserve best individuals
-    elite_count = min(state.config.elitism_count, length(sorted))
+    elite_count = min(state.config.elitism_count, Enum.count(sorted))
     elite = sorted |> Enum.take(elite_count) |> Enum.map(fn {ind, _} -> ind end)
 
     # Step 4: Selection and reproduction
@@ -196,11 +196,14 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
       |> Enum.filter(fn {_, fitness} -> fitness >= 0.7 end)
       |> Enum.map(fn {ind, _} -> ind end)
 
+    successful_count = Enum.count(successful)
+    population_count = Enum.count(population)
+
     {:ok,
      %{
-       patterns_propagated: length(successful),
+       patterns_propagated: successful_count,
        success_rate:
-         if(!Enum.empty?(population), do: length(successful) / length(population), else: 0),
+         if(population_count > 0, do: successful_count / population_count, else: 0),
        target_domains: [:genetic_pool],
        duration_ms: 0
      }}
@@ -281,7 +284,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
     # Check if fitness improvement has stalled
     history = state.fitness_history
 
-    if length(history) >= 5 do
+    if Enum.count(history) >= 5 do
       recent = Enum.take(history, 5)
       improvement = abs(hd(recent) - List.last(recent))
       improvement < state.convergence_threshold
@@ -295,7 +298,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
   # ============================================================================
 
   defp single_point_crossover(genome1, genome2) do
-    len = min(length(genome1), length(genome2))
+    len = min(Enum.count(genome1), Enum.count(genome2))
 
     if len == 0 do
       genome1
@@ -306,7 +309,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
   end
 
   defp two_point_crossover(genome1, genome2) do
-    len = min(length(genome1), length(genome2))
+    len = min(Enum.count(genome1), Enum.count(genome2))
 
     if len < 2 do
       genome1
@@ -321,7 +324,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
   end
 
   defp uniform_crossover(genome1, genome2) do
-    max_len = max(length(genome1), length(genome2))
+    max_len = max(Enum.count(genome1), Enum.count(genome2))
 
     Enum.map(0..(max_len - 1), fn i ->
       g1 = Enum.at(genome1, i)
@@ -398,7 +401,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
           _ -> 0.5
         end)
 
-      Enum.sum(values) / length(values)
+      Enum.sum(values) / Enum.count(values)
     end
   end
 
@@ -419,9 +422,9 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
         population
         |> Enum.map(&Map.get(&1, :genome, []))
         |> Enum.uniq()
-        |> length()
+        |> Enum.count()
 
-      unique_genomes / length(population)
+      unique_genomes / Enum.count(population)
     end
   end
 

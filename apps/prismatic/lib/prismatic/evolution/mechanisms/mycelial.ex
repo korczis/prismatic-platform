@@ -98,7 +98,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
 
   @impl true
   def evolve(population, state) do
-    Logger.debug("[Mycelial] Evolving population of #{length(population)} nodes")
+    Logger.debug("[Mycelial] Evolving population of #{Enum.count(population)} nodes")
     start_time = System.monotonic_time(:millisecond)
 
     # Step 1: Check network health
@@ -130,13 +130,13 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
       state
       | network_health: network_health,
         propagation_history: [
-          %{generation: state.generation, propagated: length(propagated), duration: duration}
+          %{generation: state.generation, propagated: Enum.count(propagated), duration: duration}
           | Enum.take(state.propagation_history, 99)
         ],
         generation: state.generation + 1
     }
 
-    emit_telemetry(:evolved, %{duration_ms: duration, propagated: length(propagated)}, %{
+    emit_telemetry(:evolved, %{duration_ms: duration, propagated: Enum.count(propagated)}, %{
       network_health: network_health
     })
 
@@ -295,7 +295,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
     evaluated
     |> Enum.filter(fn {_, fitness} -> fitness >= threshold end)
     |> Enum.sort_by(fn {_, fitness} -> fitness end, :desc)
-    |> Enum.take(div(length(population), 3))
+    |> Enum.take(div(Enum.count(population), 3))
     |> Enum.map(fn {node, _} -> node end)
   end
 
@@ -381,7 +381,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
 
   defp detect_emergent_patterns(population, _state) do
     # Detect patterns that emerge from combinations
-    if length(population) >= 3 do
+    if Enum.count(population) >= 3 do
       population
       |> Enum.chunk_every(3, 1, :discard)
       |> Enum.filter(fn chunk ->
@@ -470,7 +470,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mycelial do
 
   defp simulate_propagation(population, _state) do
     %{
-      patterns_discovered: length(population),
+      patterns_discovered: Enum.count(population),
       success_rate: 0.92 + :rand.uniform() * 0.08,
       network_health: 0.9 + :rand.uniform() * 0.1
     }

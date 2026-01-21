@@ -452,7 +452,7 @@ defmodule Prismatic.Agents.Mendel do
   end
 
   defp check_rollback_needed(state, new_config, _current_fitness) do
-    if length(state.performance_history) < 3 do
+    if Enum.count(state.performance_history) < 3 do
       # Not enough history for rollback decision
       {new_config, false}
     else
@@ -531,8 +531,8 @@ defmodule Prismatic.Agents.Mendel do
       end
     end)
 
-    if changes != [] do
-      Logger.info("🧬 Mendel: Applied #{length(changes)} configuration changes")
+    if Enum.any?(changes) do
+      Logger.info("🧬 Mendel: Applied #{Enum.count(changes)} configuration changes")
       publish_config_change_event(changes)
     end
   end

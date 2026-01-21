@@ -800,7 +800,8 @@ defmodule Prismatic.SEADF.QualityGuardian do
     %{state | score_history: new_history}
   end
 
-  defp calculate_score_trend(history) when length(history) < 2, do: :stable
+  defp calculate_score_trend([]), do: :stable
+  defp calculate_score_trend([_]), do: :stable
 
   defp calculate_score_trend([latest, previous | _]) do
     diff = latest.overall_score - previous.overall_score

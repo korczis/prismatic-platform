@@ -139,44 +139,44 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
           registry_item.description != db_item.description
       end)
 
-    drift_count = length(missing) + length(orphaned) + length(mismatched)
+    drift_count = Enum.count(missing) + Enum.count(orphaned) + Enum.count(mismatched)
 
     if verbose do
       IO.puts("  Registry: #{map_size(registry_traits)} items")
       IO.puts("  Database: #{map_size(db_traits)} items")
 
       if missing != [] do
-        IO.puts("  ❌ Missing in DB: #{length(missing)} items")
+        IO.puts("  ❌ Missing in DB: #{Enum.count(missing)} items")
 
         Enum.each(Enum.take(missing, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(missing) > 5, do: IO.puts("     ... and #{length(missing) - 5} more")
+        if Enum.count(missing) > 5, do: IO.puts("     ... and #{Enum.count(missing) - 5} more")
       else
         IO.puts("  ✅ Missing in DB: 0 items")
       end
 
       if orphaned != [] do
-        IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
+        IO.puts("  ❌ Orphaned in DB: #{Enum.count(orphaned)} items")
 
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(orphaned) > 5, do: IO.puts("     ... and #{length(orphaned) - 5} more")
+        if Enum.count(orphaned) > 5, do: IO.puts("     ... and #{Enum.count(orphaned) - 5} more")
       else
         IO.puts("  ✅ Orphaned in DB: 0 items")
       end
 
       if mismatched != [] do
-        IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
+        IO.puts("  ⚠️  Data mismatch: #{Enum.count(mismatched)} items")
 
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(mismatched) > 5, do: IO.puts("     ... and #{length(mismatched) - 5} more")
+        if Enum.count(mismatched) > 5, do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
       end
@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
     else
       if drift_count > 0 do
         IO.puts(
-          "❌ Traits: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)"
+          "❌ Traits: Drift detected (#{drift_count} issues: #{Enum.count(missing)} missing, #{Enum.count(orphaned)} orphaned, #{Enum.count(mismatched)} mismatched)"
         )
       else
         IO.puts("✅ Traits: No drift detected (#{map_size(registry_traits)} items)")
@@ -233,44 +233,44 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
           registry_item.description != db_item.description
       end)
 
-    drift_count = length(missing) + length(orphaned) + length(mismatched)
+    drift_count = Enum.count(missing) + Enum.count(orphaned) + Enum.count(mismatched)
 
     if verbose do
       IO.puts("  Registry: #{map_size(registry_modalities)} items")
       IO.puts("  Database: #{map_size(db_modalities)} items")
 
       if missing != [] do
-        IO.puts("  ❌ Missing in DB: #{length(missing)} items")
+        IO.puts("  ❌ Missing in DB: #{Enum.count(missing)} items")
 
         Enum.each(Enum.take(missing, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(missing) > 5, do: IO.puts("     ... and #{length(missing) - 5} more")
+        if Enum.count(missing) > 5, do: IO.puts("     ... and #{Enum.count(missing) - 5} more")
       else
         IO.puts("  ✅ Missing in DB: 0 items")
       end
 
       if orphaned != [] do
-        IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
+        IO.puts("  ❌ Orphaned in DB: #{Enum.count(orphaned)} items")
 
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(orphaned) > 5, do: IO.puts("     ... and #{length(orphaned) - 5} more")
+        if Enum.count(orphaned) > 5, do: IO.puts("     ... and #{Enum.count(orphaned) - 5} more")
       else
         IO.puts("  ✅ Orphaned in DB: 0 items")
       end
 
       if mismatched != [] do
-        IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
+        IO.puts("  ⚠️  Data mismatch: #{Enum.count(mismatched)} items")
 
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
 
-        if length(mismatched) > 5, do: IO.puts("     ... and #{length(mismatched) - 5} more")
+        if Enum.count(mismatched) > 5, do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
       end
@@ -279,7 +279,7 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
     else
       if drift_count > 0 do
         IO.puts(
-          "❌ Modalities: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)"
+          "❌ Modalities: Drift detected (#{drift_count} issues: #{Enum.count(missing)} missing, #{Enum.count(orphaned)} orphaned, #{Enum.count(mismatched)} mismatched)"
         )
       else
         IO.puts("✅ Modalities: No drift detected (#{map_size(registry_modalities)} items)")

@@ -364,12 +364,13 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     lines = String.split(content, "\n")
     line_content = Enum.at(lines, context.line - 1, "")
     external_calls = Regex.scan(~r/(\w+)\.(\w+)/, line_content)
+    external_calls_count = Enum.count(external_calls)
 
-    if length(external_calls) > 3 do
+    if external_calls_count > 3 do
       %{
         severity: :medium,
         line: context.line,
-        message: "Feature envy detected: #{length(external_calls)} external method calls",
+        message: "Feature envy detected: #{external_calls_count} external method calls",
         ai_context: "Method uses other objects more than its own data",
         remediation: "Move method to the class it envies or extract data",
         effort_estimate: "1-3 hours (refactoring required)",
@@ -467,7 +468,8 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
 
   defp perform_reconnaissance(scope, priority_filter) do
     files = discover_files(scope)
-    Mix.shell().info("📁 Analyzing #{length(files)} files...")
+    files_count = Enum.count(files)
+    Mix.shell().info("📁 Analyzing #{files_count} files...")
 
     reconnaissance_results =
       files
@@ -476,11 +478,12 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
       end)
       |> Enum.reject(&is_nil/1)
 
-    Mix.shell().info("🎯 Found #{length(reconnaissance_results)} issues")
+    reconnaissance_results_count = Enum.count(reconnaissance_results)
+    Mix.shell().info("🎯 Found #{reconnaissance_results_count} issues")
 
     %{
-      files_analyzed: length(files),
-      issues_found: length(reconnaissance_results),
+      files_analyzed: files_count,
+      issues_found: reconnaissance_results_count,
       issues: reconnaissance_results,
       patterns: group_by_pattern(reconnaissance_results),
       priorities: group_by_priority(reconnaissance_results),
@@ -620,7 +623,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     |> Enum.map(fn {category, issues} ->
       %{
         category: category,
-        count: length(issues),
+        count: Enum.count(issues),
         issues: issues,
         impact: assess_category_impact(category, issues)
       }
@@ -795,7 +798,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
 
   defp get_top_patterns(patterns, limit) do
     patterns
-    |> Enum.map(fn {pattern, issues} -> {pattern, length(issues)} end)
+    |> Enum.map(fn {pattern, issues} -> {pattern, Enum.count(issues)} end)
     |> Enum.sort_by(&elem(&1, 1), :desc)
     |> Enum.take(limit)
   end
