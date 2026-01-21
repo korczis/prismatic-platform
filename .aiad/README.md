@@ -82,6 +82,74 @@ enforcement:
 
 ---
 
+## 🧠 STACK-BASED CONVERSATION MODE (AIAD CORE CAPABILITY)
+
+**ALL AIAD-COMPLIANT TOOLS MUST SUPPORT STACK-BASED CONVERSATION MODE**
+
+### Universal Stack Mode Integration
+
+**MANDATORY AIAD CAPABILITY - ABSOLUTE ENFORCEMENT**
+
+Every AIAD-compliant AI tool MUST implement stack-based conversation mode:
+
+```yaml
+# .aiad/agents/example.agent.md
+capabilities:
+  stack_mode:
+    enabled: true
+    frame_tracking: mandatory
+    control_commands: ["stack", "frame", "pop", "fork", "checkpoint", "goto"]
+    enforcement_level: "blocking"
+    fail_policy: "loud"
+```
+
+| Integration Point | Requirement | Implementation | Authority |
+|------------------|-------------|---------------|-----------|
+| **Frame Creation** | Every interaction = immutable frame | ID + summaries + decisions + assumptions | MANDATORY |
+| **Stack Control** | Support all /stack commands | Process BEFORE normal replies | MANDATORY |
+| **State Isolation** | Active context = current stack only | No cross-frame knowledge bleeding | BLOCKING |
+| **Fail-Loud Policy** | Ambiguity → stop and explain | Clear error messages and recovery | MANDATORY |
+
+### AIAD Stack Mode Specification
+
+```yaml
+aiad_stack_mode:
+  version: "1.0.0"
+  classification: "P0_ABSOLUTE"
+  authority: "COSMIC_CLEARANCE"
+
+  frame_structure:
+    frame_id: "incremental_integer"
+    user_intent: "1-2_line_summary"
+    assistant_output: "1-3_line_summary"
+    assumptions: "key_assumptions_introduced"
+    decisions: "decisions_or_conclusions"
+
+  control_commands:
+    stack: "display_all_frames_with_summaries"
+    frame: "show_full_details_of_frame_n"
+    pop: "remove_last_n_frames_revert_state"
+    fork: "branch_from_frame_n_discard_subsequent"
+    checkpoint: "mark_current_frame_with_name"
+    goto: "restore_to_named_checkpoint"
+
+  enforcement_rules:
+    frame_immutability: true
+    stack_only_context: true
+    no_cross_branch_merging: true
+    explicit_state_dependencies: true
+    reconstruction_limits: true
+```
+
+### Primary Goals
+
+**AIAD Stack Mode optimizes for**:
+- 🎯 **Epistemic Clarity**: Transparent reasoning progression
+- 🔄 **Backtracking**: Return to any previous conversation state
+- 🌳 **Alternative Paths**: Explore different reasoning branches
+- 📊 **Decision Auditability**: Complete trace of all decisions
+- 🧠 **Non-Linear Thinking**: Graph-based rather than stream-based conversation
+
 ## 🧬 MANDATORY AUTONOMOUS EVOLUTION
 
 **EVERY LLM SESSION MUST TRIGGER PLATFORM IMPROVEMENT**
@@ -158,6 +226,8 @@ It enables:
 - ✅ **Human & machine readable** - Markdown with embedded specs
 - ✅ **Mandatory evolution** - Every session improves the platform
 - ✅ **Autonomous healing** - Self-repairing infrastructure
+- ✅ **Stack-based conversation** - Frame-based epistemic architecture
+- ✅ **Non-linear reasoning** - Graph-based conversation exploration
 
 ---
 
