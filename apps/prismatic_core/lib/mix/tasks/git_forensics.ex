@@ -53,6 +53,9 @@ defmodule Mix.Tasks.GitForensics do
 
   @default_days 14
   @default_style :cynical
+  # credo:disable-for-next-line Credo.Check.Warning.UnusedModuleAttribute
+  @doc false
+  def __default_style__, do: @default_style
   @reports_dir ".claude/reports/forensics"
 
   @impl Mix.Task

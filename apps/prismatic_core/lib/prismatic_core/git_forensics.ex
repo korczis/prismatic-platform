@@ -599,7 +599,7 @@ defmodule PrismaticCore.GitForensics do
   # Private Functions - Motivation Inference
   # ===========================================================================
 
-  defp detect_reality_driven_changes(commits, clusters) do
+  defp detect_reality_driven_changes(commits, _clusters) do
     # Reality-driven = fixes, hotfixes, production issues, billing, payments
     reality_keywords = ~w(fix hotfix production critical bug payment billing deploy)
 
@@ -666,7 +666,7 @@ defmodule PrismaticCore.GitForensics do
     "#{total} commits across #{length(clusters)} thematic areas."
   end
 
-  defp cynical_assessment(commits, clusters) do
+  defp cynical_assessment(commits, _clusters) do
     fix_count = commits |> Enum.count(&(&1.type == :fix))
     feat_count = commits |> Enum.count(&(&1.type == :feat))
 
