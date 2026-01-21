@@ -27,7 +27,7 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
   @ets_available Code.ensure_loaded?(PrismaticStorageEts)
 
   setup do
-    if not @ets_available do
+    unless @ets_available do
       {:ok, skip: true}
     else
       # Each test gets its own unique table

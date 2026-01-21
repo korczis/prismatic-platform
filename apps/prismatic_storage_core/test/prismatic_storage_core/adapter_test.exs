@@ -2,7 +2,7 @@ defmodule PrismaticStorageCore.AdapterTest do
   use ExUnit.Case, async: true
   doctest PrismaticStorageCore.Adapter
 
-  alias PrismaticStorageCore.Traits.{Storable, Identifiable, Queryable}
+  alias PrismaticStorageCore.Traits.{Storable, Identifiable}
 
   # Test adapter with minimal Storable implementation
   defmodule MinimalStorableAdapter do

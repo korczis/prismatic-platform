@@ -1,7 +1,6 @@
 defmodule PrismaticStorageCore.Canonical.BusinessProfileTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticStorageCore.Canonical
   alias PrismaticStorageCore.Canonical.BusinessProfile
 
   describe "new/1" do
