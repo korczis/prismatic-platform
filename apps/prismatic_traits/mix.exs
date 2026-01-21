@@ -21,11 +21,6 @@ defmodule PrismaticTraits.MixProject do
       aliases: aliases(),
       elixirc_paths: elixirc_paths(Mix.env()),
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.html": :test
-      ]
     ]
   end
 
@@ -33,6 +28,16 @@ defmodule PrismaticTraits.MixProject do
     [
       extra_applications: [:logger],
       mod: {PrismaticTraits.Application, []}
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.html": :test
+      ]
     ]
   end
 

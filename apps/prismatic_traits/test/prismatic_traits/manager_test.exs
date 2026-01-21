@@ -14,11 +14,11 @@ defmodule PrismaticTraits.ManagerTest do
       state: [level: 0.8]
 
     @impl true
-    def handle_event(state, %{type: :boost}) do
+    def handle_event(%__MODULE__{} = state, %{type: :boost}) do
       %__MODULE__{state | level: min(1.0, state.level + 0.1)}
     end
 
-    def handle_event(state, _), do: state
+    def handle_event(%__MODULE__{} = state, _), do: state
   end
 
   defmodule TraitB do

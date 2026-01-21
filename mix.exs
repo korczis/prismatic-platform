@@ -41,7 +41,19 @@ defmodule Prismatic.Umbrella.MixProject do
           ~r/\.Migrations\./
         ]
       ],
-      preferred_cli_env: [
+
+      # ✨ NEW: Dialyzer configuration for static analysis
+      dialyzer: dialyzer_config(),
+
+      # ✨ NEW: Documentation generation
+      docs: docs_config()
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        precommit: :test,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
@@ -62,19 +74,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "quick.fix": :dev,
         ci: :test,
         "ci.full": :test
-      ],
-
-      # ✨ NEW: Dialyzer configuration for static analysis
-      dialyzer: dialyzer_config(),
-
-      # ✨ NEW: Documentation generation
-      docs: docs_config()
-    ]
-  end
-
-  def cli do
-    [
-      preferred_envs: [precommit: :test]
+      ]
     ]
   end
 

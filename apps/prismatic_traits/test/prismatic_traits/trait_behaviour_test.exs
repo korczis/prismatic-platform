@@ -20,11 +20,11 @@ defmodule PrismaticTraits.TraitBehaviourTest do
       ]
 
     @impl true
-    def handle_event(state, %{type: :boost}) do
+    def handle_event(%__MODULE__{} = state, %{type: :boost}) do
       %__MODULE__{state | test_level: min(1.0, state.test_level + 0.1)}
     end
 
-    def handle_event(state, _), do: state
+    def handle_event(%__MODULE__{} = state, _), do: state
   end
 
   describe "trait callbacks" do
