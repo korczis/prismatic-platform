@@ -38,6 +38,7 @@ include:
   - local: '.gitlab-ci/review-apps.yml'
   - local: '.gitlab-ci/merge-trains.yml'
   - local: '.gitlab-ci/pipeline-efficiency.yml'
+  - local: '.gitlab-ci/chatgpt-sync.yml'       # ChatGPT Project Sync on merge to main
 
 # =============================================================================
 # Workflow Configuration - Pipeline Optimization

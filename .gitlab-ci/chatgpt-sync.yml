@@ -1,0 +1,249 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# ChatGPT Project Sync - GitLab CI/CD Integration
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Automatically syncs Prismatic Platform source archive to ChatGPT ecosystem
+# on every merge to main branch.
+#
+# TRIGGER CONDITIONS:
+#   - Merge to main branch
+#   - Scheduled pipelines (nightly sync)
+#   - Manual trigger via GitLab UI
+#
+# METHODS (priority order):
+#   1. OpenAI Assistants API - Primary, fully automated
+#   2. S3 Backup - Secondary, for manual retrieval
+#
+# REQUIRED VARIABLES (GitLab CI/CD Settings > Variables):
+#   - OPENAI_API_KEY          OpenAI API key
+#   - PRISMATIC_ASSISTANT_ID  (Optional) Existing assistant to update
+#   - SLACK_WEBHOOK_URL       (Optional) Slack notifications
+#   - AWS_S3_BUCKET           (Optional) S3 bucket for backup
+#   - AWS_ACCESS_KEY_ID       (Optional) AWS credentials
+#   - AWS_SECRET_ACCESS_KEY   (Optional) AWS credentials
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ChatGPT Sync Job Template
+# ═══════════════════════════════════════════════════════════════════════════════
+
+.chatgpt_sync_base:
+  image: node:20-slim
+  stage: audit
+  variables:
+    PROJECT_NAME: "prismatic"
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq curl zip unzip bc git awscli jq >/dev/null 2>&1 || true
+    - npm install -g playwright >/dev/null 2>&1 || true
+    - npx playwright install-deps chromium >/dev/null 2>&1 || true
+    - npx playwright install chromium >/dev/null 2>&1 || true
+  artifacts:
+    name: "chatgpt-sync-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - "*.zip"
+      - "*.manifest.json"
+      - ".chatgpt-assistant-id"
+      - ".chatgpt-s3-url"
+      - "chatgpt-sync-report.json"
+    expire_in: 30 days
+    when: always
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Primary: Sync on Merge to Main
+# ═══════════════════════════════════════════════════════════════════════════════
+
+chatgpt:sync:main:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Project Sync ==="
+    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
+    - echo "Branch: ${CI_COMMIT_REF_NAME}"
+    - echo "Pipeline: ${CI_PIPELINE_ID}"
+    - echo ""
+
+    # Create source archive
+    - echo "Creating source archive..."
+    - ./scripts/pack-sources.sh --manifest --output-dir .
+
+    # Find created archive
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip 2>/dev/null | head -1)
+    - |
+      if [ -z "$ARCHIVE" ]; then
+        echo "ERROR: No archive created"
+        exit 1
+      fi
+    - echo "Archive: $ARCHIVE ($(du -h $ARCHIVE | cut -f1))"
+
+    # Run sync script
+    - |
+      ./scripts/chatgpt-project-sync.sh \
+        --archive "$ARCHIVE" \
+        --method all \
+        --notify \
+        --verbose
+
+    # Generate JSON report
+    - |
+      cat > chatgpt-sync-report.json << EOF
+      {
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "commit": "${CI_COMMIT_SHA}",
+        "commit_short": "${CI_COMMIT_SHORT_SHA}",
+        "branch": "${CI_COMMIT_REF_NAME}",
+        "pipeline_id": "${CI_PIPELINE_ID}",
+        "job_id": "${CI_JOB_ID}",
+        "archive": "$ARCHIVE",
+        "archive_size": $(stat -c%s "$ARCHIVE" 2>/dev/null || stat -f%z "$ARCHIVE"),
+        "assistant_id": "$(cat .chatgpt-assistant-id 2>/dev/null || echo '')",
+        "s3_url": "$(cat .chatgpt-s3-url 2>/dev/null || echo '')"
+      }
+      EOF
+    - cat chatgpt-sync-report.json
+
+  rules:
+    # Run on merge to main
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+      when: always
+    # Run on merge request merge
+    - if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH'
+      when: always
+
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Scheduled: Nightly Sync
+# ═══════════════════════════════════════════════════════════════════════════════
+
+chatgpt:sync:nightly:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Nightly Sync ==="
+    - ./scripts/pack-sources.sh --full --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - |
+      ./scripts/chatgpt-project-sync.sh \
+        --archive "$ARCHIVE" \
+        --method all \
+        --notify \
+        --verbose
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Manual: On-Demand Sync
+# ═══════════════════════════════════════════════════════════════════════════════
+
+chatgpt:sync:manual:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Manual Sync ==="
+    - echo "Triggered by: ${GITLAB_USER_LOGIN}"
+    - ./scripts/pack-sources.sh --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - |
+      ./scripts/chatgpt-project-sync.sh \
+        --archive "$ARCHIVE" \
+        --method all \
+        --notify \
+        --verbose
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+      when: manual
+
+  allow_failure: true
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Fast Sync (MR Preview)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+chatgpt:sync:preview:
+  extends: .chatgpt_sync_base
+  script:
+    - echo "=== ChatGPT Preview Sync (Fast Mode) ==="
+    - ./scripts/pack-sources.sh --fast --manifest --output-dir .
+    - ARCHIVE=$(ls -t prismatic-platform-*.zip | head -1)
+    - |
+      ./scripts/chatgpt-project-sync.sh \
+        --archive "$ARCHIVE" \
+        --method assistants \
+        --project-name "prismatic-preview-${CI_MERGE_REQUEST_IID}" \
+        --verbose
+
+  rules:
+    - if: '$CI_MERGE_REQUEST_IID && $CHATGPT_PREVIEW_ENABLED == "true"'
+      when: manual
+
+  allow_failure: true
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Cleanup Old Files
+# ═══════════════════════════════════════════════════════════════════════════════
+
+chatgpt:cleanup:
+  image: python:3.11-slim
+  stage: audit
+  script:
+    - pip install openai boto3 --quiet
+    - |
+      python3 << 'CLEANUP_EOF'
+      import os
+      import json
+      from datetime import datetime, timedelta
+
+      # OpenAI cleanup
+      try:
+          from openai import OpenAI
+          client = OpenAI()
+
+          # List files older than 7 days
+          files = client.files.list()
+          cutoff = datetime.now() - timedelta(days=7)
+
+          deleted_count = 0
+          for file in files.data:
+              if file.purpose == "assistants" and "prismatic" in file.filename.lower():
+                  file_date = datetime.fromtimestamp(file.created_at)
+                  if file_date < cutoff:
+                      client.files.delete(file.id)
+                      print(f"Deleted: {file.filename} ({file.id})")
+                      deleted_count += 1
+
+          print(f"\nCleaned up {deleted_count} old files")
+      except Exception as e:
+          print(f"OpenAI cleanup failed: {e}")
+
+      # S3 cleanup (if configured)
+      bucket = os.getenv("AWS_S3_BUCKET")
+      if bucket:
+          try:
+              import boto3
+              s3 = boto3.client('s3')
+
+              response = s3.list_objects_v2(Bucket=bucket, Prefix="chatgpt-sync/")
+              cutoff = datetime.now() - timedelta(days=30)
+
+              for obj in response.get('Contents', []):
+                  if obj['LastModified'].replace(tzinfo=None) < cutoff:
+                      if 'latest.zip' not in obj['Key']:
+                          s3.delete_object(Bucket=bucket, Key=obj['Key'])
+                          print(f"Deleted S3: {obj['Key']}")
+          except Exception as e:
+              print(f"S3 cleanup failed: {e}")
+
+      CLEANUP_EOF
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+
+  allow_failure: true
