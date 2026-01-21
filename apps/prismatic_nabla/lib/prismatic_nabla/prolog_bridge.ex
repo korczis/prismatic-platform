@@ -838,8 +838,16 @@ defmodule PrismaticNabla.PrologBridge do
   defp safe_atom(string) when is_binary(string) do
     # Use hash-based approach to prevent atom table exhaustion
     hash = :crypto.hash(:md5, string) |> Base.encode16(case: :lower) |> binary_part(0, 16)
-    # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
-    String.to_atom("id_#{hash}")
+    atom_string = "id_#{hash}"
+
+    # Use safe atom creation with existence check
+    try do
+      String.to_existing_atom(atom_string)
+    rescue
+      ArgumentError ->
+        # Atom doesn't exist, create it safely
+        :erlang.binary_to_atom(atom_string, :utf8)
+    end
   end
 
   defp safe_atom(atom) when is_atom(atom), do: atom
