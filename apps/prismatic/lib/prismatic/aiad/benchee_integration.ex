@@ -45,6 +45,8 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
   require Logger
 
+  if Code.ensure_loaded?(Benchee) do
+
   @default_budgets %{
     # API Operations (ms)
     api_get: 50.0,
@@ -564,5 +566,36 @@ defmodule Prismatic.AIAD.BencheeIntegration do
         Logger.warning("[AIAD Benchee] Failed to create symlink: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  else
+    # Fallback functions when Benchee is not available
+
+    def config(_overrides \\ []), do: %{}
+
+    def run(_scenarios, _opts \\ []), do: {:error, :benchee_not_available}
+
+    def run_full(_scenarios, _opts \\ []), do: {:error, :benchee_not_available}
+
+    def validate_budgets(_suite_or_results, _opts \\ []), do: {:error, :benchee_not_available}
+
+    def check_regressions(_current, _baseline \\ nil, _opts \\ []), do: {:error, :benchee_not_available}
+
+    def calculate_percentiles(_stats), do: %{}
+
+    def to_json_summary(_suite), do: %{}
+
+    def save_baseline(_suite, _opts \\ []), do: {:error, :benchee_not_available}
+
+    def load_baseline(_filename \\ nil), do: {:error, :not_found}
+
+    defp get_budgets(), do: %{}
+
+    defp get_budget_for_scenario(_name, _budgets), do: 100.0
+
+    defp output_path(_filename), do: "/tmp/benchee"
+
+    defp ensure_baseline_dir(), do: :ok
+
   end
 end
