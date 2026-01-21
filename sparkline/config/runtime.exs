@@ -370,4 +370,17 @@ if config_env() == :prod do
 
       config :sparkline, Sparkline.Mailer, adapter: Swoosh.Adapters.Local
   end
+
+  # Production email safety wrapper configuration
+  # Enable staging wrapper for controlled production rollout
+  if System.get_env("STAGING_EMAIL_ENABLED") == "true" do
+    config :sparkline, :email_wrapper, Sparkline.Email.StagingWrapper
+
+    config :sparkline, :staging_email,
+      enabled: true,
+      allowlist_domains: System.get_env("STAGING_EMAIL_ALLOWLIST_DOMAINS", "futuretics.com"),
+      allowlist: System.get_env("STAGING_EMAIL_ALLOWLIST", ""),
+      suppress_non_allowlisted: true,
+      log_suppressed: true
+  end
 end

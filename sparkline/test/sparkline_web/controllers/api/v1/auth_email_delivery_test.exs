@@ -42,7 +42,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # CRITICAL: Verify email was sent
       assert_email_sent(
-        subject: "Confirm your Sparkline account",
+        subject: "Confirm your Viral Expert account",
         to: [{email, email}]
       )
     end
@@ -79,7 +79,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # CRITICAL: Verify email was sent
       assert_email_sent(
-        subject: "Reset your Sparkline password",
+        subject: "Reset your Viral Expert password",
         to: [{email, email}]
       )
     end
@@ -129,7 +129,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # CRITICAL: Verify email was sent
       assert_email_sent(
-        subject: "Confirm your Sparkline account",
+        subject: "Confirm your Viral Expert account",
         to: [{email, email}]
       )
     end
@@ -164,7 +164,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # CRITICAL: Email MUST be sent with correct FROM address
       assert_email_sent(fn sent_email ->
-        assert sent_email.subject == "Reset your Sparkline password"
+        assert sent_email.subject == "Reset your Viral Expert password"
         assert sent_email.to == [{email, email}]
 
         # Verify from address matches production Mailgun config
@@ -188,7 +188,7 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # CRITICAL: Email MUST be sent
       assert_email_sent(
-        subject: "Confirm your Sparkline account",
+        subject: "Confirm your Viral Expert account",
         to: [{email, email}]
       )
     end
@@ -208,9 +208,9 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
       post(conn, ~p"/api/v1/auth/register", user: user_params)
 
       assert_email_sent(fn sent_email ->
-        assert sent_email.subject == "Confirm your Sparkline account"
+        assert sent_email.subject == "Confirm your Viral Expert account"
         {sender_name, sender_email} = sent_email.from
-        assert sender_name == "Sparkline"
+        assert sender_name == "Viral Expert"
         assert sender_email == "noreply@viral.expert"
       end)
 
@@ -221,9 +221,9 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
       post(conn, ~p"/api/v1/auth/forgot_password", %{email: reset_user.email})
 
       assert_email_sent(fn sent_email ->
-        assert sent_email.subject == "Reset your Sparkline password"
+        assert sent_email.subject == "Reset your Viral Expert password"
         {sender_name, sender_email} = sent_email.from
-        assert sender_name == "Sparkline"
+        assert sender_name == "Viral Expert"
         assert sender_email == "noreply@viral.expert"
       end)
 
@@ -234,9 +234,9 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
       post(conn, ~p"/api/v1/auth/request_confirmation", %{email: confirm_user.email})
 
       assert_email_sent(fn sent_email ->
-        assert sent_email.subject == "Confirm your Sparkline account"
+        assert sent_email.subject == "Confirm your Viral Expert account"
         {sender_name, sender_email} = sent_email.from
-        assert sender_name == "Sparkline"
+        assert sender_name == "Viral Expert"
         assert sender_email == "noreply@viral.expert"
       end)
     end

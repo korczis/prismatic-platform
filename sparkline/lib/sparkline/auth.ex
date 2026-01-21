@@ -313,7 +313,9 @@ defmodule Sparkline.Auth do
       {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
       Repo.insert!(user_token)
 
-      Sparkline.Mailer.deliver_confirmation_instructions(
+      # Use environment-appropriate email delivery
+      email_module = get_email_module()
+      email_module.deliver_confirmation_instructions(
         user,
         confirmation_url_fun.(encoded_token)
       )
@@ -349,7 +351,9 @@ defmodule Sparkline.Auth do
     {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
     Repo.insert!(user_token)
 
-    Sparkline.Mailer.deliver_reset_password_instructions(
+    # Use environment-appropriate email delivery
+    email_module = get_email_module()
+    email_module.deliver_reset_password_instructions(
       user,
       reset_password_url_fun.(encoded_token)
     )
@@ -521,6 +525,17 @@ defmodule Sparkline.Auth do
     case Plug.Conn.get_resp_header(conn, "x-request-id") do
       [id | _] -> id
       [] -> nil
+    end
+  end
+
+  # Get the appropriate email module based on environment
+  defp get_email_module do
+    # Check if we should use staging wrapper (staging env OR whitelist enabled in prod)
+    if System.get_env("ENVIRONMENT") == "staging" ||
+         System.get_env("STAGING_EMAIL_ENABLED") == "true" do
+      Sparkline.Email.StagingWrapper
+    else
+      Sparkline.Mailer
     end
   end
 end

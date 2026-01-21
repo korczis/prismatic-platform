@@ -234,9 +234,10 @@ defmodule Sparkline.Email.StagingWrapper do
     end
   end
 
-  # Check if production environment
+  # Check if production environment without any whitelist enabled
   defp production_environment? do
-    System.get_env("MIX_ENV") in ["prod", "production"]
+    System.get_env("MIX_ENV") in ["prod", "production"] &&
+      System.get_env("STAGING_EMAIL_ENABLED") != "true"
   end
 
   # Deliver email via Mailgun API
