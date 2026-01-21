@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Flexibility do
   This trait reflects a tendency toward openness to new ideas, adaptability, and a willingness to consider multiple perspectives. It influences how individuals approach problem-solving, manage uncertainty, and engage in creative thinking.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

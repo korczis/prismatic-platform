@@ -176,7 +176,8 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
           IO.puts("     - #{code_id}")
         end)
 
-        if Enum.count(mismatched) > 5, do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
+        if Enum.count(mismatched) > 5,
+          do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
       end
@@ -270,7 +271,8 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
           IO.puts("     - #{code_id}")
         end)
 
-        if Enum.count(mismatched) > 5, do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
+        if Enum.count(mismatched) > 5,
+          do: IO.puts("     ... and #{Enum.count(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
       end

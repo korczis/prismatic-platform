@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.CreativeThinking do
   This trait reflects a tendency toward open-mindedness, curiosity, and the ability to view problems from multiple angles. It influences behaviors such as brainstorming, problem-solving, and the willingness to take intellectual risks.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

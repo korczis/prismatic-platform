@@ -225,7 +225,8 @@ defmodule Mix.Tasks.Quality.TodoTriage do
     Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
     total_violations =
-      Enum.count(invalid_todos) + Enum.count(file_violations) + if(platform_violation, do: 1, else: 0)
+      Enum.count(invalid_todos) + Enum.count(file_violations) +
+        if(platform_violation, do: 1, else: 0)
 
     Mix.shell().error("Total violations: #{total_violations}")
     Mix.shell().error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")

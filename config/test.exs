@@ -40,21 +40,22 @@ config :prismatic, Prismatic.Embeddings.Providers.Ollama,
   dimensions: 1024,
   timeout: 30_000
 
-# In test we don't send emails
-config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
-
 # =============================================================================
 # DATABASE CONFIGURATION FOR PARALLEL TESTS (ARCHER SUPREME Optimization)
+
+# In test we don't send emails
 # =============================================================================
 # The MIX_TEST_PARTITION environment variable provides built-in test
 # partitioning in CI environment for 8-way parallel execution.
-# Run `mix help test` for more information.
-# =============================================================================
+config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
 
 config :prismatic, Prismatic.Repo,
   username: "postgres",
   password: "postgres",
   # Use CI DATABASE_URL if available, otherwise localhost
+  # Run `mix help test` for more information.
+  # =============================================================================
+
   hostname: System.get_env("POSTGRES_HOST") || "localhost",
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
@@ -67,16 +68,6 @@ config :prismatic, Prismatic.Repo,
   queue_interval: 1000,
   # Disable prepared statements for better connection sharing
   prepare: :unnamed
-
-# Sparkline.Repo configuration for umbrella test environment
-# (Sparkline is a path dependency at root level, not in apps/)
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -287,6 +278,16 @@ config :prismatic_web,
   stripe_webhook_secret: "whsec_fake_test_secret",
   # Use FakeStripeClient for deterministic testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
+
+# Sparkline.Repo configuration for umbrella test environment
+# (Sparkline is a path dependency at root level, not in apps/)
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
 # ============================================================================
 # STRIPE TEST CONFIGURATION

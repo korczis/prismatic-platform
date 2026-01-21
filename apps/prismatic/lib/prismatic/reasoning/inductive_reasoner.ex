@@ -90,7 +90,8 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
 
   # Private functions
 
-  defp discover_patterns(_store, nodes, _type) when nodes == [] or tl(nodes) == [] or tl(tl(nodes)) == [] do
+  defp discover_patterns(_store, nodes, _type)
+       when nodes == [] or tl(nodes) == [] or tl(tl(nodes)) == [] do
     # Not enough instances to form a pattern (less than 3)
     []
   end

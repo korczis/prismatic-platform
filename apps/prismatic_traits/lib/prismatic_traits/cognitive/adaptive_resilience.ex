@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
   This trait reflects a tendency toward flexibility, resourcefulness, and influences how individuals navigate stress, overcome setbacks, and embrace change.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

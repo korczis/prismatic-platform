@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.CommunalThinking do
   This trait reflects a tendency toward collaboration, empathy, and shared decision-making, and influences behaviors such as active listening, conflict resolution, and inclusive communication.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Cautious do
   This trait reflects a tendency toward thorough analysis and careful decision-making, and influences behaviors such as risk assessment and strategic planning.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

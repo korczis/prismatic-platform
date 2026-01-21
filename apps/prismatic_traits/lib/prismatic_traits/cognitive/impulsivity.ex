@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Impulsivity do
   This trait reflects a tendency toward spontaneous decision-making and influences behaviors such as risk-taking and immediate gratification.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

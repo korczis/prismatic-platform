@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.HarmonySeeking do
   This trait reflects a tendency toward peaceful resolution, empathy, and collaboration, and influences decision-making processes, conflict resolution styles, and group dynamics.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

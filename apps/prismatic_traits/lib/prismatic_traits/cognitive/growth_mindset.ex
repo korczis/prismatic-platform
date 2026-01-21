@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.GrowthMindset do
   This trait reflects a tendency toward resilience, adaptability, and a positive response to challenges. It influences behaviors such as embracing challenges, persisting through obstacles, and seeing effort as a path to mastery.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

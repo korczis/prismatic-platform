@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Api.V1.CreditController do
-  @compile {:no_warn_undefined, [Prismatic.LedgerIntegration]}
-
   @moduledoc """
   API controller for credit management operations.
 
@@ -15,6 +13,8 @@ defmodule PrismaticWeb.Api.V1.CreditController do
 
   alias OpenApiSpex.Schema
   alias Prismatic.LedgerIntegration
+
+  @compile {:no_warn_undefined, [LedgerIntegration]}
 
   action_fallback PrismaticWeb.FallbackController
 

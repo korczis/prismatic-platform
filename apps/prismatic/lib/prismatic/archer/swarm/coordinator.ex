@@ -154,24 +154,27 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
     config = Map.merge(@default_config, config_override)
 
     # Create mission queue ETS table
-    mission_queue = :ets.new(:archer_mission_queue, [
-      :set,
-      :public,
-      :named_table,
-      {:read_concurrency, true}
-    ])
+    mission_queue =
+      :ets.new(:archer_mission_queue, [
+        :set,
+        :public,
+        :named_table,
+        {:read_concurrency, true}
+      ])
 
     # Start Commander Node registry
-    {:ok, commander_registry} = DynamicSupervisor.start_link(
-      strategy: :one_for_one,
-      name: Prismatic.ARCHER.Swarm.CommanderRegistry
-    )
+    {:ok, commander_registry} =
+      DynamicSupervisor.start_link(
+        strategy: :one_for_one,
+        name: Prismatic.ARCHER.Swarm.CommanderRegistry
+      )
 
     # Start Consensus Engine
-    {:ok, consensus_engine} = ConsensusEngine.start_link(
-      coordinator: self(),
-      threshold: config.consensus_threshold
-    )
+    {:ok, consensus_engine} =
+      ConsensusEngine.start_link(
+        coordinator: self(),
+        threshold: config.consensus_threshold
+      )
 
     state = %{
       config: config,
@@ -211,16 +214,22 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
       :ok ->
         # Generate unique mission ID if not provided
         mission_id = mission.id || generate_mission_id()
-        mission_with_id = %{mission | id: mission_id, status: :pending, created_at: DateTime.utc_now()}
+
+        mission_with_id = %{
+          mission
+          | id: mission_id,
+            status: :pending,
+            created_at: DateTime.utc_now()
+        }
 
         # Store in mission queue
         :ets.insert(state.mission_queue, {mission_id, mission_with_id})
 
         # Update state
         updated_state = %{
-          state |
-          active_missions: Map.put(state.active_missions, mission_id, mission_with_id),
-          swarm_health: update_in(state.swarm_health, [:total_missions], &(&1 + 1))
+          state
+          | active_missions: Map.put(state.active_missions, mission_id, mission_with_id),
+            swarm_health: update_in(state.swarm_health, [:total_missions], &(&1 + 1))
         }
 
         # Trigger mission assignment
@@ -311,9 +320,9 @@ defmodule Prismatic.ARCHER.Swarm.Coordinator do
     :ets.delete_all_objects(state.mission_queue)
 
     updated_state = %{
-      state |
-      active_missions: %{},
-      swarm_health: %{state.swarm_health | status: :emergency_shutdown}
+      state
+      | active_missions: %{},
+        swarm_health: %{state.swarm_health | status: :emergency_shutdown}
     }
 
     {:noreply, updated_state}

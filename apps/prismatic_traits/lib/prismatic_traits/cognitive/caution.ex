@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Caution do
   This trait reflects a tendency toward risk aversion, thorough assessment, and influences decision-making processes, especially in uncertain or ambiguous situations.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

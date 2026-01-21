@@ -381,8 +381,11 @@ defmodule Prismatic.AutoEvolve.MetaEvolution.Level1 do
 
     overall_fitness =
       case workflow_fitness do
-        [] -> 0.0
-        [_ | _] -> Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / Enum.count(workflow_fitness)
+        [] ->
+          0.0
+
+        [_ | _] ->
+          Enum.sum(Enum.map(workflow_fitness, & &1.fitness)) / Enum.count(workflow_fitness)
       end
 
     {:ok, %{overall_fitness: overall_fitness, components: workflow_fitness}}

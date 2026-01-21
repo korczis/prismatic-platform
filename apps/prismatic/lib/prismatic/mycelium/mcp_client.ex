@@ -448,24 +448,27 @@ defmodule Prismatic.Mycelium.MCPClient do
     emit_request_start(path, :get, %{})
 
     result =
-      with_retries(fn ->
-        case :httpc.request(:get, {to_charlist(url), []}, [{:timeout, request_timeout}], []) do
-          {:ok, {{_, status, _}, _headers, body}} when status in 200..299 ->
-            decode_response(body)
+      with_retries(
+        fn ->
+          case :httpc.request(:get, {to_charlist(url), []}, [{:timeout, request_timeout}], []) do
+            {:ok, {{_, status, _}, _headers, body}} when status in 200..299 ->
+              decode_response(body)
 
-          {:ok, {{_, status, _}, _headers, _body}} ->
-            {:error, {:http_error, status}}
+            {:ok, {{_, status, _}, _headers, _body}} ->
+              {:error, {:http_error, status}}
 
-          {:error, :timeout} ->
-            {:error, :timeout}
+            {:error, :timeout} ->
+              {:error, :timeout}
 
-          {:error, {:failed_connect, _}} ->
-            {:error, :connection_refused}
+            {:error, {:failed_connect, _}} ->
+              {:error, :connection_refused}
 
-          {:error, reason} ->
-            {:error, reason}
-        end
-      end, opts)
+            {:error, reason} ->
+              {:error, reason}
+          end
+        end,
+        opts
+      )
 
     emit_request_stop(path, :get, result)
 
@@ -486,30 +489,33 @@ defmodule Prismatic.Mycelium.MCPClient do
       end
 
     result =
-      with_retries(fn ->
-        case :httpc.request(
-               :post,
-               {to_charlist(url), [{~c"Content-Type", ~c"application/json"}], ~c"application/json",
-                json_body},
-               [{:timeout, request_timeout}],
-               []
-             ) do
-          {:ok, {{_, status, _}, _headers, response_body}} when status in 200..299 ->
-            decode_response(response_body)
+      with_retries(
+        fn ->
+          case :httpc.request(
+                 :post,
+                 {to_charlist(url), [{~c"Content-Type", ~c"application/json"}],
+                  ~c"application/json", json_body},
+                 [{:timeout, request_timeout}],
+                 []
+               ) do
+            {:ok, {{_, status, _}, _headers, response_body}} when status in 200..299 ->
+              decode_response(response_body)
 
-          {:ok, {{_, status, _}, _headers, _response_body}} ->
-            {:error, {:http_error, status}}
+            {:ok, {{_, status, _}, _headers, _response_body}} ->
+              {:error, {:http_error, status}}
 
-          {:error, :timeout} ->
-            {:error, :timeout}
+            {:error, :timeout} ->
+              {:error, :timeout}
 
-          {:error, {:failed_connect, _}} ->
-            {:error, :connection_refused}
+            {:error, {:failed_connect, _}} ->
+              {:error, :connection_refused}
 
-          {:error, reason} ->
-            {:error, reason}
-        end
-      end, opts)
+            {:error, reason} ->
+              {:error, reason}
+          end
+        end,
+        opts
+      )
 
     emit_request_stop(path, :post, result)
 
@@ -536,14 +542,14 @@ defmodule Prismatic.Mycelium.MCPClient do
     end
   end
 
-  @spec with_retries((() -> mcp_result()), keyword()) :: mcp_result()
+  @spec with_retries((-> mcp_result()), keyword()) :: mcp_result()
   defp with_retries(fun, opts) do
     max = Keyword.get(opts, :retries, max_retries())
     delay = retry_delay()
     do_with_retries(fun, 0, max, delay)
   end
 
-  @spec do_with_retries((() -> mcp_result()), non_neg_integer(), non_neg_integer(), pos_integer()) ::
+  @spec do_with_retries((-> mcp_result()), non_neg_integer(), non_neg_integer(), pos_integer()) ::
           mcp_result()
   defp do_with_retries(fun, attempt, max, _delay) when attempt >= max do
     case fun.() do
@@ -559,7 +565,7 @@ defmodule Prismatic.Mycelium.MCPClient do
 
       {:error, reason} when reason in [:timeout, :connection_refused] ->
         # Exponential backoff
-        sleep_time = delay * :math.pow(2, attempt) |> round()
+        sleep_time = (delay * :math.pow(2, attempt)) |> round()
         Logger.debug("[MCPClient] Retry #{attempt + 1}/#{max} after #{sleep_time}ms")
         Process.sleep(sleep_time)
         do_with_retries(fun, attempt + 1, max, delay)

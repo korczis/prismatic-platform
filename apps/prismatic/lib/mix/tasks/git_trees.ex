@@ -1085,7 +1085,9 @@ defmodule Mix.Tasks.GitTrees do
   end
 
   defp print_find_result(pattern, files, opts) do
-    Mix.shell().info("\n#{IO.ANSI.green()}#{pattern}#{IO.ANSI.reset()}: #{Enum.count(files)} files")
+    Mix.shell().info(
+      "\n#{IO.ANSI.green()}#{pattern}#{IO.ANSI.reset()}: #{Enum.count(files)} files"
+    )
 
     unless Keyword.get(opts, :quiet) do
       print_file_preview(files)

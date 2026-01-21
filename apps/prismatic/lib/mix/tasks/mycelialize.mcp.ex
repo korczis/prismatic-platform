@@ -201,7 +201,9 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
         Mix.shell().info("#{IO.ANSI.green()}[OK] Broadcast successful#{IO.ANSI.reset()}")
 
       {:error, reason} ->
-        Mix.shell().error("#{IO.ANSI.red()}[!!] Broadcast failed: #{inspect(reason)}#{IO.ANSI.reset()}")
+        Mix.shell().error(
+          "#{IO.ANSI.red()}[!!] Broadcast failed: #{inspect(reason)}#{IO.ANSI.reset()}"
+        )
     end
 
     :ok
@@ -368,9 +370,12 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
 
   defp check_mcp_exec do
     # Try a simple blackboard operation
-    case MCPClient.exec("blackboard.get", %{key: "mycelium:diagnostic:test"}, skip_health_check: true) do
+    case MCPClient.exec("blackboard.get", %{key: "mycelium:diagnostic:test"},
+           skip_health_check: true
+         ) do
       {:ok, _} -> :ok
-      {:error, {:http_error, 404}} -> :ok  # Key not found is OK
+      # Key not found is OK
+      {:error, {:http_error, 404}} -> :ok
       {:error, reason} -> {:error, reason}
     end
   end
@@ -416,7 +421,9 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
         {name, result, duration}
       end)
 
-    passed = Enum.count(results, fn {_, result, _} -> match?({:ok, _}, result) or result == :ok end)
+    passed =
+      Enum.count(results, fn {_, result, _} -> match?({:ok, _}, result) or result == :ok end)
+
     total = length(results)
 
     %{
@@ -481,8 +488,14 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
     mcp_color = if status.mcp == :healthy, do: IO.ANSI.green(), else: IO.ANSI.red()
     cmd_color = if status.commander == :active, do: IO.ANSI.green(), else: IO.ANSI.red()
 
-    Mix.shell().info("MCP Server:    #{mcp_color}#{status.mcp |> to_string() |> String.upcase()}#{IO.ANSI.reset()}")
-    Mix.shell().info("Commander:     #{cmd_color}#{status.commander |> to_string() |> String.upcase()}#{IO.ANSI.reset()}")
+    Mix.shell().info(
+      "MCP Server:    #{mcp_color}#{status.mcp |> to_string() |> String.upcase()}#{IO.ANSI.reset()}"
+    )
+
+    Mix.shell().info(
+      "Commander:     #{cmd_color}#{status.commander |> to_string() |> String.upcase()}#{IO.ANSI.reset()}"
+    )
+
     Mix.shell().info("Commander ID:  #{status.commander_id || "N/A"}")
     Mix.shell().info("Uptime:        #{status.uptime_seconds}s")
     Mix.shell().info("Generation:    #{status.evolution_generation}")
@@ -491,6 +504,7 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
     if verbose do
       Mix.shell().info("")
       Mix.shell().info("Metrics:")
+
       Enum.each(status.metrics, fn {k, v} ->
         Mix.shell().info("  #{k}: #{v}")
       end)
@@ -498,18 +512,23 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
 
     Mix.shell().info("")
 
-    overall = if status.mcp == :healthy and status.commander == :active do
-      "#{IO.ANSI.green()}[OK] SYSTEM READY#{IO.ANSI.reset()}"
-    else
-      "#{IO.ANSI.red()}[!!] SYSTEM NOT READY#{IO.ANSI.reset()}"
-    end
+    overall =
+      if status.mcp == :healthy and status.commander == :active do
+        "#{IO.ANSI.green()}[OK] SYSTEM READY#{IO.ANSI.reset()}"
+      else
+        "#{IO.ANSI.red()}[!!] SYSTEM NOT READY#{IO.ANSI.reset()}"
+      end
 
     Mix.shell().info(overall)
   end
 
   defp print_diagnostic_results(results) do
     Enum.each(results.checks, fn {name, result, duration} ->
-      icon = if result == :ok, do: "#{IO.ANSI.green()}[OK]#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}[!!]#{IO.ANSI.reset()}"
+      icon =
+        if result == :ok,
+          do: "#{IO.ANSI.green()}[OK]#{IO.ANSI.reset()}",
+          else: "#{IO.ANSI.red()}[!!]#{IO.ANSI.reset()}"
+
       result_str = if result == :ok, do: "passed", else: inspect(result)
       Mix.shell().info("#{icon} #{name}: #{result_str} (#{div(duration, 1000)}ms)")
     end)
@@ -519,7 +538,9 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
     if results.all_passed do
       Mix.shell().info("#{IO.ANSI.green()}All #{results.total} checks passed#{IO.ANSI.reset()}")
     else
-      Mix.shell().error("#{IO.ANSI.red()}#{results.passed}/#{results.total} checks passed#{IO.ANSI.reset()}")
+      Mix.shell().error(
+        "#{IO.ANSI.red()}#{results.passed}/#{results.total} checks passed#{IO.ANSI.reset()}"
+      )
     end
   end
 
@@ -540,7 +561,9 @@ defmodule Mix.Tasks.Mycelialize.Mcp do
     if results.all_passed do
       Mix.shell().info("#{IO.ANSI.green()}All #{results.total} tests passed#{IO.ANSI.reset()}")
     else
-      Mix.shell().error("#{IO.ANSI.red()}#{results.passed}/#{results.total} tests passed#{IO.ANSI.reset()}")
+      Mix.shell().error(
+        "#{IO.ANSI.red()}#{results.passed}/#{results.total} tests passed#{IO.ANSI.reset()}"
+      )
     end
   end
 

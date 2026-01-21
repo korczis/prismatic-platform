@@ -281,7 +281,9 @@ defmodule Prismatic.Rollback.DrillReporter do
     total_verified = Enum.sum(Enum.map(results, & &1.state_verification.verified_items))
 
     total_discrepancies =
-      Enum.sum(Enum.map(results, fn r -> Enum.count(r.state_verification.discrepancies || []) end))
+      Enum.sum(
+        Enum.map(results, fn r -> Enum.count(r.state_verification.discrepancies || []) end)
+      )
 
     verification_success =
       Enum.all?(results, fn r -> r.state_verification.success end)

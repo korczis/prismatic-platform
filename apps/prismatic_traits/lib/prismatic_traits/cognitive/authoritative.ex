@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   This trait reflects a tendency toward assertiveness, confidence, and influence, and it influences decision-making, communication styles, and interpersonal dynamics.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

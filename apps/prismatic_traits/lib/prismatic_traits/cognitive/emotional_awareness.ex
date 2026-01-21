@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.EmotionalAwareness do
   This trait reflects a tendency toward high emotional intelligence and influences empathetic communication, conflict resolution, and stress management.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

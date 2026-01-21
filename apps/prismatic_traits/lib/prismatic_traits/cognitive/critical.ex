@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Critical do
   This trait reflects a tendency toward deep analysis and skepticism and influences decision-making, problem-solving, and communication styles.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

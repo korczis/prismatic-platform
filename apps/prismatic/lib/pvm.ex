@@ -1322,8 +1322,12 @@ defmodule PVM do
 
   defp calculate_agreement_level(results) do
     case results do
-      [] -> 1.0
-      [_] -> 1.0
+      [] ->
+        1.0
+
+      [_] ->
+        1.0
+
       [_, _ | _] ->
         # Simplified agreement calculation
         0.75

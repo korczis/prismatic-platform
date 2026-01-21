@@ -272,7 +272,9 @@ defmodule Prismatic.Enforcement.PedanticTimestamp do
   defp execute_platform_scan(_options) do
     files_to_scan = discover_files_for_enforcement()
 
-    Logger.info("[PedanticTimestamp] 📊 Scanning #{Enum.count(files_to_scan)} files for violations...")
+    Logger.info(
+      "[PedanticTimestamp] 📊 Scanning #{Enum.count(files_to_scan)} files for violations..."
+    )
 
     violations =
       Enum.flat_map(files_to_scan, fn filepath ->

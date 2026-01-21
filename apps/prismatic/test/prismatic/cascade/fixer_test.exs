@@ -55,7 +55,9 @@ defmodule Prismatic.CASCADE.FixerTest do
 
       if length_violation do
         {:ok, new_content} = Fixer.apply_fix(length_violation)
-        assert String.contains?(new_content, "!= []") or not String.contains?(new_content, "length")
+
+        assert String.contains?(new_content, "!= []") or
+                 not String.contains?(new_content, "length")
       end
     end
 

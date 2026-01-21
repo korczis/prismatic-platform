@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Trusting do
   This trait reflects a tendency toward openness, acceptance, and faith in others, influencing behaviors such as cooperation, vulnerability to manipulation, and a positive outlook on social interactions.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

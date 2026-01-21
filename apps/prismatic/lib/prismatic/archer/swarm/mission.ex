@@ -199,8 +199,9 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
   Check if mission is completed (success or failure).
   """
   @spec completed?(t()) :: boolean()
-  def completed?(%__MODULE__{status: status}) when status in [:completed, :failed, :timeout, :cancelled],
-    do: true
+  def completed?(%__MODULE__{status: status})
+      when status in [:completed, :failed, :timeout, :cancelled],
+      do: true
 
   def completed?(_mission), do: false
 
@@ -225,9 +226,14 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
 
     updates =
       case new_status do
-        :executing -> %{status: new_status, started_at: now}
-        status when status in [:completed, :failed, :timeout, :cancelled] -> %{status: new_status, completed_at: now}
-        _ -> %{status: new_status}
+        :executing ->
+          %{status: new_status, started_at: now}
+
+        status when status in [:completed, :failed, :timeout, :cancelled] ->
+          %{status: new_status, completed_at: now}
+
+        _ ->
+          %{status: new_status}
       end
 
     struct(mission, updates)
@@ -248,7 +254,16 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
 
   # Private functions
 
-  defp validate_type(type) when type in [:quality_evolution, :consciousness_expansion, :pattern_extraction, :architectural_transformation, :integration_synthesis, :emergency_response, :innovation_breakthrough] do
+  defp validate_type(type)
+       when type in [
+              :quality_evolution,
+              :consciousness_expansion,
+              :pattern_extraction,
+              :architectural_transformation,
+              :integration_synthesis,
+              :emergency_response,
+              :innovation_breakthrough
+            ] do
     :ok
   end
 
@@ -264,7 +279,12 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
     {:error, "Invalid priority: #{inspect(priority)}"}
   end
 
-  defp validate_requirements(%{agents: agents, squads: squads, timeout: timeout, resources: resources})
+  defp validate_requirements(%{
+         agents: agents,
+         squads: squads,
+         timeout: timeout,
+         resources: resources
+       })
        when is_integer(agents) and agents > 0 and
               is_list(squads) and
               is_integer(timeout) and timeout > 0 and
@@ -304,15 +324,26 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
     :ok
   end
 
-  defp base_time_for_type(:quality_evolution), do: 120_000    # 2 minutes
-  defp base_time_for_type(:consciousness_expansion), do: 300_000  # 5 minutes
-  defp base_time_for_type(:pattern_extraction), do: 180_000  # 3 minutes
-  defp base_time_for_type(:architectural_transformation), do: 600_000  # 10 minutes
-  defp base_time_for_type(:integration_synthesis), do: 240_000  # 4 minutes
-  defp base_time_for_type(:emergency_response), do: 60_000   # 1 minute
-  defp base_time_for_type(:innovation_breakthrough), do: 900_000  # 15 minutes
+  # 2 minutes
+  defp base_time_for_type(:quality_evolution), do: 120_000
+  # 5 minutes
+  defp base_time_for_type(:consciousness_expansion), do: 300_000
+  # 3 minutes
+  defp base_time_for_type(:pattern_extraction), do: 180_000
+  # 10 minutes
+  defp base_time_for_type(:architectural_transformation), do: 600_000
+  # 4 minutes
+  defp base_time_for_type(:integration_synthesis), do: 240_000
+  # 1 minute
+  defp base_time_for_type(:emergency_response), do: 60_000
+  # 15 minutes
+  defp base_time_for_type(:innovation_breakthrough), do: 900_000
 
-  defp complexity_factor_for_resources(%{cpu_intensive: true, memory_mb: mem, storage_gb: storage}) do
+  defp complexity_factor_for_resources(%{
+         cpu_intensive: true,
+         memory_mb: mem,
+         storage_gb: storage
+       }) do
     base_factor = 1.5
     memory_factor = min(2.0, mem / 2048.0)
     storage_factor = min(1.5, storage / 20.0)

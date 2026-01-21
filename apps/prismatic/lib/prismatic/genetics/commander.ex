@@ -1694,7 +1694,8 @@ defmodule Prismatic.Genetics.Commander do
           0.0
 
         [_ | _] ->
-          Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) / Enum.count(evaluated_individuals)
+          Enum.sum(Enum.map(evaluated_individuals, & &1.fitness)) /
+            Enum.count(evaluated_individuals)
       end
 
     %{
@@ -1792,7 +1793,8 @@ defmodule Prismatic.Genetics.Commander do
   @spec crossover_pair(Individual.t(), Individual.t()) :: [Individual.t()]
   defp crossover_pair(parent1, parent2) do
     # Single-point crossover on chromosomes
-    point = :rand.uniform(max(1, min(Enum.count(parent1.chromosomes), Enum.count(parent2.chromosomes))))
+    point =
+      :rand.uniform(max(1, min(Enum.count(parent1.chromosomes), Enum.count(parent2.chromosomes))))
 
     {p1_head, p1_tail} = Enum.split(parent1.chromosomes, point)
     {p2_head, p2_tail} = Enum.split(parent2.chromosomes, point)

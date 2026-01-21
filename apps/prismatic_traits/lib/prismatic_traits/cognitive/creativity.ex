@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   This trait reflects a tendency toward innovative, adaptive thinking and influences problem-solving, artistic expression, and the ability to think outside conventional frameworks.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

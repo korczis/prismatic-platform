@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   This trait reflects a tendency toward ambition, determination, and a challenge-oriented mindset, influencing behaviors such as striving for excellence and responding proactively to competitive environments.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

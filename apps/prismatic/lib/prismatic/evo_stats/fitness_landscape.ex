@@ -340,7 +340,9 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
   end
 
   defp calculate_crowding_distances([p]), do: [%{p | crowding_distance: :infinity}]
-  defp calculate_crowding_distances([p1, p2]), do: [%{p1 | crowding_distance: :infinity}, %{p2 | crowding_distance: :infinity}]
+
+  defp calculate_crowding_distances([p1, p2]),
+    do: [%{p1 | crowding_distance: :infinity}, %{p2 | crowding_distance: :infinity}]
 
   defp calculate_crowding_distances(points) do
     objectives = points |> List.first() |> Map.get(:objectives) |> Map.keys()

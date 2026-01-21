@@ -6,13 +6,11 @@ defmodule PrismaticWeb.Accounts do
   NOTE: This stub uses dynamic returns to prevent "clause will never match"
   compilation warnings in callers. Once real implementation exists, replace this.
   """
+  alias PrismaticWeb.Accounts.User
+  require Logger
 
   # Suppress Dialyzer warnings for all callers - stub returns don't match expected types
   @dialyzer [:no_return, :no_match, :no_contracts, :no_unused]
-
-  require Logger
-
-  alias PrismaticWeb.Accounts.User
 
   # Helper to prevent compiler from inferring specific return type
   # The noop_transform prevents compile-time optimization

@@ -905,8 +905,11 @@ defmodule Prismatic.SEADF.Reporter do
     errors = Map.get(sync_results, :errors, [])
 
     case errors do
-      [] -> ["Knowledge sync is healthy", "Continue regular synchronization"]
-      [_ | _] -> ["Resolve #{Enum.count(errors)} sync errors", "Investigate sync target connectivity"]
+      [] ->
+        ["Knowledge sync is healthy", "Continue regular synchronization"]
+
+      [_ | _] ->
+        ["Resolve #{Enum.count(errors)} sync errors", "Investigate sync target connectivity"]
     end
   end
 

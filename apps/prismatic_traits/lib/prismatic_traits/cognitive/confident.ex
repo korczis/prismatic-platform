@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Confident do
   This trait reflects a tendency toward assertiveness, decisiveness, and self-assurance, influencing proactive decision-making and a positive response to challenges.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

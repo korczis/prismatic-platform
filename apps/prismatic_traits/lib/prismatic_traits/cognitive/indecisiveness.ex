@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Indecisiveness do
   This trait reflects a tendency toward overanalyzing situations, self-doubt, and influences procrastination and delayed decision-making.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.ProblemSolving do
   This trait reflects a tendency toward analytical thinking, creativity, and perseverance, and influences decision-making, strategic planning, and adaptive responses to challenges.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

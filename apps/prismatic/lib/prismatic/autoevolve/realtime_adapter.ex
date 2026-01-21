@@ -529,7 +529,8 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
           {:error, reason} ->
             {:error, {:update_failed, reason}}
         end
-      # NOTE: validate_config_updates always returns :ok, so error case removed
+
+        # NOTE: validate_config_updates always returns :ok, so error case removed
     end
   end
 

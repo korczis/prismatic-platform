@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
   This trait reflects a tendency toward rigid thinking, resistance to change, and influences behaviors such as strong adherence to one's own opinions and a reluctance to explore alternative viewpoints.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

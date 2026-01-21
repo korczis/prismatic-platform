@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   This trait reflects a tendency toward teamwork, openness to others' ideas, and a focus on collective success. It influences behaviors such as communication, relationship building, and conflict resolution.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

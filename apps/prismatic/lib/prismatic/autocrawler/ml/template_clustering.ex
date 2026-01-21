@@ -643,6 +643,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
     # Pad or truncate to fingerprint size
     feature_count = Enum.count(all_features)
+
     final_features =
       cond do
         feature_count < @fingerprint_size ->
@@ -932,6 +933,7 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
   defp find_merge_candidates(templates, threshold) do
     # Simple pairwise comparison for merging
     template_count = Enum.count(templates)
+
     for i <- 0..(template_count - 2),
         j <- (i + 1)..(template_count - 1) do
       template1 = Enum.at(templates, i)

@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   This trait reflects a tendency toward emotional neutrality and influences behaviors by maintaining composure under pressure, reducing emotional reactivity, and focusing on logical problem-solving.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

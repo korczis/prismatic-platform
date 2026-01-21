@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   This trait reflects a tendency toward deep concentration, persistent attention, and influences goal-oriented behaviors and resistance to distraction.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

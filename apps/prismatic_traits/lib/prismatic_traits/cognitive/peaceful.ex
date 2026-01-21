@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Peaceful do
   This trait reflects a tendency toward maintaining tranquility and avoiding conflict, and influences behaviors such as negotiation, empathy, and stress management.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

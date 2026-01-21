@@ -202,8 +202,7 @@ defmodule Prismatic.Evolution.Mechanisms.Mendelian do
     {:ok,
      %{
        patterns_propagated: successful_count,
-       success_rate:
-         if(population_count > 0, do: successful_count / population_count, else: 0),
+       success_rate: if(population_count > 0, do: successful_count / population_count, else: 0),
        target_domains: [:genetic_pool],
        duration_ms: 0
      }}

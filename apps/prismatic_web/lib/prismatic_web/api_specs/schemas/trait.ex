@@ -2,9 +2,9 @@ defmodule PrismaticWeb.ApiSpecs.Schemas.Trait do
   @moduledoc """
   OpenAPI schema for Trait entity.
   """
-  alias OpenApiSpex.Schema
-
   @behaviour OpenApiSpex.Schema
+
+  alias OpenApiSpex.Schema
 
   @impl true
   def schema do

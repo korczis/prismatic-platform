@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Communication do
   This trait reflects a tendency toward articulating thoughts clearly and influences responsiveness, adaptability in conversations, and emotional intelligence during interactions.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

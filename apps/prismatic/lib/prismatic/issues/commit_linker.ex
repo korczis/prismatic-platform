@@ -331,8 +331,7 @@ defmodule Prismatic.Issues.CommitLinker do
       total_links: links_count,
       valid_bidirectional_links: valid_links_count,
       orphaned_links: Enum.count(orphaned_links),
-      integrity_score:
-        if(links_count > 0, do: valid_links_count / links_count, else: 1.0),
+      integrity_score: if(links_count > 0, do: valid_links_count / links_count, else: 1.0),
       orphaned_details: Enum.take(orphaned_links, 10)
     }
 

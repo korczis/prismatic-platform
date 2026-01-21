@@ -154,7 +154,11 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
 
     emit_telemetry(
       :evolved,
-      %{duration_ms: duration, survivors: Enum.count(survivors), offspring: Enum.count(offspring)},
+      %{
+        duration_ms: duration,
+        survivors: Enum.count(survivors),
+        offspring: Enum.count(offspring)
+      },
       %{
         environment: state.config.environment,
         niches_active: map_size(new_state.niche_populations)
@@ -217,8 +221,7 @@ defmodule Prismatic.Evolution.Mechanisms.Darwinian do
     {:ok,
      %{
        patterns_propagated: well_adapted_count,
-       success_rate:
-         if(population_count > 0, do: well_adapted_count / population_count, else: 0),
+       success_rate: if(population_count > 0, do: well_adapted_count / population_count, else: 0),
        target_domains: get_active_niches(state),
        duration_ms: 0
      }}

@@ -249,7 +249,6 @@ defmodule PrismaticBlackboard.Query.Executor do
     end
   end
 
-
   # Condition Filtering
 
   defp apply_conditions(frames, []), do: frames

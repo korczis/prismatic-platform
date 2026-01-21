@@ -105,16 +105,37 @@ defmodule Mix.Tasks.Archer.Swarm do
       Application.ensure_all_started(:prismatic)
 
       case args do
-        ["start" | _] -> handle_start(opts)
-        ["status" | _] -> handle_status(opts)
-        ["mission" | _] -> handle_mission(opts)
-        ["missions" | _] -> handle_missions(opts)
-        ["dashboard" | _] -> handle_dashboard(opts)
-        ["nodes" | _] -> handle_nodes(opts)
-        ["squads" | _] -> handle_squads(opts)
-        ["consensus" | _] -> handle_consensus(opts)
-        ["emergency" | _] -> handle_emergency(opts)
-        [] -> handle_status(opts)  # Default to status
+        ["start" | _] ->
+          handle_start(opts)
+
+        ["status" | _] ->
+          handle_status(opts)
+
+        ["mission" | _] ->
+          handle_mission(opts)
+
+        ["missions" | _] ->
+          handle_missions(opts)
+
+        ["dashboard" | _] ->
+          handle_dashboard(opts)
+
+        ["nodes" | _] ->
+          handle_nodes(opts)
+
+        ["squads" | _] ->
+          handle_squads(opts)
+
+        ["consensus" | _] ->
+          handle_consensus(opts)
+
+        ["emergency" | _] ->
+          handle_emergency(opts)
+
+        # Default to status
+        [] ->
+          handle_status(opts)
+
         [unknown | _] ->
           Mix.shell().error("Unknown command: #{unknown}")
           Mix.shell().info("Run `mix archer.swarm --help` for usage information")
@@ -196,24 +217,21 @@ defmodule Mix.Tasks.Archer.Swarm do
 
     case Mission.new(mission_attrs) do
       {:ok, mission} ->
-        case submit_mission(mission) do
-          {:ok, mission_id} ->
-            Mix.shell().info("""
-            ✅ MISSION SUBMITTED SUCCESSFULLY
+        # submit_mission always returns {:ok, mission_id} - no error handling needed
+        {:ok, mission_id} = submit_mission(mission)
 
-            Mission ID: #{mission_id}
-            Type: #{mission.type}
-            Priority: #{mission.priority}
-            Agents Required: #{agents}
-            Expected Duration: #{format_duration(Mission.estimated_duration(mission))}
+        Mix.shell().info("""
+        ✅ MISSION SUBMITTED SUCCESSFULLY
 
-            Monitor progress with:
-              mix archer.swarm missions
-            """)
+        Mission ID: #{mission_id}
+        Type: #{mission.type}
+        Priority: #{mission.priority}
+        Agents Required: #{agents}
+        Expected Duration: #{format_duration(Mission.estimated_duration(mission))}
 
-          {:error, reason} ->
-            Mix.shell().error("Mission submission failed: #{inspect(reason)}")
-        end
+        Monitor progress with:
+          mix archer.swarm missions
+        """)
 
       {:error, reason} ->
         Mix.shell().error("Invalid mission parameters: #{reason}")
@@ -228,22 +246,20 @@ defmodule Mix.Tasks.Archer.Swarm do
       interval = Keyword.get(opts, :interval, 3) * 1000
       watch_missions(interval, json)
     else
-      case get_active_missions() do
-        {:ok, missions} ->
-          if json do
-            Mix.shell().info(Jason.encode!(missions, pretty: true))
-          else
-            display_missions(missions)
-          end
+      # get_active_missions always returns {:ok, missions} - no error handling needed
+      {:ok, missions} = get_active_missions()
 
-        {:error, reason} ->
-          Mix.shell().error("Failed to get missions: #{inspect(reason)}")
+      if json do
+        Mix.shell().info(Jason.encode!(missions, pretty: true))
+      else
+        display_missions(missions)
       end
     end
   end
 
   defp handle_dashboard(opts) do
-    watch = Keyword.get(opts, :watch, true)  # Dashboard defaults to watch mode
+    # Dashboard defaults to watch mode
+    watch = Keyword.get(opts, :watch, true)
     interval = Keyword.get(opts, :interval, 5) * 1000
 
     Mix.shell().info("""
@@ -265,48 +281,39 @@ defmodule Mix.Tasks.Archer.Swarm do
   defp handle_nodes(opts) do
     json = Keyword.get(opts, :json, false)
 
-    case get_commander_nodes() do
-      {:ok, nodes} ->
-        if json do
-          Mix.shell().info(Jason.encode!(nodes, pretty: true))
-        else
-          display_nodes(nodes)
-        end
+    # get_commander_nodes always returns {:ok, nodes} - no error handling needed
+    {:ok, nodes} = get_commander_nodes()
 
-      {:error, reason} ->
-        Mix.shell().error("Failed to get nodes: #{inspect(reason)}")
+    if json do
+      Mix.shell().info(Jason.encode!(nodes, pretty: true))
+    else
+      display_nodes(nodes)
     end
   end
 
   defp handle_squads(opts) do
     json = Keyword.get(opts, :json, false)
 
-    case get_squad_status() do
-      {:ok, squads} ->
-        if json do
-          Mix.shell().info(Jason.encode!(squads, pretty: true))
-        else
-          display_squads(squads)
-        end
+    # get_squad_status always returns {:ok, squads} - no error handling needed
+    {:ok, squads} = get_squad_status()
 
-      {:error, reason} ->
-        Mix.shell().error("Failed to get squads: #{inspect(reason)}")
+    if json do
+      Mix.shell().info(Jason.encode!(squads, pretty: true))
+    else
+      display_squads(squads)
     end
   end
 
   defp handle_consensus(opts) do
     json = Keyword.get(opts, :json, false)
 
-    case get_consensus_status() do
-      {:ok, consensus} ->
-        if json do
-          Mix.shell().info(Jason.encode!(consensus, pretty: true))
-        else
-          display_consensus(consensus)
-        end
+    # get_consensus_status always returns {:ok, consensus} - no error handling needed
+    {:ok, consensus} = get_consensus_status()
 
-      {:error, reason} ->
-        Mix.shell().error("Failed to get consensus status: #{inspect(reason)}")
+    if json do
+      Mix.shell().info(Jason.encode!(consensus, pretty: true))
+    else
+      display_consensus(consensus)
     end
   end
 
@@ -316,12 +323,9 @@ defmodule Mix.Tasks.Archer.Swarm do
     if reason do
       Mix.shell().info("🚨 INITIATING EMERGENCY SHUTDOWN: #{reason}")
 
-      case emergency_shutdown(reason) do
-        :ok ->
-          Mix.shell().info("✅ Emergency shutdown initiated successfully")
-        {:error, error} ->
-          Mix.shell().error("❌ Emergency shutdown failed: #{inspect(error)}")
-      end
+      # emergency_shutdown always returns :ok - no error handling needed
+      :ok = emergency_shutdown(reason)
+      Mix.shell().info("✅ Emergency shutdown initiated successfully")
     else
       Mix.shell().error("Emergency shutdown requires --shutdown reason")
     end
@@ -338,16 +342,17 @@ defmodule Mix.Tasks.Archer.Swarm do
 
   defp get_swarm_status do
     # Mock status for demonstration
-    {:ok, %{
-      status: :operational,
-      commander_nodes: 3,
-      active_missions: 2,
-      completed_missions: 15,
-      success_rate: 0.93,
-      uptime: 3600,
-      consensus_health: :healthy,
-      last_updated: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: :operational,
+       commander_nodes: 3,
+       active_missions: 2,
+       completed_missions: 15,
+       success_rate: 0.93,
+       uptime: 3600,
+       consensus_health: :healthy,
+       last_updated: DateTime.utc_now()
+     }}
   end
 
   defp submit_mission(_mission) do
@@ -358,58 +363,104 @@ defmodule Mix.Tasks.Archer.Swarm do
 
   defp get_active_missions do
     # Mock active missions
-    {:ok, [
-      %{
-        id: "mission_123",
-        type: :quality_evolution,
-        priority: :high,
-        status: :executing,
-        assigned_commander: "commander_1",
-        progress: 45,
-        started_at: DateTime.add(DateTime.utc_now(), -1800, :second)
-      },
-      %{
-        id: "mission_124",
-        type: :emergency_response,
-        priority: :critical,
-        status: :consensus,
-        assigned_commander: nil,
-        progress: 10,
-        started_at: DateTime.add(DateTime.utc_now(), -300, :second)
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         id: "mission_123",
+         type: :quality_evolution,
+         priority: :high,
+         status: :executing,
+         assigned_commander: "commander_1",
+         progress: 45,
+         started_at: DateTime.add(DateTime.utc_now(), -1800, :second)
+       },
+       %{
+         id: "mission_124",
+         type: :emergency_response,
+         priority: :critical,
+         status: :consensus,
+         assigned_commander: nil,
+         progress: 10,
+         started_at: DateTime.add(DateTime.utc_now(), -300, :second)
+       }
+     ]}
   end
 
   defp get_commander_nodes do
     # Mock commander nodes
-    {:ok, [
-      %{id: "commander_1", region: :north_america, squads: 3, active_missions: 1, health: :healthy},
-      %{id: "commander_2", region: :europe, squads: 2, active_missions: 1, health: :healthy},
-      %{id: "commander_3", region: :asia_pacific, squads: 2, active_missions: 0, health: :healthy}
-    ]}
+    {:ok,
+     [
+       %{
+         id: "commander_1",
+         region: :north_america,
+         squads: 3,
+         active_missions: 1,
+         health: :healthy
+       },
+       %{id: "commander_2", region: :europe, squads: 2, active_missions: 1, health: :healthy},
+       %{
+         id: "commander_3",
+         region: :asia_pacific,
+         squads: 2,
+         active_missions: 0,
+         health: :healthy
+       }
+     ]}
   end
 
   defp get_squad_status do
     # Mock squad status
-    {:ok, [
-      %{type: :alpha, name: "Quality Evolution Squad", active: true, missions: 1, health: :optimal},
-      %{type: :bravo, name: "Consciousness Expansion Squad", active: true, missions: 0, health: :optimal},
-      %{type: :charlie, name: "Pattern Extraction Squad", active: true, missions: 1, health: :optimal},
-      %{type: :delta, name: "Emergency Response Squad", active: true, missions: 1, health: :optimal},
-      %{type: :echo, name: "Innovation Breakthrough Squad", active: true, missions: 0, health: :optimal}
-    ]}
+    {:ok,
+     [
+       %{
+         type: :alpha,
+         name: "Quality Evolution Squad",
+         active: true,
+         missions: 1,
+         health: :optimal
+       },
+       %{
+         type: :bravo,
+         name: "Consciousness Expansion Squad",
+         active: true,
+         missions: 0,
+         health: :optimal
+       },
+       %{
+         type: :charlie,
+         name: "Pattern Extraction Squad",
+         active: true,
+         missions: 1,
+         health: :optimal
+       },
+       %{
+         type: :delta,
+         name: "Emergency Response Squad",
+         active: true,
+         missions: 1,
+         health: :optimal
+       },
+       %{
+         type: :echo,
+         name: "Innovation Breakthrough Squad",
+         active: true,
+         missions: 0,
+         health: :optimal
+       }
+     ]}
   end
 
   defp get_consensus_status do
     # Mock consensus status
-    {:ok, %{
-      view: 0,
-      primary: "commander_1",
-      active_consensus: 1,
-      completed_consensus: 12,
-      byzantine_failures: 0,
-      network_health: :stable
-    }}
+    {:ok,
+     %{
+       view: 0,
+       primary: "commander_1",
+       active_consensus: 1,
+       completed_consensus: 12,
+       byzantine_failures: 0,
+       network_health: :stable
+     }}
   end
 
   defp emergency_shutdown(_reason) do
@@ -451,12 +502,13 @@ defmodule Mix.Tasks.Archer.Swarm do
       Mix.shell().info("    No active missions")
     else
       Enum.each(missions, fn mission ->
-        status_emoji = case mission.status do
-          :executing -> "⚡"
-          :consensus -> "🔄"
-          :pending -> "⏳"
-          _ -> "❓"
-        end
+        status_emoji =
+          case mission.status do
+            :executing -> "⚡"
+            :consensus -> "🔄"
+            :pending -> "⏳"
+            _ -> "❓"
+          end
 
         Mix.shell().info("""
         #{status_emoji} #{mission.id}
@@ -488,12 +540,13 @@ defmodule Mix.Tasks.Archer.Swarm do
         """)
 
         Enum.each(squads, fn squad ->
-          health_emoji = case squad.health do
-            :optimal -> "🟢"
-            :healthy -> "🟡"
-            :degraded -> "🟠"
-            :critical -> "🔴"
-          end
+          health_emoji =
+            case squad.health do
+              :optimal -> "🟢"
+              :healthy -> "🟡"
+              :degraded -> "🟠"
+              :critical -> "🔴"
+            end
 
           Mix.shell().info("#{health_emoji} #{squad.name}: #{squad.missions} missions")
         end)
@@ -506,16 +559,20 @@ defmodule Mix.Tasks.Archer.Swarm do
           ╚══════════════════════════════════════════════════════════════╝
           """)
 
-          Enum.take(missions, 5)  # Show only first 5 missions
+          # Show only first 5 missions
+          Enum.take(missions, 5)
           |> Enum.each(fn mission ->
-            status_emoji = case mission.status do
-              :executing -> "⚡"
-              :consensus -> "🔄"
-              :pending -> "⏳"
-              _ -> "❓"
-            end
+            status_emoji =
+              case mission.status do
+                :executing -> "⚡"
+                :consensus -> "🔄"
+                :pending -> "⏳"
+                _ -> "❓"
+              end
 
-            Mix.shell().info("#{status_emoji} #{mission.id} (#{mission.type}) - #{mission.progress}%")
+            Mix.shell().info(
+              "#{status_emoji} #{mission.id} (#{mission.type}) - #{mission.progress}%"
+            )
           end)
         end
 
@@ -638,12 +695,13 @@ defmodule Mix.Tasks.Archer.Swarm do
     """)
 
     Enum.each(squads, fn squad ->
-      health_emoji = case squad.health do
-        :optimal -> "🟢"
-        :healthy -> "🟡"
-        :degraded -> "🟠"
-        :critical -> "🔴"
-      end
+      health_emoji =
+        case squad.health do
+          :optimal -> "🟢"
+          :healthy -> "🟡"
+          :degraded -> "🟠"
+          :critical -> "🔴"
+        end
 
       active_emoji = if squad.active, do: "⚡", else: "⏸️"
 
@@ -665,12 +723,13 @@ defmodule Mix.Tasks.Archer.Swarm do
     """)
 
     Enum.each(nodes, fn node ->
-      health_emoji = case node.health do
-        :healthy -> "🟢"
-        :degraded -> "🟡"
-        :unhealthy -> "🟠"
-        :critical -> "🔴"
-      end
+      health_emoji =
+        case node.health do
+          :healthy -> "🟢"
+          :degraded -> "🟡"
+          :unhealthy -> "🟠"
+          :critical -> "🔴"
+        end
 
       Mix.shell().info("""
       #{health_emoji} COMMANDER #{String.upcase(node.id)}

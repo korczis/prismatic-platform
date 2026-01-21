@@ -373,7 +373,6 @@ defmodule Prismatic.Quality.PerformanceTracker do
     }
   end
 
-
   @spec calculate_trend_direction([float()]) :: :improving | :stable | :degrading
   defp calculate_trend_direction(values) when values == [] or tl(values) == [], do: :stable
 

@@ -115,16 +115,19 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
 
   @impl GenServer
   def init(node_spec) do
-    Logger.info("[Commander #{node_spec.id}] Initializing with specializations: #{inspect(node_spec.specializations)}")
+    Logger.info(
+      "[Commander #{node_spec.id}] Initializing with specializations: #{inspect(node_spec.specializations)}"
+    )
 
     # Validate node spec
     case validate_node_spec(node_spec) do
       :ok ->
         # Start squad supervisor
-        {:ok, squad_supervisor} = DynamicSupervisor.start_link(
-          strategy: :one_for_one,
-          name: String.to_atom("#{node_spec.id}_squad_supervisor")
-        )
+        {:ok, squad_supervisor} =
+          DynamicSupervisor.start_link(
+            strategy: :one_for_one,
+            name: String.to_atom("#{node_spec.id}_squad_supervisor")
+          )
 
         # Initialize squads
         initialize_squads(squad_supervisor, node_spec.squads)
@@ -172,7 +175,10 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
 
     cond do
       at_capacity?(state) ->
-        Logger.warning("[Commander #{state.spec.id}] At capacity, rejecting mission #{mission_id}")
+        Logger.warning(
+          "[Commander #{state.spec.id}] At capacity, rejecting mission #{mission_id}"
+        )
+
         {:reply, {:error, :at_capacity}, state}
 
       true ->
@@ -184,7 +190,11 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
           case assign_to_best_squad(mission, state) do
             {:ok, squad_assignment} ->
               updated_state = add_active_mission(state, mission_id, mission, squad_assignment)
-              Logger.info("[Commander #{state.spec.id}] Mission #{mission_id} assigned to squad #{squad_assignment}")
+
+              Logger.info(
+                "[Commander #{state.spec.id}] Mission #{mission_id} assigned to squad #{squad_assignment}"
+              )
+
               {:reply, :ok, updated_state}
 
             {:error, reason} ->
@@ -192,7 +202,10 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
               {:reply, {:error, reason}, state}
           end
         else
-          Logger.warning("[Commander #{state.spec.id}] Mission #{mission_id} not compatible with specializations")
+          Logger.warning(
+            "[Commander #{state.spec.id}] Mission #{mission_id} not compatible with specializations"
+          )
+
           {:reply, {:error, :incompatible_mission}, state}
         end
     end
@@ -242,23 +255,30 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
 
   @impl GenServer
   def handle_cast({:mission_completed, mission_id, result}, state) do
-    Logger.info("[Commander #{state.spec.id}] Mission #{mission_id} completed with status: #{result.status}")
+    Logger.info(
+      "[Commander #{state.spec.id}] Mission #{mission_id} completed with status: #{result.status}"
+    )
 
     # Update performance metrics
     updated_metrics = update_performance_metrics(state.performance_metrics, result)
 
     # Move to history
-    updated_history = [%{mission_id: mission_id, result: result, completed_at: DateTime.utc_now()} | state.mission_history]
-    |> Enum.take(100)  # Keep last 100 missions
+    updated_history =
+      [
+        %{mission_id: mission_id, result: result, completed_at: DateTime.utc_now()}
+        | state.mission_history
+      ]
+      # Keep last 100 missions
+      |> Enum.take(100)
 
     # Remove from active
     updated_active = Map.delete(state.active_missions, mission_id)
 
     updated_state = %{
-      state |
-      active_missions: updated_active,
-      mission_history: updated_history,
-      performance_metrics: updated_metrics
+      state
+      | active_missions: updated_active,
+        mission_history: updated_history,
+        performance_metrics: updated_metrics
     }
 
     {:noreply, updated_state}
@@ -278,7 +298,9 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   @impl GenServer
   def handle_info({:squad_health, squad_type, health_data}, state) do
     # Process squad health updates
-    Logger.debug("[Commander #{state.spec.id}] Squad #{squad_type} health: #{inspect(health_data)}")
+    Logger.debug(
+      "[Commander #{state.spec.id}] Squad #{squad_type} health: #{inspect(health_data)}"
+    )
 
     # Update health status if needed
     updated_health = merge_squad_health(state.health_status, squad_type, health_data)
@@ -288,10 +310,23 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
 
   # Private Functions
 
-  defp validate_node_spec(%{id: id, specializations: specs, squads: squads, max_concurrent_missions: max})
+  defp validate_node_spec(%{
+         id: id,
+         specializations: specs,
+         squads: squads,
+         max_concurrent_missions: max
+       })
        when is_binary(id) and is_list(specs) and is_list(squads) and is_integer(max) and max > 0 do
-    valid_specializations = [:quality_evolution, :consciousness_expansion, :pattern_extraction,
-                           :architectural_transformation, :integration_synthesis, :emergency_response, :innovation_breakthrough]
+    valid_specializations = [
+      :quality_evolution,
+      :consciousness_expansion,
+      :pattern_extraction,
+      :architectural_transformation,
+      :integration_synthesis,
+      :emergency_response,
+      :innovation_breakthrough
+    ]
+
     valid_squads = [:alpha, :bravo, :charlie, :delta, :echo]
 
     cond do
@@ -378,7 +413,8 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
     |> Enum.map(fn {_id, _pid, _type, _modules} ->
       # Get squad type from pid (simplified)
       # In real implementation, this would query the squad process
-      :alpha  # Mock for now
+      # Mock for now
+      :alpha
     end)
   end
 
@@ -396,9 +432,14 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
     case result.status do
       :success ->
         %{
-          metrics |
-          missions_completed: metrics.missions_completed + 1,
-          average_execution_time: calculate_new_average(metrics.average_execution_time, result.duration_ms, metrics.missions_completed)
+          metrics
+          | missions_completed: metrics.missions_completed + 1,
+            average_execution_time:
+              calculate_new_average(
+                metrics.average_execution_time,
+                result.duration_ms,
+                metrics.missions_completed
+              )
         }
 
       :failure ->
@@ -410,7 +451,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   end
 
   defp calculate_new_average(current_avg, new_value, count) when count > 0 do
-    ((current_avg * count) + new_value) / (count + 1)
+    (current_avg * count + new_value) / (count + 1)
   end
 
   defp calculate_new_average(_, new_value, _), do: new_value
@@ -423,10 +464,12 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
     # - Mission queue health
 
     %{
-      state.health_status |
-      cpu_usage: :rand.uniform() * 0.3,  # Mock 0-30% CPU
-      memory_usage: :rand.uniform() * 0.5,  # Mock 0-50% memory
-      last_check: DateTime.utc_now()
+      state.health_status
+      | # Mock 0-30% CPU
+        cpu_usage: :rand.uniform() * 0.3,
+        # Mock 0-50% memory
+        memory_usage: :rand.uniform() * 0.5,
+        last_check: DateTime.utc_now()
     }
   end
 
@@ -445,7 +488,10 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   defp cleanup_active_missions(state) do
     # Notify Coordinator about abandoned missions
     Enum.each(state.active_missions, fn {mission_id, _data} ->
-      Logger.warning("[Commander #{state.spec.id}] Abandoning mission #{mission_id} due to shutdown")
+      Logger.warning(
+        "[Commander #{state.spec.id}] Abandoning mission #{mission_id} due to shutdown"
+      )
+
       # TODO: Send notification to Coordinator
     end)
   end
@@ -459,7 +505,8 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   end
 
   defp calculate_mission_throughput(state) do
-    total_missions = state.performance_metrics.missions_completed + state.performance_metrics.missions_failed
+    total_missions =
+      state.performance_metrics.missions_completed + state.performance_metrics.missions_failed
 
     if total_missions > 0 do
       %{
@@ -473,6 +520,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 30_000)  # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :health_check, 30_000)
   end
 end

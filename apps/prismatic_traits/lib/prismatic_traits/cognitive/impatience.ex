@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Impatience do
   This trait reflects a tendency toward quick decision-making, a focus on immediate results, and influences behaviors such as interrupting others, rushing through tasks, or becoming easily frustrated when faced with delays or inefficiencies.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

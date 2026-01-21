@@ -906,7 +906,11 @@ defmodule Prismatic.SEADF.AutonomousReporter do
       end
 
     [
-      %{type: "Innovation Patterns", count: Enum.count(recent_patterns), details: recent_patterns},
+      %{
+        type: "Innovation Patterns",
+        count: Enum.count(recent_patterns),
+        details: recent_patterns
+      },
       %{type: "New Agents", count: recent_agents, details: "Recently created agent definitions"},
       %{
         type: "Cross-Domain Integration",

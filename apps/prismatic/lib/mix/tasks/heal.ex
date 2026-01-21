@@ -729,7 +729,9 @@ defmodule Mix.Tasks.Heal do
       end
     rescue
       _e ->
-        reraise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}", __STACKTRACE__
+        reraise ArgumentError,
+                "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}",
+                __STACKTRACE__
     end
   end
 

@@ -93,14 +93,24 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
       name: "Emergency Response Squad",
       description: "Crisis resolution and emergency operations",
       strengths: ["Rapid response", "System recovery", "Critical issue resolution"],
-      tools: ["Emergency protocols", "Recovery procedures", "Monitoring systems", "Escalation paths"],
+      tools: [
+        "Emergency protocols",
+        "Recovery procedures",
+        "Monitoring systems",
+        "Escalation paths"
+      ],
       max_parallel_tasks: 5
     },
     echo: %{
       name: "Innovation Breakthrough Squad",
       description: "Research and development breakthroughs",
       strengths: ["Research", "Prototyping", "Innovation", "Experimentation"],
-      tools: ["Research frameworks", "Prototype builders", "Innovation metrics", "Experiment tracking"],
+      tools: [
+        "Research frameworks",
+        "Prototype builders",
+        "Innovation metrics",
+        "Experiment tracking"
+      ],
       max_parallel_tasks: 2
     }
   }
@@ -165,9 +175,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     case validate_squad_spec(squad_spec) do
       :ok ->
         # Start agent supervisor
-        {:ok, agent_supervisor} = Task.Supervisor.start_link(
-          name: String.to_atom("squad_#{squad_spec.type}_agents")
-        )
+        {:ok, agent_supervisor} =
+          Task.Supervisor.start_link(name: String.to_atom("squad_#{squad_spec.type}_agents"))
 
         specializations = Map.get(@squad_specializations, squad_spec.type, [])
         capabilities = Map.get(@squad_capabilities, squad_spec.type, %{})
@@ -258,7 +267,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
       utilization: %{
         agent_slots_used: map_size(state.active_agents),
         agent_slots_total: state.spec.max_agents,
-        utilization_percentage: (map_size(state.active_agents) / state.spec.max_agents) * 100
+        utilization_percentage: map_size(state.active_agents) / state.spec.max_agents * 100
       },
       queue_metrics: %{
         current_queue_length: length(state.mission_queue),
@@ -272,7 +281,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   @impl GenServer
   def handle_info({:mission_completed, agent_pid, mission_id, result}, state) do
-    Logger.info("[Squad #{state.spec.type}] Mission #{mission_id} completed with status: #{result.status}")
+    Logger.info(
+      "[Squad #{state.spec.type}] Mission #{mission_id} completed with status: #{result.status}"
+    )
 
     # Update performance metrics
     updated_performance = update_performance_metrics(state.performance, result)
@@ -284,11 +295,11 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     {updated_queue, next_mission} = pop_next_mission(state.mission_queue)
 
     updated_state = %{
-      state |
-      active_agents: updated_active,
-      mission_queue: updated_queue,
-      current_mission: next_mission,
-      performance: updated_performance
+      state
+      | active_agents: updated_active,
+        mission_queue: updated_queue,
+        current_mission: next_mission,
+        performance: updated_performance
     }
 
     # Notify commander about completion
@@ -320,8 +331,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp validate_squad_spec(%{type: type, commander: commander, max_agents: max})
        when type in [:alpha, :bravo, :charlie, :delta, :echo] and
-            is_pid(commander) and
-            is_integer(max) and max > 0 do
+              is_pid(commander) and
+              is_integer(max) and max > 0 do
     :ok
   end
 
@@ -332,7 +343,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp initialize_specializations(state) do
     capabilities = Map.get(@squad_capabilities, state.spec.type, %{})
 
-    Logger.info("[Squad #{state.spec.type}] Initializing tools: #{inspect(capabilities.tools || [])}")
+    Logger.info(
+      "[Squad #{state.spec.type}] Initializing tools: #{inspect(capabilities.tools || [])}"
+    )
 
     # Initialize squad-specific resources based on type
     case state.spec.type do
@@ -394,10 +407,13 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     agent_spec = build_agent_spec(mission, state.spec.type)
 
     case Task.Supervisor.start_child(state.agent_supervisor, fn ->
-      execute_mission_with_specialization(mission, agent_spec, self())
-    end) do
+           execute_mission_with_specialization(mission, agent_spec, self())
+         end) do
       {:ok, agent_pid} ->
-        Logger.info("[Squad #{state.spec.type}] Agent #{inspect(agent_pid)} started for mission #{mission.id}")
+        Logger.info(
+          "[Squad #{state.spec.type}] Agent #{inspect(agent_pid)} started for mission #{mission.id}"
+        )
+
         {:ok, agent_pid}
 
       error ->
@@ -419,19 +435,22 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   end
 
   defp execute_mission_with_specialization(mission, agent_spec, squad_pid) do
-    Logger.info("[Agent] Executing mission #{mission.id} with #{agent_spec.squad_type} specialization")
+    Logger.info(
+      "[Agent] Executing mission #{mission.id} with #{agent_spec.squad_type} specialization"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
     try do
       # Execute mission based on squad specialization
-      result = case agent_spec.squad_type do
-        :alpha -> execute_quality_evolution_mission(mission, agent_spec)
-        :bravo -> execute_consciousness_expansion_mission(mission, agent_spec)
-        :charlie -> execute_pattern_extraction_mission(mission, agent_spec)
-        :delta -> execute_emergency_response_mission(mission, agent_spec)
-        :echo -> execute_innovation_mission(mission, agent_spec)
-      end
+      result =
+        case agent_spec.squad_type do
+          :alpha -> execute_quality_evolution_mission(mission, agent_spec)
+          :bravo -> execute_consciousness_expansion_mission(mission, agent_spec)
+          :charlie -> execute_pattern_extraction_mission(mission, agent_spec)
+          :delta -> execute_emergency_response_mission(mission, agent_spec)
+          :echo -> execute_innovation_mission(mission, agent_spec)
+        end
 
       execution_time = System.monotonic_time(:millisecond) - start_time
 
@@ -445,7 +464,6 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
       }
 
       send(squad_pid, {:mission_completed, self(), mission.id, mission_result})
-
     rescue
       error ->
         execution_time = System.monotonic_time(:millisecond) - start_time
@@ -534,9 +552,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     }
 
     %{
-      state |
-      active_agents: Map.put(state.active_agents, agent_pid, mission_data),
-      current_mission: mission.id
+      state
+      | active_agents: Map.put(state.active_agents, agent_pid, mission_data),
+        current_mission: mission.id
     }
   end
 
@@ -544,9 +562,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     new_total = performance.missions_executed + 1
 
     updated = %{
-      performance |
-      missions_executed: new_total,
-      last_mission_at: DateTime.utc_now()
+      performance
+      | missions_executed: new_total,
+        last_mission_at: DateTime.utc_now()
     }
 
     case result.status do
@@ -554,14 +572,15 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
         new_successful = updated.missions_successful + 1
 
         %{
-          updated |
-          missions_successful: new_successful,
-          success_rate: new_successful / new_total,
-          average_execution_time: calculate_new_average(
-            updated.average_execution_time,
-            result.duration_ms,
-            updated.missions_executed - 1
-          )
+          updated
+          | missions_successful: new_successful,
+            success_rate: new_successful / new_total,
+            average_execution_time:
+              calculate_new_average(
+                updated.average_execution_time,
+                result.duration_ms,
+                updated.missions_executed - 1
+              )
         }
 
       _ ->
@@ -570,7 +589,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   end
 
   defp calculate_new_average(current_avg, new_value, count) when count > 0 do
-    ((current_avg * count) + new_value) / (count + 1)
+    (current_avg * count + new_value) / (count + 1)
   end
 
   defp calculate_new_average(_, new_value, _), do: new_value

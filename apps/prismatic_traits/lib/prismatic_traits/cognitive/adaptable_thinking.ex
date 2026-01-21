@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdaptableThinking do
   This trait reflects a tendency toward cognitive flexibility and creative problem solving, influencing behaviors such as open-mindedness, innovation in approach, and resilience in dynamic situations.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

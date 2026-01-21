@@ -72,7 +72,10 @@ defmodule Prismatic.CASCADE.PatternDB do
       fix_template: "true",
       confidence: 0.92,
       examples: [
-        %{before: ~s([] -> false\n_ when records != [] -> true), after: ~s([] -> false\n_ -> true)}
+        %{
+          before: ~s([] -> false\n_ when records != [] -> true),
+          after: ~s([] -> false\n_ -> true)
+        }
       ]
     },
     %{

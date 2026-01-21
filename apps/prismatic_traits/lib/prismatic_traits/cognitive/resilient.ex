@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Resilient do
   This trait reflects a tendency toward perseverance, adaptability, and influences emotional stability and problem-solving approaches in the face of adversity.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

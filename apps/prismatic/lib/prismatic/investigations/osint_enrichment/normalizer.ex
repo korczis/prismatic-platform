@@ -124,6 +124,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Normalizer do
 
       validated_count = Enum.count(validated)
       entities_count = Enum.count(entities)
+
       if strict_mode and validated_count < entities_count do
         rejected_count = entities_count - validated_count
 

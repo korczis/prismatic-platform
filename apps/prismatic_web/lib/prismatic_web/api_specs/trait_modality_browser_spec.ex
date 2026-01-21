@@ -1,9 +1,15 @@
 defmodule PrismaticWeb.ApiSpecs.TraitModalityBrowserSpec do
-  alias OpenApiSpex.{OpenApi, Server, Info, Paths, Components}
-  alias PrismaticWeb.ApiSpecs.Schemas.{Trait, Modality}
-  alias PrismaticWeb.Router
+  @moduledoc false
+  @behaviour OpenApiSpex.OpenApi
 
-  @behaviour OpenApi
+  alias OpenApiSpex.Components
+  alias OpenApiSpex.Info
+  alias OpenApiSpex.OpenApi
+  alias OpenApiSpex.Paths
+  alias OpenApiSpex.Server
+  alias PrismaticWeb.ApiSpecs.Schemas.Modality
+  alias PrismaticWeb.ApiSpecs.Schemas.Trait
+  alias PrismaticWeb.Router
 
   @impl OpenApi
   def spec do

@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Router do
   # Pipeline for Trait Modality Browser
   pipeline :trait_modality_browser do
     plug :accepts, ["json"]
-    plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticWeb.ApiSpecs.TraitModalityBrowserSpec
+    plug PutApiSpec, module: PrismaticWeb.ApiSpecs.TraitModalityBrowserSpec
   end
 
   scope "/api/browser/traits-modalities", PrismaticWeb do
@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Router do
   scope "/browser/traits-modalities" do
     pipe_through :trait_modality_browser
     get "/", OpenApiSpex.Plug.SwaggerUI, path: "/api/browser/traits-modalities/openapi"
-    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+    get "/openapi", RenderSpec, []
   end
 
   pipeline :browser do

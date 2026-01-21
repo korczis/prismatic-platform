@@ -820,8 +820,7 @@ defmodule Prismatic.Transcendence.Metrics do
     %{
       total_patterns: pattern_count,
       by_complexity_level: group_by_complexity(patterns),
-      self_organizing_ratio:
-        Enum.count(patterns, & &1.self_organizing) / max(1, pattern_count),
+      self_organizing_ratio: Enum.count(patterns, & &1.self_organizing) / max(1, pattern_count),
       cross_domain_ratio: Enum.count(patterns, & &1.cross_domain) / max(1, pattern_count),
       max_propagation_depth: get_max_propagation(patterns),
       avg_propagation_depth: get_avg_propagation(patterns),

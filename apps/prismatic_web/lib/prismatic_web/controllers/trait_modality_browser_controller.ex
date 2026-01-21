@@ -1,37 +1,37 @@
 defmodule PrismaticWeb.TraitModalityBrowserController do
-  @compile {:no_warn_undefined, [PrismaticModalities]}
-
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
   alias Prismatic.Traits
-  alias PrismaticModalities
+  alias PrismaticWeb.ApiSpecs.Schemas.Modality
+  alias PrismaticWeb.ApiSpecs.Schemas.Trait
 
-  alias PrismaticWeb.ApiSpecs.Schemas.{Trait, Modality}
+  @compile {:no_warn_undefined, [PrismaticModalities]}
 
-  tags ["traits", "modalities"]
+  tags(["traits", "modalities"])
 
-  operation :index_traits,
+  operation(:index_traits,
     summary: "List all traits",
     responses: [
       ok: {"Trait list", "application/json", [Trait]}
     ]
+  )
 
   def index_traits(conn, _params) do
     traits = Traits.list_traits()
     json(conn, traits)
   end
 
-  operation :index_modalities,
+  operation(:index_modalities,
     summary: "List all modalities",
     responses: [
       ok: {"Modality list", "application/json", [Modality]}
     ]
+  )
 
   def index_modalities(conn, _params) do
     modalities =
-      PrismaticModalities.all()
-      |> Enum.map(fn mod ->
+      Enum.map(PrismaticModalities.all(), fn mod ->
         %{
           name: to_string(mod.name()),
           category: to_string(mod.category()),
@@ -43,11 +43,12 @@ defmodule PrismaticWeb.TraitModalityBrowserController do
     json(conn, modalities)
   end
 
-  operation :index_categories,
-      summary: "List modality categories",
-      responses: [
-        ok: {"Category list", "application/json", [String]}
-      ]
+  operation(:index_categories,
+    summary: "List modality categories",
+    responses: [
+      ok: {"Category list", "application/json", [String]}
+    ]
+  )
 
   def index_categories(conn, _params) do
     categories = PrismaticModalities.categories()

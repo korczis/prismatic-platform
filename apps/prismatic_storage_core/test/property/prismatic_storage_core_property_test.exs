@@ -80,7 +80,12 @@ defmodule PrismaticStorageCorePropertyTest do
   @tag :property
   property "associated_types/2 handles non-existent modules gracefully" do
     # Non-existent module should return empty map
-    result = PrismaticStorageCore.associated_types(NonExistentModule, PrismaticStorageCore.Traits.Storable)
+    result =
+      PrismaticStorageCore.associated_types(
+        NonExistentModule,
+        PrismaticStorageCore.Traits.Storable
+      )
+
     assert result == %{}
   end
 end

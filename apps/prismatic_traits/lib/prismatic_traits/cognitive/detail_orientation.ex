@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.DetailOrientation do
   This trait reflects a tendency toward thoroughness and precision and influences behaviors such as careful analysis, meticulous planning, and an emphasis on accuracy.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

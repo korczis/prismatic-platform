@@ -201,7 +201,8 @@ defmodule PrismaticWeb.Auth.SSOProvider do
 
       user ->
         # Update existing user from SSO
-        confirmed_at = if is_map(user), do: Map.get(user, :confirmed_at), else: nil
+        confirmed_at = if is_map(user), do: Map.get(user, :confirmed_at)
+
         attrs = %{
           confirmed_at: confirmed_at || DateTime.utc_now()
         }

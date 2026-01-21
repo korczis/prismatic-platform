@@ -684,8 +684,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
           %{
             type: :increase_parallelism,
             priority: :high,
-            description:
-              "Found #{chain_count} sequential chains that could be parallelized",
+            description: "Found #{chain_count} sequential chains that could be parallelized",
             impact:
               "Could reduce execution time by ~#{calculate_parallelism_savings(sequential_chains)}%",
             implementation:

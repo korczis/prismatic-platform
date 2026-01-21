@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.ControlOriented do
   This trait reflects a tendency toward structured thinking, goal-oriented behavior, and influences decision-making and planning processes.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

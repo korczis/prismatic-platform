@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
   This trait reflects a tendency toward heightened sensitivity to perceived threats and influences the likelihood of stress responses, hyper-vigilance, and avoidance behaviors.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

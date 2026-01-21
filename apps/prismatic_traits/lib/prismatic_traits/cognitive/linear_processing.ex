@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.LinearProcessing do
   This trait reflects a tendency toward methodical thinking, emphasizing step-by-step processes and logical progression. It influences behaviors such as structured problem-solving and a preference for clear, linear narratives.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

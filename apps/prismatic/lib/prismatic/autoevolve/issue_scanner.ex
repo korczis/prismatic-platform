@@ -157,7 +157,9 @@ defmodule Prismatic.Autoevolve.IssueScanner do
       # Final autonomous eligibility check
       eligible_issues = Enum.filter(enriched_issues, & &1.autonomous_eligible)
 
-      Logger.info("Found #{Enum.count(eligible_issues)} issues eligible for autonomous processing")
+      Logger.info(
+        "Found #{Enum.count(eligible_issues)} issues eligible for autonomous processing"
+      )
 
       {:ok, eligible_issues}
     rescue

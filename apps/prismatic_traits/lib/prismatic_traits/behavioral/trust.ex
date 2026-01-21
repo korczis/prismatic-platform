@@ -30,7 +30,6 @@ defmodule PrismaticTraits.Behavioral.Trust do
     :risk_acceptance
   ]
 
-
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost trust and openness, encouraging reliance on others and new ideas.

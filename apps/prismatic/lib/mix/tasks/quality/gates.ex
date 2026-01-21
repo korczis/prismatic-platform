@@ -284,10 +284,10 @@ defmodule Mix.Tasks.Quality.Gates do
     legacy_count =
       Enum.count(lines, fn line ->
         # Czech legal clients defensive health check patterns
+        # Prismatic traits defensive list emptiness checks
         (String.contains?(line, "can never evaluate to 'true'") and
            (String.contains?(line, "czech_legal/clients") or
               String.contains?(line, "'unavailable' == 'ok'"))) or
-          # Prismatic traits defensive list emptiness checks
           (String.contains?(line, "can never evaluate to 'false'") and
              String.contains?(line, "prismatic_traits/"))
       end)

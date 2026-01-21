@@ -33,7 +33,10 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
        Keyword.merge([name: @default_memory_name], Keyword.get(opts, :memory_opts, []))}
     ]
 
-    Logger.info("PrismaticBlackboard.Storage.Supervisor starting with #{length(children)} children")
+    Logger.info(
+      "PrismaticBlackboard.Storage.Supervisor starting with #{length(children)} children"
+    )
+
     Supervisor.init(children, strategy: :one_for_one)
   end
 
@@ -58,8 +61,21 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
   def record_operation(operation_type, duration_us) do
     try do
       :ets.update_counter(@metrics_table, :total_operations, 1, {:total_operations, 0})
-      :ets.update_counter(@metrics_table, {:operation, operation_type}, 1, {{:operation, operation_type}, 0})
-      :ets.update_counter(@metrics_table, :total_duration_us, duration_us, {:total_duration_us, 0})
+
+      :ets.update_counter(
+        @metrics_table,
+        {:operation, operation_type},
+        1,
+        {{:operation, operation_type}, 0}
+      )
+
+      :ets.update_counter(
+        @metrics_table,
+        :total_duration_us,
+        duration_us,
+        {:total_duration_us, 0}
+      )
+
       :ok
     rescue
       ArgumentError -> :ok
@@ -87,7 +103,13 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
         avg_response_time_ms: Float.round(avg_response_time_ms, 3)
       }
     rescue
-      _ -> %{uptime_seconds: 0, total_operations: 0, operations_per_second: 0.0, avg_response_time_ms: 0.0}
+      _ ->
+        %{
+          uptime_seconds: 0,
+          total_operations: 0,
+          operations_per_second: 0.0,
+          avg_response_time_ms: 0.0
+        }
     end
   end
 
@@ -100,7 +122,9 @@ defmodule PrismaticBlackboard.Storage.Supervisor do
 
     # Allow Memory processes to complete pending operations
     case default_memory() do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           # Trigger a final breathing cycle to persist any pending data

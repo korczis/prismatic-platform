@@ -561,7 +561,15 @@ defmodule Prismatic.LinkAnalysis.Transform do
                   :queue.in({neighbor, new_path, depth + 1}, q)
                 end)
 
-              find_all_paths_bfs(graph, new_queue, target, max_depth, max_paths, edge_filter, paths)
+              find_all_paths_bfs(
+                graph,
+                new_queue,
+                target,
+                max_depth,
+                max_paths,
+                edge_filter,
+                paths
+              )
           end
 
         {:empty, _} ->

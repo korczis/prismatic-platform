@@ -5,6 +5,7 @@ defmodule PrismaticWeb.Accounts.User do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @type t :: %__MODULE__{}
@@ -12,31 +13,31 @@ defmodule PrismaticWeb.Accounts.User do
   @primary_key {:id, :binary_id, autogenerate: true}
 
   schema "users" do
-    field :email, :string
-    field :password_hash, :string
-    field :hashed_password, :string
-    field :confirmed_at, :utc_datetime
-    field :username, :string
-    field :role, :string
-    field :tenant_id, :binary_id
-    field :clearance, :string
-    field :role_bindings, {:array, :map}, default: []
-    field :avatar_url, :string
+    field(:email, :string)
+    field(:password_hash, :string)
+    field(:hashed_password, :string)
+    field(:confirmed_at, :utc_datetime)
+    field(:username, :string)
+    field(:role, :string)
+    field(:tenant_id, :binary_id)
+    field(:clearance, :string)
+    field(:role_bindings, {:array, :map}, default: [])
+    field(:avatar_url, :string)
 
     # MFA fields
-    field :mfa_enabled, :boolean, default: false
-    field :mfa_secret, :string
-    field :encrypted_backup_codes, :string
-    field :mfa_backup_codes, {:array, :string}, default: []
+    field(:mfa_enabled, :boolean, default: false)
+    field(:mfa_secret, :string)
+    field(:encrypted_backup_codes, :string)
+    field(:mfa_backup_codes, {:array, :string}, default: [])
 
     # Billing fields
-    field :credits, :integer, default: 0
+    field(:credits, :integer, default: 0)
 
     # Account lockout fields
-    field :locked_at, :utc_datetime
-    field :locked_until, :utc_datetime
-    field :failed_login_attempts, :integer, default: 0
-    field :last_failed_login_at, :utc_datetime
+    field(:locked_at, :utc_datetime)
+    field(:locked_until, :utc_datetime)
+    field(:failed_login_attempts, :integer, default: 0)
+    field(:last_failed_login_at, :utc_datetime)
 
     timestamps()
   end
@@ -47,13 +48,13 @@ defmodule PrismaticWeb.Accounts.User do
   """
   @spec confirm_changeset(Ecto.Changeset.t() | %__MODULE__{}) :: Ecto.Changeset.t()
   def confirm_changeset(%Ecto.Changeset{} = changeset) do
-    Ecto.Changeset.change(changeset, %{confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+    Ecto.Changeset.change(changeset, %{confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   def confirm_changeset(%__MODULE__{} = user) do
     user
     |> change()
-    |> change(%{confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+    |> change(%{confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   @doc """

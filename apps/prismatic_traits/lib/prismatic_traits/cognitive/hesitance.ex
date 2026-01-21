@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Hesitance do
   This trait reflects a tendency toward careful consideration and influences decision-making processes, often resulting in slower response times and a preference for thorough analysis before action.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

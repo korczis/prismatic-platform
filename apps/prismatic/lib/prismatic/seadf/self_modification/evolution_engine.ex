@@ -950,6 +950,7 @@ defmodule Prismatic.SEADF.SelfModification.EvolutionEngine do
 
     # Calculate statistics
     final_population_count = Enum.count(final_population)
+
     avg_fitness =
       Enum.sum(Enum.map(final_population, & &1.fitness)) / max(1, final_population_count)
 

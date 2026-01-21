@@ -136,8 +136,17 @@ defmodule Prismatic.Mycelium.Helpers do
   @spec commander_status() :: map()
   def commander_status do
     case Commander.status() do
-      {:ok, status} -> status
-      {:error, _} -> %{status: :unavailable, commander_id: nil, uptime_seconds: 0, metrics: %{}, evolution_generation: 0}
+      {:ok, status} ->
+        status
+
+      {:error, _} ->
+        %{
+          status: :unavailable,
+          commander_id: nil,
+          uptime_seconds: 0,
+          metrics: %{},
+          evolution_generation: 0
+        }
     end
   end
 

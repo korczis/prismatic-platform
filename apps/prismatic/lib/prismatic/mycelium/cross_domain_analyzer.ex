@@ -137,7 +137,9 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   """
   @spec detect_emergent_patterns([event()]) :: [emergent_pattern()]
   def detect_emergent_patterns(events) when is_list(events) do
-    Logger.debug("[CrossDomainAnalyzer] Detecting emergent patterns", event_count: Enum.count(events))
+    Logger.debug("[CrossDomainAnalyzer] Detecting emergent patterns",
+      event_count: Enum.count(events)
+    )
 
     patterns =
       [

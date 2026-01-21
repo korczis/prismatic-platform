@@ -1325,9 +1325,11 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   @spec pad_to_length([float()], pos_integer()) :: [float()]
   defp pad_to_length(list, target_length) do
     list_length = Enum.count(list)
+
     cond do
       list_length >= target_length ->
         Enum.take(list, target_length)
+
       true ->
         padding = List.duplicate(0.0, target_length - list_length)
         list ++ padding

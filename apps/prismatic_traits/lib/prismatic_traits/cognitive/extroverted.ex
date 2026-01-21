@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   This trait reflects a tendency toward high energy in social settings, seeking stimulation through external activities, and influences behaviors such as enthusiastic communication, seeking group interactions, and thriving in dynamic environments.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

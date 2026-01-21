@@ -489,6 +489,7 @@ defmodule Prismatic.Integration.TrinityTelemetry do
           %{min: 0, max: 0, avg: 0, count: 0}
         else
           values_count = Enum.count(values)
+
           %{
             min: Enum.min(values),
             max: Enum.max(values),

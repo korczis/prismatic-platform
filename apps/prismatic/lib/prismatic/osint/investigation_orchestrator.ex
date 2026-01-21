@@ -401,7 +401,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
             investigation.operation_profile
           )
 
-        Logger.info("Starting investigation #{investigation_id} with #{Enum.count(sources)} sources",
+        Logger.info(
+          "Starting investigation #{investigation_id} with #{Enum.count(sources)} sources",
           type: investigation.type,
           target: investigation.target
         )

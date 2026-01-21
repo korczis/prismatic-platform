@@ -288,6 +288,7 @@ defmodule Mix.Tasks.Aiad.SixSigma do
     end)
 
     violation_count = Enum.count(violations)
+
     if violation_count > 5 do
       Mix.shell().info("      ... and #{violation_count - 5} more")
     end

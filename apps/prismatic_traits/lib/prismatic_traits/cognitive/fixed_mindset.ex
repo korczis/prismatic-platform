@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.FixedMindset do
   This trait reflects a tendency toward avoiding challenges, giving up easily, and feeling threatened by others' success, influencing passive behaviors and a resistance to feedback.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

@@ -96,7 +96,9 @@ defmodule Prismatic.CASCADE.Fixer do
       |> Enum.filter(&(&1.confidence >= min_confidence))
       |> Enum.sort_by(&{&1.file, &1.line})
 
-    Logger.info("[CASCADE Fixer] Processing #{length(fixable)} fixable violations (mode: #{mode})")
+    Logger.info(
+      "[CASCADE Fixer] Processing #{length(fixable)} fixable violations (mode: #{mode})"
+    )
 
     case mode do
       :dry_run ->
@@ -336,7 +338,16 @@ defmodule Prismatic.CASCADE.Fixer do
   catch
     :quit ->
       IO.puts("\nFix session cancelled.")
-      {:ok, %{total: length(fixable), applied: 0, skipped: length(fixable), failed: 0, rejected: 0, files_modified: []}}
+
+      {:ok,
+       %{
+         total: length(fixable),
+         applied: 0,
+         skipped: length(fixable),
+         failed: 0,
+         rejected: 0,
+         files_modified: []
+       }}
   end
 
   defp apply_fixes_to_file(file, fixes) do

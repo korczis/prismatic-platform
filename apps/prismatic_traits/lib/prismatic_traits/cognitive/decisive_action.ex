@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.DecisiveAction do
   This trait reflects a tendency toward confidence in decision-making and influences behaviors such as leadership, responsibility, and assertiveness in complex scenarios.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

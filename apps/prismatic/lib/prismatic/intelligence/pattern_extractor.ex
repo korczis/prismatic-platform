@@ -767,7 +767,8 @@ defmodule Prismatic.Intelligence.PatternExtractor do
 
       %{
         mode: mode,
-        frequency: if(failed_sessions_count > 0, do: sessions_count / failed_sessions_count, else: 0.0),
+        frequency:
+          if(failed_sessions_count > 0, do: sessions_count / failed_sessions_count, else: 0.0),
         triggers:
           sessions
           |> Enum.map(fn ctx -> ctx.error_message end)

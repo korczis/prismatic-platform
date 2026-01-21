@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   This trait reflects a tendency toward active listening, empathy, and clarity in conveying thoughts, influencing how individuals participate in dialogues and resolve misunderstandings.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

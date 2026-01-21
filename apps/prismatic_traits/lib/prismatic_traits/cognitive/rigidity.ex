@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Rigidity do
   This trait reflects a tendency toward inflexibility and resistance to change, influencing decision-making processes, problem-solving approaches, and receptiveness to new ideas.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

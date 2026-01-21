@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   This trait reflects a tendency toward making decisions without prolonged deliberation and influences behaviors such as quick responses to stimuli and preference for immediate rewards over long-term gains.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

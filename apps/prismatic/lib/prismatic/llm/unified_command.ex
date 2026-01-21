@@ -905,7 +905,8 @@ defmodule Prismatic.LLM.UnifiedCommand do
           fastest_provider: fastest.provider,
           most_reliable: most_reliable.provider,
           best_quality: best_quality.provider,
-          overall_avg_latency: Enum.sum(Enum.map(results, & &1.avg_latency_ms)) / Enum.count(results)
+          overall_avg_latency:
+            Enum.sum(Enum.map(results, & &1.avg_latency_ms)) / Enum.count(results)
         }
       end
     end

@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.InnovativeMindset do
   This trait reflects a tendency toward abstract thinking, pattern recognition, and influences one's ability to ideate, adapt, and innovate in various scenarios.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

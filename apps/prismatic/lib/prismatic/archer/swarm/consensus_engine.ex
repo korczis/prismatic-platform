@@ -98,8 +98,10 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
           stats: map()
         }
 
-  @consensus_timeout 30_000  # 30 seconds
-  @view_change_timeout 15_000  # 15 seconds
+  # 30 seconds
+  @consensus_timeout 30_000
+  # 15 seconds
+  @view_change_timeout 15_000
   @doc false
   def __view_change_timeout__, do: @view_change_timeout
 
@@ -162,7 +164,9 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
     node_id = Keyword.get(opts, :node_id, generate_node_id())
 
     if length(nodes) < 4 do
-      Logger.warning("[Consensus] Node count #{length(nodes)} < 4. PBFT requires 3f+1 nodes for f failures.")
+      Logger.warning(
+        "[Consensus] Node count #{length(nodes)} < 4. PBFT requires 3f+1 nodes for f failures."
+      )
     end
 
     primary = select_primary(nodes, 0)
@@ -310,20 +314,21 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
     broadcast_message(pre_prepare_msg, state)
 
     # Update consensus state
-    updated_consensus = Map.put(state.active_consensus, consensus_id,
-      %{consensus_state | phase: :pre_prepare}
-    )
+    updated_consensus =
+      Map.put(state.active_consensus, consensus_id, %{consensus_state | phase: :pre_prepare})
 
     # Set timeout
-    timeout_ref = Process.send_after(self(), {:consensus_timeout, consensus_id}, @consensus_timeout)
+    timeout_ref =
+      Process.send_after(self(), {:consensus_timeout, consensus_id}, @consensus_timeout)
+
     updated_timers = Map.put(state.timers, consensus_id, timeout_ref)
 
     updated_state = %{
-      state |
-      sequence: sequence,
-      active_consensus: updated_consensus,
-      timers: updated_timers,
-      stats: update_in(state.stats, [:consensus_initiated], &(&1 + 1))
+      state
+      | sequence: sequence,
+        active_consensus: updated_consensus,
+        timers: updated_timers,
+        stats: update_in(state.stats, [:consensus_initiated], &(&1 + 1))
     }
 
     Logger.info("[Consensus] Initiated consensus #{consensus_id} for mission #{mission.id}")
@@ -357,14 +362,14 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
     with {:ok, _} <- validate_pre_prepare(message, state),
          {:ok, consensus_state} <- create_or_update_consensus(message, state) do
-
       # Send prepare message
       prepare_msg = %{
         type: :prepare,
         view: message.view,
         sequence: message.sequence,
         consensus_id: message.consensus_id,
-        mission: nil,  # Don't include mission in prepare
+        # Don't include mission in prepare
+        mission: nil,
         sender: state.node_id,
         timestamp: DateTime.utc_now()
       }
@@ -373,7 +378,9 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
       # Update consensus phase
       updated_consensus_state = %{consensus_state | phase: :prepare}
-      updated_consensus = Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
+
+      updated_consensus =
+        Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
 
       updated_state = %{state | active_consensus: updated_consensus}
       {:ok, updated_state}
@@ -393,21 +400,21 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
       consensus_state ->
         # Add vote
-        updated_votes = update_in(consensus_state.votes, [:prepare], fn votes ->
-          if message.sender in votes do
-            votes
-          else
-            [message.sender | votes]
-          end
-        end)
+        updated_votes =
+          update_in(consensus_state.votes, [:prepare], fn votes ->
+            if message.sender in votes do
+              votes
+            else
+              [message.sender | votes]
+            end
+          end)
 
         base_consensus_state = %{consensus_state | votes: updated_votes}
 
         # Check if we have enough prepare votes
         updated_consensus_state =
           if length(updated_votes.prepare) >= required_votes(state) and
-             consensus_state.phase == :prepare do
-
+               consensus_state.phase == :prepare do
             # Send commit message
             commit_msg = %{
               type: :commit,
@@ -427,7 +434,9 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
             base_consensus_state
           end
 
-        updated_consensus = Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
+        updated_consensus =
+          Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
+
         updated_state = %{state | active_consensus: updated_consensus}
 
         {:ok, updated_state}
@@ -443,25 +452,25 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
       consensus_state ->
         # Add commit vote
-        updated_votes = update_in(consensus_state.votes, [:commit], fn votes ->
-          if message.sender in votes do
-            votes
-          else
-            [message.sender | votes]
-          end
-        end)
+        updated_votes =
+          update_in(consensus_state.votes, [:commit], fn votes ->
+            if message.sender in votes do
+              votes
+            else
+              [message.sender | votes]
+            end
+          end)
 
         updated_consensus_state = %{consensus_state | votes: updated_votes}
 
         # Check if we have enough commit votes
         if length(updated_votes.commit) >= required_votes(state) and
-           consensus_state.phase == :commit do
-
+             consensus_state.phase == :commit do
           # Consensus reached!
           finalized_state = %{
-            updated_consensus_state |
-            phase: :committed,
-            decision: :accepted
+            updated_consensus_state
+            | phase: :committed,
+              decision: :accepted
           }
 
           # Clean up timer
@@ -470,7 +479,10 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
           end
 
           # Notify coordinator
-          send(state.coordinator, {:consensus_reached, message.consensus_id, finalized_state.mission})
+          send(
+            state.coordinator,
+            {:consensus_reached, message.consensus_id, finalized_state.mission}
+          )
 
           # Update stats
           updated_stats = update_in(state.stats, [:consensus_completed], &(&1 + 1))
@@ -478,15 +490,18 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
           Logger.info("[Consensus] Consensus reached for #{message.consensus_id}")
 
           updated_state = %{
-            state |
-            active_consensus: Map.put(state.active_consensus, message.consensus_id, finalized_state),
-            timers: Map.delete(state.timers, message.consensus_id),
-            stats: updated_stats
+            state
+            | active_consensus:
+                Map.put(state.active_consensus, message.consensus_id, finalized_state),
+              timers: Map.delete(state.timers, message.consensus_id),
+              stats: updated_stats
           }
 
           {:ok, updated_state}
         else
-          updated_consensus = Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
+          updated_consensus =
+            Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
+
           updated_state = %{state | active_consensus: updated_consensus}
           {:ok, updated_state}
         end
@@ -519,16 +534,18 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
   end
 
   defp create_or_update_consensus(message, state) do
-    consensus_state = Map.get(state.active_consensus, message.consensus_id) || %{
-      consensus_id: message.consensus_id,
-      mission: message.mission,
-      phase: :request,
-      view: message.view,
-      sequence: message.sequence,
-      votes: %{prepare: [], commit: []},
-      decision: :pending,
-      started_at: DateTime.utc_now()
-    }
+    consensus_state =
+      Map.get(state.active_consensus, message.consensus_id) ||
+        %{
+          consensus_id: message.consensus_id,
+          mission: message.mission,
+          phase: :request,
+          view: message.view,
+          sequence: message.sequence,
+          votes: %{prepare: [], commit: []},
+          decision: :pending,
+          started_at: DateTime.utc_now()
+        }
 
     {:ok, consensus_state}
   end
@@ -537,6 +554,7 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
     # For PBFT: need 2f+1 votes where f is max failures
     # With n nodes, f = (n-1)/3, so need 2*((n-1)/3)+1 = (2n-2+3)/3 = (2n+1)/3
     node_count = length(state.nodes)
+
     if node_count > 0 do
       ceil((2 * node_count + 1) / 3)
     else
@@ -546,7 +564,9 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
   defp broadcast_message(message, state) do
     # In real implementation, would send to actual network nodes
-    Logger.debug("[Consensus] Broadcasting #{message.type} message to #{length(state.nodes)} nodes")
+    Logger.debug(
+      "[Consensus] Broadcasting #{message.type} message to #{length(state.nodes)} nodes"
+    )
 
     # For now, just log the broadcast
     # In production, this would use the network layer to send to other nodes
@@ -556,20 +576,24 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
     new_view = state.view + 1
     new_primary = select_primary(state.nodes, new_view)
 
-    Logger.info("[Consensus] View change: #{state.view} -> #{new_view}, Primary: #{state.primary} -> #{new_primary}")
+    Logger.info(
+      "[Consensus] View change: #{state.view} -> #{new_view}, Primary: #{state.primary} -> #{new_primary}"
+    )
 
     updated_stats = update_in(state.stats, [:view_changes], &(&1 + 1))
 
     %{
-      state |
-      view: new_view,
-      primary: new_primary,
-      stats: updated_stats
+      state
+      | view: new_view,
+        primary: new_primary,
+        stats: updated_stats
     }
   end
 
   defp handle_consensus_timeout(consensus_id, consensus_state, state) do
-    Logger.warning("[Consensus] Consensus #{consensus_id} timed out in phase #{consensus_state.phase}")
+    Logger.warning(
+      "[Consensus] Consensus #{consensus_id} timed out in phase #{consensus_state.phase}"
+    )
 
     # Remove from active consensus
     updated_consensus = Map.delete(state.active_consensus, consensus_id)
@@ -578,17 +602,17 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
     # Initiate view change if we were expecting progress
     if consensus_state.phase in [:pre_prepare, :prepare, :commit] do
       updated_state = %{
-        state |
-        active_consensus: updated_consensus,
-        timers: updated_timers
+        state
+        | active_consensus: updated_consensus,
+          timers: updated_timers
       }
 
       initiate_view_change(updated_state)
     else
       %{
-        state |
-        active_consensus: updated_consensus,
-        timers: updated_timers
+        state
+        | active_consensus: updated_consensus,
+          timers: updated_timers
       }
     end
   end

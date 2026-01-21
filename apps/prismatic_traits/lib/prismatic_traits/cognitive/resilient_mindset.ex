@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.ResilientMindset do
   This trait reflects a tendency toward perseverance, emotional stability, and adaptive thinking, influencing how individuals respond to challenges and setbacks with a positive outlook and problem-solving mindset.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

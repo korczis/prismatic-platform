@@ -119,10 +119,11 @@ defmodule Prismatic.Mycelium.MCPClientTest do
   describe "mycelial events" do
     @tag :requires_mcp_server
     test "emit_mycelial_event sends properly formatted event" do
-      result = MCPClient.emit_mycelial_event("test", "start", %{
-        test_id: System.unique_integer([:positive]),
-        source: "test"
-      })
+      result =
+        MCPClient.emit_mycelial_event("test", "start", %{
+          test_id: System.unique_integer([:positive]),
+          source: "test"
+        })
 
       case result do
         :ok -> assert true

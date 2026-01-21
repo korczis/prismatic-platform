@@ -323,9 +323,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
         | scores_computed: state.stats.scores_computed + urls_count
       }
 
-      Logger.debug(
-        "[NeuralPrioritizer] Scored #{urls_count} URLs in #{end_time - start_time}ms"
-      )
+      Logger.debug("[NeuralPrioritizer] Scored #{urls_count} URLs in #{end_time - start_time}ms")
 
       {:reply, {:ok, results}, %{state | stats: updated_stats}}
     rescue

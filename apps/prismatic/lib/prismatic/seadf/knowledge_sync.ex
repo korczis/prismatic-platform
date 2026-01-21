@@ -385,7 +385,10 @@ defmodule Prismatic.SEADF.KnowledgeSync do
       registry_path = ".claude/AGENT_REGISTRY.md"
       File.write(registry_path, registry_content)
 
-      Logger.info("[SEADF.KnowledgeSync] Updated AGENT_REGISTRY.md with #{Enum.count(agents)} agents")
+      Logger.info(
+        "[SEADF.KnowledgeSync] Updated AGENT_REGISTRY.md with #{Enum.count(agents)} agents"
+      )
+
       {:ok, :updated}
     rescue
       error ->

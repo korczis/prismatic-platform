@@ -296,6 +296,7 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
         # Rate limiting between batches with non-blocking delay
         unless batch_num == length(batches) do
           Mix.shell().info("Waiting #{delay_ms * 2}ms before next batch...")
+
           receive do
           after
             delay_ms * 2 -> :ok

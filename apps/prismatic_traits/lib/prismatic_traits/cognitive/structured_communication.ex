@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   This trait reflects a tendency toward thoroughness, precision, and clarity in communication and influences behaviors such as detailed explanation, logical argumentation, and effective information dissemination.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

@@ -138,7 +138,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
           |> Enum.map(&extract_company_from_row/1)
           |> Enum.reject(&is_nil/1)
 
-        Logger.info("CommercialRegister parsed #{Enum.count(results)} companies for: #{search_term}")
+        Logger.info(
+          "CommercialRegister parsed #{Enum.count(results)} companies for: #{search_term}"
+        )
+
         {:ok, results}
 
       {:error, reason} ->

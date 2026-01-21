@@ -660,9 +660,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
   def handle_call({:inject_patterns, patterns}, _from, state) do
     patterns_count = Enum.count(patterns)
 
-    Logger.info(
-      "[AIAD SelfEvolution] Injecting #{patterns_count} patterns into mycelial network"
-    )
+    Logger.info("[AIAD SelfEvolution] Injecting #{patterns_count} patterns into mycelial network")
 
     # Propagate all injected patterns
     propagation_results =
@@ -1220,6 +1218,7 @@ defmodule Prismatic.AIAD.SelfEvolutionCoordinator do
             {[], acc_stats}
           else
             new_gen_count = Enum.count(new_generation)
+
             avg_fitness =
               Enum.sum(Enum.map(new_generation, &(&1.fitness || 0))) / new_gen_count
 

@@ -1195,6 +1195,7 @@ defmodule Prismatic.SEADF.Scanner do
   # Helper function to extract function lines
   defp get_function_lines(all_lines, start_index) when is_list(all_lines) do
     all_lines_count = Enum.count(all_lines)
+
     if start_index >= all_lines_count do
       []
     else

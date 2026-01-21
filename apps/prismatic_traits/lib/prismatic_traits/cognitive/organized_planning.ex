@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   This trait reflects a tendency toward meticulous organization, foresight, and influences behaviors such as prioritization, task management, and efficient decision-making.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

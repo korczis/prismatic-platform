@@ -988,6 +988,7 @@ defmodule Prismatic.FormalVerification.Engine do
         unique_generations = Enum.uniq(generations)
 
         generations_count = Enum.count(generations)
+
         if Enum.count(unique_generations) == 1 do
           {:ok,
            %{generation: hd(unique_generations), agents: generations_count, consistent: true}}

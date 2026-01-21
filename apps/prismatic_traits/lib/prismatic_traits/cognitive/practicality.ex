@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Practicality do
   This trait reflects a tendency toward problem-solving, efficiency, and logical reasoning and influences decision-making processes, task execution, and response to complex challenges.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

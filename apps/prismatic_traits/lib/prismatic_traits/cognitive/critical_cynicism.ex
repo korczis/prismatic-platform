@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.CriticalCynicism do
   This trait reflects a tendency toward skepticism, scrutiny, and doubt, and influences decision-making, problem-solving, and interpersonal interactions by prompting individuals to question the motives and validity behind information and behaviors.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

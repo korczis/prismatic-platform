@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Indecision do
   This trait reflects a tendency toward prolonged decision-making processes and influences behaviors such as excessive caution, second-guessing, and difficulty in committing to choices.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

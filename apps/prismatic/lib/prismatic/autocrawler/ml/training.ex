@@ -453,7 +453,7 @@ defmodule Prismatic.AutoCrawler.ML.Training do
 
   @spec samples_to_tensors([sample()], model_id()) :: {Nx.t(), Nx.t()}
   defp samples_to_tensors(samples, model_id) do
-  _feature_dim = get_feature_dim(model_id)
+    _feature_dim = get_feature_dim(model_id)
 
     # Extract features
     features =

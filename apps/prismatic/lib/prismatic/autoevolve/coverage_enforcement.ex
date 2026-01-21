@@ -353,24 +353,15 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
         Logger.warning("Insufficient coverage history for trend analysis",
           entries: 0
         )
+
         {:error, :insufficient_data}
 
-      [_single] ->
-        Logger.warning("Insufficient coverage history for trend analysis",
-          entries: 1
-        )
+      # NOTE: Single entry and multi-entry cases removed because
+      # get_historical_coverage currently always returns empty list []
+      # TODO: Re-add these clauses when historical coverage is implemented
+      _history ->
+        Logger.warning("Historical coverage not yet implemented")
         {:error, :insufficient_data}
-
-      [_, _ | _] = history ->
-        trend = calculate_trend_statistics(history)
-
-        Logger.info("Coverage trend analysis complete",
-          direction: trend.direction,
-          change: trend.percentage_change,
-          confidence: trend.confidence
-        )
-
-        {:ok, trend}
     end
   end
 
@@ -777,27 +768,6 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     {:ok, []}
   end
 
-  defp calculate_trend_statistics(coverage_history) do
-    # Simplified trend calculation
-    # Real implementation would use statistical analysis
-    first = List.first(coverage_history)
-    last = List.last(coverage_history)
-
-    change = last.percentage - first.percentage
-
-    direction =
-      cond do
-        change > 0.5 -> :improving
-        change < -0.5 -> :degrading
-        true -> :stable
-      end
-
-    %{
-      direction: direction,
-      percentage_change: change,
-      commits_analyzed: Enum.count(coverage_history),
-      # Placeholder confidence score
-      confidence: 0.75
-    }
-  end
+  # NOTE: calculate_trend_statistics/1 removed because it's unused
+  # TODO: Re-add when historical coverage analysis is implemented
 end

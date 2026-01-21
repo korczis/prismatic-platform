@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   This trait reflects a tendency toward valuing historical continuity and influences behaviors such as resistance to change and preference for conventional methods.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

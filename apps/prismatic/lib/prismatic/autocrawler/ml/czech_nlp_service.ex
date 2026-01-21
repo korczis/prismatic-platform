@@ -529,7 +529,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
     Enum.reduce(@legal_forms, text, fn {abbrev, _full}, acc ->
       # Standardize variations - only match at word boundaries
       # Convert "s.r.o." to pattern that matches "s. r. o.", "s.r.o", etc.
-  _escaped = abbrev |> String.replace(".", "\\.")
+      _escaped = abbrev |> String.replace(".", "\\.")
       # Create pattern with optional spaces around dots
       spaced = abbrev |> String.replace(".", "\\.\\s?") |> String.trim_trailing("\\s?")
       pattern = Regex.compile!("\\b#{spaced}", "i")

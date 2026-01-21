@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.AnxietyProneness do
   This trait reflects a tendency toward overthinking, worry, and heightened alertness, influencing decision-making and social interactions.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

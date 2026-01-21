@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
   This trait reflects a tendency toward group-oriented problem solving, consensus-building, and influences collaborative decision-making and idea generation.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

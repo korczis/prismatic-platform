@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
   This trait reflects a tendency toward fragmented, unpredictable thinking and influences behaviors such as inconsistent communication, difficulty in following structured tasks, and unique problem-solving approaches.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

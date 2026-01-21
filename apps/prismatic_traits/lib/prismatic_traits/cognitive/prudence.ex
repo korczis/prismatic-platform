@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Prudence do
   This trait reflects a tendency toward caution, foresight, and judiciousness and influences methodical thinking and risk assessment.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

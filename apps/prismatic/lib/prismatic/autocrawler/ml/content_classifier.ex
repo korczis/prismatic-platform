@@ -348,6 +348,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       end_time = System.monotonic_time(:millisecond)
 
       content_count = Enum.count(contents)
+
       updated_stats = %{
         state.stats
         | classifications: state.stats.classifications + content_count

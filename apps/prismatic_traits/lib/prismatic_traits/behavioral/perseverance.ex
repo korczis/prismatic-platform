@@ -38,7 +38,6 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
   - Approach interactions with a solution-oriented mindset.
   """
 
-
   @impl true
   def handle_event(state, %{type: :goal_met}) do
     # Achieving a goal reinforces perseverance, boosting confidence and motivation for future tasks.

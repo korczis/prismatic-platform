@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.ReflectiveJudgment do
   This trait reflects a tendency toward deep analysis and critical evaluation and influences how individuals approach problem-solving, decision-making, and learning.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

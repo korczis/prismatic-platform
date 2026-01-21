@@ -2,9 +2,9 @@ defmodule PrismaticWeb.ApiSpecs.Schemas.Modality do
   @moduledoc """
   OpenAPI schema for Modality entity.
   """
-  alias OpenApiSpex.Schema
-
   @behaviour OpenApiSpex.Schema
+
+  alias OpenApiSpex.Schema
 
   @impl true
   def schema do

@@ -294,7 +294,7 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
       coherence_threshold = Keyword.get(opts, :coherence_threshold, @coherence_threshold)
 
       # Normalize amplitudes to sum to 1
-      total_weight = Enum.reduce(paths, 0.0, &((Map.get(&1, :weight, 1.0)) + &2))
+      total_weight = Enum.reduce(paths, 0.0, &(Map.get(&1, :weight, 1.0) + &2))
 
       learning_paths =
         Enum.map(paths, fn path ->

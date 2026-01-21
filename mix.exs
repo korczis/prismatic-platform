@@ -544,4 +544,3 @@ defmodule Prismatic.Umbrella.MixProject do
     ]
   end
 end
-

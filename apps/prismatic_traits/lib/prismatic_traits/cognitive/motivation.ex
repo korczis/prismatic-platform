@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Motivation do
   This trait reflects a tendency toward goal-oriented behavior and influences persistence, initiative, and resilience in the face of challenges.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

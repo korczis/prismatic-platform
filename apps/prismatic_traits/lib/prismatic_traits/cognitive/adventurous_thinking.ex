@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
   This trait reflects a tendency toward creativity, risk-taking, and curiosity, and influences behaviors such as seeking innovative solutions, adapting to change, and thriving in dynamic environments.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

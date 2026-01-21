@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
   This trait reflects a tendency toward perceiving subtle patterns and influences decision-making, often leading to innovative and unconventional solutions.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

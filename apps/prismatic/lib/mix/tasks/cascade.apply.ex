@@ -349,7 +349,7 @@ defmodule Mix.Tasks.Cascade.Apply do
       end
 
     files = get_target_files(opts)
-  _total_fixed = 0
+    _total_fixed = 0
 
     results =
       Enum.map(patterns, fn {pattern_id, config} ->
@@ -360,9 +360,7 @@ defmodule Mix.Tasks.Cascade.Apply do
         else
           if opts[:dry_run] do
             violation_count = Enum.count(violations)
-            Mix.shell().info(
-              "[DRY RUN] #{pattern_id}: Would fix #{violation_count} violations"
-            )
+            Mix.shell().info("[DRY RUN] #{pattern_id}: Would fix #{violation_count} violations")
 
             {pattern_id, violation_count}
           else

@@ -122,7 +122,9 @@ defmodule Mix.Tasks.Cascade.Scan do
     |> maybe_filter_fixable(opts[:fixable])
   end
 
-  defp maybe_filter_critical(results, true), do: Enum.filter(results, &(&1.pattern.severity == :critical))
+  defp maybe_filter_critical(results, true),
+    do: Enum.filter(results, &(&1.pattern.severity == :critical))
+
   defp maybe_filter_critical(results, _), do: results
 
   defp maybe_filter_fixable(results, true), do: Enum.filter(results, &(&1.suggested_fix != nil))
@@ -142,6 +144,7 @@ defmodule Mix.Tasks.Cascade.Scan do
 
     # Exit with error code if violations found
     summary = Scanner.summary(results)
+
     if summary.total_violations > 0 and summary.by_severity[:critical] do
       Mix.shell().error("\n⚠️  #{summary.by_severity[:critical] || 0} critical violations found!")
     end

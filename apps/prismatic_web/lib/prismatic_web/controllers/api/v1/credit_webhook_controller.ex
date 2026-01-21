@@ -1,7 +1,4 @@
 defmodule PrismaticWeb.Api.V1.CreditWebhookController do
-  # Note: credit_purchase!/5 call signature needs updating to match LedgerIntegration API
-  @compile {:no_warn_undefined, [{Sparkline.Billing.LedgerIntegration, :credit_purchase!, 5}]}
-
   @moduledoc """
   Webhook controller for credit purchase events from payment providers.
 
@@ -22,14 +19,13 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
   All webhook endpoints verify the signature of incoming requests to ensure they
   originate from the legitimate payment provider.
   """
-
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
-
   alias OpenApiSpex.Schema
   alias Sparkline.Billing.LedgerIntegration
-
   require Logger
+  # Note: credit_purchase!/5 call signature needs updating to match LedgerIntegration API
+  @compile {:no_warn_undefined, [{LedgerIntegration, :credit_purchase!, 5}]}
 
   action_fallback PrismaticWeb.FallbackController
 

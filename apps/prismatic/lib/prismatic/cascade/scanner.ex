@@ -113,7 +113,9 @@ defmodule Prismatic.CASCADE.Scanner do
         timeout: 30_000
       )
       |> Enum.flat_map(fn
-        {:ok, file_results} -> file_results
+        {:ok, file_results} ->
+          file_results
+
         {:exit, reason} ->
           Logger.warning("[CASCADE] Scan task failed: #{inspect(reason)}")
           []
@@ -167,7 +169,7 @@ defmodule Prismatic.CASCADE.Scanner do
         |> Enum.group_by(& &1.pattern.severity)
         |> Enum.map(fn {severity, items} -> {severity, length(items)} end)
         |> Map.new(),
-      fixable: Enum.count(results, & &1.suggested_fix != nil)
+      fixable: Enum.count(results, &(&1.suggested_fix != nil))
     }
   end
 

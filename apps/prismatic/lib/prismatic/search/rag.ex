@@ -289,6 +289,7 @@ defmodule Prismatic.Search.RAG do
       end
 
     indexes_count = Enum.count(indexes)
+
     search_opts = [
       indexes: indexes,
       limit_per_index: div(limit, indexes_count),

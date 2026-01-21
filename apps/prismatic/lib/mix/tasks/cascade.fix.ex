@@ -106,7 +106,7 @@ defmodule Mix.Tasks.Cascade.Fix do
       # Scanner.scan_all always returns {:ok, results} - no error handling needed
       {:ok, results} = Scanner.scan_all(scan_opts)
       filtered = filter_results(results, opts)
-      fixable = Enum.filter(filtered, & &1.suggested_fix != nil)
+      fixable = Enum.filter(filtered, &(&1.suggested_fix != nil))
 
       if length(fixable) == 0 do
         Mix.shell().info("""
@@ -146,6 +146,7 @@ defmodule Mix.Tasks.Cascade.Fix do
             Please review the violations manually or try fixing
             smaller batches with --domain or --critical flags.
             """)
+
             exit({:shutdown, 1})
 
           {:error, reason} ->

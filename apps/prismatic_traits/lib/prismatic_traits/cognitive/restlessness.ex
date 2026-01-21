@@ -5,7 +5,7 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   This trait reflects a tendency toward constant mental activity, exploration of new ideas, and a craving for change, influencing behaviors such as impulsive decision-making and difficulty with prolonged focus.
   """
 
-    use PrismaticTraits.TraitBehaviour
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

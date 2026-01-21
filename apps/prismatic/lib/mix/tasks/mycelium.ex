@@ -255,7 +255,10 @@ defmodule Mix.Tasks.Mycelium.Discover do
     end)
 
     root_scripts = Path.wildcard("scripts/*.sh")
-    Mix.shell().info("#{IO.ANSI.yellow()}Root:#{IO.ANSI.reset()} #{Enum.count(root_scripts)} scripts")
+
+    Mix.shell().info(
+      "#{IO.ANSI.yellow()}Root:#{IO.ANSI.reset()} #{Enum.count(root_scripts)} scripts"
+    )
 
     :ok
   end
@@ -390,9 +393,7 @@ defmodule Mix.Tasks.Mycelium.Tasks do
       if Enum.any?(matching) do
         matching_count = Enum.count(matching)
 
-        Mix.shell().info(
-          "#{IO.ANSI.yellow()}#{name}#{IO.ANSI.reset()} (#{matching_count} tasks)"
-        )
+        Mix.shell().info("#{IO.ANSI.yellow()}#{name}#{IO.ANSI.reset()} (#{matching_count} tasks)")
 
         unless count_only do
           sorted = Enum.sort(matching)

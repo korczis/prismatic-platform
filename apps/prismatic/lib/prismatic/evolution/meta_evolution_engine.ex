@@ -492,6 +492,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
       # Combine and trim to population size
       population_count = Enum.count(population)
+
       new_pop =
         Enum.take(
           Enum.uniq_by(elite_genomes ++ mutated, & &1.id),
@@ -1067,6 +1068,7 @@ defmodule Prismatic.Evolution.MetaEvolutionEngine do
 
   defp calculate_genome_diversity(population) do
     population_count = Enum.count(population)
+
     if population_count < 2 do
       0.0
     else
