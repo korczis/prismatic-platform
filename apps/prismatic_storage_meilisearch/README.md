@@ -1,6 +1,18 @@
 # PrismaticStorageMeilisearch
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 High-performance full-text search adapter using Meilisearch for instant search experiences.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -168,3 +180,34 @@ This adapter includes comprehensive integration tests using real Meilisearch ins
 cd apps/prismatic_storage_meilisearch
 mix test test/integration/
 ```
+
+## AIAD Integration
+
+This adapter provides **instant full-text search** for the AIAD ecosystem with typo tolerance.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **search-architect** | Search strategy design | Domain Expertise |
+| **indexing-specialist** | Index optimization | Tactical |
+| **relevance-tuner** | Search ranking | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/search` | Full-text search operations |
+| `/index` | Index management |
+| `/health` | Search engine health check |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- Sub-50ms search response times required
+- Typo tolerance must work accurately
+- Index updates must be atomic
+
+---
+
+_Prismatic Storage Meilisearch provides lightning-fast full-text search with intelligent typo handling._

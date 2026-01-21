@@ -1,6 +1,18 @@
-# Prismatic Crawler - Czech Business Intelligence System
+# Prismatic Crawler
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
 **Specialized web crawling and data acquisition for Czech business registries and intelligence gathering.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Crawler Core](../prismatic_crawler_core/README.md)** - Foundation components
+
+---
 
 ## Overview
 
@@ -501,18 +513,35 @@ See [AGENTS.md](./AGENTS.md) for agent-assisted development workflow.
 - **Test Coverage**: Minimum 80% coverage
 - **Documentation**: All modules need `@moduledoc`, all functions need `@doc`
 
+## AIAD Integration
+
+### Related Agents
+- **[crawler-development-specialist](.aiad/agents/)** - Crawler domain expertise
+- **[intel-osint-specialist](.aiad/agents/osint/)** - OSINT operations
+- **[backend-performance-engineer](.aiad/agents/)** - Performance optimization
+
+### Related Commands
+- **/investigate** - Entity investigation command
+- **/crawl** - Crawling operations command
+- **/osint** - OSINT operations
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Ethical Scraping** - Rate limiting, robots.txt compliance
+- **NABLA** - Epistemic uncertainty handling
+
 ## License
 
 Part of the Prismatic Platform - see root LICENSE file.
 
-## Contact & Support
+## Links
 
-- **Issues**: [GitHub Issues](https://github.com/korczis/prismatic-platform/issues)
-- **Documentation**: [Project Wiki](https://github.com/korczis/prismatic-platform/wiki)
-- **Discussions**: [GitHub Discussions](https://github.com/korczis/prismatic-platform/discussions)
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Crawler Core](../prismatic_crawler_core/CLAUDE.md)** - Foundation components
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
 
 ---
 
-**Built with**: Elixir, Finch, Floki, ExRated, Broadway, GenStage
-
-**Specialized for**: Czech business intelligence and OSINT operations
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade OSINT Infrastructure*
+*Built with Elixir, Finch, Floki, ExRated, Broadway, GenStage*

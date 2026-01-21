@@ -1,10 +1,16 @@
 # Prismatic Property Intelligence
-## 📑 Navigation
 
-- **[← Back to Apps](../README.md)** - All applications
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[OSINT Sources](../prismatic_osint_sources/README.md)** - Source adapters
+
+---
 
 
 
@@ -405,10 +411,32 @@ For issues, questions, or contributions:
 - [ ] Export to PDF/Excel reports
 - [ ] Multi-language support (EN/CS)
 
+## AIAD Integration
+
+### Related Agents
+- **[property-intelligence-specialist](.aiad/agents/)** - Property analysis expertise
+- **[osint-intelligence-operative](.aiad/agents/osint/)** - OSINT operations
+
+### Related Commands
+- **/investigate** - Property investigation command
+- **/property** - Property intelligence operations
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Czech Registry Compliance** - ČÚZK integration standards
+- **NABLA** - Epistemic uncertainty handling
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[OSINT Sources](../prismatic_osint_sources/CLAUDE.md)** - Source adapters
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
 ## Contributing
 
 Contributions welcome! Please read CONTRIBUTING.md for guidelines.
 
 ---
 
-**Built with ❤️ for the Prismatic Platform**
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade Property Intelligence*

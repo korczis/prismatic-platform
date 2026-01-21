@@ -1,6 +1,18 @@
-# PrismaticTraits
+# Prismatic Traits
 
-Comprehensive psychological traits and modalities library for LLM personality modeling.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Comprehensive psychological traits and modalities library for LLM personality modeling.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Modalities](../prismatic_modalities/README.md)** - Behavioral expression framework
+
+---
 
 ## Overview
 
@@ -151,6 +163,30 @@ msg = Manager.to_system_message(traits, %{}, name: "Bot", include_weights: true)
 ## Source
 
 Migrated from `garden/prismatic-legacy/lib/prismatic/traits/` - comprehensive psychological modeling library developed for AI personality simulation.
+
+## AIAD Integration
+
+### Related Agents
+- **[personality-modeling-specialist](.aiad/agents/)** - Trait modeling expertise
+- **[agent-behavior-coordinator](.aiad/agents/)** - Agent behavior management
+
+### Related Commands
+- **/agents** - Agent discovery and management
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Modalities](../prismatic_modalities/README.md)** - Behavioral expression
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

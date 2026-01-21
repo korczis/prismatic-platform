@@ -1,6 +1,18 @@
-# PrismaticTranscendence
+# Prismatic Transcendence
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
 **L4 Transcendence Engine for ARCHER SUPREME Double Extra Mile**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Safety](../prismatic_safety/README.md)** - Quality Floor Guardian
+
+---
 
 ## Authority: COSMIC CLEARANCE
 
@@ -303,6 +315,32 @@ This is a critical L4 Transcendence component. Changes require:
 3. **Performance benchmarks** for all analysis engines
 4. **Documentation updates** for new quality dimensions
 5. **Integration testing** with Quality DNA and Trinity Bridge
+
+## AIAD Integration
+
+### Related Agents
+- **[transcendence-architect](.aiad/agents/)** - L4 transcendence expertise
+- **[quality-paradigm-evolver](.aiad/agents/)** - Quality evolution
+
+### Related Commands
+- **/evolve** - Living AIAD ecosystem evolution
+- **/mega-evolve** - Combined heal + evolve cycle
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **ARCHER SUPREME** - COSMIC CLEARANCE authorization
+- **L4 Transcendence** - Beyond perfection maintenance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Safety](../prismatic_safety/README.md)** - Quality Floor Guardian
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

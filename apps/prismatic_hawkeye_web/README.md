@@ -1,6 +1,18 @@
-# PrismaticHawkeyeWeb
+# Prismatic Hawkeye Web
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
 **Hawkeye Visitor Intelligence Web Application**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[Hawkeye Domain](../prismatic_hawkeye/README.md)** - Domain logic
+- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
+
+---
 
 ## Overview
 
@@ -69,6 +81,32 @@ Tests verify:
 - `prismatic_hawkeye` - Domain logic (created previously)
 - `prismatic_web` - Main web application (currently serves Hawkeye routes)
 - `prismatic` - Main application (contains Hawkeye business logic)
+
+## AIAD Integration
+
+### Related Agents
+- **[visitor-intelligence-specialist](.aiad/agents/)** - Visitor analytics expertise
+- **[hawkeye-web-coordinator](.aiad/agents/)** - Web layer coordination
+
+### Related Commands
+- **/svihadlo** - Rapid UI feature implementation
+- **/ui-enhance** - UX improvements
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **GDPR Compliance** - Privacy-first visitor intelligence
+- **TailwindCSS-First** - Flowbite design system
+
+## Links
+
+- **[Hawkeye Domain](../prismatic_hawkeye/README.md)** - Domain logic
+- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade Visitor Intelligence*
 
 ## Labels
 

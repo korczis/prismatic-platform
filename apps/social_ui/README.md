@@ -1,21 +1,98 @@
-# SocialUi
+# Social UI
 
-**TODO: Add description**
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
-## Installation
+**UI components for social media dashboards, analytics displays, and monitoring interfaces.**
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `social_ui` to your list of dependencies in `mix.exs`:
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Web](../prismatic_web/README.md)** - Main web application
+
+---
+
+## Overview
+
+`social_ui` provides specialized LiveView components and UI elements for displaying social media data, analytics, and monitoring interfaces within the Prismatic Platform web interface.
+
+## Key Features
+
+- **Dashboard Components** - Social analytics widgets
+- **Feed Views** - Social feed displays
+- **Analytics Charts** - Engagement visualizations
+- **Profile Cards** - Social profile displays
+- **Timeline Views** - Activity timelines
+
+## Quick Start
+
+### Installation
 
 ```elixir
-def deps do
-  [
-    {:social_ui, "~> 0.1.0"}
-  ]
+# In mix.exs
+{:social_ui, in_umbrella: true}
+```
+
+### Basic Usage
+
+```elixir
+# In LiveView
+def render(assigns) do
+  ~H"""
+  <SocialUI.Dashboard>
+    <SocialUI.FeedComponent feed={@feed} />
+    <SocialUI.AnalyticsChart data={@analytics} />
+  </SocialUI.Dashboard>
+  """
 end
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/social_ui>.
+## Components
 
+- Feed viewer with infinite scroll
+- Engagement metrics display
+- Sentiment indicators
+- Platform icons and badges
+- Timeline visualization
+
+## Configuration
+
+```elixir
+config :social_ui,
+  theme: :light,
+  default_page_size: 25
+```
+
+## Testing
+
+```bash
+cd apps/social_ui
+mix test
+```
+
+## AIAD Integration
+
+### Related Agents
+- **[ui-specialist](.aiad/agents/)** - UI development expertise
+- **[social-dashboard-coordinator](.aiad/agents/)** - Social dashboard management
+
+### Related Commands
+- **/svihadlo** - Rapid UI feature implementation
+- **/ui-enhance** - UX improvement
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Web](../prismatic_web/README.md)** - Main web application
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*

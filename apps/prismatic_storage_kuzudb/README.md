@@ -1,8 +1,20 @@
 # PrismaticStorageKuzudb
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 **Status**: PRODUCTION-READY | **Driver**: kuzu_nif v0.10.1 | **Integration**: 2025-12-03
 
 Graph database storage adapter for Prismatic Storage system using KuzuDB via the kuzu_nif NIF driver. Ideal for social networks, fraud detection, knowledge graphs, and OSINT intelligence operations.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Quick Start
 
@@ -198,6 +210,35 @@ PrismaticStorageKuzudb (Elixir)
 - [ ] Machine learning integration - PLANNED
 - [ ] Query optimization and indexing strategies - PLANNED
 - [ ] Incremental computation support - PLANNED
+
+## AIAD Integration
+
+This adapter provides **graph database capabilities** for the AIAD ecosystem, essential for relationship analysis and OSINT operations.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **graph-architect** | Graph schema design | Domain Expertise |
+| **osint-intelligence-operative** | OSINT graph analysis | Strategic |
+| **relationship-analyst** | Entity relationship mapping | Tactical |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/investigate` | Entity investigation |
+| `/graph-query` | Cypher query execution |
+| `/health` | Graph database health check |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- Graph queries must complete within timeout
+- Relationship integrity must be maintained
+- OSINT pattern detection must be accurate
+
+---
 
 ## See Also
 

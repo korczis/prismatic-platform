@@ -1,6 +1,17 @@
 # Prismatic Monte Carlo
 
-High-performance probabilistic simulation engine providing the statistical foundation for uncertainty quantification, risk analysis, and stochastic optimization across the entire Prismatic Platform.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**High-performance probabilistic simulation engine providing the statistical foundation for uncertainty quantification, risk analysis, and stochastic optimization across the entire Prismatic Platform.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[NABLA](../prismatic_nabla/README.md)** - Epistemic reasoning
+- **[Bifurcation](../prismatic_bifurcation/README.md)** - Dynamic systems
 
 ---
 
@@ -2100,6 +2111,22 @@ reliability = 1 - result.statistics.std_dev / result.statistics.mean  # CV-based
 
 ---
 
+## AIAD Integration
+
+### Related Agents
+- **[monte-carlo-specialist](../../.aiad/agents/monte-carlo-specialist.agent.md)** - Probabilistic simulation expertise
+- **[risk-analysis-coordinator](.aiad/agents/)** - Risk analysis orchestration
+
+### Related Commands
+- **/simulate** - Run Monte Carlo simulations
+- **/risk** - Risk metrics calculation
+- **/analyze** - Statistical analysis
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **NABLA** - Epistemic uncertainty handling
+- **Mathematical Precision** - Statistical rigor and validation
+
 ## Links
 
 - **[CLAUDE.md](CLAUDE.md)** - Module documentation
@@ -2107,14 +2134,14 @@ reliability = 1 - result.statistics.std_dev / result.statistics.mean  # CV-based
 - **[AIAD Command](../../.aiad/commands/monte-carlo.cmd.md)** - Command reference
 - **[Platform Docs](../../CLAUDE.md)** - Overall platform architecture
 - **[NABLA Infinity](../prismatic_nabla/CLAUDE.md)** - Epistemic architecture
-- **[Bayesian Feedback](../prismatic_nabla/lib/prismatic_nabla/bayesian_feedback_loop.ex)** - Bayesian integration
+- **[Bifurcation](../prismatic_bifurcation/CLAUDE.md)** - Dynamic systems analysis
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
 
 ---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 
 Copyright (c) 2025 Prismatic Platform. All rights reserved.
-
----
-
-_Prismatic Monte Carlo: Statistical Foundation for Intelligent Decision-Making_

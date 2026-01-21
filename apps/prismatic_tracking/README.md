@@ -1,11 +1,20 @@
-# PrismaticTracking - Passive Tracking Detection System
+# Prismatic Tracking
 
-**Version**: 1.0.0
-**Authority**: ARCHER SUPREME
-**Classification**: Strategic Intelligence Platform Enhancement
-**Inspired by**: EFF Panopticlick/Cover Your Tracks
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Passive Tracking Detection System - Intelligence-grade analysis of browser fingerprinting exposure**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Telemetry](../prismatic_telemetry/README.md)** - Metrics system
 
 ---
+
+**Version**: 1.0.0 | **Authority**: ARCHER SUPREME | **Inspired by**: EFF Panopticlick
 
 ## 🎯 Overview
 

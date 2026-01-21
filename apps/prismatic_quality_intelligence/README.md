@@ -1,6 +1,18 @@
 # Prismatic Quality Intelligence
 
-Self-Evolving Quality Intelligence System with 3NL Integration.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Self-Evolving Quality Intelligence System with 3NL Integration.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Safety](../prismatic_safety/README.md)** - Safety guardrails
+
+---
 
 ## Overview
 
@@ -174,6 +186,33 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 cd apps/prismatic_quality_intelligence
 mix test
 ```
+
+## AIAD Integration
+
+### Related Agents
+- **[quality-intelligence-specialist](.aiad/agents/)** - Quality domain expertise
+- **[evolution-coordinator](.aiad/agents/)** - Genetic evolution orchestration
+
+### Related Commands
+- **/evolve** - Trigger quality rule evolution
+- **/heal** - Auto-heal quality violations
+- **/quality** - Quality analysis operations
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **3NL Architecture** - Three-layer neural learning
+- **Self-Evolution** - Genetic algorithm optimization
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Safety](../prismatic_safety/CLAUDE.md)** - Safety guardrails
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

@@ -1,6 +1,18 @@
-# PrismaticModalities
+# Prismatic Modalities
 
-Behavioral expression modality framework translating psychological trait scores into observable agent behaviors across 150+ behavioral dimensions.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Behavioral expression modality framework translating psychological trait scores into observable agent behaviors across 150+ behavioral dimensions.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Traits](../prismatic_traits/README.md)** - Psychological traits library
+
+---
 
 ## Overview
 
@@ -183,6 +195,30 @@ PrismaticModalities
 ## Source
 
 Based on IDEA-0013: Modalities System Architecture specification from Sig project.
+
+## AIAD Integration
+
+### Related Agents
+- **[behavior-modeling-specialist](.aiad/agents/)** - Behavioral modeling expertise
+- **[agent-expression-coordinator](.aiad/agents/)** - Agent expression management
+
+### Related Commands
+- **/agents** - Agent discovery and management
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Traits](../prismatic_traits/README.md)** - Psychological traits
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

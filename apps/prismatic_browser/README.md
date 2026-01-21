@@ -1,6 +1,18 @@
-# PrismaticBrowser
+# Prismatic Browser
 
-Browser automation for Czech OSINT sources using Playwright.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Browser automation for Czech OSINT sources using Playwright.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Crawler](../prismatic_crawler/README.md)** - Web crawler
+
+---
 
 ## Features
 
@@ -223,10 +235,34 @@ mix test
 4. Add comprehensive tests
 5. Performance optimization
 
+## AIAD Integration
+
+### Related Agents
+- **[browser-automation-specialist](.aiad/agents/)** - Browser automation expertise
+- **[osint-intelligence-operative](.aiad/agents/osint/)** - OSINT operations
+
+### Related Commands
+- **/investigate** - Entity investigation command
+- **/osint** - OSINT operations
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Evidence Capture** - Chain of custody documentation
+- **NABLA** - Epistemic uncertainty handling
+
 ## License
 
 MIT
 
-## Contributing
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Crawler](../prismatic_crawler/CLAUDE.md)** - Web crawler
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade OSINT Infrastructure*
 
 See [SPECIFICATION.md](SPECIFICATION.md) for complete implementation details.

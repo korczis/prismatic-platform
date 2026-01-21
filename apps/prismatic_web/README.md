@@ -1,9 +1,20 @@
 # Prismatic Web - Management & Monitoring Interface
 
-A Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. Provides real-time dashboards, administrative tools, and interactive data exploration capabilities.
-
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Phoenix Version](https://img.shields.io/badge/phoenix-1.7+-blue.svg)](https://phoenixframework.org/)
 [![LiveView](https://img.shields.io/badge/liveview-enabled-green.svg)](https://hexdocs.pm/phoenix_live_view/)
+
+A Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. Provides real-time dashboards, administrative tools, and interactive data exploration capabilities.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -702,6 +713,35 @@ config :prismatic_web, PrismaticWeb.Repo, log: :debug
 - **[Core Foundation Documentation](../prismatic_storage_core/CLAUDE.md)** - Trait system
 - **[Phoenix Documentation](https://hexdocs.pm/phoenix/)** - Phoenix framework docs
 - **[LiveView Documentation](https://hexdocs.pm/phoenix_live_view/)** - Phoenix LiveView docs
+
+## AIAD Integration
+
+This application provides the **web interface layer** for the AIAD (AI-Assisted Development) ecosystem, enabling visual monitoring and management of platform operations.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **ui-enhance-specialist** | UX improvement with Flowbite design | Tactical |
+| **dashboard-architect** | Dashboard design and implementation | Specialized |
+| **analytics-visualizer** | Chart.js and data visualization | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/ui-enhance` | UX improvement with Flowbite compliance |
+| `/svihadlo` | Rapid UI feature implementation |
+| `/dashboard` | Dashboard management operations |
+
+### Doctrine Compliance
+
+This application enforces **NO MERCY, NO DOUBTS** doctrine:
+- All UI components must follow Flowbite design system
+- Real-time updates must be accurate and performant
+- Zero tolerance for broken navigation or user experience issues
+
+---
 
 ## License
 

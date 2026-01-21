@@ -1,6 +1,18 @@
 # PrismaticStorageRedis
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 High-performance in-memory cache and pub/sub storage adapter for Prismatic Storage system using Redis. For example, it's perfect for session caching, real-time messaging, and distributed locks.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Quick Start
 
@@ -261,6 +273,34 @@ end)
 - Bloom filter support
 - Advanced monitoring/metrics
 - Connection pool auto-scaling
+
+## AIAD Integration
+
+This adapter provides **distributed caching and pub/sub messaging** for the AIAD ecosystem.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **cache-coordinator** | Distributed cache strategy | Domain Expertise |
+| **pubsub-architect** | Event architecture | Tactical |
+| **session-manager** | Session storage | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/health` | Redis health check |
+| `/optimize` | Cache optimization |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- Connection pool must maintain availability
+- Pub/sub delivery must be reliable
+- Cache invalidation must be immediate
+
+---
 
 ## See Also
 

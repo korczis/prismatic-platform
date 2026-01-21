@@ -1,6 +1,18 @@
 # PrismaticStorageEcto
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 Production-grade PostgreSQL storage adapter using Ecto for ACID transactions and relational data management.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -139,3 +151,34 @@ This adapter includes comprehensive integration tests using real PostgreSQL inst
 cd apps/prismatic_storage_ecto
 mix test test/integration/
 ```
+
+## AIAD Integration
+
+This adapter provides **ACID-compliant persistent storage** for the AIAD ecosystem.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **database-architect** | Schema design | Domain Expertise |
+| **migration-specialist** | Data migrations | Tactical |
+| **query-optimizer** | Query performance | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/migrate` | Database migrations |
+| `/analyze` | Query analysis |
+| `/health` | Connection health check |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- All transactions must complete or fully rollback
+- Schema migrations must be reversible
+- Connection pool health strictly monitored
+
+---
+
+_Prismatic Storage Ecto provides enterprise-grade PostgreSQL persistence with full ACID compliance._

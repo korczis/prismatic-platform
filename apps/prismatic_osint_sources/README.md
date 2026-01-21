@@ -1,12 +1,21 @@
-# PrismaticOsintSources
+# Prismatic OSINT Sources
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![Quality](https://img.shields.io/badge/quality-100%2F100-brightgreen.svg)]()
+[![Adapters](https://img.shields.io/badge/adapters-120-blue.svg)]()
+[![Categories](https://img.shields.io/badge/categories-7-orange.svg)]()
 
 **Production-Ready OSINT Intelligence Adapters for Prismatic Platform**
 
-[![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
-[![License](https://img.shields.io/badge/license-proprietary-blue.svg)]()
-[![Quality](https://img.shields.io/badge/quality-98%2F100-brightgreen.svg)]()
-[![Adapters](https://img.shields.io/badge/adapters-120-blue.svg)]()
-[![Categories](https://img.shields.io/badge/categories-7-orange.svg)]()
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -390,8 +399,49 @@ Proprietary - Prismatic Platform
 
 ---
 
+## AIAD Integration
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **osint-intelligence-operative** | OSINT investigation coordination | Domain Expertise |
+| **asset-intelligence-commander** | Asset intelligence operations | Domain Expertise |
+| **network-intelligence-commander** | Network intelligence analysis | Domain Expertise |
+| **fofr-commando** | Czech registry operations | Domain Expertise |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/investigate` | Comprehensive investigation |
+| `/email-osint` | Email intelligence operations |
+| `/google-hacking` | Google dorking searches |
+| `/ghost-recon` | Stealth OSINT reconnaissance |
+| `/delta-force` | Precision OSINT operations |
+
+### Doctrine Compliance
+
+This module operates under **NO MERCY, NO DOUBTS** doctrine:
+- All adapters implement complete Provider behaviour
+- Zero stubs or mocks - production code only
+- Comprehensive telemetry and rate limiting
+
+---
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[OSINT Core](../prismatic_osint_core/README.md)** - Core behaviours and schemas
+- **[Czech Legal Domain](../prismatic_osint_czech_legal/README.md)** - Czech legal sources
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
+
 **Built for intelligence at scale. 120 adapters. 7 categories. Zero compromises.**
 
-*Last Updated: 2025-12-26*
-*Quality Score: 98/100*
+*Part of [Prismatic Platform](../../README.md) - OSINT Sources Layer*
+*Last Updated: 2026-01-21*
+*Quality Score: 100/100*
 *Total Adapters: 120*

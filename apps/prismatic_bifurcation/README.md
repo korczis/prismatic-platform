@@ -1,12 +1,22 @@
 # Prismatic Bifurcation Engine
 
-**Production-grade bifurcation detection system for dynamic systems analysis.**
-
-A sophisticated three-layer architecture for detecting and analyzing bifurcation points in complex systems, designed for integration with the Prismatic Platform ecosystem.
-
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](#)
 [![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen.svg)](#)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](#)
+
+**Production-grade bifurcation detection system for dynamic systems analysis.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[Monte Carlo](../prismatic_monte_carlo/README.md)** - Probabilistic simulation
+- **[NABLA](../prismatic_nabla/README.md)** - Epistemic reasoning
+
+---
+
+A sophisticated three-layer architecture for detecting and analyzing bifurcation points in complex systems, designed for integration with the Prismatic Platform ecosystem.
 
 ## Philosophy
 
@@ -391,8 +401,29 @@ This software is licensed under the terms specified in the main Prismatic Platfo
 - **Issues**: Report via Prismatic Platform issue tracker
 - **Discussion**: Internal development channels
 
+## AIAD Integration
+
+### Related Agents
+- **[mathematical-analysis-specialist](.aiad/agents/)** - Mathematical analysis expertise
+- **[dynamic-systems-coordinator](.aiad/agents/)** - Systems analysis
+
+### Related Commands
+- **/analyze** - Deep analysis operations
+- **/detect** - Detection operations
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **NABLA** - Epistemic uncertainty handling
+- **Mathematical Precision** - Formal mathematical foundations
+
+## Links
+
+- **[Monte Carlo](../prismatic_monte_carlo/CLAUDE.md)** - Probabilistic simulation
+- **[NABLA](../prismatic_nabla/CLAUDE.md)** - Epistemic reasoning
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
 ---
 
-**Built for precision. Designed for production. Ready for the impossible.**
-
-*Prismatic Bifurcation Engine - Where mathematics meets reality.*
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
+*Prismatic Bifurcation Engine - Where mathematics meets reality*

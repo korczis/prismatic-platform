@@ -1,6 +1,19 @@
-# PrismaticLogicProlog
+# Prismatic Logic Prolog
 
-A pure Elixir implementation of a Prolog inference engine providing logical reasoning capabilities for the Prismatic Platform.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**A pure Elixir implementation of a Prolog inference engine providing logical reasoning capabilities for the Prismatic Platform.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[IR/PVM](../prismatic_ir_pvm/README.md)** - Workflow compilation
+- **[Lean4](../prismatic_lean4/README.md)** - Formal verification
+
+---
 
 ## Quick Start
 
@@ -131,6 +144,32 @@ mix test --cover
 | Complex Query | <50ms p50 |
 | Fact Assertion | <5ms p50 |
 | Unification | <1ms p50 |
+
+## AIAD Integration
+
+### Related Agents
+- **[prolog-reasoning-specialist](.aiad/agents/)** - Logical inference expertise
+- **[trinity-bridge-coordinator](.aiad/agents/)** - Cross-system verification
+
+### Related Commands
+- **/prolog** - Execute Prolog queries
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Trinity Bridge** - Part of formal verification framework
+- **NABLA Integration** - Epistemic reasoning support
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[IR/PVM](../prismatic_ir_pvm/README.md)** - Workflow engine
+- **[Lean4](../prismatic_lean4/README.md)** - Theorem proving
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

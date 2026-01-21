@@ -1,8 +1,24 @@
-# PrismaticNabla
+# Prismatic NABLA
 
-NABLA-Infinity cognitive architecture - a 14-level hierarchical belief processing system for advanced epistemic reasoning, paradox handling, and cognitive state management.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
-## Features
+**NABLA-Infinity cognitive architecture - a 14-level hierarchical belief processing system for advanced epistemic reasoning, paradox handling, and cognitive state management.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Monte Carlo](../prismatic_monte_carlo/README.md)** - Probabilistic simulation
+
+---
+
+## Overview
+
+Prismatic NABLA implements the **NABLA-Infinity (∇∞)** cognitive architecture - a gradient-based epistemic framework for principled uncertainty handling. The system processes beliefs through 14 hierarchical levels from raw perception to infinite recursive convergence.
+
+### Key Features
 
 - **Multi-Level Cognitive Processing** - 14 levels from raw perception to infinite recursion
 - **Belief Management** - Formation, contradiction detection, paradox mapping
@@ -27,9 +43,19 @@ NABLA-Infinity cognitive architecture - a 14-level hierarchical belief processin
 | 10 | Belief Decomposition | Crisis handling and reconstruction |
 | 11 | Pattern Recognition | Cross-level pattern detection |
 | 12 | Philosophical Override | Deep reasoning synthesis |
-| Infinity | Recursive Convergence | Infinite self-reference handling |
+| 13 | Formal Validation | Lean4 proof integration |
+| ∞ | Recursive Convergence | Infinite self-reference handling |
 
-## Usage
+## Quick Start
+
+### Installation
+
+```elixir
+# In mix.exs
+{:prismatic_nabla, in_umbrella: true}
+```
+
+### Basic Usage
 
 ```elixir
 # Process input through all levels
@@ -47,19 +73,84 @@ beliefs = result.beliefs
 contradictions = result.contradictions
 ```
 
-## Installation
+## Architecture
 
-Add `prismatic_nabla` to your list of dependencies in `mix.exs`:
-
-```elixir
-def deps do
-  [
-    {:prismatic_nabla, "~> 0.1.0"}
-  ]
-end
+```
+Input → Level 0 (Perception) → Level 1 (Belief Formation) → ... → Level ∞ (Convergence)
+            ↓                         ↓                              ↓
+        Blackboard ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←
 ```
 
-## Documentation
+## Key Modules
 
-See [CLAUDE.md](CLAUDE.md) for detailed architecture documentation.
+| Module | Purpose |
+|--------|---------|
+| `PrismaticNabla` | Main API |
+| `PrismaticNabla.LevelCoordinator` | Orchestrates level execution |
+| `PrismaticNabla.Blackboard` | Shared state between levels |
+| `PrismaticNabla.SafetyGuards` | Prevents runaway processing |
+| `PrismaticNabla.Types.Belief` | Belief data structure |
+| `PrismaticNabla.Levels.*` | Individual level implementations |
 
+## 7 Non-Negotiable Axioms
+
+| Axiom | Enforcement | Description |
+|-------|-------------|-------------|
+| Signal Plurality | HARD | Minimum 2 signals for belief |
+| Contradiction Evidence | HARD | Preserve both sides, never discard |
+| Absence Informative | SOFT | Missing signals tracked |
+| Time Decay | HARD | Mandatory timestamps |
+| Unknown Valid | HARD | "I don't know" is valid |
+| Source Independence | SOFT | Independent sources weighted |
+| Provenance Mandatory | HARD | All beliefs traceable |
+
+## Configuration
+
+```elixir
+config :prismatic_nabla,
+  max_levels: 14,
+  default_timeout: 30_000,
+  safety_guards: true,
+  max_beliefs_per_level: 1000
+```
+
+## Testing
+
+```bash
+cd apps/prismatic_nabla
+mix test
+```
+
+## Dependencies
+
+- `prismatic_core` - Core types and utilities
+- `prismatic_agents` - Agent integration
+- `jason` - JSON encoding
+
+## AIAD Integration
+
+### Related Agents
+- **[epistemic-intelligence-specialist](.aiad/agents/)** - Epistemic reasoning expertise
+- **[nabla-coordinator](.aiad/agents/)** - NABLA orchestration
+
+### Related Commands
+- **/analyze** - Deep analysis operations
+- **/investigate** - Investigation with epistemic reasoning
+
+### Doctrine Compliance
+- **NABLA (∇∞)** - Core epistemic framework
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Trinity Gate** - 4-layer validation integration
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Monte Carlo](../prismatic_monte_carlo/CLAUDE.md)** - Probabilistic simulation
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+- **[NABLA Doctrine](../../.aiad/doctrine/nabla-infinity.doctrine.md)** - Epistemic framework
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
+*NABLA-Infinity: Where uncertainty meets precision*

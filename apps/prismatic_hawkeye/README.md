@@ -1,6 +1,16 @@
-# PrismaticHawkeye
+# Prismatic Hawkeye
 
-**Hawkeye Visitor Intelligence Domain Application**
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Hawkeye Visitor Intelligence Domain Application - Probabilistic Decision-Maker Inference**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[Hawkeye Web](../prismatic_hawkeye_web/README.md)** - Web interface
+- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
 
 ---
 
@@ -58,3 +68,29 @@ This app starts automatically as part of the umbrella application. No manual int
 - `prismatic_hawkeye_web` - Web layer
 - `prismatic` - Main application (currently contains Hawkeye logic)
 - `prismatic_web` - Main web application (currently serves Hawkeye routes)
+
+## AIAD Integration
+
+### Related Agents
+- **[visitor-intelligence-specialist](.aiad/agents/)** - Visitor analytics expertise
+- **[hawkeye-coordinator](.aiad/agents/)** - Hawkeye domain coordination
+
+### Related Commands
+- **/analyze** - Visitor analytics operations
+- **/investigate** - Decision-maker investigation
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **GDPR Compliance** - Privacy-first visitor intelligence
+- **Epistemic Honesty** - Probabilistic decision-maker inference
+
+## Links
+
+- **[Hawkeye Web](../prismatic_hawkeye_web/README.md)** - Web interface
+- **[HAWKEYE Scope](/HAWKEYE_SCOPE.md)** - Governance rules
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade Visitor Intelligence*

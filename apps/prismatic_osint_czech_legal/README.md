@@ -1,21 +1,146 @@
-# PrismaticOsintCzechLegal
+# Prismatic OSINT Czech Legal
 
-**TODO: Add description**
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)](https://elixir-lang.org/)
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
+[![OSINT](https://img.shields.io/badge/OSINT-Czech%20Legal-green.svg)]()
+[![Sources](https://img.shields.io/badge/sources-4-blue.svg)]()
 
-## Installation
+**High-level domain aggregation layer for Czech legal intelligence.**
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `prismatic_osint_czech_legal` to your list of dependencies in `mix.exs`:
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
+
+## Overview
+
+`prismatic_osint_czech_legal` unifies and correlates data from 4 production Czech legal OSINT sources into comprehensive company and person profiles with risk assessment.
+
+**Status**: Production-Ready (Phase 2B complete)
+
+## Key Features
+
+- **Unified Search** - Query all Czech legal sources simultaneously
+- **Cross-Source Correlation** - Link entities across ISIR, OR, Court Cases, Executors
+- **Entity Resolution** - Deduplicate and merge related records
+- **Risk Assessment** - Calculate legal risk scores (0.0-1.0)
+- **Timeline Construction** - Chronological event tracking
+
+## Data Sources
+
+| Source | Description | Coverage |
+|--------|-------------|----------|
+| **ISIR** | Insolvency Register | Bankruptcy, restructuring, debt relief |
+| **Commercial Register (OR)** | Business Registry | Company registration, representatives |
+| **Court Cases (InfoSoud)** | Court System | Civil, criminal, administrative cases |
+| **Executors (Exekuce.cz)** | Enforcement Proceedings | Active executions, debtors |
+
+## Quick Start
+
+### Installation
 
 ```elixir
-def deps do
-  [
-    {:prismatic_osint_czech_legal, "~> 0.1.0"}
-  ]
-end
+# In mix.exs
+{:prismatic_osint_czech_legal, in_umbrella: true}
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/prismatic_osint_czech_legal>.
+### Basic Usage
 
+```elixir
+alias PrismaticOsintCzechLegal.Domain
+
+# Get comprehensive company profile
+{:ok, profile} = Domain.get_company_profile("12345678")
+
+# Check risk level
+case profile.risk_assessment.level do
+  :minimal -> "Company is low risk"
+  :low -> "Minor concerns"
+  :medium -> "Moderate risk - review required"
+  :high -> "High risk - detailed investigation needed"
+  :critical -> "Critical risk - avoid business"
+end
+
+# Search person across all sources
+{:ok, results} = Domain.search_person("Jan Novák")
+```
+
+## Architecture
+
+```
+prismatic_osint_czech_legal/
+├── domain.ex           # Main API - unified access
+├── correlation.ex      # Cross-source correlation
+├── entity_resolver.ex  # Entity deduplication
+├── risk_assessment.ex  # Legal risk scoring
+└── profile_builder.ex  # Profile construction
+```
+
+## Risk Assessment
+
+| Risk Level | Score | Factors |
+|------------|-------|---------|
+| **Minimal** | 0.0-0.1 | No issues found |
+| **Low** | 0.1-0.3 | Minor concerns |
+| **Medium** | 0.3-0.5 | Active legal proceedings |
+| **High** | 0.5-0.7 | Insolvency/executions |
+| **Critical** | 0.7-1.0 | Multiple critical issues |
+
+## Configuration
+
+```elixir
+config :prismatic_osint_czech_legal,
+  cache_ttl: :timer.hours(6),
+  circuit_breaker_threshold: 5,
+  circuit_breaker_timeout: 60_000
+```
+
+## Testing
+
+```bash
+cd apps/prismatic_osint_czech_legal
+mix test
+mix test --cover
+```
+
+## AIAD Integration
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **osint-intelligence-operative** | OSINT investigation | Domain Expertise |
+| **due-diligence-intelligence-commander** | Due diligence | Domain Expertise |
+| **fofr-commando** | Czech registry operations | Domain Expertise |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/investigate` | Comprehensive investigation |
+| `/cer-screen` | CER employee screening |
+| `/cer-vet` | CER supplier vetting |
+
+### Doctrine Compliance
+
+This module operates under **NO MERCY, NO DOUBTS** doctrine:
+- Complete source verification before reporting
+- Zero tolerance for incomplete profiles
+- Evidence-based risk scoring only
+
+---
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture & patterns
+- **[OSINT Sources](../prismatic_osint_sources/README.md)** - 120 production adapters
+- **[Business Financial](../prismatic_osint_business_financial/README.md)** - Global business data
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Czech Legal Intelligence Domain*

@@ -1,21 +1,96 @@
-# PrismaticTidewave
+# Prismatic Tidewave
 
-**TODO: Add description**
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
-## Installation
+**Tidewave debugging and development framework integration for enhanced Phoenix application development.**
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `prismatic_tidewave` to your list of dependencies in `mix.exs`:
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Web](../prismatic_web/README.md)** - Phoenix web application
+
+---
+
+## Overview
+
+`prismatic_tidewave` integrates with the Tidewave debugging framework to provide enhanced development and debugging capabilities for Phoenix applications within the Prismatic Platform.
+
+## Key Features
+
+- **Debug Integration** - Enhanced Phoenix debugging
+- **Hot Reload** - Code hot reloading support
+- **State Inspection** - Runtime state debugging
+- **Request Tracing** - HTTP request tracking
+- **Development Tools** - Development utilities
+
+## Quick Start
+
+### Installation
 
 ```elixir
-def deps do
-  [
-    {:prismatic_tidewave, "~> 0.1.0"}
-  ]
-end
+# In mix.exs
+{:prismatic_tidewave, in_umbrella: true}
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/prismatic_tidewave>.
+### Basic Usage
 
+```elixir
+# Enable debug mode
+PrismaticTidewave.enable_debug()
+
+# Trace a request
+PrismaticTidewave.trace_request(conn)
+
+# Inspect state
+PrismaticTidewave.inspect_state(pid)
+```
+
+## Features
+
+- LiveView debugging
+- Phoenix channel inspection
+- Ecto query analysis
+- Memory profiling
+
+## Configuration
+
+```elixir
+config :prismatic_tidewave,
+  enabled: Mix.env() == :dev,
+  port: 4001
+```
+
+## Testing
+
+```bash
+cd apps/prismatic_tidewave
+mix test
+```
+
+## AIAD Integration
+
+### Related Agents
+- **[debug-specialist](.aiad/agents/)** - Debugging expertise
+- **[phoenix-coordinator](.aiad/agents/)** - Phoenix development
+
+### Related Commands
+- **/fix** - Bug fixing command
+- **/debug-investigation** - Debug investigation
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Web](../prismatic_web/README.md)** - Phoenix application
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*

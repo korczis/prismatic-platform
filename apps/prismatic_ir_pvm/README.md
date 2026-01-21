@@ -1,6 +1,19 @@
 # Prismatic IR/PVM
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 **Intermediate Representation & Process Virtual Machine** - A revolutionary workflow engine that converts natural language into executable bytecode.
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Prolog inference engine
+- **[Lean4](../prismatic_lean4/README.md)** - Formal verification
+
+---
 
 ## Overview
 
@@ -420,9 +433,34 @@ See [LICENSE](../../LICENSE) for details.
 - Email: support@prismatic-platform.com
 - Docs: [Documentation](https://docs.prismatic-platform.com)
 
+## AIAD Integration
+
+### Related Agents
+- **[ir-compiler-specialist](.aiad/agents/)** - IR compilation expertise
+- **[pvm-executor-agent](.aiad/agents/)** - PVM execution coordination
+- **[workflow-orchestrator](.aiad/agents/)** - Workflow management
+
+### Related Commands
+- **/ir-generate** - Generate IR from natural language
+- **/ir-validate** - Validate IR programs
+- **/pvm-compile** - Compile IR to PVM bytecode
+- **/pvm-execute** - Execute PVM programs
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **NABLA Integration** - Epistemic uncertainty handling
+- **Darwinization** - Evolutionary workflow optimization
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Inference engine
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
 ---
 
-**Built with Elixir. Powered by AI. Designed for the future.**
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 **Version**: 0.1.0
 **Last Updated**: 2024-11-14

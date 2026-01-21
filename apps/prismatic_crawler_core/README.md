@@ -1,6 +1,18 @@
 # Prismatic Crawler Core
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 **Foundation for distributed web crawling ecosystem with revolutionary nano-latency patterns**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Crawler](../prismatic_crawler/README.md)** - Czech business crawler
+
+---
 
 ## Overview
 
@@ -219,13 +231,34 @@ Test coverage:
 - [Step 2 Orchestrator Integration](../../.claude/reports/2025-11-16-step-2-orchestrator-architecture-specification.md)
 - [Main Project Documentation](../../CLAUDE.md)
 
+## AIAD Integration
+
+### Related Agents
+- **[crawler-development-specialist](.aiad/agents/)** - Crawler domain expertise
+- **[backend-performance-engineer](.aiad/agents/)** - Performance optimization
+
+### Related Commands
+- **/crawl** - Crawling operations command
+- **/optimize** - Performance optimization
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Revolutionary Patterns** - Nano-latency coordination, AI prediction
+- **NABLA** - Epistemic uncertainty handling
+
 ## License
 
 Apache-2.0
 
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Crawler](../prismatic_crawler/CLAUDE.md)** - Czech business crawler
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
 ---
 
-**Built with supreme tactical brilliance. Ready for impossible missions.**
-
-*Delivered by ARCHER SUPREME - 2 hours from specification to complete implementation*
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade OSINT Infrastructure*
+*Delivered by ARCHER SUPREME - Revolutionary performance patterns*
 

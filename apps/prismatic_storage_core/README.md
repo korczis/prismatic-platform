@@ -1,10 +1,14 @@
 # Prismatic Storage Core - Foundation Layer
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 ## 📑 Navigation
 
-- **[← Back to Apps](../README.md)** - All applications
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
 
 
@@ -479,6 +483,35 @@ mix docs
 - **[Storage API Documentation](../prismatic_storage/CLAUDE.md)** - High-level API usage
 - **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - Reference implementation
 - **[Ecto Adapter Documentation](../prismatic_storage_ecto/CLAUDE.md)** - Database adapter
+
+## AIAD Integration
+
+This application provides the **foundational trait system** for the AIAD ecosystem's storage layer, enabling consistent adapter implementations.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **traits-architect** | Trait system design | Domain Expertise |
+| **adapter-validator** | Contract testing and validation | Tactical |
+| **type-safety-guardian** | Type system enforcement | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/test` | Run contract and property tests |
+| `/analyze` | Deep code analysis |
+| `/refactor` | Safe code refactoring |
+
+### Doctrine Compliance
+
+This application enforces **NO MERCY, NO DOUBTS** doctrine:
+- All trait implementations must pass compile-time verification
+- Contract tests must achieve 100% coverage
+- No trait violations allowed in production adapters
+
+---
 
 ## License
 

@@ -1,6 +1,18 @@
-# PrismaticAudio
+# Prismatic Audio
 
-Real-time Speech-to-Text processing system with hybrid multi-provider routing.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Real-time Speech-to-Text processing system with hybrid multi-provider routing.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Web UI](../prismatic_web/README.md)** - Voice test interface
+
+---
 
 ## Architecture
 
@@ -194,6 +206,30 @@ cargo test
 - `telemetry` - Metrics and instrumentation
 - `telemetry_poller` - Periodic metrics collection
 - `rustler` - Rust NIF integration
+
+## AIAD Integration
+
+### Related Agents
+- **[audio-processing-specialist](.aiad/agents/)** - Audio processing expertise
+- **[transcription-coordinator](.aiad/agents/)** - Transcription coordination
+
+### Related Commands
+- **/svihadlo** - Rapid UI feature implementation
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Architecture Design](../../docs/architecture/real-time-stt-architecture.md)** - STT design
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

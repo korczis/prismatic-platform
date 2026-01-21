@@ -1,6 +1,18 @@
-# PrismaticCompression
+# Prismatic Compression
 
-Context compression system for Prismatic Platform with 4-level compression and guaranteed ≥80% information retention.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Context compression system for Prismatic Platform with 4-level compression and guaranteed ≥80% information retention.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Claude Integration](../prismatic_claude/README.md)** - Session context compression
+
+---
 
 ## Features
 
@@ -257,11 +269,30 @@ PrismaticCompression (API Layer)
 
 This module is part of the Prismatic Platform. See the main platform documentation for contribution guidelines.
 
-## License
+## AIAD Integration
 
-See main platform LICENSE file.
+### Related Agents
+- **[compression-specialist](.aiad/agents/)** - Document compression expertise
+- **[context-coordinator](.aiad/agents/)** - Session context management
+
+### Related Commands
+- **/compress** - Document compression command
+- **/session-compress** - Session context compression
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **AIAD Standard** - Full compliance
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Claude Integration](../prismatic_claude/README.md)** - Session context
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
 
 ---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 **Status**: Production Ready ✅
 **Version**: 1.0.0

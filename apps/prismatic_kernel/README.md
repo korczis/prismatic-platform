@@ -1,6 +1,18 @@
 # Prismatic Self-Healing Kernel
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 The Prismatic Self-Healing Kernel is an autonomous system health monitoring and maintenance component for the Prismatic Platform. It continuously monitors system health, detects issues, and can automatically apply fixes based on configured operational modes.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -402,6 +414,37 @@ export LOG_LEVEL=debug
 3. Update documentation for any API changes
 4. Ensure all diagnostics have proper error handling
 5. Add telemetry events for monitoring new features
+
+## AIAD Integration
+
+This application is the **autonomous health management core** for the AIAD ecosystem, providing self-healing capabilities across the entire platform.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **autoheal-coordinator** | Autonomous healing orchestration | Strategic |
+| **quality-floor-guardian** | Quality score protection | Domain Expertise |
+| **diagnostic-specialist** | Health diagnostics | Tactical |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/autoheal` | Autonomous platform healing |
+| `/autoevolve` | Genetic algorithm evolution |
+| `/mega-evolve` | Combined heal + evolve cycle |
+| `/health` | System health monitoring |
+
+### Doctrine Compliance
+
+This application enforces **NO MERCY, NO DOUBTS** doctrine:
+- Autonomous healing operates without human intervention when configured
+- All fixes are validated before application
+- Rollback points created for every operation
+- Zero tolerance for unverified changes
+
+---
 
 ## License
 

@@ -1,6 +1,18 @@
-# PrismaticDark Reference
+# Prismatic Dark
 
-**EDUCATIONAL SURVEILLANCE SIMULATION SYSTEM WITH STRICT ETHICAL CONSTRAINTS**
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Educational Surveillance Simulation System with Strict Ethical Constraints**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[OSINT Core](../prismatic_osint_core/README.md)** - OSINT foundation
+
+---
 
 ⚠️ **IMPORTANT DISCLAIMER**: This system is designed for educational purposes only. It simulates surveillance and intelligence gathering techniques using 100% synthetic data with built-in ethical safeguards to prevent misuse.
 

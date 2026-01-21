@@ -1,6 +1,18 @@
-# PrismaticCompliance
+# Prismatic Compliance
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
 **Compliance Framework Mapping for IR/PVM Investigation Results**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[IR/PVM](../prismatic_ir_pvm/README.md)** - Investigation engine
+
+---
 
 PrismaticCompliance provides automated compliance assessment by mapping OSINT investigation results from the IR/PVM system to regulatory frameworks such as NIS2 (EU Cybersecurity Directive) and ZKB (Czech Business Due Diligence).
 

@@ -241,8 +241,9 @@ defmodule PrismaticTraits.TraitBehaviour do
       @state_fields state_fields
 
       # Define struct if state fields are provided
-      if @state_fields != [] do
-        defstruct @state_fields
+      case @state_fields do
+        [] -> :ok
+        fields when is_list(fields) -> defstruct fields
       end
 
       # ========== Required Callbacks ==========

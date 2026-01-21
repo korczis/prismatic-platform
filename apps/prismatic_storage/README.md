@@ -1,10 +1,14 @@
 # Prismatic Storage - Unified Storage API
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 ## 📑 Navigation
 
-- **[← Back to Apps](../README.md)** - All applications
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
 
 
@@ -489,6 +493,35 @@ mix docs
 - **[Application Layer Documentation](../prismatic/CLAUDE.md)** - Phoenix integration
 - **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - In-memory caching
 - **[Ecto Adapter Documentation](../prismatic_storage_ecto/CLAUDE.md)** - Database persistence
+
+## AIAD Integration
+
+This application is the **central storage coordination layer** for the AIAD ecosystem, providing unified access to all storage backends.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **storage-architect** | Storage system design | Domain Expertise |
+| **migration-specialist** | Data migration operations | Tactical |
+| **performance-optimizer** | Storage performance tuning | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/migrate` | Legacy system migration operations |
+| `/optimize` | Performance optimization |
+| `/health` | System health monitoring |
+
+### Doctrine Compliance
+
+This application enforces **NO MERCY, NO DOUBTS** doctrine:
+- All storage operations must be reliable and consistent
+- Failover chains must be properly configured
+- Health monitoring must be continuous and accurate
+
+---
 
 ## License
 

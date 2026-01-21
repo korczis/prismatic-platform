@@ -1,6 +1,18 @@
 # PrismaticStorageDuckdb
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 High-performance analytical database adapter using DuckDB for in-process OLAP workloads.
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -108,3 +120,34 @@ This adapter includes comprehensive integration tests using real DuckDB instance
 cd apps/prismatic_storage_duckdb
 mix test test/integration/
 ```
+
+## AIAD Integration
+
+This adapter provides **analytical OLAP capabilities** for the AIAD ecosystem with columnar storage efficiency.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **analytics-architect** | Analytics design | Domain Expertise |
+| **etl-specialist** | Data transformation | Tactical |
+| **report-generator** | Report creation | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/analyze` | Analytical queries |
+| `/report` | Report generation |
+| `/health` | Database health check |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- Analytical queries must complete efficiently
+- Columnar compression must be optimal
+- Data integrity must be maintained
+
+---
+
+_Prismatic Storage DuckDB provides blazing-fast analytical queries with efficient columnar storage._

@@ -1,10 +1,14 @@
 # Prismatic Storage ETS - High-Performance In-Memory Adapter
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 ## 📑 Navigation
 
-- **[← Back to Apps](../README.md)** - All applications
-- **[← Project Root](../../README.md)** - Project documentation
-- **[Architecture Guide](../../CLAUDE.md)** - System architecture
-- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
 
 
 
@@ -489,6 +493,33 @@ end
 - **[Storage API Documentation](../prismatic_storage/CLAUDE.md)** - Unified storage interface
 - **[Core Foundation Documentation](../prismatic_storage_core/CLAUDE.md)** - Trait system
 - **[Ecto Adapter Documentation](../prismatic_storage_ecto/CLAUDE.md)** - Database persistence
+
+## AIAD Integration
+
+This adapter provides the **high-performance caching layer** for the AIAD ecosystem with sub-microsecond operations.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **cache-architect** | Cache strategy design | Domain Expertise |
+| **performance-analyst** | Performance tuning | Tactical |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/optimize` | Performance optimization |
+| `/health` | System health monitoring |
+
+### Doctrine Compliance
+
+**NO MERCY, NO DOUBTS** doctrine enforcement:
+- Sub-microsecond read operations required
+- Memory limits strictly enforced
+- TTL cleanup must run reliably
+
+---
 
 ## License
 

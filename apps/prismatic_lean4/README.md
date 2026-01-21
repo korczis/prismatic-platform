@@ -1,6 +1,19 @@
-# PrismaticLean4
+# Prismatic Lean4
 
-Lean4 formal verification integration for Prismatic Platform Trinity Bridge.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Lean4 formal verification integration for Prismatic Platform Trinity Bridge.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Prolog inference engine
+- **[IR/PVM](../prismatic_ir_pvm/README.md)** - Workflow compilation
+
+---
 
 ## Overview
 
@@ -195,6 +208,33 @@ status = PrismaticLean4.trinity_bridge_status()
 ## Configuration
 
 The application uses default configuration. Custom settings can be added to your umbrella's config files as needed.
+
+## AIAD Integration
+
+### Related Agents
+- **[formal-reasoning-specialist](.aiad/agents/)** - Formal verification expertise
+- **[trinity-bridge-coordinator](.aiad/agents/)** - Cross-system verification
+- **[theorem-proving-agent](.aiad/agents/)** - Theorem proving support
+
+### Related Commands
+- **/lean** - Execute Lean 4 code or prove a theorem
+
+### Doctrine Compliance
+- **NO MERCY, NO DOUBTS** - Zero-tolerance quality enforcement
+- **Trinity Bridge** - Core formal verification layer
+- **NABLA Integration** - Epistemic certainty validation
+
+## Links
+
+- **[CLAUDE.md](./CLAUDE.md)** - Detailed architecture
+- **[Logic Prolog](../prismatic_logic_prolog/README.md)** - Inference engine
+- **[IR/PVM](../prismatic_ir_pvm/README.md)** - Workflow engine
+- **[Agent Registry](../../.claude/AGENT_REGISTRY.md)** - All 393 agents
+- **[Command Registry](../../.claude/COMMAND_REGISTRY.md)** - All 189 commands
+
+---
+
+*Part of [Prismatic Platform](../../README.md) - Enterprise-grade AI Infrastructure*
 
 ## License
 

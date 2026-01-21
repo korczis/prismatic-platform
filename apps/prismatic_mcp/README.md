@@ -1,6 +1,18 @@
 # Prismatic MCP Gateway
 
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
 **Production-ready Model Context Protocol (MCP) Gateway with fault tolerance, health checks, circuit breakers, caching, and comprehensive telemetry.**
+
+## 📑 Navigation
+
+- **[← Apps Overview](../README.md)** - All applications
+- **[← Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
@@ -520,6 +532,36 @@ Phase 2 targets (verified through testing):
 - 7-instance synchronization tests
 - Integration test suite
 - Deployment documentation
+
+## AIAD Integration
+
+This application is the **MCP communication backbone** for the AIAD ecosystem, enabling coordination between multiple Claude Code instances and AI agents.
+
+### Related Agents
+
+| Agent | Purpose | Authority |
+|-------|---------|-----------|
+| **mcp-coordinator** | MCP instance orchestration | Strategic |
+| **discovery-specialist** | Instance discovery and routing | Tactical |
+| **circuit-breaker-guardian** | Fault tolerance management | Specialized |
+
+### Related Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/connect` | Multi-instance coordination |
+| `/orchestrate` | AI-powered task routing |
+| `/health` | System health monitoring |
+
+### Doctrine Compliance
+
+This application enforces **NO MERCY, NO DOUBTS** doctrine:
+- Circuit breakers fail fast without hesitation
+- Health checks run continuously without interruption
+- Caching strategies optimize without compromise
+- All telemetry must be accurate and complete
+
+---
 
 ## Contributing
 

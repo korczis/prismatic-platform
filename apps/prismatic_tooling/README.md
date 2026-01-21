@@ -1,6 +1,18 @@
-# PrismaticTooling
+# Prismatic Tooling
 
-Unified tooling spine infrastructure for the Prismatic Platform.
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
+
+**Unified tooling spine infrastructure for the Prismatic Platform.**
+
+## Navigation
+
+- **[Apps Overview](../README.md)** - All applications
+- **[Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[Claude Integration](../prismatic_claude/README.md)** - Claude integration
+
+---
 
 ## Overview
 
