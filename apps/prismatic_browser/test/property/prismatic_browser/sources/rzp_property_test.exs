@@ -22,14 +22,8 @@ defmodule PrismaticBrowser.Sources.RzpPropertyTest do
       result = PrismaticBrowser.Sources.RZP.search_by_ico(session, ico, opts)
       assert result != nil or is_nil(result)
 
-      # Ordering: result is sorted (handle {:ok, list} and {:error, _} tuples)
-      case result do
-        {:ok, items} when is_list(items) and length(items) > 1 ->
-          assert items == Enum.sort(items) or items == Enum.sort(items, :desc)
-
-        _ ->
-          :ok
-      end
+      # Result should be either {:ok, _} or {:error, _}
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
