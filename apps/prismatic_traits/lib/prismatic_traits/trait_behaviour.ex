@@ -339,10 +339,9 @@ defmodule PrismaticTraits.TraitBehaviour do
       """
       @impl true
       def new_state do
-        if @state_fields != [] do
-          struct!(__MODULE__, @state_fields)
-        else
-          %{}
+        case @state_fields do
+          [] -> %{}
+          fields when is_list(fields) -> struct!(__MODULE__, fields)
         end
       end
 
@@ -358,12 +357,13 @@ defmodule PrismaticTraits.TraitBehaviour do
           iex> is_map(new_state) or is_struct(new_state)
           true
       """
-      if @state_fields != [] do
-        @impl true
-        def handle_event(%__MODULE__{} = state, _event), do: state
-      else
-        @impl true
-        def handle_event(state, _event) when is_map(state), do: state
+      case @state_fields do
+        [] ->
+          @impl true
+          def handle_event(state, _event), do: state
+        fields when is_list(fields) ->
+          @impl true
+          def handle_event(%__MODULE__{} = state, _event), do: state
       end
 
       @doc """
@@ -463,11 +463,12 @@ defmodule PrismaticTraits.TraitBehaviour do
       """
       @impl true
       def validate_state(state) do
-        cond do
-          @state_fields != [] and not is_struct(state, __MODULE__) ->
+        case @state_fields do
+          [] ->
+            :ok
+          fields when is_list(fields) and not is_struct(state, __MODULE__) ->
             {:error, "Expected #{__MODULE__} struct, got: #{inspect(state)}"}
-
-          true ->
+          _ ->
             :ok
         end
       end

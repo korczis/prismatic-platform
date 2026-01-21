@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.Application do
   @moduledoc """
-  MCP Gateway Application - Phase 2 (with Circuit Breaker).
+  MCP Gateway Application - Phase 3 (with Auto-Boot Infrastructure).
 
   Supervises:
   - MCP Server: JSON-RPC 2.0 endpoint for agent coordination
@@ -10,6 +10,9 @@ defmodule Prismatic.MCP.Application do
   - Capability Registry: Feature discovery
   - Discovery Service: Instance registry with ETS backend
   - Connection Pool: Poolboy for external MCP endpoint connections
+  - Server Manager: Individual MCP server lifecycle management
+  - Health Aggregator: Unified health monitoring
+  - Auto-Boot Orchestrator: 4-phase startup coordination
   """
 
   use Application
@@ -79,7 +82,18 @@ defmodule Prismatic.MCP.Application do
           {Prismatic.MCP.Background.StateStore, []},
 
           # Coordination Engine - Intelligent multi-agent coordination
-          {Prismatic.MCP.Background.CoordinationEngine, []}
+          {Prismatic.MCP.Background.CoordinationEngine, []},
+
+          # === Auto-Boot Infrastructure ===
+
+          # Server Manager - Individual MCP server lifecycle management
+          {Prismatic.MCP.ServerManager, []},
+
+          # Health Aggregator - Unified health monitoring across all servers
+          {Prismatic.MCP.HealthAggregator, []},
+
+          # Auto-Boot Orchestrator - 4-phase startup coordination
+          {Prismatic.MCP.AutoBootOrchestrator, []}
         ]
 
     opts = [strategy: :one_for_one, name: Prismatic.MCP.Supervisor]
