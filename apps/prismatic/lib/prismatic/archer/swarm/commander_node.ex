@@ -43,7 +43,8 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   use GenServer
   require Logger
 
-  alias Prismatic.ARCHER.Swarm.{Mission, Squad, ConsensusEngine}
+  alias Prismatic.ARCHER.Swarm.{Mission, Squad}
+  # ConsensusEngine available for future integration
 
   @type node_id :: String.t()
   @type specialization :: Mission.mission_type()
@@ -69,6 +70,8 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
         }
 
   @default_max_missions 5
+  @doc false
+  def __default_max_missions__, do: @default_max_missions
 
   # Public API
 

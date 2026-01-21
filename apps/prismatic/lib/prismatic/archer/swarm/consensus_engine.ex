@@ -100,6 +100,8 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
   @consensus_timeout 30_000  # 30 seconds
   @view_change_timeout 15_000  # 15 seconds
+  @doc false
+  def __view_change_timeout__, do: @view_change_timeout
 
   # Public API
 
@@ -196,14 +198,8 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
 
     if state.node_id == state.primary do
       # We are the primary - initiate consensus
-      case initiate_consensus(mission, state) do
-        {:ok, consensus_id, updated_state} ->
-          {:reply, {:ok, consensus_id}, updated_state}
-
-        {:error, reason} ->
-          Logger.error("[Consensus] Failed to initiate consensus: #{reason}")
-          {:reply, {:error, reason}, state}
-      end
+      {:ok, consensus_id, updated_state} = initiate_consensus(mission, state)
+      {:reply, {:ok, consensus_id}, updated_state}
     else
       # Forward to primary
       Logger.info("[Consensus] Forwarding proposal to primary: #{state.primary}")
@@ -405,28 +401,31 @@ defmodule Prismatic.ARCHER.Swarm.ConsensusEngine do
           end
         end)
 
-        updated_consensus_state = %{consensus_state | votes: updated_votes}
+        base_consensus_state = %{consensus_state | votes: updated_votes}
 
         # Check if we have enough prepare votes
-        if length(updated_votes.prepare) >= required_votes(state) and
-           consensus_state.phase == :prepare do
+        updated_consensus_state =
+          if length(updated_votes.prepare) >= required_votes(state) and
+             consensus_state.phase == :prepare do
 
-          # Send commit message
-          commit_msg = %{
-            type: :commit,
-            view: message.view,
-            sequence: message.sequence,
-            consensus_id: message.consensus_id,
-            mission: nil,
-            sender: state.node_id,
-            timestamp: DateTime.utc_now()
-          }
+            # Send commit message
+            commit_msg = %{
+              type: :commit,
+              view: message.view,
+              sequence: message.sequence,
+              consensus_id: message.consensus_id,
+              mission: nil,
+              sender: state.node_id,
+              timestamp: DateTime.utc_now()
+            }
 
-          broadcast_message(commit_msg, state)
+            broadcast_message(commit_msg, state)
 
-          # Update phase
-          updated_consensus_state = %{updated_consensus_state | phase: :commit}
-        end
+            # Update phase
+            %{base_consensus_state | phase: :commit}
+          else
+            base_consensus_state
+          end
 
         updated_consensus = Map.put(state.active_consensus, message.consensus_id, updated_consensus_state)
         updated_state = %{state | active_consensus: updated_consensus}

@@ -68,7 +68,8 @@ defmodule Mix.Tasks.Archer.Swarm do
 
   use Mix.Task
 
-  alias Prismatic.ARCHER.Swarm.{Coordinator, Mission, CommanderNode}
+  alias Prismatic.ARCHER.Swarm.Mission
+  # Coordinator, CommanderNode available for future integration
 
   @switches [
     type: :string,
@@ -154,43 +155,18 @@ defmodule Mix.Tasks.Archer.Swarm do
 
         🏆 ARCHER SUPREME SWARM is ready for impossible missions!
         """)
-
-      {:error, reason} ->
-        Mix.shell().error("""
-        ❌ SWARM ACTIVATION FAILED
-
-        Reason: #{inspect(reason)}
-
-        Troubleshooting:
-          1. Check application dependencies
-          2. Verify sufficient resources
-          3. Review error logs
-        """)
     end
   end
 
   defp handle_status(opts) do
     json = Keyword.get(opts, :json, false)
 
-    case get_swarm_status() do
-      {:ok, status} ->
-        if json do
-          Mix.shell().info(Jason.encode!(status, pretty: true))
-        else
-          display_status(status)
-        end
+    {:ok, status} = get_swarm_status()
 
-      {:error, :not_running} ->
-        Mix.shell().info("""
-        🟡 SWARM STATUS: NOT RUNNING
-
-        To start the swarm:
-          mix archer.swarm start
-
-        """)
-
-      {:error, reason} ->
-        Mix.shell().error("Failed to get status: #{inspect(reason)}")
+    if json do
+      Mix.shell().info(Jason.encode!(status, pretty: true))
+    else
+      display_status(status)
     end
   end
 

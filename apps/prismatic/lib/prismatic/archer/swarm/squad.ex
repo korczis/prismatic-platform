@@ -37,7 +37,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   use GenServer
   require Logger
 
-  alias Prismatic.ARCHER.Swarm.{Mission, Agent}
+  alias Prismatic.ARCHER.Swarm.Mission
+  # Agent available for future integration
 
   @type squad_type :: :alpha | :bravo | :charlie | :delta | :echo
 
@@ -465,7 +466,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   # Squad-specific mission execution
 
-  defp execute_quality_evolution_mission(mission, _agent_spec) do
+  defp execute_quality_evolution_mission(_mission, _agent_spec) do
     Logger.info("[Alpha Agent] Executing quality evolution mission")
     # Simulate CASCADE pattern application
     Process.sleep(Enum.random(1000..3000))
@@ -477,7 +478,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     }
   end
 
-  defp execute_consciousness_expansion_mission(mission, _agent_spec) do
+  defp execute_consciousness_expansion_mission(_mission, _agent_spec) do
     Logger.info("[Bravo Agent] Executing consciousness expansion mission")
     # Simulate trait evolution
     Process.sleep(Enum.random(2000..5000))
@@ -489,7 +490,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     }
   end
 
-  defp execute_pattern_extraction_mission(mission, _agent_spec) do
+  defp execute_pattern_extraction_mission(_mission, _agent_spec) do
     Logger.info("[Charlie Agent] Executing pattern extraction mission")
     # Simulate pattern mining
     Process.sleep(Enum.random(1500..4000))
@@ -501,7 +502,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     }
   end
 
-  defp execute_emergency_response_mission(mission, _agent_spec) do
+  defp execute_emergency_response_mission(_mission, _agent_spec) do
     Logger.info("[Delta Agent] Executing emergency response mission")
     # Simulate rapid response
     Process.sleep(Enum.random(500..1500))
@@ -513,7 +514,7 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     }
   end
 
-  defp execute_innovation_mission(mission, _agent_spec) do
+  defp execute_innovation_mission(_mission, _agent_spec) do
     Logger.info("[Echo Agent] Executing innovation mission")
     # Simulate research and development
     Process.sleep(Enum.random(3000..8000))
