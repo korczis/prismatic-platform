@@ -88,19 +88,7 @@ chatgpt:sync:main:
     - ARCHIVE_SIZE=$(stat -c%s "$ARCHIVE" 2>/dev/null || stat -f%z "$ARCHIVE")
     - ASSISTANT_ID=$(cat .chatgpt-assistant-id 2>/dev/null || echo '')
     - S3_URL=$(cat .chatgpt-s3-url 2>/dev/null || echo '')
-    - >-
-      echo "{
-        \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
-        \"commit\": \"${CI_COMMIT_SHA}\",
-        \"commit_short\": \"${CI_COMMIT_SHORT_SHA}\",
-        \"branch\": \"${CI_COMMIT_REF_NAME}\",
-        \"pipeline_id\": \"${CI_PIPELINE_ID}\",
-        \"job_id\": \"${CI_JOB_ID}\",
-        \"archive\": \"$ARCHIVE\",
-        \"archive_size\": $ARCHIVE_SIZE,
-        \"assistant_id\": \"$ASSISTANT_ID\",
-        \"s3_url\": \"$S3_URL\"
-      }" > chatgpt-sync-report.json
+    - 'echo "{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"commit\":\"${CI_COMMIT_SHA}\",\"commit_short\":\"${CI_COMMIT_SHORT_SHA}\",\"branch\":\"${CI_COMMIT_REF_NAME}\",\"pipeline_id\":\"${CI_PIPELINE_ID}\",\"job_id\":\"${CI_JOB_ID}\",\"archive\":\"$ARCHIVE\",\"archive_size\":$ARCHIVE_SIZE,\"assistant_id\":\"$ASSISTANT_ID\",\"s3_url\":\"$S3_URL\"}" > chatgpt-sync-report.json'
     - cat chatgpt-sync-report.json
 
   rules:
