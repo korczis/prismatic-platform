@@ -176,28 +176,24 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
         {:reply, {:error, :at_capacity}, state}
 
       true ->
-        case fetch_mission_details(mission_id) do
-          {:ok, mission} ->
-            if can_handle_mission?(mission, state.spec) do
-              # Assign to best squad
-              case assign_to_best_squad(mission, state) do
-                {:ok, squad_assignment} ->
-                  updated_state = add_active_mission(state, mission_id, mission, squad_assignment)
-                  Logger.info("[Commander #{state.spec.id}] Mission #{mission_id} assigned to squad #{squad_assignment}")
-                  {:reply, :ok, updated_state}
+        # TODO: Add error handling when fetch_mission_details is no longer mocked
+        {:ok, mission} = fetch_mission_details(mission_id)
 
-                {:error, reason} ->
-                  Logger.error("[Commander #{state.spec.id}] Squad assignment failed: #{reason}")
-                  {:reply, {:error, reason}, state}
-              end
-            else
-              Logger.warning("[Commander #{state.spec.id}] Mission #{mission_id} not compatible with specializations")
-              {:reply, {:error, :incompatible_mission}, state}
-            end
+        if can_handle_mission?(mission, state.spec) do
+          # Assign to best squad
+          case assign_to_best_squad(mission, state) do
+            {:ok, squad_assignment} ->
+              updated_state = add_active_mission(state, mission_id, mission, squad_assignment)
+              Logger.info("[Commander #{state.spec.id}] Mission #{mission_id} assigned to squad #{squad_assignment}")
+              {:reply, :ok, updated_state}
 
-          {:error, reason} ->
-            Logger.error("[Commander #{state.spec.id}] Failed to fetch mission details: #{reason}")
-            {:reply, {:error, reason}, state}
+            {:error, reason} ->
+              Logger.error("[Commander #{state.spec.id}] Squad assignment failed: #{reason}")
+              {:reply, {:error, reason}, state}
+          end
+        else
+          Logger.warning("[Commander #{state.spec.id}] Mission #{mission_id} not compatible with specializations")
+          {:reply, {:error, :incompatible_mission}, state}
         end
     end
   end

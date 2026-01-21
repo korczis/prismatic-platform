@@ -322,7 +322,6 @@ defmodule Prismatic.Transcendence.QualityFloor do
     end
   end
 
-  defp calculate_quality_trend([]), do: :insufficient_data
   defp calculate_quality_trend([_]), do: :insufficient_data
 
   defp calculate_quality_trend(history) do

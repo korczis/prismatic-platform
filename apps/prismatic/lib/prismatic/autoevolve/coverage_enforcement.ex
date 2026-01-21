@@ -349,6 +349,18 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
     {:ok, coverage_history} = get_historical_coverage(branch, commits_count)
 
     case coverage_history do
+      [] ->
+        Logger.warning("Insufficient coverage history for trend analysis",
+          entries: 0
+        )
+        {:error, :insufficient_data}
+
+      [_single] ->
+        Logger.warning("Insufficient coverage history for trend analysis",
+          entries: 1
+        )
+        {:error, :insufficient_data}
+
       [_, _ | _] = history ->
         trend = calculate_trend_statistics(history)
 
@@ -359,13 +371,6 @@ defmodule Prismatic.Autoevolve.CoverageEnforcement do
         )
 
         {:ok, trend}
-
-      history ->
-        Logger.warning("Insufficient coverage history for trend analysis",
-          entries: Enum.count(history)
-        )
-
-        {:error, :insufficient_data}
     end
   end
 

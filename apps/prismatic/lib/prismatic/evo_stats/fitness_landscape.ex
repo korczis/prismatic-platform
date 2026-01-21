@@ -339,7 +339,6 @@ defmodule Prismatic.EvoStats.FitnessLandscape do
     at_least_as_good and strictly_better
   end
 
-  defp calculate_crowding_distances([]), do: []
   defp calculate_crowding_distances([p]), do: [%{p | crowding_distance: :infinity}]
   defp calculate_crowding_distances([p1, p2]), do: [%{p1 | crowding_distance: :infinity}, %{p2 | crowding_distance: :infinity}]
 

@@ -90,6 +90,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   require Logger
 
   alias Prismatic.Mycelium.Signals
+  alias Prismatic.Mycelium.MCPClient
 
   @mcp_topics [
     "mcp:epistemic:init",
@@ -302,7 +303,6 @@ defmodule Prismatic.Mycelium.MCPBridge do
 
   @impl true
   def handle_info(:check_mcp_health, state) do
-    # check_mcp_availability always returns true (stub)
     mcp_available = check_mcp_availability()
 
     new_state = %{
@@ -311,9 +311,10 @@ defmodule Prismatic.Mycelium.MCPBridge do
         last_mcp_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    # Always flush buffer since MCP is always available (mcp_available always true)
+    # Flush buffer if MCP is available and we have buffered messages
     new_state =
-      if state.buffer_size > 0 do
+      if mcp_available and state.buffer_size > 0 do
+        Logger.info("MCPBridge: Flushing #{state.buffer_size} buffered messages")
         flush_message_buffer(new_state)
       else
         new_state
@@ -379,18 +380,39 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp attempt_mcp_send(message, retry_count) when retry_count < @max_retries do
-    # simulate_mcp_send always returns :ok (stub), no need for error handling
-    :ok = simulate_mcp_send(message)
-    :ok
+    case do_mcp_send(message) do
+      :ok ->
+        :ok
+
+      {:error, reason} when reason in [:timeout, :connection_refused] ->
+        # Exponential backoff
+        sleep_time = 100 * :math.pow(2, retry_count) |> round()
+        Logger.debug("MCPBridge: Retry #{retry_count + 1}/#{@max_retries} after #{sleep_time}ms")
+        Process.sleep(sleep_time)
+        attempt_mcp_send(message, retry_count + 1)
+
+      {:error, _} = error ->
+        error
+    end
   end
 
   defp attempt_mcp_send(_message, _retry_count) do
     {:error, :max_retries_exceeded}
   end
 
-  defp simulate_mcp_send(_message) do
-    # Simulates successful MCP send (placeholder implementation)
-    :ok
+  defp do_mcp_send(message) do
+    # Use real MCPClient for broadcasting
+    topic = Map.get(message, :topic, "mcp:mycelium:signals")
+
+    case MCPClient.broadcast(topic, message) do
+      :ok ->
+        Logger.debug("MCPBridge: Message sent to #{topic}")
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("MCPBridge: Failed to send message: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   defp buffer_message(state, message) do
@@ -409,20 +431,25 @@ defmodule Prismatic.Mycelium.MCPBridge do
   defp flush_message_buffer(state) do
     case :queue.out(state.message_buffer) do
       {{:value, message}, new_buffer} ->
-        # simulate_mcp_send always returns :ok (stub), no error handling needed
-        :ok = simulate_mcp_send(message)
+        case do_mcp_send(message) do
+          :ok ->
+            new_metrics = Map.update!(state.metrics, :messages_sent, &(&1 + 1))
 
-        new_metrics = Map.update!(state.metrics, :messages_sent, &(&1 + 1))
+            new_state = %{
+              state
+              | message_buffer: new_buffer,
+                buffer_size: state.buffer_size - 1,
+                metrics: new_metrics
+            }
 
-        new_state = %{
-          state
-          | message_buffer: new_buffer,
-            buffer_size: state.buffer_size - 1,
-            metrics: new_metrics
-        }
+            # Recursively flush remaining messages
+            flush_message_buffer(new_state)
 
-        # Recursively flush remaining messages
-        flush_message_buffer(new_state)
+          {:error, _reason} ->
+            # Put message back in buffer for later retry
+            Logger.warning("MCPBridge: Failed to flush message, will retry later")
+            state
+        end
 
       {:empty, _buffer} ->
         state
@@ -486,8 +513,8 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp check_mcp_availability do
-    # Simulates MCP availability (placeholder implementation)
-    true
+    # Use real MCPClient health check
+    MCPClient.healthy?()
   end
 
   defp generate_message_id do

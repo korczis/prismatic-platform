@@ -98,15 +98,10 @@ defmodule Mix.Tasks.Cascade.Scan do
         min_confidence: min_confidence
       ]
 
-      case Scanner.scan_all(scan_opts) do
-        {:ok, results} ->
-          filtered_results = filter_results(results, opts)
-          output_results(filtered_results, format, opts)
-
-        {:error, reason} ->
-          Mix.shell().error("Scan failed: #{inspect(reason)}")
-          exit({:shutdown, 1})
-      end
+      # Scanner.scan_all always returns {:ok, results} - no error handling needed
+      {:ok, results} = Scanner.scan_all(scan_opts)
+      filtered_results = filter_results(results, opts)
+      output_results(filtered_results, format, opts)
     end
   end
 

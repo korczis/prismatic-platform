@@ -103,60 +103,55 @@ defmodule Mix.Tasks.Cascade.Fix do
         min_confidence: min_confidence
       ]
 
-      case Scanner.scan_all(scan_opts) do
-        {:ok, results} ->
-          filtered = filter_results(results, opts)
-          fixable = Enum.filter(filtered, & &1.suggested_fix != nil)
+      # Scanner.scan_all always returns {:ok, results} - no error handling needed
+      {:ok, results} = Scanner.scan_all(scan_opts)
+      filtered = filter_results(results, opts)
+      fixable = Enum.filter(filtered, & &1.suggested_fix != nil)
 
-          if length(fixable) == 0 do
-            Mix.shell().info("""
+      if length(fixable) == 0 do
+        Mix.shell().info("""
 
-            ✅ No fixable violations found matching criteria!
+        ✅ No fixable violations found matching criteria!
 
-            Your code is looking good. Try:
-            - Lowering --min-confidence to find more fixes
-            - Removing domain filters to scan all domains
-            - Running mix cascade.scan to see all violations
+        Your code is looking good. Try:
+        - Lowering --min-confidence to find more fixes
+        - Removing domain filters to scan all domains
+        - Running mix cascade.scan to see all violations
 
+        """)
+      else
+        Mix.shell().info("Found #{length(fixable)} fixable violations\n")
+
+        fix_opts = [
+          mode: mode,
+          min_confidence: min_confidence,
+          backup: !opts[:no_backup],
+          validate: !opts[:no_validate]
+        ]
+
+        case Fixer.apply_all(fixable, fix_opts) do
+          {:ok, summary} ->
+            print_summary(summary, mode)
+
+          {:error, {:validation_failed, reason}} ->
+            Mix.shell().error("""
+
+            ❌ VALIDATION FAILED
+
+            Fixes were applied but compilation failed.
+            Files have been restored from backup.
+
+            Error: #{inspect(reason)}
+
+            Please review the violations manually or try fixing
+            smaller batches with --domain or --critical flags.
             """)
-          else
-            Mix.shell().info("Found #{length(fixable)} fixable violations\n")
+            exit({:shutdown, 1})
 
-            fix_opts = [
-              mode: mode,
-              min_confidence: min_confidence,
-              backup: !opts[:no_backup],
-              validate: !opts[:no_validate]
-            ]
-
-            case Fixer.apply_all(fixable, fix_opts) do
-              {:ok, summary} ->
-                print_summary(summary, mode)
-
-              {:error, {:validation_failed, reason}} ->
-                Mix.shell().error("""
-
-                ❌ VALIDATION FAILED
-
-                Fixes were applied but compilation failed.
-                Files have been restored from backup.
-
-                Error: #{inspect(reason)}
-
-                Please review the violations manually or try fixing
-                smaller batches with --domain or --critical flags.
-                """)
-                exit({:shutdown, 1})
-
-              {:error, reason} ->
-                Mix.shell().error("Fix failed: #{inspect(reason)}")
-                exit({:shutdown, 1})
-            end
-          end
-
-        {:error, reason} ->
-          Mix.shell().error("Scan failed: #{inspect(reason)}")
-          exit({:shutdown, 1})
+          {:error, reason} ->
+            Mix.shell().error("Fix failed: #{inspect(reason)}")
+            exit({:shutdown, 1})
+        end
       end
     end
   end
