@@ -69,6 +69,7 @@ defmodule Mix.Tasks.Dx.Brutal do
     o: :output_format
   ]
 
+  @impl true
   def run(args) do
     Application.ensure_all_started(:prismatic_core)
 

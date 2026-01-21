@@ -174,9 +174,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
     case validate_squad_spec(squad_spec) do
       :ok ->
-        # Start agent supervisor
+        # Start agent supervisor with safe process name
         {:ok, agent_supervisor} =
-          Task.Supervisor.start_link(name: String.to_atom("squad_#{squad_spec.type}_agents"))
+          Task.Supervisor.start_link(name: safe_agent_supervisor_name(squad_spec.type))
 
         specializations = Map.get(@squad_specializations, squad_spec.type, [])
         capabilities = Map.get(@squad_capabilities, squad_spec.type, %{})
@@ -614,5 +614,11 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     else
       0.0
     end
+  end
+
+  # Safe process name generation to prevent atom table exhaustion
+  # squad_spec.type is already a known atom (:alpha, :bravo, etc.)
+  defp safe_agent_supervisor_name(squad_type) when is_atom(squad_type) do
+    Module.concat([__MODULE__, AgentSupervisors, squad_type])
   end
 end

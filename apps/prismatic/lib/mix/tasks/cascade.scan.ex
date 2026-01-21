@@ -145,8 +145,9 @@ defmodule Mix.Tasks.Cascade.Scan do
     # Exit with error code if violations found
     summary = Scanner.summary(results)
 
-    if summary.total_violations > 0 and summary.by_severity[:critical] do
-      Mix.shell().error("\n⚠️  #{summary.by_severity[:critical] || 0} critical violations found!")
+    critical_count = Map.get(summary.by_severity, :critical, 0)
+    if summary.total_violations > 0 and critical_count > 0 do
+      Mix.shell().error("\n⚠️  #{critical_count} critical violations found!")
     end
   end
 
@@ -197,6 +198,13 @@ defmodule Mix.Tasks.Cascade.Scan do
       |> Enum.map(fn {domain, count} -> "  #{domain}: #{count}" end)
       |> Enum.join("\n")
 
+    # Safe severity access using Map.get
+    sev = summary.by_severity
+    critical_count = Map.get(sev, :critical, 0)
+    high_count = Map.get(sev, :high, 0)
+    medium_count = Map.get(sev, :medium, 0)
+    low_count = Map.get(sev, :low, 0)
+
     """
 
     ═══════════════════════════════════════════════════════════════
@@ -211,10 +219,10 @@ defmodule Mix.Tasks.Cascade.Scan do
     #{by_domain}
 
     BY SEVERITY:
-      🔴 Critical: #{summary.by_severity[:critical] || 0}
-      🟠 High:     #{summary.by_severity[:high] || 0}
-      🟡 Medium:   #{summary.by_severity[:medium] || 0}
-      🟢 Low:      #{summary.by_severity[:low] || 0}
+      🔴 Critical: #{critical_count}
+      🟠 High:     #{high_count}
+      🟡 Medium:   #{medium_count}
+      🟢 Low:      #{low_count}
 
     ═══════════════════════════════════════════════════════════════
     """

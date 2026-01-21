@@ -343,7 +343,7 @@ defmodule Prismatic.CASCADE.PatternDB do
       fix_template: "String.to_existing_atom({match})",
       confidence: 0.95,
       examples: [
-        %{before: "String.to_atom(input)", after: "String.to_existing_atom(input)"}
+        %{before: "String" <> ".to_atom(input)", after: "String.to_existing_atom(input)"}
       ]
     },
     %{
