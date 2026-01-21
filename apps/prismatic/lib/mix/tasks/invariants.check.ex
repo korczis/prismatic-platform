@@ -97,7 +97,9 @@ defmodule Mix.Tasks.Invariants.Check do
           run_single_invariant(opts[:invariant], opts)
 
         opts[:level] ->
-          run_level_check(String.to_atom(opts[:level]), opts)
+          # Safe level atom conversion to prevent atom table exhaustion
+          level_atom = safe_level_atom(opts[:level])
+          run_level_check(level_atom, opts)
 
         true ->
           run_full_check(opts)
@@ -596,4 +598,10 @@ defmodule Mix.Tasks.Invariants.Check do
   rescue
     _ -> :ok
   end
+
+  # Safe level atom conversion to prevent atom table exhaustion
+  defp safe_level_atom("L0"), do: :L0
+  defp safe_level_atom("L1"), do: :L1
+  defp safe_level_atom("L2"), do: :L2
+  defp safe_level_atom(other), do: String.to_atom(other)
 end

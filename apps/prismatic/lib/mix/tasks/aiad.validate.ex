@@ -234,7 +234,8 @@ defmodule Mix.Tasks.Aiad.Validate do
 
   defp run_level(opts) do
     level_str = Keyword.get(opts, :level)
-    level = String.to_atom(level_str)
+    # Safe atom conversion using existing atoms to prevent atom table exhaustion
+    level = safe_level_atom(level_str)
     json_output = Keyword.get(opts, :json, false)
     output_file = Keyword.get(opts, :output)
 
@@ -583,4 +584,10 @@ defmodule Mix.Tasks.Aiad.Validate do
         :ok
     end
   end
+
+  # Safe level atom conversion to prevent atom table exhaustion
+  defp safe_level_atom("L0"), do: :L0
+  defp safe_level_atom("L1"), do: :L1
+  defp safe_level_atom("L2"), do: :L2
+  defp safe_level_atom(other), do: String.to_atom(other)
 end

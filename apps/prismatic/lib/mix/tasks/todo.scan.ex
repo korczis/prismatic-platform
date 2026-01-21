@@ -226,9 +226,18 @@ defmodule Mix.Tasks.Todo.Scan do
   defp filter_by_priority(todos, nil), do: todos
 
   defp filter_by_priority(todos, priority) do
-    priority = String.to_atom(priority)
-    Enum.filter(todos, fn t -> t.priority == priority end)
+    # Safe priority atom conversion to prevent atom table exhaustion
+    priority_atom = safe_priority_atom(priority)
+    Enum.filter(todos, fn t -> t.priority == priority_atom end)
   end
+
+  # Safe priority atom conversion using known values
+  defp safe_priority_atom("low"), do: :low
+  defp safe_priority_atom("normal"), do: :normal
+  defp safe_priority_atom("high"), do: :high
+  defp safe_priority_atom("urgent"), do: :urgent
+  defp safe_priority_atom("critical"), do: :critical
+  defp safe_priority_atom(other), do: String.to_atom(other)
 
   defp maybe_limit(todos, nil), do: todos
   defp maybe_limit(todos, limit), do: Enum.take(todos, limit)

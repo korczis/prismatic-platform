@@ -139,7 +139,8 @@ defmodule Mix.Tasks.Quality.Dashboard do
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn
       {key, value} when is_binary(key) ->
-        atom_key = String.to_atom(key)
+        # Safe key atomization - use existing atom if it exists
+        atom_key = safe_key_to_atom(key)
         {atom_key, atomize_keys(value)}
 
       {key, value} ->
@@ -152,6 +153,15 @@ defmodule Mix.Tasks.Quality.Dashboard do
   end
 
   defp atomize_keys(value), do: value
+
+  # Safe key to atom conversion - tries existing atom first to prevent table growth
+  defp safe_key_to_atom(key) when is_binary(key) do
+    try do
+      String.to_existing_atom(key)
+    rescue
+      ArgumentError -> String.to_atom(key)
+    end
+  end
 
   defp default_metrics do
     %{

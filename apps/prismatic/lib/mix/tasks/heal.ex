@@ -719,8 +719,9 @@ defmodule Mix.Tasks.Heal do
 
   # Safe atom conversion with whitelist to prevent atom table exhaustion
   defp safe_string_to_atom(string, allowed_atoms) when is_binary(string) do
+    # First try existing atom to prevent atom table growth
     try do
-      atom = String.to_atom(string)
+      atom = String.to_existing_atom(string)
 
       if atom in allowed_atoms do
         atom
@@ -728,10 +729,15 @@ defmodule Mix.Tasks.Heal do
         raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
       end
     rescue
-      _e ->
-        reraise ArgumentError,
-                "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}",
-                __STACKTRACE__
+      ArgumentError ->
+        # Atom doesn't exist, check if it's in our allowed list by string comparison
+        allowed_strings = Enum.map(allowed_atoms, &Atom.to_string/1)
+
+        if string in allowed_strings do
+          String.to_atom(string)
+        else
+          raise ArgumentError, "Invalid atom: #{string}. Allowed: #{inspect(allowed_atoms)}"
+        end
     end
   end
 
