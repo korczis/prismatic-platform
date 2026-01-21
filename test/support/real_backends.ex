@@ -27,19 +27,11 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_postgres do
     Logger.info("[RealBackends] Starting PostgreSQL container...")
 
-    container_config = %{
-      image: "postgres:16-alpine",
-      environment: %{
-        "POSTGRES_DB" => "prismatic_test",
-        "POSTGRES_USER" => "prismatic",
-        "POSTGRES_PASSWORD" => "prismatic_test_pass"
-      },
-      wait_strategy: [:log, :port]
-    }
-
     case PostgresContainer.new()
-         |> PostgresContainer.with_image(container_config.image)
-         |> PostgresContainer.with_environment(container_config.environment)
+         |> PostgresContainer.with_image("postgres:16-alpine")
+         |> PostgresContainer.with_database("prismatic_test")
+         |> PostgresContainer.with_user("prismatic")
+         |> PostgresContainer.with_password("prismatic_test_pass")
          |> Container.start() do
       {:ok, container} ->
         connection_params = [
