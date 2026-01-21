@@ -353,7 +353,7 @@ defmodule Mix.Tasks.Archer.Swarm do
 
   # Helper functions
 
-  defp start_swarm(nodes) do
+  defp start_swarm(_nodes) do
     # In real implementation, would start the actual swarm
     # For now, simulate successful start
     coordinator_pid = spawn(fn -> :timer.sleep(:infinity) end)
@@ -374,7 +374,7 @@ defmodule Mix.Tasks.Archer.Swarm do
     }}
   end
 
-  defp submit_mission(mission) do
+  defp submit_mission(_mission) do
     # Mock mission submission
     mission_id = "mission_#{System.unique_integer([:positive])}"
     {:ok, mission_id}
@@ -436,7 +436,7 @@ defmodule Mix.Tasks.Archer.Swarm do
     }}
   end
 
-  defp emergency_shutdown(reason) do
+  defp emergency_shutdown(_reason) do
     # Mock emergency shutdown
     Mix.shell().info("Notifying all commander nodes...")
     Mix.shell().info("Stopping active missions...")

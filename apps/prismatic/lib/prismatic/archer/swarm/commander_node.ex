@@ -253,7 +253,6 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
     updated_metrics = update_performance_metrics(state.performance_metrics, result)
 
     # Move to history
-    mission_data = Map.get(state.active_missions, mission_id)
     updated_history = [%{mission_id: mission_id, result: result, completed_at: DateTime.utc_now()} | state.mission_history]
     |> Enum.take(100)  # Keep last 100 missions
 
@@ -381,7 +380,7 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   defp get_available_squads(state) do
     # Get active squads from supervisor
     DynamicSupervisor.which_children(state.squad_supervisor)
-    |> Enum.map(fn {_id, pid, _type, _modules} ->
+    |> Enum.map(fn {_id, _pid, _type, _modules} ->
       # Get squad type from pid (simplified)
       # In real implementation, this would query the squad process
       :alpha  # Mock for now

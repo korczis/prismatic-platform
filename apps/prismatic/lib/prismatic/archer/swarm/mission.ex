@@ -121,13 +121,9 @@ defmodule Prismatic.ARCHER.Swarm.Mission do
   defstruct [
     :id,
     :type,
-    :priority,
     :description,
     :requirements,
-    :success_criteria,
-    :status,
     :assigned_commander,
-    :assigned_squads,
     :created_at,
     :started_at,
     :completed_at,
