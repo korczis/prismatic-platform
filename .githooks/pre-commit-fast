@@ -132,6 +132,14 @@ else
     check_result "Large Files" "WARN" "$LARGE_FILES large files (>500KB)"
 fi
 
+# Check for YAML literal blocks in CI files (causes 10-level nesting error)
+CI_LITERAL_BLOCKS=$(grep -rn "^\s*- |" .gitlab-ci/*.yml 2>/dev/null | wc -l | tr -d ' ')
+if [ "$CI_LITERAL_BLOCKS" -eq 0 ]; then
+    check_result "CI YAML Patterns" "PASS" "No literal blocks in CI files"
+else
+    check_result "CI YAML Patterns" "FAIL" "$CI_LITERAL_BLOCKS literal blocks found - see .aiad/guides/GITLAB-CI-YAML-PATTERNS.md"
+fi
+
 # =============================================================================
 # SKIPPED CHECKS (Deferred to pre-push)
 # =============================================================================
