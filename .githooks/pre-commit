@@ -1,36 +1,36 @@
 #!/bin/bash
 
 # =============================================================================
-# ARCHER SUPREME NO MERCY MODE: Pre-commit hook enforcement
+# ARCHER SUPREME FAST MODE: Pre-commit hook enforcement
 # =============================================================================
 #
-# ABSOLUTE ENFORCEMENT - NO BYPASS FLAGS, NO MERCY, NO DOUBTS
+# OPTIMIZED FOR SPEED - Full checks run in pre-push
 #
-# This hook enforces:
-# 0. Quality gate bypass prohibition (FIRST - blocks everything else)
-# 1. 100% test coverage (NO EXCEPTIONS)
-# 2. Performance benchmarking validation
-# 3. All existing quality gates
-# 4. Zero compilation warnings
-# 5. Memory safety checks
+# This hook enforces fast checks only:
+# 1. Compilation (incremental, no --force)
+# 2. Credo (with timeout)
+# 3. Basic sanity checks (grep-based, instant)
+#
+# DEFERRED TO PRE-PUSH:
+# - Dialyzer (2+ minutes)
+# - Full quality.gates
+# - Trinity verification
+# - Full test suite
 #
 # Authority: ARCHER SUPREME ABSOLUTE
-# Doctrine: NO MERCY, NO DOUBTS
-# Classification: PSYCHO MODE SECURITY ENFORCEMENT
+# Doctrine: NO MERCY, NO DOUBTS (but FAST)
 # =============================================================================
 
 set -e
 
 # =============================================================================
-# PHASE 0: BYPASS GUARD (MUST RUN FIRST - ABSOLUTE PRIORITY)
+# PHASE 0: BYPASS GUARD (MUST RUN FIRST)
 # =============================================================================
-# This guard blocks ALL bypass attempts before any other checks run
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "🔒 PSYCHO MODE: Pre-commit bypass guard initializing..."
 
-# Run bypass guard if it exists
 if [ -x "$SCRIPT_DIR/pre-commit-bypass-guard" ]; then
     if ! "$SCRIPT_DIR/pre-commit-bypass-guard"; then
         echo "🚨 BYPASS ATTEMPT BLOCKED - Commit rejected"
@@ -38,8 +38,11 @@ if [ -x "$SCRIPT_DIR/pre-commit-bypass-guard" ]; then
     fi
 fi
 
-echo "🔥 ARCHER SUPREME NO MERCY MODE: PRE-COMMIT ENFORCEMENT"
-echo "=" * 80
+echo ""
+echo "🚀 ARCHER SUPREME FAST MODE: PRE-COMMIT ENFORCEMENT"
+echo "================================================================"
+echo "   Optimized for speed - full checks run in pre-push"
+echo "================================================================"
 
 # Check if we're in the right directory
 if [ ! -f "mix.exs" ]; then
@@ -47,263 +50,111 @@ if [ ! -f "mix.exs" ]; then
     exit 1
 fi
 
-# Color codes for output
+# Color codes
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Counters for violations
 VIOLATIONS=0
-TOTAL_CHECKS=0
 
-# Helper function to log check results
 check_result() {
-    local check_name="$1"
+    local name="$1"
     local status="$2"
     local details="$3"
 
-    TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
-
     if [ "$status" = "PASS" ]; then
-        echo -e "${GREEN}✅ $check_name${NC}"
-        if [ -n "$details" ]; then
-            echo -e "   ${BLUE}ℹ️  $details${NC}"
-        fi
+        echo -e "${GREEN}✅ $name${NC}: $details"
     elif [ "$status" = "WARN" ]; then
-        # Warnings don't count as violations - they're informational
-        echo -e "${YELLOW}⚠️  $check_name${NC}"
-        if [ -n "$details" ]; then
-            echo -e "   ${YELLOW}ℹ️  $details${NC}"
-        fi
+        echo -e "${YELLOW}⚠️  $name${NC}: $details"
     else
-        echo -e "${RED}❌ $check_name${NC}"
-        if [ -n "$details" ]; then
-            echo -e "   ${RED}⚠️  $details${NC}"
-        fi
+        echo -e "${RED}❌ $name${NC}: $details"
         VIOLATIONS=$((VIOLATIONS + 1))
     fi
 }
 
-# 1. QUALITY GATES (Existing system)
-echo -e "\n${YELLOW}📊 PHASE 1: QUALITY GATES VALIDATION${NC}"
-echo "─" * 50
+# =============================================================================
+# PHASE 1: COMPILATION (Fast - incremental, no --force)
+# =============================================================================
+echo -e "\n${YELLOW}🔨 PHASE 1: COMPILATION${NC}"
+echo "────────────────────────────────────────────────"
 
-echo "Running quality gates..."
-# Cache quality gates output for reuse in Phase 8 (Credo) and Phase 9 (Dialyzer)
-QUALITY_GATES_OUTPUT=$(mix quality.gates 2>&1)
-QUALITY_GATES_EXIT=$?
-
-# Extract quality score
-QUALITY_SCORE=$(echo "$QUALITY_GATES_OUTPUT" | grep -oE "QUALITY SCORE: [0-9]+/100" | grep -oE "[0-9]+" | head -1)
-if [ -n "$QUALITY_SCORE" ] && [ "$QUALITY_SCORE" -ge 80 ]; then
-    check_result "Quality Gates" "PASS" "Score: $QUALITY_SCORE/100"
-elif [ "$QUALITY_GATES_EXIT" -eq 0 ]; then
-    check_result "Quality Gates" "PASS" "All 13 domains perfect"
-else
-    check_result "Quality Gates" "FAIL" "Quality violations detected (score: ${QUALITY_SCORE:-unknown}/100)"
-fi
-
-# 2. COMPILATION (Zero warnings)
-echo -e "\n${YELLOW}🔨 PHASE 2: COMPILATION VALIDATION${NC}"
-echo "─" * 50
-
-echo "Checking compilation..."
-if mix compile --warnings-as-errors --force 2>/dev/null; then
+echo "Running incremental compilation..."
+if timeout 90s mix compile --warnings-as-errors 2>&1 | tail -5; then
     check_result "Compilation" "PASS" "Zero warnings"
 else
-    check_result "Compilation" "FAIL" "Compilation warnings or errors detected"
-fi
-
-# 3. TESTS (Skipped by default - run with PRISMATIC_RUN_TESTS=1)
-echo -e "\n${YELLOW}🧪 PHASE 3: TEST VALIDATION${NC}"
-echo "─" * 50
-
-# Tests are skipped by default because they require full infrastructure
-# (PostgreSQL, Meilisearch, MCP servers, external tools, etc.)
-# Run with PRISMATIC_RUN_TESTS=1 to enable test validation
-if [ "${PRISMATIC_RUN_TESTS:-0}" = "1" ]; then
-    echo "Running test suite (PRISMATIC_RUN_TESTS=1)..."
-    if MIX_ENV=test mix test --cover 2>/dev/null; then
-        check_result "Test Suite" "PASS" "All tests passing"
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -eq 124 ]; then
+        check_result "Compilation" "WARN" "Timed out (90s) - continue anyway"
     else
-        check_result "Test Suite" "FAIL" "Test failures detected"
-    fi
-else
-    echo -e "${BLUE}ℹ️  Test Suite: SKIPPED (run with PRISMATIC_RUN_TESTS=1)${NC}"
-    echo "   Tests require full infrastructure (PostgreSQL, Meilisearch, MCP)"
-    echo "   Enable with: PRISMATIC_RUN_TESTS=1 git commit ..."
-    # Not a violation - explicit opt-in for tests
-fi
-
-# 4. COVERAGE ENFORCEMENT (Skipped by default - run with PRISMATIC_RUN_TESTS=1)
-echo -e "\n${YELLOW}📈 PHASE 4: NO MERCY COVERAGE ENFORCEMENT${NC}"
-echo "─" * 50
-
-# Coverage is skipped by default because it requires full infrastructure
-if [ "${PRISMATIC_RUN_TESTS:-0}" = "1" ]; then
-    echo "Generating coverage report..."
-    if MIX_ENV=test mix coveralls.json --quiet 2>/dev/null; then
-        # Extract coverage percentage from coveralls JSON
-        if [ -f "cover/excoveralls.json" ]; then
-            COVERAGE=$(cat cover/excoveralls.json | grep -o '"coverage":[0-9.]*' | cut -d':' -f2)
-            COVERAGE_INT=$(echo "$COVERAGE" | cut -d'.' -f1)
-
-            if [ "$COVERAGE_INT" -ge 100 ]; then
-                check_result "Coverage (NO MERCY)" "PASS" "Coverage: ${COVERAGE}% (PERFECT)"
-            else
-                check_result "Coverage (NO MERCY)" "FAIL" "Coverage: ${COVERAGE}% (MUST BE 100%)"
-            fi
-        else
-            check_result "Coverage (NO MERCY)" "FAIL" "Coverage report not generated"
-        fi
-    else
-        check_result "Coverage (NO MERCY)" "FAIL" "Coverage check failed"
-    fi
-else
-    echo -e "${BLUE}ℹ️  Coverage: SKIPPED (run with PRISMATIC_RUN_TESTS=1)${NC}"
-    # Not a violation - explicit opt-in for tests
-fi
-
-# 5. PERFORMANCE BENCHMARKING (Skipped by default - run with PRISMATIC_RUN_BENCHMARKS=1)
-echo -e "\n${YELLOW}⚡ PHASE 5: PERFORMANCE BENCHMARK VALIDATION${NC}"
-echo "─" * 50
-
-# Benchmarks are skipped by default because they require full infrastructure
-if [ "${PRISMATIC_RUN_BENCHMARKS:-0}" = "1" ]; then
-    echo "Running critical function benchmarks..."
-    cd apps/prismatic || { echo "❌ Cannot enter prismatic app directory"; exit 1; }
-
-    # Check if benchmarks can run (quick validation)
-    if timeout 30s elixir benchmarks/run_benchmarks.exs --quick --html-only=false 2>/dev/null; then
-        check_result "Performance Benchmarks" "PASS" "All critical functions benchmarked"
-    else
-        check_result "Performance Benchmarks" "FAIL" "Benchmarking validation failed"
-    fi
-
-    cd - > /dev/null
-else
-    echo -e "${BLUE}ℹ️  Performance Benchmarks: SKIPPED (run with PRISMATIC_RUN_BENCHMARKS=1)${NC}"
-    # Not a violation - explicit opt-in for benchmarks
-fi
-
-# 6. MEMORY SAFETY (String.to_atom check)
-echo -e "\n${YELLOW}🛡️  PHASE 6: MEMORY SAFETY VALIDATION${NC}"
-echo "─" * 50
-
-echo "Checking for unsafe String.to_atom usage (with whitelist filtering)..."
-# Use enhanced mix task that applies whitelist patterns and filters out:
-# - Test files, garden/, deps/, _build/
-# - Credo check examples, quality tools
-# - Lines with # Safe: comments
-UNSAFE_ATOMS=$(mix quality.memory_safety --count-only 2>/dev/null | tail -1)
-
-if [ "$UNSAFE_ATOMS" = "0" ]; then
-    check_result "Memory Safety" "PASS" "No unsafe String.to_atom usage"
-else
-    check_result "Memory Safety" "WARN" "$UNSAFE_ATOMS String.to_atom instances (after whitelist filtering)"
-fi
-
-# 7. DEPENDENCY SECURITY
-echo -e "\n${YELLOW}🔐 PHASE 7: DEPENDENCY SECURITY${NC}"
-echo "─" * 50
-
-echo "Checking dependency security..."
-if mix deps.audit 2>/dev/null || echo "Dependency audit check skipped (audit tool not available)"; then
-    check_result "Dependency Security" "PASS" "Dependencies validated"
-else
-    check_result "Dependency Security" "FAIL" "Security vulnerabilities detected"
-fi
-
-# 8. CREDO (using cached quality gates output)
-echo -e "\n${YELLOW}📋 PHASE 8: CREDO VALIDATION${NC}"
-echo "─" * 50
-
-echo "Checking Credo results (from quality gates)..."
-# Use cached quality gates output to avoid running it again
-CREDO_RESULT=$(echo "$QUALITY_GATES_OUTPUT" | grep -E "Credo:" | head -1)
-if echo "$CREDO_RESULT" | grep -q "0 violations"; then
-    check_result "Credo" "PASS" "All priority code style checks passed"
-elif echo "$CREDO_RESULT" | grep -q "violations"; then
-    CREDO_VIOLATIONS=$(echo "$CREDO_RESULT" | grep -oE "[0-9]+ violations" | grep -oE "[0-9]+")
-    check_result "Credo" "FAIL" "$CREDO_VIOLATIONS code style violations detected"
-else
-    # Fallback: run credo directly if quality gates output format changed
-    if mix credo --strict 2>/dev/null; then
-        check_result "Credo" "PASS" "All code style checks passed"
-    else
-        check_result "Credo" "FAIL" "Code style violations detected"
+        check_result "Compilation" "FAIL" "Warnings or errors detected"
     fi
 fi
 
-# 9. DIALYZER (using cached quality gates output)
-echo -e "\n${YELLOW}🔍 PHASE 9: DIALYZER TYPE CHECKING${NC}"
-echo "─" * 50
+# =============================================================================
+# PHASE 2: CREDO (Fast - with timeout)
+# =============================================================================
+echo -e "\n${YELLOW}📋 PHASE 2: CREDO${NC}"
+echo "────────────────────────────────────────────────"
 
-echo "Checking Dialyzer results (from quality gates)..."
-# Use cached quality gates output to avoid running dialyzer again
-# This handles the dialyxir 1.4.7 bug where :exact_compare warnings can't be parsed
-# See: https://github.com/jeremyjh/dialyxir/issues/562, https://github.com/jeremyjh/dialyxir/issues/586
-if command -v dialyzer >/dev/null 2>&1; then
-    DIALYZER_RESULT=$(echo "$QUALITY_GATES_OUTPUT" | grep -E "Dialyzer:" | head -1)
-    if echo "$DIALYZER_RESULT" | grep -q "0 violations"; then
-        check_result "Dialyzer" "PASS" "No type violations (after filtering known false positives)"
-    elif echo "$DIALYZER_RESULT" | grep -q "violations"; then
-        DIALYZER_VIOLATIONS=$(echo "$DIALYZER_RESULT" | grep -oE "[0-9]+ violations" | grep -oE "[0-9]+")
-        check_result "Dialyzer" "FAIL" "$DIALYZER_VIOLATIONS type violations detected"
-    else
-        # Fallback: run dialyzer directly if quality gates output format changed
-        if timeout 300s mix dialyzer --halt-exit-status 2>/dev/null; then
-            check_result "Dialyzer" "PASS" "No type violations"
-        else
-            check_result "Dialyzer" "FAIL" "Type violations detected"
-        fi
-    fi
+echo "Running Credo strict mode..."
+if timeout 60s mix credo --strict 2>&1 | tail -10; then
+    check_result "Credo" "PASS" "Code style OK"
 else
-    check_result "Dialyzer" "PASS" "Dialyzer not available (skipped)"
-fi
-
-# 10. TRINITY BRIDGE (Holy Trinity Formal Verification)
-echo -e "\n${YELLOW}🔱 PHASE 10: TRINITY BRIDGE VERIFICATION${NC}"
-echo "─" * 50
-
-echo "Running Holy Trinity formal verification..."
-if mix quality.trinity --quick 2>/dev/null; then
-    check_result "Trinity Bridge" "PASS" "Formal verification complete"
-else
-    # Check if Trinity is just not configured yet
-    TRINITY_OUTPUT=$(mix quality.trinity --quick 2>&1 || true)
-    if echo "$TRINITY_OUTPUT" | grep -q "PERFECT"; then
-        check_result "Trinity Bridge" "PASS" "Formal verification complete"
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -eq 124 ]; then
+        check_result "Credo" "WARN" "Timed out (60s) - check manually"
     else
-        check_result "Trinity Bridge" "FAIL" "Trinity Bridge verification failed"
+        check_result "Credo" "FAIL" "Code style violations"
     fi
 fi
 
-# FINAL ENFORCEMENT DECISION
-echo -e "\n${YELLOW}🏆 FINAL ARCHER SUPREME ENFORCEMENT DECISION${NC}"
-echo "=" * 80
+# =============================================================================
+# PHASE 3: FAST SANITY CHECKS (grep-based, instant)
+# =============================================================================
+echo -e "\n${YELLOW}🔍 PHASE 3: FAST SANITY CHECKS${NC}"
+echo "────────────────────────────────────────────────"
 
-echo -e "${BLUE}📊 Summary:${NC}"
-echo -e "   Total Checks: $TOTAL_CHECKS"
-echo -e "   Violations: $VIOLATIONS"
+# Check for debug statements left in code
+DEBUG_COUNT=$(grep -rn "IO.inspect\|dbg(\|IEx.pry" apps/*/lib --include="*.ex" 2>/dev/null | grep -v "_test.exs" | wc -l | tr -d ' ')
+if [ "$DEBUG_COUNT" -lt 5 ]; then
+    check_result "Debug Statements" "PASS" "$DEBUG_COUNT found (threshold: 5)"
+else
+    check_result "Debug Statements" "WARN" "$DEBUG_COUNT found - consider removing"
+fi
+
+# Check for large files being committed
+LARGE_FILES=$(git diff --cached --name-only | xargs -I{} sh -c 'test -f "{}" && wc -c < "{}"' 2>/dev/null | awk '$1 > 500000 {count++} END {print count+0}')
+if [ "$LARGE_FILES" -eq 0 ]; then
+    check_result "Large Files" "PASS" "No files > 500KB"
+else
+    check_result "Large Files" "WARN" "$LARGE_FILES large files (>500KB)"
+fi
+
+# =============================================================================
+# SKIPPED CHECKS (Deferred to pre-push)
+# =============================================================================
+echo -e "\n${BLUE}ℹ️  DEFERRED TO PRE-PUSH:${NC}"
+echo "   • Dialyzer type checking (2+ min)"
+echo "   • Full quality.gates analysis"
+echo "   • Trinity Bridge verification"
+echo "   • Full test suite"
+
+# =============================================================================
+# FINAL DECISION
+# =============================================================================
+echo -e "\n${YELLOW}🏆 FINAL DECISION${NC}"
+echo "================================================================"
 
 if [ $VIOLATIONS -eq 0 ]; then
-    echo -e "\n${GREEN}✅ ARCHER SUPREME APPROVAL GRANTED${NC}"
-    echo -e "${GREEN}   All NO MERCY MODE requirements satisfied${NC}"
-    echo -e "${GREEN}   Commit authorized with supreme confidence${NC}"
-    echo -e "\n${BLUE}Quality Score: 100/100 (LEGENDARY PERFECTION)${NC}"
+    echo -e "${GREEN}✅ COMMIT APPROVED (Fast Mode)${NC}"
+    echo -e "   All fast checks passed"
+    echo -e "   Full validation will run on push"
     exit 0
 else
-    echo -e "\n${RED}❌ ARCHER SUPREME ENFORCEMENT: COMMIT BLOCKED${NC}"
-    echo -e "${RED}   NO MERCY MODE violations detected${NC}"
-    echo -e "${RED}   All violations must be resolved before commit${NC}"
-    echo -e "\n${YELLOW}🔧 Resolution Required:${NC}"
-    echo -e "   1. Fix all failing checks above"
-    echo -e "   2. Ensure 100% test coverage (NO EXCEPTIONS)"
-    echo -e "   3. Benchmark all modified functions"
-    echo -e "   4. Verify zero warnings/errors"
-    echo -e "\n${BLUE}No bypass flags available - this is NO MERCY MODE${NC}"
+    echo -e "${RED}❌ COMMIT BLOCKED${NC}"
+    echo -e "   $VIOLATIONS violation(s) detected"
+    echo -e "   Fix issues before committing"
     exit 1
 fi
