@@ -9,6 +9,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   alias Sparkline.Analysis
   alias Sparkline.Analysis.{Input, ValidityGateIntegration}
+  alias Sparkline.Billing.LedgerIntegration
 
   require Logger
 
@@ -383,8 +384,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   2. Resolve workspace using X-Workspace-ID header
   3. Enforce membership: user must be a member of the workspace
   4. Get or create workspace API key for tracking
-  5. If wait=true: Block for completion and return canonical JSON
-  6. If wait=false: Return minimal wrapper with ID and permalink
+  5. CHECK CREDITS before processing (consume after validation)
+  6. If wait=true: Block for completion and return canonical JSON
+  7. If wait=false: Return minimal wrapper with ID and permalink
   """
   def create_jwt(conn, params) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
@@ -417,99 +419,24 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         |> assign(:current_workspace, workspace)
         |> assign(:current_api_key, api_key)
 
-      # ValidityGate: Check content validity BEFORE credit consumption
-      case validate_content_before_analysis(params) do
-        :ok ->
-          # Content is valid, proceed with analysis
-          if wait do
-        # Synchronous mode - wait for completion and return canonical
-        create_and_wait(conn, params, timeout_ms)
-      else
-        # Async mode - return canonical skeleton immediately
-        workspace_id = conn.assigns.current_workspace_id
+      # CRITICAL FIX: Check credits BEFORE processing (but don't charge yet)
+      # This prevents the bypass where users with 0 credits could still analyze
+      request_id = Ecto.UUID.generate()
 
-        # Extract interpret flag
-        interpret = params["interpret"] == "true" || params["interpret"] == true
+      case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
+        {:ok, :within_quota, _} ->
+          # Credits available, continue with validity checking
+          perform_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms)
 
-        analysis_params =
-          params
-          |> Map.take([
-            "content",
-            "image_url",
-            "caption",
-            "platform",
-            "mode",
-            "metadata",
-            "external_id",
-            "title"
-          ])
-          |> normalize_params()
-          |> Map.put("workspace_id", workspace_id)
-          |> Map.put("api_key_id", api_key.id)
-          |> store_interpret_flag(interpret)
-
-        # Debug logging for vision awareness
-        if analysis_params["input_metadata"]["image_url"] do
-          Logger.info("VISION DEBUG: After normalization",
-            input_type: analysis_params["input_type"],
-            has_image_url_in_metadata: analysis_params["input_metadata"]["image_url"] != nil,
-            image_url: analysis_params["input_metadata"]["image_url"]
-          )
-        end
-
-        with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
+        {:error, :quota_exceeded, _} ->
+          # No credits available - return 402 Payment Required
           conn
-          |> put_status(:accepted)
-          |> render(:canonical, analysis: analysis)
-        end
-          end
-
-        {:error, :needs_context, result} ->
-          # Content needs more context - return 200 with guidance, no credits consumed
-          Logger.info("ValidityGate: Content needs more context",
-            confidence: result.confidence,
-            reason: result.reason
-          )
-
-          conn
-          |> put_status(:ok)
-          |> JsonUtils.safe_json(%{
-            status: "needs_clarification",
-            message: result.reason || "Content needs more detail for comprehensive analysis",
-            suggestion: "Please provide more context, details, or a longer description",
-            confidence: result.confidence
-          })
-
-        {:error, :invalid_nonsense, error_details} ->
-          # Invalid/nonsense content - return 422, no credits consumed
-          Logger.info("ValidityGate: Invalid content rejected",
-            failure_code: error_details.failure_code,
-            confidence: error_details.confidence,
-            reason: error_details.reason
-          )
-
-          conn
-          |> put_status(:unprocessable_entity)
+          |> put_status(:payment_required)
           |> JsonUtils.safe_json(%{
             error: %{
-              code: "invalid_input",
-              message: error_details.reason || "Input appears to be nonsensical or gibberish",
-              suggestion: "Please provide meaningful content for analysis",
-              failure_code: error_details.failure_code
-            }
-          })
-
-        {:error, :invalid_input, reason} ->
-          # Structural validation failed - return 400
-          Logger.info("ValidityGate: Input validation failed", reason: reason)
-
-          conn
-          |> put_status(:bad_request)
-          |> JsonUtils.safe_json(%{
-            error: %{
-              code: "invalid_input",
-              message: "Input validation failed",
-              details: inspect(reason)
+              code: "insufficient_credits",
+              message: "No credits available. Please purchase credits.",
+              upgrade_url: "/billing"
             }
           })
       end
@@ -1060,6 +987,124 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         end
       _ ->
         nil
+    end
+  end
+
+  # Helper function to perform JWT analysis after credit check
+  defp perform_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms) do
+    # ValidityGate: Check content validity BEFORE credit consumption
+    case validate_content_before_analysis(params) do
+      :ok ->
+        # Content is valid, now charge the credit
+        try do
+          LedgerIntegration.consume_credits!(workspace_id, request_id)
+
+          # Credit charged successfully, proceed with analysis
+          if wait do
+            # Synchronous mode - wait for completion and return canonical
+            create_and_wait(conn, params, timeout_ms)
+          else
+            # Async mode - return canonical skeleton immediately
+            workspace_id = conn.assigns.current_workspace_id
+            api_key = conn.assigns.current_api_key
+
+            # Extract interpret flag
+            interpret = params["interpret"] == "true" || params["interpret"] == true
+
+            analysis_params =
+              params
+              |> Map.take([
+                "content",
+                "image_url",
+                "caption",
+                "platform",
+                "mode",
+                "metadata",
+                "external_id",
+                "title"
+              ])
+              |> normalize_params()
+              |> Map.put("workspace_id", workspace_id)
+              |> Map.put("api_key_id", api_key.id)
+              |> store_interpret_flag(interpret)
+
+            # Debug logging for vision awareness
+            if analysis_params["input_metadata"]["image_url"] do
+              Logger.info("VISION DEBUG: After normalization",
+                input_type: analysis_params["input_type"],
+                has_image_url_in_metadata: analysis_params["input_metadata"]["image_url"] != nil,
+                image_url: analysis_params["input_metadata"]["image_url"]
+              )
+            end
+
+            with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
+              conn
+              |> put_status(:accepted)
+              |> render(:canonical, analysis: analysis)
+            end
+          end
+        rescue
+          Sparkline.Billing.InsufficientCreditsError ->
+            # Credit charging failed - return 402
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "No credits available. Please purchase credits.",
+                upgrade_url: "/billing"
+              }
+            })
+        end
+
+      {:error, :needs_context, result} ->
+        # Content needs more context - return 200 with guidance, no credits consumed
+        Logger.info("ValidityGate: Content needs more context",
+          confidence: result.confidence,
+          reason: result.reason
+        )
+
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(%{
+          status: "needs_clarification",
+          message: result.reason || "Content needs more detail for comprehensive analysis",
+          suggestion: "Please provide more context, details, or a longer description",
+          confidence: result.confidence
+        })
+
+      {:error, :invalid_nonsense, error_details} ->
+        # Invalid/nonsense content - return 422, no credits consumed
+        Logger.info("ValidityGate: Invalid content rejected",
+          failure_code: error_details.failure_code,
+          confidence: error_details.confidence,
+          reason: error_details.reason
+        )
+
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_input",
+            message: error_details.reason || "Input appears to be nonsensical or gibberish",
+            suggestion: "Please provide meaningful content for analysis",
+            failure_code: error_details.failure_code
+          }
+        })
+
+      {:error, :invalid_input, reason} ->
+        # Structural validation failed - return 400
+        Logger.info("ValidityGate: Input validation failed", reason: reason)
+
+        conn
+        |> put_status(:bad_request)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_input",
+            message: "Input validation failed",
+            details: inspect(reason)
+          }
+        })
     end
   end
 
