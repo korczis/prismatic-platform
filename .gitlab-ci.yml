@@ -93,6 +93,12 @@ stages:
 # Global Configuration
 # =============================================================================
 
+# Default to GitLab SaaS shared runners (fallback from self-hosted)
+default:
+  tags:
+    - saas-linux-medium-amd64
+  image: elixir:1.17-otp-27
+
 variables:
   MIX_ENV: "test"
 

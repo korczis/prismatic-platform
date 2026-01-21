@@ -12,6 +12,8 @@
 .elixir_base:
   image: elixir:1.17-otp-27
   interruptible: true
+  tags:
+    - saas-linux-medium-amd64
   variables:
     MIX_ENV: "test"
     ERL_FLAGS: "+JPperf true"
