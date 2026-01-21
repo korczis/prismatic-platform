@@ -252,18 +252,7 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
   @impl true
   @spec handle_call(term(), term(), map() | term()) ::
           {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticLogicProlog.KnowledgeBase.handle_call(arg_3, arg_3, %{})
-    result
-  """
+  @doc false
   def handle_call(:clear, _from, state) do
     :ets.delete_all_objects(state.table)
 
