@@ -259,7 +259,13 @@ defmodule SparklineWeb.Router do
 
   # Swagger UI endpoint (protected with basic auth in production)
   scope "/api" do
-    pipe_through [:api, :api_spec, :swagger_ui_auth, SparklineWeb.Plugs.DynamicApiSpec, SparklineWeb.Plugs.SwaggerAuthInjector]
+    pipe_through [
+      :api,
+      :api_spec,
+      :swagger_ui_auth,
+      SparklineWeb.Plugs.DynamicApiSpec,
+      SparklineWeb.Plugs.SwaggerAuthInjector
+    ]
 
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/openapi",

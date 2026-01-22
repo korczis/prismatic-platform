@@ -17,6 +17,8 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
       plug SparklineWeb.Plugs.SwaggerBasicAuth
   """
 
+  import Plug.Conn
+
   @behaviour Plug
 
   @impl Plug
@@ -31,12 +33,26 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
 
     # Only enable auth if both env vars are present
     if username && password && username != "" && password != "" do
-      # Use Plug.BasicAuth's built-in functionality
-      Plug.BasicAuth.basic_auth(conn,
-        username: username,
-        password: password,
-        realm: "Swagger UI"
-      )
+      # Check if already authenticated via session (for LiveView WebSocket)
+      if get_session(conn, :admin_authenticated) do
+        conn
+      else
+        # Try basic auth
+        case Plug.BasicAuth.parse_basic_auth(conn) do
+          {^username, ^password} ->
+            # Store auth in session for LiveView WebSocket to use
+            conn
+            |> put_session(:admin_authenticated, true)
+            |> configure_session(renew: true)
+
+          _ ->
+            # Request basic auth
+            conn
+            |> put_resp_header("www-authenticate", "Basic realm=\"Admin Area\"")
+            |> send_resp(401, "Unauthorized")
+            |> halt()
+        end
+      end
     else
       # No auth required if env vars not set
       conn
