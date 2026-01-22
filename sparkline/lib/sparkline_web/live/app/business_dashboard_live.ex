@@ -62,32 +62,15 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
     ~H"""
     <div class="min-h-screen bg-gray-50 py-8">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header with branding -->
-        <header class="mb-6 flex items-center justify-between flex-shrink-0">
-          <div class="flex items-center gap-3">
-            <a href="https://viral.expert" class="flex items-center gap-2 group flex-shrink-0">
-              <svg
-                class="h-10 w-10 text-red-600 flex-shrink-0"
-                width="40"
-                height="40"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
-              <span class="text-base font-semibold text-gray-900 group-hover:text-red-600 transition-colors whitespace-nowrap">
-                viral.expert
-              </span>
-            </a>
-          </div>
-          <form method="post" action="/auth/session" class="m-0 flex-shrink-0">
+        <!-- Header with branding (simplified - text only) -->
+        <header class="mb-6 flex items-center justify-between">
+          <a
+            href="https://viral.expert"
+            class="text-lg font-semibold text-gray-900 hover:text-red-600 transition-colors"
+          >
+            viral.expert
+          </a>
+          <form method="post" action="/auth/session" class="m-0">
             <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
             <input type="hidden" name="_method" value="delete" />
             <button
