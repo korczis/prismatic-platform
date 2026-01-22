@@ -15,16 +15,16 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
 
   alias PrismaticStorageKuzudb.GraphAlgorithms
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers (prefixed to avoid conflict with imported StreamData functions)
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "shortest_path/4 satisfies properties" do
     check all adapter <- StreamData.term(),
-            from_id <- non_empty_string(),
-            to_id <- non_empty_string(),
+            from_id <- gen_non_empty_string(),
+            to_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.GraphAlgorithms.shortest_path(adapter, from_id, to_id, opts)
@@ -37,8 +37,8 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
   @tag :property
   property "all_paths/4 satisfies properties" do
     check all adapter <- StreamData.term(),
-            from_id <- non_empty_string(),
-            to_id <- non_empty_string(),
+            from_id <- gen_non_empty_string(),
+            to_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.GraphAlgorithms.all_paths(adapter, from_id, to_id, opts)
@@ -51,8 +51,8 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithmsPropertyTest do
   @tag :property
   property "k_shortest_paths/4 satisfies properties" do
     check all adapter <- StreamData.term(),
-            from_id <- non_empty_string(),
-            to_id <- non_empty_string(),
+            from_id <- gen_non_empty_string(),
+            to_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.GraphAlgorithms.k_shortest_paths(adapter, from_id, to_id, opts)

@@ -15,10 +15,10 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
 
   alias PrismaticStorageKuzudb.QueryOptimizer
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers (prefixed to avoid conflict with imported StreamData functions)
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "analyze_query/3 satisfies properties" do
@@ -85,7 +85,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
   @tag :property
   property "batch_get_nodes/3 satisfies properties" do
     check all adapter <- StreamData.term(),
-            node_ids <- non_empty_string(),
+            node_ids <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.QueryOptimizer.batch_get_nodes(adapter, node_ids, opts)
@@ -98,7 +98,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizerPropertyTest do
   @tag :property
   property "batch_get_relationships/4 satisfies properties" do
     check all adapter <- StreamData.term(),
-            node_ids <- non_empty_string(),
+            node_ids <- gen_non_empty_string(),
             direction <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing

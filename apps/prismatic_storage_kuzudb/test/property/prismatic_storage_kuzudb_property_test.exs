@@ -15,10 +15,10 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
   alias PrismaticStorageKuzudb
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers (prefixed to avoid conflict with imported StreamData functions)
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "new/1 satisfies properties" do
@@ -58,32 +58,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
 
 
   @tag :property
-  property "get/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.get(adapter, key, _opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "get/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.get(adapter, key, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
   property "put/4 satisfies properties" do
     check all adapter <- StreamData.term(),
             key <- StreamData.term(),
@@ -91,60 +65,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.put(adapter, key, value, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "put/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            value <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.put(adapter, key, value, _opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "put/4 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            value <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.put(adapter, key, value, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "delete/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.delete(adapter, key, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "delete/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            key <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.delete(adapter, key, _opts)
       assert result != nil or is_nil(result)
 
     end
@@ -170,33 +90,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.validate_key(key)
       assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.validate_key(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "normalize_key/1 satisfies properties" do
-    check all key <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.normalize_key(key)
-      assert result != nil or is_nil(result)
-
-      # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticStorageKuzudb.normalize_key(key)
-      result2 = PrismaticStorageKuzudb.normalize_key(result1)
-      assert result1 == result2
 
     end
   end
@@ -237,32 +130,6 @@ defmodule PrismaticStorageKuzudbPropertyTest do
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.query(adapter, cypher_query, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "query/3 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.query(adapter, arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "query/3 satisfies properties" do
-    check all _adapter <- StreamData.term(),
-            _query_spec <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageKuzudb.query(_adapter, _query_spec, _opts)
       assert result != nil or is_nil(result)
 
     end

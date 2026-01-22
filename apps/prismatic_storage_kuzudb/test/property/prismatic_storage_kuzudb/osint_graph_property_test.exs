@@ -15,15 +15,15 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
 
   alias PrismaticStorageKuzudb.OsintGraph
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers (prefixed to avoid conflict with imported StreamData functions)
+  defp gen_non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp gen_positive_integer, do: StreamData.positive_integer()
+  defp gen_non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "find_entity_network/3 satisfies properties" do
     check all adapter <- StreamData.term(),
-            entity_id <- non_empty_string(),
+            entity_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.OsintGraph.find_entity_network(adapter, entity_id, opts)
@@ -49,7 +49,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
   @tag :property
   property "detect_suspicious_patterns/3 satisfies properties" do
     check all adapter <- StreamData.term(),
-            investigation_id <- non_empty_string(),
+            investigation_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.OsintGraph.detect_suspicious_patterns(adapter, investigation_id, opts)
@@ -62,7 +62,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
   @tag :property
   property "detect_pattern/4 satisfies properties" do
     check all adapter <- StreamData.term(),
-            investigation_id <- non_empty_string(),
+            investigation_id <- gen_non_empty_string(),
             pattern_type <- StreamData.term(),
             timeout <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -76,7 +76,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
   @tag :property
   property "calculate_influence_score/3 satisfies properties" do
     check all adapter <- StreamData.term(),
-            entity_id <- non_empty_string(),
+            entity_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.OsintGraph.calculate_influence_score(adapter, entity_id, opts)
@@ -149,7 +149,7 @@ defmodule PrismaticStorageKuzudb.OsintGraphPropertyTest do
   @tag :property
   property "trace_beneficial_owners/3 satisfies properties" do
     check all adapter <- StreamData.term(),
-            company_id <- non_empty_string(),
+            company_id <- gen_non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageKuzudb.OsintGraph.trace_beneficial_owners(adapter, company_id, opts)
