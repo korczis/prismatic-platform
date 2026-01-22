@@ -529,6 +529,17 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp determine_enforcement_level(score) when score >= @quality_floor, do: :critical
   defp determine_enforcement_level(_score), do: :emergency
 
+  # Safely parse enforcement level from string (e.g., from JSON)
+  # "legendary" is treated as :optimal since it indicates perfection
+  @spec parse_enforcement_level(String.t() | nil) :: enforcement_level()
+  defp parse_enforcement_level("optimal"), do: :optimal
+  defp parse_enforcement_level("warning"), do: :warning
+  defp parse_enforcement_level("critical"), do: :critical
+  defp parse_enforcement_level("emergency"), do: :emergency
+  defp parse_enforcement_level("legendary"), do: :optimal
+  defp parse_enforcement_level(nil), do: :optimal
+  defp parse_enforcement_level(_unknown), do: :optimal
+
   @spec take_enforcement_action(t(), enforcement_level(), map()) :: t()
   defp take_enforcement_action(state, :optimal, _quality_result) do
     # All good, no action needed
@@ -669,7 +680,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
               state
               | quality_score: data["quality_score"],
                 enforcement_level:
-                  String.to_existing_atom(data["enforcement_level"] || "optimal"),
+                  parse_enforcement_level(data["enforcement_level"]),
                 auto_evolution_count: data["auto_evolution_count"] || 0,
                 emergency_blocks_active: data["emergency_blocks_active"] || false
             }
