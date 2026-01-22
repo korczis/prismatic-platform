@@ -496,7 +496,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       case start_individual_server(name) do
         :ok ->
           Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
-          :timer.sleep(500)  # Brief delay between starts
+          receive do after 500 -> :ok end  # Brief delay between starts
           {:cont, :ok}
 
         {:error, reason} ->
@@ -780,7 +780,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
         :ok -> Logger.info("[MCP.AutoBootOrchestrator] Stopped server: #{name}")
         {:error, reason} -> Logger.warning("[MCP.AutoBootOrchestrator] Error stopping #{name}: #{inspect(reason)}")
       end
-      :timer.sleep(200)  # Brief delay between stops
+      receive do after 200 -> :ok end  # Brief delay between stops
     end)
 
     :ok

@@ -292,7 +292,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
       type: type,
       severity: Map.get(@severity_map, type, :medium),
       timestamp: DateTime.to_iso8601(timestamp),
-      mode: details[:mode] || :unknown,
+      mode: Map.get(details, :mode) || :unknown,
       environment: build_environment_attestation(),
       violation: build_violation(type, details),
       gate_details: build_gate_details(type, details),
@@ -422,64 +422,64 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   defp build_violation(type, details) do
     base = %{
       type: type,
-      message: details[:message] || default_message(type),
-      violations: details[:violations] || []
+      message: Map.get(details, :message) || default_message(type),
+      violations: Map.get(details, :violations) || []
     }
 
     case type do
       :contract_mismatch ->
         Map.merge(base, %{
-          contract_id: details[:contract_id],
-          expected: details[:expected],
-          actual: details[:actual]
+          contract_id: Map.get(details, :contract_id),
+          expected: Map.get(details, :expected),
+          actual: Map.get(details, :actual)
         })
 
       :evidence_tamper ->
         Map.merge(base, %{
-          evidence_hash: details[:evidence_hash],
-          expected_hash: details[:expected_hash],
-          tamper_location: details[:tamper_location]
+          evidence_hash: Map.get(details, :evidence_hash),
+          expected_hash: Map.get(details, :expected_hash),
+          tamper_location: Map.get(details, :tamper_location)
         })
 
       :bypass_attempt ->
         Map.merge(base, %{
-          bypassed_gates: details[:bypassed_gates] || [],
-          bypass_source: details[:bypass_source] || "unknown"
+          bypassed_gates: Map.get(details, :bypassed_gates) || [],
+          bypass_source: Map.get(details, :bypass_source) || "unknown"
         })
 
       :regression ->
         Map.merge(base, %{
-          gate: details[:gate],
-          current_state: details[:current],
-          previous_state: details[:previous],
+          gate: Map.get(details, :gate),
+          current_state: Map.get(details, :current),
+          previous_state: Map.get(details, :previous),
           regression_delta: calculate_regression_delta(details)
         })
 
       :gate_failure ->
         Map.merge(base, %{
-          gate: details[:gate],
-          exit_code: details[:exit_code],
-          violation_count: Enum.count(details[:violations] || [])
+          gate: Map.get(details, :gate),
+          exit_code: Map.get(details, :exit_code),
+          violation_count: Enum.count(Map.get(details, :violations) || [])
         })
     end
   end
 
   defp build_gate_details(:gate_failure, details) do
     %{
-      gate: details[:gate],
-      category: gate_category(details[:gate]),
-      duration_ms: details[:duration_ms],
-      violations: format_violations(details[:violations] || []),
-      output: truncate_output(details[:output])
+      gate: Map.get(details, :gate),
+      category: gate_category(Map.get(details, :gate)),
+      duration_ms: Map.get(details, :duration_ms),
+      violations: format_violations(Map.get(details, :violations) || []),
+      output: truncate_output(Map.get(details, :output))
     }
   end
 
   defp build_gate_details(:regression, details) do
     %{
-      gate: details[:gate],
-      category: gate_category(details[:gate]),
-      current: details[:current],
-      previous: details[:previous]
+      gate: Map.get(details, :gate),
+      category: gate_category(Map.get(details, :gate)),
+      current: Map.get(details, :current),
+      previous: Map.get(details, :previous)
     }
   end
 
@@ -495,7 +495,7 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   end
 
   defp build_metadata(details) do
-    base_meta = details[:metadata] || %{}
+    base_meta = Map.get(details, :metadata) || %{}
 
     Map.merge(base_meta, %{
       incident_tracker_version: @schema_version,
@@ -518,16 +518,16 @@ defmodule Prismatic.AIAD.SixSigma.IncidentTracker do
   end
 
   defp suggested_action(:bypass_attempt, details) do
-    gates = details[:bypassed_gates] || []
+    gates = Map.get(details, :bypassed_gates) || []
     "Remove bypass flags for gates: #{inspect(gates)}. Bypasses are logged and audited."
   end
 
   defp suggested_action(:regression, details) do
-    "Fix regression in gate #{details[:gate]}. Compare with previous passing state and resolve violations."
+    "Fix regression in gate #{Map.get(details, :gate)}. Compare with previous passing state and resolve violations."
   end
 
   defp suggested_action(:gate_failure, details) do
-    gate = details[:gate]
+    gate = Map.get(details, :gate)
 
     case gate do
       :compile_warnings -> "Run `mix compile --warnings-as-errors` and fix all warnings."

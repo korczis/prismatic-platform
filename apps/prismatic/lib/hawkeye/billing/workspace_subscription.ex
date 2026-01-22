@@ -172,9 +172,9 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
   - {:error, changeset} - Validation errors
   """
   def create_or_update_subscription(repo, attrs) do
-    workspace_id = attrs.workspace_id || attrs[:workspace_id]
-    provider = attrs.provider || attrs[:provider]
-    provider_subscription_id = attrs.provider_subscription_id || attrs[:provider_subscription_id]
+    workspace_id = attrs.workspace_id || Map.get(attrs, :workspace_id)
+    provider = attrs.provider || Map.get(attrs, :provider)
+    provider_subscription_id = attrs.provider_subscription_id || Map.get(attrs, :provider_subscription_id)
 
     if workspace_id && provider && provider_subscription_id do
       # Try to find existing subscription by workspace + provider OR provider_subscription_id
@@ -192,7 +192,7 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
         nil ->
           # Create new subscription
           %__MODULE__{}
-          |> changeset(Map.put(attrs, :created_via, attrs[:created_via] || "webhook"))
+          |> changeset(Map.put(attrs, :created_via, Map.get(attrs, :created_via) || "webhook"))
           |> repo.insert()
 
         subscription ->

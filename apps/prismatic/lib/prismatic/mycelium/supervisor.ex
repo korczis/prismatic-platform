@@ -56,7 +56,9 @@ defmodule Prismatic.Mycelium.Supervisor do
     {Prismatic.Mycelium.MCPBridge, []},
     {Prismatic.Mycelium.ResourceOptimizer, []},
     # Revolutionary knowledge propagation - 10x faster with 90%+ retention
-    {Prismatic.Mycelium.EpistemicCascadeSynapse, []}
+    {Prismatic.Mycelium.EpistemicCascadeSynapse, []},
+    # Living Mycelial Intelligence subsystem - Generation 18 Full Autonomy
+    {Prismatic.Mycelium.Living.Supervisor, []}
   ]
 
   ## Supervisor API

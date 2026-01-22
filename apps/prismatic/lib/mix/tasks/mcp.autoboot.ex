@@ -344,7 +344,7 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
       %{phase: phase} ->
         output_info("Startup phase: #{phase}... (#{elapsed}ms elapsed)", output_config)
-        :timer.sleep(check_interval)
+        receive do after check_interval -> :ok end
         wait_loop(start_time, timeout, check_interval, output_config)
     end
   end
@@ -379,7 +379,7 @@ defmodule Mix.Tasks.Mcp.Autoboot do
         output_success("Server #{server_name} recovery initiated", output_config)
 
         # Verify the server is now healthy
-        :timer.sleep(3000)  # Give it time to start
+        receive do after 3000 -> :ok end  # Give it time to start
 
         case ServerManager.get_server_status(server_name) do
           {:ok, %{status: :running}} ->

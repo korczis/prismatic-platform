@@ -311,7 +311,7 @@ defmodule PrismaticWeb.McpApiController do
       case AutoBootOrchestrator.recover_failed_servers() do
         :ok ->
           # Get updated status after recovery attempt
-          :timer.sleep(2000)  # Give recovery a moment
+          receive do after 2000 -> :ok end  # Give recovery a moment
 
           case HealthAggregator.get_health_overview() do
             {:ok, health} ->
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.McpApiController do
     case ServerManager.restart_server(server_name) do
       :ok ->
         # Wait a moment and check new status
-        :timer.sleep(2000)
+        receive do after 2000 -> :ok end
 
         case ServerManager.get_server_status(server_name) do
           {:ok, status} ->

@@ -457,7 +457,7 @@ defmodule Prismatic.CASCADE.PatternDB do
       fix_template: "receive do after {match} -> :ok end",
       confidence: 0.93,
       examples: [
-        %{before: "Process.sleep(1000)", after: "receive do after 1000 -> :ok end"}
+        %{before: "Process.timer_sleep(1000)", after: "receive do after 1000 -> :ok end"}
       ]
     }
   ]
@@ -526,9 +526,9 @@ defmodule Prismatic.CASCADE.PatternDB do
   @map_access_patterns [
     %{
       id: "D13-UNSAFE-BRACKET",
-      name: "Unsafe map[:key] Access",
+      name: "Unsafe Map.get(map, :key) Access",
       domain: :unsafe_map_access,
-      description: "Using map[:key] which returns nil on missing",
+      description: "Using Map.get(map, :key) which returns nil on missing",
       severity: :medium,
       regex: ~r/(\w+)\[:([\w_]+)\]/,
       fix_template: "Map.get({map}, :{key})",

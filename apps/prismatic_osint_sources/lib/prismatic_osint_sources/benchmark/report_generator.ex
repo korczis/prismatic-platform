@@ -194,14 +194,14 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
 
   defp generate_executive_summary(results) do
     total_categories = map_size(results.results || %{})
-    successful = results[:successful_categories] || total_categories
-    duration = results[:duration_ms] || 0
+    successful = Map.get(results, :successful_categories) || total_categories
+    duration = Map.get(results, :duration_ms) || 0
 
     """
     | Metric | Value |
     |--------|-------|
     | Categories Tested | #{successful}/#{total_categories} |
-    | Total Benchmarks | #{results[:total_benchmarks] || 419} |
+    | Total Benchmarks | #{Map.get(results, :total_benchmarks) || 419} |
     | Total Duration | #{format_duration(duration)} |
     | Overall Status | #{if successful == total_categories, do: "PASS", else: "PARTIAL"} |
     """
@@ -298,11 +298,11 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
 
   defp build_summary_data(results) do
     %{
-      total_categories: map_size(results[:results] || %{}),
-      successful_categories: results[:successful_categories] || 0,
-      total_benchmarks: results[:total_benchmarks] || 419,
-      duration_ms: results[:duration_ms] || 0,
-      timestamp: results[:timestamp] || DateTime.utc_now()
+      total_categories: map_size(Map.get(results, :results) || %{}),
+      successful_categories: Map.get(results, :successful_categories) || 0,
+      total_benchmarks: Map.get(results, :total_benchmarks) || 419,
+      duration_ms: Map.get(results, :duration_ms) || 0,
+      timestamp: Map.get(results, :timestamp) || DateTime.utc_now()
     }
   end
 

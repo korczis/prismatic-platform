@@ -981,8 +981,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
 
     %{
       table: @cache_table,
-      size: info[:size],
-      memory: info[:memory],
+      size: Map.get(info, :size),
+      memory: Map.get(info, :memory),
       ttl_seconds: cache_ttl()
     }
   end

@@ -56,7 +56,7 @@ defmodule Prismatic.AIAD.SixSigma.Reporter do
       schema_version: "1.0.0",
       report_type: "aiad_six_sigma",
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-      summary: build_summary(gate_results, results[:total_duration_ms] || 0, summary),
+      summary: build_summary(gate_results, Map.get(results, :total_duration_ms) || 0, summary),
       gates: format_gates_json(gate_results),
       metadata: build_metadata()
     }
@@ -233,7 +233,7 @@ defmodule Prismatic.AIAD.SixSigma.Reporter do
     passed = count_by_status(gate_results, :pass)
     failed = count_by_status(gate_results, :fail)
     total = map_size(gate_results)
-    duration = results[:total_duration_ms] || 0
+    duration = Map.get(results, :total_duration_ms) || 0
 
     """
     | Metric | Value |
@@ -401,7 +401,7 @@ defmodule Prismatic.AIAD.SixSigma.Reporter do
           "  Total:    #{map_size(gate_results)}",
           "  Passed:   #{count_by_status(gate_results, :pass)}",
           "  Failed:   #{count_by_status(gate_results, :fail)}",
-          "  Duration: #{results[:total_duration_ms] || 0}ms",
+          "  Duration: #{Map.get(results, :total_duration_ms) || 0}ms",
           ""
         ]
 
