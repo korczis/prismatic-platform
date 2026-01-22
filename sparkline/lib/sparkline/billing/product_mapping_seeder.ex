@@ -274,8 +274,8 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         # Staging: $19 USD → 49 Credits
         {49, 1900}
       else
-        # Production/Default: $10 USD → 6 Credits
-        {6, 1000}
+        # Production: $19 USD → 40 Credits
+        {40, 1900}
       end
 
     %{
@@ -308,8 +308,8 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         # Staging: $39 USD → 119 Credits
         {119, 3900}
       else
-        # Production/Default: $30 USD → 25 Credits
-        {25, 3000}
+        # Production: $39 USD → 110 Credits
+        {110, 3900}
       end
 
     %{
