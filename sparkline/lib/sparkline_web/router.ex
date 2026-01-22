@@ -113,6 +113,11 @@ defmodule SparklineWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Pipeline for endpoints that accept both HTML and JSON (like email confirmation)
+  pipeline :api_or_browser do
+    plug :accepts, ["html", "json"]
+  end
+
   pipeline :api_auth do
     # In staging, check for test auth first before normal auth
     plug SparklineWeb.Plugs.StagingTestAuth
@@ -306,11 +311,17 @@ defmodule SparklineWeb.Router do
       post "/forgot_password", AuthController, :forgot_password
       post "/reset_password", AuthController, :reset_password
       post "/request_confirmation", AuthController, :request_confirmation
-      get "/confirm", AuthController, :confirm_email
     end
 
     # Staging-only endpoints (protected by environment check)
     get "/staging/mint_token", StagingMintController, :mint_token
+  end
+
+  # Email confirmation endpoint that accepts both HTML and JSON
+  scope "/api/v1/auth", SparklineWeb.Api.V1 do
+    pipe_through [:api_or_browser, :api_security]
+
+    get "/confirm", AuthController, :confirm_email
   end
 
   # Authenticated endpoints with JWT (no workspace needed)

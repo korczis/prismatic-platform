@@ -285,13 +285,9 @@ defmodule SparklineWeb.Api.V1.AuthController do
   - In dev/test environments, includes reset_password_token in response (if dev_routes enabled)
   """
   def forgot_password(conn, %{"email" => email}) do
-    require Logger
-    Logger.info("[EMAIL DEBUG] forgot_password called with email: #{String.slice(email, 0..5)}***")
-
     # Generate token for valid user, but always return success for anti-enumeration
     reset_token =
       if user = Auth.get_user_by_email(email) do
-        Logger.info("[EMAIL DEBUG] User found: #{user.id}")
         # Generate reset token
         {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
 
@@ -304,27 +300,22 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
             # Use staging wrapper for safe email delivery
             email_module = email_delivery_module()
-            Logger.info("[EMAIL DEBUG] Using email module: #{inspect(email_module)}")
 
             try do
-              result = email_module.deliver_reset_password_instructions(user, reset_url)
-              Logger.info("[EMAIL DEBUG] Email delivery result: #{inspect(result)}")
-              result
+              email_module.deliver_reset_password_instructions(user, reset_url)
             rescue
               error ->
-                Logger.error("[EMAIL DEBUG] Failed to send password reset email: #{inspect(error)}")
-                Logger.error("[EMAIL DEBUG] Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}")
+                require Logger
+                Logger.error("Failed to send password reset email: #{inspect(error)}")
                 # Continue silently - user doesn't need to know email failed
             end
 
             encoded_token
 
-          {:error, reason} ->
-            Logger.error("[EMAIL DEBUG] Failed to insert user_token: #{inspect(reason)}")
+          {:error, _} ->
             nil
         end
       else
-        Logger.info("[EMAIL DEBUG] User NOT found for email")
         nil
       end
 
@@ -484,17 +475,63 @@ defmodule SparklineWeb.Api.V1.AuthController do
   @doc """
   Confirm email with token.
   GET /api/v1/auth/confirm
+
+  Returns HTML for browser requests and JSON for API requests.
   """
   def confirm_email(conn, %{"token" => token}) do
     case Auth.confirm_user(token) do
       {:ok, _} ->
-        conn
-        |> put_status(:ok)
-        |> JsonUtils.safe_json(%{message: "Email confirmed successfully"})
+        # Check if this is a browser request (HTML) or API request (JSON)
+        if accepts_html?(conn) do
+          # Render HTML for browser users
+          frontend_url = get_frontend_url()
+
+          conn
+          |> put_status(:ok)
+          |> put_resp_content_type("text/html")
+          |> put_root_layout(html: {SparklineWeb.Layouts, :root})
+          |> put_view(SparklineWeb.Api.V1.AuthHTML)
+          |> render(:email_confirmed, %{
+            frontend_url: frontend_url
+          })
+        else
+          # Return JSON for API clients
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(%{message: "Email confirmed successfully"})
+        end
 
       :error ->
-        {:error, :not_found}
+        # Check if this is a browser request (HTML) or API request (JSON)
+        if accepts_html?(conn) do
+          # Render HTML error page for browser users
+          frontend_url = get_frontend_url()
+
+          conn
+          |> put_status(:not_found)
+          |> put_resp_content_type("text/html")
+          |> put_root_layout(html: {SparklineWeb.Layouts, :root})
+          |> put_view(SparklineWeb.Api.V1.AuthHTML)
+          |> render(:invalid_token, %{
+            error_message: "This confirmation link is invalid or has expired.",
+            frontend_url: frontend_url
+          })
+        else
+          # Return JSON error for API clients
+          {:error, :not_found}
+        end
     end
+  end
+
+  # Helper function to check if client accepts HTML
+  defp accepts_html?(conn) do
+    # Check Accept header for HTML content type
+    accept_header = get_req_header(conn, "accept") |> List.first() || ""
+
+    # Browser requests typically have text/html in their Accept header
+    # API clients typically only have application/json
+    String.contains?(accept_header, "text/html") ||
+      String.contains?(accept_header, "*/*")
   end
 
   # Private functions
