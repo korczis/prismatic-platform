@@ -24,7 +24,6 @@ defmodule SparklineWeb.BusinessDashboardLiveTest do
 
       # Verify dashboard header
       assert html =~ "Business Dashboard"
-      assert html =~ "Phase 1 Metrics - Raw Counts Only"
 
       # Verify all section headers
       assert html =~ "Registrations"
@@ -37,11 +36,11 @@ defmodule SparklineWeb.BusinessDashboardLiveTest do
       assert html =~ "Yesterday&#39;s Registrations"
       assert html =~ "7-Day Registration Count"
       assert html =~ "Package Distribution"
-      assert html =~ "Workspaces with First Paid Purchase Today"
+      assert html =~ "First Paid Purchase Today"
       assert html =~ "Daily Active Workspaces"
       assert html =~ "Weekly Active Workspaces"
       assert html =~ "Zero-Usage Workspaces (7d)"
-      assert html =~ "Paid Workspaces with Credit Balance &gt; 5 and Zero Usage (7d)"
+      assert html =~ "Paid Workspaces (Balance &gt; 5, No Usage 7d)"
     end
 
     test "displays correct registration counts", %{conn: conn} do

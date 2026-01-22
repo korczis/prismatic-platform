@@ -71,7 +71,7 @@ defmodule SparklineWeb.Router do
     plug :fetch_session
     plug SparklineWeb.Plugs.SwaggerBasicAuth
     plug :fetch_live_flash
-    plug :put_root_layout, html: {SparklineWeb.Layouts, :root}
+    plug :put_root_layout, html: {SparklineWeb.Layouts, :admin}
     plug :put_secure_browser_headers
   end
 

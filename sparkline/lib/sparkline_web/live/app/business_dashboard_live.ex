@@ -60,185 +60,113 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 py-8">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header with branding (simplified - text only) -->
-        <header class="mb-6 flex items-center justify-between">
-          <a
-            href="https://viral.expert"
-            class="text-lg font-semibold text-gray-900 hover:text-red-600 transition-colors"
-          >
-            viral.expert
-          </a>
-          <form method="post" action="/auth/session" class="m-0">
-            <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
-            <input type="hidden" name="_method" value="delete" />
-            <button
-              type="submit"
-              class="text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors"
-            >
-              Logout
-            </button>
-          </form>
-        </header>
-        
-    <!-- Warning: Shared Database -->
-        <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <div class="flex">
-            <div class="flex-shrink-0">
-              <svg
-                class="h-5 w-5 text-amber-600"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                  clip-rule="evenodd"
-                />
-              </svg>
+    <div>
+      <p style="margin: 0 0 8px 0; font-weight: bold;">viral.expert — Admin</p>
+      <form method="post" action="/auth/session" style="display: inline; margin: 0 0 16px 0;">
+        <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+        <input type="hidden" name="_method" value="delete" />
+        <button
+          type="submit"
+          style="background: none; border: 1px solid #ccc; padding: 4px 8px; cursor: pointer;"
+        >
+          Logout
+        </button>
+      </form>
+
+      <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: bold;">Business Dashboard</h1>
+
+      <div style="margin-bottom: 16px; padding: 8px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 4px;">
+        <strong>⚠️ Shared Database:</strong>
+        Staging and Production share the same database. Metrics show combined data from both environments.
+      </div>
+
+      <button
+        phx-click="refresh"
+        disabled={@loading}
+        style="background: #007cba; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-bottom: 16px;"
+      >
+        ↻ Refresh
+      </button>
+      <span :if={@last_updated} style="margin-left: 8px; font-size: 14px; color: #666;">
+        Last updated: {format_time(@last_updated)}
+      </span>
+
+      <div :if={@loading} style="text-align: center; padding: 32px;">
+        Loading...
+      </div>
+
+      <div :if={!@loading && @metrics}>
+        <h2 style="margin: 16px 0 8px 0; font-weight: bold;">Registrations</h2>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">Today's Registrations</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.registration_metrics.todays_registrations)}
             </div>
-            <div class="ml-3">
-              <p class="text-sm">
-                <strong>Shared Database:</strong>
-                Staging and Production share the same database. Metrics show combined data from both environments.
-              </p>
+          </div>
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">Yesterday's Registrations</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.registration_metrics.yesterdays_registrations)}
+            </div>
+          </div>
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">7-Day Registration Count</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.registration_metrics.seven_day_registration_count)}
             </div>
           </div>
         </div>
-        
-    <!-- Main content card -->
-        <main class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <!-- Header -->
-          <div class="sm:flex sm:items-center sm:justify-between mb-8 pb-6 border-b border-gray-200">
-            <div>
-              <h1 class="text-2xl font-bold text-gray-900">Business Dashboard</h1>
-              <p class="mt-2 text-sm text-gray-600">Phase 1 Metrics - Raw Counts Only</p>
-            </div>
-            <div class="mt-4 sm:mt-0 flex items-center space-x-4">
-              <button
-                phx-click="refresh"
-                disabled={@loading}
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
-              >
-                ↻ Refresh
-              </button>
-              <div :if={@last_updated} class="text-sm text-gray-500">
-                Last updated: {format_time(@last_updated)}
-              </div>
-            </div>
-          </div>
-          <!-- Loading State -->
-          <div :if={@loading} class="flex justify-center items-center h-64">
-            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-          
-    <!-- Metrics Grid -->
-          <div :if={!@loading && @metrics} class="space-y-8">
-            <!-- Registration Metrics -->
-            <div>
-              <h2 class="text-lg font-semibold text-gray-900 mb-4">Registrations</h2>
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                <.metric_card
-                  title="Today's Registrations"
-                  value={@metrics.registration_metrics.todays_registrations}
-                />
-                <.metric_card
-                  title="Yesterday's Registrations"
-                  value={@metrics.registration_metrics.yesterdays_registrations}
-                />
-                <.metric_card
-                  title="7-Day Registration Count"
-                  value={@metrics.registration_metrics.seven_day_registration_count}
-                />
-              </div>
-            </div>
-            
-    <!-- Package Metrics -->
-            <div>
-              <h2 class="text-lg font-semibold text-gray-900 mb-4">Packages</h2>
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <.package_distribution_card distribution={
-                  @metrics.package_metrics.package_distribution
-                } />
-                <.metric_card
-                  title="Workspaces with First Paid Purchase Today"
-                  value={@metrics.package_metrics.workspaces_with_first_paid_purchase_today}
-                />
-              </div>
-            </div>
-            
-    <!-- Workspace Usage Metrics -->
-            <div>
-              <h2 class="text-lg font-semibold text-gray-900 mb-4">Workspace Usage</h2>
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                <.metric_card
-                  title="Daily Active Workspaces"
-                  value={@metrics.usage_metrics.daily_active_workspaces}
-                />
-                <.metric_card
-                  title="Weekly Active Workspaces"
-                  value={@metrics.usage_metrics.weekly_active_workspaces}
-                />
-                <.metric_card
-                  title="Zero-Usage Workspaces (7d)"
-                  value={@metrics.usage_metrics.zero_usage_workspaces_7d}
-                />
-              </div>
-            </div>
-            
-    <!-- Risk Signal -->
-            <div>
-              <h2 class="text-lg font-semibold text-gray-900 mb-4">Risk Signal</h2>
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-1">
-                <.metric_card
-                  title="Paid Workspaces with Credit Balance > 5 and Zero Usage (7d)"
-                  value={@metrics.risk_metrics.paid_workspaces_with_balance_and_no_usage}
-                />
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-    """
-  end
 
-  # Component: Simple metric card
-  defp metric_card(assigns) do
-    ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
-      <div class="p-5">
-        <dt class="text-sm font-medium text-gray-500 truncate">
-          {@title}
-        </dt>
-        <dd class="mt-2 text-3xl font-bold text-gray-900">
-          {format_number(@value)}
-        </dd>
-      </div>
-    </div>
-    """
-  end
-
-  # Component: Package distribution card
-  defp package_distribution_card(assigns) do
-    ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
-      <div class="p-5">
-        <dt class="text-sm font-medium text-gray-500 mb-4">
-          Package Distribution
-        </dt>
-        <dd class="space-y-2">
-          <div :for={item <- @distribution} class="flex justify-between">
-            <span class="text-sm text-gray-600 capitalize">
-              {item.subscription_plan}
-            </span>
-            <span class="text-sm font-semibold text-gray-900">
-              {format_number(item.count)}
-            </span>
+        <h2 style="margin: 16px 0 8px 0; font-weight: bold;">Packages</h2>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 160px;">
+            <div style="font-size: 12px; color: #666;">Package Distribution</div>
+            <div
+              :for={item <- @metrics.package_metrics.package_distribution}
+              style="display: flex; justify-content: space-between; margin: 4px 0;"
+            >
+              <span style="font-size: 14px; color: #333;">{item.subscription_plan}</span>
+              <span style="font-size: 14px; font-weight: bold;">{format_number(item.count)}</span>
+            </div>
           </div>
-        </dd>
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">First Paid Purchase Today</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.package_metrics.workspaces_with_first_paid_purchase_today)}
+            </div>
+          </div>
+        </div>
+
+        <h2 style="margin: 16px 0 8px 0; font-weight: bold;">Workspace Usage</h2>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">Daily Active Workspaces</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.usage_metrics.daily_active_workspaces)}
+            </div>
+          </div>
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">Weekly Active Workspaces</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.usage_metrics.weekly_active_workspaces)}
+            </div>
+          </div>
+          <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 120px;">
+            <div style="font-size: 12px; color: #666;">Zero-Usage Workspaces (7d)</div>
+            <div style="font-size: 24px; font-weight: bold;">
+              {format_number(@metrics.usage_metrics.zero_usage_workspaces_7d)}
+            </div>
+          </div>
+        </div>
+
+        <h2 style="margin: 16px 0 8px 0; font-weight: bold;">Risk Signal</h2>
+        <div style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; max-width: 300px;">
+          <div style="font-size: 12px; color: #666;">Paid Workspaces (Balance > 5, No Usage 7d)</div>
+          <div style="font-size: 24px; font-weight: bold;">
+            {format_number(@metrics.risk_metrics.paid_workspaces_with_balance_and_no_usage)}
+          </div>
+        </div>
       </div>
     </div>
     """
