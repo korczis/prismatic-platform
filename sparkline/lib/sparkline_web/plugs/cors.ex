@@ -64,16 +64,13 @@ defmodule SparklineWeb.Plugs.CORS do
   defp get_allowed_origins do
     base_origins = [
       "https://sparkline.fly.dev",
-      "https://sparkline-staging.fly.dev"
+      "https://sparkline-staging.fly.dev",
+      "https://viral.expert",
+      "https://www.viral.expert"
     ]
 
-    # Add staging-specific custom domain
-    staging_origins =
-      if is_staging_environment?() do
-        ["https://viral.expert"]
-      else
-        []
-      end
+    # Staging-specific origins (if needed in future)
+    staging_origins = []
 
     # Add Lovable-specific origins (exact matches only)
     lovable_origins = [
