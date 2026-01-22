@@ -682,66 +682,204 @@ defmodule Sparkline.Billing.Providers.Dodo do
   defp handle_checkout_completed(payload) do
     Logger.info("💳 Processing checkout.session.completed webhook")
 
-    # Extract product_id from payload (adjust based on actual Dodo webhook structure)
+    # Extract critical IDs from payload
+    checkout_session_id =
+      get_in(payload, ["data", "id"]) ||
+      get_in(payload, ["data", "object", "id"]) ||
+      get_in(payload, ["id"])
+
+    payment_id =
+      get_in(payload, ["data", "payment_intent"]) ||
+      get_in(payload, ["data", "object", "payment_intent"]) ||
+      get_in(payload, ["payment_intent"])
+
     product_id =
       get_in(payload, ["data", "product_id"]) ||
-        get_in(payload, ["data", "object", "product_id"]) ||
-        get_in(payload, ["product_id"])
+      get_in(payload, ["data", "object", "product_id"]) ||
+      get_in(payload, ["product_id"])
 
     workspace_id =
       get_in(payload, ["data", "metadata", "workspace_id"]) ||
-        get_in(payload, ["data", "workspace_id"]) ||
-        get_in(payload, ["metadata", "workspace_id"])
+      get_in(payload, ["data", "workspace_id"]) ||
+      get_in(payload, ["metadata", "workspace_id"])
 
     Logger.info("🔍 Checkout completed data",
+      checkout_session_id: checkout_session_id,
+      payment_id: payment_id,
       product_id: product_id,
-      workspace_id: workspace_id,
-      data_keys: if(payload["data"], do: Map.keys(payload["data"]), else: nil)
+      workspace_id: workspace_id
     )
 
-    if product_id do
-      # Look up package details via product mapping
-      case ProductMapping.get_package_by_product_id(product_id) do
-        {:ok, package_id} ->
-          case ProductMapping.get_credits(package_id) do
-            {:ok, credits} ->
-              Logger.info("✅ Found package mapping for checkout",
-                product_id: product_id,
-                package_id: package_id,
-                credits: credits
+    # CRITICAL: Use database transaction for atomicity
+    result = Repo.transaction(fn ->
+      # 1. Find and lock PaymentIntent
+      intent = find_and_lock_payment_intent(payment_id, checkout_session_id)
+
+      case intent do
+        nil ->
+          Logger.error("❌ PaymentIntent not found",
+            payment_id: payment_id,
+            checkout_session_id: checkout_session_id
+          )
+          Repo.rollback({:error, :intent_not_found})
+
+        %{status: "credited"} = intent ->
+          # Already credited - idempotent success
+          Logger.info("✅ PaymentIntent already credited (idempotent)",
+            intent_id: intent.id
+          )
+          {:ok, :already_credited, intent}
+
+        %{status: "pending"} = intent ->
+          # 2. Apply credits to workspace
+          case apply_credits_to_workspace(intent, payment_id || checkout_session_id) do
+            {:ok, ledger_entry_id, credits_added, new_balance} ->
+              # 3. Mark PaymentIntent as credited
+              updated_intent =
+                Sparkline.Billing.PaymentIntent.mark_credited!(intent, ledger_entry_id)
+
+              Logger.info("✅ Credits successfully applied",
+                intent_id: intent.id,
+                workspace_id: intent.workspace_id,
+                credits_added: credits_added,
+                new_balance: new_balance,
+                ledger_entry_id: ledger_entry_id
               )
 
-              # TODO: Grant credits to workspace using CreditLedger
-              {:ok,
-               %{
-                 processed: true,
-                 event_type: "checkout.session.completed",
-                 package_id: package_id,
-                 credits: credits
-               }}
+              {:ok, :credits_applied, %{
+                intent: updated_intent,
+                credits_added: credits_added,
+                new_balance: new_balance,
+                ledger_entry_id: ledger_entry_id
+              }}
 
-            {:error, reason} ->
-              Logger.error("❌ Failed to get credits for package",
-                package_id: package_id,
+            {:error, reason} = error ->
+              # Mark intent as failed
+              Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
+
+              Logger.error("❌ Failed to apply credits",
+                intent_id: intent.id,
                 reason: inspect(reason)
               )
-              {:error, :credits_lookup_failed}
+              Repo.rollback(error)
           end
 
-        {:error, reason} ->
-          Logger.error("❌ No package mapping found for product_id in checkout",
-            product_id: product_id,
-            reason: inspect(reason)
+        %{status: status} = intent ->
+          # Unexpected status
+          Logger.warning("⚠️ PaymentIntent in unexpected status",
+            intent_id: intent.id,
+            status: status
           )
-          {:error, :unknown_product_id}
+          Repo.rollback({:error, {:unexpected_status, status}})
       end
-    else
-      Logger.error("❌ No product_id found in checkout webhook payload",
-        payload: inspect(payload, limit: :infinity)
+    end)
+
+    # Return appropriate response based on transaction result
+    case result do
+      {:ok, {:ok, :already_credited, intent}} ->
+        {:ok, %{
+          processed: true,
+          status: "already_credited",
+          event_type: "checkout.session.completed",
+          intent_id: intent.id
+        }}
+
+      {:ok, {:ok, :credits_applied, details}} ->
+        {:ok, %{
+          processed: true,
+          status: "credits_applied",
+          event_type: "checkout.session.completed",
+          intent_id: details.intent.id,
+          credits_added: details.credits_added,
+          new_balance: details.new_balance
+        }}
+
+      {:error, {:error, :intent_not_found}} ->
+        # Log as warning but return success to avoid webhook retries
+        Logger.warning("PaymentIntent not found for webhook - possible test or duplicate")
+        {:ok, %{processed: false, status: "intent_not_found"}}
+
+      {:error, reason} ->
+        Logger.error("Failed to process checkout.completed webhook",
+          reason: inspect(reason)
+        )
+        {:error, :credit_application_failed}
+    end
+  end
+
+  # Helper function to find and lock payment intent
+  defp find_and_lock_payment_intent(payment_id, checkout_session_id) do
+    import Ecto.Query
+    alias Sparkline.Billing.PaymentIntent
+
+    query =
+      from(pi in PaymentIntent,
+        where:
+          (not is_nil(^payment_id) and pi.payment_id == ^payment_id) or
+          (not is_nil(^checkout_session_id) and pi.checkout_session_id == ^checkout_session_id),
+        lock: "FOR UPDATE"
       )
 
-      {:error, :missing_product_id}
+    Repo.one(query)
+  end
+
+  # Helper function to apply credits to workspace
+  defp apply_credits_to_workspace(intent, payment_reference) do
+    alias Sparkline.Billing.CreditLedgerRepository
+
+    # Get package details to determine credits
+    case ProductMapping.get_package_by_product_id(intent.product_id) do
+      {:ok, package_id} ->
+        case ProductMapping.get_credits(package_id) do
+          {:ok, credits} ->
+            # Apply credits using CreditLedgerRepository directly for control
+            case CreditLedgerRepository.add_credit(
+                   intent.workspace_id,
+                   Decimal.new(credits),
+                   "Credits purchased via Dodo - #{package_id} package",
+                   %{
+                     reference_type: "purchase",
+                     reference_id: payment_reference,
+                     metadata: %{
+                       payment_intent_id: intent.id,
+                       product_id: intent.product_id,
+                       package_id: package_id,
+                       provider: "dodo",
+                       purchased_at: DateTime.utc_now()
+                     },
+                     idempotency_key: "dodo_#{payment_reference}"
+                   }
+                 ) do
+              {:ok, new_balance} ->
+                # Get the ledger entry ID for reference
+                ledger_entry = get_latest_ledger_entry(intent.workspace_id)
+                {:ok, ledger_entry.id, credits, new_balance}
+
+              {:error, reason} ->
+                {:error, reason}
+            end
+
+          {:error, reason} ->
+            {:error, {:credits_lookup_failed, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, {:package_lookup_failed, reason}}
     end
+  end
+
+  # Helper to get the latest ledger entry for a workspace
+  defp get_latest_ledger_entry(workspace_id) do
+    import Ecto.Query
+    alias Sparkline.Billing.Schemas.CreditTransaction
+
+    Repo.one!(
+      from(ct in CreditTransaction,
+        where: ct.workspace_id == ^workspace_id,
+        order_by: [desc: ct.inserted_at],
+        limit: 1
+      )
+    )
   end
 
   defp handle_payment_succeeded(payload) do

@@ -151,7 +151,7 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
     case ProductMapping.get_package_details(package_id) do
-      nil ->
+      {:error, _reason} ->
         conn
         |> put_status(:bad_request)
         |> JsonUtils.safe_json(%{
@@ -165,7 +165,7 @@ defmodule SparklineWeb.Api.V1.CreditsController do
           }
         })
 
-      package_details ->
+      {:ok, package_details} ->
         create_checkout_session(conn, workspace, package_id, package_details, params)
     end
   end

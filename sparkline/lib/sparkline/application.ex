@@ -80,12 +80,18 @@ defmodule Sparkline.Application do
     # Build the complete children list:
     # 1. Repo first (database connection)
     # 2. ProductMappingSeederWorker AFTER Repo (needs database)
-    # 3. All other children
+    # 3. Payment system components
+    # 4. All other children
     children =
       [
         Sparkline.Repo,
         # Product mapping seeder - MUST come after Repo to ensure database is ready
-        Sparkline.Billing.ProductMappingSeederWorker
+        Sparkline.Billing.ProductMappingSeederWorker,
+        # Payment system monitoring and validation
+        {Task.Supervisor, name: Sparkline.TaskSupervisor},
+        Sparkline.Billing.Telemetry.PaymentMetrics,
+        # Startup validator runs after all critical components are ready
+        {Task, fn -> validate_payment_system() end}
       ] ++ base_children
 
     # See https://hexdocs.pm/elixir/Supervisor.html
@@ -102,5 +108,23 @@ defmodule Sparkline.Application do
   def config_change(changed, _new, removed) do
     SparklineWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  # Payment system validation
+  defp validate_payment_system do
+    require Logger
+
+    # Run startup validation after a short delay to ensure all services are up
+    Process.sleep(2000)
+
+    case Sparkline.Billing.StartupValidator.validate_configuration() do
+      {:ok, config} ->
+        Logger.info("✅ Payment system validation passed", config: inspect(config))
+
+      {:error, reason} ->
+        Logger.error("❌ Payment system validation failed", reason: inspect(reason))
+        # Don't crash the application, but alert operations
+        # In production, this could trigger PagerDuty or similar
+    end
   end
 end

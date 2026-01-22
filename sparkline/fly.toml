@@ -40,7 +40,7 @@ kill_signal = 'SIGTERM'
   VISION_RATE_LIMIT = '100'
 
 [[mounts]]
-  source = 'sparkline_staging_data'
+  source = 'sparkline_data'
   destination = '/app/tmp'
 
 [http_service]

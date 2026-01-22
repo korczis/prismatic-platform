@@ -696,8 +696,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
       %{
         change: scenario.change,
         delta: scenario.delta,
-        explanation:
-          "#{scenario.explanation} could increase reach by #{scenario.expected_improvement_pct}%",
+        explanation: scenario.explanation,  # Remove percentage claim
         confidence: scenario.confidence,
         implementation: scenario.implementation
       }

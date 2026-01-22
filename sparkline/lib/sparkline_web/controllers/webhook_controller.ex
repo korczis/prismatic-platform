@@ -12,62 +12,124 @@ defmodule SparklineWeb.WebhookController do
 
   @doc """
   Handles Dodo payment provider webhooks with proper signature verification.
+
+  TOTAL FUNCTION GUARANTEE: Never returns 500 errors to webhook provider.
+  All errors are logged but return 200 OK to prevent webhook retries.
   """
   def dodo(conn, params) do
-    # Get the raw body for signature verification (must be exact bytes)
-    raw_body = conn.assigns[:raw_body] || Jason.encode!(params)
+    try do
+      # Get the raw body for signature verification (must be exact bytes)
+      raw_body = conn.assigns[:raw_body] || Jason.encode!(params)
 
-    # Collect all relevant headers for Dodo webhook verification
-    headers = %{
-      "webhook-id" => get_req_header(conn, "webhook-id") |> List.first(),
-      "webhook-timestamp" => get_req_header(conn, "webhook-timestamp") |> List.first(),
-      "webhook-signature" => get_req_header(conn, "webhook-signature") |> List.first()
-    }
+      # Collect all relevant headers for Dodo webhook verification
+      headers = %{
+        "webhook-id" => get_req_header(conn, "webhook-id") |> List.first(),
+        "webhook-timestamp" => get_req_header(conn, "webhook-timestamp") |> List.first(),
+        "webhook-signature" => get_req_header(conn, "webhook-signature") |> List.first()
+      }
 
-    event_id = headers["webhook-id"] || params["event_id"]
+      event_id = headers["webhook-id"] || params["event_id"]
+      event_type = params["type"] || params["event_type"] || "unknown"
 
-    # Check if this webhook event was already processed (idempotency)
-    case check_webhook_processed(event_id, "dodo") do
-      {:already_processed, _result} ->
-        # Return success without side effects
-        Logger.info(
-          "Dodo webhook event #{event_id} already processed - returning cached response"
+      # Check if this webhook event was already processed (idempotency)
+      case check_webhook_processed(event_id, "dodo") do
+        {:already_processed, _result} ->
+          # Return success without side effects
+          Logger.info(
+            "Dodo webhook event #{event_id} already processed - returning cached response"
+          )
+
+          conn
+          |> put_status(:ok)
+          |> json(%{received: true, status: "already_processed"})
+
+        :not_processed ->
+          # Process the webhook with proper signature verification
+          case process_dodo_webhook(raw_body, headers) do
+            {:ok, result} ->
+              # Audit logging - best effort, don't fail webhook
+              spawn(fn ->
+                log_webhook_received(conn, params, "dodo")
+                mark_webhook_processed(event_id, "dodo")
+              end)
+
+              Logger.info("✅ Dodo webhook processed successfully",
+                event_id: event_id,
+                event_type: event_type,
+                result: inspect(result)
+              )
+
+              conn
+              |> put_status(:ok)
+              |> json(%{received: true, status: "processed", details: result})
+
+            {:error, :invalid_signature} ->
+              # Log but return 401 for signature failures
+              Logger.warning("Invalid Dodo webhook signature",
+                event_id: event_id,
+                event_type: event_type
+              )
+
+              conn
+              |> put_status(:unauthorized)
+              |> json(%{error: "Invalid signature", received: false})
+
+            {:error, reason} ->
+              # Log error internally but return success to prevent retries
+              Logger.error("Failed to process Dodo webhook but returning success",
+                event_id: event_id,
+                event_type: event_type,
+                reason: inspect(reason)
+              )
+
+              # Track error for monitoring
+              spawn(fn ->
+                track_webhook_error(event_id, event_type, reason)
+              end)
+
+              # Return success to prevent webhook retries
+              conn
+              |> put_status(:ok)
+              |> json(%{received: true, status: "accepted_with_errors"})
+          end
+
+        {:error, reason} ->
+          # Idempotency check failed - log but continue
+          Logger.error("Failed to check webhook idempotency - proceeding anyway",
+            event_id: event_id,
+            reason: inspect(reason)
+          )
+
+          # Process anyway to avoid losing webhooks
+          case process_dodo_webhook(raw_body, headers) do
+            {:ok, _result} ->
+              conn
+              |> put_status(:ok)
+              |> json(%{received: true, status: "processed_without_idempotency"})
+
+            _ ->
+              # Even if processing fails, return success
+              conn
+              |> put_status(:ok)
+              |> json(%{received: true, status: "accepted"})
+          end
+      end
+    rescue
+      exception ->
+        # TOTAL FUNCTION: Catch all exceptions and return success
+        Logger.error("Exception in Dodo webhook handler - returning success anyway",
+          error: inspect(exception),
+          stacktrace: __STACKTRACE__
         )
+
+        # Track critical error for alerting
+        spawn(fn ->
+          track_critical_webhook_error(params["event_id"], exception)
+        end)
 
         conn
         |> put_status(:ok)
-        |> json(%{received: true})
-
-      :not_processed ->
-        # Process the webhook with proper signature verification
-        with {:ok, _result} <- process_dodo_webhook(raw_body, headers),
-             {:ok, _audit} <- log_webhook_received(conn, params, "dodo"),
-             :ok <- mark_webhook_processed(event_id, "dodo") do
-          conn
-          |> put_status(:ok)
-          |> json(%{received: true})
-        else
-          {:error, :invalid_signature} ->
-            Logger.warning("Invalid Dodo webhook signature")
-
-            conn
-            |> put_status(:bad_request)
-            |> json(%{error: "Invalid signature"})
-
-          {:error, reason} ->
-            Logger.error("Failed to process Dodo webhook: #{inspect(reason)}")
-
-            conn
-            |> put_status(:internal_server_error)
-            |> json(%{error: "Processing failed"})
-        end
-
-      {:error, reason} ->
-        Logger.error("Failed to check webhook idempotency: #{inspect(reason)}")
-
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Idempotency check failed"})
+        |> json(%{received: true, status: "exception_handled"})
     end
   end
 
@@ -246,5 +308,37 @@ defmodule SparklineWeb.WebhookController do
     e ->
       Logger.error("Error marking webhook as processed: #{inspect(e)}")
       {:error, e}
+  end
+
+  # Error tracking helpers for monitoring
+  defp track_webhook_error(event_id, event_type, reason) do
+    # Track webhook errors for monitoring dashboard
+    :telemetry.execute(
+      [:sparkline, :webhook, :error],
+      %{count: 1},
+      %{
+        event_id: event_id,
+        event_type: event_type,
+        reason: inspect(reason),
+        provider: "dodo"
+      }
+    )
+  rescue
+    _ -> :ok
+  end
+
+  defp track_critical_webhook_error(event_id, exception) do
+    # Track critical errors for alerting
+    :telemetry.execute(
+      [:sparkline, :webhook, :critical_error],
+      %{count: 1},
+      %{
+        event_id: event_id,
+        exception: inspect(exception),
+        provider: "dodo"
+      }
+    )
+  rescue
+    _ -> :ok
   end
 end

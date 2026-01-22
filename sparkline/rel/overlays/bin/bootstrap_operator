@@ -1,0 +1,65 @@
+#!/bin/sh
+cd /app
+exec mix run -e "
+alias Sparkline.{Auth, Repo}
+alias Sparkline.Auth.User
+
+email = \"linh@futuretics.com\"
+temp_password = \"TempOp2025!\@\"
+
+IO.puts(\"🚀 Starting bootstrap for: #{email}\")
+
+case Repo.get_by(User, email: email) do
+  %User{confirmed_at: confirmed_at} = existing_user when not is_nil(confirmed_at) ->
+    IO.puts(\"✅ User #{email} already exists and is confirmed\")
+    IO.puts(\"   User ID: #{existing_user.id}\")
+    IO.puts(\"   Confirmed at: #{confirmed_at}\")
+    IO.puts(\"   No action needed\")
+
+  %User{} = existing_user ->
+    IO.puts(\"⚠️  User #{email} exists but not confirmed - confirming now...\")
+    case User.confirm_changeset(existing_user) |> Repo.update() do
+      {:ok, updated_user} ->
+        IO.puts(\"✅ User #{email} confirmed successfully\")
+        IO.puts(\"   User ID: #{updated_user.id}\")
+        IO.puts(\"   Confirmed at: #{updated_user.confirmed_at}\")
+      {:error, changeset} ->
+        IO.puts(\"❌ Failed to confirm user: #{inspect(changeset.errors)}\")
+        System.halt(1)
+    end
+
+  nil ->
+    IO.puts(\"👤 User #{email} does not exist - creating new user...\")
+    attrs = %{email: email, password: temp_password}
+
+    case Auth.register_user(attrs) do
+      {:ok, user} ->
+        IO.puts(\"👤 User created with ID: #{user.id}\")
+
+        case User.confirm_changeset(user) |> Repo.update() do
+          {:ok, confirmed_user} ->
+            IO.puts(\"✅ User #{email} created and confirmed successfully\")
+            IO.puts(\"   User ID: #{confirmed_user.id}\")
+            IO.puts(\"   Confirmed at: #{confirmed_user.confirmed_at}\")
+            IO.puts(\"   Temp password: #{temp_password} (CHANGE ON FIRST LOGIN)\")
+          {:error, changeset} ->
+            IO.puts(\"❌ Failed to confirm new user: #{inspect(changeset.errors)}\")
+            System.halt(1)
+        end
+
+      {:error, changeset} ->
+        IO.puts(\"❌ Failed to create user: #{inspect(changeset.errors)}\")
+        System.halt(1)
+    end
+end
+
+IO.puts(\"🎯 Bootstrap complete!\")
+IO.puts(\"\")
+IO.puts(\"📋 NEXT STEPS:\")
+IO.puts(\"   1. Test login with: #{email} / #{temp_password}\")
+IO.puts(\"   2. Test JWT endpoints\")
+IO.puts(\"   3. Change password on first successful login\")
+IO.puts(\"\")
+IO.puts(\"🔄 ROLLBACK: If needed, run:\")
+IO.puts(\"   DELETE FROM users WHERE email = '#{email}';\")
+"

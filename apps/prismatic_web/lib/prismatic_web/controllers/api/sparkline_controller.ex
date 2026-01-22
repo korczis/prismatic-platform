@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Api.SparklineController do
 
   use PrismaticWeb, :controller
 
-  alias Sparkline.Core.Orchestrator
+  alias Sparkline.Core.{Orchestrator, ResponseFormatter}
 
   require Logger
 
@@ -63,16 +63,20 @@ defmodule PrismaticWeb.Api.SparklineController do
   def analyze(conn, params) do
     with {:ok, mode} <- extract_mode(conn, params),
          {:ok, validated} <- validate_request(params),
+         {:ok, debug_mode} <- extract_debug_mode(conn, params),
          request = build_request(validated, mode),
          {:ok, result} <- Orchestrator.analyze(request) do
       # Track API metrics
       track_api_metrics(conn, result)
 
+      # Format with canonical contract
+      formatted_response = ResponseFormatter.format_response(result, debug: debug_mode)
+
       conn
       |> put_status(:ok)
       |> json(%{
         success: true,
-        data: format_response(result)
+        data: formatted_response
       })
     else
       {:error, reason} ->
@@ -164,6 +168,44 @@ defmodule PrismaticWeb.Api.SparklineController do
     params["mode"]
   end
 
+  defp extract_debug_mode(conn, params) do
+    # Debug mode can be enabled via:
+    # 1. Query parameter: ?debug=true
+    # 2. Header: X-Debug-Mode: true
+    # 3. Body parameter: {"meta": {"debug": true}}
+    debug =
+      get_debug_from_query(conn) ||
+      get_debug_from_header(conn) ||
+      get_debug_from_body(params) ||
+      false
+
+    {:ok, debug}
+  end
+
+  defp get_debug_from_query(conn) do
+    case conn.query_params["debug"] do
+      "true" -> true
+      "1" -> true
+      _ -> false
+    end
+  end
+
+  defp get_debug_from_header(conn) do
+    case get_req_header(conn, "x-debug-mode") do
+      ["true"] -> true
+      ["1"] -> true
+      _ -> false
+    end
+  end
+
+  defp get_debug_from_body(params) do
+    case get_in(params, ["meta", "debug"]) do
+      true -> true
+      "true" -> true
+      _ -> false
+    end
+  end
+
   defp validate_request(params) do
     cond do
       not Map.has_key?(params, "text") ->
@@ -202,48 +244,7 @@ defmodule PrismaticWeb.Api.SparklineController do
   defp parse_options(options) when is_map(options), do: Map.to_list(options)
   defp parse_options(_), do: []
 
-  defp format_response(result) do
-    %{
-      mode: result.mode,
-      request_id: result.request_id,
-      timestamp: result.timestamp,
-      orchestration_time_ms: result.orchestration_time_ms,
-      lite_results: format_lite_results(result.lite_results),
-      core_results: format_core_results(result.core_results),
-      summary: result.summary,
-      metadata: result.metadata
-    }
-  end
-
-  defp format_lite_results(nil), do: nil
-
-  defp format_lite_results(results) do
-    # Ensure consistent format for LITE results
-    Map.take(results, [
-      :confidence_score,
-      :credibility,
-      :epistemic_factors,
-      :truth_claims,
-      :uncertainty_markers,
-      :execution_time_ms
-    ])
-  end
-
-  defp format_core_results(nil), do: nil
-
-  defp format_core_results(results) do
-    # Format CORE component results
-    %{
-      distribution: format_component_result(results[:distribution]),
-      platform_gates: format_component_result(results[:platform]),
-      counterfactual: format_component_result(results[:counterfactual]),
-      audience_resonance: format_component_result(results[:audience])
-    }
-  end
-
-  defp format_component_result(nil), do: %{status: :not_executed}
-  defp format_component_result(%{error: error}), do: %{status: :error, error: error}
-  defp format_component_result(result) when is_map(result), do: result
+  # Legacy format_response removed - using ResponseFormatter.format_response now
 
   defp format_error(reason) do
     case reason do

@@ -29,6 +29,13 @@ defmodule Sparkline.Billing.PaymentIntent do
     field :status, :string, default: "pending"
     field :metadata, :map, default: %{}
 
+    # Production fields
+    field :credited_at, :utc_datetime_usec
+    field :credited_ledger_entry_id, :binary_id
+    field :error_count, :integer, default: 0
+    field :last_error_at, :utc_datetime_usec
+    field :last_error_message, :string
+
     timestamps()
   end
 
@@ -46,7 +53,12 @@ defmodule Sparkline.Billing.PaymentIntent do
       :product_id,
       :credits,
       :status,
-      :metadata
+      :metadata,
+      :credited_at,
+      :credited_ledger_entry_id,
+      :error_count,
+      :last_error_at,
+      :last_error_message
     ])
     |> validate_required([:provider, :environment, :workspace_id, :product_id, :credits])
     |> validate_inclusion(:provider, @valid_providers)
@@ -213,28 +225,56 @@ defmodule Sparkline.Billing.PaymentIntent do
   end
 
   @doc """
-  Marks a payment intent as credited.
+  Marks a payment intent as credited with ledger reference.
   """
-  def mark_credited!(%PaymentIntent{} = intent) do
+  def mark_credited!(%PaymentIntent{} = intent, ledger_entry_id \\ nil) do
+    attrs = %{
+      status: "credited",
+      credited_at: DateTime.utc_now()
+    }
+
+    attrs = if ledger_entry_id do
+      Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
+    else
+      attrs
+    end
+
     intent
-    |> changeset(%{status: "credited"})
+    |> changeset(attrs)
     |> Repo.update!()
   end
 
-  def mark_credited(%PaymentIntent{} = intent) do
+  def mark_credited(%PaymentIntent{} = intent, ledger_entry_id \\ nil) do
+    attrs = %{
+      status: "credited",
+      credited_at: DateTime.utc_now()
+    }
+
+    attrs = if ledger_entry_id do
+      Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
+    else
+      attrs
+    end
+
     intent
-    |> changeset(%{status: "credited"})
+    |> changeset(attrs)
     |> Repo.update()
   end
 
   @doc """
-  Marks a payment intent as failed with reason.
+  Marks a payment intent as failed with reason and error tracking.
   """
   def mark_failed!(%PaymentIntent{} = intent, reason) do
     metadata = Map.merge(intent.metadata || %{}, %{"failure_reason" => to_string(reason)})
 
     intent
-    |> changeset(%{status: "failed", metadata: metadata})
+    |> changeset(%{
+      status: "failed",
+      metadata: metadata,
+      error_count: (intent.error_count || 0) + 1,
+      last_error_at: DateTime.utc_now(),
+      last_error_message: to_string(reason) |> String.slice(0, 1000)
+    })
     |> Repo.update!()
   end
 
@@ -242,7 +282,13 @@ defmodule Sparkline.Billing.PaymentIntent do
     metadata = Map.merge(intent.metadata || %{}, %{"failure_reason" => to_string(reason)})
 
     intent
-    |> changeset(%{status: "failed", metadata: metadata})
+    |> changeset(%{
+      status: "failed",
+      metadata: metadata,
+      error_count: (intent.error_count || 0) + 1,
+      last_error_at: DateTime.utc_now(),
+      last_error_message: to_string(reason) |> String.slice(0, 1000)
+    })
     |> Repo.update()
   end
 

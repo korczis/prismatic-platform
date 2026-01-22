@@ -9,7 +9,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   with 27 invariants via ContractEnforcer module.
   """
 
-  alias Sparkline.Analysis.{ContractEnforcer, Decision, InterpretationLayer, InterpretationLLM, DecisionLayerV2}
+  alias Sparkline.Analysis.{ContractEnforcer, CounterfactualSanitizer, Decision, InterpretationLayer, InterpretationLLM, DecisionLayerV2, LLMJudgeV1}
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
 
   require Logger
@@ -244,13 +244,87 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     end
   end
 
+  # ENGINE v1.6.1 LLM JUDGE INTEGRATION - Decision Layer Enhancement
+  # - Separate content quality from viral confidence
+  # - "OK BUT NOT VIRAL" is valid first-class outcome via revise_content
+  # - do_not_post ONLY for: spam, incoherent, policy violation, empty content
+  # - LLM Judge provides coherence assessment in 0.30-0.65 confidence range
   defp make_posting_decision(confidence, uncertainty, result) do
     engagement_score = calculate_engagement_score(result)
 
+    # Check for actual content quality issues (spam, incoherent, policy violation, empty)
+    has_quality_issues = check_content_quality_issues(result)
+
     cond do
+      # High confidence, low uncertainty, good engagement -> POST
       confidence >= 0.7 and uncertainty <= 0.3 and engagement_score >= 0.6 -> "post"
-      confidence >= 0.5 or (confidence >= 0.4 and uncertainty <= 0.5) -> "revise_content"
+
+      # ENGINE v1.6.0 CRITICAL FIX: Quality issues = do_not_post
+      # ONLY for: spam, incoherent input, policy violation, empty content
+      has_quality_issues -> "do_not_post"
+
+      # ENGINE v1.6.1 LLM JUDGE: Enhanced coherence check for 0.30-0.65 range
+      # Only invoke LLM Judge if feature is enabled and in the target confidence range
+      confidence >= 0.30 and confidence <= 0.65 ->
+        if llm_judge_enabled?() do
+          # Get content from result for coherence check
+          content = get_in(result, [:input, :content]) || ""
+
+          # Call LLM Judge for coherence assessment
+          case LLMJudgeV1.judge(content) do
+            {:ok, %{coherence: coherence}} when coherence in ["coherent", "weak"] ->
+              # Coherent or weak content gets revision opportunity
+              Logger.debug("LLMJudgeV1: coherence=#{coherence}, decision=revise_content")
+              "revise_content"
+
+            {:ok, %{coherence: coherence}} when coherence in ["nonsense", "spam"] ->
+              # Nonsense or spam gets rejected
+              Logger.debug("LLMJudgeV1: coherence=#{coherence}, decision=do_not_post")
+              "do_not_post"
+
+            {:error, reason} ->
+              # Fallback to original logic on LLM failure
+              Logger.debug("LLMJudgeV1 failed: #{inspect(reason)}, using fallback")
+              if confidence >= 0.2, do: "revise_content", else: "do_not_post"
+          end
+        else
+          # Original v1.6.0 logic when LLM Judge disabled
+          if confidence >= 0.2, do: "revise_content", else: "do_not_post"
+        end
+
+      # BEHAVIORAL FIX: Coherent content with low viral confidence -> REVISE
+      # This is the "OK BUT NOT VIRAL" path - readable, argumentative, insightful content
+      # that doesn't have viral potential gets revise_content, NOT do_not_post
+      confidence >= 0.2 -> "revise_content"
+
+      # Extremely low confidence AND no coherent content signal -> do_not_post
       true -> "do_not_post"
+    end
+  end
+
+  # ENGINE v1.6.0 FINAL: Check for actual content quality issues
+  # Returns true ONLY for: spam, incoherent, policy violation, empty content
+  # Returns false for: readable, argumentative, insightful content (even if not viral)
+  defp check_content_quality_issues(result) do
+    cond do
+      # SPAM detection
+      get_in(result, [:quality_flags, :spam]) == true -> true
+      get_in(result, [:quality_flags, :harmful_content]) == true -> true
+
+      # POLICY VIOLATION
+      get_in(result, [:quality_flags, :policy_violation]) == true -> true
+
+      # INCOHERENT INPUT (truly unreadable, not just low quality)
+      get_in(result, [:quality_metrics, :coherence_score]) &&
+        get_in(result, [:quality_metrics, :coherence_score]) < 0.2 -> true
+
+      # EMPTY CONTENT (no meaningful text)
+      get_in(result, [:content_metrics, :word_count]) &&
+        get_in(result, [:content_metrics, :word_count]) < 3 -> true
+
+      # DEFAULT: No quality issues - content is coherent and readable
+      # Even if not viral, readable content should get revise_content, not do_not_post
+      true -> false
     end
   end
 
@@ -631,7 +705,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
-    Enum.map(scenarios, fn scenario ->
+    formatted = Enum.map(scenarios, fn scenario ->
       %{
         change: scenario[:modification_type] || scenario[:description] || "unknown_change",
         delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
@@ -639,6 +713,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         confidence: Map.get(scenario, :confidence, 0.7)
       }
     end)
+
+    # SANITIZE: Remove percentage claims and psychometric language
+    CounterfactualSanitizer.sanitize_all(formatted)
   end
 
   defp format_all_counterfactuals(result) do
@@ -646,7 +723,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
-    Enum.map(scenarios, fn scenario ->
+    formatted = Enum.map(scenarios, fn scenario ->
       %{
         change: scenario[:modification_type] || scenario[:description] || "unknown_change",
         delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
@@ -654,6 +731,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         confidence: Map.get(scenario, :confidence, 0.7)
       }
     end)
+
+    # SANITIZE: Remove percentage claims and psychometric language
+    CounterfactualSanitizer.sanitize_all(formatted)
   end
 
   defp generate_counterfactual_explanation(scenario) do
@@ -780,6 +860,12 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     else
       response
     end
+  end
+
+  # Check if LLM Judge v1.6.1 is enabled
+  defp llm_judge_enabled? do
+    Application.get_env(:sparkline, :llm_judge_enabled, false) ||
+      System.get_env("LLM_JUDGE_V1") == "1"
   end
 
   # Build extensions map with decision_layer if enabled
