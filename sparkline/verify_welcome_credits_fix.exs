@@ -47,11 +47,12 @@ defmodule WelcomeCreditsVerifier do
             IO.inspect(data, pretty: true, limit: :infinity)
 
             # Check various possible locations for credits
-            credits = get_in(data, ["user", "credits"]) || 
-                     get_in(data, ["user", "workspace", "credits"]) ||
-                     get_in(data, ["workspace", "credits"]) ||
-                     get_in(data, ["credits"]) ||
-                     get_in(data, ["data", "user", "credits"])
+            credits =
+              get_in(data, ["user", "credits"]) ||
+                get_in(data, ["user", "workspace", "credits"]) ||
+                get_in(data, ["workspace", "credits"]) ||
+                get_in(data, ["credits"]) ||
+                get_in(data, ["data", "user", "credits"])
 
             if credits do
               IO.puts("\n🎯 CREDITS ALLOCATED: #{credits}")
@@ -80,14 +81,19 @@ defmodule WelcomeCreditsVerifier do
 
       {:ok, %HTTPoison.Response{status_code: 422, body: body}} ->
         IO.puts("⚠️  Validation error (422):")
+
         case Jason.decode(body) do
-          {:ok, data} -> 
+          {:ok, data} ->
             IO.inspect(data, pretty: true)
+
             if data["error"] && String.contains?(data["error"], "already been taken") do
               IO.puts("Note: Email already exists, try with different timestamp")
             end
-          _ -> IO.puts(body)
+
+          _ ->
+            IO.puts(body)
         end
+
         :error
 
       {:ok, %HTTPoison.Response{status_code: code, body: body}} ->

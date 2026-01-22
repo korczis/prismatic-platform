@@ -26,10 +26,11 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeBasicTest do
     workspace = workspace_fixture(user)
 
     # Create API key for workspace
-    {:ok, _api_key_record, raw_key} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "test-key",
-      "created_by_id" => user.id
-    })
+    {:ok, _api_key_record, raw_key} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "test-key",
+        "created_by_id" => user.id
+      })
 
     # Setup auth header
     conn =
@@ -123,10 +124,12 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeBasicTest do
     test "returns canonical shape for processing state after POST", %{workspace: workspace} do
       # Create API key for GET request
       user = user_fixture()
-      {:ok, _api_key_record, raw_key} = Sparkline.Auth.create_api_key(workspace.id, %{
-        "name" => "test-key-2",
-        "created_by_id" => user.id
-      })
+
+      {:ok, _api_key_record, raw_key} =
+        Sparkline.Auth.create_api_key(workspace.id, %{
+          "name" => "test-key-2",
+          "created_by_id" => user.id
+        })
 
       # First create an analysis via POST
       post_response =

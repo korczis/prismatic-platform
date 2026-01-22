@@ -175,7 +175,8 @@ defmodule Sparkline.Billing.ProviderProductMapping do
 
   Returns {:ok, mapping} or {:error, :not_found}
   """
-  @spec get_by_package_id(String.t(), String.t(), String.t(), keyword()) :: {:ok, t()} | {:error, atom()}
+  @spec get_by_package_id(String.t(), String.t(), String.t(), keyword()) ::
+          {:ok, t()} | {:error, atom()}
   def get_by_package_id(internal_package_id, provider, environment, opts \\ []) do
     workspace_id = Keyword.get(opts, :workspace_id)
     include_disabled = Keyword.get(opts, :include_disabled, false)

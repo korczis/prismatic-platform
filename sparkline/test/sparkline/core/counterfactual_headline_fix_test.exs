@@ -45,8 +45,10 @@ defmodule Sparkline.Core.CounterfactualHeadlineFixTest do
         # Should NOT contain malformed patterns like "5 Ways to Introducing"
         refute String.contains?(after_headline, "Ways to Introducing"),
                "Malformed headline found: #{after_headline}"
+
         refute String.contains?(after_headline, "Ways to Announcing"),
                "Malformed headline found: #{after_headline}"
+
         refute String.contains?(after_headline, "Guide to Introducing"),
                "Malformed headline found: #{after_headline}"
 
@@ -60,10 +62,8 @@ defmodule Sparkline.Core.CounterfactualHeadlineFixTest do
       test_cases = [
         {"Introducing our new product",
          ["5 Reasons to Choose", "3 Things to Know About", "5 Ways to Improve Your"]},
-        {"🎉 Announcing big news",
-         ["3 Things to Know About", "5 Ways to Improve Your"]},
-        {"Check out these amazing tips",
-         ["7 Essential", "5 Ways to Improve Your"]},
+        {"🎉 Announcing big news", ["3 Things to Know About", "5 Ways to Improve Your"]},
+        {"Check out these amazing tips", ["7 Essential", "5 Ways to Improve Your"]},
         {"Our revolutionary new feature is here!",
          ["5 Reasons to Choose", "3 Things to Know About"]}
       ]
@@ -145,11 +145,16 @@ defmodule Sparkline.Core.CounterfactualHeadlineFixTest do
 
     test "handles edge cases gracefully", %{base_distribution: base} do
       edge_cases = [
-        "",  # Empty headline
-        "🚀🎉🔥",  # Only emojis
-        "A",  # Single character
-        "the the the",  # Repetitive words
-        "SCREAMING HEADLINE!!!!!!",  # All caps with excessive punctuation
+        # Empty headline
+        "",
+        # Only emojis
+        "🚀🎉🔥",
+        # Single character
+        "A",
+        # Repetitive words
+        "the the the",
+        # All caps with excessive punctuation
+        "SCREAMING HEADLINE!!!!!!"
       ]
 
       Enum.each(edge_cases, fn headline ->
@@ -187,6 +192,7 @@ defmodule Sparkline.Core.CounterfactualHeadlineFixTest do
 
     test "preserves original headline in 'before' field", %{base_distribution: base} do
       original = "🚀 Introducing our amazing new product!"
+
       content_features = %{
         content: original,
         word_count: 5,

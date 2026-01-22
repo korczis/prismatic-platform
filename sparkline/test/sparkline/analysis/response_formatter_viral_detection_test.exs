@@ -15,7 +15,8 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
       analysis_result = %{
         confidence_score: 0.75,
         epistemic_metadata: %{epistemic_status: :moderate_confidence},
-        distribution_simulation: %{viral_probability: 0.08},  # Below 0.1 threshold
+        # Below 0.1 threshold
+        distribution_simulation: %{viral_probability: 0.08},
         platform_gates: %{
           summary: %{
             viral_potential_detected: false,
@@ -28,7 +29,8 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
           status: "complete",
           method: "direct_trait_scoring",
           trait_profile: %{},
-          virality_scores: %{viral_potential: 0.488}  # 48.8%
+          # 48.8%
+          virality_scores: %{viral_potential: 0.488}
         },
         processing_time_ms: 100,
         deterministic_seed: 42
@@ -52,9 +54,13 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
       assert viral_explanation =~ "48.8% viral potential"
 
       # Should include the clarifying detection explanation
-      detection_explanation = Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+      detection_explanation =
+        Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+
       assert detection_explanation != nil
-      assert detection_explanation =~ "Viral detection: false (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+      assert detection_explanation =~
+               "Viral detection: false (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
     end
 
     test "includes viral detection clarification when detection is true" do
@@ -62,7 +68,8 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
       analysis_result = %{
         confidence_score: 0.85,
         epistemic_metadata: %{epistemic_status: :high_confidence},
-        distribution_simulation: %{viral_probability: 0.15},  # Above 0.1 threshold
+        # Above 0.1 threshold
+        distribution_simulation: %{viral_probability: 0.15},
         platform_gates: %{
           summary: %{
             viral_potential_detected: true,
@@ -75,7 +82,8 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
           status: "complete",
           method: "direct_trait_scoring",
           trait_profile: %{},
-          virality_scores: %{viral_potential: 0.754}  # 75.4%
+          # 75.4%
+          virality_scores: %{viral_potential: 0.754}
         },
         processing_time_ms: 120,
         deterministic_seed: 84
@@ -99,9 +107,13 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
       assert viral_explanation =~ "75.4% viral potential"
 
       # Should include the clarifying detection explanation
-      detection_explanation = Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+      detection_explanation =
+        Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+
       assert detection_explanation != nil
-      assert detection_explanation =~ "Viral detection: true (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+      assert detection_explanation =~
+               "Viral detection: true (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
     end
 
     test "no viral detection explanation when platform_gates missing" do
@@ -110,7 +122,8 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
         confidence_score: 0.7,
         epistemic_metadata: %{epistemic_status: :moderate_confidence},
         distribution_simulation: %{viral_probability: 0.4},
-        platform_intelligence: %{platform_scores: %{"x" => 0.5}}, # No decision_gates_summary
+        # No decision_gates_summary
+        platform_intelligence: %{platform_scores: %{"x" => 0.5}},
         weak_signals: [],
         counterfactuals: %{scenarios: []},
         trait_analysis: %{
@@ -141,7 +154,9 @@ defmodule Sparkline.Analysis.ResponseFormatterViralDetectionTest do
       assert viral_explanation =~ "35.0% viral potential"
 
       # Should NOT include detection explanation when gates data missing
-      detection_explanation = Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+      detection_explanation =
+        Enum.find(why_explanations, &String.contains?(&1, "Viral detection:"))
+
       assert detection_explanation == nil
     end
   end

@@ -288,6 +288,7 @@ defmodule Sparkline.Email.StagingWrapper do
           Recipient: #{sanitize_email_log(to)}
           Subject: #{String.slice(subject || "", 0..50)}
           """)
+
           # Return success to prevent 500
           {:ok, %{"id" => "mailgun-error-#{status}", "message" => "Mailgun error suppressed"}}
 
@@ -300,6 +301,7 @@ defmodule Sparkline.Email.StagingWrapper do
           Subject: #{String.slice(subject || "", 0..50)}
           API Key present: #{if api_key && api_key != "", do: "Yes (#{String.length(api_key)} chars)", else: "No"}
           """)
+
           # Return success to prevent 500
           {:ok, %{"id" => "http-error", "message" => "HTTP error suppressed"}}
       end
@@ -313,6 +315,7 @@ defmodule Sparkline.Email.StagingWrapper do
       Recipient: #{sanitize_email_log(to)}
       Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
       """)
+
       {:ok, %{"id" => "exception-suppressed", "message" => "Exception suppressed"}}
   end
 

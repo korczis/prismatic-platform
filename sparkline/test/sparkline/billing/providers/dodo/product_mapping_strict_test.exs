@@ -42,9 +42,10 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingStrictTest do
 
     test "get_package_by_product_id/1 returns error when mapping is missing" do
       assert {:error, :product_mapping_not_found} =
-        ProductMapping.get_package_by_product_id("pdt_unknown")
+               ProductMapping.get_package_by_product_id("pdt_unknown")
+
       assert {:error, :product_mapping_not_found} =
-        ProductMapping.get_package_by_product_id("pdt_test_123")
+               ProductMapping.get_package_by_product_id("pdt_test_123")
     end
 
     test "list_packages/0 returns empty when no mappings exist" do
@@ -122,7 +123,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingStrictTest do
 
       # Still fails for unmapped products
       assert {:error, :product_mapping_not_found} =
-        ProductMapping.get_package_by_product_id("pdt_unknown")
+               ProductMapping.get_package_by_product_id("pdt_unknown")
     end
   end
 

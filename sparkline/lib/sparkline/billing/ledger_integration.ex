@@ -227,23 +227,26 @@ defmodule Sparkline.Billing.LedgerIntegration do
     plans = %{}
 
     # Build plans map only for packages that exist in database
-    plans = case starter_details do
-      {:ok, details} ->
-        plans
-        |> Map.put(:starter, %{
-          name: details.name,
-          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
-          credits: details.credits,
-          description: "Perfect for getting started with content analysis"
-        })
-        |> Map.put(:basic, %{
-          name: "Basic Plan",
-          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
-          credits: details.credits,
-          description: "Perfect for getting started with content analysis"
-        })
-      {:error, _} -> plans
-    end
+    plans =
+      case starter_details do
+        {:ok, details} ->
+          plans
+          |> Map.put(:starter, %{
+            name: details.name,
+            price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+            credits: details.credits,
+            description: "Perfect for getting started with content analysis"
+          })
+          |> Map.put(:basic, %{
+            name: "Basic Plan",
+            price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+            credits: details.credits,
+            description: "Perfect for getting started with content analysis"
+          })
+
+        {:error, _} ->
+          plans
+      end
 
     case pro_details do
       {:ok, details} ->
@@ -260,7 +263,9 @@ defmodule Sparkline.Billing.LedgerIntegration do
           credits: details.credits,
           description: "Ideal for regular content creators and marketers"
         })
-      {:error, _} -> plans
+
+      {:error, _} ->
+        plans
     end
   end
 
@@ -272,14 +277,15 @@ defmodule Sparkline.Billing.LedgerIntegration do
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
     # Convert plan_id to package_id if needed
-    package_id = case plan_id do
-      :basic -> "starter"
-      :standard -> "pro"
-      :starter -> "starter"
-      :pro -> "pro"
-      atom when is_atom(atom) -> Atom.to_string(atom)
-      binary when is_binary(binary) -> binary
-    end
+    package_id =
+      case plan_id do
+        :basic -> "starter"
+        :standard -> "pro"
+        :starter -> "starter"
+        :pro -> "pro"
+        atom when is_atom(atom) -> Atom.to_string(atom)
+        binary when is_binary(binary) -> binary
+      end
 
     case ProductMapping.get_package_details(package_id) do
       {:ok, details} ->
@@ -289,6 +295,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
           credits: details.credits,
           description: get_plan_description(package_id)
         }
+
       {:error, reason} ->
         raise ArgumentError, "Failed to get plan #{plan_id}: #{inspect(reason)}"
     end

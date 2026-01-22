@@ -28,7 +28,9 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
   end
 
   describe "complete payment flow" do
-    test "successfully processes payment from checkout to credit application", %{workspace: workspace} do
+    test "successfully processes payment from checkout to credit application", %{
+      workspace: workspace
+    } do
       # 1. Create payment intent
       {:ok, intent} =
         PaymentIntent.create(%{
@@ -139,9 +141,9 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
 
       # Should not crash, but log warning
       assert capture_log(fn ->
-        {:ok, result} = Dodo.process_webhook_event(webhook_payload)
-        assert result.status == "intent_not_found"
-      end) =~ "PaymentIntent not found"
+               {:ok, result} = Dodo.process_webhook_event(webhook_payload)
+               assert result.status == "intent_not_found"
+             end) =~ "PaymentIntent not found"
 
       # Verify no credits were applied
       {:ok, balance} = CreditLedgerRepository.get_balance(workspace.id)
@@ -217,8 +219,8 @@ defmodule Sparkline.Billing.DodoProductionIntegrationTest do
 
       # Process webhook (should fail due to invalid product)
       assert capture_log(fn ->
-        {:error, _reason} = Dodo.process_webhook_event(webhook_payload)
-      end) =~ "Failed to apply credits"
+               {:error, _reason} = Dodo.process_webhook_event(webhook_payload)
+             end) =~ "Failed to apply credits"
 
       # Verify payment intent marked as failed
       updated_intent = PaymentIntent.reload(intent)

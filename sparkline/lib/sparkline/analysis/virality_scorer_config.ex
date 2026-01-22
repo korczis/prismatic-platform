@@ -15,8 +15,10 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
   @available_versions [:v1, :v2]
 
   # Monitoring thresholds from RFC
-  @format_bias_threshold 0.15  # 15% systematic format preference triggers deprecation
-  @variance_threshold 0.40     # 40% variance for >50% of inputs triggers deprecation
+  # 15% systematic format preference triggers deprecation
+  @format_bias_threshold 0.15
+  # 40% variance for >50% of inputs triggers deprecation
+  @variance_threshold 0.40
 
   @doc """
   Gets the current virality scorer version.
@@ -131,9 +133,14 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
   @spec record_format_bias(float(), String.t()) :: :ok | :deprecated
   def record_format_bias(bias_coefficient, context) do
     if abs(bias_coefficient) > @format_bias_threshold do
-      Logger.error("[ViralityScorerConfig] Format bias exceeded threshold: #{bias_coefficient} in #{context}")
+      Logger.error(
+        "[ViralityScorerConfig] Format bias exceeded threshold: #{bias_coefficient} in #{context}"
+      )
 
-      activate_kill_switch("Format bias detected: #{bias_coefficient} (threshold: #{@format_bias_threshold})")
+      activate_kill_switch(
+        "Format bias detected: #{bias_coefficient} (threshold: #{@format_bias_threshold})"
+      )
+
       :deprecated
     else
       Logger.debug("[ViralityScorerConfig] Format bias within tolerance: #{bias_coefficient}")
@@ -149,7 +156,9 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
   @spec record_variance(float(), String.t()) :: :ok | :deprecated
   def record_variance(variance, context) do
     if variance > @variance_threshold do
-      Logger.error("[ViralityScorerConfig] Variance exceeded threshold: #{variance} in #{context}")
+      Logger.error(
+        "[ViralityScorerConfig] Variance exceeded threshold: #{variance} in #{context}"
+      )
 
       activate_kill_switch("Variance exceeded: #{variance} (threshold: #{@variance_threshold})")
       :deprecated
@@ -175,7 +184,7 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
       v1: v1_result,
       v2: v2_result,
       difference: Float.round(difference, 3),
-      percentage_change: Float.round((difference / max(v1_result.viral_potential, 0.001)) * 100, 1)
+      percentage_change: Float.round(difference / max(v1_result.viral_potential, 0.001) * 100, 1)
     }
   end
 
@@ -204,7 +213,10 @@ defmodule Sparkline.Analysis.ViralityScorerConfig do
   defp validate_version(version) when version in @available_versions, do: version
 
   defp validate_version(version) do
-    Logger.warning("[ViralityScorerConfig] Invalid version #{inspect(version)}, falling back to #{@default_version}")
+    Logger.warning(
+      "[ViralityScorerConfig] Invalid version #{inspect(version)}, falling back to #{@default_version}"
+    )
+
     @default_version
   end
 

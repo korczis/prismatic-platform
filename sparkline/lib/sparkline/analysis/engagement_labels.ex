@@ -67,7 +67,8 @@ defmodule Sparkline.Analysis.EngagementLabels do
       "BASELINE" -> 0.45
       "LOW" -> 0.35
       "MINIMAL" -> 0.0
-      _ -> 0.45  # Default to baseline
+      # Default to baseline
+      _ -> 0.45
     end
   end
 

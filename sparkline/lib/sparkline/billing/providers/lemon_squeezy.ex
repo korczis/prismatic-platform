@@ -600,7 +600,9 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
     if internal_package_id do
       case ProviderProductMapping.get_by_package_id(internal_package_id, provider, environment) do
-        {:ok, mapping} -> Decimal.div(Decimal.new(mapping.price_cents), 100)
+        {:ok, mapping} ->
+          Decimal.div(Decimal.new(mapping.price_cents), 100)
+
         {:error, _} ->
           # FAIL FAST - No hardcoded fallbacks allowed
           raise "Product mapping not found for LemonSqueezy plan_id: #{plan_id}, package: #{internal_package_id}, environment: #{environment}"
@@ -614,6 +616,7 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
   defp get_environment do
     # Match the environment detection used in other providers
     config = Application.get_env(:sparkline, :lemonsqueezy, [])
+
     case config[:environment] do
       :production -> "production"
       :sandbox -> "sandbox"

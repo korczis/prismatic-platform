@@ -55,19 +55,19 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
 
   defp match_high_performing?(signal_analysis, measurements) do
     signal_analysis.relative_position in [:significantly_above, :above] and
-    measurements.confidence >= 0.6 and
-    length(signal_analysis.signal_categories.strong) >= 2
+      measurements.confidence >= 0.6 and
+      length(signal_analysis.signal_categories.strong) >= 2
   end
 
   defp match_baseline_normal?(signal_analysis, measurements) do
     signal_analysis.relative_position == :at_baseline and
-    measurements.confidence >= 0.5
+      measurements.confidence >= 0.5
   end
 
   defp match_improvable_weak?(signal_analysis, _measurements) do
     signal_analysis.relative_position in [:below, :significantly_below] and
-    signal_analysis.improvement_potential in [:high, :moderate] and
-    length(signal_analysis.weakest_signals) >= 2
+      signal_analysis.improvement_potential in [:high, :moderate] and
+      length(signal_analysis.weakest_signals) >= 2
   end
 
   defp match_low_signal_coverage?(signal_analysis, _measurements) do
@@ -76,12 +76,12 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
 
   defp match_platform_mismatch?(signal_analysis, measurements) do
     signal_analysis.platform_fit < 0.35 and
-    Map.has_key?(measurements.platform_scores, measurements.platform)
+      Map.has_key?(measurements.platform_scores, measurements.platform)
   end
 
   defp match_missing_engagement?(signal_analysis, _measurements) do
     :engagement_triggers in signal_analysis.signal_categories.absent or
-    :engagement_triggers in signal_analysis.signal_categories.weak
+      :engagement_triggers in signal_analysis.signal_categories.weak
   end
 
   # Template definitions
@@ -94,25 +94,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       #{length(signal_analysis.signal_categories.strong)} core signals register above 65% strength.
       This places content in the upper performance tier for #{measurements.platform}.
       """,
-
       limiting_factors: """
       • Platform algorithm distribution (primary factor beyond content quality)
       • Audience timing and contextual reception
       • Competition from concurrent content in feeds
       """,
-
       improvement_levers: """
       1. Optimize posting time for peak audience activity
       2. Consider thread/carousel format for extended reach
       3. Prepare follow-up content to maintain momentum
       """,
-
       recommended_action: """
       Publish during peak hours (typically 9-10am or 5-7pm in audience timezone).
       Strong signals indicate above-average engagement potential.
       Monitor first hour performance for follow-up decisions.
       """,
-
       confidence_and_limits: """
       High confidence in signal detection (#{Float.round(measurements.confidence, 2)}).
       Measurement reflects content characteristics, not platform distribution decisions.
@@ -128,25 +124,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       at the #{round(signal_analysis.baseline * 100)}% baseline. This represents standard expected engagement
       for #{measurements.platform} content. Most successful posts cluster around this range.
       """,
-
       limiting_factors: """
       • Standard competition for feed placement
       • Typical audience engagement patterns
       • Platform baseline saturation effects
       """,
-
       improvement_levers: """
       1. Add specific question or poll for interaction (30% typical uplift)
       2. Include relevant hashtags or mentions (15% reach expansion)
       3. Enhance opening hook for better stop-rate
       """,
-
       recommended_action: """
       Publish with standard expectations. Content performs at platform norms.
       Consider A/B testing with enhanced version using improvement levers.
       Track performance against your account's baseline metrics.
       """,
-
       confidence_and_limits: """
       Moderate confidence (#{Float.round(measurements.confidence, 2)}).
       Baseline performance is the statistical norm - neither negative nor concerning.
@@ -165,23 +157,19 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       platform baseline. Key signals (#{weakest_names}) register as weak,
       indicating specific improvement opportunities before publishing.
       """,
-
       limiting_factors: """
       • Weak #{weakest_names} signals limiting engagement potential
       • Content structure not optimized for platform patterns
       • Missing key engagement mechanisms
       """,
-
       improvement_levers: """
       #{format_improvement_actions(weakest)}
       """,
-
       recommended_action: """
       Revise content focusing on #{List.first(weakest).name} (currently #{round(List.first(weakest).value * 100)}%).
       Expected improvement: #{estimate_improvement_percentage(signal_analysis.improvement_potential)}.
       Test with close network before broad publication.
       """,
-
       confidence_and_limits: """
       #{confidence_level(measurements.confidence)} (#{Float.round(measurements.confidence, 2)}).
       Improvements based on detected patterns, not guaranteed outcomes.
@@ -197,25 +185,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       comprehensive analysis. Content may be too brief, abstract, or outside typical patterns
       for reliable measurement. Score of #{round(measurements.viral_potential * 100)}% has high uncertainty.
       """,
-
       limiting_factors: """
       • Insufficient content depth for signal extraction
       • Content type outside standard measurement patterns
       • Missing expected platform format markers
       """,
-
       improvement_levers: """
       1. Expand content with specific examples or details
       2. Add concrete elements (questions, statements, data)
       3. Include standard platform format elements
       """,
-
       recommended_action: """
       Expand content to enable better signal detection. Current brevity or abstraction
       limits both analysis accuracy and likely engagement. Aim for minimum viable depth
       for #{measurements.platform} (typically 50+ words or clear visual focus).
       """,
-
       confidence_and_limits: """
       Low confidence (#{Float.round(measurements.confidence, 2)}) due to limited signal detection.
       Predictions highly uncertain. Consider this directional guidance only.
@@ -233,25 +217,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       while measuring #{round(measurements.viral_potential * 100)}% overall.
       Content characteristics better match #{optimal.platform} patterns (#{round(optimal.score * 100)}% fit).
       """,
-
       limiting_factors: """
       • Format mismatch with #{measurements.platform} expectations
       • Content style optimized for different platform dynamics
       • Audience expectations misalignment
       """,
-
       improvement_levers: """
       1. Adapt format to #{measurements.platform} conventions
       2. Cross-post to #{optimal.platform} for better fit
       3. Adjust tone and structure for platform norms
       """,
-
       recommended_action: """
       Consider posting on #{optimal.platform} where content shows #{round(optimal.score * 100)}% fit.
       Alternatively, adapt content style for #{measurements.platform} platform conventions.
       Current mismatch limits potential reach significantly.
       """,
-
       confidence_and_limits: """
       Moderate confidence in platform fit analysis (#{Float.round(measurements.confidence, 2)}).
       Platform preferences are statistical patterns, not absolute rules.
@@ -267,25 +247,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       vs #{round(signal_analysis.baseline * 100)}% baseline. No clear prompts for audience
       interaction detected. Passive consumption likely without active engagement.
       """,
-
       limiting_factors: """
       • No questions, polls, or interaction prompts
       • Closed narrative without discussion space
       • Missing call-to-action or response triggers
       """,
-
       improvement_levers: """
       1. Add specific question at end (\"What's your experience with...?\")
       2. Include poll or choice mechanism
       3. Create controversy or debate point for discussion
       """,
-
       recommended_action: """
       Add engagement mechanism before posting. Simple question addition typically
       increases interaction 40-60%. Current format encourages reading without responding.
       Platform algorithms favor content generating responses.
       """,
-
       confidence_and_limits: """
       #{confidence_level(measurements.confidence)} (#{Float.round(measurements.confidence, 2)}).
       Engagement triggers are measurable but not deterministic.
@@ -302,25 +278,21 @@ defmodule Sparkline.Analysis.InterpretationTemplates do
       Signal pattern shows #{describe_signal_mix(signal_analysis.signal_categories)} distribution.
       Performance likely within normal range with standard variance.
       """,
-
       limiting_factors: """
       • Platform algorithm distribution decisions
       • Standard content competition in feeds
       • Audience availability and context
       """,
-
       improvement_levers: """
       1. Enhance weakest signals through targeted edits
       2. Optimize posting time for audience activity
       3. Test different format variations
       """,
-
       recommended_action: """
       Review signal distribution and enhance weakest areas if time permits.
       Otherwise, publish and monitor performance against your typical metrics.
       Platform context matters more than marginal content optimizations.
       """,
-
       confidence_and_limits: """
       #{confidence_level(measurements.confidence)} (#{Float.round(measurements.confidence, 2)}).
       Measurements indicate content potential, not guaranteed outcomes.

@@ -16,10 +16,11 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
       }
 
       # Create connection simulating the JWT endpoint with auth error
-      conn = conn(:post, "/api/v1/analyze_jwt")
-      |> put_resp_content_type("application/json")
-      |> put_resp_body(Jason.encode!(auth_error_response))
-      |> put_status(401)
+      conn =
+        conn(:post, "/api/v1/analyze_jwt")
+        |> put_resp_content_type("application/json")
+        |> put_resp_body(Jason.encode!(auth_error_response))
+        |> put_status(401)
 
       # This should NOT trigger contract validation since it's an error response
       result = JWTContractGuard.validate_jwt_response(conn)
@@ -38,10 +39,11 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
         violations: ["Expected exactly 10 top-level keys, got 2"]
       }
 
-      conn = conn(:post, "/api/v1/analyze_jwt")
-      |> put_resp_content_type("application/json")
-      |> put_resp_body(Jason.encode!(contract_error_response))
-      |> put_status(500)
+      conn =
+        conn(:post, "/api/v1/analyze_jwt")
+        |> put_resp_content_type("application/json")
+        |> put_resp_body(Jason.encode!(contract_error_response))
+        |> put_status(500)
 
       # This should NOT trigger validation again
       result = JWTContractGuard.validate_jwt_response(conn)
@@ -55,12 +57,15 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
       # This test demonstrates the bug: error responses trigger more error responses
 
       # Step 1: Authentication fails, AuthErrorHandler returns 401 JSON
-      auth_conn = conn(:post, "/api/v1/analyze_jwt")
-      |> put_resp_content_type("application/json")
-      |> put_resp_body(Jason.encode!(%{
-        error: %{code: "unauthorized", message: "Authentication required"}
-      }))
-      |> put_status(401)
+      auth_conn =
+        conn(:post, "/api/v1/analyze_jwt")
+        |> put_resp_content_type("application/json")
+        |> put_resp_body(
+          Jason.encode!(%{
+            error: %{code: "unauthorized", message: "Authentication required"}
+          })
+        )
+        |> put_status(401)
 
       # Step 2: JWT Contract Guard runs on this error response
       # BUG: This should pass through but currently validates and creates 500
@@ -76,7 +81,8 @@ defmodule SparklineWeb.Plugs.JWTContractGuardInfiniteLoopTest do
       # The fix should prevent this by skipping validation on error status codes
 
       # AFTER FIX: Should pass through unchanged
-      assert result.status == 401  # Should remain 401, not become 500
+      # Should remain 401, not become 500
+      assert result.status == 401
     end
   end
 

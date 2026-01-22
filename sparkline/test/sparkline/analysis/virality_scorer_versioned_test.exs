@@ -123,7 +123,7 @@ defmodule Sparkline.Analysis.ViralityScorerVersionedTest do
       assert_in_delta result._shadow_mode.difference, expected_diff, 0.001
 
       # Verify percentage calculation
-      expected_pct = (expected_diff / max(result._shadow_mode.v1_score, 0.001)) * 100
+      expected_pct = expected_diff / max(result._shadow_mode.v1_score, 0.001) * 100
       assert_in_delta result._shadow_mode.percentage_diff, expected_pct, 0.1
     end
 

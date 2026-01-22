@@ -56,7 +56,8 @@ defmodule Sparkline.Analysis.DecisionLayer do
       limiting_factors: identify_limiting_factors(subscores, platform_gates, signal_completeness),
       within_control: identify_controllable_factors(subscores, signal_completeness),
       recommended_action: determine_next_action(signal_completeness, platform_gates),
-      confidence_and_limits: format_confidence_limits(confidence, uncertainty, signal_completeness),
+      confidence_and_limits:
+        format_confidence_limits(confidence, uncertainty, signal_completeness),
       # Raw data for transparency
       _metadata: %{
         viral_potential: viral_potential,
@@ -98,19 +99,20 @@ defmodule Sparkline.Analysis.DecisionLayer do
 
   defp get_viral_potential(analysis) do
     # Try multiple paths for viral potential
+    # Default neutral if not found
     get_in(analysis, [:viral_potential]) ||
-    get_in(analysis, [:analysis_traits, :virality_score]) ||
-    get_in(analysis, [:trait_analysis, :virality_scores, :viral_potential]) ||
-    0.5  # Default neutral if not found
+      get_in(analysis, [:analysis_traits, :virality_score]) ||
+      get_in(analysis, [:trait_analysis, :virality_scores, :viral_potential]) ||
+      0.5
   end
 
   defp get_subscores(analysis) do
     # Extract subscores from various possible locations
     subscores =
       get_in(analysis, [:subscores]) ||
-      get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
-      get_in(analysis, [:trait_analysis, :virality_scores, :subscores]) ||
-      %{}
+        get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
+        get_in(analysis, [:trait_analysis, :virality_scores, :subscores]) ||
+        %{}
 
     # Ensure all expected keys exist with defaults
     Map.merge(
@@ -131,9 +133,9 @@ defmodule Sparkline.Analysis.DecisionLayer do
   defp get_confidence(analysis) do
     # Multiple paths for confidence
     get_in(analysis, [:confidence]) ||
-    get_in(analysis, [:confidence_score]) ||
-    get_in(analysis, [:confidence_metrics, :overall_confidence]) ||
-    0.5
+      get_in(analysis, [:confidence_score]) ||
+      get_in(analysis, [:confidence_metrics, :overall_confidence]) ||
+      0.5
   end
 
   defp get_uncertainty_indicators(analysis) do
@@ -163,11 +165,15 @@ defmodule Sparkline.Analysis.DecisionLayer do
     platform = get_in(platform_intel, [:primary_platform]) || "x"
 
     case platform do
-      "instagram" -> 0.45  # Visual platforms slightly lower baseline
-      "linkedin" -> 0.55   # Professional content slightly higher baseline
-      "x" -> 0.50         # Twitter clusters around 50%
+      # Visual platforms slightly lower baseline
+      "instagram" -> 0.45
+      # Professional content slightly higher baseline
+      "linkedin" -> 0.55
+      # Twitter clusters around 50%
+      "x" -> 0.50
       "twitter" -> 0.50
-      _ -> 0.50           # Default baseline
+      # Default baseline
+      _ -> 0.50
     end
   end
 
@@ -211,9 +217,10 @@ defmodule Sparkline.Analysis.DecisionLayer do
     if Enum.empty?(counterfactuals) do
       :unknown_stability
     else
-      improvements = Enum.map(counterfactuals, fn cf ->
-        cf[:predicted_improvement] || 0
-      end)
+      improvements =
+        Enum.map(counterfactuals, fn cf ->
+          cf[:predicted_improvement] || 0
+        end)
 
       avg_improvement = Enum.sum(improvements) / max(length(improvements), 1)
       max_improvement = Enum.max(improvements, fn -> 0 end)
@@ -233,7 +240,8 @@ defmodule Sparkline.Analysis.DecisionLayer do
     %{
       passes_baseline: decision_gates[:passes_baseline_gate] || false,
       passes_platform: decision_gates[:passes_platform_gate] || false,
-      platform_fit_score: get_in(platform_intel, [:platform_scores, platform_intel[:primary_platform]]) || 0.5,
+      platform_fit_score:
+        get_in(platform_intel, [:platform_scores, platform_intel[:primary_platform]]) || 0.5,
       optimal_platform: platform_intel[:optimal_platform],
       current_platform: platform_intel[:primary_platform] || "x"
     }
@@ -262,30 +270,34 @@ defmodule Sparkline.Analysis.DecisionLayer do
   end
 
   defp interpret_signals(relative_position, signal_completeness, stability) do
-    position_text = case relative_position do
-      :well_above_baseline -> "significantly above"
-      :above_baseline -> "above"
-      :at_baseline -> "at"
-      :below_baseline -> "below"
-      :well_below_baseline -> "significantly below"
-    end
+    position_text =
+      case relative_position do
+        :well_above_baseline -> "significantly above"
+        :above_baseline -> "above"
+        :at_baseline -> "at"
+        :below_baseline -> "below"
+        :well_below_baseline -> "significantly below"
+      end
 
-    completeness_text = case signal_completeness.completeness_ratio do
-      r when r >= 0.75 -> "comprehensive signal coverage"
-      r when r >= 0.5 -> "moderate signal coverage"
-      r when r >= 0.25 -> "limited signal detection"
-      _ -> "minimal signal detection"
-    end
+    completeness_text =
+      case signal_completeness.completeness_ratio do
+        r when r >= 0.75 -> "comprehensive signal coverage"
+        r when r >= 0.5 -> "moderate signal coverage"
+        r when r >= 0.25 -> "limited signal detection"
+        _ -> "minimal signal detection"
+      end
 
-    stability_text = case stability do
-      :highly_stable -> "Results are robust to small changes."
-      :somewhat_stable -> "Results show moderate stability."
-      :moderately_sensitive -> "Results may vary with small content adjustments."
-      :highly_sensitive -> "Small changes could significantly impact performance."
-      :unknown_stability -> ""
-    end
+    stability_text =
+      case stability do
+        :highly_stable -> "Results are robust to small changes."
+        :somewhat_stable -> "Results show moderate stability."
+        :moderately_sensitive -> "Results may vary with small content adjustments."
+        :highly_sensitive -> "Small changes could significantly impact performance."
+        :unknown_stability -> ""
+      end
 
-    "Content measures #{position_text} typical baseline with #{completeness_text}. #{stability_text}" |> String.trim()
+    "Content measures #{position_text} typical baseline with #{completeness_text}. #{stability_text}"
+    |> String.trim()
   end
 
   defp identify_limiting_factors(subscores, platform_gates, signal_completeness) do
@@ -293,26 +305,30 @@ defmodule Sparkline.Analysis.DecisionLayer do
 
     # Check for weak subscores
     weak_subscores = Enum.filter(subscores, fn {_, v} -> v < 0.4 end)
-    factors = if length(weak_subscores) > 0 do
-      weak_names = weak_subscores |> Enum.map(fn {k, _} -> format_signal_name(k) end)
-      ["Weak signals in: #{Enum.join(weak_names, ", ")}" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if length(weak_subscores) > 0 do
+        weak_names = weak_subscores |> Enum.map(fn {k, _} -> format_signal_name(k) end)
+        ["Weak signals in: #{Enum.join(weak_names, ", ")}" | factors]
+      else
+        factors
+      end
 
     # Check platform fit
-    factors = if platform_gates.platform_fit_score < 0.4 do
-      ["Poor fit for #{platform_gates.current_platform} platform characteristics" | factors]
-    else
-      factors
-    end
+    factors =
+      if platform_gates.platform_fit_score < 0.4 do
+        ["Poor fit for #{platform_gates.current_platform} platform characteristics" | factors]
+      else
+        factors
+      end
 
     # Check signal completeness
-    factors = if signal_completeness.missing > 2 do
-      ["#{signal_completeness.missing} signal categories not detected" | factors]
-    else
-      factors
-    end
+    factors =
+      if signal_completeness.missing > 2 do
+        ["#{signal_completeness.missing} signal categories not detected" | factors]
+      else
+        factors
+      end
 
     # Default if no specific limitations
     if Enum.empty?(factors) do
@@ -327,21 +343,28 @@ defmodule Sparkline.Analysis.DecisionLayer do
     factors = []
 
     # Identify improvable weak signals
-    factors = if signal_completeness.weakest_signal do
-      signal_name = format_signal_name(signal_completeness.weakest_signal.signal)
-      ["#{signal_name} (currently at #{Float.round(signal_completeness.weakest_signal.value, 2)})" | factors]
-    else
-      factors
-    end
+    factors =
+      if signal_completeness.weakest_signal do
+        signal_name = format_signal_name(signal_completeness.weakest_signal.signal)
+
+        [
+          "#{signal_name} (currently at #{Float.round(signal_completeness.weakest_signal.value, 2)})"
+          | factors
+        ]
+      else
+        factors
+      end
 
     # Add general controllable factors based on subscores
-    factors = factors ++ case identify_primary_improvement_area(subscores) do
-      :emotional_contagion -> ["Emotional resonance through authentic expression"]
-      :social_amplification -> ["Social proof and conversation starters"]
-      :content_shareability -> ["Content structure and narrative flow"]
-      :engagement_triggers -> ["Questions and interaction prompts"]
-      _ -> ["Content depth and clarity"]
-    end
+    factors =
+      factors ++
+        case identify_primary_improvement_area(subscores) do
+          :emotional_contagion -> ["Emotional resonance through authentic expression"]
+          :social_amplification -> ["Social proof and conversation starters"]
+          :content_shareability -> ["Content structure and narrative flow"]
+          :engagement_triggers -> ["Questions and interaction prompts"]
+          _ -> ["Content depth and clarity"]
+        end
 
     Enum.take(factors, 3) |> Enum.join("\n")
   end
@@ -357,7 +380,8 @@ defmodule Sparkline.Analysis.DecisionLayer do
   defp determine_next_action(signal_completeness, platform_gates) do
     cond do
       # Strong signals but wrong platform (with high difference)
-      signal_completeness.strong >= 2 and platform_gates.platform_fit_score < 0.5 and platform_gates.optimal_platform ->
+      signal_completeness.strong >= 2 and platform_gates.platform_fit_score < 0.5 and
+          platform_gates.optimal_platform ->
         "Consider posting on #{platform_gates.optimal_platform} for better fit"
 
       # Good signals, ready to post (check this before weakest signal checks)
@@ -365,19 +389,23 @@ defmodule Sparkline.Analysis.DecisionLayer do
         "Post during peak audience hours for maximum reach"
 
       # Weak emotional signals (highest impact area)
-      signal_completeness.weakest_signal && signal_completeness.weakest_signal.signal == :emotional_contagion ->
+      signal_completeness.weakest_signal &&
+          signal_completeness.weakest_signal.signal == :emotional_contagion ->
         "Add personal story or emotional hook to strengthen engagement"
 
       # Weak social signals
-      signal_completeness.weakest_signal && signal_completeness.weakest_signal.signal == :social_amplification ->
+      signal_completeness.weakest_signal &&
+          signal_completeness.weakest_signal.signal == :social_amplification ->
         "Include question or call-to-action to encourage sharing"
 
       # Weak content structure
-      signal_completeness.weakest_signal && signal_completeness.weakest_signal.signal == :content_shareability ->
+      signal_completeness.weakest_signal &&
+          signal_completeness.weakest_signal.signal == :content_shareability ->
         "Restructure with clear hook and memorable conclusion"
 
       # Missing engagement triggers
-      signal_completeness.weakest_signal && signal_completeness.weakest_signal.signal == :engagement_triggers ->
+      signal_completeness.weakest_signal &&
+          signal_completeness.weakest_signal.signal == :engagement_triggers ->
         "Add interactive element (poll, question, or challenge)"
 
       # Generally weak signals
@@ -391,41 +419,46 @@ defmodule Sparkline.Analysis.DecisionLayer do
   end
 
   defp format_confidence_limits(confidence, uncertainty, signal_completeness) do
-    confidence_level = cond do
-      confidence >= 0.7 -> "High confidence"
-      confidence >= 0.4 -> "Moderate confidence"
-      true -> "Limited confidence"
-    end
+    confidence_level =
+      cond do
+        confidence >= 0.7 -> "High confidence"
+        confidence >= 0.4 -> "Moderate confidence"
+        true -> "Limited confidence"
+      end
 
     # Build limitations list
     limits = []
 
-    limits = if length(uncertainty.epistemic_warnings) > 0 do
-      ["Epistemic uncertainty in #{length(uncertainty.epistemic_warnings)} areas" | limits]
-    else
-      limits
-    end
+    limits =
+      if length(uncertainty.epistemic_warnings) > 0 do
+        ["Epistemic uncertainty in #{length(uncertainty.epistemic_warnings)} areas" | limits]
+      else
+        limits
+      end
 
-    limits = if signal_completeness.missing > 2 do
-      ["#{signal_completeness.missing} unmeasured signal categories" | limits]
-    else
-      limits
-    end
+    limits =
+      if signal_completeness.missing > 2 do
+        ["#{signal_completeness.missing} unmeasured signal categories" | limits]
+      else
+        limits
+      end
 
-    limits = if confidence < 0.5 do
-      ["Predictions may vary significantly from actual performance" | limits]
-    else
-      limits
-    end
+    limits =
+      if confidence < 0.5 do
+        ["Predictions may vary significantly from actual performance" | limits]
+      else
+        limits
+      end
 
     # Always acknowledge measurement limitations
     limits = ["Engine measures signals, not guarantees" | limits]
 
-    limit_text = if Enum.empty?(limits) do
-      "Standard measurement uncertainty applies"
-    else
-      Enum.join(limits, ". ")
-    end
+    limit_text =
+      if Enum.empty?(limits) do
+        "Standard measurement uncertainty applies"
+      else
+        Enum.join(limits, ". ")
+      end
 
     "#{confidence_level} (#{Float.round(confidence, 2)}). #{limit_text}"
   end

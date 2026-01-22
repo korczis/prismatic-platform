@@ -14,14 +14,16 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
   describe "Edge Cases - Nil and malformed data handling" do
     test "handles nil warnings gracefully", %{conn: conn} do
       # Setup user and login
-      user = user_fixture(%{
-        email: "edge_#{System.unique_integer([:positive])}@test.com",
-        password: "password123"
-      })
+      user =
+        user_fixture(%{
+          email: "edge_#{System.unique_integer([:positive])}@test.com",
+          password: "password123"
+        })
 
-      workspace = workspace_fixture(user, %{
-        name: "Edge Workspace"
-      })
+      workspace =
+        workspace_fixture(user, %{
+          name: "Edge Workspace"
+        })
 
       # Create session with nil warnings
       conn =
@@ -56,14 +58,16 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
 
     test "handles complex warning maps safely", %{conn: conn} do
       # Setup user and login
-      user = user_fixture(%{
-        email: "complex_#{System.unique_integer([:positive])}@test.com",
-        password: "password123"
-      })
+      user =
+        user_fixture(%{
+          email: "complex_#{System.unique_integer([:positive])}@test.com",
+          password: "password123"
+        })
 
-      workspace = workspace_fixture(user, %{
-        name: "Complex Workspace"
-      })
+      workspace =
+        workspace_fixture(user, %{
+          name: "Complex Workspace"
+        })
 
       conn =
         conn
@@ -96,14 +100,16 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
 
     test "handles malformed platform_gates structure", %{conn: conn} do
       # Setup user and login
-      user = user_fixture(%{
-        email: "malformed_#{System.unique_integer([:positive])}@test.com",
-        password: "password123"
-      })
+      user =
+        user_fixture(%{
+          email: "malformed_#{System.unique_integer([:positive])}@test.com",
+          password: "password123"
+        })
 
-      workspace = workspace_fixture(user, %{
-        name: "Malformed Workspace"
-      })
+      workspace =
+        workspace_fixture(user, %{
+          name: "Malformed Workspace"
+        })
 
       conn =
         conn
@@ -141,14 +147,16 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
       # Skip if not in dev environment
       if Application.get_env(:sparkline, :environment) == :dev and
            System.get_env("DEV_CONSOLE_ENABLED") == "true" do
-        user = user_fixture(%{
-          email: "empty_#{System.unique_integer([:positive])}@test.com",
-          password: "password123"
-        })
+        user =
+          user_fixture(%{
+            email: "empty_#{System.unique_integer([:positive])}@test.com",
+            password: "password123"
+          })
 
-        workspace = workspace_fixture(user, %{
-          name: "Empty Workspace"
-        })
+        workspace =
+          workspace_fixture(user, %{
+            name: "Empty Workspace"
+          })
 
         # Add credits for testing
         {:ok, _} =
@@ -180,14 +188,16 @@ defmodule SparklineWeb.DevSparklineConsoleEdgeCasesTest do
     end
 
     test "Vision analysis with all edge cases", %{conn: conn} do
-      user = user_fixture(%{
-        email: "vision_#{System.unique_integer([:positive])}@test.com",
-        password: "password123"
-      })
+      user =
+        user_fixture(%{
+          email: "vision_#{System.unique_integer([:positive])}@test.com",
+          password: "password123"
+        })
 
-      workspace = workspace_fixture(user, %{
-        name: "Vision Workspace"
-      })
+      workspace =
+        workspace_fixture(user, %{
+          name: "Vision Workspace"
+        })
 
       conn =
         conn

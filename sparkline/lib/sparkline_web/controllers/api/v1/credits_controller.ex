@@ -454,7 +454,9 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
     credits =
       case ProductMapping.get_credits("starter") do
-        {:ok, c} -> c
+        {:ok, c} ->
+          c
+
         {:error, reason} ->
           raise "Failed to get credits for starter package: #{inspect(reason)}"
       end
@@ -467,7 +469,9 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
     credits =
       case ProductMapping.get_credits("pro") do
-        {:ok, c} -> c
+        {:ok, c} ->
+          c
+
         {:error, reason} ->
           raise "Failed to get credits for pro package: #{inspect(reason)}"
       end

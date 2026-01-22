@@ -114,7 +114,10 @@ defmodule Sparkline.BusinessMetrics do
       PaymentIntent
       |> where([pi], pi.status == "credited")
       |> group_by([pi], pi.workspace_id)
-      |> having([pi], min(pi.inserted_at) >= ^today_start and min(pi.inserted_at) < ^tomorrow_start)
+      |> having(
+        [pi],
+        min(pi.inserted_at) >= ^today_start and min(pi.inserted_at) < ^tomorrow_start
+      )
       |> select([pi], pi.workspace_id)
 
     subquery

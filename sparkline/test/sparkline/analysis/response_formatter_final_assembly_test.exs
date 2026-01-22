@@ -47,7 +47,9 @@ defmodule Sparkline.Analysis.ResponseFormatterFinalAssemblyTest do
 
       # Verify the third item matches canonical wording
       clarification = Enum.at(result.explanations.why, 2)
-      assert clarification == "Viral detection: false (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+      assert clarification ==
+               "Viral detection: false (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
     end
 
     test "appends viral detection clarification when detection is true" do
@@ -70,14 +72,17 @@ defmodule Sparkline.Analysis.ResponseFormatterFinalAssemblyTest do
 
       assert length(result.explanations.why) == 3
       clarification = Enum.at(result.explanations.why, 2)
-      assert clarification == "Viral detection: true (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+      assert clarification ==
+               "Viral detection: true (gate threshold: 10.0%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
     end
 
     test "does not append clarification when decision_gates_summary is missing" do
       response = %{
-        platform_intelligence: %{
-          # No decision_gates_summary
-        },
+        platform_intelligence:
+          %{
+            # No decision_gates_summary
+          },
         explanations: %{
           why: [
             "Content has 45.2% viral potential",
@@ -149,12 +154,17 @@ defmodule Sparkline.Analysis.ResponseFormatterFinalAssemblyTest do
       viral_detected = decision_gates_summary[:viral_potential_detected]
       viral_threshold = decision_gates_summary[:viral_detection_threshold] || 0.1
       existing_explanations = get_in(response, [:explanations, :why]) || []
-      clarification_exists = Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
+
+      clarification_exists =
+        Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
 
       if not clarification_exists do
         detection_status = if viral_detected, do: "true", else: "false"
         threshold_percent = Float.round(viral_threshold * 100, 1)
-        clarification = "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+        clarification =
+          "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
         updated_explanations = existing_explanations ++ [clarification]
         put_in(response, [:explanations, :why], updated_explanations)
       else

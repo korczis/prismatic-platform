@@ -33,10 +33,8 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
 
     # Only enable auth if both env vars are present
     if username && password && username != "" && password != "" do
-      # Ensure session is fetched first
-      conn = Plug.Conn.fetch_session(conn)
-
       # Check if already authenticated via session (for LiveView WebSocket)
+      # Session must be fetched by pipeline before this plug runs
       if get_session(conn, :admin_authenticated) do
         conn
       else

@@ -42,7 +42,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     # Check explicit disable (highest priority) - both header and query param
     explicitly_disabled =
       Plug.Conn.get_req_header(conn, "x-decision-layer") == ["off"] ||
-      conn.params["decision_layer"] == "off"
+        conn.params["decision_layer"] == "off"
 
     # Check explicit enable
     explicitly_enabled =
@@ -52,27 +52,45 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     env_enabled = System.get_env("DECISION_LAYER_V2") == "1"
 
     # Determine final decision with logging
-    enabled = cond do
-      explicitly_disabled ->
-        Logger.info("DECISION_LAYER_V2_EXPLICITLY_DISABLED request_id=#{conn.assigns[:request_id]} reason=header_or_query staging=#{staging?}")
-        false
+    enabled =
+      cond do
+        explicitly_disabled ->
+          Logger.info(
+            "DECISION_LAYER_V2_EXPLICITLY_DISABLED request_id=#{conn.assigns[:request_id]} reason=header_or_query staging=#{staging?}"
+          )
 
-      explicitly_enabled ->
-        Logger.info("DECISION_LAYER_V2_EXPLICITLY_ENABLED request_id=#{conn.assigns[:request_id]} reason=header staging=#{staging?}")
-        true
+          false
 
-      staging? ->
-        Logger.info("DECISION_LAYER_V2_DEFAULT_ON request_id=#{conn.assigns[:request_id]} staging=true")
-        true  # DEFAULT ON for staging
+        explicitly_enabled ->
+          Logger.info(
+            "DECISION_LAYER_V2_EXPLICITLY_ENABLED request_id=#{conn.assigns[:request_id]} reason=header staging=#{staging?}"
+          )
 
-      env_enabled ->
-        Logger.debug("DECISION_LAYER_V2_ENV_ENABLED request_id=#{conn.assigns[:request_id]} staging=false")
-        true
+          true
 
-      true ->
-        Logger.debug("DECISION_LAYER_V2_DEFAULT_OFF request_id=#{conn.assigns[:request_id]} staging=false")
-        false  # DEFAULT OFF for production
-    end
+        staging? ->
+          Logger.info(
+            "DECISION_LAYER_V2_DEFAULT_ON request_id=#{conn.assigns[:request_id]} staging=true"
+          )
+
+          # DEFAULT ON for staging
+          true
+
+        env_enabled ->
+          Logger.debug(
+            "DECISION_LAYER_V2_ENV_ENABLED request_id=#{conn.assigns[:request_id]} staging=false"
+          )
+
+          true
+
+        true ->
+          Logger.debug(
+            "DECISION_LAYER_V2_DEFAULT_OFF request_id=#{conn.assigns[:request_id]} staging=false"
+          )
+
+          # DEFAULT OFF for production
+          false
+      end
 
     enabled
   end
@@ -88,8 +106,9 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
   @spec interpret(map()) :: map()
   def interpret(analysis_result) when is_map(analysis_result) do
     # CANONICAL SUPREMACY: Extract canonical decision FIRST
-    canonical_decision = get_in(analysis_result, ["analysis", "decision"]) ||
-                        get_in(analysis_result, [:analysis, :decision])
+    canonical_decision =
+      get_in(analysis_result, ["analysis", "decision"]) ||
+        get_in(analysis_result, [:analysis, :decision])
 
     # Extract core metrics
     viral_potential = extract_viral_potential(analysis_result)
@@ -106,7 +125,14 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     _confidence_limits = describe_confidence_and_limits(confidence, analysis_result)
 
     # ENGAGEMENT CONFIDENCE DECISION LOGIC - NOW WITH CANONICAL SUPREMACY
-    engagement_decision_data = determine_engagement_confidence(viral_potential, confidence, subscores, platform_intel, canonical_decision)
+    engagement_decision_data =
+      determine_engagement_confidence(
+        viral_potential,
+        confidence,
+        subscores,
+        platform_intel,
+        canonical_decision
+      )
 
     # Return structured interpretation in required format
     %{
@@ -116,7 +142,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       "interpretation" => %{
         "baseline_normalization" => score_meaning,
         "primary_limiting_factors" => limiting_factors,
-        "why_this_is_not_low" => build_positive_rationale(viral_potential, subscores, canonical_decision),
+        "why_this_is_not_low" =>
+          build_positive_rationale(viral_potential, subscores, canonical_decision),
         "what_to_do_next" => improvements
       }
     }
@@ -126,22 +153,23 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp extract_viral_potential(analysis) do
     # Try multiple paths where viral_potential might be (both string and atom keys)
+    # Safe default
     get_in(analysis, ["analysis_traits", "virality_scores", "viral_potential"]) ||
-    get_in(analysis, [:analysis_traits, :virality_scores, :viral_potential]) ||
-    get_in(analysis, ["viral_potential"]) ||
-    get_in(analysis, [:viral_potential]) ||
-    get_in(analysis, ["analysis", "score"]) ||
-    get_in(analysis, [:analysis, :score]) ||
-    0.5  # Safe default
+      get_in(analysis, [:analysis_traits, :virality_scores, :viral_potential]) ||
+      get_in(analysis, ["viral_potential"]) ||
+      get_in(analysis, [:viral_potential]) ||
+      get_in(analysis, ["analysis", "score"]) ||
+      get_in(analysis, [:analysis, :score]) ||
+      0.5
   end
 
   defp extract_subscores(analysis) do
     subscores =
       get_in(analysis, ["analysis_traits", "virality_scores", "subscores"]) ||
-      get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
-      get_in(analysis, ["subscores"]) ||
-      get_in(analysis, [:subscores]) ||
-      %{}
+        get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
+        get_in(analysis, ["subscores"]) ||
+        get_in(analysis, [:subscores]) ||
+        %{}
 
     # Ensure all expected subscores exist
     Map.merge(
@@ -157,85 +185,96 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp extract_platform_intelligence(analysis) do
     get_in(analysis, ["platform_intelligence"]) ||
-    get_in(analysis, [:platform_intelligence]) ||
-    %{}
+      get_in(analysis, [:platform_intelligence]) ||
+      %{}
   end
 
   defp extract_confidence(analysis) do
     get_in(analysis, ["analysis", "confidence"]) ||
-    get_in(analysis, [:analysis, :confidence]) ||
-    get_in(analysis, ["confidence_score"]) ||
-    get_in(analysis, [:confidence_score]) ||
-    get_in(analysis, ["meta", "confidence"]) ||
-    get_in(analysis, [:meta, :confidence]) ||
-    0.5
+      get_in(analysis, [:analysis, :confidence]) ||
+      get_in(analysis, ["confidence_score"]) ||
+      get_in(analysis, [:confidence_score]) ||
+      get_in(analysis, ["meta", "confidence"]) ||
+      get_in(analysis, [:meta, :confidence]) ||
+      0.5
   end
 
   defp extract_traits(analysis) do
     get_in(analysis, ["analysis_traits"]) ||
-    get_in(analysis, [:analysis_traits]) ||
-    %{}
+      get_in(analysis, [:analysis_traits]) ||
+      %{}
   end
 
   # Interpretation logic - deterministic transformations
 
   defp interpret_score_meaning(viral_potential, confidence) do
     # ENGAGEMENT CONFIDENCE FRAMEWORK - Never call baseline content "low"
-    {engagement_level, _confidence_indicator} = cond do
-      viral_potential >= 0.65 ->
-        {"strong engagement confidence", "high"}
-      viral_potential >= 0.55 ->
-        {"good engagement indicators", "moderate-high"}
-      viral_potential >= 0.45 ->
-        {"baseline engagement range", "moderate"}
-      viral_potential >= 0.35 ->
-        {"weak engagement signals", "moderate"}
-      true ->
-        {"minimal engagement indicators", "low"}
-    end
+    {engagement_level, _confidence_indicator} =
+      cond do
+        viral_potential >= 0.65 ->
+          {"strong engagement confidence", "high"}
 
-    model_confidence_qualifier = cond do
-      confidence >= 0.7 -> "Model confidence: high"
-      confidence >= 0.5 -> "Model confidence: moderate"
-      true -> "Model confidence: limited"
-    end
+        viral_potential >= 0.55 ->
+          {"good engagement indicators", "moderate-high"}
+
+        viral_potential >= 0.45 ->
+          {"baseline engagement range", "moderate"}
+
+        viral_potential >= 0.35 ->
+          {"weak engagement signals", "moderate"}
+
+        true ->
+          {"minimal engagement indicators", "low"}
+      end
+
+    model_confidence_qualifier =
+      cond do
+        confidence >= 0.7 -> "Model confidence: high"
+        confidence >= 0.5 -> "Model confidence: moderate"
+        true -> "Model confidence: limited"
+      end
 
     "Content shows #{engagement_level} (#{format_percentage(viral_potential)}). #{model_confidence_qualifier}. " <>
-    "This reflects engagement pattern analysis, not posting guarantees."
+      "This reflects engagement pattern analysis, not posting guarantees."
   end
 
   defp identify_limiting_factors(subscores, platform_intel, _traits) do
     factors = []
 
     # Check weak subscores
-    weak_subscores = subscores
+    weak_subscores =
+      subscores
       |> Enum.filter(fn {_k, v} -> is_number(v) && v < 0.4 end)
       |> Enum.map(fn {k, _v} -> k end)
 
-    factors = if length(weak_subscores) > 0 do
-      weak_formatted = Enum.map(weak_subscores, &humanize_subscore/1)
-      ["Weak #{Enum.join(weak_formatted, " and ")}" | factors]
-    else
-      factors
-    end
+    factors =
+      if length(weak_subscores) > 0 do
+        weak_formatted = Enum.map(weak_subscores, &humanize_subscore/1)
+        ["Weak #{Enum.join(weak_formatted, " and ")}" | factors]
+      else
+        factors
+      end
 
     # Check platform fit
     platform = platform_intel["platform"] || "x"
     optimal = platform_intel["optimal_platform"]
 
-    factors = if optimal && optimal != platform do
-      ["Content better suited for #{optimal} than #{platform}" | factors]
-    else
-      factors
-    end
+    factors =
+      if optimal && optimal != platform do
+        ["Content better suited for #{optimal} than #{platform}" | factors]
+      else
+        factors
+      end
 
     # Add missing elements
     has_vision = get_in(platform_intel, ["meta", "has_vision"]) || false
-    factors = if !has_vision && platform == "instagram" do
-      ["No visual content for visual-first platform" | factors]
-    else
-      factors
-    end
+
+    factors =
+      if !has_vision && platform == "instagram" do
+        ["No visual content for visual-first platform" | factors]
+      else
+        factors
+      end
 
     # Return top 3 factors, or default message
     if Enum.empty?(factors) do
@@ -247,29 +286,37 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp identify_realistic_improvements(subscores, _traits, analysis) do
     # Find lowest subscores that can be improved
-    improvable = subscores
+    improvable =
+      subscores
       |> Enum.filter(fn {_k, v} -> is_number(v) && v >= 0.2 && v <= 0.6 end)
       |> Enum.sort_by(fn {_k, v} -> v end)
       |> Enum.take(2)
 
-    improvements = Enum.map(improvable, fn {subscore, _value} ->
-      case subscore do
-        "emotional_contagion" ->
-          "Add personal story or emotional hook"
-        "social_amplification" ->
-          "Include shareable insight or surprising fact"
-        "content_shareability" ->
-          "Improve opening hook and call-to-action"
-        "engagement_triggers" ->
-          "Ask a question or add interactive element"
-        _ ->
-          "Enhance content depth and specificity"
-      end
-    end)
+    improvements =
+      Enum.map(improvable, fn {subscore, _value} ->
+        case subscore do
+          "emotional_contagion" ->
+            "Add personal story or emotional hook"
+
+          "social_amplification" ->
+            "Include shareable insight or surprising fact"
+
+          "content_shareability" ->
+            "Improve opening hook and call-to-action"
+
+          "engagement_triggers" ->
+            "Ask a question or add interactive element"
+
+          _ ->
+            "Enhance content depth and specificity"
+        end
+      end)
 
     # Check for counterfactual suggestions
     counterfactuals = get_in(analysis, ["counterfactuals"]) || []
-    cf_improvements = counterfactuals
+
+    cf_improvements =
+      counterfactuals
       |> Enum.filter(fn cf ->
         improvement = cf["predicted_improvement"] || cf["improvement_potential"] || 0
         improvement > 0.1
@@ -281,7 +328,10 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     all_improvements = improvements ++ cf_improvements
 
     if Enum.empty?(all_improvements) do
-      ["Content is well-optimized for current platform", "Focus on timing and distribution strategy"]
+      [
+        "Content is well-optimized for current platform",
+        "Focus on timing and distribution strategy"
+      ]
     else
       Enum.take(all_improvements, 3)
     end
@@ -292,31 +342,30 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     platform_fit = get_platform_fit_score(platform_intel)
     weakest_subscore = find_weakest_subscore(subscores)
 
-    {action, reason} = cond do
-      # High potential, ready to publish
-      viral_potential >= 0.6 && platform_fit >= 0.6 ->
-        {"publish_as_is", "Strong signals indicate content is ready for distribution"}
+    {action, reason} =
+      cond do
+        # High potential, ready to publish
+        viral_potential >= 0.6 && platform_fit >= 0.6 ->
+          {"publish_as_is", "Strong signals indicate content is ready for distribution"}
 
-      # Wrong platform
-      platform_fit < 0.4 && platform_intel["optimal_platform"] ->
-        {"revise_specific_aspect",
-         "Consider adapting for #{platform_intel["optimal_platform"]} or adjust platform targeting"}
+        # Wrong platform
+        platform_fit < 0.4 && platform_intel["optimal_platform"] ->
+          {"revise_specific_aspect",
+           "Consider adapting for #{platform_intel["optimal_platform"]} or adjust platform targeting"}
 
-      # Specific weakness to address
-      weakest_subscore && elem(weakest_subscore, 1) < 0.3 ->
-        {"revise_specific_aspect",
-         "Address weak #{humanize_subscore(elem(weakest_subscore, 0))} before publishing"}
+        # Specific weakness to address
+        weakest_subscore && elem(weakest_subscore, 1) < 0.3 ->
+          {"revise_specific_aspect",
+           "Address weak #{humanize_subscore(elem(weakest_subscore, 0))} before publishing"}
 
-      # Moderate potential, test first
-      viral_potential >= 0.45 ->
-        {"run_controlled_test",
-         "Moderate signals suggest testing with limited audience first"}
+        # Moderate potential, test first
+        viral_potential >= 0.45 ->
+          {"run_controlled_test", "Moderate signals suggest testing with limited audience first"}
 
-      # Low potential, needs revision
-      true ->
-        {"revise_specific_aspect",
-         "Multiple improvements needed to reach viral threshold"}
-    end
+        # Low potential, needs revision
+        true ->
+          {"revise_specific_aspect", "Multiple improvements needed to reach viral threshold"}
+      end
 
     %{
       "action" => action,
@@ -326,28 +375,34 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp describe_confidence_and_limits(confidence, analysis) do
     warnings = get_in(analysis, ["meta", "warnings"]) || []
-    uncertainty = get_in(analysis, ["analysis", "uncertainty"]) || (1.0 - confidence)
+    uncertainty = get_in(analysis, ["analysis", "uncertainty"]) || 1.0 - confidence
 
     confidence_text = "Analysis confidence: #{format_percentage(confidence)}. "
 
-    uncertainty_text = cond do
-      uncertainty >= 0.7 ->
-        "High uncertainty due to limited signals. "
-      uncertainty >= 0.4 ->
-        "Moderate uncertainty in predictions. "
-      true ->
+    uncertainty_text =
+      cond do
+        uncertainty >= 0.7 ->
+          "High uncertainty due to limited signals. "
+
+        uncertainty >= 0.4 ->
+          "Moderate uncertainty in predictions. "
+
+        true ->
+          ""
+      end
+
+    warnings_text =
+      if length(warnings) > 0 do
+        "Note: #{length(warnings)} analysis warnings present. "
+      else
         ""
-    end
+      end
 
-    warnings_text = if length(warnings) > 0 do
-      "Note: #{length(warnings)} analysis warnings present. "
-    else
-      ""
-    end
-
-    confidence_text <> uncertainty_text <> warnings_text <>
-    "Predictions are probabilistic indicators, not guarantees. " <>
-    "Actual performance depends on factors beyond content analysis."
+    confidence_text <>
+      uncertainty_text <>
+      warnings_text <>
+      "Predictions are probabilistic indicators, not guarantees. " <>
+      "Actual performance depends on factors beyond content analysis."
   end
 
   # Helper functions
@@ -369,16 +424,24 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     |> String.replace("_", " ")
     |> String.downcase()
   end
+
   defp humanize_subscore(_), do: "signals"
 
   defp format_percentage(value) when is_number(value) do
     "#{round(value * 100)}%"
   end
+
   defp format_percentage(_), do: "N/A"
 
   # ENGAGEMENT CONFIDENCE DECISION FUNCTIONS
 
-  defp determine_engagement_confidence(viral_potential, model_confidence, subscores, platform_intel, canonical_decision) do
+  defp determine_engagement_confidence(
+         viral_potential,
+         model_confidence,
+         subscores,
+         platform_intel,
+         canonical_decision
+       ) do
     # CANONICAL SUPREMACY INVARIANT: Decision layer MUST respect canonical decision
     # If canonical says "do_not_post", decision_layer CANNOT say "safe_to_post"
     # If canonical says "revise_content", decision_layer SHOULD reflect caution
@@ -388,45 +451,55 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     weak_indicators = count_weak_indicators(subscores)
 
     # First determine raw engagement decision
-    raw_decision = cond do
-      # HIGH ENGAGEMENT POTENTIAL: 65%+ with good subscores
-      viral_potential >= 0.65 && strong_indicators >= 2 ->
-        "high_engagement_potential"
+    raw_decision =
+      cond do
+        # HIGH ENGAGEMENT POTENTIAL: 65%+ with good subscores
+        viral_potential >= 0.65 && strong_indicators >= 2 ->
+          "high_engagement_potential"
 
-      # SAFE BUT WEAK SIGNAL: Low confidence OR weak subscores
-      model_confidence < 0.4 || weak_indicators >= 2 || viral_potential < 0.35 ->
-        "safe_but_weak_signal"
+        # SAFE BUT WEAK SIGNAL: Low confidence OR weak subscores
+        model_confidence < 0.4 || weak_indicators >= 2 || viral_potential < 0.35 ->
+          "safe_but_weak_signal"
 
-      # BASELINE CONTENT: Everything else (includes ALL baseline 45-55% content)
-      true ->
-        "safe_to_post"
-    end
+        # BASELINE CONTENT: Everything else (includes ALL baseline 45-55% content)
+        true ->
+          "safe_to_post"
+      end
 
     # CANONICAL SUPREMACY GATE: Override decision if canonical is restrictive
-    decision = case canonical_decision do
-      "do_not_post" ->
-        # NEVER say "safe" when canonical says "do not post"
-        case raw_decision do
-          "high_engagement_potential" -> "engagement_blocked_by_quality"
-          "safe_to_post" -> "not_recommended"
-          "safe_but_weak_signal" -> "not_recommended"
-        end
+    decision =
+      case canonical_decision do
+        "do_not_post" ->
+          # NEVER say "safe" when canonical says "do not post"
+          case raw_decision do
+            "high_engagement_potential" -> "engagement_blocked_by_quality"
+            "safe_to_post" -> "not_recommended"
+            "safe_but_weak_signal" -> "not_recommended"
+          end
 
-      "revise_content" ->
-        # Be cautious when canonical says revise
-        case raw_decision do
-          "high_engagement_potential" -> "high_potential_needs_revision"
-          "safe_to_post" -> "revision_recommended"
-          _ -> raw_decision
-        end
+        "revise_content" ->
+          # Be cautious when canonical says revise
+          case raw_decision do
+            "high_engagement_potential" -> "high_potential_needs_revision"
+            "safe_to_post" -> "revision_recommended"
+            _ -> raw_decision
+          end
 
-      _ ->
-        # "post" or nil - use raw decision
-        raw_decision
-    end
+        _ ->
+          # "post" or nil - use raw decision
+          raw_decision
+      end
 
     # Build decision explanation with canonical context
-    explanation = build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators, canonical_decision)
+    explanation =
+      build_engagement_explanation(
+        decision,
+        viral_potential,
+        model_confidence,
+        strong_indicators,
+        weak_indicators,
+        canonical_decision
+      )
 
     # Build posting recommendation that respects canonical
     posting_recommendation = build_posting_recommendation(decision, canonical_decision)
@@ -450,7 +523,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     indicators = if viral_potential >= 0.6, do: indicators + 1, else: indicators
 
     # Strong subscores (>0.55)
-    strong_subscores = subscores
+    strong_subscores =
+      subscores
       |> Enum.filter(fn {_k, v} -> is_number(v) && v >= 0.55 end)
       |> length()
 
@@ -471,17 +545,19 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
   defp map_confidence_level(viral_potential, model_confidence) do
     # Separate engagement confidence from model confidence
-    engagement_confidence = cond do
-      viral_potential >= 0.65 -> "high"
-      viral_potential >= 0.45 -> "moderate"
-      true -> "low"
-    end
+    engagement_confidence =
+      cond do
+        viral_potential >= 0.65 -> "high"
+        viral_potential >= 0.45 -> "moderate"
+        true -> "low"
+      end
 
-    model_conf = cond do
-      model_confidence >= 0.7 -> "high"
-      model_confidence >= 0.5 -> "moderate"
-      true -> "limited"
-    end
+    model_conf =
+      cond do
+        model_confidence >= 0.7 -> "high"
+        model_confidence >= 0.5 -> "moderate"
+        true -> "limited"
+      end
 
     "Engagement: #{engagement_confidence}, Model: #{model_conf}"
   end
@@ -495,16 +571,26 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
     cond do
       share_score >= 0.55 && amplify_score >= 0.55 ->
         "Likely: shares and amplification"
+
       comment_score >= 0.55 ->
         "Likely: comments and discussion"
+
       viral_potential >= 0.5 ->
         "Likely: reactions and basic engagement"
+
       true ->
         "Likely: limited engagement"
     end
   end
 
-  defp build_engagement_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators, canonical_decision) do
+  defp build_engagement_explanation(
+         decision,
+         viral_potential,
+         model_confidence,
+         strong_indicators,
+         weak_indicators,
+         canonical_decision
+       ) do
     case decision do
       "high_engagement_potential" ->
         "Strong engagement signals detected (#{strong_indicators} positive indicators, #{format_percentage(viral_potential)} engagement confidence). Content shows clear engagement potential."
@@ -529,8 +615,10 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
             else
               "Model confidence is limited (#{format_percentage(model_confidence)}). Engagement uncertain but no blocking factors."
             end
+
           weak_indicators >= 2 ->
             "#{weak_indicators} weak engagement signals detected. Consider improvements before posting."
+
           true ->
             "Weak engagement indicators (#{format_percentage(viral_potential)}). Limited positive signals detected."
         end
@@ -553,16 +641,20 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       # When canonical suggests revision
       {"high_potential_needs_revision", "revise_content"} ->
         "Revise content to unlock high engagement potential"
+
       {"revision_recommended", "revise_content"} ->
         "Content revision recommended before posting"
+
       {_, "revise_content"} ->
         "Consider revising content before posting"
 
       # Standard recommendations when canonical allows
       {"high_engagement_potential", _} ->
         "Strong engagement indicators detected - content appears ready"
+
       {"safe_but_weak_signal", _} ->
         "Consider testing with smaller audience first"
+
       {"safe_to_post", _} ->
         "Baseline engagement expected - content meets standards"
 
@@ -580,31 +672,38 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
 
     # Check shareability
     share_score = subscores["content_shareability"] || 0.5
-    strong_areas = if share_score >= 0.52 do
-      ["Shows shareability indicators (#{format_percentage(share_score)})"] ++ strong_areas
-    else
-      strong_areas
-    end
+
+    strong_areas =
+      if share_score >= 0.52 do
+        ["Shows shareability indicators (#{format_percentage(share_score)})"] ++ strong_areas
+      else
+        strong_areas
+      end
 
     # Check engagement triggers
     engagement_score = subscores["engagement_triggers"] || 0.5
-    strong_areas = if engagement_score >= 0.52 do
-      ["Has engagement trigger signals (#{format_percentage(engagement_score)})"] ++ strong_areas
-    else
-      strong_areas
-    end
+
+    strong_areas =
+      if engagement_score >= 0.52 do
+        ["Has engagement trigger signals (#{format_percentage(engagement_score)})"] ++
+          strong_areas
+      else
+        strong_areas
+      end
 
     # Build message respecting canonical decision
-    base_message = if Enum.empty?(strong_areas) do
-      cond do
-        viral_potential >= 0.45 ->
-          "Content shows baseline engagement characteristics (#{format_percentage(viral_potential)}), indicating measurable signal above random noise"
-        true ->
-          "Content has minimal negative indicators and shows some measurable engagement patterns"
+    base_message =
+      if Enum.empty?(strong_areas) do
+        cond do
+          viral_potential >= 0.45 ->
+            "Content shows baseline engagement characteristics (#{format_percentage(viral_potential)}), indicating measurable signal above random noise"
+
+          true ->
+            "Content has minimal negative indicators and shows some measurable engagement patterns"
+        end
+      else
+        Enum.join(strong_areas, ". ")
       end
-    else
-      Enum.join(strong_areas, ". ")
-    end
 
     # Append context based on canonical decision
     case canonical_decision do

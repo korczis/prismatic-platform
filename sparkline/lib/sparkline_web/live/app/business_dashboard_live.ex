@@ -14,7 +14,8 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
   use SparklineWeb, :live_view
   alias Sparkline.BusinessMetrics
 
-  @refresh_interval 30_000  # Refresh every 30 seconds
+  # Refresh every 30 seconds
+  @refresh_interval 30_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -65,18 +66,23 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
         <div class="flex">
           <div class="flex-shrink-0">
             <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              <path
+                fill-rule="evenodd"
+                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <div class="ml-3">
             <p class="text-sm text-yellow-700">
-              <strong>Shared Database:</strong> Staging and Production share the same database. Metrics show combined data from both environments.
+              <strong>Shared Database:</strong>
+              Staging and Production share the same database. Metrics show combined data from both environments.
             </p>
           </div>
         </div>
       </div>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="sm:flex sm:items-center sm:justify-between mb-8">
         <div>
           <h1 class="text-2xl font-bold text-gray-900">Business Dashboard</h1>
@@ -91,17 +97,17 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
             ↻ Refresh
           </button>
           <div :if={@last_updated} class="text-sm text-gray-500">
-            Last updated: <%= format_time(@last_updated) %>
+            Last updated: {format_time(@last_updated)}
           </div>
         </div>
       </div>
-
-      <!-- Loading State -->
+      
+    <!-- Loading State -->
       <div :if={@loading} class="flex justify-center items-center h-64">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
-
-      <!-- Metrics Grid -->
+      
+    <!-- Metrics Grid -->
       <div :if={!@loading && @metrics} class="space-y-8">
         <!-- Registration Metrics -->
         <div>
@@ -121,22 +127,20 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
             />
           </div>
         </div>
-
-        <!-- Package Metrics -->
+        
+    <!-- Package Metrics -->
         <div>
           <h2 class="text-lg font-semibold text-gray-900 mb-4">Packages</h2>
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <.package_distribution_card
-              distribution={@metrics.package_metrics.package_distribution}
-            />
+            <.package_distribution_card distribution={@metrics.package_metrics.package_distribution} />
             <.metric_card
               title="Workspaces with First Paid Purchase Today"
               value={@metrics.package_metrics.workspaces_with_first_paid_purchase_today}
             />
           </div>
         </div>
-
-        <!-- Workspace Usage Metrics -->
+        
+    <!-- Workspace Usage Metrics -->
         <div>
           <h2 class="text-lg font-semibold text-gray-900 mb-4">Workspace Usage</h2>
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -154,8 +158,8 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
             />
           </div>
         </div>
-
-        <!-- Risk Signal -->
+        
+    <!-- Risk Signal -->
         <div>
           <h2 class="text-lg font-semibold text-gray-900 mb-4">Risk Signal</h2>
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-1">
@@ -176,10 +180,10 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
     <div class="bg-white overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <dt class="text-sm font-medium text-gray-500 truncate">
-          <%= @title %>
+          {@title}
         </dt>
         <dd class="mt-2 text-3xl font-bold text-gray-900">
-          <%= format_number(@value) %>
+          {format_number(@value)}
         </dd>
       </div>
     </div>
@@ -197,10 +201,10 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
         <dd class="space-y-2">
           <div :for={item <- @distribution} class="flex justify-between">
             <span class="text-sm text-gray-600 capitalize">
-              <%= item.subscription_plan %>
+              {item.subscription_plan}
             </span>
             <span class="text-sm font-semibold text-gray-900">
-              <%= format_number(item.count) %>
+              {format_number(item.count)}
             </span>
           </div>
         </dd>

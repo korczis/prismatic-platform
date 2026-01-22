@@ -47,7 +47,8 @@ defmodule Sparkline.Analysis.LLMJudgeV1Test do
     test "detects keyboard mashing as nonsense" do
       assert {:ok, judgment} = LLMJudgeV1.judge("qwfqwfqw afgegweg asdfasdf")
       assert judgment.coherence in ["nonsense", "spam"]
-      assert judgment.notes =~ "allback"  # Contains "fallback"
+      # Contains "fallback"
+      assert judgment.notes =~ "allback"
     end
 
     test "detects repetitive patterns as nonsense" do
@@ -117,13 +118,24 @@ defmodule Sparkline.Analysis.LLMJudgeV1Test do
 
       # Check enum values
       assert judgment.coherence in ["coherent", "weak", "nonsense", "spam"]
-      assert judgment.genre in ["insight", "reflection", "how_to", "announcement", "story", "rant", "other"]
+
+      assert judgment.genre in [
+               "insight",
+               "reflection",
+               "how_to",
+               "announcement",
+               "story",
+               "rant",
+               "other"
+             ]
     end
   end
 
   describe "genre detection heuristics" do
     test "detects insight/reflection content" do
-      content = "I learned something important today about growth and realized that perspective matters"
+      content =
+        "I learned something important today about growth and realized that perspective matters"
+
       {:ok, judgment} = LLMJudgeV1.judge(content)
 
       # In fallback mode, should detect insight keywords

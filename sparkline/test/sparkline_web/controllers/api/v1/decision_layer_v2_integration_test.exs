@@ -36,13 +36,18 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       refute Map.has_key?(response, "decision_layer")
     end
 
-    test "includes decision_layer when header flag is set", %{conn: conn, workspace: workspace, token: token} do
+    test "includes decision_layer when header flag is set", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Make request with Decision Layer V2 header
       conn =
         conn
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("x-workspace-id", workspace.id)
-        |> put_req_header("x-decision-layer", "v2")  # Enable Decision Layer V2
+        # Enable Decision Layer V2
+        |> put_req_header("x-decision-layer", "v2")
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/analyze_jwt?wait=false", %{
           "content" => "Test content for decision layer"
@@ -55,23 +60,29 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       refute Map.has_key?(response, "decision_layer")
     end
 
-    test "includes decision_layer for completed analysis with header flag", %{conn: conn, workspace: workspace, token: token} do
+    test "includes decision_layer for completed analysis with header flag", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # First create an analysis
-      {:ok, analysis} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "core",
-        "status" => "completed",
-        "result_data" => sample_result_data()
-      })
+      {:ok, analysis} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "core",
+          "status" => "completed",
+          "result_data" => sample_result_data()
+        })
 
       # Get the analysis with Decision Layer V2 enabled
       conn =
         conn
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("x-workspace-id", workspace.id)
-        |> put_req_header("x-decision-layer", "v2")  # Enable Decision Layer V2
+        # Enable Decision Layer V2
+        |> put_req_header("x-decision-layer", "v2")
         |> get("/api/v1/analyses_jwt/#{analysis.id}")
 
       response = json_response(conn, 200)
@@ -89,19 +100,24 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       assert is_binary(interpretation["confidence_and_limits"])
     end
 
-    test "includes decision_layer when environment variable is set", %{conn: conn, workspace: workspace, token: token} do
+    test "includes decision_layer when environment variable is set", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Set environment variable
       System.put_env("DECISION_LAYER_V2", "1")
 
       try do
-        {:ok, analysis} = Analysis.create_analysis(%{
-          "workspace_id" => workspace.id,
-          "input_type" => "text",
-          "input_content" => "Test content",
-          "analysis_type" => "core",
-          "status" => "completed",
-          "result_data" => sample_result_data()
-        })
+        {:ok, analysis} =
+          Analysis.create_analysis(%{
+            "workspace_id" => workspace.id,
+            "input_type" => "text",
+            "input_content" => "Test content",
+            "analysis_type" => "core",
+            "status" => "completed",
+            "result_data" => sample_result_data()
+          })
 
         # Get the analysis (env var enables Decision Layer V2)
         conn =
@@ -121,20 +137,26 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       end
     end
 
-    test "decision_layer content varies based on analysis results", %{conn: conn, workspace: workspace, token: token} do
+    test "decision_layer content varies based on analysis results", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Test with high viral potential
-      high_viral_data = sample_result_data()
+      high_viral_data =
+        sample_result_data()
         |> put_in(["analysis_traits", "virality_scores", "viral_potential"], 0.85)
         |> put_in(["analysis", "confidence"], 0.9)
 
-      {:ok, high_analysis} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "High viral content",
-        "analysis_type" => "core",
-        "status" => "completed",
-        "result_data" => high_viral_data
-      })
+      {:ok, high_analysis} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "High viral content",
+          "analysis_type" => "core",
+          "status" => "completed",
+          "result_data" => high_viral_data
+        })
 
       conn1 =
         conn
@@ -150,20 +172,26 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       assert high_interpretation["recommended_next_action"]["action"] == "publish_as_is"
 
       # Test with low viral potential
-      low_viral_data = sample_result_data()
+      low_viral_data =
+        sample_result_data()
         |> put_in(["analysis_traits", "virality_scores", "viral_potential"], 0.25)
-        |> put_in(["analysis_traits", "virality_scores", "subscores", "emotional_contagion"], 0.15)
+        |> put_in(
+          ["analysis_traits", "virality_scores", "subscores", "emotional_contagion"],
+          0.15
+        )
 
-      {:ok, low_analysis} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "Low viral content",
-        "analysis_type" => "core",
-        "status" => "completed",
-        "result_data" => low_viral_data
-      })
+      {:ok, low_analysis} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "Low viral content",
+          "analysis_type" => "core",
+          "status" => "completed",
+          "result_data" => low_viral_data
+        })
 
-      conn2 = build_conn()
+      conn2 =
+        build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("x-workspace-id", workspace.id)
         |> put_req_header("x-decision-layer", "v2")
@@ -176,15 +204,20 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       assert low_interpretation["recommended_next_action"]["action"] == "revise_specific_aspect"
     end
 
-    test "decision_layer does not affect existing response fields", %{conn: conn, workspace: workspace, token: token} do
-      {:ok, analysis} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "Test content",
-        "analysis_type" => "core",
-        "status" => "completed",
-        "result_data" => sample_result_data()
-      })
+    test "decision_layer does not affect existing response fields", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
+      {:ok, analysis} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "Test content",
+          "analysis_type" => "core",
+          "status" => "completed",
+          "result_data" => sample_result_data()
+        })
 
       # Get without Decision Layer
       conn1 =
@@ -196,7 +229,8 @@ defmodule SparklineWeb.Api.V1.DecisionLayerV2IntegrationTest do
       response_without = json_response(conn1, 200)
 
       # Get with Decision Layer
-      conn2 = build_conn()
+      conn2 =
+        build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("x-workspace-id", workspace.id)
         |> put_req_header("x-decision-layer", "v2")

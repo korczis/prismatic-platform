@@ -41,13 +41,16 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
           case Jason.decode(conn.resp_body) do
             {:ok, json_body} when is_map(json_body) ->
               validate_contract_compliance(conn, json_body)
+
             {:error, _} ->
               # Not JSON or decode error - let it pass
               conn
+
             {:ok, _} ->
               # JSON but not a map - let it pass
               conn
           end
+
         _ ->
           # Not JSON response - skip validation
           conn
@@ -68,9 +71,12 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     # Skip contract validation for HTTP error status codes to prevent infinite loops
     # Error responses (4xx/5xx) should not be validated against the JWT contract
     case conn.status do
-      nil -> false  # No status set yet (normal response flow)
-      status when status >= 400 -> true  # Error response
-      _ -> false  # 2xx/3xx responses
+      # No status set yet (normal response flow)
+      nil -> false
+      # Error response
+      status when status >= 400 -> true
+      # 2xx/3xx responses
+      _ -> false
     end
   end
 
@@ -80,19 +86,33 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     # Check for exactly 10 top-level keys
     top_level_keys = Map.keys(response_body)
     key_count = Enum.count(top_level_keys)
+
     violations =
       if key_count != 10 do
-        ["Expected exactly 10 top-level keys, got #{key_count}: #{inspect(top_level_keys)}" | violations]
+        [
+          "Expected exactly 10 top-level keys, got #{key_count}: #{inspect(top_level_keys)}"
+          | violations
+        ]
       else
         violations
       end
 
     # Check for required Golden CORE keys
-    required_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
-                     "interpretation", "counterfactuals", "counterfactuals_all",
-                     "explanations", "debug_available", "extensions"]
+    required_keys = [
+      "meta",
+      "analysis",
+      "analysis_traits",
+      "platform_intelligence",
+      "interpretation",
+      "counterfactuals",
+      "counterfactuals_all",
+      "explanations",
+      "debug_available",
+      "extensions"
+    ]
 
     missing_keys = required_keys -- top_level_keys
+
     violations =
       if missing_keys != [] do
         ["Missing required keys: #{inspect(missing_keys)}" | violations]
@@ -102,9 +122,13 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
 
     # Check for unexpected top-level keys
     unexpected_keys = top_level_keys -- required_keys
+
     violations =
       if unexpected_keys != [] do
-        ["Unexpected top-level keys (should be in extensions): #{inspect(unexpected_keys)}" | violations]
+        [
+          "Unexpected top-level keys (should be in extensions): #{inspect(unexpected_keys)}"
+          | violations
+        ]
       else
         violations
       end
@@ -127,11 +151,27 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     # Check input_type is Golden-safe
     violations =
       case get_in(response_body, ["meta", "input_type"]) do
-        nil -> violations  # Optional field
-        "text" -> violations  # Golden-safe
-        "combined" -> violations  # Golden-safe (when image_url provided)
-        "image" -> violations  # Golden-safe
-        other -> ["meta.input_type is not Golden-safe: #{inspect(other)} (should be 'text', 'combined', or 'image')" | violations]
+        # Optional field
+        nil ->
+          violations
+
+        # Golden-safe
+        "text" ->
+          violations
+
+        # Golden-safe (when image_url provided)
+        "combined" ->
+          violations
+
+        # Golden-safe
+        "image" ->
+          violations
+
+        other ->
+          [
+            "meta.input_type is not Golden-safe: #{inspect(other)} (should be 'text', 'combined', or 'image')"
+            | violations
+          ]
       end
 
     # Handle violations based on environment
@@ -142,8 +182,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
       if log_successful_validations?() do
         Logger.info("JWT contract validation passed",
           path: conn.request_path,
-          keys: key_count)
+          keys: key_count
+        )
       end
+
       conn
     end
   end
@@ -164,14 +206,17 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     Logger.error("JWT Contract Guard violation",
       path: conn.request_path,
       violations: violations,
-      environment: get_environment())
+      environment: get_environment()
+    )
 
     case get_environment() do
       :prod ->
         # Production: Log only, don't fail
         Logger.warning("JWT Contract violation in production - allowing response",
           path: conn.request_path,
-          violation_count: violation_count)
+          violation_count: violation_count
+        )
+
         conn
 
       _ ->
@@ -179,12 +224,15 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
         conn
         |> put_status(500)
         |> put_resp_content_type("application/json")
-        |> send_resp(500, Jason.encode!(%{
-          error: "JWT Contract Violation",
-          message: violation_summary,
-          violations: violations,
-          environment: get_environment()
-        }))
+        |> send_resp(
+          500,
+          Jason.encode!(%{
+            error: "JWT Contract Violation",
+            message: violation_summary,
+            violations: violations,
+            environment: get_environment()
+          })
+        )
         |> halt()
     end
   end
@@ -193,22 +241,41 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
     # Use multiple detection methods (avoid Mix.env/0 - not available in releases)
     cond do
       # Direct production flag (highest priority)
-      System.get_env("PRODUCTION") == "true" -> :prod
-      System.get_env("ENVIRONMENT") == "production" -> :prod
+      System.get_env("PRODUCTION") == "true" ->
+        :prod
+
+      System.get_env("ENVIRONMENT") == "production" ->
+        :prod
+
       # Support both old and new app names
-      System.get_env("FLY_APP_NAME") in ["prismatic-prod", "sparkline"] -> :prod
+      System.get_env("FLY_APP_NAME") in ["prismatic-prod", "sparkline"] ->
+        :prod
+
       # Match any .fly.dev host (production domain) excluding staging
       String.ends_with?(System.get_env("PHX_HOST") || "", ".fly.dev") and
-        not String.contains?(System.get_env("PHX_HOST") || "", "staging") -> :prod
+          not String.contains?(System.get_env("PHX_HOST") || "", "staging") ->
+        :prod
+
       # Staging detection
-      System.get_env("ENVIRONMENT") == "staging" -> :staging
-      System.get_env("FLY_APP_NAME") in ["prismatic-staging", "sparkline-staging"] -> :staging
-      String.contains?(System.get_env("PHX_HOST") || "", "staging") -> :staging
+      System.get_env("ENVIRONMENT") == "staging" ->
+        :staging
+
+      System.get_env("FLY_APP_NAME") in ["prismatic-staging", "sparkline-staging"] ->
+        :staging
+
+      String.contains?(System.get_env("PHX_HOST") || "", "staging") ->
+        :staging
+
       # Test detection
-      System.get_env("ENVIRONMENT") == "test" -> :test
-      System.get_env("MIX_ENV") == "test" -> :test
+      System.get_env("ENVIRONMENT") == "test" ->
+        :test
+
+      System.get_env("MIX_ENV") == "test" ->
+        :test
+
       # Default to dev if no environment indicators found
-      true -> :dev
+      true ->
+        :dev
     end
   end
 

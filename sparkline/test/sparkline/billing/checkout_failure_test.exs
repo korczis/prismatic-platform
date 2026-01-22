@@ -20,7 +20,12 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
       # CRITICAL: Disable auto-seeding to ensure NO fallback mappings are created
       # This prevents the ProductMappingSeeder from automatically creating default mappings
       original_config = Application.get_env(:sparkline, :product_mappings, [])
-      Application.put_env(:sparkline, :product_mappings, Keyword.put(original_config, :auto_seed, false))
+
+      Application.put_env(
+        :sparkline,
+        :product_mappings,
+        Keyword.put(original_config, :auto_seed, false)
+      )
 
       on_exit(fn ->
         Application.put_env(:sparkline, :product_mappings, original_config)
@@ -31,6 +36,7 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
 
       # Create a test user first (required for foreign key constraint)
       unique_id = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+
       user_attrs = %{
         email: "checkout-test-#{unique_id}@example.com",
         password: "Password123!",
@@ -55,7 +61,9 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
       {:ok, workspace: workspace, user: user}
     end
 
-    test "create_checkout_session raises error when product mapping is missing", %{workspace: workspace} do
+    test "create_checkout_session raises error when product mapping is missing", %{
+      workspace: workspace
+    } do
       # Mock the DodoClient to not make real API calls
       # In real test we'd use Mox or similar
 
@@ -89,7 +97,12 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
     setup do
       # CRITICAL: Disable auto-seeding to ensure NO fallback mappings are created
       original_config = Application.get_env(:sparkline, :product_mappings, [])
-      Application.put_env(:sparkline, :product_mappings, Keyword.put(original_config, :auto_seed, false))
+
+      Application.put_env(
+        :sparkline,
+        :product_mappings,
+        Keyword.put(original_config, :auto_seed, false)
+      )
 
       on_exit(fn ->
         Application.put_env(:sparkline, :product_mappings, original_config)
@@ -112,29 +125,35 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
       }
 
       # Process webhook should return error for unknown product
-      result = capture_log(fn ->
-        Dodo.process_webhook(
-          Jason.encode!(payload),
-          # Mock signature that will fail verification but at least pass the secret check
-          %{"x-dodo-signature" => "invalid_signature"}
-        )
-      end)
+      result =
+        capture_log(fn ->
+          Dodo.process_webhook(
+            Jason.encode!(payload),
+            # Mock signature that will fail verification but at least pass the secret check
+            %{"x-dodo-signature" => "invalid_signature"}
+          )
+        end)
 
       # Should log error about webhook signature verification
       # Since we can't generate valid signature without the actual secret algorithm
-      assert result =~ "webhook signature verification failed" or result =~ "Failed to process Dodo webhook"
+      assert result =~ "webhook signature verification failed" or
+               result =~ "Failed to process Dodo webhook"
 
       # Clean up
       System.delete_env("DODO_WEBHOOK_SECRET")
     end
-
   end
 
   describe "ledger integration strict failures" do
     setup do
       # CRITICAL: Disable auto-seeding to ensure NO fallback mappings are created
       original_config = Application.get_env(:sparkline, :product_mappings, [])
-      Application.put_env(:sparkline, :product_mappings, Keyword.put(original_config, :auto_seed, false))
+
+      Application.put_env(
+        :sparkline,
+        :product_mappings,
+        Keyword.put(original_config, :auto_seed, false)
+      )
 
       on_exit(fn ->
         Application.put_env(:sparkline, :product_mappings, original_config)
@@ -145,6 +164,7 @@ defmodule Sparkline.Billing.CheckoutFailureTest do
 
       # Create a test user first (required for foreign key constraint)
       unique_id = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+
       user_attrs = %{
         email: "ledger-test-#{unique_id}@example.com",
         password: "Password123!",

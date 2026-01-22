@@ -27,15 +27,17 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
   @claude_api_url "https://api.anthropic.com/v1/messages"
   @claude_model "claude-3-haiku-20240307"
   @timeout 5000
-  @cache_ttl_seconds 86_400  # 24 hours
-  @temperature 0  # Deterministic
+  # 24 hours
+  @cache_ttl_seconds 86_400
+  # Deterministic
+  @temperature 0
 
   @type judgment :: %{
-    coherence: String.t(),
-    genre: String.t(),
-    tier1_specificity_ok: boolean(),
-    notes: String.t()
-  }
+          coherence: String.t(),
+          genre: String.t(),
+          tier1_specificity_ok: boolean(),
+          notes: String.t()
+        }
 
   @doc """
   Judge content for coherence, genre, and Tier 1 specificity.
@@ -57,20 +59,22 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
     # Quick validation
     cond do
       String.trim(content) == "" ->
-        {:ok, %{
-          coherence: "nonsense",
-          genre: "other",
-          tier1_specificity_ok: false,
-          notes: "Empty content"
-        }}
+        {:ok,
+         %{
+           coherence: "nonsense",
+           genre: "other",
+           tier1_specificity_ok: false,
+           notes: "Empty content"
+         }}
 
       byte_size(content) > 100_000 ->
-        {:ok, %{
-          coherence: "weak",
-          genre: "other",
-          tier1_specificity_ok: false,
-          notes: "Content too long"
-        }}
+        {:ok,
+         %{
+           coherence: "weak",
+           genre: "other",
+           tier1_specificity_ok: false,
+           notes: "Content too long"
+         }}
 
       true ->
         judge_with_cache(content, opts)
@@ -130,7 +134,8 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
 
     :crypto.hash(:sha256, combined)
     |> Base.encode16()
-    |> String.slice(0, 16)  # Use first 16 chars of hash
+    # Use first 16 chars of hash
+    |> String.slice(0, 16)
   end
 
   defp get_cached_judgment(cache_key) do
@@ -175,23 +180,26 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
 
   defp build_judgment_prompt(content, tier1_items) do
     # Truncate content for efficiency
-    truncated = if String.length(content) > 800 do
-      String.slice(content, 0, 800) <> "..."
-    else
-      content
-    end
+    truncated =
+      if String.length(content) > 800 do
+        String.slice(content, 0, 800) <> "..."
+      else
+        content
+      end
 
     # Format tier1 items if present
-    tier1_section = if Enum.empty?(tier1_items) do
-      "No Tier 1 counterfactuals provided."
-    else
-      items = tier1_items
-      |> Enum.take(3)
-      |> Enum.map(fn item -> "- #{item}" end)
-      |> Enum.join("\n")
+    tier1_section =
+      if Enum.empty?(tier1_items) do
+        "No Tier 1 counterfactuals provided."
+      else
+        items =
+          tier1_items
+          |> Enum.take(3)
+          |> Enum.map(fn item -> "- #{item}" end)
+          |> Enum.join("\n")
 
-      "Tier 1 Counterfactuals to evaluate:\n#{items}"
-    end
+        "Tier 1 Counterfactuals to evaluate:\n#{items}"
+      end
 
     """
     Analyze this content for coherence, genre, and specificity.
@@ -246,7 +254,8 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
     body = %{
       model: @claude_model,
       max_tokens: 200,
-      temperature: @temperature,  # Deterministic
+      # Deterministic
+      temperature: @temperature,
       # Note: Anthropic doesn't support seed parameter yet, but temperature=0 is deterministic
       messages: [
         %{
@@ -309,9 +318,13 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
   end
 
   defp validate_coherence(value) when value in ["coherent", "weak", "nonsense", "spam"], do: value
-  defp validate_coherence(_), do: "weak"  # Conservative default
+  # Conservative default
+  defp validate_coherence(_), do: "weak"
 
-  defp validate_genre(value) when value in ["insight", "reflection", "how_to", "announcement", "story", "rant", "other"], do: value
+  defp validate_genre(value)
+       when value in ["insight", "reflection", "how_to", "announcement", "story", "rant", "other"],
+       do: value
+
   defp validate_genre(_), do: "other"
 
   defp fallback_judgment(content, opts) do
@@ -320,7 +333,9 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
     word_count = length(words)
 
     # Check for common insight/reflection keywords
-    insight_keywords = ~w(learned realized discovered insight perspective understand growth journey experience reflection thought)
+    insight_keywords =
+      ~w(learned realized discovered insight perspective understand growth journey experience reflection thought)
+
     has_insight_words = Enum.any?(words, &(&1 in insight_keywords))
 
     # Check for how-to keywords
@@ -329,37 +344,47 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
 
     # Detect coherence via sentence structure
     sentences = String.split(content, ~r/[.!?]+/, trim: true)
-    avg_sentence_length = if length(sentences) > 0 do
-      word_count / length(sentences)
-    else
-      word_count
-    end
 
-    coherence = cond do
-      word_count < 10 -> "nonsense"
-      avg_sentence_length > 50 -> "weak"  # Run-on sentences
-      avg_sentence_length < 3 -> "nonsense"  # Too choppy
-      true -> "weak"  # Conservative
-    end
+    avg_sentence_length =
+      if length(sentences) > 0 do
+        word_count / length(sentences)
+      else
+        word_count
+      end
 
-    genre = cond do
-      has_insight_words -> "insight"
-      has_howto_words -> "how_to"
-      true -> "other"
-    end
+    coherence =
+      cond do
+        word_count < 10 -> "nonsense"
+        # Run-on sentences
+        avg_sentence_length > 50 -> "weak"
+        # Too choppy
+        avg_sentence_length < 3 -> "nonsense"
+        # Conservative
+        true -> "weak"
+      end
+
+    genre =
+      cond do
+        has_insight_words -> "insight"
+        has_howto_words -> "how_to"
+        true -> "other"
+      end
 
     # Check Tier 1 if provided
     tier1_items = Keyword.get(opts, :tier1_items, [])
-    tier1_ok = not Enum.any?(tier1_items, fn item ->
-      String.contains?(String.downcase(item), ["use numbers", "add emojis", "7am", "post at"])
-    end)
 
-    {:ok, %{
-      coherence: coherence,
-      genre: genre,
-      tier1_specificity_ok: tier1_ok,
-      notes: "Fallback heuristic judgment"
-    }}
+    tier1_ok =
+      not Enum.any?(tier1_items, fn item ->
+        String.contains?(String.downcase(item), ["use numbers", "add emojis", "7am", "post at"])
+      end)
+
+    {:ok,
+     %{
+       coherence: coherence,
+       genre: genre,
+       tier1_specificity_ok: tier1_ok,
+       notes: "Fallback heuristic judgment"
+     }}
   end
 
   defp get_api_key do

@@ -111,10 +111,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # A canonical response will have these top-level keys from ResponseFormatter
     # Check for both string and atom keys since JSONB might store as atoms
     (Map.has_key?(result, "meta") or Map.has_key?(result, :meta)) and
-    (Map.has_key?(result, "analysis") or Map.has_key?(result, :analysis)) and
-    (Map.has_key?(result, "platform_intelligence") or Map.has_key?(result, :platform_intelligence)) and
-    (Map.has_key?(result, "interpretation") or Map.has_key?(result, :interpretation))
+      (Map.has_key?(result, "analysis") or Map.has_key?(result, :analysis)) and
+      (Map.has_key?(result, "platform_intelligence") or
+         Map.has_key?(result, :platform_intelligence)) and
+      (Map.has_key?(result, "interpretation") or Map.has_key?(result, :interpretation))
   end
+
   defp is_canonical_response?(_), do: false
 
   # ENHANCED STRING KEY CONVERSION: Ensures NO atom keys remain at any nesting level
@@ -124,51 +126,58 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     |> Map.from_struct()
     |> ensure_string_keys()
   end
+
   defp ensure_string_keys(map) when is_map(map) do
     # Convert all keys to strings recursively with comprehensive type handling
     map
     |> Enum.map(fn {k, v} ->
       # Enhanced key conversion: handles atoms, strings, and other key types
-      key = case k do
-        atom when is_atom(atom) and atom != nil -> Atom.to_string(atom)
-        string when is_binary(string) -> string
-        other -> to_string(other)  # Handle integers, etc.
-      end
+      key =
+        case k do
+          atom when is_atom(atom) and atom != nil -> Atom.to_string(atom)
+          string when is_binary(string) -> string
+          # Handle integers, etc.
+          other -> to_string(other)
+        end
+
       {key, ensure_string_keys(v)}
     end)
     |> Map.new()
   end
+
   defp ensure_string_keys(list) when is_list(list) do
     # Process each list element recursively
     Enum.map(list, &ensure_string_keys/1)
   end
+
   defp ensure_string_keys(value), do: value
 
   # SINGLE CANONICAL AUTHORITY: Enforces Golden compliance for ALL JWT responses
   # STEP 3: LEGACY CONTAMINATION ELIMINATION - Ensures ONLY Golden 9-field structure
   defp enforce_golden_compliance(result, analysis) do
-    golden_result = case analysis.status do
-      "completed" ->
-        if is_canonical_response?(result) do
-          # Already formatted by ResponseFormatter - keep as-is
-          result
-        else
-          # Fallback for legacy data - reconstruct canonical ONLY
-          build_canonical_from_legacy(analysis, result)
-        end
+    golden_result =
+      case analysis.status do
+        "completed" ->
+          if is_canonical_response?(result) do
+            # Already formatted by ResponseFormatter - keep as-is
+            result
+          else
+            # Fallback for legacy data - reconstruct canonical ONLY
+            build_canonical_from_legacy(analysis, result)
+          end
 
-      "processing" ->
-        # Return canonical skeleton with processing indicators
-        build_canonical_skeleton(analysis, "processing")
+        "processing" ->
+          # Return canonical skeleton with processing indicators
+          build_canonical_skeleton(analysis, "processing")
 
-      "failed" ->
-        # Return canonical skeleton with error information
-        build_canonical_skeleton(analysis, "failed")
+        "failed" ->
+          # Return canonical skeleton with error information
+          build_canonical_skeleton(analysis, "failed")
 
-      _ ->
-        # Any other status (pending, etc.) - return skeleton
-        build_canonical_skeleton(analysis, analysis.status)
-    end
+        _ ->
+          # Any other status (pending, etc.) - return skeleton
+          build_canonical_skeleton(analysis, analysis.status)
+      end
 
     # UNBYPASSABLE: ALL paths now go through contract enforcement
     golden_result
@@ -181,18 +190,29 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   # STEP 3: Enforces Golden CORE + Extensions model
   defp enforce_golden_field_compliance(result) when is_map(result) do
-    golden_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
-                   "interpretation", "counterfactuals", "counterfactuals_all",
-                   "explanations", "debug_available", "extensions"]  # ADD extensions to golden
+    golden_keys = [
+      "meta",
+      "analysis",
+      "analysis_traits",
+      "platform_intelligence",
+      "interpretation",
+      "counterfactuals",
+      "counterfactuals_all",
+      # ADD extensions to golden
+      "explanations",
+      "debug_available",
+      "extensions"
+    ]
 
     golden_fields = Map.take(result, golden_keys)
 
     # Ensure extensions exists and is properly structured
-    final_result = if Map.has_key?(golden_fields, "extensions") do
-      golden_fields
-    else
-      Map.put(golden_fields, "extensions", %{})
-    end
+    final_result =
+      if Map.has_key?(golden_fields, "extensions") do
+        golden_fields
+      else
+        Map.put(golden_fields, "extensions", %{})
+      end
 
     final_result
   end
@@ -206,19 +226,22 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       result_without_top_processing = Map.delete(result, "processing_time_ms")
 
       # Update meta.processing_time_ms with the top-level value
-      updated_meta = result_without_top_processing
-      |> get_in(["meta"])
-      |> case do
-        nil -> %{"processing_time_ms" => top_level_processing_time}
-        meta when is_map(meta) -> Map.put(meta, "processing_time_ms", top_level_processing_time)
-        _ -> %{"processing_time_ms" => top_level_processing_time}
-      end
+      updated_meta =
+        result_without_top_processing
+        |> get_in(["meta"])
+        |> case do
+          nil -> %{"processing_time_ms" => top_level_processing_time}
+          meta when is_map(meta) -> Map.put(meta, "processing_time_ms", top_level_processing_time)
+          _ -> %{"processing_time_ms" => top_level_processing_time}
+        end
 
       put_in(result_without_top_processing, ["meta"], updated_meta)
     else
       # Ensure meta.processing_time_ms is not null if meta exists
       case get_in(result, ["meta"]) do
-        nil -> result
+        nil ->
+          result
+
         meta when is_map(meta) ->
           if Map.get(meta, "processing_time_ms") == nil do
             updated_meta = Map.put(meta, "processing_time_ms", 0)
@@ -226,10 +249,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           else
             result
           end
-        _ -> result
+
+        _ ->
+          result
       end
     end
   end
+
   defp normalize_processing_time_to_meta(result), do: result
 
   # CONTRACT ENFORCEMENT: Preserve actual input type for correct metadata reporting
@@ -238,6 +264,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # The ResponseFormatter already provides the correct input_type value
     result
   end
+
   defp normalize_input_type_golden_safe(result), do: result
 
   # VIRAL DETECTION CLARIFICATION: Append extension explaining virality analysis
@@ -253,24 +280,26 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       # Add clarification to explanations.why
       current_why = get_in(result, ["explanations", "why"]) || []
 
-      viral_clarification = "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes"
+      viral_clarification =
+        "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes"
 
       # Only add if not already present (check for string content)
       if Enum.any?(current_why, fn item ->
-        (is_binary(item) and item =~ "Virality potential detected") or
-        (is_map(item) and Map.get(item, "content", "") =~ "Virality potential detected")
-      end) do
+           (is_binary(item) and item =~ "Virality potential detected") or
+             (is_map(item) and Map.get(item, "content", "") =~ "Virality potential detected")
+         end) do
         result
       else
         # Add as string to match existing format
         updated_why = current_why ++ [viral_clarification]
 
         # Ensure explanations exists before trying to put_in
-        result_with_explanations = if Map.has_key?(result, "explanations") do
-          result
-        else
-          Map.put(result, "explanations", %{})
-        end
+        result_with_explanations =
+          if Map.has_key?(result, "explanations") do
+            result
+          else
+            Map.put(result, "explanations", %{})
+          end
 
         put_in(result_with_explanations, ["explanations", "why"], updated_why)
       end
@@ -278,6 +307,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       result
     end
   end
+
   defp append_viral_detection_clarification(result), do: result
 
   # Legacy rendering path for old data (before canonical fix)
@@ -325,7 +355,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       counterfactuals: render_counterfactuals_list(result["counterfactuals"]),
       counterfactuals_total:
         get_in(result, ["meta", "counterfactuals_total"]) ||
-        count_counterfactuals(result["counterfactuals"]),
+          count_counterfactuals(result["counterfactuals"]),
       counterfactuals_all: render_counterfactuals_list(result["counterfactuals_all"]),
       distribution_simulation: result["distribution_simulation"],
       audience_resonance: result["audience_resonance"],
@@ -397,16 +427,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp input_type_to_enum("text"), do: 0
   defp input_type_to_enum("image"), do: 1
   defp input_type_to_enum("combined"), do: 2
-  defp input_type_to_enum(nil), do: 0  # Default to text
-  defp input_type_to_enum(_), do: 0  # Fallback to text
+  # Default to text
+  defp input_type_to_enum(nil), do: 0
+  # Fallback to text
+  defp input_type_to_enum(_), do: 0
 
   defp render_meta(nil, nil), do: %{warnings: []}
+
   defp render_meta(nil, result) when is_map(result) do
     # When no meta exists, still build meta with warnings from epistemic_warnings
     %{
       warnings: result["epistemic_warnings"] || []
     }
   end
+
   defp render_meta(nil, _), do: %{warnings: []}
 
   defp render_meta(meta, result) when is_map(meta) and is_map(result) do
@@ -428,6 +462,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
   end
+
   defp render_meta(meta, _result) when is_map(meta) do
     %{
       engine_version: meta["engine_version"],
@@ -484,14 +519,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_analysis(_), do: nil
 
   defp render_counterfactuals_list(nil), do: []
+
   defp render_counterfactuals_list(counterfactuals) when is_list(counterfactuals) do
     # Already formatted as list by ResponseFormatter
     counterfactuals
   end
+
   defp render_counterfactuals_list(counterfactuals) when is_map(counterfactuals) do
     # For canonical pass-through, preserve the map structure
     # Check if this is canonical data (has both scenario_count and scenarios)
-    if Map.has_key?(counterfactuals, "scenario_count") and Map.has_key?(counterfactuals, "scenarios") do
+    if Map.has_key?(counterfactuals, "scenario_count") and
+         Map.has_key?(counterfactuals, "scenarios") do
       # Preserve full map for canonical data
       counterfactuals
     else
@@ -500,22 +538,32 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       if is_list(scenarios), do: scenarios, else: []
     end
   end
+
   defp render_counterfactuals_list(_), do: []
 
   defp count_counterfactuals(nil), do: 0
-  defp count_counterfactuals(counterfactuals) when is_list(counterfactuals), do: Enum.count(counterfactuals)
+
+  defp count_counterfactuals(counterfactuals) when is_list(counterfactuals),
+    do: Enum.count(counterfactuals)
+
   defp count_counterfactuals(counterfactuals) when is_map(counterfactuals) do
     # Handle map format with scenario_count or scenarios list
     cond do
-      Map.has_key?(counterfactuals, "scenario_count") -> counterfactuals["scenario_count"]
+      Map.has_key?(counterfactuals, "scenario_count") ->
+        counterfactuals["scenario_count"]
+
       Map.has_key?(counterfactuals, "scenarios") and is_list(counterfactuals["scenarios"]) ->
         Enum.count(counterfactuals["scenarios"])
-      true -> 0
+
+      true ->
+        0
     end
   end
+
   defp count_counterfactuals(_), do: 0
 
   defp render_explanations(nil), do: nil
+
   defp render_explanations(explanations) when is_map(explanations) do
     %{
       why: explanations["why"] || [],
@@ -523,6 +571,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       limits: explanations["limits"] || []
     }
   end
+
   defp render_explanations(_), do: nil
 
   defp render_epistemic(nil), do: nil
@@ -980,9 +1029,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           extract_trait_category_filtered(trait_data, [
             "openness",
             "conscientiousness",
-            "engagement_style",  # Replaced extraversion
-            "collaborative_tone",  # Replaced agreeableness
-            "consistency_level"  # Replaced neuroticism
+            # Replaced extraversion
+            "engagement_style",
+            # Replaced agreeableness
+            "collaborative_tone",
+            # Replaced neuroticism
+            "consistency_level"
           ]),
         communication_traits:
           extract_trait_category(trait_data, [
@@ -1040,15 +1092,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
       if value && is_number(value) do
         # Map Big Five names to neutral content-focused names
-        neutral_name = case trait_name do
-          "openness" -> "creative_thinking"
-          "conscientiousness" -> "structured_approach"
-          "extraversion" -> "engagement_style"  # Psychometric term replaced
-          "agreeableness" -> "collaborative_tone"  # Psychometric term replaced
-          "neuroticism" -> "consistency_level"  # Psychometric term replaced
-          "creativity" -> "original_content"
-          other -> other
-        end
+        neutral_name =
+          case trait_name do
+            "openness" -> "creative_thinking"
+            "conscientiousness" -> "structured_approach"
+            # Psychometric term replaced
+            "extraversion" -> "engagement_style"
+            # Psychometric term replaced
+            "agreeableness" -> "collaborative_tone"
+            # Psychometric term replaced
+            "neuroticism" -> "consistency_level"
+            "creativity" -> "original_content"
+            other -> other
+          end
+
         Map.put(acc, neutral_name, normalize_trait_score(value))
       else
         acc
@@ -1087,13 +1144,19 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     cond do
       # STEP 3.2.1: Map neutral names for categorization
       trait_name in [
-        "creative_thinking",  # was openness
-        "structured_approach",  # was conscientiousness
-        "engagement_style",  # replaced extraversion (psychometric term)
-        "collaborative_tone",  # replaced agreeableness (psychometric term)
-        "consistency_level"  # replaced neuroticism (psychometric term)
+        # was openness
+        "creative_thinking",
+        # was conscientiousness
+        "structured_approach",
+        # replaced extraversion (psychometric term)
+        "engagement_style",
+        # replaced agreeableness (psychometric term)
+        "collaborative_tone",
+        # replaced neuroticism (psychometric term)
+        "consistency_level"
       ] ->
-        "content_style"  # was "personality"
+        # was "personality"
+        "content_style"
 
       trait_name in ["assertiveness", "enthusiasm", "warmth"] ->
         "communication"
@@ -1163,10 +1226,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       dominant_category:
         virality_scores["dominant_category"] || virality_scores[:dominant_category],
       # CANONICAL: Include modality_scores with full breakdown
-      modality_scores: normalize_modality_scores(
-        virality_scores["modality_scores"] || virality_scores[:modality_scores]
-      ),
-      active_modalities: virality_scores["active_modalities"] || virality_scores[:active_modalities]
+      modality_scores:
+        normalize_modality_scores(
+          virality_scores["modality_scores"] || virality_scores[:modality_scores]
+        ),
+      active_modalities:
+        virality_scores["active_modalities"] || virality_scores[:active_modalities]
     }
 
     base_scores
@@ -1214,7 +1279,6 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp normalize_modality_scores(_), do: nil
-
 
   # Extract platform scores from decision gates or result
   defp extract_platform_scores(decision_gates, _result) when map_size(decision_gates) > 0 do
@@ -1331,19 +1395,23 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp build_status_warnings("processing", _analysis) do
-    [%{
-      "code" => "analysis_processing",
-      "message" => "Analysis is currently being processed",
-      "details" => %{"retry_after_seconds" => 2}
-    }]
+    [
+      %{
+        "code" => "analysis_processing",
+        "message" => "Analysis is currently being processed",
+        "details" => %{"retry_after_seconds" => 2}
+      }
+    ]
   end
 
   defp build_status_warnings("failed", analysis) do
-    [%{
-      "code" => "analysis_failed",
-      "message" => analysis.error_message || "Analysis failed",
-      "details" => analysis.error_details || %{}
-    }]
+    [
+      %{
+        "code" => "analysis_failed",
+        "message" => analysis.error_message || "Analysis failed",
+        "details" => analysis.error_details || %{}
+      }
+    ]
   end
 
   defp build_status_warnings(_status, _analysis), do: []
@@ -1396,7 +1464,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         "deterministic" => result["deterministic"] || false,
         "timestamp" => analysis.inserted_at,
         "processing_time_ms" => analysis.processing_time_ms,
-        "counterfactuals_total" => Enum.count(get_in(result, ["counterfactuals", "scenarios"]) || [])
+        "counterfactuals_total" =>
+          Enum.count(get_in(result, ["counterfactuals", "scenarios"]) || [])
       },
       "analysis" => %{
         "score" => result["engagement_score"] || calculate_engagement_score(result),
@@ -1404,18 +1473,21 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         "uncertainty" => result["uncertainty"] || 0.0,
         "decision" => result["decision"] || "review",
         "decision_label" => result["decision_label"] || "Review",
-        "epistemic_status" => get_in(result, ["epistemic_metadata", "epistemic_status"]) || "moderate_confidence"
+        "epistemic_status" =>
+          get_in(result, ["epistemic_metadata", "epistemic_status"]) || "moderate_confidence"
       },
       "analysis_traits" => build_canonical_analysis_traits(analysis, result),
       "platform_intelligence" => build_canonical_platform_intelligence(result),
       "interpretation" => result["interpretation"] || %{},
       "counterfactuals" => get_in(result, ["counterfactuals", "scenarios"]) || [],
       "counterfactuals_all" => get_in(result, ["counterfactuals", "scenarios"]) || [],
-      "explanations" => result["explanations"] || %{
-        "why" => [],
-        "assumptions" => [],
-        "limits" => []
-      },
+      "explanations" =>
+        result["explanations"] ||
+          %{
+            "why" => [],
+            "assumptions" => [],
+            "limits" => []
+          },
       "debug_available" => true
     }
   end
@@ -1449,14 +1521,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     platforms = decision_gates["platforms"] || %{}
 
     # Extract best platform
-    best_platform = if map_size(platforms) > 0 do
-      {platform, _} = Enum.max_by(platforms, fn {_, data} ->
-        data["gate_pass_probability"] || 0
-      end)
-      platform
-    else
-      result["platform"] || "x"
-    end
+    best_platform =
+      if map_size(platforms) > 0 do
+        {platform, _} =
+          Enum.max_by(platforms, fn {_, data} ->
+            data["gate_pass_probability"] || 0
+          end)
+
+        platform
+      else
+        result["platform"] || "x"
+      end
 
     %{
       "platform" => result["platform"] || "x",
@@ -1476,6 +1551,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     end)
     |> Map.new()
   end
+
   defp extract_canonical_platform_scores(_), do: %{}
 
   defp extract_insights(result) do
@@ -1484,22 +1560,26 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     # From top_signals
     signals = result["top_signals"] || result["weak_signals"] || []
-    signal_insights = Enum.map(signals, fn signal ->
-      %{
-        "type" => "signal",
-        "content" => signal["description"] || signal["reason"],
-        "confidence" => signal["confidence"]
-      }
-    end)
+
+    signal_insights =
+      Enum.map(signals, fn signal ->
+        %{
+          "type" => "signal",
+          "content" => signal["description"] || signal["reason"],
+          "confidence" => signal["confidence"]
+        }
+      end)
 
     # From recommendations
     recs = result["recommendations"] || []
-    rec_insights = Enum.map(Enum.take(recs, 3), fn rec ->
-      %{
-        "type" => "recommendation",
-        "content" => rec
-      }
-    end)
+
+    rec_insights =
+      Enum.map(Enum.take(recs, 3), fn rec ->
+        %{
+          "type" => "recommendation",
+          "content" => rec
+        }
+      end)
 
     insights ++ signal_insights ++ rec_insights
   end
@@ -1512,8 +1592,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp extract_confidence(result) do
     result["confidence_score"] ||
-    get_in(result, ["epistemic", "confidence"]) ||
-    0.0
+      get_in(result, ["epistemic", "confidence"]) ||
+      0.0
   end
 
   # These helper functions are no longer needed since ResponseFormatter
@@ -1528,17 +1608,18 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Only add decision_layer for completed analyses with result_data
     if analysis.status == "completed" && analysis.result_data do
       # Check if DecisionLayerV2 is enabled
-      decision_layer_enabled = cond do
-        # No conn provided - check environment
-        is_nil(conn) ->
-          # Check for staging environment or env variable
-          Application.get_env(:sparkline, :is_staging, false) ||
-          System.get_env("DECISION_LAYER_V2") == "1"
+      decision_layer_enabled =
+        cond do
+          # No conn provided - check environment
+          is_nil(conn) ->
+            # Check for staging environment or env variable
+            Application.get_env(:sparkline, :is_staging, false) ||
+              System.get_env("DECISION_LAYER_V2") == "1"
 
-        # Conn provided - use DecisionLayerV2.enabled? logic
-        true ->
-          Sparkline.Analysis.DecisionLayerV2.enabled?(conn)
-      end
+          # Conn provided - use DecisionLayerV2.enabled? logic
+          true ->
+            Sparkline.Analysis.DecisionLayerV2.enabled?(conn)
+        end
 
       if decision_layer_enabled do
         # FIX: Pass the formatted response, not raw result_data
@@ -1576,89 +1657,109 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         end
 
       # Generate Tier 1 (Fundamentals from legacy counterfactuals)
-      tier_1_items = select_tier_1_items(response["counterfactuals"] || [], canonical_decision)
+      tier_1_items =
+        select_tier_1_items(response["counterfactuals"] || [], canonical_decision)
         |> CounterfactualSanitizer.sanitize_all()
 
       # ENGINE v1.6.1 LLM JUDGE: Check Tier 1 specificity if enabled
-      tier_1_items = if llm_judge_enabled?() && !Enum.empty?(tier_1_items) do
-        # Get content text for judgment
-        content = response["content"] || ""
-        tier_1_texts = Enum.map(tier_1_items, &(&1["content"]))
+      tier_1_items =
+        if llm_judge_enabled?() && !Enum.empty?(tier_1_items) do
+          # Get content text for judgment
+          content = response["content"] || ""
+          tier_1_texts = Enum.map(tier_1_items, & &1["content"])
 
-        case Sparkline.Analysis.LLMJudgeV1.judge(content, tier1_items: tier_1_texts) do
-          {:ok, %{tier1_specificity_ok: false}} ->
-            # LLM Judge says Tier 1 is too generic, return empty
-            Logger.debug("LLMJudgeV1: Tier 1 counterfactuals too generic, returning empty")
-            []
+          case Sparkline.Analysis.LLMJudgeV1.judge(content, tier1_items: tier_1_texts) do
+            {:ok, %{tier1_specificity_ok: false}} ->
+              # LLM Judge says Tier 1 is too generic, return empty
+              Logger.debug("LLMJudgeV1: Tier 1 counterfactuals too generic, returning empty")
+              []
 
-          _ ->
-            # Either specificity is OK or LLM failed, keep items
-            tier_1_items
+            _ ->
+              # Either specificity is OK or LLM failed, keep items
+              tier_1_items
+          end
+        else
+          tier_1_items
         end
-      else
-        tier_1_items
-      end
 
       # Generate Tier 2 (Strategic from traits and gates)
-      tier_2_items = select_tier_2_items(response, canonical_decision)
+      tier_2_items =
+        select_tier_2_items(response, canonical_decision)
         |> CounterfactualSanitizer.sanitize_all()
 
       # ENGINE v1.6.1 LLM JUDGE: Apply genre-aware filtering if enabled
-      tier_2_items = if llm_judge_enabled?() do
-        apply_llm_genre_filtering(response, tier_2_items)
-      else
-        tier_2_items
-      end
+      tier_2_items =
+        if llm_judge_enabled?() do
+          apply_llm_genre_filtering(response, tier_2_items)
+        else
+          tier_2_items
+        end
 
       # Generate Tier 3 (Experimental)
-      tier_3_items = select_tier_3_items(response, tier_1_items, tier_2_items, canonical_decision)
+      tier_3_items =
+        select_tier_3_items(response, tier_1_items, tier_2_items, canonical_decision)
         |> CounterfactualSanitizer.sanitize_all()
 
       # STEP 3.2.1: Option A - UI-ready flattened list with deterministic ordering
       # Combine all tiers into a single flattened list for UI consumption
       # PRODUCTION FIX: Deterministic sorting for consistent API responses
-      all_items_flattened = (tier_1_items ++ tier_2_items ++ tier_3_items)
-      |> Enum.map(fn item ->
-        # Ensure ui_priority is set (fallback if missing)
-        priority = item["ui_priority"] || case item["tier"] do
-          "fundamentals" -> 1
-          "strategic" -> 2
-          "experimental" -> 3
-          _ -> 4
-        end
-        Map.put(item, "ui_priority", priority)
-      end)
-      |> Enum.sort_by(fn item ->
-        # DETERMINISTIC SORT: ui_priority → tier → delta (desc) → confidence (desc) → content (lexicographic)
-        ui_priority = item["ui_priority"] || 999
-        tier_order = case item["tier"] do
-          "fundamentals" -> 1
-          "strategic" -> 2
-          "experimental" -> 3
-          _ -> 4
-        end
-        # Use delta for tier_1, improvement_potential for tier_2/3
-        impact = -(item["delta"] || item["improvement_potential"] || 0.0)  # Negative for descending
-        confidence = -(item["confidence"] || 0.0)  # Negative for descending
-        content = item["content"] || ""
+      all_items_flattened =
+        (tier_1_items ++ tier_2_items ++ tier_3_items)
+        |> Enum.map(fn item ->
+          # Ensure ui_priority is set (fallback if missing)
+          priority =
+            item["ui_priority"] ||
+              case item["tier"] do
+                "fundamentals" -> 1
+                "strategic" -> 2
+                "experimental" -> 3
+                _ -> 4
+              end
 
-        {ui_priority, tier_order, impact, confidence, content}
-      end)
+          Map.put(item, "ui_priority", priority)
+        end)
+        |> Enum.sort_by(fn item ->
+          # DETERMINISTIC SORT: ui_priority → tier → delta (desc) → confidence (desc) → content (lexicographic)
+          ui_priority = item["ui_priority"] || 999
+
+          tier_order =
+            case item["tier"] do
+              "fundamentals" -> 1
+              "strategic" -> 2
+              "experimental" -> 3
+              _ -> 4
+            end
+
+          # Use delta for tier_1, improvement_potential for tier_2/3
+          # Negative for descending
+          impact = -(item["delta"] || item["improvement_potential"] || 0.0)
+          # Negative for descending
+          confidence = -(item["confidence"] || 0.0)
+          content = item["content"] || ""
+
+          {ui_priority, tier_order, impact, confidence, content}
+        end)
 
       extension_data = %{
-        "version" => "v1.6.1",  # LLM Judge integration: coherence check, genre detection, specificity validation
+        # LLM Judge integration: coherence check, genre detection, specificity validation
+        "version" => "v1.6.1",
         "enabled" => true,
         "status" => "production",
         "message" => "Stratified counterfactuals - Production compliant",
         "contract" => %{
           "all_format" => "ui_ready_flattened_list",
-          "all_description" => "Deterministic list sorted by: ui_priority→tier→impact(desc)→confidence(desc)→content(lexicographic)",
-          "ui_priority_contract" => "1=fundamentals (concrete actions), 2=strategic (signal-based), 3=experimental (marked as EXPERIMENT)",
+          "all_description" =>
+            "Deterministic list sorted by: ui_priority→tier→impact(desc)→confidence(desc)→content(lexicographic)",
+          "ui_priority_contract" =>
+            "1=fundamentals (concrete actions), 2=strategic (signal-based), 3=experimental (marked as EXPERIMENT)",
           "no_duplication" => true,
           "ordering" => "deterministic",
-          "no_psychometric_language" => true,  # VERIFIED: No trait_profile in signal_source paths
-          "no_percentage_claims" => true,  # VERIFIED: No % symbols in content strings
-          "signal_source_namespaces" => "content_signals.{style,structure,expression} and platform_intelligence.decision_gates",
+          # VERIFIED: No trait_profile in signal_source paths
+          "no_psychometric_language" => true,
+          # VERIFIED: No % symbols in content strings
+          "no_percentage_claims" => true,
+          "signal_source_namespaces" =>
+            "content_signals.{style,structure,expression} and platform_intelligence.decision_gates",
           "tier_1_format" => "concrete_actionable_free_of_numeric_claims",
           "tier_3_safety" => "clearly_marked_experimental"
         },
@@ -1666,7 +1767,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           "tier_1" => tier_1_items,
           "tier_2" => tier_2_items,
           "tier_3" => tier_3_items,
-          "all" => all_items_flattened  # UI-ready flattened list with ui_priority
+          # UI-ready flattened list with ui_priority
+          "all" => all_items_flattened
         }
       }
 
@@ -1676,18 +1778,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
       # Add deprecation markers to meta (REQUIRED: Mark legacy fields as deprecated)
       existing_meta = Map.get(response, "meta", %{})
-      updated_meta = Map.put(existing_meta, "deprecations", %{
-        "counterfactuals" => %{
-          "status" => "deprecated",
-          "use_instead" => "extensions.counterfactuals.stratified.all",
-          "deprecation_date" => "2026-01-20"
-        },
-        "counterfactuals_all" => %{
-          "status" => "deprecated",
-          "use_instead" => "extensions.counterfactuals.stratified.all",
-          "deprecation_date" => "2026-01-20"
-        }
-      })
+
+      updated_meta =
+        Map.put(existing_meta, "deprecations", %{
+          "counterfactuals" => %{
+            "status" => "deprecated",
+            "use_instead" => "extensions.counterfactuals.stratified.all",
+            "deprecation_date" => "2026-01-20"
+          },
+          "counterfactuals_all" => %{
+            "status" => "deprecated",
+            "use_instead" => "extensions.counterfactuals.stratified.all",
+            "deprecation_date" => "2026-01-20"
+          }
+        })
 
       response
       |> Map.put("extensions", updated_extensions)
@@ -1699,7 +1803,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   # TIER 1: Select 2-3 items from legacy counterfactuals with intent deduplication
-  defp select_tier_1_items(legacy_counterfactuals, canonical_decision) when is_list(legacy_counterfactuals) do
+  defp select_tier_1_items(legacy_counterfactuals, canonical_decision)
+       when is_list(legacy_counterfactuals) do
     legacy_counterfactuals
     |> Enum.with_index(fn item, index ->
       # ISSUE 1 FIX: Extract concrete actions from legacy counterfactuals[*].explanation
@@ -1707,27 +1812,36 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       explanation = item["explanation"] || item["content"]
 
       # Clean and make content concrete
-      content = if explanation && String.length(explanation) > 10 do
-        # Strip "Transform to:" prefix if present
-        cleaned = String.replace(explanation, ~r/^Transform to:\s*/i, "")
+      content =
+        if explanation && String.length(explanation) > 10 do
+          # Strip "Transform to:" prefix if present
+          cleaned = String.replace(explanation, ~r/^Transform to:\s*/i, "")
 
-        # If explanation is already concrete and specific, use it
-        if String.contains?(cleaned, ["Add", "Include", "Use", "Insert", "Replace", "Convert", "Post", "Apply"]) do
-          cleaned
+          # If explanation is already concrete and specific, use it
+          if String.contains?(cleaned, [
+               "Add",
+               "Include",
+               "Use",
+               "Insert",
+               "Replace",
+               "Convert",
+               "Post",
+               "Apply"
+             ]) do
+            cleaned
+          else
+            # Otherwise generate specific actionable content
+            generate_concrete_tier1_content(item["type"] || "general", item["delta"] || 0.0)
+          end
         else
-          # Otherwise generate specific actionable content
+          # Generate specific, actionable content based on type and delta
           generate_concrete_tier1_content(item["type"] || "general", item["delta"] || 0.0)
         end
-      else
-        # Generate specific, actionable content based on type and delta
-        generate_concrete_tier1_content(item["type"] || "general", item["delta"] || 0.0)
-      end
 
       # ENGINE v1.6.0: Allow sparse Tier 1 - skip nil content
       if content == nil do
         nil
       else
-
         %{
           "type" => item["type"] || "general",
           "content" => frame_for_decision(content, canonical_decision),
@@ -1736,19 +1850,24 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           "source_index" => index,
           "tier" => "fundamentals",
           "category" => determine_category_from_type(item["type"] || "general"),
-          "ui_priority" => 1  # ISSUE 2 FIX: Add ui_priority for tier 1
+          # ISSUE 2 FIX: Add ui_priority for tier 1
+          "ui_priority" => 1
         }
       end
     end)
-    |> Enum.reject(&is_nil/1)  # ENGINE v1.6.0: Filter out sparse/nil items
+    # ENGINE v1.6.0: Filter out sparse/nil items
+    |> Enum.reject(&is_nil/1)
     |> Enum.group_by(fn item -> item["type"] end)
     |> Enum.map(fn {_type, items} ->
       # Select best item from each type group (highest delta, then confidence, then lowest index)
-      Enum.sort_by(items, fn item -> {-item["delta"], -item["confidence"], item["source_index"]} end)
+      Enum.sort_by(items, fn item ->
+        {-item["delta"], -item["confidence"], item["source_index"]}
+      end)
       |> List.first()
     end)
     |> Enum.sort_by(fn item -> {-item["delta"], -item["confidence"], item["source_index"]} end)
-    |> Enum.take(3) # Max 3 items for Tier 1
+    # Max 3 items for Tier 1
+    |> Enum.take(3)
   end
 
   defp select_tier_1_items(_legacy_counterfactuals, _canonical_decision), do: []
@@ -1761,22 +1880,31 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     case type do
       "headline" ->
         "Rewrite headline as a direct question your reader would actually ask themselves"
+
       "format" ->
         "Convert your main points into a numbered list with clear transitions between each"
+
       "timing" ->
         "Test posting during your industry's known discussion hours (varies by field)"
+
       "platform" ->
         "Match format to platform convention: thread for X, carousel for Instagram, article for LinkedIn"
+
       "audience" ->
         "Address the specific problem your reader faces today, not general challenges"
+
       "cta" ->
         "Replace vague CTA with specific next step: 'Which approach worked for you?'"
+
       "length" ->
         "Cut any sentence that doesn't directly serve your main point"
+
       "tone" ->
         "Mirror the language your specific audience uses in their own discussions"
+
       "visual" ->
         "Add visual that shows the concept, not just decorates the post"
+
       _ ->
         # Sparse response when no specific advice applies
         nil
@@ -1785,8 +1913,14 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   # TIER 2: Strategic counterfactuals from traits and platform gates
   defp select_tier_2_items(response, canonical_decision) do
-    traits_items = select_trait_based_items(response["analysis_traits"] || %{}, canonical_decision)
-    gates_items = select_gate_based_items(get_in(response, ["platform_intelligence", "decision_gates"]) || %{}, canonical_decision)
+    traits_items =
+      select_trait_based_items(response["analysis_traits"] || %{}, canonical_decision)
+
+    gates_items =
+      select_gate_based_items(
+        get_in(response, ["platform_intelligence", "decision_gates"]) || %{},
+        canonical_decision
+      )
 
     # Combine and limit to 3 total items
     (traits_items ++ gates_items)
@@ -1803,6 +1937,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       end
 
     traits = response["analysis_traits"] || %{}
+
     gates =
       case response do
         %{"platform_intelligence" => %{"decision_gates" => gates}} when is_map(gates) -> gates
@@ -1814,18 +1949,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     experiments = []
 
     # Experiment 1: High-leverage trait with uncertainty (if conditions met)
-    experiments = if should_generate_trait_experiment?(traits, canonical_decision, existing_types) do
-      experiments ++ [generate_trait_experiment(traits, canonical_decision)]
-    else
-      experiments
-    end
+    experiments =
+      if should_generate_trait_experiment?(traits, canonical_decision, existing_types) do
+        experiments ++ [generate_trait_experiment(traits, canonical_decision)]
+      else
+        experiments
+      end
 
     # Experiment 2: Platform-specific growth hack (if conditions met)
-    experiments = if should_generate_platform_experiment?(gates, canonical_decision, existing_types) do
-      experiments ++ [generate_platform_experiment(gates, canonical_decision)]
-    else
-      experiments
-    end
+    experiments =
+      if should_generate_platform_experiment?(gates, canonical_decision, existing_types) do
+        experiments ++ [generate_platform_experiment(gates, canonical_decision)]
+      else
+        experiments
+      end
 
     # Limit to 2 experiments maximum
     Enum.take(experiments, 2)
@@ -1858,22 +1995,26 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     trait_values = extract_all_trait_values(traits)
 
     # V1.6: Apply suppression engine filtering
-    filtered_traits = trait_values
-    |> Enum.filter(fn {key, value} ->
-      # Check suppression triggers
-      case should_suppress_advice?(mock_analysis, key, value, "text") do
-        {:suppress, _reason} -> false
-        {:allow, _} ->
-          # Original filtering logic
-          is_number(value) and value > 0.0 and value < 0.85
-      end
-    end)
-    |> Enum.sort_by(fn {_key, value} ->
-      # Prioritize mid-range values (0.4-0.7) that have most improvement potential
-      distance_from_optimal = abs(value - 0.7)
-      {distance_from_optimal, -value}
-    end)
-    |> Enum.take(2) # Max 2 trait-based items
+    filtered_traits =
+      trait_values
+      |> Enum.filter(fn {key, value} ->
+        # Check suppression triggers
+        case should_suppress_advice?(mock_analysis, key, value, "text") do
+          {:suppress, _reason} ->
+            false
+
+          {:allow, _} ->
+            # Original filtering logic
+            is_number(value) and value > 0.0 and value < 0.85
+        end
+      end)
+      |> Enum.sort_by(fn {_key, value} ->
+        # Prioritize mid-range values (0.4-0.7) that have most improvement potential
+        distance_from_optimal = abs(value - 0.7)
+        {distance_from_optimal, -value}
+      end)
+      # Max 2 trait-based items
+      |> Enum.take(2)
 
     if Enum.empty?(filtered_traits) do
       # Fallback: Generate from known trait patterns
@@ -1893,29 +2034,35 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           "improvement_potential" => calculate_improvement_potential(trait_value),
           "tier" => "strategic",
           "category" => "content_optimization",
-          "ui_priority" => 2  # ISSUE 2 FIX: Add ui_priority for tier 2 traits
+          # ISSUE 2 FIX: Add ui_priority for tier 2 traits
+          "ui_priority" => 2
         }
       end)
     end
   end
+
   defp select_trait_based_items(_, _), do: []
 
   # Extract trait values from nested structures
   defp extract_all_trait_values(traits) when is_map(traits) do
     # Flatten nested trait structures into key-value pairs
-    direct_traits = traits
-    |> Enum.filter(fn {k, v} ->
-      is_binary(k) and is_number(v) and not String.starts_with?(k, "_")
-    end)
+    direct_traits =
+      traits
+      |> Enum.filter(fn {k, v} ->
+        is_binary(k) and is_number(v) and not String.starts_with?(k, "_")
+      end)
 
     # Also check nested structures like trait_profile
-    nested_traits = case traits["trait_profile"] do
-      profile when is_map(profile) ->
-        profile
-        |> Enum.filter(fn {k, v} -> is_binary(k) and is_number(v) end)
-        |> Enum.map(fn {k, v} -> {"trait_profile.#{k}", v} end)
-      _ -> []
-    end
+    nested_traits =
+      case traits["trait_profile"] do
+        profile when is_map(profile) ->
+          profile
+          |> Enum.filter(fn {k, v} -> is_binary(k) and is_number(v) end)
+          |> Enum.map(fn {k, v} -> {"trait_profile.#{k}", v} end)
+
+        _ ->
+          []
+      end
 
     Map.new(direct_traits ++ nested_traits)
   end
@@ -1929,15 +2076,21 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     [
       %{
         "type" => "trait_optimization",
-        "content" => frame_for_decision("Add 'I/we' personal pronouns and specific emotion words to enhance emotional resonance", canonical_decision),
-        "signal_source" => "content_signals.emotional_hooks",  # STEP 3.2: Neutral signal source
+        "content" =>
+          frame_for_decision(
+            "Add 'I/we' personal pronouns and specific emotion words to enhance emotional resonance",
+            canonical_decision
+          ),
+        # STEP 3.2: Neutral signal source
+        "signal_source" => "content_signals.emotional_hooks",
         "signal_key" => "emotional_hooks",
         "signal_value" => 0.5,
         "threshold_crossed" => "medium",
         "improvement_potential" => 0.25,
         "tier" => "strategic",
         "category" => "content_optimization",
-        "ui_priority" => 2  # ISSUE 2 FIX: Add ui_priority
+        # ISSUE 2 FIX: Add ui_priority
+        "ui_priority" => 2
       }
     ]
   end
@@ -1945,28 +2098,30 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   # Helper functions for Tier 2 - Gate-based items
   defp select_gate_based_items(gates, canonical_decision) when is_map(gates) do
     # EXPANDED: Work with real probability ranges from staging (0.405 - 0.5)
-    filtered_gates = gates
-    |> Enum.filter(fn {_platform, gate_data} ->
-      is_map(gate_data) and
-      (is_number(gate_data["probability"]) or is_number(gate_data["gate_pass_probability"]))
-    end)
-    |> Enum.map(fn {platform, gate_data} ->
-      # Support both probability field names
-      prob = gate_data["gate_pass_probability"] || gate_data["probability"] || 0.0
-      {platform, Map.put(gate_data, "normalized_probability", prob)}
-    end)
-    |> Enum.filter(fn {_platform, gate_data} ->
-      # EXPANDED range: 0.3 to 0.8 (covers real staging data)
-      prob = gate_data["normalized_probability"]
-      prob >= 0.3 and prob <= 0.8
-    end)
-    |> Enum.sort_by(fn {_platform, gate_data} ->
-      # Prioritize near-threshold values (around 0.5-0.6)
-      prob = gate_data["normalized_probability"]
-      distance_from_threshold = abs(prob - 0.55)
-      {distance_from_threshold, -prob}
-    end)
-    |> Enum.take(2) # Max 2 gate-based items
+    filtered_gates =
+      gates
+      |> Enum.filter(fn {_platform, gate_data} ->
+        is_map(gate_data) and
+          (is_number(gate_data["probability"]) or is_number(gate_data["gate_pass_probability"]))
+      end)
+      |> Enum.map(fn {platform, gate_data} ->
+        # Support both probability field names
+        prob = gate_data["gate_pass_probability"] || gate_data["probability"] || 0.0
+        {platform, Map.put(gate_data, "normalized_probability", prob)}
+      end)
+      |> Enum.filter(fn {_platform, gate_data} ->
+        # EXPANDED range: 0.3 to 0.8 (covers real staging data)
+        prob = gate_data["normalized_probability"]
+        prob >= 0.3 and prob <= 0.8
+      end)
+      |> Enum.sort_by(fn {_platform, gate_data} ->
+        # Prioritize near-threshold values (around 0.5-0.6)
+        prob = gate_data["normalized_probability"]
+        distance_from_threshold = abs(prob - 0.55)
+        {distance_from_threshold, -prob}
+      end)
+      # Max 2 gate-based items
+      |> Enum.take(2)
 
     if Enum.empty?(filtered_gates) do
       # Fallback: Generate from any available gates
@@ -1974,6 +2129,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     else
       Enum.map(filtered_gates, fn {platform, gate_data} ->
         prob = gate_data["normalized_probability"]
+
         %{
           "type" => "platform_gate_optimization",
           "content" => generate_enhanced_gate_advice(platform, prob, canonical_decision),
@@ -1981,14 +2137,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
           "signal_key" => "probability",
           "signal_value" => prob,
           "threshold_crossed" => categorize_gate_threshold(prob),
-          "near_miss_probability_threshold" => 0.60,  # STEP 3.2: Semantic clarity
+          # STEP 3.2: Semantic clarity
+          "near_miss_probability_threshold" => 0.60,
           "tier" => "strategic",
           "category" => "platform_optimization",
-          "ui_priority" => 2  # ISSUE 2 FIX: Add ui_priority for tier 2 gates
+          # ISSUE 2 FIX: Add ui_priority for tier 2 gates
+          "ui_priority" => 2
         }
       end)
     end
   end
+
   defp select_gate_based_items(_, _), do: []
 
   defp categorize_gate_threshold(prob) when prob < 0.4, do: "low"
@@ -2000,15 +2159,21 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     [
       %{
         "type" => "platform_gate_optimization",
-        "content" => frame_for_decision("Add 3-5 trending hashtags and optimize posting time for peak engagement", canonical_decision),
+        "content" =>
+          frame_for_decision(
+            "Add 3-5 trending hashtags and optimize posting time for peak engagement",
+            canonical_decision
+          ),
         "signal_source" => "platform_intelligence.decision_gates.x",
         "signal_key" => "probability",
         "signal_value" => 0.45,
         "threshold_crossed" => "near_miss",
-        "near_miss_probability_threshold" => 0.60,  # STEP 3.2: Semantic clarity
+        # STEP 3.2: Semantic clarity
+        "near_miss_probability_threshold" => 0.60,
         "tier" => "strategic",
         "category" => "platform_optimization",
-        "ui_priority" => 2  # ISSUE 2 FIX: Add ui_priority
+        # ISSUE 2 FIX: Add ui_priority
+        "ui_priority" => 2
       }
     ]
   end
@@ -2021,130 +2186,145 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # No percentage claims or performance guarantees in human-visible text
 
     # V1.6: More specific, actionable advice for each trait
-    base_advice = case trait_key do
-      # Content structure traits → specific format changes
-      "headline_attention" ->
-        "Replace your first 3 words with a number + power word: '7 Proven...', '3 Essential...', '5 Unexpected...'"
+    base_advice =
+      case trait_key do
+        # Content structure traits → specific format changes
+        "headline_attention" ->
+          "Replace your first 3 words with a number + power word: '7 Proven...', '3 Essential...', '5 Unexpected...'"
 
-      # Content element traits → specific elements with examples
-      "question_formulation" ->
-        "End with binary choice question: 'Agree or disagree?' or 'Which would you choose: A or B?'"
+        # Content element traits → specific elements with examples
+        "question_formulation" ->
+          "End with binary choice question: 'Agree or disagree?' or 'Which would you choose: A or B?'"
 
-      # Emotional traits → specific content elements with examples
-      "emotional_hooks" ->
-        "Start with 'I felt [emotion] when...' or 'Remember when you [emotional moment]...'"
+        # Emotional traits → specific content elements with examples
+        "emotional_hooks" ->
+          "Start with 'I felt [emotion] when...' or 'Remember when you [emotional moment]...'"
 
-      # Urgency traits → specific time markers with examples
-      "urgency_signals" ->
-        "Add countdown element: 'Only 48 hours left' or 'Last chance this week'"
+        # Urgency traits → specific time markers with examples
+        "urgency_signals" ->
+          "Add countdown element: 'Only 48 hours left' or 'Last chance this week'"
 
-      # Curiosity traits → specific gap creation techniques
-      "curiosity_gaps" ->
-        "Use pattern: 'Most people think X, but actually Y' or 'The one thing nobody tells you about...'"
+        # Curiosity traits → specific gap creation techniques
+        "curiosity_gaps" ->
+          "Use pattern: 'Most people think X, but actually Y' or 'The one thing nobody tells you about...'"
 
-      # Social proof traits → specific evidence types
-      "social_proof" ->
-        "Insert testimonial format: '[Name] from [Company] says: [specific quote]'"
+        # Social proof traits → specific evidence types
+        "social_proof" ->
+          "Insert testimonial format: '[Name] from [Company] says: [specific quote]'"
 
-      # Resilience traits → specific narrative elements
-      "resilience_display" ->
-        "Add failure-to-success arc: 'Failed 3 times at X before discovering Y approach'"
+        # Resilience traits → specific narrative elements
+        "resilience_display" ->
+          "Add failure-to-success arc: 'Failed 3 times at X before discovering Y approach'"
 
-      # Risk traits → specific assurance language
-      "risk_assessment" ->
-        "Include risk reversal: 'Try it free for 14 days' or 'No questions asked refund'"
+        # Risk traits → specific assurance language
+        "risk_assessment" ->
+          "Include risk reversal: 'Try it free for 14 days' or 'No questions asked refund'"
 
-      # Threat traits → specific positive framing
-      "threat_reduction" ->
-        "Flip negative to positive: Change 'Stop losing...' to 'Start gaining...'"
+        # Threat traits → specific positive framing
+        "threat_reduction" ->
+          "Flip negative to positive: Change 'Stop losing...' to 'Start gaining...'"
 
-      # Clarity traits → specific simplification techniques
-      "clarity_optimization" ->
-        "Replace jargon with grade 6 language: 'utilize' → 'use', 'implement' → 'start', 'optimize' → 'improve'"
+        # Clarity traits → specific simplification techniques
+        "clarity_optimization" ->
+          "Replace jargon with grade 6 language: 'utilize' → 'use', 'implement' → 'start', 'optimize' → 'improve'"
 
-      # Content modality traits - COMPLETELY NEUTRAL language
-      "openness" ->
-        "Insert unexpected comparison: 'Building a business is like training a puppy - both need...'"
+        # Content modality traits - COMPLETELY NEUTRAL language
+        "openness" ->
+          "Insert unexpected comparison: 'Building a business is like training a puppy - both need...'"
 
-      "conscientiousness" ->
-        "Add numbered action plan: '1. Identify problem → 2. List solutions → 3. Pick best option'"
+        "conscientiousness" ->
+          "Add numbered action plan: '1. Identify problem → 2. List solutions → 3. Pick best option'"
 
-      "engagement_style" ->
-        "Triple your energy markers: More exclamations! Shorter sentences! Action verbs!"
+        "engagement_style" ->
+          "Triple your energy markers: More exclamations! Shorter sentences! Action verbs!"
 
-      "collaborative_tone" ->
-        "Switch from 'I achieved' to 'Together we can achieve' throughout your content"
+        "collaborative_tone" ->
+          "Switch from 'I achieved' to 'Together we can achieve' throughout your content"
 
-      "consistency_level" ->
-        "Keep same paragraph length (3-4 sentences) and tone intensity throughout"
+        "consistency_level" ->
+          "Keep same paragraph length (3-4 sentences) and tone intensity throughout"
 
-      # V1.6: Enhanced specificity for nested traits
-      trait ->
-        if String.starts_with?(trait, "trait_profile.") do
-          trait_name = String.replace(trait, "trait_profile.", "")
-          |> String.replace("_", " ")
+        # V1.6: Enhanced specificity for nested traits
+        trait ->
+          if String.starts_with?(trait, "trait_profile.") do
+            trait_name =
+              String.replace(trait, "trait_profile.", "")
+              |> String.replace("_", " ")
 
-          case trait_name do
-            "creativity" -> "Add unexpected metaphor: 'Marketing is jazz - improvise within structure'"
-            "analytical thinking" -> "Include data sandwich: claim → number → source (e.g., '2x faster (Study, 2024)')"
-            "enthusiasm" -> "Start 3 sentences with power verbs: 'Discover!', 'Transform!', 'Achieve!'"
-            "assertiveness" -> "Replace 'maybe' with 'definitely', 'could' with 'will', 'might' with 'must'"
-            _ -> "Add before/after example: 'Instead of [weak version], try [strong version]'"
-          end
-        else
-          # V1.6: Suppress generic fallback advice when evidence is weak
-          if trait_value && trait_value < 0.4 do
-            "Focus on fundamentals: clear headline, specific examples, direct call-to-action"
+            case trait_name do
+              "creativity" ->
+                "Add unexpected metaphor: 'Marketing is jazz - improvise within structure'"
+
+              "analytical thinking" ->
+                "Include data sandwich: claim → number → source (e.g., '2x faster (Study, 2024)')"
+
+              "enthusiasm" ->
+                "Start 3 sentences with power verbs: 'Discover!', 'Transform!', 'Achieve!'"
+
+              "assertiveness" ->
+                "Replace 'maybe' with 'definitely', 'could' with 'will', 'might' with 'must'"
+
+              _ ->
+                "Add before/after example: 'Instead of [weak version], try [strong version]'"
+            end
           else
-            "Strengthen '#{String.replace(trait, "_", " ")}' with concrete example or data point"
+            # V1.6: Suppress generic fallback advice when evidence is weak
+            if trait_value && trait_value < 0.4 do
+              "Focus on fundamentals: clear headline, specific examples, direct call-to-action"
+            else
+              "Strengthen '#{String.replace(trait, "_", " ")}' with concrete example or data point"
+            end
           end
-        end
-    end
+      end
 
     frame_for_decision(base_advice, canonical_decision)
   end
 
-
   # Enhanced gate advice generator with clear signal→action mapping - NO numeric claims in text
   # V1.6 ENHANCED: More specific platform tactics with step-by-step actions
-  defp generate_enhanced_gate_advice(platform, _probability, canonical_decision) when is_binary(platform) or is_atom(platform) do
+  defp generate_enhanced_gate_advice(platform, _probability, canonical_decision)
+       when is_binary(platform) or is_atom(platform) do
     # Use clear actionable format with concrete examples
     # NO percentage claims or performance guarantees in human-visible text
 
     # V1.6: More granular, specific platform tactics
-    base_advice = case platform do
-      "x" ->
-        "Thread structure: Tweet 1: Bold claim → Tweet 2: Evidence → Tweet 3: Your take → Tweet 4: Question to audience"
+    base_advice =
+      case platform do
+        "x" ->
+          "Thread structure: Tweet 1: Bold claim → Tweet 2: Evidence → Tweet 3: Your take → Tweet 4: Question to audience"
 
-      "linkedin" ->
-        "Format: Emoji + bold statement (line 1) → White space → 3 bullet points → 'Agree? Disagree?' (last line)"
+        "linkedin" ->
+          "Format: Emoji + bold statement (line 1) → White space → 3 bullet points → 'Agree? Disagree?' (last line)"
 
-      "instagram" ->
-        "Carousel hack: Problem (slide 1, red bg) → Steps (slides 2-4, blue bg) → Result (slide 5, green bg)"
+        "instagram" ->
+          "Carousel hack: Problem (slide 1, red bg) → Steps (slides 2-4, blue bg) → Result (slide 5, green bg)"
 
-      "tiktok" ->
-        "Hook formula: 'Wait for it...' (0-1 sec) → Setup (1-10 sec) → Payoff (10-20 sec) → 'Follow for part 2'"
+        "tiktok" ->
+          "Hook formula: 'Wait for it...' (0-1 sec) → Setup (1-10 sec) → Payoff (10-20 sec) → 'Follow for part 2'"
 
-      "facebook" ->
-        "Engagement formula: Personal story (3 sentences) → Lesson learned → 'Has this happened to you?'"
+        "facebook" ->
+          "Engagement formula: Personal story (3 sentences) → Lesson learned → 'Has this happened to you?'"
 
-      "youtube" ->
-        "Title structure: '[Number] [Keyword] That [Benefit]' + Thumbnail: Your face + 3-word overlay + arrow"
+        "youtube" ->
+          "Title structure: '[Number] [Keyword] That [Benefit]' + Thumbnail: Your face + 3-word overlay + arrow"
 
-      "threads" ->
-        "Reply strategy: Find thread with 10+ replies in last hour → Add contrarian take → Tag original poster"
+        "threads" ->
+          "Reply strategy: Find thread with 10+ replies in last hour → Add contrarian take → Tag original poster"
 
-      _ ->
-        "Platform test: Same content, 3 variables: Time (morning/afternoon/evening), Format (text/image/video), Length (short/medium/long)"
-    end
+        _ ->
+          "Platform test: Same content, 3 variables: Time (morning/afternoon/evening), Format (text/image/video), Length (short/medium/long)"
+      end
 
     frame_for_decision(base_advice, canonical_decision)
   end
+
   defp generate_enhanced_gate_advice(_platform, _probability, canonical_decision) do
     # V1.6: More specific fallback advice
-    frame_for_decision("A/B test protocol: Post at 9am Mon vs 2pm Wed vs 6pm Fri → Track best performing time → Make it your default", canonical_decision)
+    frame_for_decision(
+      "A/B test protocol: Post at 9am Mon vs 2pm Wed vs 6pm Fri → Track best performing time → Make it your default",
+      canonical_decision
+    )
   end
-
 
   # Helper functions for Tier 3 experiments
   defp should_generate_trait_experiment?(traits, canonical_decision, existing_types) do
@@ -2174,24 +2354,27 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # FLEXIBLE: Work with any available traits
     all_trait_values = extract_all_trait_values(traits)
 
-    experimental_trait = if map_size(all_trait_values) > 0 do
-      # Find most promising trait for experimentation
-      all_trait_values
-      |> Enum.filter(fn {_key, value} -> is_number(value) and value > 0.2 end)
-      |> Enum.sort_by(fn {_key, value} ->
-        # Prefer mid-range values with highest improvement potential
-        improvement_score = cond do
-          value < 0.4 -> 0.9
-          value < 0.6 -> 0.7
-          value < 0.8 -> 0.5
-          true -> 0.3
-        end
-        {-improvement_score, value}
-      end)
-      |> List.first()
-    else
-      nil
-    end
+    experimental_trait =
+      if map_size(all_trait_values) > 0 do
+        # Find most promising trait for experimentation
+        all_trait_values
+        |> Enum.filter(fn {_key, value} -> is_number(value) and value > 0.2 end)
+        |> Enum.sort_by(fn {_key, value} ->
+          # Prefer mid-range values with highest improvement potential
+          improvement_score =
+            cond do
+              value < 0.4 -> 0.9
+              value < 0.6 -> 0.7
+              value < 0.8 -> 0.5
+              true -> 0.3
+            end
+
+          {-improvement_score, value}
+        end)
+        |> List.first()
+      else
+        nil
+      end
 
     {trait_key, trait_value} = experimental_trait || {"engagement_optimization", 0.5}
 
@@ -2202,29 +2385,37 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     {signal_source, signal_key} = map_trait_to_neutral_proxy(trait_key)
 
     # Generate contextual experiment based on signal strength (not "trait")
-    experiment_type = cond do
-      trait_value < 0.4 -> "content foundation"
-      trait_value < 0.6 -> "engagement optimization"
-      true -> "performance refinement"
-    end
+    experiment_type =
+      cond do
+        trait_value < 0.4 -> "content foundation"
+        trait_value < 0.6 -> "engagement optimization"
+        true -> "performance refinement"
+      end
 
     # V1.6: Generate procedural experiment with concrete 3-step process
     context = %{trait_key: trait_key, trait_value: trait_value}
     base_content = "EXPERIMENT: Test #{experiment_type} for #{safe_modality}"
-    procedural_content = generate_procedural_experiment("content_modality_test", base_content, context)
+
+    procedural_content =
+      generate_procedural_experiment("content_modality_test", base_content, context)
 
     %{
-      "type" => "experimental_modality",  # Changed from "experimental_trait"
+      # Changed from "experimental_trait"
+      "type" => "experimental_modality",
       "content" => frame_for_decision(procedural_content, canonical_decision),
-      "signal_source" => signal_source,  # STEP 3.2: Use neutral proxy
-      "signal_key" => signal_key,  # STEP 3.2: Use neutral proxy
+      # STEP 3.2: Use neutral proxy
+      "signal_source" => signal_source,
+      # STEP 3.2: Use neutral proxy
+      "signal_key" => signal_key,
       "signal_value" => trait_value,
-      "experiment_type" => "content_modality_test",  # Changed from "trait_leverage"
+      # Changed from "trait_leverage"
+      "experiment_type" => "content_modality_test",
       "effort_level" => if(trait_value < 0.4, do: "high", else: "medium"),
       "risk_level" => "low",
       "tier" => "experimental",
       "category" => "controlled_experiment",
-      "ui_priority" => 3  # ISSUE 2 FIX: Add ui_priority for tier 3
+      # ISSUE 2 FIX: Add ui_priority for tier 3
+      "ui_priority" => 3
     }
   end
 
@@ -2232,76 +2423,110 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp convert_trait_to_safe_modality(trait_key) do
     case trait_key do
       # Big Five → Content modalities (never use psychological terms)
-      "openness" -> "creative format variations"
-      "conscientiousness" -> "structured content patterns"
-      "engagement_style" -> "engagement intensity levels"  # Replaced extraversion
-      "collaborative_tone" -> "collaborative content elements"  # Replaced agreeableness
-      "consistency_level" -> "tone consistency patterns"  # Replaced neuroticism
+      "openness" ->
+        "creative format variations"
+
+      "conscientiousness" ->
+        "structured content patterns"
+
+      # Replaced extraversion
+      "engagement_style" ->
+        "engagement intensity levels"
+
+      # Replaced agreeableness
+      "collaborative_tone" ->
+        "collaborative content elements"
+
+      # Replaced neuroticism
+      "consistency_level" ->
+        "tone consistency patterns"
 
       # Communication traits → Content techniques
-      "assertiveness" -> "direct messaging style"
-      "enthusiasm" -> "energy level calibration"
-      "warmth" -> "personal connection elements"
+      "assertiveness" ->
+        "direct messaging style"
+
+      "enthusiasm" ->
+        "energy level calibration"
+
+      "warmth" ->
+        "personal connection elements"
 
       # Cognitive traits → Content strategies
-      "analytical_thinking" -> "data-driven content"
-      "creativity" -> "original format testing"
-      "curiosity" -> "question-based hooks"
+      "analytical_thinking" ->
+        "data-driven content"
+
+      "creativity" ->
+        "original format testing"
+
+      "curiosity" ->
+        "question-based hooks"
 
       # Social traits → Engagement modalities
-      "social_confidence" -> "audience interaction style"
-      "empathy" -> "reader perspective alignment"
-      "leadership" -> "authoritative voice testing"
+      "social_confidence" ->
+        "audience interaction style"
+
+      "empathy" ->
+        "reader perspective alignment"
+
+      "leadership" ->
+        "authoritative voice testing"
 
       # Generic traits → Safe content terms
       trait when is_binary(trait) ->
         trait
         |> String.replace("_", " ")
         |> String.replace("trait profile.", "")
-        |> String.replace("neuroticism", "consistency")  # Safety filter
-        |> String.replace("extraversion", "engagement")  # Safety filter
-        |> String.replace("agreeableness", "collaboration")  # Safety filter
+        # Safety filter
+        |> String.replace("neuroticism", "consistency")
+        # Safety filter
+        |> String.replace("extraversion", "engagement")
+        # Safety filter
+        |> String.replace("agreeableness", "collaboration")
         |> String.replace("personality", "content style")
         |> (fn s -> "#{s} optimization" end).()
 
-      _ -> "content performance optimization"
+      _ ->
+        "content performance optimization"
     end
   end
 
   # V1.6 ENHANCED: Platform experiments with procedural steps
   defp generate_platform_experiment(gates, canonical_decision) do
     # FLEXIBLE: Work with actual gate probability ranges
-    experimental_gate = gates
-    |> Enum.filter(fn {_platform, gate_data} ->
-      is_map(gate_data) and
-      (is_number(gate_data["probability"]) or is_number(gate_data["gate_pass_probability"]))
-    end)
-    |> Enum.map(fn {platform, gate_data} ->
-      prob = gate_data["gate_pass_probability"] || gate_data["probability"] || 0.0
-      {platform, prob}
-    end)
-    |> Enum.filter(fn {_platform, prob} -> prob > 0.2 end)
-    |> Enum.sort_by(fn {_platform, prob} ->
-      # Prefer platforms with mid-range probabilities (most room for improvement)
-      distance_from_optimal = abs(prob - 0.65)
-      {distance_from_optimal, -prob}
-    end)
-    |> List.first()
+    experimental_gate =
+      gates
+      |> Enum.filter(fn {_platform, gate_data} ->
+        is_map(gate_data) and
+          (is_number(gate_data["probability"]) or is_number(gate_data["gate_pass_probability"]))
+      end)
+      |> Enum.map(fn {platform, gate_data} ->
+        prob = gate_data["gate_pass_probability"] || gate_data["probability"] || 0.0
+        {platform, prob}
+      end)
+      |> Enum.filter(fn {_platform, prob} -> prob > 0.2 end)
+      |> Enum.sort_by(fn {_platform, prob} ->
+        # Prefer platforms with mid-range probabilities (most room for improvement)
+        distance_from_optimal = abs(prob - 0.65)
+        {distance_from_optimal, -prob}
+      end)
+      |> List.first()
 
     {platform, probability} = experimental_gate || {"x", 0.45}
 
     # Generate contextual experiment based on probability
-    tactic = cond do
-      probability < 0.4 -> "foundation building"
-      probability < 0.6 -> "algorithmic optimization"
-      true -> "engagement amplification"
-    end
+    tactic =
+      cond do
+        probability < 0.4 -> "foundation building"
+        probability < 0.6 -> "algorithmic optimization"
+        true -> "engagement amplification"
+      end
 
-    platform_name = case platform do
-      p when is_binary(p) -> String.capitalize(p)
-      p when is_atom(p) -> p |> Atom.to_string() |> String.capitalize()
-      _ -> "Platform"
-    end
+    platform_name =
+      case platform do
+        p when is_binary(p) -> String.capitalize(p)
+        p when is_atom(p) -> p |> Atom.to_string() |> String.capitalize()
+        _ -> "Platform"
+      end
 
     # V1.6: Generate procedural experiment with concrete steps
     context = %{platform: platform}
@@ -2318,7 +2543,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       "risk_level" => "low",
       "tier" => "experimental",
       "category" => "controlled_experiment",
-      "ui_priority" => 3  # ISSUE 2 FIX: Add ui_priority for tier 3
+      # ISSUE 2 FIX: Add ui_priority for tier 3
+      "ui_priority" => 3
     }
   end
 
@@ -2339,23 +2565,24 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     clean_key = sanitize_trait_key(trait_key)
 
     # Map to content signal namespaces based on signal type
-    {source, key} = case clean_key do
-      # Content style signals
-      k when k in ["originality", "creativity", "creative_elements", "uniqueness"] ->
-        {"content_signals.style.#{k}_signal", "#{k}_signal"}
+    {source, key} =
+      case clean_key do
+        # Content style signals
+        k when k in ["originality", "creativity", "creative_elements", "uniqueness"] ->
+          {"content_signals.style.#{k}_signal", "#{k}_signal"}
 
-      # Content structure signals
-      k when k in ["organization", "structure", "analytical_depth", "clarity"] ->
-        {"content_signals.structure.#{k}_signal", "#{k}_signal"}
+        # Content structure signals
+        k when k in ["organization", "structure", "analytical_depth", "clarity"] ->
+          {"content_signals.structure.#{k}_signal", "#{k}_signal"}
 
-      # Expression signals
-      k when k in ["energy", "enthusiasm", "directness", "tone", "collaboration"] ->
-        {"content_signals.expression.#{k}_signal", "#{k}_signal"}
+        # Expression signals
+        k when k in ["energy", "enthusiasm", "directness", "tone", "collaboration"] ->
+          {"content_signals.expression.#{k}_signal", "#{k}_signal"}
 
-      # Default to style category
-      _ ->
-        {"content_signals.style.#{clean_key}_signal", "#{clean_key}_signal"}
-    end
+        # Default to style category
+        _ ->
+          {"content_signals.style.#{clean_key}_signal", "#{clean_key}_signal"}
+      end
 
     {source, key}
   end
@@ -2363,11 +2590,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   # Remove all psychometric language from trait keys
   defp sanitize_trait_key(trait_key) do
     # Strip trait_profile prefix if present
-    key = if String.starts_with?(trait_key, "trait_profile.") do
-      String.replace(trait_key, "trait_profile.", "")
-    else
-      trait_key
-    end
+    key =
+      if String.starts_with?(trait_key, "trait_profile.") do
+        String.replace(trait_key, "trait_profile.", "")
+      else
+        trait_key
+      end
 
     # Map psychometric terms to neutral content signals
     case key do
@@ -2392,6 +2620,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       _ -> 0.0
     end
   end
+
   defp calculate_improvement_potential(_), do: 0.0
 
   # ==========================================
@@ -2456,13 +2685,15 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         :general
     end
   end
+
   defp detect_content_genre(_), do: :general
 
   # ENGINE v1.6.0: Check if advice is inappropriate for genre
   defp genre_inappropriate_advice?(genre, trait_key) do
     case {genre, trait_key} do
       # Don't suggest viral tricks for educational content
-      {:educational, key} when key in ["clickbait_potential", "viral_hooks", "controversial_angle"] ->
+      {:educational, key}
+      when key in ["clickbait_potential", "viral_hooks", "controversial_angle"] ->
         true
 
       # Don't suggest entertainment tactics for professional content
@@ -2470,7 +2701,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         true
 
       # Don't suggest formal tactics for entertainment
-      {:entertainment, key} when key in ["formal_structure", "citation_depth", "technical_accuracy"] ->
+      {:entertainment, key}
+      when key in ["formal_structure", "citation_depth", "technical_accuracy"] ->
         true
 
       # Default: advice is appropriate
@@ -2485,12 +2717,19 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     case {input_type, trait_key} do
       # Visual traits don't apply to pure text
-      {"text", key} when key in ["visual_appeal", "image_quality", "color_usage"] -> true
+      {"text", key} when key in ["visual_appeal", "image_quality", "color_usage"] ->
+        true
+
       # Audio traits don't apply to text/image
-      {type, key} when type in ["text", "image"] and key in ["voice_tone", "audio_clarity"] -> true
+      {type, key} when type in ["text", "image"] and key in ["voice_tone", "audio_clarity"] ->
+        true
+
       # Video-specific traits don't apply to static content
-      {type, key} when type != "video" and key in ["pacing", "transitions", "motion_graphics"] -> true
-      _ -> false
+      {type, key} when type != "video" and key in ["pacing", "transitions", "motion_graphics"] ->
+        true
+
+      _ ->
+        false
     end
   end
 
@@ -2499,13 +2738,21 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Suppress if trait signal is too weak (below 0.3) or too strong (above 0.9)
     trait_value < 0.3 or trait_value > 0.9
   end
+
   defp insufficient_trait_evidence?(_), do: true
 
   # Check for platform vocabulary contamination
   defp platform_contamination_risk?(trait_key) do
     contaminated_terms = [
-      "psychometric", "personality", "neuroticism", "extraversion",
-      "big_five", "mbti", "enneagram", "disc", "ocean"
+      "psychometric",
+      "personality",
+      "neuroticism",
+      "extraversion",
+      "big_five",
+      "mbti",
+      "enneagram",
+      "disc",
+      "ocean"
     ]
 
     key_str = to_string(trait_key) |> String.downcase()
@@ -2523,7 +2770,6 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     is_generic and is_midrange
   end
-
 
   # V1.6 CONTENT ANCHORING: Quote user's actual text in advice
   # NOTE: Reserved for future integration - content anchoring to user text
@@ -2560,21 +2806,23 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   # V1.6 PROCEDURAL EXPERIMENTS: Generate 3-step concrete procedures
   defp generate_procedural_experiment(experiment_type, base_content, context) do
-    steps = case experiment_type do
-      "content_modality_test" ->
-        generate_content_modality_steps(context)
+    steps =
+      case experiment_type do
+        "content_modality_test" ->
+          generate_content_modality_steps(context)
 
-      "platform_growth" ->
-        generate_platform_growth_steps(context)
+        "platform_growth" ->
+          generate_platform_growth_steps(context)
 
-      _ ->
-        generate_generic_experiment_steps(context)
-    end
+        _ ->
+          generate_generic_experiment_steps(context)
+      end
 
-    formatted_steps = steps
-    |> Enum.with_index(1)
-    |> Enum.map(fn {step, idx} -> "Step #{idx}: #{step}" end)
-    |> Enum.join(" → ")
+    formatted_steps =
+      steps
+      |> Enum.with_index(1)
+      |> Enum.map(fn {step, idx} -> "Step #{idx}: #{step}" end)
+      |> Enum.join(" → ")
 
     "#{base_content}. PROCEDURE: #{formatted_steps}"
   end
@@ -2586,7 +2834,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         ["Write 5 headline variants", "Test with 10 readers", "Pick top performer"]
 
       {"emotional_hooks", _} ->
-        ["Add personal story opener", "Include emotion word in first line", "Measure engagement delta"]
+        [
+          "Add personal story opener",
+          "Include emotion word in first line",
+          "Measure engagement delta"
+        ]
 
       {"social_proof", true} ->
         ["Collect 3 testimonials", "Add to content intro", "Track click-through rate"]
@@ -2595,6 +2847,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         ["Create baseline version", "Make single targeted change", "Compare engagement metrics"]
     end
   end
+
   defp generate_content_modality_steps(_), do: generate_generic_experiment_steps(%{})
 
   # Generate platform growth experiment steps
@@ -2613,11 +2866,16 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         ["Identify platform best practice", "Implement for 1 week", "Measure baseline change"]
     end
   end
+
   defp generate_platform_growth_steps(_), do: generate_generic_experiment_steps(%{})
 
   # Generate generic experiment steps
   defp generate_generic_experiment_steps(_context) do
-    ["Document current performance", "Apply targeted optimization", "Measure improvement after 48h"]
+    [
+      "Document current performance",
+      "Apply targeted optimization",
+      "Measure improvement after 48h"
+    ]
   end
 
   # V1.6 INTELLIGENT TRAIT SELECTION: Filter traits by relevance and evidence
@@ -2651,9 +2909,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         tier_2_items
         |> Enum.reject(fn item ->
           content_text = item["content"] || ""
+
           String.contains?(String.downcase(content_text), [
-            "headline", "number", "emoji", "viral", "hack",
-            "5 ways", "3 tips", "clickbait", "hook"
+            "headline",
+            "number",
+            "emoji",
+            "viral",
+            "hack",
+            "5 ways",
+            "3 tips",
+            "clickbait",
+            "hook"
           ])
         end)
 

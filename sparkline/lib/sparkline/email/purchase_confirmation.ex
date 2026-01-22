@@ -74,6 +74,7 @@ defmodule Sparkline.Email.PurchaseConfirmation do
           "[PurchaseConfirmation] Failed to send email: #{inspect(reason)}",
           email: sanitize_email_log(email)
         )
+
         :ok
     end
   rescue
@@ -86,6 +87,7 @@ defmodule Sparkline.Email.PurchaseConfirmation do
       Workspace: #{workspace_name}
       Stack: #{Exception.format_stacktrace(__STACKTRACE__)}
       """)
+
       :ok
   end
 

@@ -10,7 +10,8 @@
 require Logger
 
 email = "linh@futuretics.com"
-temp_password = "TempOp2025!@"  # Must be changed on first login
+# Must be changed on first login
+temp_password = "TempOp2025!@"
 
 Logger.info("Starting operator bootstrap for: #{email}")
 

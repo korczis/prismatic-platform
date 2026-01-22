@@ -104,7 +104,11 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     environment = get_environment()
 
     # Database-only lookup - NO FALLBACKS
-    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(package_id, provider, environment) do
+    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(
+           package_id,
+           provider,
+           environment
+         ) do
       {:ok, mapping} -> {:ok, mapping.credits}
       {:error, reason} -> {:error, reason}
     end
@@ -131,7 +135,11 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     environment = get_environment()
 
     # Database-only lookup - NO FALLBACKS
-    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(package_id, provider, environment) do
+    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(
+           package_id,
+           provider,
+           environment
+         ) do
       {:ok, mapping} -> {:ok, Decimal.div(mapping.price_cents, 100)}
       {:error, reason} -> {:error, reason}
     end
@@ -151,6 +159,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @spec get_name(package_id()) :: String.t() | nil
   def get_name(package_id) when is_binary(package_id) do
     name = Map.get(@package_names, package_id)
+
     if is_nil(name) do
       # Support additional packages for testing
       case package_id do
@@ -186,13 +195,15 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
       # Add environment-specific product_id validation
       case validate_product_id_for_environment(product_id) do
         :ok ->
-          {:ok, %{
-            product_id: product_id,
-            credits: credits,
-            price: price,
-            name: name,
-            currency: "USD"
-          }}
+          {:ok,
+           %{
+             product_id: product_id,
+             credits: credits,
+             price: price,
+             name: name,
+             currency: "USD"
+           }}
+
         {:error, reason} ->
           {:error, reason}
       end
@@ -293,6 +304,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
           provider: provider,
           environment: environment
         )
+
         {:error, :product_mapping_not_found}
 
       mapping ->

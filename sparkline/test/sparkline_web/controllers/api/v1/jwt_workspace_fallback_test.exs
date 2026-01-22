@@ -112,7 +112,9 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceFallbackTest do
       # Create a user with NO workspace
       unique_email = "noworkspace-#{Ecto.UUID.generate()}@example.com"
       user_no_workspace = user_fixture(%{email: unique_email})
-      {:ok, token, _claims} = Guardian.encode_and_sign(user_no_workspace, %{}, token_type: "access")
+
+      {:ok, token, _claims} =
+        Guardian.encode_and_sign(user_no_workspace, %{}, token_type: "access")
 
       conn =
         build_conn()
@@ -142,7 +144,8 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceFallbackTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("content-type", "application/json")
-        |> put_req_header("x-workspace-id", other_workspace.id)  # Explicitly specify different workspace
+        # Explicitly specify different workspace
+        |> put_req_header("x-workspace-id", other_workspace.id)
         |> post("/api/v1/analyze_jwt?wait=false", %{
           "content" => "Test content",
           "platform" => "twitter"

@@ -50,17 +50,19 @@ defmodule Sparkline.Billing.StartupValidator do
     failed_checks = Enum.filter(checks, fn {status, _} -> status == :error end)
 
     if Enum.empty?(failed_checks) do
-      {:ok, %{
-        status: :healthy,
-        timestamp: DateTime.utc_now(),
-        checks: checks
-      }}
+      {:ok,
+       %{
+         status: :healthy,
+         timestamp: DateTime.utc_now(),
+         checks: checks
+       }}
     else
-      {:error, %{
-        status: :unhealthy,
-        timestamp: DateTime.utc_now(),
-        failed_checks: failed_checks
-      }}
+      {:error,
+       %{
+         status: :unhealthy,
+         timestamp: DateTime.utc_now(),
+         failed_checks: failed_checks
+       }}
     end
   end
 
@@ -90,6 +92,7 @@ defmodule Sparkline.Billing.StartupValidator do
       required_tables
       |> Enum.filter(fn table ->
         query = "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = $1)"
+
         case Sparkline.Repo.query(query, [table]) do
           {:ok, %{rows: [[false]]}} -> true
           _ -> false
@@ -145,7 +148,8 @@ defmodule Sparkline.Billing.StartupValidator do
     headers = %{
       "webhook-id" => test_webhook_id,
       "webhook-timestamp" => test_timestamp,
-      "webhook-signature" => "v1=" <> generate_test_signature(test_payload, test_webhook_id, test_timestamp, secret)
+      "webhook-signature" =>
+        "v1=" <> generate_test_signature(test_payload, test_webhook_id, test_timestamp, secret)
     }
 
     alias Sparkline.Billing.Providers.Dodo.WebhookVerification
@@ -164,6 +168,7 @@ defmodule Sparkline.Billing.StartupValidator do
 
   defp generate_test_signature(payload, webhook_id, timestamp, secret) do
     signed_content = "#{webhook_id}.#{timestamp}.#{payload}"
+
     :crypto.mac(:hmac, :sha256, secret, signed_content)
     |> Base.encode16(case: :lower)
   end

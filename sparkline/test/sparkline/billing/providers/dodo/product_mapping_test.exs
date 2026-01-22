@@ -8,39 +8,44 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingTest do
   setup do
     # Clean existing test data to ensure deterministic tests
     import Ecto.Query
+
     from(m in ProviderProductMapping,
       where: m.provider == "dodo" and m.environment == "test"
     )
     |> Sparkline.Repo.delete_all()
 
     # Explicitly seed test product mappings for deterministic tests
-    {:ok, _starter} = ProviderProductMapping.upsert_mapping(%{
-      provider: "dodo",
-      environment: "test",
-      external_product_id: "pdt_test_starter",
-      internal_package_id: "starter",
-      credits: 6,
-      price_cents: 1000,
-      currency: "USD",
-      name: "Starter Package",
-      description: "Perfect for trying out the platform",
-      enabled: true,
-      priority: 1000  # High priority to ensure this is selected
-    })
+    {:ok, _starter} =
+      ProviderProductMapping.upsert_mapping(%{
+        provider: "dodo",
+        environment: "test",
+        external_product_id: "pdt_test_starter",
+        internal_package_id: "starter",
+        credits: 6,
+        price_cents: 1000,
+        currency: "USD",
+        name: "Starter Package",
+        description: "Perfect for trying out the platform",
+        enabled: true,
+        # High priority to ensure this is selected
+        priority: 1000
+      })
 
-    {:ok, _pro} = ProviderProductMapping.upsert_mapping(%{
-      provider: "dodo",
-      environment: "test",
-      external_product_id: "pdt_test_pro",
-      internal_package_id: "pro",
-      credits: 25,
-      price_cents: 3000,
-      currency: "USD",
-      name: "Pro Package",
-      description: "Perfect for growing teams",
-      enabled: true,
-      priority: 1000  # High priority to ensure this is selected
-    })
+    {:ok, _pro} =
+      ProviderProductMapping.upsert_mapping(%{
+        provider: "dodo",
+        environment: "test",
+        external_product_id: "pdt_test_pro",
+        internal_package_id: "pro",
+        credits: 25,
+        price_cents: 3000,
+        currency: "USD",
+        name: "Pro Package",
+        description: "Perfect for growing teams",
+        enabled: true,
+        # High priority to ensure this is selected
+        priority: 1000
+      })
 
     :ok
   end
@@ -173,8 +178,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingTest do
     end
 
     test "returns error for invalid product ID" do
-      assert ProductMapping.get_package_by_product_id("invalid") == {:error, :product_mapping_not_found}
+      assert ProductMapping.get_package_by_product_id("invalid") ==
+               {:error, :product_mapping_not_found}
     end
   end
-
 end

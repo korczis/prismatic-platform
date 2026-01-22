@@ -126,10 +126,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
     if Map.has_key?(params, "email") or Map.has_key?(params, "password") do
       # STAGING HARD GATE: Validate email domain before proceeding
       email = params["email"] || params[:email]
+
       case validate_registration_allowed(email) do
         :ok ->
           # Wrap flat params in "user" key and delegate
           register(conn, %{"user" => params})
+
         error ->
           # Return the error from validation
           error
@@ -575,7 +577,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
       {:error, reason} ->
         # Log the error but don't fail registration
-        Logger.error("Failed to allocate welcome credits during registration - registration will proceed",
+        Logger.error(
+          "Failed to allocate welcome credits during registration - registration will proceed",
           request_id: request_id,
           user_id: user.id,
           workspace_id: workspace.id,
@@ -606,7 +609,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
       trial_ends_at: DateTime.add(DateTime.utc_now(), 14, :day)
     })
   end
-
 
   defp send_confirmation_email_safe(user, _conn) do
     # Send confirmation email with graceful error handling
@@ -707,15 +709,18 @@ defmodule SparklineWeb.Api.V1.AuthController do
   end
 
   @doc false
-  @spec validate_registration_allowed(String.t() | nil) :: :ok | {:error, :registration_not_allowed}
+  @spec validate_registration_allowed(String.t() | nil) ::
+          :ok | {:error, :registration_not_allowed}
   defp validate_registration_allowed(nil), do: :ok
+
   defp validate_registration_allowed(email) when is_binary(email) do
     if staging_environment?() do
       # Extract domain from email (case-insensitive)
-      domain = email
-               |> String.downcase()
-               |> String.split("@")
-               |> List.last()
+      domain =
+        email
+        |> String.downcase()
+        |> String.split("@")
+        |> List.last()
 
       if domain == "futuretics.com" do
         :ok
@@ -727,5 +732,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
       :ok
     end
   end
+
   defp validate_registration_allowed(_), do: :ok
 end

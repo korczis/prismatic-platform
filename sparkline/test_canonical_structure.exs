@@ -121,8 +121,15 @@ defmodule CanonicalStructureTest do
     current_keys = Map.keys(current) |> MapSet.new()
 
     IO.puts("1. TOP-LEVEL KEYS DIFF:")
-    IO.puts("   Golden has but Current missing: #{inspect(MapSet.difference(golden_keys, current_keys) |> MapSet.to_list())}")
-    IO.puts("   Current has but Golden missing: #{inspect(MapSet.difference(current_keys, golden_keys) |> MapSet.to_list())}")
+
+    IO.puts(
+      "   Golden has but Current missing: #{inspect(MapSet.difference(golden_keys, current_keys) |> MapSet.to_list())}"
+    )
+
+    IO.puts(
+      "   Current has but Golden missing: #{inspect(MapSet.difference(current_keys, golden_keys) |> MapSet.to_list())}"
+    )
+
     IO.puts("")
 
     # Analyze meta subtree
@@ -132,12 +139,24 @@ defmodule CanonicalStructureTest do
 
     # Analyze platform_intelligence subtree
     IO.puts("3. PLATFORM_INTELLIGENCE SUBTREE:")
-    analyze_subtree(@golden_canonical["platform_intelligence"], get_in(current, [:platform_intelligence]), "platform_intelligence")
+
+    analyze_subtree(
+      @golden_canonical["platform_intelligence"],
+      get_in(current, [:platform_intelligence]),
+      "platform_intelligence"
+    )
+
     IO.puts("")
 
     # Analyze analysis_traits subtree
     IO.puts("4. ANALYSIS_TRAITS SUBTREE:")
-    analyze_subtree(@golden_canonical["analysis_traits"], get_in(current, [:analysis_traits]), "analysis_traits")
+
+    analyze_subtree(
+      @golden_canonical["analysis_traits"],
+      get_in(current, [:analysis_traits]),
+      "analysis_traits"
+    )
+
     IO.puts("")
 
     # Analyze counterfactuals item schema
@@ -150,6 +169,7 @@ defmodule CanonicalStructureTest do
     else
       IO.puts("   Missing counterfactuals data")
     end
+
     IO.puts("")
 
     # Final verdict
@@ -163,8 +183,12 @@ defmodule CanonicalStructureTest do
   end
 
   defp analyze_subtree(nil, nil, _path), do: IO.puts("   Both nil")
-  defp analyze_subtree(golden, nil, path), do: IO.puts("   MISSING in Current: #{path} (Golden has #{map_size(golden)} keys)")
-  defp analyze_subtree(nil, current, path), do: IO.puts("   EXTRA in Current: #{path} (Current has #{inspect(Map.keys(current))})")
+
+  defp analyze_subtree(golden, nil, path),
+    do: IO.puts("   MISSING in Current: #{path} (Golden has #{map_size(golden)} keys)")
+
+  defp analyze_subtree(nil, current, path),
+    do: IO.puts("   EXTRA in Current: #{path} (Current has #{inspect(Map.keys(current))})")
 
   defp analyze_subtree(golden, current, path) when is_map(golden) and is_map(current) do
     golden_keys = Map.keys(golden) |> MapSet.new()
@@ -195,16 +219,22 @@ defmodule CanonicalStructureTest do
 
         is_list(golden_val) && is_list(current_val) ->
           if length(golden_val) != length(current_val) do
-            IO.puts("   #{path}.#{key}: List length mismatch (Golden: #{length(golden_val)}, Current: #{length(current_val)})")
+            IO.puts(
+              "   #{path}.#{key}: List length mismatch (Golden: #{length(golden_val)}, Current: #{length(current_val)})"
+            )
           end
 
         type_of(golden_val) != type_of(current_val) ->
-          IO.puts("   #{path}.#{key}: Type mismatch (Golden: #{type_of(golden_val)}, Current: #{type_of(current_val)})")
+          IO.puts(
+            "   #{path}.#{key}: Type mismatch (Golden: #{type_of(golden_val)}, Current: #{type_of(current_val)})"
+          )
 
         true ->
           # Same type, check if values differ significantly
           if golden_val != current_val && !close_enough?(golden_val, current_val) do
-            IO.puts("   #{path}.#{key}: Value diff (Golden: #{inspect(golden_val, limit: 20)}, Current: #{inspect(current_val, limit: 20)})")
+            IO.puts(
+              "   #{path}.#{key}: Value diff (Golden: #{inspect(golden_val, limit: 20)}, Current: #{inspect(current_val, limit: 20)})"
+            )
           end
       end
     end)
@@ -224,9 +254,11 @@ defmodule CanonicalStructureTest do
   defp check_compatibility(golden_keys, current_keys, current) do
     # Check if all critical golden keys are present
     critical_keys = ~w(meta analysis analysis_traits platform_intelligence counterfactuals_all)
-    has_critical = Enum.all?(critical_keys, fn key ->
-      Map.has_key?(current, String.to_existing_atom(key))
-    end)
+
+    has_critical =
+      Enum.all?(critical_keys, fn key ->
+        Map.has_key?(current, String.to_existing_atom(key))
+      end)
 
     has_critical
   end
@@ -241,6 +273,7 @@ defmodule CanonicalStructureTest do
 
     if is_map(current[:platform_intelligence]) do
       pi = current[:platform_intelligence]
+
       if !Map.has_key?(pi, :decision_gates_summary) && Map.has_key?(pi, :decision_gates_summary) do
         IO.puts("   - Ensure decision_gates_summary is properly structured")
       end

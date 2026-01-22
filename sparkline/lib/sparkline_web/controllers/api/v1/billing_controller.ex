@@ -655,7 +655,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "product_mapping_not_found",
-            message: "No product mapping found for package '#{package_id}' in current environment",
+            message:
+              "No product mapping found for package '#{package_id}' in current environment",
             details: %{package_id: package_id}
           }
         })
@@ -1920,5 +1921,4 @@ defmodule SparklineWeb.Api.V1.BillingController do
       nil
     end
   end
-
 end

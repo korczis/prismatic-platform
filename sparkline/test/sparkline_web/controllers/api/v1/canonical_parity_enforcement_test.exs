@@ -14,22 +14,26 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
 
   @golden_required_keys %{
     # Top-level keys
-    top_level: ~w(meta interpretation platform_intelligence analysis_traits explanations debug_available counterfactuals_all counterfactuals analysis),
+    top_level:
+      ~w(meta interpretation platform_intelligence analysis_traits explanations debug_available counterfactuals_all counterfactuals analysis),
 
     # meta keys
-    meta: ~w(deterministic timestamp warnings request_id input_type processing_time_ms deterministic_seed vision engine_version vision_analyzed counterfactuals_total),
+    meta:
+      ~w(deterministic timestamp warnings request_id input_type processing_time_ms deterministic_seed vision engine_version vision_analyzed counterfactuals_total),
 
     # interpretation keys
     interpretation: ~w(summary headline what_is_happening why_this_limits),
 
     # platform_intelligence keys
-    platform_intelligence: ~w(cross_posting_strategy decision_gates decision_gates_available decision_gates_summary gates_passed optimal_platform platform platform_gates_mode platform_scores platform_specific_edits rules_applied),
+    platform_intelligence:
+      ~w(cross_posting_strategy decision_gates decision_gates_available decision_gates_summary gates_passed optimal_platform platform platform_gates_mode platform_scores platform_specific_edits rules_applied),
 
     # analysis_traits keys
     analysis_traits: ~w(status method insights trait_profile virality_scores),
 
     # virality_scores keys
-    virality_scores: ~w(version _version semantics viral_potential confidence subscores share_score risk_score reach_score limitations dominant_category comment_score active_modalities modality_scores weights_applied),
+    virality_scores:
+      ~w(version _version semantics viral_potential confidence subscores share_score risk_score reach_score limitations dominant_category comment_score active_modalities modality_scores weights_applied),
 
     # explanations keys
     explanations: ~w(limits why assumptions),
@@ -47,7 +51,8 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
       api_key = build(:api_key, workspace_id: workspace.id) |> Sparkline.Repo.insert!()
 
       # Test content that should trigger full analysis
-      test_content = "How to make viral content for social media platforms? I need engagement strategies that work across different demographics and time zones."
+      test_content =
+        "How to make viral content for social media platforms? I need engagement strategies that work across different demographics and time zones."
 
       %{
         workspace: workspace,
@@ -168,9 +173,12 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
     end
 
     case Analysis.get_analysis_for_workspace(analysis_id, workspace_id) do
-      %{status: "completed"} = analysis -> analysis
+      %{status: "completed"} = analysis ->
+        analysis
+
       %{status: "failed"} = analysis ->
         raise "Analysis failed: #{analysis.error_message}"
+
       _ ->
         Process.sleep(1000)
         wait_for_analysis_completion(analysis_id, workspace_id, attempts + 1)
@@ -211,7 +219,9 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
     # Check platform_intelligence keys
     if platform_intel = result["platform_intelligence"] do
       missing_platform = golden_keys.platform_intelligence -- Map.keys(platform_intel)
-      assert missing_platform == [], "Missing platform_intelligence keys: #{inspect(missing_platform)}"
+
+      assert missing_platform == [],
+             "Missing platform_intelligence keys: #{inspect(missing_platform)}"
     end
 
     # Check explanations keys
@@ -229,6 +239,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
 
   defp verify_no_placeholders(result) do
     placeholders = find_placeholders_recursive(result)
+
     assert placeholders == [], """
     PLACEHOLDER CONTAMINATION DETECTED:
     #{inspect(placeholders, pretty: true)}
@@ -264,8 +275,10 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
       ~r/placeholder/i,
       ~r/TODO/i,
       ~r/FIXME/i,
-      ~r/\[.*\]/,  # bracketed placeholders
-      ~r/^$/ # empty strings in critical fields
+      # bracketed placeholders
+      ~r/\[.*\]/,
+      # empty strings in critical fields
+      ~r/^$/
     ]
 
     if Enum.any?(placeholder_patterns, &Regex.match?(&1, value)) do
@@ -293,7 +306,10 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
     assert is_map(viral_scores["semantics"]), "virality_scores.semantics not a map"
     assert is_list(viral_scores["limitations"]), "virality_scores.limitations not a list"
     assert is_map(viral_scores["modality_scores"]), "virality_scores.modality_scores not a map"
-    assert is_number(viral_scores["viral_potential"]), "virality_scores.viral_potential not a number"
+
+    assert is_number(viral_scores["viral_potential"]),
+           "virality_scores.viral_potential not a number"
+
     assert is_number(viral_scores["confidence"]), "virality_scores.confidence not a number"
   end
 
@@ -312,7 +328,14 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
       gate = decision_gates[platform]
       refute is_nil(gate), "decision_gates.#{platform} missing"
 
-      required_gate_fields = ["gate_type", "threshold", "measured_value", "passes_gate", "gate_pass_probability"]
+      required_gate_fields = [
+        "gate_type",
+        "threshold",
+        "measured_value",
+        "passes_gate",
+        "gate_pass_probability"
+      ]
+
       for field <- required_gate_fields do
         assert Map.has_key?(gate, field), "decision_gates.#{platform}.#{field} missing"
       end
@@ -326,6 +349,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityEnforcementTest do
           current_path = if prefix == "", do: to_string(key), else: "#{prefix}.#{key}"
           [current_path] ++ extract_keys_from_map(value, current_path)
         end)
+
       _ ->
         []
     end

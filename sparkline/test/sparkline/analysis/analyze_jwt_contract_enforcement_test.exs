@@ -35,8 +35,14 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
       valid = build_valid_response()
 
       required_keys = [
-        "meta", "analysis", "analysis_traits", "interpretation",
-        "platform_intelligence", "counterfactuals", "explanations", "debug_available"
+        "meta",
+        "analysis",
+        "analysis_traits",
+        "interpretation",
+        "platform_intelligence",
+        "counterfactuals",
+        "explanations",
+        "debug_available"
       ]
 
       Enum.each(required_keys, fn key ->
@@ -77,7 +83,13 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
       assert {:ok, _} = ContractEnforcer.enforce!(valid)
 
       # Test all non-Golden values are rejected
-      invalid_values = ["image", "image_degraded", "combined", "text_with_rejected_image", "video"]
+      invalid_values = [
+        "image",
+        "image_degraded",
+        "combined",
+        "text_with_rejected_image",
+        "video"
+      ]
 
       Enum.each(invalid_values, fn invalid_type ->
         invalid = put_in(valid, ["meta", "input_type"], invalid_type)
@@ -215,7 +227,11 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
 
       invalid = put_in(valid, ["analysis", "epistemic_status"], :moderate_confidence)
       assert {:error, report} = ContractEnforcer.enforce!(invalid)
-      assert Enum.any?(report.hard_violations, &(&1.invariant == :analysis_epistemic_status_string))
+
+      assert Enum.any?(
+               report.hard_violations,
+               &(&1.invariant == :analysis_epistemic_status_string)
+             )
     end
 
     test "24. analysis.decision_basis must be 'content_quality_assessment'" do
@@ -239,9 +255,14 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
       assert Enum.any?(report.hard_violations, &(&1.invariant == :counterfactuals_array_min))
 
       # 3 or more is valid
-      valid_many = put_in(valid, ["counterfactuals"], [
-        %{"change" => "1"}, %{"change" => "2"}, %{"change" => "3"}, %{"change" => "4"}
-      ])
+      valid_many =
+        put_in(valid, ["counterfactuals"], [
+          %{"change" => "1"},
+          %{"change" => "2"},
+          %{"change" => "3"},
+          %{"change" => "4"}
+        ])
+
       assert {:ok, _} = ContractEnforcer.enforce!(valid_many)
     end
 
@@ -312,9 +333,10 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
     end
 
     test "validate/1 with violations shows details" do
-      invalid = build_valid_response()
-               |> put_in(["meta", "engine_version"], "wrong")
-               |> put_in(["meta", "warnings"], "not-array")
+      invalid =
+        build_valid_response()
+        |> put_in(["meta", "engine_version"], "wrong")
+        |> put_in(["meta", "warnings"], "not-array")
 
       report = ContractEnforcer.validate(invalid)
 
@@ -337,17 +359,36 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
     test "Zero ambiguity - all 27 invariants have explicit tests" do
       # This meta-test ensures we have coverage for all invariants
       invariant_names = [
-        :root_keys, :meta_present, :analysis_present, :analysis_traits_present,
-        :interpretation_present, :platform_intelligence_present, :counterfactuals_present,
-        :explanations_present, :debug_available_present,
-        :meta_engine_version, :meta_deterministic, :meta_input_type_enum,
-        :meta_vision_analyzed_boolean, :meta_timestamp_iso8601, :meta_request_id_string,
-        :meta_warnings_array, :meta_vision_structure,
-        :analysis_score_float, :analysis_confidence_float, :analysis_uncertainty_float,
-        :analysis_decision_enum, :analysis_decision_label_string, :analysis_epistemic_status_string,
+        :root_keys,
+        :meta_present,
+        :analysis_present,
+        :analysis_traits_present,
+        :interpretation_present,
+        :platform_intelligence_present,
+        :counterfactuals_present,
+        :explanations_present,
+        :debug_available_present,
+        :meta_engine_version,
+        :meta_deterministic,
+        :meta_input_type_enum,
+        :meta_vision_analyzed_boolean,
+        :meta_timestamp_iso8601,
+        :meta_request_id_string,
+        :meta_warnings_array,
+        :meta_vision_structure,
+        :analysis_score_float,
+        :analysis_confidence_float,
+        :analysis_uncertainty_float,
+        :analysis_decision_enum,
+        :analysis_decision_label_string,
+        :analysis_epistemic_status_string,
         :analysis_decision_basis_string,
-        :counterfactuals_array_3, :counterfactuals_all_array, :extensions_map,
-        :debug_available_true, :platform_intelligence_structure, :analysis_traits_structure,
+        :counterfactuals_array_3,
+        :counterfactuals_all_array,
+        :extensions_map,
+        :debug_available_true,
+        :platform_intelligence_structure,
+        :analysis_traits_structure,
         :interpretation_string
       ]
 
@@ -367,7 +408,8 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
         "deterministic" => true,
         "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
         "processing_time_ms" => 100,
-        "input_type" => "text",  # Golden-safe value
+        # Golden-safe value
+        "input_type" => "text",
         "vision_analyzed" => false,
         "vision" => %{
           "status" => "skipped",
@@ -400,9 +442,21 @@ defmodule Sparkline.Analysis.AnalyzeJwtContractEnforcementTest do
         }
       },
       "counterfactuals" => [
-        %{"change" => "add_question", "delta" => 0.15, "explanation" => "Questions increase engagement"},
-        %{"change" => "add_image", "delta" => 0.12, "explanation" => "Visual content performs better"},
-        %{"change" => "shorten_text", "delta" => 0.08, "explanation" => "Concise content is more shareable"}
+        %{
+          "change" => "add_question",
+          "delta" => 0.15,
+          "explanation" => "Questions increase engagement"
+        },
+        %{
+          "change" => "add_image",
+          "delta" => 0.12,
+          "explanation" => "Visual content performs better"
+        },
+        %{
+          "change" => "shorten_text",
+          "delta" => 0.08,
+          "explanation" => "Concise content is more shareable"
+        }
       ],
       "explanations" => %{
         "why" => ["High viral probability", "Content optimized for platform"],

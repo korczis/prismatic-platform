@@ -44,6 +44,7 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
     IO.puts("\n=== ENGINE OUTPUT (Unchanged) ===")
     IO.puts("Viral Potential: #{response.engine_output.viral_potential}")
     IO.puts("Subscores:")
+
     Enum.each(response.engine_output.subscores, fn {k, v} ->
       IO.puts("  #{format_name(k)}: #{Float.round(v, 2)}")
     end)
@@ -80,23 +81,25 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
   Shows how Decision Layer can help users choose the best platform.
   """
   def compare_platforms_with_decisions(content, platforms) do
-    comparisons = Enum.map(platforms, fn platform ->
-      engine_output = simulate_engine_analysis(content, platform)
-      decision = DecisionInterpreter.interpret_analysis(engine_output)
+    comparisons =
+      Enum.map(platforms, fn platform ->
+        engine_output = simulate_engine_analysis(content, platform)
+        decision = DecisionInterpreter.interpret_analysis(engine_output)
 
-      %{
-        platform: platform,
-        viral_potential: engine_output.viral_potential,
-        recommendation: decision.recommended_action,
-        limiting_factors: decision.limiting_factors,
-        confidence: engine_output.confidence
-      }
-    end)
+        %{
+          platform: platform,
+          viral_potential: engine_output.viral_potential,
+          recommendation: decision.recommended_action,
+          limiting_factors: decision.limiting_factors,
+          confidence: engine_output.confidence
+        }
+      end)
 
     # Find best platform
     best = Enum.max_by(comparisons, & &1.viral_potential)
 
     IO.puts("\n=== PLATFORM COMPARISON ===")
+
     Enum.each(comparisons, fn comp ->
       IO.puts("\n#{String.upcase(comp.platform)}:")
       IO.puts("  Viral Potential: #{Float.round(comp.viral_potential, 2)}")
@@ -202,7 +205,8 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
   def demonstrate_separation do
     # Original engine output
     engine_output = %{
-      viral_potential: 0.4823,  # Precise measurement
+      # Precise measurement
+      viral_potential: 0.4823,
       subscores: %{
         emotional_contagion: 0.412,
         social_amplification: 0.523,
@@ -238,15 +242,18 @@ defmodule Sparkline.Examples.DecisionLayerUsage do
     # In production, this would come from actual Prismatic engine
 
     content_length = String.length(content)
-    base_score = 0.5  # Typical clustering point
+    # Typical clustering point
+    base_score = 0.5
 
     # Simple heuristics for demonstration
     length_modifier = min(content_length / 500, 0.2)
-    platform_modifier = case platform do
-      "linkedin" -> 0.05
-      "instagram" -> -0.02
-      _ -> 0
-    end
+
+    platform_modifier =
+      case platform do
+        "linkedin" -> 0.05
+        "instagram" -> -0.02
+        _ -> 0
+      end
 
     viral_potential = base_score + length_modifier + platform_modifier + :rand.uniform() * 0.1
 

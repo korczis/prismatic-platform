@@ -20,9 +20,11 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
   @scorer_version "viral_potential_v2"
 
   # Deprecation thresholds from RFC
-  @format_bias_tolerance 5  # Max allowed point difference for adversarial cases
+  # Max allowed point difference for adversarial cases
+  @format_bias_tolerance 5
   # @variance_failure_threshold 0.4  # Max variance before metric becomes unreliable # Unused
-  @uncertainty_suppression_threshold 0.15  # Below this signal strength, suppress scores
+  # Below this signal strength, suppress scores
+  @uncertainty_suppression_threshold 0.15
 
   # Canonical MVP modality registry - same as V1 for compatibility
   @mvp_modalities %{
@@ -33,14 +35,16 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     PrismaticModalities.TaskAchievement.RecognitionSeeking => :recognition_seeking,
     PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay => :energy_display,
     PrismaticModalities.EmotionalExpression.EmotionalAuthenticity => :emotional_authenticity,
-    PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility => :emotional_contagion,
+    PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility =>
+      :emotional_contagion,
     PrismaticModalities.EmotionalExpression.JoyExpressionIntensity => :joy_expression,
     PrismaticModalities.EmotionalExpression.SurpriseReactionPatterns => :surprise_reactions,
     PrismaticModalities.VerbalCommunication.NarrativeConstruction => :storytelling,
     PrismaticModalities.TaskAchievement.SuccessCelebrationStyle => :success_celebration,
     PrismaticModalities.VerbalCommunication.HumorIntegration => :humor,
     PrismaticModalities.VerbalCommunication.QuestionFormulation => :question_formulation,
-    PrismaticModalities.CognitiveExpression.AlternativeConsideration => :alternative_consideration,
+    PrismaticModalities.CognitiveExpression.AlternativeConsideration =>
+      :alternative_consideration,
     PrismaticModalities.LearningKnowledge.TeachingApproach => :teaching_approach,
     PrismaticModalities.LearningKnowledge.ExpertiseDemonstration => :expertise_demonstration,
     PrismaticModalities.LearningKnowledge.WisdomExpression => :wisdom_expression,
@@ -104,18 +108,23 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
       coherence_factor = calculate_coherence_factor(subscores)
 
       # Step 3: Confidence Multiplier (uncertainty suppression)
-      {confidence_multiplier, variance} = calculate_confidence_multiplier(subscores, signal_density)
+      {confidence_multiplier, variance} =
+        calculate_confidence_multiplier(subscores, signal_density)
 
       # Step 4: Final viral potential
       viral_potential = signal_density * coherence_factor * confidence_multiplier
 
       # Check for uncertainty threshold violation
-      viral_potential = if signal_density < @uncertainty_suppression_threshold do
-        Logger.debug("[ViralityScorerV2] Signal strength #{signal_density} below threshold - suppressing score")
-        0.0
-      else
-        viral_potential
-      end
+      viral_potential =
+        if signal_density < @uncertainty_suppression_threshold do
+          Logger.debug(
+            "[ViralityScorerV2] Signal strength #{signal_density} below threshold - suppressing score"
+          )
+
+          0.0
+        else
+          viral_potential
+        end
 
       # Normalize to 0-1 range
       viral_potential = min(viral_potential, 1.0) |> max(0.0)
@@ -150,10 +159,14 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
         },
         # Same semantic documentation as V1 for API compatibility
         semantics: %{
-          reach_score: "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
-          share_score: "Content shareability score based on narrative structure and presentation quality",
-          comment_score: "Emotional engagement potential - not all comments are emotionally driven",
-          risk_score: "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown"
+          reach_score:
+            "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+          share_score:
+            "Content shareability score based on narrative structure and presentation quality",
+          comment_score:
+            "Emotional engagement potential - not all comments are emotionally driven",
+          risk_score:
+            "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown"
         },
         limitations: [
           "V2 calibration uses variance-based coherence without activation breadth",
@@ -233,7 +246,8 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     else
       mean = Enum.sum(values) / length(values)
 
-      variance = values
+      variance =
+        values
         |> Enum.map(fn v -> (v - mean) * (v - mean) end)
         |> Enum.sum()
         |> Kernel./(length(values))
@@ -252,7 +266,8 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     else
       mean = Enum.sum(values) / length(values)
 
-      variance = values
+      variance =
+        values
         |> Enum.map(fn v -> (v - mean) * (v - mean) end)
         |> Enum.sum()
         |> Kernel./(length(values))
@@ -337,7 +352,8 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
 
   defp get_category_modalities(_), do: []
 
-  defp normalize_modality_expressions(expressions) when is_map(expressions) or is_list(expressions) do
+  defp normalize_modality_expressions(expressions)
+       when is_map(expressions) or is_list(expressions) do
     expressions
     |> Enum.reduce(%{}, fn
       {key, value}, acc when is_atom(key) and is_number(value) ->
@@ -379,13 +395,19 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
 
   defp calculate_risk_score(normalized) do
     # Same logic as V1 for compatibility
-    engagement_modalities = [:question_formulation, :alternative_consideration,
-                              :problem_reframing, :competition_engagement, :creative_risk_taking]
+    engagement_modalities = [
+      :question_formulation,
+      :alternative_consideration,
+      :problem_reframing,
+      :competition_engagement,
+      :creative_risk_taking
+    ]
 
     has_engagement = Enum.any?(engagement_modalities, &Map.has_key?(normalized, &1))
 
     if has_engagement do
-      engagement_scores = engagement_modalities
+      engagement_scores =
+        engagement_modalities
         |> Enum.map(fn k -> Map.get(normalized, k, 0.0) end)
         |> Enum.filter(fn v -> v > 0 end)
 
@@ -451,11 +473,13 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
   end
 
   defp log_monitoring_data(result) do
-    Logger.info("[ViralityScorerV2] Monitoring data: " <>
-                "signal_strength=#{result.monitoring.signal_strength}, " <>
-                "variance=#{result.monitoring.variance}, " <>
-                "viral_potential=#{result.viral_potential}, " <>
-                "suppressed=#{result.monitoring.uncertainty_suppressed}")
+    Logger.info(
+      "[ViralityScorerV2] Monitoring data: " <>
+        "signal_strength=#{result.monitoring.signal_strength}, " <>
+        "variance=#{result.monitoring.variance}, " <>
+        "viral_potential=#{result.viral_potential}, " <>
+        "suppressed=#{result.monitoring.uncertainty_suppressed}"
+    )
   end
 
   @doc """
@@ -486,14 +510,16 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     difference = abs(result_f.viral_potential * 100 - result_g.viral_potential * 100)
 
     if difference > @format_bias_tolerance do
-      {:error, "Format bias detected: |Score(F) - Score(G)| = #{difference} > #{@format_bias_tolerance}"}
+      {:error,
+       "Format bias detected: |Score(F) - Score(G)| = #{difference} > #{@format_bias_tolerance}"}
     else
-      {:ok, %{
-        profile_f_score: result_f.viral_potential * 100,
-        profile_g_score: result_g.viral_potential * 100,
-        difference: difference,
-        passed: true
-      }}
+      {:ok,
+       %{
+         profile_f_score: result_f.viral_potential * 100,
+         profile_g_score: result_g.viral_potential * 100,
+         difference: difference,
+         passed: true
+       }}
     end
   end
 
@@ -511,11 +537,12 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     insights = insights ++ [overall_insight(viral_potential)]
 
     # Add calibration-specific insight for V2
-    insights = if Map.get(virality_result, :version) == @scorer_version do
-      insights ++ [calibration_insight(virality_result)]
-    else
-      insights
-    end
+    insights =
+      if Map.get(virality_result, :version) == @scorer_version do
+        insights ++ [calibration_insight(virality_result)]
+      else
+        insights
+      end
 
     dominant_category = Map.get(virality_result, :dominant_category)
     insights = insights ++ [category_insight(dominant_category)]
@@ -549,7 +576,11 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
   defp overall_insight(_score),
     do: "MINIMAL signal strength - weak trait expression patterns"
 
-  defp calibration_insight(%{signal_density: density, coherence_factor: coherence, confidence_multiplier: confidence}) do
+  defp calibration_insight(%{
+         signal_density: density,
+         coherence_factor: coherence,
+         confidence_multiplier: confidence
+       }) do
     "Signal characteristics: density=#{density}, coherence=#{coherence}, confidence=#{confidence}"
   end
 

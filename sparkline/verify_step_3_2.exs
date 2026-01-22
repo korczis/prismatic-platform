@@ -49,6 +49,7 @@ defmodule Step32Verifier do
 
     # Test 1: Version check
     version = extension["version"]
+
     if version == "v1.3" do
       IO.puts("✅ Version: #{version} (Step 3.2 Polish phase)")
     else
@@ -56,13 +57,21 @@ defmodule Step32Verifier do
     end
 
     # Test 2: Neutral proxy mapping
-    signals = Enum.flat_map(tier_2, fn item ->
-      [item["signal_source"] || "", item["signal_key"] || ""]
-    end)
+    signals =
+      Enum.flat_map(tier_2, fn item ->
+        [item["signal_source"] || "", item["signal_key"] || ""]
+      end)
 
-    big_five_found = Enum.any?(signals, fn s ->
-      String.contains?(s, ["neuroticism", "openness", "conscientiousness", "extraversion", "agreeableness"])
-    end)
+    big_five_found =
+      Enum.any?(signals, fn s ->
+        String.contains?(s, [
+          "neuroticism",
+          "openness",
+          "conscientiousness",
+          "extraversion",
+          "agreeableness"
+        ])
+      end)
 
     if big_five_found do
       IO.puts("❌ Big Five trait names found in signals (should be neutral proxies)")
@@ -73,10 +82,11 @@ defmodule Step32Verifier do
     end
 
     # Test 3: Semantic field naming
-    gate_items = Enum.filter(tier_2, & &1["type"] == "platform_gate_optimization")
+    gate_items = Enum.filter(tier_2, &(&1["type"] == "platform_gate_optimization"))
 
     if length(gate_items) > 0 do
       first_gate = hd(gate_items)
+
       if Map.has_key?(first_gate, "near_miss_probability_threshold") do
         IO.puts("✅ Using semantic field name: near_miss_probability_threshold")
       else
@@ -88,13 +98,23 @@ defmodule Step32Verifier do
     end
 
     # Test 4: Actionable language
-    trait_items = Enum.filter(tier_2, & &1["type"] == "trait_optimization")
+    trait_items = Enum.filter(tier_2, &(&1["type"] == "trait_optimization"))
 
     if length(trait_items) > 0 do
       contents = Enum.map(trait_items, & &1["content"])
-      actionable = Enum.any?(contents, fn c ->
-        String.contains?(c, ["Add", "Include", "Use", "Create", "Replace", "Start with", "Example:"])
-      end)
+
+      actionable =
+        Enum.any?(contents, fn c ->
+          String.contains?(c, [
+            "Add",
+            "Include",
+            "Use",
+            "Create",
+            "Replace",
+            "Start with",
+            "Example:"
+          ])
+        end)
 
       if actionable do
         IO.puts("✅ Tier 2 has concrete actionable language")
@@ -108,7 +128,7 @@ defmodule Step32Verifier do
 
     # Test 5: UI Priority
     all_items = get_in(extension, ["stratified", "all"]) || []
-    has_priority = Enum.all?(all_items, & Map.has_key?(&1, "ui_priority"))
+    has_priority = Enum.all?(all_items, &Map.has_key?(&1, "ui_priority"))
 
     if has_priority do
       priorities = Enum.map(all_items, & &1["ui_priority"]) |> Enum.uniq() |> Enum.sort()

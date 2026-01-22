@@ -102,7 +102,10 @@ defmodule Sparkline.Analysis.ViralityScorerVersioned do
         ViralityScorerV2.score(modality_expressions, opts)
 
       _ ->
-        Logger.warning("[ViralityScorerVersioned] Unknown version #{inspect(version)}, falling back to v1")
+        Logger.warning(
+          "[ViralityScorerVersioned] Unknown version #{inspect(version)}, falling back to v1"
+        )
+
         ViralityScorer.score(modality_expressions)
     end
   end
@@ -114,7 +117,7 @@ defmodule Sparkline.Analysis.ViralityScorerVersioned do
 
     # Calculate differences
     viral_diff = abs(v1_result.viral_potential - v2_result.viral_potential)
-    percentage_diff = Float.round((viral_diff / max(v1_result.viral_potential, 0.001)) * 100, 1)
+    percentage_diff = Float.round(viral_diff / max(v1_result.viral_potential, 0.001) * 100, 1)
 
     # Log comparison
     log_shadow_comparison(v1_result, v2_result, viral_diff, percentage_diff)
@@ -125,11 +128,12 @@ defmodule Sparkline.Analysis.ViralityScorerVersioned do
     end
 
     # Return the primary version's result with shadow metadata
-    primary_result = case primary_version do
-      :v1 -> v1_result
-      :v2 -> v2_result
-      _ -> v1_result
-    end
+    primary_result =
+      case primary_version do
+        :v1 -> v1_result
+        :v2 -> v2_result
+        _ -> v1_result
+      end
 
     Map.put(primary_result, :_shadow_mode, %{
       primary_version: primary_version,
@@ -147,17 +151,18 @@ defmodule Sparkline.Analysis.ViralityScorerVersioned do
 
     # Calculate differences
     viral_diff = abs(v1_result.viral_potential - v2_result.viral_potential)
-    percentage_diff = Float.round((viral_diff / max(v1_result.viral_potential, 0.001)) * 100, 1)
+    percentage_diff = Float.round(viral_diff / max(v1_result.viral_potential, 0.001) * 100, 1)
 
     # Log comparison
     log_shadow_comparison(v1_result, v2_result, viral_diff, percentage_diff)
 
     # Return the primary version's result with shadow metadata
-    primary_result = case primary_version do
-      :v1 -> v1_result
-      :v2 -> v2_result
-      _ -> v1_result
-    end
+    primary_result =
+      case primary_version do
+        :v1 -> v1_result
+        :v2 -> v2_result
+        _ -> v1_result
+      end
 
     Map.put(primary_result, :_shadow_mode, %{
       primary_version: primary_version,

@@ -39,7 +39,8 @@ defmodule SparklineWeb.Api.V1.AuthControllerHTMLTest do
       assert html_response =~ "Email Confirmed!"
       assert html_response =~ "Your email address has been successfully confirmed"
       assert html_response =~ "viral.expert"
-      assert html_response =~ "bg-green-100"  # Success icon background
+      # Success icon background
+      assert html_response =~ "bg-green-100"
     end
 
     test "renders HTML error page for invalid token with browser Accept header", %{conn: conn} do
@@ -54,7 +55,8 @@ defmodule SparklineWeb.Api.V1.AuthControllerHTMLTest do
       assert html_response =~ "Confirmation Failed"
       assert html_response =~ "This confirmation link is invalid or has expired"
       assert html_response =~ "viral.expert"
-      assert html_response =~ "bg-red-100"  # Error icon background
+      # Error icon background
+      assert html_response =~ "bg-red-100"
     end
 
     test "renders JSON for valid token with JSON Accept header", %{conn: conn, token: token} do

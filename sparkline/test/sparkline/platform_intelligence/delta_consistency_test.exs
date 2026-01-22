@@ -25,8 +25,16 @@ defmodule Sparkline.PlatformIntelligence.DeltaConsistencyTest do
         },
         platform_decision_gates: %{
           platforms: %{
-            linkedin: %{gate_type: :engagement_ratio, passes_gate: false, gate_pass_probability: 0.45},
-            facebook: %{gate_type: :meaningful_interaction, passes_gate: true, gate_pass_probability: 0.78},
+            linkedin: %{
+              gate_type: :engagement_ratio,
+              passes_gate: false,
+              gate_pass_probability: 0.45
+            },
+            facebook: %{
+              gate_type: :meaningful_interaction,
+              passes_gate: true,
+              gate_pass_probability: 0.78
+            },
             x: %{gate_type: :retweet_velocity, passes_gate: false, gate_pass_probability: 0.32}
           },
           summary: %{
@@ -53,10 +61,14 @@ defmodule Sparkline.PlatformIntelligence.DeltaConsistencyTest do
       analysis_result = %{
         platform_gates: %{
           platform_scores: %{
-            linkedin: 0.45,  # Below 0.7 threshold
-            facebook: 0.68,  # Below 0.7 threshold
-            instagram: 0.73, # Above 0.7 threshold
-            x: 0.81          # Above 0.7 threshold
+            # Below 0.7 threshold
+            linkedin: 0.45,
+            # Below 0.7 threshold
+            facebook: 0.68,
+            # Above 0.7 threshold
+            instagram: 0.73,
+            # Above 0.7 threshold
+            x: 0.81
           }
         },
         platform_decision_gates: %{
@@ -92,10 +104,14 @@ defmodule Sparkline.PlatformIntelligence.DeltaConsistencyTest do
         platform_gates: %{
           primary_platform: :x,
           platform_scores: %{
-            linkedin: 0.45,  # Below 0.7
-            facebook: 0.68,  # Below 0.7
-            instagram: 0.73, # Above 0.7
-            x: 0.81          # Above 0.7
+            # Below 0.7
+            linkedin: 0.45,
+            # Below 0.7
+            facebook: 0.68,
+            # Above 0.7
+            instagram: 0.73,
+            # Above 0.7
+            x: 0.81
           }
         }
       }

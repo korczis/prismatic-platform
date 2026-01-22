@@ -55,7 +55,9 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
 
       result = InterpretationLayer.interpret(input)
 
-      assert result.headline == "Content analysis: Content revision available (Moderate confidence)"
+      assert result.headline ==
+               "Content analysis: Content revision available (Moderate confidence)"
+
       # Should use the highest confidence failure reason (weak_opening_hook)
       assert result.what_is_happening == "First lines do not create curiosity or urgency"
       assert result.why_this_limits == "Weak openings reduce read-through rates"
@@ -380,7 +382,9 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
       result = InterpretationLayer.interpret(input)
 
       # Verify the fix: no "enhancement" word
-      assert result.headline == "Content analysis: Content revision available (Moderate confidence)"
+      assert result.headline ==
+               "Content analysis: Content revision available (Moderate confidence)"
+
       refute String.contains?(result.summary, "enhancement")
       # For review with no failure reasons, we get the default summary
       assert result.summary == "Content analysis complete without identified issues"
@@ -415,10 +419,12 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
         result = InterpretationLayer.interpret(input)
 
         # Verify each output field contains no forbidden words
-        Enum.each([result.headline, result.what_is_happening,
-                   result.why_this_limits, result.summary], fn text ->
-          assert {:ok, _} = InterpretationLayer.validate_text(text)
-        end)
+        Enum.each(
+          [result.headline, result.what_is_happening, result.why_this_limits, result.summary],
+          fn text ->
+            assert {:ok, _} = InterpretationLayer.validate_text(text)
+          end
+        )
       end)
     end
   end

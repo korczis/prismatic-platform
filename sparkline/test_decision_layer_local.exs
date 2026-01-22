@@ -62,11 +62,26 @@ IO.puts("- has interpretation: #{Map.has_key?(result, "interpretation")}")
 if Map.has_key?(result, "interpretation") do
   interp = result["interpretation"]
   IO.puts("\nInterpretation fields:")
-  IO.puts("- what_this_score_means: #{String.slice(interp["what_this_score_means"] || "", 0..50)}...")
-  IO.puts("- what_is_limiting_performance: #{inspect(Enum.take(interp["what_is_limiting_performance"] || [], 2))}")
-  IO.puts("- what_you_can_realistically_improve: #{inspect(Enum.take(interp["what_you_can_realistically_improve"] || [], 2))}")
-  IO.puts("- recommended_next_action: #{inspect(Map.keys(interp["recommended_next_action"] || %{}))}")
-  IO.puts("- confidence_and_limits: #{String.slice(interp["confidence_and_limits"] || "", 0..50)}...")
+
+  IO.puts(
+    "- what_this_score_means: #{String.slice(interp["what_this_score_means"] || "", 0..50)}..."
+  )
+
+  IO.puts(
+    "- what_is_limiting_performance: #{inspect(Enum.take(interp["what_is_limiting_performance"] || [], 2))}"
+  )
+
+  IO.puts(
+    "- what_you_can_realistically_improve: #{inspect(Enum.take(interp["what_you_can_realistically_improve"] || [], 2))}"
+  )
+
+  IO.puts(
+    "- recommended_next_action: #{inspect(Map.keys(interp["recommended_next_action"] || %{}))}"
+  )
+
+  IO.puts(
+    "- confidence_and_limits: #{String.slice(interp["confidence_and_limits"] || "", 0..50)}..."
+  )
 end
 
 IO.puts("\n✅ DecisionLayerV2 is working correctly!")

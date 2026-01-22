@@ -46,7 +46,8 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
         viral_potential: 0.5,
         subscores: %{
           emotional_contagion: 0.6,
-          social_amplification: 0.15  # Very weak signal
+          # Very weak signal
+          social_amplification: 0.15
           # Missing other subscores
         },
         confidence: 0.4
@@ -69,7 +70,8 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
           engagement_triggers: 0.5
         },
         platform_intelligence: %{
-          primary_platform: "linkedin"  # Higher baseline (0.55)
+          # Higher baseline (0.55)
+          primary_platform: "linkedin"
         },
         confidence: 0.6
       }
@@ -85,7 +87,8 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
       analysis = %{
         viral_potential: 0.4,
         subscores: %{
-          emotional_contagion: 0.2,  # Weak - controllable
+          # Weak - controllable
+          emotional_contagion: 0.2,
           social_amplification: 0.45,
           content_shareability: 0.35,
           engagement_triggers: 0.6
@@ -137,9 +140,11 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
       # The system correctly identifies social_amplification (0.25) as weakest signal
       # It recommends fixing that first, which is the right prioritization
       assert String.contains?(decision.recommended_action, "question") or
-             String.contains?(decision.recommended_action, "call-to-action") or
-             String.contains?(decision.recommended_action, "sharing")
-      refute String.contains?(decision.recommended_action, " and ")  # Single action
+               String.contains?(decision.recommended_action, "call-to-action") or
+               String.contains?(decision.recommended_action, "sharing")
+
+      # Single action
+      refute String.contains?(decision.recommended_action, " and ")
     end
 
     test "handles counterfactual sensitivity assessment" do
@@ -193,7 +198,8 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
   describe "no modification of engine outputs" do
     test "preserves original viral potential without rescoring" do
       analysis = %{
-        viral_potential: 0.4823,  # Precise value from engine
+        # Precise value from engine
+        viral_potential: 0.4823,
         subscores: %{
           emotional_contagion: 0.512,
           social_amplification: 0.423,
@@ -237,7 +243,9 @@ defmodule Sparkline.Analysis.DecisionLayerTest do
 
       # With 3 strong signals (emotional_contagion: 0.65, social_amplification: 0.7, content_shareability: 0.75)
       # and passes_platform not false, should recommend posting
-      assert decision.recommended_action =~ "peak" or decision.recommended_action =~ "hours" or decision.recommended_action =~ "Post"
+      assert decision.recommended_action =~ "peak" or decision.recommended_action =~ "hours" or
+               decision.recommended_action =~ "Post"
+
       refute decision.limiting_factors =~ "Poor fit"
     end
 

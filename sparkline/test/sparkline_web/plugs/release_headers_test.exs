@@ -7,15 +7,17 @@ defmodule SparklineWeb.Plugs.ReleaseHeadersTest do
 
   describe "ReleaseHeaders plug" do
     test "adds X-Release-SHA header to response" do
-      conn = conn(:get, "/")
-      |> ReleaseHeaders.call([])
+      conn =
+        conn(:get, "/")
+        |> ReleaseHeaders.call([])
 
       assert Enum.any?(conn.resp_headers, fn {name, _value} -> name == "x-release-sha" end)
     end
 
     test "header value is not empty" do
-      conn = conn(:get, "/")
-      |> ReleaseHeaders.call([])
+      conn =
+        conn(:get, "/")
+        |> ReleaseHeaders.call([])
 
       [header_value] = get_resp_header(conn, "x-release-sha")
       assert header_value != nil
@@ -45,5 +47,4 @@ defmodule SparklineWeb.Plugs.ReleaseHeadersTest do
       end
     end
   end
-
 end

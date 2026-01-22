@@ -45,9 +45,16 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractSimpleTest do
       assert map_size(data) == 10
 
       required_keys = [
-        "meta", "analysis", "analysis_traits", "platform_intelligence",
-        "interpretation", "counterfactuals", "counterfactuals_all",
-        "explanations", "debug_available", "extensions"
+        "meta",
+        "analysis",
+        "analysis_traits",
+        "platform_intelligence",
+        "interpretation",
+        "counterfactuals",
+        "counterfactuals_all",
+        "explanations",
+        "debug_available",
+        "extensions"
       ]
 
       assert MapSet.new(Map.keys(data)) == MapSet.new(required_keys)
@@ -68,8 +75,10 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractSimpleTest do
       assert is_number(virality["viral_potential"])
 
       # INVARIANT 5: No duplicate confidence fields
-      refute Map.has_key?(data["analysis"], "decision_confidence")  # Duplicate removed
-      refute Map.has_key?(data["analysis_traits"], "trait_confidence")  # Old field removed
+      # Duplicate removed
+      refute Map.has_key?(data["analysis"], "decision_confidence")
+      # Old field removed
+      refute Map.has_key?(data["analysis_traits"], "trait_confidence")
 
       IO.inspect(data, label: "CANONICAL CONTRACT RESPONSE", limit: :infinity)
     end

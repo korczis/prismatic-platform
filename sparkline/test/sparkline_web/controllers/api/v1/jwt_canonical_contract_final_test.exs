@@ -46,9 +46,16 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       assert map_size(data) == 10
 
       required_keys = [
-        "meta", "analysis", "analysis_traits", "platform_intelligence",
-        "interpretation", "counterfactuals", "counterfactuals_all",
-        "explanations", "debug_available", "extensions"
+        "meta",
+        "analysis",
+        "analysis_traits",
+        "platform_intelligence",
+        "interpretation",
+        "counterfactuals",
+        "counterfactuals_all",
+        "explanations",
+        "debug_available",
+        "extensions"
       ]
 
       assert MapSet.new(Map.keys(data)) == MapSet.new(required_keys)
@@ -60,7 +67,8 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
 
       # INVARIANT 3: Single Source of Truth - decision_confidence
       assert Map.has_key?(data["analysis"], "confidence")
-      refute Map.has_key?(data["analysis"], "decision_confidence")  # Removed duplicate
+      # Removed duplicate
+      refute Map.has_key?(data["analysis"], "decision_confidence")
       refute Map.has_key?(data["meta"], "confidence")
 
       # INVARIANT 4: Single Source of Truth - viral_probability
@@ -75,16 +83,37 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
 
       # INVARIANT 6: Cross-domain contamination prevention
       # meta should only contain request/processing metadata
-      meta_allowed_keys = ["request_id", "processing_time_ms", "input_type", "api_version", "timestamp", "counterfactuals_total"]
+      meta_allowed_keys = [
+        "request_id",
+        "processing_time_ms",
+        "input_type",
+        "api_version",
+        "timestamp",
+        "counterfactuals_total"
+      ]
+
       meta_keys = Map.keys(data["meta"])
       unauthorized_meta = meta_keys -- meta_allowed_keys
-      assert unauthorized_meta == [], "meta contains unauthorized keys: #{inspect(unauthorized_meta)}"
+
+      assert unauthorized_meta == [],
+             "meta contains unauthorized keys: #{inspect(unauthorized_meta)}"
 
       # analysis should only contain core decision + confidence
-      analysis_allowed_keys = ["score", "confidence", "uncertainty", "decision", "decision_label", "epistemic_status", "decision_basis"]
+      analysis_allowed_keys = [
+        "score",
+        "confidence",
+        "uncertainty",
+        "decision",
+        "decision_label",
+        "epistemic_status",
+        "decision_basis"
+      ]
+
       analysis_keys = Map.keys(data["analysis"])
       unauthorized_analysis = analysis_keys -- analysis_allowed_keys
-      assert unauthorized_analysis == [], "analysis contains unauthorized keys: #{inspect(unauthorized_analysis)}"
+
+      assert unauthorized_analysis == [],
+             "analysis contains unauthorized keys: #{inspect(unauthorized_analysis)}"
 
       # INVARIANT 7: extensions must be empty (canonical contract)
       assert data["extensions"] == %{}
@@ -98,7 +127,8 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       response =
         conn
         |> post("/api/v1/analyze_jwt", %{
-          "content" => "bad post",  # Simple content likely to trigger revision
+          # Simple content likely to trigger revision
+          "content" => "bad post",
           "platform" => "linkedin"
         })
 
@@ -111,11 +141,11 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       case decision do
         "revise_content" ->
           assert is_list(failure_reasons) and length(failure_reasons) > 0,
-            "revise_content decision should have non-empty failure_reasons"
+                 "revise_content decision should have non-empty failure_reasons"
 
         "approve_content" ->
           assert is_list(failure_reasons) and length(failure_reasons) == 0,
-            "approve_content decision should have empty failure_reasons"
+                 "approve_content decision should have empty failure_reasons"
 
         _ ->
           # Other decisions acceptable
@@ -136,23 +166,29 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       platform_intel = data["platform_intelligence"]
 
       # INVARIANT: gates_passed consistency
-      if Map.has_key?(platform_intel, "decision_gates") and Map.has_key?(platform_intel, "gates_passed") do
+      if Map.has_key?(platform_intel, "decision_gates") and
+           Map.has_key?(platform_intel, "gates_passed") do
         decision_gates = platform_intel["decision_gates"]
         gates_passed = platform_intel["gates_passed"]
 
         # All platforms in gates_passed must have passes_gate: true
         Enum.each(gates_passed, fn platform ->
           gate_info = Enum.find(decision_gates, fn gate -> gate["platform"] == platform end)
-          assert gate_info != nil, "Platform #{platform} in gates_passed but not in decision_gates"
-          assert gate_info["passes_gate"] == true, "Platform #{platform} in gates_passed but passes_gate != true"
+
+          assert gate_info != nil,
+                 "Platform #{platform} in gates_passed but not in decision_gates"
+
+          assert gate_info["passes_gate"] == true,
+                 "Platform #{platform} in gates_passed but passes_gate != true"
         end)
       end
 
       # INVARIANT: viral threshold transparency
       if Map.has_key?(platform_intel, "decision_gates_summary") do
         summary = platform_intel["decision_gates_summary"]
+
         assert Map.has_key?(summary, "viral_detection_threshold"),
-          "decision_gates_summary must include viral_detection_threshold for transparency"
+               "decision_gates_summary must include viral_detection_threshold for transparency"
       end
     end
 
@@ -177,7 +213,8 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       # CANONICAL: Must have trait_detection_reliability (not trait_confidence)
       assert Map.has_key?(traits, "trait_detection_reliability")
       assert is_number(traits["trait_detection_reliability"])
-      refute Map.has_key?(traits, "trait_confidence")  # Old field removed
+      # Old field removed
+      refute Map.has_key?(traits, "trait_confidence")
 
       # CANONICAL: Must have content_type
       assert Map.has_key?(traits, "content_type")
@@ -239,20 +276,23 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       assert %{"data" => data} = json_response(response, 200)
 
       # Check that we don't have the old problematic fields that caused ambiguity
-      refute Map.has_key?(data["analysis"], "decision_confidence")  # Duplicate of confidence
-      refute Map.has_key?(data["analysis_traits"], "trait_confidence")  # Renamed to trait_detection_reliability
-      refute Map.has_key?(data["analysis_traits"], "virality_score")  # Should be in virality_scores.viral_potential
+      # Duplicate of confidence
+      refute Map.has_key?(data["analysis"], "decision_confidence")
+      # Renamed to trait_detection_reliability
+      refute Map.has_key?(data["analysis_traits"], "trait_confidence")
+      # Should be in virality_scores.viral_potential
+      refute Map.has_key?(data["analysis_traits"], "virality_score")
 
       # Check that platform recommendations are unified
       if Map.has_key?(data["platform_intelligence"], "optimal_platform") and
-         Map.has_key?(data["platform_intelligence"], "decision_gates_summary") do
+           Map.has_key?(data["platform_intelligence"], "decision_gates_summary") do
         optimal = data["platform_intelligence"]["optimal_platform"]
         summary = data["platform_intelligence"]["decision_gates_summary"]
 
         # If both exist, they should be consistent
         if Map.has_key?(summary, "best_platform") do
           assert optimal == summary["best_platform"],
-            "optimal_platform and best_platform must be consistent: #{optimal} != #{summary["best_platform"]}"
+                 "optimal_platform and best_platform must be consistent: #{optimal} != #{summary["best_platform"]}"
         end
       end
     end
@@ -261,7 +301,8 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       response =
         conn
         |> post("/api/v1/analyze_jwt", %{
-          "content" => "Major product update with enhanced security features and improved user experience.",
+          "content" =>
+            "Major product update with enhanced security features and improved user experience.",
           "platform" => "linkedin"
         })
 
@@ -270,40 +311,52 @@ defmodule SparklineWeb.Controllers.API.V1.JWTCanonicalContractFinalTest do
       # Frontend engineers should never ask "which one should I trust?"
 
       # DECISION: Only one place to find posting decision
-      decision_locations = [
-        get_in(data, ["analysis", "decision"]),
-        get_in(data, ["meta", "decision"]),
-        get_in(data, ["platform_intelligence", "decision"])
-      ] |> Enum.filter(& &1 != nil)
+      decision_locations =
+        [
+          get_in(data, ["analysis", "decision"]),
+          get_in(data, ["meta", "decision"]),
+          get_in(data, ["platform_intelligence", "decision"])
+        ]
+        |> Enum.filter(&(&1 != nil))
 
-      assert length(decision_locations) == 1, "Decision found in multiple locations: #{inspect(decision_locations)}"
+      assert length(decision_locations) == 1,
+             "Decision found in multiple locations: #{inspect(decision_locations)}"
 
       # CONFIDENCE: Only one place to find decision confidence
-      confidence_locations = [
-        get_in(data, ["analysis", "confidence"]),
-        get_in(data, ["analysis", "decision_confidence"]),
-        get_in(data, ["meta", "confidence"])
-      ] |> Enum.filter(& &1 != nil)
+      confidence_locations =
+        [
+          get_in(data, ["analysis", "confidence"]),
+          get_in(data, ["analysis", "decision_confidence"]),
+          get_in(data, ["meta", "confidence"])
+        ]
+        |> Enum.filter(&(&1 != nil))
 
-      assert length(confidence_locations) == 1, "Confidence found in multiple locations: #{inspect(confidence_locations)}"
+      assert length(confidence_locations) == 1,
+             "Confidence found in multiple locations: #{inspect(confidence_locations)}"
 
       # VIRAL PROBABILITY: Only one place to find viral potential
-      viral_locations = [
-        get_in(data, ["analysis_traits", "virality_scores", "viral_potential"]),
-        get_in(data, ["analysis_traits", "virality_score"]),
-        get_in(data, ["analysis", "viral_potential"])
-      ] |> Enum.filter(& &1 != nil)
+      viral_locations =
+        [
+          get_in(data, ["analysis_traits", "virality_scores", "viral_potential"]),
+          get_in(data, ["analysis_traits", "virality_score"]),
+          get_in(data, ["analysis", "viral_potential"])
+        ]
+        |> Enum.filter(&(&1 != nil))
 
-      assert length(viral_locations) == 1, "Viral potential found in multiple locations: #{inspect(viral_locations)}"
+      assert length(viral_locations) == 1,
+             "Viral potential found in multiple locations: #{inspect(viral_locations)}"
 
       # PLATFORM RECOMMENDATION: Only one place to find optimal platform
-      platform_locations = [
-        get_in(data, ["platform_intelligence", "optimal_platform"]),
-        get_in(data, ["analysis", "optimal_platform"]),
-        get_in(data, ["meta", "optimal_platform"])
-      ] |> Enum.filter(& &1 != nil)
+      platform_locations =
+        [
+          get_in(data, ["platform_intelligence", "optimal_platform"]),
+          get_in(data, ["analysis", "optimal_platform"]),
+          get_in(data, ["meta", "optimal_platform"])
+        ]
+        |> Enum.filter(&(&1 != nil))
 
-      assert length(platform_locations) == 1, "Platform recommendation found in multiple locations: #{inspect(platform_locations)}"
+      assert length(platform_locations) == 1,
+             "Platform recommendation found in multiple locations: #{inspect(platform_locations)}"
     end
   end
 end

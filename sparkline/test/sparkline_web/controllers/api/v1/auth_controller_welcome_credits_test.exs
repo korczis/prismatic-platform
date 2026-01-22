@@ -53,12 +53,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
 
       try do
         # Register new user
-        conn = post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+        conn =
+          post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
 
         # Registration should succeed
         response = json_response(conn, 201)
-      user = response["data"]["user"] || response["user"]
-      assert user
+        user = response["data"]["user"] || response["user"]
+        assert user
         assert user["email"] == valid_registration_attrs()["email"]
 
         # Verify no welcome credits transaction was created
@@ -79,8 +80,8 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
         conn = post(build_conn(), ~p"/api/v1/auth/register", %{"user" => attrs})
 
         response = json_response(conn, 201)
-      user = response["data"]["user"] || response["user"]
-      assert user
+        user = response["data"]["user"] || response["user"]
+        assert user
 
         # Verify custom amount was allocated
         transaction = Repo.get_by(CreditTransaction, reference_id: "welcome_bonus_#{user["id"]}")
@@ -97,13 +98,17 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
       # (Though in practice, user_id is UUID so this is extremely unlikely)
 
       # Register first user
-      conn1 = post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+      conn1 =
+        post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+
       response1 = json_response(conn1, 201)
       user1 = response1["data"]["user"] || response1["user"]
       assert user1
 
       # Register second user (different email)
-      conn2 = post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+      conn2 =
+        post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+
       response2 = json_response(conn2, 201)
       user2 = response2["data"]["user"] || response2["user"]
       assert user2
@@ -137,8 +142,8 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
             |> post(~p"/api/v1/auth/register", %{"user" => attrs})
 
           response = json_response(conn, 201)
-        user = response["data"]["user"] || response["user"]
-        assert user
+          user = response["data"]["user"] || response["user"]
+          assert user
         end)
 
       # Verify logging contains expected information
@@ -177,10 +182,14 @@ defmodule SparklineWeb.Api.V1.AuthControllerWelcomeCreditsTest do
       try do
         log_output =
           capture_log(fn ->
-            conn = post(build_conn(), ~p"/api/v1/auth/register", %{"user" => valid_registration_attrs()})
+            conn =
+              post(build_conn(), ~p"/api/v1/auth/register", %{
+                "user" => valid_registration_attrs()
+              })
+
             response = json_response(conn, 201)
-        user = response["data"]["user"] || response["user"]
-        assert user
+            user = response["data"]["user"] || response["user"]
+            assert user
           end)
 
         # Should log that allocation was skipped

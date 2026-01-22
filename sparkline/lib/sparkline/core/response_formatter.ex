@@ -95,7 +95,8 @@ defmodule Sparkline.Core.ResponseFormatter do
       %{
         content: cleaned_explanation,
         category: categorize_counterfactual(item.change),
-        tier: nil, # Will be set by determine_tier
+        # Will be set by determine_tier
+        tier: nil,
         type: normalize_type(item.change),
         ui_priority: calculate_ui_priority(item),
 
@@ -139,11 +140,12 @@ defmodule Sparkline.Core.ResponseFormatter do
       |> Enum.with_index()
       |> Enum.map(fn {item, idx} ->
         # Add tier info to each item
-        tier = cond do
-          idx < length(stratified.tier_1) -> 1
-          idx < length(stratified.tier_1) + length(stratified.tier_2) -> 2
-          true -> 3
-        end
+        tier =
+          cond do
+            idx < length(stratified.tier_1) -> 1
+            idx < length(stratified.tier_1) + length(stratified.tier_2) -> 2
+            true -> 3
+          end
 
         Map.put(item, :tier, tier)
       end)
@@ -164,12 +166,13 @@ defmodule Sparkline.Core.ResponseFormatter do
   defp calculate_ui_priority(item) do
     # Lower number = higher priority in UI
     # Based on effort level and impact
-    base_priority = case Map.get(item.implementation || %{}, :effort, "medium") do
-      "low" -> 10
-      "medium" -> 20
-      "high" -> 30
-      _ -> 25
-    end
+    base_priority =
+      case Map.get(item.implementation || %{}, :effort, "medium") do
+        "low" -> 10
+        "medium" -> 20
+        "high" -> 30
+        _ -> 25
+      end
 
     # Adjust by impact
     impact_adjustment = round((1.0 - Map.get(item, :delta, 0.0)) * 10)
@@ -191,6 +194,7 @@ defmodule Sparkline.Core.ResponseFormatter do
       true -> "optimization"
     end
   end
+
   defp categorize_counterfactual(_), do: "optimization"
 
   defp normalize_type(change_type) when is_binary(change_type) do
@@ -198,9 +202,11 @@ defmodule Sparkline.Core.ResponseFormatter do
     |> String.replace("_", "-")
     |> String.downcase()
   end
+
   defp normalize_type(_), do: "general"
 
   defp format_implementation(nil), do: %{}
+
   defp format_implementation(impl) when is_map(impl) do
     %{
       before: clean_string(Map.get(impl, :before)),
@@ -210,22 +216,28 @@ defmodule Sparkline.Core.ResponseFormatter do
     }
     |> Map.reject(fn {_, v} -> v == nil end)
   end
+
   defp format_implementation(_), do: %{}
 
   defp clean_string(nil), do: nil
-  defp clean_string(""), do: nil  # Never emit empty strings
+  # Never emit empty strings
+  defp clean_string(""), do: nil
+
   defp clean_string(str) when is_binary(str) do
     trimmed = String.trim(str)
     if trimmed == "", do: nil, else: trimmed
   end
+
   defp clean_string(other), do: inspect(other)
 
   defp clean_optional_string(nil), do: nil
   defp clean_optional_string(""), do: nil
+
   defp clean_optional_string(str) when is_binary(str) do
     trimmed = String.trim(str)
     if trimmed == "", do: nil, else: trimmed
   end
+
   defp clean_optional_string(_), do: nil
 
   defp build_meta(orchestrator_result, debug_mode) do
@@ -261,6 +273,7 @@ defmodule Sparkline.Core.ResponseFormatter do
     |> Map.put(:counterfactuals, extract_legacy_counterfactuals(orchestrator_result))
     |> Map.put(:counterfactuals_all, extract_legacy_counterfactuals(orchestrator_result))
   end
+
   defp maybe_add_debug_fields(response, _, false) do
     # Production mode - no legacy fields
     response
@@ -281,28 +294,33 @@ defmodule Sparkline.Core.ResponseFormatter do
     errors = []
 
     # Check required structure
-    errors = if get_in(response, [:extensions, :counterfactuals, :stratified]),
-      do: errors,
-      else: ["Missing extensions.counterfactuals.stratified" | errors]
+    errors =
+      if get_in(response, [:extensions, :counterfactuals, :stratified]),
+        do: errors,
+        else: ["Missing extensions.counterfactuals.stratified" | errors]
 
     # Check stratified lists exist
     stratified = get_in(response, [:extensions, :counterfactuals, :stratified]) || %{}
 
-    errors = if Map.has_key?(stratified, :all),
-      do: errors,
-      else: ["Missing stratified.all" | errors]
+    errors =
+      if Map.has_key?(stratified, :all),
+        do: errors,
+        else: ["Missing stratified.all" | errors]
 
-    errors = if Map.has_key?(stratified, :tier_1),
-      do: errors,
-      else: ["Missing stratified.tier_1" | errors]
+    errors =
+      if Map.has_key?(stratified, :tier_1),
+        do: errors,
+        else: ["Missing stratified.tier_1" | errors]
 
-    errors = if Map.has_key?(stratified, :tier_2),
-      do: errors,
-      else: ["Missing stratified.tier_2" | errors]
+    errors =
+      if Map.has_key?(stratified, :tier_2),
+        do: errors,
+        else: ["Missing stratified.tier_2" | errors]
 
-    errors = if Map.has_key?(stratified, :tier_3),
-      do: errors,
-      else: ["Missing stratified.tier_3" | errors]
+    errors =
+      if Map.has_key?(stratified, :tier_3),
+        do: errors,
+        else: ["Missing stratified.tier_3" | errors]
 
     # Validate no empty strings in canonical fields
     errors = errors ++ check_for_empty_strings(stratified)
@@ -320,9 +338,9 @@ defmodule Sparkline.Core.ResponseFormatter do
   defp check_for_empty_strings(stratified) do
     all_items =
       Map.get(stratified, :all, []) ++
-      Map.get(stratified, :tier_1, []) ++
-      Map.get(stratified, :tier_2, []) ++
-      Map.get(stratified, :tier_3, [])
+        Map.get(stratified, :tier_1, []) ++
+        Map.get(stratified, :tier_2, []) ++
+        Map.get(stratified, :tier_3, [])
 
     Enum.flat_map(all_items, fn item ->
       check_item_for_empty_strings(item)
@@ -333,29 +351,35 @@ defmodule Sparkline.Core.ResponseFormatter do
     errors = []
 
     # Check required string fields
-    errors = if item[:content] == "",
-      do: ["Empty string in content field" | errors],
-      else: errors
+    errors =
+      if item[:content] == "",
+        do: ["Empty string in content field" | errors],
+        else: errors
 
-    errors = if item[:category] == "",
-      do: ["Empty string in category field" | errors],
-      else: errors
+    errors =
+      if item[:category] == "",
+        do: ["Empty string in category field" | errors],
+        else: errors
 
-    errors = if item[:type] == "",
-      do: ["Empty string in type field" | errors],
-      else: errors
+    errors =
+      if item[:type] == "",
+        do: ["Empty string in type field" | errors],
+        else: errors
 
     # Check optional string fields (should be nil, not empty)
-    errors = if Map.get(item, :signal_source) == "",
-      do: ["Empty string in signal_source (should be nil)" | errors],
-      else: errors
+    errors =
+      if Map.get(item, :signal_source) == "",
+        do: ["Empty string in signal_source (should be nil)" | errors],
+        else: errors
 
-    errors = if Map.get(item, :signal_key) == "",
-      do: ["Empty string in signal_key (should be nil)" | errors],
-      else: errors
+    errors =
+      if Map.get(item, :signal_key) == "",
+        do: ["Empty string in signal_key (should be nil)" | errors],
+        else: errors
 
     errors
   end
+
   defp check_item_for_empty_strings(_), do: []
 
   defp validate_invariants(stratified) do
@@ -370,17 +394,21 @@ defmodule Sparkline.Core.ResponseFormatter do
     expected_length = length(tier_1) + length(tier_2) + length(tier_3)
     actual_length = length(all_list)
 
-    errors = if actual_length == expected_length,
-      do: errors,
-      else: ["Length mismatch: all (#{actual_length}) != sum of tiers (#{expected_length})" | errors]
+    errors =
+      if actual_length == expected_length,
+        do: errors,
+        else: [
+          "Length mismatch: all (#{actual_length}) != sum of tiers (#{expected_length})" | errors
+        ]
 
     # Check no duplicates
     all_contents = Enum.map(all_list, & &1[:content])
     unique_count = all_contents |> Enum.uniq() |> length()
 
-    errors = if unique_count == actual_length,
-      do: errors,
-      else: ["Duplicate items found in stratified.all" | errors]
+    errors =
+      if unique_count == actual_length,
+        do: errors,
+        else: ["Duplicate items found in stratified.all" | errors]
 
     # Check required fields present
     errors = errors ++ Enum.flat_map(all_list, &check_required_fields/1)
@@ -399,5 +427,6 @@ defmodule Sparkline.Core.ResponseFormatter do
       end
     end)
   end
+
   defp check_required_fields(_), do: ["Invalid item type (not a map)"]
 end

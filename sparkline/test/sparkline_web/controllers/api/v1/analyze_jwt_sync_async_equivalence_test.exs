@@ -26,9 +26,12 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
 
   # Fields that are expected to differ between sync and async
   @expected_differences [
-    ["meta", "timestamp"],          # Different execution times
-    ["meta", "request_id"],         # Different request IDs
-    ["meta", "processing_time_ms"]  # Different processing times
+    # Different execution times
+    ["meta", "timestamp"],
+    # Different request IDs
+    ["meta", "request_id"],
+    # Different processing times
+    ["meta", "processing_time_ms"]
   ]
 
   setup %{test: test_name} do
@@ -115,39 +118,41 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
       async_keys = Map.keys(async_response)
 
       assert length(sync_keys) == 10,
-        "Sync response must have 10 keys (9 Golden CORE + extensions), got: #{inspect(sync_keys)}"
+             "Sync response must have 10 keys (9 Golden CORE + extensions), got: #{inspect(sync_keys)}"
+
       assert length(async_keys) == 10,
-        "Async response must have 10 keys (9 Golden CORE + extensions), got: #{inspect(async_keys)}"
+             "Async response must have 10 keys (9 Golden CORE + extensions), got: #{inspect(async_keys)}"
 
       assert MapSet.equal?(MapSet.new(sync_keys), MapSet.new(async_keys)),
-        "Sync and async key sets must be identical"
+             "Sync and async key sets must be identical"
 
       # Both must have extensions key as a map
       assert Map.has_key?(sync_response, "extensions") and is_map(sync_response["extensions"]),
-        "Sync response must have extensions as a map"
+             "Sync response must have extensions as a map"
+
       assert Map.has_key?(async_response, "extensions") and is_map(async_response["extensions"]),
-        "Async response must have extensions as a map"
+             "Async response must have extensions as a map"
 
       # EQUIVALENCE RULE 2: Golden CORE structures are equivalent (ignoring expected differences)
       assert_golden_core_equivalence(normalized_sync, normalized_async, [])
 
       # EQUIVALENCE RULE 3: meta.input_type must be identical
       assert sync_response["meta"]["input_type"] == async_response["meta"]["input_type"],
-        "meta.input_type must be identical between sync and async"
+             "meta.input_type must be identical between sync and async"
 
       # EQUIVALENCE RULE 4: meta.engine_version must be identical
       assert sync_response["meta"]["engine_version"] == async_response["meta"]["engine_version"],
-        "meta.engine_version must be identical between sync and async"
+             "meta.engine_version must be identical between sync and async"
 
       # EQUIVALENCE RULE 5: Core analysis fields must be equivalent
       assert normalized_sync["analysis"] == normalized_async["analysis"],
-        "analysis field must be equivalent between sync and async"
+             "analysis field must be equivalent between sync and async"
 
       assert normalized_sync["analysis_traits"] == normalized_async["analysis_traits"],
-        "analysis_traits field must be equivalent between sync and async"
+             "analysis_traits field must be equivalent between sync and async"
 
       assert normalized_sync["platform_intelligence"] == normalized_async["platform_intelligence"],
-        "platform_intelligence field must be equivalent between sync and async"
+             "platform_intelligence field must be equivalent between sync and async"
     end
 
     test "deterministic fields are identical between sync and async", %{
@@ -202,14 +207,14 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
 
       # DETERMINISTIC RULE 2: explanations structure should be identical
       assert sync_response["explanations"] == async_response["explanations"],
-        "explanations must be identical for deterministic content"
+             "explanations must be identical for deterministic content"
 
       # DETERMINISTIC RULE 3: counterfactuals should be identical
       assert sync_response["counterfactuals"] == async_response["counterfactuals"],
-        "counterfactuals must be identical for deterministic content"
+             "counterfactuals must be identical for deterministic content"
 
       assert sync_response["counterfactuals_all"] == async_response["counterfactuals_all"],
-        "counterfactuals_all must be identical for deterministic content"
+             "counterfactuals_all must be identical for deterministic content"
     end
   end
 
@@ -231,12 +236,14 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
 
   # Remove a nested path from a map
   defp remove_path(data, [key]), do: Map.delete(data, key)
+
   defp remove_path(data, [key | rest]) when is_map(data) do
     case Map.get(data, key) do
       nil -> data
       nested -> Map.put(data, key, remove_path(nested, rest))
     end
   end
+
   defp remove_path(data, _path), do: data
 
   # Assert equivalence of Golden CORE structures
@@ -252,7 +259,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
         async_keys = Map.keys(async_map) |> MapSet.new()
 
         assert MapSet.equal?(sync_keys, async_keys),
-          "Key mismatch at path #{inspect(path)}: sync=#{inspect(sync_keys)}, async=#{inspect(async_keys)}"
+               "Key mismatch at path #{inspect(path)}: sync=#{inspect(sync_keys)}, async=#{inspect(async_keys)}"
 
         # Recursively compare values
         for key <- MapSet.to_list(sync_keys) do
@@ -266,7 +273,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
       {sync_list, async_list} when is_list(sync_list) and is_list(async_list) ->
         # Compare list lengths
         assert length(sync_list) == length(async_list),
-          "List length mismatch at path #{inspect(path)}: sync=#{length(sync_list)}, async=#{length(async_list)}"
+               "List length mismatch at path #{inspect(path)}: sync=#{length(sync_list)}, async=#{length(async_list)}"
 
         # Compare list elements
         Enum.zip(sync_list, async_list)
@@ -278,7 +285,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
       {sync_val, async_val} ->
         # Direct value comparison
         assert sync_val == async_val,
-          "Value mismatch at path #{inspect(path)}: sync=#{inspect(sync_val)}, async=#{inspect(async_val)}"
+               "Value mismatch at path #{inspect(path)}: sync=#{inspect(sync_val)}, async=#{inspect(async_val)}"
     end
   end
 
@@ -290,7 +297,9 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
           nil -> response["id"] || get_in(response, ["data", "id"])
           id -> id
         end
-      id -> id
+
+      id ->
+        id
     end
   end
 
@@ -299,12 +308,26 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
     poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, 0)
   end
 
-  defp poll_until_complete_recursive(_conn, _analysis_id, _token, _workspace_id, max_attempts, attempt)
+  defp poll_until_complete_recursive(
+         _conn,
+         _analysis_id,
+         _token,
+         _workspace_id,
+         max_attempts,
+         attempt
+       )
        when attempt >= max_attempts do
     flunk("Analysis did not complete within #{max_attempts} attempts")
   end
 
-  defp poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, attempt) do
+  defp poll_until_complete_recursive(
+         conn,
+         analysis_id,
+         token,
+         workspace_id,
+         max_attempts,
+         attempt
+       ) do
     # Wait a bit before polling
     if attempt > 0, do: Process.sleep(500)
 
@@ -326,7 +349,14 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtSyncAsyncEquivalenceTest do
         flunk("Analysis failed: #{inspect(response)}")
 
       _other_status ->
-        poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, attempt + 1)
+        poll_until_complete_recursive(
+          conn,
+          analysis_id,
+          token,
+          workspace_id,
+          max_attempts,
+          attempt + 1
+        )
     end
   end
 end

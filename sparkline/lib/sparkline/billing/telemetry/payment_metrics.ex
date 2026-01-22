@@ -162,12 +162,13 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
         {:error, "Credit application failures: #{metrics.credits_failed}"}
 
       true ->
-        {:ok, %{
-          status: :healthy,
-          webhooks_processed: metrics.webhook_count,
-          credits_applied: metrics.credits_applied,
-          last_success: metrics.last_success
-        }}
+        {:ok,
+         %{
+           status: :healthy,
+           webhooks_processed: metrics.webhook_count,
+           credits_applied: metrics.credits_applied,
+           last_success: metrics.last_success
+         }}
     end
   end
 

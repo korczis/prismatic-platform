@@ -59,11 +59,13 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
       # Create test API key and workspace
       user = Sparkline.Factory.insert(:user)
       workspace = Sparkline.Factory.insert(:workspace, owner: user)
-      api_key = Sparkline.Factory.insert(:api_key,
-        workspace: workspace,
-        user: user,
-        name: "Test Key"
-      )
+
+      api_key =
+        Sparkline.Factory.insert(:api_key,
+          workspace: workspace,
+          user: user,
+          name: "Test Key"
+        )
 
       conn = put_req_header(conn, "authorization", "Bearer #{api_key.key}")
 
@@ -73,7 +75,8 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
     @tag :db_required
     test "counterfactual explanations have no forbidden words", %{conn: conn} do
       # Make a real API request
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "Testing counterfactual generation without forbidden words",
@@ -100,8 +103,8 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
         # Should use "may change" instead of "could improve"
         if String.contains?(explanation, "%") do
           assert String.contains?(explanation, "may change engagement") ||
-                 String.contains?(explanation, "shows") ||
-                 String.contains?(explanation, "potential change"),
+                   String.contains?(explanation, "shows") ||
+                   String.contains?(explanation, "potential change"),
                  "Unexpected counterfactual text: #{explanation}"
         end
       end
@@ -109,7 +112,8 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
 
     @tag :db_required
     test "interpretation has no forbidden words", %{conn: conn} do
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze?interpret=false", %{
           "content" => "Testing interpretation without forbidden words",
@@ -130,13 +134,15 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
     @tag :db_required
     test "handles validation errors with 422 not 500", %{conn: conn} do
       # Test error response format
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           # Invalid request - missing required fields
           "invalid" => "data"
         })
-        |> json_response(400)  # Should be 400 for bad request
+        # Should be 400 for bad request
+        |> json_response(400)
 
       # Verify error structure
       assert response["error"]
@@ -175,7 +181,8 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
 
       # Without API key, should use fallback
       assert {:ok, result} = OutputRewriteLLM.rewrite(input)
-      assert result == "Analysis complete"  # Safe fallback for headline
+      # Safe fallback for headline
+      assert result == "Analysis complete"
 
       # Verify fallback has no forbidden words
       refute OutputRewriteLLM.contains_forbidden_words?(result)
@@ -209,11 +216,13 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
     setup %{conn: conn} do
       user = Sparkline.Factory.insert(:user)
       workspace = Sparkline.Factory.insert(:workspace, owner: user)
-      api_key = Sparkline.Factory.insert(:api_key,
-        workspace: workspace,
-        user: user,
-        name: "Test Key"
-      )
+
+      api_key =
+        Sparkline.Factory.insert(:api_key,
+          workspace: workspace,
+          user: user,
+          name: "Test Key"
+        )
 
       conn = put_req_header(conn, "authorization", "Bearer #{api_key.key}")
 
@@ -223,10 +232,12 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
     @tag :db_required
     test "validation errors return 422, not 500", %{conn: conn} do
       # Test with content that would trigger validation
-      conn = conn
+      conn =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
-          "content" => "",  # Empty content
+          # Empty content
+          "content" => "",
           "platform" => "linkedin"
         })
 
@@ -247,14 +258,19 @@ defmodule SparklineWeb.ForbiddenWordsEliminationTest do
     test "system never returns raw tuples in JSON", %{conn: conn} do
       # Various error conditions that might leak tuples
       test_cases = [
-        %{},  # Empty body
-        %{"content" => nil},  # Nil content
-        %{"content" => "test", "platform" => "invalid_platform"},  # Invalid platform
-        %{"content" => String.duplicate("a", 11000)}  # Too long content
+        # Empty body
+        %{},
+        # Nil content
+        %{"content" => nil},
+        # Invalid platform
+        %{"content" => "test", "platform" => "invalid_platform"},
+        # Too long content
+        %{"content" => String.duplicate("a", 11000)}
       ]
 
       for test_data <- test_cases do
-        conn = build_conn()
+        conn =
+          build_conn()
           |> put_req_header("authorization", "Bearer #{conn.assigns[:api_key]}")
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", test_data)

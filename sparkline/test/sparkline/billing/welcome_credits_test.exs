@@ -154,7 +154,8 @@ defmodule Sparkline.Billing.WelcomeCreditsTest do
       # Create an invalid workspace_id to trigger foreign key constraint
       invalid_workspace_id = Ecto.UUID.generate()
 
-      assert {:error, %Ecto.Changeset{}} = WelcomeCredits.allocate_welcome_credits(invalid_workspace_id, user.id)
+      assert {:error, %Ecto.Changeset{}} =
+               WelcomeCredits.allocate_welcome_credits(invalid_workspace_id, user.id)
     end
   end
 

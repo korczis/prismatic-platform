@@ -21,7 +21,9 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
   describe "JWT Contract Consistency - Complete Suite" do
     setup do
       # Create test user and workspace using factories
-      user = insert(:user, confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second))
+      user =
+        insert(:user, confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second))
+
       workspace = insert(:workspace, name: "Test Workspace", owner_id: user.id)
 
       # Add user as member of workspace directly
@@ -44,14 +46,18 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
     end
 
     @tag :jwt_contract_golden
-    test "Golden Response - Complete JSON snapshot with all fixes", %{token: token, workspace: workspace} do
+    test "Golden Response - Complete JSON snapshot with all fixes", %{
+      token: token,
+      workspace: workspace
+    } do
       # GOLDEN RESPONSE TEST
       # Captures complete JSON response with all 5 consistency fixes applied.
       # This serves as the canonical reference for JWT contract compliance.
 
       # Test content that triggers all relevant analysis paths
       request_payload = %{
-        "content" => "Breaking: Revolutionary AI breakthrough announced! This changes everything we know about technology. 🚀 #AI #Innovation",
+        "content" =>
+          "Breaking: Revolutionary AI breakthrough announced! This changes everything we know about technology. 🚀 #AI #Innovation",
         "platform" => "twitter",
         "timing" => "peak"
       }
@@ -67,28 +73,31 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
       # Validate complete response structure
       assert %{
-        "meta" => meta,
-        "analysis" => analysis,
-        "interpretation" => interpretation,
-        "platform_intelligence" => platform_intel,
-        "counterfactuals" => counterfactuals
-      } = response
+               "meta" => meta,
+               "analysis" => analysis,
+               "interpretation" => interpretation,
+               "platform_intelligence" => platform_intel,
+               "counterfactuals" => counterfactuals
+             } = response
 
       # Validate meta structure
       assert %{
-        "engine_version" => "1.3.0",
-        "deterministic" => true,
-        "input_type" => "text",  # GOLDEN ENUM: only "text" allowed
-        "vision_analyzed" => false
-      } = meta
+               "engine_version" => "1.3.0",
+               "deterministic" => true,
+               # GOLDEN ENUM: only "text" allowed
+               "input_type" => "text",
+               "vision_analyzed" => false
+             } = meta
 
       # Validate analysis structure with BOTH confidence fields
       assert %{
-        "confidence" => confidence_value,           # Legacy field maintained
-        "decision_confidence" => decision_conf,     # New semantic clarity field
-        "decision" => decision,
-        "decision_label" => _decision_label
-      } = analysis
+               # Legacy field maintained
+               "confidence" => confidence_value,
+               # New semantic clarity field
+               "decision_confidence" => decision_conf,
+               "decision" => decision,
+               "decision_label" => _decision_label
+             } = analysis
 
       # FIX #2: Both confidence fields must be present and equal
       assert confidence_value == decision_conf
@@ -148,31 +157,37 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
         # Validate decision is one of expected values
         assert decision in test_case["expected_decision_options"],
-          "Decision '#{decision}' not in expected options: #{inspect(test_case["expected_decision_options"])}"
+               "Decision '#{decision}' not in expected options: #{inspect(test_case["expected_decision_options"])}"
 
         # Validate interpretation aligns with decision
         # Handle both string and map interpretations
-        interpretation_text = case interpretation do
-          text when is_binary(text) -> text
-          %{"headline" => headline, "summary" => summary} -> "#{headline} #{summary}"
-          %{"headline" => headline} -> headline
-          _ -> ""
-        end
+        interpretation_text =
+          case interpretation do
+            text when is_binary(text) -> text
+            %{"headline" => headline, "summary" => summary} -> "#{headline} #{summary}"
+            %{"headline" => headline} -> headline
+            _ -> ""
+          end
 
         case decision do
           "post" ->
             # Interpretation should be positive/encouraging
             refute interpretation_text =~ ~r/should not|don't post|avoid posting/i
-            assert interpretation_text =~ ~r/should post|good to post|recommend posting|ready to share|post now/i
+
+            assert interpretation_text =~
+                     ~r/should post|good to post|recommend posting|ready to share|post now/i
 
           "do_not_post" ->
             # Interpretation should discourage posting
-            assert interpretation_text =~ ~r/should not|don't post|avoid posting|not recommended|below threshold/i
+            assert interpretation_text =~
+                     ~r/should not|don't post|avoid posting|not recommended|below threshold/i
+
             refute interpretation_text =~ ~r/ready to share|good to post|should post now/i
 
           "revise_content" ->
             # Interpretation should suggest improvements
-            assert interpretation_text =~ ~r/revise|improve|enhance|consider|adjust|review required/i
+            assert interpretation_text =~
+                     ~r/revise|improve|enhance|consider|adjust|review required/i
         end
       end
     end
@@ -198,7 +213,9 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
       # Both fields must be present
       assert Map.has_key?(analysis, "confidence"), "Legacy 'confidence' field missing"
-      assert Map.has_key?(analysis, "decision_confidence"), "New 'decision_confidence' field missing"
+
+      assert Map.has_key?(analysis, "decision_confidence"),
+             "New 'decision_confidence' field missing"
 
       # Both fields must have same value
       assert analysis["confidence"] == analysis["decision_confidence"]
@@ -304,13 +321,14 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
         # Platform recommendations can be in different formats
         if map_size(platform_intel) > 0 do
           # Check for either old format or new cross_posting_strategy format
-          has_old_format = Map.has_key?(platform_intel, "primary_platform") or
-                          Map.has_key?(platform_intel, "recommended_platforms")
+          has_old_format =
+            Map.has_key?(platform_intel, "primary_platform") or
+              Map.has_key?(platform_intel, "recommended_platforms")
 
           has_new_format = Map.has_key?(platform_intel, "cross_posting_strategy")
 
           assert has_old_format or has_new_format,
-            "Platform intelligence should have either legacy format or cross_posting_strategy"
+                 "Platform intelligence should have either legacy format or cross_posting_strategy"
 
           # Validate consistency in old format
           if has_old_format do
@@ -354,7 +372,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
             # Should have primary, secondary platforms
             assert Map.has_key?(cross_posting, "primary"),
-              "cross_posting_strategy should have primary platform"
+                   "cross_posting_strategy should have primary platform"
 
             # Platform recommendations should be consistent
             _primary = cross_posting["primary"]
@@ -410,6 +428,7 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
         if Map.has_key?(traits, "virality_score") do
           score = traits["virality_score"]
           assert is_float(score) or is_integer(score) or is_nil(score)
+
           if not is_nil(score) do
             assert score >= 0.0 and score <= 1.0
           end
@@ -436,10 +455,13 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
       if explanations = response["explanations"] do
         if why = explanations["why"] do
           # Should mention viral probability with specific number
-          viral_mentioned = Enum.any?(why, fn explanation ->
-            explanation =~ ~r/viral|engagement/ and explanation =~ ~r/\d+%/
-          end)
-          assert viral_mentioned, "Viral probability not transparently communicated in explanations"
+          viral_mentioned =
+            Enum.any?(why, fn explanation ->
+              explanation =~ ~r/viral|engagement/ and explanation =~ ~r/\d+%/
+            end)
+
+          assert viral_mentioned,
+                 "Viral probability not transparently communicated in explanations"
         end
       end
     end
@@ -449,25 +471,26 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
   defp assert_decision_interpretation_alignment(decision, interpretation) do
     # Handle both string and map interpretations
-    interpretation_text = case interpretation do
-      text when is_binary(text) -> text
-      %{"headline" => headline, "summary" => summary} -> "#{headline} #{summary}"
-      %{"headline" => headline} -> headline
-      _ -> ""
-    end
+    interpretation_text =
+      case interpretation do
+        text when is_binary(text) -> text
+        %{"headline" => headline, "summary" => summary} -> "#{headline} #{summary}"
+        %{"headline" => headline} -> headline
+        _ -> ""
+      end
 
     case decision do
       "post" ->
         refute interpretation_text =~ ~r/should not|don't post|avoid/i,
-          "Interpretation conflicts with 'post' decision"
+               "Interpretation conflicts with 'post' decision"
 
       "do_not_post" ->
         refute interpretation_text =~ ~r/ready to share|should post|good to go/i,
-          "Interpretation conflicts with 'do_not_post' decision"
+               "Interpretation conflicts with 'do_not_post' decision"
 
       "revise_content" ->
         assert interpretation_text =~ ~r/revise|improve|consider|enhance|review required/i,
-          "Interpretation doesn't suggest revision for 'revise_content' decision"
+               "Interpretation doesn't suggest revision for 'revise_content' decision"
     end
   end
 
@@ -487,16 +510,17 @@ defmodule SparklineWeb.Api.V1.JWTContractConsistencyTest do
 
     if primary != input_platform and length(recommended) > 0 do
       platform_names = Enum.map(recommended, & &1["platform"])
+
       assert input_platform in [primary | platform_names],
-        "Platform inconsistency: #{input_platform} not in recommendations"
+             "Platform inconsistency: #{input_platform} not in recommendations"
     end
   end
 
   defp assert_viral_threshold_transparency(analysis, platform_intel) do
     # At least one place should clearly communicate viral potential
     has_viral_info =
-      (get_in(analysis, ["score"]) != nil) or
-      (get_in(platform_intel, ["engagement_prediction", "viral_probability"]) != nil)
+      get_in(analysis, ["score"]) != nil or
+        get_in(platform_intel, ["engagement_prediction", "viral_probability"]) != nil
 
     assert has_viral_info, "No transparent viral threshold information found"
   end

@@ -69,7 +69,9 @@ defmodule SparklineWeb.Api.V1.StagingRegistrationGateTest do
 
         assert json_response(conn, 201)
         response = json_response(conn, 201)
-        assert String.downcase(response["data"]["user"]["email"]) == String.downcase(@valid_futuretics_email_caps)
+
+        assert String.downcase(response["data"]["user"]["email"]) ==
+                 String.downcase(@valid_futuretics_email_caps)
       after
         System.delete_env("ENVIRONMENT")
       end
@@ -94,7 +96,9 @@ defmodule SparklineWeb.Api.V1.StagingRegistrationGateTest do
 
         # Verify exact error format
         assert response["error"]["code"] == "registration_not_allowed"
-        assert response["error"]["message"] == "Registration is restricted on this environment. Only @futuretics.com email addresses are allowed."
+
+        assert response["error"]["message"] ==
+                 "Registration is restricted on this environment. Only @futuretics.com email addresses are allowed."
       after
         System.delete_env("ENVIRONMENT")
       end

@@ -696,7 +696,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
       %{
         change: scenario.change,
         delta: scenario.delta,
-        explanation: scenario.explanation,  # Remove percentage claim
+        # Remove percentage claim
+        explanation: scenario.explanation,
         confidence: scenario.confidence,
         implementation: scenario.implementation
       }
@@ -1211,10 +1212,13 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       String.contains?(String.downcase(topic), ["launch", "release", "new"]) ->
         "Ready for the Next Big Thing in #{String.capitalize(topic)}?"
+
       String.contains?(String.downcase(topic), ["guide", "how", "tips"]) ->
         "Want to Master #{String.capitalize(topic)}?"
+
       String.contains?(String.downcase(topic), ["product", "service", "solution"]) ->
         "Looking for Better #{String.capitalize(topic)}?"
+
       true ->
         "Curious About #{String.capitalize(topic)}?"
     end
@@ -1228,12 +1232,16 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       String.contains?(String.downcase(clean_topic), ["guide", "tips", "strategy"]) ->
         "7 Essential #{String.capitalize(clean_topic)}"
+
       String.contains?(String.downcase(clean_topic), ["product", "feature", "solution"]) ->
         "5 Reasons to Choose #{String.capitalize(clean_topic)}"
+
       String.contains?(String.downcase(clean_topic), ["announcement", "news", "update"]) ->
         "3 Things to Know About #{String.capitalize(clean_topic)}"
+
       String.length(clean_topic) == 0 ->
         "5 Key Points to Consider"
+
       true ->
         "5 Ways to Improve Your #{String.capitalize(clean_topic)}"
     end
@@ -1257,8 +1265,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       String.contains?(String.downcase(topic), ["guide", "tips", "how"]) ->
         "Your Complete Guide to #{String.capitalize(topic)}"
+
       String.contains?(String.downcase(topic), ["product", "service"]) ->
         "Your New Favorite #{String.capitalize(topic)}"
+
       true ->
         "Your Path to Better #{String.capitalize(topic)}"
     end

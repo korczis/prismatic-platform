@@ -19,8 +19,10 @@ defmodule Sparkline.Analysis.DecisionNormalizationTest do
 
     test "handles nil and unknown values" do
       assert Decision.normalize_decision(nil) == nil
-      assert Decision.normalize_decision("") == nil  # Empty string returns nil
-      assert Decision.normalize_decision("unknown_value") == nil  # Unknown returns nil
+      # Empty string returns nil
+      assert Decision.normalize_decision("") == nil
+      # Unknown returns nil
+      assert Decision.normalize_decision("unknown_value") == nil
     end
 
     test "is case-insensitive due to downcase in fallback" do
@@ -66,9 +68,10 @@ defmodule Sparkline.Analysis.DecisionNormalizationTest do
 
       # All canonical values should stay canonical, others should map properly
       canonical_values = ["post", "revise_content", "do_not_post"]
+
       for value <- normalized do
         assert value in canonical_values,
-          "Non-canonical value after normalization: #{value}"
+               "Non-canonical value after normalization: #{value}"
       end
 
       # Check specific mappings
@@ -90,7 +93,8 @@ defmodule Sparkline.Analysis.DecisionNormalizationTest do
       for input <- inputs do
         # Should not crash - returns nil for non-string input
         result = Decision.normalize_decision(input)
-        assert result == nil  # Non-strings return nil
+        # Non-strings return nil
+        assert result == nil
       end
     end
 

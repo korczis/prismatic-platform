@@ -138,6 +138,7 @@ defmodule Sparkline.BusinessMetricsTest do
         status: "credited",
         inserted_at: yesterday
       })
+
       insert_payment_intent(%{
         workspace_id: workspace3.id,
         status: "credited",
@@ -180,6 +181,7 @@ defmodule Sparkline.BusinessMetricsTest do
         workspace_id: workspace1.id,
         inserted_at: DateTime.add(today_start, 2, :hour)
       })
+
       insert_analysis(%{
         workspace_id: workspace1.id,
         inserted_at: DateTime.add(today_start, 3, :hour)
@@ -266,7 +268,8 @@ defmodule Sparkline.BusinessMetricsTest do
 
       count = BusinessMetrics.count_zero_usage_workspaces()
 
-      assert count == 3  # workspace2, workspace3, workspace4
+      # workspace2, workspace3, workspace4
+      assert count == 3
     end
   end
 
@@ -277,18 +280,22 @@ defmodule Sparkline.BusinessMetricsTest do
 
       # Risky workspace 1: balance = 10, no recent usage
       workspace1 = insert_workspace()
+
       insert_payment_intent(%{
         workspace_id: workspace1.id,
         status: "credited",
         credits: 10
       })
+
       insert_analysis(%{
         workspace_id: workspace1.id,
-        inserted_at: eight_days_ago  # Outside 7d window
+        # Outside 7d window
+        inserted_at: eight_days_ago
       })
 
       # Risky workspace 2: balance = 7, no usage at all
       workspace2 = insert_workspace()
+
       insert_payment_intent(%{
         workspace_id: workspace2.id,
         status: "credited",
@@ -297,18 +304,22 @@ defmodule Sparkline.BusinessMetricsTest do
 
       # Safe workspace 3: balance = 10 but has recent usage
       workspace3 = insert_workspace()
+
       insert_payment_intent(%{
         workspace_id: workspace3.id,
         status: "credited",
         credits: 10
       })
+
       insert_analysis(%{
         workspace_id: workspace3.id,
-        inserted_at: six_days_ago  # Within 7d window
+        # Within 7d window
+        inserted_at: six_days_ago
       })
 
       # Safe workspace 4: balance = 3 (< 5), no usage
       workspace4 = insert_workspace()
+
       insert_payment_intent(%{
         workspace_id: workspace4.id,
         status: "credited",
@@ -320,7 +331,8 @@ defmodule Sparkline.BusinessMetricsTest do
 
       count = BusinessMetrics.count_risky_paid_workspaces()
 
-      assert count == 2  # workspace1 and workspace2
+      # workspace1 and workspace2
+      assert count == 2
     end
 
     test "correctly sums credits across multiple payments" do
@@ -334,11 +346,13 @@ defmodule Sparkline.BusinessMetricsTest do
         status: "credited",
         credits: 2
       })
+
       insert_payment_intent(%{
         workspace_id: workspace.id,
         status: "credited",
         credits: 2
       })
+
       insert_payment_intent(%{
         workspace_id: workspace.id,
         status: "credited",
@@ -353,7 +367,8 @@ defmodule Sparkline.BusinessMetricsTest do
 
       count = BusinessMetrics.count_risky_paid_workspaces()
 
-      assert count == 1  # Total credits = 6
+      # Total credits = 6
+      assert count == 1
     end
 
     test "excludes pending payments from balance calculation" do
@@ -364,6 +379,7 @@ defmodule Sparkline.BusinessMetricsTest do
         status: "credited",
         credits: 3
       })
+
       insert_payment_intent(%{
         workspace_id: workspace.id,
         status: "pending",
@@ -372,7 +388,8 @@ defmodule Sparkline.BusinessMetricsTest do
 
       count = BusinessMetrics.count_risky_paid_workspaces()
 
-      assert count == 0  # Only credited amount is 3 (< 5)
+      # Only credited amount is 3 (< 5)
+      assert count == 0
     end
   end
 
@@ -449,13 +466,14 @@ defmodule Sparkline.BusinessMetricsTest do
 
     # Convert DateTime to NaiveDateTime and truncate to seconds if needed for inserted_at
     # PaymentIntent uses regular timestamps() which expects :second precision
-    final_attrs = if Map.has_key?(final_attrs, :inserted_at) && match?(%DateTime{}, final_attrs[:inserted_at]) do
-      naive = DateTime.to_naive(final_attrs[:inserted_at])
-      truncated = NaiveDateTime.truncate(naive, :second)
-      Map.put(final_attrs, :inserted_at, truncated)
-    else
-      final_attrs
-    end
+    final_attrs =
+      if Map.has_key?(final_attrs, :inserted_at) && match?(%DateTime{}, final_attrs[:inserted_at]) do
+        naive = DateTime.to_naive(final_attrs[:inserted_at])
+        truncated = NaiveDateTime.truncate(naive, :second)
+        Map.put(final_attrs, :inserted_at, truncated)
+      else
+        final_attrs
+      end
 
     intent = struct(PaymentIntent, final_attrs)
     Repo.insert!(intent)

@@ -50,61 +50,72 @@ defmodule JWTStagingE2ETest do
     IO.puts("Testing JWT endpoint response times and normalization overhead...\n")
 
     # Test various payload sizes
-    results = Benchee.run(
-      %{
-        "standard_jwt" => fn ->
-          Req.post!(@auth_endpoint,
-            json: %{jwt: @valid_jwt},
-            headers: [{"content-type", "application/json"}]
-          )
-        end,
-        "minimal_jwt" => fn ->
-          minimal_jwt = create_minimal_jwt()
-          Req.post!(@auth_endpoint,
-            json: %{jwt: minimal_jwt},
-            headers: [{"content-type", "application/json"}]
-          )
-        end,
-        "large_payload_jwt" => fn ->
-          large_jwt = create_large_jwt()
-          Req.post!(@auth_endpoint,
-            json: %{jwt: large_jwt},
-            headers: [{"content-type", "application/json"}]
-          )
-        end
-      },
-      warmup: 2,
-      time: 10,
-      memory_time: 2,
-      print: [fast_warning: false]
-    )
+    results =
+      Benchee.run(
+        %{
+          "standard_jwt" => fn ->
+            Req.post!(@auth_endpoint,
+              json: %{jwt: @valid_jwt},
+              headers: [{"content-type", "application/json"}]
+            )
+          end,
+          "minimal_jwt" => fn ->
+            minimal_jwt = create_minimal_jwt()
+
+            Req.post!(@auth_endpoint,
+              json: %{jwt: minimal_jwt},
+              headers: [{"content-type", "application/json"}]
+            )
+          end,
+          "large_payload_jwt" => fn ->
+            large_jwt = create_large_jwt()
+
+            Req.post!(@auth_endpoint,
+              json: %{jwt: large_jwt},
+              headers: [{"content-type", "application/json"}]
+            )
+          end
+        },
+        warmup: 2,
+        time: 10,
+        memory_time: 2,
+        print: [fast_warning: false]
+      )
 
     # Extract statistics
-    avg_time = results.scenarios
+    avg_time =
+      results.scenarios
       |> Enum.map(fn s -> s.run_time_data.statistics.average end)
       |> Enum.sum()
       |> Kernel./(length(results.scenarios))
-      |> Kernel./(1_000_000) # Convert to milliseconds
+      # Convert to milliseconds
+      |> Kernel./(1_000_000)
 
     pass = avg_time < 500
 
     if pass do
-      IO.puts("#{@green}✓ Average response time: #{Float.round(avg_time, 2)}ms (< 500ms threshold)#{@reset}")
+      IO.puts(
+        "#{@green}✓ Average response time: #{Float.round(avg_time, 2)}ms (< 500ms threshold)#{@reset}"
+      )
     else
-      IO.puts("#{@red}✗ Average response time: #{Float.round(avg_time, 2)}ms (exceeds 500ms threshold)#{@reset}")
+      IO.puts(
+        "#{@red}✗ Average response time: #{Float.round(avg_time, 2)}ms (exceeds 500ms threshold)#{@reset}"
+      )
     end
 
     %{
       test: "performance",
       pass: pass,
       avg_response_time_ms: Float.round(avg_time, 2),
-      details: results.scenarios |> Enum.map(fn s ->
-        %{
-          name: s.name,
-          avg_ms: Float.round(s.run_time_data.statistics.average / 1_000_000, 2),
-          p99_ms: Float.round(s.run_time_data.statistics.percentiles[99] / 1_000_000, 2)
-        }
-      end)
+      details:
+        results.scenarios
+        |> Enum.map(fn s ->
+          %{
+            name: s.name,
+            avg_ms: Float.round(s.run_time_data.statistics.average / 1_000_000, 2),
+            p99_ms: Float.round(s.run_time_data.statistics.percentiles[99] / 1_000_000, 2)
+          }
+        end)
     }
   end
 
@@ -113,19 +124,21 @@ defmodule JWTStagingE2ETest do
     IO.puts("Verifying all responses contain only canonical decisions...\n")
 
     # Test multiple requests
-    results = for i <- 1..20 do
-      resp = Req.post!(@auth_endpoint,
-        json: %{jwt: @valid_jwt},
-        headers: [{"content-type", "application/json"}]
-      )
+    results =
+      for i <- 1..20 do
+        resp =
+          Req.post!(@auth_endpoint,
+            json: %{jwt: @valid_jwt},
+            headers: [{"content-type", "application/json"}]
+          )
 
-      if resp.status == 200 do
-        body = Jason.decode!(resp.body)
-        validate_canonical_response(body, i)
-      else
-        {:error, "Request #{i} failed with status #{resp.status}"}
+        if resp.status == 200 do
+          body = Jason.decode!(resp.body)
+          validate_canonical_response(body, i)
+        else
+          {:error, "Request #{i} failed with status #{resp.status}"}
+        end
       end
-    end
 
     failures = Enum.filter(results, fn r -> match?({:error, _}, r) end)
 
@@ -147,50 +160,57 @@ defmodule JWTStagingE2ETest do
     # Launch concurrent requests
     concurrent_count = 50
 
-    tasks = for i <- 1..concurrent_count do
-      Task.async(fn ->
-        start_time = System.monotonic_time(:millisecond)
+    tasks =
+      for i <- 1..concurrent_count do
+        Task.async(fn ->
+          start_time = System.monotonic_time(:millisecond)
 
-        resp = Req.post(@auth_endpoint,
-          json: %{jwt: @valid_jwt},
-          headers: [{"content-type", "application/json"}],
-          retry: false
-        )
+          resp =
+            Req.post(@auth_endpoint,
+              json: %{jwt: @valid_jwt},
+              headers: [{"content-type", "application/json"}],
+              retry: false
+            )
 
-        elapsed = System.monotonic_time(:millisecond) - start_time
+          elapsed = System.monotonic_time(:millisecond) - start_time
 
-        case resp do
-          {:ok, %{status: 200} = r} ->
-            body = Jason.decode!(r.body)
-            canonical = validate_canonical_response(body, i)
-            {:ok, elapsed, canonical}
-          {:ok, %{status: status}} ->
-            {:error, status, elapsed}
-          {:error, reason} ->
-            {:error, reason, elapsed}
-        end
-      end)
-    end
+          case resp do
+            {:ok, %{status: 200} = r} ->
+              body = Jason.decode!(r.body)
+              canonical = validate_canonical_response(body, i)
+              {:ok, elapsed, canonical}
+
+            {:ok, %{status: status}} ->
+              {:error, status, elapsed}
+
+            {:error, reason} ->
+              {:error, reason, elapsed}
+          end
+        end)
+      end
 
     # Collect results
     results = Task.await_many(tasks, 30_000)
 
     successful = Enum.filter(results, fn r -> match?({:ok, _, _}, r) end)
     failed_500s = Enum.filter(results, fn r -> match?({:error, 500, _}, r) end)
-    contract_violations = Enum.filter(results, fn
-      {:ok, _, {:error, _}} -> true
-      _ -> false
-    end)
 
-    avg_response_time = if length(successful) > 0 do
-      successful
-      |> Enum.map(fn {:ok, time, _} -> time end)
-      |> Enum.sum()
-      |> Kernel./(length(successful))
-      |> Float.round(2)
-    else
-      0.0
-    end
+    contract_violations =
+      Enum.filter(results, fn
+        {:ok, _, {:error, _}} -> true
+        _ -> false
+      end)
+
+    avg_response_time =
+      if length(successful) > 0 do
+        successful
+        |> Enum.map(fn {:ok, time, _} -> time end)
+        |> Enum.sum()
+        |> Kernel./(length(successful))
+        |> Float.round(2)
+      else
+        0.0
+      end
 
     success_rate = (length(successful) / concurrent_count * 100) |> Float.round(2)
 
@@ -233,42 +253,47 @@ defmodule JWTStagingE2ETest do
       {"Invalid signature", %{jwt: create_invalid_signature_jwt()}, 401}
     ]
 
-    results = Enum.map(test_cases, fn {description, payload, expected_status} ->
-      resp = Req.post(@auth_endpoint,
-        json: payload,
-        headers: [{"content-type", "application/json"}],
-        retry: false
-      )
+    results =
+      Enum.map(test_cases, fn {description, payload, expected_status} ->
+        resp =
+          Req.post(@auth_endpoint,
+            json: payload,
+            headers: [{"content-type", "application/json"}],
+            retry: false
+          )
 
-      case resp do
-        {:ok, %{status: status} = r} ->
-          if status == expected_status do
-            # Verify response doesn't violate contract even in error case
-            if status != 500 and r.body do
-              body = Jason.decode!(r.body)
-              if Map.has_key?(body, "decision") do
-                canonical = validate_canonical_response(body, description)
-                {description, :pass, status, canonical}
+        case resp do
+          {:ok, %{status: status} = r} ->
+            if status == expected_status do
+              # Verify response doesn't violate contract even in error case
+              if status != 500 and r.body do
+                body = Jason.decode!(r.body)
+
+                if Map.has_key?(body, "decision") do
+                  canonical = validate_canonical_response(body, description)
+                  {description, :pass, status, canonical}
+                else
+                  {description, :pass, status, :no_decision}
+                end
               else
-                {description, :pass, status, :no_decision}
+                {description, :pass, status, :na}
               end
             else
-              {description, :pass, status, :na}
+              {description, :fail, "Expected #{expected_status}, got #{status}"}
             end
-          else
-            {description, :fail, "Expected #{expected_status}, got #{status}"}
-          end
-        {:error, reason} ->
-          {description, :error, reason}
-      end
-    end)
 
-    failures = Enum.filter(results, fn
-      {_, :fail, _} -> true
-      {_, :error, _} -> true
-      {_, :pass, _, {:error, _}} -> true
-      _ -> false
-    end)
+          {:error, reason} ->
+            {description, :error, reason}
+        end
+      end)
+
+    failures =
+      Enum.filter(results, fn
+        {_, :fail, _} -> true
+        {_, :error, _} -> true
+        {_, :pass, _, {:error, _}} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(failures) do
       IO.puts("#{@green}✓ All error cases handled correctly#{@reset}")
@@ -276,10 +301,17 @@ defmodule JWTStagingE2ETest do
       %{test: "error_handling", pass: true, cases_tested: length(test_cases), failures: 0}
     else
       IO.puts("#{@red}✗ Error handling issues detected:#{@reset}")
+
       Enum.each(failures, fn {desc, _, detail} ->
         IO.puts("  - #{desc}: #{inspect(detail)}")
       end)
-      %{test: "error_handling", pass: false, cases_tested: length(test_cases), failures: length(failures)}
+
+      %{
+        test: "error_handling",
+        pass: false,
+        cases_tested: length(test_cases),
+        failures: length(failures)
+      }
     end
   end
 
@@ -293,7 +325,8 @@ defmodule JWTStagingE2ETest do
 
     IO.puts("Running #{duration_seconds}-second sustained load test...")
 
-    {request_count, response_times, errors} = run_sustained_load(start_time, duration_seconds, 0, [], [])
+    {request_count, response_times, errors} =
+      run_sustained_load(start_time, duration_seconds, 0, [], [])
 
     # Calculate statistics
     avg_response = (Enum.sum(response_times) / length(response_times)) |> Float.round(2)
@@ -336,26 +369,34 @@ defmodule JWTStagingE2ETest do
     else
       start = System.monotonic_time(:millisecond)
 
-      resp = Req.post(@auth_endpoint,
-        json: %{jwt: @valid_jwt},
-        headers: [{"content-type", "application/json"}],
-        retry: false
-      )
+      resp =
+        Req.post(@auth_endpoint,
+          json: %{jwt: @valid_jwt},
+          headers: [{"content-type", "application/json"}],
+          retry: false
+        )
 
       elapsed = System.monotonic_time(:millisecond) - start
       new_response_times = [elapsed | response_times]
       new_request_count = request_count + 1
 
-      new_errors = case resp do
-        {:ok, %{status: 200}} -> errors
-        {:ok, %{status: status}} -> [{:http, status} | errors]
-        {:error, reason} -> [{:network, reason} | errors]
-      end
+      new_errors =
+        case resp do
+          {:ok, %{status: 200}} -> errors
+          {:ok, %{status: status}} -> [{:http, status} | errors]
+          {:error, reason} -> [{:network, reason} | errors]
+        end
 
       # Small delay to avoid overwhelming
       Process.sleep(50)
 
-      run_sustained_load(start_time, duration_seconds, new_request_count, new_response_times, new_errors)
+      run_sustained_load(
+        start_time,
+        duration_seconds,
+        new_request_count,
+        new_response_times,
+        new_errors
+      )
     end
   end
 
@@ -380,10 +421,15 @@ defmodule JWTStagingE2ETest do
   defp create_minimal_jwt do
     # Minimal valid JWT structure
     header = Base.url_encode64(Jason.encode!(%{alg: "RS256", typ: "JWT"}), padding: false)
-    payload = Base.url_encode64(Jason.encode!(%{
-      sub: @test_user_id,
-      exp: System.system_time(:second) + 3600
-    }), padding: false)
+
+    payload =
+      Base.url_encode64(
+        Jason.encode!(%{
+          sub: @test_user_id,
+          exp: System.system_time(:second) + 3600
+        }),
+        padding: false
+      )
 
     "#{header}.#{payload}.fake_signature"
   end
@@ -396,7 +442,8 @@ defmodule JWTStagingE2ETest do
       sub: @test_user_id,
       email: @test_email,
       exp: System.system_time(:second) + 3600,
-      metadata: String.duplicate("x", 5000), # Large metadata field
+      # Large metadata field
+      metadata: String.duplicate("x", 5000),
       attributes: Enum.map(1..100, fn i -> {"attr_#{i}", "value_#{i}"} end) |> Map.new()
     }
 
@@ -407,10 +454,16 @@ defmodule JWTStagingE2ETest do
 
   defp create_expired_jwt do
     header = Base.url_encode64(Jason.encode!(%{alg: "RS256", typ: "JWT"}), padding: false)
-    payload = Base.url_encode64(Jason.encode!(%{
-      sub: @test_user_id,
-      exp: System.system_time(:second) - 3600 # Expired 1 hour ago
-    }), padding: false)
+
+    payload =
+      Base.url_encode64(
+        Jason.encode!(%{
+          sub: @test_user_id,
+          # Expired 1 hour ago
+          exp: System.system_time(:second) - 3600
+        }),
+        padding: false
+      )
 
     "#{header}.#{payload}.fake_signature"
   end

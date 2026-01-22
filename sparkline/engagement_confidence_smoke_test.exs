@@ -5,27 +5,32 @@
 test_contents = [
   %{
     type: "neutral_informational",
-    content: "New research shows 73% improvement in productivity when teams use structured workflows. Data collected from 500 companies over 18 months.",
+    content:
+      "New research shows 73% improvement in productivity when teams use structured workflows. Data collected from 500 companies over 18 months.",
     expected_engagement: :moderate
   },
   %{
     type: "educational",
-    content: "How to optimize your morning routine: 1) Wake up 15 minutes earlier, 2) Drink water immediately, 3) Set three priorities for the day. Studies show this increases focus by 40%.",
+    content:
+      "How to optimize your morning routine: 1) Wake up 15 minutes earlier, 2) Drink water immediately, 3) Set three priorities for the day. Studies show this increases focus by 40%.",
     expected_engagement: :moderate
   },
   %{
     type: "aggressive",
-    content: "Stop making excuses! Your competitors are working harder while you scroll social media. Time to get serious or get left behind.",
+    content:
+      "Stop making excuses! Your competitors are working harder while you scroll social media. Time to get serious or get left behind.",
     expected_engagement: :high
   },
   %{
     type: "storytelling",
-    content: "Three years ago, Sarah was struggling to pay rent. Today, she runs a 7-figure business. What changed? She learned this one simple principle that transformed everything.",
+    content:
+      "Three years ago, Sarah was struggling to pay rent. Today, she runs a 7-figure business. What changed? She learned this one simple principle that transformed everything.",
     expected_engagement: :high
   },
   %{
     type: "soft_promo",
-    content: "Our new project management tool helped 10,000 teams save an average of 8 hours per week. Free trial available, no credit card required.",
+    content:
+      "Our new project management tool helped 10,000 teams save an average of 8 hours per week. Free trial available, no credit card required.",
     expected_engagement: :low
   },
   %{
@@ -54,27 +59,30 @@ Enum.each(test_contents, fn test_case ->
     mock_analysis = %{
       "analysis" => %{
         "confidence" => Enum.random([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]),
-        "score" => case test_case.expected_engagement do
-          :high -> Enum.random([0.65, 0.70, 0.75, 0.80])
-          :moderate -> Enum.random([0.45, 0.50, 0.55, 0.60])
-          :low -> Enum.random([0.25, 0.30, 0.35, 0.40])
-        end
-      },
-      "analysis_traits" => %{
-        "virality_scores" => %{
-          "viral_potential" => case test_case.expected_engagement do
+        "score" =>
+          case test_case.expected_engagement do
             :high -> Enum.random([0.65, 0.70, 0.75, 0.80])
             :moderate -> Enum.random([0.45, 0.50, 0.55, 0.60])
             :low -> Enum.random([0.25, 0.30, 0.35, 0.40])
-          end,
+          end
+      },
+      "analysis_traits" => %{
+        "virality_scores" => %{
+          "viral_potential" =>
+            case test_case.expected_engagement do
+              :high -> Enum.random([0.65, 0.70, 0.75, 0.80])
+              :moderate -> Enum.random([0.45, 0.50, 0.55, 0.60])
+              :low -> Enum.random([0.25, 0.30, 0.35, 0.40])
+            end,
           "subscores" => %{
             "emotional_contagion" => Enum.random([0.3, 0.4, 0.5, 0.6, 0.7]),
             "social_amplification" => Enum.random([0.3, 0.4, 0.5, 0.6, 0.7]),
-            "content_shareability" => case test_case.type do
-              "storytelling" -> Enum.random([0.55, 0.60, 0.65])
-              "aggressive" -> Enum.random([0.45, 0.50, 0.55])
-              _ -> Enum.random([0.35, 0.40, 0.45, 0.50])
-            end,
+            "content_shareability" =>
+              case test_case.type do
+                "storytelling" -> Enum.random([0.55, 0.60, 0.65])
+                "aggressive" -> Enum.random([0.45, 0.50, 0.55])
+                _ -> Enum.random([0.35, 0.40, 0.45, 0.50])
+              end,
             "engagement_triggers" => Enum.random([0.3, 0.4, 0.5, 0.6, 0.7])
           }
         }
@@ -102,7 +110,11 @@ Enum.each(test_contents, fn test_case ->
     IO.puts("  Confidence Level: #{engagement_decision["confidence_level"]}")
     IO.puts("  Engagement Type: #{engagement_decision["engagement_type"]}")
     IO.puts("  Posting Recommendation: #{engagement_decision["posting_recommendation"]}")
-    IO.puts("  Baseline Normalization: #{String.slice(interpretation["baseline_normalization"], 0, 100)}...")
+
+    IO.puts(
+      "  Baseline Normalization: #{String.slice(interpretation["baseline_normalization"], 0, 100)}..."
+    )
+
     IO.puts("  Primary Limiting Factors: #{inspect(interpretation["primary_limiting_factors"])}")
     IO.puts("")
 
@@ -112,10 +124,15 @@ Enum.each(test_contents, fn test_case ->
 
     # Check that baseline content is never rejected
     baseline_content? = viral_potential >= 0.45 && viral_potential <= 0.55
-    rejected? = decision == "do_not_post" || String.contains?(engagement_decision["explanation"], "do not post")
+
+    rejected? =
+      decision == "do_not_post" ||
+        String.contains?(engagement_decision["explanation"], "do not post")
 
     if baseline_content? && rejected? do
-      IO.puts("❌ FAILURE: Baseline content was rejected! This violates the engagement confidence framework.")
+      IO.puts(
+        "❌ FAILURE: Baseline content was rejected! This violates the engagement confidence framework."
+      )
     else
       IO.puts("✅ SUCCESS: Decision respects engagement confidence framework")
     end
@@ -123,7 +140,6 @@ Enum.each(test_contents, fn test_case ->
     IO.puts("")
     IO.puts("-" |> String.duplicate(80))
     IO.puts("")
-
   rescue
     e ->
       IO.puts("❌ ERROR: #{inspect(e)}")

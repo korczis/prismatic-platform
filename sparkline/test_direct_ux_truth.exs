@@ -46,10 +46,12 @@ defmodule DirectUxTruthTest do
 
     # Check for forbidden phrases
     forbidden = ["posting confidence", "safe to post", "post with confidence"]
-    found_forbidden = Enum.any?(forbidden, fn phrase ->
-      String.contains?(String.downcase(why_not_low), phrase) ||
-      String.contains?(String.downcase(posting_rec), phrase)
-    end)
+
+    found_forbidden =
+      Enum.any?(forbidden, fn phrase ->
+        String.contains?(String.downcase(why_not_low), phrase) ||
+          String.contains?(String.downcase(posting_rec), phrase)
+      end)
 
     if found_forbidden do
       IO.puts("\n❌ FAILED: Found forbidden phrases!")
@@ -58,10 +60,13 @@ defmodule DirectUxTruthTest do
     end
 
     # Check for proper handling
-    has_quality_mention = String.contains?(why_not_low, "quality assessment") ||
-                          String.contains?(why_not_low, "However")
-    has_not_recommended = String.contains?(posting_rec, "Not recommended") ||
-                          String.contains?(posting_rec, "does not meet")
+    has_quality_mention =
+      String.contains?(why_not_low, "quality assessment") ||
+        String.contains?(why_not_low, "However")
+
+    has_not_recommended =
+      String.contains?(posting_rec, "Not recommended") ||
+        String.contains?(posting_rec, "does not meet")
 
     IO.puts("\nQuality mention in why_not_low: #{has_quality_mention}")
     IO.puts("Not recommended in posting_rec: #{has_not_recommended}")

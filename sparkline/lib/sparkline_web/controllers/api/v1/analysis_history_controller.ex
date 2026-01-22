@@ -93,14 +93,14 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
         # Fetch analyses with limit
         analyses = Analysis.list_workspace_analyses(workspace_id, limit: limit)
 
-      # Format response
-      response = %{
-        data: Enum.map(analyses, &format_analysis/1),
-        meta: %{
-          count: Enum.count(analyses),
-          limit: limit
+        # Format response
+        response = %{
+          data: Enum.map(analyses, &format_analysis/1),
+          meta: %{
+            count: Enum.count(analyses),
+            limit: limit
+          }
         }
-      }
 
         conn
         |> put_status(:ok)
@@ -168,30 +168,30 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
       })
     else
       case Analysis.delete_workspace_analysis(id, workspace_id) do
-      {:ok, _} ->
-        conn
-        |> send_resp(:no_content, "")
+        {:ok, _} ->
+          conn
+          |> send_resp(:no_content, "")
 
-      {:error, :not_found} ->
-        conn
-        |> put_status(:not_found)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "not_found",
-            message: "Analysis not found or does not belong to this workspace"
-          }
-        })
+        {:error, :not_found} ->
+          conn
+          |> put_status(:not_found)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "not_found",
+              message: "Analysis not found or does not belong to this workspace"
+            }
+          })
 
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "deletion_failed",
-            message: "Failed to delete analysis",
-            details: inspect(reason)
-          }
-        })
+        {:error, reason} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "deletion_failed",
+              message: "Failed to delete analysis",
+              details: inspect(reason)
+            }
+          })
       end
     end
   end

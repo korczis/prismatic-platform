@@ -139,18 +139,21 @@ defmodule SparklineWeb.Schemas.DevApi do
         test_command: %Schema{
           type: :string,
           description: "Example curl command for testing",
-          example: "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
+          example:
+            "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
         }
       },
       example: %{
-        jwt_token: "***REMOVED***.eyJhdWQiOiJzcGFya2xpbmUiLCJleHAiOjE3MzgwNzY5NDUsImlhdCI6MTczNzk5MDU0NSwiaXNzIjoic3BhcmtsaW5lIiwianRpIjoiODc0ZjRjNTEtNTgwYy00NzI3LWJhNjktMDVkZmRmZmNlMGE5IiwibmJmIjoxNzM3OTkwNTQ0LCJzdWIiOiIxMjMifQ...",
+        jwt_token:
+          "***REMOVED***.eyJhdWQiOiJzcGFya2xpbmUiLCJleHAiOjE3MzgwNzY5NDUsImlhdCI6MTczNzk5MDU0NSwiaXNzIjoic3BhcmtsaW5lIiwianRpIjoiODc0ZjRjNTEtNTgwYy00NzI3LWJhNjktMDVkZmRmZmNlMGE5IiwibmJmIjoxNzM3OTkwNTQ0LCJzdWIiOiIxMjMifQ...",
         user: %{
           id: 123,
           email: "staging-test@futuretics.com",
           workspace_id: "staging-test-workspace"
         },
         message: "Test JWT token generated for staging",
-        test_command: "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
+        test_command:
+          "curl -H 'Authorization: Bearer eyJ...' https://api.viral.expert/api/v1/analyze_jwt"
       }
     })
   end

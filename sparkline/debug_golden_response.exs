@@ -7,9 +7,17 @@ Mix.install([])
 # Simulate the enforce_golden_field_compliance function
 defmodule Debug do
   def enforce_golden_field_compliance(result) when is_map(result) do
-    golden_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
-                   "interpretation", "counterfactuals", "counterfactuals_all",
-                   "explanations", "debug_available"]
+    golden_keys = [
+      "meta",
+      "analysis",
+      "analysis_traits",
+      "platform_intelligence",
+      "interpretation",
+      "counterfactuals",
+      "counterfactuals_all",
+      "explanations",
+      "debug_available"
+    ]
 
     # Separate Golden keys from excess fields
     golden_fields = Map.take(result, golden_keys)

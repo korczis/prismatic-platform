@@ -52,8 +52,11 @@ defmodule SparklineWeb.Api.V1.SimpleParityTest do
 
       if result["analysis_traits"] do
         IO.puts("analysis_traits keys: #{inspect(Map.keys(result["analysis_traits"]))}")
+
         if result["analysis_traits"]["virality_scores"] do
-          IO.puts("virality_scores keys: #{inspect(Map.keys(result["analysis_traits"]["virality_scores"]))}")
+          IO.puts(
+            "virality_scores keys: #{inspect(Map.keys(result["analysis_traits"]["virality_scores"]))}"
+          )
         end
       end
     end
@@ -71,8 +74,10 @@ defmodule SparklineWeb.Api.V1.SimpleParityTest do
     case Analysis.get_analysis_for_workspace(analysis_id, workspace_id) do
       %{status: "completed"} = analysis ->
         analysis
+
       %{status: "failed"} = analysis ->
         raise "Analysis failed: #{analysis.error_message}"
+
       _ ->
         Process.sleep(1000)
         wait_for_completion_helper(analysis_id, workspace_id, attempt + 1, max_attempts)

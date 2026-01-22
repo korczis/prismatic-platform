@@ -19,6 +19,7 @@ defmodule Sparkline.Repo.Migrations.AddPaymentIntentProductionFields do
     # Index for monitoring failed payments
     create index(:payment_intents, [:status, :error_count],
              where: "status = 'failed' OR error_count > 0",
-             name: :idx_payment_intents_failures)
+             name: :idx_payment_intents_failures
+           )
   end
 end

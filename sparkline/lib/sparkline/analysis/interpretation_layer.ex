@@ -273,8 +273,10 @@ defmodule Sparkline.Analysis.InterpretationLayer do
 
   # ENGINE v1.6.0 BEHAVIORAL FIX: BRAVO SQUAD - Editorial language
   defp format_decision(:approve), do: "Ready to post"
-  defp format_decision(:reject), do: "Editorial review available"  # No longer "Rejection", avoid forbidden words
-  defp format_decision(:review), do: "Content revision available"  # Avoid words: optimization, enhancement, improvement
+  # No longer "Rejection", avoid forbidden words
+  defp format_decision(:reject), do: "Editorial review available"
+  # Avoid words: optimization, enhancement, improvement
+  defp format_decision(:review), do: "Content revision available"
 
   # ENGINE v1.6.2 P0 FIX: New function that attempts LLM rewriting
   defp validate_and_rewrite_output(output) do
@@ -305,6 +307,7 @@ defmodule Sparkline.Analysis.InterpretationLayer do
           {:error, _, _} = error ->
             # If still invalid after rewriting, return error
             error
+
           valid_output ->
             valid_output
         end
@@ -315,12 +318,13 @@ defmodule Sparkline.Analysis.InterpretationLayer do
     # Try to rewrite each field with forbidden words
     Enum.reduce(errors, output, fn {key, _forbidden_words, original_text}, acc ->
       case Sparkline.Analysis.OutputRewriteLLM.rewrite(%{
-        text: original_text,
-        context: "interpretation",
-        field_name: to_string(key)
-      }) do
+             text: original_text,
+             context: "interpretation",
+             field_name: to_string(key)
+           }) do
         {:ok, rewritten} ->
           Map.put(acc, key, rewritten)
+
         {:error, _reason} ->
           # Keep original if rewrite fails - validation will catch it
           acc

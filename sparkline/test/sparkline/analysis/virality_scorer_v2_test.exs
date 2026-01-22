@@ -31,11 +31,11 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
 
       # RFC requirement: must be within 5 points
       assert difference <= 5,
-        "Format bias detected: |Score(F) - Score(G)| = #{difference} > 5"
+             "Format bias detected: |Score(F) - Score(G)| = #{difference} > 5"
 
       # Should be exactly equal since signals are identical
       assert score_f == score_g,
-        "Identical signals produced different scores: F=#{score_f}, G=#{score_g}"
+             "Identical signals produced different scores: F=#{score_f}, G=#{score_g}"
     end
 
     test "validate_adversarial_benchmarks/0 passes" do
@@ -58,7 +58,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_percentage = result.viral_potential * 100
 
       assert score_percentage >= 80 and score_percentage <= 90,
-        "Profile A scored #{score_percentage}, expected 80-90"
+             "Profile A scored #{score_percentage}, expected 80-90"
 
       # Should have high coherence (low variance)
       assert result.subscore_variance < 0.05
@@ -76,7 +76,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_percentage = result.viral_potential * 100
 
       assert score_percentage >= 40 and score_percentage <= 50,
-        "Profile B scored #{score_percentage}, expected 40-50"
+             "Profile B scored #{score_percentage}, expected 40-50"
 
       # Should have low coherence (high variance)
       assert result.subscore_variance > 0.30
@@ -94,7 +94,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_percentage = result.viral_potential * 100
 
       assert score_percentage >= 55 and score_percentage <= 65,
-        "Profile C scored #{score_percentage}, expected 55-65"
+             "Profile C scored #{score_percentage}, expected 55-65"
 
       # Should have high coherence (low variance)
       assert result.subscore_variance < 0.05
@@ -112,7 +112,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_percentage = result.viral_potential * 100
 
       assert score_percentage >= 50 and score_percentage <= 60,
-        "Profile D scored #{score_percentage}, expected 50-60"
+             "Profile D scored #{score_percentage}, expected 50-60"
 
       # Should have low coherence (high variance)
       assert result.subscore_variance > 0.25
@@ -130,7 +130,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_percentage = result.viral_potential * 100
 
       assert score_percentage >= 20 and score_percentage <= 30,
-        "Profile E scored #{score_percentage}, expected 20-30"
+             "Profile E scored #{score_percentage}, expected 20-30"
 
       # Despite low scores, should have high coherence (low variance)
       assert result.subscore_variance < 0.05
@@ -160,7 +160,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       score_b = result_b.viral_potential * 100
 
       assert score_a - score_b >= 30,
-        "Stability reward insufficient: A=#{score_a}, B=#{score_b}, diff=#{score_a - score_b}"
+             "Stability reward insufficient: A=#{score_a}, B=#{score_b}, diff=#{score_a - score_b}"
     end
 
     test "Profile C scores above Profile E (signal strength detection)" do
@@ -184,7 +184,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       result_e = ViralityScorerV2.score(profile_e)
 
       assert result_c.viral_potential > result_e.viral_potential,
-        "Signal strength not properly detected: C=#{result_c.viral_potential}, E=#{result_e.viral_potential}"
+             "Signal strength not properly detected: C=#{result_c.viral_potential}, E=#{result_e.viral_potential}"
     end
   end
 
@@ -364,7 +364,8 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       result = ViralityScorerV2.score(nil)
 
       assert Map.has_key?(result, :viral_potential)
-      assert result.viral_potential == 0.5  # Default
+      # Default
+      assert result.viral_potential == 0.5
     end
 
     test "handles all zeros" do
@@ -392,7 +393,8 @@ defmodule Sparkline.Analysis.ViralityScorerV2Test do
       result = ViralityScorerV2.score(ones)
 
       assert result.viral_potential <= 1.0
-      assert result.viral_potential > 0.8  # Should be high
+      # Should be high
+      assert result.viral_potential > 0.8
     end
   end
 

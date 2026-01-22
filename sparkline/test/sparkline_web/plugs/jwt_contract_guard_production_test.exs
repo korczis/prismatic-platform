@@ -86,15 +86,18 @@ defmodule SparklineWeb.Plugs.JWTContractGuardProductionTest do
 
       # Force production environment
       System.put_env("FLY_APP_NAME", "prismatic-prod")
-      System.delete_env("ENVIRONMENT")  # Ensure no conflicting env var
+      # Ensure no conflicting env var
+      System.delete_env("ENVIRONMENT")
 
       # Create a mock JWT response with violations
       # This would normally trigger a 500 in dev/staging
-      response_body = %{
-        "wrong_key" => "should not be here",
-        "meta" => %{"processing_time_ms" => 100},
-        # Missing required keys like analysis, interpretation, etc.
-      } |> Jason.encode!()
+      response_body =
+        %{
+          "wrong_key" => "should not be here",
+          "meta" => %{"processing_time_ms" => 100}
+          # Missing required keys like analysis, interpretation, etc.
+        }
+        |> Jason.encode!()
 
       # Build a connection that would trigger the guard
       conn =

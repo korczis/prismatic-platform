@@ -25,7 +25,7 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
       for response <- canonical_responses do
         assert {:ok, _} = ContractEnforcer.enforce!(response),
-          "Should accept canonical: #{inspect(response)}"
+               "Should accept canonical: #{inspect(response)}"
       end
     end
 
@@ -56,7 +56,8 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
       invalid = %{
         "analysis" => %{
-          "decision" => "safe_to_post",  # Contaminated!
+          # Contaminated!
+          "decision" => "safe_to_post",
           "confidence" => 0.7
         }
       }
@@ -91,7 +92,7 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
       for {input, expected} <- mappings do
         assert Decision.normalize_decision(input) == expected,
-          "Failed to normalize #{input} to #{expected}"
+               "Failed to normalize #{input} to #{expected}"
       end
     end
   end
@@ -111,7 +112,7 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
       # Should have canonical decision
       assert decision_result.decision in ["post", "revise_content", "do_not_post"],
-        "DecisionLayerV2 produced non-canonical: #{decision_result.decision}"
+             "DecisionLayerV2 produced non-canonical: #{decision_result.decision}"
 
       # Should also have engagement_confidence for backward compatibility
       assert Map.has_key?(decision_result, :engagement_confidence)
@@ -130,7 +131,7 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
         if decision.decision do
           assert decision.decision in ["post", "revise_content", "do_not_post"],
-            "Edge case produced non-canonical: #{decision.decision}"
+                 "Edge case produced non-canonical: #{decision.decision}"
         end
       end
     end
@@ -139,8 +140,10 @@ defmodule Sparkline.JWTContractEnforcementTest do
   describe "ResponseFormatterV2 contract compliance" do
     test "formats responses with canonical decisions only" do
       analysis = %{
-        decision: "post",  # Must be canonical
-        engagement_confidence: "high_engagement_potential",  # Can be non-canonical
+        # Must be canonical
+        decision: "post",
+        # Can be non-canonical
+        engagement_confidence: "high_engagement_potential",
         confidence: 0.8,
         reasons: ["Strong signals"]
       }
@@ -200,10 +203,14 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
     test "pipeline handles all viral potential ranges correctly" do
       ranges = [
-        {0.80, "post"},           # High viral potential
-        {0.55, "post"},           # Baseline content
-        {0.45, "post"},           # Still baseline
-        {0.30, "revise_content"}  # Weak signals
+        # High viral potential
+        {0.80, "post"},
+        # Baseline content
+        {0.55, "post"},
+        # Still baseline
+        {0.45, "post"},
+        # Weak signals
+        {0.30, "revise_content"}
       ]
 
       for {viral_potential, expected_canonical} <- ranges do
@@ -222,7 +229,7 @@ defmodule Sparkline.JWTContractEnforcementTest do
         # Note: exact decision may vary based on confidence logic
         # but it must be canonical
         assert decision.decision in ["post", "revise_content", "do_not_post"],
-          "VP #{viral_potential} produced non-canonical: #{decision.decision}"
+               "VP #{viral_potential} produced non-canonical: #{decision.decision}"
       end
     end
   end
@@ -243,10 +250,10 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
       # New code can still access engagement confidence
       assert decision.engagement_confidence in [
-        "high_engagement_potential",
-        "safe_to_post",
-        "safe_but_weak_signal"
-      ]
+               "high_engagement_potential",
+               "safe_to_post",
+               "safe_but_weak_signal"
+             ]
     end
 
     test "database records with old values can be normalized on read" do
@@ -311,21 +318,30 @@ defmodule Sparkline.JWTContractEnforcementTest do
 
   describe "Performance considerations" do
     test "normalization is fast for large batches" do
-      decisions = for _ <- 1..10_000, do: Enum.random([
-        "safe_to_post",
-        "post",
-        "high_engagement_potential",
-        "revise_content"
-      ])
+      decisions =
+        for _ <- 1..10_000,
+            do:
+              Enum.random([
+                "safe_to_post",
+                "post",
+                "high_engagement_potential",
+                "revise_content"
+              ])
 
-      {time, normalized} = :timer.tc(fn ->
-        Enum.map(decisions, &Decision.normalize_decision/1)
-      end)
+      {time, normalized} =
+        :timer.tc(fn ->
+          Enum.map(decisions, &Decision.normalize_decision/1)
+        end)
 
       # Should process 10k decisions in under 100ms
-      assert time < 100_000  # microseconds
+      # microseconds
+      assert time < 100_000
       assert length(normalized) == 10_000
-      assert Enum.all?(normalized, &(&1 in ["post", "revise_content", "do_not_post", "safe_to_post"]))
+
+      assert Enum.all?(
+               normalized,
+               &(&1 in ["post", "revise_content", "do_not_post", "safe_to_post"])
+             )
     end
   end
 end

@@ -11,7 +11,8 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
   alias Sparkline.Billing.Telemetry.PaymentMetrics
   alias Sparkline.Repo
 
-  @refresh_interval 5000  # 5 seconds
+  # 5 seconds
+  @refresh_interval 5000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -34,48 +35,48 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 class="text-3xl font-bold text-gray-900 mb-8">Payment System Monitor</h1>
-
-      <!-- Health Status -->
+      
+    <!-- Health Status -->
       <div class="bg-white shadow rounded-lg p-6 mb-6">
         <h2 class="text-xl font-semibold mb-4">System Health</h2>
         <div class="grid grid-cols-4 gap-4">
           <div class="text-center">
             <div class={health_color(@health_status)}>
-              <%= @health_status %>
+              {@health_status}
             </div>
             <div class="text-sm text-gray-500">Overall Health</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= @webhook_success_rate %>%</div>
+            <div class="text-2xl font-bold">{@webhook_success_rate}%</div>
             <div class="text-sm text-gray-500">Webhook Success Rate</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= @credit_success_rate %>%</div>
+            <div class="text-2xl font-bold">{@credit_success_rate}%</div>
             <div class="text-sm text-gray-500">Credit Application Rate</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= @avg_processing_time %>ms</div>
+            <div class="text-2xl font-bold">{@avg_processing_time}ms</div>
             <div class="text-sm text-gray-500">Avg Processing Time</div>
           </div>
         </div>
       </div>
-
-      <!-- Key Metrics -->
+      
+    <!-- Key Metrics -->
       <div class="grid grid-cols-3 gap-6 mb-6">
         <div class="bg-white shadow rounded-lg p-6">
           <h3 class="text-lg font-semibold mb-3">Webhooks (24h)</h3>
           <div class="space-y-2">
             <div class="flex justify-between">
               <span>Processed:</span>
-              <span class="font-bold text-green-600"><%= @webhooks_processed %></span>
+              <span class="font-bold text-green-600">{@webhooks_processed}</span>
             </div>
             <div class="flex justify-between">
               <span>Failed:</span>
-              <span class="font-bold text-red-600"><%= @webhooks_failed %></span>
+              <span class="font-bold text-red-600">{@webhooks_failed}</span>
             </div>
             <div class="flex justify-between">
               <span>Pending:</span>
-              <span class="font-bold text-yellow-600"><%= @webhooks_pending %></span>
+              <span class="font-bold text-yellow-600">{@webhooks_pending}</span>
             </div>
           </div>
         </div>
@@ -85,15 +86,15 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           <div class="space-y-2">
             <div class="flex justify-between">
               <span>Applied:</span>
-              <span class="font-bold text-green-600"><%= @credits_applied %></span>
+              <span class="font-bold text-green-600">{@credits_applied}</span>
             </div>
             <div class="flex justify-between">
               <span>Failed:</span>
-              <span class="font-bold text-red-600"><%= @credits_failed %></span>
+              <span class="font-bold text-red-600">{@credits_failed}</span>
             </div>
             <div class="flex justify-between">
               <span>Total Value:</span>
-              <span class="font-bold">$<%= @total_revenue %></span>
+              <span class="font-bold">${@total_revenue}</span>
             </div>
           </div>
         </div>
@@ -103,37 +104,37 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           <div class="space-y-2">
             <div class="flex justify-between">
               <span>Pending:</span>
-              <span class="font-bold text-yellow-600"><%= @intents_pending %></span>
+              <span class="font-bold text-yellow-600">{@intents_pending}</span>
             </div>
             <div class="flex justify-between">
               <span>Credited:</span>
-              <span class="font-bold text-green-600"><%= @intents_credited %></span>
+              <span class="font-bold text-green-600">{@intents_credited}</span>
             </div>
             <div class="flex justify-between">
               <span>Failed:</span>
-              <span class="font-bold text-red-600"><%= @intents_failed %></span>
+              <span class="font-bold text-red-600">{@intents_failed}</span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Recent Errors -->
+      
+    <!-- Recent Errors -->
       <%= if @recent_errors != [] do %>
         <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
           <h3 class="text-lg font-semibold text-red-900 mb-3">Recent Errors</h3>
           <div class="space-y-2">
             <%= for error <- @recent_errors do %>
               <div class="text-sm">
-                <span class="text-gray-500"><%= format_time(error.last_error_at) %></span>
-                <span class="text-red-700 ml-2"><%= error.last_error_message %></span>
-                <span class="text-gray-500 ml-2">(Intent: <%= String.slice(error.id, 0, 8) %>)</span>
+                <span class="text-gray-500">{format_time(error.last_error_at)}</span>
+                <span class="text-red-700 ml-2">{error.last_error_message}</span>
+                <span class="text-gray-500 ml-2">(Intent: {String.slice(error.id, 0, 8)})</span>
               </div>
             <% end %>
           </div>
         </div>
       <% end %>
-
-      <!-- Recent Payment Intents -->
+      
+    <!-- Recent Payment Intents -->
       <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b">
           <h3 class="text-lg font-semibold">Recent Payment Intents</h3>
@@ -166,24 +167,24 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
               <%= for intent <- @recent_intents do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    <%= String.slice(intent.id, 0, 8) %>...
+                    {String.slice(intent.id, 0, 8)}...
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span class={status_badge_class(intent.status)}>
-                      <%= intent.status %>
+                      {intent.status}
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    <%= intent.credits %>
+                    {intent.credits}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    <%= intent.provider %>
+                    {intent.provider}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <%= format_time(intent.inserted_at) %>
+                    {format_time(intent.inserted_at)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <%= if intent.credited_at, do: format_time(intent.credited_at), else: "-" %>
+                    {if intent.credited_at, do: format_time(intent.credited_at), else: "-"}
                   </td>
                 </tr>
               <% end %>
@@ -191,10 +192,10 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
           </table>
         </div>
       </div>
-
-      <!-- Auto-refresh indicator -->
+      
+    <!-- Auto-refresh indicator -->
       <div class="mt-4 text-sm text-gray-500 text-center">
-        Auto-refreshing every <%= @refresh_interval / 1000 %> seconds
+        Auto-refreshing every {@refresh_interval / 1000} seconds
       </div>
     </div>
     """
@@ -221,35 +222,42 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
     # Calculate rates
     total_webhooks = metrics.webhook_count
     failed_webhooks = metrics.webhook_errors
-    webhook_success_rate = if total_webhooks > 0, do: round((1 - failed_webhooks / total_webhooks) * 100), else: 100
+
+    webhook_success_rate =
+      if total_webhooks > 0, do: round((1 - failed_webhooks / total_webhooks) * 100), else: 100
 
     total_credits = metrics.credits_applied + metrics.credits_failed
-    credit_success_rate = if total_credits > 0, do: round((metrics.credits_applied / total_credits) * 100), else: 100
+
+    credit_success_rate =
+      if total_credits > 0, do: round(metrics.credits_applied / total_credits * 100), else: 100
 
     # Get 24h stats
     now = DateTime.utc_now()
     yesterday = DateTime.add(now, -86400, :second)
 
-    intents_24h = Repo.all(
-      from pi in PaymentIntent,
-        where: pi.inserted_at >= ^yesterday,
-        select: %{
-          status: pi.status,
-          credits: pi.credits
-        }
-    )
+    intents_24h =
+      Repo.all(
+        from pi in PaymentIntent,
+          where: pi.inserted_at >= ^yesterday,
+          select: %{
+            status: pi.status,
+            credits: pi.credits
+          }
+      )
 
-    intents_pending = Enum.count(intents_24h, & &1.status == "pending")
-    intents_credited = Enum.count(intents_24h, & &1.status == "credited")
-    intents_failed = Enum.count(intents_24h, & &1.status == "failed")
+    intents_pending = Enum.count(intents_24h, &(&1.status == "pending"))
+    intents_credited = Enum.count(intents_24h, &(&1.status == "credited"))
+    intents_failed = Enum.count(intents_24h, &(&1.status == "failed"))
 
-    total_revenue = intents_credited * 10  # Simplified calculation
+    # Simplified calculation
+    total_revenue = intents_credited * 10
 
     socket
     |> assign(:health_status, elem(health, 0))
     |> assign(:webhook_success_rate, webhook_success_rate)
     |> assign(:credit_success_rate, credit_success_rate)
-    |> assign(:avg_processing_time, :rand.uniform(50) + 20)  # Mock for now
+    # Mock for now
+    |> assign(:avg_processing_time, :rand.uniform(50) + 20)
     |> assign(:webhooks_processed, total_webhooks - failed_webhooks)
     |> assign(:webhooks_failed, failed_webhooks)
     |> assign(:webhooks_pending, 0)
@@ -262,23 +270,25 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
   end
 
   defp load_recent_intents(socket) do
-    recent_intents = Repo.all(
-      from pi in PaymentIntent,
-        order_by: [desc: pi.inserted_at],
-        limit: 10,
-        preload: []
-    )
+    recent_intents =
+      Repo.all(
+        from pi in PaymentIntent,
+          order_by: [desc: pi.inserted_at],
+          limit: 10,
+          preload: []
+      )
 
     assign(socket, :recent_intents, recent_intents)
   end
 
   defp load_error_summary(socket) do
-    recent_errors = Repo.all(
-      from pi in PaymentIntent,
-        where: pi.status == "failed" and not is_nil(pi.last_error_at),
-        order_by: [desc: pi.last_error_at],
-        limit: 5
-    )
+    recent_errors =
+      Repo.all(
+        from pi in PaymentIntent,
+          where: pi.status == "failed" and not is_nil(pi.last_error_at),
+          order_by: [desc: pi.last_error_at],
+          limit: 5
+      )
 
     assign(socket, :recent_errors, recent_errors)
   end
@@ -287,12 +297,22 @@ defmodule SparklineWeb.Admin.PaymentMonitoringLive do
   defp health_color(:error), do: "text-2xl font-bold text-red-600"
   defp health_color(_), do: "text-2xl font-bold text-yellow-600"
 
-  defp status_badge_class("credited"), do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
-  defp status_badge_class("pending"), do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800"
-  defp status_badge_class("failed"), do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800"
-  defp status_badge_class(_), do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
+  defp status_badge_class("credited"),
+    do:
+      "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800"
+
+  defp status_badge_class("pending"),
+    do:
+      "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800"
+
+  defp status_badge_class("failed"),
+    do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800"
+
+  defp status_badge_class(_),
+    do: "px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
 
   defp format_time(nil), do: "-"
+
   defp format_time(datetime) do
     Calendar.strftime(datetime, "%m/%d %H:%M:%S")
   end

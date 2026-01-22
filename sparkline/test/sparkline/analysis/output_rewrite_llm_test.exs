@@ -165,7 +165,8 @@ defmodule Sparkline.Analysis.OutputRewriteLLMTest do
         {"what_is_happening", "We recommend improvements", "Content patterns analyzed"},
         {"why_this_limits", "This could be better", "Engagement factors identified"},
         {"summary", "Consider optimization", "Analysis completed successfully"},
-        {"explanation", "This could improve engagement", "This modification shows potential for engagement change"}
+        {"explanation", "This could improve engagement",
+         "This modification shows potential for engagement change"}
       ]
 
       for {field, _input_text, expected_fallback} <- test_cases do

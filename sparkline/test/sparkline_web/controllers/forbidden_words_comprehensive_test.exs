@@ -80,9 +80,11 @@ defmodule SparklineWeb.ForbiddenWordsComprehensiveTest do
       # Invalid input that will cause validation to fail
       invalid_input = %{
         decision: :invalid_decision,
-        confidence: 2.0,  # Invalid confidence > 1.0
+        # Invalid confidence > 1.0
+        confidence: 2.0,
         platform: :unknown_platform,
-        failure_reasons: "not_a_list"  # Invalid format
+        # Invalid format
+        failure_reasons: "not_a_list"
       }
 
       # Currently InterpretationLayer raises on validation failure
@@ -125,8 +127,8 @@ defmodule SparklineWeb.ForbiddenWordsComprehensiveTest do
 
         # Verify safe replacements were used
         assert String.contains?(cf.explanation, "may change") ||
-               String.contains?(cf.explanation, "shows") ||
-               String.contains?(cf.explanation, "potential"),
+                 String.contains?(cf.explanation, "shows") ||
+                 String.contains?(cf.explanation, "potential"),
                "Unexpected rewrite: #{cf.explanation}"
       end
     end
@@ -158,9 +160,12 @@ defmodule SparklineWeb.ForbiddenWordsComprehensiveTest do
     test "system never crashes on validation errors" do
       # Test various malformed inputs that might cause crashes
       test_cases = [
-        %{},  # Empty input - will raise
-        %{decision: nil, confidence: nil, platform: nil},  # All nils - will raise
-        %{decision: "not_an_atom", confidence: "not_a_number"},  # Wrong types - will raise
+        # Empty input - will raise
+        %{},
+        # All nils - will raise
+        %{decision: nil, confidence: nil, platform: nil},
+        # Wrong types - will raise
+        %{decision: "not_an_atom", confidence: "not_a_number"}
       ]
 
       for input <- test_cases do
@@ -178,6 +183,7 @@ defmodule SparklineWeb.ForbiddenWordsComprehensiveTest do
 
       for input <- valid_cases do
         result = InterpretationLayer.interpret(input)
+
         assert is_map(result),
                "Expected map result for input #{inspect(input)}: #{inspect(result)}"
       end
@@ -206,13 +212,18 @@ defmodule SparklineWeb.ForbiddenWordsComprehensiveTest do
       # This would require a proper API key setup, so we test the integration points
 
       # Verify the controller imports/aliases the module
-      controller_source = File.read!("lib/sparkline_web/controllers/sparkline_analyze_controller.ex")
+      controller_source =
+        File.read!("lib/sparkline_web/controllers/sparkline_analyze_controller.ex")
+
       assert String.contains?(controller_source, "OutputRewriteLLM") ||
-             String.contains?(controller_source, "rewrite_counterfactual_explanations"),
+               String.contains?(controller_source, "rewrite_counterfactual_explanations"),
              "Controller missing OutputRewriteLLM integration"
 
       # Verify rewriting is called in format_counterfactuals
-      assert String.contains?(controller_source, "rewrite_counterfactual_explanations(counterfactuals)"),
+      assert String.contains?(
+               controller_source,
+               "rewrite_counterfactual_explanations(counterfactuals)"
+             ),
              "Controller not calling rewrite_counterfactual_explanations"
     end
   end

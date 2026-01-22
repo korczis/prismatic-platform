@@ -15,7 +15,8 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
     setup do
       # Mock analysis result with both confidence types
       analysis_result = %{
-        confidence_score: 0.6,  # Decision confidence
+        # Decision confidence
+        confidence_score: 0.6,
         trait_analysis: %{
           trait_profile: %{
             openness: 0.80,
@@ -80,7 +81,7 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
 
       # Both should be identical
       assert response.analysis_traits.trait_confidence ==
-             response.analysis_traits.trait_detection_reliability
+               response.analysis_traits.trait_detection_reliability
 
       # Value should be reasonable based on variance calculation
       # With our test data variance, confidence should be around 0.765
@@ -100,13 +101,15 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
 
       # Trait detection reliability (measurement consistency)
       trait_reliability = response.analysis_traits.trait_detection_reliability
-      assert trait_reliability > 0.7  # Adjusted based on actual variance calculation
+      # Adjusted based on actual variance calculation
+      assert trait_reliability > 0.7
 
       # These are DIFFERENT metrics and should typically have different values
       assert decision_conf != trait_reliability
 
       # Decision confidence affects posting decision
-      assert response.analysis.decision == "revise_content"  # Because conf < 0.7
+      # Because conf < 0.7
+      assert response.analysis.decision == "revise_content"
 
       # Trait reliability is just measurement quality, doesn't affect decision
       # Even with 98% trait reliability, decision can still be "revise"
@@ -132,7 +135,8 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
 
     test "epistemic confidence source works with semantic fields", %{input: input} do
       result_with_epistemic = %{
-        epistemic: %{confidence: 0.55},  # Different source for confidence
+        # Different source for confidence
+        epistemic: %{confidence: 0.55},
         trait_analysis: %{
           trait_profile: %{
             openness: 0.70,
@@ -162,7 +166,8 @@ defmodule Sparkline.Analysis.ConfidenceSemanticsTest do
           trait_profile: %{
             openness: 0.8,
             creativity: 0.7,
-            extraversion: 0.75  # Need at least 3 traits for confidence calculation
+            # Need at least 3 traits for confidence calculation
+            extraversion: 0.75
           }
         }
       }

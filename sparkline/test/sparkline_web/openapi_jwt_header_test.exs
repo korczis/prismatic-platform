@@ -18,12 +18,16 @@ defmodule SparklineWeb.OpenAPIJWTHeaderTest do
       assert post_op != nil, "POST operation should exist"
 
       # Find X-Workspace-ID parameter
-      workspace_param = Enum.find(post_op.parameters || [], fn param ->
-        param.name == "X-Workspace-ID"
-      end)
+      workspace_param =
+        Enum.find(post_op.parameters || [], fn param ->
+          param.name == "X-Workspace-ID"
+        end)
 
       assert workspace_param != nil, "X-Workspace-ID parameter should exist"
-      assert workspace_param.required == false, "X-Workspace-ID should be optional (required: false)"
+
+      assert workspace_param.required == false,
+             "X-Workspace-ID should be optional (required: false)"
+
       assert workspace_param.description =~ "Optional", "Description should mention it's optional"
     end
 
@@ -40,9 +44,10 @@ defmodule SparklineWeb.OpenAPIJWTHeaderTest do
 
       # The API key endpoint (which is what shows in OpenAPI) doesn't have X-Workspace-ID at all
       # It derives workspace from the API key context
-      workspace_param = Enum.find(get_op.parameters || [], fn param ->
-        param.name == "X-Workspace-ID"
-      end)
+      workspace_param =
+        Enum.find(get_op.parameters || [], fn param ->
+          param.name == "X-Workspace-ID"
+        end)
 
       # Should not have X-Workspace-ID parameter at all
       assert workspace_param == nil, "X-Workspace-ID should not be present in API key endpoint"
@@ -59,12 +64,14 @@ defmodule SparklineWeb.OpenAPIJWTHeaderTest do
       assert get_op != nil, "GET operation should exist"
 
       # Check that X-Workspace-ID is not in parameters
-      workspace_param = Enum.find(get_op.parameters || [], fn param ->
-        param.name == "X-Workspace-ID"
-      end)
+      workspace_param =
+        Enum.find(get_op.parameters || [], fn param ->
+          param.name == "X-Workspace-ID"
+        end)
 
       # History endpoint should not have X-Workspace-ID at all
-      assert workspace_param == nil, "X-Workspace-ID parameter should not exist for history endpoint"
+      assert workspace_param == nil,
+             "X-Workspace-ID parameter should not exist for history endpoint"
     end
   end
 end

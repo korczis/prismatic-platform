@@ -685,23 +685,23 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # Extract critical IDs from payload
     checkout_session_id =
       get_in(payload, ["data", "id"]) ||
-      get_in(payload, ["data", "object", "id"]) ||
-      get_in(payload, ["id"])
+        get_in(payload, ["data", "object", "id"]) ||
+        get_in(payload, ["id"])
 
     payment_id =
       get_in(payload, ["data", "payment_intent"]) ||
-      get_in(payload, ["data", "object", "payment_intent"]) ||
-      get_in(payload, ["payment_intent"])
+        get_in(payload, ["data", "object", "payment_intent"]) ||
+        get_in(payload, ["payment_intent"])
 
     product_id =
       get_in(payload, ["data", "product_id"]) ||
-      get_in(payload, ["data", "object", "product_id"]) ||
-      get_in(payload, ["product_id"])
+        get_in(payload, ["data", "object", "product_id"]) ||
+        get_in(payload, ["product_id"])
 
     workspace_id =
       get_in(payload, ["data", "metadata", "workspace_id"]) ||
-      get_in(payload, ["data", "workspace_id"]) ||
-      get_in(payload, ["metadata", "workspace_id"])
+        get_in(payload, ["data", "workspace_id"]) ||
+        get_in(payload, ["metadata", "workspace_id"])
 
     Logger.info("🔍 Checkout completed data",
       checkout_session_id: checkout_session_id,
@@ -711,88 +711,96 @@ defmodule Sparkline.Billing.Providers.Dodo do
     )
 
     # CRITICAL: Use database transaction for atomicity
-    result = Repo.transaction(fn ->
-      # 1. Find and lock PaymentIntent
-      intent = find_and_lock_payment_intent(payment_id, checkout_session_id)
+    result =
+      Repo.transaction(fn ->
+        # 1. Find and lock PaymentIntent
+        intent = find_and_lock_payment_intent(payment_id, checkout_session_id)
 
-      case intent do
-        nil ->
-          Logger.error("❌ PaymentIntent not found",
-            payment_id: payment_id,
-            checkout_session_id: checkout_session_id
-          )
-          Repo.rollback({:error, :intent_not_found})
+        case intent do
+          nil ->
+            Logger.error("❌ PaymentIntent not found",
+              payment_id: payment_id,
+              checkout_session_id: checkout_session_id
+            )
 
-        %{status: "credited"} = intent ->
-          # Already credited - idempotent success
-          Logger.info("✅ PaymentIntent already credited (idempotent)",
-            intent_id: intent.id
-          )
-          {:ok, :already_credited, intent}
+            Repo.rollback({:error, :intent_not_found})
 
-        %{status: "pending"} = intent ->
-          # 2. Apply credits to workspace
-          case apply_credits_to_workspace(intent, payment_id || checkout_session_id) do
-            {:ok, ledger_entry_id, credits_added, new_balance} ->
-              # 3. Mark PaymentIntent as credited
-              updated_intent =
-                Sparkline.Billing.PaymentIntent.mark_credited!(intent, ledger_entry_id)
+          %{status: "credited"} = intent ->
+            # Already credited - idempotent success
+            Logger.info("✅ PaymentIntent already credited (idempotent)",
+              intent_id: intent.id
+            )
 
-              Logger.info("✅ Credits successfully applied",
-                intent_id: intent.id,
-                workspace_id: intent.workspace_id,
-                credits_added: credits_added,
-                new_balance: new_balance,
-                ledger_entry_id: ledger_entry_id
-              )
+            {:ok, :already_credited, intent}
 
-              {:ok, :credits_applied, %{
-                intent: updated_intent,
-                credits_added: credits_added,
-                new_balance: new_balance,
-                ledger_entry_id: ledger_entry_id
-              }}
+          %{status: "pending"} = intent ->
+            # 2. Apply credits to workspace
+            case apply_credits_to_workspace(intent, payment_id || checkout_session_id) do
+              {:ok, ledger_entry_id, credits_added, new_balance} ->
+                # 3. Mark PaymentIntent as credited
+                updated_intent =
+                  Sparkline.Billing.PaymentIntent.mark_credited!(intent, ledger_entry_id)
 
-            {:error, reason} = error ->
-              # Mark intent as failed
-              Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
+                Logger.info("✅ Credits successfully applied",
+                  intent_id: intent.id,
+                  workspace_id: intent.workspace_id,
+                  credits_added: credits_added,
+                  new_balance: new_balance,
+                  ledger_entry_id: ledger_entry_id
+                )
 
-              Logger.error("❌ Failed to apply credits",
-                intent_id: intent.id,
-                reason: inspect(reason)
-              )
-              Repo.rollback(error)
-          end
+                {:ok, :credits_applied,
+                 %{
+                   intent: updated_intent,
+                   credits_added: credits_added,
+                   new_balance: new_balance,
+                   ledger_entry_id: ledger_entry_id
+                 }}
 
-        %{status: status} = intent ->
-          # Unexpected status
-          Logger.warning("⚠️ PaymentIntent in unexpected status",
-            intent_id: intent.id,
-            status: status
-          )
-          Repo.rollback({:error, {:unexpected_status, status}})
-      end
-    end)
+              {:error, reason} = error ->
+                # Mark intent as failed
+                Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
+
+                Logger.error("❌ Failed to apply credits",
+                  intent_id: intent.id,
+                  reason: inspect(reason)
+                )
+
+                Repo.rollback(error)
+            end
+
+          %{status: status} = intent ->
+            # Unexpected status
+            Logger.warning("⚠️ PaymentIntent in unexpected status",
+              intent_id: intent.id,
+              status: status
+            )
+
+            Repo.rollback({:error, {:unexpected_status, status}})
+        end
+      end)
 
     # Return appropriate response based on transaction result
     case result do
       {:ok, {:ok, :already_credited, intent}} ->
-        {:ok, %{
-          processed: true,
-          status: "already_credited",
-          event_type: "checkout.session.completed",
-          intent_id: intent.id
-        }}
+        {:ok,
+         %{
+           processed: true,
+           status: "already_credited",
+           event_type: "checkout.session.completed",
+           intent_id: intent.id
+         }}
 
       {:ok, {:ok, :credits_applied, details}} ->
-        {:ok, %{
-          processed: true,
-          status: "credits_applied",
-          event_type: "checkout.session.completed",
-          intent_id: details.intent.id,
-          credits_added: details.credits_added,
-          new_balance: details.new_balance
-        }}
+        {:ok,
+         %{
+           processed: true,
+           status: "credits_applied",
+           event_type: "checkout.session.completed",
+           intent_id: details.intent.id,
+           credits_added: details.credits_added,
+           new_balance: details.new_balance
+         }}
 
       {:error, {:error, :intent_not_found}} ->
         # Log as warning but return success to avoid webhook retries
@@ -803,6 +811,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
         Logger.error("Failed to process checkout.completed webhook",
           reason: inspect(reason)
         )
+
         {:error, :credit_application_failed}
     end
   end
@@ -816,7 +825,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
       from(pi in PaymentIntent,
         where:
           (not is_nil(^payment_id) and pi.payment_id == ^payment_id) or
-          (not is_nil(^checkout_session_id) and pi.checkout_session_id == ^checkout_session_id),
+            (not is_nil(^checkout_session_id) and pi.checkout_session_id == ^checkout_session_id),
         lock: "FOR UPDATE"
       )
 
@@ -911,6 +920,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
             product_id: product_id,
             reason: inspect(reason)
           )
+
           {:error, :unknown_product_id}
       end
     else

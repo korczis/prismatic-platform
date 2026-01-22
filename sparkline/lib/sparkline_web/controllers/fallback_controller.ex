@@ -233,12 +233,16 @@ defmodule SparklineWeb.FallbackController do
   def call(conn, {:error, reason}) when is_tuple(reason) do
     # Convert tuple to a safe string representation
     Logger.error("Error tuple encountered: #{inspect(reason)}")
-    message = case reason do
-      {code, _detail} when is_integer(code) ->
-        "System error (code: #{code})"
-      _ ->
-        "System error occurred"
-    end
+
+    message =
+      case reason do
+        {code, _detail} when is_integer(code) ->
+          "System error (code: #{code})"
+
+        _ ->
+          "System error occurred"
+      end
+
     render_error(conn, 500, "system_error", message)
   end
 

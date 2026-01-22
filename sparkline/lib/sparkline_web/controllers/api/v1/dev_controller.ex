@@ -70,7 +70,8 @@ defmodule SparklineWeb.Api.V1.DevController do
                     workspace_id: user.workspace_id
                   },
                   message: "Test JWT token generated for staging",
-                  test_command: "curl -H 'Authorization: Bearer #{token}' https://api.viral.expert/api/v1/analyze_jwt"
+                  test_command:
+                    "curl -H 'Authorization: Bearer #{token}' https://api.viral.expert/api/v1/analyze_jwt"
                 })
 
               {:error, reason} ->
@@ -131,7 +132,8 @@ defmodule SparklineWeb.Api.V1.DevController do
               Auth.confirm_user(user)
               {:ok, user}
 
-            error -> error
+            error ->
+              error
           end
 
         user ->

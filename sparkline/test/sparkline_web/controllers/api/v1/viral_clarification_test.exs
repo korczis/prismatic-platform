@@ -35,7 +35,10 @@ defmodule SparklineWeb.Api.V1.ViralClarificationTest do
 
       result = AnalysisJSON.canonical(%{analysis: analysis})
 
-      assert "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result["explanations"]["why"]
+      assert "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result[
+               "explanations"
+             ]["why"]
+
       assert length(result["explanations"]["why"]) == 3
     end
 
@@ -69,7 +72,10 @@ defmodule SparklineWeb.Api.V1.ViralClarificationTest do
 
       result = AnalysisJSON.canonical(%{analysis: analysis})
 
-      refute "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result["explanations"]["why"]
+      refute "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result[
+               "explanations"
+             ]["why"]
+
       assert length(result["explanations"]["why"]) == 1
     end
 
@@ -105,9 +111,10 @@ defmodule SparklineWeb.Api.V1.ViralClarificationTest do
       result = AnalysisJSON.canonical(%{analysis: analysis})
 
       # Count how many times the clarification appears
-      clarifications = Enum.filter(result["explanations"]["why"], fn item ->
-        item =~ "Virality potential detected"
-      end)
+      clarifications =
+        Enum.filter(result["explanations"]["why"], fn item ->
+          item =~ "Virality potential detected"
+        end)
 
       assert length(clarifications) == 1
       assert length(result["explanations"]["why"]) == 2
@@ -137,7 +144,10 @@ defmodule SparklineWeb.Api.V1.ViralClarificationTest do
 
       result = AnalysisJSON.canonical(%{analysis: analysis})
 
-      refute "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result["explanations"]["why"]
+      refute "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result[
+               "explanations"
+             ]["why"]
+
       assert length(result["explanations"]["why"]) == 1
     end
 
@@ -166,7 +176,10 @@ defmodule SparklineWeb.Api.V1.ViralClarificationTest do
 
       result = AnalysisJSON.canonical(%{analysis: analysis})
 
-      assert "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result["explanations"]["why"]
+      assert "Virality potential detected through pattern analysis - threshold crossings are predictive indicators, not guaranteed outcomes" in result[
+               "explanations"
+             ]["why"]
+
       assert length(result["explanations"]["why"]) == 1
     end
   end

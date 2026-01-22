@@ -781,7 +781,9 @@ defmodule Sparkline.Intelligence.CrossPlatformStrategy do
           |> Enum.filter(fn {p1, p2, _} -> p1 == platform or p2 == platform end)
           |> Enum.map(&elem(&1, 2))
           |> then(fn overlap_list ->
-            if Enum.empty?(overlap_list), do: 0.0, else: Enum.sum(overlap_list) / Enum.count(overlap_list)
+            if Enum.empty?(overlap_list),
+              do: 0.0,
+              else: Enum.sum(overlap_list) / Enum.count(overlap_list)
           end)
 
         {platform, avg_overlap}

@@ -30,14 +30,15 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
     end
 
     test "identifies weak signals correctly" do
-      analysis = sample_analysis_result(
-        subscores: %{
-          emotional_contagion: 0.2,
-          social_amplification: 0.7,
-          content_shareability: 0.3,
-          engagement_triggers: 0.8
-        }
-      )
+      analysis =
+        sample_analysis_result(
+          subscores: %{
+            emotional_contagion: 0.2,
+            social_amplification: 0.7,
+            content_shareability: 0.3,
+            engagement_triggers: 0.8
+          }
+        )
 
       interpretation = DecisionInterpretationV2.interpret(analysis)
 
@@ -87,30 +88,32 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
     end
 
     test "grounds recommendations in signals" do
-      analysis = sample_analysis_result(
-        subscores: %{
-          emotional_contagion: 0.3,
-          social_amplification: 0.6,
-          content_shareability: 0.5,
-          engagement_triggers: 0.2
-        }
-      )
+      analysis =
+        sample_analysis_result(
+          subscores: %{
+            emotional_contagion: 0.3,
+            social_amplification: 0.6,
+            content_shareability: 0.5,
+            engagement_triggers: 0.2
+          }
+        )
 
       interpretation = DecisionInterpretationV2.interpret(analysis)
 
       # Should recommend based on weakest signals
       assert String.contains?(interpretation.improvement_levers, "trigger") or
-             String.contains?(interpretation.improvement_levers, "emotional")
+               String.contains?(interpretation.improvement_levers, "emotional")
     end
   end
 
   describe "template system" do
     test "selects high-performing template correctly" do
-      analysis = sample_analysis_result(
-        viral_potential: 0.72,
-        confidence: 0.75,
-        subscores: all_strong_subscores()
-      )
+      analysis =
+        sample_analysis_result(
+          viral_potential: 0.72,
+          confidence: 0.75,
+          subscores: all_strong_subscores()
+        )
 
       measurements = extract_measurements(analysis)
       signal_analysis = analyze_signals(measurements)
@@ -122,10 +125,11 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
     end
 
     test "selects baseline template correctly" do
-      analysis = sample_analysis_result(
-        viral_potential: 0.51,
-        confidence: 0.6
-      )
+      analysis =
+        sample_analysis_result(
+          viral_potential: 0.51,
+          confidence: 0.6
+        )
 
       measurements = extract_measurements(analysis)
       signal_analysis = analyze_signals(measurements)
@@ -137,12 +141,13 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
     end
 
     test "selects improvable template correctly" do
-      analysis = sample_analysis_result(
-        viral_potential: 0.35,
-        confidence: 0.6,
-        subscores: weak_subscores(),
-        counterfactuals: high_improvement_scenarios()
-      )
+      analysis =
+        sample_analysis_result(
+          viral_potential: 0.35,
+          confidence: 0.6,
+          subscores: weak_subscores(),
+          counterfactuals: high_improvement_scenarios()
+        )
 
       measurements = extract_measurements(analysis)
       signal_analysis = analyze_signals(measurements)
@@ -195,10 +200,12 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
         limiting_factors: "Platform algorithms determine reach.",
         improvement_levers: "Add specific examples.",
         recommended_action: "Publish during peak hours.",
-        confidence_and_limits: "Moderate confidence (0.6). Measurements indicate signals, not guarantees."
+        confidence_and_limits:
+          "Moderate confidence (0.6). Measurements indicate signals, not guarantees."
       }
 
-      assert {:ok, ^interpretation} = DecisionInterpretationV2.validate_interpretation(interpretation)
+      assert {:ok, ^interpretation} =
+               DecisionInterpretationV2.validate_interpretation(interpretation)
     end
 
     test "rejects probability reinterpretation" do
@@ -210,7 +217,9 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
         confidence_and_limits: "High"
       }
 
-      assert {:error, violations} = DecisionInterpretationV2.validate_interpretation(interpretation)
+      assert {:error, violations} =
+               DecisionInterpretationV2.validate_interpretation(interpretation)
+
       assert Enum.any?(violations, &String.contains?(&1, "probabilities"))
     end
 
@@ -223,7 +232,9 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2Test do
         confidence_and_limits: "High"
       }
 
-      assert {:error, violations} = DecisionInterpretationV2.validate_interpretation(interpretation)
+      assert {:error, violations} =
+               DecisionInterpretationV2.validate_interpretation(interpretation)
+
       assert Enum.any?(violations, &String.contains?(&1, "marketing"))
     end
   end

@@ -15,12 +15,24 @@ defmodule StratifiedAudit do
     test_response = %{
       "analysis" => %{"decision" => "post", "score" => 0.65, "confidence" => 0.75},
       "counterfactuals" => [
-        %{"change" => "headline", "delta" => 0.24, "confidence" => 0.86,
-          "explanation" => "Add specific numbers to headline"},
-        %{"change" => "timing", "delta" => 0.20, "confidence" => 0.85,
-          "explanation" => "Post between 9-10am local time"},
-        %{"change" => "format", "delta" => 0.22, "confidence" => 0.87,
-          "explanation" => "Convert to bullet points"}
+        %{
+          "change" => "headline",
+          "delta" => 0.24,
+          "confidence" => 0.86,
+          "explanation" => "Add specific numbers to headline"
+        },
+        %{
+          "change" => "timing",
+          "delta" => 0.20,
+          "confidence" => 0.85,
+          "explanation" => "Post between 9-10am local time"
+        },
+        %{
+          "change" => "format",
+          "delta" => 0.22,
+          "confidence" => 0.87,
+          "explanation" => "Convert to bullet points"
+        }
       ],
       "analysis_traits" => %{
         "trait_profile" => %{
@@ -38,9 +50,12 @@ defmodule StratifiedAudit do
     }
 
     # Apply the extension function
-    result = apply(SparklineWeb.Api.V1.AnalysisJSON,
-                   :add_stratified_counterfactuals_extension,
-                   [test_response, nil, nil])
+    result =
+      apply(
+        SparklineWeb.Api.V1.AnalysisJSON,
+        :add_stratified_counterfactuals_extension,
+        [test_response, nil, nil]
+      )
 
     IO.puts("\n=== CONTRACT COMPLIANCE AUDIT RESULTS ===\n")
 
@@ -73,18 +88,23 @@ defmodule StratifiedAudit do
         # Check 6: Tier 3 items marked as EXPERIMENT
         if has_all and is_list(stratified["all"]) do
           tier_3_items = Enum.filter(stratified["all"], &(&1["tier"] == "experimental"))
-          all_marked = Enum.all?(tier_3_items, fn item ->
-            String.starts_with?(item["content"] || "", "EXPERIMENT:")
-          end)
+
+          all_marked =
+            Enum.all?(tier_3_items, fn item ->
+              String.starts_with?(item["content"] || "", "EXPERIMENT:")
+            end)
+
           IO.puts("✓ Rule 6: Tier 3 items marked as EXPERIMENT: #{all_marked}")
         end
 
         # Check 7: No psychometric language in signal_source
         if has_all and is_list(stratified["all"]) do
-          no_psych = Enum.all?(stratified["all"], fn item ->
-            source = item["signal_source"] || ""
-            not String.contains?(source, "trait_profile")
-          end)
+          no_psych =
+            Enum.all?(stratified["all"], fn item ->
+              source = item["signal_source"] || ""
+              not String.contains?(source, "trait_profile")
+            end)
+
           IO.puts("✓ Rule 7: No psychometric language in signal_source: #{no_psych}")
         end
 
@@ -101,7 +121,10 @@ defmodule StratifiedAudit do
 
     # Check canonical fields still exist
     has_canonical_cf = Map.has_key?(result, "counterfactuals")
-    IO.puts("\n✓ Backward compatibility: Legacy counterfactuals field exists: #{has_canonical_cf}")
+
+    IO.puts(
+      "\n✓ Backward compatibility: Legacy counterfactuals field exists: #{has_canonical_cf}"
+    )
 
     # Check deprecation markers
     has_deprecations = get_in(result, ["meta", "deprecations"]) != nil

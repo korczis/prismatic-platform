@@ -76,10 +76,11 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
     workspace = workspace_fixture(user)
 
     # Create API key for workspace
-    {:ok, _api_key_record, raw_key} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "test-key",
-      "created_by_id" => user.id
-    })
+    {:ok, _api_key_record, raw_key} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "test-key",
+        "created_by_id" => user.id
+      })
 
     # Setup auth header
     conn =
@@ -145,12 +146,20 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
       assert Map.keys(completed_response) == Map.keys(failed_response)
 
       # Deep verify structure consistency
-      assert_deep_structure_match(processing_response, completed_response, "processing vs completed")
+      assert_deep_structure_match(
+        processing_response,
+        completed_response,
+        "processing vs completed"
+      )
+
       assert_deep_structure_match(processing_response, failed_response, "processing vs failed")
       assert_deep_structure_match(completed_response, failed_response, "completed vs failed")
     end
 
-    test "status differentiation happens via values not structure", %{conn: conn, workspace: workspace} do
+    test "status differentiation happens via values not structure", %{
+      conn: conn,
+      workspace: workspace
+    } do
       # Create analyses in different states
       {:ok, processing} = create_test_analysis(workspace.id, "processing")
       {:ok, completed} = create_test_analysis_with_result(workspace.id)
@@ -163,16 +172,28 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
       # Status should be in meta
       assert processing_resp["meta"]["status"] == "processing"
-      assert completed_resp["meta"]["status"] == nil  # Completed doesn't need status
+      # Completed doesn't need status
+      assert completed_resp["meta"]["status"] == nil
       assert failed_resp["meta"]["status"] == "failed"
 
       # Epistemic status should reflect state
       assert processing_resp["analysis"]["epistemic_status"] == "processing"
-      assert completed_resp["analysis"]["epistemic_status"] in ["moderate_confidence", "high_confidence", "low_confidence", "insufficient_signal"]
+
+      assert completed_resp["analysis"]["epistemic_status"] in [
+               "moderate_confidence",
+               "high_confidence",
+               "low_confidence",
+               "insufficient_signal"
+             ]
+
       assert failed_resp["analysis"]["epistemic_status"] == "failed"
 
       # Warnings should differ
-      assert Enum.any?(processing_resp["meta"]["warnings"], &(&1["code"] == "analysis_processing"))
+      assert Enum.any?(
+               processing_resp["meta"]["warnings"],
+               &(&1["code"] == "analysis_processing")
+             )
+
       assert Enum.any?(failed_resp["meta"]["warnings"], &(&1["code"] == "analysis_failed"))
     end
   end
@@ -188,6 +209,7 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
     # Check meta structure
     assert is_map(response["meta"]), "#{context}: meta must be a map"
+
     for key <- @meta_required_keys do
       assert Map.has_key?(response["meta"], key),
              "#{context}: meta missing required key '#{key}'"
@@ -195,13 +217,16 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
     # Check analysis structure
     assert is_map(response["analysis"]), "#{context}: analysis must be a map"
+
     for key <- @analysis_required_keys do
       assert Map.has_key?(response["analysis"], key),
              "#{context}: analysis missing required key '#{key}'"
     end
 
     # Check platform_intelligence structure
-    assert is_map(response["platform_intelligence"]), "#{context}: platform_intelligence must be a map"
+    assert is_map(response["platform_intelligence"]),
+           "#{context}: platform_intelligence must be a map"
+
     for key <- @platform_intelligence_required_keys do
       assert Map.has_key?(response["platform_intelligence"], key),
              "#{context}: platform_intelligence missing required key '#{key}'"
@@ -209,6 +234,7 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
     # Check interpretation structure
     assert is_map(response["interpretation"]), "#{context}: interpretation must be a map"
+
     for key <- @interpretation_required_keys do
       assert Map.has_key?(response["interpretation"], key),
              "#{context}: interpretation missing required key '#{key}'"
@@ -216,6 +242,7 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
     # Check explanations structure
     assert is_map(response["explanations"]), "#{context}: explanations must be a map"
+
     for key <- @explanations_required_keys do
       assert Map.has_key?(response["explanations"], key),
              "#{context}: explanations missing required key '#{key}'"
@@ -223,10 +250,13 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
     # Check arrays
     assert is_list(response["counterfactuals"]), "#{context}: counterfactuals must be a list"
-    assert is_list(response["counterfactuals_all"]), "#{context}: counterfactuals_all must be a list"
+
+    assert is_list(response["counterfactuals_all"]),
+           "#{context}: counterfactuals_all must be a list"
 
     # Check boolean
-    assert is_boolean(response["debug_available"]), "#{context}: debug_available must be a boolean"
+    assert is_boolean(response["debug_available"]),
+           "#{context}: debug_available must be a boolean"
   end
 
   defp assert_deep_structure_match(response1, response2, context) do
@@ -262,13 +292,14 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
   end
 
   defp create_test_analysis(workspace_id, status) do
-    {:ok, analysis} = Analysis.create_analysis(%{
-      "workspace_id" => workspace_id,
-      "input_content" => "Test content",
-      "input_type" => "text",
-      "analysis_type" => "core",
-      "input_metadata" => %{"platform" => "x"}
-    })
+    {:ok, analysis} =
+      Analysis.create_analysis(%{
+        "workspace_id" => workspace_id,
+        "input_content" => "Test content",
+        "input_type" => "text",
+        "analysis_type" => "core",
+        "input_metadata" => %{"platform" => "x"}
+      })
 
     # Update status if needed
     if status != "pending" do
@@ -284,13 +315,14 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
 
   defp create_test_analysis_with_result(workspace_id) do
     # First create the analysis
-    {:ok, analysis} = Analysis.create_analysis(%{
-      "workspace_id" => workspace_id,
-      "input_content" => "Test content for completion",
-      "input_type" => "text",
-      "analysis_type" => "core",
-      "input_metadata" => %{"platform" => "x"}
-    })
+    {:ok, analysis} =
+      Analysis.create_analysis(%{
+        "workspace_id" => workspace_id,
+        "input_content" => "Test content for completion",
+        "input_type" => "text",
+        "analysis_type" => "core",
+        "input_metadata" => %{"platform" => "x"}
+      })
 
     # Create with canonical result from ResponseFormatter
     canonical_result = %{
@@ -346,12 +378,32 @@ defmodule SparklineWeb.Api.V1.CanonicalShapeTest do
         "recommendations" => []
       },
       "counterfactuals" => [
-        %{"change" => "add emoji", "delta" => 0.1, "explanation" => "Could improve by 10%", "confidence" => 0.7},
-        %{"change" => "add hashtags", "delta" => 0.15, "explanation" => "Could improve by 15%", "confidence" => 0.65}
+        %{
+          "change" => "add emoji",
+          "delta" => 0.1,
+          "explanation" => "Could improve by 10%",
+          "confidence" => 0.7
+        },
+        %{
+          "change" => "add hashtags",
+          "delta" => 0.15,
+          "explanation" => "Could improve by 15%",
+          "confidence" => 0.65
+        }
       ],
       "counterfactuals_all" => [
-        %{"change" => "add emoji", "delta" => 0.1, "explanation" => "Could improve by 10%", "confidence" => 0.7},
-        %{"change" => "add hashtags", "delta" => 0.15, "explanation" => "Could improve by 15%", "confidence" => 0.65}
+        %{
+          "change" => "add emoji",
+          "delta" => 0.1,
+          "explanation" => "Could improve by 10%",
+          "confidence" => 0.7
+        },
+        %{
+          "change" => "add hashtags",
+          "delta" => 0.15,
+          "explanation" => "Could improve by 15%",
+          "confidence" => 0.65
+        }
       ],
       "explanations" => %{
         "why" => ["High engagement potential"],

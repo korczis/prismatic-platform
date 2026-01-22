@@ -23,7 +23,8 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
       |> put_req_header("authorization", "Bearer #{token}")
       |> put_req_header("x-workspace-id", workspace.id)
       |> put_req_header("content-type", "application/json")
-      |> assign(:workspace, workspace)  # Add workspace to assigns for controller access
+      # Add workspace to assigns for controller access
+      |> assign(:workspace, workspace)
 
     # Enable stratified counterfactuals
     System.put_env("STRATIFIED_COUNTERFACTUALS", "true")
@@ -58,7 +59,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
 
         # Should include specific metrics or actions
         assert content =~ ~r/(specific|number|bullet|hashtag|9-10am|Share if|280 char)/i or
-               content =~ ~r/\+\d+%/,
+                 content =~ ~r/\+\d+%/,
                "Tier 1 content lacks specifics: #{content}"
       end)
     end
@@ -91,6 +92,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
       tier_3 = get_in(response, ["extensions", "counterfactuals", "stratified", "tier_3"]) || []
 
       expected_count = length(tier_1) + length(tier_2) + length(tier_3)
+
       assert length(all_items) == expected_count,
              "all should have #{expected_count} items, got #{length(all_items)}"
     end
@@ -113,7 +115,7 @@ defmodule SparklineWeb.Api.V1.StratifiedCounterfactualsTest do
 
           # Should include "signal → action" mapping
           assert content =~ "signal:" or content =~ "→ action:" or
-                 content =~ ~r/(specific|add|include|insert|restructure)/i,
+                   content =~ ~r/(specific|add|include|insert|restructure)/i,
                  "Tier 2 lacks action mapping: #{content}"
         end)
       end

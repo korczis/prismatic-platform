@@ -65,7 +65,8 @@ defmodule SparklineWeb.Api.V1.JwtAuthNilUserTest do
 
     test "POST /api/v1/analyze_jwt with expired JWT returns 401", %{conn: conn} do
       # This is an expired JWT token
-      expired_token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJzcGFya2xpbmUiLCJleHAiOjE2MDAwMDAwMDAsImlhdCI6MTYwMDAwMDAwMCwiaXNzIjoic3BhcmtsaW5lIiwianRpIjoiZXhwaXJlZCIsIm5iZiI6MTYwMDAwMDAwMCwic3ViIjoidGVzdCIsInR5cCI6ImFjY2VzcyJ9.test"
+      expired_token =
+        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJzcGFya2xpbmUiLCJleHAiOjE2MDAwMDAwMDAsImlhdCI6MTYwMDAwMDAwMCwiaXNzIjoic3BhcmtsaW5lIiwianRpIjoiZXhwaXJlZCIsIm5iZiI6MTYwMDAwMDAwMCwic3ViIjoidGVzdCIsInR5cCI6ImFjY2VzcyJ9.test"
 
       conn =
         conn

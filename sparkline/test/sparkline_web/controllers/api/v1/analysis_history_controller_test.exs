@@ -27,12 +27,13 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     analyses =
       for i <- 1..15 do
         # Rotate through different statuses
-        status = case rem(i, 4) do
-          0 -> "completed"
-          1 -> "pending"
-          2 -> "processing"
-          3 -> "failed"
-        end
+        status =
+          case rem(i, 4) do
+            0 -> "completed"
+            1 -> "pending"
+            2 -> "processing"
+            3 -> "failed"
+          end
 
         attrs = %{
           workspace_id: workspace.id,
@@ -102,7 +103,8 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
 
       # Verify we get all statuses (not just completed)
       statuses = Enum.map(data, & &1["status"]) |> Enum.uniq()
-      assert length(statuses) > 1  # Should have multiple statuses
+      # Should have multiple statuses
+      assert length(statuses) > 1
     end
 
     test "respects custom limit parameter", %{conn: conn} do
@@ -216,8 +218,8 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
       response = json_response(conn, 200)
 
       # Find the vision analyses in the response
-      vision_item = Enum.find(response["data"], & &1["id"] == vision_analysis.id)
-      combined_item = Enum.find(response["data"], & &1["id"] == combined_analysis.id)
+      vision_item = Enum.find(response["data"], &(&1["id"] == vision_analysis.id))
+      combined_item = Enum.find(response["data"], &(&1["id"] == combined_analysis.id))
 
       # Verify vision analysis fields
       assert vision_item["has_vision"] == true
@@ -247,7 +249,9 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     test "GET /api/v1/history returns 403 when workspace_id is nil", %{conn: conn} do
       # Create a user without any workspace membership
       user_without_workspace = insert(:user)
-      {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
+
+      {:ok, jwt_token, _refresh_token} =
+        Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
 
       # Make request with a user who has no workspace
       conn =
@@ -263,7 +267,9 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     test "DELETE /api/v1/history/:id returns 403 when workspace_id is nil", %{conn: conn} do
       # Create a user without any workspace membership
       user_without_workspace = insert(:user)
-      {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
+
+      {:ok, jwt_token, _refresh_token} =
+        Sparkline.Auth.Guardian.generate_tokens(user_without_workspace)
 
       analysis_id = Ecto.UUID.generate()
 

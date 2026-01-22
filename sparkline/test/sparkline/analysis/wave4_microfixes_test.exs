@@ -38,10 +38,13 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
 
       # Check for absence of severe content length warnings
       warnings = Map.get(result.meta, :warnings, [])
-      content_warning = Enum.find(warnings, fn w ->
-        is_map(w) && (String.contains?(Map.get(w, "message", ""), "brief") ||
-                      String.contains?(Map.get(w, "message", ""), "short"))
-      end)
+
+      content_warning =
+        Enum.find(warnings, fn w ->
+          is_map(w) &&
+            (String.contains?(Map.get(w, "message", ""), "brief") ||
+               String.contains?(Map.get(w, "message", ""), "short"))
+        end)
 
       if content_warning do
         # If there is a warning, it should be mild

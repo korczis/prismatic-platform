@@ -37,7 +37,10 @@ defmodule Sparkline.Analysis.CanonicalStructureTest do
       # CRITICAL CANONICAL FIELDS - These were missing before the fix
       assert is_map(result[:explanations]), "explanations field must be present"
       assert Map.has_key?(result[:explanations], :why), "explanations must have 'why' key"
-      assert Map.has_key?(result[:explanations], :assumptions), "explanations must have 'assumptions' key"
+
+      assert Map.has_key?(result[:explanations], :assumptions),
+             "explanations must have 'assumptions' key"
+
       assert Map.has_key?(result[:explanations], :limits), "explanations must have 'limits' key"
 
       assert result[:debug_available] == true, "debug_available must be true"

@@ -38,7 +38,7 @@ defmodule SparklineWeb.Api.V1.ReleaseSafeTest do
   describe "FallbackController error handling" do
     test "handles error tuples safely" do
       # Simulate an Erlang error tuple that would crash JSON encoding
-      error_tuple = {973094, 6}
+      error_tuple = {973_094, 6}
 
       conn = build_conn()
       result = SparklineWeb.FallbackController.call(conn, {:error, error_tuple})

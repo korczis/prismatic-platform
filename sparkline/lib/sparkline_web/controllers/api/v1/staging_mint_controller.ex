@@ -74,7 +74,7 @@ defmodule SparklineWeb.Api.V1.StagingMintController do
 
   defp staging_environment? do
     System.get_env("STAGING_ENV") == "true" ||
-    System.get_env("ENVIRONMENT") == "staging" ||
-    System.get_env("FLY_APP_NAME") == "sparkline-staging"
+      System.get_env("ENVIRONMENT") == "staging" ||
+      System.get_env("FLY_APP_NAME") == "sparkline-staging"
   end
 end

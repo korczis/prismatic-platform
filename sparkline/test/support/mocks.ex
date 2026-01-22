@@ -103,7 +103,9 @@ defmodule Sparkline.Mocks do
   Mox.defmock(Sparkline.Vision.AnalyzerMock, for: Sparkline.Vision.AnalyzerBehaviour)
 
   # InterpretationLLM mock
-  Mox.defmock(Sparkline.Analysis.InterpretationLLM.Mock, for: Sparkline.Analysis.InterpretationLLM.Behaviour)
+  Mox.defmock(Sparkline.Analysis.InterpretationLLM.Mock,
+    for: Sparkline.Analysis.InterpretationLLM.Behaviour
+  )
 
   # Add a delegation to Mox.expect for convenience
   defdelegate expect(mock, name, code), to: Mox

@@ -32,6 +32,7 @@ defmodule Sparkline.Analysis.CounterfactualSanitizer do
   def sanitize_all(items) when is_list(items) do
     Enum.map(items, &sanitize_counterfactual/1)
   end
+
   def sanitize_all(items), do: items
 
   # PERCENTAGE REMOVAL: Remove all percentage language from text
@@ -74,7 +75,10 @@ defmodule Sparkline.Analysis.CounterfactualSanitizer do
   defp remove_percentage_claims(text) when is_binary(text) do
     text
     # Remove "could increase/improve reach by Y%" - keep the action part
-    |> String.replace(~r/could\s+(increase|improve|boost)\s+(\w+\s+)?by\s+\d+(\.\d+)?%/i, "could \\1 \\2")
+    |> String.replace(
+      ~r/could\s+(increase|improve|boost)\s+(\w+\s+)?by\s+\d+(\.\d+)?%/i,
+      "could \\1 \\2"
+    )
     # Remove "increase/improve by X%" patterns
     |> String.replace(~r/(increase|improve|boost|gain|grow)\s+by\s+\d+(\.\d+)?%/i, "\\1")
     # Remove "X% more/better/higher" patterns
@@ -91,6 +95,7 @@ defmodule Sparkline.Analysis.CounterfactualSanitizer do
     |> String.replace(~r/\s+/, " ")
     |> String.trim()
   end
+
   defp remove_percentage_claims(text), do: text
 
   # Remove psychometric language from signal paths
@@ -114,24 +119,28 @@ defmodule Sparkline.Analysis.CounterfactualSanitizer do
       String.replace(acc, psych_term, neutral_term, global: true)
     end)
   end
+
   defp sanitize_psychometric_references(text), do: text
 
   # Remove percentage values from all numeric fields
   defp remove_percentage_from_all_fields(item) when is_map(item) do
     Enum.reduce(item, %{}, fn {key, value}, acc ->
-      cleaned_value = case value do
-        # For string values, clean percentage claims
-        str when is_binary(str) -> remove_percentage_claims(str)
-        # For maps, recursively clean
-        map when is_map(map) -> remove_percentage_from_all_fields(map)
-        # For lists, clean each item
-        list when is_list(list) -> Enum.map(list, &sanitize_if_text/1)
-        # Keep other values as-is (numbers, booleans, etc.)
-        other -> other
-      end
+      cleaned_value =
+        case value do
+          # For string values, clean percentage claims
+          str when is_binary(str) -> remove_percentage_claims(str)
+          # For maps, recursively clean
+          map when is_map(map) -> remove_percentage_from_all_fields(map)
+          # For lists, clean each item
+          list when is_list(list) -> Enum.map(list, &sanitize_if_text/1)
+          # Keep other values as-is (numbers, booleans, etc.)
+          other -> other
+        end
+
       Map.put(acc, key, cleaned_value)
     end)
   end
+
   defp remove_percentage_from_all_fields(item), do: item
 
   defp sanitize_if_text(text) when is_binary(text), do: remove_percentage_claims(text)
@@ -151,5 +160,6 @@ defmodule Sparkline.Analysis.CounterfactualSanitizer do
 
     Enum.any?(valid_prefixes, &String.starts_with?(signal_source, &1))
   end
+
   def validate_signal_namespace(_), do: false
 end

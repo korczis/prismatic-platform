@@ -16,9 +16,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
   @golden_response %{
     "meta" => %{
       "engine_version" => "1.0.0",
-      "request_id" => nil,  # Will be set to analysis.id
+      # Will be set to analysis.id
+      "request_id" => nil,
       "deterministic" => false,
-      "timestamp" => nil,  # Will be set to analysis.inserted_at
+      # Will be set to analysis.inserted_at
+      "timestamp" => nil,
       "processing_time_ms" => 150,
       "counterfactuals_total" => 3
     },
@@ -117,22 +119,23 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
         "permissions" => ["sparkline.analyze"]
       })
 
-    jwt_conn = conn
+    jwt_conn =
+      conn
       |> put_req_header("authorization", "Bearer #{token}")
       |> put_req_header("x-workspace-id", workspace.id)
       |> put_req_header("content-type", "application/json")
 
-    api_conn = conn
+    api_conn =
+      conn
       |> put_req_header("authorization", "Bearer #{raw_key}")
       |> put_req_header("content-type", "application/json")
 
     {:ok,
-      jwt_conn: jwt_conn,
-      api_conn: api_conn,
-      workspace_id: workspace.id,
-      workspace: workspace,
-      user: user
-    }
+     jwt_conn: jwt_conn,
+     api_conn: api_conn,
+     workspace_id: workspace.id,
+     workspace: workspace,
+     user: user}
   end
 
   describe "POST /api/v1/analyze_jwt with wait=true" do
@@ -141,10 +144,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
       Application.put_env(:sparkline, :analysis_async, false)
 
       # Make request with wait=true (default)
-      conn = post(conn, "/api/v1/analyze_jwt", %{
-        "content" => "This is amazing viral content!",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/api/v1/analyze_jwt", %{
+          "content" => "This is amazing viral content!",
+          "platform" => "x"
+        })
 
       # Should return 200 OK with canonical JSON
       assert json = json_response(conn, 200)
@@ -177,10 +181,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
     test "returns canonical JSON with explicit wait=true", %{jwt_conn: conn} do
       Application.put_env(:sparkline, :analysis_async, false)
 
-      conn = post(conn, "/api/v1/analyze_jwt?wait=true", %{
-        "content" => "Test content",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/api/v1/analyze_jwt?wait=true", %{
+          "content" => "Test content",
+          "platform" => "x"
+        })
 
       json = json_response(conn, 200)
 
@@ -192,10 +197,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
     end
 
     test "returns wrapper when wait=false", %{jwt_conn: conn} do
-      conn = post(conn, "/api/v1/analyze_jwt?wait=false", %{
-        "content" => "Test content",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/api/v1/analyze_jwt?wait=false", %{
+          "content" => "Test content",
+          "platform" => "x"
+        })
 
       json = json_response(conn, 202)
 
@@ -215,10 +221,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
       # Mock slow analysis
       Application.put_env(:sparkline, :analysis_async, true)
 
-      conn = post(conn, "/api/v1/analyze_jwt?wait=true&timeout_ms=100", %{
-        "content" => "Test content",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/api/v1/analyze_jwt?wait=true&timeout_ms=100", %{
+          "content" => "Test content",
+          "platform" => "x"
+        })
 
       # Should timeout and return 202 with wrapper
       json = json_response(conn, 202)
@@ -230,11 +237,12 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
   describe "GET /api/v1/analyses/:id with format=canonical" do
     test "returns canonical JSON without wrapper", %{jwt_conn: conn, workspace_id: workspace_id} do
       # Create completed analysis
-      analysis = insert(:analysis,
-        workspace_id: workspace_id,
-        status: "completed",
-        result_data: mock_canonical_result()
-      )
+      analysis =
+        insert(:analysis,
+          workspace_id: workspace_id,
+          status: "completed",
+          result_data: mock_canonical_result()
+        )
 
       conn = get(conn, "/api/v1/analyses/#{analysis.id}?format=canonical")
       json = json_response(conn, 200)
@@ -250,12 +258,16 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
       refute Map.has_key?(json, "result")
     end
 
-    test "returns wrapper by default for backward compatibility", %{jwt_conn: conn, workspace_id: workspace_id} do
-      analysis = insert(:analysis,
-        workspace_id: workspace_id,
-        status: "completed",
-        result_data: mock_canonical_result()
-      )
+    test "returns wrapper by default for backward compatibility", %{
+      jwt_conn: conn,
+      workspace_id: workspace_id
+    } do
+      analysis =
+        insert(:analysis,
+          workspace_id: workspace_id,
+          status: "completed",
+          result_data: mock_canonical_result()
+        )
 
       # No format param - should return wrapper
       conn = get(conn, "/api/v1/analyses/#{analysis.id}")
@@ -267,12 +279,16 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
       assert json["data"]["result"]
     end
 
-    test "returns wrapper with format=wrapper explicit", %{jwt_conn: conn, workspace_id: workspace_id} do
-      analysis = insert(:analysis,
-        workspace_id: workspace_id,
-        status: "completed",
-        result_data: mock_canonical_result()
-      )
+    test "returns wrapper with format=wrapper explicit", %{
+      jwt_conn: conn,
+      workspace_id: workspace_id
+    } do
+      analysis =
+        insert(:analysis,
+          workspace_id: workspace_id,
+          status: "completed",
+          result_data: mock_canonical_result()
+        )
 
       conn = get(conn, "/api/v1/analyses/#{analysis.id}?format=wrapper")
       json = json_response(conn, 200)
@@ -287,10 +303,11 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
     test "canonical response matches golden contract structure", %{jwt_conn: conn} do
       Application.put_env(:sparkline, :analysis_async, false)
 
-      conn = post(conn, "/api/v1/analyze_jwt?wait=true", %{
-        "content" => "Test viral content",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/api/v1/analyze_jwt?wait=true", %{
+          "content" => "Test viral content",
+          "platform" => "x"
+        })
 
       json = json_response(conn, 200)
 
@@ -301,9 +318,10 @@ defmodule SparklineWeb.Api.V1.CanonicalResponseTest do
 
   describe "backward compatibility" do
     test "existing API key endpoints still return wrapper", %{api_conn: conn} do
-      conn = post(conn, "/api/v1/analyze", %{
-        "content" => "Test content"
-      })
+      conn =
+        post(conn, "/api/v1/analyze", %{
+          "content" => "Test content"
+        })
 
       json = json_response(conn, 202)
 

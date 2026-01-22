@@ -22,9 +22,12 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
   require Logger
 
   @claude_api_url "https://api.anthropic.com/v1/messages"
-  @claude_model "claude-3-haiku-20240307"  # Fast, cost-effective model
-  @timeout_ms 3000  # 3 second timeout for rewriting
-  @max_retries 2  # Maximum rewrite attempts if forbidden words persist
+  # Fast, cost-effective model
+  @claude_model "claude-3-haiku-20240307"
+  # 3 second timeout for rewriting
+  @timeout_ms 3000
+  # Maximum rewrite attempts if forbidden words persist
+  @max_retries 2
 
   # Forbidden words that must never appear in output
   @forbidden_words ~w[
@@ -37,10 +40,10 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
   ]
 
   @type rewrite_input :: %{
-    text: String.t(),
-    context: String.t(),
-    field_name: String.t()
-  }
+          text: String.t(),
+          context: String.t(),
+          field_name: String.t()
+        }
 
   @type rewrite_output :: {:ok, String.t()} | {:error, atom()}
 
@@ -225,7 +228,8 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
     body = %{
       model: @claude_model,
       max_tokens: 500,
-      temperature: 0.0,  # Deterministic output
+      # Deterministic output
+      temperature: 0.0,
       messages: [
         %{
           role: "user",
@@ -262,9 +266,11 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
       content = get_in(response, ["content", Access.at(0), "text"]) || ""
 
       # Clean up the response (remove any markdown or extra formatting)
-      cleaned = content
+      cleaned =
+        content
         |> String.trim()
-        |> String.replace(~r/```.*?```/s, "")  # Remove code blocks
+        # Remove code blocks
+        |> String.replace(~r/```.*?```/s, "")
         |> String.trim()
 
       {:ok, cleaned}
@@ -300,6 +306,7 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
         |> String.split(" ")
         |> Enum.reject(fn word ->
           word_lower = String.downcase(word)
+
           Enum.any?(@forbidden_words, fn forbidden ->
             String.contains?(word_lower, forbidden)
           end)
@@ -323,17 +330,22 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
 
     Enum.reduce(fields_to_rewrite, interpretation, fn field, acc ->
       case Map.get(acc, field) do
-        nil -> acc
+        nil ->
+          acc
+
         text when is_binary(text) ->
           case rewrite(%{
-            text: text,
-            context: "interpretation",
-            field_name: field
-          }) do
+                 text: text,
+                 context: "interpretation",
+                 field_name: field
+               }) do
             {:ok, rewritten} -> Map.put(acc, field, rewritten)
-            {:error, _} -> acc  # Keep original if rewrite fails
+            # Keep original if rewrite fails
+            {:error, _} -> acc
           end
-        _ -> acc
+
+        _ ->
+          acc
       end
     end)
   end
@@ -354,7 +366,9 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
       explanation = Map.get(cf, "explanation") || Map.get(cf, :explanation)
 
       case explanation do
-        nil -> cf
+        nil ->
+          cf
+
         explanation when is_binary(explanation) ->
           if contains_forbidden_words?(explanation) do
             # Use safe fallback since we don't have LLM configured in tests
@@ -369,7 +383,9 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
           else
             cf
           end
-        _ -> cf
+
+        _ ->
+          cf
       end
     end)
   end
@@ -379,7 +395,8 @@ defmodule Sparkline.Analysis.OutputRewriteLLM do
     change = Map.get(cf, :change) || Map.get(cf, "change") || "modification"
 
     # Clean up the change description by replacing underscores and removing forbidden words
-    clean_change = change
+    clean_change =
+      change
       |> to_string()
       |> String.replace("_", " ")
       |> String.split(" ")

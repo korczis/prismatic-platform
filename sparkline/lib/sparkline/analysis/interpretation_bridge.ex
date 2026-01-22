@@ -24,16 +24,16 @@ defmodule Sparkline.Analysis.InterpretationBridge do
 
   # Feature flags for progressive rollout
   @use_enhanced_interpretation Application.compile_env(
-    :sparkline,
-    :use_enhanced_interpretation,
-    true
-  )
+                                 :sparkline,
+                                 :use_enhanced_interpretation,
+                                 true
+                               )
 
   @use_template_system Application.compile_env(
-    :sparkline,
-    :use_template_system,
-    true
-  )
+                         :sparkline,
+                         :use_template_system,
+                         true
+                       )
 
   @doc """
   Main entry point for interpretation - routes to appropriate implementation.
@@ -45,11 +45,12 @@ defmodule Sparkline.Analysis.InterpretationBridge do
     use_enhanced = Keyword.get(opts, :use_enhanced, @use_enhanced_interpretation)
     use_templates = Keyword.get(opts, :use_templates, @use_template_system)
 
-    interpretation = if use_enhanced do
-      interpret_enhanced(analysis_result, use_templates)
-    else
-      interpret_legacy(analysis_result)
-    end
+    interpretation =
+      if use_enhanced do
+        interpret_enhanced(analysis_result, use_templates)
+      else
+        interpret_legacy(analysis_result)
+      end
 
     # Add metadata
     interpretation
@@ -227,32 +228,32 @@ defmodule Sparkline.Analysis.InterpretationBridge do
 
   defp get_viral_potential(analysis) do
     get_in(analysis, [:viral_potential]) ||
-    get_in(analysis, [:analysis_traits, :virality_score]) ||
-    0.5
+      get_in(analysis, [:analysis_traits, :virality_score]) ||
+      0.5
   end
 
   defp get_subscores(analysis) do
     get_in(analysis, [:subscores]) ||
-    get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
-    %{}
+      get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
+      %{}
   end
 
   defp get_platform(analysis) do
     get_in(analysis, [:platform_intelligence, :primary_platform]) ||
-    get_in(analysis, [:platform]) ||
-    "x"
+      get_in(analysis, [:platform]) ||
+      "x"
   end
 
   defp get_confidence(analysis) do
     get_in(analysis, [:confidence]) ||
-    get_in(analysis, [:confidence_score]) ||
-    0.5
+      get_in(analysis, [:confidence_score]) ||
+      0.5
   end
 
   defp get_engine_version(analysis) do
     get_in(analysis, [:metadata, :version]) ||
-    get_in(analysis, [:version]) ||
-    "2.0.0"
+      get_in(analysis, [:version]) ||
+      "2.0.0"
   end
 
   # Private: Parsing helpers
@@ -312,7 +313,7 @@ defmodule Sparkline.Analysis.InterpretationBridge do
         action_differs: enhanced.recommended_action != legacy.recommended_action,
         confidence_differs:
           extract_confidence_from_limits(enhanced.confidence_and_limits) !=
-          extract_confidence_from_limits(legacy.confidence_and_limits)
+            extract_confidence_from_limits(legacy.confidence_and_limits)
       }
     }
   end

@@ -60,11 +60,12 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
 
     test "analysis_traits has Golden structure when completed", %{conn: conn} do
       # Create a completed analysis with mock data
-      analysis = insert(:analysis,
-        workspace_id: conn.assigns.workspace.id,
-        status: "completed",
-        result_data: build_golden_result_data()
-      )
+      analysis =
+        insert(:analysis,
+          workspace_id: conn.assigns.workspace.id,
+          status: "completed",
+          result_data: build_golden_result_data()
+        )
 
       # Fetch via show endpoint
       conn = get(conn, "/api/v1/analyses/#{analysis.id}")
@@ -76,12 +77,16 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
       # Verify Golden structure keys
       assert Map.has_key?(traits, "status"),
              "Missing status in analysis_traits"
+
       assert Map.has_key?(traits, "method"),
              "Missing method in analysis_traits"
+
       assert Map.has_key?(traits, "insights"),
              "Missing insights in analysis_traits"
+
       assert Map.has_key?(traits, "trait_profile"),
              "Missing trait_profile in analysis_traits"
+
       assert Map.has_key?(traits, "virality_scores"),
              "Missing virality_scores in analysis_traits"
 
@@ -94,9 +99,16 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
       assert is_map(profile), "trait_profile should be a map"
 
       # Check for some expected personality traits
-      expected_traits = ["openness", "conscientiousness", "extraversion",
-                        "agreeableness", "neuroticism", "creativity",
-                        "analytical_thinking", "empathy"]
+      expected_traits = [
+        "openness",
+        "conscientiousness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism",
+        "creativity",
+        "analytical_thinking",
+        "empathy"
+      ]
 
       Enum.each(expected_traits, fn trait ->
         assert Map.has_key?(profile, trait) or profile[trait] == nil,
@@ -106,11 +118,12 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
 
     test "virality_scores contains full Golden structure", %{conn: conn} do
       # Create analysis with complete virality data
-      analysis = insert(:analysis,
-        workspace_id: conn.assigns.workspace.id,
-        status: "completed",
-        result_data: build_golden_result_data()
-      )
+      analysis =
+        insert(:analysis,
+          workspace_id: conn.assigns.workspace.id,
+          status: "completed",
+          result_data: build_golden_result_data()
+        )
 
       conn = get(conn, "/api/v1/analyses/#{analysis.id}")
       response = json_response(conn, 200)
@@ -121,6 +134,7 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
       # Core virality fields
       assert Map.has_key?(vs, "viral_potential"),
              "Missing viral_potential"
+
       assert Map.has_key?(vs, "confidence"),
              "Missing confidence in virality_scores"
 
@@ -131,8 +145,12 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
       subscores = vs["subscores"]
       assert is_map(subscores), "subscores should be a map"
 
-      expected_subscores = ["engagement_triggers", "content_shareability",
-                           "emotional_contagion", "social_amplification"]
+      expected_subscores = [
+        "engagement_triggers",
+        "content_shareability",
+        "emotional_contagion",
+        "social_amplification"
+      ]
 
       Enum.each(expected_subscores, fn subscore ->
         assert Map.has_key?(subscores, subscore),
@@ -145,12 +163,14 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
 
       modality_scores = vs["modality_scores"]
       assert is_map(modality_scores), "modality_scores should be a map"
+
       assert map_size(modality_scores) >= 20,
              "modality_scores should have 20+ modalities, got #{map_size(modality_scores)}"
 
       # Other canonical fields
       assert Map.has_key?(vs, "dominant_category"),
              "Missing dominant_category"
+
       assert Map.has_key?(vs, "active_modalities"),
              "Missing active_modalities"
 
@@ -163,11 +183,12 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
     end
 
     test "counterfactuals invariants are maintained", %{conn: conn} do
-      analysis = insert(:analysis,
-        workspace_id: conn.assigns.workspace.id,
-        status: "completed",
-        result_data: build_golden_result_data()
-      )
+      analysis =
+        insert(:analysis,
+          workspace_id: conn.assigns.workspace.id,
+          status: "completed",
+          result_data: build_golden_result_data()
+        )
 
       conn = get(conn, "/api/v1/analyses/#{analysis.id}")
       response = json_response(conn, 200)
@@ -195,21 +216,23 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
           method: "direct_trait_scoring",
           trait_profile: %{
             openness: 0.6,
-            creativity: nil,  # Explicitly nil
+            # Explicitly nil
+            creativity: nil
             # empathy missing entirely
           },
           virality_scores: %{
-            viral_potential: 0.4,
+            viral_potential: 0.4
             # Missing subscores to test nil handling
           }
         }
       }
 
-      analysis = insert(:analysis,
-        workspace_id: conn.assigns.workspace.id,
-        status: "completed",
-        result_data: partial_data
-      )
+      analysis =
+        insert(:analysis,
+          workspace_id: conn.assigns.workspace.id,
+          status: "completed",
+          result_data: partial_data
+        )
 
       conn = get(conn, "/api/v1/analyses/#{analysis.id}")
       response = json_response(conn, 200)

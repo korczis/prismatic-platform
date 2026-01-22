@@ -27,7 +27,7 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
       for term <- forbidden_terms do
         for content <- all_content do
           refute String.contains?(String.downcase(content), String.downcase(term)),
-            "Found forbidden psychometric term '#{term}' in counterfactual content: #{content}"
+                 "Found forbidden psychometric term '#{term}' in counterfactual content: #{content}"
         end
       end
     end
@@ -44,32 +44,37 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
 
       for content <- all_content do
         refute Regex.match?(percentage_pattern, content),
-          "Found unproven percentage claim in: #{content}"
+               "Found unproven percentage claim in: #{content}"
       end
     end
 
     test "MUST have deterministic UI ordering" do
       # Generate response multiple times with same input
-      responses = for _ <- 1..5 do
-        build_test_response_with_counterfactuals()
-      end
+      responses =
+        for _ <- 1..5 do
+          build_test_response_with_counterfactuals()
+        end
 
       # Extract ordering from each response
-      orderings = Enum.map(responses, fn resp ->
-        case resp do
-          %{"extensions" => %{"counterfactuals" => %{"stratified" => %{"all" => items}}}} ->
-            Enum.map(items, fn item ->
-              {item["ui_priority"], item["type"], item["tier"]}
-            end)
-          _ -> []
-        end
-      end)
+      orderings =
+        Enum.map(responses, fn resp ->
+          case resp do
+            %{"extensions" => %{"counterfactuals" => %{"stratified" => %{"all" => items}}}} ->
+              Enum.map(items, fn item ->
+                {item["ui_priority"], item["type"], item["tier"]}
+              end)
+
+            _ ->
+              []
+          end
+        end)
 
       # All orderings must be identical
       first_ordering = List.first(orderings)
+
       for ordering <- orderings do
         assert ordering == first_ordering,
-          "UI ordering is not deterministic across multiple calls"
+               "UI ordering is not deterministic across multiple calls"
       end
     end
 
@@ -80,16 +85,21 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
         %{"extensions" => %{"counterfactuals" => %{"stratified" => stratified}}} ->
           # Tier 1: Must be concrete single actions
           tier_1_items = stratified["tier_1"] || []
+
           for item <- tier_1_items do
             assert item["tier"] == "fundamentals"
             assert item["ui_priority"] == 1
             # Content must include action verbs
-            assert String.match?(item["content"], ~r/\b(Add|Include|Use|Convert|Post|Create|Replace)\b/i),
-              "Tier 1 item missing concrete action verb: #{item["content"]}"
+            assert String.match?(
+                     item["content"],
+                     ~r/\b(Add|Include|Use|Convert|Post|Create|Replace)\b/i
+                   ),
+                   "Tier 1 item missing concrete action verb: #{item["content"]}"
           end
 
           # Tier 2: Must be actionable content edits
           tier_2_items = stratified["tier_2"] || []
+
           for item <- tier_2_items do
             assert item["tier"] == "strategic"
             assert item["ui_priority"] == 2
@@ -100,13 +110,16 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
 
           # Tier 3: Must be marked as EXPERIMENT
           tier_3_items = stratified["tier_3"] || []
+
           for item <- tier_3_items do
             assert item["tier"] == "experimental"
             assert item["ui_priority"] == 3
+
             assert String.starts_with?(item["content"], "EXPERIMENT:") ||
-                   String.contains?(item["content"], "EXPERIMENT"),
-              "Tier 3 item not marked as experiment: #{item["content"]}"
+                     String.contains?(item["content"], "EXPERIMENT"),
+                   "Tier 3 item not marked as experiment: #{item["content"]}"
           end
+
         _ ->
           flunk("Response missing expected counterfactual structure")
       end
@@ -119,10 +132,10 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
         %{"extensions" => %{"counterfactuals" => %{"stratified" => %{"all" => items}}}} ->
           for item <- items do
             assert Map.has_key?(item, "ui_priority"),
-              "Item missing required ui_priority field"
+                   "Item missing required ui_priority field"
 
             assert item["ui_priority"] in [1, 2, 3],
-              "ui_priority must be 1, 2, or 3, got: #{item["ui_priority"]}"
+                   "ui_priority must be 1, 2, or 3, got: #{item["ui_priority"]}"
 
             # Verify priority matches tier
             case item["tier"] do
@@ -132,6 +145,7 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
               other -> flunk("Unknown tier: #{other}")
             end
           end
+
         _ ->
           flunk("Response missing counterfactual structure")
       end
@@ -151,10 +165,13 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
 
             # Should have neutral mapped names instead
             assert Map.has_key?(personality_traits, "creative_thinking") ||
-                   Map.has_key?(personality_traits, "engagement_style") ||
-                   Map.has_key?(personality_traits, "consistency_level")
+                     Map.has_key?(personality_traits, "engagement_style") ||
+                     Map.has_key?(personality_traits, "consistency_level")
           end
-        _ -> :ok  # No traits in this response
+
+        # No traits in this response
+        _ ->
+          :ok
       end
     end
   end
@@ -222,15 +239,17 @@ defmodule SparklineWeb.Api.V1.CounterfactualContractTest do
   defp extract_all_counterfactual_content(response) do
     case response do
       %{"extensions" => %{"counterfactuals" => %{"stratified" => stratified}}} ->
-        all_items = (stratified["tier_1"] || []) ++
-                   (stratified["tier_2"] || []) ++
-                   (stratified["tier_3"] || []) ++
-                   (stratified["all"] || [])
+        all_items =
+          (stratified["tier_1"] || []) ++
+            (stratified["tier_2"] || []) ++
+            (stratified["tier_3"] || []) ++
+            (stratified["all"] || [])
 
         all_items
         |> Enum.map(fn item -> item["content"] || "" end)
         |> Enum.filter(fn content -> content != "" end)
         |> Enum.uniq()
+
       _ ->
         []
     end

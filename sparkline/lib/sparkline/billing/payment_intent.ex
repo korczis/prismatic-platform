@@ -233,11 +233,12 @@ defmodule Sparkline.Billing.PaymentIntent do
       credited_at: DateTime.utc_now()
     }
 
-    attrs = if ledger_entry_id do
-      Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
-    else
-      attrs
-    end
+    attrs =
+      if ledger_entry_id do
+        Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
+      else
+        attrs
+      end
 
     intent
     |> changeset(attrs)
@@ -250,11 +251,12 @@ defmodule Sparkline.Billing.PaymentIntent do
       credited_at: DateTime.utc_now()
     }
 
-    attrs = if ledger_entry_id do
-      Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
-    else
-      attrs
-    end
+    attrs =
+      if ledger_entry_id do
+        Map.put(attrs, :credited_ledger_entry_id, ledger_entry_id)
+      else
+        attrs
+      end
 
     intent
     |> changeset(attrs)

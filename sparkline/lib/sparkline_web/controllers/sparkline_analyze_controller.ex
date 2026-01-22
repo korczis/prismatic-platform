@@ -529,7 +529,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             |> put_status(:ok)
             |> JsonUtils.safe_json(%{
               meta: %{
-                engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+                # P0 FIX: Validation error handling improvements
+                engine_version: "1.6.2",
                 request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
                 deterministic: true,
                 timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -561,7 +562,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             |> put_status(:ok)
             |> JsonUtils.safe_json(%{
               meta: %{
-                engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+                # P0 FIX: Validation error handling improvements
+                engine_version: "1.6.2",
                 request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
                 deterministic: true,
                 timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -1397,7 +1399,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     base_response = %{
       meta: %{
         # Updated for enhanced contract with vision support
-        engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+        # P0 FIX: Validation error handling improvements
+        engine_version: "1.6.2",
         request_id: request_id,
         # CORE is deterministic with seeded Monte Carlo
         deterministic: true,
@@ -1446,9 +1449,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # For staging: default ON unless explicitly disabled
     decision_layer_enabled =
       System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
-      System.get_env("STAGING_ENV") == "true" ||
-      System.get_env("DECISION_LAYER_V2") == "1" ||
-      Application.get_env(:sparkline, :is_staging, false)
+        System.get_env("STAGING_ENV") == "true" ||
+        System.get_env("DECISION_LAYER_V2") == "1" ||
+        Application.get_env(:sparkline, :is_staging, false)
 
     if decision_layer_enabled do
       Logger.info("DECISION_LAYER_INJECTION: Injecting decision_layer",
@@ -1471,6 +1474,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         app_name: System.get_env("FLY_APP_NAME"),
         staging_env: System.get_env("STAGING_ENV")
       )
+
       response
     end
   end
@@ -1551,17 +1555,18 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp format_counterfactuals(analysis_result) do
     scenarios = get_in(analysis_result, [:counterfactuals, :scenarios]) || []
 
-    counterfactuals = scenarios
-    # Limit to top 3 most impactful
-    |> Enum.take(3)
-    |> Enum.map(fn scenario ->
-      %{
-        change: scenario[:modification_type] || scenario[:description] || "unknown_change",
-        delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
-        explanation: generate_counterfactual_explanation(scenario),
-        confidence: Map.get(scenario, :confidence, 0.7)
-      }
-    end)
+    counterfactuals =
+      scenarios
+      # Limit to top 3 most impactful
+      |> Enum.take(3)
+      |> Enum.map(fn scenario ->
+        %{
+          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
+          explanation: generate_counterfactual_explanation(scenario),
+          confidence: Map.get(scenario, :confidence, 0.7)
+        }
+      end)
 
     # ENGINE v1.6.2 P0 FIX: Rewrite counterfactuals if they contain forbidden words
     rewrite_counterfactual_explanations(counterfactuals)
@@ -1576,12 +1581,13 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
       if OutputRewriteLLM.contains_forbidden_words?(explanation) do
         case OutputRewriteLLM.rewrite(%{
-          text: explanation,
-          context: "counterfactual",
-          field_name: "explanation"
-        }) do
+               text: explanation,
+               context: "counterfactual",
+               field_name: "explanation"
+             }) do
           {:ok, rewritten} ->
             Map.put(cf, :explanation, rewritten)
+
           {:error, _} ->
             # Fallback to safe generic explanation if rewrite fails
             Map.put(cf, :explanation, "This modification shows potential engagement change")
@@ -1624,17 +1630,32 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       end
 
     # Add clarifying sentence about viral_potential_detected if decision_gates_summary exists
-    viral_detected = get_in(analysis_result, [:platform_intelligence, :decision_gates_summary, :viral_potential_detected])
-    detection_threshold = get_in(analysis_result, [:platform_intelligence, :decision_gates_summary, :viral_detection_threshold]) || 0.1
+    viral_detected =
+      get_in(analysis_result, [
+        :platform_intelligence,
+        :decision_gates_summary,
+        :viral_potential_detected
+      ])
 
-    reasons = if viral_detected != nil do
-      detection_status = if viral_detected, do: "true", else: "false"
-      threshold_percent = Float.round(detection_threshold * 100, 1)
-      reason_text = "Viral detection is #{detection_status} (threshold: #{threshold_percent}% from distribution simulation)"
-      reasons ++ [reason_text]
-    else
-      reasons
-    end
+    detection_threshold =
+      get_in(analysis_result, [
+        :platform_intelligence,
+        :decision_gates_summary,
+        :viral_detection_threshold
+      ]) || 0.1
+
+    reasons =
+      if viral_detected != nil do
+        detection_status = if viral_detected, do: "true", else: "false"
+        threshold_percent = Float.round(detection_threshold * 100, 1)
+
+        reason_text =
+          "Viral detection is #{detection_status} (threshold: #{threshold_percent}% from distribution simulation)"
+
+        reasons ++ [reason_text]
+      else
+        reasons
+      end
 
     # Platform optimization explanation
     primary_platform = get_in(analysis_result, [:platform_gates, :primary_platform])
@@ -2254,7 +2275,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     response = %{
       meta: %{
-        engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+        # P0 FIX: Validation error handling improvements
+        engine_version: "1.6.2",
         request_id: request_id,
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
         validation_gate_version: "1.0.0",
@@ -2319,7 +2341,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     %{
       meta: %{
-        engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+        # P0 FIX: Validation error handling improvements
+        engine_version: "1.6.2",
         request_id: request_id,
         deterministic: true,
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -2522,7 +2545,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     %{
       meta: %{
-        engine_version: "1.6.2",  # P0 FIX: Validation error handling improvements
+        # P0 FIX: Validation error handling improvements
+        engine_version: "1.6.2",
         request_id: request_id,
         deterministic: true,
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),

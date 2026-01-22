@@ -315,6 +315,7 @@ defmodule Sparkline.Auth do
 
       # Use environment-appropriate email delivery
       email_module = get_email_module()
+
       email_module.deliver_confirmation_instructions(
         user,
         confirmation_url_fun.(encoded_token)
@@ -353,6 +354,7 @@ defmodule Sparkline.Auth do
 
     # Use environment-appropriate email delivery
     email_module = get_email_module()
+
     email_module.deliver_reset_password_instructions(
       user,
       reset_password_url_fun.(encoded_token)

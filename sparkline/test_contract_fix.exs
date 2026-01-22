@@ -14,6 +14,7 @@ IO.puts("   ✅ PASS: Canonical values restored\n" || "   ❌ FAIL\n")
 
 # Test 2: Test decision normalization
 IO.puts("2. Testing decision normalization:")
+
 test_cases = [
   {"safe_to_post", "post"},
   {"safe_but_weak_signal", "revise_content"},
@@ -23,13 +24,19 @@ test_cases = [
   {"do_not_post", "do_not_post"}
 ]
 
-all_pass = Enum.all?(test_cases, fn {input, expected} ->
-  actual = Decision.normalize_decision(input)
-  passed = actual == expected
-  status = if passed, do: "✅", else: "❌"
-  IO.puts("   #{status} normalize_decision(\"#{input}\") => \"#{actual}\" (expected: \"#{expected}\")")
-  passed
-end)
+all_pass =
+  Enum.all?(test_cases, fn {input, expected} ->
+    actual = Decision.normalize_decision(input)
+    passed = actual == expected
+    status = if passed, do: "✅", else: "❌"
+
+    IO.puts(
+      "   #{status} normalize_decision(\"#{input}\") => \"#{actual}\" (expected: \"#{expected}\")"
+    )
+
+    passed
+  end)
+
 IO.puts("")
 
 # Test 3: Test contract enforcement with canonical values
@@ -50,7 +57,8 @@ test_response = %{
     "score" => 0.5,
     "confidence" => 0.6,
     "uncertainty" => 0.2,
-    "decision" => "post",  # Canonical value
+    # Canonical value
+    "decision" => "post",
     "decision_label" => "Post",
     "epistemic_status" => "moderate_confidence",
     "decision_basis" => "content_quality_assessment"
@@ -105,6 +113,7 @@ test_response4 = put_in(test_response, ["analysis", "decision"], "safe_to_post")
 test_response4 = put_in(test_response4, ["analysis", "decision_label"], "Safe to post")
 
 IO.puts("\n4. Testing rejection of contaminated values:")
+
 case ContractEnforcer.enforce!(test_response4) do
   {:ok, _} ->
     IO.puts("   ❌ FAIL: Contract incorrectly accepted contaminated value 'safe_to_post'")

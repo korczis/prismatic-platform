@@ -135,7 +135,8 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       "platform" => platform,
       "rules_applied" => extract_platform_rules(platform, analysis_result),
       # DELTA FIX: Include platforms that pass real gates, not just score-based threshold
-      "gates_passed" => extract_passed_gates_comprehensive(platform_gates, real_gates, gates_available),
+      "gates_passed" =>
+        extract_passed_gates_comprehensive(platform_gates, real_gates, gates_available),
       "optimal_platform" => optimal_from_gates,
       "platform_scores" =>
         normalize_platform_scores(get_in(platform_gates, [:platform_scores]) || %{}),
@@ -163,7 +164,8 @@ defmodule Sparkline.PlatformIntelligence.Builder do
             "average_gate_probability" => gate_summary[:average_gate_probability],
             "viral_potential_detected" => gate_summary[:viral_potential_detected],
             # NEW: Expose viral detection threshold for transparency
-            "viral_detection_threshold" => 0.1, # Threshold used in platform_gates.ex line 267
+            # Threshold used in platform_gates.ex line 267
+            "viral_detection_threshold" => 0.1,
             "recommended_platforms" =>
               normalize_recommended_platforms(gate_summary[:recommended_platforms])
           }
@@ -174,7 +176,8 @@ defmodule Sparkline.PlatformIntelligence.Builder do
             "best_platform_probability" => nil,
             "average_gate_probability" => nil,
             "viral_potential_detected" => false,
-            "viral_detection_threshold" => 0.1, # Always expose threshold for consistency
+            # Always expose threshold for consistency
+            "viral_detection_threshold" => 0.1,
             "recommended_platforms" => []
           }
         end,

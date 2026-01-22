@@ -7,11 +7,13 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
     test "returns high_engagement_potential for strong viral potential with indicators" do
       viral_potential = 0.7
       model_confidence = 0.8
+
       subscores = %{
         format: 0.75,
         audience: 0.80,
         content: 0.65
       }
+
       platform_intel = %{
         optimized: true,
         decision_gates_summary: %{
@@ -19,12 +21,13 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
         }
       }
 
-      level = EngagementConfidence.determine_level(
-        viral_potential,
-        model_confidence,
-        subscores,
-        platform_intel
-      )
+      level =
+        EngagementConfidence.determine_level(
+          viral_potential,
+          model_confidence,
+          subscores,
+          platform_intel
+        )
 
       assert level == "high_engagement_potential"
     end
@@ -40,8 +43,9 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
 
       for {vp, conf, subscores, platform} <- test_cases do
         level = EngagementConfidence.determine_level(vp, conf, subscores, platform)
+
         assert level == "safe_to_post",
-          "Expected safe_to_post for baseline content with VP=#{vp}"
+               "Expected safe_to_post for baseline content with VP=#{vp}"
       end
     end
 
@@ -57,14 +61,14 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
            format: 0.25,
            audience: 0.30,
            content: 0.35
-         },
-         %{}}
+         }, %{}}
       ]
 
       for {vp, conf, subscores, platform} <- test_cases do
         level = EngagementConfidence.determine_level(vp, conf, subscores, platform)
+
         assert level == "safe_but_weak_signal",
-          "Expected safe_but_weak_signal for VP=#{vp}, conf=#{conf}"
+               "Expected safe_but_weak_signal for VP=#{vp}, conf=#{conf}"
       end
     end
 
@@ -78,6 +82,7 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
         format: 0.75,
         audience: 0.70
       }
+
       level2 = EngagementConfidence.determine_level(0.65, 0.7, subscores, %{})
       assert level2 == "high_engagement_potential"
     end
@@ -85,7 +90,8 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
     test "respects weak indicator threshold" do
       subscores_with_weak = %{
         format: 0.25,
-        audience: 0.38  # Only values < 0.4 count as weak, changed from 0.28 to 0.38
+        # Only values < 0.4 count as weak, changed from 0.28 to 0.38
+        audience: 0.38
       }
 
       level = EngagementConfidence.determine_level(0.5, 0.6, subscores_with_weak, %{})
@@ -109,7 +115,9 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
     test "maps engagement levels to canonical JWT decisions correctly" do
       assert EngagementConfidence.to_canonical_decision("high_engagement_potential") == "post"
       assert EngagementConfidence.to_canonical_decision("safe_to_post") == "post"
-      assert EngagementConfidence.to_canonical_decision("safe_but_weak_signal") == "revise_content"
+
+      assert EngagementConfidence.to_canonical_decision("safe_but_weak_signal") ==
+               "revise_content"
     end
 
     test "defaults unknown engagement levels to revise_content for safety" do
@@ -126,7 +134,10 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
   describe "from_canonical_decision/1" do
     test "reverse maps canonical decisions to engagement confidence" do
       assert EngagementConfidence.from_canonical_decision("post") == "safe_to_post"
-      assert EngagementConfidence.from_canonical_decision("revise_content") == "safe_but_weak_signal"
+
+      assert EngagementConfidence.from_canonical_decision("revise_content") ==
+               "safe_but_weak_signal"
+
       assert EngagementConfidence.from_canonical_decision("do_not_post") == "safe_but_weak_signal"
     end
 
@@ -152,7 +163,7 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
         # Note: multiple canonical decisions may map to same engagement level
         # So we check if it's a valid canonical decision
         assert mapped_back in canonical_decisions,
-          "Decision #{decision} -> #{engagement} -> #{mapped_back} should be valid"
+               "Decision #{decision} -> #{engagement} -> #{mapped_back} should be valid"
       end
     end
 
@@ -167,8 +178,9 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
 
       for level <- engagement_levels do
         decision = EngagementConfidence.to_canonical_decision(level)
+
         assert decision in valid_decisions,
-          "Engagement level #{level} should map to valid decision, got: #{decision}"
+               "Engagement level #{level} should map to valid decision, got: #{decision}"
       end
     end
   end
@@ -187,8 +199,9 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
 
       for {engagement, expected_canonical} <- test_mappings do
         canonical = EngagementConfidence.to_canonical_decision(engagement)
+
         assert canonical == expected_canonical,
-          "#{engagement} should map to #{expected_canonical}, got #{canonical}"
+               "#{engagement} should map to #{expected_canonical}, got #{canonical}"
       end
     end
 
@@ -196,12 +209,11 @@ defmodule Sparkline.Analysis.EngagementConfidenceTest do
       # Test all possible viral potential and confidence combinations
       for vp <- [0.1, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85],
           conf <- [0.2, 0.4, 0.6, 0.8] do
-
         level = EngagementConfidence.determine_level(vp, conf, %{}, %{})
         canonical = EngagementConfidence.to_canonical_decision(level)
 
         assert canonical in ["post", "revise_content", "do_not_post"],
-          "VP=#{vp}, conf=#{conf} produced non-canonical: #{canonical}"
+               "VP=#{vp}, conf=#{conf} produced non-canonical: #{canonical}"
       end
     end
   end

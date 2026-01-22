@@ -120,17 +120,17 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
 
   defp get_viral_potential(analysis) do
     get_in(analysis, [:viral_potential]) ||
-    get_in(analysis, [:analysis_traits, :virality_score]) ||
-    get_in(analysis, [:trait_analysis, :virality_scores, :viral_potential]) ||
-    0.5
+      get_in(analysis, [:analysis_traits, :virality_score]) ||
+      get_in(analysis, [:trait_analysis, :virality_scores, :viral_potential]) ||
+      0.5
   end
 
   defp get_subscores(analysis) do
     subscores =
       get_in(analysis, [:subscores]) ||
-      get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
-      get_in(analysis, [:trait_analysis, :virality_scores, :subscores]) ||
-      %{}
+        get_in(analysis, [:analysis_traits, :virality_scores, :subscores]) ||
+        get_in(analysis, [:trait_analysis, :virality_scores, :subscores]) ||
+        %{}
 
     # Ensure all core signals exist
     Map.merge(
@@ -146,22 +146,22 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
 
   defp get_platform(analysis) do
     get_in(analysis, [:platform_intelligence, :primary_platform]) ||
-    get_in(analysis, [:platform_gates, :user_requested_platform]) ||
-    get_in(analysis, [:platform]) ||
-    "x"
+      get_in(analysis, [:platform_gates, :user_requested_platform]) ||
+      get_in(analysis, [:platform]) ||
+      "x"
   end
 
   defp get_platform_scores(analysis) do
     get_in(analysis, [:platform_intelligence, :platform_scores]) ||
-    get_in(analysis, [:platform_gates, :platform_scores]) ||
-    %{}
+      get_in(analysis, [:platform_gates, :platform_scores]) ||
+      %{}
   end
 
   defp get_confidence_score(analysis) do
     get_in(analysis, [:confidence]) ||
-    get_in(analysis, [:confidence_score]) ||
-    get_in(analysis, [:confidence_metrics, :overall_confidence]) ||
-    0.5
+      get_in(analysis, [:confidence_score]) ||
+      get_in(analysis, [:confidence_metrics, :overall_confidence]) ||
+      0.5
   end
 
   defp get_uncertainty_indicators(analysis) do
@@ -216,14 +216,18 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
   end
 
   defp categorize_signal_strengths(subscores) do
-    Enum.reduce(subscores, %{strong: [], moderate: [], weak: [], absent: []}, fn {signal, value}, acc ->
+    Enum.reduce(subscores, %{strong: [], moderate: [], weak: [], absent: []}, fn {signal, value},
+                                                                                 acc ->
       cond do
         value >= @signal_strong ->
           %{acc | strong: [signal | acc.strong]}
+
         value >= @signal_moderate ->
           %{acc | moderate: [signal | acc.moderate]}
+
         value >= @signal_weak ->
           %{acc | weak: [signal | acc.weak]}
+
         true ->
           %{acc | absent: [signal | acc.absent]}
       end
@@ -249,7 +253,7 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     else
       max_improvement =
         counterfactuals
-        |> Enum.map(& &1[:predicted_improvement] || 0)
+        |> Enum.map(&(&1[:predicted_improvement] || 0))
         |> Enum.max(fn -> 0 end)
 
       cond do
@@ -270,7 +274,8 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
 
   defp find_weakest_signals(subscores, count) do
     subscores
-    |> Enum.filter(fn {_, v} -> v > 0.1 end)  # Exclude completely absent
+    # Exclude completely absent
+    |> Enum.filter(fn {_, v} -> v > 0.1 end)
     |> Enum.sort_by(fn {_, v} -> v end)
     |> Enum.take(count)
     |> Enum.map(fn {signal, value} ->
@@ -293,28 +298,30 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     baseline_pct = round(signal_analysis.baseline * 100)
     viral_pct = round(measurements.viral_potential * 100)
 
-    position_text = case signal_analysis.relative_position do
-      :significantly_above ->
-        "This content measures at #{viral_pct}%, significantly above the #{baseline_pct}% baseline for #{measurements.platform}. This indicates stronger than typical engagement potential."
+    position_text =
+      case signal_analysis.relative_position do
+        :significantly_above ->
+          "This content measures at #{viral_pct}%, significantly above the #{baseline_pct}% baseline for #{measurements.platform}. This indicates stronger than typical engagement potential."
 
-      :above ->
-        "This content measures at #{viral_pct}%, above the #{baseline_pct}% baseline for #{measurements.platform}. Performance is likely to exceed typical content."
+        :above ->
+          "This content measures at #{viral_pct}%, above the #{baseline_pct}% baseline for #{measurements.platform}. Performance is likely to exceed typical content."
 
-      :at_baseline ->
-        "This content measures at #{viral_pct}%, which aligns with the #{baseline_pct}% baseline for #{measurements.platform}. This represents normal, expected performance."
+        :at_baseline ->
+          "This content measures at #{viral_pct}%, which aligns with the #{baseline_pct}% baseline for #{measurements.platform}. This represents normal, expected performance."
 
-      :below ->
-        "This content measures at #{viral_pct}%, below the #{baseline_pct}% baseline for #{measurements.platform}. Performance may lag typical content."
+        :below ->
+          "This content measures at #{viral_pct}%, below the #{baseline_pct}% baseline for #{measurements.platform}. Performance may lag typical content."
 
-      :significantly_below ->
-        "This content measures at #{viral_pct}%, significantly below the #{baseline_pct}% baseline for #{measurements.platform}. Engagement is likely to be limited."
-    end
+        :significantly_below ->
+          "This content measures at #{viral_pct}%, significantly below the #{baseline_pct}% baseline for #{measurements.platform}. Engagement is likely to be limited."
+      end
 
-    completeness_note = if signal_analysis.signal_completeness < 0.5 do
-      " Note: Only #{round(signal_analysis.signal_completeness * 100)}% of signals were successfully detected, which may affect accuracy."
-    else
-      ""
-    end
+    completeness_note =
+      if signal_analysis.signal_completeness < 0.5 do
+        " Note: Only #{round(signal_analysis.signal_completeness * 100)}% of signals were successfully detected, which may affect accuracy."
+      else
+        ""
+      end
 
     position_text <> completeness_note
   end
@@ -323,33 +330,43 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     factors = []
 
     # Check weak/absent signals
-    weak_signals = signal_analysis.signal_categories.weak ++ signal_analysis.signal_categories.absent
+    weak_signals =
+      signal_analysis.signal_categories.weak ++ signal_analysis.signal_categories.absent
 
-    factors = if length(weak_signals) > 0 do
-      weak_names =
-        weak_signals
-        |> Enum.take(3)
-        |> Enum.map(&format_signal_name/1)
-        |> Enum.join(", ")
+    factors =
+      if length(weak_signals) > 0 do
+        weak_names =
+          weak_signals
+          |> Enum.take(3)
+          |> Enum.map(&format_signal_name/1)
+          |> Enum.join(", ")
 
-      ["Weak or missing signals: #{weak_names}" | factors]
-    else
-      factors
-    end
+        ["Weak or missing signals: #{weak_names}" | factors]
+      else
+        factors
+      end
 
     # Check platform fit (only if significantly poor)
-    factors = if signal_analysis.platform_fit < 0.35 do
-      ["Platform algorithm alignment (#{round(signal_analysis.platform_fit * 100)}% fit for #{measurements.platform})" | factors]
-    else
-      factors
-    end
+    factors =
+      if signal_analysis.platform_fit < 0.35 do
+        [
+          "Platform algorithm alignment (#{round(signal_analysis.platform_fit * 100)}% fit for #{measurements.platform})"
+          | factors
+        ]
+      else
+        factors
+      end
 
     # Check signal detection completeness
-    factors = if signal_analysis.signal_completeness < 0.3 do
-      ["Limited signal detection (#{round(signal_analysis.signal_completeness * 100)}% coverage)" | factors]
-    else
-      factors
-    end
+    factors =
+      if signal_analysis.signal_completeness < 0.3 do
+        [
+          "Limited signal detection (#{round(signal_analysis.signal_completeness * 100)}% coverage)"
+          | factors
+        ]
+      else
+        factors
+      end
 
     # Always acknowledge platform gates exist
     factors = ["Platform visibility algorithms (outside direct control)" | factors]
@@ -407,17 +424,17 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     cond do
       # Strong performance, ready to post
       signal_analysis.relative_position in [:significantly_above, :above] and
-      measurements.confidence >= @confidence_moderate ->
+          measurements.confidence >= @confidence_moderate ->
         "Publish during peak audience hours. Content shows above-baseline potential with #{round(measurements.viral_potential * 100)}% score."
 
       # At baseline with good confidence
       signal_analysis.relative_position == :at_baseline and
-      measurements.confidence >= @confidence_moderate ->
+          measurements.confidence >= @confidence_moderate ->
         "Publish with standard expectations. Content aligns with platform baseline performance."
 
       # Below baseline but improvable
       signal_analysis.relative_position in [:below, :significantly_below] and
-      signal_analysis.improvement_potential in [:high, :moderate] ->
+          signal_analysis.improvement_potential in [:high, :moderate] ->
         "Revise focusing on weakest signals before publishing. Improvements could increase score by #{estimate_improvement(signal_analysis.improvement_potential)}."
 
       # Low confidence, needs testing
@@ -436,36 +453,41 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
   defp estimate_improvement(_), do: "5-15%"
 
   defp format_uncertainty_statement(measurements, signal_analysis) do
-    confidence_level = case measurements.confidence do
-      c when c >= @confidence_high -> "High confidence"
-      c when c >= @confidence_moderate -> "Moderate confidence"
-      _ -> "Limited confidence"
-    end
+    confidence_level =
+      case measurements.confidence do
+        c when c >= @confidence_high -> "High confidence"
+        c when c >= @confidence_moderate -> "Moderate confidence"
+        _ -> "Limited confidence"
+      end
 
     # Build limitation statements
     limits = []
 
     # Epistemic warnings
     epistemic_count = length(measurements.uncertainty_indicators.epistemic_warnings)
-    limits = if epistemic_count > 0 do
-      ["#{epistemic_count} epistemic uncertainties identified" | limits]
-    else
-      limits
-    end
+
+    limits =
+      if epistemic_count > 0 do
+        ["#{epistemic_count} epistemic uncertainties identified" | limits]
+      else
+        limits
+      end
 
     # Signal completeness
-    limits = if signal_analysis.signal_completeness < 0.5 do
-      ["Only #{round(signal_analysis.signal_completeness * 100)}% of signals detected" | limits]
-    else
-      limits
-    end
+    limits =
+      if signal_analysis.signal_completeness < 0.5 do
+        ["Only #{round(signal_analysis.signal_completeness * 100)}% of signals detected" | limits]
+      else
+        limits
+      end
 
     # Confidence threshold
-    limits = if measurements.confidence < @confidence_moderate do
-      ["Predictions have significant uncertainty margins" | limits]
-    else
-      limits
-    end
+    limits =
+      if measurements.confidence < @confidence_moderate do
+        ["Predictions have significant uncertainty margins" | limits]
+      else
+        limits
+      end
 
     # Always include grounding statement
     limits = ["Engine measures signals, not guaranteed outcomes" | limits]
@@ -509,11 +531,12 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     violations = []
 
     # Check for probability reinterpretation
-    violations = if String.contains?(interpretation.what_this_means, ["likely", "probably", "chance"]) do
-      ["Reinterpreted scores as probabilities" | violations]
-    else
-      violations
-    end
+    violations =
+      if String.contains?(interpretation.what_this_means, ["likely", "probably", "chance"]) do
+        ["Reinterpreted scores as probabilities" | violations]
+      else
+        violations
+      end
 
     # Check for marketing language
     forbidden_terms = ["viral", "guarantee", "will go", "explosive", "massive"]
@@ -521,18 +544,24 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
 
     found_forbidden = Enum.filter(forbidden_terms, &String.contains?(String.downcase(text), &1))
 
-    violations = if length(found_forbidden) > 0 do
-      ["Contains marketing terms: #{Enum.join(found_forbidden, ", ")}" | violations]
-    else
-      violations
-    end
+    violations =
+      if length(found_forbidden) > 0 do
+        ["Contains marketing terms: #{Enum.join(found_forbidden, ", ")}" | violations]
+      else
+        violations
+      end
 
     # Check for explicit uncertainty
-    violations = if not String.contains?(interpretation.confidence_and_limits, ["limit", "uncertain", "measure"]) do
-      ["Missing explicit uncertainty communication" | violations]
-    else
-      violations
-    end
+    violations =
+      if not String.contains?(interpretation.confidence_and_limits, [
+           "limit",
+           "uncertain",
+           "measure"
+         ]) do
+        ["Missing explicit uncertainty communication" | violations]
+      else
+        violations
+      end
 
     if Enum.empty?(violations) do
       {:ok, interpretation}

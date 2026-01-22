@@ -98,7 +98,6 @@ defmodule Sparkline.Analysis.Decision do
       "revise_content" -> @decision_revise
       "do not post" -> @decision_do_not_post
       "do_not_post" -> @decision_do_not_post
-
       # Engagement confidence mappings (for backward compatibility)
       "safe to post" -> @decision_post
       "safe_to_post" -> @decision_post
@@ -106,7 +105,6 @@ defmodule Sparkline.Analysis.Decision do
       "safe_but_weak_signal" -> @decision_revise
       "high engagement potential" -> @decision_post
       "high_engagement_potential" -> @decision_post
-
       _ -> nil
     end
   end

@@ -62,16 +62,19 @@ defmodule DirectJWTContractTest do
     Enum.each(endpoints, fn {path, method} ->
       url = "#{@staging_base_url}#{path}"
 
-      resp = case method do
-        "GET" -> Req.get(url, retry: false)
-        "POST" -> Req.post(url, json: %{}, retry: false)
-      end
+      resp =
+        case method do
+          "GET" -> Req.get(url, retry: false)
+          "POST" -> Req.post(url, json: %{}, retry: false)
+        end
 
       case resp do
         {:ok, %{status: status}} when status < 500 ->
           IO.puts("  #{@green}✓#{@reset} #{method} #{path} - Status: #{status}")
+
         {:ok, %{status: status}} ->
           IO.puts("  #{@red}✗#{@reset} #{method} #{path} - Status: #{status} (Server Error)")
+
         {:error, reason} ->
           IO.puts("  #{@red}✗#{@reset} #{method} #{path} - Error: #{inspect(reason)}")
       end
@@ -125,17 +128,21 @@ defmodule DirectJWTContractTest do
     ]
 
     Enum.each(test_cases, fn test_case ->
-      resp = Req.post("#{@staging_base_url}/api/v1/analyze_jwt",
-        json: test_case.payload,
-        headers: test_case.headers,
-        retry: false
-      )
+      resp =
+        Req.post("#{@staging_base_url}/api/v1/analyze_jwt",
+          json: test_case.payload,
+          headers: test_case.headers,
+          retry: false
+        )
 
       case resp do
         {:ok, %{status: 500, body: body}} ->
           # Check if it's the old contract violation error
           if String.contains?(body, "Internal Server Error") do
-            IO.puts("  #{@red}✗#{@reset} #{test_case.name}: 500 Error (Possible Contract Violation)")
+            IO.puts(
+              "  #{@red}✗#{@reset} #{test_case.name}: 500 Error (Possible Contract Violation)"
+            )
+
             IO.puts("    Body: #{String.slice(body, 0, 100)}...")
           else
             IO.puts("  #{@yellow}!#{@reset} #{test_case.name}: 500 Error (Different Issue)")
@@ -143,13 +150,16 @@ defmodule DirectJWTContractTest do
 
         {:ok, %{status: status, body: body}} when status in [401, 403] ->
           # Auth errors should not cause 500s anymore
-          IO.puts("  #{@green}✓#{@reset} #{test_case.name}: Proper auth error (#{status}) - No 500!")
+          IO.puts(
+            "  #{@green}✓#{@reset} #{test_case.name}: Proper auth error (#{status}) - No 500!"
+          )
 
           # Check if response has any decision fields
           if body && body != "" && is_binary(body) do
             case Jason.decode(body) do
               {:ok, decoded} ->
                 check_decision_fields(decoded, test_case.name)
+
               {:error, _} ->
                 :ok
             end
@@ -168,17 +178,18 @@ defmodule DirectJWTContractTest do
     IO.puts("\n#{@yellow}▶ TEST 4: Response Performance#{@reset}")
     IO.puts("Checking response times for error cases...")
 
-    times = for _ <- 1..5 do
-      start = System.monotonic_time(:millisecond)
+    times =
+      for _ <- 1..5 do
+        start = System.monotonic_time(:millisecond)
 
-      Req.post("#{@staging_base_url}/api/v1/analyze_jwt",
-        json: %{content: "performance test"},
-        headers: [{"content-type", "application/json"}],
-        retry: false
-      )
+        Req.post("#{@staging_base_url}/api/v1/analyze_jwt",
+          json: %{content: "performance test"},
+          headers: [{"content-type", "application/json"}],
+          retry: false
+        )
 
-      System.monotonic_time(:millisecond) - start
-    end
+        System.monotonic_time(:millisecond) - start
+      end
 
     avg_time = Enum.sum(times) / length(times)
     max_time = Enum.max(times)
@@ -198,13 +209,16 @@ defmodule DirectJWTContractTest do
 
     Enum.each(decision_fields, fn field ->
       case Map.get(response, field) do
-        nil -> :ok
+        nil ->
+          :ok
+
         value when is_binary(value) ->
           if value in ["ACCEPT", "REJECT", "NEUTRAL", "ACCEPT_WITH_CONDITIONS"] do
             IO.puts("    #{@green}✓#{@reset} #{field}: '#{value}' (canonical)")
           else
             IO.puts("    #{@red}✗#{@reset} #{field}: '#{value}' (non-canonical!)")
           end
+
         value ->
           IO.puts("    #{@red}✗#{@reset} #{field}: #{inspect(value)} (not a string!)")
       end

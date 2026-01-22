@@ -84,12 +84,15 @@ defmodule Sparkline.Analysis.Analyzer do
       input_type: analysis.input_type,
       has_image_url_in_metadata: analysis.input_metadata["image_url"] != nil,
       image_url_value: analysis.input_metadata["image_url"],
-      will_analyze_vision: analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] != nil
+      will_analyze_vision:
+        analysis.input_type in ["image", "combined"] and
+          analysis.input_metadata["image_url"] != nil
     )
 
     vision_result =
       if analysis.input_type in ["image", "combined"] and analysis.input_metadata["image_url"] do
         Logger.info("VISION DEBUG: Starting vision analysis")
+
         try do
           # Run vision analysis with base epistemic confidence from text
           base_confidence = if analysis.input_content, do: 0.65, else: 0.5
@@ -139,12 +142,14 @@ defmodule Sparkline.Analysis.Analyzer do
         Logger.info("VISION DEBUG: Skipping vision analysis",
           input_type: analysis.input_type,
           has_image_url: analysis.input_metadata["image_url"] != nil,
-          reason: if analysis.input_type not in ["image", "combined"] do
-            "input_type not image or combined: #{analysis.input_type}"
-          else
-            "no image_url in metadata"
-          end
+          reason:
+            if analysis.input_type not in ["image", "combined"] do
+              "input_type not image or combined: #{analysis.input_type}"
+            else
+              "no image_url in metadata"
+            end
         )
+
         nil
       end
 
@@ -273,12 +278,14 @@ defmodule Sparkline.Analysis.Analyzer do
           # This ensures async pipeline produces same structure as sync
 
           # Safe input_type conversion - only allows known values
-          safe_input_type = case analysis.input_type || "text" do
-            "text" -> :text
-            "image" -> :image
-            "combined" -> :combined
-            _ -> :text  # Default fallback
-          end
+          safe_input_type =
+            case analysis.input_type || "text" do
+              "text" -> :text
+              "image" -> :image
+              "combined" -> :combined
+              # Default fallback
+              _ -> :text
+            end
 
           # Prepare input_metadata with vision analysis results
           updated_metadata =
@@ -320,12 +327,14 @@ defmodule Sparkline.Analysis.Analyzer do
           # FIX: Pass opts to enable DecisionLayerV2 for async processing
           # Since we don't have conn in async context, pass staging flag directly
           opts = []
-          opts = if Application.get_env(:sparkline, :is_staging, false) do
-            # For staging, always enable DecisionLayerV2 in async processing
-            Keyword.put(opts, :enable_decision_layer, true)
-          else
-            opts
-          end
+
+          opts =
+            if Application.get_env(:sparkline, :is_staging, false) do
+              # For staging, always enable DecisionLayerV2 in async processing
+              Keyword.put(opts, :enable_decision_layer, true)
+            else
+              opts
+            end
 
           formatted_result = ResponseFormatter.format_response(result, input, interpret, opts)
 

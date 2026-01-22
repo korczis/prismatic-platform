@@ -82,12 +82,13 @@ defmodule Sparkline.Analysis.ResponseFormatterTest do
 
       # Mock successful LLM interpretation (must match contract requirements)
       expect(Sparkline.Analysis.InterpretationLLM.Mock, :interpret, fn _core_analysis ->
-        {:ok, %{
-          headline: "Content needs improvement",
-          summary: "Test LLM interpretation summary",
-          what_is_happening: "The content has moderate engagement potential",
-          why_this_limits: "Limited viral triggers present in current form"
-        }}
+        {:ok,
+         %{
+           headline: "Content needs improvement",
+           summary: "Test LLM interpretation summary",
+           what_is_happening: "The content has moderate engagement potential",
+           why_this_limits: "Limited viral triggers present in current form"
+         }}
       end)
 
       # Call with interpret=true (LLM path)
@@ -158,7 +159,10 @@ defmodule Sparkline.Analysis.ResponseFormatterTest do
 
       # Find the specific warning and verify its content
       fallback_warning = Enum.find(warnings, fn w -> w.code == "interpretation_fallback" end)
-      assert fallback_warning.message == "LLM interpretation unavailable, using template-based fallback"
+
+      assert fallback_warning.message ==
+               "LLM interpretation unavailable, using template-based fallback"
+
       assert fallback_warning.details.reason == "Request timeout"
 
       # Verify response structure has required keys

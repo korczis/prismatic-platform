@@ -198,18 +198,26 @@ defmodule SparklineWeb.Api.V1.CanonicalJSONTest do
 
       # 3. ANALYSIS_TRAITS with full virality_scores preserved
       assert result["analysis_traits"]["virality_scores"]["viral_potential"] == 0.62
-      assert result["analysis_traits"]["virality_scores"]["subscores"]["emotional_contagion"] == 0.71
+
+      assert result["analysis_traits"]["virality_scores"]["subscores"]["emotional_contagion"] ==
+               0.71
+
       assert result["analysis_traits"]["virality_scores"]["dominant_category"] == "emotional"
       assert result["analysis_traits"]["virality_scores"]["modality_scores"]["humor"] == 0.45
 
       # 4. INTERPRETATION block preserved
       assert result["interpretation"]["summary"] == "Content shows strong viral potential"
-      assert result["interpretation"]["headline"] == "Recommended: Post with High Engagement Potential"
+
+      assert result["interpretation"]["headline"] ==
+               "Recommended: Post with High Engagement Potential"
 
       # 5. PLATFORM_INTELLIGENCE with decision_gates preserved
       assert result["platform_intelligence"]["optimal_platform"] == "x"
       assert result["platform_intelligence"]["decision_gates_available"] == true
-      assert result["platform_intelligence"]["decision_gates"]["x"]["gate_pass_probability"] == 0.78
+
+      assert result["platform_intelligence"]["decision_gates"]["x"]["gate_pass_probability"] ==
+               0.78
+
       assert result["platform_intelligence"]["decision_gates"]["x"]["passes_gate"] == true
       assert result["platform_intelligence"]["decision_gates_summary"]["best_platform"] == "x"
 
@@ -220,9 +228,9 @@ defmodule SparklineWeb.Api.V1.CanonicalJSONTest do
 
       # 7. EXPLANATIONS preserved
       assert result["explanations"]["why"] == [
-        "Content has 62% viral probability",
-        "Content optimized for x"
-      ]
+               "Content has 62% viral probability",
+               "Content optimized for x"
+             ]
 
       # 8. DEBUG flag preserved
       assert result["debug_available"] == true

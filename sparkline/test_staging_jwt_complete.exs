@@ -52,25 +52,27 @@ defmodule JWTContractE2ETest do
 
   defp get_valid_jwt do
     # Try to login with test credentials first
-    test_email = "test_#{:rand.uniform(999999)}@example.com"
+    test_email = "test_#{:rand.uniform(999_999)}@example.com"
     test_password = "TestPassword123!"
 
     # Register a new test user
     IO.puts("#{@yellow}Creating test user for authentication...#{@reset}")
 
-    register_resp = Req.post(@register_endpoint,
-      json: %{
-        email: test_email,
-        password: test_password,
-        name: "E2E Test User"
-      },
-      headers: [{"content-type", "application/json"}],
-      retry: false
-    )
+    register_resp =
+      Req.post(@register_endpoint,
+        json: %{
+          email: test_email,
+          password: test_password,
+          name: "E2E Test User"
+        },
+        headers: [{"content-type", "application/json"}],
+        retry: false
+      )
 
     case register_resp do
       {:ok, %{status: 201, body: body}} ->
         response = Jason.decode!(body)
+
         if token = response["token"] do
           {:ok, token}
         else
@@ -87,18 +89,20 @@ defmodule JWTContractE2ETest do
   defp login_with_credentials(email, password) do
     IO.puts("#{@yellow}Attempting login with #{email}...#{@reset}")
 
-    login_resp = Req.post(@login_endpoint,
-      json: %{
-        email: email,
-        password: password
-      },
-      headers: [{"content-type", "application/json"}],
-      retry: false
-    )
+    login_resp =
+      Req.post(@login_endpoint,
+        json: %{
+          email: email,
+          password: password
+        },
+        headers: [{"content-type", "application/json"}],
+        retry: false
+      )
 
     case login_resp do
       {:ok, %{status: 200, body: body}} ->
         response = Jason.decode!(body)
+
         if token = response["token"] do
           {:ok, token}
         else
@@ -120,28 +124,30 @@ defmodule JWTContractE2ETest do
     test_content = "This is test content to analyze virality potential."
 
     # Test multiple requests
-    results = for i <- 1..10 do
-      resp = Req.post(@analyze_endpoint,
-        json: %{content: test_content, wait: false},
-        headers: [
-          {"authorization", "Bearer #{jwt_token}"},
-          {"content-type", "application/json"}
-        ],
-        retry: false
-      )
+    results =
+      for i <- 1..10 do
+        resp =
+          Req.post(@analyze_endpoint,
+            json: %{content: test_content, wait: false},
+            headers: [
+              {"authorization", "Bearer #{jwt_token}"},
+              {"content-type", "application/json"}
+            ],
+            retry: false
+          )
 
-      case resp do
-        {:ok, %{status: 202, body: body}} ->
-          response = Jason.decode!(body)
-          validate_contract_response(response, i)
+        case resp do
+          {:ok, %{status: 202, body: body}} ->
+            response = Jason.decode!(body)
+            validate_contract_response(response, i)
 
-        {:ok, %{status: status}} ->
-          {:error, "Request #{i} failed with status #{status}"}
+          {:ok, %{status: status}} ->
+            {:error, "Request #{i} failed with status #{status}"}
 
-        {:error, reason} ->
-          {:error, "Request #{i} failed: #{inspect(reason)}"}
+          {:error, reason} ->
+            {:error, "Request #{i} failed: #{inspect(reason)}"}
+        end
       end
-    end
 
     failures = Enum.filter(results, fn r -> match?({:error, _}, r) end)
 
@@ -160,36 +166,43 @@ defmodule JWTContractE2ETest do
     IO.puts("\n#{@yellow}▶ TEST 2: Performance Impact Analysis#{@reset}")
     IO.puts("Measuring response times with normalization...\n")
 
-    results = Benchee.run(
-      %{
-        "small_content" => fn ->
-          make_analysis_request(jwt_token, "Small test content")
-        end,
-        "medium_content" => fn ->
-          make_analysis_request(jwt_token, String.duplicate("Medium content ", 50))
-        end,
-        "large_content" => fn ->
-          make_analysis_request(jwt_token, String.duplicate("Large content block ", 200))
-        end
-      },
-      warmup: 2,
-      time: 10,
-      memory_time: 2,
-      print: [fast_warning: false]
-    )
+    results =
+      Benchee.run(
+        %{
+          "small_content" => fn ->
+            make_analysis_request(jwt_token, "Small test content")
+          end,
+          "medium_content" => fn ->
+            make_analysis_request(jwt_token, String.duplicate("Medium content ", 50))
+          end,
+          "large_content" => fn ->
+            make_analysis_request(jwt_token, String.duplicate("Large content block ", 200))
+          end
+        },
+        warmup: 2,
+        time: 10,
+        memory_time: 2,
+        print: [fast_warning: false]
+      )
 
-    avg_time = results.scenarios
+    avg_time =
+      results.scenarios
       |> Enum.map(fn s -> s.run_time_data.statistics.average end)
       |> Enum.sum()
       |> Kernel./(length(results.scenarios))
-      |> Kernel./(1_000_000) # Convert to milliseconds
+      # Convert to milliseconds
+      |> Kernel./(1_000_000)
 
     pass = avg_time < 500
 
     if pass do
-      IO.puts("#{@green}✓ Average response time: #{Float.round(avg_time, 2)}ms (< 500ms threshold)#{@reset}")
+      IO.puts(
+        "#{@green}✓ Average response time: #{Float.round(avg_time, 2)}ms (< 500ms threshold)#{@reset}"
+      )
     else
-      IO.puts("#{@red}✗ Average response time: #{Float.round(avg_time, 2)}ms (exceeds 500ms threshold)#{@reset}")
+      IO.puts(
+        "#{@red}✗ Average response time: #{Float.round(avg_time, 2)}ms (exceeds 500ms threshold)#{@reset}"
+      )
     end
 
     %{
@@ -212,28 +225,30 @@ defmodule JWTContractE2ETest do
       {"Empty content", ""}
     ]
 
-    results = Enum.map(test_cases, fn {description, content} ->
-      resp = Req.post(@analyze_endpoint,
-        json: %{content: content, wait: false},
-        headers: [
-          {"authorization", "Bearer #{jwt_token}"},
-          {"content-type", "application/json"}
-        ],
-        retry: false
-      )
+    results =
+      Enum.map(test_cases, fn {description, content} ->
+        resp =
+          Req.post(@analyze_endpoint,
+            json: %{content: content, wait: false},
+            headers: [
+              {"authorization", "Bearer #{jwt_token}"},
+              {"content-type", "application/json"}
+            ],
+            retry: false
+          )
 
-      case resp do
-        {:ok, %{status: 202, body: body}} ->
-          response = Jason.decode!(body)
-          validate_decision_fields(response, description)
+        case resp do
+          {:ok, %{status: 202, body: body}} ->
+            response = Jason.decode!(body)
+            validate_decision_fields(response, description)
 
-        {:ok, %{status: status}} ->
-          {:error, "#{description}: Status #{status}"}
+          {:ok, %{status: status}} ->
+            {:error, "#{description}: Status #{status}"}
 
-        {:error, reason} ->
-          {:error, "#{description}: #{inspect(reason)}"}
-      end
-    end)
+          {:error, reason} ->
+            {:error, "#{description}: #{inspect(reason)}"}
+        end
+      end)
 
     failures = Enum.filter(results, fn r -> match?({:error, _}, r) end)
 
@@ -243,7 +258,13 @@ defmodule JWTContractE2ETest do
     else
       IO.puts("#{@red}✗ Normalization issues detected:#{@reset}")
       Enum.each(failures, fn {:error, msg} -> IO.puts("  #{msg}") end)
-      %{test: "decision_normalization", pass: false, cases: length(test_cases), failures: length(failures)}
+
+      %{
+        test: "decision_normalization",
+        pass: false,
+        cases: length(test_cases),
+        failures: length(failures)
+      }
     end
   end
 
@@ -260,47 +281,51 @@ defmodule JWTContractE2ETest do
       {"Null content", jwt_token, %{content: nil}}
     ]
 
-    results = Enum.map(test_cases, fn {description, token, payload} ->
-      resp = Req.post(@analyze_endpoint,
-        json: payload,
-        headers: [
-          {"authorization", "Bearer #{token}"},
-          {"content-type", "application/json"}
-        ],
-        retry: false
-      )
+    results =
+      Enum.map(test_cases, fn {description, token, payload} ->
+        resp =
+          Req.post(@analyze_endpoint,
+            json: payload,
+            headers: [
+              {"authorization", "Bearer #{token}"},
+              {"content-type", "application/json"}
+            ],
+            retry: false
+          )
 
-      case resp do
-        {:ok, %{status: status, body: body}} when status in [200, 202] ->
-          response = Jason.decode!(body)
-          # Even successful responses should have normalized decisions
-          validate_decision_fields(response, description)
-
-        {:ok, %{status: status, body: body}} when status != 500 ->
-          # Error responses should not violate contract
-          if body && body != "" do
+        case resp do
+          {:ok, %{status: status, body: body}} when status in [200, 202] ->
             response = Jason.decode!(body)
-            if Map.has_key?(response, "decision") do
-              validate_decision_fields(response, description)
+            # Even successful responses should have normalized decisions
+            validate_decision_fields(response, description)
+
+          {:ok, %{status: status, body: body}} when status != 500 ->
+            # Error responses should not violate contract
+            if body && body != "" do
+              response = Jason.decode!(body)
+
+              if Map.has_key?(response, "decision") do
+                validate_decision_fields(response, description)
+              else
+                {:ok, "#{description}: No decision in error response (expected)"}
+              end
             else
-              {:ok, "#{description}: No decision in error response (expected)"}
+              {:ok, "#{description}: Empty error response"}
             end
-          else
-            {:ok, "#{description}: Empty error response"}
-          end
 
-        {:ok, %{status: 500}} ->
-          {:error, "#{description}: 500 error (contract violation)"}
+          {:ok, %{status: 500}} ->
+            {:error, "#{description}: 500 error (contract violation)"}
 
-        {:error, reason} ->
-          {:error, "#{description}: Request failed: #{inspect(reason)}"}
-      end
-    end)
+          {:error, reason} ->
+            {:error, "#{description}: Request failed: #{inspect(reason)}"}
+        end
+      end)
 
-    failures = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    failures =
+      Enum.filter(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(failures) do
       IO.puts("#{@green}✓ Error handling maintains contract compliance#{@reset}")
@@ -309,7 +334,13 @@ defmodule JWTContractE2ETest do
     else
       IO.puts("#{@red}✗ Error handling issues:#{@reset}")
       Enum.each(failures, fn {:error, msg} -> IO.puts("  #{msg}") end)
-      %{test: "error_handling", pass: false, cases: length(test_cases), failures: length(failures)}
+
+      %{
+        test: "error_handling",
+        pass: false,
+        cases: length(test_cases),
+        failures: length(failures)
+      }
     end
   end
 
@@ -319,58 +350,63 @@ defmodule JWTContractE2ETest do
 
     concurrent_count = 25
 
-    tasks = for i <- 1..concurrent_count do
-      Task.async(fn ->
-        start_time = System.monotonic_time(:millisecond)
+    tasks =
+      for i <- 1..concurrent_count do
+        Task.async(fn ->
+          start_time = System.monotonic_time(:millisecond)
 
-        resp = Req.post(@analyze_endpoint,
-          json: %{content: "Concurrent test content #{i}", wait: false},
-          headers: [
-            {"authorization", "Bearer #{jwt_token}"},
-            {"content-type", "application/json"}
-          ],
-          retry: false
-        )
+          resp =
+            Req.post(@analyze_endpoint,
+              json: %{content: "Concurrent test content #{i}", wait: false},
+              headers: [
+                {"authorization", "Bearer #{jwt_token}"},
+                {"content-type", "application/json"}
+              ],
+              retry: false
+            )
 
-        elapsed = System.monotonic_time(:millisecond) - start_time
+          elapsed = System.monotonic_time(:millisecond) - start_time
 
-        case resp do
-          {:ok, %{status: 202, body: body}} ->
-            response = Jason.decode!(body)
-            validation = validate_contract_response(response, "Concurrent #{i}")
-            {:ok, elapsed, validation}
+          case resp do
+            {:ok, %{status: 202, body: body}} ->
+              response = Jason.decode!(body)
+              validation = validate_contract_response(response, "Concurrent #{i}")
+              {:ok, elapsed, validation}
 
-          {:ok, %{status: 500}} ->
-            {:error, :server_error, elapsed}
+            {:ok, %{status: 500}} ->
+              {:error, :server_error, elapsed}
 
-          {:ok, %{status: status}} ->
-            {:ok, elapsed, {:non_success, status}}
+            {:ok, %{status: status}} ->
+              {:ok, elapsed, {:non_success, status}}
 
-          {:error, reason} ->
-            {:error, reason, elapsed}
-        end
-      end)
-    end
+            {:error, reason} ->
+              {:error, reason, elapsed}
+          end
+        end)
+      end
 
     results = Task.await_many(tasks, 30_000)
 
     successful = Enum.filter(results, fn r -> match?({:ok, _, :ok}, r) end)
     server_errors = Enum.filter(results, fn r -> match?({:error, :server_error, _}, r) end)
-    contract_violations = Enum.filter(results, fn r ->
-      match?({:ok, _, {:error, _}}, r)
-    end)
+
+    contract_violations =
+      Enum.filter(results, fn r ->
+        match?({:ok, _, {:error, _}}, r)
+      end)
 
     success_rate = (length(successful) / concurrent_count * 100) |> Float.round(2)
 
-    avg_response_time = if length(successful) > 0 do
-      successful
-      |> Enum.map(fn {:ok, time, _} -> time end)
-      |> Enum.sum()
-      |> Kernel./(length(successful))
-      |> Float.round(2)
-    else
-      0.0
-    end
+    avg_response_time =
+      if length(successful) > 0 do
+        successful
+        |> Enum.map(fn {:ok, time, _} -> time end)
+        |> Enum.sum()
+        |> Kernel./(length(successful))
+        |> Float.round(2)
+      else
+        0.0
+      end
 
     IO.puts("Concurrent requests: #{concurrent_count}")
     IO.puts("Success rate: #{success_rate}%")
@@ -438,26 +474,31 @@ defmodule JWTContractE2ETest do
       "content_quality_decision"
     ]
 
-    errors = Enum.flat_map(decision_fields, fn field ->
-      case Map.get(response, field) do
-        nil -> []
-        value when is_binary(value) ->
-          if value in ["ACCEPT", "REJECT", "NEUTRAL", "ACCEPT_WITH_CONDITIONS"] do
+    errors =
+      Enum.flat_map(decision_fields, fn field ->
+        case Map.get(response, field) do
+          nil ->
             []
-          else
-            ["#{field}: non-canonical value '#{value}'"]
-          end
-        value ->
-          ["#{field}: not a string (#{inspect(value)})"]
-      end
-    end)
+
+          value when is_binary(value) ->
+            if value in ["ACCEPT", "REJECT", "NEUTRAL", "ACCEPT_WITH_CONDITIONS"] do
+              []
+            else
+              ["#{field}: non-canonical value '#{value}'"]
+            end
+
+          value ->
+            ["#{field}: not a string (#{inspect(value)})"]
+        end
+      end)
 
     # Also check nested decision fields in analysis_traits
-    nested_errors = if Map.has_key?(response, "analysis_traits") do
-      check_nested_decisions(response["analysis_traits"], [])
-    else
-      []
-    end
+    nested_errors =
+      if Map.has_key?(response, "analysis_traits") do
+        check_nested_decisions(response["analysis_traits"], [])
+      else
+        []
+      end
 
     all_errors = errors ++ nested_errors
 
@@ -490,7 +531,8 @@ defmodule JWTContractE2ETest do
           _, acc -> acc
         end)
 
-      _, acc -> acc
+      _, acc ->
+        acc
     end)
   end
 

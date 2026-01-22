@@ -26,7 +26,9 @@ defmodule SparklineWeb.Plugs.ReleaseHeaders do
           nil -> "unknown"
           vsn -> List.to_string(vsn)
         end
-      sha -> sha
+
+      sha ->
+        sha
     end
   end
 end

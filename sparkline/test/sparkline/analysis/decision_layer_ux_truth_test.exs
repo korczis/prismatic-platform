@@ -44,7 +44,7 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should mention quality assessment prevents recommendation
       assert String.contains?(why_not_low, "quality assessment prevents recommendation") ||
-             String.contains?(why_not_low, "However"),
+               String.contains?(why_not_low, "However"),
              "why_this_is_not_low should acknowledge canonical do_not_post decision"
     end
 
@@ -64,8 +64,8 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should mention refinement/revision
       assert String.contains?(why_not_low, "refinement") ||
-             String.contains?(why_not_low, "strengthen") ||
-             String.contains?(why_not_low, "could"),
+               String.contains?(why_not_low, "strengthen") ||
+               String.contains?(why_not_low, "could"),
              "why_this_is_not_low should suggest improvement when canonical is revise_content"
     end
 
@@ -79,8 +79,8 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should have positive framing for "post"
       assert String.contains?(why_not_low, "engagement readiness") ||
-             String.contains?(why_not_low, "factors indicate") ||
-             String.contains?(why_not_low, "Shows shareability"),
+               String.contains?(why_not_low, "factors indicate") ||
+               String.contains?(why_not_low, "Shows shareability"),
              "why_this_is_not_low should be positive when canonical is post"
     end
   end
@@ -102,7 +102,7 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should clearly indicate not recommended
       assert String.contains?(posting_rec, "Not recommended") ||
-             String.contains?(posting_rec, "does not meet"),
+               String.contains?(posting_rec, "does not meet"),
              "posting_recommendation should clearly reject when canonical is do_not_post"
     end
 
@@ -120,7 +120,7 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should suggest revision
       assert String.contains?(posting_rec, "revis") ||
-             String.contains?(posting_rec, "Consider"),
+               String.contains?(posting_rec, "Consider"),
              "posting_recommendation should suggest revision when canonical is revise_content"
     end
   end
@@ -177,7 +177,7 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
       why_not_low = result["interpretation"]["why_this_is_not_low"]
 
       assert String.contains?(why_not_low, "measurable engagement indicators") ||
-             String.contains?(why_not_low, "engagement patterns"),
+               String.contains?(why_not_low, "engagement patterns"),
              "Should use neutral language when canonical is nil"
     end
 
@@ -206,11 +206,11 @@ defmodule Sparkline.Analysis.DecisionLayerUxTruthTest do
 
       # Should acknowledge engagement but block posting
       assert String.contains?(why_not_low, "However") ||
-             String.contains?(why_not_low, "quality assessment prevents"),
+               String.contains?(why_not_low, "quality assessment prevents"),
              "Should acknowledge but block high engagement when canonical is do_not_post"
 
       assert String.contains?(posting_rec, "Not recommended") ||
-             String.contains?(posting_rec, "does not meet"),
+               String.contains?(posting_rec, "does not meet"),
              "Should block posting even with high engagement when canonical is do_not_post"
     end
   end

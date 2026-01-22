@@ -58,20 +58,22 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
       scenarios_counts = [0, 1, 2, 3, 4, 5, 10]
 
       Enum.each(scenarios_counts, fn count ->
-        scenarios = if count == 0 do
-          []
-        else
-          Enum.map(1..count, fn i ->
-            %{
-              modification_type: "change_#{i}",
-              predicted_improvement: 0.1 * i,
-              confidence: 0.7
-            }
-          end)
-        end
+        scenarios =
+          if count == 0 do
+            []
+          else
+            Enum.map(1..count, fn i ->
+              %{
+                modification_type: "change_#{i}",
+                predicted_improvement: 0.1 * i,
+                confidence: 0.7
+              }
+            end)
+          end
 
-        analysis_result = build_analysis_result()
-                         |> put_in([:counterfactuals, :scenarios], scenarios)
+        analysis_result =
+          build_analysis_result()
+          |> put_in([:counterfactuals, :scenarios], scenarios)
 
         input = build_input()
         response = ResponseFormatter.format_response(analysis_result, input, false)
@@ -84,6 +86,7 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
         if Map.has_key?(response, :counterfactuals_all) do
           assert length(response.counterfactuals_all) == count,
                  "counterfactuals_all should have exactly #{count} items"
+
           assert length(response.counterfactuals_all) == length(response.counterfactuals),
                  "counterfactuals_all must match counterfactuals length"
         end
@@ -99,19 +102,24 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
 
       # Test decision mapping
       confidence_scenarios = [
-        {0.8, 0.1, 0.7, "post"},           # High confidence, low uncertainty, high engagement
-        {0.5, 0.3, 0.5, "revise_content"}, # Medium confidence
-        {0.3, 0.6, 0.3, "do_not_post"}     # Low confidence, high uncertainty
+        # High confidence, low uncertainty, high engagement
+        {0.8, 0.1, 0.7, "post"},
+        # Medium confidence
+        {0.5, 0.3, 0.5, "revise_content"},
+        # Low confidence, high uncertainty
+        {0.3, 0.6, 0.3, "do_not_post"}
       ]
 
       Enum.each(confidence_scenarios, fn {conf, unc, eng, expected_decision} ->
-        uncertainty_sources = if unc > 0, do: Enum.map(1..round(unc * 10), &"source_#{&1}"), else: []
+        uncertainty_sources =
+          if unc > 0, do: Enum.map(1..round(unc * 10), &"source_#{&1}"), else: []
 
-        analysis_result = build_analysis_result()
-                         |> Map.put(:confidence_score, conf)
-                         |> put_in([:epistemic, :confidence], conf)
-                         |> put_in([:distribution_simulation, :viral_probability], eng)
-                         |> Map.put(:epistemic_split, %{uncertainty_sources: uncertainty_sources})
+        analysis_result =
+          build_analysis_result()
+          |> Map.put(:confidence_score, conf)
+          |> put_in([:epistemic, :confidence], conf)
+          |> put_in([:distribution_simulation, :viral_probability], eng)
+          |> Map.put(:epistemic_split, %{uncertainty_sources: uncertainty_sources})
 
         response = ResponseFormatter.format_response(analysis_result, input, false)
 

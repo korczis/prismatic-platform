@@ -14,19 +14,29 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
   ]
 
   @forbidden_endpoints [
-    "post(~p\"/api/v1/analyze\"",         # Legacy analyze endpoint in routes
-    "get(\"/api/v1/analyze\"",            # Legacy analyze endpoint GET
-    "/api/sparkline/v1/analyze",          # Sparkline legacy endpoint
-    "sparkline/v1/analyze",               # Sparkline variant
-    "/api/sparkline/v1/",                 # Any Sparkline API reference
-    "sparkline/v1/",                      # Sparkline variant
+    # Legacy analyze endpoint in routes
+    "post(~p\"/api/v1/analyze\"",
+    # Legacy analyze endpoint GET
+    "get(\"/api/v1/analyze\"",
+    # Sparkline legacy endpoint
+    "/api/sparkline/v1/analyze",
+    # Sparkline variant
+    "sparkline/v1/analyze",
+    # Any Sparkline API reference
+    "/api/sparkline/v1/",
+    # Sparkline variant
+    "sparkline/v1/"
   ]
 
   @allowed_jwt_endpoints [
-    "/api/v1/analyze_jwt",                # JWT sync endpoint
-    "/api/v1/analyses/",                  # JWT async GET endpoint
-    "~p\"/api/v1/analyze_jwt",           # Phoenix path helper
-    "~p\"/api/v1/analyses/"               # Phoenix path helper
+    # JWT sync endpoint
+    "/api/v1/analyze_jwt",
+    # JWT async GET endpoint
+    "/api/v1/analyses/",
+    # Phoenix path helper
+    "~p\"/api/v1/analyze_jwt",
+    # Phoenix path helper
+    "~p\"/api/v1/analyses/"
   ]
 
   describe "JWT Endpoint Scope Guard" do
@@ -40,16 +50,17 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
           # Check for forbidden endpoint references
           for forbidden_endpoint <- @forbidden_endpoints do
             refute String.contains?(content, forbidden_endpoint),
-              "SCOPE VIOLATION: File #{test_file} contains forbidden endpoint reference: #{forbidden_endpoint}"
+                   "SCOPE VIOLATION: File #{test_file} contains forbidden endpoint reference: #{forbidden_endpoint}"
           end
 
           # Verify it contains at least one allowed JWT endpoint reference
-          has_jwt_reference = Enum.any?(@allowed_jwt_endpoints, fn allowed ->
-            String.contains?(content, allowed)
-          end)
+          has_jwt_reference =
+            Enum.any?(@allowed_jwt_endpoints, fn allowed ->
+              String.contains?(content, allowed)
+            end)
 
           assert has_jwt_reference,
-            "SCOPE VALIDATION: File #{test_file} should contain at least one JWT endpoint reference"
+                 "SCOPE VALIDATION: File #{test_file} should contain at least one JWT endpoint reference"
         else
           flunk("Golden contract test file does not exist: #{test_file}")
         end
@@ -69,14 +80,14 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
           |> Enum.each(fn {line, line_number} ->
             # Skip comments and module docs
             trimmed_line = String.trim(line)
-            if not (String.starts_with?(trimmed_line, "#") or
-                   String.starts_with?(trimmed_line, "@moduledoc") or
-                   String.contains?(trimmed_line, "@doc")) do
 
+            if not (String.starts_with?(trimmed_line, "#") or
+                      String.starts_with?(trimmed_line, "@moduledoc") or
+                      String.contains?(trimmed_line, "@doc")) do
               # Check for forbidden patterns in non-comment lines
               for forbidden_endpoint <- @forbidden_endpoints do
                 refute String.contains?(line, forbidden_endpoint),
-                  "SCOPE VIOLATION: File #{test_file}:#{line_number} contains forbidden endpoint: #{forbidden_endpoint}\nLine: #{line}"
+                       "SCOPE VIOLATION: File #{test_file}:#{line_number} contains forbidden endpoint: #{forbidden_endpoint}\nLine: #{line}"
               end
             end
           end)
@@ -104,16 +115,18 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
             [_full_match, module_name] = module_match
 
             # Verify module name follows JWT conventions
-            matches_pattern = Enum.any?(expected_module_patterns, fn pattern ->
-              Regex.match?(pattern, module_name)
-            end)
+            matches_pattern =
+              Enum.any?(expected_module_patterns, fn pattern ->
+                Regex.match?(pattern, module_name)
+              end)
 
             assert matches_pattern,
-              "MODULE NAMING: #{test_file} module '#{module_name}' should follow JWT naming convention"
+                   "MODULE NAMING: #{test_file} module '#{module_name}' should follow JWT naming convention"
 
             # Ensure no legacy Sparkline API naming (not SparklineWeb namespace)
-            refute String.contains?(module_name, "SparklineAnalyze") or String.contains?(module_name, "SparklineApi"),
-              "MODULE NAMING: #{test_file} module '#{module_name}' should not reference legacy Sparkline API naming"
+            refute String.contains?(module_name, "SparklineAnalyze") or
+                     String.contains?(module_name, "SparklineApi"),
+                   "MODULE NAMING: #{test_file} module '#{module_name}' should not reference legacy Sparkline API naming"
           else
             flunk("Could not extract module name from #{test_file}")
           end
@@ -133,26 +146,32 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
 
           # Extract test descriptions and module docs
           test_descriptions = Regex.scan(~r/test\s+"([^"]+)"/, content, capture: :all_but_first)
-          module_docs = Regex.scan(~r/@moduledoc\s+"""\s*([^"]+)/, content, capture: :all_but_first)
+
+          module_docs =
+            Regex.scan(~r/@moduledoc\s+"""\s*([^"]+)/, content, capture: :all_but_first)
 
           all_descriptions = (test_descriptions ++ module_docs) |> List.flatten()
 
           for description <- all_descriptions do
             # Should contain JWT-related keywords
-            has_jwt_keyword = Enum.any?(jwt_keywords, fn keyword ->
-              String.contains?(description, keyword)
-            end)
+            has_jwt_keyword =
+              Enum.any?(jwt_keywords, fn keyword ->
+                String.contains?(description, keyword)
+              end)
 
             # Allow this specific guard test to not mention JWT
             unless String.contains?(test_file, "scope_guard") do
               assert has_jwt_keyword,
-                "DESCRIPTION SCOPE: #{test_file} description '#{description}' should mention JWT scope"
+                     "DESCRIPTION SCOPE: #{test_file} description '#{description}' should mention JWT scope"
             end
 
             # Should not contain forbidden keywords
             for forbidden_keyword <- forbidden_keywords do
-              refute String.contains?(String.downcase(description), String.downcase(forbidden_keyword)),
-                "DESCRIPTION SCOPE: #{test_file} description '#{description}' contains forbidden keyword: #{forbidden_keyword}"
+              refute String.contains?(
+                       String.downcase(description),
+                       String.downcase(forbidden_keyword)
+                     ),
+                     "DESCRIPTION SCOPE: #{test_file} description '#{description}' contains forbidden keyword: #{forbidden_keyword}"
             end
           end
         end
@@ -164,16 +183,16 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
         file_path = Path.join(File.cwd!(), test_file)
 
         assert File.exists?(file_path),
-          "Golden contract test file must exist: #{test_file}"
+               "Golden contract test file must exist: #{test_file}"
 
         content = File.read!(file_path)
 
         assert String.length(content) > 100,
-          "Golden contract test file must not be empty: #{test_file}"
+               "Golden contract test file must not be empty: #{test_file}"
 
         # Must contain actual test cases
         assert String.contains?(content, "test "),
-          "Golden contract test file must contain test cases: #{test_file}"
+               "Golden contract test file must contain test cases: #{test_file}"
       end
     end
   end
@@ -197,17 +216,17 @@ defmodule SparklineWeb.Api.V1.JwtEndpointScopeGuardTest do
         for legacy_endpoint <- legacy_endpoints do
           # Only check for exact match, not substring overlap
           refute jwt_endpoint == legacy_endpoint,
-            "JWT endpoint should not exactly match legacy endpoint: #{jwt_endpoint} vs #{legacy_endpoint}"
+                 "JWT endpoint should not exactly match legacy endpoint: #{jwt_endpoint} vs #{legacy_endpoint}"
         end
       end
 
       # Verify JWT endpoints follow consistent naming
       for jwt_endpoint <- jwt_endpoints do
         assert String.contains?(jwt_endpoint, "/api/v1/"),
-          "JWT endpoint should use /api/v1/ prefix: #{jwt_endpoint}"
+               "JWT endpoint should use /api/v1/ prefix: #{jwt_endpoint}"
 
         assert String.contains?(jwt_endpoint, "analyz"),
-          "JWT endpoint should contain 'analyz' root: #{jwt_endpoint}"
+               "JWT endpoint should contain 'analyz' root: #{jwt_endpoint}"
       end
     end
   end

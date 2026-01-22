@@ -178,8 +178,15 @@ defmodule Sparkline.Analysis.EngagementConfidence do
   Returns a human-readable explanation of why a particular engagement
   confidence level was determined.
   """
-  @spec build_explanation(engagement_level(), float(), float(), integer(), integer()) :: String.t()
-  def build_explanation(decision, viral_potential, model_confidence, strong_indicators, weak_indicators) do
+  @spec build_explanation(engagement_level(), float(), float(), integer(), integer()) ::
+          String.t()
+  def build_explanation(
+        decision,
+        viral_potential,
+        model_confidence,
+        strong_indicators,
+        weak_indicators
+      ) do
     viral_pct = Float.round(viral_potential * 100, 1)
     conf_pct = Float.round(model_confidence * 100, 1)
 
@@ -191,12 +198,14 @@ defmodule Sparkline.Analysis.EngagementConfidence do
         "Content shows baseline engagement metrics (#{viral_pct}% viral potential). Model confidence: #{conf_pct}%."
 
       @safe_but_weak ->
-        reason = cond do
-          model_confidence < 0.4 -> "low model confidence (#{conf_pct}%)"
-          weak_indicators >= 2 -> "#{weak_indicators} weak engagement indicators"
-          viral_potential < 0.35 -> "limited viral potential (#{viral_pct}%)"
-          true -> "overall weak signals"
-        end
+        reason =
+          cond do
+            model_confidence < 0.4 -> "low model confidence (#{conf_pct}%)"
+            weak_indicators >= 2 -> "#{weak_indicators} weak engagement indicators"
+            viral_potential < 0.35 -> "limited viral potential (#{viral_pct}%)"
+            true -> "overall weak signals"
+          end
+
         "Content shows #{reason}. Consider enhancement for better engagement."
 
       _ ->
@@ -227,7 +236,9 @@ defmodule Sparkline.Analysis.EngagementConfidence do
       false
   """
   @spec valid_level?(any()) :: boolean()
-  def valid_level?(value) when value in [@high_engagement, @safe_to_post, @safe_but_weak], do: true
+  def valid_level?(value) when value in [@high_engagement, @safe_to_post, @safe_but_weak],
+    do: true
+
   def valid_level?(_), do: false
 
   # Private helper functions
@@ -239,20 +250,25 @@ defmodule Sparkline.Analysis.EngagementConfidence do
     count = if viral_potential >= 0.6, do: count + 1, else: count
 
     # Check strong subscores
-    strong_subscores = subscores
+    strong_subscores =
+      subscores
       |> Enum.filter(fn {_k, v} -> is_number(v) && v >= 0.7 end)
       |> Enum.count()
 
     count = if strong_subscores >= 2, do: count + 1, else: count
 
     # Check platform optimization
-    platform_optimized = Map.get(platform_intel, "optimized", false) ||
-                         Map.get(platform_intel, :optimized, false)
+    platform_optimized =
+      Map.get(platform_intel, "optimized", false) ||
+        Map.get(platform_intel, :optimized, false)
+
     count = if platform_optimized, do: count + 1, else: count
 
     # Check for viral detection in platform gates
-    viral_detected = get_in(platform_intel, ["decision_gates_summary", "viral_potential_detected"]) ||
-                     get_in(platform_intel, [:decision_gates_summary, :viral_potential_detected])
+    viral_detected =
+      get_in(platform_intel, ["decision_gates_summary", "viral_potential_detected"]) ||
+        get_in(platform_intel, [:decision_gates_summary, :viral_potential_detected])
+
     count = if viral_detected, do: count + 1, else: count
 
     count

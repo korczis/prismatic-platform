@@ -51,13 +51,14 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceOptionalHeaderTest do
       workspace: workspace
     } do
       # Create an analysis
-      {:ok, _} = Sparkline.Analysis.create_analysis(%{
-        workspace_id: workspace.id,
-        user_id: user.id,
-        input_content: "Historical test content",
-        platform: "twitter",
-        status: "completed"
-      })
+      {:ok, _} =
+        Sparkline.Analysis.create_analysis(%{
+          workspace_id: workspace.id,
+          user_id: user.id,
+          input_content: "Historical test content",
+          platform: "twitter",
+          status: "completed"
+        })
 
       conn =
         build_conn()
@@ -80,7 +81,8 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceOptionalHeaderTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("content-type", "application/json")
-        |> put_req_header("x-workspace-id", workspace.id)  # Explicitly provide header
+        # Explicitly provide header
+        |> put_req_header("x-workspace-id", workspace.id)
         |> post("/api/v1/analyze_jwt?wait=false", %{
           "content" => "Test with explicit workspace",
           "platform" => "twitter"
@@ -101,7 +103,8 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceOptionalHeaderTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("content-type", "application/json")
-        |> put_req_header("x-workspace-id", invalid_id)  # Invalid workspace
+        # Invalid workspace
+        |> put_req_header("x-workspace-id", invalid_id)
         |> post("/api/v1/analyze_jwt?wait=false", %{
           "content" => "Test with invalid workspace",
           "platform" => "twitter"
@@ -117,7 +120,9 @@ defmodule SparklineWeb.Api.V1.JwtWorkspaceOptionalHeaderTest do
       # Create user without workspace
       unique_id = System.unique_integer([:positive])
       user_no_workspace = user_fixture(%{email: "noworkspace_#{unique_id}@test.com"})
-      {:ok, token, _claims} = Guardian.encode_and_sign(user_no_workspace, %{}, token_type: "access")
+
+      {:ok, token, _claims} =
+        Guardian.encode_and_sign(user_no_workspace, %{}, token_type: "access")
 
       conn =
         build_conn()

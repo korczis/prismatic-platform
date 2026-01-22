@@ -16,11 +16,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
     {:ok, token, _claims} = Auth.Guardian.encode_and_sign(user)
 
     # Create API key for the workspace (needed by JWT endpoint)
-    {:ok, api_key, raw_key} = Auth.create_api_key(workspace.id, %{
-      "name" => "Test Key",
-      "permissions" => ["sparkline.analyze"],
-      "created_by_id" => user.id
-    })
+    {:ok, api_key, raw_key} =
+      Auth.create_api_key(workspace.id, %{
+        "name" => "Test Key",
+        "permissions" => ["sparkline.analyze"],
+        "created_by_id" => user.id
+      })
 
     # Add the raw key to the api_key struct for testing
     api_key_with_key = Map.put(api_key, :key, raw_key)
@@ -29,7 +30,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
   end
 
   describe "JWT analyze endpoint credit enforcement" do
-    test "returns 402 when user has zero credits", %{conn: conn, workspace: workspace, token: token} do
+    test "returns 402 when user has zero credits", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Ensure workspace has 0 credits (balance is initially 0 for new workspaces)
 
       # Attempt to analyze with JWT endpoint
@@ -50,12 +55,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
       assert response["error"]["upgrade_url"] == "/billing"
     end
 
-    test "returns 202 when user has credits available", %{conn: conn, workspace: workspace, token: token} do
+    test "returns 202 when user has credits available", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Give workspace some credits through a credit transaction
-      {:ok, _transaction} = Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
-        source: "test_credit",
-        description: "Test credits for JWT analysis"
-      })
+      {:ok, _transaction} =
+        Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
+          source: "test_credit",
+          description: "Test credits for JWT analysis"
+        })
 
       # Attempt to analyze with JWT endpoint
       conn =
@@ -76,12 +86,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
       assert balance_after < 10
     end
 
-    test "does not consume credits for invalid content", %{conn: conn, workspace: workspace, token: token} do
+    test "does not consume credits for invalid content", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Give workspace some credits through a credit transaction
-      {:ok, _transaction} = Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
-        source: "test_credit",
-        description: "Test credits for JWT analysis"
-      })
+      {:ok, _transaction} =
+        Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
+          source: "test_credit",
+          description: "Test credits for JWT analysis"
+        })
 
       # Send nonsense content
       conn =
@@ -99,12 +114,17 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
       assert LedgerIntegration.get_balance(workspace.id) == 10
     end
 
-    test "does not consume credits for content needing clarification", %{conn: conn, workspace: workspace, token: token} do
+    test "does not consume credits for content needing clarification", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Give workspace some credits through a credit transaction
-      {:ok, _transaction} = Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
-        source: "test_credit",
-        description: "Test credits for JWT analysis"
-      })
+      {:ok, _transaction} =
+        Sparkline.Billing.CreditLedger.add_credits(workspace.id, 10, %{
+          source: "test_credit",
+          description: "Test credits for JWT analysis"
+        })
 
       # Send too-short content
       conn =
@@ -123,7 +143,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
       assert LedgerIntegration.get_balance(workspace.id) == 10
     end
 
-    test "synchronous mode (wait=true) also enforces credit checks", %{conn: conn, workspace: workspace, token: token} do
+    test "synchronous mode (wait=true) also enforces credit checks", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Ensure workspace has 0 credits (balance is initially 0 for new workspaces)
 
       # Attempt synchronous analyze with JWT endpoint
@@ -142,7 +166,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
       assert response["error"]["code"] == "insufficient_credits"
     end
 
-    test "credit check happens before any processing", %{conn: conn, workspace: workspace, token: token} do
+    test "credit check happens before any processing", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Ensure workspace has 0 credits (balance is initially 0 for new workspaces)
 
       # Send valid image analysis request (which would normally be expensive)
@@ -166,7 +194,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtCreditEnforcementTest do
   end
 
   describe "credit enforcement parity with regular analyze endpoint" do
-    test "both endpoints enforce credits consistently", %{conn: conn, workspace: workspace, token: token, api_key: api_key} do
+    test "both endpoints enforce credits consistently", %{
+      conn: conn,
+      workspace: workspace,
+      token: token,
+      api_key: api_key
+    } do
       # Ensure workspace has 0 credits (balance is initially 0 for new workspaces)
 
       # Test regular analyze endpoint

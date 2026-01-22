@@ -17,16 +17,21 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       {:ok, input: input}
     end
 
-    test "revise_content decision should have meaningful interpretation, not 'no issues identified'", %{input: input} do
+    test "revise_content decision should have meaningful interpretation, not 'no issues identified'",
+         %{input: input} do
       # Create an analysis result that triggers "revise_content" decision
       # Based on make_posting_decision logic:
       # - confidence >= 0.5 or (confidence >= 0.4 and uncertainty <= 0.5) -> "revise_content"
       analysis_result = %{
-        confidence_score: 0.55,  # Above 0.5 but below 0.7
+        # Above 0.5 but below 0.7
+        confidence_score: 0.55,
         epistemic: %{confidence: 0.55},
-        epistemic_split: %{uncertainty_sources: []},  # Low uncertainty
-        weak_signals: ["signal1", "signal2"],  # Some weak signals present
-        distribution_simulation: %{viral_probability: 0.25},  # Low viral probability
+        # Low uncertainty
+        epistemic_split: %{uncertainty_sources: []},
+        # Some weak signals present
+        weak_signals: ["signal1", "signal2"],
+        # Low viral probability
+        distribution_simulation: %{viral_probability: 0.25},
         epistemic_metadata: %{epistemic_status: :moderate_confidence},
         platform_gates: %{
           platform_scores: %{"twitter" => 0.5},
@@ -49,19 +54,21 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       assert response.analysis.decision_label == "Revise content"
 
       # Verify interpretation is NOT "no issues identified"
-      refute response.interpretation.what_is_happening == "No specific issues identified in content",
+      refute response.interpretation.what_is_happening ==
+               "No specific issues identified in content",
              "Interpretation should not say 'no issues' when decision is 'revise_content'. Got: #{response.interpretation.what_is_happening}"
 
       # Verify interpretation mentions actual issues
       assert response.interpretation.what_is_happening =~ "triggers" ||
-             response.interpretation.what_is_happening =~ "engagement" ||
-             response.interpretation.what_is_happening =~ "signal" ||
-             response.interpretation.what_is_happening =~ "social proof" ||
-             response.interpretation.what_is_happening =~ "shareability",
+               response.interpretation.what_is_happening =~ "engagement" ||
+               response.interpretation.what_is_happening =~ "signal" ||
+               response.interpretation.what_is_happening =~ "social proof" ||
+               response.interpretation.what_is_happening =~ "shareability",
              "Interpretation should mention actual issues when decision is 'revise_content'. Got: #{response.interpretation.what_is_happening}"
 
       # Verify why_this_limits is meaningful
-      refute response.interpretation.why_this_limits == "Content meets platform engagement patterns",
+      refute response.interpretation.why_this_limits ==
+               "Content meets platform engagement patterns",
              "why_this_limits should explain limitations when decision is 'revise_content'"
     end
 
@@ -72,9 +79,12 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       analysis_result = %{
         confidence_score: 0.8,
         epistemic: %{confidence: 0.8},
-        epistemic_split: %{uncertainty_sources: []},  # Low uncertainty
-        weak_signals: [],  # No weak signals
-        distribution_simulation: %{viral_probability: 0.7},  # High viral probability
+        # Low uncertainty
+        epistemic_split: %{uncertainty_sources: []},
+        # No weak signals
+        weak_signals: [],
+        # High viral probability
+        distribution_simulation: %{viral_probability: 0.7},
         epistemic_metadata: %{epistemic_status: :high_confidence},
         platform_gates: %{
           platform_scores: %{"twitter" => 0.8},
@@ -97,11 +107,14 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       assert response.analysis.decision_label == "Post"
 
       # Verify interpretation is positive/neutral (no issues)
-      assert response.interpretation.what_is_happening == "No specific issues identified in content" ||
-             response.interpretation.what_is_happening == "Content analysis completed"
+      assert response.interpretation.what_is_happening ==
+               "No specific issues identified in content" ||
+               response.interpretation.what_is_happening == "Content analysis completed"
 
-      assert response.interpretation.why_this_limits == "Content meets platform engagement patterns" ||
-             response.interpretation.why_this_limits == "Engagement analysis available in counterfactuals"
+      assert response.interpretation.why_this_limits ==
+               "Content meets platform engagement patterns" ||
+               response.interpretation.why_this_limits ==
+                 "Engagement analysis available in counterfactuals"
     end
 
     test "do_not_post decision should have critical interpretation", %{input: input} do
@@ -111,9 +124,12 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       analysis_result = %{
         confidence_score: 0.3,
         epistemic: %{confidence: 0.3},
-        epistemic_split: %{uncertainty_sources: ["source1", "source2", "source3"]},  # High uncertainty
-        weak_signals: ["signal1", "signal2", "signal3"],  # Many weak signals
-        distribution_simulation: %{viral_probability: 0.1},  # Very low viral probability
+        # High uncertainty
+        epistemic_split: %{uncertainty_sources: ["source1", "source2", "source3"]},
+        # Many weak signals
+        weak_signals: ["signal1", "signal2", "signal3"],
+        # Very low viral probability
+        distribution_simulation: %{viral_probability: 0.1},
         epistemic_metadata: %{epistemic_status: :insufficient_signal},
         platform_gates: %{
           platform_scores: %{"twitter" => 0.3},
@@ -136,18 +152,19 @@ defmodule Sparkline.Analysis.DecisionInterpretationAlignmentTest do
       assert response.analysis.decision_label == "Do not post"
 
       # Verify interpretation mentions issues
-      refute response.interpretation.what_is_happening == "No specific issues identified in content",
+      refute response.interpretation.what_is_happening ==
+               "No specific issues identified in content",
              "Interpretation should identify issues when decision is 'do_not_post'"
 
       # Should mention specific problems
       assert response.interpretation.what_is_happening =~ "closed" ||
-             response.interpretation.what_is_happening =~ "trigger" ||
-             response.interpretation.what_is_happening =~ "signal" ||
-             response.interpretation.what_is_happening =~ "facts" ||
-             response.interpretation.what_is_happening =~ "observation" ||
-             response.interpretation.what_is_happening =~ "social proof" ||
-             response.interpretation.what_is_happening =~ "shareability" ||
-             response.interpretation.what_is_happening =~ "missing",
+               response.interpretation.what_is_happening =~ "trigger" ||
+               response.interpretation.what_is_happening =~ "signal" ||
+               response.interpretation.what_is_happening =~ "facts" ||
+               response.interpretation.what_is_happening =~ "observation" ||
+               response.interpretation.what_is_happening =~ "social proof" ||
+               response.interpretation.what_is_happening =~ "shareability" ||
+               response.interpretation.what_is_happening =~ "missing",
              "Interpretation should mention specific issues for 'do_not_post' decision. Got: #{response.interpretation.what_is_happening}"
     end
   end

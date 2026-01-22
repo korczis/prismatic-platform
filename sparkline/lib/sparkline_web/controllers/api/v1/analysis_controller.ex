@@ -403,7 +403,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     if user == nil do
       conn
       |> put_status(:unauthorized)
-      |> JsonUtils.safe_json(%{error: %{code: "unauthorized", message: "Authentication required"}})
+      |> JsonUtils.safe_json(%{
+        error: %{code: "unauthorized", message: "Authentication required"}
+      })
     else
       # Extract wait and timeout parameters from query string
       wait = get_wait_param(conn.params)
@@ -412,54 +414,61 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
            {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
            {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
-      # Normalize conn.assigns for shared logic
-      conn =
-        conn
-        |> assign(:current_workspace_id, workspace_id)
-        |> assign(:current_workspace, workspace)
-        |> assign(:current_api_key, api_key)
-
-      # CRITICAL FIX: Check credits BEFORE processing (but don't charge yet)
-      # This prevents the bypass where users with 0 credits could still analyze
-      request_id = Ecto.UUID.generate()
-
-      case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
-        {:ok, :within_quota, _} ->
-          # Credits available, continue with validity checking
-          perform_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms)
-
-        {:error, :quota_exceeded, _} ->
-          # No credits available - return 402 Payment Required
+        # Normalize conn.assigns for shared logic
+        conn =
           conn
-          |> put_status(:payment_required)
-          |> JsonUtils.safe_json(%{
-            error: %{
-              code: "insufficient_credits",
-              message: "No credits available. Please purchase credits.",
-              upgrade_url: "/billing"
-            }
-          })
-      end
-    else
-      {:error, :bad_request, message} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
+          |> assign(:current_workspace_id, workspace_id)
+          |> assign(:current_workspace, workspace)
+          |> assign(:current_api_key, api_key)
 
-      {:error, :not_found, message} ->
-        conn
-        |> put_status(:not_found)
-        |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+        # CRITICAL FIX: Check credits BEFORE processing (but don't charge yet)
+        # This prevents the bypass where users with 0 credits could still analyze
+        request_id = Ecto.UUID.generate()
 
-      {:error, :forbidden, message} ->
-        conn
-        |> put_status(:forbidden)
-        |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+        case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
+          {:ok, :within_quota, _} ->
+            # Credits available, continue with validity checking
+            perform_jwt_analysis_with_credits(
+              conn,
+              params,
+              request_id,
+              workspace_id,
+              wait,
+              timeout_ms
+            )
 
-      {:error, :internal_server_error, message} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
+          {:error, :quota_exceeded, _} ->
+            # No credits available - return 402 Payment Required
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "No credits available. Please purchase credits.",
+                upgrade_url: "/billing"
+              }
+            })
+        end
+      else
+        {:error, :bad_request, message} ->
+          conn
+          |> put_status(:bad_request)
+          |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
+
+        {:error, :not_found, message} ->
+          conn
+          |> put_status(:not_found)
+          |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+
+        {:error, :forbidden, message} ->
+          conn
+          |> put_status(:forbidden)
+          |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+
+        {:error, :internal_server_error, message} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
       end
     end
   end
@@ -531,50 +540,56 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     if user == nil do
       conn
       |> put_status(:unauthorized)
-      |> JsonUtils.safe_json(%{error: %{code: "unauthorized", message: "Authentication required"}})
+      |> JsonUtils.safe_json(%{
+        error: %{code: "unauthorized", message: "Authentication required"}
+      })
     else
       with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
            {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
            {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id),
-         {:ok, uuid} <- Ecto.UUID.cast(id),
-         analysis when not is_nil(analysis) <-
-           Analysis.get_analysis_for_workspace(uuid, workspace_id) do
-      # Normalize conn.assigns
-      conn =
-        conn
-        |> assign(:current_workspace_id, workspace_id)
-        |> assign(:current_workspace, workspace)
-        |> assign(:current_api_key, api_key)
+           {:ok, uuid} <- Ecto.UUID.cast(id),
+           analysis when not is_nil(analysis) <-
+             Analysis.get_analysis_for_workspace(uuid, workspace_id) do
+        # Normalize conn.assigns
+        conn =
+          conn
+          |> assign(:current_workspace_id, workspace_id)
+          |> assign(:current_workspace, workspace)
+          |> assign(:current_api_key, api_key)
 
-      # Always return canonical, adjust status code based on completion
-      # Format parameter is now ignored - always canonical
-      status_code = if analysis.status == "completed", do: :ok, else: :accepted
+        # Always return canonical, adjust status code based on completion
+        # Format parameter is now ignored - always canonical
+        status_code = if analysis.status == "completed", do: :ok, else: :accepted
 
-      conn
-      |> put_status(status_code)
-      |> render(:canonical, analysis: analysis, conn: conn)
-    else
-      nil -> {:error, :not_found}
-      :error -> {:error, :bad_request, "Invalid analysis ID format"}
-      {:error, :bad_request, message} ->
         conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
+        |> put_status(status_code)
+        |> render(:canonical, analysis: analysis, conn: conn)
+      else
+        nil ->
+          {:error, :not_found}
 
-      {:error, :not_found, message} ->
-        conn
-        |> put_status(:not_found)
-        |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+        :error ->
+          {:error, :bad_request, "Invalid analysis ID format"}
 
-      {:error, :forbidden, message} ->
-        conn
-        |> put_status(:forbidden)
-        |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+        {:error, :bad_request, message} ->
+          conn
+          |> put_status(:bad_request)
+          |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
 
-      {:error, :internal_server_error, message} ->
-        conn
-        |> put_status(:internal_server_error)
-        |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
+        {:error, :not_found, message} ->
+          conn
+          |> put_status(:not_found)
+          |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+
+        {:error, :forbidden, message} ->
+          conn
+          |> put_status(:forbidden)
+          |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+
+        {:error, :internal_server_error, message} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
       end
     end
   end
@@ -875,16 +890,22 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       "false" -> false
       "true" -> true
       false -> false
-      nil -> true  # Default to wait=true for Lovable compatibility
+      # Default to wait=true for Lovable compatibility
+      nil -> true
       _ -> true
     end
   end
 
   defp get_timeout_param(params) do
     case Map.get(params, "timeout_ms") do
-      nil -> 5000  # Default 5 seconds
+      # Default 5 seconds
+      nil ->
+        5000
+
       value when is_binary(value) ->
-        String.to_integer(value) |> min(30000)  # Max 30 seconds
+        # Max 30 seconds
+        String.to_integer(value) |> min(30000)
+
       value when is_integer(value) ->
         min(value, 30000)
     end
@@ -916,7 +937,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
          {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
-
       # FINGERPRINT FIX: Ensure synchronous path also includes deployment fingerprint
       # Add deployment fingerprint fields to the existing meta if completed
       if completed.status == "completed" && completed.result_data do
@@ -944,8 +964,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     # Build fingerprint fields (same logic as ResponseFormatter)
     fingerprint_fields = %{
-      "build_sha" => System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") || Application.get_env(:sparkline, :build_sha),
-      "build_time_utc" => System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
+      "build_sha" =>
+        System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") ||
+          Application.get_env(:sparkline, :build_sha),
+      "build_time_utc" =>
+        System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
       "release_id" => System.get_env("FLY_ALLOC_ID") || System.get_env("FLY_RELEASE_VERSION"),
       "app_name" => System.get_env("FLY_APP_NAME") || "sparkline-staging",
       "env" => determine_environment()
@@ -960,6 +983,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     # Update the result_data with enhanced meta
     Map.put(result_data, "meta", updated_meta)
   end
+
   defp add_deployment_fingerprint_to_meta(result_data), do: result_data
 
   # Helper functions for fingerprinting (copied from ResponseFormatter)
@@ -982,9 +1006,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
             timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
             Process.put(:build_time_cached, timestamp)
             timestamp
+
           cached ->
             cached
         end
+
       _ ->
         nil
     end

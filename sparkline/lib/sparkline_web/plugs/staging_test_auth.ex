@@ -72,14 +72,20 @@ defmodule SparklineWeb.Plugs.StagingTestAuth do
 
   defp extract_api_key(conn) do
     case Plug.Conn.get_req_header(conn, "authorization") do
-      ["Bearer " <> token] -> {:ok, String.trim(token)}
-      ["ApiKey " <> api_key] -> {:ok, String.trim(api_key)}
+      ["Bearer " <> token] ->
+        {:ok, String.trim(token)}
+
+      ["ApiKey " <> api_key] ->
+        {:ok, String.trim(api_key)}
+
       [] ->
         case Plug.Conn.get_req_header(conn, "x-api-key") do
           [api_key] -> {:ok, String.trim(api_key)}
           [] -> {:error, :missing_api_key}
         end
-      _ -> {:error, :missing_api_key}
+
+      _ ->
+        {:error, :missing_api_key}
     end
   end
 end

@@ -19,7 +19,7 @@ golden = %{
     "request_id" => "e35fde49-cd76-48a4-b32e-1420fd20d8c7",
     "input_type" => "text",
     "processing_time_ms" => 5,
-    "deterministic_seed" => 2108774681,
+    "deterministic_seed" => 2_108_774_681,
     "vision" => %{
       "status" => "skipped",
       "confidence" => nil,
@@ -63,10 +63,14 @@ golden = %{
       "version" => "virality_v1",
       "_version" => "1.0.0",
       "semantics" => %{
-        "share_score" => "Content shareability score based on narrative structure and presentation quality",
-        "risk_score" => "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown (no engagement traits measured). Does NOT measure content controversy or brand safety.",
-        "reach_score" => "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
-        "comment_score" => "Emotional engagement potential - not all comments are emotionally driven"
+        "share_score" =>
+          "Content shareability score based on narrative structure and presentation quality",
+        "risk_score" =>
+          "INVERTED metric: 0.0 = high engagement (low risk), 1.0 = low engagement (high risk), 0.5 = unknown (no engagement traits measured). Does NOT measure content controversy or brand safety.",
+        "reach_score" =>
+          "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+        "comment_score" =>
+          "Emotional engagement potential - not all comments are emotionally driven"
       },
       "viral_potential" => 0.51,
       "confidence" => 0.858,
@@ -129,15 +133,26 @@ golden = %{
 
 IO.puts("=== GOLDEN STANDARD STRUCTURE ===")
 IO.puts("analysis_traits keys: #{inspect(Map.keys(golden["analysis_traits"]))}")
-IO.puts("virality_scores keys: #{inspect(Map.keys(golden["analysis_traits"]["virality_scores"]))}")
-IO.puts("\nvirality_scores.subscores: #{inspect(golden["analysis_traits"]["virality_scores"]["subscores"])}")
-IO.puts("\nvirality_scores.modality_scores count: #{map_size(golden["analysis_traits"]["virality_scores"]["modality_scores"])}")
+
+IO.puts(
+  "virality_scores keys: #{inspect(Map.keys(golden["analysis_traits"]["virality_scores"]))}"
+)
+
+IO.puts(
+  "\nvirality_scores.subscores: #{inspect(golden["analysis_traits"]["virality_scores"]["subscores"])}"
+)
+
+IO.puts(
+  "\nvirality_scores.modality_scores count: #{map_size(golden["analysis_traits"]["virality_scores"]["modality_scores"])}"
+)
 
 # Now let's trace where the current response differs
 IO.puts("\n=== DIAGNOSING CURRENT IMPLEMENTATION ===")
 
 # Load the ResponseFormatter module path
-formatter_path = "/Users/linhnguyen/dev/prismatic-platform/sparkline/lib/sparkline/analysis/response_formatter.ex"
+formatter_path =
+  "/Users/linhnguyen/dev/prismatic-platform/sparkline/lib/sparkline/analysis/response_formatter.ex"
+
 IO.puts("Checking ResponseFormatter at: #{formatter_path}")
 
 # Key findings from code inspection:

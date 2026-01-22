@@ -12,7 +12,8 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
 
       # Should pass through unchanged for non-JWT endpoints
       assert result.path_info == ["api", "v1", "workspaces"]
-      assert Map.get(result.private, :before_send, []) == []  # No callback registered
+      # No callback registered
+      assert Map.get(result.private, :before_send, []) == []
     end
 
     test "registers validation for JWT analyze endpoint" do
@@ -51,9 +52,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
           "extensions" => %{}
         }
 
-        conn = conn(:post, "/api/v1/analyze_jwt")
-        |> put_resp_content_type("application/json")
-        |> put_resp_body(Jason.encode!(valid_response))
+        conn =
+          conn(:post, "/api/v1/analyze_jwt")
+          |> put_resp_content_type("application/json")
+          |> put_resp_body(Jason.encode!(valid_response))
 
         # Should pass validation without errors
         result = JWTContractGuard.validate_jwt_response(conn)
@@ -81,9 +83,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
           # Missing "extensions" field - this should cause failure
         }
 
-        conn = conn(:post, "/api/v1/analyze_jwt")
-        |> put_resp_content_type("application/json")
-        |> put_resp_body(Jason.encode!(invalid_response))
+        conn =
+          conn(:post, "/api/v1/analyze_jwt")
+          |> put_resp_content_type("application/json")
+          |> put_resp_body(Jason.encode!(invalid_response))
 
         # Should fail validation with 500 error
         result = JWTContractGuard.validate_jwt_response(conn)
@@ -115,12 +118,14 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
           "explanations" => %{},
           "debug_available" => false,
           "extensions" => %{},
-          "processing_time_ms" => 1234  # This should not be at top level
+          # This should not be at top level
+          "processing_time_ms" => 1234
         }
 
-        conn = conn(:post, "/api/v1/analyze_jwt")
-        |> put_resp_content_type("application/json")
-        |> put_resp_body(Jason.encode!(invalid_response))
+        conn =
+          conn(:post, "/api/v1/analyze_jwt")
+          |> put_resp_content_type("application/json")
+          |> put_resp_body(Jason.encode!(invalid_response))
 
         # Should fail validation
         result = JWTContractGuard.validate_jwt_response(conn)
@@ -145,9 +150,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
           # Intentionally incomplete response to trigger violations
         }
 
-        conn = conn(:post, "/api/v1/analyze_jwt")
-        |> put_resp_content_type("application/json")
-        |> put_resp_body(Jason.encode!(invalid_response))
+        conn =
+          conn(:post, "/api/v1/analyze_jwt")
+          |> put_resp_content_type("application/json")
+          |> put_resp_body(Jason.encode!(invalid_response))
 
         # In production, should log but not halt
         result = JWTContractGuard.validate_jwt_response(conn)
@@ -159,9 +165,10 @@ defmodule SparklineWeb.Plugs.JWTContractGuardTest do
     end
 
     test "skips validation for non-JSON responses" do
-      conn = conn(:post, "/api/v1/analyze_jwt")
-      |> put_resp_content_type("text/html")
-      |> put_resp_body("<html>Not JSON</html>")
+      conn =
+        conn(:post, "/api/v1/analyze_jwt")
+        |> put_resp_content_type("text/html")
+        |> put_resp_body("<html>Not JSON</html>")
 
       # Should skip validation for non-JSON
       result = JWTContractGuard.validate_jwt_response(conn)

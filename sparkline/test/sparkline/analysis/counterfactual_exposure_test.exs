@@ -179,9 +179,7 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         assert counterfactuals == counterfactuals_all,
                "counterfactuals should be identical to counterfactuals_all"
 
-        IO.puts(
-          "✅ Richness achieved: #{counterfactuals_total} counterfactuals generated"
-        )
+        IO.puts("✅ Richness achieved: #{counterfactuals_total} counterfactuals generated")
       end
     end
 

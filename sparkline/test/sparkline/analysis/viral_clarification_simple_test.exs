@@ -118,28 +118,38 @@ defmodule Sparkline.Analysis.ViralClarificationSimpleTest do
 
     # Extract platform intelligence decision gates summary
     platform_intel = Map.get(response, :platform_intelligence)
-    decision_gates_summary = if is_map(platform_intel) do
-      Map.get(platform_intel, "decision_gates_summary") || Map.get(platform_intel, :decision_gates_summary)
-    else
-      nil
-    end
+
+    decision_gates_summary =
+      if is_map(platform_intel) do
+        Map.get(platform_intel, "decision_gates_summary") ||
+          Map.get(platform_intel, :decision_gates_summary)
+      else
+        nil
+      end
 
     if decision_gates_summary do
       # Handle both string and atom keys
-      viral_detected = Map.get(decision_gates_summary, "viral_potential_detected") ||
-                       Map.get(decision_gates_summary, :viral_potential_detected)
-      viral_threshold = Map.get(decision_gates_summary, "viral_detection_threshold") ||
-                        Map.get(decision_gates_summary, :viral_detection_threshold) || 0.1
+      viral_detected =
+        Map.get(decision_gates_summary, "viral_potential_detected") ||
+          Map.get(decision_gates_summary, :viral_potential_detected)
+
+      viral_threshold =
+        Map.get(decision_gates_summary, "viral_detection_threshold") ||
+          Map.get(decision_gates_summary, :viral_detection_threshold) || 0.1
 
       # Check if clarification already exists to avoid duplicates
       existing_explanations = get_in(response, [:explanations, :why]) || []
-      clarification_exists = Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
+
+      clarification_exists =
+        Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
 
       if not clarification_exists do
         # Build clarification line with canonical wording
         detection_status = if viral_detected, do: "true", else: "false"
         threshold_percent = Float.round(viral_threshold * 100, 1)
-        clarification = "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+        clarification =
+          "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
 
         # Append to explanations.why
         updated_explanations = existing_explanations ++ [clarification]

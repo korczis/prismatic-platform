@@ -9,7 +9,16 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   with 27 invariants via ContractEnforcer module.
   """
 
-  alias Sparkline.Analysis.{ContractEnforcer, CounterfactualSanitizer, Decision, InterpretationLayer, InterpretationLLM, DecisionLayerV2, LLMJudgeV1}
+  alias Sparkline.Analysis.{
+    ContractEnforcer,
+    CounterfactualSanitizer,
+    Decision,
+    InterpretationLayer,
+    InterpretationLLM,
+    DecisionLayerV2,
+    LLMJudgeV1
+  }
+
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
 
   require Logger
@@ -54,7 +63,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         decision: canonical_decision,
         decision_label: decision_label,
         epistemic_status: get_epistemic_status(analysis_result),
-        decision_basis: "content_quality_assessment"  # CANONICAL: decision reasoning
+        # CANONICAL: decision reasoning
+        decision_basis: "content_quality_assessment"
       },
       analysis_traits: extract_analysis_traits(analysis_result),
       interpretation: interpretation,
@@ -63,7 +73,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       counterfactuals_all: format_all_counterfactuals(analysis_result),
       explanations: build_explanations(analysis_result),
       debug_available: true,
-      extensions: %{}  # Placeholder, will be updated
+      # Placeholder, will be updated
+      extensions: %{}
     }
 
     # Build extensions with decision_layer if enabled
@@ -93,7 +104,12 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         else
           # Strip contract metadata for production
           enforced_response
-          |> Map.drop(["__contract_version", "__contract_validated", "__contract_enforcement", "__contract_soft_violations"])
+          |> Map.drop([
+            "__contract_version",
+            "__contract_validated",
+            "__contract_enforcement",
+            "__contract_soft_violations"
+          ])
           |> deep_atomize_keys()
         end
 
@@ -123,9 +139,11 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       {k, v} -> {k, deep_stringify_keys(v)}
     end)
   end
+
   defp deep_stringify_keys(list) when is_list(list) do
     Enum.map(list, &deep_stringify_keys/1)
   end
+
   defp deep_stringify_keys(value), do: value
 
   # Helper to convert string keys back to atoms recursively
@@ -137,33 +155,38 @@ defmodule Sparkline.Analysis.ResponseFormatter do
           {k, v}
         else
           # Only atomize known safe keys, keep others as strings
-          key = case k do
-            # Common response keys that are safe to atomize
-            "status" -> :status
-            "content" -> :content
-            "platform" -> :platform
-            "timing" -> :timing
-            "error" -> :error
-            "result" -> :result
-            "success" -> :success
-            "data" -> :data
-            "meta" -> :meta
-            "analysis" -> :analysis
-            "confidence" -> :confidence
-            "extensions" -> :extensions
-            "decision_layer" -> :decision_layer
-            # Keep everything else as string to avoid atom table exhaustion
-            _ -> k
-          end
+          key =
+            case k do
+              # Common response keys that are safe to atomize
+              "status" -> :status
+              "content" -> :content
+              "platform" -> :platform
+              "timing" -> :timing
+              "error" -> :error
+              "result" -> :result
+              "success" -> :success
+              "data" -> :data
+              "meta" -> :meta
+              "analysis" -> :analysis
+              "confidence" -> :confidence
+              "extensions" -> :extensions
+              "decision_layer" -> :decision_layer
+              # Keep everything else as string to avoid atom table exhaustion
+              _ -> k
+            end
+
           {key, deep_atomize_keys(v)}
         end
+
       {k, v} ->
         {k, deep_atomize_keys(v)}
     end)
   end
+
   defp deep_atomize_keys(list) when is_list(list) do
     Enum.map(list, &deep_atomize_keys/1)
   end
+
   defp deep_atomize_keys(value), do: value
 
   # Helper to determine if debug info should be included (release-safe)
@@ -174,16 +197,27 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # Check multiple indicators for production environment
     cond do
       # Direct production flag (highest priority)
-      System.get_env("ENVIRONMENT") == "production" -> false
-      System.get_env("FLY_APP_NAME") == "sparkline" -> false
+      System.get_env("ENVIRONMENT") == "production" ->
+        false
+
+      System.get_env("FLY_APP_NAME") == "sparkline" ->
+        false
+
       # Staging is treated like dev for debug info
-      System.get_env("ENVIRONMENT") == "staging" -> true
-      System.get_env("FLY_APP_NAME") == "sparkline-staging" -> true
+      System.get_env("ENVIRONMENT") == "staging" ->
+        true
+
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" ->
+        true
+
       # PHX_SERVER indicates release mode, but check if it's staging
       System.get_env("PHX_SERVER") &&
-        System.get_env("FLY_APP_NAME") != "sparkline-staging" -> false
+          System.get_env("FLY_APP_NAME") != "sparkline-staging" ->
+        false
+
       # Default to true (dev/test behavior) if no indicators
-      true -> true
+      true ->
+        true
     end
   end
 
@@ -257,11 +291,13 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     cond do
       # High confidence, low uncertainty, good engagement -> POST
-      confidence >= 0.7 and uncertainty <= 0.3 and engagement_score >= 0.6 -> "post"
+      confidence >= 0.7 and uncertainty <= 0.3 and engagement_score >= 0.6 ->
+        "post"
 
       # ENGINE v1.6.0 CRITICAL FIX: Quality issues = do_not_post
       # ONLY for: spam, incoherent input, policy violation, empty content
-      has_quality_issues -> "do_not_post"
+      has_quality_issues ->
+        "do_not_post"
 
       # ENGINE v1.6.1 LLM JUDGE: Enhanced coherence check for 0.30-0.65 range
       # Only invoke LLM Judge if feature is enabled and in the target confidence range
@@ -295,10 +331,12 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       # BEHAVIORAL FIX: Coherent content with low viral confidence -> REVISE
       # This is the "OK BUT NOT VIRAL" path - readable, argumentative, insightful content
       # that doesn't have viral potential gets revise_content, NOT do_not_post
-      confidence >= 0.2 -> "revise_content"
+      confidence >= 0.2 ->
+        "revise_content"
 
       # Extremely low confidence AND no coherent content signal -> do_not_post
-      true -> "do_not_post"
+      true ->
+        "do_not_post"
     end
   end
 
@@ -308,23 +346,30 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   defp check_content_quality_issues(result) do
     cond do
       # SPAM detection
-      get_in(result, [:quality_flags, :spam]) == true -> true
-      get_in(result, [:quality_flags, :harmful_content]) == true -> true
+      get_in(result, [:quality_flags, :spam]) == true ->
+        true
+
+      get_in(result, [:quality_flags, :harmful_content]) == true ->
+        true
 
       # POLICY VIOLATION
-      get_in(result, [:quality_flags, :policy_violation]) == true -> true
+      get_in(result, [:quality_flags, :policy_violation]) == true ->
+        true
 
       # INCOHERENT INPUT (truly unreadable, not just low quality)
       get_in(result, [:quality_metrics, :coherence_score]) &&
-        get_in(result, [:quality_metrics, :coherence_score]) < 0.2 -> true
+          get_in(result, [:quality_metrics, :coherence_score]) < 0.2 ->
+        true
 
       # EMPTY CONTENT (no meaningful text)
       get_in(result, [:content_metrics, :word_count]) &&
-        get_in(result, [:content_metrics, :word_count]) < 3 -> true
+          get_in(result, [:content_metrics, :word_count]) < 3 ->
+        true
 
       # DEFAULT: No quality issues - content is coherent and readable
       # Even if not viral, readable content should get revise_content, not do_not_post
-      true -> false
+      true ->
+        false
     end
   end
 
@@ -367,6 +412,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
               message: "LLM interpretation was used for this response",
               details: %{provider: "anthropic"}
             }
+
             {llm_interpretation, initial_warnings ++ [llm_success_warning]}
 
           {:error, reason} ->
@@ -404,16 +450,19 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     failure_reasons = extract_template_failure_reasons(decision_atom, result)
 
     # Safely convert platform to atom - only allow known platforms
-    platform_atom = case input.platform do
-      "x" -> :x
-      "linkedin" -> :linkedin
-      "instagram" -> :instagram
-      "tiktok" -> :tiktok
-      "facebook" -> :facebook
-      "threads" -> :facebook  # Deprecated, maps to facebook
-      "fb" -> :facebook
-      _ -> :x  # Safe fallback to x (Twitter) for unknown platforms
-    end
+    platform_atom =
+      case input.platform do
+        "x" -> :x
+        "linkedin" -> :linkedin
+        "instagram" -> :instagram
+        "tiktok" -> :tiktok
+        "facebook" -> :facebook
+        # Deprecated, maps to facebook
+        "threads" -> :facebook
+        "fb" -> :facebook
+        # Safe fallback to x (Twitter) for unknown platforms
+        _ -> :x
+      end
 
     interpretation_input = %{
       decision: decision_atom,
@@ -429,7 +478,6 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     template_result
   end
 
-
   # Extract failure reasons based on decision and analysis results
   defp extract_template_failure_reasons(:approve, _result), do: []
 
@@ -438,27 +486,33 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Check for weak engagement signals
     weak_signals = Map.get(result, :weak_signals, [])
-    reasons = if Enum.any?(weak_signals) do
-      reasons ++ [%{code: :engagement_trigger_absent, confidence: 0.7}]
-    else
-      reasons
-    end
+
+    reasons =
+      if Enum.any?(weak_signals) do
+        reasons ++ [%{code: :engagement_trigger_absent, confidence: 0.7}]
+      else
+        reasons
+      end
 
     # Check for low viral probability
     viral_prob = get_in(result, [:distribution_simulation, :viral_probability])
-    reasons = if viral_prob && viral_prob < 0.3 do
-      reasons ++ [%{code: :low_social_signal_density, confidence: 0.8}]
-    else
-      reasons
-    end
+
+    reasons =
+      if viral_prob && viral_prob < 0.3 do
+        reasons ++ [%{code: :low_social_signal_density, confidence: 0.8}]
+      else
+        reasons
+      end
 
     # Check epistemic status for content issues
     epistemic_status = get_in(result, [:epistemic_metadata, :epistemic_status])
-    reasons = if epistemic_status == :insufficient_signal do
-      reasons ++ [%{code: :content_closed, confidence: 0.6}]
-    else
-      reasons
-    end
+
+    reasons =
+      if epistemic_status == :insufficient_signal do
+        reasons ++ [%{code: :content_closed, confidence: 0.6}]
+      else
+        reasons
+      end
 
     # If no specific reasons found but decision is not approve, add a generic one
     if Enum.empty?(reasons) do
@@ -494,8 +548,11 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       warnings: warnings,
       counterfactuals_total: counterfactuals_total,
       # DEPLOYMENT FINGERPRINTING: Automatic evidence-based tracking
-      build_sha: System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") || Application.get_env(:sparkline, :build_sha),
-      build_time_utc: System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
+      build_sha:
+        System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") ||
+          Application.get_env(:sparkline, :build_sha),
+      build_time_utc:
+        System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
       release_id: System.get_env("FLY_ALLOC_ID") || System.get_env("FLY_RELEASE_VERSION"),
       app_name: System.get_env("FLY_APP_NAME") || "sparkline-staging",
       env: determine_environment()
@@ -526,9 +583,11 @@ defmodule Sparkline.Analysis.ResponseFormatter do
             timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
             Process.put(:build_time_cached, timestamp)
             timestamp
+
           cached ->
             cached
         end
+
       _ ->
         nil
     end
@@ -654,8 +713,10 @@ defmodule Sparkline.Analysis.ResponseFormatter do
           status: Map.get(trait_analysis, :status, "complete"),
           method: Map.get(trait_analysis, :method, "direct_trait_scoring"),
           insights: extract_insights_from_analysis(trait_analysis, virality_scores),
-          trait_profile: trait_profile,  # Full trait profile as-is
-          virality_scores: virality_scores  # Full virality scores as-is
+          # Full trait profile as-is
+          trait_profile: trait_profile,
+          # Full virality scores as-is
+          virality_scores: virality_scores
         }
     end
   end
@@ -670,15 +731,16 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
       base_insights = []
 
-      base_insights = if viral_potential > 0.7 do
-        ["HIGH viral potential - strong engagement indicators" | base_insights]
-      else
-        if viral_potential > 0.4 do
-          ["MODERATE viral potential - content has good shareability factors" | base_insights]
+      base_insights =
+        if viral_potential > 0.7 do
+          ["HIGH viral potential - strong engagement indicators" | base_insights]
         else
-          ["LOW viral potential - limited engagement indicators" | base_insights]
+          if viral_potential > 0.4 do
+            ["MODERATE viral potential - content has good shareability factors" | base_insights]
+          else
+            ["LOW viral potential - limited engagement indicators" | base_insights]
+          end
         end
-      end
 
       if dominant_category do
         ["Top viral driver: #{dominant_category}" | base_insights]
@@ -689,7 +751,6 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       insights
     end
   end
-
 
   defp build_platform_intelligence(result, input) do
     params = %{
@@ -705,14 +766,15 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
-    formatted = Enum.map(scenarios, fn scenario ->
-      %{
-        change: scenario[:modification_type] || scenario[:description] || "unknown_change",
-        delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
-        explanation: generate_counterfactual_explanation(scenario),
-        confidence: Map.get(scenario, :confidence, 0.7)
-      }
-    end)
+    formatted =
+      Enum.map(scenarios, fn scenario ->
+        %{
+          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
+          explanation: generate_counterfactual_explanation(scenario),
+          confidence: Map.get(scenario, :confidence, 0.7)
+        }
+      end)
 
     # SANITIZE: Remove percentage claims and psychometric language
     CounterfactualSanitizer.sanitize_all(formatted)
@@ -723,14 +785,15 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
-    formatted = Enum.map(scenarios, fn scenario ->
-      %{
-        change: scenario[:modification_type] || scenario[:description] || "unknown_change",
-        delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
-        explanation: generate_counterfactual_explanation(scenario),
-        confidence: Map.get(scenario, :confidence, 0.7)
-      }
-    end)
+    formatted =
+      Enum.map(scenarios, fn scenario ->
+        %{
+          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
+          explanation: generate_counterfactual_explanation(scenario),
+          confidence: Map.get(scenario, :confidence, 0.7)
+        }
+      end)
 
     # SANITIZE: Remove percentage claims and psychometric language
     CounterfactualSanitizer.sanitize_all(formatted)
@@ -773,16 +836,21 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Add clarifying sentence about viral_potential_detected if platform_gates summary exists
     viral_detected = get_in(result, [:platform_gates, :summary, :viral_potential_detected])
-    detection_threshold = 0.1  # Fixed threshold from platform_gates.ex:267
+    # Fixed threshold from platform_gates.ex:267
+    detection_threshold = 0.1
 
-    reasons = if viral_detected != nil do
-      detection_status = if viral_detected, do: "true", else: "false"
-      threshold_percent = Float.round(detection_threshold * 100, 1)
-      reason_text = "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
-      reasons ++ [reason_text]
-    else
-      reasons
-    end
+    reasons =
+      if viral_detected != nil do
+        detection_status = if viral_detected, do: "true", else: "false"
+        threshold_percent = Float.round(detection_threshold * 100, 1)
+
+        reason_text =
+          "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+        reasons ++ [reason_text]
+      else
+        reasons
+      end
 
     # Platform optimization
     primary_platform = get_in(result, [:platform_gates, :primary_platform])
@@ -825,29 +893,37 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # Handle both atom and string keys since PlatformIntelligenceBuilder returns strings
     platform_intel = Map.get(response, :platform_intelligence)
 
-    decision_gates_summary = if is_map(platform_intel) do
-      Map.get(platform_intel, "decision_gates_summary") ||
-        Map.get(platform_intel, :decision_gates_summary)
-    else
-      nil
-    end
+    decision_gates_summary =
+      if is_map(platform_intel) do
+        Map.get(platform_intel, "decision_gates_summary") ||
+          Map.get(platform_intel, :decision_gates_summary)
+      else
+        nil
+      end
 
     if decision_gates_summary do
       # Handle both string and atom keys
-      viral_detected = Map.get(decision_gates_summary, "viral_potential_detected") ||
-                       Map.get(decision_gates_summary, :viral_potential_detected)
-      viral_threshold = Map.get(decision_gates_summary, "viral_detection_threshold") ||
-                        Map.get(decision_gates_summary, :viral_detection_threshold) || 0.1
+      viral_detected =
+        Map.get(decision_gates_summary, "viral_potential_detected") ||
+          Map.get(decision_gates_summary, :viral_potential_detected)
+
+      viral_threshold =
+        Map.get(decision_gates_summary, "viral_detection_threshold") ||
+          Map.get(decision_gates_summary, :viral_detection_threshold) || 0.1
 
       # Check if clarification already exists to avoid duplicates
       existing_explanations = get_in(response, [:explanations, :why]) || []
-      clarification_exists = Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
+
+      clarification_exists =
+        Enum.any?(existing_explanations, &String.contains?(&1, "Viral detection:"))
 
       if not clarification_exists do
         # Build clarification line with canonical wording
         detection_status = if viral_detected, do: "true", else: "false"
         threshold_percent = Float.round(viral_threshold * 100, 1)
-        clarification = "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
+
+        clarification =
+          "Viral detection: #{detection_status} (gate threshold: #{threshold_percent}%) — detection is gate-based and only turns true when a platform gate exceeds its threshold; viral potential is a separate continuous score."
 
         # Append to explanations.why
         updated_explanations = existing_explanations ++ [clarification]
@@ -874,21 +950,22 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     enable_decision_layer = Keyword.get(opts, :enable_decision_layer, false)
 
     # Check if DecisionLayerV2 should be enabled
-    decision_layer_enabled = cond do
-      # Explicit enable flag (for async processing)
-      enable_decision_layer ->
-        true
+    decision_layer_enabled =
+      cond do
+        # Explicit enable flag (for async processing)
+        enable_decision_layer ->
+          true
 
-      # No conn provided - check environment
-      is_nil(conn) ->
-        # Check for staging environment or env variable
-        Application.get_env(:sparkline, :is_staging, false) ||
-        System.get_env("DECISION_LAYER_V2") == "1"
+        # No conn provided - check environment
+        is_nil(conn) ->
+          # Check for staging environment or env variable
+          Application.get_env(:sparkline, :is_staging, false) ||
+            System.get_env("DECISION_LAYER_V2") == "1"
 
-      # Conn provided - use DecisionLayerV2.enabled? logic
-      true ->
-        DecisionLayerV2.enabled?(conn)
-    end
+        # Conn provided - use DecisionLayerV2.enabled? logic
+        true ->
+          DecisionLayerV2.enabled?(conn)
+      end
 
     if decision_layer_enabled do
       # Generate decision layer interpretation
@@ -903,5 +980,4 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       %{}
     end
   end
-
 end

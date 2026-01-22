@@ -45,7 +45,9 @@ defmodule SparklineWeb.Plugs.SwaggerAuthInjector do
     conn
     |> put_resp_header("x-swagger-test-api-key", test_api_key)
     |> put_resp_header("x-swagger-test-mode", "true")
-    |> put_resp_header("x-swagger-test-instructions",
-        "Use the test API key: #{test_api_key} in the ApiKeyBearerAuth field")
+    |> put_resp_header(
+      "x-swagger-test-instructions",
+      "Use the test API key: #{test_api_key} in the ApiKeyBearerAuth field"
+    )
   end
 end

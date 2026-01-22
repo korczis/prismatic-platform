@@ -113,7 +113,8 @@ defmodule UxTruthE2ETest do
       assertions: [
         {:why_not_low_no_posting, "why_this_is_not_low should not contain 'posting confidence'"},
         {:why_not_low_however, "why_this_is_not_low should acknowledge but block"},
-        {:posting_rec_not_recommended, "posting_recommendation should block despite high engagement"},
+        {:posting_rec_not_recommended,
+         "posting_recommendation should block despite high engagement"},
         {:canonical_supremacy, "canonical_decision should equal input"}
       ]
     },
@@ -199,48 +200,52 @@ defmodule UxTruthE2ETest do
     IO.puts("\n🚀 E2E UX Truth Bug Fix Verification\n")
     IO.puts("=" <> String.duplicate("=", 79))
 
-    results = Enum.map(@test_cases, fn test_case ->
-      IO.puts("\n📋 Test Case: #{test_case.name}")
-      IO.puts("-" <> String.duplicate("-", 79))
+    results =
+      Enum.map(@test_cases, fn test_case ->
+        IO.puts("\n📋 Test Case: #{test_case.name}")
+        IO.puts("-" <> String.duplicate("-", 79))
 
-      # Process through DecisionLayerV2
-      result = DecisionLayerV2.interpret(test_case.input)
+        # Process through DecisionLayerV2
+        result = DecisionLayerV2.interpret(test_case.input)
 
-      # Extract key fields
-      why_not_low = result["interpretation"]["why_this_is_not_low"]
-      posting_rec = result["engagement_confidence"]["posting_recommendation"]
-      canonical = result["engagement_confidence"]["canonical_decision"]
-      authority = result["engagement_confidence"]["authority"]
+        # Extract key fields
+        why_not_low = result["interpretation"]["why_this_is_not_low"]
+        posting_rec = result["engagement_confidence"]["posting_recommendation"]
+        canonical = result["engagement_confidence"]["canonical_decision"]
+        authority = result["engagement_confidence"]["authority"]
 
-      IO.puts("\n📊 Results:")
-      IO.puts("  Canonical Decision: #{canonical}")
-      IO.puts("  Authority: #{authority}")
-      IO.puts("  Why Not Low: #{String.slice(why_not_low, 0, 100)}...")
-      IO.puts("  Posting Rec: #{posting_rec}")
+        IO.puts("\n📊 Results:")
+        IO.puts("  Canonical Decision: #{canonical}")
+        IO.puts("  Authority: #{authority}")
+        IO.puts("  Why Not Low: #{String.slice(why_not_low, 0, 100)}...")
+        IO.puts("  Posting Rec: #{posting_rec}")
 
-      # Run assertions
-      IO.puts("\n✅ Assertions:")
-      assertion_results = Enum.map(test_case.assertions, fn {key, description} ->
-        passed = run_assertion(key, result, test_case.input)
-        status = if passed, do: "✓", else: "✗"
-        IO.puts("  [#{status}] #{description}")
-        {key, passed}
+        # Run assertions
+        IO.puts("\n✅ Assertions:")
+
+        assertion_results =
+          Enum.map(test_case.assertions, fn {key, description} ->
+            passed = run_assertion(key, result, test_case.input)
+            status = if passed, do: "✓", else: "✗"
+            IO.puts("  [#{status}] #{description}")
+            {key, passed}
+          end)
+
+        # Check for forbidden phrases
+        IO.puts("\n🔍 Forbidden Phrase Check:")
+        forbidden_found = check_forbidden_phrases(why_not_low, posting_rec)
+
+        all_passed =
+          Enum.all?(assertion_results, fn {_, passed} -> passed end) && !forbidden_found
+
+        %{
+          name: test_case.name,
+          passed: all_passed,
+          assertions: assertion_results,
+          forbidden_found: forbidden_found,
+          output: result
+        }
       end)
-
-      # Check for forbidden phrases
-      IO.puts("\n🔍 Forbidden Phrase Check:")
-      forbidden_found = check_forbidden_phrases(why_not_low, posting_rec)
-
-      all_passed = Enum.all?(assertion_results, fn {_, passed} -> passed end) && !forbidden_found
-
-      %{
-        name: test_case.name,
-        passed: all_passed,
-        assertions: assertion_results,
-        forbidden_found: forbidden_found,
-        output: result
-      }
-    end)
 
     # Summary
     IO.puts("\n" <> String.duplicate("=", 80))
@@ -260,6 +265,7 @@ defmodule UxTruthE2ETest do
     else
       IO.puts("\n⚠️  FAILURE: #{failed} test case(s) failed")
       IO.puts("\nFailed cases:")
+
       Enum.each(results, fn result ->
         if !result.passed do
           IO.puts("  - #{result.name}")
@@ -284,7 +290,9 @@ defmodule UxTruthE2ETest do
 
   defp run_assertion(:why_not_low_mentions_quality, result, _input) do
     why_not_low = result["interpretation"]["why_this_is_not_low"]
-    String.contains?(why_not_low, "quality assessment") || String.contains?(why_not_low, "However")
+
+    String.contains?(why_not_low, "quality assessment") ||
+      String.contains?(why_not_low, "However")
   end
 
   defp run_assertion(:why_not_low_refinement, result, _input) do
@@ -294,27 +302,37 @@ defmodule UxTruthE2ETest do
 
   defp run_assertion(:why_not_low_however, result, _input) do
     why_not_low = result["interpretation"]["why_this_is_not_low"]
-    String.contains?(why_not_low, "However") || String.contains?(why_not_low, "quality assessment prevents")
+
+    String.contains?(why_not_low, "However") ||
+      String.contains?(why_not_low, "quality assessment prevents")
   end
 
   defp run_assertion(:why_not_low_engagement_ready, result, _input) do
     why_not_low = result["interpretation"]["why_this_is_not_low"]
-    String.contains?(why_not_low, "engagement readiness") || String.contains?(why_not_low, "factors indicate")
+
+    String.contains?(why_not_low, "engagement readiness") ||
+      String.contains?(why_not_low, "factors indicate")
   end
 
   defp run_assertion(:posting_rec_not_recommended, result, _input) do
     posting_rec = result["engagement_confidence"]["posting_recommendation"]
-    String.contains?(posting_rec, "Not recommended") || String.contains?(posting_rec, "does not meet")
+
+    String.contains?(posting_rec, "Not recommended") ||
+      String.contains?(posting_rec, "does not meet")
   end
 
   defp run_assertion(:posting_rec_revision, result, _input) do
     posting_rec = result["engagement_confidence"]["posting_recommendation"]
-    String.contains?(String.downcase(posting_rec), "revis") || String.contains?(posting_rec, "Consider")
+
+    String.contains?(String.downcase(posting_rec), "revis") ||
+      String.contains?(posting_rec, "Consider")
   end
 
   defp run_assertion(:posting_rec_positive, result, _input) do
     posting_rec = result["engagement_confidence"]["posting_recommendation"]
-    String.contains?(posting_rec, "Strong engagement") || String.contains?(posting_rec, "Baseline engagement")
+
+    String.contains?(posting_rec, "Strong engagement") ||
+      String.contains?(posting_rec, "Baseline engagement")
   end
 
   defp run_assertion(:canonical_supremacy, result, input) do
@@ -326,9 +344,10 @@ defmodule UxTruthE2ETest do
   defp check_forbidden_phrases(why_not_low, posting_rec) do
     combined = String.downcase(why_not_low <> " " <> posting_rec)
 
-    found = Enum.filter(@forbidden_phrases, fn phrase ->
-      String.contains?(combined, String.downcase(phrase))
-    end)
+    found =
+      Enum.filter(@forbidden_phrases, fn phrase ->
+        String.contains?(combined, String.downcase(phrase))
+      end)
 
     if Enum.empty?(found) do
       IO.puts("  ✓ No forbidden phrases found")
@@ -342,21 +361,22 @@ defmodule UxTruthE2ETest do
   defp save_test_output(results) do
     output = %{
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-      test_results: Enum.map(results, fn r ->
-        %{
-          name: r.name,
-          passed: r.passed,
-          assertions: Map.new(r.assertions),
-          forbidden_found: r.forbidden_found,
-          output: %{
-            why_this_is_not_low: r.output["interpretation"]["why_this_is_not_low"],
-            posting_recommendation: r.output["engagement_confidence"]["posting_recommendation"],
-            canonical_decision: r.output["engagement_confidence"]["canonical_decision"],
-            authority: r.output["engagement_confidence"]["authority"],
-            engagement_decision: r.output["engagement_confidence"]["decision"]
+      test_results:
+        Enum.map(results, fn r ->
+          %{
+            name: r.name,
+            passed: r.passed,
+            assertions: Map.new(r.assertions),
+            forbidden_found: r.forbidden_found,
+            output: %{
+              why_this_is_not_low: r.output["interpretation"]["why_this_is_not_low"],
+              posting_recommendation: r.output["engagement_confidence"]["posting_recommendation"],
+              canonical_decision: r.output["engagement_confidence"]["canonical_decision"],
+              authority: r.output["engagement_confidence"]["authority"],
+              engagement_decision: r.output["engagement_confidence"]["decision"]
+            }
           }
-        }
-      end)
+        end)
     }
 
     File.write!("test_ux_truth_fix_outputs.json", Jason.encode!(output, pretty: true))

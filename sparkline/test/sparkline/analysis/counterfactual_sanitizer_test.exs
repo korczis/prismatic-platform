@@ -97,9 +97,18 @@ defmodule Sparkline.Analysis.CounterfactualSanitizerTest do
   describe "validate_signal_namespace/1" do
     test "validates correct namespaces" do
       assert CounterfactualSanitizer.validate_signal_namespace("content_signals.style.creativity")
-      assert CounterfactualSanitizer.validate_signal_namespace("content_signals.structure.organization")
-      assert CounterfactualSanitizer.validate_signal_namespace("content_signals.expression.energy")
-      assert CounterfactualSanitizer.validate_signal_namespace("platform_intelligence.decision_gates.x")
+
+      assert CounterfactualSanitizer.validate_signal_namespace(
+               "content_signals.structure.organization"
+             )
+
+      assert CounterfactualSanitizer.validate_signal_namespace(
+               "content_signals.expression.energy"
+             )
+
+      assert CounterfactualSanitizer.validate_signal_namespace(
+               "platform_intelligence.decision_gates.x"
+             )
     end
 
     test "rejects invalid namespaces" do

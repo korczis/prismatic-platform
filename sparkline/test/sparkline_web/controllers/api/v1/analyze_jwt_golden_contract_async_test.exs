@@ -96,16 +96,18 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
 
       # GOLDEN RULE 1: Exactly 10 top-level keys (9 Golden CORE + extensions)
       actual_keys = Map.keys(final_response)
+
       assert length(actual_keys) == 10,
-        "Expected exactly 10 keys (9 Golden CORE + extensions), got #{length(actual_keys)}: #{inspect(actual_keys)}"
+             "Expected exactly 10 keys (9 Golden CORE + extensions), got #{length(actual_keys)}: #{inspect(actual_keys)}"
 
       # GOLDEN RULE 2: Must contain all 9 Golden CORE keys plus extensions
       golden_keys_present = Enum.filter(@golden_keys, &Map.has_key?(final_response, &1))
+
       assert length(golden_keys_present) == 9,
-        "Missing Golden CORE keys: #{inspect(@golden_keys -- golden_keys_present)}"
+             "Missing Golden CORE keys: #{inspect(@golden_keys -- golden_keys_present)}"
 
       assert Map.has_key?(final_response, "extensions"),
-        "extensions key must always be present"
+             "extensions key must always be present"
 
       # GOLDEN RULE 3: All keys are strings (not atoms)
       for key <- actual_keys do
@@ -136,9 +138,10 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
       assert %{"vision" => vision} = meta
       assert is_map(vision), "meta.vision must be a map"
       required_vision_keys = ["status", "confidence", "provider", "duration_ms"]
+
       for vision_key <- required_vision_keys do
         assert Map.has_key?(vision, vision_key),
-          "meta.vision missing required key: #{vision_key}"
+               "meta.vision missing required key: #{vision_key}"
       end
 
       # meta.warnings is array
@@ -217,7 +220,7 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
 
       # Only "text" is Golden-proven (STEP_01_GOLDEN_CORE_SPEC.md:47)
       assert input_type == "text",
-        "meta.input_type must be Golden-safe. Expected: 'text', Got: #{inspect(input_type)}"
+             "meta.input_type must be Golden-safe. Expected: 'text', Got: #{inspect(input_type)}"
     end
 
     test "async analysis meta.engine_version is Golden-compliant", %{
@@ -256,8 +259,9 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
 
       # Golden engine version validation
       assert %{"meta" => %{"engine_version" => engine_version}} = final_response
+
       assert engine_version == "1.3.0",
-        "meta.engine_version must be Golden-compliant. Expected: '1.3.0', Got: #{inspect(engine_version)}"
+             "meta.engine_version must be Golden-compliant. Expected: '1.3.0', Got: #{inspect(engine_version)}"
     end
   end
 
@@ -272,9 +276,13 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
           nil ->
             # Last resort: check for id at various paths
             response["id"] || get_in(response, ["data", "id"])
-          id -> id
+
+          id ->
+            id
         end
-      id -> id
+
+      id ->
+        id
     end
   end
 
@@ -283,12 +291,26 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
     poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, 0)
   end
 
-  defp poll_until_complete_recursive(_conn, _analysis_id, _token, _workspace_id, max_attempts, attempt)
+  defp poll_until_complete_recursive(
+         _conn,
+         _analysis_id,
+         _token,
+         _workspace_id,
+         max_attempts,
+         attempt
+       )
        when attempt >= max_attempts do
     flunk("Analysis did not complete within #{max_attempts} attempts")
   end
 
-  defp poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, attempt) do
+  defp poll_until_complete_recursive(
+         conn,
+         analysis_id,
+         token,
+         workspace_id,
+         max_attempts,
+         attempt
+       ) do
     # Wait a bit before polling
     if attempt > 0, do: Process.sleep(500)
 
@@ -310,7 +332,14 @@ defmodule SparklineWeb.Api.V1.AnalyzeJwtGoldenContractAsyncTest do
         flunk("Analysis failed: #{inspect(response)}")
 
       _other_status ->
-        poll_until_complete_recursive(conn, analysis_id, token, workspace_id, max_attempts, attempt + 1)
+        poll_until_complete_recursive(
+          conn,
+          analysis_id,
+          token,
+          workspace_id,
+          max_attempts,
+          attempt + 1
+        )
     end
   end
 end

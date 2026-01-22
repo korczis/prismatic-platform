@@ -66,15 +66,20 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
       assert is_list(interpretation["what_is_limiting_performance"])
       assert is_list(interpretation["what_you_can_realistically_improve"])
       assert is_map(interpretation["recommended_next_action"])
+
       assert interpretation["recommended_next_action"]["action"] in [
-        "publish_as_is", "revise_specific_aspect", "run_controlled_test"
-      ]
+               "publish_as_is",
+               "revise_specific_aspect",
+               "run_controlled_test"
+             ]
+
       assert is_binary(interpretation["recommended_next_action"]["reason"])
       assert is_binary(interpretation["confidence_and_limits"])
     end
 
     test "handles high viral potential case" do
-      analysis = sample_completed_analysis()
+      analysis =
+        sample_completed_analysis()
         |> put_in(["analysis_traits", "virality_scores", "viral_potential"], 0.75)
         |> put_in(["analysis", "confidence"], 0.8)
 
@@ -88,7 +93,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
     end
 
     test "handles low viral potential case" do
-      analysis = sample_completed_analysis()
+      analysis =
+        sample_completed_analysis()
         |> put_in(["analysis_traits", "virality_scores", "viral_potential"], 0.25)
         |> put_in(["analysis_traits", "virality_scores", "subscores", "emotional_contagion"], 0.2)
 
@@ -96,12 +102,18 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
       interpretation = result["interpretation"]
 
       assert interpretation["what_this_score_means"] =~ "limited viral indicators"
-      assert Enum.any?(interpretation["what_is_limiting_performance"], &(&1 =~ "emotional contagion"))
+
+      assert Enum.any?(
+               interpretation["what_is_limiting_performance"],
+               &(&1 =~ "emotional contagion")
+             )
+
       assert interpretation["recommended_next_action"]["action"] == "revise_specific_aspect"
     end
 
     test "handles moderate viral potential with test recommendation" do
-      analysis = sample_completed_analysis()
+      analysis =
+        sample_completed_analysis()
         |> put_in(["analysis_traits", "virality_scores", "viral_potential"], 0.5)
 
       result = DecisionLayerV2.interpret(analysis)
@@ -112,7 +124,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
     end
 
     test "identifies platform mismatch" do
-      analysis = sample_completed_analysis()
+      analysis =
+        sample_completed_analysis()
         |> put_in(["platform_intelligence", "platform"], "x")
         |> put_in(["platform_intelligence", "optimal_platform"], "instagram")
         |> put_in(["platform_intelligence", "platform_scores"], %{"x" => 0.3, "instagram" => 0.7})
@@ -120,19 +133,27 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
       result = DecisionLayerV2.interpret(analysis)
       interpretation = result["interpretation"]
 
-      assert Enum.any?(interpretation["what_is_limiting_performance"],
-        &(&1 =~ "better suited for instagram"))
+      assert Enum.any?(
+               interpretation["what_is_limiting_performance"],
+               &(&1 =~ "better suited for instagram")
+             )
     end
 
     test "provides specific improvements based on weak subscores" do
-      analysis = sample_completed_analysis()
-        |> put_in(["analysis_traits", "virality_scores", "subscores", "engagement_triggers"], 0.25)
+      analysis =
+        sample_completed_analysis()
+        |> put_in(
+          ["analysis_traits", "virality_scores", "subscores", "engagement_triggers"],
+          0.25
+        )
 
       result = DecisionLayerV2.interpret(analysis)
       interpretation = result["interpretation"]
 
-      assert Enum.any?(interpretation["what_you_can_realistically_improve"],
-        &(&1 =~ "question" || &1 =~ "interactive"))
+      assert Enum.any?(
+               interpretation["what_you_can_realistically_improve"],
+               &(&1 =~ "question" || &1 =~ "interactive")
+             )
     end
 
     test "handles missing data gracefully" do
@@ -153,7 +174,8 @@ defmodule Sparkline.Analysis.DecisionLayerV2Test do
     end
 
     test "describes confidence and limits accurately" do
-      analysis = sample_completed_analysis()
+      analysis =
+        sample_completed_analysis()
         |> put_in(["analysis", "confidence"], 0.3)
         |> put_in(["analysis", "uncertainty"], 0.7)
         |> put_in(["meta", "warnings"], [

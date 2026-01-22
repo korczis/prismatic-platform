@@ -15,39 +15,40 @@ defmodule TestAllCanonicalCases do
       {"revise_content with baseline", "revise_content", 0.50, 0.50}
     ]
 
-    results = Enum.map(test_cases, fn {name, canonical, confidence, viral} ->
-      IO.puts("\n📋 Test: #{name}")
-      IO.puts("-" <> String.duplicate("-", 79))
+    results =
+      Enum.map(test_cases, fn {name, canonical, confidence, viral} ->
+        IO.puts("\n📋 Test: #{name}")
+        IO.puts("-" <> String.duplicate("-", 79))
 
-      input = build_input(canonical, confidence, viral)
-      result = Sparkline.Analysis.DecisionLayerV2.interpret(input)
+        input = build_input(canonical, confidence, viral)
+        result = Sparkline.Analysis.DecisionLayerV2.interpret(input)
 
-      why_not_low = result["interpretation"]["why_this_is_not_low"]
-      posting_rec = result["engagement_confidence"]["posting_recommendation"]
+        why_not_low = result["interpretation"]["why_this_is_not_low"]
+        posting_rec = result["engagement_confidence"]["posting_recommendation"]
 
-      IO.puts("Canonical: #{canonical}")
-      IO.puts("Viral: #{Float.round(viral, 2)} | Confidence: #{Float.round(confidence, 2)}")
-      IO.puts("\nwhy_this_is_not_low:")
-      IO.puts("  #{why_not_low}")
-      IO.puts("\nposting_recommendation:")
-      IO.puts("  #{posting_rec}")
+        IO.puts("Canonical: #{canonical}")
+        IO.puts("Viral: #{Float.round(viral, 2)} | Confidence: #{Float.round(confidence, 2)}")
+        IO.puts("\nwhy_this_is_not_low:")
+        IO.puts("  #{why_not_low}")
+        IO.puts("\nposting_recommendation:")
+        IO.puts("  #{posting_rec}")
 
-      # Check for forbidden phrases
-      forbidden_found = check_forbidden_phrases(why_not_low, posting_rec)
+        # Check for forbidden phrases
+        forbidden_found = check_forbidden_phrases(why_not_low, posting_rec)
 
-      # Check canonical-specific requirements
-      canonical_correct = check_canonical_requirements(canonical, why_not_low, posting_rec)
+        # Check canonical-specific requirements
+        canonical_correct = check_canonical_requirements(canonical, why_not_low, posting_rec)
 
-      passed = !forbidden_found && canonical_correct
+        passed = !forbidden_found && canonical_correct
 
-      if passed do
-        IO.puts("\n✅ PASSED")
-      else
-        IO.puts("\n❌ FAILED")
-      end
+        if passed do
+          IO.puts("\n✅ PASSED")
+        else
+          IO.puts("\n❌ FAILED")
+        end
 
-      {name, passed}
-    end)
+        {name, passed}
+      end)
 
     IO.puts("\n" <> String.duplicate("=", 80))
     IO.puts("\n📊 SUMMARY")
@@ -62,6 +63,7 @@ defmodule TestAllCanonicalCases do
       IO.puts("\n🎉 ALL TESTS PASSED! UX Truth bug is completely fixed.")
     else
       IO.puts("\n⚠️ #{failed} test(s) failed. Issues remain.")
+
       Enum.each(results, fn {name, passed} ->
         if !passed, do: IO.puts("  - Failed: #{name}")
       end)
@@ -102,9 +104,10 @@ defmodule TestAllCanonicalCases do
 
     combined = String.downcase(why_not_low <> " " <> posting_rec)
 
-    found = Enum.filter(forbidden, fn phrase ->
-      String.contains?(combined, phrase)
-    end)
+    found =
+      Enum.filter(forbidden, fn phrase ->
+        String.contains?(combined, phrase)
+      end)
 
     if Enum.empty?(found) do
       IO.puts("  ✓ No forbidden phrases")
@@ -118,10 +121,13 @@ defmodule TestAllCanonicalCases do
   defp check_canonical_requirements(canonical, why_not_low, posting_rec) do
     case canonical do
       "do_not_post" ->
-        has_block = String.contains?(why_not_low, "quality assessment prevents") ||
-                    String.contains?(why_not_low, "However")
-        not_rec = String.contains?(posting_rec, "Not recommended") ||
-                  String.contains?(posting_rec, "does not meet")
+        has_block =
+          String.contains?(why_not_low, "quality assessment prevents") ||
+            String.contains?(why_not_low, "However")
+
+        not_rec =
+          String.contains?(posting_rec, "Not recommended") ||
+            String.contains?(posting_rec, "does not meet")
 
         if has_block && not_rec do
           IO.puts("  ✓ Properly blocks posting")
@@ -132,11 +138,14 @@ defmodule TestAllCanonicalCases do
         end
 
       "revise_content" ->
-        has_revision = String.contains?(why_not_low, "refinement") ||
-                       String.contains?(why_not_low, "strengthen") ||
-                       String.contains?(why_not_low, "could")
-        rec_revision = String.contains?(String.downcase(posting_rec), "revis") ||
-                       String.contains?(posting_rec, "Consider")
+        has_revision =
+          String.contains?(why_not_low, "refinement") ||
+            String.contains?(why_not_low, "strengthen") ||
+            String.contains?(why_not_low, "could")
+
+        rec_revision =
+          String.contains?(String.downcase(posting_rec), "revis") ||
+            String.contains?(posting_rec, "Consider")
 
         if has_revision || rec_revision do
           IO.puts("  ✓ Suggests revision appropriately")
@@ -147,9 +156,10 @@ defmodule TestAllCanonicalCases do
         end
 
       "post" ->
-        has_positive = String.contains?(why_not_low, "engagement readiness") ||
-                       String.contains?(why_not_low, "factors indicate") ||
-                       String.contains?(why_not_low, "measurable engagement")
+        has_positive =
+          String.contains?(why_not_low, "engagement readiness") ||
+            String.contains?(why_not_low, "factors indicate") ||
+            String.contains?(why_not_low, "measurable engagement")
 
         if has_positive do
           IO.puts("  ✓ Positive framing for post")

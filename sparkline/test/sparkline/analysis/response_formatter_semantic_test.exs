@@ -83,7 +83,9 @@ defmodule Sparkline.Analysis.ResponseFormatterSemanticTest do
       why_explanations = response.explanations.why
 
       # Should show precise percentage for limited potential
-      viral_explanation = Enum.find(why_explanations, &String.contains?(&1, "Limited viral potential"))
+      viral_explanation =
+        Enum.find(why_explanations, &String.contains?(&1, "Limited viral potential"))
+
       assert viral_explanation != nil, "Expected limited viral potential explanation"
       assert viral_explanation =~ "23.4%"
       refute viral_explanation =~ "23%"

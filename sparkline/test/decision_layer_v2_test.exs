@@ -35,7 +35,13 @@ defmodule DecisionLayerV2Test do
 
       # Verify structure
       assert result["version"] == "v2"
-      assert result["engagement_decision"] in ["safe_to_post", "safe_but_weak_signal", "high_engagement_potential"]
+
+      assert result["engagement_decision"] in [
+               "safe_to_post",
+               "safe_but_weak_signal",
+               "high_engagement_potential"
+             ]
+
       assert Map.has_key?(result, "interpretation")
       assert Map.has_key?(result["interpretation"], "baseline_normalization")
       assert Map.has_key?(result["interpretation"], "primary_limiting_factors")
@@ -118,7 +124,10 @@ defmodule DecisionLayerV2Test do
       }
 
       # Format with staging flag
-      result = ResponseFormatter.format_response(analysis_result, input, false, enable_decision_layer: true)
+      result =
+        ResponseFormatter.format_response(analysis_result, input, false,
+          enable_decision_layer: true
+        )
 
       # Verify extensions.decision_layer exists
       assert Map.has_key?(result, :extensions), "Missing extensions field"

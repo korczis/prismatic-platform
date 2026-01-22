@@ -25,14 +25,21 @@ defmodule TestViewRendering do
 
     # Test the view directly
     IO.puts("1. Testing direct view render:")
+
     try do
-      result = SparklineWeb.Api.V1.AnalysisView.render("canonical.json", %{analysis: analysis, conn: conn})
+      result =
+        SparklineWeb.Api.V1.AnalysisView.render("canonical.json", %{
+          analysis: analysis,
+          conn: conn
+        })
+
       IO.inspect(result, label: "Direct view result")
     rescue
       e -> IO.puts("ERROR calling view: #{inspect(e)}")
     end
 
     IO.puts("\n2. Testing view without conn (fallback):")
+
     try do
       result = SparklineWeb.Api.V1.AnalysisView.render("canonical.json", %{analysis: analysis})
       IO.inspect(result, label: "Fallback view result")
@@ -41,6 +48,7 @@ defmodule TestViewRendering do
     end
 
     IO.puts("\n3. Testing show.json render:")
+
     try do
       result = SparklineWeb.Api.V1.AnalysisView.render("show.json", %{analysis: analysis})
       IO.inspect(result, label: "Show view result")
