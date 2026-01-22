@@ -285,9 +285,13 @@ defmodule SparklineWeb.Api.V1.AuthController do
   - In dev/test environments, includes reset_password_token in response (if dev_routes enabled)
   """
   def forgot_password(conn, %{"email" => email}) do
+    require Logger
+    Logger.info("[EMAIL DEBUG] forgot_password called with email: #{String.slice(email, 0..5)}***")
+
     # Generate token for valid user, but always return success for anti-enumeration
     reset_token =
       if user = Auth.get_user_by_email(email) do
+        Logger.info("[EMAIL DEBUG] User found: #{user.id}")
         # Generate reset token
         {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
 
@@ -300,22 +304,27 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
             # Use staging wrapper for safe email delivery
             email_module = email_delivery_module()
+            Logger.info("[EMAIL DEBUG] Using email module: #{inspect(email_module)}")
 
             try do
-              email_module.deliver_reset_password_instructions(user, reset_url)
+              result = email_module.deliver_reset_password_instructions(user, reset_url)
+              Logger.info("[EMAIL DEBUG] Email delivery result: #{inspect(result)}")
+              result
             rescue
               error ->
-                require Logger
-                Logger.error("Failed to send password reset email: #{inspect(error)}")
+                Logger.error("[EMAIL DEBUG] Failed to send password reset email: #{inspect(error)}")
+                Logger.error("[EMAIL DEBUG] Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}")
                 # Continue silently - user doesn't need to know email failed
             end
 
             encoded_token
 
-          {:error, _} ->
+          {:error, reason} ->
+            Logger.error("[EMAIL DEBUG] Failed to insert user_token: #{inspect(reason)}")
             nil
         end
       else
+        Logger.info("[EMAIL DEBUG] User NOT found for email")
         nil
       end
 
