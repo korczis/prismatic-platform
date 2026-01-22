@@ -122,11 +122,11 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
     # Validate node spec
     case validate_node_spec(node_spec) do
       :ok ->
-        # Start squad supervisor
+        # Start squad supervisor with safe process name
         {:ok, squad_supervisor} =
           DynamicSupervisor.start_link(
             strategy: :one_for_one,
-            name: String.to_atom("#{node_spec.id}_squad_supervisor")
+            name: safe_supervisor_name(node_spec.id, :squad_supervisor)
           )
 
         # Initialize squads
@@ -522,5 +522,12 @@ defmodule Prismatic.ARCHER.Swarm.CommanderNode do
   defp schedule_health_check do
     # Every 30 seconds
     Process.send_after(self(), :health_check, 30_000)
+  end
+
+  # Safe process name generation to prevent atom table exhaustion
+  # Uses {:global, tuple} naming which doesn't create atoms from user input
+  defp safe_supervisor_name(node_id, suffix) when is_atom(suffix) do
+    # Create a deterministic but safe global name using tuples (no atom creation)
+    {:global, {__MODULE__, :supervisor, node_id, suffix}}
   end
 end

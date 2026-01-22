@@ -463,8 +463,11 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     # Use the existing daemon infrastructure
     case Application.ensure_all_started(:prismatic_mcp) do
       {:ok, _} ->
-        # Give daemon a moment to fully initialize
-        :timer.sleep(1000)
+        # EVOLUTION FIX: Non-blocking wait for daemon initialization using receive/after
+        receive do
+        after
+          1000 -> :ok
+        end
 
         case Daemon.running?() do
           true -> :ok

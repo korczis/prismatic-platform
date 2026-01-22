@@ -407,12 +407,23 @@ defmodule PrismaticCore.GitForensics do
     end
   end
 
+  # Known conventional commit types (safe atom set)
+  @known_commit_types ~w(feat fix docs style refactor test chore perf ci build revert)a
+
   defp parse_conventional_commit(subject) do
     case Regex.run(~r/^(\w+)(?:\(([^)]+)\))?:/, subject) do
-      [_, type, scope] -> {String.to_atom(type), scope}
-      [_, type] -> {String.to_atom(type), nil}
+      [_, type, scope] -> {safe_commit_type_atom(type), scope}
+      [_, type] -> {safe_commit_type_atom(type), nil}
       _ -> {:other, nil}
     end
+  end
+
+  # Safe commit type atom conversion - uses known atoms when possible
+  defp safe_commit_type_atom(type) when is_binary(type) do
+    type_atom = String.to_existing_atom(type)
+    if type_atom in @known_commit_types, do: type_atom, else: :other
+  rescue
+    ArgumentError -> :other
   end
 
   defp parse_numstat(lines) do

@@ -386,9 +386,15 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
     end
   end
 
-  # Helper functions (simulated adapter)
+  # Helper functions (simulated adapter using process dictionary for state)
 
-  @simulated_store %{}
+  defp get_store do
+    Process.get(:simulated_store, %{})
+  end
+
+  defp put_store(store) do
+    Process.put(:simulated_store, store)
+  end
 
   defp validate_key(""), do: {:error, :invalid_key}
   defp validate_key(key) when byte_size(key) > 255, do: {:error, :key_too_long}
@@ -400,12 +406,18 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
     |> String.replace(~r/[^a-z0-9:_-]/, "")
   end
 
-  defp simulate_put(_key, _value), do: :ok
+  defp simulate_put(key, value) do
+    store = get_store()
+    put_store(Map.put(store, key, value))
+    :ok
+  end
 
-  defp simulate_put_with_metadata(_key, _value, _metadata), do: :ok
+  defp simulate_put_with_metadata(key, value, _metadata) do
+    simulate_put(key, value)
+  end
 
   defp simulate_get(key) do
-    case Map.get(@simulated_store, key) do
+    case Map.get(get_store(), key) do
       nil -> {:error, :not_found}
       value -> {:ok, value}
     end
@@ -418,16 +430,31 @@ defmodule PrismaticStorageEcto.AdapterPropertyTest do
     end
   end
 
-  defp simulate_delete(_key), do: :ok
+  defp simulate_delete(key) do
+    store = get_store()
+    put_store(Map.delete(store, key))
+    :ok
+  end
 
-  defp simulate_batch_put(_items), do: :ok
+  defp simulate_batch_put(items) do
+    Enum.each(items, fn {key, value} -> simulate_put(key, value) end)
+    :ok
+  end
 
   defp simulate_batch_get(keys) do
-    results = Enum.map(keys, fn _key -> %{} end)
+    results = Enum.map(keys, fn key ->
+      case simulate_get(key) do
+        {:ok, value} -> {key, value}
+        {:error, :not_found} -> {key, nil}
+      end
+    end)
     {:ok, results}
   end
 
-  defp simulate_batch_delete(_keys), do: :ok
+  defp simulate_batch_delete(keys) do
+    Enum.each(keys, &simulate_delete/1)
+    :ok
+  end
 
   defp build_condition_sql(:eq, field, value) when is_binary(value) do
     "#{field} = '#{escape_query_param(value)}'"

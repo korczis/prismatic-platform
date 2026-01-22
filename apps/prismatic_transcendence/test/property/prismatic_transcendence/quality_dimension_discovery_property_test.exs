@@ -32,7 +32,7 @@ defmodule PrismaticTranscendence.QualityDimensionDiscoveryPropertyTest do
   end
 
   @tag :property
-  property "discover_dimensions/1 satisfies properties" do
+  property "discover_dimensions/1 handles string input" do
     check all(_invalid_state <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result =

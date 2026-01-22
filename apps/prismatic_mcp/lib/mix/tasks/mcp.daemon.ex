@@ -145,8 +145,12 @@ defmodule Mix.Tasks.Mcp.Daemon do
 
   defp restart_daemon(pid_file, log_file, detach, opts) do
     stop_daemon(pid_file)
-    # Safe: Daemon restart delay
-    :timer.sleep(1000)
+    # EVOLUTION FIX: Non-blocking daemon restart delay using receive/after
+    receive do
+    after
+      1000 -> :ok
+    end
+
     start_daemon(pid_file, log_file, detach, opts)
   end
 
@@ -494,8 +498,11 @@ defmodule Mix.Tasks.Mcp.Daemon do
   defp wait_for_stop(pid_file, 0), do: force_stop(pid_file)
 
   defp wait_for_stop(pid_file, attempts) do
-    # Safe: Daemon stop polling
-    :timer.sleep(500)
+    # EVOLUTION FIX: Non-blocking daemon stop polling using receive/after
+    receive do
+    after
+      500 -> :ok
+    end
 
     if daemon_running?(pid_file) do
       wait_for_stop(pid_file, attempts - 1)

@@ -14,7 +14,6 @@ defmodule PrismaticStorage.Test.RealBackends do
   alias Testcontainers.Container
   alias Testcontainers.PostgresContainer
   alias Testcontainers.RedisContainer
-  alias Testcontainers.GenericContainer
 
   require Logger
 
@@ -27,16 +26,21 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_postgres do
     Logger.info("[RealBackends] Starting PostgreSQL container...")
 
-    case PostgresContainer.new()
-         |> PostgresContainer.with_image("postgres:16-alpine")
-         |> PostgresContainer.with_database("prismatic_test")
-         |> PostgresContainer.with_user("prismatic")
-         |> PostgresContainer.with_password("prismatic_test_pass")
-         |> Container.start() do
+    config =
+      PostgresContainer.new()
+      |> PostgresContainer.with_image("postgres:16-alpine")
+      |> PostgresContainer.with_database("prismatic_test")
+      |> PostgresContainer.with_user("prismatic")
+      |> PostgresContainer.with_password("prismatic_test_pass")
+
+    case Testcontainers.start_container(config) do
       {:ok, container} ->
+        # Use PostgresContainer.connection_parameters for the new API
+        base_params = PostgresContainer.connection_parameters(container)
+
         connection_params = [
-          hostname: Container.get_host(container),
-          port: Container.get_mapped_port(container, 5432),
+          hostname: base_params[:hostname] || "localhost",
+          port: PostgresContainer.port(container),
           database: "prismatic_test",
           username: "prismatic",
           password: "prismatic_test_pass",
@@ -62,17 +66,13 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_redis do
     Logger.info("[RealBackends] Starting Redis container...")
 
-    config = [
-      image: "redis:7-alpine",
-      environment: %{},
-      wait_strategy: [:port]
-    ]
+    config = RedisContainer.new()
 
-    case RedisContainer.new(config) |> Container.start() do
+    case Testcontainers.start_container(config) do
       {:ok, container} ->
         connection_params = [
-          host: Container.get_host(container),
-          port: Container.get_mapped_port(container, 6379),
+          host: RedisContainer.connection_parameters(container)[:host] || "localhost",
+          port: RedisContainer.port(container),
           database: 0
         ]
 
@@ -106,17 +106,16 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_meilisearch do
     Logger.info("[RealBackends] Starting Meilisearch container...")
 
-    case GenericContainer.new("getmeili/meilisearch:v1.5")
-         |> GenericContainer.with_environment(%{
-           "MEILI_ENV" => "development",
-           "MEILI_NO_ANALYTICS" => "true"
-         })
-         |> GenericContainer.with_exposed_port(7700)
-         |> GenericContainer.with_wait_strategy(:port)
-         |> Container.start() do
+    config =
+      Container.new("getmeili/meilisearch:v1.5")
+      |> Container.with_environment("MEILI_ENV", "development")
+      |> Container.with_environment("MEILI_NO_ANALYTICS", "true")
+      |> Container.with_exposed_port(7700)
+
+    case Testcontainers.start_container(config) do
       {:ok, container} ->
-        host = Container.get_host(container)
-        port = Container.get_mapped_port(container, 7700)
+        host = "localhost"
+        port = Container.mapped_port(container, 7700)
         base_url = "http://#{host}:#{port}"
 
         # Verify Meilisearch is ready

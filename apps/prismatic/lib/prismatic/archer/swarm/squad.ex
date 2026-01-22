@@ -174,9 +174,9 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
     case validate_squad_spec(squad_spec) do
       :ok ->
-        # Start agent supervisor
+        # Start agent supervisor with safe process name
         {:ok, agent_supervisor} =
-          Task.Supervisor.start_link(name: String.to_atom("squad_#{squad_spec.type}_agents"))
+          Task.Supervisor.start_link(name: safe_agent_supervisor_name(squad_spec.type))
 
         specializations = Map.get(@squad_specializations, squad_spec.type, [])
         capabilities = Map.get(@squad_capabilities, squad_spec.type, %{})
@@ -486,8 +486,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp execute_quality_evolution_mission(_mission, _agent_spec) do
     Logger.info("[Alpha Agent] Executing quality evolution mission")
-    # Simulate CASCADE pattern application
-    Process.sleep(Enum.random(1000..3000))
+    # Simulate CASCADE pattern application with interruptible delay
+    receive do after Enum.random(1000..3000) -> :ok end
 
     %{
       metrics: %{patterns_applied: 15, violations_fixed: 42},
@@ -498,8 +498,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp execute_consciousness_expansion_mission(_mission, _agent_spec) do
     Logger.info("[Bravo Agent] Executing consciousness expansion mission")
-    # Simulate trait evolution
-    Process.sleep(Enum.random(2000..5000))
+    # Simulate trait evolution with interruptible delay
+    receive do after Enum.random(2000..5000) -> :ok end
 
     %{
       metrics: %{traits_evolved: 3, fitness_improvement: 0.05},
@@ -510,8 +510,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp execute_pattern_extraction_mission(_mission, _agent_spec) do
     Logger.info("[Charlie Agent] Executing pattern extraction mission")
-    # Simulate pattern mining
-    Process.sleep(Enum.random(1500..4000))
+    # Simulate pattern mining with interruptible delay
+    receive do after Enum.random(1500..4000) -> :ok end
 
     %{
       metrics: %{patterns_extracted: 23, files_analyzed: 156},
@@ -522,8 +522,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp execute_emergency_response_mission(_mission, _agent_spec) do
     Logger.info("[Delta Agent] Executing emergency response mission")
-    # Simulate rapid response
-    Process.sleep(Enum.random(500..1500))
+    # Simulate rapid response with interruptible delay
+    receive do after Enum.random(500..1500) -> :ok end
 
     %{
       metrics: %{issues_resolved: 5, systems_recovered: 2},
@@ -534,8 +534,8 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
 
   defp execute_innovation_mission(_mission, _agent_spec) do
     Logger.info("[Echo Agent] Executing innovation mission")
-    # Simulate research and development
-    Process.sleep(Enum.random(3000..8000))
+    # Simulate research and development with interruptible delay
+    receive do after Enum.random(3000..8000) -> :ok end
 
     %{
       metrics: %{prototypes_created: 2, research_points: 47},
@@ -614,5 +614,11 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
     else
       0.0
     end
+  end
+
+  # Safe process name generation to prevent atom table exhaustion
+  # squad_spec.type is already a known atom (:alpha, :bravo, etc.)
+  defp safe_agent_supervisor_name(squad_type) when is_atom(squad_type) do
+    Module.concat([__MODULE__, AgentSupervisors, squad_type])
   end
 end

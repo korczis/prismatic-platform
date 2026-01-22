@@ -10,6 +10,13 @@
 
 ## 📑 Quick Navigation
 
+### 🔄 Quick Access Points (CASCADE INTEGRATION)
+- **[Agent System Overview](AGENTS.md)** - Agent ecosystem entry point with 393 agents across 14 domains
+- **[Development Quick Start](README.md)** - Repository setup, environment, and essential commands
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 393 agents
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 202 slash commands with agent integration
+- **[Latest Operations](.claude/session-context/LATEST_SESSION.md)** - Current platform state and recent activities
+
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (NO MERCY, NO DOUBTS enforced)
 - **[NO MERCY, NO DOUBTS Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Universal execution doctrine
@@ -956,6 +963,35 @@ GARDEN transforms legacy code from technical debt into **cultivatable knowledge 
 mix issues sync gitlab          # Full sync to GitLab
 /gitlab-sync                    # Slash command
 ```
+
+### GitLab CI YAML Patterns (MANDATORY)
+
+**10-Level Nesting Limit**: GitLab CI rejects YAML with script nesting > 10 levels.
+
+| Pattern | Status | Example |
+|---------|--------|---------|
+| `- command` | ✅ REQUIRED | `- ./scripts/deploy.sh --env prod` |
+| `- 'cmd; cmd'` | ✅ REQUIRED | `- 'if [ cond ]; then cmd; fi'` |
+| `- \|` (literal) | ❌ FORBIDDEN | Creates deep nesting |
+| `- >-` (folded) | ❌ FORBIDDEN | Still causes nesting issues |
+| `<< EOF` (heredoc) | ❌ FORBIDDEN | Never use in YAML |
+
+**Quick Reference**:
+```yaml
+# CORRECT - Single line
+- ./scripts/task.sh --arg1 val1 --arg2 val2
+- 'if [ -z "$VAR" ]; then echo "Error"; exit 1; fi'
+- 'echo "{\"key\":\"value\"}" > output.json'
+
+# FORBIDDEN - Literal blocks
+- |
+  multiline
+  content
+```
+
+**Complex Logic**: Extract to external scripts (`scripts/*.sh`, `scripts/*.py`).
+
+**Documentation**: [GitLab CI YAML Patterns Guide](.aiad/guides/GITLAB-CI-YAML-PATTERNS.md)
 
 ---
 

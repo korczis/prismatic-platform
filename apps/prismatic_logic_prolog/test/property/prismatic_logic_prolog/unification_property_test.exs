@@ -17,8 +17,6 @@ defmodule PrismaticLogicProlog.UnificationPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "unify/2 satisfies properties" do
@@ -27,67 +25,43 @@ defmodule PrismaticLogicProlog.UnificationPropertyTest do
             term2 <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.unify(term1, term2)
+      result = Unification.unify(term1, term2)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "apply_substitution/2 satisfies properties" do
+  property "apply_substitution/2 with term args satisfies properties" do
     check all(
             sub <- StreamData.term(),
             arg <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.apply_substitution(sub, arg)
+      result = Unification.apply_substitution(sub, arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "apply_substitution/2 satisfies properties" do
+  property "apply_substitution/2 with tuple args satisfies properties" do
     check all(
             sub <- StreamData.term(),
             arg <- StreamData.tuple({StreamData.term(), StreamData.term(), StreamData.term()})
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.apply_substitution(sub, arg)
+      result = Unification.apply_substitution(sub, arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "apply_substitution/2 satisfies properties" do
+  property "apply_substitution/2 with list args satisfies properties" do
     check all(
             sub <- StreamData.term(),
             arg <- StreamData.list_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.apply_substitution(sub, arg)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "apply_substitution/2 satisfies properties" do
-    check all(
-            _sub <- StreamData.term(),
-            arg <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.apply_substitution(_sub, arg)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "apply_substitution/2 satisfies properties" do
-    check all(
-            _sub <- StreamData.term(),
-            term <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.apply_substitution(_sub, term)
+      result = Unification.apply_substitution(sub, arg)
       assert result != nil or is_nil(result)
     end
   end
@@ -99,84 +73,44 @@ defmodule PrismaticLogicProlog.UnificationPropertyTest do
             sub2 <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.compose_substitutions(sub1, sub2)
+      result = Unification.compose_substitutions(sub1, sub2)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "occurs?/2 satisfies properties" do
+  property "occurs?/2 with string and term satisfies properties" do
     check all(
             var_name <- non_empty_string(),
             arg <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(var_name, arg)
+      result = Unification.occurs?(var_name, arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "occurs?/2 satisfies properties" do
-    check all(
-            _var_name <- non_empty_string(),
-            arg <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(_var_name, arg)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "occurs?/2 satisfies properties" do
-    check all(
-            _var_name <- non_empty_string(),
-            arg <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(_var_name, arg)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "occurs?/2 satisfies properties" do
+  property "occurs?/2 with tuple args satisfies properties" do
     check all(
             var_name <- non_empty_string(),
             arg <- StreamData.tuple({StreamData.term(), StreamData.term(), StreamData.term()})
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(var_name, arg)
+      result = Unification.occurs?(var_name, arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "occurs?/2 satisfies properties" do
+  property "occurs?/2 with list args satisfies properties" do
     check all(
             var_name <- non_empty_string(),
             arg <- StreamData.list_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(var_name, arg)
+      result = Unification.occurs?(var_name, arg)
       assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "occurs?/2 satisfies properties" do
-    check all(
-            var_name <- non_empty_string(),
-            list <- StreamData.list_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticLogicProlog.Unification.occurs?(var_name, list)
-      assert result != nil or is_nil(result)
-
-      # Identity: empty input handling
-      empty_result = PrismaticLogicProlog.Unification.occurs?([])
-      assert empty_result == [] or is_tuple(empty_result)
     end
   end
 end
