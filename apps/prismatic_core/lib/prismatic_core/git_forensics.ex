@@ -221,7 +221,7 @@ defmodule PrismaticCore.GitForensics do
 
       case output_format do
         :markdown -> {:ok, to_markdown(report)}
-        :json -> {:ok, Jason.encode!(report, pretty: true)}
+        :json -> {:ok, to_json(report)}
         :map -> {:ok, report}
       end
     end
@@ -695,6 +695,7 @@ defmodule PrismaticCore.GitForensics do
 
   defp generate_cynical_verdict(commits, dominant_cluster, discipline, chaos, fatigue) do
     total = length(commits)
+    cluster_label = Map.get(dominant_cluster, :label, "neznámý")
 
     verdict =
       cond do
@@ -705,7 +706,7 @@ defmodule PrismaticCore.GitForensics do
           "Únava je vidět. Commity jsou reaktivní, ne proaktivní. Čas na refokus, ne na další feature."
 
         discipline > chaos + fatigue ->
-          "Disciplína drží. #{dominant_cluster.label} dominuje. Pokračovat, ale nezaspat na vavřínech."
+          "Disciplína drží. #{cluster_label} dominuje. Pokračovat, ale nezaspat na vavřínech."
 
         true ->
           "Průměrný stav. Ani katastrofa, ani triumf. Realita většiny projektů."
@@ -734,12 +735,74 @@ defmodule PrismaticCore.GitForensics do
 
   defp generate_neutral_verdict(commits, dominant_cluster, _discipline, _chaos, _fatigue) do
     total = length(commits)
-    "#{total} commits analyzed. Primary focus: #{dominant_cluster.name}."
+    cluster_name = Map.get(dominant_cluster, :name, :unknown)
+    "#{total} commits analyzed. Primary focus: #{cluster_name}."
   end
 
   # ===========================================================================
   # Private Functions - Markdown Export
   # ===========================================================================
+
+  @doc """
+  Convert report to JSON format with proper serialization.
+  """
+  @spec to_json(report()) :: String.t()
+  def to_json(report) do
+    {min_date, max_date} = report.date_range
+
+    json_safe_report = %{
+      period_days: report.period_days,
+      total_commits: report.total_commits,
+      date_range: %{
+        start: Date.to_iso8601(min_date),
+        end: Date.to_iso8601(max_date)
+      },
+      high_level_overview: report.high_level_overview,
+      thematic_clusters:
+        Enum.map(report.thematic_clusters, fn cluster ->
+          %{
+            name: cluster.name,
+            label: cluster.label,
+            weight: cluster.weight,
+            description: cluster.description,
+            commit_count: length(cluster.commits),
+            commits:
+              Enum.map(cluster.commits, fn c ->
+                %{
+                  hash: c.hash,
+                  short_hash: c.short_hash,
+                  subject: c.subject,
+                  author: c.author,
+                  date: Date.to_iso8601(c.date),
+                  type: c.type,
+                  scope: c.scope,
+                  files_changed: c.files_changed,
+                  insertions: c.insertions,
+                  deletions: c.deletions
+                }
+              end)
+          }
+        end),
+      implicit_motivations: report.implicit_motivations,
+      quality_signals:
+        Enum.map(report.quality_signals, fn signal ->
+          %{
+            type: signal.type,
+            level: signal.level,
+            evidence: signal.evidence,
+            description: signal.description
+          }
+        end),
+      final_verdict: report.final_verdict,
+      metadata: %{
+        generated_at: DateTime.to_iso8601(report.metadata.generated_at),
+        style: report.metadata.style,
+        version: report.metadata.version
+      }
+    }
+
+    Jason.encode!(json_safe_report, pretty: true)
+  end
 
   @doc """
   Convert report to markdown format.
