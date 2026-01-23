@@ -82,6 +82,16 @@ defmodule Sparkline.MixProject do
       # Network types for Ecto
       {:ecto_network, "~> 1.6"},
 
+      # Caching
+      {:nebulex, "~> 2.6"},
+      {:decorator, "~> 1.4"},
+
+      # Serialization for Evidence Chain
+      {:msgpax, "~> 2.4"},
+
+      # Background Jobs
+      {:oban, "~> 2.17"},
+
       # Testing & Benchmarking
       {:ex_machina, "~> 2.7", only: :test},
       {:faker, "~> 0.18", only: :test},

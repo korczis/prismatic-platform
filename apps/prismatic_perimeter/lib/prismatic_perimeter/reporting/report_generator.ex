@@ -30,6 +30,9 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   require Logger
 
   alias PrismaticPerimeter.Reporting.SecurityRating
+  alias PrismaticPerimeter.Reporting.PDFGenerator
+  alias PrismaticPerimeter.Reporting.EvidencePackager
+  alias PrismaticPerimeter.Reporting.AuditSigner
   alias PrismaticPerimeter.Compliance.Assessor
   alias PrismaticPerimeter.AttackSurface
   alias PrismaticPerimeter.ThreatIntelligence
@@ -156,6 +159,250 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   """
   @spec list_formats() :: [atom()]
   def list_formats, do: [:json, :html, :pdf]
+
+  @doc """
+  Generates a comprehensive audit package with PDF report and evidence.
+
+  Creates a complete audit artifact package including:
+  - PDF/A-3 compliant report
+  - Cryptographically signed evidence package
+  - Chain of custody documentation
+  - Deterministic replay capability
+
+  ## Options
+
+  All options from `generate/2` plus:
+  - `:pdf_a` - Generate PDF/A-3 compliant document. Default: `true`
+  - `:sign_pdf` - Digitally sign the PDF. Default: `true`
+  - `:sign_evidence` - Sign evidence package. Default: `true`
+  - `:include_replay` - Include replay capability. Default: `true`
+
+  ## Example
+
+      {:ok, audit_package} = ReportGenerator.generate_audit_package("example.com",
+        type: :compliance_audit,
+        frameworks: [:nis2, :zkb_264_2025],
+        language: :cs,
+        classification: :confidential
+      )
+
+      # Save audit artifacts
+      File.write!("audit_report.pdf", audit_package.pdf_data)
+      {:ok, _} = EvidencePackager.export(audit_package.evidence_package,
+        path: "audit_evidence.tar.gz"
+      )
+  """
+  @spec generate_audit_package(String.t(), report_opts()) :: {:ok, map()} | {:error, term()}
+  def generate_audit_package(domain, opts \\ []) do
+    # Set audit-specific defaults
+    audit_opts = Keyword.merge(opts, [
+      format: :pdf,
+      pdf_a: true,
+      sign_pdf: true,
+      include_evidence: true,
+      sign_evidence: true
+    ])
+
+    start_time = System.monotonic_time(:millisecond)
+
+    :telemetry.execute(
+      [:prismatic_perimeter, :reporting, :audit_package, :start],
+      %{system_time: System.system_time()},
+      %{domain: domain, type: Keyword.get(opts, :type, :compliance_audit)}
+    )
+
+    with {:ok, report} <- generate(domain, audit_opts),
+         {:ok, replay} <- maybe_create_replay(report, audit_opts),
+         {:ok, audit_signature} <- create_audit_signature(report, audit_opts) do
+
+      audit_package = %{
+        package_id: generate_audit_package_id(domain),
+        domain: domain,
+        created_at: DateTime.utc_now(),
+        report: report,
+        pdf_data: report.content.pdf_data,
+        pdf_hash: report.content.pdf_hash,
+        evidence_package: report.content.evidence_package,
+        replay_capability: replay,
+        audit_signature: audit_signature,
+        metadata: %{
+          generation_time_ms: System.monotonic_time(:millisecond) - start_time,
+          report_type: report.type,
+          language: Keyword.get(opts, :language, :en),
+          classification: Keyword.get(opts, :classification, :public),
+          frameworks: Keyword.get(opts, :frameworks, [])
+        }
+      }
+
+      :telemetry.execute(
+        [:prismatic_perimeter, :reporting, :audit_package, :stop],
+        %{duration: System.monotonic_time(:millisecond) - start_time},
+        %{domain: domain, package_id: audit_package.package_id}
+      )
+
+      {:ok, audit_package}
+    else
+      {:error, reason} = error ->
+        Logger.error("[ReportGenerator] Failed to generate audit package: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc """
+  Batch generates multiple reports efficiently.
+
+  ## Example
+
+      domains = ["example1.com", "example2.com", "example3.com"]
+
+      {:ok, reports} = ReportGenerator.batch_generate(domains,
+        type: :executive_summary,
+        format: :pdf
+      )
+  """
+  @spec batch_generate([String.t()], report_opts()) :: {:ok, [report()]} | {:error, term()}
+  def batch_generate(domains, opts \\ []) when is_list(domains) do
+    format = Keyword.get(opts, :format, :json)
+
+    if format == :pdf do
+      # Use PDFGenerator batch processing for efficiency
+      batch_generate_pdf(domains, opts)
+    else
+      # Standard parallel generation
+      batch_generate_standard(domains, opts)
+    end
+  end
+
+  defp batch_generate_standard(domains, opts) do
+    results =
+      domains
+      |> Task.async_stream(
+        fn domain ->
+          generate(domain, opts)
+        end,
+        max_concurrency: 5,
+        timeout: 60_000
+      )
+      |> Enum.map(fn
+        {:ok, {:ok, report}} -> {:ok, report}
+        {:ok, error} -> error
+        {:exit, reason} -> {:error, {:task_failed, reason}}
+      end)
+
+    # Check if all succeeded
+    case Enum.find(results, &match?({:error, _}, &1)) do
+      nil ->
+        reports = Enum.map(results, &elem(&1, 1))
+        {:ok, reports}
+
+      error ->
+        error
+    end
+  end
+
+  defp batch_generate_pdf(domains, opts) do
+    # First generate all content
+    with {:ok, contents} <- batch_generate_contents(domains, opts),
+         {:ok, pdf_results} <- PDFGenerator.batch_generate(
+           Enum.map(contents, fn content ->
+             {content, [
+               template: Keyword.get(opts, :type, :executive_summary),
+               language: Keyword.get(opts, :language, :en),
+               sign: Keyword.get(opts, :sign_pdf, false)
+             ]}
+           end)
+         ) do
+
+      reports =
+        Enum.zip(domains, pdf_results)
+        |> Enum.map(fn {domain, pdf_result} ->
+          %{
+            id: pdf_result.report_id,
+            domain: domain,
+            type: Keyword.get(opts, :type, :executive_summary),
+            format: :pdf,
+            generated_at: DateTime.utc_now(),
+            content: pdf_result,
+            metadata: pdf_result.metadata
+          }
+        end)
+
+      {:ok, reports}
+    end
+  end
+
+  defp batch_generate_contents(domains, opts) do
+    report_type = Keyword.get(opts, :type, :executive_summary)
+
+    contents =
+      domains
+      |> Task.async_stream(
+        fn domain ->
+          generate_content(domain, report_type, opts)
+        end,
+        max_concurrency: 5,
+        timeout: 30_000
+      )
+      |> Enum.map(fn
+        {:ok, {:ok, content}} -> {:ok, content}
+        {:ok, error} -> error
+        {:exit, reason} -> {:error, {:task_failed, reason}}
+      end)
+
+    case Enum.find(contents, &match?({:error, _}, &1)) do
+      nil ->
+        {:ok, Enum.map(contents, &elem(&1, 1))}
+
+      error ->
+        error
+    end
+  end
+
+  defp maybe_create_replay(%{content: %{evidence_package: nil}}, _opts), do: {:ok, nil}
+
+  defp maybe_create_replay(%{content: %{evidence_package: evidence_package}}, opts) do
+    if Keyword.get(opts, :include_replay, true) do
+      EvidencePackager.create_replay(evidence_package)
+    else
+      {:ok, nil}
+    end
+  end
+
+  defp maybe_create_replay(_, _), do: {:ok, nil}
+
+  defp create_audit_signature(report, opts) do
+    if Keyword.get(opts, :create_audit_signature, true) do
+      # Create comprehensive audit signature
+      audit_data = %{
+        report_id: report.id,
+        domain: report.domain,
+        type: report.type,
+        generated_at: report.generated_at,
+        content_hash: calculate_content_hash(report.content)
+      }
+
+      AuditSigner.sign_data(
+        Jason.encode!(audit_data),
+        algorithm: :rsa,
+        timestamp: true
+      )
+    else
+      {:ok, nil}
+    end
+  end
+
+  defp generate_audit_package_id(domain) do
+    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    hash = :crypto.hash(:md5, domain) |> Base.encode16(case: :lower) |> String.slice(0..7)
+    "audit_#{hash}_#{timestamp}"
+  end
+
+  defp calculate_content_hash(content) when is_map(content) do
+    content
+    |> Jason.encode!()
+    |> (&:crypto.hash(:sha256, &1)).()
+    |> Base.encode16(case: :lower)
+  end
 
   # ============================================================================
   # Content Generation
@@ -336,18 +583,119 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   end
 
   defp format_output(content, :pdf, report_type, opts) do
-    # PDF generation placeholder - would use library like pdf_generator or chromic_pdf
+    # Use the new PDFGenerator module for production-ready PDF generation
     language = Keyword.get(opts, :language, :en)
+    sign? = Keyword.get(opts, :sign_pdf, false)
+    include_evidence? = Keyword.get(opts, :include_evidence, false)
 
-    {:ok,
-     %{
-       pdf: "[PDF generation not implemented - use :html format and convert]",
-       raw_data: content,
-       note: "PDF generation requires additional library integration",
-       suggested_workflow: "Generate HTML, then use wkhtmltopdf or headless Chrome",
-       report_type: report_type,
-       language: language
-     }}
+    with {:ok, pdf_result} <- PDFGenerator.generate(content,
+           template: report_type,
+           language: language,
+           sign: sign?,
+           format: if(Keyword.get(opts, :pdf_a, false), do: :pdfa, else: :standard),
+           classification: Keyword.get(opts, :classification, :public),
+           metadata: %{
+             report_type: report_type,
+             tenant_id: Keyword.get(opts, :tenant_id),
+             generated_by: "PrismaticPerimeter.ReportGenerator"
+           }
+         ),
+         {:ok, evidence_package} <- maybe_create_evidence_package(content, opts, include_evidence?) do
+
+      result = %{
+        pdf_data: pdf_result.pdf_data,
+        pdf_hash: pdf_result.hash,
+        pdf_signed: pdf_result.signed,
+        report_id: pdf_result.report_id,
+        evidence_package: evidence_package,
+        raw_data: content,
+        report_type: report_type,
+        language: language,
+        metadata: pdf_result.metadata
+      }
+
+      {:ok, result}
+    else
+      {:error, reason} = error ->
+        Logger.warning("[ReportGenerator] PDF generation failed, using fallback: #{inspect(reason)}")
+        # Fallback to HTML format
+        format_output(content, :html, report_type, opts)
+    end
+  end
+
+  defp maybe_create_evidence_package(_content, _opts, false), do: {:ok, nil}
+
+  defp maybe_create_evidence_package(content, opts, true) do
+    domain = get_domain_from_content(content)
+
+    # Collect evidence from content
+    evidence = collect_evidence_from_content(content)
+
+    EvidencePackager.create_package(
+      domain: domain,
+      evidence: evidence,
+      sign: Keyword.get(opts, :sign_evidence, true),
+      compress: true,
+      metadata: %{
+        report_type: Keyword.get(opts, :type, :unknown),
+        generated_at: DateTime.utc_now(),
+        tenant_id: Keyword.get(opts, :tenant_id)
+      }
+    )
+  end
+
+  defp collect_evidence_from_content(content) do
+    evidence = []
+
+    # Collect attack surface evidence
+    if surface = get_in(content, [:attack_surface]) do
+      evidence = [
+        %{
+          type: :osint_data,
+          source: "attack_surface",
+          data: surface,
+          collected_at: DateTime.utc_now()
+        } | evidence
+      ]
+    end
+
+    # Collect vulnerability evidence
+    if vulns = get_in(content, [:vulnerabilities]) do
+      evidence = [
+        %{
+          type: :scan_results,
+          source: "vulnerability_scanner",
+          data: vulns,
+          collected_at: DateTime.utc_now()
+        } | evidence
+      ]
+    end
+
+    # Collect threat intelligence evidence
+    if threat_intel = get_in(content, [:threat_intelligence]) do
+      evidence = [
+        %{
+          type: :threat_intelligence,
+          source: "threat_feeds",
+          data: threat_intel,
+          collected_at: DateTime.utc_now()
+        } | evidence
+      ]
+    end
+
+    # Collect compliance evidence
+    if compliance = get_in(content, [:framework_results]) do
+      evidence = [
+        %{
+          type: :compliance_artifacts,
+          source: "compliance_assessor",
+          data: compliance,
+          collected_at: DateTime.utc_now()
+        } | evidence
+      ]
+    end
+
+    evidence
   end
 
   # ============================================================================

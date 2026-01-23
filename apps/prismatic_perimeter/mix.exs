@@ -51,6 +51,12 @@ defmodule PrismaticPerimeter.MixProject do
       # HTTP client
       {:req, "~> 0.5"},
 
+      # PDF generation
+      {:chromic_pdf, "~> 1.15"},
+
+      # Archive/compression
+      {:zstream, "~> 0.6"},
+
       # Testing
       {:stream_data, "~> 1.0", only: [:test, :dev]},
       {:mox, "~> 1.0", only: :test}

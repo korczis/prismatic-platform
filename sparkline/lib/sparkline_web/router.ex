@@ -248,6 +248,16 @@ defmodule SparklineWeb.Router do
         live "/subscription", App.SubscriptionLive, :index
         live "/settings", App.SettingsLive, :index
         live "/business-dashboard", App.BusinessDashboardLive, :index
+
+        # Perimeter Security
+        live "/perimeter/risk-scorecard", PerimeterLive.RiskScorecard, :index
+        live "/perimeter/risk-scorecard/:domain", PerimeterLive.RiskScorecard, :show
+
+        # Continuous Monitoring Dashboard
+        live "/perimeter/monitoring", PerimeterLive.MonitoringDashboard, :index
+        live "/perimeter/changes", PerimeterLive.ChangeAnalysis, :index
+        live "/perimeter/changes/:domain", PerimeterLive.ChangeAnalysis, :show
+        live "/perimeter/alerts", PerimeterLive.AlertManager, :index
       end
     end
 
@@ -463,6 +473,9 @@ defmodule SparklineWeb.Router do
       get "/ui/analyze", DevUIController, :analyze
       get "/ui/components", DevUIController, :components
     end
+
+    # Risk Scorecard Test Page - DEV ONLY
+    get "/dev/perimeter-test", SparklineWeb.PerimeterTestController, :index
 
     # Development API endpoints for Swagger UI testing
     scope "/api/v1/dev", SparklineWeb.Api.V1 do

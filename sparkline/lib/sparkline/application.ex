@@ -58,6 +58,14 @@ defmodule Sparkline.Application do
       Sparkline.FeatureFlags,
       Sparkline.Telemetry.VisionReporter,
 
+      # Risk Assessment System (Production-ready Performance Infrastructure)
+      Sparkline.Perimeter.Risk.EvidenceCache,
+      Sparkline.Perimeter.Risk.Performance,
+      Sparkline.Perimeter.Risk.WorkerPool,
+
+      # Continuous Monitoring System
+      Sparkline.Perimeter.Monitoring.Supervisor,
+
       # Core Services
       Sparkline.Services.HealthCheck,
       Sparkline.Services.Telemetry,
@@ -68,6 +76,9 @@ defmodule Sparkline.Application do
 
       # HTTP Client for Image Ingestion
       {Finch, name: SparklineFinch},
+
+      # Oban for Background Job Processing
+      {Oban, oban_config()},
 
       # Background Jobs
       Sparkline.Jobs.UsageAggregator,
@@ -108,6 +119,11 @@ defmodule Sparkline.Application do
   def config_change(changed, _new, removed) do
     SparklineWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  # Oban configuration
+  defp oban_config do
+    Application.fetch_env!(:sparkline, Oban)
   end
 
   # Payment system validation

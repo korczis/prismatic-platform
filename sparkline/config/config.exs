@@ -43,6 +43,38 @@ config :sparkline, :workers,
   usage_aggregation_interval_hours: 1,
   subscription_sync_interval_hours: 6
 
+# Oban configuration for background jobs
+config :sparkline, Oban,
+  repo: Sparkline.Repo,
+  queues: [
+    default: 10,
+    monitoring: 5,
+    alerts: 10,
+    maintenance: 2
+  ],
+  plugins: [
+    {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},  # 7 days
+    {Oban.Plugins.Cron,
+     crontab: [
+       # Sync all monitoring configs every hour
+       {"0 * * * *", Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob}
+     ]}
+  ]
+
+# Nebulex cache configuration for risk assessments
+config :sparkline, Sparkline.Perimeter.RiskCache,
+  # Cache backend adapter
+  adapter: Nebulex.Adapters.Local,
+  # GC interval: 12 hours
+  gc_interval: :timer.hours(12),
+  # Max 1000 entries by default
+  max_size: 1000,
+  # Allocated memory: 100 MB
+  allocated_memory: 100_000_000,
+  # TTL check interval: 1 minute
+  gc_cleanup_min_timeout: :timer.minutes(1),
+  gc_cleanup_max_timeout: :timer.minutes(5)
+
 # Configure the endpoint
 config :sparkline, SparklineWeb.Endpoint,
   url: [host: "localhost"],
