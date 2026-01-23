@@ -75,11 +75,6 @@ defmodule SparklineWeb.App.BusinessDashboardLive do
 
       <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: bold;">Business Dashboard</h1>
 
-      <div style="margin-bottom: 16px; padding: 8px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 4px;">
-        <strong>⚠️ Shared Database:</strong>
-        Staging and Production share the same database. Metrics show combined data from both environments.
-      </div>
-
       <button
         phx-click="refresh"
         disabled={@loading}
