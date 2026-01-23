@@ -65,6 +65,14 @@ defmodule SparklineWeb.Router do
     plug SparklineWeb.Plugs.SwaggerBasicAuth
   end
 
+  # Dedicated pipeline for Swagger UI that accepts HTML and fetches session
+  pipeline :swagger_ui do
+    plug :accepts, ["html", "json"]  # Accept HTML for UI, JSON for API calls
+    plug :fetch_session               # Required for SwaggerBasicAuth
+    plug :api_spec
+    plug SparklineWeb.Plugs.SwaggerBasicAuth
+  end
+
   # Admin pipeline for business dashboard - Basic Auth + minimal browser support for LiveView
   pipeline :admin do
     plug :accepts, ["html"]
@@ -260,9 +268,7 @@ defmodule SparklineWeb.Router do
   # Swagger UI endpoint (protected with basic auth in production)
   scope "/api" do
     pipe_through [
-      :api,
-      :api_spec,
-      :swagger_ui_auth,
+      :swagger_ui,  # Use dedicated pipeline that accepts HTML and fetches session
       SparklineWeb.Plugs.DynamicApiSpec,
       SparklineWeb.Plugs.SwaggerAuthInjector
     ]
@@ -345,6 +351,8 @@ defmodule SparklineWeb.Router do
 
     # JWT-based analysis endpoints (frontend-friendly, no API key handling required)
     post "/analyze_jwt", AnalysisController, :create_jwt
+    post "/analyze_jwt_dual", AnalysisController, :create_jwt_dual
+    get "/analyze_jwt_dual/history", AnalysisController, :dual_history
     get "/analyses/:id", AnalysisController, :show_jwt
   end
 

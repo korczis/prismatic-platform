@@ -8,12 +8,23 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis
-  alias Sparkline.Analysis.{Input, ValidityGateIntegration}
+  alias Sparkline.Analysis.{Input, ValidityGateIntegration, DualComparisonEngine}
   alias Sparkline.Billing.LedgerIntegration
 
   require Logger
 
   # Schema aliases removed - using OpenApiSpex.Reference for proper component references
+
+  # These aliases are used in OpenApiSpex operation specs as string references
+  # They appear as references like {"$ref": "#/components/schemas/DualAnalysisRequest"}
+  # Dialyzer sees them as unused but they're actually referenced via OpenApiSpex macros
+  # credo:disable-for-lines:10 Credo.Check.Warning.UnusedAliases
+  alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisRequest
+  alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisResponse
+  alias SparklineWeb.Schemas.DualAnalysisApi.DualHistoryResponse
+  alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisErrorResponse
+
+  @compile {:no_warn_unused, [DualAnalysisRequest, DualAnalysisResponse, DualHistoryResponse, DualAnalysisErrorResponse]}
 
   action_fallback SparklineWeb.FallbackController
 
@@ -445,6 +456,148 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
               error: %{
                 code: "insufficient_credits",
                 message: "No credits available. Please purchase credits.",
+                upgrade_url: "/billing"
+              }
+            })
+        end
+      else
+        {:error, :bad_request, message} ->
+          conn
+          |> put_status(:bad_request)
+          |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
+
+        {:error, :not_found, message} ->
+          conn
+          |> put_status(:not_found)
+          |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+
+        {:error, :forbidden, message} ->
+          conn
+          |> put_status(:forbidden)
+          |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+
+        {:error, :internal_server_error, message} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
+      end
+    end
+  end
+
+  operation(:create_jwt_dual,
+    summary: "Dual post comparison analysis with JWT authentication",
+    description: """
+    Analyze and compare two posts to determine which performs better.
+
+    **Authentication**: Requires JWT Bearer token
+    **Cost**: Exactly 2 credits (2 analyses × 1 credit each)
+    **Processing**: Sequential analysis of both posts followed by comparison
+    **Returns**: Complete analysis results for both posts plus comparison insights
+
+    The comparison uses the LOCKED schema specification with exact field requirements.
+    Winner determination is based on weighted scoring across multiple viral metrics.
+    """,
+    request_body:
+      {"Dual analysis request", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisRequest"}},
+    responses: %{
+      200 =>
+        {"Dual analysis successful", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisResponse"}},
+      400 =>
+        {"Invalid request", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}},
+      401 =>
+        {"Authentication required", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}},
+      402 =>
+        {"Insufficient credits", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}},
+      422 =>
+        {"Validation failed", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}}
+    },
+    security: [%{"BearerAuth" => []}],
+    tags: ["Dual Analysis"],
+    parameters: [
+      %OpenApiSpex.Parameter{
+        name: "X-Workspace-ID",
+        in: :header,
+        description: "Workspace identifier",
+        required: true,
+        schema: %OpenApiSpex.Schema{type: :string, format: :uuid}
+      },
+      %OpenApiSpex.Parameter{
+        name: "wait",
+        in: :query,
+        description: "Wait for analysis completion (default: true)",
+        required: false,
+        schema: %OpenApiSpex.Schema{type: :boolean, default: true}
+      },
+      %OpenApiSpex.Parameter{
+        name: "timeout",
+        in: :query,
+        description: "Analysis timeout in seconds (default: 60)",
+        required: false,
+        schema: %OpenApiSpex.Schema{type: :integer, minimum: 1, maximum: 300, default: 60}
+      }
+    ]
+  )
+
+  @doc """
+  Analyze two posts with JWT auth and generate comparison.
+
+  Costs exactly 2 credits (2 analyses).
+  Returns post_a analysis + post_b analysis + comparison + meta.
+  """
+  def create_jwt_dual(conn, params) do
+    user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
+
+    # Ensure user is authenticated
+    if user == nil do
+      conn
+      |> put_status(:unauthorized)
+      |> JsonUtils.safe_json(%{
+        error: %{code: "unauthorized", message: "Authentication required"}
+      })
+    else
+      # Extract wait and timeout parameters from query string
+      wait = get_wait_param(conn.params)
+      timeout_ms = get_timeout_param(conn.params)
+
+      with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
+           {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
+           {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
+        # Normalize conn.assigns for shared logic
+        conn =
+          conn
+          |> assign(:current_workspace_id, workspace_id)
+          |> assign(:current_workspace, workspace)
+          |> assign(:current_api_key, api_key)
+
+        # Check credits for 2 analyses BEFORE processing
+        request_id = Ecto.UUID.generate()
+
+        case LedgerIntegration.check_quota(workspace_id, "analysis", 2) do
+          {:ok, :within_quota, _} ->
+            # Credits available, continue with dual analysis
+            perform_dual_jwt_analysis_with_credits(
+              conn,
+              params,
+              request_id,
+              workspace_id,
+              wait,
+              timeout_ms
+            )
+
+          {:error, :quota_exceeded, _} ->
+            # No credits available - return 402 Payment Required
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
                 upgrade_url: "/billing"
               }
             })
@@ -912,51 +1065,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   # Synchronous analysis with wait
-  defp create_and_wait(conn, params, timeout_ms) do
-    workspace_id = conn.assigns.current_workspace_id
-
-    # Extract interpret flag
-    interpret = params["interpret"] == "true" || params["interpret"] == true
-
-    analysis_params =
-      params
-      |> Map.take([
-        "content",
-        "image_url",
-        "caption",
-        "platform",
-        "mode",
-        "metadata",
-        "external_id",
-        "title"
-      ])
-      |> normalize_params()
-      |> Map.put("workspace_id", workspace_id)
-      |> Map.put("api_key_id", conn.assigns.current_api_key.id)
-      |> store_interpret_flag(interpret)
-
-    with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
-         {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
-      # FINGERPRINT FIX: Ensure synchronous path also includes deployment fingerprint
-      # Add deployment fingerprint fields to the existing meta if completed
-      if completed.status == "completed" && completed.result_data do
-        # Add deployment fingerprint to existing result_data meta
-        updated_result_data = add_deployment_fingerprint_to_meta(completed.result_data)
-        updated_analysis = %{completed | result_data: updated_result_data}
-
-        conn
-        |> put_status(:ok)
-        |> render(:canonical, analysis: updated_analysis, conn: conn)
-      else
-        # For non-completed or analyses without result_data, use as-is
-        status_code = if completed.status == "completed", do: :ok, else: :accepted
-
-        conn
-        |> put_status(status_code)
-        |> render(:canonical, analysis: completed, conn: conn)
-      end
-    end
-  end
 
   # Helper to add deployment fingerprint fields to existing result_data meta
   defp add_deployment_fingerprint_to_meta(result_data) when is_map(result_data) do
@@ -1016,6 +1124,65 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
+  # Helper function to perform a single analysis (no credit deduction)
+  # Used by both create_jwt and create_jwt_dual
+  defp perform_single_analysis(conn, params, wait, timeout_ms) do
+    workspace_id = conn.assigns.current_workspace_id
+    api_key = conn.assigns.current_api_key
+
+    # Extract interpret flag
+    interpret = params["interpret"] == "true" || params["interpret"] == true
+
+    analysis_params =
+      params
+      |> Map.take([
+        "content",
+        "image_url",
+        "caption",
+        "platform",
+        "mode",
+        "metadata",
+        "external_id",
+        "title"
+      ])
+      |> normalize_params()
+      |> Map.put("workspace_id", workspace_id)
+      |> Map.put("api_key_id", api_key.id)
+      |> store_interpret_flag(interpret)
+
+    # Debug logging for vision awareness
+    if analysis_params["input_metadata"]["image_url"] do
+      Logger.info("VISION DEBUG: After normalization",
+        input_type: analysis_params["input_type"],
+        has_image_url_in_metadata: analysis_params["input_metadata"]["image_url"] != nil,
+        image_url: analysis_params["input_metadata"]["image_url"]
+      )
+    end
+
+    if wait do
+      # Synchronous mode - wait for completion and return canonical
+      with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
+           {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
+        # FINGERPRINT FIX: Ensure synchronous path also includes deployment fingerprint
+        # Add deployment fingerprint fields to the existing meta if completed
+        if completed.status == "completed" && completed.result_data do
+          # Add deployment fingerprint to existing result_data meta
+          updated_result_data = add_deployment_fingerprint_to_meta(completed.result_data)
+          updated_analysis = %{completed | result_data: updated_result_data}
+          {:ok, updated_analysis}
+        else
+          # For non-completed or analyses without result_data, use as-is
+          {:ok, completed}
+        end
+      end
+    else
+      # Async mode - return canonical skeleton immediately
+      with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
+        {:ok, analysis}
+      end
+    end
+  end
+
   # Helper function to perform JWT analysis after credit check
   defp perform_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms) do
     # ValidityGate: Check content validity BEFORE credit consumption
@@ -1025,49 +1192,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         try do
           LedgerIntegration.consume_credits!(workspace_id, request_id)
 
-          # Credit charged successfully, proceed with analysis
-          if wait do
-            # Synchronous mode - wait for completion and return canonical
-            create_and_wait(conn, params, timeout_ms)
-          else
-            # Async mode - return canonical skeleton immediately
-            workspace_id = conn.assigns.current_workspace_id
-            api_key = conn.assigns.current_api_key
-
-            # Extract interpret flag
-            interpret = params["interpret"] == "true" || params["interpret"] == true
-
-            analysis_params =
-              params
-              |> Map.take([
-                "content",
-                "image_url",
-                "caption",
-                "platform",
-                "mode",
-                "metadata",
-                "external_id",
-                "title"
-              ])
-              |> normalize_params()
-              |> Map.put("workspace_id", workspace_id)
-              |> Map.put("api_key_id", api_key.id)
-              |> store_interpret_flag(interpret)
-
-            # Debug logging for vision awareness
-            if analysis_params["input_metadata"]["image_url"] do
-              Logger.info("VISION DEBUG: After normalization",
-                input_type: analysis_params["input_type"],
-                has_image_url_in_metadata: analysis_params["input_metadata"]["image_url"] != nil,
-                image_url: analysis_params["input_metadata"]["image_url"]
-              )
-            end
-
-            with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
+          # Credit charged successfully, proceed with analysis using shared function
+          case perform_single_analysis(conn, params, wait, timeout_ms) do
+            {:ok, analysis} ->
+              status_code = if analysis.status == "completed", do: :ok, else: :accepted
               conn
-              |> put_status(:accepted)
-              |> render(:canonical, analysis: analysis)
-            end
+              |> put_status(status_code)
+              |> render(:canonical, analysis: analysis, conn: conn)
+
+            {:error, reason} ->
+              {:error, reason}
           end
         rescue
           Sparkline.Billing.InsufficientCreditsError ->
@@ -1134,6 +1268,118 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
+  # Helper function to perform dual JWT analysis with 2 credit deduction
+  defp perform_dual_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms) do
+    # Validate both post_a and post_b content BEFORE credit consumption
+    case validate_dual_content_before_analysis(params) do
+      :ok ->
+        # Both posts are valid, now charge 2 credits
+        try do
+          LedgerIntegration.consume_credits!(workspace_id, request_id, amount: 2)
+
+          # Credits charged successfully, proceed with dual analysis
+          case perform_dual_analysis(conn, params, wait, timeout_ms, workspace_id, request_id) do
+            {:ok, dual_result} ->
+              status_code =
+                if dual_result.post_a.status == "completed" and dual_result.post_b.status == "completed" do
+                  :ok
+                else
+                  :accepted
+                end
+
+              conn
+              |> put_status(status_code)
+              |> JsonUtils.safe_json(dual_result)
+
+            {:error, reason} ->
+              {:error, reason}
+          end
+        rescue
+          Sparkline.Billing.InsufficientCreditsError ->
+            # Credit charging failed - return 402
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
+                upgrade_url: "/billing"
+              }
+            })
+        end
+
+      {:error, :needs_context_a, result} ->
+        # Post A needs more context - return 200 with guidance, no credits consumed
+        Logger.info("ValidityGate: Post A needs more context", reason: result.reason)
+
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(%{
+          status: "needs_clarification",
+          post: "post_a",
+          message: result.reason || "Post A needs more detail for comprehensive analysis",
+          suggestion: "Please provide more context, details, or a longer description for post_a"
+        })
+
+      {:error, :needs_context_b, result} ->
+        # Post B needs more context - return 200 with guidance, no credits consumed
+        Logger.info("ValidityGate: Post B needs more context", reason: result.reason)
+
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(%{
+          status: "needs_clarification",
+          post: "post_b",
+          message: result.reason || "Post B needs more detail for comprehensive analysis",
+          suggestion: "Please provide more context, details, or a longer description for post_b"
+        })
+
+      {:error, :invalid_nonsense_a, error_details} ->
+        # Post A invalid/nonsense content - return 422, no credits consumed
+        Logger.info("ValidityGate: Post A invalid content rejected", reason: error_details.reason)
+
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_input",
+            post: "post_a",
+            message: error_details.reason || "Post A appears to be nonsensical or gibberish",
+            suggestion: "Please provide meaningful content for post_a analysis"
+          }
+        })
+
+      {:error, :invalid_nonsense_b, error_details} ->
+        # Post B invalid/nonsense content - return 422, no credits consumed
+        Logger.info("ValidityGate: Post B invalid content rejected", reason: error_details.reason)
+
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_input",
+            post: "post_b",
+            message: error_details.reason || "Post B appears to be nonsensical or gibberish",
+            suggestion: "Please provide meaningful content for post_b analysis"
+          }
+        })
+
+      {:error, :invalid_input, reason} ->
+        # Structural validation failed - return 400
+        Logger.info("ValidityGate: Dual input validation failed", reason: reason)
+
+        conn
+        |> put_status(:bad_request)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_input",
+            message: "Dual input validation failed",
+            details: inspect(reason)
+          }
+        })
+    end
+  end
+
   # ValidityGate integration - validates content before credit consumption
   defp validate_content_before_analysis(params) do
     # Create Input struct from params for validation
@@ -1190,5 +1436,240 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           end
       end
     end
+  end
+
+  # Validate dual content (post_a and post_b) before credit consumption
+  defp validate_dual_content_before_analysis(params) do
+    # Validate post_a
+    post_a_params = Map.get(params, "post_a", %{})
+    input_a = Input.from_params(post_a_params)
+
+    # Validate post_b
+    post_b_params = Map.get(params, "post_b", %{})
+    input_b = Input.from_params(post_b_params)
+
+    # Structural validation first
+    with {:ok, _validated_input_a} <- Input.validate(input_a),
+         {:ok, _validated_input_b} <- Input.validate(input_b) do
+      # Then check content validity for both posts
+      validity_a = ValidityGateIntegration.check_content_validity(input_a)
+      validity_b = ValidityGateIntegration.check_content_validity(input_b)
+
+      case {validity_a, validity_b} do
+        {:ok, :ok} ->
+          :ok
+
+        {{:needs_context, result}, _} ->
+          {:error, :needs_context_a, result}
+
+        {_, {:needs_context, result}} ->
+          {:error, :needs_context_b, result}
+
+        {{:error, {:invalid_content, error_details}}, _} ->
+          {:error, :invalid_nonsense_a, error_details}
+
+        {_, {:error, {:invalid_content, error_details}}} ->
+          {:error, :invalid_nonsense_b, error_details}
+
+        _ ->
+          {:error, :invalid_input, "Both posts failed validation"}
+      end
+    else
+      {:error, reason} ->
+        {:error, :invalid_input, reason}
+    end
+  end
+
+  # Perform dual analysis using shared analysis function
+  defp perform_dual_analysis(conn, params, wait, timeout_ms, workspace_id, request_id) do
+    # Extract post_a and post_b params
+    post_a_params = Map.get(params, "post_a", %{})
+    post_b_params = Map.get(params, "post_b", %{})
+
+    # Perform both analyses
+    with {:ok, analysis_a} <- perform_single_analysis(conn, post_a_params, wait, timeout_ms),
+         {:ok, analysis_b} <- perform_single_analysis(conn, post_b_params, wait, timeout_ms) do
+      # Generate comparison using the dual comparison engine
+      comparison = DualComparisonEngine.compare(analysis_a, analysis_b)
+
+      # Build final dual result with exact required schema
+      dual_result = %{
+        post_a: format_analysis_for_dual_response(analysis_a),
+        post_b: format_analysis_for_dual_response(analysis_b),
+        comparison: comparison,
+        meta: %{
+          credits_consumed: 2,
+          analysis_type: "dual_comparison",
+          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          version: "1.0"
+        }
+      }
+
+      # Persist the comparison for history tracking
+      case Analysis.create_dual_comparison(dual_result, workspace_id, analysis_a, analysis_b, request_id) do
+        {:ok, _dual_comparison} ->
+          # Comparison saved successfully
+          {:ok, dual_result}
+
+        {:error, changeset} ->
+          # Log the persistence error but don't fail the request
+          # The user still gets their comparison result
+          Logger.warning("Failed to persist dual comparison",
+            changeset_errors: changeset.errors,
+            request_id: request_id,
+            workspace_id: workspace_id)
+
+          {:ok, dual_result}
+      end
+    else
+      error -> error
+    end
+  end
+
+  # Format single analysis for dual response (keep full structure)
+  defp format_analysis_for_dual_response(analysis) do
+    # Return the full analysis structure as returned by perform_single_analysis
+    # This includes id, status, result_data, created_at, updated_at, etc.
+    analysis
+  end
+
+
+  operation(:dual_history,
+    summary: "Dual comparison history with JWT authentication",
+    description: """
+    Get paginated history of dual post comparisons for the authenticated workspace.
+
+    **Authentication**: Requires JWT Bearer token
+    **Pagination**: Returns last 15 comparisons (configurable via limit parameter)
+    **Ordering**: Most recent comparisons first (DESC by created_at)
+    **Scope**: Workspace-scoped - only returns comparisons for the authenticated workspace
+
+    Each comparison record includes summary data optimized for history display:
+    - Winner determination and confidence level
+    - Brief content previews (truncated to 120 chars)
+    - Key metrics comparison (viral scores, engagement rates)
+    - Timestamp and metadata for tracking
+    """,
+    parameters: [
+      %OpenApiSpex.Parameter{
+        name: "X-Workspace-ID",
+        in: :header,
+        description: "Workspace identifier",
+        required: true,
+        schema: %OpenApiSpex.Schema{type: :string, format: :uuid}
+      },
+      %OpenApiSpex.Parameter{
+        name: "limit",
+        in: :query,
+        description: "Maximum number of comparisons to return (1-50, default: 15)",
+        required: false,
+        schema: %OpenApiSpex.Schema{type: :integer, minimum: 1, maximum: 50, default: 15}
+      }
+    ],
+    responses: %{
+      200 =>
+        {"Comparison history retrieved", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualHistoryResponse"}},
+      401 =>
+        {"Authentication required", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}},
+      403 =>
+        {"Workspace access denied", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualAnalysisErrorResponse"}}
+    },
+    security: [%{"BearerAuth" => []}],
+    tags: ["Dual Analysis"]
+  )
+
+  @doc """
+  GET /api/v1/analyze_jwt_dual/history
+  Get history of dual comparisons for the workspace.
+
+  Authentication: Authorization: Bearer <JWT>
+  Optional Header: X-Workspace-ID: <uuid>
+
+  Returns the last 15 dual comparisons (or specified limit) performed by the workspace,
+  ordered by most recent first. Each comparison includes:
+  - comparison_id: Unique ID for the comparison
+  - post_a_id: Analysis ID for post A
+  - post_b_id: Analysis ID for post B
+  - winner: "post_a" | "post_b" | "tie" | "inconclusive"
+  - confidence: Confidence level of the comparison
+  - primary_driver_metric: Main differentiating metric
+  - created_at: When the comparison was performed
+  - comparison_result: Full comparison details
+  """
+  def dual_history(conn, params) do
+    user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
+
+    # Ensure user is authenticated
+    if user == nil do
+      conn
+      |> put_status(:unauthorized)
+      |> JsonUtils.safe_json(%{
+        error: %{code: "unauthorized", message: "Authentication required"}
+      })
+    else
+      with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
+           {:ok, _workspace} <- get_workspace_with_access(user, workspace_id) do
+        # Get limit from params (default 15, max 50)
+        limit =
+          params
+          |> Map.get("limit", "15")
+          |> String.to_integer()
+          |> min(50)
+          |> max(1)
+
+        # Fetch dual comparison history
+        comparisons = Analysis.get_dual_comparison_history(workspace_id, limit)
+
+        # Format response
+        response = %{
+          data: format_dual_history(comparisons),
+          meta: %{
+            count: length(comparisons),
+            workspace_id: workspace_id,
+            timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+          }
+        }
+
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(response)
+      else
+        {:error, :bad_request, message} ->
+          conn
+          |> put_status(:bad_request)
+          |> JsonUtils.safe_json(%{error: %{code: "bad_request", message: message}})
+
+        {:error, :not_found, message} ->
+          conn
+          |> put_status(:not_found)
+          |> JsonUtils.safe_json(%{error: %{code: "not_found", message: message}})
+
+        {:error, :forbidden, message} ->
+          conn
+          |> put_status(:forbidden)
+          |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+      end
+    end
+  end
+
+  # Format dual comparison history for response
+  defp format_dual_history(comparisons) do
+    Enum.map(comparisons, fn comparison ->
+      %{
+        comparison_id: comparison.id,
+        post_a_id: comparison.analysis_a_id,
+        post_b_id: comparison.analysis_b_id,
+        winner: comparison.winner,
+        confidence: comparison.confidence,
+        confidence_level: comparison.confidence_level,
+        primary_driver_metric: comparison.primary_driver_metric,
+        reason_short: comparison.reason_short,
+        created_at: comparison.inserted_at |> DateTime.to_iso8601(),
+        comparison_result: comparison.comparison_data
+      }
+    end)
   end
 end

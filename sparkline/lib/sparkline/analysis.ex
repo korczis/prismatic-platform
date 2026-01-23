@@ -6,7 +6,7 @@ defmodule Sparkline.Analysis do
 
   import Ecto.Query
   alias Sparkline.Repo
-  alias Sparkline.Analysis.{Analysis, Analyzer}
+  alias Sparkline.Analysis.{Analysis, Analyzer, DualComparison}
 
   @doc """
   Creates and executes an analysis with HARD retention.
@@ -439,4 +439,47 @@ defmodule Sparkline.Analysis do
 
   defp normalize_key(key) when is_atom(key), do: Atom.to_string(key)
   defp normalize_key(key), do: key
+
+  # === DUAL COMPARISON FUNCTIONS ===
+
+  @doc """
+  Creates a dual comparison record from dual analysis result.
+  """
+  def create_dual_comparison(dual_result, workspace_id, analysis_a, analysis_b, request_id) do
+    attrs = DualComparison.from_dual_result(dual_result, workspace_id, analysis_a, analysis_b, request_id)
+
+    %DualComparison{}
+    |> DualComparison.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Get dual comparison history for a workspace.
+  Returns last N comparisons ordered by most recent first.
+  """
+  def get_dual_comparison_history(workspace_id, limit \\ 15) do
+    DualComparison
+    |> where([dc], dc.workspace_id == ^workspace_id)
+    |> order_by([dc], desc: dc.inserted_at)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  @doc """
+  Get a specific dual comparison by ID and workspace.
+  """
+  def get_dual_comparison(id, workspace_id) do
+    DualComparison
+    |> where([dc], dc.id == ^id and dc.workspace_id == ^workspace_id)
+    |> Repo.one()
+  end
+
+  @doc """
+  Get dual comparison by request ID (for debugging/support).
+  """
+  def get_dual_comparison_by_request_id(request_id) do
+    DualComparison
+    |> where([dc], dc.request_id == ^request_id)
+    |> Repo.one()
+  end
 end
