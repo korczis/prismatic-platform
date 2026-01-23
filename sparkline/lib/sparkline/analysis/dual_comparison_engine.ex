@@ -103,7 +103,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   defp safe_percentage_diff(a, b) when b != 0.0, do: ((a - b) / b) * 100.0
 
   # Determine winner based on weighted metrics analysis
-  defp determine_winner(comparison_metrics, metrics_a, metrics_b) do
+  defp determine_winner(comparison_metrics, _metrics_a, _metrics_b) do
     # Weights for different metrics (viral_score is most important)
     weights = %{
       viral_score_diff: 0.35,
@@ -159,7 +159,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     "Insufficient differentiation between posts. Key variance in #{primary_driver}."
   end
 
-  defp generate_reason_short(winner, primary_driver, comparison_metrics) do
+  defp generate_reason_short(winner, primary_driver, _comparison_metrics) do
     winner_label = if winner == "post_a", do: "Post A", else: "Post B"
     direction = if winner == "post_a", do: "outperforms", else: "underperforms Post A"
 
@@ -167,7 +167,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Generate strengths analysis
-  defp generate_strengths(metrics_a, metrics_b, winner) do
+  defp generate_strengths(metrics_a, metrics_b, _winner) do
     %{
       post_a: find_strengths(metrics_a, metrics_b, :post_a),
       post_b: find_strengths(metrics_b, metrics_a, :post_b)
@@ -199,7 +199,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Generate tradeoffs analysis
-  defp generate_tradeoffs(metrics_a, metrics_b, winner) do
+  defp generate_tradeoffs(metrics_a, metrics_b, _winner) do
     %{
       post_a: find_tradeoffs(metrics_a, metrics_b, :post_a),
       post_b: find_tradeoffs(metrics_b, metrics_a, :post_b)

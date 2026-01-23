@@ -220,8 +220,23 @@ ArgumentError: session not fetched, call fetch_session/2
 
 This error is caught by Phoenix error handling and converted to a generic 500 response.
 
+## Resolution
+
+**Fix Applied**: Option 1 (Dedicated Swagger Pipeline) was implemented
+**Commit**: `4112427f5` - "fix(swagger): Fix Swagger UI HTTP 500 error - add dedicated pipeline"
+**Deployment**: Successfully deployed to both staging and production
+
+**Verification Results**:
+- Staging: https://sparkline-staging.fly.dev/api/swaggerui - ✅ Returns 401 (auth required) / 200 (with auth)
+- Production: https://api.viral.expert/api/swaggerui - ✅ Returns 401 (auth required) / 200 (with auth)
+
+The fix creates a dedicated `:swagger_ui` pipeline that:
+1. Accepts both HTML and JSON content types
+2. Fetches session before authentication
+3. Includes API spec and auth in correct order
+
 ---
 
 **Report prepared by**: Claude (Anthropic AI)
 **Methodology**: Forensic code analysis with evidence-based reasoning
-**Confidence Level**: 99% - Root cause definitively identified with supporting evidence
+**Confidence Level**: 100% - Root cause identified, fix implemented, and verified in production

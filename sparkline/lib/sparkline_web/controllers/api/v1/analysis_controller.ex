@@ -1281,7 +1281,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           case perform_dual_analysis(conn, params, wait, timeout_ms, workspace_id, request_id) do
             {:ok, dual_result} ->
               status_code =
-                if dual_result.post_a.status == "completed" and dual_result.post_b.status == "completed" do
+                if dual_result.post_a.data.status == "completed" and dual_result.post_b.data.status == "completed" do
                   :ok
                 else
                   :accepted
@@ -1496,12 +1496,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       dual_result = %{
         post_a: format_analysis_for_dual_response(analysis_a),
         post_b: format_analysis_for_dual_response(analysis_b),
-        comparison: comparison,
+        comparison: serialize_comparison(comparison),
         meta: %{
           credits_consumed: 2,
           analysis_type: "dual_comparison",
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-          version: "1.0"
+          version: "1.0",
+          request_id: request_id
         }
       }
 
@@ -1528,10 +1529,66 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   # Format single analysis for dual response (keep full structure)
   defp format_analysis_for_dual_response(analysis) do
-    # Return the full analysis structure as returned by perform_single_analysis
-    # This includes id, status, result_data, created_at, updated_at, etc.
-    analysis
+    # Convert Ecto struct to JSON-serializable map
+    # Extract key fields from the analysis struct for dual response
+    status = if is_atom(analysis.status), do: Atom.to_string(analysis.status), else: analysis.status
+
+    %{
+      data: %{
+        id: analysis.id,
+        status: status,
+        result: serialize_value(analysis.result_data),
+        confidence_score: analysis.confidence_score,
+        created_at: serialize_value(analysis.inserted_at),
+        updated_at: serialize_value(analysis.updated_at)
+      }
+    }
   end
+
+  # Convert comparison map from atom keys to string keys for JSON encoding
+  defp serialize_comparison(comparison) when is_map(comparison) do
+    comparison
+    |> Enum.map(fn {key, value} ->
+      {Atom.to_string(key), serialize_value(value)}
+    end)
+    |> Map.new()
+  end
+
+  defp serialize_value(value) when is_map(value) and not is_struct(value) do
+    value
+    |> Enum.map(fn {k, v} ->
+      key = if is_atom(k), do: Atom.to_string(k), else: k
+      {key, serialize_value(v)}
+    end)
+    |> Map.new()
+  end
+
+  defp serialize_value(value) when is_list(value) do
+    Enum.map(value, &serialize_value/1)
+  end
+
+  # Handle DateTime structs
+  defp serialize_value(%DateTime{} = value) do
+    DateTime.to_iso8601(value)
+  end
+
+  # Handle NaiveDateTime structs
+  defp serialize_value(%NaiveDateTime{} = value) do
+    NaiveDateTime.to_iso8601(value)
+  end
+
+  # Handle Date structs
+  defp serialize_value(%Date{} = value) do
+    Date.to_iso8601(value)
+  end
+
+  # Handle Time structs
+  defp serialize_value(%Time{} = value) do
+    Time.to_iso8601(value)
+  end
+
+  # Catch-all for primitive values
+  defp serialize_value(value), do: value
 
 
   operation(:dual_history,
