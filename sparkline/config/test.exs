@@ -31,9 +31,6 @@ config :sparkline, dev_routes: true
 
 # Oban removed - not used
 
-# Configure InterpretationLLM to use mock in test environment
-config :sparkline, interpretation_llm_impl: Sparkline.Analysis.InterpretationLLM.Mock
-
 # Print only warnings and errors during test
 config :logger, level: :warning
 
