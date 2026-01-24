@@ -77,10 +77,6 @@ defmodule Sparkline.Application do
       # HTTP Client for Image Ingestion
       {Finch, name: SparklineFinch},
 
-      # Oban for Background Job Processing
-      # TEMPORARILY DISABLED: Config error - will re-enable after fixing
-      # {Oban, oban_config()},
-
       # Background Jobs
       Sparkline.Jobs.UsageAggregator,
       Sparkline.Jobs.SubscriptionSync,
@@ -123,9 +119,6 @@ defmodule Sparkline.Application do
   end
 
   # Oban configuration
-  defp oban_config do
-    Application.fetch_env!(:sparkline, Oban)
-  end
 
   # Payment system validation
   defp validate_payment_system do

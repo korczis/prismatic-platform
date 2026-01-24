@@ -43,23 +43,7 @@ config :sparkline, :workers,
   usage_aggregation_interval_hours: 1,
   subscription_sync_interval_hours: 6
 
-# Oban configuration for background jobs
-config :sparkline, Oban,
-  repo: Sparkline.Repo,
-  queues: [
-    default: 10,
-    monitoring: 5,
-    alerts: 10,
-    maintenance: 2
-  ],
-  plugins: [
-    {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},  # 7 days
-    {Oban.Plugins.Cron,
-     crontab: [
-       # Sync all monitoring configs every hour
-       {"0 * * * *", Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob}
-     ]}
-  ]
+# Oban removed - not used for background jobs
 
 # Nebulex cache configuration for risk assessments
 config :sparkline, Sparkline.Perimeter.RiskCache,
