@@ -279,8 +279,8 @@ defmodule SparklineWeb.Router do
   scope "/api" do
     pipe_through [
       :swagger_ui,  # Use dedicated pipeline that accepts HTML and fetches session
-      SparklineWeb.Plugs.DynamicApiSpec,
-      SparklineWeb.Plugs.SwaggerAuthInjector
+      :swagger_ui_auth,  # Basic Auth protection
+      SparklineWeb.Plugs.DynamicApiSpec
     ]
 
     get "/swaggerui", SparklineWeb.SwaggerUIController, :index
