@@ -24,6 +24,10 @@ defmodule PrismaticBifurcation.Application do
       # Engine supervisor for detector pools
       PrismaticBifurcation.Engine.Supervisor,
 
+      # Supreme Unified Engine - Platform-wide bifurcation integration hub
+      {PrismaticBifurcation.Supreme.UnifiedEngine,
+       name: PrismaticBifurcation.Supreme.UnifiedEngine},
+
       # Optional: Telemetry supervisor if telemetry is configured
       {Task.Supervisor, name: PrismaticBifurcation.TaskSupervisor}
     ]

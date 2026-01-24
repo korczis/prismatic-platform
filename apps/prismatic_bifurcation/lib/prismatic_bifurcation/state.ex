@@ -244,16 +244,66 @@ defmodule PrismaticBifurcation.State do
 
   @spec compute_jacobian(variables()) :: [[float()]]
   defp compute_jacobian(variables) do
-    # Simplified numerical Jacobian computation
-    # In production, this would use proper numerical differentiation
-    vars_list = Map.values(variables)
+    # Numerical Jacobian computation using finite differences
+    vars_list = Map.keys(variables) |> Enum.sort()  # Ensure consistent ordering
     n = length(vars_list)
+    h = 1.0e-6  # Small step for finite differences
 
-    # Create identity matrix as placeholder
     for i <- 0..(n - 1) do
+      var_i = Enum.at(vars_list, i)
+
       for j <- 0..(n - 1) do
-        if i == j, do: -0.1, else: 0.0
+        var_j = Enum.at(vars_list, j)
+
+        # Compute partial derivative ∂f_i/∂x_j using finite differences
+        # f_i represents the rate of change of variable i
+        # This is a simplified system dynamics model
+        compute_partial_derivative(variables, var_i, var_j, h)
       end
+    end
+  end
+
+  @spec compute_partial_derivative(variables(), atom(), atom(), float()) :: float()
+  defp compute_partial_derivative(variables, var_i, var_j, h) do
+    # Get current values
+    x_j = Map.get(variables, var_j, 0.0)
+
+    # Compute f_i(x_j + h)
+    vars_plus = Map.put(variables, var_j, x_j + h)
+    f_plus = evaluate_dynamics_function(vars_plus, var_i)
+
+    # Compute f_i(x_j - h)
+    vars_minus = Map.put(variables, var_j, x_j - h)
+    f_minus = evaluate_dynamics_function(vars_minus, var_i)
+
+    # Central difference approximation
+    (f_plus - f_minus) / (2.0 * h)
+  end
+
+  @spec evaluate_dynamics_function(variables(), atom()) :: float()
+  defp evaluate_dynamics_function(variables, var_name) do
+    # Simplified dynamics evaluation
+    # In a real system, this would be the actual dynamical system equations
+    # For now, we implement a generic nonlinear system
+    var_value = Map.get(variables, var_name, 0.0)
+
+    case var_name do
+      # Example: predator-prey like dynamics
+      :x ->
+        x = Map.get(variables, :x, 0.0)
+        y = Map.get(variables, :y, 1.0)
+        x * (1.0 - x) - 0.5 * x * y  # Logistic growth with predation
+
+      :y ->
+        x = Map.get(variables, :x, 0.0)
+        y = Map.get(variables, :y, 1.0)
+        -0.2 * y + 0.3 * x * y  # Predator dynamics
+
+      # Generic case: simple nonlinear dynamics
+      _ ->
+        other_vars = variables |> Map.delete(var_name) |> Map.values()
+        coupling = if Enum.empty?(other_vars), do: 0.0, else: Enum.sum(other_vars) / length(other_vars)
+        -0.1 * var_value + 0.05 * var_value * var_value - 0.02 * coupling
     end
   end
 

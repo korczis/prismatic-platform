@@ -404,9 +404,57 @@ defmodule PrismaticBifurcation.Epistemic do
   end
 
   @spec estimate_recovery_time(confidence_trajectory()) :: pos_integer() | :no_recovery
-  defp estimate_recovery_time(_trajectory) do
-    # Placeholder - would analyze recovery patterns
-    :no_recovery
+  defp estimate_recovery_time(trajectory) do
+    # Analyze recovery patterns in confidence trajectory
+    if length(trajectory) < 3 do
+      :no_recovery
+    else
+      # Find the lowest confidence point (collapse point)
+      {min_confidence, collapse_idx} = trajectory
+      |> Enum.with_index()
+      |> Enum.min_by(fn {point, _idx} -> point.confidence end)
+
+      if collapse_idx >= length(trajectory) - 1 do
+        # Collapse at end, no recovery data
+        :no_recovery
+      else
+        # Analyze trajectory after collapse
+        post_collapse = Enum.drop(trajectory, collapse_idx)
+        recovery_threshold = min_confidence.confidence + 0.3  # 30% recovery
+
+        # Find first point above recovery threshold
+        recovery_point = post_collapse
+        |> Enum.with_index()
+        |> Enum.find(fn {{point, _idx}, _offset} ->
+          point.confidence > recovery_threshold
+        end)
+
+        case recovery_point do
+          {{recovery_pt, _idx}, _recovery_offset} ->
+            # Calculate time difference in seconds
+            collapse_time = min_confidence.timestamp
+            recovery_time = recovery_pt.timestamp
+            time_diff = DateTime.diff(recovery_time, collapse_time, :second)
+
+            if time_diff > 0, do: time_diff, else: :no_recovery
+
+          nil ->
+            # Check if trend is positive (recovering but not yet recovered)
+            if length(post_collapse) >= 2 do
+              last_two = Enum.take(post_collapse, -2)
+              [second_last, last] = last_two
+              if last.confidence > second_last.confidence do
+                # Recovering but not complete yet
+                :recovering
+              else
+                :no_recovery
+              end
+            else
+              :no_recovery
+            end
+        end
+      end
+    end
   end
 
   @spec build_interpretation_framework(atom(), State.t(), list()) :: interpretation()
@@ -434,9 +482,74 @@ defmodule PrismaticBifurcation.Epistemic do
   end
 
   @spec adjust_confidence_for_state(float(), State.t(), list()) :: float()
-  defp adjust_confidence_for_state(base_confidence, _state, _behavior_data) do
-    # Placeholder - would analyze state compatibility with model
-    max(min(base_confidence + (:rand.uniform() - 0.5) * 0.2, 1.0), 0.0)
+  defp adjust_confidence_for_state(base_confidence, state, behavior_data) do
+    # Analyze state compatibility with model assumptions
+
+    # Factor 1: System stability
+    stability_factor = case State.analyze_stability(state) do
+      {:ok, %{stability_type: :stable}} -> 1.1
+      {:ok, %{stability_type: :unstable}} -> 0.8
+      {:ok, %{stability_type: :marginally_stable}} -> 0.9
+      {:error, _} -> 1.0
+    end
+
+    # Factor 2: Variable coherence (are variables in reasonable ranges?)
+    variable_values = state.variables |> Map.values()
+    variable_factor = if Enum.empty?(variable_values) do
+      1.0
+    else
+      # Check for extreme values that might indicate model breakdown
+      max_magnitude = variable_values |> Enum.map(&abs/1) |> Enum.max()
+      cond do
+        max_magnitude < 1.0e-6 -> 0.7  # Near zero, might be numerical issues
+        max_magnitude > 1.0e6 -> 0.5   # Very large, model might be breaking down
+        max_magnitude > 100.0 -> 0.8   # Large but manageable
+        true -> 1.0
+      end
+    end
+
+    # Factor 3: Behavior data consistency
+    behavior_factor = if Enum.empty?(behavior_data) do
+      1.0
+    else
+      # Count consistent vs inconsistent patterns
+      consistent_patterns = Enum.count(behavior_data, fn data ->
+        case data do
+          %{pattern: pattern, strength: strength} when is_number(strength) ->
+            strength > 0.5 and pattern in [:stable, :periodic, :predictable]
+          _ -> false
+        end
+      end)
+
+      total_patterns = length(behavior_data)
+      if total_patterns > 0 do
+        consistency_ratio = consistent_patterns / total_patterns
+        0.7 + 0.4 * consistency_ratio  # Scale between 0.7 and 1.1
+      else
+        1.0
+      end
+    end
+
+    # Factor 4: Temporal consistency (check state timestamp)
+    time_factor = case state.timestamp do
+      nil -> 0.9  # No timestamp, slight penalty
+      timestamp ->
+        now = DateTime.utc_now()
+        age_seconds = DateTime.diff(now, timestamp, :second)
+        cond do
+          age_seconds < 60 -> 1.0      # Fresh data
+          age_seconds < 300 -> 0.95    # 5 minutes old
+          age_seconds < 3600 -> 0.9    # 1 hour old
+          true -> 0.8                  # Old data
+        end
+    end
+
+    # Combine all factors
+    combined_factor = stability_factor * variable_factor * behavior_factor * time_factor
+    adjusted_confidence = base_confidence * combined_factor
+
+    # Ensure result stays within valid bounds
+    max(min(adjusted_confidence, 1.0), 0.0)
   end
 
   @spec compute_predictive_horizon(atom(), State.t()) :: pos_integer()
@@ -454,13 +567,167 @@ defmodule PrismaticBifurcation.Epistemic do
   defp get_model_assumptions(_), do: ["General dynamical system assumptions"]
 
   @spec compute_domain_boundaries(atom(), State.t()) :: map()
-  defp compute_domain_boundaries(_model_type, _state) do
-    # Placeholder for domain boundary computation
+  defp compute_domain_boundaries(model_type, state) do
+    # Compute domain boundaries where the model is valid and reliable
+
+    # Parameter ranges based on model type and current state
+    parameter_ranges = compute_parameter_ranges(model_type, state)
+
+    # State space regions where model applies
+    state_space_regions = compute_valid_state_regions(model_type, state)
+
+    # Temporal validity based on system dynamics
+    temporal_validity = compute_temporal_validity(model_type, state)
+
     %{
-      parameter_ranges: %{},
-      state_space_regions: %{},
-      temporal_validity: 3600  # 1 hour
+      parameter_ranges: parameter_ranges,
+      state_space_regions: state_space_regions,
+      temporal_validity: temporal_validity
     }
+  end
+
+  @spec compute_parameter_ranges(atom(), State.t()) :: map()
+  defp compute_parameter_ranges(model_type, state) do
+    current_params = state.parameters
+
+    case model_type do
+      :linear ->
+        # Linear models valid in small neighborhoods around current parameters
+        current_params
+        |> Enum.into(%{}, fn {key, value} ->
+          range_size = abs(value) * 0.1 + 0.01  # 10% of value + small constant
+          {key, %{
+            min: value - range_size,
+            max: value + range_size,
+            confidence: 0.9
+          }}
+        end)
+
+      :oscillatory ->
+        # Oscillatory models have wider parameter validity
+        current_params
+        |> Enum.into(%{}, fn {key, value} ->
+          range_size = abs(value) * 0.3 + 0.05
+          {key, %{
+            min: value - range_size,
+            max: value + range_size,
+            confidence: 0.8
+          }}
+        end)
+
+      :chaotic ->
+        # Chaotic systems have narrow validity ranges due to sensitivity
+        current_params
+        |> Enum.into(%{}, fn {key, value} ->
+          range_size = abs(value) * 0.05 + 0.001
+          {key, %{
+            min: value - range_size,
+            max: value + range_size,
+            confidence: 0.6
+          }}
+        end)
+
+      :statistical ->
+        # Statistical models have broad validity
+        current_params
+        |> Enum.into(%{}, fn {key, value} ->
+          range_size = abs(value) * 0.5 + 0.1
+          {key, %{
+            min: value - range_size,
+            max: value + range_size,
+            confidence: 0.7
+          }}
+        end)
+
+      _ ->
+        # Conservative default
+        current_params
+        |> Enum.into(%{}, fn {key, value} ->
+          range_size = abs(value) * 0.1 + 0.01
+          {key, %{
+            min: value - range_size,
+            max: value + range_size,
+            confidence: 0.5
+          }}
+        end)
+    end
+  end
+
+  @spec compute_valid_state_regions(atom(), State.t()) :: map()
+  defp compute_valid_state_regions(model_type, state) do
+    current_vars = state.variables
+
+    # Compute characteristic scales from current state
+    var_magnitudes = current_vars |> Map.values() |> Enum.map(&abs/1)
+    typical_scale = if Enum.empty?(var_magnitudes) do
+      1.0
+    else
+      Enum.sum(var_magnitudes) / length(var_magnitudes)
+    end
+
+    # Define valid regions based on model type
+    region_factor = case model_type do
+      :linear -> 2.0      # Linear models valid in larger regions
+      :oscillatory -> 1.5 # Moderate region size
+      :chaotic -> 0.5     # Small regions due to sensitivity
+      :statistical -> 3.0 # Large regions for statistical models
+      _ -> 1.0           # Default
+    end
+
+    current_vars
+    |> Enum.into(%{}, fn {var_name, value} ->
+      region_size = typical_scale * region_factor
+      {var_name, %{
+        center: value,
+        radius: region_size,
+        shape: :sphere,
+        confidence: case model_type do
+          :linear -> 0.9
+          :oscillatory -> 0.8
+          :chaotic -> 0.6
+          :statistical -> 0.7
+          _ -> 0.5
+        end
+      }}
+    end)
+  end
+
+  @spec compute_temporal_validity(atom(), State.t()) :: pos_integer()
+  defp compute_temporal_validity(model_type, state) do
+    # Compute how long the current model remains valid
+    base_validity = case model_type do
+      :linear -> 7200        # 2 hours for linear systems
+      :oscillatory -> 3600   # 1 hour for oscillatory
+      :chaotic -> 300        # 5 minutes for chaotic (high sensitivity)
+      :statistical -> 86400  # 24 hours for statistical
+      _ -> 3600             # Default 1 hour
+    end
+
+    # Adjust based on system stability
+    stability_factor = case State.analyze_stability(state) do
+      {:ok, %{stability_type: :stable}} -> 2.0
+      {:ok, %{stability_type: :marginally_stable}} -> 1.0
+      {:ok, %{stability_type: :unstable}} -> 0.5
+      {:error, _} -> 1.0
+    end
+
+    # Adjust based on variable magnitudes (extreme values reduce validity)
+    var_values = state.variables |> Map.values()
+    magnitude_factor = if Enum.empty?(var_values) do
+      1.0
+    else
+      max_magnitude = var_values |> Enum.map(&abs/1) |> Enum.max()
+      cond do
+        max_magnitude > 1000.0 -> 0.3  # Very large values, short validity
+        max_magnitude > 100.0 -> 0.6   # Large values
+        max_magnitude > 10.0 -> 0.8    # Moderate values
+        true -> 1.0                   # Normal values
+      end
+    end
+
+    # Combine factors and ensure minimum validity
+    adjusted_validity = base_validity * stability_factor * magnitude_factor
+    max(round(adjusted_validity), 60)  # Minimum 1 minute validity
   end
 
   # Additional helper functions for narrative coherence and uncertainty propagation

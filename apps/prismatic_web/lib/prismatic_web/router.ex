@@ -620,6 +620,9 @@ defmodule PrismaticWeb.Router do
     live "/mcp/health", Mcp.HealthLive, :index
     live "/mcp/config", Mcp.ConfigLive, :index
 
+    # Bifurcation Dashboard - Real-time platform bifurcation monitoring (Supreme Integration)
+    live "/bifurcation", BifurcationDashboardLive, :index
+
     # AutoEvolve Dashboard - Autonomous self-evolving development with genetic algorithms
     live "/autoevolve", AutoevolveDashboardLive, :index
     live "/autoevolve/:tab", AutoevolveDashboardLive, :tab

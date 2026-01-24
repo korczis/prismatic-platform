@@ -65,6 +65,7 @@ defmodule PrismaticBifurcation.MixProject do
       {:prismatic_core, in_umbrella: true},
       {:prismatic_blackboard, in_umbrella: true},
       {:prismatic_monte_carlo, in_umbrella: true},
+      {:prismatic_logic_prolog, in_umbrella: true},
 
       # Elixir ecosystem
       {:flow, "~> 1.2"},

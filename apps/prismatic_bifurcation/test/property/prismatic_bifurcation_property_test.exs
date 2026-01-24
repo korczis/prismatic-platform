@@ -16,81 +16,29 @@ defmodule PrismaticBifurcationPropertyTest do
   alias PrismaticBifurcation
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp _non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp _positive_integer, do: StreamData.positive_integer()
+  defp _non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
-  property "detector/2 satisfies properties" do
+  property "detector/2 with term type satisfies properties" do
     check all type <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticBifurcation.detector(type, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
-  property "detector/2 satisfies properties" do
+  property "detector/2 with atom type satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticBifurcation.detector(arg, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
-
-  @tag :property
-  property "detector/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticBifurcation.detector(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "detector/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticBifurcation.detector(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "detector/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticBifurcation.detector(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "detector/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticBifurcation.detector(arg, opts)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 
   @tag :property
   property "detect/3 satisfies properties" do
@@ -100,10 +48,8 @@ defmodule PrismaticBifurcationPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticBifurcation.detect(detector, time_series, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "monitor/3 satisfies properties" do
@@ -113,8 +59,6 @@ defmodule PrismaticBifurcationPropertyTest do
       # Type preservation: function returns without crashing
       result = PrismaticBifurcation.monitor(detector, data_source, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end
