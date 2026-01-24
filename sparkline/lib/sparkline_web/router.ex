@@ -283,7 +283,7 @@ defmodule SparklineWeb.Router do
       SparklineWeb.Plugs.SwaggerAuthInjector
     ]
 
-    get "/swaggerui", SwaggerUIController, :index
+    get "/swaggerui", SparklineWeb.SwaggerUIController, :index
   end
 
   # Admin Business Dashboard (protected with basic auth like SwaggerUI)
