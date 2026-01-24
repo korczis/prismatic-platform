@@ -283,14 +283,7 @@ defmodule SparklineWeb.Router do
       SparklineWeb.Plugs.SwaggerAuthInjector
     ]
 
-    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
-      path: "/api/openapi",
-      swagger_ui_opts: %{
-        "persistAuthorization" => true,
-        "displayOperationId" => true,
-        "showExtensions" => true,
-        "showCommonExtensions" => true
-      }
+    get "/swaggerui", SwaggerUIController, :index
   end
 
   # Admin Business Dashboard (protected with basic auth like SwaggerUI)
