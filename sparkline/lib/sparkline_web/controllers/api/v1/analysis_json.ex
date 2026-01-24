@@ -45,13 +45,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # ALWAYS return canonical skeleton, regardless of status
     # The only differences are values within fields, NOT the structure
 
+    # Clean up the result_data to remove any non-JSON-serializable values like microsecond tuples
+    cleaned_result = clean_for_json(analysis.result_data || %{})
+
     # SINGLE CANONICAL AUTHORITY: All JWT responses pass through this enforcement
-    base_response = enforce_golden_compliance(analysis.result_data || %{}, analysis)
+    base_response = enforce_golden_compliance(cleaned_result, analysis)
 
     # Add extensions if enabled
-    base_response
-    |> add_decision_layer_extension(analysis, assigns)
-    |> add_stratified_counterfactuals_extension(analysis, assigns)
+    final_response =
+      base_response
+      |> add_decision_layer_extension(analysis, assigns)
+      |> add_stratified_counterfactuals_extension(analysis, assigns)
+
+    # Final cleanup to ensure no non-serializable values remain
+    clean_for_json(final_response)
   end
 
   defp data(%Analysis{} = analysis) do
@@ -216,6 +223,36 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     final_result
   end
+
+  # Clean data for JSON serialization - remove microsecond tuples and other non-serializable values
+  defp clean_for_json(data) when is_map(data) do
+    data
+    |> Enum.map(fn {k, v} -> {k, clean_for_json(v)} end)
+    |> Map.new()
+  end
+
+  defp clean_for_json(data) when is_list(data) do
+    Enum.map(data, &clean_for_json/1)
+  end
+
+  # Handle microsecond tuples from DateTime/Time structures
+  defp clean_for_json({microseconds, precision})
+       when is_integer(microseconds) and is_integer(precision) do
+    # Return 0 for microsecond tuples - they shouldn't be in JSON responses
+    0
+  end
+
+  defp clean_for_json(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+  defp clean_for_json(%NaiveDateTime{} = dt), do: NaiveDateTime.to_iso8601(dt)
+  defp clean_for_json(%Date{} = d), do: Date.to_iso8601(d)
+  defp clean_for_json(%Time{} = t), do: Time.to_iso8601(t)
+
+  # Handle other tuples by converting to list
+  defp clean_for_json(data) when is_tuple(data) do
+    data |> Tuple.to_list() |> clean_for_json()
+  end
+
+  defp clean_for_json(data), do: data
 
   # CONTRACT ENFORCEMENT: Move processing_time_ms from top-level to meta
   defp normalize_processing_time_to_meta(result) when is_map(result) do

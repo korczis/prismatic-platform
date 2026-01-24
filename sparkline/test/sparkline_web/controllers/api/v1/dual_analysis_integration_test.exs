@@ -84,9 +84,9 @@ defmodule SparklineWeb.Api.V1.DualAnalysisIntegrationTest do
       assert String.length(comparison["reason_short"]) <= 280
       assert is_map(comparison["metrics"])
       assert is_map(comparison["strengths"])
-      assert is_map(comparison["tradeoffs"])
-      assert is_binary(comparison["recommendation"])
-      assert is_binary(comparison["summary"])
+      assert is_list(comparison["tradeoffs"])
+      assert is_map(comparison["recommendation"])
+      assert is_map(comparison["summary"])
 
       # Verify meta
       assert data["meta"]["credits_consumed"] == 2

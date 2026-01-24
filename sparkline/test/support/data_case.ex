@@ -23,6 +23,7 @@ defmodule Sparkline.DataCase do
       import Ecto.Changeset
       import Ecto.Query
       import Sparkline.DataCase
+      import Sparkline.Factory
       import Mox
 
       # Setup mocks by default

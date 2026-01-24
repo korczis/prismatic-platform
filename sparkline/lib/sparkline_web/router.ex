@@ -70,7 +70,7 @@ defmodule SparklineWeb.Router do
     plug :accepts, ["html", "json"]  # Accept HTML for UI, JSON for API calls
     plug :fetch_session               # Required for SwaggerBasicAuth
     plug :api_spec
-    plug SparklineWeb.Plugs.SwaggerBasicAuth
+    # SwaggerBasicAuth is applied via :swagger_ui_auth pipeline, not here
   end
 
   # Admin pipeline for business dashboard - Basic Auth + minimal browser support for LiveView
