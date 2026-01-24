@@ -523,8 +523,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       %OpenApiSpex.Parameter{
         name: "X-Workspace-ID",
         in: :header,
-        description: "Workspace identifier",
-        required: true,
+        description: "Optional. If omitted, the API uses the user's default/first workspace.",
+        required: false,
         schema: %OpenApiSpex.Schema{type: :string, format: :uuid}
       },
       %OpenApiSpex.Parameter{
@@ -1611,8 +1611,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       %OpenApiSpex.Parameter{
         name: "X-Workspace-ID",
         in: :header,
-        description: "Workspace identifier",
-        required: true,
+        description: "Optional. If omitted, the API uses the user's default/first workspace.",
+        required: false,
         schema: %OpenApiSpex.Schema{type: :string, format: :uuid}
       },
       %OpenApiSpex.Parameter{

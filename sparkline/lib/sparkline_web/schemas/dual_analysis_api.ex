@@ -113,11 +113,11 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
       },
       example: %{
         post_a: %{
-          content: "🚀 Excited to announce our new AI platform! This will revolutionize content creation.",
+          content: "🚀 Excited to announce our new AI-powered content platform launching next week! This revolutionary technology transforms how businesses create, analyze, and optimize social media content. We've combined cutting-edge machine learning with intuitive design to deliver unprecedented insights into viral content patterns, audience engagement, and content performance. Join thousands of content creators already using our platform to amplify their reach and impact.",
           metadata: %{campaign_id: "launch-2025-a", variant: "excitement"}
         },
         post_b: %{
-          content: "💡 Introducing our game-changing AI solution. Content creators, this is for you!",
+          content: "💡 Introducing our game-changing AI solution designed specifically for content creators and social media managers. Our platform helps you optimize your content strategy with data-driven insights, comprehensive analytics, and actionable recommendations. Whether you're building brand awareness or driving engagement, our tools give you the competitive edge you need. Visit our website today to learn more about features, pricing, and how we can help transform your content performance.",
           metadata: %{campaign_id: "launch-2025-b", variant: "direct"}
         },
         platform: "linkedin"
