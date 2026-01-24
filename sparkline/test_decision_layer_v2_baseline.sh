@@ -6,7 +6,9 @@
 set -e
 
 CONTENT="${1:-Test WITHOUT header - baseline}"
-STAGING_URL="https://api.viral.expert"
+# NOTE: Using sparkline-staging.fly.dev (permanent staging URL)
+# api.viral.expert points to PRODUCTION (sparkline.fly.dev)
+STAGING_URL="https://sparkline-staging.fly.dev"
 LOGIN_FILE="/tmp/sparkline_login.json"
 
 echo "🧪 Testing Decision Layer V2 BASELINE (NO X-Decision-Layer header)"

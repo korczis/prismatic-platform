@@ -174,7 +174,77 @@ defmodule Sparkline.Billing.LedgerIntegration do
   end
 
   @doc """
+  Refunds credits back to a workspace account.
+
+  This function is specifically designed for post-charge failure refunds
+  and uses a unique idempotency key to ensure refunds are not duplicated.
+
+  ## Parameters
+
+    * `workspace_id` - The workspace to refund credits to
+    * `idempotency_key` - Unique key for this refund (e.g., "refund_<request_id>")
+    * `amount` - Number of credits to refund
+    * `opts` - Additional options:
+      * `:reason` - Reason for the refund (required)
+      * `:original_request_id` - Original request that was charged
+
+  ## Examples
+
+      iex> refund_credits("ws_123", "refund_req_456", 1,
+      ...>   reason: "Analysis failed", original_request_id: "req_456")
+      {:ok, %{credits_refunded: 1, new_balance: 5}}
+  """
+  def refund_credits(workspace_id, idempotency_key, amount, opts) do
+    reason = Keyword.fetch!(opts, :reason)
+    original_request_id = Keyword.get(opts, :original_request_id)
+
+    description = "Credit refund - #{reason}"
+    refund_amount = Decimal.new(amount)
+
+    # Use add_credit for refunds to increase the balance
+    case CreditLedgerRepository.add_credit(
+           workspace_id,
+           refund_amount,
+           description,
+           %{
+             reference_type: "refund",
+             reference_id: original_request_id || idempotency_key,
+             metadata: %{
+               reason: reason,
+               refunded_at: DateTime.utc_now(),
+               original_request_id: original_request_id,
+               refund_type: "post_charge_failure"
+             },
+             idempotency_key: idempotency_key
+           }
+         ) do
+      {:ok, new_balance} ->
+        log_credit_event(workspace_id, :refund, %{
+          credits_refunded: refund_amount,
+          new_balance: new_balance,
+          original_request_id: original_request_id,
+          reason: reason
+        })
+
+        {:ok, %{credits_refunded: refund_amount, new_balance: new_balance}}
+
+      {:error, reason} = error ->
+        Logger.error("Credit refund failed",
+          workspace_id: workspace_id,
+          idempotency_key: idempotency_key,
+          original_request_id: original_request_id,
+          reason: inspect(reason)
+        )
+
+        error
+    end
+  end
+
+  @doc """
   Processes a refund by adding credits back to the workspace.
+
+  Legacy function for payment refunds. For post-charge failure refunds,
+  use `refund_credits/4` instead.
   """
   def process_refund!(workspace_id, original_payment_id, refund_amount, reason) do
     description = "Refund processed - #{reason}"

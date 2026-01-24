@@ -9,7 +9,9 @@ Mix.install([
 ])
 
 defmodule DirectJWTContractTest do
-  @staging_base_url "https://api.viral.expert"
+  # NOTE: Using sparkline-staging.fly.dev (permanent staging URL)
+  # api.viral.expert points to PRODUCTION (sparkline.fly.dev)
+  @staging_base_url "https://sparkline-staging.fly.dev"
 
   # Test with a known JWT that should work (from our test files)
   @test_jwt "***REMOVED***"

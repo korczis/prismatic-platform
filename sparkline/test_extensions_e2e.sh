@@ -5,7 +5,9 @@
 echo "🎯 JWT EXTENSIONS DECISION LAYER - E2E VALIDATION"
 echo "=================================================="
 
-STAGING_URL="https://api.viral.expert"
+# NOTE: Using sparkline-staging.fly.dev (permanent staging URL)
+# api.viral.expert points to PRODUCTION (sparkline.fly.dev)
+STAGING_URL="https://sparkline-staging.fly.dev"
 API_KEY="***REMOVED***"
 
 # Test 1: Text-only payload

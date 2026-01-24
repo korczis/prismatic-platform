@@ -10,7 +10,9 @@ Mix.install([
 ])
 
 defmodule JWTContractE2ETest do
-  @staging_base_url "https://api.viral.expert"
+  # NOTE: Using sparkline-staging.fly.dev (permanent staging URL)
+  # api.viral.expert points to PRODUCTION (sparkline.fly.dev)
+  @staging_base_url "https://sparkline-staging.fly.dev"
   @login_endpoint "#{@staging_base_url}/api/v1/auth/login"
   @register_endpoint "#{@staging_base_url}/api/v1/auth/register"
   @analyze_endpoint "#{@staging_base_url}/api/v1/analyze_jwt"

@@ -89,7 +89,7 @@ defmodule SparklineWeb.ApiSpec do
 
             To authenticate with API Key:
 
-            **FOR STAGING (api.viral.expert)**:
+            **FOR STAGING (sparkline-staging.fly.dev)**:
             1. First obtain a JWT token:
                - POST /api/v1/auth/register to create account
                - POST /api/v1/auth/login to get JWT token

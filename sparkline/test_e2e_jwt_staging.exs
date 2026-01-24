@@ -1,7 +1,7 @@
 #!/usr/bin/env elixir
 
 # E2E JWT Contract Validation Test Suite
-# Staging Environment: api.viral.expert
+# Staging Environment: sparkline-staging.fly.dev
 # Purpose: Comprehensive validation of JWT Golden Contract fix deployment
 
 Mix.install([
@@ -11,7 +11,9 @@ Mix.install([
 ])
 
 defmodule JWTStagingE2ETest do
-  @staging_base_url "https://api.viral.expert"
+  # NOTE: Using sparkline-staging.fly.dev (permanent staging URL)
+  # api.viral.expert points to PRODUCTION (sparkline.fly.dev)
+  @staging_base_url "https://sparkline-staging.fly.dev"
   @auth_endpoint "#{@staging_base_url}/api/v1/analyze_jwt"
 
   # Test payloads

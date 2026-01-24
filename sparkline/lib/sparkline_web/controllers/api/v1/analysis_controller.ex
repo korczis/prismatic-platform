@@ -13,6 +13,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   require Logger
 
+  # Configuration constants for timeout handling
+  @default_wait_timeout_ms 60_000  # 60 seconds - match dual endpoint OpenAPI expectation
+  @max_wait_timeout_ms 300_000     # 5 minutes - match dual endpoint OpenAPI maximum
+  @long_timeout_threshold_ms 30_000 # 30 seconds - threshold for long timeout warning
+
   # Schema aliases removed - using OpenApiSpex.Reference for proper component references
 
   # These aliases are used in OpenApiSpex operation specs as string references
@@ -276,7 +281,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   POST /api/v1/analyses/:id/retry
   Retry a failed analysis.
   """
-  def retry(conn, %{"id" => id}) do
+  def retry(conn, %{"analysis_id" => id}) do
     workspace_id = conn.assigns.current_workspace_id
 
     with {:ok, uuid} <- Ecto.UUID.cast(id),
@@ -1050,18 +1055,49 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   defp get_timeout_param(params) do
-    case Map.get(params, "timeout_ms") do
-      # Default 5 seconds
-      nil ->
-        5000
+    # Support both timeout (seconds) and timeout_ms (milliseconds) parameters
+    # Priority: timeout_ms > timeout > default
+    timeout_ms =
+      cond do
+        # Check for timeout_ms parameter (milliseconds)
+        Map.has_key?(params, "timeout_ms") ->
+          case Map.get(params, "timeout_ms") do
+            value when is_binary(value) -> String.to_integer(value)
+            value when is_integer(value) -> value
+            _ -> @default_wait_timeout_ms
+          end
 
-      value when is_binary(value) ->
-        # Max 30 seconds
-        String.to_integer(value) |> min(30000)
+        # Check for timeout parameter (seconds - dual endpoint compatibility)
+        Map.has_key?(params, "timeout") ->
+          case Map.get(params, "timeout") do
+            value when is_binary(value) -> String.to_integer(value) * 1000
+            value when is_integer(value) -> value * 1000
+            _ -> @default_wait_timeout_ms
+          end
 
-      value when is_integer(value) ->
-        min(value, 30000)
+        # Default to 60 seconds (matching OpenAPI spec)
+        true ->
+          @default_wait_timeout_ms
+      end
+
+    # Cap at maximum and emit telemetry for long timeouts
+    final_timeout = min(timeout_ms, @max_wait_timeout_ms)
+
+    # Emit telemetry for long timeout detection
+    if final_timeout > @long_timeout_threshold_ms do
+      :telemetry.execute(
+        [:billing, :timeout, :long_timeout_detected],
+        %{timeout_ms: final_timeout},
+        %{threshold_ms: @long_timeout_threshold_ms}
+      )
+
+      Logger.info("Long timeout detected",
+        timeout_ms: final_timeout,
+        threshold_ms: @long_timeout_threshold_ms
+      )
     end
+
+    final_timeout
   end
 
   # Synchronous analysis with wait
@@ -1183,6 +1219,137 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
+  # Universal wrapper function for operations with refund guarantee
+  # This function ensures that ANY post-charge failure results in automatic refund
+  defp execute_with_refund_guarantee(workspace_id, request_id, credit_amount, operation_fn) do
+    # Emit telemetry for charge attempt
+    :telemetry.execute(
+      [:billing, :credits, :charged],
+      %{amount: credit_amount},
+      %{workspace_id: workspace_id, request_id: request_id}
+    )
+
+    try do
+      # Execute the operation (which already charged credits)
+      case operation_fn.() do
+        {:ok, result} ->
+          # Success - no refund needed
+          {:ok, result}
+
+        {:error, reason} = error ->
+          # Operation failed after charging - MUST refund
+          Logger.warning("Post-charge operation failed, initiating refund",
+            workspace_id: workspace_id,
+            request_id: request_id,
+            amount: credit_amount,
+            failure_reason: inspect(reason)
+          )
+
+          # Emit telemetry for refund attempt
+          :telemetry.execute(
+            [:billing, :credits, :refund_attempt],
+            %{amount: credit_amount},
+            %{workspace_id: workspace_id, request_id: request_id, reason: "post_charge_failure"}
+          )
+
+          # Attempt refund with unique idempotency key
+          refund_key = "refund_#{request_id}"
+
+          case LedgerIntegration.refund_credits(workspace_id, refund_key, credit_amount,
+                 reason: "Post-charge operation failure",
+                 original_request_id: request_id) do
+            {:ok, _refund} ->
+              # Refund successful
+              :telemetry.execute(
+                [:billing, :credits, :refund_success],
+                %{amount: credit_amount},
+                %{workspace_id: workspace_id, request_id: request_id}
+              )
+
+              Logger.info("Credits refunded after post-charge failure",
+                workspace_id: workspace_id,
+                request_id: request_id,
+                amount: credit_amount
+              )
+
+            {:error, refund_error} ->
+              # Refund failed - critical billing error
+              :telemetry.execute(
+                [:billing, :credits, :refund_failure],
+                %{amount: credit_amount},
+                %{workspace_id: workspace_id, request_id: request_id, error: inspect(refund_error)}
+              )
+
+              Logger.error("CRITICAL: Failed to refund credits after post-charge failure",
+                workspace_id: workspace_id,
+                request_id: request_id,
+                amount: credit_amount,
+                refund_error: inspect(refund_error)
+              )
+          end
+
+          # Return original error
+          error
+      end
+    rescue
+      exception ->
+        # Unexpected error after charging - MUST refund
+        Logger.error("Exception after credit charge, initiating refund",
+          workspace_id: workspace_id,
+          request_id: request_id,
+          amount: credit_amount,
+          exception: inspect(exception),
+          stacktrace: __STACKTRACE__
+        )
+
+        # Emit telemetry for refund attempt
+        :telemetry.execute(
+          [:billing, :credits, :refund_attempt],
+          %{amount: credit_amount},
+          %{workspace_id: workspace_id, request_id: request_id, reason: "post_charge_exception"}
+        )
+
+        # Attempt refund with unique idempotency key
+        refund_key = "refund_#{request_id}"
+
+        case LedgerIntegration.refund_credits(workspace_id, refund_key, credit_amount,
+               reason: "Post-charge exception: #{inspect(exception)}",
+               original_request_id: request_id) do
+          {:ok, _refund} ->
+            # Refund successful
+            :telemetry.execute(
+              [:billing, :credits, :refund_success],
+              %{amount: credit_amount},
+              %{workspace_id: workspace_id, request_id: request_id}
+            )
+
+            Logger.info("Credits refunded after post-charge exception",
+              workspace_id: workspace_id,
+              request_id: request_id,
+              amount: credit_amount
+            )
+
+          {:error, refund_error} ->
+            # Refund failed - critical billing error
+            :telemetry.execute(
+              [:billing, :credits, :refund_failure],
+              %{amount: credit_amount},
+              %{workspace_id: workspace_id, request_id: request_id, error: inspect(refund_error)}
+            )
+
+            Logger.error("CRITICAL: Failed to refund credits after post-charge exception",
+              workspace_id: workspace_id,
+              request_id: request_id,
+              amount: credit_amount,
+              refund_error: inspect(refund_error)
+            )
+        end
+
+        # Re-raise the exception
+        reraise exception, __STACKTRACE__
+    end
+  end
+
   # Helper function to perform JWT analysis after credit check
   defp perform_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms) do
     # ValidityGate: Check content validity BEFORE credit consumption
@@ -1190,17 +1357,29 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       :ok ->
         # Content is valid, now charge the credit
         try do
+          # Use request_id directly - consume_credits! expects it as second parameter
           LedgerIntegration.consume_credits!(workspace_id, request_id)
 
-          # Credit charged successfully, proceed with analysis using shared function
-          case perform_single_analysis(conn, params, wait, timeout_ms) do
-            {:ok, analysis} ->
+          # Credit charged successfully, execute with refund guarantee
+          execute_with_refund_guarantee(workspace_id, request_id, 1, fn ->
+            # Proceed with analysis using shared function
+            case perform_single_analysis(conn, params, wait, timeout_ms) do
+              {:ok, analysis} ->
+                {:ok, {conn, analysis}}
+
+              {:error, reason} ->
+                {:error, reason}
+            end
+          end)
+          |> case do
+            {:ok, {conn, analysis}} ->
               status_code = if analysis.status == "completed", do: :ok, else: :accepted
               conn
               |> put_status(status_code)
               |> render(:canonical, analysis: analysis, conn: conn)
 
             {:error, reason} ->
+              # Error already logged and refunded by wrapper
               {:error, reason}
           end
         rescue
@@ -1275,11 +1454,22 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       :ok ->
         # Both posts are valid, now charge 2 credits
         try do
+          # Use request_id directly - consume_credits! expects it as second parameter
           LedgerIntegration.consume_credits!(workspace_id, request_id, amount: 2)
 
-          # Credits charged successfully, proceed with dual analysis
-          case perform_dual_analysis(conn, params, wait, timeout_ms, workspace_id, request_id) do
-            {:ok, dual_result} ->
+          # Credits charged successfully, execute with refund guarantee
+          execute_with_refund_guarantee(workspace_id, request_id, 2, fn ->
+            # Proceed with dual analysis
+            case perform_dual_analysis(conn, params, wait, timeout_ms, workspace_id, request_id) do
+              {:ok, dual_result} ->
+                {:ok, {conn, dual_result}}
+
+              {:error, reason} ->
+                {:error, reason}
+            end
+          end)
+          |> case do
+            {:ok, {conn, dual_result}} ->
               status_code =
                 if dual_result.post_a.data.status == "completed" and dual_result.post_b.data.status == "completed" do
                   :ok
@@ -1292,6 +1482,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
               |> JsonUtils.safe_json(dual_result)
 
             {:error, reason} ->
+              # Error already logged and refunded by wrapper
               {:error, reason}
           end
         rescue
@@ -1588,9 +1779,20 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   # Handle tuples (like microsecond tuples from DateTime/Time)
+  defp serialize_value({microseconds, precision})
+       when is_integer(microseconds) and is_integer(precision) do
+    # This is a microsecond tuple from DateTime/Time - just return 0
+    # These shouldn't be in our JSON responses anyway
+    0
+  end
+
   defp serialize_value(value) when is_tuple(value) do
-    # Convert tuple to list for JSON serialization
-    Tuple.to_list(value)
+    # Other tuples - try to convert to list
+    try do
+      Tuple.to_list(value) |> Enum.map(&serialize_value/1)
+    rescue
+      _ -> nil
+    end
   end
 
   # Catch-all for primitive values
