@@ -35,7 +35,8 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
     if username && password && username != "" && password != "" do
       # Check if already authenticated via session (for LiveView WebSocket)
       # Session must be fetched by pipeline before this plug runs
-      if get_session(conn, :admin_authenticated) do
+      # Using swagger_admin_v2 to invalidate old sessions from SwaggerAuthInjector
+      if get_session(conn, :swagger_admin_v2) do
         conn
       else
         # Try basic auth
@@ -43,7 +44,7 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
           {^username, ^password} ->
             # Store auth in session for LiveView WebSocket to use
             conn
-            |> put_session(:admin_authenticated, true)
+            |> put_session(:swagger_admin_v2, true)
             |> configure_session(renew: true)
 
           _ ->
