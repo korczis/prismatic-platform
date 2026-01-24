@@ -1587,6 +1587,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     Time.to_iso8601(value)
   end
 
+  # Handle tuples (like microsecond tuples from DateTime/Time)
+  defp serialize_value(value) when is_tuple(value) do
+    # Convert tuple to list for JSON serialization
+    Tuple.to_list(value)
+  end
+
   # Catch-all for primitive values
   defp serialize_value(value), do: value
 
