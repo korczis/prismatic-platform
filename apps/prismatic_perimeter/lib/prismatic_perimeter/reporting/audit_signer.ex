@@ -413,8 +413,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   defp generate_rsa_key_pair(key_size) do
     # Generate RSA key pair
     # In production, would use :crypto or OpenSSL
-    private_key = :crypto.strong_rand_bytes(key_size div 8)
-    public_key = :crypto.strong_rand_bytes(key_size div 8)
+    private_key = :crypto.strong_rand_bytes(Kernel.div(key_size, 8))
+    public_key = :crypto.strong_rand_bytes(Kernel.div(key_size, 8))
 
     {:ok, %{
       algorithm: :rsa,
@@ -428,8 +428,8 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   defp generate_ecdsa_key_pair(curve_size) do
     # Generate ECDSA key pair
     curve = curve_from_size(curve_size)
-    private_key = :crypto.strong_rand_bytes(curve_size div 8)
-    public_key = :crypto.strong_rand_bytes(curve_size div 4)
+    private_key = :crypto.strong_rand_bytes(Kernel.div(curve_size, 8))
+    public_key = :crypto.strong_rand_bytes(Kernel.div(curve_size, 4))
 
     {:ok, %{
       algorithm: :ecdsa,
