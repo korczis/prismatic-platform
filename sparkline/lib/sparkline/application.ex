@@ -78,7 +78,8 @@ defmodule Sparkline.Application do
       {Finch, name: SparklineFinch},
 
       # Oban for Background Job Processing
-      {Oban, oban_config()},
+      # TEMPORARILY DISABLED: Config error - will re-enable after fixing
+      # {Oban, oban_config()},
 
       # Background Jobs
       Sparkline.Jobs.UsageAggregator,
