@@ -5614,7 +5614,7 @@
     "securitySchemes": {
       "ApiKeyBearerAuth": {
         "bearerFormat": "API_KEY",
-        "description": "API Key authentication using Bearer scheme for programmatic access.\n\nTo authenticate with API Key:\n1. Generate an API key from your workspace settings or use the provisioning endpoint\n2. Click the 'Authorize' button at the top of this page\n3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)\n4. Click 'Authorize'\n\nThe API key will be sent as: Authorization: Bearer sk_...\nUsed for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze, /api/sparkline/v1/history)\n",
+        "description": "API Key authentication using Bearer scheme for programmatic access.\n\nTo authenticate with API Key:\n\n**FOR STAGING (api.viral.expert)**:\n1. First obtain a JWT token:\n   - POST /api/v1/auth/register to create account\n   - POST /api/v1/auth/login to get JWT token\n2. Use JWT to provision API key:\n   - POST /api/v1/sparkline_api_key with JWT Bearer token\n3. Use the API key in this field (without 'Bearer' prefix)\n\n**FOR PRODUCTION**:\n1. Generate an API key from your workspace settings\n2. Click the 'Authorize' button at the top of this page\n3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)\n4. Click 'Authorize'\n\nThe API key will be sent as: Authorization: Bearer sk_...\nUsed for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze, /api/sparkline/v1/history)\n",
         "scheme": "bearer",
         "type": "http"
       },
@@ -5627,8 +5627,8 @@
     }
   },
   "info": {
-    "description": "## Sparkline CORE Analysis Engine\n\nProduction API for the Sparkline CORE v1.1.0 strategic content analysis engine.\n\n### Single Mode Operation:\n- **CORE Mode ONLY**: Full epistemic analysis with Monte Carlo simulation (~8s)\n- **No Mode Switching**: API always uses CORE - no parameters or fallback options\n- **Internal Baseline**: LITE exists only internally for validation (not exposed)\n\n### CORE Engine Features:\n- Deterministic analysis with seeded randomness\n- Epistemic confidence splitting (content vs model confidence)\n- Monte Carlo distribution simulation (1000+ iterations)\n- Platform-specific algorithmic gates analysis\n- Counterfactual scenario generation with impact scoring\n- Audience resonance modeling across archetypes\n- Truth claims extraction with confidence scoring\n- Uncertainty detection and conflict resolution\n\n### Production Use Cases:\n- Strategic content optimization for paying customers\n- Data-driven posting decisions based on epistemic confidence\n- Platform-specific content adaptation strategies\n- A/B testing scenarios with counterfactual analysis\n- Engagement prediction with distribution modeling\n",
-    "title": "Sparkline CORE Analysis API",
+    "description": "## Viral Expert CORE Analysis Engine\n\nProduction API for the Viral Expert CORE v1.1.0 strategic content analysis engine.\n\n### Single Mode Operation:\n- **CORE Mode ONLY**: Full epistemic analysis with Monte Carlo simulation (~8s)\n- **No Mode Switching**: API always uses CORE - no parameters or fallback options\n- **Internal Baseline**: LITE exists only internally for validation (not exposed)\n\n### CORE Engine Features:\n- Deterministic analysis with seeded randomness\n- Epistemic confidence splitting (content vs model confidence)\n- Monte Carlo distribution simulation (1000+ iterations)\n- Platform-specific algorithmic gates analysis\n- Counterfactual scenario generation with impact scoring\n- Audience resonance modeling across archetypes\n- Truth claims extraction with confidence scoring\n- Uncertainty detection and conflict resolution\n\n### Production Use Cases:\n- Strategic content optimization for paying customers\n- Data-driven posting decisions based on epistemic confidence\n- Platform-specific content adaptation strategies\n- A/B testing scenarios with counterfactual analysis\n- Engagement prediction with distribution modeling\n",
+    "title": "Viral Expert CORE Analysis API",
     "version": "1.1.0"
   },
   "openapi": "3.0.0",
@@ -5742,99 +5742,65 @@
         ]
       }
     },
-    "/api/v1/dev/billing/generate_invoice": {
-      "post": {
+    "/api/v1/analyze_jwt_dual/history": {
+      "get": {
         "callbacks": {},
-        "description": "Generates a test invoice with sample data for UI testing.\n\nCreates realistic invoice data without actual billing records.\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.generate_invoice",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "example": {
-                  "amount": 9900,
-                  "period_end": "2025-01-31T23:59:59Z",
-                  "period_start": "2025-01-01T00:00:00Z",
-                  "plan": "professional"
-                },
-                "properties": {
-                  "amount": {
-                    "description": "Amount in cents",
-                    "example": 9900,
-                    "minimum": 100,
-                    "type": "integer"
-                  },
-                  "period_end": {
-                    "example": "2025-01-31T23:59:59Z",
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  "period_start": {
-                    "example": "2025-01-01T00:00:00Z",
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  "plan": {
-                    "enum": [
-                      "starter",
-                      "professional",
-                      "enterprise"
-                    ],
-                    "example": "professional",
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
+        "description": "Get paginated history of dual post comparisons for the authenticated workspace.\n\n**Authentication**: Requires JWT Bearer token\n**Pagination**: Returns last 15 comparisons (configurable via limit parameter)\n**Ordering**: Most recent comparisons first (DESC by created_at)\n**Scope**: Workspace-scoped - only returns comparisons for the authenticated workspace\n\nEach comparison record includes summary data optimized for history display:\n- Winner determination and confidence level\n- Brief content previews (truncated to 120 chars)\n- Key metrics comparison (viral scores, engagement rates)\n- Timestamp and metadata for tracking\n",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.dual_history",
+        "parameters": [
+          {
+            "description": "Optional. If omitted, the API uses the user's default/first workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           },
-          "description": "Invoice generation request",
-          "required": false
-        },
+          {
+            "description": "Maximum number of comparisons to return (1-50, default: 15)",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 15,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "example": {
-                    "amount_due": 9900,
-                    "amount_paid": 9900,
-                    "created_at": "2025-01-01T12:00:00Z",
-                    "id": "inv_sandbox_1234567890",
-                    "number": "INV-2025-0001",
-                    "pdf_url": "https://sandbox.sparkline.ai/invoices/inv_sandbox_1234567890.pdf",
-                    "status": "paid"
-                  },
-                  "properties": {
-                    "amount_due": {
-                      "type": "integer"
-                    },
-                    "amount_paid": {
-                      "type": "integer"
-                    },
-                    "created_at": {
-                      "format": "date-time",
-                      "type": "string"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "number": {
-                      "type": "string"
-                    },
-                    "pdf_url": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string"
-                    }
-                  },
-                  "type": "object"
+                  "$ref": "#/components/schemas/DualHistoryResponse"
                 }
               }
             },
-            "description": "Invoice generated"
+            "description": "Comparison history retrieved"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Workspace access denied"
           }
         },
         "security": [
@@ -5842,9 +5808,9 @@
             "BearerAuth": []
           }
         ],
-        "summary": "Generate test invoice",
+        "summary": "Dual comparison history with JWT authentication",
         "tags": [
-          "Billing Sandbox"
+          "Dual Analysis"
         ]
       }
     },
@@ -5946,51 +5912,6 @@
         ]
       }
     },
-    "/api/v1/dev/confirmation_token": {
-      "get": {
-        "callbacks": {},
-        "description": "Retrieves the latest email confirmation token for a user.\n\n**DEV ONLY** - This endpoint is completely removed from production builds.\n\nUsed for testing email confirmation flows in Swagger UI without needing\nactual email delivery.\n",
-        "operationId": "SparklineWeb.Api.V1.DevController.get_confirmation_token",
-        "parameters": [
-          {
-            "description": "Email address of the user",
-            "example": "test@example.com",
-            "in": "query",
-            "name": "email",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DevConfirmationTokenResponse"
-                }
-              }
-            },
-            "description": "Token retrieved successfully"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DevErrorResponse"
-                }
-              }
-            },
-            "description": "User or token not found"
-          }
-        },
-        "summary": "Get confirmation token for development testing",
-        "tags": [
-          "Development"
-        ]
-      }
-    },
     "/api/v1/auth/refresh": {
       "post": {
         "callbacks": {},
@@ -6033,82 +5954,6 @@
         "summary": "Refresh access token",
         "tags": [
           "Authentication"
-        ]
-      }
-    },
-    "/api/v1/dev/billing/test_cards": {
-      "get": {
-        "callbacks": {},
-        "description": "Returns a list of test credit card numbers for sandbox testing.\n\nThese cards will work in development/sandbox mode only.\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.test_cards",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "example": {
-                    "cards": [
-                      {
-                        "brand": "Visa",
-                        "cvc": "123",
-                        "description": "Success - Payment will be approved",
-                        "exp_month": 12,
-                        "exp_year": 2028,
-                        "number": "4242424242424242"
-                      },
-                      {
-                        "brand": "Visa",
-                        "cvc": "123",
-                        "description": "Decline - Card will be declined",
-                        "exp_month": 12,
-                        "exp_year": 2028,
-                        "number": "4000000000000002"
-                      }
-                    ],
-                    "instructions": "Use these test cards in the payment_details field when adding payment methods"
-                  },
-                  "properties": {
-                    "cards": {
-                      "items": {
-                        "properties": {
-                          "brand": {
-                            "type": "string"
-                          },
-                          "cvc": {
-                            "type": "string"
-                          },
-                          "description": {
-                            "type": "string"
-                          },
-                          "exp_month": {
-                            "type": "integer"
-                          },
-                          "exp_year": {
-                            "type": "integer"
-                          },
-                          "number": {
-                            "type": "string"
-                          }
-                        },
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "instructions": {
-                      "type": "string"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Test cards list"
-          }
-        },
-        "summary": "Get test credit cards",
-        "tags": [
-          "Billing Sandbox"
         ]
       }
     },
@@ -6449,97 +6294,6 @@
         "summary": "Add payment method",
         "tags": [
           "Payments"
-        ]
-      }
-    },
-    "/api/v1/dev/billing/simulate_payment": {
-      "post": {
-        "callbacks": {},
-        "description": "Simulates successful payment completion for a checkout session.\n\nThis endpoint bypasses actual payment processing and immediately\nactivates the subscription for testing purposes.\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.simulate_payment",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "example": {
-                  "payment_status": "succeeded",
-                  "session_id": "cs_test_a1b2c3d4"
-                },
-                "properties": {
-                  "payment_status": {
-                    "default": "succeeded",
-                    "enum": [
-                      "succeeded",
-                      "failed",
-                      "requires_action"
-                    ],
-                    "example": "succeeded",
-                    "type": "string"
-                  },
-                  "session_id": {
-                    "description": "Checkout session ID from create_checkout_session",
-                    "example": "cs_test_a1b2c3d4",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "session_id"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "description": "Payment simulation",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "example": {
-                    "message": "Payment simulation successful",
-                    "subscription": {
-                      "id": "sub_1234567890",
-                      "plan_id": "professional",
-                      "status": "active"
-                    }
-                  },
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    },
-                    "subscription": {
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "plan_id": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "type": "object"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Payment simulated"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Simulate payment completion",
-        "tags": [
-          "Billing Sandbox"
         ]
       }
     },
@@ -7455,10 +7209,10 @@
         "operationId": "SparklineWeb.Api.V1.AnalysisController.create_jwt",
         "parameters": [
           {
-            "description": "Workspace UUID where analysis will be performed",
+            "description": "Optional. If omitted, the API uses the user's default/first workspace.",
             "in": "header",
             "name": "X-Workspace-ID",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -7589,51 +7343,6 @@
         "summary": "Confirm email address",
         "tags": [
           "Authentication"
-        ]
-      }
-    },
-    "/api/v1/dev/reset_token": {
-      "get": {
-        "callbacks": {},
-        "description": "Retrieves or generates a password reset token for a user.\n\n**DEV ONLY** - This endpoint is completely removed from production builds.\n",
-        "operationId": "SparklineWeb.Api.V1.DevController.get_reset_token",
-        "parameters": [
-          {
-            "description": "Email address of the user",
-            "example": "test@example.com",
-            "in": "query",
-            "name": "email",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DevResetTokenResponse"
-                }
-              }
-            },
-            "description": "Token retrieved successfully"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DevErrorResponse"
-                }
-              }
-            },
-            "description": "User not found"
-          }
-        },
-        "summary": "Get password reset token for development testing",
-        "tags": [
-          "Development"
         ]
       }
     },
@@ -8122,7 +7831,7 @@
     "/api/v1/history": {
       "get": {
         "callbacks": {},
-        "description": "Retrieves the most recent successful analyses for the authenticated workspace.\nResults are ordered by creation date (newest first).\n\nMaximum retention is 10 analyses per workspace. Older analyses are\nautomatically deleted when new ones are created.\n",
+        "description": "Retrieves the most recent successful analyses for the authenticated workspace.\nResults are ordered by creation date (newest first).\n\nMaximum retention is 15 analyses per workspace. Older analyses are\nautomatically deleted when new ones are created.\n",
         "operationId": "SparklineWeb.Api.V1.AnalysisHistoryController.index",
         "parameters": [
           {
@@ -8285,66 +7994,6 @@
         ]
       }
     },
-    "/api/v1/dev/credits/grant": {
-      "post": {
-        "callbacks": {},
-        "description": "Grants test credits to the authenticated user's workspace for testing purposes.\n\n**⚠️ WARNING: This endpoint is ONLY available in development and staging environments.**\n\nThis endpoint will NEVER be accessible in production. Multiple safety layers ensure\nproduction environment protection.\n\n## Usage\n\n1. Authenticate with JWT token (via /api/v1/auth/login)\n2. Call this endpoint with desired credit amount\n3. Credits are immediately added to your workspace\n4. Use credits for analysis testing\n\n## Example Workflow\n\n```\n1. POST /api/v1/auth/login → Get JWT token\n2. POST /api/v1/dev/credits/grant → Add test credits\n3. POST /api/v1/analyze → Test analysis with credits\n```\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.CreditsController.grant",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.Dev.CreditGrantRequest"
-            }
-          },
-          "description": "Credit grant request",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.Dev.CreditGrantResponse"
-              }
-            },
-            "description": "Credits granted successfully"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": "map"
-              }
-            },
-            "description": "Invalid request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "map"
-              }
-            },
-            "description": "Authentication required"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": "map"
-              }
-            },
-            "description": "Environment protection - production access denied"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Grant test credits (DEV/STAGING ONLY)",
-        "tags": [
-          "Development Tools"
-        ]
-      }
-    },
     "/api/v1/billing/reconciliation": {
       "get": {
         "callbacks": {},
@@ -8403,42 +8052,54 @@
         ]
       }
     },
-    "/api/v1/dev/billing/simulate_usage": {
+    "/api/v1/analyze_jwt_dual": {
       "post": {
         "callbacks": {},
-        "description": "Generates simulated usage data for testing usage tracking and limits.\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.simulate_usage",
-        "parameters": [],
+        "description": "Analyze and compare two posts to determine which performs better.\n\n**Authentication**: Requires JWT Bearer token\n**Cost**: Exactly 2 credits (2 analyses × 1 credit each)\n**Processing**: Sequential analysis of both posts followed by comparison\n**Returns**: Complete analysis results for both posts plus comparison insights\n\nThe comparison uses the LOCKED schema specification with exact field requirements.\nWinner determination is based on weighted scoring across multiple viral metrics.\n",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.create_jwt_dual",
+        "parameters": [
+          {
+            "description": "Optional. If omitted, the API uses the user's default/first workspace.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Wait for analysis completion (default: true)",
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Analysis timeout in seconds (default: 60)",
+            "in": "query",
+            "name": "timeout",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 300,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "example": {
-                  "event_type": "analysis",
-                  "quantity": 25
-                },
-                "properties": {
-                  "event_type": {
-                    "enum": [
-                      "analysis",
-                      "api_calls",
-                      "storage",
-                      "uploads"
-                    ],
-                    "example": "analysis",
-                    "type": "string"
-                  },
-                  "quantity": {
-                    "example": 25,
-                    "minimum": 1,
-                    "type": "integer"
-                  }
-                },
-                "type": "object"
+                "$ref": "#/components/schemas/DualAnalysisRequest"
               }
             }
           },
-          "description": "Usage simulation request",
+          "description": "Dual analysis request",
           "required": false
         },
         "responses": {
@@ -8446,42 +8107,51 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "example": {
-                    "message": "Usage simulated successfully",
-                    "usage": {
-                      "event_type": "analysis",
-                      "limit": 1000,
-                      "quantity": 25,
-                      "remaining": 975
-                    }
-                  },
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    },
-                    "usage": {
-                      "properties": {
-                        "event_type": {
-                          "type": "string"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "quantity": {
-                          "type": "integer"
-                        },
-                        "remaining": {
-                          "type": "integer"
-                        }
-                      },
-                      "type": "object"
-                    }
-                  },
-                  "type": "object"
+                  "$ref": "#/components/schemas/DualAnalysisResponse"
                 }
               }
             },
-            "description": "Usage simulated"
+            "description": "Dual analysis successful"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient credits"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DualAnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
           }
         },
         "security": [
@@ -8489,9 +8159,9 @@
             "BearerAuth": []
           }
         ],
-        "summary": "Simulate usage data",
+        "summary": "Dual post comparison analysis with JWT authentication",
         "tags": [
-          "Billing Sandbox"
+          "Dual Analysis"
         ]
       }
     }
@@ -8499,7 +8169,7 @@
   "security": [],
   "servers": [
     {
-      "url": "http://localhost:4000",
+      "url": "http://localhost",
       "variables": {}
     }
   ],
