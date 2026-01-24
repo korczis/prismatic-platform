@@ -56,9 +56,7 @@ defmodule SparklineWeb.ApiSpec do
         - Engagement prediction with distribution modeling
         """
       },
-      servers: [
-        Server.from_endpoint(Endpoint)
-      ],
+      servers: servers_for_environment(),
       paths: filter_paths(OpenApiSpex.Paths.from_router(Router)),
       components: %OpenApiSpex.Components{
         securitySchemes: %{
@@ -279,5 +277,24 @@ defmodule SparklineWeb.ApiSpec do
       end)
     end)
     |> Map.new()
+  end
+
+  # Staging-only server override to prevent production URLs in staging Swagger UI
+  # In staging: Uses relative server URL "/" so Swagger UI calls staging host
+  # In production: Uses Server.from_endpoint(Endpoint) for https://api.viral.expert
+  defp servers_for_environment do
+    if System.get_env("FLY_APP_NAME") == "sparkline-staging" or
+       System.get_env("ENVIRONMENT") == "staging" do
+      [
+        %OpenApiSpex.Server{
+          url: "/",
+          description: "Staging (relative to current host)",
+          variables: %{}
+        }
+      ]
+    else
+      # Production: Use endpoint configuration (PHX_HOST -> api.viral.expert)
+      [Server.from_endpoint(Endpoint)]
+    end
   end
 end
