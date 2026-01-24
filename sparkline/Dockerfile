@@ -45,6 +45,10 @@ RUN if [ -f assets/package.json ]; then \
       mkdir -p /app/priv/static; \
     fi
 
+# Cache busting argument (invalidates cache when changed)
+ARG CACHEBUST=1
+RUN echo "Cache bust: $CACHEBUST"
+
 # Copy source code
 COPY lib lib
 COPY priv priv
