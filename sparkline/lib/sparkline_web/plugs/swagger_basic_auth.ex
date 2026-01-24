@@ -28,8 +28,13 @@ defmodule SparklineWeb.Plugs.SwaggerBasicAuth do
 
   @impl Plug
   def call(conn, _opts) do
+    require Logger
+    Logger.info("[SwaggerBasicAuth] Called for path: #{conn.request_path}")
+
     username = System.get_env("SWAGGER_UI_USER")
     password = System.get_env("SWAGGER_UI_PASS")
+
+    Logger.info("[SwaggerBasicAuth] username=#{inspect(username)}, password_set=#{!!password}")
 
     # Only enable auth if both env vars are present
     if username && password && username != "" && password != "" do
