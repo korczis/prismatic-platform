@@ -321,19 +321,35 @@ defmodule Sparkline.Analysis.Analyzer do
                 analysis.input_metadata
                 |> Map.put("vision_status", "success")
                 |> Map.put("vision_analyzed", true)
+                |> Map.put("vision_provider", "anthropic")
                 |> Map.put("vision_duration_ms", Map.get(vision_data, :processing_time_ms))
                 |> Map.put("vision_results", vision_data)
 
               {:error, {:vision_failed, reason}} ->
+                # Import RejectionReason for categorization
+                alias Sparkline.Vision.RejectionReason
+
                 analysis.input_metadata
                 |> Map.put("vision_status", "failed")
                 |> Map.put("vision_analyzed", false)
+                |> Map.put("vision_provider", "anthropic") # Was attempted with Anthropic
                 |> Map.put("vision_error", reason)
+                |> Map.put("rejection_reason", RejectionReason.from_error_message(reason))
 
               _ ->
-                analysis.input_metadata
-                |> Map.put("vision_status", "skipped")
-                |> Map.put("vision_analyzed", false)
+                # Check if image_url was provided to distinguish true skip vs error
+                if analysis.input_metadata["image_url"] do
+                  # Image URL was provided but vision wasn't attempted - this is an error
+                  analysis.input_metadata
+                  |> Map.put("vision_status", "error")
+                  |> Map.put("vision_analyzed", false)
+                  |> Map.put("rejection_reason", :vision_pipeline_error)
+                else
+                  # No image URL provided - truly skipped
+                  analysis.input_metadata
+                  |> Map.put("vision_status", "skipped")
+                  |> Map.put("vision_analyzed", false)
+                end
             end
 
           input = %Sparkline.Analysis.Input{

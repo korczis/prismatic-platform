@@ -64,7 +64,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         decision_label: decision_label,
         epistemic_status: get_epistemic_status(analysis_result),
         # CANONICAL: decision reasoning
-        decision_basis: "content_quality_assessment"
+        decision_basis: "content_quality_assessment",
+        # CLARITY: Semantic explanation of confidence values
+        confidence_semantics: build_confidence_semantics(analysis_result, confidence)
       },
       analysis_traits: extract_analysis_traits(analysis_result),
       interpretation: interpretation,
@@ -579,6 +581,42 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   defp format_llm_error_reason(reason) when is_atom(reason), do: to_string(reason)
   defp format_llm_error_reason(_), do: "unknown_error"
 
+  defp build_confidence_semantics(analysis_result, analysis_confidence) do
+    # Extract virality/trait confidence if available
+    trait_confidence =
+      case analysis_result do
+        %{virality_scores: %{confidence: c}} when is_number(c) -> c
+        %{virality_scores: %{"confidence" => c}} when is_number(c) -> c
+        _ -> nil
+      end
+
+    %{
+      analysis_confidence: %{
+        value: Float.round(analysis_confidence, 3),
+        meaning: "Posting decision confidence (0=don't post, 1=definitely post)",
+        usage: "Use this for posting threshold decisions (e.g., post if >= 0.7)",
+        source: "epistemic_framework"
+      },
+      trait_confidence:
+        if trait_confidence do
+          %{
+            value: Float.round(trait_confidence, 3),
+            meaning: "Trait detection reliability (0=uncertain, 1=highly reliable)",
+            usage: "Indicates measurement quality, not virality potential",
+            source: "virality_scorer"
+          }
+        else
+          %{
+            value: nil,
+            meaning: "Trait detection not performed",
+            usage: "Not applicable for this analysis",
+            source: "virality_scorer"
+          }
+        end,
+      clarification: "These are distinct metrics: analysis_confidence drives posting decisions, trait_confidence indicates measurement reliability"
+    }
+  end
+
   defp build_meta(input, result, warnings) do
     vision_meta = build_vision_metadata(input, result)
 
@@ -671,15 +709,25 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         vision_analyzed = get_in(result, [:input_metadata, "vision_analyzed"]) ||
                          get_in(input.input_metadata, ["vision_analyzed"]) || false
         vision_provider = get_in(result, [:input_metadata, "vision_provider"]) ||
+                         get_in(input.input_metadata, ["vision_provider"]) ||
                          (if vision_status == "success", do: "anthropic", else: nil)
+        rejection_reason = get_in(result, [:input_metadata, "rejection_reason"]) ||
+                          get_in(input.input_metadata, ["rejection_reason"])
 
-        %{
+        base_metadata = %{
           status: vision_status,
           provider: vision_provider,
           duration_ms: vision_duration,
           confidence: extract_vision_confidence(input, result),
           analyzed: vision_analyzed
         }
+
+        # Add rejection_reason only if present
+        if rejection_reason do
+          Map.put(base_metadata, :rejection_reason, rejection_reason)
+        else
+          base_metadata
+        end
     end
   end
 
