@@ -1700,9 +1700,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     post_a_params = Map.get(params, "post_a", %{})
     post_b_params = Map.get(params, "post_b", %{})
 
-    # Perform both analyses
-    with {:ok, analysis_a} <- perform_single_analysis(conn, post_a_params, wait, timeout_ms),
-         {:ok, analysis_b} <- perform_single_analysis(conn, post_b_params, wait, timeout_ms) do
+    # FIX: Ensure params are properly flattened for single analysis compatibility
+    # The single analysis expects flat params with direct access to image_url
+    flattened_post_a = ensure_flat_params_for_analysis(post_a_params)
+    flattened_post_b = ensure_flat_params_for_analysis(post_b_params)
+
+    # Perform both analyses with flattened params
+    with {:ok, analysis_a} <- perform_single_analysis(conn, flattened_post_a, wait, timeout_ms),
+         {:ok, analysis_b} <- perform_single_analysis(conn, flattened_post_b, wait, timeout_ms) do
       # Generate comparison using the dual comparison engine
       comparison = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -1971,6 +1976,43 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           conn
           |> put_status(:forbidden)
           |> JsonUtils.safe_json(%{error: %{code: "forbidden", message: message}})
+      end
+    end
+  end
+
+  # Helper function to ensure params are flat for single analysis compatibility
+  # The perform_single_analysis expects flat params with direct field access
+  # But dual endpoint may receive nested structures from clients
+  defp ensure_flat_params_for_analysis(params) do
+    # Debug logging for parameter structure investigation
+    if params["image_url"] || get_in(params, ["data", "image_url"]) do
+      Logger.info("DUAL VISION DEBUG: Parameter flattening",
+        has_top_level_image: Map.has_key?(params, "image_url"),
+        has_nested_image: get_in(params, ["data", "image_url"]) != nil,
+        param_keys: Map.keys(params) |> Enum.take(10)
+      )
+    end
+
+    # Check if params are already flat (have content/image_url at top level)
+    if Map.has_key?(params, "content") || Map.has_key?(params, "image_url") do
+      # Already flat, use as-is
+      Logger.debug("DUAL VISION DEBUG: Params already flat")
+      params
+    else
+      # Might be nested under "data" key from some clients
+      # Extract the inner data if present
+      case Map.get(params, "data") do
+        nil ->
+          Logger.debug("DUAL VISION DEBUG: No nested data, using original params")
+          params  # No nested data, use original
+        data when is_map(data) ->
+          Logger.debug("DUAL VISION DEBUG: Found nested data, extracting",
+            nested_keys: Map.keys(data) |> Enum.take(10)
+          )
+          data  # Use nested data
+        _ ->
+          Logger.debug("DUAL VISION DEBUG: Data is not a map, using original")
+          params  # Data is not a map, use original
       end
     end
   end

@@ -582,11 +582,19 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   defp format_llm_error_reason(_), do: "unknown_error"
 
   defp build_confidence_semantics(analysis_result, analysis_confidence) do
-    # Extract virality/trait confidence if available
+    # FIX: Extract virality/trait confidence from multiple possible paths
+    # The trait confidence can be in different locations depending on the analysis path
     trait_confidence =
       case analysis_result do
+        # Direct path (rare)
         %{virality_scores: %{confidence: c}} when is_number(c) -> c
         %{virality_scores: %{"confidence" => c}} when is_number(c) -> c
+        # Common path: Inside trait_analysis
+        %{trait_analysis: %{virality_scores: %{confidence: c}}} when is_number(c) -> c
+        %{trait_analysis: %{virality_scores: %{"confidence" => c}}} when is_number(c) -> c
+        # Alternative: Check result_scores if present
+        %{result_scores: %{virality: %{confidence: c}}} when is_number(c) -> c
+        %{result_scores: %{"virality" => %{"confidence" => c}}} when is_number(c) -> c
         _ -> nil
       end
 
