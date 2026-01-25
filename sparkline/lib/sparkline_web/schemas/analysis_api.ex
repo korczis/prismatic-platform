@@ -137,7 +137,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
         },
         decision_gates_summary: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.DecisionGatesSummary,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/DecisionGatesSummary"},
             %Schema{type: :null}
           ],
           description: "Summary of decision gates analysis"
@@ -625,14 +625,14 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
         },
         epistemic: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.EpistemicAnalysis,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/EpistemicAnalysis"},
             %Schema{type: :null}
           ],
           description: "Epistemic confidence analysis"
         },
         epistemic_split: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.EpistemicSplit,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/EpistemicSplit"},
             %Schema{type: :null}
           ],
           description: "Split confidence analysis"
@@ -701,17 +701,17 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           ],
           description: "Executive decision brief"
         },
-        platform_intelligence: SparklineWeb.Schemas.AnalysisApi.PlatformIntelligence,
+        platform_intelligence: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PlatformIntelligence"},
         vision_analysis: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.VisionAnalysis,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/VisionAnalysis"},
             %Schema{type: :null}
           ],
           description: "Vision analysis results (when image provided)"
         },
         trait_analysis: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.TraitAnalysis,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/TraitAnalysis"},
             %Schema{type: :null}
           ],
           description:
@@ -719,7 +719,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
         },
         analysis_traits: %Schema{
           anyOf: [
-            SparklineWeb.Schemas.AnalysisApi.AnalysisTraits,
+            %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisTraits"},
             %Schema{type: :null}
           ],
           description: "Detailed personality and behavioral traits extracted from content"
@@ -850,7 +850,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
             },
             result: %Schema{
               anyOf: [
-                SparklineWeb.Schemas.AnalysisApi.AnalysisResult,
+                %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResult"},
                 %Schema{type: :null}
               ],
               description: "Analysis results (when completed)"

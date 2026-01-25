@@ -491,7 +491,7 @@ defmodule SparklineWeb.Schemas.CreditApi do
             transactions: %Schema{
               type: :array,
               description: "List of credit transactions",
-              items: CreditTransaction
+              items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditTransaction"}
             },
             pagination: %Schema{
               type: :object,

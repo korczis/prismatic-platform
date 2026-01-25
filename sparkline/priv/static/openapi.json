@@ -375,6 +375,84 @@
         "title": "UpdateProfileRequest",
         "type": "object"
       },
+      "PurchasesResponse": {
+        "description": "Purchase history response with cursor pagination",
+        "example": {
+          "pagination": {
+            "has_more": true,
+            "next_cursor": "eyJ0IjoiMjAyNS0wMS0xMVQxNTo0NTowMFoiLCJpZCI6IjIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTY2NjY2NjY2NjY2NiJ9"
+          },
+          "purchases": [
+            {
+              "created_at": "2025-01-12T10:30:00Z",
+              "id": "11111111-2222-3333-4444-555555555555",
+              "package": {
+                "credits": 25,
+                "currency": "USD",
+                "name": "Pro Package",
+                "price": 30.0
+              },
+              "provider": "dodo",
+              "status": "credited"
+            },
+            {
+              "created_at": "2025-01-11T15:45:00Z",
+              "id": "22222222-3333-4444-5555-666666666666",
+              "package": {
+                "credits": 6,
+                "currency": "USD",
+                "name": "Starter Package",
+                "price": 10.0
+              },
+              "provider": "dodo",
+              "status": "pending"
+            }
+          ],
+          "workspace_id": "01234567-89ab-cdef-0123-456789abcdef"
+        },
+        "properties": {
+          "pagination": {
+            "description": "Pagination metadata",
+            "properties": {
+              "has_more": {
+                "description": "Whether more results are available",
+                "example": true,
+                "type": "boolean"
+              },
+              "next_cursor": {
+                "description": "Cursor for next page (opaque string)",
+                "example": "eyJ0IjoiMjAyNS0wMS0xMlQxMDozMDowMFoiLCJpZCI6IjAxMjM0NTY3LTg5YWItY2RlZi0wMTIzLTQ1Njc4OWFiY2RlZiJ9",
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "has_more"
+            ],
+            "type": "object"
+          },
+          "purchases": {
+            "description": "List of purchases, ordered by most recent first",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseData"
+            },
+            "type": "array"
+          },
+          "workspace_id": {
+            "description": "Workspace identifier",
+            "example": "01234567-89ab-cdef-0123-456789abcdef",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "purchases",
+          "pagination"
+        ],
+        "title": "PurchasesResponse",
+        "type": "object"
+      },
       "TraitAnalysis": {
         "description": "Psychological trait-based virality analysis with canonical scores",
         "properties": {
@@ -504,7 +582,9 @@
         "properties": {
           "analysis_traits": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisTraits",
+              {
+                "$ref": "#/components/schemas/AnalysisTraits"
+              },
               {
                 "type": "null"
               }
@@ -625,7 +705,9 @@
           },
           "epistemic": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.EpistemicAnalysis",
+              {
+                "$ref": "#/components/schemas/EpistemicAnalysis"
+              },
               {
                 "type": "null"
               }
@@ -634,7 +716,9 @@
           },
           "epistemic_split": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.EpistemicSplit",
+              {
+                "$ref": "#/components/schemas/EpistemicSplit"
+              },
               {
                 "type": "null"
               }
@@ -664,7 +748,9 @@
             "example": "core",
             "type": "string"
           },
-          "platform_intelligence": "Elixir.SparklineWeb.Schemas.AnalysisApi.PlatformIntelligence",
+          "platform_intelligence": {
+            "$ref": "#/components/schemas/PlatformIntelligence"
+          },
           "platform_optimization": {
             "additionalProperties": true,
             "description": "Platform optimization recommendations",
@@ -708,7 +794,9 @@
           },
           "trait_analysis": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.TraitAnalysis",
+              {
+                "$ref": "#/components/schemas/TraitAnalysis"
+              },
               {
                 "type": "null"
               }
@@ -724,7 +812,9 @@
           },
           "vision_analysis": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.VisionAnalysis",
+              {
+                "$ref": "#/components/schemas/VisionAnalysis"
+              },
               {
                 "type": "null"
               }
@@ -1119,7 +1209,9 @@
               },
               "transactions": {
                 "description": "List of credit transactions",
-                "items": "Elixir.SparklineWeb.Schemas.CreditApi.CreditTransaction",
+                "items": {
+                  "$ref": "#/components/schemas/CreditTransaction"
+                },
                 "type": "array"
               }
             },
@@ -1256,7 +1348,9 @@
               },
               "result": {
                 "anyOf": [
-                  "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResult",
+                  {
+                    "$ref": "#/components/schemas/AnalysisResult"
+                  },
                   {
                     "type": "null"
                   }
@@ -1659,7 +1753,9 @@
           },
           "decision_gates_summary": {
             "anyOf": [
-              "Elixir.SparklineWeb.Schemas.AnalysisApi.DecisionGatesSummary",
+              {
+                "$ref": "#/components/schemas/DecisionGatesSummary"
+              },
               {
                 "type": "null"
               }
@@ -1793,6 +1889,158 @@
           "data"
         ],
         "title": "DualAnalysisResponse",
+        "type": "object"
+      },
+      "AnalysisTraits": {
+        "description": "Personality and behavioral traits analysis",
+        "properties": {
+          "cognitive_traits": {
+            "description": "Cognitive processing style",
+            "properties": {
+              "analytical_thinking": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "creativity": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "curiosity": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "communication_traits": {
+            "description": "Communication style indicators",
+            "properties": {
+              "assertiveness": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "enthusiasm": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "warmth": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "dominant_traits": {
+            "description": "Top 3 most prominent traits",
+            "items": {
+              "properties": {
+                "category": {
+                  "enum": [
+                    "personality",
+                    "communication",
+                    "cognitive",
+                    "social",
+                    "task",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "score": {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "trait": {
+                  "description": "Trait name",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "personality_traits": {
+            "description": "Big Five personality traits",
+            "properties": {
+              "agreeableness": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "conscientiousness": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "extraversion": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "neuroticism": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "openness": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "social_traits": {
+            "description": "Social interaction patterns",
+            "properties": {
+              "empathy": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "leadership": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "social_confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "trait_confidence": {
+            "description": "Confidence in trait analysis based on consistency",
+            "example": 0.82,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "virality_score": {
+            "description": "Predicted viral potential based on trait analysis",
+            "example": 0.75,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "title": "AnalysisTraits",
         "type": "object"
       },
       "CreditTransaction": {
@@ -2026,7 +2274,9 @@
         "properties": {
           "data": {
             "properties": {
-              "user": "Elixir.SparklineWeb.Schemas.UserApi.UserDetails"
+              "user": {
+                "$ref": "#/components/schemas/UserDetails"
+              }
             },
             "required": [
               "user"
@@ -2663,7 +2913,9 @@
         "properties": {
           "data": {
             "description": "List of historical dual comparisons (max 15, ordered by newest first)",
-            "items": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.DualHistoryItem",
+            "items": {
+              "$ref": "#/components/schemas/DualHistoryItem"
+            },
             "type": "array"
           },
           "meta": {
@@ -3732,8 +3984,12 @@
         "properties": {
           "data": {
             "properties": {
-              "tokens": "Elixir.SparklineWeb.Schemas.AuthApi.TokenData",
-              "user": "Elixir.SparklineWeb.Schemas.AuthApi.UserData"
+              "tokens": {
+                "$ref": "#/components/schemas/TokenData"
+              },
+              "user": {
+                "$ref": "#/components/schemas/UserData"
+              }
             },
             "required": [
               "user",
@@ -3865,9 +4121,15 @@
         "properties": {
           "data": {
             "properties": {
-              "tokens": "Elixir.SparklineWeb.Schemas.AuthApi.TokenData",
-              "user": "Elixir.SparklineWeb.Schemas.AuthApi.UserData",
-              "workspace": "Elixir.SparklineWeb.Schemas.AuthApi.WorkspaceData"
+              "tokens": {
+                "$ref": "#/components/schemas/TokenData"
+              },
+              "user": {
+                "$ref": "#/components/schemas/UserData"
+              },
+              "workspace": {
+                "$ref": "#/components/schemas/WorkspaceData"
+              }
             },
             "required": [
               "user",
@@ -4711,7 +4973,9 @@
         "properties": {
           "data": {
             "properties": {
-              "user": "Elixir.UserDetails"
+              "user": {
+                "$ref": "#/components/schemas/UserDetails"
+              }
             },
             "required": [
               "user"
@@ -4723,6 +4987,93 @@
           "data"
         ],
         "title": "UpdateProfileResponse",
+        "type": "object"
+      },
+      "PurchaseData": {
+        "description": "Individual purchase data",
+        "example": {
+          "created_at": "2025-01-12T10:30:00Z",
+          "id": "01234567-89ab-cdef-0123-456789abcdef",
+          "package": {
+            "credits": 6,
+            "currency": "USD",
+            "name": "Starter Package",
+            "price": 10.0
+          },
+          "provider": "dodo",
+          "status": "credited"
+        },
+        "properties": {
+          "created_at": {
+            "description": "Purchase creation timestamp",
+            "example": "2025-01-12T10:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Purchase identifier (PaymentIntent ID)",
+            "example": "01234567-89ab-cdef-0123-456789abcdef",
+            "format": "uuid",
+            "type": "string"
+          },
+          "package": {
+            "description": "Credit package details",
+            "properties": {
+              "credits": {
+                "description": "Number of credits in package",
+                "example": 6,
+                "type": "integer"
+              },
+              "currency": {
+                "description": "ISO 4217 currency code",
+                "example": "USD",
+                "type": "string"
+              },
+              "name": {
+                "description": "Package display name",
+                "example": "Starter Package",
+                "type": "string"
+              },
+              "price": {
+                "description": "Package price in currency units",
+                "example": 10.0,
+                "format": "decimal",
+                "nullable": true,
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "credits",
+              "currency"
+            ],
+            "type": "object"
+          },
+          "provider": {
+            "description": "Payment provider",
+            "example": "dodo",
+            "type": "string"
+          },
+          "status": {
+            "description": "Purchase status",
+            "enum": [
+              "pending",
+              "credited",
+              "failed",
+              "canceled"
+            ],
+            "example": "credited",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "created_at",
+          "package",
+          "provider"
+        ],
+        "title": "PurchaseData",
         "type": "object"
       },
       "UserDetails": {
@@ -6855,7 +7206,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.UserApi.ChangePasswordRequest"
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
             }
           },
           "description": "Password change data",
@@ -6865,7 +7218,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.UserApi.PasswordChangedResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordChangedResponse"
+                }
               }
             },
             "description": "Password changed"
@@ -6873,7 +7228,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Invalid current password"
@@ -6881,7 +7238,9 @@
           "422": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Validation failed"
@@ -7035,7 +7394,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.UserApi.DeleteAccountRequest"
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
             }
           },
           "description": "Account deletion confirmation",
@@ -7045,7 +7406,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
               }
             },
             "description": "Account deleted"
@@ -7053,7 +7416,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Invalid password"
@@ -7078,7 +7443,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.UserApi.UserProfileResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
               }
             },
             "description": "User profile"
@@ -7086,7 +7453,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -7110,7 +7479,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.UserApi.UpdateProfileRequest"
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
             }
           },
           "description": "Profile update data",
@@ -7120,7 +7491,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.UserApi.UpdateProfileResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateProfileResponse"
+                }
               }
             },
             "description": "Profile updated"
@@ -7128,7 +7501,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -7136,7 +7511,9 @@
           "422": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Validation failed"

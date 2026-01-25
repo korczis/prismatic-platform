@@ -244,8 +244,8 @@ defmodule SparklineWeb.Schemas.AuthApi do
           type: :object,
           required: [:user, :tokens],
           properties: %{
-            user: SparklineWeb.Schemas.AuthApi.UserData,
-            tokens: SparklineWeb.Schemas.AuthApi.TokenData
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserData"},
+            tokens: %OpenApiSpex.Reference{"$ref": "#/components/schemas/TokenData"}
           }
         }
       },
@@ -285,8 +285,8 @@ defmodule SparklineWeb.Schemas.AuthApi do
           type: :object,
           required: [:user, :tokens],
           properties: %{
-            user: SparklineWeb.Schemas.AuthApi.UserData,
-            tokens: SparklineWeb.Schemas.AuthApi.TokenData
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserData"},
+            tokens: %OpenApiSpex.Reference{"$ref": "#/components/schemas/TokenData"}
           }
         }
       },
@@ -402,7 +402,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
           type: :object,
           required: [:user],
           properties: %{
-            user: SparklineWeb.Schemas.AuthApi.UserDataDetailed
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserDataDetailed"}
           }
         }
       },
@@ -880,9 +880,9 @@ defmodule SparklineWeb.Schemas.AuthApi do
           type: :object,
           required: [:user, :workspace, :tokens],
           properties: %{
-            user: SparklineWeb.Schemas.AuthApi.UserData,
-            workspace: SparklineWeb.Schemas.AuthApi.WorkspaceData,
-            tokens: SparklineWeb.Schemas.AuthApi.TokenData
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserData"},
+            workspace: %OpenApiSpex.Reference{"$ref": "#/components/schemas/WorkspaceData"},
+            tokens: %OpenApiSpex.Reference{"$ref": "#/components/schemas/TokenData"}
           }
         }
       },

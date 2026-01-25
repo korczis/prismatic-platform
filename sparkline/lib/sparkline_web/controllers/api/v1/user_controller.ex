@@ -29,8 +29,8 @@ defmodule SparklineWeb.Api.V1.UserController do
     summary: "Get current user profile",
     description: "Retrieve the authenticated user's profile",
     responses: %{
-      200 => {"User profile", "application/json", UserProfileResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse}
+      200 => {"User profile", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserProfileResponse"}},
+      401 => {"Not authenticated", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
@@ -51,11 +51,11 @@ defmodule SparklineWeb.Api.V1.UserController do
   operation(:update,
     summary: "Update user profile",
     description: "Update the authenticated user's profile information",
-    request_body: {"Profile update data", "application/json", UpdateProfileRequest},
+    request_body: {"Profile update data", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/UpdateProfileRequest"}},
     responses: %{
-      200 => {"Profile updated", "application/json", UpdateProfileResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse},
-      422 => {"Validation failed", "application/json", ErrorResponse}
+      200 => {"Profile updated", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/UpdateProfileResponse"}},
+      401 => {"Not authenticated", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}},
+      422 => {"Validation failed", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
@@ -81,11 +81,11 @@ defmodule SparklineWeb.Api.V1.UserController do
   operation(:change_password,
     summary: "Change password",
     description: "Change the authenticated user's password",
-    request_body: {"Password change data", "application/json", ChangePasswordRequest},
+    request_body: {"Password change data", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/ChangePasswordRequest"}},
     responses: %{
-      200 => {"Password changed", "application/json", PasswordChangedResponse},
-      401 => {"Invalid current password", "application/json", ErrorResponse},
-      422 => {"Validation failed", "application/json", ErrorResponse}
+      200 => {"Password changed", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/PasswordChangedResponse"}},
+      401 => {"Invalid current password", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}},
+      422 => {"Validation failed", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
@@ -115,10 +115,10 @@ defmodule SparklineWeb.Api.V1.UserController do
   operation(:delete,
     summary: "Delete user account",
     description: "Permanently delete the authenticated user's account",
-    request_body: {"Account deletion confirmation", "application/json", DeleteAccountRequest},
+    request_body: {"Account deletion confirmation", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/DeleteAccountRequest"}},
     responses: %{
-      200 => {"Account deleted", "application/json", MessageResponse},
-      401 => {"Invalid password", "application/json", ErrorResponse}
+      200 => {"Account deleted", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/MessageResponse"}},
+      401 => {"Invalid password", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["User Management"]

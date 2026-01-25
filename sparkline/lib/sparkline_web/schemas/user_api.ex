@@ -119,7 +119,7 @@ defmodule SparklineWeb.Schemas.UserApi do
           type: :object,
           required: [:user],
           properties: %{
-            user: SparklineWeb.Schemas.UserApi.UserDetails
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserDetails"}
           }
         }
       },
@@ -154,7 +154,7 @@ defmodule SparklineWeb.Schemas.UserApi do
           type: :object,
           required: [:user],
           properties: %{
-            user: UserDetails
+            user: %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserDetails"}
           }
         }
       },

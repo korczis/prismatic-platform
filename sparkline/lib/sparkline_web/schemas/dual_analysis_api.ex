@@ -442,7 +442,7 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
       properties: %{
         data: %Schema{
           type: :array,
-          items: SparklineWeb.Schemas.DualAnalysisApi.DualHistoryItem,
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/DualHistoryItem"},
           description: "List of historical dual comparisons (max 15, ordered by newest first)"
         },
         meta: %Schema{
