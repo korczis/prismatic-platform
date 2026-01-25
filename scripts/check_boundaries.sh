@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 # Boundary Checker for Perimeter Separation
@@ -14,8 +14,8 @@ readonly GREEN='\033[0;32m'
 readonly NC='\033[0m' # No Color
 
 # Counters
-declare -g violation_count=0
-declare -g warning_count=0
+violation_count=0
+warning_count=0
 
 log_error() {
     echo -e "${RED}ERROR: $*${NC}" >&2
@@ -63,32 +63,27 @@ EOF
 }
 
 # Define boundary patterns
-declare -A PERIMETER_PATTERNS=(
-    ["source_paths"]="^(apps/prismatic_perimeter|lib/sparkline/perimeter|sparkline/lib/sparkline/perimeter|sparkline/lib/sparkline_web/.*perimeter)"
-    ["modules"]="^(Sparkline\.Perimeter|SparklineWeb\.PerimeterLive|PrismaticPerimeter)"
-)
+declare -A PERIMETER_PATTERNS
+PERIMETER_PATTERNS["source_paths"]="^(apps/prismatic_perimeter|lib/sparkline/perimeter|sparkline/lib/sparkline/perimeter|sparkline/lib/sparkline_web/.*perimeter)"
+PERIMETER_PATTERNS["modules"]="^(Sparkline\.Perimeter|SparklineWeb\.PerimeterLive|PrismaticPerimeter)"
 
-declare -A PLATFORM_PATTERNS=(
-    ["source_paths"]="^(apps/prismatic_(?!perimeter)|lib/sparkline/(?!perimeter)|sparkline/lib/sparkline/(?!perimeter|aiad))"
-    ["modules"]="^(Sparkline\.(?!Perimeter|AIAD)|PrismaticWeb\.(?!Perimeter)|Prismatic(?!Perimeter))"
-)
+declare -A PLATFORM_PATTERNS
+PLATFORM_PATTERNS["source_paths"]="^(apps/prismatic_[^p]|sparkline/lib/sparkline/(analysis|decision|intelligence))"
+PLATFORM_PATTERNS["modules"]="^(Sparkline\.(Analysis|Decision|Intelligence)|PrismaticWeb\.(?!Perimeter))"
 
-declare -A SHARED_PATTERNS=(
-    ["source_paths"]="^(lib/sparkline/(auth|billing|core/shared)|sparkline/lib/sparkline/(auth|billing|core/shared)|config/|priv/)"
-    ["modules"]="^(Sparkline\.(Auth|Billing|Core\.Shared))"
-)
+declare -A SHARED_PATTERNS
+SHARED_PATTERNS["source_paths"]="^(sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
+SHARED_PATTERNS["modules"]="^(Sparkline\.(Auth|Billing|Core))"
 
-declare -A AIAD_PATTERNS=(
-    ["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/|sparkline/lib/sparkline/aiad/)"
-    ["modules"]="^(Sparkline\.AIAD|PrismaticAgents|PrismaticAIAD)"
-)
+declare -A AIAD_PATTERNS
+AIAD_PATTERNS["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/|sparkline/lib/sparkline/aiad/)"
+AIAD_PATTERNS["modules"]="^(Sparkline\.AIAD|PrismaticAgents|PrismaticAIAD)"
 
 # Allowed imports
-declare -A ALLOWED_FACADES=(
-    ["perimeter_to_platform"]="Sparkline.Platform.Facade"
-    ["platform_to_perimeter"]="Sparkline.Perimeter.Facade"
-    ["any_to_aiad"]="Sparkline.AIAD.Facade"
-)
+declare -A ALLOWED_FACADES
+ALLOWED_FACADES["perimeter_to_platform"]="Sparkline.Platform.Facade"
+ALLOWED_FACADES["platform_to_perimeter"]="Sparkline.Perimeter.Facade"
+ALLOWED_FACADES["any_to_aiad"]="Sparkline.AIAD.Facade"
 
 get_file_domain() {
     local file="$1"

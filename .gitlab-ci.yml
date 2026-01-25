@@ -39,6 +39,7 @@ include:
   - local: '.gitlab-ci/merge-trains.yml'
   - local: '.gitlab-ci/pipeline-efficiency.yml'
   - local: '.gitlab-ci/chatgpt-sync.yml'       # ChatGPT Project Sync on merge to main
+  - local: '.gitlab-ci/perimeter-boundaries.yml' # Perimeter separation enforcement
 
 # =============================================================================
 # Workflow Configuration - Pipeline Optimization

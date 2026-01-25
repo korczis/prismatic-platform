@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 # Commit Scope Verification Script
@@ -8,13 +8,12 @@ readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # Scope to path mappings
-declare -A SCOPE_PATTERNS=(
-    ["perimeter"]="^(apps/prismatic_perimeter|lib/sparkline/perimeter|test/.*perimeter|docs/.*[Pp]erimeter)"
-    ["platform"]="^(apps/prismatic_(?!perimeter)|lib/sparkline/(?!perimeter)|docs/(?!.*[Pp]erimeter))"
-    ["shared"]="^(lib/sparkline/(auth|billing|core)|config/|priv/)"
-    ["aiad"]="^(.aiad/|apps/prismatic_agents|.claude/)"
-    ["ci"]="^(.gitlab-ci.yml|scripts/ci/)"
-)
+declare -A SCOPE_PATTERNS
+SCOPE_PATTERNS["perimeter"]="^(apps/prismatic_perimeter|sparkline/lib/sparkline/perimeter|test/.*perimeter|docs/.*[Pp]erimeter)"
+SCOPE_PATTERNS["platform"]="^(apps/prismatic_[^p]|sparkline/lib/sparkline/(analysis|decision|intelligence)|docs/)"
+SCOPE_PATTERNS["shared"]="^(sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
+SCOPE_PATTERNS["aiad"]="^(.aiad/|apps/prismatic_agents|.claude/|sparkline/lib/sparkline/aiad/)"
+SCOPE_PATTERNS["ci"]="^(.gitlab-ci.yml|scripts/ci/)"
 
 # Required trailers for cross-scope commits
 readonly CROSS_SCOPE_TRAILERS=("Cross-Scope-Override" "Justification" "Approved-By" "Ticket")

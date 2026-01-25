@@ -238,7 +238,7 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
           maxLength: 280,
           example: "Post A has 21% higher viral potential due to stronger emotional engagement and shareability signals."
         },
-        metrics: SparklineWeb.Schemas.DualAnalysisApi.ComparisonMetrics,
+        metrics: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComparisonMetrics"},
         strengths: %Schema{
           type: :object,
           description: "Strengths of each post",

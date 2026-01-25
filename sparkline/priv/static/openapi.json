@@ -4080,7 +4080,9 @@
             "example": "high",
             "type": "string"
           },
-          "metrics": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.ComparisonMetrics",
+          "metrics": {
+            "$ref": "#/components/schemas/ComparisonMetrics"
+          },
           "primary_driver_metric": {
             "description": "Primary metric driving the winner decision",
             "example": "viral_score",
