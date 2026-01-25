@@ -1382,7 +1382,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp build_canonical_skeleton(analysis, status) do
     %{
       "meta" => %{
-        "engine_version" => "1.3.0",
+        "engine_version" => "1.6.1",
         "request_id" => analysis.id,
         "deterministic" => false,
         "timestamp" => analysis.inserted_at,
@@ -1496,7 +1496,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Reconstruct the exact canonical structure
     %{
       "meta" => %{
-        "engine_version" => result["api_version"] || "1.3.0",
+        "engine_version" => result["api_version"] || "1.6.1",
         "request_id" => analysis.id,
         "deterministic" => result["deterministic"] || false,
         "timestamp" => analysis.inserted_at,

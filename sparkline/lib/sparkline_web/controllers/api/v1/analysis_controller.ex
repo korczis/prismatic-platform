@@ -1692,8 +1692,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           credits_consumed: 2,
           analysis_type: "dual_comparison",
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-          version: "1.0",
-          request_id: request_id
+          version: "vNext",
+          engine_version: "1.6.1",
+          request_id: request_id,
+          dual_features: [
+            "stratified_counterfactuals",
+            "extensions_parity",
+            "canonical_pipeline"
+          ]
         }
       }
 
@@ -1719,16 +1725,20 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   # Format single analysis for dual response (keep full structure)
+  # FIXED: Use canonical JSON pipeline to ensure parity with single analysis
   defp format_analysis_for_dual_response(analysis) do
-    # Convert Ecto struct to JSON-serializable map
-    # Extract key fields from the analysis struct for dual response
+    # Use the canonical JSON pipeline from AnalysisJSON to ensure
+    # stratified counterfactuals and all extensions are included
+    canonical_result = SparklineWeb.Api.V1.AnalysisJSON.canonical(%{analysis: analysis})
+
+    # Extract key fields from analysis for dual response wrapper
     status = if is_atom(analysis.status), do: Atom.to_string(analysis.status), else: analysis.status
 
     %{
       data: %{
         id: analysis.id,
         status: status,
-        result: serialize_value(analysis.result_data),
+        result: canonical_result,
         confidence_score: analysis.confidence_score,
         created_at: serialize_value(analysis.inserted_at),
         updated_at: serialize_value(analysis.updated_at)
