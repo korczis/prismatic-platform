@@ -9,6 +9,7 @@ defmodule SparklineWeb.ApiSpec do
   alias SparklineWeb.Schemas.{
     SparklineAnalyzeApi,
     AnalysisApi,
+    DualAnalysisApi,
     AuthApi,
     BillingApi,
     UserApi,
@@ -141,6 +142,15 @@ defmodule SparklineWeb.ApiSpec do
           "AnalysisStatsResponse" => AnalysisApi.AnalysisStatsResponse.schema(),
           "DeleteResponse" => AnalysisApi.DeleteResponse.schema(),
           "AnalysisErrorResponse" => AnalysisApi.AnalysisErrorResponse.schema(),
+
+          # Dual Analysis API schemas
+          "DualAnalysisRequest" => DualAnalysisApi.DualAnalysisRequest.schema(),
+          "DualAnalysisResponse" => DualAnalysisApi.DualAnalysisResponse.schema(),
+          "DualAnalysisErrorResponse" => DualAnalysisApi.DualAnalysisErrorResponse.schema(),
+          "DualHistoryResponse" => DualAnalysisApi.DualHistoryResponse.schema(),
+          "DualHistoryItem" => DualAnalysisApi.DualHistoryItem.schema(),
+          "ComparisonResult" => DualAnalysisApi.ComparisonResult.schema(),
+          "ComparisonMetrics" => DualAnalysisApi.ComparisonMetrics.schema(),
 
           # Auth API schemas
           "RegisterRequest" => AuthApi.RegisterRequest.schema(),

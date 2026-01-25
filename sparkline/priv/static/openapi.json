@@ -771,6 +771,161 @@
         "title": "SparklineApiKeyErrorResponse",
         "type": "object"
       },
+      "ComparisonMetrics": {
+        "description": "Detailed metrics comparison between post A and post B",
+        "properties": {
+          "engagement_rate_diff": {
+            "description": "Engagement rate difference (post_a - post_b)",
+            "example": 0.08,
+            "type": "number"
+          },
+          "engagement_rate_diff_percent": {
+            "description": "Engagement rate difference as percentage",
+            "example": 12.3,
+            "type": "number"
+          },
+          "reach_score_diff": {
+            "description": "Reach score difference (post_a - post_b)",
+            "example": 0.05,
+            "type": "number"
+          },
+          "reach_score_diff_percent": {
+            "description": "Reach score difference as percentage",
+            "example": 7.1,
+            "type": "number"
+          },
+          "share_score_diff": {
+            "description": "Share score difference (post_a - post_b)",
+            "example": 0.12,
+            "type": "number"
+          },
+          "share_score_diff_percent": {
+            "description": "Share score difference as percentage",
+            "example": 15.8,
+            "type": "number"
+          },
+          "viral_score_diff": {
+            "description": "Viral score difference (post_a - post_b)",
+            "example": 0.15,
+            "type": "number"
+          },
+          "viral_score_diff_percent": {
+            "description": "Viral score difference as percentage",
+            "example": 21.4,
+            "type": "number"
+          }
+        },
+        "title": "ComparisonMetrics",
+        "type": "object"
+      },
+      "DualHistoryItem": {
+        "description": "Historical dual comparison record",
+        "properties": {
+          "confidence": {
+            "description": "Comparison confidence",
+            "example": 0.78,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "confidence_level": {
+            "description": "Categorical confidence level",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "example": "high",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Comparison creation timestamp",
+            "example": "2025-01-23T14:30:45Z",
+            "format": "datetime",
+            "type": "string"
+          },
+          "credits_consumed": {
+            "description": "Credits consumed for this comparison (always 2)",
+            "example": 2,
+            "type": "integer"
+          },
+          "id": {
+            "description": "Comparison unique identifier",
+            "example": "comp-550e8400-e29b-41d4-a716-446655440000",
+            "format": "uuid",
+            "type": "string"
+          },
+          "key_metrics": {
+            "description": "Key metrics summary for quick comparison",
+            "properties": {
+              "engagement_rate_a": {
+                "description": "Post A engagement rate",
+                "type": "number"
+              },
+              "engagement_rate_b": {
+                "description": "Post B engagement rate",
+                "type": "number"
+              },
+              "viral_score_a": {
+                "description": "Post A viral score",
+                "type": "number"
+              },
+              "viral_score_b": {
+                "description": "Post B viral score",
+                "type": "number"
+              },
+              "winner_advantage": {
+                "description": "Winner's advantage percentage",
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "post_a_preview": {
+            "description": "Truncated preview of post A content (max 120 chars)",
+            "example": "🚀 Excited to announce our new AI platform! This will revolutionize content creation...",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "post_b_preview": {
+            "description": "Truncated preview of post B content (max 120 chars)",
+            "example": "💡 Introducing our game-changing AI solution. Content creators, this is for you...",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "primary_driver_metric": {
+            "description": "Primary metric that determined the winner",
+            "example": "viral_score",
+            "type": "string"
+          },
+          "reason_short": {
+            "description": "Brief explanation of the result",
+            "example": "Post A had 21% higher viral potential",
+            "type": "string"
+          },
+          "winner": {
+            "description": "Comparison winner",
+            "enum": [
+              "post_a",
+              "post_b",
+              "tie",
+              "inconclusive"
+            ],
+            "example": "post_a",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "winner",
+          "confidence",
+          "post_a_preview",
+          "post_b_preview",
+          "created_at"
+        ],
+        "title": "DualHistoryItem",
+        "type": "object"
+      },
       "UserErrorResponse": {
         "description": "Error response for user operations",
         "example": {
@@ -1579,6 +1734,71 @@
         "title": "AnalysisHistoryResponse",
         "type": "object"
       },
+      "DualAnalysisResponse": {
+        "description": "Dual post comparison analysis response",
+        "properties": {
+          "data": {
+            "properties": {
+              "comparison": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.ComparisonResult",
+              "meta": {
+                "properties": {
+                  "credits_consumed": {
+                    "description": "Credits consumed (always 2 for dual analysis)",
+                    "example": 2,
+                    "type": "integer"
+                  },
+                  "processing_time_ms": {
+                    "description": "Total processing time in milliseconds",
+                    "example": 12450.5,
+                    "type": "number"
+                  },
+                  "request_id": {
+                    "description": "Unique request identifier for billing",
+                    "example": "req-550e8400-e29b-41d4-a716-446655440000",
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "timestamp": {
+                    "description": "Analysis completion timestamp",
+                    "example": "2025-01-23T14:30:45Z",
+                    "format": "datetime",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "credits_consumed",
+                  "request_id"
+                ],
+                "type": "object"
+              },
+              "post_a": {
+                "allOf": [
+                  "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                ],
+                "description": "Complete analysis results for post A"
+              },
+              "post_b": {
+                "allOf": [
+                  "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                ],
+                "description": "Complete analysis results for post B"
+              }
+            },
+            "required": [
+              "post_a",
+              "post_b",
+              "comparison",
+              "meta"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DualAnalysisResponse",
+        "type": "object"
+      },
       "CreditTransaction": {
         "description": "Credit transaction record",
         "properties": {
@@ -2191,6 +2411,133 @@
         "title": "InvoiceData",
         "type": "object"
       },
+      "DualAnalysisRequest": {
+        "description": "Request to analyze and compare two posts",
+        "example": {
+          "platform": "linkedin",
+          "post_a": {
+            "content": "🚀 Excited to announce our new AI-powered content platform launching next week! This revolutionary technology transforms how businesses create, analyze, and optimize social media content. We've combined cutting-edge machine learning with intuitive design to deliver unprecedented insights into viral content patterns, audience engagement, and content performance. Join thousands of content creators already using our platform to amplify their reach and impact.",
+            "metadata": {
+              "campaign_id": "launch-2025-a",
+              "variant": "excitement"
+            }
+          },
+          "post_b": {
+            "content": "💡 Introducing our game-changing AI solution designed specifically for content creators and social media managers. Our platform helps you optimize your content strategy with data-driven insights, comprehensive analytics, and actionable recommendations. Whether you're building brand awareness or driving engagement, our tools give you the competitive edge you need. Visit our website today to learn more about features, pricing, and how we can help transform your content performance.",
+            "metadata": {
+              "campaign_id": "launch-2025-b",
+              "variant": "direct"
+            }
+          }
+        },
+        "properties": {
+          "mode": {
+            "default": "core",
+            "description": "Analysis mode (always 'core' for API)",
+            "example": "core",
+            "type": "string"
+          },
+          "platform": {
+            "default": "x",
+            "description": "Target social media platform for analysis",
+            "enum": [
+              "x",
+              "linkedin",
+              "instagram",
+              "tiktok",
+              "facebook"
+            ],
+            "example": "linkedin",
+            "type": "string"
+          },
+          "post_a": {
+            "description": "First post for comparison",
+            "properties": {
+              "caption": {
+                "description": "Optional caption for first post image",
+                "example": "Product launch celebration",
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "content": {
+                "description": "Text content of first post",
+                "example": "🚀 Excited to announce our new AI platform! This will revolutionize content creation.",
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "image_url": {
+                "description": "Optional image URL for first post",
+                "example": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+                "format": "uri",
+                "type": "string"
+              },
+              "metadata": {
+                "additionalProperties": true,
+                "description": "Additional metadata for first post",
+                "example": {
+                  "campaign_id": "launch-2025-a",
+                  "tags": [
+                    "product-launch",
+                    "ai"
+                  ]
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "type": "object"
+          },
+          "post_b": {
+            "description": "Second post for comparison",
+            "properties": {
+              "caption": {
+                "description": "Optional caption for second post image",
+                "example": "Innovation showcase",
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "content": {
+                "description": "Text content of second post",
+                "example": "💡 Introducing our game-changing AI solution. Content creators, this is for you!",
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "image_url": {
+                "description": "Optional image URL for second post",
+                "example": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549607/another_image.jpg",
+                "format": "uri",
+                "type": "string"
+              },
+              "metadata": {
+                "additionalProperties": true,
+                "description": "Additional metadata for second post",
+                "example": {
+                  "campaign_id": "launch-2025-b",
+                  "tags": [
+                    "innovation",
+                    "solution"
+                  ]
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "post_a",
+          "post_b"
+        ],
+        "title": "DualAnalysisRequest",
+        "type": "object"
+      },
       "AuthErrorResponse": {
         "description": "Error response for failed authentication requests",
         "example": {
@@ -2313,6 +2660,51 @@
           "email"
         ],
         "title": "ForgotPasswordRequest",
+        "type": "object"
+      },
+      "DualHistoryResponse": {
+        "description": "Dual comparison history with pagination",
+        "properties": {
+          "data": {
+            "description": "List of historical dual comparisons (max 15, ordered by newest first)",
+            "items": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.DualHistoryItem",
+            "type": "array"
+          },
+          "meta": {
+            "properties": {
+              "count": {
+                "description": "Number of comparisons returned (max 15)",
+                "example": 10,
+                "maximum": 15,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timestamp": {
+                "description": "Response generation timestamp",
+                "example": "2025-01-23T15:00:00Z",
+                "format": "datetime",
+                "type": "string"
+              },
+              "workspace_id": {
+                "description": "Workspace identifier",
+                "example": "ws-550e8400-e29b-41d4-a716-446655440000",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "workspace_id",
+              "timestamp"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "DualHistoryResponse",
         "type": "object"
       },
       "DeleteAccountRequest": {
@@ -3670,6 +4062,132 @@
           "price_cents"
         ],
         "title": "CreditPackage",
+        "type": "object"
+      },
+      "ComparisonResult": {
+        "description": "Comparison analysis result between two posts (LOCKED SCHEMA)",
+        "properties": {
+          "confidence": {
+            "description": "Confidence level in the comparison result",
+            "example": 0.78,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "confidence_level": {
+            "description": "Categorical confidence level",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "example": "high",
+            "type": "string"
+          },
+          "metrics": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.ComparisonMetrics",
+          "primary_driver_metric": {
+            "description": "Primary metric driving the winner decision",
+            "example": "viral_score",
+            "type": "string"
+          },
+          "reason_short": {
+            "description": "Brief explanation of why this post won (max 280 chars)",
+            "example": "Post A has 21% higher viral potential due to stronger emotional engagement and shareability signals.",
+            "maxLength": 280,
+            "type": "string"
+          },
+          "recommendation": {
+            "description": "Strategic recommendation based on comparison",
+            "example": "Use Post A for maximum viral reach, but consider Post B for lead generation campaigns.",
+            "type": "string"
+          },
+          "strengths": {
+            "description": "Strengths of each post",
+            "properties": {
+              "post_a": {
+                "description": "Strengths of post A",
+                "example": [
+                  "Strong emotional appeal",
+                  "High shareability",
+                  "Clear value proposition"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "post_b": {
+                "description": "Strengths of post B",
+                "example": [
+                  "Direct call-to-action",
+                  "Professional tone",
+                  "Target audience clarity"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "summary": {
+            "description": "Executive summary of the comparison analysis",
+            "example": "Post A outperforms Post B with 21% higher viral potential, driven primarily by stronger emotional engagement and shareability signals.",
+            "type": "string"
+          },
+          "tradeoffs": {
+            "description": "Tradeoffs and potential weaknesses",
+            "properties": {
+              "post_a": {
+                "description": "Potential weaknesses of post A",
+                "example": [
+                  "May be too casual for professional audience"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "post_b": {
+                "description": "Potential weaknesses of post B",
+                "example": [
+                  "Lower emotional engagement",
+                  "Less viral potential"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "winner": {
+            "description": "Which post performs better",
+            "enum": [
+              "post_a",
+              "post_b",
+              "tie",
+              "inconclusive"
+            ],
+            "example": "post_a",
+            "type": "string"
+          }
+        },
+        "required": [
+          "winner",
+          "confidence",
+          "confidence_level",
+          "primary_driver_metric",
+          "reason_short",
+          "metrics",
+          "strengths",
+          "tradeoffs",
+          "recommendation",
+          "summary"
+        ],
+        "title": "ComparisonResult",
         "type": "object"
       },
       "AnalysisErrorResponse": {
@@ -5569,6 +6087,39 @@
           "error"
         ],
         "title": "ForbiddenResponse",
+        "type": "object"
+      },
+      "DualAnalysisErrorResponse": {
+        "description": "Error response for failed dual analysis requests",
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "description": "Error code",
+                "example": "insufficient_credits",
+                "type": "string"
+              },
+              "details": {
+                "additionalProperties": true,
+                "description": "Additional error details",
+                "type": "object"
+              },
+              "message": {
+                "description": "Error message",
+                "example": "Insufficient credits for dual analysis",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "DualAnalysisErrorResponse",
         "type": "object"
       },
       "AnalysisHistoryErrorResponse": {
