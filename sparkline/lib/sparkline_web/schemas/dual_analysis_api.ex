@@ -114,6 +114,8 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
       example: %{
         post_a: %{
           content: "🚀 Excited to announce our new AI-powered content platform launching next week! This revolutionary technology transforms how businesses create, analyze, and optimize social media content. We've combined cutting-edge machine learning with intuitive design to deliver unprecedented insights into viral content patterns, audience engagement, and content performance. Join thousands of content creators already using our platform to amplify their reach and impact.",
+          image_url: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+          caption: "AI platform product launch",
           metadata: %{campaign_id: "launch-2025-a", variant: "excitement"}
         },
         post_b: %{
