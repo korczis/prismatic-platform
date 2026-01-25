@@ -309,18 +309,16 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
           required: [:post_a, :post_b, :comparison, :meta],
           properties: %{
             post_a: %Schema{
-              allOf: [
-                SparklineWeb.Schemas.AnalysisApi.AnalysisResponse
-              ],
-              description: "Complete analysis results for post A"
+              type: :object,
+              description: "Complete analysis results for post A",
+              allOf: [%OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}]
             },
             post_b: %Schema{
-              allOf: [
-                SparklineWeb.Schemas.AnalysisApi.AnalysisResponse
-              ],
-              description: "Complete analysis results for post B"
+              type: :object,
+              description: "Complete analysis results for post B",
+              allOf: [%OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}]
             },
-            comparison: SparklineWeb.Schemas.DualAnalysisApi.ComparisonResult,
+            comparison: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComparisonResult"},
             meta: %Schema{
               type: :object,
               required: [:credits_consumed, :request_id],

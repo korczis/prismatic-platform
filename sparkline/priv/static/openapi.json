@@ -1739,7 +1739,9 @@
         "properties": {
           "data": {
             "properties": {
-              "comparison": "Elixir.SparklineWeb.Schemas.DualAnalysisApi.ComparisonResult",
+              "comparison": {
+                "$ref": "#/components/schemas/ComparisonResult"
+              },
               "meta": {
                 "properties": {
                   "credits_consumed": {
@@ -1773,15 +1775,21 @@
               },
               "post_a": {
                 "allOf": [
-                  "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                  {
+                    "$ref": "#/components/schemas/AnalysisResponse"
+                  }
                 ],
-                "description": "Complete analysis results for post A"
+                "description": "Complete analysis results for post A",
+                "type": "object"
               },
               "post_b": {
                 "allOf": [
-                  "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                  {
+                    "$ref": "#/components/schemas/AnalysisResponse"
+                  }
                 ],
-                "description": "Complete analysis results for post B"
+                "description": "Complete analysis results for post B",
+                "type": "object"
               }
             },
             "required": [
