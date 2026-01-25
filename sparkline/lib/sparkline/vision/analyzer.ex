@@ -42,7 +42,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   require Logger
 
-  alias Sparkline.Vision.{AnalysisResult, Perception, Limits, ImagePreflight}
+  alias Sparkline.Vision.{AnalysisResult, Perception, Limits, ImagePreflight, ImageFetcher}
   alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
   alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Algorithmic.Lens, as: AlgorithmicLens
@@ -362,15 +362,76 @@ defmodule Sparkline.Vision.Analyzer do
   defp preflight_image_safety(image_data, request_id) when is_binary(image_data) do
     case String.starts_with?(image_data, ["http://", "https://"]) do
       true ->
-        # URL provided, skip local preflight (provider will handle)
-        Logger.debug("URL provided, skipping preflight validation", request_id: request_id)
+        # URL provided, fetch the image first
+        Logger.info("Vision: Fetching image from URL", request_id: request_id, url: image_data)
 
-        {:ok, image_data,
-         %{
-           input_type: :url,
-           vision_status: "accepted",
-           preflight_status: "skipped_url"
-         }}
+        case ImageFetcher.fetch_image(image_data) do
+          {:ok, fetched_image_data} ->
+            Logger.info("Vision: Image fetched successfully, running preflight",
+              request_id: request_id,
+              size_bytes: byte_size(fetched_image_data)
+            )
+
+            # Now run preflight on fetched image
+            case ImagePreflight.normalize_for_vision(fetched_image_data) do
+              {:ok, normalized_data, preflight_meta} ->
+                vision_status =
+                  case preflight_meta.status do
+                    :accepted -> "accepted"
+                    :resized -> "resized"
+                    _ -> "processed"
+                  end
+
+                metadata = %{
+                  input_type: :url,
+                  vision_status: vision_status,
+                  preflight_status: "passed",
+                  preflight_metadata: preflight_meta,
+                  original_url: image_data,
+                  fetched_size: byte_size(fetched_image_data),
+                  final_size: byte_size(normalized_data),
+                  was_fetched: true
+                }
+
+                # Add resize metadata if applicable
+                metadata =
+                  case preflight_meta do
+                    %{status: :resized, original_dimensions: orig_dims, resize_duration_ms: duration} ->
+                      Map.merge(metadata, %{
+                        was_resized: true,
+                        original_dimensions: orig_dims,
+                        target_dimensions: preflight_meta.dimensions,
+                        resize_duration_ms: duration
+                      })
+                    _ ->
+                      Map.put(metadata, :was_resized, false)
+                  end
+
+                {:ok, normalized_data, metadata}
+
+              {:rejected, reason, preflight_meta} ->
+                Logger.warning("Vision: Preflight rejected fetched image",
+                  request_id: request_id,
+                  url: image_data,
+                  reason: reason
+                )
+                {:error, {:vision_rejected, {reason, preflight_meta}}}
+            end
+
+          {:error, fetch_reason} ->
+            Logger.warning("Vision: Failed to fetch image from URL",
+              request_id: request_id,
+              url: image_data,
+              reason: fetch_reason
+            )
+
+            # Return structured error with fetch failure details
+            {:error, {:vision_rejected, {:image_fetch_failed, %{
+              url: image_data,
+              fetch_error: fetch_reason,
+              error: "Failed to fetch image from URL: #{inspect(fetch_reason)}"
+            }}}}
+        end
 
       false ->
         # Binary data, run preflight safety checks

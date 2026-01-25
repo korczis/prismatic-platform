@@ -229,14 +229,40 @@ defmodule Sparkline.Analysis.Analyzer do
             result =
               case vision_result do
                 {:ok, vision_data} when is_map(vision_data) ->
+                  # Extract vision metadata for the response
+                  vision_meta = %{
+                    "vision_status" => "success",
+                    "vision_provider" => "anthropic",
+                    "vision_duration_ms" => Map.get(vision_data, :processing_time_ms),
+                    "vision_analyzed" => true,
+                    "vision_results" => vision_data
+                  }
+
+                  # Merge vision metadata into input_metadata for ResponseFormatter
+                  updated_metadata = Map.merge(analysis.input_metadata || %{}, vision_meta)
+
                   result
                   |> Map.put(:vision_analysis, vision_data)
                   |> Map.put(:has_vision, true)
+                  |> Map.put(:input_metadata, updated_metadata)
                   |> update_confidence_with_vision(vision_data, scoring_strategy)
 
                 {:error, {:vision_failed, reason}} ->
                   # CRITICAL FIX: Preserve image context even when vision fails
                   # Do NOT degrade to text-only for image-first content
+
+                  # Set vision metadata for failed analysis
+                  vision_meta = %{
+                    "vision_status" => "failed",
+                    "vision_provider" => nil,
+                    "vision_duration_ms" => nil,
+                    "vision_analyzed" => false,
+                    "vision_error" => reason
+                  }
+
+                  # Merge vision metadata into input_metadata
+                  updated_metadata = Map.merge(analysis.input_metadata || %{}, vision_meta)
+
                   result
                   |> Map.put(:vision_analysis, %{
                     status: vision_status,
@@ -247,6 +273,7 @@ defmodule Sparkline.Analysis.Analyzer do
                       if(content_mode == :image_first, do: :image_aware, else: :text_only),
                     degradation_reason: categorize_vision_failure(reason)
                   })
+                  |> Map.put(:input_metadata, updated_metadata)
                   |> Map.put(:has_vision, false)
                   # PRESERVE image presence
                   |> Map.put(:has_image, true)

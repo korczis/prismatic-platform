@@ -399,6 +399,9 @@ defmodule Sparkline.Analysis do
 
   # Helper function to normalize data structures for JSON encoding
   defp normalize_json_term(term) do
+    # First sanitize UTF-8 to prevent encoding errors
+    term = Sparkline.Utils.StringSanitizer.sanitize_data(term)
+
     cond do
       # Convert tuples to lists recursively
       is_tuple(term) ->

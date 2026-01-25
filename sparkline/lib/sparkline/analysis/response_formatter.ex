@@ -652,7 +652,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     end
   end
 
-  defp build_vision_metadata(input, _result) do
+  defp build_vision_metadata(input, result) do
     case input.input_type do
       :text ->
         %{
@@ -663,22 +663,32 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         }
 
       _ ->
-        vision_status = get_in(input.input_metadata, ["vision_status"]) || "skipped"
-        vision_duration = get_in(input.input_metadata, ["vision_duration_ms"])
-        vision_analyzed = get_in(input.input_metadata, ["vision_analyzed"]) || false
+        # Try to get vision metadata from result first (populated by Analyzer), then fall back to input
+        vision_status = get_in(result, [:input_metadata, "vision_status"]) ||
+                       get_in(input.input_metadata, ["vision_status"]) || "skipped"
+        vision_duration = get_in(result, [:input_metadata, "vision_duration_ms"]) ||
+                         get_in(input.input_metadata, ["vision_duration_ms"])
+        vision_analyzed = get_in(result, [:input_metadata, "vision_analyzed"]) ||
+                         get_in(input.input_metadata, ["vision_analyzed"]) || false
+        vision_provider = get_in(result, [:input_metadata, "vision_provider"]) ||
+                         (if vision_status == "success", do: "anthropic", else: nil)
 
         %{
           status: vision_status,
-          provider: if(vision_status == "success", do: "anthropic", else: nil),
+          provider: vision_provider,
           duration_ms: vision_duration,
-          confidence: extract_vision_confidence(input),
+          confidence: extract_vision_confidence(input, result),
           analyzed: vision_analyzed
         }
     end
   end
 
-  defp extract_vision_confidence(input) do
-    case Map.get(input.input_metadata, "vision_results") do
+  defp extract_vision_confidence(input, result) do
+    # Try result first, then input
+    vision_results = get_in(result, [:input_metadata, "vision_results"]) ||
+                    Map.get(input.input_metadata, "vision_results")
+
+    case vision_results do
       nil ->
         nil
 
