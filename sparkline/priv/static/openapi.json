@@ -1774,22 +1774,10 @@
                 "type": "object"
               },
               "post_a": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AnalysisResponse"
-                  }
-                ],
-                "description": "Complete analysis results for post A",
-                "type": "object"
+                "$ref": "#/components/schemas/AnalysisResponse"
               },
               "post_b": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/AnalysisResponse"
-                  }
-                ],
-                "description": "Complete analysis results for post B",
-                "type": "object"
+                "$ref": "#/components/schemas/AnalysisResponse"
               }
             },
             "required": [

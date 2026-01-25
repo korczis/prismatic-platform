@@ -308,16 +308,8 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
           type: :object,
           required: [:post_a, :post_b, :comparison, :meta],
           properties: %{
-            post_a: %Schema{
-              type: :object,
-              description: "Complete analysis results for post A",
-              allOf: [%OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}]
-            },
-            post_b: %Schema{
-              type: :object,
-              description: "Complete analysis results for post B",
-              allOf: [%OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}]
-            },
+            post_a: %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"},
+            post_b: %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"},
             comparison: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComparisonResult"},
             meta: %Schema{
               type: :object,

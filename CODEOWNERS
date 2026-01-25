@@ -1,0 +1,59 @@
+# CODEOWNERS - Perimeter Product Separation
+# Defines ownership boundaries for the Prismatic Platform
+# See docs/PERIMETER_MVP.md for detailed guidelines
+
+# Perimeter Product Team
+/apps/prismatic_perimeter/                     @perimeter-team
+/apps/prismatic_perimeter_core/                @perimeter-team
+/sparkline/lib/sparkline/perimeter/            @perimeter-team
+/sparkline/lib/sparkline_web/live/perimeter_live/ @perimeter-team
+/sparkline/lib/sparkline_web/controllers/*perimeter* @perimeter-team
+/sparkline/lib/sparkline_web/api_specs/perimeter_spec.ex @perimeter-team
+/sparkline/test/**/perimeter*                  @perimeter-team
+/test/**/*perimeter*                           @perimeter-team
+/docs/perimeter/                               @perimeter-team
+/docs/PERIMETER*.md                            @perimeter-team
+
+# Platform Team
+/apps/prismatic_core/                          @platform-team
+/apps/prismatic_agents/                        @platform-team
+/apps/prismatic_storage*/                      @platform-team
+/apps/prismatic_osint*/                        @platform-team
+/sparkline/lib/sparkline/analysis/             @platform-team
+/sparkline/lib/sparkline/decision/             @platform-team
+/sparkline/lib/sparkline/intelligence/         @platform-team
+/sparkline/lib/sparkline_web/live/analysis*/   @platform-team
+/sparkline/lib/sparkline_web/live/decision*/   @platform-team
+/sparkline/lib/sparkline_web/live/intelligence*/ @platform-team
+
+# AIAD Infrastructure (Platform Team)
+/.aiad/                                        @platform-team @architect
+/.claude/                                      @platform-team @architect
+/apps/prismatic_agents/                        @platform-team @architect
+/sparkline/lib/sparkline/aiad/                 @platform-team @architect
+
+# Shared Infrastructure (Requires Both Teams)
+/sparkline/lib/sparkline/auth/                 @platform-team @perimeter-team
+/sparkline/lib/sparkline/billing/              @platform-team @perimeter-team
+/sparkline/lib/sparkline/core/shared/          @platform-team @perimeter-team
+/config/                                       @platform-team @perimeter-team
+/priv/                                         @platform-team @perimeter-team
+
+# CI/CD and Tooling (Platform Team)
+/.gitlab-ci.yml                                @platform-team @architect
+/scripts/                                      @platform-team @architect
+/scripts/verify_commit_scope.sh                @platform-team @architect
+/scripts/check_boundaries.sh                   @platform-team @architect
+/scripts/git-hooks/                            @platform-team @architect
+
+# Other Products
+/apps/prismatic_visitor_intelligence/          @hawkeye-team
+
+# Documentation
+/docs/                                         @platform-team @architect
+/README.md                                     @platform-team @architect
+/CLAUDE.md                                     @platform-team @architect
+
+# Root configuration
+/mix.exs                                       @platform-team @architect
+/mix.lock                                      @platform-team @architect
