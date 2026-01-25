@@ -9,9 +9,10 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
   alias Sparkline.TestHelper
 
   setup do
-    # Create test user and workspace
-    {:ok, user} = TestHelper.create_test_user()
-    {:ok, workspace} = TestHelper.create_test_workspace(user)
+    # Create test user and workspace with unique identifiers
+    timestamp = System.unique_integer([:positive, :monotonic])
+    {:ok, user} = TestHelper.create_test_user(%{email: "test_dual_vision_#{timestamp}@example.com"})
+    {:ok, workspace} = TestHelper.create_test_workspace(user, %{name: "Test Vision Workspace #{timestamp}"})
 
     # Add test credits to workspace using the CreditLedgerRepository
     # This ensures proper balance tracking for tests
@@ -106,12 +107,12 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
       params = %{
         "post_a" => %{
           "data" => %{
-            "content" => "Nested content",
+            "content" => "Nested content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements.",
             "image_url" => "https://example.com/image.jpg"
           }
         },
         "post_b" => %{
-          "content" => "Direct content"
+          "content" => "Direct content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements."
         }
       }
 
