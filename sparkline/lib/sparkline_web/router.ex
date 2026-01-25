@@ -293,6 +293,21 @@ defmodule SparklineWeb.Router do
     live "/business-dashboard", App.BusinessDashboardLive, :index
   end
 
+  # STAGING-ONLY DEBUG ENDPOINTS (E2E verification)
+  # Protected with Basic Auth + STAGING_ENV gate
+  scope "/debug", SparklineWeb do
+    pipe_through [
+      :api,
+      :swagger_ui_auth  # Reuse Basic Auth from Swagger
+    ]
+
+    get "/health", StagingDebugController, :debug_health
+    get "/workspace/:workspace_id/credits", StagingDebugController, :workspace_balance_debug
+    get "/workspace/:workspace_id/transactions", StagingDebugController, :credit_ledger_debug
+    # ALPHA SQUAD: Fair Billing verification endpoint
+    get "/workspace/:workspace_id/fair_billing", StagingDebugController, :fair_billing_status
+  end
+
   # =========================================================================
   # Sparkline API v1 - FROZEN as of v1.0.0
   # =========================================================================

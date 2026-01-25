@@ -8,14 +8,15 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis
-  alias Sparkline.Analysis.{Input, ValidityGateIntegration, DualComparisonEngine}
+  alias Sparkline.Analysis.{Input, ValidityGateIntegration, DualComparisonEngine, CounterfactualContractFixer}
   alias Sparkline.Billing.LedgerIntegration
 
   require Logger
 
   # Configuration constants for timeout handling
   @default_wait_timeout_ms 60_000  # 60 seconds - match dual endpoint OpenAPI expectation
-  @max_wait_timeout_ms 300_000     # 5 minutes - match dual endpoint OpenAPI maximum
+  @max_wait_timeout_ms 300_000     # 5 minutes - match dual endpoint OpenAPI maximum (async analysis)
+  @max_http_wait_timeout_ms 30_000 # 30 seconds - max HTTP wait per PRODUCT CONTRACT
   @long_timeout_threshold_ms 30_000 # 30 seconds - threshold for long timeout warning
 
   # Schema aliases removed - using OpenApiSpex.Reference for proper component references
@@ -1057,7 +1058,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   defp get_timeout_param(params) do
     # Support both timeout (seconds) and timeout_ms (milliseconds) parameters
     # Priority: timeout_ms > timeout > default
-    timeout_ms =
+    requested_timeout_ms =
       cond do
         # Check for timeout_ms parameter (milliseconds)
         Map.has_key?(params, "timeout_ms") ->
@@ -1080,24 +1081,35 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           @default_wait_timeout_ms
       end
 
-    # Cap at maximum and emit telemetry for long timeouts
-    final_timeout = min(timeout_ms, @max_wait_timeout_ms)
+    # Cap requested timeout at API maximum (for async processing)
+    capped_timeout = min(requested_timeout_ms, @max_wait_timeout_ms)
 
-    # Emit telemetry for long timeout detection
-    if final_timeout > @long_timeout_threshold_ms do
+    # PRODUCT CONTRACT: HTTP wait must not exceed 30 seconds
+    # For wait=true requests, clamp to 30s regardless of requested timeout
+    http_wait_timeout = min(capped_timeout, @max_http_wait_timeout_ms)
+
+    # Emit telemetry for long timeout detection (>30s requested)
+    if requested_timeout_ms > @long_timeout_threshold_ms do
       :telemetry.execute(
         [:billing, :timeout, :long_timeout_detected],
-        %{timeout_ms: final_timeout},
+        %{
+          requested_timeout_ms: requested_timeout_ms,
+          capped_timeout_ms: capped_timeout,
+          http_wait_timeout_ms: http_wait_timeout
+        },
         %{threshold_ms: @long_timeout_threshold_ms}
       )
 
-      Logger.info("Long timeout detected",
-        timeout_ms: final_timeout,
+      Logger.info("Long timeout request clamped",
+        requested_timeout_ms: requested_timeout_ms,
+        capped_timeout_ms: capped_timeout,
+        http_wait_timeout_ms: http_wait_timeout,
         threshold_ms: @long_timeout_threshold_ms
       )
     end
 
-    final_timeout
+    # Return the HTTP wait timeout (always <= 30s)
+    http_wait_timeout
   end
 
   # Synchronous analysis with wait
@@ -1695,8 +1707,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       comparison = DualComparisonEngine.compare(analysis_a, analysis_b)
 
       # Calculate total processing time deterministically
-      processing_time_a = Map.get(analysis_a, :processing_time_ms, 0)
-      processing_time_b = Map.get(analysis_b, :processing_time_ms, 0)
+      # Ensure we get integer values, not nil
+      processing_time_a = case Map.get(analysis_a, :processing_time_ms) do
+        nil -> 0
+        t when is_integer(t) -> t
+        _ -> 0
+      end
+
+      processing_time_b = case Map.get(analysis_b, :processing_time_ms) do
+        nil -> 0
+        t when is_integer(t) -> t
+        _ -> 0
+      end
+
       total_processing_time_ms = processing_time_a + processing_time_b
 
       # Build final dual result with exact required schema
@@ -1708,7 +1731,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           credits_consumed: 2,
           input_type: "dual_comparison",
           analysis_type: "core",
-          processing_time_ms: total_processing_time_ms,
+          processing_time_ms: total_processing_time_ms,  # Guaranteed integer
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
           version: "vNext",
           engine_version: "1.6.1",
@@ -1716,7 +1739,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           dual_features: [
             "stratified_counterfactuals",
             "extensions_parity",
-            "canonical_pipeline"
+            "canonical_pipeline",
+            "contract_compliant"
           ]
         }
       }
@@ -1749,6 +1773,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     # stratified counterfactuals and all extensions are included
     canonical_result = SparklineWeb.Api.V1.AnalysisJSON.canonical(%{analysis: analysis})
 
+    # Apply contract fixer to ensure proper counterfactuals placement
+    fixed_result = CounterfactualContractFixer.fix_counterfactuals_contract(canonical_result)
+
     # Extract key fields from analysis for dual response wrapper
     status = if is_atom(analysis.status), do: Atom.to_string(analysis.status), else: analysis.status
 
@@ -1756,7 +1783,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       data: %{
         id: analysis.id,
         status: status,
-        result: canonical_result,
+        result: fixed_result,
         confidence_score: analysis.confidence_score,
         created_at: serialize_value(analysis.inserted_at),
         updated_at: serialize_value(analysis.updated_at)

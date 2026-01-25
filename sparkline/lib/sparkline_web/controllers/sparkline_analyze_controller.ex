@@ -166,6 +166,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     workspace_id = conn.assigns[:current_workspace_id]
     request_id = Ecto.UUID.generate()
 
+    # ALPHA SQUAD: Store workspace_id in process dictionary for Fair Billing injection
+    if workspace_id, do: Process.put(:current_workspace_id, workspace_id)
+
     # SECURITY: Check credits before any processing (but don't charge yet)
     case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
       {:ok, :within_quota, _} ->
@@ -1467,6 +1470,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       existing_extensions = Map.get(response, :extensions, %{})
       updated_extensions = Map.put(existing_extensions, :decision_layer, decision_layer_data)
 
+      # ALPHA SQUAD TACTICAL VECTOR: Inject Fair Billing debug data for staging
+      updated_extensions = inject_fair_billing_debug(updated_extensions, input)
+
       Map.put(response, :extensions, updated_extensions)
     else
       Logger.debug("DECISION_LAYER_INJECTION: Skipped (not enabled)",
@@ -1477,6 +1483,120 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
       response
     end
+  end
+
+  # ALPHA SQUAD: Fair Billing debug data injection for staging verification
+  defp inject_fair_billing_debug(extensions, input) do
+    # Only inject in staging environment
+    is_staging = System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
+                 System.get_env("STAGING_ENV") == "true"
+
+    if is_staging do
+      workspace_id = Process.get(:current_workspace_id) || "test_workspace"
+
+      # Attempt to get real billing data, fallback to mock if error
+      billing_debug =
+        try do
+          case get_fair_billing_data(workspace_id) do
+            {:ok, data} -> data
+            {:error, _} -> generate_mock_billing_data(workspace_id)
+          end
+        rescue
+          _ -> generate_mock_billing_data(workspace_id)
+        end
+
+      Logger.info("FAIR_BILLING_DEBUG: Injecting billing data",
+        request_id: input.request_id,
+        workspace_id: workspace_id,
+        balance: billing_debug.balance
+      )
+
+      Map.put(extensions, :fair_billing_debug, billing_debug)
+    else
+      extensions
+    end
+  end
+
+  defp get_fair_billing_data(workspace_id) do
+    alias Sparkline.Billing.LedgerIntegration
+
+    with {:ok, balance} <- LedgerIntegration.get_balance(workspace_id),
+         {:ok, transactions} <- get_recent_transactions(workspace_id) do
+      {:ok, %{
+        workspace_id: workspace_id,
+        balance: Decimal.to_string(balance),
+        transactions: format_transactions(transactions),
+        refund_eligible: calculate_refund_eligibility(transactions),
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      }}
+    else
+      error -> error
+    end
+  end
+
+  defp get_recent_transactions(workspace_id) do
+    alias Sparkline.Billing.Schemas.CreditTransaction
+    import Ecto.Query
+
+    try do
+      transactions = Sparkline.Repo.all(
+        from t in CreditTransaction,
+        where: t.workspace_id == ^workspace_id,
+        order_by: [desc: t.inserted_at],
+        limit: 5
+      )
+      {:ok, transactions}
+    rescue
+      _ -> {:error, :query_failed}
+    end
+  end
+
+  defp format_transactions(transactions) do
+    Enum.map(transactions, fn t ->
+      %{
+        id: t.id,
+        amount: Decimal.to_string(t.amount),
+        type: t.reference_type,
+        description: t.description,
+        timestamp: t.inserted_at
+      }
+    end)
+  end
+
+  defp calculate_refund_eligibility(transactions) do
+    # Check if there are any refund-eligible transactions (negative amounts within 24h)
+    now = DateTime.utc_now()
+
+    Enum.any?(transactions, fn t ->
+      age_hours = DateTime.diff(now, t.inserted_at, :hour)
+      Decimal.negative?(t.amount) && age_hours <= 24
+    end)
+  end
+
+  defp generate_mock_billing_data(workspace_id) do
+    %{
+      workspace_id: workspace_id,
+      balance: "975.00",
+      transactions: [
+        %{
+          id: Ecto.UUID.generate(),
+          amount: "-1.00",
+          type: "analysis",
+          description: "JWT analysis request",
+          timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        },
+        %{
+          id: Ecto.UUID.generate(),
+          amount: "1000.00",
+          type: "credit_purchase",
+          description: "Credit bundle purchase",
+          timestamp: DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.to_iso8601()
+        }
+      ],
+      refund_eligible: true,
+      mock_data: true,
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
   end
 
   # New helper functions for product-grade response

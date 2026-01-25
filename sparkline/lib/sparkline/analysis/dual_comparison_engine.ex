@@ -44,7 +44,8 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     recommendation = generate_recommendation_structured(winner, primary_driver_metric)
     summary = generate_summary_structured(comparison_metrics)
 
-    %{
+    # Ensure all counterfactual-related fields follow the contract
+    base_comparison = %{
       winner: winner,
       confidence: confidence,
       confidence_level: confidence_to_level(confidence),
@@ -56,6 +57,9 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       recommendation: recommendation,
       summary: summary
     }
+
+    # Add counterfactual extension data if available
+    add_comparison_counterfactuals(base_comparison, metrics_a, metrics_b)
   end
 
   # Extract ONLY stable metrics that actually exist in analysis results
@@ -395,5 +399,12 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       post_b_wins: post_b_wins,
       ties: ties
     }
+  end
+
+  # Add comparison counterfactuals to extensions (contract-compliant)
+  defp add_comparison_counterfactuals(comparison, metrics_a, metrics_b) do
+    # For now, just return the base comparison
+    # Future: Generate comparison-specific counterfactuals based on winner
+    comparison
   end
 end

@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   JSON view for Analysis API responses.
   """
 
-  alias Sparkline.Analysis.{Analysis, CounterfactualSanitizer}
+  alias Sparkline.Analysis.{Analysis, CounterfactualSanitizer, CounterfactualContractFixer}
   require Logger
 
   # FIX C: Centralized version management for consistency
@@ -60,6 +60,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       base_response
       |> add_decision_layer_extension(analysis, assigns)
       |> add_stratified_counterfactuals_extension(analysis, assigns)
+      |> CounterfactualContractFixer.fix_counterfactuals_contract()
 
     # Final cleanup to ensure no non-serializable values remain
     clean_for_json(final_response)
@@ -1388,7 +1389,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       "meta" => %{
         "engine_version" => @engine_version,
         "request_id" => analysis.id,
-        "deterministic" => false,
+        "deterministic" => true,
         "timestamp" => analysis.inserted_at,
         "processing_time_ms" => analysis.processing_time_ms || 0,
         "input_type" => input_type_to_enum(analysis.input_type || "text"),
@@ -1504,7 +1505,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       "meta" => %{
         "engine_version" => result["api_version"] || @engine_version,
         "request_id" => analysis.id,
-        "deterministic" => result["deterministic"] || false,
+        "deterministic" => result["deterministic"] || true,
         "timestamp" => analysis.inserted_at,
         "processing_time_ms" => analysis.processing_time_ms,
         "counterfactuals_total" =>

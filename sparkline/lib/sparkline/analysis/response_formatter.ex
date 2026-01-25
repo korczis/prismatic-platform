@@ -587,7 +587,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     counterfactuals_total = Enum.count(scenarios)
 
     %{
-      engine_version: "1.3.0",
+      engine_version: "1.6.1",
       request_id: input.request_id,
       deterministic: true,
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -601,7 +601,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       # DEPLOYMENT FINGERPRINTING: Automatic evidence-based tracking
       build_sha:
         System.get_env("BUILD_SHA") || System.get_env("FLY_IMAGE_REF") ||
-          Application.get_env(:sparkline, :build_sha),
+          Application.get_env(:sparkline, :build_sha) || get_git_sha(),
       build_time_utc:
         System.get_env("BUILD_TIME") || System.get_env("FLY_DEPLOY_TIME") || build_time_fallback(),
       release_id: System.get_env("FLY_ALLOC_ID") || System.get_env("FLY_RELEASE_VERSION"),
@@ -623,6 +623,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   end
 
   # Helper to generate build time if not available
+  # Get git SHA from current repository
+  defp get_git_sha do
+    case System.cmd("git", ["rev-parse", "HEAD"], stderr_to_stdout: true) do
+      {sha, 0} -> String.trim(sha)
+      _ -> "unknown"
+    end
+  end
+
   defp build_time_fallback do
     # Try to get application start time as a fallback
     case :application.get_key(:sparkline, :vsn) do

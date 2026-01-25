@@ -217,7 +217,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
 
   defp build_meta(request_id) do
     %{
-      engine_version: "1.3.0",
+      engine_version: "1.6.1",
       request_id: request_id || generate_request_id(),
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       validation_gate_version: "1.0.0",

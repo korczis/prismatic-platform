@@ -32,7 +32,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     {:debug_available_present, :hard, "debug_available key must be present"},
 
     # Meta Structure (8 invariants)
-    {:meta_engine_version, :hard, "meta.engine_version must be '1.3.0'"},
+    {:meta_engine_version, :hard, "meta.engine_version must be '1.6.1'"},
     {:meta_deterministic, :hard, "meta.deterministic must be true"},
     {:meta_input_type_enum, :hard, "meta.input_type must be valid enum (text/image/combined)"},
     {:meta_vision_analyzed_boolean, :hard, "meta.vision_analyzed must be boolean"},
@@ -159,7 +159,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
 
   # Meta invariants
   defp passes_invariant?(:meta_engine_version, %{"meta" => meta}) do
-    meta["engine_version"] == "1.3.0"
+    meta["engine_version"] == "1.6.1"
   end
 
   defp passes_invariant?(:meta_engine_version, _), do: false
