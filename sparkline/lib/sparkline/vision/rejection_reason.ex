@@ -41,6 +41,10 @@ defmodule Sparkline.Vision.RejectionReason do
       String.contains?(message, ["API key", "authentication", "unauthorized"]) ->
         :api_key_missing
 
+      # Specific timeout types must come before general timeout
+      String.contains?(message, "resize_timeout") ->
+        :resize_timeout
+
       String.contains?(message, ["timeout", "timed out"]) ->
         :timeout
 
@@ -53,14 +57,11 @@ defmodule Sparkline.Vision.RejectionReason do
       String.contains?(message, ["resize failed", "resize error"]) ->
         :resize_failed
 
-      String.contains?(message, "resize_timeout") ->
-        :resize_timeout
+      String.contains?(message, ["invalid image format", "invalid format", "unsupported format"]) ->
+        :invalid_format
 
       String.contains?(message, ["invalid image", "corrupt", "malformed"]) ->
         :invalid_image
-
-      String.contains?(message, ["invalid format", "unsupported format"]) ->
-        :invalid_format
 
       String.contains?(message, ["unavailable", "not available", "service down"]) ->
         :service_unavailable
@@ -72,6 +73,9 @@ defmodule Sparkline.Vision.RejectionReason do
         :internal_error
     end
   end
+
+  # Handle nil explicitly first
+  def from_error_message(nil), do: :unknown
 
   # Handle atom inputs (from preflight rejection)
   def from_error_message(:resize_timeout), do: :resize_timeout
