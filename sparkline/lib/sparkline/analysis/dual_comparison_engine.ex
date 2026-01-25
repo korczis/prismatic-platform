@@ -49,7 +49,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       confidence: confidence,
       confidence_level: confidence_to_level(confidence),
       primary_driver_metric: primary_driver_metric,
-      reason_short: generate_reason_short_stable(winner, primary_driver_metric),
+      reason_short: generate_reason_short_stable(winner, primary_driver_metric, confidence),
       metrics: comparison_metrics,
       strengths: strengths,
       tradeoffs: tradeoffs,
@@ -101,15 +101,20 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Safe percentage difference calculation (handles zero division)
-  defp safe_percentage_diff(a, b) when b == 0.0 and a == 0.0, do: 0.0
-  defp safe_percentage_diff(a, b) when b == 0.0 and a != 0.0, do: 100.0
-  defp safe_percentage_diff(a, b) when b != 0.0, do: ((a - b) / b) * 100.0
+  # Signed difference - positive when a > b, negative when b > a
+  defp safe_percentage_diff(a, b) when abs(b) < 0.0001 and abs(a) < 0.0001, do: 0.0
+  defp safe_percentage_diff(a, b) when abs(b) < 0.0001, do: 100.0
+  defp safe_percentage_diff(a, b), do: ((a - b) / abs(b)) * 100.0
 
   # Determine advantage for a specific metric comparison
+  # Using very small epsilon for tie detection (0.0001 = 0.01%)
   defp determine_advantage(value_a, value_b) do
+    tie_epsilon = 0.0001
+    difference = value_a - value_b
+
     cond do
-      abs(value_a - value_b) < 0.05 -> "tie"
-      value_a > value_b -> "post_a"
+      abs(difference) < tie_epsilon -> "tie"
+      difference > 0 -> "post_a"
       true -> "post_b"
     end
   end
@@ -125,27 +130,41 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       comparison_metrics
       |> Enum.count(fn {_path, metric} -> metric.advantage == "post_b" end)
 
-    _ties =
+    ties =
       comparison_metrics
       |> Enum.count(fn {_path, metric} -> metric.advantage == "tie" end)
 
+    total_metrics = post_a_wins + post_b_wins + ties
+
     # Find primary driver (metric with largest absolute difference_percent)
+    # Filter out meta-metrics to focus on engagement metrics only
+    engagement_metrics =
+      comparison_metrics
+      |> Enum.reject(fn {path, _} ->
+        path in ["analysis.confidence", "analysis.score"]
+      end)
+
     primary_driver_metric =
-      comparison_metrics
-      |> Enum.max_by(fn {_path, metric} -> abs(metric.difference_percent) end)
-      |> elem(0)
+      case engagement_metrics do
+        [] ->
+          # Fallback to most stable metric if no engagement metrics
+          "analysis_traits.virality_scores.viral_potential"
+        metrics ->
+          metrics
+          |> Enum.max_by(fn {_path, metric} -> abs(metric.difference_percent) end, fn -> {"analysis_traits.virality_scores.viral_potential", %{difference_percent: 0}} end)
+          |> elem(0)
+      end
 
-    # Calculate confidence based on strength of differences
-    max_difference_percent =
-      comparison_metrics
-      |> Enum.map(fn {_path, metric} -> abs(metric.difference_percent) end)
-      |> Enum.max()
-
-    confidence = calculate_confidence(max_difference_percent)
+    # Calculate confidence using the specified formula:
+    # consistency_score = max(post_a_wins, post_b_wins) / total
+    # magnitude_score = avg(abs(difference_percent)) for non-tie metrics, capped at 1
+    # confidence = 0.7 * consistency_score + 0.3 * magnitude_score
+    confidence = calculate_confidence_formula(comparison_metrics, post_a_wins, post_b_wins, total_metrics)
 
     # Determine winner based on majority wins and confidence threshold
+    confidence_threshold = 0.8
     winner = cond do
-      confidence < 0.8 -> "inconclusive"
+      confidence < confidence_threshold -> "inconclusive"
       post_a_wins > post_b_wins -> "post_a"
       post_b_wins > post_a_wins -> "post_b"
       true -> "tie"
@@ -154,15 +173,40 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     {winner, primary_driver_metric, confidence}
   end
 
-  # Calculate deterministic confidence based on maximum difference percentage
-  defp calculate_confidence(max_diff_percent) do
-    cond do
-      max_diff_percent >= 30.0 -> 0.95
-      max_diff_percent >= 20.0 -> 0.85
-      max_diff_percent >= 10.0 -> 0.75
-      max_diff_percent >= 5.0 -> 0.65
-      true -> 0.50
+  # Calculate deterministic confidence using the specified formula
+  defp calculate_confidence_formula(comparison_metrics, post_a_wins, post_b_wins, total_metrics) do
+    # Consistency score: how dominant is the winning side
+    consistency_score = if total_metrics > 0 do
+      Kernel.max(post_a_wins, post_b_wins) / total_metrics
+    else
+      0.0
     end
+
+    # Magnitude score: average absolute difference percentage for non-tie metrics
+    non_tie_metrics =
+      comparison_metrics
+      |> Enum.reject(fn {_path, metric} -> metric.advantage == "tie" end)
+
+    magnitude_score = if length(non_tie_metrics) > 0 do
+      avg_diff_percent =
+        non_tie_metrics
+        |> Enum.map(fn {_path, metric} -> abs(metric.difference_percent) end)
+        |> Enum.sum()
+        |> Kernel./(length(non_tie_metrics) * 100)
+
+      # Cap at 1.0
+      Kernel.min(1.0, avg_diff_percent)
+    else
+      0.0
+    end
+
+    # Final confidence: weighted combination
+    confidence = 0.7 * consistency_score + 0.3 * magnitude_score
+
+    # Clamp between 0 and 1
+    confidence
+    |> Kernel.max(0.0)
+    |> Kernel.min(1.0)
   end
 
   # Convert confidence to level
@@ -171,17 +215,50 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   defp confidence_to_level(_), do: "low"
 
   # Generate short reason (max 220 chars per locked schema)
-  defp generate_reason_short_stable("tie", primary_driver) do
-    "Both posts perform similarly across key metrics. Primary differentiator: #{primary_driver}."
+  # Deterministic, no LLM call - based on winner state, primary driver metric, and confidence band
+  defp generate_reason_short_stable("tie", primary_driver, confidence) do
+    metric_name = format_metric_name(primary_driver)
+    confidence_phrase = get_confidence_phrase(confidence)
+    "Both posts perform similarly across all metrics. #{confidence_phrase} variance in #{metric_name} but within tie threshold."
   end
 
-  defp generate_reason_short_stable("inconclusive", primary_driver) do
-    "Insufficient differentiation between posts. Key variance: #{primary_driver}."
+  defp generate_reason_short_stable("inconclusive", primary_driver, confidence) do
+    metric_name = format_metric_name(primary_driver)
+    "Analysis inconclusive due to low confidence (#{Float.round(confidence * 100, 1)}%). Marginal differences observed in #{metric_name}."
   end
 
-  defp generate_reason_short_stable(winner, primary_driver) do
+  defp generate_reason_short_stable(winner, primary_driver, confidence) do
     winner_label = if winner == "post_a", do: "Post A", else: "Post B"
-    "#{winner_label} demonstrates superior performance, primarily driven by #{primary_driver}."
+    metric_name = format_metric_name(primary_driver)
+
+    case confidence do
+      c when c >= 0.8 ->
+        "#{winner_label} wins decisively with superior #{metric_name} performance (#{Float.round(c * 100, 1)}% confidence)."
+      c when c >= 0.6 ->
+        "#{winner_label} shows advantage in #{metric_name} with moderate confidence (#{Float.round(c * 100, 1)}%)."
+      _ ->
+        "#{winner_label} has slight edge in #{metric_name}, but low confidence (#{Float.round(confidence * 100, 1)}%)."
+    end
+  end
+
+  defp get_confidence_phrase(confidence) do
+    case confidence do
+      c when c >= 0.8 -> "Minimal"
+      c when c >= 0.6 -> "Moderate"
+      _ -> "Significant"
+    end
+  end
+
+  # Format metric path into readable name
+  defp format_metric_name(metric_path) do
+    case metric_path do
+      "analysis.score" -> "overall score"
+      "analysis.confidence" -> "confidence level"
+      "analysis_traits.virality_scores.viral_potential" -> "viral potential"
+      "analysis_traits.virality_scores.share_score" -> "share likelihood"
+      "analysis_traits.virality_scores.comment_score" -> "comment engagement"
+      _ -> String.split(metric_path, ".") |> List.last() |> String.replace("_", " ")
+    end
   end
 
   # Generate strengths using stable metrics (LOCKED SCHEMA: arrays of max 3 strings)
@@ -193,37 +270,47 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   defp find_stable_strengths(own_metrics, other_metrics) do
-    strengths = []
+    # Find ALL metrics where we win by >10% (1.1x better)
+    wins =
+      own_metrics
+      |> Enum.filter(fn {metric_path, value} ->
+        other_value = Map.get(other_metrics, metric_path, 0.0)
+        value > other_value * 1.1 and value > 0.1  # Significant win and non-trivial value
+      end)
+      |> Enum.sort_by(fn {_, value} -> value end, :desc)
+      |> Enum.take(3)
+      |> Enum.map(fn {metric_path, _} ->
+        generate_strength_message(metric_path)
+      end)
 
-    # Check analysis.score
-    strengths = if own_metrics["analysis.score"] > other_metrics["analysis.score"] + 0.1 do
-      ["Higher overall analysis score"] ++ strengths
+    if Enum.empty?(wins) do
+      ["Competitive baseline performance"]
     else
-      strengths
+      wins
     end
+  end
 
-    # Check viral potential
-    strengths = if own_metrics["analysis_traits.virality_scores.viral_potential"] >
-                    other_metrics["analysis_traits.virality_scores.viral_potential"] + 0.1 do
-      ["Superior viral potential"] ++ strengths
-    else
-      strengths
-    end
-
-    # Check share score
-    strengths = if own_metrics["analysis_traits.virality_scores.share_score"] >
-                    other_metrics["analysis_traits.virality_scores.share_score"] + 0.1 do
-      ["Better share likelihood"] ++ strengths
-    else
-      strengths
-    end
-
-    # Limit to max 3 and provide fallback
-    strengths
-    |> Enum.take(3)
-    |> case do
-      [] -> ["Competitive baseline performance"]
-      list -> list
+  defp generate_strength_message(metric_path) do
+    case metric_path do
+      "analysis_traits.virality_scores.viral_potential" ->
+        "Superior viral potential score"
+      "analysis_traits.virality_scores.share_score" ->
+        "Higher share likelihood metric"
+      "analysis_traits.virality_scores.comment_score" ->
+        "Better comment engagement potential"
+      "analysis.score" ->
+        "Higher overall analysis score"
+      "analysis.confidence" ->
+        "Greater analytical confidence"
+      _ ->
+        # Generic fallback for unknown metrics
+        metric_name =
+          metric_path
+          |> String.split(".")
+          |> List.last()
+          |> String.replace("_", " ")
+          |> String.capitalize()
+        "Stronger #{metric_name}"
     end
   end
 
@@ -292,13 +379,18 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Generate summary (LOCKED SCHEMA: object with counts)
+  # Summary counters MUST come from metrics map - single source of truth
   defp generate_summary_structured(comparison_metrics) do
+    # Count directly from metrics map to ensure consistency
     post_a_wins = Enum.count(comparison_metrics, fn {_path, metric} -> metric.advantage == "post_a" end)
     post_b_wins = Enum.count(comparison_metrics, fn {_path, metric} -> metric.advantage == "post_b" end)
     ties = Enum.count(comparison_metrics, fn {_path, metric} -> metric.advantage == "tie" end)
 
+    # Total must equal sum of all categories
+    total = post_a_wins + post_b_wins + ties
+
     %{
-      total_metrics_compared: Enum.count(comparison_metrics),
+      total_metrics_compared: total,
       post_a_wins: post_a_wins,
       post_b_wins: post_b_wins,
       ties: ties

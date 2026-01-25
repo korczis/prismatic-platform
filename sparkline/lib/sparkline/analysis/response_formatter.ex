@@ -240,29 +240,80 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   end
 
   defp calculate_engagement_score(result) do
-    # Extract epistemic metadata
-    epistemic_metadata = Map.get(result, :epistemic_metadata, %{})
-    epistemic_status = Map.get(epistemic_metadata, :epistemic_status, :moderate_confidence)
-
-    # Combine scores
+    # Base scores
     viral_prob = get_in(result, [:distribution_simulation, :viral_probability]) || 0.3
     platform_score = extract_best_platform_score(result)
-    epistemic_conf = extract_confidence(result)
 
-    # Apply epistemic limits
-    score =
-      case epistemic_status do
-        :insufficient_signal ->
-          min(viral_prob * 0.2 + platform_score * 0.2 + epistemic_conf * 0.1, 0.3)
+    # Evidence-gated modalities to reduce compression
+    competition_boost = calculate_competition_modality(result)
+    recognition_boost = calculate_recognition_modality(result)
+    teaching_boost = calculate_teaching_modality(result)
 
-        :low_confidence ->
-          viral_prob * 0.3 + platform_score * 0.3 + epistemic_conf * 0.2
+    # Combine with less dampening to reduce 0.45-0.55 compression
+    base_score = viral_prob * 0.5 + platform_score * 0.3
+    modality_score = (competition_boost + recognition_boost + teaching_boost) * 0.2
 
-        _ ->
-          viral_prob * 0.4 + platform_score * 0.3 + epistemic_conf * 0.3
+    # Apply genericness penalty
+    content = get_in(result, [:input, :content]) || ""
+    final_score = apply_genericness_penalty(base_score + modality_score, content)
+
+    Float.round(final_score, 2) |> min(1.0) |> max(0.0)
+  end
+
+  defp calculate_competition_modality(result) do
+    content = get_in(result, [:input, :content]) || ""
+    content_lower = String.downcase(content)
+
+    if String.contains?(content_lower, ["vs", "versus", "compared", "better than", "competition", "against"]) do
+      0.15
+    else
+      0.0
+    end
+  end
+
+  defp calculate_recognition_modality(result) do
+    content = get_in(result, [:input, :content]) || ""
+    content_lower = String.downcase(content)
+
+    recognition_signals = ["achievement", "award", "recognition", "proud", "success", "milestone"]
+
+    if Enum.any?(recognition_signals, &String.contains?(content_lower, &1)) do
+      0.12
+    else
+      0.0
+    end
+  end
+
+  defp calculate_teaching_modality(result) do
+    content = get_in(result, [:input, :content]) || ""
+    content_lower = String.downcase(content)
+
+    teaching_signals = ["how to", "learn", "tip", "guide", "tutorial", "secret", "method"]
+
+    if Enum.any?(teaching_signals, &String.contains?(content_lower, &1)) do
+      0.10
+    else
+      0.0
+    end
+  end
+
+  defp apply_genericness_penalty(score, content) do
+    generic_phrases = [
+      "check out", "link in bio", "don't miss",
+      "exciting news", "thrilled to announce", "amazing opportunity"
+    ]
+
+    content_lower = String.downcase(content)
+
+    penalty = Enum.reduce(generic_phrases, 0, fn phrase, acc ->
+      if String.contains?(content_lower, phrase) do
+        acc + 0.02
+      else
+        acc
       end
+    end)
 
-    Float.round(score, 2)
+    max(score - penalty, 0.1)  # Floor at 0.1
   end
 
   defp extract_best_platform_score(result) do
@@ -767,12 +818,16 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
     formatted =
-      Enum.map(scenarios, fn scenario ->
+      scenarios
+      |> Enum.with_index()
+      |> Enum.map(fn {scenario, index} ->
+        change = scenario[:modification_type] || scenario[:description] || "unknown_change"
         %{
-          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          change: change,
           delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
           explanation: generate_counterfactual_explanation(scenario),
-          confidence: Map.get(scenario, :confidence, 0.7)
+          confidence: Float.round(Map.get(scenario, :confidence, 0.7), 2),
+          signal_key: "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
         }
       end)
 
@@ -786,12 +841,16 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # Format all scenarios with consistent structure
     # TRUTH ENFORCEMENT: Return ONLY real counterfactuals - NO PADDING
     formatted =
-      Enum.map(scenarios, fn scenario ->
+      scenarios
+      |> Enum.with_index()
+      |> Enum.map(fn {scenario, index} ->
+        change = scenario[:modification_type] || scenario[:description] || "unknown_change"
         %{
-          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          change: change,
           delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
           explanation: generate_counterfactual_explanation(scenario),
-          confidence: Map.get(scenario, :confidence, 0.7)
+          confidence: Float.round(Map.get(scenario, :confidence, 0.7), 2),
+          signal_key: "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
         }
       end)
 
