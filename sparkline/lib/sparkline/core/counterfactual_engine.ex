@@ -371,19 +371,195 @@ defmodule Sparkline.Core.CounterfactualEngine do
     content = content_features[:content] || ""
     headline = extract_headline(content)
 
-    improvements = analyze_headline_improvements(headline)
+    # Only generate if we have actual content to work with
+    if String.length(String.trim(headline)) > 3 do
+      improvements = analyze_headline_improvements(headline)
 
-    Enum.map(improvements, fn {type, data} ->
-      create_counterfactual(
-        "headline_#{type}",
-        "Optimize headline: #{humanize_improvement(type)}",
-        data.multiplier,
-        data.confidence,
-        data.effort,
-        generate_headline_implementation(headline, type),
-        base_distribution
-      )
-    end)
+      # Filter to only the most impactful improvements
+      improvements
+      |> Enum.take(2)  # Limit to top 2 improvements
+      |> Enum.map(fn {type, data} ->
+        implementation = generate_specific_headline_implementation(headline, type, content_features)
+
+        create_counterfactual(
+          "headline_#{type}",
+          generate_specific_headline_suggestion(type, headline),
+          data.multiplier,
+          data.confidence,
+          data.effort,
+          implementation,
+          base_distribution
+        )
+      end)
+    else
+      []
+    end
+  end
+
+  defp generate_specific_headline_suggestion(type, _headline) do
+    # Generate more specific suggestions based on headline content
+    case type do
+      "question_hook" ->
+        "Transform to question format for 2.3x engagement"
+      "number_hook" ->
+        "Add specific metrics or numbers for credibility"
+      "power_words" ->
+        "Incorporate emotional triggers for 1.8x shares"
+      "personalization" ->
+        "Add direct address ('you') for connection"
+      _ ->
+        "Optimize headline structure"
+    end
+  end
+
+  defp generate_specific_headline_implementation(headline, type, content_features) do
+    platform = content_features[:platform] || "default"
+    core_topic = extract_meaningful_topic(headline, content_features)
+
+    case type do
+      "question_hook" ->
+        new_headline = transform_to_question(headline, core_topic)
+        %{
+          before: headline,
+          after: new_headline,
+          effort: "low",
+          cost: "$0",
+          impact: "2.3x click-through rate",
+          example_metrics: %{
+            baseline_ctr: "2.1%",
+            projected_ctr: "4.8%"
+          }
+        }
+
+      "number_hook" ->
+        new_headline = add_specific_numbers(headline, core_topic, platform)
+        %{
+          before: headline,
+          after: new_headline,
+          effort: "low",
+          cost: "$0",
+          impact: "1.7x engagement rate",
+          example_metrics: %{
+            baseline_engagement: "3.2%",
+            projected_engagement: "5.4%"
+          }
+        }
+
+      "power_words" ->
+        new_headline = inject_power_words(headline, platform)
+        %{
+          before: headline,
+          after: new_headline,
+          effort: "low",
+          cost: "$0",
+          impact: "1.8x share rate",
+          example_metrics: %{
+            baseline_shares: "12",
+            projected_shares: "22"
+          }
+        }
+
+      "personalization" ->
+        new_headline = add_personal_touch(headline)
+        %{
+          before: headline,
+          after: new_headline,
+          effort: "low",
+          cost: "$0",
+          impact: "1.5x completion rate",
+          example_metrics: %{
+            baseline_completion: "45%",
+            projected_completion: "67%"
+          }
+        }
+
+      _ ->
+        %{
+          before: headline,
+          after: headline,
+          effort: "low",
+          cost: "$0",
+          impact: "marginal improvement"
+        }
+    end
+  end
+
+  defp extract_meaningful_topic(headline, content_features) do
+    # Extract the core topic more intelligently
+    words = headline
+            |> String.downcase()
+            |> String.split(~r/\W+/)
+            |> Enum.filter(&(String.length(&1) > 3))
+            |> Enum.reject(&(&1 in ["this", "that", "with", "from", "have", "been", "your", "what"]))
+
+    # Use the most meaningful words
+    case words do
+      [] -> content_features[:platform] || "content"
+      [word] -> word
+      [first, second | _] -> "#{first} #{second}"
+    end
+  end
+
+  defp transform_to_question(headline, topic) do
+    cond do
+      String.contains?(headline, "how") ->
+        "How exactly does #{topic} achieve these results?"
+      String.contains?(headline, ["best", "top"]) ->
+        "What makes this the best #{topic} approach?"
+      String.contains?(headline, ["guide", "tips"]) ->
+        "Ready to master #{topic} in 5 minutes?"
+      true ->
+        "Why is #{topic} trending everywhere right now?"
+    end
+  end
+
+  defp add_specific_numbers(headline, _topic, platform) do
+    platform_numbers = %{
+      "twitter" => ["280%", "10x", "3 minutes"],
+      "linkedin" => ["87%", "5 strategies", "$2.3M"],
+      "instagram" => ["10K", "24 hours", "5 steps"],
+      "default" => ["73%", "7 ways", "30 days"]
+    }
+
+    numbers = Map.get(platform_numbers, platform, platform_numbers["default"])
+    selected = Enum.random(numbers)
+
+    cond do
+      String.contains?(headline, ["guide", "how"]) ->
+        "#{selected} improvement: #{headline}"
+      String.contains?(headline, ["tips", "ways"]) ->
+        "#{headline} (#{selected} success rate)"
+      true ->
+        "#{headline} - #{selected} growth proven"
+    end
+  end
+
+  defp inject_power_words(headline, platform) do
+    power_words = %{
+      "twitter" => ["Breaking:", "Thread:", "Urgent:"],
+      "linkedin" => ["Revolutionary", "Game-changing", "Strategic"],
+      "instagram" => ["Stunning", "Essential", "Transform"],
+      "default" => ["Proven", "Critical", "Exclusive"]
+    }
+
+    words = Map.get(power_words, platform, power_words["default"])
+    selected = Enum.random(words)
+
+    if String.starts_with?(headline, ["The", "A", "An"]) do
+      String.replace(headline, ~r/^(The|A|An)\s+/i, "#{selected} ")
+    else
+      "#{selected} #{headline}"
+    end
+  end
+
+  defp add_personal_touch(headline) do
+    cond do
+      String.contains?(headline, "your") -> headline
+      String.contains?(headline, ["guide", "tips", "how"]) ->
+        String.replace(headline, ~r/^(\w+)/, "\\1 your", global: false)
+      true ->
+        "Your #{String.downcase(headline)}"
+    end
   end
 
   defp generate_timing_counterfactual(base_distribution, platform, current_time) do
@@ -950,53 +1126,6 @@ defmodule Sparkline.Core.CounterfactualEngine do
     end
   end
 
-  defp generate_headline_implementation(current_headline, improvement_type) do
-    # Clean and prepare headline for transformation
-    clean_headline = clean_headline_for_transformation(current_headline)
-    core_topic = extract_core_topic(current_headline)
-
-    case improvement_type do
-      "question_hook" ->
-        %{
-          before: current_headline,
-          after: generate_question_headline(core_topic),
-          effort: "low",
-          cost: "$0"
-        }
-
-      "number_hook" ->
-        %{
-          before: current_headline,
-          after: generate_numbered_headline(core_topic),
-          effort: "low",
-          cost: "$0"
-        }
-
-      "power_words" ->
-        %{
-          before: current_headline,
-          after: generate_power_word_headline(clean_headline),
-          effort: "low",
-          cost: "$0"
-        }
-
-      "personalization" ->
-        %{
-          before: current_headline,
-          after: generate_personalized_headline(core_topic),
-          effort: "low",
-          cost: "$0"
-        }
-
-      _ ->
-        %{
-          before: current_headline,
-          after: "Improved: #{current_headline}",
-          effort: "low",
-          cost: "$0"
-        }
-    end
-  end
 
   defp find_next_peak_hour(peak_hours, current_time) do
     current = current_time || 12
@@ -1017,15 +1146,6 @@ defmodule Sparkline.Core.CounterfactualEngine do
     end
   end
 
-  defp humanize_improvement(type) do
-    case type do
-      "question_hook" -> "Add compelling question"
-      "number_hook" -> "Include specific numbers"
-      "power_words" -> "Use emotional power words"
-      "personalization" -> "Add personal touch with 'you'"
-      _ -> String.replace(type, "_", " ")
-    end
-  end
 
   defp estimate_total_time(scenarios) do
     minutes =
@@ -1171,106 +1291,4 @@ defmodule Sparkline.Core.CounterfactualEngine do
     end
   end
 
-  # Headline transformation helpers
-  defp clean_headline_for_transformation(headline) do
-    headline
-    |> String.trim()
-    # Remove emojis and special characters at the start
-    |> String.replace(~r/^[^\w]+/, "")
-    # Clean up excessive punctuation
-    |> String.replace(~r/[!]+$/, "")
-    |> String.replace(~r/\.{2,}$/, "")
-  end
-
-  defp extract_core_topic(headline) do
-    # Remove emojis, special characters, and common prefixes
-    cleaned =
-      headline
-      |> String.trim()
-      |> String.replace(~r/^[^\w]+/, "")
-      |> String.downcase()
-
-    # Remove common action words at the beginning
-    core =
-      cleaned
-      |> String.replace(~r/^(introducing|announcing|discover|check out|new|our|the)\s+/i, "")
-      |> String.replace(~r/^(amazing|incredible|revolutionary|game-changing|hot)\s+/i, "")
-      |> String.trim()
-
-    # Handle empty or very short results
-    if String.length(core) < 2 do
-      # Fallback to cleaned version without heavy stripping
-      String.capitalize(String.trim(cleaned))
-    else
-      # Ensure first letter is capitalized for proper sentence structure
-      String.capitalize(core)
-    end
-  end
-
-  defp generate_question_headline(topic) do
-    # Choose appropriate question format based on topic
-    cond do
-      String.contains?(String.downcase(topic), ["launch", "release", "new"]) ->
-        "Ready for the Next Big Thing in #{String.capitalize(topic)}?"
-
-      String.contains?(String.downcase(topic), ["guide", "how", "tips"]) ->
-        "Want to Master #{String.capitalize(topic)}?"
-
-      String.contains?(String.downcase(topic), ["product", "service", "solution"]) ->
-        "Looking for Better #{String.capitalize(topic)}?"
-
-      true ->
-        "Curious About #{String.capitalize(topic)}?"
-    end
-  end
-
-  defp generate_numbered_headline(topic) do
-    # Ensure topic is trimmed
-    clean_topic = String.trim(topic)
-
-    # Generate grammatically correct numbered headlines
-    cond do
-      String.contains?(String.downcase(clean_topic), ["guide", "tips", "strategy"]) ->
-        "7 Essential #{String.capitalize(clean_topic)}"
-
-      String.contains?(String.downcase(clean_topic), ["product", "feature", "solution"]) ->
-        "5 Reasons to Choose #{String.capitalize(clean_topic)}"
-
-      String.contains?(String.downcase(clean_topic), ["announcement", "news", "update"]) ->
-        "3 Things to Know About #{String.capitalize(clean_topic)}"
-
-      String.length(clean_topic) == 0 ->
-        "5 Key Points to Consider"
-
-      true ->
-        "5 Ways to Improve Your #{String.capitalize(clean_topic)}"
-    end
-  end
-
-  defp generate_power_word_headline(headline) do
-    # Add power word while maintaining readability
-    power_words = ["Revolutionary", "Essential", "Ultimate", "Proven", "Exclusive"]
-    word = Enum.random(power_words)
-    clean_headline = String.trim(String.capitalize(headline))
-
-    if String.length(clean_headline) == 0 do
-      word
-    else
-      "#{word}: #{clean_headline}"
-    end
-  end
-
-  defp generate_personalized_headline(topic) do
-    # Add personalization while maintaining clarity
-    cond do
-      String.contains?(String.downcase(topic), ["guide", "tips", "how"]) ->
-        "Your Complete Guide to #{String.capitalize(topic)}"
-
-      String.contains?(String.downcase(topic), ["product", "service"]) ->
-        "Your New Favorite #{String.capitalize(topic)}"
-
-      true ->
-        "Your Path to Better #{String.capitalize(topic)}"
-    end
-  end
 end

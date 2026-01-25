@@ -1166,6 +1166,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     workspace_id = conn.assigns.current_workspace_id
     api_key = conn.assigns.current_api_key
 
+    # Track start time for processing duration
+    start_time = System.monotonic_time(:millisecond)
+
     # Extract interpret flag
     interpret = params["interpret"] == "true" || params["interpret"] == true
 
@@ -1199,16 +1202,24 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       # Synchronous mode - wait for completion and return canonical
       with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
            {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
+        # Calculate processing time
+        end_time = System.monotonic_time(:millisecond)
+        processing_time_ms = end_time - start_time
+
         # FINGERPRINT FIX: Ensure synchronous path also includes deployment fingerprint
         # Add deployment fingerprint fields to the existing meta if completed
         if completed.status == "completed" && completed.result_data do
           # Add deployment fingerprint to existing result_data meta
           updated_result_data = add_deployment_fingerprint_to_meta(completed.result_data)
-          updated_analysis = %{completed | result_data: updated_result_data}
+          # Also add processing_time_ms to the analysis metadata
+          updated_analysis = %{completed |
+            result_data: updated_result_data,
+            processing_time_ms: processing_time_ms
+          }
           {:ok, updated_analysis}
         else
           # For non-completed or analyses without result_data, use as-is
-          {:ok, completed}
+          {:ok, %{completed | processing_time_ms: processing_time_ms}}
         end
       end
     else
@@ -1683,6 +1694,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       # Generate comparison using the dual comparison engine
       comparison = DualComparisonEngine.compare(analysis_a, analysis_b)
 
+      # Calculate total processing time deterministically
+      processing_time_a = Map.get(analysis_a, :processing_time_ms, 0)
+      processing_time_b = Map.get(analysis_b, :processing_time_ms, 0)
+      total_processing_time_ms = processing_time_a + processing_time_b
+
       # Build final dual result with exact required schema
       dual_result = %{
         post_a: format_analysis_for_dual_response(analysis_a),
@@ -1690,7 +1706,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         comparison: serialize_comparison(comparison),
         meta: %{
           credits_consumed: 2,
-          analysis_type: "dual_comparison",
+          input_type: "dual_comparison",
+          analysis_type: "core",
+          processing_time_ms: total_processing_time_ms,
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
           version: "vNext",
           engine_version: "1.6.1",

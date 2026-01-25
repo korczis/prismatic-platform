@@ -6,6 +6,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   alias Sparkline.Analysis.{Analysis, CounterfactualSanitizer}
   require Logger
 
+  # FIX C: Centralized version management for consistency
+  @engine_version "1.6.1"
+  @counterfactuals_schema_version "1.0.0"
+
   @doc """
   Renders a list of analyses.
   """
@@ -1382,7 +1386,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp build_canonical_skeleton(analysis, status) do
     %{
       "meta" => %{
-        "engine_version" => "1.6.1",
+        "engine_version" => @engine_version,
         "request_id" => analysis.id,
         "deterministic" => false,
         "timestamp" => analysis.inserted_at,
@@ -1420,8 +1424,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         "cross_posting_strategy" => nil
       },
       "interpretation" => build_status_interpretation(status, analysis),
-      "counterfactuals" => [],
-      "counterfactuals_all" => [],
+      # FIX B: Set legacy counterfactuals fields to null instead of empty arrays
+      # These fields are deprecated - use extensions.counterfactuals instead
+      "counterfactuals" => nil,
+      "counterfactuals_all" => nil,
       "explanations" => %{
         "why" => [],
         "assumptions" => [],
@@ -1496,7 +1502,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Reconstruct the exact canonical structure
     %{
       "meta" => %{
-        "engine_version" => result["api_version"] || "1.6.1",
+        "engine_version" => result["api_version"] || @engine_version,
         "request_id" => analysis.id,
         "deterministic" => result["deterministic"] || false,
         "timestamp" => analysis.inserted_at,
@@ -1516,8 +1522,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       "analysis_traits" => build_canonical_analysis_traits(analysis, result),
       "platform_intelligence" => build_canonical_platform_intelligence(result),
       "interpretation" => result["interpretation"] || %{},
-      "counterfactuals" => get_in(result, ["counterfactuals", "scenarios"]) || [],
-      "counterfactuals_all" => get_in(result, ["counterfactuals", "scenarios"]) || [],
+      # FIX B: Set legacy counterfactuals fields to null for completed analyses too
+      # Use extensions.counterfactuals for stratified counterfactuals data
+      "counterfactuals" => nil,
+      "counterfactuals_all" => nil,
       "explanations" =>
         result["explanations"] ||
           %{
@@ -1683,6 +1691,62 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     System.get_env("STRATIFIED_COUNTERFACTUALS") == "true"
   end
 
+  # FIX A: Content-based deduplication to honor no_duplication=true contract
+  # Uses stable hashing based on normalized content to identify duplicates
+  # Preserves the highest confidence item when duplicates are found
+  defp deduplicate_counterfactuals(items) when is_list(items) do
+    items
+    |> Enum.reduce({%{}, []}, fn item, {seen_hashes, unique_items} ->
+      # Generate stable content hash for deduplication
+      content_hash = generate_content_hash(item)
+
+      case Map.get(seen_hashes, content_hash) do
+        nil ->
+          # First time seeing this content, add it
+          {Map.put(seen_hashes, content_hash, item), [item | unique_items]}
+
+        existing_item ->
+          # Duplicate found - keep the one with higher confidence
+          existing_confidence = existing_item["confidence"] || 0.0
+          new_confidence = item["confidence"] || 0.0
+
+          if new_confidence > existing_confidence do
+            # Replace with higher confidence version
+            updated_items = Enum.map(unique_items, fn i ->
+              if generate_content_hash(i) == content_hash, do: item, else: i
+            end)
+            {Map.put(seen_hashes, content_hash, item), updated_items}
+          else
+            # Keep existing item
+            {seen_hashes, unique_items}
+          end
+      end
+    end)
+    |> elem(1)
+    |> Enum.reverse()
+  end
+
+  defp deduplicate_counterfactuals(items), do: items
+
+  # Generate stable hash based on normalized content for deduplication
+  defp generate_content_hash(item) when is_map(item) do
+    # Normalize and combine key content fields for comparison
+    content = String.downcase(item["content"] || "")
+    explanation = String.downcase(item["explanation"] || "")
+    signal_source = item["signal_source"] || ""
+    tier = item["tier"] || ""
+
+    # Create normalized key removing punctuation and extra whitespace
+    normalized =
+      "#{content}|#{explanation}|#{signal_source}|#{tier}"
+      |> String.replace(~r/[^\w\s|]/, "")
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
+
+    # Use Erlang's phash2 for stable hashing
+    :erlang.phash2(normalized)
+  end
+
   # Add stratified counterfactuals extension with Tier 1, 2, and 3
   defp add_stratified_counterfactuals_extension(response, _analysis, _assigns) do
     if stratified_counterfactuals_enabled?() do
@@ -1755,6 +1819,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
           Map.put(item, "ui_priority", priority)
         end)
+        |> deduplicate_counterfactuals()
         |> Enum.sort_by(fn item ->
           # DETERMINISTIC SORT: ui_priority → tier → delta (desc) → confidence (desc) → content (lexicographic)
           ui_priority = item["ui_priority"] || 999
@@ -1778,8 +1843,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         end)
 
       extension_data = %{
-        # LLM Judge integration: coherence check, genre detection, specificity validation
-        "version" => "v1.6.1",
+        # FIX C: Clarify this is the counterfactuals schema version, not engine version
+        # Engine version is in meta.engine_version
+        "schema_version" => @counterfactuals_schema_version,
         "enabled" => true,
         "status" => "production",
         "message" => "Stratified counterfactuals - Production compliant",
