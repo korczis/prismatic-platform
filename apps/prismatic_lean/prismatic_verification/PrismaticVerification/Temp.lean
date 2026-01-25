@@ -1,1 +1,1 @@
-this is not valid lean code
+theorem hello_world : 2 + 2 = 4 := rfl

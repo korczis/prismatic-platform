@@ -19,6 +19,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
   - NO empty strings (use null + status fields)
   - processing_time_ms MUST be integer, never null
   - Preserve maximal fields (don't drop useful data)
+  - meta.counterfactuals_total MUST match extensions.counterfactuals count
   """
   def fix_counterfactuals_contract(response) when is_map(response) do
     response
@@ -26,6 +27,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     |> fix_processing_time()
     |> sanitize_empty_strings()
     |> ensure_extensions_structure()
+    |> sync_meta_counterfactuals_total()
   end
 
   # Move counterfactuals to extensions.counterfactuals canonical location
@@ -376,5 +378,47 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       meta when is_map(meta) -> meta
       _ -> %{}
     end)
+  end
+
+  # Sync meta.counterfactuals_total with the actual count from extensions
+  # This ensures consistency between meta and extensions counterfactual counts
+  defp sync_meta_counterfactuals_total(response) do
+    total = calculate_total_counterfactuals(response)
+
+    response
+    |> ensure_meta_map()
+    |> put_in(["meta", "counterfactuals_total"], total)
+  end
+
+  # Calculate the total number of counterfactuals from extensions
+  # Priority: stratified.all > items_all (if non-empty) > items > 0
+  defp calculate_total_counterfactuals(response) do
+    extensions_cf = get_in(response, ["extensions", "counterfactuals"])
+
+    cond do
+      # Use stratified.all if available and non-empty (canonical UI-ready list)
+      is_map(extensions_cf) &&
+        is_list(get_in(extensions_cf, ["stratified", "all"])) &&
+        length(get_in(extensions_cf, ["stratified", "all"])) > 0 ->
+        length(get_in(extensions_cf, ["stratified", "all"]))
+
+      # Fallback to items_all if non-empty
+      is_map(extensions_cf) &&
+        is_list(extensions_cf["items_all"]) &&
+        length(extensions_cf["items_all"]) > 0 ->
+        length(extensions_cf["items_all"])
+
+      # Fallback to items
+      is_map(extensions_cf) && is_list(extensions_cf["items"]) ->
+        length(extensions_cf["items"])
+
+      # Legacy: check top-level counterfactuals if no extensions (shouldn't happen after canonicalize)
+      is_list(response["counterfactuals"]) ->
+        length(response["counterfactuals"])
+
+      # Default to 0
+      true ->
+        0
+    end
   end
 end
