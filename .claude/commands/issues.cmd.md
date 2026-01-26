@@ -54,11 +54,13 @@ Extract issues from a file or text:
 ```
 
 **Options:**
+
 - `--mode`: Extraction mode (pattern, llm, hybrid)
 - `--source`: Source identifier for tracking
 - `--auto-start`: Auto-start first issue
 
 **Example:**
+
 ```
 /issues extract docs/ARCHITECTURE.md --mode hybrid
 
@@ -82,12 +84,14 @@ List issues with optional filters:
 ```
 
 **Filters:**
+
 - `--status`: Filter by status (todo, in_progress, blocked, review, done)
 - `--priority`: Filter by priority (p0, p1, p2, p3)
 - `--labels`: Filter by labels
 - `--assignee`: Filter by assignee
 
 **Example:**
+
 ```
 /issues list --status in_progress
 
@@ -111,6 +115,7 @@ Begin work on an issue:
 ```
 
 **Example:**
+
 ```
 /issues start L1.2.3
 
@@ -135,6 +140,7 @@ Update issue progress percentage:
 ```
 
 **Example:**
+
 ```
 /issues progress L1.2.3 75
 
@@ -156,6 +162,7 @@ Mark issue as done:
 ```
 
 **Example:**
+
 ```
 /issues complete L1.2.3
 
@@ -185,12 +192,14 @@ Synchronize issues with external tracker:
 ```
 
 **Systems:**
+
 - `github` - GitHub Issues
 - `gitlab` - GitLab Issues
 - `jira` - Jira Issues
 - `linear` - Linear Issues
 
 **Example:**
+
 ```
 /issues sync github
 
@@ -221,6 +230,7 @@ Generate issue tracking report:
 ```
 
 **Example:**
+
 ```
 /issues report
 
@@ -259,6 +269,7 @@ Generated: 2025-12-10T11:30:00Z
 ### With Agents
 
 The command integrates with:
+
 - `issue-tracking-specialist` - Core issue management
 - `code-specialist` - Code-related issue updates
 - `test-specialist` - Test completion validation
@@ -267,6 +278,7 @@ The command integrates with:
 ### With Pipelines
 
 Triggers these pipelines:
+
 - `issue-created.pipe` - After extraction
 - `issue-started.pipe` - On start
 - `issue-completed.pipe` - On completion
@@ -275,6 +287,7 @@ Triggers these pipelines:
 ### With External Systems
 
 Supports bidirectional sync with:
+
 - GitHub Issues (labels, milestones, assignees)
 - GitLab Issues (labels, milestones, assignees)
 - Jira (projects, sprints, custom fields)
@@ -299,7 +312,7 @@ Add to `.claude/settings.json`:
 ## Tips
 
 1. **Batch Extraction**: Extract from multiple files at once
-2. **Smart Dependencies**: Let the system infer dependencies
-3. **Regular Syncs**: Sync to external systems frequently
-4. **Progress Updates**: Update progress as you work
-5. **Use Labels**: Leverage the label taxonomy for filtering
+1. **Smart Dependencies**: Let the system infer dependencies
+1. **Regular Syncs**: Sync to external systems frequently
+1. **Progress Updates**: Update progress as you work
+1. **Use Labels**: Leverage the label taxonomy for filtering

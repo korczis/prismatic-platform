@@ -1,19 +1,21 @@
 # CER Employee Screening
 
-Execute comprehensive employee screening for Czech Critical Entity Resilience (CER) compliance per Law 266/2025 Sb.
+Execute comprehensive employee screening for Czech Critical Entity Resilience (CER) compliance per
+Law 266/2025 Sb.
 
 ## Arguments
 
-- `$ARGUMENTS` - Employee name and optional flags (--birth-date, --position, --access-level, --email, --ico, --output)
+- `$ARGUMENTS` - Employee name and optional flags (--birth-date, --position, --access-level, --email,
+  --ico, --output)
 
 ## Execution
 
 When executing this command:
 
 1. **Parse Arguments**: Extract employee name and optional parameters
-2. **Identify Registry Sources**: ISIR, Court Cases, Executors, ARES, OSINT
-3. **Execute Screening**: Use `PrismaticCer.screen_employee/1` or `mix cer.screen`
-4. **Generate Report**: Format results based on --output flag
+1. **Identify Registry Sources**: ISIR, Court Cases, Executors, ARES, OSINT
+1. **Execute Screening**: Use `PrismaticCer.screen_employee/1` or `mix cer.screen`
+1. **Generate Report**: Format results based on --output flag
 
 ## Usage Examples
 

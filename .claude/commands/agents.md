@@ -1,8 +1,6 @@
 # /agents - Agent Registry Browser
 
-**Category**: Development
-**Priority**: High
-**Authority**: Strategic Command
+**Category**: Development **Priority**: High **Authority**: Strategic Command
 
 Browse and discover all 186+ specialized agents in the Prismatic Platform agent ecosystem.
 
@@ -14,7 +12,10 @@ Browse and discover all 186+ specialized agents in the Prismatic Platform agent 
 
 ## Description
 
-The `/agents` command provides comprehensive access to the Prismatic Platform's agent registry, enabling discovery, filtering, and detailed inspection of all available agents. This command interfaces with the MCP Agent Discovery API to provide real-time access to the complete agent ecosystem.
+The `/agents` command provides comprehensive access to the Prismatic Platform's agent registry,
+enabling discovery, filtering, and detailed inspection of all available agents. This command
+interfaces with the MCP Agent Discovery API to provide real-time access to the complete agent
+ecosystem.
 
 ## Agent Ecosystem Overview
 
@@ -38,7 +39,6 @@ The Prismatic Platform features **186+ specialized agents** organized into:
   - `specialist` - Domain specialists
   - `domain` - Domain-specific agents
   - `czech-intel` - Czech intelligence operations
-
 - `--domain <domain>` - Filter by operational domain
   - `osint` - OSINT and intelligence gathering
   - `llm` - LLM and AI operations
@@ -48,7 +48,6 @@ The Prismatic Platform features **186+ specialized agents** organized into:
   - `security` - Security and compliance
   - `crawler` - Web crawling and data extraction
   - `agent-coordination` - Agent coordination and orchestration
-
 - `--authority <level>` - Filter by authority level
   - `supreme` - Supreme command authority
   - `high` - High authority level
@@ -80,6 +79,7 @@ The Prismatic Platform features **186+ specialized agents** organized into:
 ```
 
 **Output**:
+
 ```
 🤖 Prismatic Agent Registry
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -122,6 +122,7 @@ Use /agents --id <agent_id> for detailed information
 ```
 
 **Output**:
+
 ```
 🔍 OSINT Domain Specialists (35 agents)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -150,6 +151,7 @@ Total: 35 OSINT specialists available
 ```
 
 **Output**:
+
 ```
 🔎 Search Results for "czech" (8 agents found)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -173,6 +175,7 @@ Total: 35 OSINT specialists available
 ```
 
 **Output**:
+
 ```
 🎯 AI-Powered Agent Discovery
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -210,6 +213,7 @@ Recommended Agents (ranked by relevance):
 ```
 
 **Output**:
+
 ```
 🤖 Agent Details: czech-legal-intelligence-operative
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -268,6 +272,7 @@ Documentation:
 ```
 
 **Output**:
+
 ```
 📊 Prismatic Agent Registry Statistics
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -327,19 +332,17 @@ Total Lines of Agent Documentation: ~248,000 LOC
 The `/agents` command integrates with:
 
 1. **MCP Agent Discovery API** - Primary data source
-   - Real-time agent loading from `.claude/agents/` directory
-   - AI-powered semantic matching for discovery
-   - Comprehensive filtering and search
-
-2. **Runtime Agent Registry** - Live process tracking
-   - Active agent process monitoring
-   - Health status and performance metrics
-   - Real-time availability
-
-3. **Web Interface** - Visual browsing at `/agents`
-   - Interactive agent explorer
-   - OSINT category management
-   - Agent statistics dashboard
+  - Real-time agent loading from `.claude/agents/` directory
+  - AI-powered semantic matching for discovery
+  - Comprehensive filtering and search
+1. **Runtime Agent Registry** - Live process tracking
+  - Active agent process monitoring
+  - Health status and performance metrics
+  - Real-time availability
+1. **Web Interface** - Visual browsing at `/agents`
+  - Interactive agent explorer
+  - OSINT category management
+  - Agent statistics dashboard
 
 ## Implementation
 

@@ -1,6 +1,7 @@
 Synchronize garden submodules to their latest commits from remote repositories
 
 ## Parameters
+
 - $1: Repository name or 'all' (default: status check only)
 
 ## Task
@@ -8,6 +9,7 @@ Synchronize garden submodules to their latest commits from remote repositories
 Manage garden submodule synchronization.
 
 ### Available Repositories
+
 ```
 garden/platform         - git@gitlab.com:korczis/platform.git
 garden/prismatic        - git@gitlab.com:korczis/prismatic.git
@@ -25,16 +27,19 @@ garden/simple_geocoder  - git@gitlab.com:korczis/simple_geocoder.git
 ### Operations
 
 **Status Check (default)**:
+
 ```bash
 git submodule status garden/
 ```
 
 **Fetch Updates**:
+
 ```bash
 git submodule update --remote garden/$1
 ```
 
 **Sync All**:
+
 ```bash
 git submodule update --remote --merge garden/
 ```
@@ -42,13 +47,14 @@ git submodule update --remote --merge garden/
 ### Workflow
 
 1. Check current status of all garden submodules
-2. Show which repos are behind remote
-3. If $1 is specified and not empty:
-   - If "all": Update all submodules
-   - If specific repo: Update that repo only
-4. Report changes pulled
+1. Show which repos are behind remote
+1. If $1 is specified and not empty:
+  - If "all": Update all submodules
+  - If specific repo: Update that repo only
+1. Report changes pulled
 
 ### Safety
+
 - Never force-push or reset
 - Warn if local changes exist
 - Show commit hashes before/after

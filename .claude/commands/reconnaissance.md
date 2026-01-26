@@ -1,10 +1,9 @@
 # /reconnaissance - Code Reconnaissance & Quality Intelligence
 
-**Category**: Development Quality
-**Priority**: High
-**Authority**: Tactical Intelligence
+**Category**: Development Quality **Priority**: High **Authority**: Tactical Intelligence
 
-Comprehensive codebase reconnaissance and quality intelligence gathering with AI-enhanced TODO injection for optimal AIAD workflows.
+Comprehensive codebase reconnaissance and quality intelligence gathering with AI-enhanced TODO
+injection for optimal AIAD workflows.
 
 ## Synopsis
 
@@ -14,12 +13,17 @@ Comprehensive codebase reconnaissance and quality intelligence gathering with AI
 
 ## Description
 
-The `/reconnaissance` command deploys the Code Reconnaissance Specialist to perform systematic codebase intelligence gathering, identifying code smells, antipatterns, broken windows, hardcoding violations, and technical debt patterns. Generates AI-context rich reports and optionally injects AI-enhanced TODO comments for seamless Claude Code integration.
+The `/reconnaissance` command deploys the Code Reconnaissance Specialist to perform systematic
+codebase intelligence gathering, identifying code smells, antipatterns, broken windows, hardcoding
+violations, and technical debt patterns. Generates AI-context rich reports and optionally injects
+AI-enhanced TODO comments for seamless Claude Code integration.
 
 ## Arguments
 
 ### SCOPE (optional)
+
 Target scope for reconnaissance mission:
+
 - **Specific directory**: `apps/prismatic`, `lib/`, `test/`
 - **File pattern**: `**/*.ex`, `apps/*/lib/**/*.ex`
 - **Default**: `.` (entire codebase)
@@ -27,12 +31,12 @@ Target scope for reconnaissance mission:
 ## Options
 
 ### Analysis Options
+
 - `--priority <level>` - Filter by priority level
   - `critical` - Security and critical architectural issues only
   - `high` - Critical + high priority issues
   - `medium` - Medium priority and above
   - `low` - All issues (default)
-
 - `--categories <list>` - Filter by issue categories
   - `security` - Security vulnerabilities
   - `antipattern` - Architectural antipatterns
@@ -42,20 +46,22 @@ Target scope for reconnaissance mission:
   - `broken_window` - Quality degradation indicators
 
 ### Output Options
+
 - `--format <format>` - Output format
   - `console` - Rich console output (default)
   - `json` - Structured JSON output
   - `markdown` - Markdown report format
-
 - `--output <file>` - Save report to file
 - `--verbose` - Detailed analysis output
 
 ### AIAD Integration Options
+
 - `--inject-todos` - Inject AI-enhanced TODO comments
 - `--create-tickets` - Generate PLAT-#### tickets for critical issues
 - `--ai-context` - Include AI assistance metadata in all outputs
 
 ### Intelligence Options
+
 - `--include-metrics` - Include comprehensive quality metrics
 - `--remediation-roadmap` - Generate prioritized remediation plan
 - `--roi-analysis` - Include return on investment analysis for fixes
@@ -69,6 +75,7 @@ Target scope for reconnaissance mission:
 ```
 
 **Output**:
+
 ```
 🔍 Code Reconnaissance Specialist - Initiating Deep Scan...
 📊 Scope: .
@@ -120,6 +127,7 @@ Recommendation: MODERATE: Plan technical debt reduction over next 2 sprints
 ```
 
 **Effect**: Injects AI-context TODOs like:
+
 ```elixir
 # TODO(PLAT-2045): Extract method to eliminate God object antipattern
 # Context: Function has 47 lines, 8 responsibilities, violates SRP
@@ -158,24 +166,25 @@ end
 ### Claude Code Workflow Enhancement
 
 1. **Morning Reconnaissance**: Start day with quick scan
-   ```bash
-   /reconnaissance --priority high
-   ```
-
-2. **Pre-refactoring Intelligence**: Before major changes
-   ```bash
-   /reconnaissance apps/target_app --inject-todos --ai-context
-   ```
-
-3. **Code Review Preparation**: Before submitting PR
-   ```bash
-   /reconnaissance --categories security,performance --create-tickets
-   ```
-
-4. **Sprint Planning Intelligence**: For technical debt planning
-   ```bash
-   /reconnaissance --format json --remediation-roadmap --roi-analysis
-   ```
+1.
+```bash
+/reconnaissance --priority high
+```
+1. **Pre-refactoring Intelligence**: Before major changes
+1.
+```bash
+/reconnaissance apps/target_app --inject-todos --ai-context
+```
+1. **Code Review Preparation**: Before submitting PR
+1.
+```bash
+/reconnaissance --categories security,performance --create-tickets
+```
+1. **Sprint Planning Intelligence**: For technical debt planning
+1.
+```bash
+/reconnaissance --format json --remediation-roadmap --roi-analysis
+```
 
 ### AI-Enhanced Development Cycle
 
@@ -235,28 +244,33 @@ mix quality.todo_injection
 ## Intelligence Report Sections
 
 ### Executive Summary
+
 - Files analyzed and issues found
 - Critical issue count and priorities
 - Overall quality score and recommendation
 - Top issue patterns and categories
 
 ### Detailed Findings
+
 - Issues grouped by category (security, antipattern, performance, etc.)
 - Impact assessment for each category
 - File and line-level details
 
 ### Remediation Roadmap
+
 - Prioritized list of top 20 issues
 - Effort estimates and ROI scores
 - Specific remediation instructions
 - Prerequisites and dependencies
 
 ### AIAD Recommendations
+
 - Claude Code integration suggestions
 - Recommended agent coordination
 - Workflow enhancement opportunities
 
 ### Quality Metrics
+
 - Technical Debt Index (0-100)
 - Maintainability Score (0-100)
 - Security Risk Score (0-100)
@@ -316,18 +330,21 @@ config :prismatic, :reconnaissance_templates, [
 ## Success Metrics
 
 ### Immediate Impact (1-2 weeks)
+
 - ✅ **Issue Identification**: 95%+ of code quality issues identified and prioritized
 - ✅ **AI-Enhanced TODOs**: All critical issues have AI-context metadata
 - ✅ **AIAD Integration**: Seamless Claude Code workflow integration
 - ✅ **Quality Baseline**: Comprehensive current state assessment
 
 ### Short-term Impact (1-2 months)
+
 - ✅ **Technical Debt Reduction**: 30% reduction in P0/P1 technical debt
 - ✅ **Quality Score Improvement**: +20 point improvement in reconnaissance quality score
 - ✅ **Developer Efficiency**: 25% faster identification and resolution of quality issues
 - ✅ **Automated Intelligence**: Weekly reconnaissance reports integrated into sprint planning
 
 ### Long-term Impact (3-6 months)
+
 - ✅ **Proactive Quality Management**: Predictive identification of emerging quality issues
 - ✅ **Architecture Excellence**: System-level quality pattern optimization
 - ✅ **Team Development**: Measurable improvement in team code quality practices

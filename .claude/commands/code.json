@@ -4,7 +4,6 @@
   "classification": "TACTICAL",
   "description": "Hands-on coding workflow with intelligent agent discovery for implementation tasks, debugging, and code generation",
   "usage": "/code [task-description] [optional: language-hint]",
-
   "agent_discovery": {
     "algorithm": "skill-based-matching-with-context",
     "discovery_phases": [
@@ -16,7 +15,6 @@
       "user-confirmation",
       "execution-with-feedback"
     ],
-
     "matching_criteria": {
       "primary": [
         "language_expertise",
@@ -34,7 +32,6 @@
         "available_time_estimate"
       ]
     },
-
     "registry_integration": {
       "source": ".claude/config/complete-agent-registry.json",
       "hot_reload": true,
@@ -43,11 +40,9 @@
       "skill_extraction": "automatic"
     }
   },
-
   "workflow": {
     "name": "practical-coding-workflow",
     "coordination": "lead-developer-driven",
-
     "phases": [
       {
         "phase": "task-analysis",
@@ -123,11 +118,9 @@
       }
     ]
   },
-
   "agent_selection_algorithm": {
     "name": "skill-stack-matcher",
     "description": "Matches coding tasks against agent technical skills and expertise",
-
     "scoring_function": {
       "language_expertise": {
         "weight": 0.35,
@@ -138,43 +131,120 @@
         "method": "Match Phoenix, LiveView, GenServer, etc."
       },
       "task_type_experience": {
-        "weight": 0.20,
+        "weight": 0.2,
         "method": "Bug fixing, feature development, refactoring, optimization"
       },
       "testing_capability": {
-        "weight": 0.10,
+        "weight": 0.1,
         "method": "Ability to write comprehensive tests"
       },
       "code_quality": {
-        "weight": 0.10,
+        "weight": 0.1,
         "method": "Code review and quality assurance skills"
       }
     },
-
     "task_parsing": {
       "detect_languages": {
-        "elixir": ["elixir", "ex", "exs", "phoenix", "ecto", "genserver"],
-        "javascript": ["javascript", "js", "react", "liveview hooks", "chart.js"],
-        "css": ["css", "tailwind", "flowbite", "styling"],
-        "sql": ["sql", "postgresql", "ecto query", "database"],
-        "shell": ["bash", "shell script", "deployment"]
+        "elixir": [
+          "elixir",
+          "ex",
+          "exs",
+          "phoenix",
+          "ecto",
+          "genserver"
+        ],
+        "javascript": [
+          "javascript",
+          "js",
+          "react",
+          "liveview hooks",
+          "chart.js"
+        ],
+        "css": [
+          "css",
+          "tailwind",
+          "flowbite",
+          "styling"
+        ],
+        "sql": [
+          "sql",
+          "postgresql",
+          "ecto query",
+          "database"
+        ],
+        "shell": [
+          "bash",
+          "shell script",
+          "deployment"
+        ]
       },
       "detect_frameworks": {
-        "phoenix": ["phoenix", "plug", "endpoint", "router"],
-        "liveview": ["liveview", "live_view", "live component", "phx-"],
-        "ecto": ["ecto", "schema", "changeset", "repo", "migration"],
-        "genserver": ["genserver", "gen_server", "agent", "task"],
-        "flowbite": ["flowbite", "navbar", "dropdown", "component"]
+        "phoenix": [
+          "phoenix",
+          "plug",
+          "endpoint",
+          "router"
+        ],
+        "liveview": [
+          "liveview",
+          "live_view",
+          "live component",
+          "phx-"
+        ],
+        "ecto": [
+          "ecto",
+          "schema",
+          "changeset",
+          "repo",
+          "migration"
+        ],
+        "genserver": [
+          "genserver",
+          "gen_server",
+          "agent",
+          "task"
+        ],
+        "flowbite": [
+          "flowbite",
+          "navbar",
+          "dropdown",
+          "component"
+        ]
       },
       "detect_task_type": {
-        "feature": ["implement", "add", "create", "build"],
-        "bugfix": ["fix", "bug", "error", "issue", "broken"],
-        "refactor": ["refactor", "reorganize", "restructure", "clean up"],
-        "optimize": ["optimize", "improve performance", "faster", "reduce"],
-        "test": ["test", "testing", "coverage", "spec"]
+        "feature": [
+          "implement",
+          "add",
+          "create",
+          "build"
+        ],
+        "bugfix": [
+          "fix",
+          "bug",
+          "error",
+          "issue",
+          "broken"
+        ],
+        "refactor": [
+          "refactor",
+          "reorganize",
+          "restructure",
+          "clean up"
+        ],
+        "optimize": [
+          "optimize",
+          "improve performance",
+          "faster",
+          "reduce"
+        ],
+        "test": [
+          "test",
+          "testing",
+          "coverage",
+          "spec"
+        ]
       }
     },
-
     "team_composition": {
       "minimum_team_size": 2,
       "maximum_team_size": 5,
@@ -206,7 +276,6 @@
         }
       ]
     },
-
     "ranking_strategy": {
       "minimum_score": 40,
       "recommendation_count": 5,
@@ -214,7 +283,6 @@
       "skill_complementarity": true
     }
   },
-
   "examples": [
     {
       "command": "/code implement ETS storage adapter get operation in Elixir",
@@ -261,14 +329,12 @@
       "reasoning": "JavaScript hooks require frontend expertise, LiveView hook knowledge, UI integration, and comprehensive testing"
     }
   ],
-
   "user_interaction": {
     "presentation_format": {
       "header": "## Coding Team Recommendations\n\n**Task**: {{task_description}}\n**Detected**: {{languages}} | {{frameworks}} | {{task_type}}\n\n",
       "template": "{{rank}}. **{{agent_name}}** - {{role}} ({{score}}/100)\n   - **Primary Skills**: {{primary_skills}}\n   - **Contribution**: {{contribution}}\n",
       "footer": "\n**Team Composition**: {{team_size}} agents with complementary skills\n\n**Options**:\n1. ✅ Proceed with recommended team\n2. 🎯 Customize team composition\n3. 🔄 Refine task description\n\n**Your choice**: "
     },
-
     "refinement_prompts": [
       "Which files or modules need to be modified?",
       "Are there specific frameworks or libraries involved?",
@@ -276,7 +342,6 @@
       "Any specific testing requirements?",
       "Should performance optimization be included?"
     ],
-
     "progress_updates": [
       "Implementing core functionality...",
       "Writing comprehensive tests...",
@@ -285,7 +350,6 @@
       "Updating documentation..."
     ]
   },
-
   "execution_workflow": {
     "pre_implementation": [
       "Read relevant files from codebase",
@@ -293,7 +357,6 @@
       "Check CLAUDE.md for project-specific guidelines",
       "Identify dependencies and imports needed"
     ],
-
     "implementation_steps": [
       "Write implementation code following project conventions",
       "Add comprehensive typespecs (@spec)",
@@ -301,7 +364,6 @@
       "Write thorough ExUnit tests",
       "Update module documentation (@moduledoc)"
     ],
-
     "post_implementation": [
       "Run mix test to verify all tests pass",
       "Run mix precommit for code quality",
@@ -310,7 +372,6 @@
       "Update relevant CLAUDE.md sections if needed"
     ]
   },
-
   "quality_gates": {
     "mandatory": [
       {
@@ -353,7 +414,6 @@
       }
     ]
   },
-
   "auto_update_mechanism": {
     "registry_watcher": {
       "enabled": true,
@@ -361,14 +421,12 @@
       "reload_on_change": true,
       "notify_user": "Agent skills updated. Team recommendations refreshed."
     },
-
     "skill_learning": {
       "track_task_outcomes": true,
       "update_agent_ratings": false,
       "feedback_loop": "manual"
     }
   },
-
   "output_format": {
     "implementation_report": {
       "sections": [
@@ -401,13 +459,11 @@
       "save_to": ".claude/implementations/{{timestamp}}-{{slug}}.md"
     }
   },
-
   "integration": {
     "startup_banner": {
       "enabled": true,
       "message": "⚡ Use `/code [your-task]` for intelligent multi-agent implementation with testing and quality checks"
     },
-
     "related_commands": [
       "/brainstorm - For planning before implementation",
       "/review - For comprehensive code review",
@@ -415,7 +471,6 @@
       "/validate - For testing and validation"
     ]
   },
-
   "meta": {
     "created": "2025-10-02",
     "author": "px-core-expert",

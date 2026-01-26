@@ -1,6 +1,7 @@
 # Agent Front Matter Standard Template
 
-This document defines the mandatory front matter structure for all Prismatic Platform agents to ensure comprehensive cross-referencing and maximum ecosystem coherence.
+This document defines the mandatory front matter structure for all Prismatic Platform agents to
+ensure comprehensive cross-referencing and maximum ecosystem coherence.
 
 ## Mandatory Front Matter Structure
 
@@ -110,32 +111,38 @@ stakeholders: [stakeholder-1, stakeholder-2]
 ## Category Definitions
 
 ### Core (Platform-Wide Authority)
+
 - **px-core-expert**: Ultimate platform authority
 - **elixir-core-specialist**: Elixir/OTP foundation
 - **storage-architecture-expert**: Storage systems authority
 - **px-architecture-coordinator**: Cross-domain coordination
 
 ### UI/UX (Interface Authority)
+
 - **typography-ux-specialist**: Typography and design system authority
 - **ui-flowbite-specialist**: Flowbite implementation specialist
 - **phoenix-liveview-specialist**: LiveView interface specialist
 - **frontend-dashboard-specialist**: Dashboard and visualization
 
 ### Infrastructure (System Authority)
+
 - **database-core-specialist**: Database systems optimization
 - **backend-performance-engineer**: Performance and scalability
 - **devops-operations-engineer**: Infrastructure and deployment
 
 ### Intelligence (OSINT Authority)
+
 - **intel-osint-specialist**: Intelligence gathering and analysis
 - **ai-cognitive-specialist**: Cognitive modeling and analysis
 - **ai-coordination-expert**: Multi-agent coordination
 
 ### Quality (Standards Authority)
+
 - **qa-testing-specialist**: Testing strategies and quality
 - **qa-review-specialist**: Code quality and security
 
 ### Domain-Specific (Specialized Authority)
+
 - **legacy-integration-specialist**: Legacy system integration
 - **migration-orchestration-specialist**: Data migration
 - **repository-analysis-expert**: Multi-repository analysis
@@ -143,6 +150,7 @@ stakeholders: [stakeholder-1, stakeholder-2]
 ## Coordination Patterns
 
 ### Hierarchy
+
 ```
 px-architecture-coordinator
 ├── px-core-expert
@@ -155,39 +163,44 @@ px-architecture-coordinator
 ```
 
 ### Lateral Coordination
+
 - UI/UX agents must coordinate on all interface decisions
 - Infrastructure agents coordinate on deployment and performance
 - Quality agents coordinate on testing and review processes
 - Intelligence agents coordinate on OSINT operations
 
 ### Escalation Chains
+
 1. **Technical Issues**: Agent → Domain Lead → Architecture Coordinator
-2. **Quality Issues**: Agent → QA Specialist → QA Review Specialist
-3. **Design Issues**: Agent → Typography UX Specialist → UI Flowbite Specialist
-4. **Performance Issues**: Agent → Performance Engineer → Architecture Coordinator
+1. **Quality Issues**: Agent → QA Specialist → QA Review Specialist
+1. **Design Issues**: Agent → Typography UX Specialist → UI Flowbite Specialist
+1. **Performance Issues**: Agent → Performance Engineer → Architecture Coordinator
 
 ## Cross-Reference Requirements
 
 Every agent MUST reference:
+
 1. **Coordinates With**: All agents they work directly with
-2. **Delegates To**: Specialized agents for specific tasks
-3. **Escalates To**: Senior agents for complex decisions
-4. **Related Patterns**: Relevant fragment patterns
-5. **Platform Components**: Which parts of Prismatic they impact
-6. **Compliance Requirements**: Standards they must enforce
+1. **Delegates To**: Specialized agents for specific tasks
+1. **Escalates To**: Senior agents for complex decisions
+1. **Related Patterns**: Relevant fragment patterns
+1. **Platform Components**: Which parts of Prismatic they impact
+1. **Compliance Requirements**: Standards they must enforce
 
 ## Update Requirements
 
 Agents must be updated when:
+
 1. New agents are added to the ecosystem
-2. Coordination patterns change
-3. Platform components are modified
-4. Quality standards are updated
-5. Integration patterns evolve
+1. Coordination patterns change
+1. Platform components are modified
+1. Quality standards are updated
+1. Integration patterns evolve
 
 ## Validation Checklist
 
 Before finalizing agent updates:
+
 - [ ] All cross-references are bidirectional
 - [ ] Coordination patterns are complete
 - [ ] Escalation paths are defined

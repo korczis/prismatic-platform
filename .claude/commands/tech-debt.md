@@ -1,10 +1,9 @@
 # /tech-debt - Technical Debt Analysis & Management
 
-**Category**: Development Quality
-**Priority**: High
-**Authority**: Strategic Intelligence
+**Category**: Development Quality **Priority**: High **Authority**: Strategic Intelligence
 
-Comprehensive technical debt analysis, tracking, and strategic management with AI-assisted remediation planning for optimal development velocity.
+Comprehensive technical debt analysis, tracking, and strategic management with AI-assisted
+remediation planning for optimal development velocity.
 
 ## Synopsis
 
@@ -14,32 +13,41 @@ Comprehensive technical debt analysis, tracking, and strategic management with A
 
 ## Description
 
-The `/tech-debt` command provides comprehensive technical debt analysis and management capabilities, building on the Code Reconnaissance Specialist's findings to deliver strategic insights for technical debt reduction and development velocity optimization.
+The `/tech-debt` command provides comprehensive technical debt analysis and management capabilities,
+building on the Code Reconnaissance Specialist's findings to deliver strategic insights for
+technical debt reduction and development velocity optimization.
 
 ## Subcommands
 
 ### `analyze` - Comprehensive Debt Analysis
+
 ```bash
 /tech-debt analyze [SCOPE] [OPTIONS]
 ```
 
-Performs deep technical debt analysis with historical trending, impact assessment, and strategic recommendations.
+Performs deep technical debt analysis with historical trending, impact assessment, and strategic
+recommendations.
 
 ### `track` - Debt Tracking & Trending
+
 ```bash
 /tech-debt track [OPTIONS]
 ```
 
-Tracks technical debt over time, showing accumulation patterns, reduction efforts, and velocity impact metrics.
+Tracks technical debt over time, showing accumulation patterns, reduction efforts, and velocity
+impact metrics.
 
 ### `plan` - Remediation Planning
+
 ```bash
 /tech-debt plan [OPTIONS]
 ```
 
-Generates strategic technical debt remediation plans with sprint allocation, resource planning, and ROI optimization.
+Generates strategic technical debt remediation plans with sprint allocation, resource planning, and
+ROI optimization.
 
 ### `metrics` - Debt Metrics Dashboard
+
 ```bash
 /tech-debt metrics [OPTIONS]
 ```
@@ -49,20 +57,22 @@ Displays comprehensive technical debt metrics, KPIs, and business impact analysi
 ## Core Options
 
 ### Scope Options
+
 - `--scope <path>` - Target scope for analysis (default: entire codebase)
 - `--modules <list>` - Specific modules to analyze
 - `--exclude <pattern>` - Exclude patterns from analysis
 
 ### Analysis Options
+
 - `--depth <level>` - Analysis depth
   - `surface` - Basic pattern detection
   - `deep` - Comprehensive analysis with cross-references
   - `architectural` - System-level architectural debt analysis
-
 - `--timeframe <period>` - Historical analysis timeframe
   - `1w`, `2w`, `1m`, `3m`, `6m`, `1y`
 
 ### Priority & Filtering
+
 - `--priority <level>` - Filter by debt priority (`critical`, `high`, `medium`, `low`)
 - `--category <type>` - Filter by debt category
   - `architectural` - System design and architecture debt
@@ -73,6 +83,7 @@ Displays comprehensive technical debt metrics, KPIs, and business impact analysi
   - `documentation` - Documentation and knowledge debt
 
 ### Output & Integration
+
 - `--format <format>` - Output format (`console`, `json`, `markdown`, `html`)
 - `--output <file>` - Save analysis to file
 - `--create-tickets` - Auto-generate PLAT-#### tickets for high-priority debt
@@ -88,6 +99,7 @@ Displays comprehensive technical debt metrics, KPIs, and business impact analysi
 ```
 
 **Output**:
+
 ```
 📊 TECHNICAL DEBT ANALYSIS REPORT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -136,6 +148,7 @@ Sprint 3 (Medium): Code quality improvements, test coverage
 ```
 
 **Output**:
+
 ```
 🎯 TECHNICAL DEBT REMEDIATION PLAN - SPRINT 47
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -175,6 +188,7 @@ Story Points: 40 total
 ```
 
 **Opens web dashboard with**:
+
 - Interactive debt visualization
 - Performance impact correlation
 - Cost/benefit analysis charts
@@ -189,6 +203,7 @@ Story Points: 40 total
 ```
 
 Uses machine learning to predict technical debt accumulation based on:
+
 - Current development velocity
 - Historical debt patterns
 - Team size and skill metrics
@@ -201,6 +216,7 @@ Uses machine learning to predict technical debt accumulation based on:
 ```
 
 Analyzes how debt in one module affects:
+
 - Dependent modules and services
 - Development team productivity
 - Feature delivery timelines
@@ -213,6 +229,7 @@ Analyzes how debt in one module affects:
 ```
 
 Correlates technical debt with:
+
 - Feature delivery velocity
 - Bug occurrence rates
 - Developer satisfaction scores
@@ -259,18 +276,21 @@ The tech-debt command integrates seamlessly with Claude Code workflows:
 ### Primary Metrics
 
 **Technical Debt Index (TDI)**: 0-100 score combining:
+
 - Code complexity and maintainability (40%)
 - Architecture pattern violations (30%)
 - Security and performance issues (20%)
 - Testing and documentation gaps (10%)
 
 **Business Impact Score**: Monetary impact calculation:
+
 - Developer velocity reduction cost
 - Increased bug fix time cost
 - Delayed feature delivery cost
 - Customer satisfaction impact cost
 
 **Debt Velocity**: Rate of debt accumulation vs. reduction:
+
 - New debt introduced per sprint
 - Debt resolved per sprint
 - Net debt change trend
@@ -292,6 +312,7 @@ Total Quality Score =
 ### Actionable Insights
 
 **Debt Prioritization Matrix**:
+
 - Business impact vs. remediation effort
 - Risk level vs. implementation complexity
 - Team skill vs. required expertise
@@ -345,9 +366,8 @@ config :prismatic, :custom_debt_categories, [
 
 ### Executive Summary Report
 
-**Audience**: Engineering management, product leadership
-**Frequency**: Weekly
-**Content**:
+**Audience**: Engineering management, product leadership **Frequency**: Weekly **Content**:
+
 - Technical Debt Index trends
 - Business impact analysis
 - Resource allocation recommendations
@@ -355,9 +375,8 @@ config :prismatic, :custom_debt_categories, [
 
 ### Development Team Dashboard
 
-**Audience**: Engineering teams
-**Frequency**: Daily/Sprint
-**Content**:
+**Audience**: Engineering teams **Frequency**: Daily/Sprint **Content**:
+
 - Active debt items by priority
 - Sprint debt reduction targets
 - Individual/team debt contribution metrics
@@ -365,9 +384,8 @@ config :prismatic, :custom_debt_categories, [
 
 ### Architectural Debt Report
 
-**Audience**: Senior engineers, architects
-**Frequency**: Monthly
-**Content**:
+**Audience**: Senior engineers, architects **Frequency**: Monthly **Content**:
+
 - System-level debt analysis
 - Architecture evolution recommendations
 - Cross-module dependency debt assessment
@@ -376,18 +394,21 @@ config :prismatic, :custom_debt_categories, [
 ## Success Metrics
 
 ### Immediate Impact (1-2 weeks)
+
 - ✅ **Debt Visibility**: 100% of technical debt identified and quantified
 - ✅ **Priority Clarity**: Clear P0/P1/P2 debt classification with business impact
 - ✅ **Sprint Integration**: Technical debt allocation in sprint planning
 - ✅ **Team Awareness**: All developers understand current debt state
 
 ### Short-term Impact (1-2 months)
+
 - ✅ **Debt Reduction**: 40% reduction in critical/high-priority debt
 - ✅ **Velocity Improvement**: 20% improvement in development velocity
 - ✅ **Quality Score**: +25 point improvement in technical debt index
 - ✅ **Business Impact**: $10,000/month reduction in debt-related costs
 
 ### Long-term Impact (3-6 months)
+
 - ✅ **Sustainable Practices**: Debt accumulation rate < debt resolution rate
 - ✅ **Predictive Management**: Proactive debt identification and prevention
 - ✅ **Cultural Shift**: Technical debt consideration in all development decisions
