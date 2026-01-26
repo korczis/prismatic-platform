@@ -134,9 +134,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngineTest do
     test "performs quick analysis without full verification", %{engine: engine} do
       data = generate_test_series(:normal)
 
-      {:ok, result} = UnifiedEngine.quick_analyze(engine, data, detector: :hopf)
+      {:ok, envelope} = UnifiedEngine.quick_analyze(engine, data, detector: :hopf)
 
-      assert Map.has_key?(result, :bifurcation_type)
+      # DIL-compliant: result is a DecisionEnvelope, data is in payload
+      assert %PrismaticBifurcation.DecisionEnvelope{} = envelope
+      assert envelope.decision_type == :bifurcation_detected
+      assert Map.has_key?(envelope.payload, :bifurcation_type)
     end
   end
 

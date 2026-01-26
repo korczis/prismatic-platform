@@ -333,13 +333,12 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @impl true
   def handle_call({:quick_analyze, data, opts}, _from, state) do
     # Quick analysis bypasses formal verification
+    # Detection.analyze returns {:ok, %DecisionEnvelope{}} or {:error, reason}
     detector_type = Keyword.get(opts, :detector, :hopf)
     detector = PrismaticBifurcation.detector(detector_type, opts)
 
-    case Detection.analyze(detector, data, opts) do
-      {:ok, result} -> {:reply, {:ok, result}, state}
-      error -> {:reply, error, state}
-    end
+    # Pass through the result directly (already DIL-compliant format)
+    {:reply, Detection.analyze(detector, data, opts), state}
   end
 
   @impl true

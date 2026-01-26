@@ -103,7 +103,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, %PrismaticBifurcation.DecisionEnvelope{decision_type: decision_type}} = PrismaticBifurcation.Detection.analyze(detector, time_series)
       iex> decision_type
-      :detection
+      :bifurcation_detected
 
       iex> # Test with empty time series
       iex> defmodule TestDetector2 do
@@ -146,7 +146,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, %PrismaticBifurcation.DecisionEnvelope{decision_type: decision_type}} = PrismaticBifurcation.Detection.multi_detect(detectors, time_series)
       iex> decision_type
-      :multi_detection
+      :bifurcation_detected
 
       iex> # Test with empty detector list fails at pattern match
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
@@ -190,13 +190,13 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..30) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, %PrismaticBifurcation.DecisionEnvelope{decision_type: decision_type}} = PrismaticBifurcation.Detection.weak_signals(time_series)
       iex> decision_type
-      :weak_signal_analysis
+      :weak_signal
 
       iex> # Test with high sensitivity
       iex> time_series = Enum.to_list(1..30) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, envelope} = PrismaticBifurcation.Detection.weak_signals(time_series, sensitivity: :high)
       iex> envelope.decision_type
-      :weak_signal_analysis
+      :weak_signal
 
       iex> # Test with empty time series
       iex> {:error, _reason} = PrismaticBifurcation.Detection.weak_signals([])
@@ -1104,7 +1104,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, %PrismaticBifurcation.DecisionEnvelope{decision_type: decision_type}} = PrismaticBifurcation.Detection.analyze_validated(detector, time_series)
       iex> decision_type
-      :validated_detection
+      :bifurcation_detected
 
       iex> # Test with L1 validation level
       iex> defmodule ValidatedTestDetector2 do
@@ -1115,7 +1115,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, envelope} = PrismaticBifurcation.Detection.analyze_validated(detector, time_series, validation_level: :l1)
       iex> envelope.decision_type
-      :validated_detection
+      :bifurcation_detected
 
   """
   @spec analyze_validated(struct(), [number()], keyword()) ::
@@ -1200,7 +1200,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, %PrismaticBifurcation.DecisionEnvelope{decision_type: decision_type}} = PrismaticBifurcation.Detection.multi_detect_validated(detectors, time_series)
       iex> decision_type
-      :validated_multi_detection
+      :bifurcation_detected
 
       iex> # Test with validation level
       iex> defmodule MultiValidatedTestDetector2 do
@@ -1211,7 +1211,7 @@ defmodule PrismaticBifurcation.Detection do
       iex> time_series = Enum.to_list(1..20) |> Enum.map(&(&1 * 0.1))
       iex> {:ok, envelope} = PrismaticBifurcation.Detection.multi_detect_validated(detectors, time_series, validation_level: :l3)
       iex> envelope.decision_type
-      :validated_multi_detection
+      :bifurcation_detected
 
   """
   @spec multi_detect_validated([struct()], [number()], keyword()) ::
@@ -1415,9 +1415,29 @@ defmodule PrismaticBifurcation.Detection do
 
   # Private: DIL Integration Helper Functions
 
+  # Valid decision types for DIL
+  @valid_decision_types [
+    :bifurcation_detected,
+    :epistemic_shift,
+    :trajectory_analysis,
+    :state_change,
+    :weak_signal,
+    :stability_assessment,
+    :uncertainty_propagation,
+    :no_decision,
+    :veto,
+    :halt
+  ]
+
   @doc false
-  @spec wrap_in_decision_envelope(map(), atom(), mfa()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  @spec wrap_in_decision_envelope(map(), atom(), mfa() | String.t()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
   defp wrap_in_decision_envelope(payload, decision_type, source) do
+    # Convert MFA tuple to string if needed (DIL requires string source)
+    source_string = mfa_to_string(source)
+
+    # Map internal decision types to valid DIL types
+    dil_decision_type = normalize_decision_type(decision_type)
+
     # Extract confidence from payload (detection results have confidence)
     confidence = case payload do
       %{confidence: conf} when is_number(conf) -> conf
@@ -1449,12 +1469,15 @@ defmodule PrismaticBifurcation.Detection do
         max(0.0, 0.3 - confidence * 0.2)
     end
 
+    # Ensure confidence + uncertainty <= 1.0 (DIL Invariant I3: Epistemic Cap)
+    {final_confidence, final_uncertainty} = apply_epistemic_cap(confidence, uncertainty)
+
     # Create and validate decision envelope
     envelope = DecisionEnvelope.new([
-      decision_type: decision_type,
-      confidence: min(1.0, max(0.0, confidence)),
-      uncertainty: min(1.0, max(0.0, uncertainty)),
-      source: source,
+      decision_type: dil_decision_type,
+      confidence: final_confidence,
+      uncertainty: final_uncertainty,
+      source: source_string,
       payload: payload
     ])
 
@@ -1464,6 +1487,39 @@ defmodule PrismaticBifurcation.Detection do
         {:ok, DecisionEnvelope.seal(validated_envelope)}
       {:error, reason} ->
         {:error, {:dil_validation_failed, reason}}
+    end
+  end
+
+  # Convert MFA tuple to string format
+  @spec mfa_to_string(mfa() | String.t()) :: String.t()
+  defp mfa_to_string({module, function, arity}) when is_atom(module) and is_atom(function) and is_integer(arity) do
+    "#{inspect(module)}.#{function}/#{arity}"
+  end
+  defp mfa_to_string(source) when is_binary(source), do: source
+  defp mfa_to_string(source), do: inspect(source)
+
+  # Map internal detection types to valid DIL decision types
+  @spec normalize_decision_type(atom()) :: atom()
+  defp normalize_decision_type(type) when type in @valid_decision_types, do: type
+  defp normalize_decision_type(:detection), do: :bifurcation_detected
+  defp normalize_decision_type(:multi_detection), do: :bifurcation_detected
+  defp normalize_decision_type(:validated_detection), do: :bifurcation_detected
+  defp normalize_decision_type(:validated_multi_detection), do: :bifurcation_detected
+  defp normalize_decision_type(:weak_signal_analysis), do: :weak_signal
+  defp normalize_decision_type(_), do: :no_decision
+
+  # Ensure confidence + uncertainty <= 1.0 (DIL Invariant I3)
+  @spec apply_epistemic_cap(float(), float()) :: {float(), float()}
+  defp apply_epistemic_cap(confidence, uncertainty) do
+    bounded_confidence = min(1.0, max(0.0, confidence))
+    bounded_uncertainty = min(1.0, max(0.0, uncertainty))
+
+    if bounded_confidence + bounded_uncertainty > 1.0 do
+      # Scale proportionally to maintain ratio
+      total = bounded_confidence + bounded_uncertainty
+      {bounded_confidence / total, bounded_uncertainty / total}
+    else
+      {bounded_confidence, bounded_uncertainty}
     end
   end
 end

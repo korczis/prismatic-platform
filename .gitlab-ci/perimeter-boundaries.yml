@@ -126,12 +126,21 @@ boundary:perimeter:
     paths:
       - perimeter-violations.json
     expire_in: 1 week
-  only:
-    changes:
-      - "apps/prismatic_perimeter*/**/*"
-      - "sparkline/lib/sparkline/perimeter/**/*"
-      - "sparkline/lib/sparkline_web/live/perimeter_live/**/*"
-      - "sparkline/lib/sparkline_web/controllers/*perimeter*"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic_perimeter*/**/*"
+        - "sparkline/lib/sparkline/perimeter/**/*"
+        - "sparkline/lib/sparkline_web/live/perimeter_live/**/*"
+        - "sparkline/lib/sparkline_web/controllers/*perimeter*"
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - "apps/prismatic_perimeter*/**/*"
+        - "sparkline/lib/sparkline/perimeter/**/*"
+        - "sparkline/lib/sparkline_web/live/perimeter_live/**/*"
+        - "sparkline/lib/sparkline_web/controllers/*perimeter*"
+      when: always
 
 # Cross-scope validation (runs when multiple scopes are touched)
 boundary:cross-scope:
