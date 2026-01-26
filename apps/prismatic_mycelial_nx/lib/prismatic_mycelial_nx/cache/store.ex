@@ -233,6 +233,18 @@ defmodule PrismaticMycelialNx.Cache.Store do
   end
 
   @doc """
+  Returns all keys in the cache.
+
+  ## Examples
+
+      {:ok, ["key1", "key2", "key3"]} = Cache.Store.keys(:my_cache)
+  """
+  @spec keys(cache_name()) :: {:ok, [key()]}
+  def keys(cache \\ __MODULE__) do
+    GenServer.call(cache, :keys)
+  end
+
+  @doc """
   Returns cache statistics.
 
   ## Examples
@@ -390,6 +402,14 @@ defmodule PrismaticMycelialNx.Cache.Store do
     end)
 
     {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call(:keys, _from, state) do
+    case state.backend.keys(state.backend_state) do
+      {:ok, keys} -> {:reply, {:ok, keys}, state}
+      error -> {:reply, error, state}
+    end
   end
 
   @impl true
