@@ -499,5 +499,350 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcementTest do
       refute report.compliant
       assert length(report.violations) > 0
     end
+
+    test "includes timestamp in report" do
+      detection = valid_detection()
+
+      report = AxiomEnforcement.full_compliance_report(detection)
+
+      assert %DateTime{} = report.timestamp
+      assert DateTime.diff(DateTime.utc_now(), report.timestamp, :second) < 5
+    end
+
+    test "violations list matches non-compliant checks" do
+      detection = single_signal_detection()
+
+      report = AxiomEnforcement.full_compliance_report(detection)
+
+      non_compliant_checks = Enum.filter(report.checks, &(not &1.compliant))
+      assert length(report.violations) == length(non_compliant_checks)
+
+      # All violations should be in checks
+      Enum.each(report.violations, fn violation ->
+        assert Enum.any?(report.checks, &(&1.axiom == violation.axiom))
+      end)
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Advanced Edge Cases
+  # ---------------------------------------------------------------------------
+
+  describe "edge cases - signal variations" do
+    test "empty signals list fails signal plurality" do
+      detection = %{signals: []}
+
+      assert {:violation, :signal_plurality, reason} = AxiomEnforcement.enforce_all(detection)
+      assert String.contains?(reason, "0 signal")
+    end
+
+    test "signals with only supporting_signals key" do
+      detection = %{
+        supporting_signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "detector_a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "detector_b"}
+        ]
+      }
+
+      assert :ok == AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "signals with mixed timestamp keys (timestamp and created_at)" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "detector_a"},
+          %{id: 2, created_at: DateTime.utc_now(), source: "detector_b"}
+        ]
+      }
+
+      result = AxiomEnforcement.check_axiom(:time_decay, detection)
+      assert result.compliant
+    end
+
+    test "signals with mixed provenance keys" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "detector_a"},
+          %{id: 2, timestamp: DateTime.utc_now(), provenance: "detector_b"},
+          %{id: 3, timestamp: DateTime.utc_now(), origin: "detector_c"}
+        ]
+      }
+
+      result = AxiomEnforcement.check_axiom(:provenance_mandatory, detection)
+      assert result.compliant
+    end
+  end
+
+  describe "edge cases - HARD vs SOFT axiom enforcement" do
+    test "HARD: signal_plurality cannot be bypassed" do
+      detection = %{
+        signals: [%{id: 1, timestamp: DateTime.utc_now(), source: "detector"}],
+        bypass_signal_plurality: true
+      }
+
+      assert {:violation, :signal_plurality, _} = AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "HARD: contradiction_evidence must preserve" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ],
+        contradiction_resolution: :discard
+      }
+
+      assert {:violation, :contradiction_evidence, _} = AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "HARD: time_decay requires all timestamps" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, source: "b"}
+        ]
+      }
+
+      assert {:violation, :time_decay, _} = AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "HARD: unknown_valid cannot force conclusion" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ],
+        force_conclusion: true
+      }
+
+      assert {:violation, :unknown_valid, _} = AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "HARD: provenance_mandatory requires all signals traceable" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now()}
+        ]
+      }
+
+      assert {:violation, :provenance_mandatory, _} = AxiomEnforcement.enforce_all(detection)
+    end
+
+    test "SOFT: absence_informative defaults to compliant" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ]
+      }
+
+      result = AxiomEnforcement.check_axiom(:absence_informative, detection)
+      assert result.compliant
+    end
+
+    test "SOFT: source_independence can be acknowledged" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "same"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "same"}
+        ],
+        correlation_acknowledged: true
+      }
+
+      result = AxiomEnforcement.check_axiom(:source_independence, detection)
+      assert result.compliant
+    end
+  end
+
+  describe "edge cases - time decay boundary conditions" do
+    test "time decay at exactly 0 hours (fresh detection)" do
+      detection = %{
+        confidence: 1.0,
+        timestamp: DateTime.utc_now()
+      }
+
+      result = AxiomEnforcement.apply_time_decay(detection)
+
+      assert result.confidence == 1.0
+      assert result.age_hours == 0
+      assert result.decay_factor == 0.0
+    end
+
+    test "time decay at exactly stale threshold boundary" do
+      # Calculate age that results in exactly 0.5 confidence
+      # decay_factor = age_hours * 0.01
+      # confidence = 1.0 * (1.0 - decay_factor) = 0.5
+      # decay_factor = 0.5
+      # age_hours = 50
+      detection = %{
+        confidence: 1.0,
+        timestamp: DateTime.add(DateTime.utc_now(), -50, :hour)
+      }
+
+      result = AxiomEnforcement.apply_time_decay(detection)
+
+      assert result.confidence == 0.5
+      assert result.age_hours == 50
+    end
+
+    test "time decay with zero initial confidence" do
+      detection = %{
+        confidence: 0.0,
+        timestamp: DateTime.add(DateTime.utc_now(), -100, :hour)
+      }
+
+      result = AxiomEnforcement.apply_time_decay(detection)
+
+      # Should cap at stale threshold, not go negative
+      assert result.confidence >= 0.5
+    end
+
+    test "time decay preserves original confidence" do
+      original_confidence = 0.95
+      detection = %{
+        confidence: original_confidence,
+        timestamp: DateTime.add(DateTime.utc_now(), -24, :hour)
+      }
+
+      result = AxiomEnforcement.apply_time_decay(detection)
+
+      assert result.original_confidence == original_confidence
+      assert result.confidence < original_confidence
+    end
+  end
+
+  describe "edge cases - nil and missing fields" do
+    test "nil contradiction_resolution defaults to compliant" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ],
+        contradiction_resolution: nil
+      }
+
+      result = AxiomEnforcement.check_axiom(:contradiction_evidence, detection)
+      assert result.compliant
+    end
+
+    test "missing track_absence defaults to compliant" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ]
+      }
+
+      result = AxiomEnforcement.check_axiom(:absence_informative, detection)
+      assert result.compliant
+    end
+
+    test "missing force_conclusion defaults to compliant" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ]
+      }
+
+      result = AxiomEnforcement.check_axiom(:unknown_valid, detection)
+      assert result.compliant
+    end
+
+    test "nil source values in source independence check" do
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: nil},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "detector"}
+        ]
+      }
+
+      # Should not crash, should handle nil sources
+      result = AxiomEnforcement.check_axiom(:source_independence, detection)
+      assert result.compliant or not result.compliant
+    end
+  end
+
+  describe "edge cases - detection_to_axiom_context normalization" do
+    test "normalizes empty detection" do
+      detection = %{}
+
+      context = AxiomEnforcement.detection_to_axiom_context(detection)
+
+      assert context.signals == []
+      assert context.supporting_signals == []
+      assert context.contradictions == []
+      assert context.contradiction_resolution == :preserve
+      assert context.track_absence == true
+      assert context.force_conclusion == false
+      assert context.correlation_acknowledged == false
+      assert %DateTime{} = context.timestamp
+    end
+
+    test "preserves existing contradictions" do
+      contradictions = [
+        %{detector_a: :hopf, detector_b: :saddle_node}
+      ]
+
+      detection = %{
+        signals: [
+          %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+          %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+        ],
+        contradictions: contradictions
+      }
+
+      context = AxiomEnforcement.detection_to_axiom_context(detection)
+
+      assert context.contradictions == contradictions
+    end
+
+    test "uses supporting_signals when signals not present" do
+      supporting = [
+        %{id: 1, timestamp: DateTime.utc_now(), source: "a"},
+        %{id: 2, timestamp: DateTime.utc_now(), source: "b"}
+      ]
+
+      detection = %{supporting_signals: supporting}
+
+      context = AxiomEnforcement.detection_to_axiom_context(detection)
+
+      assert context.signals == supporting
+      assert context.supporting_signals == supporting
+    end
+  end
+
+  describe "edge cases - validate_source_independence" do
+    test "handles empty detection list" do
+      assert AxiomEnforcement.validate_source_independence([])
+    end
+
+    test "handles detections with no signals" do
+      detections = [%{signals: []}, %{signals: []}]
+
+      assert AxiomEnforcement.validate_source_independence(detections)
+    end
+
+    test "handles mixed signals with and without sources" do
+      detections = [
+        %{signals: [%{source: "a"}]},
+        %{signals: [%{source: nil}]},
+        %{signals: [%{}]}
+      ]
+
+      # Should not crash
+      result = AxiomEnforcement.validate_source_independence(detections)
+      assert is_boolean(result)
+    end
+
+    test "detects duplicates across multiple detections" do
+      detections = [
+        %{signals: [%{source: "a"}, %{source: "b"}]},
+        %{signals: [%{source: "c"}, %{source: "a"}]}
+      ]
+
+      refute AxiomEnforcement.validate_source_independence(detections)
+    end
   end
 end

@@ -128,6 +128,37 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
 
   - `:ok` - All 7 axioms are satisfied
   - `{:violation, axiom, reason}` - First axiom that failed
+
+  ## Examples
+
+      iex> detection = %{
+      ...>   signals: [
+      ...>     %{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "detector_a"},
+      ...>     %{id: 2, timestamp: ~U[2024-01-01 12:00:00Z], source: "detector_b"}
+      ...>   ],
+      ...>   type: :hopf,
+      ...>   confidence: 0.85
+      ...> }
+      iex> AxiomEnforcement.enforce_all(detection)
+      :ok
+
+      iex> single_signal = %{
+      ...>   signals: [%{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "detector"}]
+      ...> }
+      iex> {:violation, :signal_plurality, _reason} = AxiomEnforcement.enforce_all(single_signal)
+      iex> true
+      true
+
+      iex> hidden_contradictions = %{
+      ...>   signals: [
+      ...>     %{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"},
+      ...>     %{id: 2, timestamp: ~U[2024-01-01 12:00:00Z], source: "b"}
+      ...>   ],
+      ...>   contradiction_resolution: :hide
+      ...> }
+      iex> {:violation, :contradiction_evidence, _reason} = AxiomEnforcement.enforce_all(hidden_contradictions)
+      iex> true
+      true
   """
   @spec enforce_all(map()) :: enforcement_result()
   def enforce_all(detection_result) do
@@ -157,6 +188,34 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   ## Returns
 
   axiom_check struct with compliance status and details.
+
+  ## Examples
+
+      iex> detection = %{
+      ...>   signals: [
+      ...>     %{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"},
+      ...>     %{id: 2, timestamp: ~U[2024-01-01 12:00:00Z], source: "b"}
+      ...>   ]
+      ...> }
+      iex> result = AxiomEnforcement.check_axiom(:signal_plurality, detection)
+      iex> result.compliant
+      true
+
+      iex> single = %{signals: [%{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"}]}
+      iex> result = AxiomEnforcement.check_axiom(:signal_plurality, single)
+      iex> result.compliant
+      false
+
+      iex> hidden = %{
+      ...>   signals: [
+      ...>     %{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"},
+      ...>     %{id: 2, timestamp: ~U[2024-01-01 12:00:00Z], source: "b"}
+      ...>   ],
+      ...>   contradiction_resolution: :hide
+      ...> }
+      iex> result = AxiomEnforcement.check_axiom(:contradiction_evidence, hidden)
+      iex> result.compliant
+      false
   """
   @spec check_axiom(axiom(), map()) :: axiom_check()
   def check_axiom(:signal_plurality, detection_result) do
@@ -331,6 +390,18 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   Convert detection to axiom-checkable context.
 
   Normalizes detection result into a format suitable for axiom checking.
+
+  ## Examples
+
+      iex> detection = %{
+      ...>   signals: [%{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"}],
+      ...>   contradictions: [%{a: :hopf, b: :saddle}]
+      ...> }
+      iex> context = AxiomEnforcement.detection_to_axiom_context(detection)
+      iex> context.signals == context.supporting_signals
+      true
+      iex> context.contradictions
+      [%{a: :hopf, b: :saddle}]
   """
   @spec detection_to_axiom_context(map()) :: map()
   def detection_to_axiom_context(detection_result) do
@@ -362,6 +433,21 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   ## Returns
 
   Detection result with updated :confidence and :decay_applied flag
+
+  ## Examples
+
+      iex> old_time = DateTime.add(DateTime.utc_now(), -48, :hour)
+      iex> detection = %{confidence: 1.0, timestamp: old_time}
+      iex> result = AxiomEnforcement.apply_time_decay(detection)
+      iex> result.decay_applied
+      true
+      iex> result.confidence < 1.0
+      true
+
+      iex> fresh = %{confidence: 1.0, timestamp: DateTime.utc_now()}
+      iex> result = AxiomEnforcement.apply_time_decay(fresh)
+      iex> result.confidence >= 0.99
+      true
   """
   @spec apply_time_decay(map(), DateTime.t()) :: map()
   def apply_time_decay(detection_result, current_time \\ DateTime.utc_now()) do
@@ -395,6 +481,15 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   ## Returns
 
   Detection with :type set to :unknown and original type preserved
+
+  ## Examples
+
+      iex> detection = %{type: :hopf, confidence: 0.3}
+      iex> result = AxiomEnforcement.mark_unknown_type(detection)
+      iex> result.type
+      :unknown
+      iex> result.original_type
+      :hopf
   """
   @spec mark_unknown_type(map()) :: map()
   def mark_unknown_type(detection_result) do
@@ -410,6 +505,22 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
   Validate source independence for multi-detector results.
 
   Returns true if sources are independent, false if correlated.
+
+  ## Examples
+
+      iex> independent = [
+      ...>   %{signals: [%{source: "a"}]},
+      ...>   %{signals: [%{source: "b"}]}
+      ...> ]
+      iex> AxiomEnforcement.validate_source_independence(independent)
+      true
+
+      iex> correlated = [
+      ...>   %{signals: [%{source: "same"}]},
+      ...>   %{signals: [%{source: "same"}]}
+      ...> ]
+      iex> AxiomEnforcement.validate_source_independence(correlated)
+      false
   """
   @spec validate_source_independence([map()]) :: boolean()
   def validate_source_independence(detection_results) when is_list(detection_results) do
@@ -429,6 +540,15 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
 
   @doc """
   Get all axioms with descriptions.
+
+  ## Examples
+
+      iex> axioms = AxiomEnforcement.all_axioms()
+      iex> length(axioms)
+      7
+      iex> {first_axiom, _description} = List.first(axioms)
+      iex> first_axiom
+      :signal_plurality
   """
   @spec all_axioms() :: [{axiom(), String.t()}]
   def all_axioms do
@@ -445,6 +565,27 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcement do
 
   @doc """
   Check all axioms and return detailed report.
+
+  ## Examples
+
+      iex> valid = %{
+      ...>   signals: [
+      ...>     %{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"},
+      ...>     %{id: 2, timestamp: ~U[2024-01-01 12:00:00Z], source: "b"}
+      ...>   ]
+      ...> }
+      iex> report = AxiomEnforcement.full_compliance_report(valid)
+      iex> report.compliant
+      true
+      iex> length(report.checks)
+      7
+
+      iex> invalid = %{signals: [%{id: 1, timestamp: ~U[2024-01-01 12:00:00Z], source: "a"}]}
+      iex> report = AxiomEnforcement.full_compliance_report(invalid)
+      iex> report.compliant
+      false
+      iex> length(report.violations) > 0
+      true
   """
   @spec full_compliance_report(map()) :: %{compliant: boolean(), checks: [axiom_check()]}
   def full_compliance_report(detection_result) do

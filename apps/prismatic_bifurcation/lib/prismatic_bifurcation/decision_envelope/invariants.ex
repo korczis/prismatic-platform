@@ -75,6 +75,33 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
   Check all invariants for an envelope.
 
   Returns list of violations (empty if all pass).
+
+  ## Examples
+
+      # Valid envelope passes all invariants
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test.Module",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.check_all(envelope)
+      []
+
+      # Invalid envelope returns violations
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test.Module",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> invalid = %{envelope | confidence: 1.5}
+      iex> violations = PrismaticBifurcation.DecisionEnvelope.Invariants.check_all(invalid)
+      iex> Enum.any?(violations, fn v -> v.invariant == :i1 end)
+      true
+
   """
   @spec check_all(DecisionEnvelope.t(), keyword()) :: [violation()]
   def check_all(%DecisionEnvelope{} = envelope, opts \\ []) do
@@ -95,6 +122,54 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
 
   @doc """
   Check a specific invariant.
+
+  ## Examples
+
+      # I1: Valid confidence
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.check_invariant(:i1, envelope)
+      :ok
+
+      # I1: Invalid confidence
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> invalid = %{envelope | confidence: 1.5}
+      iex> {:violation, v} = PrismaticBifurcation.DecisionEnvelope.Invariants.check_invariant(:i1, invalid)
+      iex> v.invariant
+      :i1
+
+      # I3: Epistemic cap
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.check_invariant(:i3, envelope)
+      :ok
+
+      # I6: Valid decision type
+      iex> envelope = PrismaticBifurcation.DecisionEnvelope.new(
+      ...>   decision_type: :bifurcation_detected,
+      ...>   confidence: 0.85,
+      ...>   uncertainty: 0.10,
+      ...>   source: "Test",
+      ...>   payload: %{type: :hopf}
+      ...> )
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.check_invariant(:i6, envelope)
+      :ok
 
   """
   @spec check_invariant(invariant_id(), DecisionEnvelope.t()) :: check_result()
@@ -397,6 +472,17 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
   @doc """
   Get invariant definition by ID.
 
+  ## Examples
+
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.definition(:i1)
+      %{name: "Confidence Bounds", description: "0.0 <= confidence <= 1.0", severity: :error}
+
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.definition(:i3)
+      %{name: "Epistemic Cap", description: "confidence + uncertainty <= 1.0", severity: :error}
+
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.definition(:i10)
+      %{name: "Evidence Support", description: "High confidence backed by evidence", severity: :warning}
+
   """
   @spec definition(invariant_id()) :: map()
   def definition(:i1), do: %{name: "Confidence Bounds", description: "0.0 <= confidence <= 1.0", severity: :error}
@@ -417,6 +503,11 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
   @doc """
   Get all invariant IDs.
 
+  ## Examples
+
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.all_ids()
+      [:i1, :i2, :i3, :i4, :i5, :i6, :i7, :i8, :i9, :i10, :i11, :i12, :i13, :i14]
+
   """
   @spec all_ids() :: [invariant_id()]
   def all_ids, do: [:i1, :i2, :i3, :i4, :i5, :i6, :i7, :i8, :i9, :i10, :i11, :i12, :i13, :i14]
@@ -428,6 +519,19 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
   - L2: L1 + structural (I3, I4, I7, I8)
   - L3: L2 + semantic (I9, I10, I11)
   - L4: L3 + integrity (I13, I14)
+
+  ## Examples
+
+      iex> PrismaticBifurcation.DecisionEnvelope.Invariants.invariants_for_level(:l1)
+      [:i1, :i2, :i5, :i6, :i12]
+
+      iex> l2 = PrismaticBifurcation.DecisionEnvelope.Invariants.invariants_for_level(:l2)
+      iex> :i3 in l2 and :i4 in l2
+      true
+
+      iex> l4 = PrismaticBifurcation.DecisionEnvelope.Invariants.invariants_for_level(:l4)
+      iex> length(l4)
+      14
 
   """
   @spec invariants_for_level(DecisionEnvelope.validation_level()) :: [invariant_id()]
