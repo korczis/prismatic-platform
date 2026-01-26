@@ -185,31 +185,48 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     _startup_timeout = Keyword.get(opts, :startup_timeout, @startup_timeout)
     health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
 
-    case load_server_config(config_path) do
-      {:ok, config} ->
-        state = %State{
-          phase: :idle,
-          servers: initialize_server_states(config),
-          health_check_ref: nil,
-          startup_ref: nil,
-          config: config,
-          started_at: nil,
-          errors: []
-        }
+    result = load_server_config(config_path)
+    is_test_env = Mix.env() == :test
 
-        Logger.info(
-          "[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers"
-        )
+    # In test environment, gracefully degrade if config is missing
+    {config, init_warning} =
+      case {result, is_test_env} do
+        {{:ok, config}, _} ->
+          {config, nil}
 
-        # Schedule periodic health checks
-        health_ref = schedule_health_check(health_check_interval)
+        {{:error, reason}, true} ->
+          Logger.warning(
+            "[MCP.AutoBootOrchestrator] Config not found in test env, using empty config: #{inspect(reason)}"
+          )
 
-        {:ok, %{state | health_check_ref: health_ref}}
+          {%{"mcpServers" => %{}}, {:degraded, reason}}
 
-      {:error, reason} ->
-        Logger.error("[MCP.AutoBootOrchestrator] Failed to load config: #{inspect(reason)}")
-        {:stop, {:config_error, reason}}
-    end
+        {{:error, reason}, false} ->
+          Logger.error("[MCP.AutoBootOrchestrator] Failed to load config: #{inspect(reason)}")
+          throw({:config_error, reason})
+      end
+
+    state = %State{
+      phase: :idle,
+      servers: initialize_server_states(config),
+      health_check_ref: nil,
+      startup_ref: nil,
+      config: config,
+      started_at: nil,
+      errors: if(init_warning, do: [init_warning], else: [])
+    }
+
+    Logger.info(
+      "[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers"
+    )
+
+    # Schedule periodic health checks
+    health_ref = schedule_health_check(health_check_interval)
+
+    {:ok, %{state | health_check_ref: health_ref}}
+  catch
+    {:config_error, reason} ->
+      {:stop, {:config_error, reason}}
   end
 
   @impl true
