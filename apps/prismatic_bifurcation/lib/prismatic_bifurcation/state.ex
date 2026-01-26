@@ -13,6 +13,14 @@ defmodule PrismaticBifurcation.State do
   - **Stability Metrics**: Eigenvalues, Lyapunov exponents, etc.
   - **Change Gradients**: Rate of change indicators
 
+  ## Decision Integrity Layer (DIL) Integration
+
+  All analysis outputs are wrapped in `DecisionEnvelope` for:
+  - **Structural Integrity**: All required fields present and correctly typed
+  - **Invariant Enforcement**: 14 formal invariants (I1-I14) validated
+  - **Audit Trail**: Complete provenance and lineage tracking
+  - **Metamorphic Properties**: Verified through property-based testing
+
   ## Examples
 
       # Create state representation
@@ -21,10 +29,12 @@ defmodule PrismaticBifurcation.State do
         parameters: %{mu: 0.1, beta: 0.8}
       )
 
-      # Analyze stability
-      {:ok, stability} = PrismaticBifurcation.State.analyze_stability(state)
+      # Analyze stability (returns DIL-compliant DecisionEnvelope)
+      {:ok, envelope} = PrismaticBifurcation.State.analyze_stability_dil(state)
 
   """
+
+  alias PrismaticBifurcation.DecisionEnvelope
 
   @type variable_name :: atom()
   @type parameter_name :: atom()
@@ -288,6 +298,428 @@ defmodule PrismaticBifurcation.State do
       {:error, _} -> {:no, %{error: :analysis_failed}}
     end
   end
+
+  # ============================================================================
+  # Decision Integrity Layer (DIL) Integration
+  # ============================================================================
+
+  @doc """
+  Analyze stability with DIL-compliant DecisionEnvelope wrapping.
+
+  Returns stability analysis wrapped in a validated `DecisionEnvelope` with:
+  - Full invariant validation (I1-I14)
+  - Audit trail and provenance tracking
+  - Confidence and uncertainty derived from analysis quality
+
+  ## Examples
+
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: -1.0, y: -2.0}, parameters: %{mu: 0.1})
+      iex> {:ok, envelope} = PrismaticBifurcation.State.analyze_stability_dil(state)
+      iex> envelope.decision_type
+      :stability_assessment
+
+      iex> # Envelope contains stability payload
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: -0.5}, parameters: %{mu: 0.2})
+      iex> {:ok, envelope} = PrismaticBifurcation.State.analyze_stability_dil(state)
+      iex> is_map(envelope.payload)
+      true
+
+  """
+  @spec analyze_stability_dil(t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def analyze_stability_dil(%__MODULE__{} = state, opts \\ []) do
+    case analyze_stability(state) do
+      {:ok, stability} ->
+        wrap_in_decision_envelope(
+          stability,
+          :stability_assessment,
+          "#{__MODULE__}.analyze_stability_dil/2",
+          opts
+        )
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Compute gradients with DIL-compliant DecisionEnvelope wrapping.
+
+  Returns gradient analysis wrapped in a validated `DecisionEnvelope` with
+  full audit trail and invariant enforcement.
+
+  ## Examples
+
+      iex> previous = PrismaticBifurcation.State.new(
+      ...>   variables: %{x: 1.0, y: 2.0},
+      ...>   parameters: %{mu: 0.1},
+      ...>   timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:00], "Etc/UTC")
+      ...> )
+      iex> current = PrismaticBifurcation.State.new(
+      ...>   variables: %{x: 1.5, y: 2.2},
+      ...>   parameters: %{mu: 0.2},
+      ...>   timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:01], "Etc/UTC")
+      ...> )
+      iex> {:ok, envelope} = PrismaticBifurcation.State.compute_gradients_dil(current, previous)
+      iex> envelope.decision_type
+      :state_change
+
+      iex> # Envelope contains gradient payload
+      iex> prev = PrismaticBifurcation.State.new(variables: %{x: 0.0}, parameters: %{}, timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:00], "Etc/UTC"))
+      iex> curr = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{}, timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:01], "Etc/UTC"))
+      iex> {:ok, envelope} = PrismaticBifurcation.State.compute_gradients_dil(curr, prev)
+      iex> is_map(envelope.payload)
+      true
+
+  """
+  @spec compute_gradients_dil(t(), t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def compute_gradients_dil(%__MODULE__{} = current, %__MODULE__{} = previous, opts \\ []) do
+    case compute_gradients(current, previous) do
+      {:ok, gradient} ->
+        wrap_in_decision_envelope(
+          gradient,
+          :state_change,
+          "#{__MODULE__}.compute_gradients_dil/3",
+          opts
+        )
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Check bifurcation proximity with DIL-compliant DecisionEnvelope wrapping.
+
+  Returns bifurcation analysis wrapped in a validated `DecisionEnvelope` with
+  decision type `:bifurcation_detected` or `:no_decision`.
+
+  ## Examples
+
+      iex> unstable_cache = %{is_stable: false, stability_margin: 0.05, eigenvalues: [%PrismaticBifurcation.State.Complex{real: 0.05, imaginary: 0.0}]}
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: unstable_cache)
+      iex> {:ok, envelope} = PrismaticBifurcation.State.near_bifurcation_dil?(state)
+      iex> envelope.decision_type in [:bifurcation_detected, :no_decision]
+      true
+
+      iex> # Stable state returns no_decision
+      iex> stable_cache = %{is_stable: true, stability_margin: 0.5, eigenvalues: []}
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: stable_cache)
+      iex> {:ok, envelope} = PrismaticBifurcation.State.near_bifurcation_dil?(state)
+      iex> envelope.decision_type
+      :no_decision
+
+  """
+  @spec near_bifurcation_dil?(t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def near_bifurcation_dil?(%__MODULE__{} = state, opts \\ []) do
+    result = near_bifurcation?(state, opts)
+
+    case result do
+      {:yes, indicators} ->
+        wrap_in_decision_envelope(
+          %{near_bifurcation: true, indicators: indicators},
+          :bifurcation_detected,
+          "#{__MODULE__}.near_bifurcation_dil?/2",
+          opts
+        )
+
+      {:no, indicators} ->
+        wrap_in_decision_envelope(
+          %{near_bifurcation: false, indicators: indicators},
+          :no_decision,
+          "#{__MODULE__}.near_bifurcation_dil?/2",
+          opts
+        )
+    end
+  end
+
+  @doc """
+  Perform complete state analysis with DIL-compliant output.
+
+  Combines stability analysis, gradient computation (if previous state provided),
+  and bifurcation proximity check into a single DIL-wrapped result.
+
+  ## Options
+
+  - `:previous_state` - Previous state for gradient computation
+  - `:bifurcation_threshold` - Threshold for bifurcation proximity check (default: 0.1)
+  - `:validation_level` - DIL validation level (:l1, :l2, :l3, :l4)
+
+  ## Examples
+
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: -0.5, y: -1.0}, parameters: %{mu: 0.1})
+      iex> {:ok, envelope} = PrismaticBifurcation.State.complete_analysis_dil(state)
+      iex> envelope.decision_type
+      :stability_assessment
+
+      iex> # With previous state for gradient
+      iex> prev = PrismaticBifurcation.State.new(variables: %{x: -0.4, y: -0.9}, parameters: %{mu: 0.1}, timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:00], "Etc/UTC"))
+      iex> curr = PrismaticBifurcation.State.new(variables: %{x: -0.5, y: -1.0}, parameters: %{mu: 0.1}, timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:01], "Etc/UTC"))
+      iex> {:ok, envelope} = PrismaticBifurcation.State.complete_analysis_dil(curr, previous_state: prev)
+      iex> envelope.payload[:gradient] != nil
+      true
+
+  """
+  @spec complete_analysis_dil(t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def complete_analysis_dil(%__MODULE__{} = state, opts \\ []) do
+    previous_state = Keyword.get(opts, :previous_state)
+    threshold = Keyword.get(opts, :bifurcation_threshold, 0.1)
+
+    with {:ok, stability} <- analyze_stability(state),
+         gradient_result <- maybe_compute_gradient(state, previous_state),
+         bifurcation_result <- near_bifurcation?(state, threshold: threshold) do
+      complete_analysis = %{
+        stability: stability,
+        gradient: gradient_result,
+        bifurcation_check: format_bifurcation_result(bifurcation_result),
+        state_snapshot: %{
+          variables: state.variables,
+          parameters: state.parameters,
+          timestamp: state.timestamp
+        }
+      }
+
+      # Determine decision type based on analysis results
+      decision_type =
+        case bifurcation_result do
+          {:yes, _} -> :bifurcation_detected
+          {:no, _} -> :stability_assessment
+        end
+
+      wrap_in_decision_envelope(
+        complete_analysis,
+        decision_type,
+        "#{__MODULE__}.complete_analysis_dil/2",
+        opts
+      )
+    end
+  end
+
+  # Private DIL helper functions
+
+  @spec maybe_compute_gradient(t(), t() | nil) :: gradient() | nil
+  defp maybe_compute_gradient(_current, nil), do: nil
+
+  defp maybe_compute_gradient(%__MODULE__{} = current, %__MODULE__{} = previous) do
+    case compute_gradients(current, previous) do
+      {:ok, gradient} -> gradient
+      {:error, _} -> nil
+    end
+  end
+
+  @spec format_bifurcation_result({:yes | :no, map()}) :: map()
+  defp format_bifurcation_result({:yes, indicators}), do: %{near_bifurcation: true, indicators: indicators}
+  defp format_bifurcation_result({:no, indicators}), do: %{near_bifurcation: false, indicators: indicators}
+
+  @doc false
+  @spec wrap_in_decision_envelope(map(), atom(), String.t(), keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  defp wrap_in_decision_envelope(payload, decision_type, source, opts) do
+    # Extract confidence from payload based on analysis type
+    confidence = calculate_confidence(payload, decision_type)
+
+    # Calculate uncertainty based on analysis quality
+    uncertainty = calculate_uncertainty(payload, decision_type, confidence)
+
+    # Ensure confidence + uncertainty <= 1.0 (DIL Invariant I3: Epistemic Cap)
+    bounded_confidence = min(1.0, max(0.0, confidence))
+    bounded_uncertainty = min(1.0, max(0.0, uncertainty))
+
+    # Apply epistemic cap - ensure sum <= 1.0
+    {final_confidence, final_uncertainty} =
+      if bounded_confidence + bounded_uncertainty > 1.0 do
+        # Scale both proportionally to maintain ratio while satisfying constraint
+        total = bounded_confidence + bounded_uncertainty
+        {bounded_confidence / total, bounded_uncertainty / total}
+      else
+        {bounded_confidence, bounded_uncertainty}
+      end
+
+    # Create decision envelope
+    envelope = DecisionEnvelope.new(
+      decision_type: decision_type,
+      confidence: final_confidence,
+      uncertainty: final_uncertainty,
+      source: source,
+      payload: payload,
+      evidence: extract_evidence(payload, decision_type),
+      uncertainty_sources: identify_uncertainty_sources(payload, decision_type)
+    )
+
+    # Validate with specified or default level
+    validation_level = Keyword.get(opts, :validation_level, :l2)
+
+    case DecisionEnvelope.validate(envelope, level: validation_level) do
+      {:ok, validated_envelope} ->
+        # Seal if requested
+        if Keyword.get(opts, :seal, true) do
+          DecisionEnvelope.seal(validated_envelope)
+        else
+          {:ok, validated_envelope}
+        end
+
+      {:error, violations} ->
+        {:error, {:dil_validation_failed, violations}}
+    end
+  end
+
+  @spec calculate_confidence(map(), atom()) :: float()
+  defp calculate_confidence(payload, :stability_assessment) do
+    case payload do
+      %{stability_margin: margin} when is_number(margin) ->
+        # Higher stability margin = higher confidence
+        min(1.0, 0.5 + margin)
+
+      %{is_stable: true} ->
+        0.8
+
+      %{is_stable: false} ->
+        0.6
+
+      _ ->
+        0.5
+    end
+  end
+
+  defp calculate_confidence(payload, :state_change) do
+    case payload do
+      %{total_variation: tv} when is_number(tv) and tv > 0 ->
+        # Lower total variation = higher confidence in measurement
+        min(1.0, 0.9 - tv * 0.1)
+
+      _ ->
+        0.7
+    end
+  end
+
+  defp calculate_confidence(payload, :bifurcation_detected) do
+    case payload do
+      %{indicators: %{stability_margin: margin}} when is_number(margin) ->
+        # Near bifurcation = confidence based on proximity
+        min(1.0, 0.6 + (0.1 - margin) * 4)
+
+      %{near_bifurcation: true} ->
+        0.75
+
+      _ ->
+        0.6
+    end
+  end
+
+  defp calculate_confidence(_payload, :no_decision), do: 0.8
+  defp calculate_confidence(_payload, _), do: 0.5
+
+  @spec calculate_uncertainty(map(), atom(), float()) :: float()
+  defp calculate_uncertainty(payload, :stability_assessment, confidence) do
+    base_uncertainty = 1.0 - confidence
+
+    # Increase uncertainty if eigenvalues are complex or near imaginary axis
+    eigenvalue_uncertainty =
+      case payload do
+        %{eigenvalues: eigenvalues} when is_list(eigenvalues) and length(eigenvalues) > 0 ->
+          near_axis_count =
+            eigenvalues
+            |> Enum.count(fn ev ->
+              real = get_real_from_complex(ev)
+              abs(real) < 0.1
+            end)
+
+          near_axis_count * 0.05
+
+        _ ->
+          0.1
+      end
+
+    min(1.0, base_uncertainty + eigenvalue_uncertainty)
+  end
+
+  defp calculate_uncertainty(payload, :state_change, _confidence) do
+    case payload do
+      %{total_variation: tv} when is_number(tv) ->
+        # High variation = higher uncertainty
+        min(0.4, tv * 0.1)
+
+      _ ->
+        0.2
+    end
+  end
+
+  defp calculate_uncertainty(_payload, :bifurcation_detected, confidence) do
+    # Near bifurcation has inherent uncertainty
+    max(0.15, 1.0 - confidence - 0.1)
+  end
+
+  defp calculate_uncertainty(_payload, :no_decision, _confidence), do: 0.1
+  defp calculate_uncertainty(_payload, _, confidence), do: max(0.0, 1.0 - confidence - 0.1)
+
+  @spec extract_evidence(map(), atom()) :: map()
+  defp extract_evidence(payload, :stability_assessment) do
+    %{
+      eigenvalue_count: length(Map.get(payload, :eigenvalues, [])),
+      lyapunov_exponent_count: length(Map.get(payload, :lyapunov_exponents, [])),
+      is_stable: Map.get(payload, :is_stable),
+      stability_margin: Map.get(payload, :stability_margin)
+    }
+  end
+
+  defp extract_evidence(payload, :state_change) do
+    %{
+      variable_count: map_size(Map.get(payload, :variable_gradients, %{})),
+      parameter_count: map_size(Map.get(payload, :parameter_gradients, %{})),
+      total_variation: Map.get(payload, :total_variation)
+    }
+  end
+
+  defp extract_evidence(payload, _decision_type) do
+    %{
+      payload_keys: Map.keys(payload),
+      payload_size: map_size(payload)
+    }
+  end
+
+  @spec identify_uncertainty_sources(map(), atom()) :: [String.t()]
+  defp identify_uncertainty_sources(payload, :stability_assessment) do
+    sources = ["numerical_approximation"]
+
+    sources =
+      case payload do
+        %{eigenvalues: evs} when length(evs) > 5 ->
+          ["high_dimensionality" | sources]
+        _ ->
+          sources
+      end
+
+    case payload do
+      %{is_stable: false} -> ["instability_detected" | sources]
+      _ -> sources
+    end
+  end
+
+  defp identify_uncertainty_sources(payload, :state_change) do
+    sources = ["finite_difference_approximation"]
+
+    case payload do
+      %{total_variation: tv} when tv > 1.0 -> ["rapid_change" | sources]
+      _ -> sources
+    end
+  end
+
+  defp identify_uncertainty_sources(_payload, :bifurcation_detected) do
+    ["proximity_to_critical_point", "nonlinear_dynamics"]
+  end
+
+  defp identify_uncertainty_sources(_payload, _), do: ["analysis_method"]
+
+  @spec get_real_from_complex(complex()) :: float()
+  defp get_real_from_complex({real, _imag}) when is_number(real), do: real
+  defp get_real_from_complex(val) when is_number(val), do: val
+  defp get_real_from_complex(val) when is_struct(val) do
+    # Handle Complex struct dynamically to avoid cyclic compilation
+    cond do
+      Map.has_key?(val, :real) -> Map.get(val, :real, 0.0)
+      function_exported?(__MODULE__.Complex, :real, 1) -> apply(__MODULE__.Complex, :real, [val])
+      true -> 0.0
+    end
+  end
+  defp get_real_from_complex(_), do: 0.0
 
   # Private helper functions
 
