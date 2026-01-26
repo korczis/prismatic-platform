@@ -1,6 +1,8 @@
 # Prismatic Overview
 
-Prismatic is a distributed browser automation system built with Phoenix/Elixir, leveraging LiveView for real-time interactions, libcluster for node distribution, and horde for process distribution. It supports multiple browser backends for different automation approaches.
+Prismatic is a distributed browser automation system built with Phoenix/Elixir, leveraging LiveView
+for real-time interactions, libcluster for node distribution, and horde for process distribution. It
+supports multiple browser backends for different automation approaches.
 
 ## Key Features
 
@@ -20,6 +22,7 @@ The system consists of several key components:
 - Distribution management (node clustering and process management)
 
 For detailed information, see:
+
 - [Backend System](backends.html)
 - [Browser Implementation](browser.html)
 - [Distribution Guide](distribution.html)

@@ -5,12 +5,14 @@ Prismatic supports multiple browser backends, each offering different capabiliti
 ## Available Backends
 
 ### Playwright Backend
+
 - Full browser automation
 - JavaScript execution
 - Real browser rendering
 - Best for complex web applications
 
 ### Crawlee Backend
+
 - Integration with Node.js Crawlee.js
 - Advanced web scraping capabilities
 - Request queuing and management
@@ -18,11 +20,13 @@ Prismatic supports multiple browser backends, each offering different capabiliti
 - Browser and cheerio scraping
 
 ### Tesla Backend
+
 - HTTP client-based operations
 - REST API interactions
 - Minimal resource usage
 
 ### Floki Backend
+
 - HTML parsing operations
 - Static content extraction
 - Lowest resource overhead

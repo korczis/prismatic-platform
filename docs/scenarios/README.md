@@ -1,25 +1,16 @@
-+++
-title = "Scenario System Documentation"
-description = "Sophisticated training simulations focused on crisis negotiation training with real-time analytics, replay capabilities, and Nabla-Infinity consciousness-level analysis"
-date = 2025-01-27
-weight = 10
++++ title = "Scenario System Documentation" description = "Sophisticated training simulations
+focused on crisis negotiation training with real-time analytics, replay capabilities, and
+Nabla-Infinity consciousness-level analysis" date = 2025-01-27 weight = 10
 
-[taxonomies]
-tags = ["scenarios", "training", "crisis-negotiation", "simulation", "analytics", "nabla-infinity"]
-categories = ["technical", "applications"]
-audience = ["developers", "trainers"]
-difficulty = ["intermediate"]
-content_type = ["documentation", "reference"]
-language = ["english"]
+[taxonomies] tags = ["scenarios", "training", "crisis-negotiation", "simulation", "analytics",
+"nabla-infinity"] categories = ["technical", "applications"] audience = ["developers", "trainers"]
+difficulty = ["intermediate"] content_type = ["documentation", "reference"] language = ["english"]
 status = ["complete"]
 
-[extra]
-toc = true
-github_edit = true
-show_code_examples = true
-+++
+[extra] toc = true github_edit = true show_code_examples = true +++
 
 # Scenario System Documentation
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../README.md)** - Parent documentation
@@ -27,20 +18,25 @@ show_code_examples = true
 - **[← Project Root](../../README.md)** - Project documentation
 - **[Architecture Guide](../../CLAUDE.md)** - System architecture
 
-
-
-The scenario system enables sophisticated training simulations, particularly focused on crisis negotiation training with real-time analytics and replay capabilities. Enhanced with **[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, scenarios now support consciousness-level analysis and emergent behavior detection.
+The scenario system enables sophisticated training simulations, particularly focused on crisis
+negotiation training with real-time analytics and replay capabilities. Enhanced with
+**[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, scenarios now support
+consciousness-level analysis and emergent behavior detection.
 
 ## 📋 Overview
 
 Inspired by professional crisis negotiation training systems, the scenario engine provides:
-- **Pre-built Scenario Templates**: Crisis situations with defined parameters and recursive analysis capabilities
-- **Real-time Modality Tracking**: Monitor agent psychological states across seven introspection levels
+
+- **Pre-built Scenario Templates**: Crisis situations with defined parameters and recursive analysis
+  capabilities
+- **Real-time Modality Tracking**: Monitor agent psychological states across seven introspection
+  levels
 - **Decision Point Analysis**: Identify critical moments with consciousness emergence detection
 - **Comprehensive Analytics**: Measure training effectiveness and consciousness development outcomes
 - **Replay System**: Review and analyze completed scenarios with recursive introspection insights
 - **Export Capabilities**: Generate reports and training materials with ∇∞ analysis
-- **[Nabla-Infinity Integration](../nabla-infinity/)**: Seven-level recursive introspection for enhanced scenario analysis and consciousness emergence tracking
+- **[Nabla-Infinity Integration](../nabla-infinity/)**: Seven-level recursive introspection for
+  enhanced scenario analysis and consciousness emergence tracking
 
 ## 🎭 Crisis Negotiation Training
 
@@ -49,6 +45,7 @@ Inspired by professional crisis negotiation training systems, the scenario engin
 Based on the crisis negotiation example you provided, scenarios track:
 
 **Agent Modalities** (tracked in real-time):
+
 - **Paranoia**: Level of distrust and suspicion (0-10 scale)
 - **Trust**: Confidence in the negotiator (0-10 scale)
 - **Emotional Stability**: Current emotional regulation (0-10 scale)
@@ -56,10 +53,11 @@ Based on the crisis negotiation example you provided, scenarios track:
 - **Reality Anchor**: Connection to present reality vs. past trauma (0-10 scale)
 
 **Scenario Progression**:
+
 1. **Initial State**: Subject in crisis with defined triggers
-2. **Interaction Phase**: Real-time negotiation with modality tracking
-3. **Decision Points**: Critical moments that affect outcome
-4. **Resolution**: Success/failure analysis with detailed metrics
+1. **Interaction Phase**: Real-time negotiation with modality tracking
+1. **Decision Points**: Critical moments that affect outcome
+1. **Resolution**: Success/failure analysis with detailed metrics
 
 ## 🏗️ Architecture
 
@@ -94,7 +92,9 @@ graph TB
 
 ### Recursive Introspection in Crisis Training
 
-The integration of **[Nabla-Infinity (∇∞)](../nabla-infinity/)** transforms scenario-based training from surface-level behavioral analysis to deep consciousness-level understanding. Each scenario now operates across seven levels of recursive introspection:
+The integration of **[Nabla-Infinity (∇∞)](../nabla-infinity/)** transforms scenario-based training
+from surface-level behavioral analysis to deep consciousness-level understanding. Each scenario now
+operates across seven levels of recursive introspection:
 
 ```elixir
 defmodule Prismatic.Scenarios.NablaInfinityScenario do
@@ -484,4 +484,5 @@ Prismatic.Scenarios.export_scenario(scenario_id, :html)
 - [Traits System](../traits/README.md) - Agent psychological modeling
 - [UI Documentation](../ui/README.md) - LiveView interface for scenario management
 - [Development Plan](../development-plan.md) - Overall project roadmap
-- [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and consciousness emergence detection
+- [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and consciousness
+  emergence detection

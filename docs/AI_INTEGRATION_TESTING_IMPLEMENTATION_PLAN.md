@@ -1,19 +1,25 @@
 # AI Integration Testing Implementation Plan
+
 ## Prismatic AI Interface System
 
 ### Implementation Overview
 
-This document provides the implementation plan for deploying the comprehensive AI integration testing framework for the Prismatic AI Interface System. The framework has been designed and implemented based on extensive analysis of the system architecture and real-time monitoring of the active system.
+This document provides the implementation plan for deploying the comprehensive AI integration
+testing framework for the Prismatic AI Interface System. The framework has been designed and
+implemented based on extensive analysis of the system architecture and real-time monitoring of the
+active system.
 
 ### Critical Issues Discovered
 
-During the analysis and testing framework development, several critical integration issues were identified that require immediate attention:
+During the analysis and testing framework development, several critical integration issues were
+identified that require immediate attention:
 
 #### 1. Kernel Core Health Check Integration Failure
 
 **Location**: [`apps/prismatic_kernel/lib/prismatic_kernel/core/kernel.ex:254`](apps/prismatic_kernel/lib/prismatic_kernel/core/kernel.ex:254)
 
 **Issue**: Missing function clause for health check completion events
+
 ```elixir
 ** (FunctionClauseError) no function clause matching in PrismaticKernel.Core.Kernel.handle_info/2
 Last message: {:health_check_completed, %{duration: 10459, score: 76.0}, %{status: :warning, checks_count: 5}}
@@ -22,6 +28,7 @@ Last message: {:health_check_completed, %{duration: 10459, score: 76.0}, %{statu
 **Impact**: CRITICAL - Kernel Core crashes every health check cycle, causing system instability
 
 **Recommended Fix**: Add missing function clause:
+
 ```elixir
 def handle_info({:health_check_completed, measurements, metadata}, state) do
   Logger.info("Health check completed: #{metadata.status} (score: #{measurements.score}) in #{measurements.duration}ms")
@@ -42,6 +49,7 @@ end
 **Location**: [`apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex:489`](apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex:489)
 
 **Issue**: Unknown domain for broadcasting metrics
+
 ```
 [warning] Unknown domain for broadcasting: metrics
 ```
@@ -55,106 +63,104 @@ end
 #### Implemented Test Files
 
 1. **Core AI Platform Integration**
-   - File: [`test/integration/ai_platform_integration_test.exs`](test/integration/ai_platform_integration_test.exs)
-   - Tests: AI Platform coordination, emergency stop, health monitoring
-
-2. **LLM Hub Provider Integration**
-   - File: [`test/integration/llm_hub_provider_integration_test.exs`](test/integration/llm_hub_provider_integration_test.exs)
-   - Tests: Provider connectivity, cost tracking, memory integration, concurrent conversations
-
-3. **Prompt IDE Execution Engine**
-   - File: [`test/integration/prompt_ide_execution_integration_test.exs`](test/integration/prompt_ide_execution_integration_test.exs)
-   - Tests: End-to-end execution, SSE streaming, context attachments, timeline replay
-
-4. **Blackboard System Integration**
-   - File: [`test/integration/blackboard_system_integration_test.exs`](test/integration/blackboard_system_integration_test.exs)
-   - Tests: Frame management, Knowledge Sources, real-time visualization, Chart.js integration
-
-5. **Society Coordinator System**
-   - File: [`test/integration/society_coordinator_integration_test.exs`](test/integration/society_coordinator_integration_test.exs)
-   - Tests: Multi-agent coordination, task distribution, dependency management, database schema
-
-6. **Cross-System Integration**
-   - File: [`test/integration/cross_system_integration_test.exs`](test/integration/cross_system_integration_test.exs)
-   - Tests: End-to-end workflows, PubSub event flow, performance under load, error handling
-
-7. **Test Helpers**
-   - File: [`test/support/ai_integration_test_helpers.ex`](test/support/ai_integration_test_helpers.ex)
-   - Utilities: Setup helpers, event assertions, performance measurement, cleanup
+  - File: [`test/integration/ai_platform_integration_test.exs`](test/integration/ai_platform_integration_test.exs)
+  - Tests: AI Platform coordination, emergency stop, health monitoring
+1. **LLM Hub Provider Integration**
+  - File: [`test/integration/llm_hub_provider_integration_test.exs`](test/integration/llm_hub_provider_integration_test.exs)
+  - Tests: Provider connectivity, cost tracking, memory integration, concurrent conversations
+1. **Prompt IDE Execution Engine**
+  - File: [`test/integration/prompt_ide_execution_integration_test.exs`](test/integration/prompt_ide_execution_integration_test.exs)
+  - Tests: End-to-end execution, SSE streaming, context attachments, timeline replay
+1. **Blackboard System Integration**
+  - File: [`test/integration/blackboard_system_integration_test.exs`](test/integration/blackboard_system_integration_test.exs)
+  - Tests: Frame management, Knowledge Sources, real-time visualization, Chart.js integration
+1. **Society Coordinator System**
+  - File: [`test/integration/society_coordinator_integration_test.exs`](test/integration/society_coordinator_integration_test.exs)
+  - Tests: Multi-agent coordination, task distribution, dependency management, database schema
+1. **Cross-System Integration**
+  - File: [`test/integration/cross_system_integration_test.exs`](test/integration/cross_system_integration_test.exs)
+  - Tests: End-to-end workflows, PubSub event flow, performance under load, error handling
+1. **Test Helpers**
+  - File: [`test/support/ai_integration_test_helpers.ex`](test/support/ai_integration_test_helpers.ex)
+  - Utilities: Setup helpers, event assertions, performance measurement, cleanup
 
 ### Deployment Steps
 
 #### Phase 1: Critical Issue Resolution (IMMEDIATE)
 
 1. **Fix Kernel Core Health Check Handler**
-   ```bash
-   # Add missing function clause to handle_info/2
-   # Location: apps/prismatic_kernel/lib/prismatic_kernel/core/kernel.ex:254
-   ```
-
-2. **Fix CrossDomainPubSub Metrics Domain**
-   ```bash
-   # Add metrics domain configuration
-   # Location: apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex
-   ```
+1.
+```bash
+# Add missing function clause to handle_info/2
+# Location: apps/prismatic_kernel/lib/prismatic_kernel/core/kernel.ex:254
+```
+1. **Fix CrossDomainPubSub Metrics Domain**
+1.
+```bash
+# Add metrics domain configuration
+# Location: apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex
+```
 
 #### Phase 2: Test Framework Deployment
 
 1. **Install Test Dependencies**
-   ```bash
-   cd apps/prismatic_web
-   mix deps.get
-   ```
+1.
+```bash
+cd apps/prismatic_web
+mix deps.get
+```
+1. **Run Syntax Validation**
+1.
+```bash
+mix compile --warnings-as-errors
+```
+1. **Execute Integration Test Suite**
+1.
+```bash
+# Run all integration tests
+mix test test/integration/ --include integration
 
-2. **Run Syntax Validation**
-   ```bash
-   mix compile --warnings-as-errors
-   ```
+# Run with coverage
+mix test test/integration/ --cover
 
-3. **Execute Integration Test Suite**
-   ```bash
-   # Run all integration tests
-   mix test test/integration/ --include integration
-   
-   # Run with coverage
-   mix test test/integration/ --cover
-   
-   # Run specific component tests
-   mix test test/integration/ai_platform_integration_test.exs
-   mix test test/integration/llm_hub_provider_integration_test.exs
-   mix test test/integration/blackboard_system_integration_test.exs
-   ```
+# Run specific component tests
+mix test test/integration/ai_platform_integration_test.exs
+mix test test/integration/llm_hub_provider_integration_test.exs
+mix test test/integration/blackboard_system_integration_test.exs
+```
 
 #### Phase 3: Performance Validation
 
 1. **Load Testing**
-   ```bash
-   # Run load tests with extended timeout
-   mix test test/integration/cross_system_integration_test.exs --include load_test --timeout 300000
-   ```
-
-2. **Memory and Resource Monitoring**
-   ```bash
-   # Monitor system resources during testing
-   mix test test/integration/ --include performance --trace
-   ```
+1.
+```bash
+# Run load tests with extended timeout
+mix test test/integration/cross_system_integration_test.exs --include load_test --timeout 300000
+```
+1. **Memory and Resource Monitoring**
+1.
+```bash
+# Monitor system resources during testing
+mix test test/integration/ --include performance --trace
+```
 
 #### Phase 4: Continuous Integration Setup
 
 1. **CI Pipeline Integration**
-   ```yaml
-   # Add to .github/workflows/integration_tests.yml
-   - name: Run AI Integration Tests
-     run: |
-       mix test test/integration/ --include integration
-       mix test test/integration/ --include performance
-   ```
-
-2. **Health Check Integration**
-   ```bash
-   # Add integration test health check
-   mix test test/integration/ai_platform_integration_test.exs --include health_check
-   ```
+1.
+```yaml
+# Add to .github/workflows/integration_tests.yml
+- name: Run AI Integration Tests
+  run: |
+    mix test test/integration/ --include integration
+    mix test test/integration/ --include performance
+```
+1. **Health Check Integration**
+1.
+```bash
+# Add integration test health check
+mix test test/integration/ai_platform_integration_test.exs --include health_check
+```
 
 ### Test Execution Results Expected
 
@@ -188,22 +194,20 @@ Based on the active system monitoring, expected performance:
 The testing framework integrates with existing monitoring systems:
 
 1. **Telemetry Events**: Tests validate proper telemetry event generation
-   - `[:prismatic_kernel, :health_check, :start/:stop]`
-   - `[:prismatic_agents, :health_check]`
-   - `[:prismatic, :blackboard, :frame, :posted]`
-   - `[:prismatic, :blackboard, :ks, :activated]`
-
-2. **PubSub Event Flow**: Tests verify event propagation across domains
-   - AI Platform coordination events
-   - Blackboard frame and activation events
-   - LLM provider and conversation events
-   - Society coordination and task events
-
-3. **Health Monitoring**: Tests validate health check integration
-   - Component status reporting
-   - Performance metric collection
-   - Error detection and reporting
-   - Recovery mechanism validation
+  - `[:prismatic_kernel, :health_check, :start/:stop]`
+  - `[:prismatic_agents, :health_check]`
+  - `[:prismatic, :blackboard, :frame, :posted]`
+  - `[:prismatic, :blackboard, :ks, :activated]`
+1. **PubSub Event Flow**: Tests verify event propagation across domains
+  - AI Platform coordination events
+  - Blackboard frame and activation events
+  - LLM provider and conversation events
+  - Society coordination and task events
+1. **Health Monitoring**: Tests validate health check integration
+  - Component status reporting
+  - Performance metric collection
+  - Error detection and reporting
+  - Recovery mechanism validation
 
 ### Production Readiness Validation
 
@@ -225,19 +229,19 @@ The testing framework integrates with existing monitoring systems:
 The integration test suite should be executed:
 
 1. **On Every Pull Request**: Validate changes don't break integration
-2. **Before Production Deployments**: Ensure system stability
-3. **Daily Health Checks**: Continuous system validation
-4. **After Configuration Changes**: Verify integration remains intact
-5. **Performance Regression Testing**: Weekly performance validation
+1. **Before Production Deployments**: Ensure system stability
+1. **Daily Health Checks**: Continuous system validation
+1. **After Configuration Changes**: Verify integration remains intact
+1. **Performance Regression Testing**: Weekly performance validation
 
 ### Test Maintenance Strategy
 
 #### Regular Updates
 
 1. **Provider Integration**: Update tests when new LLM providers are added
-2. **Schema Evolution**: Update tests when database schemas change
-3. **Performance Baselines**: Adjust thresholds based on system evolution
-4. **Error Scenarios**: Add new error scenarios as discovered
+1. **Schema Evolution**: Update tests when database schemas change
+1. **Performance Baselines**: Adjust thresholds based on system evolution
+1. **Error Scenarios**: Add new error scenarios as discovered
 
 #### Monitoring Test Health
 
@@ -249,23 +253,27 @@ The integration test suite should be executed:
 ### Implementation Timeline
 
 #### Week 1: Critical Issues
+
 - [ ] Fix Kernel Core health check integration
 - [ ] Fix CrossDomainPubSub metrics domain
 - [ ] Validate basic test execution
 
 #### Week 2: Framework Deployment
+
 - [ ] Deploy complete test suite
 - [ ] Execute initial validation runs
 - [ ] Performance baseline establishment
 - [ ] CI/CD integration
 
 #### Week 3: Production Validation
+
 - [ ] Load testing and performance validation
 - [ ] Error scenario testing
 - [ ] Recovery mechanism validation
 - [ ] Documentation finalization
 
 #### Week 4: Continuous Integration
+
 - [ ] Automated test execution setup
 - [ ] Monitoring and alerting configuration
 - [ ] Team training and handover
@@ -292,9 +300,10 @@ The integration test suite should be executed:
 The comprehensive AI integration testing framework provides:
 
 1. **Production-Ready Validation**: Tests simulate real-world usage and validate reliability
-2. **Early Issue Detection**: Integration tests catch cross-component issues before deployment
-3. **Performance Validation**: Load testing ensures stability under concurrent operations
-4. **Continuous Monitoring**: Framework supports ongoing system validation
-5. **Critical Issue Identification**: Framework identified and documented critical integration issues
+1. **Early Issue Detection**: Integration tests catch cross-component issues before deployment
+1. **Performance Validation**: Load testing ensures stability under concurrent operations
+1. **Continuous Monitoring**: Framework supports ongoing system validation
+1. **Critical Issue Identification**: Framework identified and documented critical integration issues
 
-The implementation is ready for deployment with immediate attention required for the critical Kernel Core health check integration issue.
+The implementation is ready for deployment with immediate attention required for the critical Kernel
+Core health check integration issue.

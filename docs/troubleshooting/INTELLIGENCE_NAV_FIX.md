@@ -3,6 +3,7 @@
 ## Problem Identified
 
 The Intelligence dropdown navigation items are crashing when clicked:
+
 - Investigations Dashboard (`/investigations`)
 - Due Diligence (`/dd`)
 - OSINT Hub (`/osint`)
@@ -12,9 +13,11 @@ The Intelligence dropdown navigation items are crashing when clicked:
 
 ## Root Causes
 
-1. **Database Not Initialized**: The LiveView modules are trying to query the database on mount, but tables may not exist
-2. **Missing Error Handling**: Some mount functions don't have proper fallbacks for when database queries fail
-3. **Repo Not Started**: The Repo might not be started properly in the application supervision tree
+1. **Database Not Initialized**: The LiveView modules are trying to query the database on mount, but
+  tables may not exist
+1. **Missing Error Handling**: Some mount functions don't have proper fallbacks for when database
+  queries fail
+1. **Repo Not Started**: The Repo might not be started properly in the application supervision tree
 
 ## Immediate Fixes
 
@@ -40,9 +43,11 @@ env MIX_ENV=dev mix ecto.setup
 
 ### Step 3: Add Resilient Mount Functions
 
-The LiveView modules already have error handling, but we need to ensure graceful degradation. Here's what to check:
+The LiveView modules already have error handling, but we need to ensure graceful degradation. Here's
+what to check:
 
 #### investigations_dashboard_live.ex
+
 ```elixir
 def mount(_params, _session, socket) do
   # Already has try/rescue - check that Investigations context works
@@ -62,6 +67,7 @@ end
 ```
 
 #### osint_live.ex
+
 ```elixir
 def mount(_params, _session, socket) do
   socket =
@@ -219,10 +225,10 @@ end
 After applying these fixes:
 
 1. ✅ All Intelligence dropdown items should load without crashing
-2. ✅ If database is unavailable, show friendly error message instead of crash
-3. ✅ Navigation should gracefully degrade to dashboard if route fails
-4. ✅ Proper error logging for debugging
-5. ✅ User sees helpful message instead of blank screen or 500 error
+1. ✅ If database is unavailable, show friendly error message instead of crash
+1. ✅ Navigation should gracefully degrade to dashboard if route fails
+1. ✅ Proper error logging for debugging
+1. ✅ User sees helpful message instead of blank screen or 500 error
 
 ## Rollback Plan
 
@@ -257,14 +263,15 @@ PrismaticWeb.InvestigationsDashboardLive.mount(%{}, %{}, %Phoenix.LiveView.Socke
 ## Prevention for Future
 
 1. **Add Route Tests**: The navigation test suite I created should catch these issues
-2. **CI/CD Integration**: Run tests before deployment
-3. **Health Checks**: Add `/health` endpoint that checks all critical routes
-4. **Graceful Degradation**: All LiveViews should handle missing database gracefully
-5. **Better Error Messages**: Show user-friendly messages instead of crashes
+1. **CI/CD Integration**: Run tests before deployment
+1. **Health Checks**: Add `/health` endpoint that checks all critical routes
+1. **Graceful Degradation**: All LiveViews should handle missing database gracefully
+1. **Better Error Messages**: Show user-friendly messages instead of crashes
 
 ## Contact
 
 If issues persist after following this guide, the problem might be:
+
 - PostgreSQL not running
 - Wrong database credentials
 - Network/firewall issues

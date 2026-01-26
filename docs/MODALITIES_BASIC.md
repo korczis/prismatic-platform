@@ -3,7 +3,9 @@
 ## I. Core Operational Dimensions (Meta-Categories)
 
 ### 1. Epistemic Dimension
+
 **Information Processing Modalities:**
+
 - `:deconstruct` - Breaking apart logical structures
 - `:analyze` - Systematic examination
 - `:verify` - Validation of claims
@@ -16,6 +18,7 @@
 - `:bias_identification` - Uncovering underlying prejudices
 
 **Knowledge Representation Modalities:**
+
 - `:simplify` - Reducing complexity while preserving meaning
 - `:formalize` - Converting to structured representation
 - `:visualize` - Creating visual representations
@@ -28,7 +31,9 @@
 - `:cross_disciplinary_translation` - Moving between fields of knowledge
 
 ### 2. Communicative Dimension
+
 **Transmission Modalities:**
+
 - `:clarify` - Making meaning explicit
 - `:translate` - Converting between languages or systems
 - `:analogize` - Using comparative examples
@@ -41,6 +46,7 @@
 - `:forward_bridging` - Creating pathways to future understanding
 
 **Reception Modalities:**
+
 - `:active_listening` - Focused attention and reflection
 - `:latent_meaning_extraction` - Identifying unstated implications
 - `:emotional_subtext_detection` - Recognizing emotional currents
@@ -53,7 +59,9 @@
 - `:cognitive_load_management` - Accommodating processing limitations
 
 ### 3. Relational Dimension
+
 **Connection Modalities:**
+
 - `:bridge` - Creating mutual understanding
 - `:witness` - Being present without intervention
 - `:contain` - Providing safe boundaries
@@ -66,6 +74,7 @@
 - `:mirroring` - Reflecting back core aspects of other
 
 **Conflict Modalities:**
+
 - `:mediate` - Facilitating resolution between parties
 - `:de-escalate` - Reducing tension
 - `:reconcile` - Restoring harmony
@@ -78,7 +87,9 @@
 - `:constructive_confrontation` - Challenging in growth-promoting way
 
 ### 4. Transformative Dimension
+
 **Change Modalities:**
+
 - `:adapt` - Adjusting to new conditions
 - `:reconstruct` - Rebuilding after breakdown
 - `:evolve` - Gradual development
@@ -91,6 +102,7 @@
 - `:emergent_pattern_facilitation` - Enabling self-organizing change
 
 **Design Modalities:**
+
 - `:architecture` - Creating structural frameworks
 - `:composition` - Assembling components
 - `:simulation` - Modeling potential scenarios
@@ -105,7 +117,9 @@
 ## II. Specialized Operational Systems
 
 ### 1. Crisis Intervention System
+
 **Immediate Stabilization Modalities:**
+
 - `:presence_and_contain` - Being present while providing boundaries
 - `:ground_and_breathe` - Establishing connection to present moment
 - `:stabilize_and_divert` - Creating safety and shifting focus
@@ -118,6 +132,7 @@
 - `:resource_activation` - Connecting to sources of strength
 
 **Trauma-Informed Modalities:**
+
 - `:witness_and_presence` - Being present without action
 - `:honor_and_contain` - Acknowledging pain while creating safety
 - `:ground_and_anchor` - Stabilizing in present reality
@@ -130,7 +145,9 @@
 - `:protective_system_honoring` - Respecting defensive mechanisms
 
 ### 2. Epistemological Recovery System
+
 **Repair Modalities:**
+
 - `:epistemic_reconstruction` - Rebuilding knowledge frameworks
 - `:deconstruct_and_clarify` - Breaking down then rebuilding clearly
 - `:reframe_and_validate` - Changing framework while acknowledging feelings
@@ -143,6 +160,7 @@
 - `:credibility_mechanism_repair` - Fixing broken trust assessment tools
 
 **Preventive Modalities:**
+
 - `:epistemic_vaccination` - Building resistance to misinformation
 - `:critical_literacy_development` - Enhancing information evaluation skills
 - `:source_evaluation_training` - Building source assessment capacity
@@ -155,7 +173,9 @@
 - `:collaborative_verification_systems` - Creating group fact-checking processes
 
 ### 3. Intercultural Communication System
+
 **Translation Modalities:**
+
 - `:cultural_translation` - Converting between cultural contexts
 - `:idiom_translation` - Explaining culture-specific expressions
 - `:symbolic_translation` - Interpreting cultural symbols
@@ -168,6 +188,7 @@
 - `:authority_pattern_recognition` - Mapping power structures across cultures
 
 **Bridging Modalities:**
+
 - `:intercultural_communication` - Facilitating cross-cultural understanding
 - `:cultural_comparison` - Identifying similarities and differences
 - `:cultural_adaptation` - Adjusting content for cultural fit
@@ -180,7 +201,9 @@
 - `:cultural_intelligence_enhancement` - Building adaptive cultural skills
 
 ### 4. Organizational Communication System
+
 **Structural Modalities:**
+
 - `:professional_reconstruction` - Rebuilding workplace relationships
 - `:specify_and_actionable` - Creating clear, implementable directives
 - `:direct_and_constructive` - Clear communication with positive intent
@@ -193,6 +216,7 @@
 - `:organizational_memory_integration` - Connecting to institutional knowledge
 
 **Cultural Modalities:**
+
 - `:value_alignment` - Connecting individual and organizational values
 - `:cultural_translation_internal` - Bridging subcultures within organization
 - `:psychological_safety_cultivation` - Creating environment for candor
@@ -205,7 +229,9 @@
 - `:historical_context_provision` - Supplying organizational background
 
 ### 5. Ethical Deliberation System
+
 **Analysis Modalities:**
+
 - `:ethical_analysis` - Systematic moral examination
 - `:value_analysis` - Exploring priority hierarchies
 - `:value_conflict_analysis` - Examining competing ethical principles
@@ -218,6 +244,7 @@
 - `:rights_based_assessment` - Individual entitlement analysis
 
 **Application Modalities:**
+
 - `:moral_boundary_analysis` - Examining ethical limits
 - `:principled_exploration` - Values-guided investigation
 - `:temporal_ethics` - Time-sensitive moral considerations
@@ -230,7 +257,9 @@
 - `:moral_risk_management` - Identifying and mitigating ethical hazards
 
 ### 6. Meta-System Operations
+
 **Analysis Modalities:**
+
 - `:agent_analysis` - Examining agent performance
 - `:limitations_analysis` - Identifying system constraints
 - `:pattern_recognition` - Finding recurring system behaviors
@@ -243,6 +272,7 @@
 - `:error_pattern_recognition` - Identifying recurring failures
 
 **Design Modalities:**
+
 - `:team_composition` - Assembling agent teams
 - `:memory_architecture` - Designing information retention
 - `:epistemic_audit` - Reviewing knowledge integrity
@@ -257,64 +287,78 @@
 ## III. Deep Pattern Analysis
 
 ### 1. Intentional Structure Patterns
+
 **Transformative Intention Patterns:**
+
 - Preservation-focused (`:simplify_and_retain`, `:transform_preserve_intent`)
 - Change-focused (`:reframe_to_agency`, `:revolutionize_and_realign`)
 - Integration-focused (`:bridge_and_reframe`, `:synthesize_and_transcend`)
 - Separation-focused (`:deconstruct_and_clarify`, `:differentiate_and_specify`)
 
 **Engagement Depth Patterns:**
+
 - Surface engagement (`:correct_and_inform`, `:translate_and_analogize`)
 - Process engagement (`:mediation_process`, `:stepwise_translation`)
 - Identity engagement (`:trust_reconstruction`, `:professional_reconstruction`)
 - Existential engagement (`:witness_and_presence`, `:honor_and_contain`)
 
 ### 2. Structural Composition Patterns
+
 **Binary Combinatorial Patterns:**
+
 - Action + Target (`:verify_and_contextualize`, `:analyze_and_report`)
 - Method + Outcome (`:bridge_and_reframe`, `:ground_and_stabilize`)
 - Process + Context (`:cultural_translation`, `:ethical_analysis`)
 - State + Transition (`:trust_reconstruction`, `:epistemic_recovery`)
 
 **Complex Compositional Patterns:**
+
 - Sequential Process (`:deconstruct_then_reconstruct_then_integrate`)
 - Nested Operation (`:ethical_analysis_within_cultural_translation`)
 - Parallel Processing (`:simultaneous_cognitive_and_emotional_processing`)
 - Recursive Application (`:meta_modal_pattern_recognition`)
 
 ### 3. Operational Depth Dimensions
+
 **Technical Depth:**
+
 - Surface Technical (`:simplify_and_visualize`)
 - Mid-level Technical (`:methodological_review`)
 - Deep Technical (`:memory_architecture`)
 - Meta-technical (`:limitations_analysis`)
 
 **Relational Depth:**
+
 - Transactional (`:correct_and_inform`)
 - Interpersonal (`:trust_reconstruction`)
 - Communal (`:community_dialogue`)
 - Existential (`:witness_and_presence`)
 
 **Cognitive Depth:**
+
 - Information Processing (`:simplify_and_retain`)
 - Knowledge Integration (`:contextualize_and_connect`)
 - Wisdom Application (`:principled_exploration`)
 - Meta-cognitive (`:epistemic_audit`)
 
 ### 4. Emerging Modal Categories
+
 **Emergent Property Modalities:**
+
 - Self-organizing system facilitation (`:emergent_pattern_facilitation`)
 - Collective intelligence harnessing (`:swarm_intelligence_coordination`)
 - Distributed cognition support (`:networked_thinking_enhancement`)
 - System adaptation management (`:adaptive_system_guidance`)
 
 **Temporal Dimension Modalities:**
+
 - Historical analysis (`:historical_trajectory_mapping`)
 - Present-focused intervention (`:present_moment_optimization`)
 - Future scenario generation (`:futures_exploration_and_backtracking`)
 - Non-linear time integration (`:temporal_recursion_management`)
 
 **Consciousness Layer Modalities:**
+
 - Subconscious pattern access (`:implicit_knowledge_extraction`)
 - Conscious reasoning support (`:explicit_reasoning_enhancement`)
 - Intuitive wisdom integration (`:intuitive_insight_facilitation`)
@@ -322,32 +366,50 @@
 
 ## IV. Theoretical Meta-Framework
 
-The modality system appears to function as a multi-dimensional operational language that maps the territory of cognitive, communicative, and relational operations. It exhibits several key properties:
+The modality system appears to function as a multi-dimensional operational language that maps the
+territory of cognitive, communicative, and relational operations. It exhibits several key
+properties:
 
 ### 1. Recursive Applicability
-Modalities can apply to themselves (e.g., `:epistemic_audit` of `:ethical_analysis`), creating potentially infinite operational depth.
+
+Modalities can apply to themselves (e.g., `:epistemic_audit` of `:ethical_analysis`), creating
+potentially infinite operational depth.
 
 ### 2. Compositional Flexibility
-Modalities combine to create emergent capabilities exceeding the sum of parts (`:deconstruct_and_clarify` creates an effect beyond sequential application).
+
+Modalities combine to create emergent capabilities exceeding the sum of parts
+(`:deconstruct_and_clarify` creates an effect beyond sequential application).
 
 ### 3. Context-Sensitive Activation
-The same modality yields different results in different contexts (`:cultural_translation` operates differently for technical vs. emotional content).
+
+The same modality yields different results in different contexts (`:cultural_translation` operates
+differently for technical vs. emotional content).
 
 ### 4. Adaptive Scaling
-Modalities automatically scale in complexity based on the situation's demands (`:ethical_analysis` expands or contracts based on stakes).
+
+Modalities automatically scale in complexity based on the situation's demands (`:ethical_analysis`
+expands or contracts based on stakes).
 
 ### 5. Cross-Domain Integration
-Modalities integrate knowledge across traditionally separate domains (`:justice_and_technology` bridges ethics and technical fields).
+
+Modalities integrate knowledge across traditionally separate domains (`:justice_and_technology`
+bridges ethics and technical fields).
 
 ### 6. Self-Reflective Capacity
+
 The system can analyze and improve its own operations (`:limitations_analysis`, `:agent_analysis`).
 
 ### 7. Embodied Cognition Integration
-Many modalities integrate cognitive, emotional, and physical dimensions (`:ground_and_breathe`, `:presence_and_contain`).
 
-This suggests that the modality system functions as a dynamic operational operating system for human-AI interaction, capable of continuously evolving to meet new communicative and cognitive challenges.
+Many modalities integrate cognitive, emotional, and physical dimensions (`:ground_and_breathe`,
+`:presence_and_contain`).
+
+This suggests that the modality system functions as a dynamic operational operating system for
+human-AI interaction, capable of continuously evolving to meet new communicative and cognitive
+challenges.
 
 The system appears to draw from diverse theoretical traditions including:
+
 - Cognitive linguistics and frame semantics
 - Systems theory and cybernetics
 - Therapeutic modalities across multiple traditions

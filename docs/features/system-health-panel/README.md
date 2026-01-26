@@ -1,8 +1,6 @@
 # SystemHealthPanel
 
-**Created**: 2025-10-04T21:23:18.908784Z
-**Route**: `/system-health-panel`
-**Module**: `PrismaticWeb.SystemHealthPanelLive`
+**Created**: 2025-10-04T21:23:18.908784Z **Route**: `/system-health-panel` **Module**: `PrismaticWeb.SystemHealthPanelLive`
 
 ## Overview
 

@@ -10,14 +10,16 @@
 
 ## Context
 
-The Sig project requires a development philosophy that maximizes innovation while maintaining quality and delivering real user value. Traditional software development often suffers from:
+The Sig project requires a development philosophy that maximizes innovation while maintaining
+quality and delivering real user value. Traditional software development often suffers from:
 
 1. **Planning Fallacy**: Over-specification of features before understanding implementation reality
-2. **Documentation Debt**: Specifications that diverge from actual implementation
-3. **Innovation Constraints**: Rigid planning that prevents discovery of unexpected capabilities
-4. **Multi-Agent Challenges**: Development processes not optimized for human-AI collaboration
+1. **Documentation Debt**: Specifications that diverge from actual implementation
+1. **Innovation Constraints**: Rigid planning that prevents discovery of unexpected capabilities
+1. **Multi-Agent Challenges**: Development processes not optimized for human-AI collaboration
 
-Our current workflow has evolved organically but lacks formal philosophical grounding and systematic documentation.
+Our current workflow has evolved organically but lacks formal philosophical grounding and systematic
+documentation.
 
 ## Problem Statement
 
@@ -69,8 +71,7 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 
 #### IDEAS System (`docs/ideas/`)
 
-**Purpose**: Capture and validate innovation opportunities
-**Structure**:
+**Purpose**: Capture and validate innovation opportunities **Structure**:
 
 ```json
 {
@@ -89,8 +90,7 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 
 #### REQUIREMENTS System (`docs/requirements/`)
 
-**Purpose**: Document external constraints and mandates
-**Structure**:
+**Purpose**: Document external constraints and mandates **Structure**:
 
 ```json
 {
@@ -109,8 +109,7 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 
 #### ADRs System (`docs/adrs/`)
 
-**Purpose**: Transform concepts into implementation strategies
-**Enhanced with**:
+**Purpose**: Transform concepts into implementation strategies **Enhanced with**:
 
 - Origin tracking (IDEA-XXXX or REQUIREMENT-XXXX)
 - Multi-agent implementation guidance
@@ -118,8 +117,7 @@ IDEA/REQUIREMENT → ADR → Code → FEATURE
 
 #### FEATURES System (`docs/features/`)
 
-**Purpose**: Document actual user capabilities
-**Structure**:
+**Purpose**: Document actual user capabilities **Structure**:
 
 ```json
 {
@@ -167,11 +165,14 @@ mix docs.sync      # Synchronizes all documentation
 
 #### Dual Origin Recognition
 
-Both innovation opportunities (IDEAS) and external constraints (REQUIREMENTS) are legitimate drivers of development. This acknowledges that great software comes from both strategic vision and practical necessity.
+Both innovation opportunities (IDEAS) and external constraints (REQUIREMENTS) are legitimate drivers
+of development. This acknowledges that great software comes from both strategic vision and practical
+necessity.
 
 #### Architecture as Translation Layer
 
-ADRs serve as crucial translation between abstract concepts and concrete implementation. This prevents the common problem of "lost requirements" and ensures implementable solutions.
+ADRs serve as crucial translation between abstract concepts and concrete implementation. This
+prevents the common problem of "lost requirements" and ensures implementable solutions.
 
 #### Implementation as Discovery Process
 
@@ -289,8 +290,7 @@ By documenting FEATURES after implementation, we ensure:
 
 #### Risk 1: Process Overhead (Probability: High, Impact: Medium)
 
-**Description**: New documentation requirements slow development velocity
-**Mitigation**:
+**Description**: New documentation requirements slow development velocity **Mitigation**:
 
 - Extensive automation through Mix tasks
 - Templates and tooling to reduce manual effort
@@ -299,8 +299,7 @@ By documenting FEATURES after implementation, we ensure:
 
 #### Risk 2: Documentation Fragmentation (Probability: Medium, Impact: High)
 
-**Description**: Multiple documentation types create confusion and inconsistency
-**Mitigation**:
+**Description**: Multiple documentation types create confusion and inconsistency **Mitigation**:
 
 - Automated cross-reference validation
 - Clear navigation and linking between document types
@@ -311,8 +310,7 @@ By documenting FEATURES after implementation, we ensure:
 
 #### Risk 3: Feature Discovery Gaps (Probability: Medium, Impact: Medium)
 
-**Description**: Implemented capabilities not properly documented as features
-**Mitigation**:
+**Description**: Implemented capabilities not properly documented as features **Mitigation**:
 
 - Automated feature discovery from code analysis
 - Code review checklist including feature documentation
@@ -321,8 +319,7 @@ By documenting FEATURES after implementation, we ensure:
 
 #### Risk 4: Multi-Agent Confusion (Probability: Medium, Impact: Medium)
 
-**Description**: AI agents struggle with new documentation structure
-**Mitigation**:
+**Description**: AI agents struggle with new documentation structure **Mitigation**:
 
 - Structured JSON schemas for all document types
 - Comprehensive agent training and examples
@@ -371,7 +368,11 @@ This ADR requires compliance with:
 
 ## Conclusion
 
-The Reality-Driven Development Flow provides a philosophical foundation that balances strategic planning with implementation reality. By recognizing both innovation opportunities and external constraints as valid starting points, translating them through evidence-based architecture decisions, and documenting actual outcomes rather than aspirational specifications, we create a development process optimized for:
+The Reality-Driven Development Flow provides a philosophical foundation that balances strategic
+planning with implementation reality. By recognizing both innovation opportunities and external
+constraints as valid starting points, translating them through evidence-based architecture
+decisions, and documenting actual outcomes rather than aspirational specifications, we create a
+development process optimized for:
 
 - Multi-agent collaboration
 - Quality-first development
@@ -379,5 +380,5 @@ The Reality-Driven Development Flow provides a philosophical foundation that bal
 - Accurate user communication
 - Strategic alignment with tactical flexibility
 
-This approach acknowledges that great software emerges from the intersection of vision, sound architecture, quality implementation, and honest feedback about what actually works.
-w
+This approach acknowledges that great software emerges from the intersection of vision, sound
+architecture, quality implementation, and honest feedback about what actually works. w

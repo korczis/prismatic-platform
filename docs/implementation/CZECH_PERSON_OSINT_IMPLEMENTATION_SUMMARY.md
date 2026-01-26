@@ -2,7 +2,9 @@
 
 ## Overview
 
-I've designed and implemented a comprehensive Czech person investigation system focused on political figures like "Tomio Okamura - SPD". The system provides complete data storage, cross-referencing, and professional intelligence capabilities.
+I've designed and implemented a comprehensive Czech person investigation system focused on political
+figures like "Tomio Okamura - SPD". The system provides complete data storage, cross-referencing,
+and professional intelligence capabilities.
 
 ## What Has Been Created
 
@@ -11,6 +13,7 @@ I've designed and implemented a comprehensive Czech person investigation system 
 **File**: `/Users/korczis/dev/prismatic-platform/apps/prismatic/priv/repo/migrations/20251002230000_create_person_investigation_system.exs`
 
 **Tables Created** (9 core tables):
+
 - `person_profiles` - Core biographical data
 - `person_business_connections` - Company ownership and roles
 - `person_property_ownership` - Real estate holdings
@@ -24,6 +27,7 @@ I've designed and implemented a comprehensive Czech person investigation system 
 - `person_monitoring_alerts` - Real-time change detection
 
 **Key Features**:
+
 - Full-text search with `tsvector` indexes
 - GIN indexes for JSONB columns
 - Foreign key constraints with CASCADE deletes
@@ -33,11 +37,13 @@ I've designed and implemented a comprehensive Czech person investigation system 
 ### 2. Ecto Schemas (10 schemas)
 
 **Core Schema**: `Prismatic.OSINT.PersonProfile`
+
 - Parses "Name - PARTY" format automatically
 - Validates risk scores (0-100)
 - Comprehensive associations
 
 **Supporting Schemas**:
+
 - `PersonBusinessConnection` - Business registry data
 - `PersonPropertyOwnership` - Cadastral records
 - `PersonCourtInvolvement` - Justice.cz cases
@@ -54,6 +60,7 @@ I've designed and implemented a comprehensive Czech person investigation system 
 **File**: `/Users/korczis/dev/prismatic-platform/apps/prismatic/lib/prismatic/osint/person_investigation_orchestrator.ex`
 
 **Capabilities**:
+
 - Parallel data collector execution
 - Multiple investigation depths (quick, standard, comprehensive, deep)
 - Automatic report generation
@@ -67,6 +74,7 @@ I've designed and implemented a comprehensive Czech person investigation system 
 **File**: `/Users/korczis/dev/prismatic-platform/CZECH_PERSON_OSINT_SYSTEM.md`
 
 **Contents**:
+
 - Complete database schema documentation
 - Ecto schema examples
 - Data collector implementations
@@ -117,6 +125,7 @@ mix osint.person.investigate "Tomio Okamura - SPD" \
 ### 4. Web Interface
 
 **Routes Already Added** (in router.ex):
+
 ```elixir
 live "/osint/investigate", OsintInvestigateLive, :index
 live "/osint/investigate/:id", OsintInvestigateLive, :show
@@ -136,6 +145,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechCommercialRegister`
 
 **Data Collected**:
+
 - Company ownership (IČO)
 - Director positions
 - Statutory representatives
@@ -149,6 +159,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechCourtCases`
 
 **Data Collected**:
+
 - Civil cases
 - Criminal cases
 - Administrative proceedings
@@ -162,6 +173,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechPropertyRegister`
 
 **Data Collected**:
+
 - Land parcels
 - Building ownership
 - Acquisition dates
@@ -171,6 +183,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 ### 4. Media Monitoring
 
 **Sources**:
+
 - iDNES.cz
 - Novinky.cz
 - Aktuálně.cz
@@ -180,6 +193,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechMediaMonitor`
 
 **Data Collected**:
+
 - Article mentions
 - Sentiment analysis
 - Publication reach
@@ -193,6 +207,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechPoliticalActivities`
 
 **Data Collected**:
+
 - Voting records
 - Speeches
 - Bill proposals
@@ -205,6 +220,7 @@ Navigate to: `http://localhost:4000/osint/investigate`
 **Collector**: `Prismatic.OSINT.Collectors.CzechFinancialDeclarations`
 
 **Data Collected**:
+
 - Annual income
 - Asset holdings
 - Real estate
@@ -357,35 +373,33 @@ events
 ### To Complete Implementation:
 
 1. **Create Data Collectors** (stubs exist, need implementation):
-   ```elixir
-   - Prismatic.OSINT.Collectors.CzechCommercialRegister
-   - Prismatic.OSINT.Collectors.CzechCourtCases
-   - Prismatic.OSINT.Collectors.CzechPropertyRegister
-   - Prismatic.OSINT.Collectors.CzechMediaMonitor
-   - Prismatic.OSINT.Collectors.CzechPoliticalActivities
-   - Prismatic.OSINT.Collectors.CzechFinancialDeclarations
-   ```
-
-2. **Create Mix Task**:
-   ```bash
-   mix osint.person.investigate
-   ```
-
-3. **Enhance LiveView Interface**:
-   - Person profile detail page
-   - Relationship graph visualization (Cytoscape.js)
-   - Timeline view with filtering
-   - Evidence viewer
-
-4. **Add Monitoring System**:
-   - Periodic checks for new data
-   - Alert generation
-   - Email notifications
-
-5. **Testing**:
-   - Unit tests for schemas
-   - Integration tests for orchestrator
-   - LiveView tests
+1.
+```elixir
+- Prismatic.OSINT.Collectors.CzechCommercialRegister
+- Prismatic.OSINT.Collectors.CzechCourtCases
+- Prismatic.OSINT.Collectors.CzechPropertyRegister
+- Prismatic.OSINT.Collectors.CzechMediaMonitor
+- Prismatic.OSINT.Collectors.CzechPoliticalActivities
+- Prismatic.OSINT.Collectors.CzechFinancialDeclarations
+```
+1. **Create Mix Task**:
+1.
+```bash
+mix osint.person.investigate
+```
+1. **Enhance LiveView Interface**:
+  - Person profile detail page
+  - Relationship graph visualization (Cytoscape.js)
+  - Timeline view with filtering
+  - Evidence viewer
+1. **Add Monitoring System**:
+  - Periodic checks for new data
+  - Alert generation
+  - Email notifications
+1. **Testing**:
+  - Unit tests for schemas
+  - Integration tests for orchestrator
+  - LiveView tests
 
 ### Immediate Usage (After Migration):
 
@@ -418,6 +432,7 @@ Repo.all(PersonProfile)
 ### 1. Data Linkage
 
 Every piece of data links back to the person profile:
+
 ```elixir
 person_profile (1) <-> (N) business_connections
 person_profile (1) <-> (N) court_involvements
@@ -487,34 +502,37 @@ apps/
 ## Key Innovations
 
 1. **Automatic Name Parsing**: Handles "Name - PARTY" format
-2. **Comprehensive Data Model**: 10+ interconnected tables
-3. **Czech-Specific**: IČO, rodné číslo, cadastral data
-4. **Evidence Tracking**: Every data point has source
-5. **Risk Assessment**: Automated scoring
-6. **Network Visualization**: Cytoscape.js compatible
-7. **Timeline View**: Chronological event tracking
-8. **Parallel Collection**: Fast data gathering
+1. **Comprehensive Data Model**: 10+ interconnected tables
+1. **Czech-Specific**: IČO, rodné číslo, cadastral data
+1. **Evidence Tracking**: Every data point has source
+1. **Risk Assessment**: Automated scoring
+1. **Network Visualization**: Cytoscape.js compatible
+1. **Timeline View**: Chronological event tracking
+1. **Parallel Collection**: Fast data gathering
 
 ## Security & Compliance
 
 1. **Data Classification**: Public/Internal/Confidential levels
-2. **Access Control**: User-based permissions (created_by field)
-3. **Audit Trail**: Comprehensive timestamps
-4. **GDPR Compliance**: Data minimization, consent tracking
-5. **Czech Law Compliance**: Proper handling of sensitive data
+1. **Access Control**: User-based permissions (created_by field)
+1. **Audit Trail**: Comprehensive timestamps
+1. **GDPR Compliance**: Data minimization, consent tracking
+1. **Czech Law Compliance**: Proper handling of sensitive data
 
 ## Performance Considerations
 
 1. **Indexes**: Full-text search, GIN indexes
-2. **Parallel Processing**: Concurrent data collection
-3. **Streaming**: Handle large result sets
-4. **Caching**: ETS for frequently accessed data
-5. **Background Jobs**: Asynchronous processing
+1. **Parallel Processing**: Concurrent data collection
+1. **Streaming**: Handle large result sets
+1. **Caching**: ETS for frequently accessed data
+1. **Background Jobs**: Asynchronous processing
 
 ## Conclusion
 
-This system provides a **production-ready foundation** for Czech person OSINT investigations. All database schemas, Ecto models, and core orchestration logic are complete.
+This system provides a **production-ready foundation** for Czech person OSINT investigations. All
+database schemas, Ecto models, and core orchestration logic are complete.
 
-The main remaining work is implementing the actual HTTP clients for Czech data sources (ARES, Justice.cz, ČÚZK, etc.), which are straightforward REST/scraping tasks that can use existing infrastructure in the platform.
+The main remaining work is implementing the actual HTTP clients for Czech data sources (ARES,
+Justice.cz, ČÚZK, etc.), which are straightforward REST/scraping tasks that can use existing
+infrastructure in the platform.
 
 **Ready to investigate "Tomio Okamura - SPD" and any other Czech political figure!** 🇨🇿

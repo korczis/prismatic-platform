@@ -2,7 +2,9 @@
 
 ## Executive Summary
 
-This document defines the comprehensive storage layer architecture for the Perimeter External Attack Surface Management (EASM) platform. The architecture provides scalable, performant, and auditable storage for attack surface discovery, risk assessment, and continuous monitoring data.
+This document defines the comprehensive storage layer architecture for the Perimeter External Attack
+Surface Management (EASM) platform. The architecture provides scalable, performant, and auditable
+storage for attack surface discovery, risk assessment, and continuous monitoring data.
 
 ## Storage Requirements Overview
 
@@ -13,6 +15,7 @@ This document defines the comprehensive storage layer architecture for the Perim
 **Data Volume**: ~500GB annually for medium enterprise
 
 **Performance Requirements**:
+
 - Write: 1,000 risk calculations/second
 - Read: 10,000 risk queries/second
 - Query latency: < 50ms for dashboard views
@@ -24,6 +27,7 @@ This document defines the comprehensive storage layer architecture for the Perim
 **Data Volume**: ~2TB annually with attachments
 
 **Performance Requirements**:
+
 - Write: 100 audit events/second
 - Read: 1,000 audit queries/second
 - Storage: Long-term retention (7+ years)
@@ -35,6 +39,7 @@ This document defines the comprehensive storage layer architecture for the Perim
 **Data Volume**: ~10TB annually for continuous monitoring
 
 **Performance Requirements**:
+
 - Write: 10,000 change events/second (burst)
 - Read: 5,000 monitoring queries/second
 - Real-time: < 1 second detection latency
@@ -1373,19 +1378,17 @@ end
 ### Data Protection
 
 1. **Encryption at Rest**
-   - Enable PostgreSQL TDE (Transparent Data Encryption)
-   - Encrypt S3/MinIO buckets for evidence storage
-   - Use encrypted EBS volumes
-
-2. **Encryption in Transit**
-   - TLS 1.3 for all database connections
-   - HTTPS for Meilisearch API
-   - Encrypted replication streams
-
-3. **Access Control**
-   - Row-level security for multi-tenancy
-   - Column-level encryption for sensitive fields
-   - Audit all data access
+  - Enable PostgreSQL TDE (Transparent Data Encryption)
+  - Encrypt S3/MinIO buckets for evidence storage
+  - Use encrypted EBS volumes
+1. **Encryption in Transit**
+  - TLS 1.3 for all database connections
+  - HTTPS for Meilisearch API
+  - Encrypted replication streams
+1. **Access Control**
+  - Row-level security for multi-tenancy
+  - Column-level encryption for sensitive fields
+  - Audit all data access
 
 ### Compliance
 
@@ -1434,4 +1437,6 @@ This storage architecture provides a robust, scalable foundation for the Perimet
 - **Feature 9 (Audit & Evidence)**: Immutable audit trail with evidence artifacts
 - **Feature 10 (Continuous Monitoring)**: Real-time change detection and alerting
 
-The multi-backend approach ensures optimal performance for different data access patterns while maintaining consistency and reliability. The architecture is designed to scale from small deployments to enterprise-scale monitoring of thousands of assets.
+The multi-backend approach ensures optimal performance for different data access patterns while
+maintaining consistency and reliability. The architecture is designed to scale from small
+deployments to enterprise-scale monitoring of thousands of assets.

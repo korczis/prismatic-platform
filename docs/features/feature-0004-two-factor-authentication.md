@@ -1,6 +1,7 @@
 # FEATURE-0004: Two-Factor Authentication
 
 ## Metadata
+
 - **Feature ID**: FEATURE-0004
 - **Title**: Two-Factor Authentication
 - **Owner**: @username
@@ -10,12 +11,16 @@
 - **Origin**: 
   - **Type**: idea
   - **References**: [IDEA-0004](../ideas/IDEA-0004.md)
-  - **Justification**: Implementing two-factor authentication enhances account security by requiring an additional verification step.
+  - **Justification**: Implementing two-factor authentication enhances account security by requiring an
+    additional verification step.
 
 ## Summary
-The Two-Factor Authentication feature adds an extra layer of security by requiring users to provide a second piece of information beyond their password when logging in.
+
+The Two-Factor Authentication feature adds an extra layer of security by requiring users to provide
+a second piece of information beyond their password when logging in.
 
 ## User Impact
+
 - **Target Users**: End users, security-conscious individuals
 - **Value Proposition**: Significantly reduces the risk of unauthorized access to user accounts.
 - **Success Metrics**: 
@@ -24,12 +29,18 @@ The Two-Factor Authentication feature adds an extra layer of security by requiri
   - User satisfaction regarding account security improvements
 
 ## User Stories
-- **As a** user, **I want** to enable two-factor authentication for my account **so that** I can enhance my account security.
-- **As a** user, **I want** to receive a verification code via SMS or an authenticator app **to ensure that I am the one logging in**.
-- **As a** user, **I want** clear instructions on how to set up two-factor authentication **so that** I can do it easily.
+
+- **As a** user, **I want** to enable two-factor authentication for my account **so that** I can
+  enhance my account security.
+- **As a** user, **I want** to receive a verification code via SMS or an authenticator app **to ensure
+  that I am the one logging in**.
+- **As a** user, **I want** clear instructions on how to set up two-factor authentication **so that**
+  I can do it easily.
 
 ## Implementation
-- **Technical Approach**: Integrate with an existing two-factor authentication provider (e.g., Twilio for SMS or Google Authenticator for app-based codes).
+
+- **Technical Approach**: Integrate with an existing two-factor authentication provider (e.g., Twilio
+  for SMS or Google Authenticator for app-based codes).
 - **Affected Systems**: 
   - User authentication service
   - Notification service
@@ -37,6 +48,7 @@ The Two-Factor Authentication feature adds an extra layer of security by requiri
   - FEATURE-0001 (User Authentication)
 
 ## Delivery
+
 - **Priority**: P1
 - **Estimated Effort**: 6 story points
 - **Milestone**: Sprint 1
@@ -47,15 +59,19 @@ The Two-Factor Authentication feature adds an extra layer of security by requiri
   - API documentation for integrating two-factor authentication workflows
 
 ## Tags
+
 - two-factor
 - security
 - user experience
 
 ## Links
-- [ADR-0004](../adrs/adr-0004-two-factor-authentication.md) - Relevant architectural decisions on implementing two-factor authentication
+
+- [ADR-0004](../adrs/adr-0004-two-factor-authentication.md) - Relevant architectural decisions on
+  implementing two-factor authentication
 - [AGENTS.md](../AGENTS.md) - Updates regarding agent workflows for two-factor authentication handling
 
 ## Agent Impact
+
 - **Affects Agents**: Development, testing, deployment.
 - **Compatibility**: Hybrid (supports both human users and automated agent interactions).
 - **Complexity**: High.

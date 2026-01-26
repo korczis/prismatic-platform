@@ -5,7 +5,9 @@ This document establishes standards for linking between documentation files in t
 ## Linking Principles
 
 ### Semantic Linking
+
 Links should provide context about the relationship:
+
 ```markdown
 <!-- ✅ Good: Descriptive link text -->
 For database setup details, see [deployment procedures](../operations/deployment-procedures.md).
@@ -15,7 +17,9 @@ See [here](../operations/deployment-procedures.md) for more info.
 ```
 
 ### Bidirectional References
+
 When one document references another, consider adding a backlink:
+
 ```markdown
 <!-- In coding-standards.md -->
 Database queries must follow the [performance guidelines](../operations/performance-optimization.md#query-patterns).
@@ -27,6 +31,7 @@ These patterns are enforced by our [coding standards](../guides/coding-standards
 ## Link Types and Formats
 
 ### Document Links
+
 ```markdown
 <!-- Link to entire document -->
 [Developer Experience Guide](../guides/developer-experience.md)
@@ -39,7 +44,9 @@ Review the [troubleshooting procedures](../operations/troubleshooting.md) before
 ```
 
 ### Fragment Identifiers
+
 Use consistent heading anchor patterns:
+
 ```markdown
 ## Database Connection Issues
 <!-- Anchor: #database-connection-issues -->
@@ -49,6 +56,7 @@ Use consistent heading anchor patterns:
 ```
 
 ### External References
+
 ```markdown
 <!-- Code references -->
 See implementation in [`apps/prismatic/lib/prismatic/accounts.ex`](../../apps/prismatic/lib/prismatic/accounts.ex)
@@ -63,7 +71,9 @@ Follows [Phoenix conventions](https://hexdocs.pm/phoenix/overview.html)
 ## Standard Cross-Reference Patterns
 
 ### "Related Documentation" Sections
+
 Every document should end with relevant cross-references:
+
 ```markdown
 ## Related Documentation
 - [Architecture Overview](../core/architecture-overview.md) - System design context
@@ -72,13 +82,17 @@ Every document should end with relevant cross-references:
 ```
 
 ### Inline References
+
 Use inline references for immediate context:
+
 ```markdown
 When implementing authentication (see [security guidelines](../guides/security-guidelines.md)), ensure proper session management.
 ```
 
 ### Breadcrumb Navigation
+
 Include navigation context in complex documents:
+
 ```markdown
 # API Endpoint Reference
 
@@ -90,33 +104,41 @@ Include navigation context in complex documents:
 ## Cross-Reference Maintenance
 
 ### Automated Validation
+
 Implement checks for:
+
 - **Link integrity**: All relative links resolve to existing files
 - **Anchor validation**: Section references point to existing headings
 - **Orphaned content**: Files not referenced from navigation or other documents
 - **Circular references**: Avoid infinite reference loops
 
 ### Update Procedures
+
 When modifying document structure:
+
 1. **Before changes**: Document all incoming references to the file
-2. **During changes**: Update section headings and anchors carefully
-3. **After changes**: Update all cross-references to reflect new structure
-4. **Validation**: Run link checker to verify all references work
+1. **During changes**: Update section headings and anchors carefully
+1. **After changes**: Update all cross-references to reflect new structure
+1. **Validation**: Run link checker to verify all references work
 
 ### Reference Templates
+
 Use consistent patterns for common reference types:
 
 #### Architecture Decision References
+
 ```markdown
 This implements [ADR-0001: Umbrella Structure](../architecture/adr-0001-umbrella-structure.md), which established our application architecture.
 ```
 
 #### Procedure References
+
 ```markdown
 Follow the [standard deployment process](../operations/deployment-procedures.md) for production releases.
 ```
 
 #### Troubleshooting References
+
 ```markdown
 If you encounter issues, check the [troubleshooting guide](../operations/troubleshooting.md#[specific-section]) for solutions.
 ```
@@ -124,7 +146,9 @@ If you encounter issues, check the [troubleshooting guide](../operations/trouble
 ## Navigation Patterns
 
 ### Hub Documents
+
 Each directory should have a README.md that serves as a navigation hub:
+
 ```markdown
 # Reference Documentation
 
@@ -140,7 +164,9 @@ Each directory should have a README.md that serves as a navigation hub:
 ```
 
 ### Topic Clustering
+
 Group related references together:
+
 ```markdown
 ## Authentication & Security
 - [Security Guidelines](../guides/security-guidelines.md)
@@ -156,6 +182,7 @@ Group related references together:
 ## Link Validation Strategy
 
 ### Automated Checks
+
 ```bash
 # Example validation commands
 find docs -name "*.md" -exec grep -l "\[.*\](.*\.md" {} \; | xargs link-checker
@@ -163,35 +190,43 @@ markdown-link-check docs/**/*.md
 ```
 
 ### Manual Review Process
+
 - **Weekly**: Review recently modified files for broken references
 - **Monthly**: Comprehensive validation of all cross-references
 - **Quarterly**: Assessment of reference patterns and navigation effectiveness
 
 ### Error Handling
+
 When links break:
+
 1. **Immediate**: Add TODO comment near broken link
-2. **Short-term**: Create issue with priority label
-3. **Resolution**: Fix link and validate related references
-4. **Prevention**: Add to automated validation patterns
+1. **Short-term**: Create issue with priority label
+1. **Resolution**: Fix link and validate related references
+1. **Prevention**: Add to automated validation patterns
 
 ## Best Practices
 
 ### Link Density
+
 - **Moderate linking**: Too many links create cognitive overload
 - **Strategic placement**: Link at decision points where readers need context
 - **Context-appropriate**: Links should enhance understanding, not distract
 
 ### Link Maintenance
+
 - **Prefer relative paths**: Absolute paths break when repositories move
 - **Use descriptive anchors**: Avoid generic section names like "overview"
 - **Version considerations**: Links to external resources may need version specificity
 
 ### Reader Experience
+
 - **Clear expectations**: Link text should indicate what readers will find
 - **Avoid deep nesting**: Long chains of references can confuse navigation
 - **Provide context**: Include brief explanations of why links are relevant
 
 ## Related Documentation
+
 - [Naming Conventions](naming-conventions.md) - File and directory naming standards
 - [Maintenance Process](maintenance-process.md) - Documentation maintenance procedures
-- [Developer Experience](../guides/developer-experience.md) - How developers interact with documentation
+- [Developer Experience](../guides/developer-experience.md) - How developers interact with
+  documentation

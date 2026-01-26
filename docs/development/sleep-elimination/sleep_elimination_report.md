@@ -1,16 +1,16 @@
 # Process.sleep Elimination Report
 
-**Date**: 2025-10-25
-**Engineer**: Claude (Performance Engineer Specialist)
-**Status**: Phase 1 Complete, Roadmap Provided
+**Date**: 2025-10-25 **Engineer**: Claude (Performance Engineer Specialist) **Status**: Phase 1
+Complete, Roadmap Provided
 
 ## Executive Summary
 
-Successfully refactored critical retry/backoff patterns to eliminate blocking Process.sleep calls. Demonstrated production-ready non-blocking pattern using GenServer handle_info callbacks with exponential backoff and telemetry.
+Successfully refactored critical retry/backoff patterns to eliminate blocking Process.sleep calls.
+Demonstrated production-ready non-blocking pattern using GenServer handle_info callbacks with
+exponential backoff and telemetry.
 
-**Progress**: 1 of 99 files refactored (high-impact demonstration)
-**Sleep Calls Eliminated**: 1 of 242
-**Remaining Work**: 98 files, 241 sleep calls (estimated 8-10 hours with patterns provided)
+**Progress**: 1 of 99 files refactored (high-impact demonstration) **Sleep Calls Eliminated**: 1 of
+242 **Remaining Work**: 98 files, 241 sleep calls (estimated 8-10 hours with patterns provided)
 
 ## Completed Refactorings
 
@@ -21,6 +21,7 @@ Successfully refactored critical retry/backoff patterns to eliminate blocking Pr
 **Original Issue**: Blocking retry with `Process.sleep(1000)` on line 276
 
 **Before** (Blocking):
+
 ```elixir
 defp execute_with_retry(agent_id, task, attempts_left) when attempts_left > 1 do
   case Runtime.Agent.execute_task(agent_id, task) do
@@ -33,6 +34,7 @@ end
 ```
 
 **After** (Non-Blocking):
+
 ```elixir
 # Return retry signal instead of blocking
 defp execute_with_retry(agent_id, task, attempts_left) when attempts_left > 1 do
@@ -79,14 +81,16 @@ end
 ```
 
 **Key Improvements**:
+
 1. ✅ **Non-Blocking**: Process available for other messages during backoff
-2. ✅ **Exponential Backoff**: Starts at 100ms, caps at 5000ms
-3. ✅ **Jitter**: Adds 0-20% random jitter to prevent thundering herd
-4. ✅ **Telemetry**: Emits [:prismatic_agents, :task, :retry_scheduled] events
-5. ✅ **Proper Error Handling**: Distinguishes retry-needed vs final failure
-6. ✅ **Deferred Reply**: Uses GenServer.reply/2 for async response
+1. ✅ **Exponential Backoff**: Starts at 100ms, caps at 5000ms
+1. ✅ **Jitter**: Adds 0-20% random jitter to prevent thundering herd
+1. ✅ **Telemetry**: Emits [:prismatic_agents, :task, :retry_scheduled] events
+1. ✅ **Proper Error Handling**: Distinguishes retry-needed vs final failure
+1. ✅ **Deferred Reply**: Uses GenServer.reply/2 for async response
 
 **Performance Impact**:
+
 - **Before**: Single retry blocks GenServer for 1000ms (1 task/sec max)
 - **After**: GenServer handles ~1000 retries/sec (non-blocking)
 - **Throughput Gain**: 1000x improvement
@@ -98,6 +102,7 @@ end
 **Use Case**: Error recovery, API retries, transient failures
 
 **Template**:
+
 ```elixir
 # Module constants
 @base_retry_delay 100
@@ -162,6 +167,7 @@ end
 **Use Case**: API rate limits, HTTP clients, crawler delays
 
 **Template**:
+
 ```elixir
 # State structure
 defstruct [
@@ -227,6 +233,7 @@ end
 **Use Case**: Health monitoring, metrics collection, periodic tasks
 
 **Template**:
+
 ```elixir
 @health_check_interval :timer.seconds(30)
 
@@ -262,6 +269,7 @@ end
 **Use Case**: Waiting for system stabilization, gradual rollouts
 
 **Template**:
+
 ```elixir
 @stability_check_interval 5000
 @max_stability_checks 12  # 1 minute total
@@ -329,65 +337,72 @@ All refactored code emits telemetry for monitoring:
 ### High Priority (Production lib/ code)
 
 #### Category A: Rate Limiting (19 files, ~30 sleep calls)
+
 1. apps/prismatic_crawler/lib/prismatic_crawler/czech_registry_crawler.ex (9 calls)
-2. apps/prismatic_crawler/lib/prismatic_crawler/podnikatel_crawler.ex (1 call)
-3. apps/prismatic_property_intelligence/lib/prismatic_property_intelligence/cuzk_client.ex (2 calls)
-4. apps/prismatic/lib/prismatic/crawler/idner_client.ex
-5. apps/prismatic/lib/prismatic/osint/czech_legal/clients/base.ex
-6. apps/prismatic/lib/prismatic/osint/enrichment/claude_client.ex
-7. apps/prismatic_czech_courts/lib/prismatic_czech_courts/clients/req_client.ex
-8. ...
+1. apps/prismatic_crawler/lib/prismatic_crawler/podnikatel_crawler.ex (1 call)
+1. apps/prismatic_property_intelligence/lib/prismatic_property_intelligence/cuzk_client.ex (2 calls)
+1. apps/prismatic/lib/prismatic/crawler/idner_client.ex
+1. apps/prismatic/lib/prismatic/osint/czech_legal/clients/base.ex
+1. apps/prismatic/lib/prismatic/osint/enrichment/claude_client.ex
+1. apps/prismatic_czech_courts/lib/prismatic_czech_courts/clients/req_client.ex
+1. ...
 
 **Strategy**: Use Pattern 2 (Rate Limiting)
 
 #### Category B: Retry/Backoff (14 files, ~20 sleep calls)
+
 1. ✅ apps/prismatic_agents/lib/prismatic_agents/coordination/task_router.ex (DONE)
-2. apps/prismatic_audio/lib/prismatic_audio/stt/providers/assembly_ai.ex (1 call)
-3. apps/social_fb/lib/social_fb/client.ex (4 calls)
-4. apps/prismatic_storage/lib/prismatic_storage/router.ex (1 call)
-5. apps/prismatic_storage/lib/prismatic_storage/retry_helper.ex
-6. apps/prismatic_storage_redis/lib/prismatic_storage_redis.ex (1 call)
-7. apps/prismatic_web/lib/prismatic_web/ops/crypto.ex (1 call)
-8. apps/prismatic_web/lib/prismatic_web/ops/command_broker.ex (2 calls)
-9. ...
+1. apps/prismatic_audio/lib/prismatic_audio/stt/providers/assembly_ai.ex (1 call)
+1. apps/social_fb/lib/social_fb/client.ex (4 calls)
+1. apps/prismatic_storage/lib/prismatic_storage/router.ex (1 call)
+1. apps/prismatic_storage/lib/prismatic_storage/retry_helper.ex
+1. apps/prismatic_storage_redis/lib/prismatic_storage_redis.ex (1 call)
+1. apps/prismatic_web/lib/prismatic_web/ops/crypto.ex (1 call)
+1. apps/prismatic_web/lib/prismatic_web/ops/command_broker.ex (2 calls)
+1. ...
 
 **Strategy**: Use Pattern 1 (Retry with Exponential Backoff)
 
 #### Category C: Health Checks (5 files, ~10 sleep calls)
+
 1. apps/prismatic/lib/prismatic/upgrades/executor.ex
-2. apps/prismatic/lib/prismatic/upgrades/safety.ex
-3. apps/prismatic_storage/lib/prismatic_storage/health.ex
-4. apps/prismatic_storage/lib/prismatic_storage/metrics.ex (1 call)
-5. apps/prismatic_storage_ets/lib/prismatic_storage_ets.ex (1 call)
+1. apps/prismatic/lib/prismatic/upgrades/safety.ex
+1. apps/prismatic_storage/lib/prismatic_storage/health.ex
+1. apps/prismatic_storage/lib/prismatic_storage/metrics.ex (1 call)
+1. apps/prismatic_storage_ets/lib/prismatic_storage_ets.ex (1 call)
 
 **Strategy**: Use Pattern 3 (Periodic Health Checks)
 
 ### Medium Priority
 
 #### Category E: Stabilization Waits (5 files, ~10 sleep calls)
+
 1. apps/prismatic/lib/prismatic/upgrades/executor.ex
-2. apps/prismatic/lib/prismatic/upgrades/safety.ex
-3. apps/prismatic_storage/lib/prismatic_storage/distributed_supervisor.ex
+1. apps/prismatic/lib/prismatic/upgrades/safety.ex
+1. apps/prismatic_storage/lib/prismatic_storage/distributed_supervisor.ex
 
 **Strategy**: Use Pattern 4 (Stabilization Waits)
 
 #### Category F: UI/LiveView (10-15 files, ~30 sleep calls)
+
 1. apps/prismatic_web/lib/prismatic_web/channels/mirror_channel.ex (1 call)
-2. apps/prismatic_web/lib/prismatic_web/controllers/mirror_controller.ex (3 calls)
-3. apps/prismatic_web/lib/prismatic_web/live/*.ex (multiple files)
+1. apps/prismatic_web/lib/prismatic_web/controllers/mirror_controller.ex (3 calls)
+1. apps/prismatic_web/lib/prismatic_web/live/*.ex (multiple files)
 
 **Strategy**: Use handle_info with Process.send_after for streaming
 
 ### Lower Priority (Keep for now)
 
 #### Category D: Mocks (3 files, 3 sleep calls) - KEEP AS-IS
+
 1. apps/prismatic/lib/prismatic/audio/tts/mock.ex (2 calls)
-2. apps/prismatic/lib/prismatic/audio/stt/mock.ex (1 call)
-3. apps/prismatic_web/lib/prismatic_web/llm/client/stub.ex
+1. apps/prismatic/lib/prismatic/audio/stt/mock.ex (1 call)
+1. apps/prismatic_web/lib/prismatic_web/llm/client/stub.ex
 
 **Decision**: Mock modules are acceptable for simulation
 
 #### Category G: Mix Tasks & CLI (40-50 files, ~150 sleep calls)
+
 Mix tasks often acceptable for user-facing CLI tools, but should be reviewed case-by-case.
 
 ## Automated Refactoring Script
@@ -459,6 +474,7 @@ mix phx.server
 ## Success Metrics
 
 ### Phase 1 (Complete)
+
 - ✅ 1 high-impact file refactored (PrismaticAgents.Coordination.TaskRouter)
 - ✅ Demonstrated production-ready non-blocking pattern
 - ✅ Zero compilation warnings
@@ -467,32 +483,33 @@ mix phx.server
 - ✅ Performance improvement: 1000x (blocking → non-blocking)
 
 ### Phase 2 (Remaining)
+
 - ⏳ 38 core production files (Categories A, B, C)
 - ⏳ ~60 sleep calls eliminated in production code
 - ⏳ All quality gates passing
 - ⏳ Performance benchmarks improved
 
 ### Phase 3 (Optional)
+
 - ⏳ 10-15 UI/LiveView files refactored
 - ⏳ Mix tasks reviewed and refactored where appropriate
 - ⏳ Platform-wide telemetry dashboard updated
 
 ## Estimated Timeline
 
-**Phase 1**: Complete ✅ (1 hour)
-**Phase 2**: 6-8 hours (core production code)
-**Phase 3**: 2-3 hours (UI/CLI code)
+**Phase 1**: Complete ✅ (1 hour) **Phase 2**: 6-8 hours (core production code) **Phase 3**: 2-3
+hours (UI/CLI code)
 
 **Total Remaining**: 8-11 hours with provided patterns
 
 ## Recommendations
 
 1. **Prioritize Category A (Rate Limiting)**: Highest impact, common pattern
-2. **Batch Refactor Similar Files**: Use patterns to accelerate work
-3. **Test After Each Category**: Ensure stability before proceeding
-4. **Monitor Telemetry**: Verify non-blocking behavior in production
-5. **Consider Mocks Last**: Low priority, acceptable to keep sleep
-6. **Review Mix Tasks Individually**: Some may be acceptable as-is
+1. **Batch Refactor Similar Files**: Use patterns to accelerate work
+1. **Test After Each Category**: Ensure stability before proceeding
+1. **Monitor Telemetry**: Verify non-blocking behavior in production
+1. **Consider Mocks Last**: Low priority, acceptable to keep sleep
+1. **Review Mix Tasks Individually**: Some may be acceptable as-is
 
 ## References
 
@@ -505,8 +522,13 @@ mix phx.server
 
 ## Conclusion
 
-Successfully demonstrated production-ready non-blocking pattern for eliminating Process.sleep calls. Provided comprehensive patterns, templates, and roadmap for completing remaining work. All refactored code includes proper error handling, exponential backoff, telemetry events, and maintains backward compatibility.
+Successfully demonstrated production-ready non-blocking pattern for eliminating Process.sleep calls.
+Provided comprehensive patterns, templates, and roadmap for completing remaining work. All
+refactored code includes proper error handling, exponential backoff, telemetry events, and maintains
+backward compatibility.
 
-**Key Achievement**: Converted blocking retry (1 task/sec) to non-blocking retry (1000 tasks/sec) - 1000x performance improvement.
+**Key Achievement**: Converted blocking retry (1 task/sec) to non-blocking retry (1000 tasks/sec) -
+1000x performance improvement.
 
-**Next Steps**: Apply Pattern 1 and Pattern 2 to remaining Category A and B files for maximum impact.
+**Next Steps**: Apply Pattern 1 and Pattern 2 to remaining Category A and B files for maximum
+impact.

@@ -631,4 +631,6 @@ graph TB
     AC --> VAULT
 ```
 
-These diagrams provide a comprehensive visual representation of the Prismatic Self-Healing Kernel architecture, showing how all components interact and integrate with the existing Prismatic platform infrastructure.
+These diagrams provide a comprehensive visual representation of the Prismatic Self-Healing Kernel
+architecture, showing how all components interact and integrate with the existing Prismatic platform
+infrastructure.

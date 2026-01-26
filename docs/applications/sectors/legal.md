@@ -1,18 +1,16 @@
-+++
-title = "For Legal"
-description = "AI-assisted language analysis for contracts, arguments, and compliance."
-sort_by = "weight"
-weight = 5
-insert_anchor_links = "right"
-+++
++++ title = "For Legal" description = "AI-assisted language analysis for contracts, arguments, and
+compliance." sort_by = "weight" weight = 5 insert_anchor_links = "right" +++
 
 # **Prismatic for Legal Professionals & Compliance**
 
-Legal language is complex—**contracts, testimonies, and regulatory policies often contain hidden risks and ambiguities**. Prismatic enhances **legal analysis, contract review, and case preparation** with AI-driven linguistic insights.
+Legal language is complex—**contracts, testimonies, and regulatory policies often contain hidden
+risks and ambiguities**. Prismatic enhances **legal analysis, contract review, and case
+preparation** with AI-driven linguistic insights.
 
 ## **How Prismatic Supports Legal Work**
 
-Prismatic applies **advanced AI to legal texts**, highlighting **logical fallacies, weak argumentation, and deceptive phrasing**.
+Prismatic applies **advanced AI to legal texts**, highlighting **logical fallacies, weak
+argumentation, and deceptive phrasing**.
 
 ### **📜 Contract Review & Risk Analysis**
 

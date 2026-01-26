@@ -1,4 +1,5 @@
 # Kernel Protocols
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../../../README.md)** - Parent documentation
@@ -6,12 +7,12 @@
 - **[← Project Root](../../../../README.md)** - Project documentation
 - **[Architecture Guide](../../../../CLAUDE.md)** - System architecture
 
-
-
 This folder defines the core typeclass-style protocols used throughout Prismatic.
 
 ## Purpose
+
 Allow all modules to be:
+
 - Executable (`Flowable`)
 - Composable (`Composable`)
 - Reflectable as AST (`Reflectable`)
@@ -23,6 +24,7 @@ Allow all modules to be:
 - Logic-enabled (`Inferable`)
 
 ## Key Protocols
+
 - `Prismatic.Protocol.Flowable`
 - `Prismatic.Protocol.Composable`
 - `Prismatic.Protocol.Reflectable`
@@ -33,7 +35,9 @@ Allow all modules to be:
 - `Prismatic.Protocol.Inferable`
 
 ## Integration
+
 These protocols are automatically used by:
+
 - Kernel types (Thought, Plan, Flow)
 - NLP Annotations
 - Agent Behavior

@@ -1,27 +1,16 @@
-+++
-title = "IEx Helpers Documentation"
-description = "Developer-friendly interface for creating, testing, and debugging agents and societies from the Elixir interactive shell"
-date = 2025-01-27
++++ title = "IEx Helpers Documentation" description = "Developer-friendly interface for creating,
+testing, and debugging agents and societies from the Elixir interactive shell" date = 2025-01-27
 weight = 10
 
-[taxonomies]
-tags = ["iex", "helpers", "development", "debugging", "agents", "societies"]
-categories = ["development", "tools"]
-audience = ["developers", "testers"]
-difficulty = ["intermediate"]
-content_type = ["documentation", "reference"]
-language = ["english"]
-status = ["complete"]
+[taxonomies] tags = ["iex", "helpers", "development", "debugging", "agents", "societies"] categories
+= ["development", "tools"] audience = ["developers", "testers"] difficulty = ["intermediate"]
+content_type = ["documentation", "reference"] language = ["english"] status = ["complete"]
 
-[extra]
-toc = true
-github_edit = true
-code_examples = true
-development_tools = true
-interactive_shell = true
-+++
+[extra] toc = true github_edit = true code_examples = true development_tools = true
+interactive_shell = true +++
 
 # IEx Helpers Documentation
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../README.md)** - Parent documentation
@@ -29,13 +18,13 @@ interactive_shell = true
 - **[← Project Root](../../README.md)** - Project documentation
 - **[Architecture Guide](../../CLAUDE.md)** - System architecture
 
-
-
-The IEx helpers provide a powerful, developer-friendly interface for creating, testing, and debugging agents and societies directly from the Elixir interactive shell.
+The IEx helpers provide a powerful, developer-friendly interface for creating, testing, and
+debugging agents and societies directly from the Elixir interactive shell.
 
 ## 📋 Overview
 
 The IEx helper system provides two levels of functionality:
+
 - **Basic Helpers** (`Prismatic.IExHelpers`): Simple agent creation and interaction
 - **Advanced Helpers** (`Prismatic.IExAdvanced`): Power user tools for complex scenarios and debugging
 
@@ -223,13 +212,11 @@ processes = Prismatic.IExAdvanced.list_active_processes()
   - [ ] Simple chat interface
   - [ ] Memory inspection
   - [ ] Context setting
-
 - [ ] **Phase 4**: Advanced IEx Helpers
   - [ ] Crisis scenario setup
   - [ ] Batch operations
   - [ ] Real-time monitoring
   - [ ] Export capabilities
-
 - [ ] **Phase 8**: Developer Tools
   - [ ] Advanced debugging features
   - [ ] Performance analysis

@@ -2,13 +2,16 @@
 
 ## Overview
 
-Comprehensive OSINT system for investigating Czech political figures, business leaders, and public persons like "Tomio Okamura - SPD" with full data linkage, relationship mapping, and timeline construction.
+Comprehensive OSINT system for investigating Czech political figures, business leaders, and public
+persons like "Tomio Okamura - SPD" with full data linkage, relationship mapping, and timeline
+construction.
 
 ## Architecture Components
 
 ### 1. Database Schema
 
 #### Person Profiles
+
 ```sql
 CREATE TABLE person_profiles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -74,6 +77,7 @@ CREATE INDEX person_profiles_birth_date_idx ON person_profiles(date_of_birth);
 ```
 
 #### Business Connections
+
 ```sql
 CREATE TABLE person_business_connections (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -124,6 +128,7 @@ CREATE INDEX person_business_current_idx ON person_business_connections(is_curre
 ```
 
 #### Property Ownership
+
 ```sql
 CREATE TABLE person_property_ownership (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -173,6 +178,7 @@ CREATE INDEX person_property_location_idx ON person_property_ownership USING GIS
 ```
 
 #### Court Cases Involvement
+
 ```sql
 CREATE TABLE person_court_involvement (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -224,6 +230,7 @@ CREATE INDEX person_court_status_idx ON person_court_involvement(case_status);
 ```
 
 #### Media Mentions
+
 ```sql
 CREATE TABLE person_media_mentions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -273,6 +280,7 @@ CREATE INDEX person_media_search_vector_idx ON person_media_mentions USING GIN(s
 ```
 
 #### Political Activities
+
 ```sql
 CREATE TABLE person_political_activities (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -316,6 +324,7 @@ CREATE INDEX person_political_type_idx ON person_political_activities(activity_t
 ```
 
 #### Financial Declarations
+
 ```sql
 CREATE TABLE person_financial_declarations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -374,6 +383,7 @@ CREATE INDEX person_financial_net_worth_idx ON person_financial_declarations(net
 ```
 
 #### Person Relationships
+
 ```sql
 CREATE TABLE person_relationships (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -425,6 +435,7 @@ CREATE UNIQUE INDEX person_relationships_unique_idx ON person_relationships(
 ```
 
 #### Investigation Timeline
+
 ```sql
 CREATE TABLE person_timeline_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -468,6 +479,7 @@ CREATE INDEX person_timeline_significance_idx ON person_timeline_events(signific
 ```
 
 #### Investigation Evidence
+
 ```sql
 CREATE TABLE person_investigation_evidence (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -522,6 +534,7 @@ CREATE INDEX person_evidence_hash_idx ON person_investigation_evidence(file_hash
 ```
 
 #### Monitoring & Alerts
+
 ```sql
 CREATE TABLE person_monitoring_alerts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -567,6 +580,7 @@ CREATE INDEX person_alerts_triggered_idx ON person_monitoring_alerts(triggered_a
 ### 2. Ecto Schemas
 
 #### PersonProfile Schema
+
 ```elixir
 defmodule Prismatic.OSINT.PersonProfile do
   use Ecto.Schema
@@ -658,6 +672,7 @@ end
 ### 3. Data Collectors
 
 #### Commercial Register Collector
+
 ```elixir
 defmodule Prismatic.OSINT.Collectors.CzechCommercialRegister do
   @moduledoc """
@@ -725,6 +740,7 @@ end
 ```
 
 #### Justice.cz Court Case Collector
+
 ```elixir
 defmodule Prismatic.OSINT.Collectors.CzechCourtCases do
   @moduledoc """
@@ -780,6 +796,7 @@ end
 ```
 
 #### Property Register Collector (ČÚZK)
+
 ```elixir
 defmodule Prismatic.OSINT.Collectors.CzechPropertyRegister do
   @moduledoc """
@@ -832,6 +849,7 @@ end
 ```
 
 #### Media Monitoring Collector
+
 ```elixir
 defmodule Prismatic.OSINT.Collectors.CzechMediaMonitor do
   @moduledoc """
@@ -1364,12 +1382,14 @@ Report saved to: tomio_okamura_report.json
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1-2)
+
 - [ ] Create database migrations
 - [ ] Implement Ecto schemas
 - [ ] Set up basic LiveView interface
 - [ ] Create investigation orchestrator
 
 ### Phase 2: Data Collectors (Week 3-4)
+
 - [ ] Commercial register collector
 - [ ] Court cases collector
 - [ ] Property register collector
@@ -1377,6 +1397,7 @@ Report saved to: tomio_okamura_report.json
 - [ ] Financial declarations collector
 
 ### Phase 3: Advanced Features (Week 5-6)
+
 - [ ] Relationship mapping
 - [ ] Timeline visualization
 - [ ] Network graph visualization (Cytoscape.js)
@@ -1384,6 +1405,7 @@ Report saved to: tomio_okamura_report.json
 - [ ] Alert system
 
 ### Phase 4: Intelligence Features (Week 7-8)
+
 - [ ] Automated monitoring
 - [ ] Anomaly detection
 - [ ] Predictive analytics
@@ -1391,6 +1413,7 @@ Report saved to: tomio_okamura_report.json
 - [ ] Export functionality
 
 ### Phase 5: Polish & Deploy (Week 9-10)
+
 - [ ] Performance optimization
 - [ ] Security hardening
 - [ ] Documentation
@@ -1400,13 +1423,13 @@ Report saved to: tomio_okamura_report.json
 ## Key Features
 
 1. **Comprehensive Data Collection**: 8+ Czech data sources
-2. **Cross-Referenced Intelligence**: All data points linked and correlated
-3. **Timeline Construction**: Chronological view of person's activities
-4. **Network Mapping**: Visual relationship graphs
-5. **Risk Assessment**: Automated risk scoring
-6. **Real-time Monitoring**: Continuous data updates
-7. **Professional Reports**: Investigation-ready documentation
-8. **Evidence Management**: Secure evidence storage with audit trails
+1. **Cross-Referenced Intelligence**: All data points linked and correlated
+1. **Timeline Construction**: Chronological view of person's activities
+1. **Network Mapping**: Visual relationship graphs
+1. **Risk Assessment**: Automated risk scoring
+1. **Real-time Monitoring**: Continuous data updates
+1. **Professional Reports**: Investigation-ready documentation
+1. **Evidence Management**: Secure evidence storage with audit trails
 
 ## Technologies Used
 
@@ -1429,11 +1452,13 @@ Report saved to: tomio_okamura_report.json
 ## Czech-Specific Integrations
 
 1. **ARES** (ares.gov.cz) - Business registry
-2. **Justice.cz** - Court records
-3. **ČÚZK** (cuzk.cz) - Cadastral office
-4. **ISIR** (isir.justice.cz) - Insolvency register
-5. **Czech Parliament** (psp.cz) - Parliamentary records
-6. **Czech Media** - 8+ major news sources
-7. **Public Declarations** - Financial and asset declarations
+1. **Justice.cz** - Court records
+1. **ČÚZK** (cuzk.cz) - Cadastral office
+1. **ISIR** (isir.justice.cz) - Insolvency register
+1. **Czech Parliament** (psp.cz) - Parliamentary records
+1. **Czech Media** - 8+ major news sources
+1. **Public Declarations** - Financial and asset declarations
 
-This system provides everything needed for comprehensive person investigations in Czech Republic, with "Tomio Okamura - SPD" as a perfect test case demonstrating political, business, and media intelligence capabilities.
+This system provides everything needed for comprehensive person investigations in Czech Republic,
+with "Tomio Okamura - SPD" as a perfect test case demonstrating political, business, and media
+intelligence capabilities.

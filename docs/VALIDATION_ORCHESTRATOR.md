@@ -2,7 +2,8 @@
 
 ## Overview
 
-The Validation Orchestrator is a production-ready system for tri-modal validation combining three complementary validation approaches:
+The Validation Orchestrator is a production-ready system for tri-modal validation combining three
+complementary validation approaches:
 
 - **Prolog** - Logical consistency via forward-chaining inference
 - **Lean4** - Formal proof validation via type checking and tactics
@@ -48,33 +49,35 @@ The Validation Orchestrator is a production-ready system for tri-modal validatio
 ### Key Features
 
 #### 1. Parallel Execution
+
 - Adapters run concurrently using `Task.async_stream`
 - Maximum concurrency: 3 (one per adapter)
 - Per-adapter timeout: 30 seconds
 - Efficient resource utilization
 
 #### 2. Self-Healing
+
 - **Circuit Breakers**: Prevent cascading failures
   - States: `:closed`, `:open`, `:half_open`
   - Automatic opening after failure threshold
   - Automatic recovery attempts
-
 - **Error Recovery**: Exponential backoff retry
   - Max retries: 3 per adapter
   - Strategy: Exponential backoff
   - Per-adapter failure tracking
-
 - **Health Monitoring**: Real-time health status
   - Overall: `:healthy`, `:degraded`, `:critical`
   - Per-adapter: `:healthy`, `:degraded`, `:failing`, `:recovering`
 
 #### 3. Weighted Confidence Aggregation
+
 - Prolog: 35% weight (logical consistency)
 - Lean4: 40% weight (formal proof)
 - Nabla: 25% weight (epistemic validation)
 - Policy-based calculation via `Prismatic.Validation.Policy`
 
 #### 4. Telemetry & Observability
+
 - Execution-level events
 - Per-adapter performance metrics
 - Circuit breaker state tracking
@@ -114,6 +117,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "session_id": "val-1696789012345-0",
@@ -129,6 +133,7 @@ GET /api/validation/:session_id
 ```
 
 **Response:**
+
 ```json
 {
   "session_id": "val-1696789012345-0",
@@ -170,6 +175,7 @@ GET /api/validation/sessions/active
 ```
 
 **Response:**
+
 ```json
 {
   "sessions": [
@@ -187,6 +193,7 @@ GET /api/validation/health/status
 ```
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -324,6 +331,7 @@ health.failure_counts.prolog # integer
 ### Execution Events
 
 #### Start Event
+
 ```elixir
 [:prismatic, :validation, :execution, :start]
 
@@ -339,6 +347,7 @@ health.failure_counts.prolog # integer
 ```
 
 #### Stop Event
+
 ```elixir
 [:prismatic, :validation, :execution, :stop]
 
@@ -365,6 +374,7 @@ health.failure_counts.prolog # integer
 ### Adapter Events
 
 #### Adapter Start
+
 ```elixir
 [:prismatic, :validation, :adapter, :start]
 
@@ -376,6 +386,7 @@ health.failure_counts.prolog # integer
 ```
 
 #### Adapter Stop
+
 ```elixir
 [:prismatic, :validation, :adapter, :stop]
 
@@ -433,9 +444,9 @@ end
 ### Prerequisites
 
 1. **Elixir 1.15+**
-2. **Erlang/OTP 26+**
-3. **PostgreSQL 14+** (for persistence)
-4. **Phoenix 1.7+**
+1. **Erlang/OTP 26+**
+1. **PostgreSQL 14+** (for persistence)
+1. **Phoenix 1.7+**
 
 ### Configuration
 
@@ -618,9 +629,10 @@ end,
 **Symptom**: Adapter circuit breaker remains open
 
 **Solution**:
+
 1. Check adapter logs for root cause
-2. Verify adapter dependencies are healthy
-3. Manually reset circuit breaker if needed
+1. Verify adapter dependencies are healthy
+1. Manually reset circuit breaker if needed
 
 ```elixir
 # Health status shows open circuit
@@ -638,9 +650,10 @@ health.failure_counts.prolog # > threshold
 **Symptom**: Validation requests taking > 30 seconds
 
 **Solution**:
+
 1. Check telemetry for slow adapter
-2. Optimize adapter implementation
-3. Increase timeout if legitimately complex
+1. Optimize adapter implementation
+1. Increase timeout if legitimately complex
 
 ```elixir
 # Check telemetry
@@ -657,9 +670,10 @@ health.failure_counts.prolog # > threshold
 **Symptom**: Increasing memory usage over time
 
 **Solution**:
+
 1. Check session cleanup is working
-2. Reduce session TTL
-3. Monitor session count
+1. Reduce session TTL
+1. Monitor session count
 
 ```elixir
 {:ok, health} = Orchestrator.health()

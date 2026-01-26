@@ -1,10 +1,12 @@
 # Prismatic Storage - Performance Analytics & Telemetry
 
-A comprehensive telemetry collection and performance analytics system with real-time data visualization for the Prismatic Storage platform.
+A comprehensive telemetry collection and performance analytics system with real-time data
+visualization for the Prismatic Storage platform.
 
 ## Overview
 
-This implementation provides enterprise-grade performance monitoring and analytics capabilities, including:
+This implementation provides enterprise-grade performance monitoring and analytics capabilities,
+including:
 
 - **Real-time telemetry collection** from all storage operations
 - **Comprehensive performance analytics** with historical data storage
@@ -263,6 +265,7 @@ Storage Operations → Telemetry Events → Analytics Collector → ETS Storage 
 ```
 
 **Continuous collection**:
+
 - **Every 2 seconds**: Real-time metrics collection
 - **Every 5 seconds**: System-wide telemetry aggregation
 - **Every minute**: Historical data aggregation
@@ -372,17 +375,20 @@ end
 ## Chart Types and Visualizations
 
 ### 1. Real-Time Line Charts
+
 - **Operations per Second**: Throughput monitoring
 - **Average Latency**: Response time trends
 - **Error Rate**: Failure rate monitoring
 - **Resource Utilization**: CPU, Memory, Storage usage
 
 ### 2. Distribution Charts
+
 - **Latency Histogram**: Request latency distribution
 - **Adapter Performance**: Comparative bar charts
 - **Status Distribution**: Health status pie charts
 
 ### 3. Multi-Metric Dashboards
+
 - **System Health Overview**: Doughnut charts for CPU, Memory, Storage
 - **Performance Trends**: Multi-line charts with different metrics
 - **Adapter Breakdown**: Stacked area charts showing contribution
@@ -493,32 +499,30 @@ end
 ### Enhanced System Overview
 
 1. **Real-time Performance Cards**:
-   - Operations per second with trend indicators
-   - Average latency with percentile breakdowns
-   - Error rate monitoring with alerting
-   - System health with resource utilization
-
-2. **Interactive Charts**:
-   - Click-to-drill-down functionality
-   - Time range selection (5min, 1hr, 24hr, 7d)
-   - Real-time updates every 2 seconds
-   - Export capabilities for historical analysis
-
-3. **Advanced Analytics Panel**:
-   - System Health: Multi-metric doughnut charts
-   - Top Performers: Ranked adapter performance
-   - Adapter Status: Health distribution pie chart
-   - Resource Usage: Multi-line trending
-
-4. **Performance Trends**:
-   - Throughput trends with 5-minute resolution
-   - Error rate monitoring with color coding
-   - Latency distribution histogram
-   - Percentile markers (P50, P95, P99)
+  - Operations per second with trend indicators
+  - Average latency with percentile breakdowns
+  - Error rate monitoring with alerting
+  - System health with resource utilization
+1. **Interactive Charts**:
+  - Click-to-drill-down functionality
+  - Time range selection (5min, 1hr, 24hr, 7d)
+  - Real-time updates every 2 seconds
+  - Export capabilities for historical analysis
+1. **Advanced Analytics Panel**:
+  - System Health: Multi-metric doughnut charts
+  - Top Performers: Ranked adapter performance
+  - Adapter Status: Health distribution pie chart
+  - Resource Usage: Multi-line trending
+1. **Performance Trends**:
+  - Throughput trends with 5-minute resolution
+  - Error rate monitoring with color coding
+  - Latency distribution histogram
+  - Percentile markers (P50, P95, P99)
 
 ### Mobile-Responsive Design
 
 All charts and dashboards are optimized for mobile viewing:
+
 - Responsive grid layouts
 - Touch-friendly interactions
 - Optimized chart sizing
@@ -527,18 +531,21 @@ All charts and dashboards are optimized for mobile viewing:
 ## Performance Benchmarks
 
 ### Telemetry Collection Overhead
+
 - **Operation instrumentation**: < 10μs overhead per operation
 - **Metrics collection**: < 5ms every 2 seconds
 - **ETS storage**: < 1ms for data insertion
 - **Chart updates**: < 16ms for smooth 60fps rendering
 
 ### Memory Usage
+
 - **Base analytics collector**: ~5MB
 - **Timeseries data**: ~100KB per hour per metric
 - **Histogram storage**: ~50KB per adapter
 - **Chart.js rendering**: ~2-5MB depending on data points
 
 ### Scalability Limits
+
 - **Concurrent operations**: 100K+ ops/sec with minimal overhead
 - **Adapter count**: Tested with 50+ adapters
 - **Data retention**: 24 hours of detailed data, 30 days of aggregates
@@ -548,11 +555,11 @@ All charts and dashboards are optimized for mobile viewing:
 
 This comprehensive telemetry and performance analytics implementation provides:
 
-✅ **Real-time data collection** from actual storage operations
-✅ **Advanced visualization** with Chart.js and custom hooks
-✅ **High-performance analytics** using optimized ETS storage
-✅ **Production-ready monitoring** with minimal overhead
-✅ **Extensible architecture** for custom metrics and charts
-✅ **Mobile-responsive design** for monitoring on any device
+✅ **Real-time data collection** from actual storage operations ✅ **Advanced visualization** with
+Chart.js and custom hooks ✅ **High-performance analytics** using optimized ETS storage ✅
+**Production-ready monitoring** with minimal overhead ✅ **Extensible architecture** for custom
+metrics and charts ✅ **Mobile-responsive design** for monitoring on any device
 
-The system delivers enterprise-grade performance monitoring capabilities while maintaining the flexibility and simplicity that makes Prismatic Storage a powerful unified storage abstraction layer.
+The system delivers enterprise-grade performance monitoring capabilities while maintaining the
+flexibility and simplicity that makes Prismatic Storage a powerful unified storage abstraction
+layer.

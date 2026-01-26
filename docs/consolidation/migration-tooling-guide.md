@@ -2,7 +2,9 @@
 
 ## Overview
 
-This document provides implementation details for the automated migration tooling referenced in the consolidation strategy. These tools will automate the analysis, migration, and validation of code and data during the enterprise consolidation.
+This document provides implementation details for the automated migration tooling referenced in the
+consolidation strategy. These tools will automate the analysis, migration, and validation of code
+and data during the enterprise consolidation.
 
 ## Core Migration Tools
 
@@ -807,22 +809,23 @@ end
 ### Running the Analysis
 
 1. **Analyze legacy applications:**
+1.
 ```bash
 mix consolidation.analyze --app ../prismatic-legacy --output analysis/legacy_report.json
 mix consolidation.analyze --app ../prismatic-old --output analysis/old_report.json
 ```
-
-2. **Resolve dependency conflicts:**
+1. **Resolve dependency conflicts:**
+1.
 ```bash
 mix consolidation.resolve_deps
 ```
-
-3. **Generate schema migrations:**
+1. **Generate schema migrations:**
+1.
 ```bash
 mix consolidation.migrate_schemas --output apps/prismatic_data/priv/repo/migrations
 ```
-
-4. **Validate migrations:**
+1. **Validate migrations:**
+1.
 ```bash
 mix test.consolidation
 ```
@@ -830,6 +833,7 @@ mix test.consolidation
 ### Integration with CI/CD
 
 Add to `.github/workflows/consolidation.yml`:
+
 ```yaml
 - name: Run consolidation analysis
   run: |
@@ -838,4 +842,5 @@ Add to `.github/workflows/consolidation.yml`:
     mix test.consolidation
 ```
 
-This tooling framework provides the foundation for automated, reliable migration of legacy applications into the new umbrella structure while maintaining data integrity and functionality.
+This tooling framework provides the foundation for automated, reliable migration of legacy
+applications into the new umbrella structure while maintaining data integrity and functionality.

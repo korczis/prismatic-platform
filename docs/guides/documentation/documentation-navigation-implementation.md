@@ -2,7 +2,9 @@
 
 ## Overview
 
-This document establishes the standardized navigation patterns and bidirectional linking strategy for the Prismatic ecosystem, ensuring seamless integration between code modules and their corresponding documentation.
+This document establishes the standardized navigation patterns and bidirectional linking strategy
+for the Prismatic ecosystem, ensuring seamless integration between code modules and their
+corresponding documentation.
 
 ## Core Principles
 
@@ -227,7 +229,7 @@ end
 ### Internal Documentation Links
 
 - `@/docs/path/to/file.md` - Root-relative documentation path
-- `@/lib/path/to/module.ex` - Root-relative source path  
+- `@/lib/path/to/module.ex` - Root-relative source path 
 - `@/test/path/to/test.exs` - Root-relative test path
 
 ### Cross-Reference Patterns
@@ -247,11 +249,11 @@ end
 ## Validation Rules
 
 1. Every `@moduledoc` must contain documentation references section
-2. All documentation links must be valid and accessible
-3. Referenced documentation files must exist
-4. Cross-references must be bidirectional
-5. Navigation structure must be consistent across domains
-6. Examples must be tested and up-to-date
+1. All documentation links must be valid and accessible
+1. Referenced documentation files must exist
+1. Cross-references must be bidirectional
+1. Navigation structure must be consistent across domains
+1. Examples must be tested and up-to-date
 
 ## Implementation Checklist
 
@@ -266,4 +268,6 @@ end
 - [ ] Create feature tracking system
 - [ ] Implement continuous validation in CI/CD
 
-This standardized approach ensures that developers can navigate seamlessly between code and documentation, understand architectural decisions, and maintain consistency across the entire ecosystem.
+This standardized approach ensures that developers can navigate seamlessly between code and
+documentation, understand architectural decisions, and maintain consistency across the entire
+ecosystem.

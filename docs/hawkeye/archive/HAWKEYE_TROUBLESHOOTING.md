@@ -5,11 +5,13 @@
 ### 1. Server Won't Start
 
 **Symptoms:**
+
 - `mix hawkeye.server` fails
 - Port 4000 already in use error
 - Cannot connect to database
 
 **Solutions:**
+
 ```bash
 # Check if port is in use
 lsof -i :4000
@@ -30,11 +32,13 @@ mix compile
 ### 2. Authentication Issues
 
 **Symptoms:**
+
 - Can't log in
 - Email verification not working
 - Session timeouts
 
 **Solutions:**
+
 ```bash
 # Create test user manually
 mix hawkeye.create_user --email test@example.com --password Test123!
@@ -52,11 +56,13 @@ rm -f apps/prismatic_web/priv/mcp_state_store.dets
 ### 3. Test Failures
 
 **Symptoms:**
+
 - Smoke tests failing
 - Isolation tests timing out
 - Random test failures
 
 **Solutions:**
+
 ```bash
 # Run tests with seed for reproducibility
 mix test test/hawkeye/ --seed 12345
@@ -76,11 +82,13 @@ mix test test/hawkeye/specific_test.exs:42
 ### 4. Email Verification Problems
 
 **Symptoms:**
+
 - Verification emails not sent
 - Links expired
 - Token invalid errors
 
 **Solutions:**
+
 ```bash
 # Check Mailgun configuration
 env | grep MAILGUN
@@ -98,11 +106,13 @@ mix run -e "PrismaticAccounts.confirm_user(token)"
 ### 5. Landing Page Issues
 
 **Symptoms:**
+
 - Landing page not loading
 - JavaScript errors
 - Styling broken
 
 **Solutions:**
+
 ```bash
 # Rebuild assets
 cd apps/prismatic_web
@@ -119,11 +129,13 @@ mix run -e "PrismaticWeb.Plugs.LandingPageGuardian.check_landing_protection()"
 ### 6. Database Connection Errors
 
 **Symptoms:**
+
 - Postgrex connection timeout
 - Pool timeout errors
 - Migration failures
 
 **Solutions:**
+
 ```bash
 # Check PostgreSQL status
 pg_ctl status
@@ -146,11 +158,13 @@ mix ecto.migrate --force
 ### 7. Quality Gate Failures
 
 **Symptoms:**
+
 - Credo violations
 - Dialyzer errors
 - Compilation warnings
 
 **Solutions:**
+
 ```bash
 # Fix formatting
 mix format
@@ -169,11 +183,13 @@ mix deps.unlock --unused
 ### 8. Memory/Performance Issues
 
 **Symptoms:**
+
 - High memory usage
 - Slow responses
 - Process timeouts
 
 **Solutions:**
+
 ```bash
 # Monitor processes in IEx
 iex> :observer.start()
@@ -192,11 +208,13 @@ export ERL_MAX_PORTS=100000
 ### 9. Git/Version Issues
 
 **Symptoms:**
+
 - Merge conflicts
 - Outdated dependencies
 - Version mismatches
 
 **Solutions:**
+
 ```bash
 # Reset to clean state
 git stash
@@ -216,11 +234,13 @@ mix compile --force
 ### 10. Deployment Issues
 
 **Symptoms:**
+
 - Fly.io deployment fails
 - Environment variable missing
 - Release compilation errors
 
 **Solutions:**
+
 ```bash
 # Check Fly.io status
 fly status -a prismatic
@@ -241,6 +261,7 @@ fly ssh console -a prismatic
 ## Debug Commands
 
 ### Information Gathering
+
 ```bash
 # System information
 mix hawkeye.status
@@ -257,6 +278,7 @@ mix phx.routes | grep hawkeye
 ```
 
 ### Quick Fixes
+
 ```bash
 # Full reset (nuclear option)
 hawkeye_emergency_reset()
@@ -272,6 +294,7 @@ MIX_ENV=test mix do ecto.drop, ecto.create, ecto.migrate
 ```
 
 ### Advanced Debugging
+
 ```elixir
 # In IEx - trace function calls
 iex> :dbg.tracer()
@@ -291,45 +314,47 @@ iex> :erlang.garbage_collect()
 ## Error Patterns
 
 ### Pattern: "Cannot connect to database"
+
 1. Check PostgreSQL is running
-2. Verify DATABASE_URL
-3. Check pg_hba.conf permissions
-4. Ensure user/password correct
+1. Verify DATABASE_URL
+1. Check pg_hba.conf permissions
+1. Ensure user/password correct
 
 ### Pattern: "Token has expired"
+
 1. Check token TTL configuration
-2. Verify system time sync
-3. Clear token cache
-4. Generate new token
+1. Verify system time sync
+1. Clear token cache
+1. Generate new token
 
 ### Pattern: "Process timeout"
+
 1. Increase GenServer timeout
-2. Check for infinite loops
-3. Add async processing
-4. Use Task.async_stream
+1. Check for infinite loops
+1. Add async processing
+1. Use Task.async_stream
 
 ### Pattern: "Memory allocation failed"
+
 1. Increase BEAM memory limit
-2. Check for memory leaks
-3. Reduce concurrent processes
-4. Enable swap if needed
+1. Check for memory leaks
+1. Reduce concurrent processes
+1. Enable swap if needed
 
 ## Getting Help
 
 1. **Check Logs**
-   - Application: `/tmp/hawkeye_*.log`
-   - Phoenix: `_build/dev/lib/prismatic_web/priv/`
-   - System: `dmesg | tail`
-
-2. **Documentation**
-   - HAWKEYE README: `docs/hawkeye/`
-   - Mix task help: `mix help hawkeye.{task}`
-   - IEx help: `h Module.function`
-
-3. **Support Channels**
-   - GitHub Issues
-   - Internal Slack: #hawkeye-dev
-   - Email: hawkeye-support@prismatic.com
+  - Application: `/tmp/hawkeye_*.log`
+  - Phoenix: `_build/dev/lib/prismatic_web/priv/`
+  - System: `dmesg | tail`
+1. **Documentation**
+  - HAWKEYE README: `docs/hawkeye/`
+  - Mix task help: `mix help hawkeye.{task}`
+  - IEx help: `h Module.function`
+1. **Support Channels**
+  - GitHub Issues
+  - Internal Slack: #hawkeye-dev
+  - Email: hawkeye-support@prismatic.com
 
 ## Emergency Contacts
 

@@ -1,6 +1,7 @@
 # Browser Implementation
 
-The browser system in Prismatic is built around a core mixin that provides common functionality, with specialized implementations for specific use cases.
+The browser system in Prismatic is built around a core mixin that provides common functionality,
+with specialized implementations for specific use cases.
 
 ## Browser Core
 
