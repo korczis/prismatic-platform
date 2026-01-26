@@ -69,7 +69,9 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = Enum.reduce(facts, state, &LogicLayer.add_fact(&2, &1))
 
       # Query by predicate
-      node_status_facts = LogicLayer.query_facts(state, fn {pred, _, _} -> pred == :node_status end)
+      node_status_facts =
+        LogicLayer.query_facts(state, fn {pred, _, _} -> pred == :node_status end)
+
       assert length(node_status_facts) == 2
 
       # Query by node
@@ -77,10 +79,12 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       assert length(node1_facts) == 2
 
       # Query by status
-      healthy_facts = LogicLayer.query_facts(state, fn
-        {_, _, :healthy} -> true
-        _ -> false
-      end)
+      healthy_facts =
+        LogicLayer.query_facts(state, fn
+          {_, _, :healthy} -> true
+          _ -> false
+        end)
+
       assert length(healthy_facts) == 1
     end
   end
@@ -105,9 +109,10 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       constraint1 = {:min_nodes, 2}
       constraint2 = {:max_cpu_usage, 0.8}
 
-      state = state
-      |> LogicLayer.add_constraint(constraint1)
-      |> LogicLayer.add_constraint(constraint2)
+      state =
+        state
+        |> LogicLayer.add_constraint(constraint1)
+        |> LogicLayer.add_constraint(constraint2)
 
       assert length(state.constraints) == 2
 
@@ -127,13 +132,16 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
         {:node_status, :node1@localhost, :healthy},
         {:node_status, :node2@localhost, :healthy},
         {:cpu_usage, :node1@localhost, 0.3},
-        {:cpu_usage, :node2@localhost, 0.9}  # High CPU
+        # High CPU
+        {:cpu_usage, :node2@localhost, 0.9}
       ]
 
       # Set up constraints
       constraints = [
-        {:min_nodes, 2},        # Should be satisfied
-        {:max_cpu_usage, 0.8}   # Should be violated
+        # Should be satisfied
+        {:min_nodes, 2},
+        # Should be violated
+        {:max_cpu_usage, 0.8}
       ]
 
       state = Enum.reduce(facts, state, &LogicLayer.add_fact(&2, &1))
@@ -169,9 +177,12 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       ]
 
       constraints = [
-        {:min_nodes, 2},        # 3 >= 2 ✓
-        {:max_cpu_usage, 0.8},  # All < 0.8 ✓
-        {:min_healthy_nodes, 3} # 3 healthy nodes ✓
+        # 3 >= 2 ✓
+        {:min_nodes, 2},
+        # All < 0.8 ✓
+        {:max_cpu_usage, 0.8},
+        # 3 healthy nodes ✓
+        {:min_healthy_nodes, 3}
       ]
 
       state = Enum.reduce(facts, state, &LogicLayer.add_fact(&2, &1))
@@ -198,7 +209,8 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
 
       assert length(analysis.satisfied) == 0
       assert length(analysis.violated) == 0
-      assert analysis.satisfaction_rate == 1.0  # No constraints = 100% satisfied
+      # No constraints = 100% satisfied
+      assert analysis.satisfaction_rate == 1.0
     end
   end
 
@@ -269,8 +281,8 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
         nodes: [:node1@localhost, :node2@localhost],
         topology: :ring,
         health_status: %{
-          node1@localhost => %{status: :healthy, cpu: 0.3, memory: 0.4},
-          node2@localhost => %{status: :degraded, cpu: 0.8, memory: 0.7}
+          :node1@localhost => %{status: :healthy, cpu: 0.3, memory: 0.4},
+          :node2@localhost => %{status: :degraded, cpu: 0.8, memory: 0.7}
         }
       }
 
@@ -407,9 +419,10 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = LogicLayer.infer_new_facts(state)
 
       # Should derive facts like "overloaded" status for high resource usage
-      inferred_predicates = state.facts
-      |> Enum.map(fn {pred, _, _} -> pred end)
-      |> Enum.uniq()
+      inferred_predicates =
+        state.facts
+        |> Enum.map(fn {pred, _, _} -> pred end)
+        |> Enum.uniq()
 
       # Should have inferred some performance-related facts
       assert :resource_status in inferred_predicates or :performance_level in inferred_predicates
@@ -429,9 +442,10 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = LogicLayer.infer_new_facts(state)
 
       # Should infer connectivity properties
-      inferred_facts = Enum.filter(state.facts, fn fact ->
-        fact not in facts
-      end)
+      inferred_facts =
+        Enum.filter(state.facts, fn fact ->
+          fact not in facts
+        end)
 
       assert length(inferred_facts) > 0
     end
@@ -465,6 +479,7 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
 
       # Cache entries should have proper structure
       cache_values = Map.values(state.verification_cache)
+
       Enum.each(cache_values, fn entry ->
         assert Map.has_key?(entry, :result)
         assert Map.has_key?(entry, :timestamp)
@@ -476,6 +491,7 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = LogicLayer.init_state()
 
       constraint = {:min_nodes, 2}
+
       facts = [
         {:node_status, :node1@localhost, :healthy},
         {:node_status, :node2@localhost, :healthy}
@@ -510,13 +526,15 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       ]
 
       # Should not crash on malformed facts
-      final_state = Enum.reduce(malformed_facts, state, fn fact, acc ->
-        try do
-          LogicLayer.add_fact(acc, fact)
-        rescue
-          _ -> acc  # Gracefully handle errors
-        end
-      end)
+      final_state =
+        Enum.reduce(malformed_facts, state, fn fact, acc ->
+          try do
+            LogicLayer.add_fact(acc, fact)
+          rescue
+            # Gracefully handle errors
+            _ -> acc
+          end
+        end)
 
       assert is_struct(final_state, LogicLayer)
     end
@@ -536,9 +554,10 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       state = LogicLayer.init_state()
 
       # Add many facts
-      large_fact_set = Enum.map(1..1000, fn i ->
-        {:test_fact, :"node#{i}@localhost", i}
-      end)
+      large_fact_set =
+        Enum.map(1..1000, fn i ->
+          {:test_fact, :"node#{i}@localhost", i}
+        end)
 
       # Should handle large sets without significant performance issues
       start_time = System.monotonic_time(:millisecond)
@@ -614,13 +633,13 @@ defmodule PrismaticStorage.Distributed.LogicLayerTest do
       cluster_analysis = %{
         nodes: [:node1@localhost, :node2@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :degraded
+          :node1@localhost => :healthy,
+          :node2@localhost => :degraded
         },
         topology: :ring,
         performance: %{
-          node1@localhost => %{cpu: 0.3, memory: 0.4},
-          node2@localhost => %{cpu: 0.8, memory: 0.7}
+          :node1@localhost => %{cpu: 0.3, memory: 0.4},
+          :node2@localhost => %{cpu: 0.8, memory: 0.7}
         }
       }
 

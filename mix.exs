@@ -114,6 +114,11 @@ defmodule Prismatic.Umbrella.MixProject do
       # Development and quality tools
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:styler, "~> 1.0", only: [:dev, :test], runtime: false},
+
+      # Mix format plugins
+      {:tailwind_formatter, "~> 0.4.2", only: [:dev, :test], runtime: false},
+      {:markdown_formatter, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:json_formatter, "~> 0.2.0", only: [:dev, :test], runtime: false},
       {:bunt, "~> 1.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
