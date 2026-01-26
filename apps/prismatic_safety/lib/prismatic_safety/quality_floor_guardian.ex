@@ -679,8 +679,7 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
             %{
               state
               | quality_score: data["quality_score"],
-                enforcement_level:
-                  parse_enforcement_level(data["enforcement_level"]),
+                enforcement_level: parse_enforcement_level(data["enforcement_level"]),
                 auto_evolution_count: data["auto_evolution_count"] || 0,
                 emergency_blocks_active: data["emergency_blocks_active"] || false
             }
