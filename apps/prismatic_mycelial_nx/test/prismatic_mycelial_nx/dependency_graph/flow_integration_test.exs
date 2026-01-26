@@ -242,9 +242,9 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegrationTest do
   describe "aggregate_by_app/3" do
     test "agreguje dle aplikace" do
       items = [
-        %{module: :PrismaticCore.Module1, value: 1},
-        %{module: :PrismaticCore.Module2, value: 2},
-        %{module: :PrismaticWeb.View1, value: 3}
+        %{module: :"Elixir.PrismaticCore.Module1", value: 1},
+        %{module: :"Elixir.PrismaticCore.Module2", value: 2},
+        %{module: :"Elixir.PrismaticWeb.View1", value: 3}
       ]
 
       result =

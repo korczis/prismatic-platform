@@ -40,7 +40,6 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
   require Logger
 
   alias PrismaticMycelialNx.Graph.DAG
-  alias PrismaticMycelialNx.DependencyGraph.AffectedEngine
   alias PrismaticMycelialNx.Affected.Detector
 
   @type module_name :: atom()

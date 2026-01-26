@@ -39,7 +39,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.GitIntegration do
 
   require Logger
 
-  alias PrismaticMycelialNx.DependencyGraph.{Analyzer, AffectedEngine}
+  alias PrismaticMycelialNx.DependencyGraph.AffectedEngine
   alias PrismaticMycelialNx.Graph.DAG
 
   @type git_ref :: String.t()

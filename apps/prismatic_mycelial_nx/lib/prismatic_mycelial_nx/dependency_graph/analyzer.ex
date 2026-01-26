@@ -191,7 +191,9 @@ defmodule PrismaticMycelialNx.DependencyGraph.Analyzer do
       {:ok, graph} = Analyzer.analyze_app("/path/to/app")
   """
   @spec analyze_app(atom() | file_path(), keyword()) :: {:ok, DAG.t()} | {:error, term()}
-  def analyze_app(app, opts \\ []) when is_atom(app) do
+  def analyze_app(app, opts \\ [])
+
+  def analyze_app(app, opts) when is_atom(app) do
     case :code.lib_dir(app) do
       {:error, _} ->
         {:error, {:app_not_found, app}}
