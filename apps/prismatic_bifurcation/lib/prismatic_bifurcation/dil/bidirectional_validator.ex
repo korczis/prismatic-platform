@@ -732,8 +732,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
 
   defp increase_risk_level(:low), do: :medium
   defp increase_risk_level(:medium), do: :high
-  defp increase_risk_level(:high), do: :critical
-  defp increase_risk_level(:critical), do: :critical
+  defp increase_risk_level(level) when level in [:high, :critical], do: :critical
 
   defp check_feasibility(context, _opts) do
     # Basic feasibility check

@@ -289,9 +289,6 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
       :modify ->
         modifications = suggest_modifications(checkpoint)
         {:modify, modifications}
-
-      :rollback ->
-        {:abort, "Checkpoint requires rollback"}
     end
   end
 
