@@ -435,8 +435,8 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
           # Verify Trinity Gate conditions
           trinity_verification =
             case VerificationBridge.verify_trinity_gate(%{detection: detection}) do
-              {:ok, proof} -> {:verified, proof}
-              {:error, reason} -> {:unverified, reason}
+              {:ok, %{passed: true} = proof} -> {:verified, proof}
+              {:ok, %{passed: false} = proof} -> {:unverified, proof}
             end
 
           %{
@@ -803,8 +803,9 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     # Lean4 formal verification
     if state.lean4_enabled do
       case VerificationBridge.verify_trinity_gate(entity) do
-        {:ok, _} -> :ok
-        {:error, reason} -> {:error, reason}
+        {:ok, %{passed: true}} -> :ok
+        {:ok, %{passed: false, failed_layers: layers}} -> {:error, "Trinity Gate failed on layers: #{inspect(layers)}"}
+        {:ok, %{passed: false}} -> {:error, "Trinity Gate validation failed"}
       end
     else
       :ok

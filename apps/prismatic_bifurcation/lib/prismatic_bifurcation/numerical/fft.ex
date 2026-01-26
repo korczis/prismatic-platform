@@ -19,10 +19,10 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   ## Examples
 
-      iex> signal = for i <- 1..64, do: :math.sin(2 * :math.pi * 0.1 * i)
-      iex> {:ok, spectrum} = FFT.fft(signal)
+      iex> alias PrismaticBifurcation.Numerical.FFT
+      iex> {:ok, spectrum} = FFT.fft([1.0, 0.0, 0.0, 0.0])
       iex> length(spectrum)
-      64
+      4
 
   """
 
@@ -44,10 +44,17 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   ## Examples
 
-      iex> signal = [1.0, 0.0, 1.0, 0.0]
-      iex> {:ok, spectrum} = FFT.fft(signal)
+      iex> {:ok, spectrum} = PrismaticBifurcation.Numerical.FFT.fft([1.0, 0.0, 1.0, 0.0])
       iex> length(spectrum)
       4
+
+      iex> {:ok, spectrum} = PrismaticBifurcation.Numerical.FFT.fft([1.0, 1.0, 1.0, 1.0])
+      iex> %{real: dc_real, imaginary: _} = hd(spectrum)
+      iex> abs(dc_real - 4.0) < 0.001
+      true
+
+      iex> {:ok, []} = PrismaticBifurcation.Numerical.FFT.fft([])
+      {:ok, []}
 
   """
   @spec fft(signal()) :: {:ok, spectrum()} | {:error, term()}
@@ -74,6 +81,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Compute the Inverse Fast Fourier Transform.
 
   Converts frequency domain spectrum back to time domain signal.
+
+  ## Examples
+
+      iex> signal = [1.0, 2.0, 3.0, 4.0]
+      iex> {:ok, spectrum} = PrismaticBifurcation.Numerical.FFT.fft(signal)
+      iex> {:ok, recovered} = PrismaticBifurcation.Numerical.FFT.ifft(spectrum)
+      iex> Enum.zip(signal, recovered) |> Enum.all?(fn {a, b} -> abs(a - b) < 0.01 end)
+      true
+
+      iex> {:ok, []} = PrismaticBifurcation.Numerical.FFT.ifft([])
+      {:ok, []}
+
   """
   @spec ifft(spectrum()) :: {:ok, signal()} | {:error, term()}
   def ifft([]), do: {:ok, []}
@@ -157,6 +176,17 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Compute the power spectral density of a signal.
 
   Returns the squared magnitude of each frequency component.
+
+  ## Examples
+
+      iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.power_spectrum([1.0, 0.0, -1.0, 0.0])
+      iex> length(psd)
+      4
+
+      iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.power_spectrum([1.0, 1.0, 1.0, 1.0])
+      iex> Enum.all?(psd, fn p -> p >= 0.0 end)
+      true
+
   """
   @spec power_spectrum(signal()) :: {:ok, [float()]} | {:error, term()}
   def power_spectrum(signal) do
@@ -183,6 +213,17 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   - `:window_size` - Size of each segment (default: 256)
   - `:overlap` - Fraction of overlap between segments (default: 0.5)
   - `:window` - Window function to apply (:hanning, :hamming, :blackman)
+
+  ## Examples
+
+      iex> signal = for i <- 1..512, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.welch(signal, window_size: 64)
+      iex> length(psd) > 0
+      true
+
+      iex> {:ok, psd} = PrismaticBifurcation.Numerical.FFT.welch([1.0, 2.0, 3.0, 4.0])
+      iex> Enum.all?(psd, fn p -> p >= 0.0 end)
+      true
 
   """
   @spec welch(signal(), keyword()) :: {:ok, [float()]} | {:error, term()}
@@ -263,6 +304,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   - `:blackman` - Blackman window
   - `:rectangular` - No windowing
 
+  ## Examples
+
+      iex> signal = [1.0, 1.0, 1.0, 1.0]
+      iex> windowed = PrismaticBifurcation.Numerical.FFT.apply_window(signal, :rectangular, 4)
+      iex> windowed
+      [1.0, 1.0, 1.0, 1.0]
+
+      iex> signal = [1.0, 1.0, 1.0, 1.0]
+      iex> windowed = PrismaticBifurcation.Numerical.FFT.apply_window(signal, :hanning, 4)
+      iex> length(windowed)
+      4
+
   """
   @spec apply_window(signal(), atom(), pos_integer()) :: signal()
   def apply_window(signal, window_type, n) do
@@ -274,6 +327,26 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   @doc """
   Generate a window function of specified type and length.
+
+  ## Window Types
+
+  - `:rectangular` - No windowing (all ones)
+  - `:hanning` - Hanning (Hann) window - smooth edges
+  - `:hamming` - Hamming window - reduced side lobes
+  - `:blackman` - Blackman window - best side lobe suppression
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.FFT.generate_window(:rectangular, 4)
+      [1.0, 1.0, 1.0, 1.0]
+
+      iex> hanning = PrismaticBifurcation.Numerical.FFT.generate_window(:hanning, 4)
+      iex> abs(hd(hanning)) < 0.001
+      true
+
+      iex> length(PrismaticBifurcation.Numerical.FFT.generate_window(:blackman, 8))
+      8
+
   """
   @spec generate_window(atom(), pos_integer()) :: [float()]
   def generate_window(:rectangular, n), do: List.duplicate(1.0, n)
@@ -307,6 +380,20 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Find dominant frequencies in a power spectrum.
 
   Returns frequencies sorted by power, above the given threshold.
+
+  ## Examples
+
+      iex> psd = [0.1, 1.0, 0.1, 0.5, 0.1]
+      iex> peaks = PrismaticBifurcation.Numerical.FFT.find_peaks(psd, 0.3)
+      iex> length(peaks) >= 1
+      true
+
+      iex> psd = [0.1, 0.5, 1.0, 0.5, 0.1]
+      iex> peaks = PrismaticBifurcation.Numerical.FFT.find_peaks(psd, 0.5)
+      iex> [{idx, _power} | _] = peaks
+      iex> idx
+      2
+
   """
   @spec find_peaks(signal(), float()) :: [{non_neg_integer(), float()}]
   def find_peaks(power_spectrum, threshold \\ 0.1) do
@@ -329,6 +416,24 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   @doc """
   Convert bin index to frequency in Hz.
+
+  ## Parameters
+
+  - `bin` - FFT bin index (0 to N-1)
+  - `fft_size` - Size of the FFT
+  - `sample_rate` - Sampling rate in Hz
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(0, 64, 1000.0)
+      0.0
+
+      iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(32, 64, 1000.0)
+      500.0
+
+      iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(1, 100, 100.0)
+      1.0
+
   """
   @spec bin_to_frequency(non_neg_integer(), pos_integer(), float()) :: float()
   def bin_to_frequency(bin, fft_size, sample_rate) do
@@ -337,6 +442,21 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   @doc """
   Compute the spectral centroid (center of mass of spectrum).
+
+  Returns a normalized value (0.0 to 1.0) representing the frequency
+  distribution center weighted by power.
+
+  ## Examples
+
+      iex> # Uniform spectrum centered at middle
+      iex> psd = [1.0, 1.0, 1.0, 1.0]
+      iex> centroid = PrismaticBifurcation.Numerical.FFT.spectral_centroid(psd)
+      iex> abs(centroid - 0.375) < 0.01
+      true
+
+      iex> PrismaticBifurcation.Numerical.FFT.spectral_centroid([])
+      0.0
+
   """
   @spec spectral_centroid([float()]) :: float()
   def spectral_centroid(power_spectrum) do
@@ -355,17 +475,25 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   end
 
   @doc """
-  Executes spectral spread.
+  Compute the spectral spread (standard deviation around centroid).
 
-    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_1, "id_1")
-    result
+  Measures how dispersed the power spectrum is around its center of mass.
+  Low spread indicates concentrated power, high spread indicates distributed power.
 
-    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_2, "id_2")
-    result
+  ## Examples
 
-    iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_3, "id_3")
-    result
+      iex> # Concentrated spectrum at center
+      iex> psd = [0.0, 0.0, 1.0, 0.0, 0.0]
+      iex> centroid = PrismaticBifurcation.Numerical.FFT.spectral_centroid(psd)
+      iex> spread = PrismaticBifurcation.Numerical.FFT.spectral_spread(psd, centroid)
+      iex> spread >= 0.0
+      true
+
+      iex> PrismaticBifurcation.Numerical.FFT.spectral_spread([], 0.0)
+      0.0
+
   """
+  @spec spectral_spread([float()], float()) :: float()
   def spectral_spread(power_spectrum, centroid) do
     total = Enum.sum(power_spectrum)
     n = length(power_spectrum)
@@ -413,11 +541,46 @@ defmodule PrismaticBifurcation.Numerical.FFT do
     %{real: r, imaginary: -i}
   end
 
+  @doc """
+  Compute the magnitude of a complex number.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.FFT.complex_magnitude(%{real: 3.0, imaginary: 4.0})
+      5.0
+
+      iex> PrismaticBifurcation.Numerical.FFT.complex_magnitude(%{real: 1.0, imaginary: 0.0})
+      1.0
+
+      iex> PrismaticBifurcation.Numerical.FFT.complex_magnitude(%{real: 0.0, imaginary: 0.0})
+      0.0
+
+  """
   @spec complex_magnitude(complex()) :: float()
   def complex_magnitude(%{real: r, imaginary: i}) do
     :math.sqrt(r * r + i * i)
   end
 
+  @doc """
+  Compute the phase angle of a complex number in radians.
+
+  Returns a value between -pi and pi.
+
+  ## Examples
+
+      iex> phase = PrismaticBifurcation.Numerical.FFT.complex_phase(%{real: 1.0, imaginary: 0.0})
+      iex> abs(phase) < 0.001
+      true
+
+      iex> phase = PrismaticBifurcation.Numerical.FFT.complex_phase(%{real: 0.0, imaginary: 1.0})
+      iex> abs(phase - :math.pi() / 2) < 0.001
+      true
+
+      iex> phase = PrismaticBifurcation.Numerical.FFT.complex_phase(%{real: 1.0, imaginary: 1.0})
+      iex> abs(phase - :math.pi() / 4) < 0.001
+      true
+
+  """
   @spec complex_phase(complex()) :: float()
   def complex_phase(%{real: r, imaginary: i}) do
     :math.atan2(i, r)

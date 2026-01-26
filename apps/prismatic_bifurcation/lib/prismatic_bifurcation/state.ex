@@ -80,10 +80,18 @@ defmodule PrismaticBifurcation.State do
 
   ## Examples
 
-      state = PrismaticBifurcation.State.new(
-        variables: %{x: 1.0, y: 0.5, z: -0.2},
-        parameters: %{mu: 0.1, beta: 0.8, sigma: 10.0}
-      )
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0, y: 0.5}, parameters: %{mu: 0.1})
+      iex> state.variables
+      %{x: 1.0, y: 0.5}
+      iex> state.parameters
+      %{mu: 0.1}
+      iex> %DateTime{} = state.timestamp
+      %DateTime{}
+
+      iex> # With custom metadata
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, metadata: %{source: "test"})
+      iex> state.metadata
+      %{source: "test"}
 
   """
   @spec new(keyword()) :: t()
@@ -92,7 +100,9 @@ defmodule PrismaticBifurcation.State do
       variables: Keyword.fetch!(opts, :variables),
       parameters: Keyword.fetch!(opts, :parameters),
       timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now()),
-      metadata: Keyword.get(opts, :metadata, %{})
+      metadata: Keyword.get(opts, :metadata, %{}),
+      stability_cache: Keyword.get(opts, :stability_cache),
+      gradient_cache: Keyword.get(opts, :gradient_cache)
     }
   end
 
@@ -103,7 +113,14 @@ defmodule PrismaticBifurcation.State do
 
   ## Examples
 
-      :ok = PrismaticBifurcation.State.validate(state)
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0, y: 2.0}, parameters: %{mu: 0.1})
+      iex> PrismaticBifurcation.State.validate(state)
+      :ok
+
+      iex> # With non-numeric values
+      iex> invalid_state = %PrismaticBifurcation.State{variables: %{x: "not_number"}, parameters: %{mu: 0.1}}
+      iex> match?({:error, _}, PrismaticBifurcation.State.validate(invalid_state))
+      true
 
   """
   @spec validate(t()) :: :ok | {:error, term()}
@@ -122,8 +139,20 @@ defmodule PrismaticBifurcation.State do
 
   ## Examples
 
-      iex> {:ok, stab} = PrismaticBifurcation.State.analyze_stability(state)
-      iex> stab.is_stable
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: -1.0, y: -2.0}, parameters: %{mu: 0.1})
+      iex> {:ok, stability} = PrismaticBifurcation.State.analyze_stability(state)
+      iex> is_boolean(stability.is_stable)
+      true
+      iex> is_number(stability.stability_margin)
+      true
+      iex> is_list(stability.eigenvalues)
+      true
+
+      iex> # With cached result
+      iex> cached_result = %{is_stable: true, stability_margin: 0.5, eigenvalues: [], lyapunov_exponents: [], dominant_eigenvalue: %PrismaticBifurcation.State.Complex{real: -0.5, imaginary: 0.0}}
+      iex> state_cached = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: cached_result)
+      iex> {:ok, result} = PrismaticBifurcation.State.analyze_stability(state_cached)
+      iex> result == cached_result
       true
 
   """
@@ -162,7 +191,25 @@ defmodule PrismaticBifurcation.State do
 
   ## Examples
 
-      {:ok, gradient} = PrismaticBifurcation.State.compute_gradients(state, previous_state)
+      iex> previous = PrismaticBifurcation.State.new(
+      ...>   variables: %{x: 1.0, y: 2.0},
+      ...>   parameters: %{mu: 0.1},
+      ...>   timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:00], "Etc/UTC")
+      ...> )
+      iex> current = PrismaticBifurcation.State.new(
+      ...>   variables: %{x: 1.5, y: 2.2},
+      ...>   parameters: %{mu: 0.2},
+      ...>   timestamp: DateTime.from_naive!(~N[2023-01-01 12:00:01], "Etc/UTC")
+      ...> )
+      iex> {:ok, gradient} = PrismaticBifurcation.State.compute_gradients(current, previous)
+      iex> gradient.variable_gradients.x
+      0.5
+      iex> gradient.variable_gradients.y
+      0.2
+      iex> gradient.parameter_gradients.mu
+      0.1
+      iex> is_number(gradient.total_variation)
+      true
 
   """
   @spec compute_gradients(t(), t()) :: {:ok, gradient()} | {:error, term()}
@@ -194,10 +241,25 @@ defmodule PrismaticBifurcation.State do
 
   ## Examples
 
-      case PrismaticBifurcation.State.near_bifurcation?(state, threshold: 0.01) do
-        {:yes, indicators} -> handle_approaching_bifurcation(indicators)
-        {:no, _} -> continue_normal_analysis()
-      end
+      iex> # Stable state - not near bifurcation
+      iex> stable_cache = %{is_stable: true, stability_margin: 0.5, eigenvalues: []}
+      iex> stable_state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: stable_cache)
+      iex> {:no, indicators} = PrismaticBifurcation.State.near_bifurcation?(stable_state)
+      iex> indicators.stability_margin_low
+      false
+
+      iex> # Unstable state - near bifurcation
+      iex> unstable_cache = %{is_stable: false, stability_margin: 0.05, eigenvalues: [%PrismaticBifurcation.State.Complex{real: 0.05, imaginary: 0.0}]}
+      iex> unstable_state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: unstable_cache)
+      iex> {:yes, indicators} = PrismaticBifurcation.State.near_bifurcation?(unstable_state)
+      iex> indicators.stability_margin_low
+      true
+
+      iex> # Custom threshold
+      iex> cache = %{is_stable: true, stability_margin: 0.15, eigenvalues: []}
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0}, parameters: %{mu: 0.1}, stability_cache: cache)
+      iex> {:yes, _} = PrismaticBifurcation.State.near_bifurcation?(state, threshold: 0.2)
+      {:yes, %{}}
 
   """
   @spec near_bifurcation?(t(), keyword()) :: {:yes, map()} | {:no, map()}
@@ -431,14 +493,68 @@ defmodule PrismaticBifurcation.State do
 
   # Need to add Complex module or use a proper numerical library
   defmodule Complex do
-    @moduledoc "Simple complex number implementation for eigenvalue analysis"
+    @moduledoc """
+    Simple complex number implementation for eigenvalue analysis.
+
+    ## Examples
+
+        iex> alias PrismaticBifurcation.State.Complex
+        iex> complex = Complex.new(3.0, 4.0)
+        iex> Complex.real(complex)
+        3.0
+        iex> Complex.imaginary(complex)
+        4.0
+
+        iex> # Zero values
+        iex> alias PrismaticBifurcation.State.Complex
+        iex> zero = Complex.new(0.0, 0.0)
+        iex> Complex.real(zero)
+        0.0
+        iex> Complex.imaginary(zero)
+        0.0
+
+    """
+
+    @type t :: %__MODULE__{real: float(), imaginary: float()}
 
     defstruct real: 0.0, imaginary: 0.0
 
+    @doc """
+    Create a new complex number.
+
+    ## Examples
+
+        iex> complex = PrismaticBifurcation.State.Complex.new(3.0, -2.5)
+        iex> %PrismaticBifurcation.State.Complex{real: 3.0, imaginary: -2.5} = complex
+        %PrismaticBifurcation.State.Complex{real: 3.0, imaginary: -2.5}
+
+    """
     def new(real, imaginary), do: %__MODULE__{real: real, imaginary: imaginary}
-    @spec real(nil.t()) :: term()
+
+    @doc """
+    Extract the real part of a complex number.
+
+    ## Examples
+
+        iex> complex = PrismaticBifurcation.State.Complex.new(-1.5, 2.7)
+        iex> PrismaticBifurcation.State.Complex.real(complex)
+        -1.5
+
+    """
+    @spec real(__MODULE__.t()) :: float()
     def real(%__MODULE__{real: r}), do: r
-    @spec imaginary(nil.t()) :: term()
+
+    @doc """
+    Extract the imaginary part of a complex number.
+
+    ## Examples
+
+        iex> complex = PrismaticBifurcation.State.Complex.new(1.0, -3.14)
+        iex> PrismaticBifurcation.State.Complex.imaginary(complex)
+        -3.14
+
+    """
+    @spec imaginary(__MODULE__.t()) :: float()
     def imaginary(%__MODULE__{imaginary: i}), do: i
   end
 end

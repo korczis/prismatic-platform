@@ -8,6 +8,7 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
 
   alias PrismaticBifurcation.Detectors.Crisis
 
@@ -226,5 +227,203 @@ defmodule PrismaticBifurcation.Detectors.CrisisTest do
 
   defp generate_random_signal(length) do
     1..length |> Enum.map(fn _ -> :rand.uniform() * 2 - 1 end)
+  end
+
+  describe "property tests" do
+    property "new/1 always returns valid detector struct" do
+      check all expansion_threshold <- float(min: 0.1, max: 0.9),
+                lyapunov_threshold <- float(min: 0.01, max: 0.5),
+                window_size <- integer(50..500),
+                min_samples <- integer(25..250) do
+        detector = Crisis.new(
+          expansion_threshold: expansion_threshold,
+          lyapunov_threshold: lyapunov_threshold,
+          window_size: window_size,
+          min_samples: min_samples
+        )
+
+        assert %Crisis{} = detector
+        assert detector.expansion_threshold == expansion_threshold
+        assert detector.lyapunov_threshold == lyapunov_threshold
+        assert detector.window_size == window_size
+        assert detector.min_samples == min_samples
+      end
+    end
+
+    property "detect/3 confidence is always between 0 and 1 for valid signals" do
+      check all length <- integer(100..1000),
+                expansion_factor <- float(min: 1.0, max: 5.0),
+                max_runs: 30 do
+        time_series = generate_property_test_signal(length, expansion_factor)
+        detector = Crisis.new()
+
+        case Crisis.detect(detector, time_series) do
+          {:ok, result} ->
+            assert result.confidence >= 0.0
+            assert result.confidence <= 1.0
+            assert is_float(result.max_expansion)
+            assert result.max_expansion >= 0.0
+
+          {:error, _reason} ->
+            # Error cases are acceptable for edge conditions
+            true
+        end
+      end
+    end
+
+    property "detect/3 result structure is always consistent" do
+      check all length <- integer(100..500),
+                threshold <- float(min: 0.2, max: 0.8),
+                max_runs: 25 do
+        detector = Crisis.new(expansion_threshold: threshold)
+        time_series = generate_structured_crisis_signal(length)
+
+        case Crisis.detect(detector, time_series) do
+          {:ok, result} ->
+            # Verify result structure
+            assert result.bifurcation_type in [:interior_crisis, :boundary_crisis, :none]
+            assert is_boolean(result.detected)
+            assert is_float(result.confidence)
+            assert is_float(result.max_expansion)
+            assert is_map(result.evidence)
+
+            # Verify evidence structure (use actual field names)
+            assert is_list(result.evidence.window_ranges)
+            assert is_list(result.evidence.range_changes)
+
+            # Verify logical consistency
+            if result.detected do
+              assert result.confidence > 0.0
+              assert result.max_expansion > 0.0
+            else
+              assert result.max_expansion <= (1.0 + detector.expansion_threshold)
+            end
+
+          {:error, _reason} ->
+            # Error cases are valid for insufficient data
+            true
+        end
+      end
+    end
+
+    property "expansion factor is non-negative and bounded" do
+      check all length <- integer(200..500),
+                expansion_mult <- float(min: 1.2, max: 3.0),
+                max_runs: 20 do
+        # Create signal with some expansion pattern
+        mid_point = div(length, 2)
+        base_range = 0.3
+        before_phase = for _ <- 1..mid_point, do: (:rand.uniform() - 0.5) * base_range
+        after_phase = for _ <- 1..(length - mid_point), do: (:rand.uniform() - 0.5) * base_range * expansion_mult
+        time_series = before_phase ++ after_phase
+
+        detector = Crisis.new(expansion_threshold: 0.3)
+
+        case Crisis.detect(detector, time_series) do
+          {:ok, result} ->
+            # Max expansion should be non-negative and reasonable
+            assert result.max_expansion >= 0.0
+            assert result.max_expansion <= 10.0  # Reasonable upper bound
+
+            # If detected, should have some meaningful expansion
+            if result.detected do
+              assert result.max_expansion > 0.1
+            end
+
+          {:error, _} ->
+            # Skip validation for error cases
+            true
+        end
+      end
+    end
+
+    property "threshold sensitivity affects detection" do
+      check all base_expansion <- float(min: 2.0, max: 4.0),
+                max_runs: 15 do
+        # Create signal with controlled expansion
+        time_series = generate_controlled_expansion_signal(300, base_expansion)
+
+        loose_detector = Crisis.new(expansion_threshold: 0.8)
+        tight_detector = Crisis.new(expansion_threshold: 0.2)
+
+        loose_result = Crisis.detect(loose_detector, time_series)
+        tight_result = Crisis.detect(tight_detector, time_series)
+
+        case {loose_result, tight_result} do
+          {{:ok, loose}, {:ok, tight}} ->
+            # Same signal, different thresholds
+            assert loose.max_expansion == tight.max_expansion
+
+            # Tight threshold should be more likely to detect
+            if not loose.detected do
+              # Tight detector might still detect what loose doesn't
+              assert tight.confidence >= loose.confidence
+            end
+
+          _ ->
+            # Error cases acceptable
+            true
+        end
+      end
+    end
+
+    property "supported_bifurcations/1 is always consistent" do
+      check all expansion_threshold <- float(min: 0.1, max: 0.9),
+                window_size <- integer(50..300),
+                max_runs: 10 do
+        detector = Crisis.new(
+          expansion_threshold: expansion_threshold,
+          window_size: window_size
+        )
+
+        supported = Crisis.supported_bifurcations(detector)
+
+        assert is_list(supported)
+        assert length(supported) == 2
+        assert :interior_crisis in supported
+        assert :boundary_crisis in supported
+      end
+    end
+  end
+
+  # Property test signal generators
+  defp generate_property_test_signal(length, expansion_factor) do
+    base_range = 0.2
+    mid_point = div(length, 2)
+
+    stable_phase = for _ <- 1..mid_point, do: (:rand.uniform() - 0.5) * base_range
+    expanded_phase = for _ <- 1..(length - mid_point), do: (:rand.uniform() - 0.5) * base_range * expansion_factor
+
+    stable_phase ++ expanded_phase
+  end
+
+  defp generate_structured_crisis_signal(length) do
+    crisis_type = Enum.random([:interior, :boundary, :none])
+
+    case crisis_type do
+      :interior ->
+        generate_property_test_signal(length, 3.0)
+
+      :boundary ->
+        # Simulate boundary crisis with attractor switching
+        quarter = div(length, 4)
+        phase1 = for _ <- 1..quarter, do: :math.sin(:rand.uniform() * 10) * 0.5
+        transition = for _ <- 1..quarter, do: (:rand.uniform() - 0.5) * 0.1
+        phase2 = for _ <- 1..(length - 2 * quarter), do: :math.cos(:rand.uniform() * 15) * 0.8
+        phase1 ++ transition ++ phase2
+
+      :none ->
+        for _ <- 1..length, do: (:rand.uniform() - 0.5) * 0.3
+    end
+  end
+
+  defp generate_controlled_expansion_signal(length, expansion_factor) do
+    mid_point = div(length, 2)
+    base_amplitude = 0.2
+
+    before_phase = for _ <- 1..mid_point, do: (:rand.uniform() - 0.5) * base_amplitude
+    after_phase = for _ <- 1..(length - mid_point), do: (:rand.uniform() - 0.5) * base_amplitude * expansion_factor
+
+    before_phase ++ after_phase
   end
 end

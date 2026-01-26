@@ -60,9 +60,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      if NxIntegration.available?() do
-        NxIntegration.compute_eigenvalues_batch(jacobians)
-      end
+      iex> result = PrismaticBifurcation.Mathematical.NxIntegration.available?()
+      iex> is_boolean(result)
+      true
 
   """
   @spec available?() :: boolean()
@@ -75,7 +75,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      backend = if NxIntegration.gpu_available?(), do: :exla, else: :binary
+      iex> result = PrismaticBifurcation.Mathematical.NxIntegration.gpu_available?()
+      iex> is_boolean(result)
+      true
 
   """
   @spec gpu_available?() :: boolean()
@@ -85,6 +87,18 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   @doc """
   Get the optimal backend for the current system.
+
+  Returns the best available backend in order of preference:
+  1. `:exla` - GPU-accelerated (if EXLA loaded)
+  2. `:torchx` - PyTorch backend (if Torchx loaded)
+  3. `:binary` - Pure Elixir fallback
+
+  ## Examples
+
+      iex> backend = PrismaticBifurcation.Mathematical.NxIntegration.optimal_backend()
+      iex> backend in [:binary, :exla, :torchx]
+      true
+
   """
   @spec optimal_backend() :: backend()
   def optimal_backend do

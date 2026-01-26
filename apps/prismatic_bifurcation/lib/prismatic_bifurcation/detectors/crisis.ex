@@ -21,6 +21,34 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
             window_size: 100,
             min_samples: 50
 
+  @doc """
+  Create a new Crisis detector with configurable parameters.
+
+  ## Options
+
+  - `:expansion_threshold` - Threshold for attractor expansion detection (default: 0.5)
+  - `:lyapunov_threshold` - Threshold for Lyapunov exponent analysis (default: 0.1)
+  - `:window_size` - Size of analysis windows (default: 100)
+  - `:min_samples` - Minimum samples required for analysis (default: 50)
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Crisis.new()
+      iex> detector.expansion_threshold
+      0.5
+      iex> detector.lyapunov_threshold
+      0.1
+      iex> detector.window_size
+      100
+
+      iex> # Custom configuration for sensitive detection
+      iex> detector = PrismaticBifurcation.Detectors.Crisis.new(expansion_threshold: 0.3, window_size: 200)
+      iex> detector.expansion_threshold
+      0.3
+      iex> detector.window_size
+      200
+
+  """
   @impl true
   @spec new(keyword()) :: t()
   def new(opts \\ []) do
@@ -32,6 +60,47 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
     }
   end
 
+  @doc """
+  Detect crisis bifurcations in time series data.
+
+  Analyzes sudden qualitative changes in chaotic attractors by monitoring
+  range expansion, Lyapunov exponents, and attractor structure to identify
+  interior crises (sudden expansion) and boundary crises (sudden destruction).
+
+  ## Returns
+
+  - `{:ok, result}` - Detection completed successfully
+  - `{:error, reason}` - Analysis failed (insufficient data, etc.)
+
+  The result map contains:
+  - `bifurcation_type`: `:interior_crisis`, `:boundary_crisis`, or `:none`
+  - `detected`: Boolean indicating if crisis was detected
+  - `confidence`: Detection confidence based on crisis characteristics (0.0-1.0)
+  - `expansion_factor`: Attractor expansion magnitude
+  - `evidence`: Supporting evidence with detailed analysis
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Crisis.new()
+      iex> # Crisis signal with sudden range expansion
+      iex> crisis_signal = Enum.concat([
+      ...>   List.duplicate(0.1, 50),  # Stable phase
+      ...>   Enum.map(1..50, fn _ -> (:rand.uniform() - 0.5) * 2 end)  # Crisis expansion
+      ...> ])
+      iex> case PrismaticBifurcation.Detectors.Crisis.detect(detector, crisis_signal) do
+      ...>   {:ok, result} ->
+      ...>     result.bifurcation_type in [:interior_crisis, :boundary_crisis, :none]
+      ...>   {:error, _} -> true
+      ...> end
+      true
+
+      iex> # Insufficient data should return error
+      iex> detector = PrismaticBifurcation.Detectors.Crisis.new()
+      iex> short_signal = [1.0, 2.0, 3.0]
+      iex> {:error, :insufficient_data_points} = PrismaticBifurcation.Detectors.Crisis.detect(detector, short_signal)
+      {:error, :insufficient_data_points}
+
+  """
   @impl true
   @spec detect(t(), [number()], keyword()) :: {:ok, map()} | {:error, term()}
   def detect(%__MODULE__{} = detector, time_series, _opts \\ []) do
@@ -41,6 +110,21 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
     end
   end
 
+  @doc """
+  Returns the list of bifurcation types this detector can identify.
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Crisis.new()
+      iex> bifurcations = PrismaticBifurcation.Detectors.Crisis.supported_bifurcations(detector)
+      iex> :interior_crisis in bifurcations
+      true
+      iex> :boundary_crisis in bifurcations
+      true
+      iex> length(bifurcations)
+      2
+
+  """
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
   def supported_bifurcations(_detector), do: [:interior_crisis, :boundary_crisis]

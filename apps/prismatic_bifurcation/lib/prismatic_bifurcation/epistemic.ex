@@ -21,18 +21,19 @@ defmodule PrismaticBifurcation.Epistemic do
   ## Examples
 
       # Analyze epistemic change
-      {:ok, analysis} = PrismaticBifurcation.Epistemic.analyze_shift(
+      {:ok, analysis} = {__MODULE__, :analyze_shift, 4}(
         old_interpretation, new_interpretation, bifurcation_data
       )
 
       # Detect confidence collapse
-      collapse? = PrismaticBifurcation.Epistemic.confidence_collapse?(
+      collapse? = {__MODULE__, :confidence_collapse?, 2}(
         prediction_accuracy_over_time
       )
 
   """
 
   alias PrismaticBifurcation.State
+  alias PrismaticBifurcation.DecisionEnvelope
 
   @typedoc "Interpretation framework"
   @type interpretation :: %{
@@ -93,7 +94,7 @@ defmodule PrismaticBifurcation.Epistemic do
         predictive_horizon: 5
       }
 
-      {:ok, analysis} = PrismaticBifurcation.Epistemic.analyze_shift(
+      {:ok, analysis} = {__MODULE__, :analyze_shift, 4}(
         old_interpretation, new_interpretation, bifurcation_data
       )
 
@@ -134,7 +135,10 @@ defmodule PrismaticBifurcation.Epistemic do
         emergent_patterns: emergent_patterns
       }
 
-      {:ok, analysis}
+      case wrap_in_decision_envelope(analysis, :epistemic_shift, {__MODULE__, :analyze_shift, 4}) do
+        {:ok, envelope} -> {:ok, envelope}
+        error -> error
+      end
     rescue
       error -> {:error, {:epistemic_analysis_failed, error}}
     end
@@ -154,37 +158,50 @@ defmodule PrismaticBifurcation.Epistemic do
         %{timestamp: ~U[2024-01-01 02:00:00Z], confidence: 0.2}  # Collapse!
       ]
 
-      case PrismaticBifurcation.Epistemic.confidence_collapse?(trajectory) do
+      case {__MODULE__, :confidence_collapse?, 2}(trajectory) do
         {:yes, collapse_data} -> handle_epistemic_crisis(collapse_data)
         {:no, _} -> continue_monitoring()
       end
 
   """
   @spec confidence_collapse?(confidence_trajectory(), keyword()) ::
-    {:yes, map()} | {:no, map()}
+    {:ok, DecisionEnvelope.t()} | {:error, term()}
   def confidence_collapse?(trajectory, opts \\ []) do
-    collapse_threshold = Keyword.get(opts, :collapse_threshold, 0.5)
-    rate_threshold = Keyword.get(opts, :rate_threshold, 0.3)
+    try do
+      collapse_threshold = Keyword.get(opts, :collapse_threshold, 0.5)
+      rate_threshold = Keyword.get(opts, :rate_threshold, 0.3)
 
-    with {:ok, analysis} <- analyze_confidence_trajectory(trajectory) do
-      collapse_detected = analysis.max_drop > collapse_threshold or
-                         analysis.max_rate > rate_threshold
+      with {:ok, analysis} <- analyze_confidence_trajectory(trajectory) do
+        collapse_detected = analysis.max_drop > collapse_threshold or
+                           analysis.max_rate > rate_threshold
 
-      if collapse_detected do
-        collapse_data = %{
-          collapse_point: analysis.collapse_timestamp,
-          drop_magnitude: analysis.max_drop,
-          collapse_rate: analysis.max_rate,
-          recovery_time: estimate_recovery_time(trajectory),
-          pre_collapse_confidence: analysis.pre_collapse_avg,
-          post_collapse_confidence: analysis.post_collapse_avg
-        }
-        {:yes, collapse_data}
+        result = if collapse_detected do
+          %{
+            collapse_detected: true,
+            collapse_data: %{
+              collapse_point: analysis.collapse_timestamp,
+              drop_magnitude: analysis.max_drop,
+              collapse_rate: analysis.max_rate,
+              recovery_time: estimate_recovery_time(trajectory),
+              pre_collapse_confidence: analysis.pre_collapse_avg,
+              post_collapse_confidence: analysis.post_collapse_avg
+            }
+          }
+        else
+          %{
+            collapse_detected: false,
+            analysis: analysis
+          }
+        end
+
+        wrap_in_decision_envelope(result, :confidence_collapse, {__MODULE__, :confidence_collapse?, 2})
       else
-        {:no, analysis}
+        {:error, reason} ->
+          error_result = %{collapse_detected: false, error: reason}
+          wrap_in_decision_envelope(error_result, :confidence_collapse, {__MODULE__, :confidence_collapse?, 2})
       end
-    else
-      {:error, _} -> {:no, %{error: :analysis_failed}}
+    rescue
+      error -> {:error, {:confidence_collapse_analysis_failed, error}}
     end
   end
 
@@ -196,18 +213,31 @@ defmodule PrismaticBifurcation.Epistemic do
 
   ## Examples
 
-      frameworks = PrismaticBifurcation.Epistemic.identify_frameworks(
+      frameworks = {__MODULE__, :identify_frameworks, 3}(
         system_state, recent_behavior, available_models
       )
 
   """
-  @spec identify_frameworks(State.t(), list(), [atom()]) :: [interpretation()]
+  @spec identify_frameworks(State.t(), list(), [atom()]) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
   def identify_frameworks(%State{} = state, behavior_data, available_models) do
-    available_models
-    |> Enum.map(fn model_type ->
-      build_interpretation_framework(model_type, state, behavior_data)
-    end)
-    |> Enum.sort_by(fn interp -> interp.confidence end, :desc)
+    try do
+      frameworks = available_models
+      |> Enum.map(fn model_type ->
+        build_interpretation_framework(model_type, state, behavior_data)
+      end)
+      |> Enum.sort_by(fn interp -> interp.confidence end, :desc)
+
+      result = %{
+        frameworks: frameworks,
+        best_framework: List.first(frameworks),
+        framework_count: length(frameworks),
+        average_confidence: calculate_average_confidence(frameworks)
+      }
+
+      wrap_in_decision_envelope(result, :framework_identification, {__MODULE__, :identify_frameworks, 3})
+    rescue
+      error -> {:error, {:framework_identification_failed, error}}
+    end
   end
 
   @doc """
@@ -218,24 +248,38 @@ defmodule PrismaticBifurcation.Epistemic do
 
   ## Examples
 
-      coherence = PrismaticBifurcation.Epistemic.narrative_coherence(
+      coherence = {__MODULE__, :narrative_coherence, 3}(
         narrative, observed_data, bifurcation_history
       )
 
   """
-  @spec narrative_coherence(narrative(), list(), list()) :: float()
+  @spec narrative_coherence(narrative(), list(), list()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
   def narrative_coherence(%{} = narrative, observed_data, bifurcation_history) do
-    # Evaluate explanatory power
-    explanatory_score = evaluate_explanatory_power(narrative, observed_data)
+    try do
+      # Evaluate explanatory power
+      explanatory_score = evaluate_explanatory_power(narrative, observed_data)
 
-    # Check predictive accuracy
-    predictive_score = evaluate_predictive_accuracy(narrative, bifurcation_history)
+      # Check predictive accuracy
+      predictive_score = evaluate_predictive_accuracy(narrative, bifurcation_history)
 
-    # Assess internal consistency
-    consistency_score = evaluate_internal_consistency(narrative)
+      # Assess internal consistency
+      consistency_score = evaluate_internal_consistency(narrative)
 
-    # Weighted combination
-    0.4 * explanatory_score + 0.4 * predictive_score + 0.2 * consistency_score
+      # Weighted combination
+      overall_coherence = 0.4 * explanatory_score + 0.4 * predictive_score + 0.2 * consistency_score
+
+      coherence_result = %{
+        overall_coherence: overall_coherence,
+        explanatory_score: explanatory_score,
+        predictive_score: predictive_score,
+        consistency_score: consistency_score,
+        narrative_framework: narrative.explanatory_framework
+      }
+
+      wrap_in_decision_envelope(coherence_result, :narrative_coherence, {__MODULE__, :narrative_coherence, 3})
+    rescue
+      error -> {:error, {:narrative_coherence_failed, error}}
+    end
   end
 
   @doc """
@@ -246,29 +290,35 @@ defmodule PrismaticBifurcation.Epistemic do
 
   ## Examples
 
-      propagation = PrismaticBifurcation.Epistemic.uncertainty_propagation(
+      propagation = {__MODULE__, :uncertainty_propagation, 3}(
         source_uncertainty, domain_connections, current_interpretations
       )
 
   """
-  @spec uncertainty_propagation(map(), map(), [interpretation()]) :: map()
+  @spec uncertainty_propagation(map(), map(), [interpretation()]) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
   def uncertainty_propagation(source_uncertainty, domain_connections, interpretations) do
-    # Calculate direct propagation effects
-    direct_effects = compute_direct_propagation(source_uncertainty, domain_connections)
+    try do
+      # Calculate direct propagation effects
+      direct_effects = compute_direct_propagation(source_uncertainty, domain_connections)
 
-    # Calculate indirect cascade effects
-    cascade_effects = compute_cascade_effects(direct_effects, interpretations)
+      # Calculate indirect cascade effects
+      cascade_effects = compute_cascade_effects(direct_effects, interpretations)
 
-    # Estimate propagation timeline
-    timeline = estimate_propagation_timeline(direct_effects, cascade_effects)
+      # Estimate propagation timeline
+      timeline = estimate_propagation_timeline(direct_effects, cascade_effects)
 
-    %{
-      direct_effects: direct_effects,
-      cascade_effects: cascade_effects,
-      total_uncertainty_increase: compute_total_increase(direct_effects, cascade_effects),
-      propagation_timeline: timeline,
-      affected_domains: extract_affected_domains(direct_effects, cascade_effects)
-    }
+      propagation_result = %{
+        direct_effects: direct_effects,
+        cascade_effects: cascade_effects,
+        total_uncertainty_increase: compute_total_increase(direct_effects, cascade_effects),
+        propagation_timeline: timeline,
+        affected_domains: extract_affected_domains(direct_effects, cascade_effects)
+      }
+
+      wrap_in_decision_envelope(propagation_result, :uncertainty_propagation, {__MODULE__, :uncertainty_propagation, 3})
+    rescue
+      error -> {:error, {:uncertainty_propagation_failed, error}}
+    end
   end
 
   # Private helper functions
@@ -754,4 +804,55 @@ defmodule PrismaticBifurcation.Epistemic do
 
   @spec extract_affected_domains(map(), map()) :: [atom()]
   defp extract_affected_domains(_direct, _cascade), do: []
+
+  # DIL Integration Helper Functions
+
+  @spec calculate_average_confidence([interpretation()]) :: float()
+  defp calculate_average_confidence([]), do: 0.0
+  defp calculate_average_confidence(frameworks) do
+    frameworks
+    |> Enum.map(& &1.confidence)
+    |> Enum.sum()
+    |> Kernel./(length(frameworks))
+  end
+
+  @spec wrap_in_decision_envelope(map(), atom(), mfa()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
+  defp wrap_in_decision_envelope(payload, decision_type, source) do
+    # Extract confidence from epistemic analysis payloads
+    confidence = case payload do
+      %{confidence_drop: drop} when is_number(drop) -> max(0.1, 1.0 - abs(drop))
+      %{collapse_detected: false} -> 0.8
+      %{collapse_detected: true} -> 0.3
+      %{overall_coherence: coherence} when is_number(coherence) -> coherence
+      %{frameworks: [first | _]} -> first.confidence
+      %{total_uncertainty_increase: increase} when is_number(increase) -> max(0.1, 1.0 - increase)
+      _ -> 0.6
+    end
+
+    # Calculate uncertainty from epistemic context
+    uncertainty = case payload do
+      %{future_uncertainty: u} when is_number(u) -> u
+      %{new_uncertainties: uncertainties} when is_list(uncertainties) -> min(0.8, length(uncertainties) * 0.1)
+      %{total_uncertainty_increase: increase} when is_number(increase) -> min(0.9, increase)
+      %{collapse_detected: true, collapse_data: data} -> min(0.9, data.drop_magnitude)
+      _ -> max(0.0, 0.4 - confidence * 0.3)
+    end
+
+    # Create and validate decision envelope
+    envelope = DecisionEnvelope.new([
+      decision_type: decision_type,
+      confidence: min(1.0, max(0.0, confidence)),
+      uncertainty: min(1.0, max(0.0, uncertainty)),
+      source: source,
+      payload: payload
+    ])
+
+    # Validate with L2 level (standard validation)
+    case DecisionEnvelope.Validator.validate(envelope, level: :l2) do
+      {:ok, validated_envelope} ->
+        {:ok, DecisionEnvelope.seal(validated_envelope)}
+      {:error, reason} ->
+        {:error, {:dil_validation_failed, reason}}
+    end
+  end
 end

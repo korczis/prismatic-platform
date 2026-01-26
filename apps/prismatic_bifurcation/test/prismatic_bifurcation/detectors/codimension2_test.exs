@@ -10,6 +10,7 @@ defmodule PrismaticBifurcation.Detectors.Codimension2Test do
   """
 
   use ExUnit.Case, async: true
+  use ExUnitProperties
 
   alias PrismaticBifurcation.Detectors.Codimension2
 
@@ -277,5 +278,242 @@ defmodule PrismaticBifurcation.Detectors.Codimension2Test do
 
   defp generate_random_signal(length) do
     1..length |> Enum.map(fn _ -> :rand.uniform() * 2 - 1 end)
+  end
+
+  describe "property tests" do
+    property "new/1 always returns valid detector struct" do
+      check all sensitivity <- float(min: 0.01, max: 0.9),
+                window_size <- integer(50..500),
+                min_samples <- integer(25..250) do
+        detector = Codimension2.new(
+          sensitivity: sensitivity,
+          window_size: window_size,
+          min_samples: min_samples
+        )
+
+        assert %Codimension2{} = detector
+        assert detector.sensitivity == sensitivity
+        assert detector.window_size == window_size
+        assert detector.min_samples == min_samples
+      end
+    end
+
+    property "detect/3 confidence is always between 0 and 1 for valid signals" do
+      check all length <- integer(100..1000),
+                complexity <- float(min: 0.1, max: 3.0),
+                max_runs: 30 do
+        time_series = generate_property_test_signal(length, complexity)
+        detector = Codimension2.new()
+
+        case Codimension2.detect(detector, time_series) do
+          {:ok, result} ->
+            assert result.confidence >= 0.0
+            assert result.confidence <= 1.0
+            assert is_float(result.evidence.cusp_score)
+            assert is_float(result.evidence.bogdanov_takens_score)
+            assert is_float(result.evidence.bautin_score)
+
+          {:error, _reason} ->
+            # Error cases are acceptable for edge conditions
+            true
+        end
+      end
+    end
+
+    property "detect/3 result structure is always consistent" do
+      check all length <- integer(100..500),
+                threshold <- float(min: 0.05, max: 0.8),
+                max_runs: 25 do
+        detector = Codimension2.new(sensitivity: threshold)
+        time_series = generate_structured_codim2_signal(length)
+
+        case Codimension2.detect(detector, time_series) do
+          {:ok, result} ->
+            # Verify result structure
+            assert result.bifurcation_type in [:bogdanov_takens, :cusp, :bautin, :none]
+            assert is_boolean(result.detected)
+            assert is_float(result.confidence)
+            assert is_map(result.evidence)
+
+            # Verify evidence structure
+            assert is_float(result.evidence.cusp_score)
+            assert is_float(result.evidence.bogdanov_takens_score)
+            assert is_float(result.evidence.bautin_score)
+
+            # Evidence scores should be non-negative
+            assert result.evidence.cusp_score >= 0.0
+            assert result.evidence.bogdanov_takens_score >= 0.0
+            assert result.evidence.bautin_score >= 0.0
+
+            # Logical consistency
+            if result.detected do
+              assert result.confidence > 0.0
+              assert result.confidence > detector.sensitivity
+            else
+              assert result.confidence <= detector.sensitivity
+            end
+
+          {:error, _reason} ->
+            # Error cases are valid for insufficient data
+            true
+        end
+      end
+    end
+
+    property "evidence scores are bounded and non-negative" do
+      check all length <- integer(200..800),
+                signal_type <- member_of([:cusp, :bogdanov_takens, :bautin, :random]),
+                max_runs: 20 do
+        time_series = generate_typed_signal(length, signal_type)
+        detector = Codimension2.new()
+
+        case Codimension2.detect(detector, time_series) do
+          {:ok, result} ->
+            # All evidence scores bounded between 0 and 1
+            assert result.evidence.cusp_score >= 0.0
+            assert result.evidence.cusp_score <= 1.0
+            assert result.evidence.bogdanov_takens_score >= 0.0
+            assert result.evidence.bogdanov_takens_score <= 1.0
+            assert result.evidence.bautin_score >= 0.0
+            assert result.evidence.bautin_score <= 1.0
+
+            # Confidence should match the maximum score
+            max_score = max(
+              result.evidence.cusp_score,
+              max(result.evidence.bogdanov_takens_score, result.evidence.bautin_score)
+            )
+            assert result.confidence == max_score
+
+          {:error, _} ->
+            # Skip validation for error cases
+            true
+        end
+      end
+    end
+
+    property "threshold sensitivity affects detection" do
+      check all signal_strength <- float(min: 1.5, max: 4.0),
+                max_runs: 15 do
+        # Create signal with controlled codim-2 characteristics
+        time_series = generate_controlled_codim2_signal(300, signal_strength)
+
+        loose_detector = Codimension2.new(sensitivity: 0.7)
+        tight_detector = Codimension2.new(sensitivity: 0.1)
+
+        loose_result = Codimension2.detect(loose_detector, time_series)
+        tight_result = Codimension2.detect(tight_detector, time_series)
+
+        case {loose_result, tight_result} do
+          {{:ok, loose}, {:ok, tight}} ->
+            # Same signal, different thresholds
+            assert loose.evidence.cusp_score == tight.evidence.cusp_score
+            assert loose.evidence.bogdanov_takens_score == tight.evidence.bogdanov_takens_score
+            assert loose.evidence.bautin_score == tight.evidence.bautin_score
+
+            # Tight threshold should be more likely to detect
+            if not loose.detected do
+              # Tight detector might still detect what loose doesn't
+              assert tight.confidence >= loose.confidence
+            end
+
+          _ ->
+            # Error cases acceptable
+            true
+        end
+      end
+    end
+
+    property "supported_bifurcations/1 is always consistent" do
+      check all sensitivity <- float(min: 0.01, max: 0.9),
+                window_size <- integer(50..300),
+                max_runs: 10 do
+        detector = Codimension2.new(
+          sensitivity: sensitivity,
+          window_size: window_size
+        )
+
+        supported = Codimension2.supported_bifurcations(detector)
+
+        assert is_list(supported)
+        assert length(supported) == 3
+        assert :bogdanov_takens in supported
+        assert :cusp in supported
+        assert :bautin in supported
+      end
+    end
+  end
+
+  # Property test signal generators
+  defp generate_property_test_signal(length, complexity) do
+    base_amplitude = 0.3
+
+    1..length
+    |> Enum.map(fn i ->
+      t = i / length
+      # Mix multiple patterns with varying complexity
+      base = :math.sin(t * complexity * 10) * base_amplitude
+      modulation = :math.sin(t * complexity * 2) * 0.1
+      noise = (:rand.uniform() - 0.5) * 0.05
+      base + modulation + noise
+    end)
+  end
+
+  defp generate_structured_codim2_signal(length) do
+    signal_type = Enum.random([:cusp, :bogdanov_takens, :bautin, :none])
+
+    case signal_type do
+      :cusp ->
+        generate_strong_cusp_signal(length)
+
+      :bogdanov_takens ->
+        generate_bogdanov_takens_signal(length)
+
+      :bautin ->
+        generate_bautin_signal(length)
+
+      :none ->
+        for _ <- 1..length, do: (:rand.uniform() - 0.5) * 0.2
+    end
+  end
+
+  defp generate_typed_signal(length, signal_type) do
+    case signal_type do
+      :cusp ->
+        generate_cusp_signal(length)
+
+      :bogdanov_takens ->
+        generate_bogdanov_takens_signal(length)
+
+      :bautin ->
+        generate_bautin_signal(length)
+
+      :random ->
+        generate_random_signal(length)
+    end
+  end
+
+  defp generate_controlled_codim2_signal(length, strength) do
+    # Generate signal with controlled codimension-2 characteristics
+    mid_point = div(length, 2)
+
+    # Before transition: stable behavior
+    before_phase = for _ <- 1..mid_point do
+      (:rand.uniform() - 0.5) * 0.2
+    end
+
+    # After transition: enhanced characteristics based on strength
+    after_phase = for i <- 1..(length - mid_point) do
+      t = i / (length - mid_point)
+      # Cusp-like characteristics with controlled strength
+      if :rand.uniform() < 0.3 do
+        # Jump transitions
+        if :rand.uniform() > 0.5, do: strength * 0.3, else: -strength * 0.3
+      else
+        # Base oscillation
+        :math.sin(t * 5) * 0.1 * strength
+      end
+    end
+
+    before_phase ++ after_phase
   end
 end

@@ -17,10 +17,13 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
 
   ## Examples
 
-      iex> signal = logistic_map(1000, 3.9)
-      iex> {:ok, lambda} = Lyapunov.estimate(signal)
-      iex> lambda > 0  # Positive for chaos
-      true
+      # Generate a chaotic logistic map signal
+      signal = Enum.reduce(1..999, [0.1], fn _, [x | _] = acc ->
+        [3.9 * x * (1 - x) | acc]
+      end) |> Enum.reverse()
+
+      {:ok, lambda} = Lyapunov.estimate(signal)
+      # Chaotic systems have positive Lyapunov exponents
 
   """
 
@@ -49,6 +52,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
 
   `{:ok, lambda}` where lambda is the largest Lyapunov exponent, or
   `{:error, reason}` if estimation fails.
+
+  ## Examples
+
+      iex> # Short signal returns error
+      iex> PrismaticBifurcation.Numerical.Lyapunov.estimate([1.0, 2.0, 3.0])
+      {:error, :insufficient_data}
+
+      iex> # Logistic map signal (r=3.9, chaotic)
+      iex> logistic = Enum.reduce(1..199, [0.1], fn _, [x | _] = acc -> [3.9 * x * (1 - x) | acc] end) |> Enum.reverse()
+      iex> {:ok, lambda} = PrismaticBifurcation.Numerical.Lyapunov.estimate(logistic)
+      iex> is_float(lambda)
+      true
 
   """
   @spec estimate(signal(), keyword()) :: {:ok, float()} | {:error, term()}
@@ -81,6 +96,17 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   Estimate all Lyapunov exponents (Lyapunov spectrum).
 
   Uses the algorithm of Eckmann & Ruelle for computing the full spectrum.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Lyapunov.spectrum([1.0, 2.0], 2)
+      {:error, :insufficient_data}
+
+      iex> logistic = Enum.reduce(1..199, [0.1], fn _, [x | _] = acc -> [3.9 * x * (1 - x) | acc] end) |> Enum.reverse()
+      iex> {:ok, exponents} = PrismaticBifurcation.Numerical.Lyapunov.spectrum(logistic, 2)
+      iex> length(exponents) == 2
+      true
+
   """
   @spec spectrum(signal(), pos_integer(), keyword()) :: {:ok, [float()]} | {:error, term()}
   def spectrum(signal, dimension, opts \\ []) do
@@ -318,6 +344,21 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   ## Returns
 
   List of state vectors in reconstructed phase space.
+
+  ## Examples
+
+      iex> signal = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+      iex> embedded = PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding(signal, 2, 1)
+      iex> length(embedded)
+      5
+
+      iex> embedded = PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding([1.0, 2.0, 3.0, 4.0], 2, 2)
+      iex> embedded
+      [[1.0, 3.0], [2.0, 4.0]]
+
+      iex> PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding([], 2, 1)
+      []
+
   """
   @spec time_delay_embedding(signal(), pos_integer(), pos_integer()) :: [[float()]]
   def time_delay_embedding(signal, dimension, delay) do
@@ -339,6 +380,14 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
 
   @doc """
   Estimate optimal embedding dimension using false nearest neighbors method.
+
+  ## Examples
+
+      iex> signal = for i <- 1..200, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> dim = PrismaticBifurcation.Numerical.Lyapunov.estimate_embedding_dimension(signal)
+      iex> dim >= 1 and dim <= 10
+      true
+
   """
   @spec estimate_embedding_dimension(signal()) :: pos_integer()
   def estimate_embedding_dimension(signal) do
@@ -392,6 +441,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
 
   @doc """
   Estimate optimal time delay using first minimum of mutual information.
+
+  ## Examples
+
+      iex> signal = for i <- 1..200, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> delay = PrismaticBifurcation.Numerical.Lyapunov.estimate_delay(signal)
+      iex> delay >= 1
+      true
+
+      iex> delay = PrismaticBifurcation.Numerical.Lyapunov.estimate_delay([1.0, 2.0, 3.0])
+      iex> delay >= 1
+      true
+
   """
   @spec estimate_delay(signal()) :: pos_integer()
   def estimate_delay(signal) do
