@@ -1,61 +1,21 @@
 # /svihadlo - Rapid UI Feature Implementation Command
 
-**Command**: `/svihadlo`
-**Agent**: `rapid-feature-specialist`
-**Category**: rapid_development
+**Command**: `/svihadlo` **Agent**: `rapid-feature-specialist` **Category**: rapid_development
 **Priority**: high
 
 ## Description
 
-Ultra-fast visible feature implementation - from concept to working UI in 5-15 minutes. Philosophy: "If it's not in UI, it doesn't exist."
+Ultra-fast visible feature implementation - from concept to working UI in 5-15 minutes. Philosophy:
+"If it's not in UI, it doesn't exist."
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "svihadlo"
-  name: "/svihadlo"
-  version: "1.0.0"
-  agent: "rapid-feature-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[FEATURE-DESCRIPTION]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-
-  parameters:
-    - name: "feature"
-      position: 1
-      required: true
-      type: "string"
-      description: "Feature description (what user should see/do)"
-
-  options:
-    - name: "--emergency"
-      type: "boolean"
-      default: false
-      description: "Emergency mode (target: 3-5 minutes)"
-
-    - name: "--template"
-      type: "string"
-      values: ["dashboard", "list", "form", "detail", "custom"]
-      description: "UI template to use"
-
-  metadata:
-    category: "rapid_development"
-    priority: "high"
-    source: ".claude/commands/svihadlo.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "svihadlo" name: "/svihadlo" version: "1.0.0" agent: "rapid-feature-specialist" invocation: prefix: "/" argument_hint: "[FEATURE-DESCRIPTION]" model: "claude-sonnet-4-20250514" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "feature" position: 1 required: true type: "string" description: "Feature description (what user should see/do)" options: - name: "--emergency" type: "boolean" default: false description: "Emergency mode (target: 3-5 minutes)" - name: "--template" type: "string" values: ["dashboard", "list", "form", "detail", "custom"] description: "UI template to use" metadata: category: "rapid_development" priority: "high" source: ".claude/commands/svihadlo.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **rapid-feature-specialist** agent, which provides:
-- Ultra-fast UI implementation
-- Flowbite/TailwindCSS design
-- Phoenix LiveView integration
-- Navigation integration
+This command invokes the **rapid-feature-specialist** agent, which provides: - Ultra-fast UI
+implementation - Flowbite/TailwindCSS design - Phoenix LiveView integration - Navigation integration
 - Rapid validation
 
 ## Parameters
@@ -64,8 +24,8 @@ This command invokes the **rapid-feature-specialist** agent, which provides:
 
 ## Options
 
-- `--emergency`: Emergency mode (3-5 min target)
-- `--template=TYPE`: dashboard, list, form, detail, custom
+- `--emergency`: Emergency mode (3-5 min target) - `--template=TYPE`: dashboard, list, form, detail,
+custom
 
 ## Usage Examples
 
@@ -154,21 +114,12 @@ FEATURE IS LIVE AND ACCESSIBLE
 
 ## Speed vs Quality
 
-**Optimizes:**
-- Time to visible feature
-- UI accessibility
-- Working state
-- User experience
-- Basic functionality
+**Optimizes:** - Time to visible feature - UI accessibility - Working state - User experience -
+Basic functionality
 
-**Defers:**
-- Comprehensive testing -> /test
-- Security hardening -> /security-audit
-- Performance optimization -> /perf-profile
-- Documentation -> /doc
+**Defers:** - Comprehensive testing -> /test - Security hardening -> /security-audit - Performance
+optimization -> /perf-profile - Documentation -> /doc
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/svihadlo.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/svihadlo.md - **AIAD Version**: 1.0.0

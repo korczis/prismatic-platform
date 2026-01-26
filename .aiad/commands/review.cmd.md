@@ -1,62 +1,26 @@
 # /review - Command Specification
 
-**Command**: `/review`
-**Agent**: `supreme-coordinator`
-**Category**: collaboration
-**Priority**: normal
+**Command**: `/review` **Agent**: `supreme-coordinator` **Category**: collaboration **Priority**:
+normal
 
 ## Description
 
-Comprehensive code review with multi-agent analysis, security assessment, and quality gates enforcement
+Comprehensive code review with multi-agent analysis, security assessment, and quality gates
+enforcement
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "review"
-  name: "/review"
-  version: "1.0.0"
-  agent: "supreme-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SCOPE] [FOCUS-AREA]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "collaboration"
-    priority: "normal"
-    source: ".claude/commands/review.md"
-    migrated_at: "2025-11-13T20:11:36.360881Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "review" name: "/review" version: "1.0.0" agent: "supreme-coordinator" invocation: prefix: "/" argument_hint: "[SCOPE] [FOCUS-AREA]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "collaboration" priority: "normal" source: ".claude/commands/review.md" migrated_at: "2025-11-13T20:11:36.360881Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **supreme-coordinator** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **supreme-coordinator** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -64,31 +28,24 @@ This command invokes the **supreme-coordinator** agent, which provides:
 /review "apps/prismatic_web/lib/auth" "security"
 ```
 
-
 ## Original Documentation
-
 
 # 🔍 /review - Comprehensive Code Review Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | COMPREHENSIVE CODE REVIEW |
-| **Operational Authority** | Multi-Agent QA Council |
-| **Mission Type** | Comprehensive Code Review |
-| **Auto-Routing** | INTELLIGENT QA EXPERT DISCOVERY |
-| **Output** | REVIEW REPORT + SECURITY + PERFORMANCE + RECOMMENDATIONS |
+| Attribute | Value | |-----------|-------| | **Classification** | COMPREHENSIVE CODE REVIEW | |
+**Operational Authority** | Multi-Agent QA Council | | **Mission Type** | Comprehensive Code Review
+| | **Auto-Routing** | INTELLIGENT QA EXPERT DISCOVERY | | **Output** | REVIEW REPORT + SECURITY +
+PERFORMANCE + RECOMMENDATIONS |
 
-Comprehensive multi-agent code review with security assessment, performance analysis, and actionable improvement recommendations.
+Comprehensive multi-agent code review with security assessment, performance analysis, and actionable
+improvement recommendations.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Scope** | $1 (file\|module\|component\|system\|all) |
-| **Focus Area** | $2 (security\|performance\|quality\|compliance\|all) |
-| **Agent Discovery** | AUTOMATIC (QA + domain experts) |
-| **Review Depth** | COMPREHENSIVE (code, architecture, security, performance) |
-| **Output Format** | Reports, scores, recommendations, action plans |
+| Parameter | Value | |-----------|-------| | **Scope** | $1 (file\|module\|component\|system\|all)
+| | **Focus Area** | $2 (security\|performance\|quality\|compliance\|all) | | **Agent Discovery** |
+AUTOMATIC (QA + domain experts) | | **Review Depth** | COMPREHENSIVE (code, architecture, security,
+performance) | | **Output Format** | Reports, scores, recommendations, action plans |
 
 ## Command Workflow
 
@@ -134,6 +91,7 @@ PHASE 5: REPORT GENERATION & RECOMMENDATIONS
 ## Review Scope Specifications
 
 ### File-Level Review
+
 ```typescript
 interface FileReview {
   target: string;           // Specific file path
@@ -149,6 +107,7 @@ interface FileReview {
 ```
 
 ### Module-Level Review
+
 ```typescript
 interface ModuleReview {
   target: string;           // Module or namespace
@@ -164,6 +123,7 @@ interface ModuleReview {
 ```
 
 ### System-Level Review
+
 ```typescript
 interface SystemReview {
   target: string;           // System or application
@@ -181,6 +141,7 @@ interface SystemReview {
 ## Agent Discovery Algorithm
 
 ### Review-Specific Agent Selection
+
 ```typescript
 interface ReviewAgentDiscovery {
   // Phase 1: Core QA Team (Always Included)
@@ -234,6 +195,7 @@ interface ReviewAgentDiscovery {
 ## Multi-Agent Review Process
 
 ### 1. Code Quality Assessment (qa-review-specialist)
+
 ```elixir
 # Review focus areas:
 quality_assessment = %{
@@ -249,6 +211,7 @@ quality_assessment = %{
 ```
 
 ### 2. Security Analysis (security-specialist)
+
 ```elixir
 # Security assessment areas:
 security_analysis = %{
@@ -264,6 +227,7 @@ security_analysis = %{
 ```
 
 ### 3. Performance Analysis (backend-performance-engineer)
+
 ```elixir
 # Performance assessment areas:
 performance_analysis = %{
@@ -281,6 +245,7 @@ performance_analysis = %{
 ## Review Output Format
 
 ### Comprehensive Review Report
+
 ```markdown
 # 🔍 Code Review Report: [Component Name]
 
@@ -394,33 +359,33 @@ performance_analysis = %{
 
 ### Static Analysis (Credo)
 ```
-Enabled checks: 89, Total issues: 12
-Priority categories:
-  Consistency: 8 issues
-  Design: 3 issues
-  Readability: 1 issue
+
+Enabled checks: 89, Total issues: 12 Priority categories: Consistency: 8 issues Design: 3 issues
+Readability: 1 issue
+
 ```
 
 ### Type Analysis (Dialyzer)
 ```
-No discrepancies found.
-Type coverage: 96.7%
+
+No discrepancies found. Type coverage: 96.7%
+
 ```
 
 ### Security Scan (Sobelow)
 ```
-Scanned: 12 files
-High confidence: 0 findings
-Medium confidence: 1 finding
-Low confidence: 2 findings
+
+Scanned: 12 files High confidence: 0 findings Medium confidence: 1 finding Low confidence: 2
+findings
+
 ```
 
 ### Test Coverage
 ```
-Total Coverage: 94.3%
-Line Coverage: 94.3% (2,684/2,847 lines)
-Function Coverage: 97.8% (178/182 functions)
-Branch Coverage: 89.7% (312/348 branches)
+
+Total Coverage: 94.3% Line Coverage: 94.3% (2,684/2,847 lines) Function Coverage: 97.8% (178/182
+functions) Branch Coverage: 89.7% (312/348 branches)
+
 ```
 
 ## Recommendations by Category
@@ -488,6 +453,7 @@ For questions about this review:
 ## Usage Examples
 
 ### Example 1: Security-Focused Review
+
 ```bash
 /review "apps/prismatic_web/lib/auth" "security"
 
@@ -507,6 +473,7 @@ Scope: 8 files, 1,247 lines of code
 ```
 
 ### Example 2: Performance Review
+
 ```bash
 /review "lib/storage/query_optimizer.ex" "performance"
 
@@ -525,6 +492,7 @@ Query Efficiency: 98.5% optimal - Excellent
 ```
 
 ### Example 3: Comprehensive System Review
+
 ```bash
 /review "apps/prismatic" "all"
 
@@ -547,6 +515,7 @@ Phase 5: Report Generation ⏳ Pending
 ## Integration with Development Workflow
 
 ### Pre-Commit Review
+
 ```bash
 # .git/hooks/pre-commit
 #!/bin/bash
@@ -556,6 +525,7 @@ fi
 ```
 
 ### CI/CD Integration
+
 ```yaml
 # .github/workflows/code-review.yml
 name: Automated Code Review
@@ -570,6 +540,7 @@ jobs:
 ```
 
 ### IDE Integration
+
 ```bash
 # VS Code task.json
 {
@@ -584,6 +555,7 @@ jobs:
 ## Quality Assurance Framework
 
 ### Review Quality Gates
+
 ```
 GATE 1: SCOPE VALIDATION
 ├── Valid review target identified
@@ -615,21 +587,18 @@ GATE 4: REPORT QUALITY
 ALL GATES MUST PASS FOR COMPLETE REVIEW
 ```
 
-### Success Metrics
-- **Review Coverage**: 100% of requested scope
-- **Issue Detection**: >95% of actual issues found
-- **False Positive Rate**: <5% of reported issues
-- **Actionability**: >90% of recommendations implementable
-- **Time to Value**: Review complete within estimated duration
+### Success Metrics - **Review Coverage**: 100% of requested scope - **Issue Detection**: >95% of
+actual issues found - **False Positive Rate**: <5% of reported issues - **Actionability**: >90% of
+recommendations implementable - **Time to Value**: Review complete within estimated duration
 
 ---
 
-**SUPREME COMMAND NOTE**: This review command enforces enterprise-grade code quality through comprehensive multi-agent analysis. All reviews include mandatory security assessment and performance evaluation to maintain platform integrity and operational excellence.
+**SUPREME COMMAND NOTE**: This review command enforces enterprise-grade code quality through
+comprehensive multi-agent analysis. All reviews include mandatory security assessment and
+performance evaluation to maintain platform integrity and operational excellence.
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/review.md
-- **Migrated**: 2025-11-13T20:11:36.362324Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/review.md - **Migrated**:
+2025-11-13T20:11:36.362324Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

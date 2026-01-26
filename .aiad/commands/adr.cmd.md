@@ -1,63 +1,28 @@
 # /adr - Architecture Decision Record Command
 
-**Command**: `/adr`
-**Agent**: `architecture-decision-specialist`
-**Category**: documentation
+**Command**: `/adr` **Agent**: `architecture-decision-specialist` **Category**: documentation
 **Priority**: high
 
 ## Description
 
-Create and manage Architecture Decision Records (ADRs) for documenting significant architectural decisions with context, rationale, and consequences.
+Create and manage Architecture Decision Records (ADRs) for documenting significant architectural
+decisions with context, rationale, and consequences.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "adr"
-  name: "/adr"
-  version: "1.0.0"
-  agent: "architecture-decision-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [TITLE or ID]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Read, Write, Edit, Bash, Grep, Glob]
-
-  parameters:
-    - name: "action"
-      position: 1
-      required: true
-      type: "string"
-      values: ["new", "list", "show", "supersede", "deprecate", "status"]
-      description: "Action to perform on ADRs"
-
-    - name: "title_or_id"
-      position: 2
-      required: false
-      type: "string"
-      description: "ADR title for new, or ID for other actions"
-
-  metadata:
-    category: "documentation"
-    priority: "high"
-    source: ".claude/commands/adr.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "adr" name: "/adr" version: "1.0.0" agent: "architecture-decision-specialist" invocation: prefix: "/" argument_hint: "[ACTION] [TITLE or ID]" model: "claude-sonnet-4-20250514" tools: [Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "action" position: 1 required: true type: "string" values: ["new", "list", "show", "supersede", "deprecate", "status"] description: "Action to perform on ADRs" - name: "title_or_id" position: 2 required: false type: "string" description: "ADR title for new, or ID for other actions" metadata: category: "documentation" priority: "high" source: ".claude/commands/adr.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **architecture-decision-specialist** agent, which provides:
-- ADR creation with proper template structure
-- Decision context and rationale documentation
-- Consequence tracking (positive and negative)
-- Status management (proposed, accepted, deprecated, superseded)
-- Cross-referencing with related decisions
+This command invokes the **architecture-decision-specialist** agent, which provides: - ADR creation
+with proper template structure - Decision context and rationale documentation - Consequence tracking
+(positive and negative) - Status management (proposed, accepted, deprecated, superseded) -
+Cross-referencing with related decisions
 
 ## Parameters
 
-- **$1** (action): Action to perform - new, list, show, supersede, deprecate, status
-- **$2** (title_or_id): ADR title for new records, or ID for existing records
+- **$1** (action): Action to perform - new, list, show, supersede, deprecate, status - **$2**
+(title_or_id): ADR title for new records, or ID for existing records
 
 ## Usage Examples
 
@@ -110,11 +75,8 @@ This command invokes the **architecture-decision-specialist** agent, which provi
 
 ## Output Location
 
-ADRs are stored in `docs/architecture/decisions/` with naming convention:
-`XXXX-title-in-kebab-case.md`
+ADRs are stored in `docs/architecture/decisions/` with naming convention: `XXXX-title-in-kebab-case.md`
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/adr.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/adr.md - **AIAD Version**: 1.0.0

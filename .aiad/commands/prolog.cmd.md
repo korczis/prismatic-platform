@@ -1,9 +1,6 @@
 # prolog
 
-**Command**: `/prolog`
-**Version**: 1.0.0
-**Agent**: `prolog-reasoning-agent`
-**Category**: logic
+**Command**: `/prolog` **Version**: 1.0.0 **Agent**: `prolog-reasoning-agent` **Category**: logic
 **Priority**: medium
 
 ## Purpose
@@ -12,82 +9,7 @@ Execute Prolog queries and manage knowledge bases through the Prolog reasoning e
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "prolog"
-  version: "1.0.0"
-  name: "prolog"
-  category: "logic"
-  agent: "prolog-reasoning-agent"
-
-  description: "Execute logical queries using the Prolog reasoning engine"
-
-  usage: |
-    /prolog query "goal"             # Execute query
-    /prolog assert "fact"            # Assert fact
-    /prolog assert-rule "head" "body" # Assert rule
-    /prolog retract "fact"           # Retract fact
-    /prolog list                     # List all facts
-    /prolog stats                    # Show KB statistics
-
-  parameters:
-    - name: "subcommand"
-      type: "string"
-      required: true
-      choices: ["query", "assert", "assert-rule", "retract", "list", "stats"]
-      description: "Operation to perform"
-
-    - name: "goal"
-      type: "string"
-      required: false
-      description: "Prolog goal for query operation"
-
-    - name: "fact"
-      type: "string"
-      required: false
-      description: "Prolog fact or clause"
-
-    - name: "kb"
-      type: "string"
-      required: false
-      default: "default"
-      description: "Knowledge base identifier"
-
-    - name: "max_solutions"
-      type: "integer"
-      required: false
-      default: 10
-      description: "Maximum number of solutions to return"
-
-    - name: "timeout"
-      type: "integer"
-      required: false
-      default: 5000
-      description: "Query timeout in milliseconds"
-
-  examples:
-    - description: "Query parent relationships"
-      command: '/prolog query "parent(tom, ?X)"'
-
-    - description: "Find all grandparents"
-      command: '/prolog query "grandparent(?GP, ?GC)"'
-
-    - description: "Assert a fact"
-      command: '/prolog assert "parent(tom, bob)"'
-
-    - description: "Assert a rule"
-      command: '/prolog assert-rule "grandparent(?X, ?Z)" "parent(?X, ?Y), parent(?Y, ?Z)"'
-
-    - description: "List all knowledge"
-      command: '/prolog list'
-
-    - description: "Show statistics"
-      command: '/prolog stats'
-
-  metadata:
-    aiad_version: "1.0.0"
-    created: "2025-11-17"
-```
+`command-spec yaml command-spec: id: "prolog" version: "1.0.0" name: "prolog" category: "logic" agent: "prolog-reasoning-agent" description: "Execute logical queries using the Prolog reasoning engine" usage: | /prolog query "goal" # Execute query /prolog assert "fact" # Assert fact /prolog assert-rule "head" "body" # Assert rule /prolog retract "fact" # Retract fact /prolog list # List all facts /prolog stats # Show KB statistics parameters: - name: "subcommand" type: "string" required: true choices: ["query", "assert", "assert-rule", "retract", "list", "stats"] description: "Operation to perform" - name: "goal" type: "string" required: false description: "Prolog goal for query operation" - name: "fact" type: "string" required: false description: "Prolog fact or clause" - name: "kb" type: "string" required: false default: "default" description: "Knowledge base identifier" - name: "max_solutions" type: "integer" required: false default: 10 description: "Maximum number of solutions to return" - name: "timeout" type: "integer" required: false default: 5000 description: "Query timeout in milliseconds" examples: - description: "Query parent relationships" command: '/prolog query "parent(tom, ?X)"' - description: "Find all grandparents" command: '/prolog query "grandparent(?GP, ?GC)"' - description: "Assert a fact" command: '/prolog assert "parent(tom, bob)"' - description: "Assert a rule" command: '/prolog assert-rule "grandparent(?X, ?Z)" "parent(?X, ?Y), parent(?Y, ?Z)"' - description: "List all knowledge" command: '/prolog list' - description: "Show statistics" command: '/prolog stats' metadata: aiad_version: "1.0.0" created: "2025-11-17"`
 
 ## Usage
 
@@ -245,29 +167,22 @@ View and manage knowledge bases:
 
 ## Error Handling
 
-- **Malformed Query**: Returns validation error with details
-- **Timeout**: Returns partial results with timeout indicator
-- **No Solutions**: Returns empty solution set
-- **Parse Error**: Returns error with specific parsing issue
+- **Malformed Query**: Returns validation error with details - **Timeout**: Returns partial results
+  with timeout indicator - **No Solutions**: Returns empty solution set - **Parse Error**: Returns
+  error with specific parsing issue
 
 ## Performance
 
-| Operation | Typical Latency |
-|-----------|-----------------|
-| Simple query (1-2 facts) | <10ms |
-| Complex query (5-10 facts) | <50ms |
-| Fact assertion | <5ms |
-| Rule assertion | <10ms |
-| Statistics | <5ms |
+| Operation | Typical Latency | |-----------|-----------------| | Simple query (1-2 facts) | <10ms |
+| Complex query (5-10 facts) | <50ms | | Fact assertion | <5ms | | Rule assertion | <10ms | |
+Statistics | <5ms |
 
 ## Related Commands
 
-- `/prolog-plan` - AI planning using Prolog
-- `/prolog-csp` - Constraint satisfaction problems
-- `/orchestrate` - Unified task orchestration
+- `/prolog-plan` - AI planning using Prolog - `/prolog-csp` - Constraint satisfaction problems -
+  `/orchestrate` - Unified task orchestration
 
 ## See Also
 
-- [Prolog Reasoning Agent](../agents/prolog-reasoning-agent.agent.md)
-- [Prolog Engine Documentation](../../apps/prismatic_logic_prolog/CLAUDE.md)
-- [Agent Integration Architecture](../../.claude/architecture/prolog-integration/AGENT-INTEGRATION.md)
+- [Prolog Reasoning Agent](../agents/prolog-reasoning-agent.agent.md) - [Prolog Engine
+  Documentation](../../apps/prismatic_logic_prolog/CLAUDE.md) - [Agent Integration Architecture](../../.claude/architecture/prolog-integration/AGENT-INTEGRATION.md)

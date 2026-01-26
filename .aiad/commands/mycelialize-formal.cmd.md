@@ -1,102 +1,35 @@
 # /mycelialize-formal - Lean4 + Prolog Mycelial Intelligence Command
 
-**Command**: `/mycelialize-formal`
-**Agent**: `mycelial-network-coordinator`
-**Category**: formal_verification
-**Priority**: high
+**Command**: `/mycelialize-formal` **Agent**: `mycelial-network-coordinator` **Category**:
+formal_verification **Priority**: high
 
 ## Description
 
-Mycelial pattern propagation with Lean4 formal verification and Prolog logic programming for mathematically proven evolution.
+Mycelial pattern propagation with Lean4 formal verification and Prolog logic programming for
+mathematically proven evolution.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "mycelialize-formal"
-  name: "/mycelialize-formal"
-  version: "1.0.0"
-  agent: "mycelial-network-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [SCOPE] [OPTIONS]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Grep, Glob, Read, Edit, Write]
-
-  parameters:
-    - name: "action"
-      position: 1
-      required: false
-      type: "string"
-      values: ["propagate", "analyze", "evolve", "heal", "verify"]
-      default: "analyze"
-      description: "Formal mycelial action"
-
-    - name: "scope"
-      position: 2
-      required: false
-      type: "string"
-      description: "Scope of formal analysis"
-
-  options:
-    - name: "--lean4"
-      type: "string"
-      values: ["enabled", "disabled"]
-      default: "enabled"
-      description: "Enable Lean4 theorem proving"
-
-    - name: "--prolog"
-      type: "string"
-      values: ["inference", "validation", "synthesis", "disabled"]
-      default: "inference"
-      description: "Prolog operation mode"
-
-    - name: "--proofs"
-      type: "string"
-      values: ["verified", "generated", "cached"]
-      default: "verified"
-      description: "Proof verification level"
-
-    - name: "--logic-depth"
-      type: "integer"
-      default: 5
-      description: "Maximum inference depth"
-
-    - name: "--reasoning"
-      type: "string"
-      values: ["deductive", "abductive", "inductive"]
-      default: "deductive"
-      description: "Reasoning strategy"
-
-  metadata:
-    category: "formal_verification"
-    priority: "high"
-    source: ".claude/commands/mycelialize-formal.cmd.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "mycelialize-formal" name: "/mycelialize-formal" version: "1.0.0" agent: "mycelial-network-coordinator" invocation: prefix: "/" argument_hint: "[ACTION] [SCOPE] [OPTIONS]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Grep, Glob, Read, Edit, Write] parameters: - name: "action" position: 1 required: false type: "string" values: ["propagate", "analyze", "evolve", "heal", "verify"] default: "analyze" description: "Formal mycelial action" - name: "scope" position: 2 required: false type: "string" description: "Scope of formal analysis" options: - name: "--lean4" type: "string" values: ["enabled", "disabled"] default: "enabled" description: "Enable Lean4 theorem proving" - name: "--prolog" type: "string" values: ["inference", "validation", "synthesis", "disabled"] default: "inference" description: "Prolog operation mode" - name: "--proofs" type: "string" values: ["verified", "generated", "cached"] default: "verified" description: "Proof verification level" - name: "--logic-depth" type: "integer" default: 5 description: "Maximum inference depth" - name: "--reasoning" type: "string" values: ["deductive", "abductive", "inductive"] default: "deductive" description: "Reasoning strategy" metadata: category: "formal_verification" priority: "high" source: ".claude/commands/mycelialize-formal.cmd.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
 This command invokes the **mycelial-network-coordinator** agent with formal methods, which provides:
-- Lean4 theorem proving for pattern soundness
-- Prolog logical inference and constraint solving
-- Machine-checkable correctness certificates
-- Abductive reasoning for emergence detection
-- Meta-pattern generation
+- Lean4 theorem proving for pattern soundness - Prolog logical inference and constraint solving -
+Machine-checkable correctness certificates - Abductive reasoning for emergence detection -
+Meta-pattern generation
 
 ## Parameters
 
-- **$1** (action): propagate, analyze, evolve, heal, verify (default: analyze)
-- **$2** (scope): Scope of formal analysis
+- **$1** (action): propagate, analyze, evolve, heal, verify (default: analyze) - **$2** (scope):
+Scope of formal analysis
 
 ## Options
 
-- `--lean4=MODE`: Enable Lean4 (enabled/disabled)
-- `--prolog=MODE`: Prolog mode (inference/validation/synthesis/disabled)
-- `--proofs=LEVEL`: Proof verification (verified/generated/cached)
-- `--logic-depth=N`: Max inference depth (default: 5)
-- `--reasoning=STRATEGY`: deductive/abductive/inductive
+- `--lean4=MODE`: Enable Lean4 (enabled/disabled) - `--prolog=MODE`: Prolog mode
+(inference/validation/synthesis/disabled) - `--proofs=LEVEL`: Proof verification
+(verified/generated/cached) - `--logic-depth=N`: Max inference depth (default: 5) -
+`--reasoning=STRATEGY`: deductive/abductive/inductive
 
 ## Usage Examples
 
@@ -116,17 +49,15 @@ This command invokes the **mycelial-network-coordinator** agent with formal meth
 
 ## Lean4 Capabilities
 
-- **Pattern Soundness Proofs**: Mathematically verify pattern correctness
-- **Type-Theoretic Guarantees**: Dependent types for pattern safety
-- **Termination Proofs**: Guarantee evolution cycle completion
-- **Correctness Certificates**: Machine-checkable proofs
+- **Pattern Soundness Proofs**: Mathematically verify pattern correctness - **Type-Theoretic
+Guarantees**: Dependent types for pattern safety - **Termination Proofs**: Guarantee evolution cycle
+completion - **Correctness Certificates**: Machine-checkable proofs
 
 ## Prolog Capabilities
 
-- **Logical Pattern Inference**: Deduce new patterns
-- **Abductive Reasoning**: Hypothesize emergent behaviors
-- **Constraint Logic Programming**: Optimize propagation
-- **Meta-Programming**: Patterns that generate patterns
+- **Logical Pattern Inference**: Deduce new patterns - **Abductive Reasoning**: Hypothesize emergent
+behaviors - **Constraint Logic Programming**: Optimize propagation - **Meta-Programming**: Patterns
+that generate patterns
 
 ## Formal Process
 
@@ -145,6 +76,5 @@ PHASE 10: Certified Execution
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/mycelialize-formal.cmd.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/mycelialize-formal.cmd.md - **AIAD
+Version**: 1.0.0

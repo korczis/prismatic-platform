@@ -1,9 +1,7 @@
 # /mycelialize-enforced - QDP-Enforced Mycelial Operations
 
-**Command**: `/mycelialize-enforced`
-**Version**: 1.0.0 (QDP ENFORCEMENT)
-**Authority**: ABSOLUTE SUPREME
-**Created**: 2025-12-04
+**Command**: `/mycelialize-enforced` **Version**: 1.0.0 (QDP ENFORCEMENT) **Authority**: ABSOLUTE
+SUPREME **Created**: 2025-12-04
 
 ## Command Specification
 
@@ -55,10 +53,11 @@ command-spec:
 **QUALITY PATTERN PROPAGATION**:
 
 When mycelializing, quality improvements MUST propagate:
+
 1. Identify successful quality patterns
-2. Propagate patterns across domains
-3. Verify QDP reduction in all affected areas
-4. Block if any domain shows QDP increase
+1. Propagate patterns across domains
+1. Verify QDP reduction in all affected areas
+1. Block if any domain shows QDP increase
 
 ## Usage
 

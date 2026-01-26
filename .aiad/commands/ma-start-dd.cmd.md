@@ -4,91 +4,7 @@ Initiate comprehensive due diligence process for M&A deal with multi-workstream 
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  name: "ma-start-dd"
-  version: "1.0.0"
-  description: "Initiate comprehensive due diligence process"
-
-  agents:
-    primary: "ma-deal-manager"
-    supporting:
-      - "ma-financial-analyst"
-      - "ma-tech-assessor"
-      - "ma-market-analyst"
-      - "ma-risk-assessor"
-
-  parameters:
-    deal-id:
-      type: "string"
-      required: true
-      description: "Deal ID to start due diligence for"
-      example: "deal_ma_2025_001"
-
-    workstreams:
-      type: "array"
-      required: false
-      default: ["financial", "technical", "market", "risk", "legal"]
-      description: "Workstreams to include in due diligence"
-      options: ["financial", "technical", "market", "risk", "legal", "operational"]
-
-    timeline:
-      type: "number"
-      required: false
-      default: 45
-      description: "Due diligence timeline in days"
-      example: 60
-
-    parallel:
-      type: "boolean"
-      required: false
-      default: true
-      description: "Execute workstreams in parallel"
-
-  workflow:
-    - step: "Validate deal exists and status"
-      agent: "ma-deal-manager"
-    - step: "Coordinate workstream assignments"
-      agent: "ma-deal-manager"
-    - step: "Initiate financial analysis"
-      agent: "ma-financial-analyst"
-      parallel: true
-    - step: "Initiate technology assessment"
-      agent: "ma-tech-assessor"
-      parallel: true
-    - step: "Initiate market analysis"
-      agent: "ma-market-analyst"
-      parallel: true
-    - step: "Initiate risk assessment"
-      agent: "ma-risk-assessor"
-      parallel: true
-    - step: "Consolidate findings and generate summary"
-      agent: "ma-deal-manager"
-
-  returns:
-    type: "object"
-    properties:
-      due_diligence_id: "string"
-      workstreams: "array"
-      status: "string"
-      completion_date: "date"
-
-  examples:
-    - command: "/ma-start-dd --deal-id deal_ma_2025_001"
-      description: "Start comprehensive due diligence with all workstreams"
-
-    - command: "/ma-start-dd --deal-id deal_ma_2025_001 --workstreams financial,technical,market"
-      description: "Start due diligence with specific workstreams only"
-
-    - command: "/ma-start-dd --deal-id deal_ma_2025_001 --timeline 60 --parallel false"
-      description: "Start sequential due diligence with 60-day timeline"
-
-  metadata:
-    category: "m&a"
-    classification: "strategic"
-    requires_approval: false
-    audit_log: true
-```
+`command-spec yaml command-spec: name: "ma-start-dd" version: "1.0.0" description: "Initiate comprehensive due diligence process" agents: primary: "ma-deal-manager" supporting: - "ma-financial-analyst" - "ma-tech-assessor" - "ma-market-analyst" - "ma-risk-assessor" parameters: deal-id: type: "string" required: true description: "Deal ID to start due diligence for" example: "deal_ma_2025_001" workstreams: type: "array" required: false default: ["financial", "technical", "market", "risk", "legal"] description: "Workstreams to include in due diligence" options: ["financial", "technical", "market", "risk", "legal", "operational"] timeline: type: "number" required: false default: 45 description: "Due diligence timeline in days" example: 60 parallel: type: "boolean" required: false default: true description: "Execute workstreams in parallel" workflow: - step: "Validate deal exists and status" agent: "ma-deal-manager" - step: "Coordinate workstream assignments" agent: "ma-deal-manager" - step: "Initiate financial analysis" agent: "ma-financial-analyst" parallel: true - step: "Initiate technology assessment" agent: "ma-tech-assessor" parallel: true - step: "Initiate market analysis" agent: "ma-market-analyst" parallel: true - step: "Initiate risk assessment" agent: "ma-risk-assessor" parallel: true - step: "Consolidate findings and generate summary" agent: "ma-deal-manager" returns: type: "object" properties: due_diligence_id: "string" workstreams: "array" status: "string" completion_date: "date" examples: - command: "/ma-start-dd --deal-id deal_ma_2025_001" description: "Start comprehensive due diligence with all workstreams" - command: "/ma-start-dd --deal-id deal_ma_2025_001 --workstreams financial,technical,market" description: "Start due diligence with specific workstreams only" - command: "/ma-start-dd --deal-id deal_ma_2025_001 --timeline 60 --parallel false" description: "Start sequential due diligence with 60-day timeline" metadata: category: "m&a" classification: "strategic" requires_approval: false audit_log: true`
 
 ## Usage
 
@@ -112,15 +28,12 @@ Start sequential (non-parallel) due diligence:
 
 ## Workflow
 
-1. **Validation** - Verify deal exists and is in appropriate status
-2. **Workstream Coordination** - Assign teams to each workstream
-3. **Parallel Execution** (if enabled):
-   - Financial analysis (valuation, QoE, synergies)
-   - Technology assessment (stack, architecture, security)
-   - Market analysis (TAM/SAM/SOM, competition)
-   - Risk assessment (financial, operational, market, tech, legal)
-4. **Findings Consolidation** - Collect and synthesize all workstream findings
-5. **Summary Generation** - Create executive summary with recommendations
+1. **Validation** - Verify deal exists and is in appropriate status 2. **Workstream Coordination** -
+Assign teams to each workstream 3. **Parallel Execution** (if enabled): - Financial analysis
+(valuation, QoE, synergies) - Technology assessment (stack, architecture, security) - Market
+analysis (TAM/SAM/SOM, competition) - Risk assessment (financial, operational, market, tech, legal)
+4. **Findings Consolidation** - Collect and synthesize all workstream findings 5. **Summary
+Generation** - Create executive summary with recommendations
 
 ## Returns
 
@@ -162,50 +75,33 @@ Start sequential (non-parallel) due diligence:
 
 ## Workstream Details
 
-### Financial Analysis
-- Extract financial data from SEC filings
-- Build DCF and comparable company valuation
-- Assess quality of earnings
-- Model revenue and cost synergies
-- **Deliverable**: Financial analysis report with valuation range
+### Financial Analysis - Extract financial data from SEC filings - Build DCF and comparable company
+valuation - Assess quality of earnings - Model revenue and cost synergies - **Deliverable**:
+Financial analysis report with valuation range
 
-### Technology Assessment
-- Analyze technology stack and architecture
-- Assess security posture (Shodan, vulnerability scanning)
-- Review IP portfolio and patents
-- Estimate integration complexity
+### Technology Assessment - Analyze technology stack and architecture - Assess security posture
+(Shodan, vulnerability scanning) - Review IP portfolio and patents - Estimate integration complexity
 - **Deliverable**: Technology assessment report with integration roadmap
 
-### Market Analysis
-- Calculate TAM/SAM/SOM
-- Analyze competitive landscape (Porter's Five Forces)
-- Segment customers and identify growth opportunities
-- Evaluate pricing power
-- **Deliverable**: Market analysis report with growth opportunities
+### Market Analysis - Calculate TAM/SAM/SOM - Analyze competitive landscape (Porter's Five Forces) -
+Segment customers and identify growth opportunities - Evaluate pricing power - **Deliverable**:
+Market analysis report with growth opportunities
 
-### Risk Assessment
-- Identify risks across all categories
-- Assess probability and impact
-- Develop mitigation strategies
-- Create contingency plans
-- **Deliverable**: Risk assessment matrix with mitigation plans
+### Risk Assessment - Identify risks across all categories - Assess probability and impact - Develop
+mitigation strategies - Create contingency plans - **Deliverable**: Risk assessment matrix with
+mitigation plans
 
 ## Integration
 
-Integrates with:
-- `ma-deal-manager` for workflow coordination
-- All specialist agents for parallel execution
-- `PrismaticPresales.MA.DealManager` GenServer
-- LiveView dashboard for real-time progress tracking
+Integrates with: - `ma-deal-manager` for workflow coordination - All specialist agents for parallel
+execution - `PrismaticPresales.MA.DealManager` GenServer - LiveView dashboard for real-time progress
+tracking
 
 ## See Also
 
-- `/ma-create-deal` - Create new M&A deal
-- `/ma-generate-report` - Generate due diligence reports
-- `/ma-update-status` - Update due diligence status
+- `/ma-create-deal` - Create new M&A deal - `/ma-generate-report` - Generate due diligence reports -
+`/ma-update-status` - Update due diligence status
 
 ---
 
-**AIAD Version**: 1.0.0
-**Created**: 2025-12-13
-**Status**: Production Ready
+**AIAD Version**: 1.0.0 **Created**: 2025-12-13 **Status**: Production Ready

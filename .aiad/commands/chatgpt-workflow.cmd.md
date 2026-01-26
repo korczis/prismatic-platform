@@ -1,10 +1,7 @@
 # /chatgpt-workflow - ChatGPT Workflow Orchestration Command
 
-**Command Type**: AI Integration
-**Domain**: Workflow Orchestration
-**Authority**: Strategic Execution
-**Created**: 2025-12-05
-**AIAD Compliance**: v1.0
+**Command Type**: AI Integration **Domain**: Workflow Orchestration **Authority**: Strategic
+Execution **Created**: 2025-12-05 **AIAD Compliance**: v1.0
 
 ## Command Specification
 
@@ -72,6 +69,7 @@ command-spec:
 ## Usage Patterns
 
 ### 🚀 Rapid Consultation Workflows
+
 ```bash
 # Quick technical consultation
 /chatgpt-workflow --workflow rapid --topic "LLM orchestrator optimization strategies"
@@ -84,6 +82,7 @@ command-spec:
 ```
 
 ### 🏗️ Architecture Planning Workflows
+
 ```bash
 # Comprehensive architecture review
 /chatgpt-workflow --workflow architecture --topic "Platform scalability for 10K users" --duration 4h --context-depth comprehensive
@@ -96,6 +95,7 @@ command-spec:
 ```
 
 ### 🔧 Implementation Support Workflows
+
 ```bash
 # Feature development guidance
 /chatgpt-workflow --workflow implementation --topic "Real-time agent coordination" --mode collaborative --duration 1w
@@ -108,6 +108,7 @@ command-spec:
 ```
 
 ### 🐛 Problem-Solving Workflows
+
 ```bash
 # Critical issue resolution
 /chatgpt-workflow --workflow problem-solving --topic "Production performance degradation" --priority critical --mode automated
@@ -120,6 +121,7 @@ command-spec:
 ```
 
 ### 📈 Strategic Planning Workflows
+
 ```bash
 # Quarterly planning
 /chatgpt-workflow --workflow strategic --topic "Q1 2026 development roadmap" --duration 2d --mode collaborative
@@ -132,6 +134,7 @@ command-spec:
 ```
 
 ### 🎯 Custom Workflows
+
 ```bash
 # Custom workflow definition
 /chatgpt-workflow --workflow custom --topic "Multi-phase feature rollout strategy" --mode monitoring --duration 3w
@@ -143,6 +146,7 @@ command-spec:
 ## Workflow Types
 
 ### ⚡ Rapid Workflow
+
 - **Duration**: 5-30 minutes
 - **Context**: Minimal, focused on immediate question
 - **Execution**: Single-phase, immediate response
@@ -150,6 +154,7 @@ command-spec:
 - **Use Case**: Quick questions, immediate decision support
 
 ### 🏗️ Architecture Workflow
+
 - **Duration**: 2-8 hours
 - **Context**: Comprehensive architectural documentation
 - **Execution**: Multi-phase analysis and consultation
@@ -157,6 +162,7 @@ command-spec:
 - **Use Case**: Strategic planning, system design, pattern analysis
 
 ### 🔧 Implementation Workflow
+
 - **Duration**: 1 day - 3 weeks
 - **Context**: Development-focused, iterative
 - **Execution**: Continuous support with milestone checkpoints
@@ -164,6 +170,7 @@ command-spec:
 - **Use Case**: Feature development, ongoing implementation support
 
 ### 🐛 Problem-Solving Workflow
+
 - **Duration**: 30 minutes - 8 hours
 - **Context**: Problem-specific, diagnostic
 - **Execution**: Systematic investigation and resolution
@@ -171,6 +178,7 @@ command-spec:
 - **Use Case**: Bug fixes, performance issues, system failures
 
 ### 📈 Strategic Workflow
+
 - **Duration**: 1-3 days
 - **Context**: Business and technical strategic context
 - **Execution**: High-level analysis and planning
@@ -178,6 +186,7 @@ command-spec:
 - **Use Case**: Long-term planning, business strategy, technology roadmaps
 
 ### 🎯 Custom Workflow
+
 - **Duration**: Variable, user-defined
 - **Context**: Configurable based on requirements
 - **Execution**: Flexible, adaptable to specific needs
@@ -187,24 +196,28 @@ command-spec:
 ## Workflow Execution Modes
 
 ### 💬 Interactive Mode (Default)
+
 - **Engagement**: Real-time interaction with ChatGPT
 - **User Involvement**: Continuous user participation
 - **Adaptation**: Dynamic adaptation based on conversation
 - **Control**: User-guided workflow progression
 
 ### 🤖 Automated Mode
+
 - **Engagement**: Fully automated workflow execution
 - **User Involvement**: Minimal, only for approvals/decisions
 - **Adaptation**: Pre-defined optimization rules
 - **Control**: System-guided workflow progression
 
 ### 🤝 Collaborative Mode
+
 - **Engagement**: Mixed AI-human collaboration
 - **User Involvement**: Strategic participation at key decision points
 - **Adaptation**: Collaborative adaptation and refinement
 - **Control**: Shared control between user and system
 
 ### 📊 Monitoring Mode
+
 - **Engagement**: Continuous monitoring with periodic check-ins
 - **User Involvement**: Review and approval at milestones
 - **Adaptation**: Long-term optimization and refinement
@@ -213,6 +226,7 @@ command-spec:
 ## Command Implementation
 
 ### 🔧 Core Workflow Engine
+
 ```elixir
 def execute_chatgpt_workflow(params) do
   workflow_type = Map.fetch!(params, :workflow)
@@ -252,6 +266,7 @@ end
 ```
 
 ### 📊 Workflow Template Selection
+
 ```elixir
 def select_workflow_template(workflow_type, topic, context) do
   # AI-powered template selection
@@ -278,6 +293,7 @@ end
 ```
 
 ### 🌐 Mycelial Flow Integration
+
 ```elixir
 def integrate_with_mycelial_flow(workflow_config) do
   # Coordinate with mycelial consultation flow
@@ -294,6 +310,7 @@ end
 ```
 
 ### 📈 Progress Monitoring & Adaptation
+
 ```elixir
 def monitor_workflow_progress(workflow_id) do
   # Real-time workflow monitoring
@@ -318,30 +335,35 @@ end
 ## Output Format Handling
 
 ### 💬 Session Output
+
 - **Format**: Interactive session transcription
 - **Content**: Complete conversation flow with ChatGPT
 - **Features**: Real-time progress, user interaction points
 - **Best For**: Interactive workflows, collaborative sessions
 
 ### 📄 Report Output
+
 - **Format**: Structured consultation report
 - **Content**: Executive summary, detailed analysis, recommendations
 - **Features**: Professional formatting, clear sections, actionable insights
 - **Best For**: Architecture reviews, strategic planning, comprehensive analysis
 
 ### ✅ Action Items Output
+
 - **Format**: Prioritized task list
 - **Content**: Specific implementation tasks with context and priorities
 - **Features**: Task prioritization, effort estimation, dependency tracking
 - **Best For**: Implementation workflows, problem resolution, project planning
 
 ### 📚 Documentation Output
+
 - **Format**: Comprehensive documentation
 - **Content**: Detailed specifications, patterns, guidelines
 - **Features**: Structured documentation, examples, best practices
 - **Best For**: Knowledge transfer, process documentation, training materials
 
 ### 🎯 Presentation Output
+
 - **Format**: Executive presentation format
 - **Content**: High-level insights, strategic recommendations, visual summaries
 - **Features**: Executive summary, decision points, visual aids
@@ -350,18 +372,21 @@ end
 ## Quality Assurance & Monitoring
 
 ### ✅ Pre-Execution Validation
+
 - **Workflow Configuration**: Validate workflow configuration and parameters
 - **Resource Availability**: Verify availability of required resources and agents
 - **Context Readiness**: Ensure necessary context is available and optimized
 - **Permission Validation**: Validate user permissions and access rights
 
 ### 📊 During-Execution Monitoring
+
 - **Progress Tracking**: Real-time monitoring of workflow progress and health
 - **Quality Assessment**: Continuous assessment of consultation quality and outcomes
 - **Performance Monitoring**: Monitoring of execution performance and resource usage
 - **Adaptation Triggers**: Detection of conditions requiring workflow adaptation
 
 ### 🔍 Post-Execution Analysis
+
 - **Outcome Assessment**: Comprehensive evaluation of workflow outcomes and value
 - **Performance Analysis**: Analysis of execution performance and efficiency
 - **Knowledge Integration**: Integration of workflow insights into platform knowledge
@@ -370,18 +395,21 @@ end
 ## Integration Points
 
 ### 🤖 Agent Ecosystem Integration
+
 - **Workflow Orchestrator**: Primary orchestration agent coordination
 - **Consultation Coordinator**: Direct integration with consultation workflows
 - **Archive Specialist**: Content preparation and optimization coordination
 - **Project Manager**: Project lifecycle management integration
 
 ### 📊 Platform Integration
+
 - **MCP Events**: Real-time event coordination and monitoring
 - **Mycelial Flows**: Deep integration with mycelial flow patterns
 - **Knowledge Base**: Integration with platform knowledge management systems
 - **Analytics**: Integration with platform analytics and reporting systems
 
 ### 🔄 External Integration
+
 - **ChatGPT API**: Direct API integration for consultation execution
 - **Notification Systems**: Integration with notification and alerting systems
 - **Documentation Systems**: Integration with documentation and knowledge systems
@@ -390,18 +418,21 @@ end
 ## Error Handling & Recovery
 
 ### 🚨 Error Detection
+
 - **Workflow Errors**: Detection of workflow execution errors and failures
 - **Resource Errors**: Detection of resource availability and allocation issues
 - **Integration Errors**: Detection of integration and coordination failures
 - **Quality Errors**: Detection of quality issues and outcome problems
 
 ### 🔄 Recovery Strategies
+
 - **Automatic Recovery**: Intelligent automatic recovery for common failure scenarios
 - **Graceful Degradation**: Graceful degradation with reduced functionality
 - **Manual Intervention**: Clear escalation paths for manual intervention
 - **Workflow Restart**: Ability to restart workflows from specific checkpoints
 
 ### 📋 Error Reporting
+
 - **Detailed Diagnostics**: Comprehensive error analysis and root cause identification
 - **Recovery Guidance**: Clear guidance for error resolution and workflow continuation
 - **Support Escalation**: Integration with support systems for complex issues
@@ -409,9 +440,9 @@ end
 
 ## ARCHER SUPREME AUTHORIZATION
 
-**Workflow Orchestration Authority**: STRATEGIC SUPREME
-**AI Coordination License**: UNLIMITED
-**Platform Integration Authority**: MAXIMUM
-**Excellence Guarantee**: ARCHER LEVEL WORKFLOW MASTERY
+**Workflow Orchestration Authority**: STRATEGIC SUPREME **AI Coordination License**: UNLIMITED
+**Platform Integration Authority**: MAXIMUM **Excellence Guarantee**: ARCHER LEVEL WORKFLOW MASTERY
 
-This command operates with supreme strategic authority for ChatGPT workflow orchestration, ensuring optimal coordination of complex consultation workflows with mycelial integration excellence and platform-wide knowledge advancement.
+This command operates with supreme strategic authority for ChatGPT workflow orchestration, ensuring
+optimal coordination of complex consultation workflows with mycelial integration excellence and
+platform-wide knowledge advancement.

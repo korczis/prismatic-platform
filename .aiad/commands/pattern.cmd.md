@@ -2,22 +2,14 @@
 
 ## Command Specification
 
-```command-spec yaml
-id: "pattern"
-name: "/pattern"
-version: "1.0.0"
-trigger: "/pattern"
-handler: "ai_pattern_lookup"
-category: "development"
-ai_optimized: true
-description: "Quick pattern lookup from garden knowledge base"
-```
+`command-spec yaml id: "pattern" name: "/pattern" version: "1.0.0" trigger: "/pattern" handler: "ai_pattern_lookup" category: "development" ai_optimized: true description: "Quick pattern lookup from garden knowledge base"`
 
 ---
 
 ## Overview
 
-The `/pattern` command provides instant access to the garden pattern library for AI assistants and developers. It enables quick pattern discovery, template retrieval, and component extraction.
+The `/pattern` command provides instant access to the garden pattern library for AI assistants and
+developers. It enables quick pattern discovery, template retrieval, and component extraction.
 
 ## Syntax
 
@@ -27,14 +19,12 @@ The `/pattern` command provides instant access to the garden pattern library for
 
 ## Actions
 
-| Action | Description | Example |
-|--------|-------------|---------|
-| `find` | Find patterns by task | `/pattern find "worker pool"` |
-| `show` | Show pattern template | `/pattern show genserver_pooled` |
-| `list` | List all patterns | `/pattern list` |
-| `category` | List patterns in category | `/pattern category phoenix` |
-| `component` | Show extractable component | `/pattern component blackboard` |
-| `extract` | Generate extraction plan | `/pattern extract blackboard prismatic_agents` |
+| Action | Description | Example | |--------|-------------|---------| | `find` | Find patterns by
+task | `/pattern find "worker pool"` | | `show` | Show pattern template | `/pattern show
+genserver_pooled` | | `list` | List all patterns | `/pattern list` | | `category` | List patterns in
+category | `/pattern category phoenix` | | `component` | Show extractable component | `/pattern
+component blackboard` | | `extract` | Generate extraction plan | `/pattern extract blackboard
+prismatic_agents` |
 
 ---
 
@@ -47,6 +37,7 @@ The `/pattern` command provides instant access to the garden pattern library for
 ```
 
 **Response**:
+
 ```
 Found patterns for "state machine":
 
@@ -69,6 +60,7 @@ defmodule MyApp.StateMachine do
 ```
 
 **Response**:
+
 ```
 Pattern: liveview_streams
 Category: Phoenix/LiveView
@@ -101,6 +93,7 @@ defmodule MyAppWeb.ItemListLive do
 ```
 
 **Response**:
+
 ```
 Garden Pattern Library (55+ patterns)
 
@@ -129,6 +122,7 @@ Use '/pattern category <name>' for details
 ```
 
 **Response**:
+
 ```
 Component: Browser Pool
 Source: garden/browser-scout
@@ -155,6 +149,7 @@ Full template available at:
 ```
 
 **Response**:
+
 ```
 Extraction Plan: Blackboard System
 
@@ -182,64 +177,31 @@ Shall I proceed with extraction? (y/n)
 
 ### By Task
 
-| Task | Pattern ID |
-|------|------------|
-| Store process state | `genserver_basic` |
-| State machine | `genserver_state_machine` |
-| Dynamic processes | `genserver_registry` |
-| Resource pool | `genserver_pooled` |
-| Form validation | `liveview_form` |
-| Efficient lists | `liveview_streams` |
-| Real-time updates | `pubsub_broadcast` |
-| Data pipeline | `broadway_pipeline` |
-| Parallel processing | `flow_pipeline` |
-| Task dependencies | `task_dag` |
-| Plugin system | `behaviour_provider` |
-| Middleware chain | `behaviour_middleware` |
+| Task | Pattern ID | |------|------------| | Store process state | `genserver_basic` | | State
+machine | `genserver_state_machine` | | Dynamic processes | `genserver_registry` | | Resource pool |
+`genserver_pooled` | | Form validation | `liveview_form` | | Efficient lists | `liveview_streams` |
+| Real-time updates | `pubsub_broadcast` | | Data pipeline | `broadway_pipeline` | | Parallel
+processing | `flow_pipeline` | | Task dependencies | `task_dag` | | Plugin system |
+`behaviour_provider` | | Middleware chain | `behaviour_middleware` |
 
 ### By Complexity
 
-**Low**:
-- genserver_basic
-- liveview_form
-- pubsub_broadcast
-- behaviour_middleware
-- error_with_clause
-- error_result_tuple
-- browser_page_context
-- api_geocoder
+**Low**: - genserver_basic - liveview_form - pubsub_broadcast - behaviour_middleware -
+error_with_clause - error_result_tuple - browser_page_context - api_geocoder
 
-**Medium**:
-- genserver_state_machine
-- genserver_registry
-- genserver_pooled
-- liveview_streams
-- broadway_pipeline
-- flow_pipeline
-- task_dag
-- behaviour_provider
-- graph_kuzu_client
-- browser_pool
-- cache_multi_level
-- test_contract
-- ts_chrome_messaging
+**Medium**: - genserver_state_machine - genserver_registry - genserver_pooled - liveview_streams -
+broadway_pipeline - flow_pipeline - task_dag - behaviour_provider - graph_kuzu_client - browser_pool
+- cache_multi_level - test_contract - ts_chrome_messaging
 
-**High**:
-- ecto_multi_tenant
-- rust_nif_basic
-- rust_nif_async
-- test_property
+**High**: - ecto_multi_tenant - rust_nif_basic - rust_nif_async - test_property
 
 ---
 
 ## Integration with Other Commands
 
-| Command | Integration |
-|---------|-------------|
-| `/code` | Auto-suggests patterns for implementation |
-| `/refactor` | Suggests pattern-based improvements |
-| `/garden-extract` | Executes component extraction |
-| `/gardener` | Full garden orchestration |
+| Command | Integration | |---------|-------------| | `/code` | Auto-suggests patterns for
+implementation | | `/refactor` | Suggests pattern-based improvements | | `/garden-extract` |
+Executes component extraction | | `/gardener` | Full garden orchestration |
 
 ---
 
@@ -247,37 +209,29 @@ Shall I proceed with extraction? (y/n)
 
 When using this command:
 
-1. **Pattern Discovery**:
-   - Use `/pattern find "task description"` to find relevant patterns
-   - Check use_when/avoid_when criteria
+1. **Pattern Discovery**: - Use `/pattern find "task description"` to find relevant patterns - Check
+use_when/avoid_when criteria
 
-2. **Template Retrieval**:
-   - Use `/pattern show <pattern_id>` for full template
-   - Copy and adapt namespace
+2. **Template Retrieval**: - Use `/pattern show <pattern_id>` for full template - Copy and adapt
+namespace
 
-3. **Component Extraction**:
-   - Use `/pattern component <name>` for extraction details
-   - Use `/pattern extract` for full extraction plan
+3. **Component Extraction**: - Use `/pattern component <name>` for extraction details - Use
+`/pattern extract` for full extraction plan
 
-4. **Reference Files**:
-   - `.aiad/knowledge/AI-PATTERN-INDEX.yaml` - Machine-readable index
-   - `.aiad/fragments/AI-QUICK-PATTERNS.frag.md` - Quick templates
-   - `.aiad/fragments/AI-COMPONENT-CATALOG.frag.md` - Ready components
-   - `.aiad/prompts/pattern-reuse.prompt.md` - Usage guide
+4. **Reference Files**: - `.aiad/knowledge/AI-PATTERN-INDEX.yaml` - Machine-readable index -
+`.aiad/fragments/AI-QUICK-PATTERNS.frag.md` - Quick templates -
+`.aiad/fragments/AI-COMPONENT-CATALOG.frag.md` - Ready components -
+`.aiad/prompts/pattern-reuse.prompt.md` - Usage guide
 
 ---
 
 ## Related Commands
 
-- [`/garden-explore`](garden-explore.cmd.md) - Deep exploration
-- [`/garden-extract`](garden-extract.cmd.md) - Component extraction
-- [`/gardener`](gardener.cmd.md) - Full garden orchestration
-- [`/code`](code.cmd.md) - Code generation
+- [`/garden-explore`](garden-explore.cmd.md) - Deep exploration -
+[`/garden-extract`](garden-extract.cmd.md) - Component extraction - [`/gardener`](gardener.cmd.md) -
+Full garden orchestration - [`/code`](code.cmd.md) - Code generation
 
 ---
 
-**Command Type**: Development Assistance
-**Agent**: AI Pattern Lookup
-**Authority**: Read-only (pattern retrieval)
-**Execution Time**: < 1 second
-**Updated**: 2025-12-15
+**Command Type**: Development Assistance **Agent**: AI Pattern Lookup **Authority**: Read-only
+(pattern retrieval) **Execution Time**: < 1 second **Updated**: 2025-12-15

@@ -2,71 +2,38 @@
 
 **Restore conversation state to named checkpoints**
 
-```command-spec yaml
-command:
-  name: goto
-  version: 1.0.0
-  description: Restore conversation state to named checkpoint
-  category: stack-mode
-  priority: P0
-  authority: COSMIC_CLEARANCE
-  classification: STATE_RESTORATION
-
-  usage:
-    - "/goto <name>" - Restore to named checkpoint
-    - "/goto list" - List available restore points
-    - "/goto confirm" - Confirm restoration operation
-
-  enforcement:
-    doctrine: "no-mercy-no-doubts"
-    version: "2.0.0"
-    compliance: mandatory
-
-  integration:
-    aiad: true
-    stack_mode: true
-    universal: true
-    state_management: true
-    destructive: true
-
-  warnings:
-    - "DESTRUCTIVE OPERATION: Discards frames after checkpoint"
-    - "Restores complete conversation state"
-    - "Cannot be undone once confirmed"
-```
+`command-spec yaml command: name: goto version: 1.0.0 description: Restore conversation state to named checkpoint category: stack-mode priority: P0 authority: COSMIC_CLEARANCE classification: STATE_RESTORATION usage: - "/goto <name>" - Restore to named checkpoint - "/goto list" - List available restore points - "/goto confirm" - Confirm restoration operation enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory integration: aiad: true stack_mode: true universal: true state_management: true destructive: true warnings: - "DESTRUCTIVE OPERATION: Discards frames after checkpoint" - "Restores complete conversation state" - "Cannot be undone once confirmed"`
 
 ## Overview
 
-The `/goto` command restores the conversation stack to a previously created checkpoint, discarding any frames created after that checkpoint.
+The `/goto` command restores the conversation stack to a previously created checkpoint, discarding
+any frames created after that checkpoint.
 
-**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE
-**Authority**: Universal across all AI tools
-**Operation Type**: DESTRUCTIVE STATE RESTORATION - Cannot be undone
-**Integration**: Core AIAD capability - MANDATORY
+**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE **Authority**: Universal across all
+AI tools **Operation Type**: DESTRUCTIVE STATE RESTORATION - Cannot be undone **Integration**: Core
+AIAD capability - MANDATORY
 
 ## ⚠️ CRITICAL WARNINGS
 
-### DESTRUCTIVE RESTORATION
-- **Frame Discard**: All frames after checkpoint are permanently lost
-- **State Reversion**: Complete conversation state restored to checkpoint
-- **Context Reset**: All decisions after checkpoint are discarded
-- **Cannot Undo**: Once confirmed, restoration cannot be reversed
+### DESTRUCTIVE RESTORATION - **Frame Discard**: All frames after checkpoint are permanently lost -
+**State Reversion**: Complete conversation state restored to checkpoint - **Context Reset**: All
+decisions after checkpoint are discarded - **Cannot Undo**: Once confirmed, restoration cannot be
+reversed
 
-### Restoration Process
-- **Checkpoint Validation**: Verify checkpoint exists and is valid
-- **Impact Assessment**: Show what will be lost during restoration
-- **Confirmation**: Require explicit confirmation for destructive restoration
-- **State Restoration**: Complete context and frame state restoration
+### Restoration Process - **Checkpoint Validation**: Verify checkpoint exists and is valid -
+**Impact Assessment**: Show what will be lost during restoration - **Confirmation**: Require
+explicit confirmation for destructive restoration - **State Restoration**: Complete context and
+frame state restoration
 
 ## Core Functionality
 
-### Restoration Operations
-- **Named Restoration**: Restore to specific named checkpoint
-- **State Validation**: Verify checkpoint integrity before restoration
-- **Impact Analysis**: Show consequences of restoration
-- **Complete Restoration**: Restore all context, decisions, and frame state
+### Restoration Operations - **Named Restoration**: Restore to specific named checkpoint - **State
+Validation**: Verify checkpoint integrity before restoration - **Impact Analysis**: Show
+consequences of restoration - **Complete Restoration**: Restore all context, decisions, and frame
+state
 
 ### Restoration Structure
+
 ```yaml
 restoration_operation:
   checkpoint_name: string
@@ -85,8 +52,8 @@ restoration_operation:
 
 ## Goto Operations
 
-### `/goto <name>` - Restore to Checkpoint
-Restore conversation to named checkpoint:
+### `/goto <name>` - Restore to Checkpoint Restore conversation to named checkpoint:
+
 ```
 User: /goto stable-auth-implementation
 Assistant:
@@ -142,8 +109,8 @@ Assistant:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### `/goto list` - List Restore Points
-Show available checkpoints for restoration:
+### `/goto list` - List Restore Points Show available checkpoints for restoration:
+
 ```
 User: /goto list
 Assistant:
@@ -169,6 +136,7 @@ Assistant:
 ## Error Handling
 
 ### Checkpoint Not Found
+
 ```
 Checkpoint "nonexistent-checkpoint" not found.
 Available checkpoints:
@@ -180,6 +148,7 @@ Use /checkpoint list for detailed view.
 ```
 
 ### Confirmation Timeout
+
 ```
 Restoration confirmation timed out (2 minutes).
 Goto operation cancelled for safety.
@@ -187,6 +156,7 @@ Use /goto <name> again to retry.
 ```
 
 ### Checkpoint Corruption
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                 CHECKPOINT CORRUPTION DETECTED              │
@@ -210,8 +180,8 @@ Use /goto <name> again to retry.
 
 ## Advanced Features
 
-### Cross-Branch Restoration
-When restoring to checkpoint from different branch:
+### Cross-Branch Restoration When restoring to checkpoint from different branch:
+
 ```
 User: /goto feature-checkpoint
 Assistant:
@@ -235,8 +205,8 @@ Assistant:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Restoration History
-Track all restoration operations:
+### Restoration History Track all restoration operations:
+
 ```yaml
 restoration_log:
   timestamp: ISO8601
@@ -249,70 +219,54 @@ restoration_log:
   restoration_reason: string
 ```
 
-### Smart Restoration Suggestions
-Before restoration, suggest alternatives:
-- **Partial Pop**: Use `/pop N` if only recent frames need removal
-- **Fork Instead**: Use `/fork N` to branch rather than lose work
-- **Create Checkpoint**: Save current state before restoration
+### Smart Restoration Suggestions Before restoration, suggest alternatives: - **Partial Pop**: Use
+`/pop N` if only recent frames need removal - **Fork Instead**: Use `/fork N` to branch rather than
+lose work - **Create Checkpoint**: Save current state before restoration
 
 ## Integration Points
 
-### Stack Mode Integration
-- **Frame Restoration**: Complete frame stack restoration
-- **Context Rebuild**: Reconstruct conversation context accurately
-- **State Consistency**: Maintain stack integrity after restoration
+### Stack Mode Integration - **Frame Restoration**: Complete frame stack restoration - **Context
+Rebuild**: Reconstruct conversation context accurately - **State Consistency**: Maintain stack
+integrity after restoration
 
-### AIAD Integration
-- **Agent State Reset**: All agents reset to checkpoint state
-- **Command History**: Clear post-checkpoint command history
-- **Quality Validation**: Ensure quality gates still pass after restoration
+### AIAD Integration - **Agent State Reset**: All agents reset to checkpoint state - **Command
+History**: Clear post-checkpoint command history - **Quality Validation**: Ensure quality gates
+still pass after restoration
 
-### NO MERCY/NO DOUBTS Integration
-- **Complete Restoration**: Full restoration or complete failure
-- **No Hesitation**: Once confirmed, immediate and complete execution
-- **Evidence Trail**: Complete audit trail of restoration operations
+### NO MERCY/NO DOUBTS Integration - **Complete Restoration**: Full restoration or complete failure
+- **No Hesitation**: Once confirmed, immediate and complete execution - **Evidence Trail**: Complete
+audit trail of restoration operations
 
 ## Quality Assurance
 
-### Restoration Integrity
-- **Checkpoint Validation**: Verify checkpoint integrity before restoration
-- **State Consistency**: Ensure restored state is coherent and valid
-- **Context Accuracy**: Verify all restored context matches checkpoint
-- **Frame Sequence**: Maintain proper frame numbering after restoration
+### Restoration Integrity - **Checkpoint Validation**: Verify checkpoint integrity before
+restoration - **State Consistency**: Ensure restored state is coherent and valid - **Context
+Accuracy**: Verify all restored context matches checkpoint - **Frame Sequence**: Maintain proper
+frame numbering after restoration
 
-### Performance Requirements
-- **Restoration Speed**: <500ms for typical checkpoint
-- **Validation Time**: <100ms for checkpoint integrity check
-- **Impact Analysis**: <200ms for restoration impact assessment
+### Performance Requirements - **Restoration Speed**: <500ms for typical checkpoint - **Validation
+Time**: <100ms for checkpoint integrity check - **Impact Analysis**: <200ms for restoration impact
+assessment
 
 ## Safety Protocols
 
-### Pre-Restoration Safety
-- **Auto-Checkpoint**: Automatically create checkpoint of current state
-- **Impact Warning**: Clear warning about information loss
-- **Confirmation**: Explicit confirmation required
-- **Timeout**: Confirmation timeout for safety
+### Pre-Restoration Safety - **Auto-Checkpoint**: Automatically create checkpoint of current state -
+**Impact Warning**: Clear warning about information loss - **Confirmation**: Explicit confirmation
+required - **Timeout**: Confirmation timeout for safety
 
-### Post-Restoration Validation
-- **State Verification**: Verify restoration completed correctly
-- **Context Validation**: Ensure context coherence
-- **Frame Integrity**: Validate frame structure and content
-- **Decision Consistency**: Verify decision state matches checkpoint
+### Post-Restoration Validation - **State Verification**: Verify restoration completed correctly -
+**Context Validation**: Ensure context coherence - **Frame Integrity**: Validate frame structure and
+content - **Decision Consistency**: Verify decision state matches checkpoint
 
 ## Compliance
 
-### Mandatory Requirements
-- ✅ P0 Absolute Enforcement
-- ✅ Destructive operation safety protocols
-- ✅ Complete state restoration
-- ✅ Universal AI tool support
-- ✅ Checkpoint integrity validation
+### Mandatory Requirements - ✅ P0 Absolute Enforcement - ✅ Destructive operation safety protocols -
+✅ Complete state restoration - ✅ Universal AI tool support - ✅ Checkpoint integrity validation
 
-### Authority Level
-**COSMIC CLEARANCE** - Universal implementation with enhanced safety and restoration protocols.
+### Authority Level **COSMIC CLEARANCE** - Universal implementation with enhanced safety and
+restoration protocols.
 
 ---
 
-*Generated under ARCHER SUPREME authority*
-*Classification: P0 ABSOLUTE ENFORCEMENT - STATE RESTORATION*
-*Authority: COSMIC CLEARANCE - Universal Implementation*
+*Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT - STATE
+RESTORATION* *Authority: COSMIC CLEARANCE - Universal Implementation*

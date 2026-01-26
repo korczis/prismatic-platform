@@ -4,13 +4,7 @@ Technical assessment - evaluates technical fit, complexity, and resource require
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales-assess"
-name: "/presales-assess"
-version: "1.0.0"
-agent: "technical-assessor"
-category: "presales"
-```
+`command-spec yaml id: "presales-assess" name: "/presales-assess" version: "1.0.0" agent: "technical-assessor" category: "presales"`
 
 ## Usage
 
@@ -20,20 +14,15 @@ category: "presales"
 
 ## Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--focus` | Focus areas (comma-separated) | `all` |
-| `--depth` | Assessment depth: `full` or `quick` | `full` |
-| `--include-estimate` | Include effort estimation | `true` |
+| Option | Description | Default | |--------|-------------|---------| | `--focus` | Focus areas
+(comma-separated) | `all` | | `--depth` | Assessment depth: `full` or `quick` | `full` | |
+`--include-estimate` | Include effort estimation | `true` |
 
 ## Focus Areas
 
-- `architecture` - Solution architecture assessment
-- `technology` - Technology stack fit
-- `complexity` - Complexity scoring
-- `resources` - Team and resource planning
-- `risks` - Technical risk assessment
-- `all` - Complete assessment
+- `architecture` - Solution architecture assessment - `technology` - Technology stack fit -
+  `complexity` - Complexity scoring - `resources` - Team and resource planning - `risks` - Technical
+  risk assessment - `all` - Complete assessment
 
 ## Examples
 
@@ -50,13 +39,9 @@ category: "presales"
 
 ## Output
 
-Generates technical assessment including:
-- Technical fit score (0-100)
-- Complexity scoring
-- Architecture recommendation
-- Resource estimation
-- Risk assessment
-- Team composition recommendation
+Generates technical assessment including: - Technical fit score (0-100) - Complexity scoring -
+Architecture recommendation - Resource estimation - Risk assessment - Team composition
+recommendation
 
 ```yaml
 command-spec:

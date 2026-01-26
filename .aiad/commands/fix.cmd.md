@@ -1,56 +1,25 @@
 # /fix - Command Specification
 
-**Command**: `/fix`
-**Agent**: `fix-specialist`
-**Category**: intelligence
-**Priority**: normal
+**Command**: `/fix` **Agent**: `fix-specialist` **Category**: intelligence **Priority**: normal
 
 ## Description
 
-Smart debugging with multi-agent root cause analysis, solution generation, and implementation guidance
+Smart debugging with multi-agent root cause analysis, solution generation, and implementation
+guidance
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "fix"
-  name: "/fix"
-  version: "1.0.0"
-  agent: "fix-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ERROR or ISSUE]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Bash, Edit, Write]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "normal"
-    source: ".claude/commands/fix.md"
-    migrated_at: "2025-11-13T20:33:00.791923Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "fix" name: "/fix" version: "1.0.0" agent: "fix-specialist" invocation: prefix: "/" argument_hint: "[ERROR or ISSUE]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Bash, Edit, Write] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "intelligence" priority: "normal" source: ".claude/commands/fix.md" migrated_at: "2025-11-13T20:33:00.791923Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **fix-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **fix-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -58,30 +27,24 @@ This command invokes the **fix-specialist** agent, which provides:
 /fix "ETS adapter timeout on large queries with 10K+ records"
 ```
 
-
 ## Original Documentation
-
 
 # 🔧 /fix - Smart Debugging Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | DEBUGGING & TROUBLESHOOTING |
-| **Operational Authority** | Multi-Agent Root Cause Analysis |
-| **Mission Type** | Intelligent Error Resolution |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | ROOT CAUSE + SOLUTIONS + IMPLEMENTATION |
+| Attribute | Value | |-----------|-------| | **Classification** | DEBUGGING & TROUBLESHOOTING | |
+**Operational Authority** | Multi-Agent Root Cause Analysis | | **Mission Type** | Intelligent Error
+Resolution | | **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** | ROOT CAUSE +
+SOLUTIONS + IMPLEMENTATION |
 
-Reduces debugging time dramatically with AI-powered root cause analysis and multi-agent solution generation.
+Reduces debugging time dramatically with AI-powered root cause analysis and multi-agent solution
+generation.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Error/Issue** | $1 (error message, bug description, or issue to resolve) |
-| **Agent Discovery** | AUTOMATIC (debugging + domain experts) |
-| **Analysis Depth** | COMPREHENSIVE (root cause + contributing factors) |
-| **Solution Options** | MULTIPLE (ranked by effort/impact/risk) |
+| Parameter | Value | |-----------|-------| | **Error/Issue** | $1 (error message, bug description,
+or issue to resolve) | | **Agent Discovery** | AUTOMATIC (debugging + domain experts) | | **Analysis
+Depth** | COMPREHENSIVE (root cause + contributing factors) | | **Solution Options** | MULTIPLE
+(ranked by effort/impact/risk) |
 
 ## Command Workflow
 
@@ -140,37 +103,33 @@ PHASE 6: VERIFICATION & PREVENTION
 
 **Debugging Team Selection** based on error analysis:
 
-1. **Error Domain Matching** (40%):
-   - "timeout" → backend-performance-engineer, database-core-specialist
-   - "LiveView mount" → phoenix-liveview-specialist, web-interface-supreme
-   - "compilation" → elixir-core-specialist, qa-review-specialist
-   - "memory leak" → backend-performance-engineer, elixir-core-specialist
+1. **Error Domain Matching** (40%): - "timeout" → backend-performance-engineer,
+database-core-specialist - "LiveView mount" → phoenix-liveview-specialist, web-interface-supreme -
+"compilation" → elixir-core-specialist, qa-review-specialist - "memory leak" →
+backend-performance-engineer, elixir-core-specialist
 
-2. **Technology Matching** (35%):
-   - "ETS" → storage-core-architect, elixir-core-specialist
-   - "Ecto query" → database-core-specialist, backend-performance-engineer
-   - "JavaScript" → frontend-dashboard-specialist, ui-flowbite-specialist
+2. **Technology Matching** (35%): - "ETS" → storage-core-architect, elixir-core-specialist - "Ecto
+query" → database-core-specialist, backend-performance-engineer - "JavaScript" →
+frontend-dashboard-specialist, ui-flowbite-specialist
 
-3. **Debugging Expertise** (25%):
-   - Always include: elixir-core-specialist (general debugging)
-   - Performance issues: backend-performance-engineer
-   - Code quality: qa-review-specialist
-   - Architecture: relevant architecture coordinator
+3. **Debugging Expertise** (25%): - Always include: elixir-core-specialist (general debugging) -
+Performance issues: backend-performance-engineer - Code quality: qa-review-specialist -
+Architecture: relevant architecture coordinator
 
 ## Usage Examples
 
 ### Example 1: Performance Issue
+
 ```bash
 /fix "ETS adapter timeout on large queries with 10K+ records"
 ```
 
-**Agent Discovery**:
-- `backend_performance_engineer` (performance debugging lead)
-- `storage_core_architect` (ETS adapter design)
-- `elixir_core_specialist` (Elixir optimization)
-- `database_core_specialist` (query optimization patterns)
+**Agent Discovery**: - `backend_performance_engineer` (performance debugging lead) -
+`storage_core_architect` (ETS adapter design) - `elixir_core_specialist` (Elixir optimization) -
+`database_core_specialist` (query optimization patterns)
 
 **Output**:
+
 ```markdown
 # 🔧 Fix Analysis: ETS Adapter Timeout
 
@@ -239,17 +198,17 @@ The ETS adapter uses `:ets.match` which is O(n) for large tables...
 ---
 
 ### Example 2: LiveView Error
+
 ```bash
 /fix "LiveView mount error: ** (FunctionClauseError) no function clause matching in PrismaticWeb.DashboardLive.mount/3"
 ```
 
-**Agent Discovery**:
-- `phoenix_liveview_specialist` (LiveView debugging lead)
-- `elixir_core_specialist` (pattern matching analysis)
-- `web_interface_supreme` (UI architecture context)
-- `qa_review_specialist` (code review for similar issues)
+**Agent Discovery**: - `phoenix_liveview_specialist` (LiveView debugging lead) -
+`elixir_core_specialist` (pattern matching analysis) - `web_interface_supreme` (UI architecture
+context) - `qa_review_specialist` (code review for similar issues)
 
 **Output**:
+
 ```markdown
 # 🔧 Fix Analysis: LiveView Mount Error
 
@@ -266,10 +225,10 @@ Function clause mismatch in mount/3 - expected 3-tuple params but receiving diff
 - Add guard clause for validation
 
 **Implementation**:
-```elixir
-def mount(_params, _session, socket) do
-  # Handle any params structure
-end
+```
+
+def mount(_params, _session, socket) do # Handle any params structure end
+
 ```
 
 **Pros**: Immediate fix, 5 minutes
@@ -286,15 +245,16 @@ end
 ---
 
 ### Example 3: Compilation Warning
+
 ```bash
 /fix "Compilation warning: variable 'result' is unused"
 ```
 
-**Agent Discovery**:
-- `elixir_core_specialist` (code quality lead)
-- `qa_review_specialist` (best practices)
+**Agent Discovery**: - `elixir_core_specialist` (code quality lead) - `qa_review_specialist` (best
+practices)
 
 **Output**:
+
 ```markdown
 # 🔧 Fix Analysis: Unused Variable
 
@@ -320,6 +280,7 @@ Check if the variable should be used somewhere
 ## Fix Deliverable Format
 
 ### Complete Fix Package
+
 ```
 fix-deliverable-[issue-name]-[timestamp]/
 ├── analysis/
@@ -351,6 +312,7 @@ fix-deliverable-[issue-name]-[timestamp]/
 ```
 
 ### Fix Summary Report
+
 ```markdown
 # 🔧 Fix Summary: [Issue Name]
 
@@ -397,6 +359,7 @@ fix-deliverable-[issue-name]-[timestamp]/
 ## Interactive Workflow
 
 ### Solution Selection
+
 ```typescript
 interface FixWorkflow {
   async handleUserChoice(choice: string): Promise<void> {
@@ -437,12 +400,14 @@ interface FixWorkflow {
 
 ## Agent Selection Examples
 
-| Error Type | Discovered Agents | Rationale |
-|------------|------------------|-----------|
-| "timeout on large queries" | backend-performance-engineer, storage-core-architect, database-core-specialist | Performance + storage + DB optimization |
-| "LiveView mount error" | phoenix-liveview-specialist, elixir-core-specialist, web-interface-supreme | LiveView + pattern matching + UI context |
-| "memory leak in GenServer" | elixir-core-specialist, backend-performance-engineer | OTP + performance profiling |
-| "OSINT API rate limit" | intel-osint-specialist, backend-performance-engineer, elixir-core-specialist | OSINT + backpressure + async patterns |
+| Error Type | Discovered Agents | Rationale | |------------|------------------|-----------| |
+"timeout on large queries" | backend-performance-engineer, storage-core-architect,
+database-core-specialist | Performance + storage + DB optimization | | "LiveView mount error" |
+phoenix-liveview-specialist, elixir-core-specialist, web-interface-supreme | LiveView + pattern
+matching + UI context | | "memory leak in GenServer" | elixir-core-specialist,
+backend-performance-engineer | OTP + performance profiling | | "OSINT API rate limit" |
+intel-osint-specialist, backend-performance-engineer, elixir-core-specialist | OSINT + backpressure
++ async patterns |
 
 ---
 
@@ -480,54 +445,51 @@ GATE 4: DOCUMENTATION
 
 ## Performance
 
-- **Error Analysis**: <1s (parse + domain identification)
-- **Agent Discovery**: <500ms (expert matching)
-- **Root Cause Analysis**: 1-5s (code analysis + hypothesis generation)
-- **Solution Generation**: 2-5s (multiple solutions with ranking)
-- **Total (Analysis Only)**: 4-12s
-- **Implementation**: Varies by solution (5 min to 2 weeks)
+- **Error Analysis**: <1s (parse + domain identification) - **Agent Discovery**: <500ms (expert
+matching) - **Root Cause Analysis**: 1-5s (code analysis + hypothesis generation) - **Solution
+Generation**: 2-5s (multiple solutions with ranking) - **Total (Analysis Only)**: 4-12s -
+**Implementation**: Varies by solution (5 min to 2 weeks)
 
 ---
 
 ## Related Commands
 
-- `/fix` → `/test` (add comprehensive tests after fix)
-- `/fix` → `/refactor` (refactor if fix reveals design issues)
-- `/fix` → `/doc` (document the fix and prevention)
-- `/fix` → `/perf-profile` (profile performance after performance fix)
+- `/fix` → `/test` (add comprehensive tests after fix) - `/fix` → `/refactor` (refactor if fix
+reveals design issues) - `/fix` → `/doc` (document the fix and prevention) - `/fix` →
+`/perf-profile` (profile performance after performance fix)
 
 ---
 
 ## Configuration
 
 **Customize via flags**:
+
 ```bash
 /fix "error message" --depth=deep --solutions=5 --implement=auto
 ```
 
-**Flags**:
-- `--depth=[quick|medium|deep]` - Analysis depth
-- `--solutions=N` - Number of solution options to generate
-- `--implement=auto` - Automatically implement recommended solution
-- `--no-tests` - Skip regression test creation (not recommended)
+**Flags**: - `--depth=[quick|medium|deep]` - Analysis depth - `--solutions=N` - Number of solution
+options to generate - `--implement=auto` - Automatically implement recommended solution -
+`--no-tests` - Skip regression test creation (not recommended)
 
 ---
 
 ## Tips for Best Results
 
-1. **Include Full Error**: Copy complete error message with stack trace
-2. **Add Context**: Mention what you were doing when error occurred
-3. **Logs**: Include relevant log snippets if available
-4. **Reproducibility**: Describe steps to reproduce
-5. **Environment**: Mention if issue is environment-specific
+1. **Include Full Error**: Copy complete error message with stack trace 2. **Add Context**: Mention
+what you were doing when error occurred 3. **Logs**: Include relevant log snippets if available 4.
+**Reproducibility**: Describe steps to reproduce 5. **Environment**: Mention if issue is
+environment-specific
 
 **Good Examples**:
+
 ```bash
 /fix "** (RuntimeError) ETS adapter timeout after 5000ms when querying 10K records. Stack trace: ..."
 /fix "LiveView dashboard fails to mount when navigating from /home to /dashboard. Console shows FunctionClauseError..."
 ```
 
 **Poor Examples**:
+
 ```bash
 /fix "it's broken"
 /fix "error"
@@ -535,15 +497,10 @@ GATE 4: DOCUMENTATION
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
-
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/fix.md
-- **Migrated**: 2025-11-13T20:33:00.793345Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/fix.md - **Migrated**:
+2025-11-13T20:33:00.793345Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

@@ -53,7 +53,8 @@ enforcement:
 
 ## Command Overview
 
-The `/trinity` command provides unified management of the Trinity Integration System - the 10/10 rigidity coordination layer connecting GitLab, AIAD, and Self-* subsystems.
+The `/trinity` command provides unified management of the Trinity Integration System - the 10/10
+rigidity coordination layer connecting GitLab, AIAD, and Self-* subsystems.
 
 ## Subcommands
 

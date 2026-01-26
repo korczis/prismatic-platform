@@ -1,265 +1,108 @@
 # /session-compress - Command Specification
 
-**Command**: `/session-compress`
-**Agent**: `session-compressor-specialist`
-**Category**: session-management
-**Priority**: P0
+**Command**: `/session-compress` **Agent**: `session-compressor-specialist` **Category**:
+session-management **Priority**: P0
 
 ## Description
 
-Advanced session context compression with multi-session pattern detection, predictive recommendations, and knowledge graph integration. Designed specifically for compressing `.claude/session-context/` files while preserving critical intelligence.
+Advanced session context compression with multi-session pattern detection, predictive
+recommendations, and knowledge graph integration. Designed specifically for compressing
+`.claude/session-context/` files while preserving critical intelligence.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "session-compress"
-  name: "/session-compress"
-  version: "1.0.0"
-  agent: "session-compressor-specialist"
-  aiad_version: "1.0.0"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SESSION_FILE or PATTERN] [LEVEL: light|medium|heavy|extreme|intelligence|auto] [OPTIONS]"
-    model: "claude-opus-4.5"
-    tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
-    parameters:
-      - name: "target"
-        position: 1
-        required: true
-        type: "string"
-        description: "Session file path, glob pattern, or 'all' for all sessions"
-        examples:
-          - ".claude/session-context/2025-11-24-archer-supreme-session.md"
-          - ".claude/session-context/*.md"
-          - "all"
-
-      - name: "level"
-        position: 2
-        required: false
-        type: "string"
-        default: "auto"
-        enum: ["light", "medium", "heavy", "extreme", "intelligence", "auto"]
-        description: "Compression level (auto=determined by session age/importance)"
-
-      - name: "--patterns"
-        flag: true
-        required: false
-        type: "boolean"
-        default: true
-        description: "Enable cross-session pattern detection"
-
-      - name: "--knowledge-graph"
-        flag: true
-        required: false
-        type: "boolean"
-        default: true
-        description: "Enable knowledge graph integration"
-
-      - name: "--batch"
-        flag: true
-        required: false
-        type: "boolean"
-        default: false
-        description: "Enable batch processing for multiple files"
-
-      - name: "--parallel"
-        flag: true
-        required: false
-        type: "boolean"
-        default: false
-        description: "Enable parallel batch processing"
-
-      - name: "--report"
-        flag: true
-        required: false
-        type: "boolean"
-        default: true
-        description: "Generate compression report"
-
-      - name: "--archive"
-        flag: true
-        required: false
-        type: "boolean"
-        default: false
-        description: "Archive original after compression"
-
-      - name: "--min-retention"
-        flag: true
-        required: false
-        type: "integer"
-        default: 85
-        description: "Minimum information retention percentage"
-
-      - name: "--dry-run"
-        flag: true
-        required: false
-        type: "boolean"
-        default: false
-        description: "Preview compression without executing"
-
-      - name: "--intelligence-only"
-        flag: true
-        required: false
-        type: "boolean"
-        default: false
-        description: "Extract intelligence without compressing"
-
-      - name: "--older-than"
-        flag: true
-        required: false
-        type: "integer"
-        default: null
-        description: "Only compress sessions older than N days"
-
-  metadata:
-    category: "session-management"
-    priority: "P0"
-    source: ".aiad/commands/session-compress.cmd.md"
-    created_at: "2025-12-11T00:00:00Z"
-    aiad_version: "1.0.0"
-    self_referential: true
-
-  capabilities:
-    - "Multi-level session compression (light/medium/heavy/extreme/intelligence)"
-    - "Automatic compression level selection based on session analysis"
-    - "Cross-session pattern detection and extraction"
-    - "Knowledge graph integration with session insights"
-    - "Predictive compression recommendations"
-    - "Batch compression with parallel processing"
-    - "100% restoration capability preservation"
-    - "Session intelligence extraction"
-
-  quality_gates:
-    - "Information retention >= min-retention threshold (85% default)"
-    - "Processing time < 2000ms per session file"
-    - "Compression ratio within 15% of target"
-    - "100% restoration instruction integrity"
-    - "Pattern detection accuracy >= 90%"
-    - "Zero loss of key decisions and deliverables"
-
-  success_criteria:
-    - "Session compressed to target ratio"
-    - "All quality gates passed"
-    - "Restoration instructions complete and valid"
-    - "Patterns detected and cataloged"
-    - "Knowledge graph updated (if enabled)"
-    - "Report generated (if enabled)"
-
-  triggers:
-    - "Manual invocation via /session-compress command"
-    - "Scheduled daily compression of old sessions"
-    - "Pre-deployment archive preparation"
-    - "Knowledge extraction workflows"
-    - "Context optimization operations"
-
-  workflow:
-    - "Identify target session(s) based on input"
-    - "Analyze session structure and content"
-    - "Determine optimal compression level (if auto)"
-    - "Detect cross-session patterns"
-    - "Execute intelligent compression"
-    - "Validate retention and restoration"
-    - "Integrate knowledge into platform systems"
-    - "Generate compression report"
-    - "Archive original (if enabled)"
-```
+`command-spec yaml command-spec: id: "session-compress" name: "/session-compress" version: "1.0.0" agent: "session-compressor-specialist" aiad_version: "1.0.0" invocation: prefix: "/" argument_hint: "[SESSION_FILE or PATTERN] [LEVEL: light|medium|heavy|extreme|intelligence|auto] [OPTIONS]" model: "claude-opus-4.5" tools: [Read, Write, Edit, Bash, Grep, Glob, Task] parameters: - name: "target" position: 1 required: true type: "string" description: "Session file path, glob pattern, or 'all' for all sessions" examples: - ".claude/session-context/2025-11-24-archer-supreme-session.md" - ".claude/session-context/*.md" - "all" - name: "level" position: 2 required: false type: "string" default: "auto" enum: ["light", "medium", "heavy", "extreme", "intelligence", "auto"] description: "Compression level (auto=determined by session age/importance)" - name: "--patterns" flag: true required: false type: "boolean" default: true description: "Enable cross-session pattern detection" - name: "--knowledge-graph" flag: true required: false type: "boolean" default: true description: "Enable knowledge graph integration" - name: "--batch" flag: true required: false type: "boolean" default: false description: "Enable batch processing for multiple files" - name: "--parallel" flag: true required: false type: "boolean" default: false description: "Enable parallel batch processing" - name: "--report" flag: true required: false type: "boolean" default: true description: "Generate compression report" - name: "--archive" flag: true required: false type: "boolean" default: false description: "Archive original after compression" - name: "--min-retention" flag: true required: false type: "integer" default: 85 description: "Minimum information retention percentage" - name: "--dry-run" flag: true required: false type: "boolean" default: false description: "Preview compression without executing" - name: "--intelligence-only" flag: true required: false type: "boolean" default: false description: "Extract intelligence without compressing" - name: "--older-than" flag: true required: false type: "integer" default: null description: "Only compress sessions older than N days" metadata: category: "session-management" priority: "P0" source: ".aiad/commands/session-compress.cmd.md" created_at: "2025-12-11T00:00:00Z" aiad_version: "1.0.0" self_referential: true capabilities: - "Multi-level session compression (light/medium/heavy/extreme/intelligence)" - "Automatic compression level selection based on session analysis" - "Cross-session pattern detection and extraction" - "Knowledge graph integration with session insights" - "Predictive compression recommendations" - "Batch compression with parallel processing" - "100% restoration capability preservation" - "Session intelligence extraction" quality_gates: - "Information retention >= min-retention threshold (85% default)" - "Processing time < 2000ms per session file" - "Compression ratio within 15% of target" - "100% restoration instruction integrity" - "Pattern detection accuracy >= 90%" - "Zero loss of key decisions and deliverables" success_criteria: - "Session compressed to target ratio" - "All quality gates passed" - "Restoration instructions complete and valid" - "Patterns detected and cataloged" - "Knowledge graph updated (if enabled)" - "Report generated (if enabled)" triggers: - "Manual invocation via /session-compress command" - "Scheduled daily compression of old sessions" - "Pre-deployment archive preparation" - "Knowledge extraction workflows" - "Context optimization operations" workflow: - "Identify target session(s) based on input" - "Analyze session structure and content" - "Determine optimal compression level (if auto)" - "Detect cross-session patterns" - "Execute intelligent compression" - "Validate retention and restoration" - "Integrate knowledge into platform systems" - "Generate compression report" - "Archive original (if enabled)"`
 
 ## Agent Association
 
-This command invokes the **session-compressor-specialist** agent, which provides:
-- Session-aware multi-level compression (5 levels including intelligence-optimized)
-- Cross-session pattern detection and correlation
-- Knowledge graph integration with automatic insight extraction
-- Predictive compression level recommendations
-- Batch processing with parallel execution support
-- 100% restoration capability preservation
+This command invokes the **session-compressor-specialist** agent, which provides: - Session-aware
+multi-level compression (5 levels including intelligence-optimized) - Cross-session pattern
+detection and correlation - Knowledge graph integration with automatic insight extraction -
+Predictive compression level recommendations - Batch processing with parallel execution support -
+100% restoration capability preservation
 
 ## Parameters
 
 ### Required Parameters
 
-- **$1** (target): Session file path, glob pattern, or directive
-  - Single file: `.claude/session-context/2025-11-24-session.md`
-  - Pattern: `.claude/session-context/2025-11-*.md`
-  - All sessions: `all`
-  - Specific date range: `--older-than 30`
+- **$1** (target): Session file path, glob pattern, or directive - Single file:
+`.claude/session-context/2025-11-24-session.md` - Pattern: `.claude/session-context/2025-11-*.md` -
+All sessions: `all` - Specific date range: `--older-than 30`
 
 ### Optional Parameters
 
-- **$2** (level): Compression level (optional, default: auto)
-  - `light` - 2:1 ratio, 95% retention, recent sessions
-  - `medium` - 5:1 ratio, 90% retention, standard archival
-  - `heavy` - 10:1 ratio, 85% retention, older sessions
-  - `extreme` - 20:1 ratio, 80% retention, maximum compression
-  - `intelligence` - 8:1 ratio, 92% retention, pattern-preserving
-  - `auto` - Automatically determined based on analysis
+- **$2** (level): Compression level (optional, default: auto) - `light` - 2:1 ratio, 95% retention,
+recent sessions - `medium` - 5:1 ratio, 90% retention, standard archival - `heavy` - 10:1 ratio, 85%
+retention, older sessions - `extreme` - 20:1 ratio, 80% retention, maximum compression -
+`intelligence` - 8:1 ratio, 92% retention, pattern-preserving - `auto` - Automatically determined
+based on analysis
 
 ### Flag Options
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--patterns` | true | Enable cross-session pattern detection |
-| `--knowledge-graph` | true | Enable knowledge graph integration |
-| `--batch` | false | Enable batch processing for multiple files |
-| `--parallel` | false | Enable parallel batch processing |
-| `--report` | true | Generate compression report |
-| `--archive` | false | Archive original after compression |
-| `--min-retention` | 85 | Minimum information retention percentage |
-| `--dry-run` | false | Preview compression without executing |
-| `--intelligence-only` | false | Extract intelligence without compressing |
-| `--older-than` | null | Only compress sessions older than N days |
+| Flag | Default | Description | |------|---------|-------------| | `--patterns` | true | Enable
+cross-session pattern detection | | `--knowledge-graph` | true | Enable knowledge graph integration
+| | `--batch` | false | Enable batch processing for multiple files | | `--parallel` | false | Enable
+parallel batch processing | | `--report` | true | Generate compression report | | `--archive` |
+false | Archive original after compression | | `--min-retention` | 85 | Minimum information
+retention percentage | | `--dry-run` | false | Preview compression without executing | |
+`--intelligence-only` | false | Extract intelligence without compressing | | `--older-than` | null |
+Only compress sessions older than N days |
 
 ## Compression Levels Explained
 
-| Level | Ratio | Retention | Speed | Use Case |
-|-------|-------|-----------|-------|----------|
-| **light** | 2:1 | ~95% | Fast | Recent active sessions, preserve full detail |
-| **medium** | 5:1 | ~90% | Fast | Standard archival, balanced approach |
-| **heavy** | 10:1 | ~85% | Moderate | Older sessions, key concepts only |
-| **extreme** | 20:1 | ~80% | Moderate | Maximum compression, archival |
-| **intelligence** | 8:1 | ~92% | Moderate | Pattern-preserving, knowledge-focused |
-| **auto** | varies | varies | Variable | AI-determined optimal level |
+| Level | Ratio | Retention | Speed | Use Case | |-------|-------|-----------|-------|----------| |
+**light** | 2:1 | ~95% | Fast | Recent active sessions, preserve full detail | | **medium** | 5:1 |
+~90% | Fast | Standard archival, balanced approach | | **heavy** | 10:1 | ~85% | Moderate | Older
+sessions, key concepts only | | **extreme** | 20:1 | ~80% | Moderate | Maximum compression, archival
+| | **intelligence** | 8:1 | ~92% | Moderate | Pattern-preserving, knowledge-focused | | **auto** |
+varies | varies | Variable | AI-determined optimal level |
 
 ## Usage Examples
 
 ### Example 1: Compress single session with default settings
+
 ```bash
 /session-compress .claude/session-context/2025-11-24-archer-supreme-session.md
 ```
 
 ### Example 2: Heavy compression of specific session
+
 ```bash
 /session-compress .claude/session-context/2025-10-31-session.md heavy
 ```
 
 ### Example 3: Intelligence-focused compression for pattern extraction
+
 ```bash
 /session-compress .claude/session-context/2025-11-24-archer-supreme-session.md intelligence --patterns --knowledge-graph
 ```
 
 ### Example 4: Batch compress all sessions older than 30 days
+
 ```bash
 /session-compress all auto --batch --older-than 30 --archive
 ```
 
 ### Example 5: Dry run preview of compression
+
 ```bash
 /session-compress .claude/session-context/*.md medium --dry-run
 ```
 
 ### Example 6: Extract intelligence only without compression
+
 ```bash
 /session-compress .claude/session-context/2025-11-*.md --intelligence-only
 ```
 
 ### Example 7: Parallel batch compression with report
+
 ```bash
 /session-compress .claude/session-context/*.md auto --batch --parallel --report
 ```
 
 ### Example 8: Custom retention threshold
+
 ```bash
 /session-compress .claude/session-context/2025-11-24-session.md heavy --min-retention 90
 ```
@@ -380,12 +223,9 @@ Original: [archived at .claude/archive/sessions/2025-11-24-original.md.gz]
 
 ### MCP Blackboard Integration
 
-The session-compressor-specialist uses MCP Blackboard for:
-- Session status tracking
-- Compression progress broadcasting
-- Multi-instance coordination
-- Pattern sharing across instances
-- Knowledge graph updates
+The session-compressor-specialist uses MCP Blackboard for: - Session status tracking - Compression
+progress broadcasting - Multi-instance coordination - Pattern sharing across instances - Knowledge
+graph updates
 
 ### Quality Gates Integration
 
@@ -409,13 +249,10 @@ quality_gates:
 
 ### Coordination with Existing Commands
 
-| Related Command | Integration |
-|-----------------|-------------|
-| `/compress` | Base compression capabilities |
-| `/context-preserve` | Pre-compression coordination |
-| `/evolve` | Evolution cycle integration |
-| `/orchestrate` | Workflow orchestration |
-| `/chronic` | Long-term documentation sync |
+| Related Command | Integration | |-----------------|-------------| | `/compress` | Base compression
+capabilities | | `/context-preserve` | Pre-compression coordination | | `/evolve` | Evolution cycle
+integration | | `/orchestrate` | Workflow orchestration | | `/chronic` | Long-term documentation
+sync |
 
 ## Automatic Level Selection (auto mode)
 
@@ -486,11 +323,9 @@ batch_config:
 
 When using `--intelligence-only`:
 
-1. **No Compression** - Original file unchanged
-2. **Full Analysis** - Complete session analysis
-3. **Pattern Extraction** - All patterns detected
-4. **Knowledge Graph** - Full integration
-5. **Report Generation** - Intelligence report only
+1. **No Compression** - Original file unchanged 2. **Full Analysis** - Complete session analysis 3.
+**Pattern Extraction** - All patterns detected 4. **Knowledge Graph** - Full integration 5. **Report
+Generation** - Intelligence report only
 
 ### Intelligence Report Output
 
@@ -560,19 +395,15 @@ Override default 85% retention:
 
 ## Related Commands
 
-- `/compress` - Base document compression
-- `/context-preserve` - Context preservation management
-- `/evolve` - Platform evolution with session compression integration
-- `/chronic` - Long-term documentation synchronization
-- `/orchestrate` - Workflow orchestration
+- `/compress` - Base document compression - `/context-preserve` - Context preservation management -
+`/evolve` - Platform evolution with session compression integration - `/chronic` - Long-term
+documentation synchronization - `/orchestrate` - Workflow orchestration
 
 ## Related Agents
 
-- **session-compressor-specialist** - Primary agent
-- **compressor** - Base compression capabilities
-- **context-preservation-specialist** - Context management
-- **session-pattern-analyzer** - Pattern analysis support
-- **doc-specialist** - Documentation generation
+- **session-compressor-specialist** - Primary agent - **compressor** - Base compression capabilities
+- **context-preservation-specialist** - Context management - **session-pattern-analyzer** - Pattern
+analysis support - **doc-specialist** - Documentation generation
 
 ## Elixir API Integration
 
@@ -595,26 +426,21 @@ Override default 85% retention:
 
 ## Error Handling
 
-The command handles:
-- **File not found**: Returns detailed error with suggestions
-- **Invalid session format**: Reports parsing issues
-- **Low retention**: Adjusts level or fails with explanation
-- **Pattern detection failure**: Continues compression without patterns
-- **Knowledge integration failure**: Logs error, continues operation
-- **Batch failures**: Individual error tracking with recovery
+The command handles: - **File not found**: Returns detailed error with suggestions - **Invalid
+session format**: Reports parsing issues - **Low retention**: Adjusts level or fails with
+explanation - **Pattern detection failure**: Continues compression without patterns - **Knowledge
+integration failure**: Logs error, continues operation - **Batch failures**: Individual error
+tracking with recovery
 
 ## Monitoring and Metrics
 
 ### Tracked Metrics
 
-| Metric | Description | Target |
-|--------|-------------|--------|
-| `sessions_compressed` | Total sessions processed | Tracked |
-| `compression_ratio_avg` | Average compression achieved | Level-dependent |
-| `retention_avg` | Average retention percentage | >=85% |
-| `patterns_detected` | Patterns found | Tracked |
-| `knowledge_contributions` | KG updates | Tracked |
-| `processing_time_avg` | Average processing time | <2000ms |
+| Metric | Description | Target | |--------|-------------|--------| | `sessions_compressed` | Total
+sessions processed | Tracked | | `compression_ratio_avg` | Average compression achieved |
+Level-dependent | | `retention_avg` | Average retention percentage | >=85% | | `patterns_detected` |
+Patterns found | Tracked | | `knowledge_contributions` | KG updates | Tracked | |
+`processing_time_avg` | Average processing time | <2000ms |
 
 ### Telemetry Events
 
@@ -631,13 +457,14 @@ telemetry_events = [
 
 ---
 
-**SESSION COMPRESSOR NOTE**: This command provides intelligent session context compression specifically designed for the Prismatic Platform's session management infrastructure. It goes beyond basic document compression by understanding session structure, detecting cross-session patterns, and contributing to the platform's knowledge graph. The auto-level selection ensures optimal compression based on session characteristics.
+**SESSION COMPRESSOR NOTE**: This command provides intelligent session context compression
+specifically designed for the Prismatic Platform's session management infrastructure. It goes beyond
+basic document compression by understanding session structure, detecting cross-session patterns, and
+contributing to the platform's knowledge graph. The auto-level selection ensures optimal compression
+based on session characteristics.
 
 ---
 
-**Metadata**:
-- **Created**: 2025-12-11
-- **AIAD Version**: 1.0.0
-- **Status**: Production Ready
-- **Self-Referential**: Yes (can compress own command specification)
-- **Integration**: Full AIAD ecosystem integration
+**Metadata**: - **Created**: 2025-12-11 - **AIAD Version**: 1.0.0 - **Status**: Production Ready -
+**Self-Referential**: Yes (can compress own command specification) - **Integration**: Full AIAD
+ecosystem integration

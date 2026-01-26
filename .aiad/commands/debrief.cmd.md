@@ -1,77 +1,17 @@
 # /debrief - Enhanced Session Debrief Command
 
-**Command**: `/debrief`
-**Agent**: `session-debrief-specialist`
-**Category**: context_management
-**Priority**: P0-CRITICAL
-**Version**: 2.0.0
+**Command**: `/debrief` **Agent**: `session-debrief-specialist` **Category**: context_management
+**Priority**: P0-CRITICAL **Version**: 2.0.0
 
 ## Description
 
-Comprehensive session debrief with platform state analysis, changelog detection, session context summaries, and interactive next-steps selector. Automatically executed at session start to provide full situational awareness.
+Comprehensive session debrief with platform state analysis, changelog detection, session context
+summaries, and interactive next-steps selector. Automatically executed at session start to provide
+full situational awareness.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "debrief"
-  name: "/debrief"
-  version: "2.0.0"
-  agent: "session-debrief-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SCOPE] [OPTIONS]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Read, Glob, Bash, Grep, AskUserQuestion]
-
-  parameters:
-    - name: "scope"
-      position: 1
-      required: false
-      type: "string"
-      default: "full"
-      values: ["full", "quick", "changelog", "context", "suggest"]
-      description: |
-        - full: Complete debrief with all sections
-        - quick: Minimal status check (30 seconds)
-        - changelog: Focus on recent git changes
-        - context: Focus on session context history
-        - suggest: Focus on next-step recommendations
-
-  options:
-    - name: "--days"
-      type: "integer"
-      default: 7
-      description: "Number of days for changelog analysis"
-
-    - name: "--sessions"
-      type: "integer"
-      default: 5
-      description: "Number of recent sessions to summarize"
-
-    - name: "--interactive"
-      type: "boolean"
-      default: true
-      description: "Enable interactive next-steps selector"
-
-    - name: "--full"
-      type: "boolean"
-      default: false
-      description: "Show full session details"
-
-    - name: "--quiet"
-      type: "boolean"
-      default: false
-      description: "Minimal output mode"
-
-  metadata:
-    category: "context_management"
-    priority: "P0-CRITICAL"
-    auto_execute: true
-    source: ".aiad/commands/debrief.cmd.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "debrief" name: "/debrief" version: "2.0.0" agent: "session-debrief-specialist" invocation: prefix: "/" argument_hint: "[SCOPE] [OPTIONS]" model: "claude-sonnet-4-20250514" tools: [Read, Glob, Bash, Grep, AskUserQuestion] parameters: - name: "scope" position: 1 required: false type: "string" default: "full" values: ["full", "quick", "changelog", "context", "suggest"] description: | - full: Complete debrief with all sections - quick: Minimal status check (30 seconds) - changelog: Focus on recent git changes - context: Focus on session context history - suggest: Focus on next-step recommendations options: - name: "--days" type: "integer" default: 7 description: "Number of days for changelog analysis" - name: "--sessions" type: "integer" default: 5 description: "Number of recent sessions to summarize" - name: "--interactive" type: "boolean" default: true description: "Enable interactive next-steps selector" - name: "--full" type: "boolean" default: false description: "Show full session details" - name: "--quiet" type: "boolean" default: false description: "Minimal output mode" metadata: category: "context_management" priority: "P0-CRITICAL" auto_execute: true source: ".aiad/commands/debrief.cmd.md" aiad_version: "1.0.0"`
 
 ## Usage Examples
 
@@ -274,29 +214,23 @@ ls -t .claude/session-context/*.md | head -5
 
 ## Auto-Execution
 
-This command is automatically executed at the start of every Claude Code session per the Automatic Startup Context Protocol in CLAUDE.md.
+This command is automatically executed at the start of every Claude Code session per the Automatic
+Startup Context Protocol in CLAUDE.md.
 
-**Bootstrap Integration**:
-- Added to `.aiad/lib/bootstrap.ex` Phase 6 (Activation)
-- Runs after AIAD index loading
-- Provides immediate situational awareness
+**Bootstrap Integration**: - Added to `.aiad/lib/bootstrap.ex` Phase 6 (Activation) - Runs after
+AIAD index loading - Provides immediate situational awareness
 
 ## Session Context Location
 
-Sessions are stored in `.claude/session-context/` with naming:
-`YYYY-MM-DD-{agent-or-mission-name}-session.md`
+Sessions are stored in `.claude/session-context/` with naming: `YYYY-MM-DD-{agent-or-mission-name}-session.md`
 
 ## Related Commands
 
-- `/health` - System health monitoring
-- `/evolve` - Living ecosystem evolution
-- `/rebrief` - Retrospective briefing over time ranges
-- `/investigate` - Deep investigation command
+- `/health` - System health monitoring - `/evolve` - Living ecosystem evolution - `/rebrief` -
+Retrospective briefing over time ranges - `/investigate` - Deep investigation command
 
 ---
 
-**Migration Information**:
-- **Previous Version**: 1.0.0
-- **Current Version**: 2.0.0
-- **AIAD Version**: 1.0.0
-- **Enhancements**: Changelog detection, interactive selector, recommendations engine
+**Migration Information**: - **Previous Version**: 1.0.0 - **Current Version**: 2.0.0 - **AIAD
+Version**: 1.0.0 - **Enhancements**: Changelog detection, interactive selector, recommendations
+engine

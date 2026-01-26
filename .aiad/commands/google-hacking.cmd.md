@@ -1,8 +1,6 @@
 # /google-hacking - Command Specification
 
-**Command**: `/google-hacking`
-**Agent**: `osint-intelligence-operative`
-**Category**: intelligence
+**Command**: `/google-hacking` **Agent**: `osint-intelligence-operative` **Category**: intelligence
 **Priority**: high
 
 ## Description
@@ -11,58 +9,17 @@ Advanced Google Hacking (Google Dorking) for comprehensive OSINT operations
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "google-hacking"
-  name: "/google-hacking"
-  version: "1.0.0"
-  agent: "osint-engines-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[target] [operation-type] [intensity]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Bash, Read, Write]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-    - name: "arg3"
-      position: 3
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "high"
-    source: ".claude/commands/google-hacking.md"
-    migrated_at: "2025-11-13T21:04:47.460419Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "google-hacking" name: "/google-hacking" version: "1.0.0" agent: "osint-engines-specialist" invocation: prefix: "/" argument_hint: "[target] [operation-type] [intensity]" model: "claude-opus-4.5" tools: [Task, WebFetch, Bash, Read, Write] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" - name: "arg3" position: 3 required: false type: "string" metadata: category: "intelligence" priority: "high" source: ".claude/commands/google-hacking.md" migrated_at: "2025-11-13T21:04:47.460419Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **osint-engines-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **osint-engines-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-- **$3** (arg3): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional) - **$3** (arg3): (optional)
 
 ## Usage Examples
 
@@ -78,74 +35,58 @@ This command invokes the **osint-engines-specialist** agent, which provides:
 /google-hacking "12345678" czech-osint-specialized standard
 ```
 
-
 ## Original Documentation
-
 
 # 🔍 Google Hacking - Advanced OSINT Search Operations
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | SECRET |
-| **Operational Authority** | Google Hacking Specialist |
-| **Mission Type** | Advanced Search Engine Intelligence Exploitation |
-| **Operational Security** | MAXIMUM STEALTH |
+| Attribute | Value | |-----------|-------| | **Classification** | SECRET | | **Operational
+Authority** | Google Hacking Specialist | | **Mission Type** | Advanced Search Engine Intelligence
+Exploitation | | **Operational Security** | MAXIMUM STEALTH |
 
-Execute sophisticated Google Hacking operations for comprehensive intelligence gathering through advanced search techniques.
+Execute sophisticated Google Hacking operations for comprehensive intelligence gathering through
+advanced search techniques.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Target** | $1 |
-| **Operation Type** | $2 (default: reconnaissance) |
-| **Intensity Level** | $3 (default: standard) |
-| **OPSEC Level** | MAXIMUM |
+| Parameter | Value | |-----------|-------| | **Target** | $1 | | **Operation Type** | $2 (default:
+reconnaissance) | | **Intensity Level** | $3 (default: standard) | | **OPSEC Level** | MAXIMUM |
 
 ## Google Hacking Operations
 
-Initiating Google Hacking operation against target: **$1** with operation type: **${2:-reconnaissance}** at intensity: **${3:-standard}**
+Initiating Google Hacking operation against target: **$1** with operation type:
+**${2:-reconnaissance}** at intensity: **${3:-standard}**
 
 ### Operation Types
 
-#### Reconnaissance (Default)
-- **Basic Intelligence**: Site enumeration, technology identification
-- **Surface Area Mapping**: Public interfaces, login portals, admin panels
-- **Information Disclosure**: Exposed documents, configuration files
-- **Employee Intelligence**: Staff identification, social media discovery
-- **Duration**: 30-60 minutes
+#### Reconnaissance (Default) - **Basic Intelligence**: Site enumeration, technology identification
+- **Surface Area Mapping**: Public interfaces, login portals, admin panels - **Information
+Disclosure**: Exposed documents, configuration files - **Employee Intelligence**: Staff
+identification, social media discovery - **Duration**: 30-60 minutes
 
-#### Corporate Intelligence
-- **Financial Intelligence**: Annual reports, financial documents, SEC filings
-- **Organizational Structure**: Employee directories, org charts, partnerships
-- **Business Intelligence**: Contracts, tenders, acquisitions, competitors
-- **Technology Stack**: Infrastructure, software, security implementations
-- **Duration**: 60-120 minutes
+#### Corporate Intelligence - **Financial Intelligence**: Annual reports, financial documents, SEC
+filings - **Organizational Structure**: Employee directories, org charts, partnerships - **Business
+Intelligence**: Contracts, tenders, acquisitions, competitors - **Technology Stack**:
+Infrastructure, software, security implementations - **Duration**: 60-120 minutes
 
-#### Personal Intelligence
-- **Identity Verification**: Name variations, aliases, biographical information
-- **Social Media Enumeration**: Cross-platform profile discovery
-- **Professional Background**: Employment history, skills, certifications
-- **Personal Interests**: Hobbies, activities, travel patterns, preferences
-- **Duration**: 45-90 minutes
+#### Personal Intelligence - **Identity Verification**: Name variations, aliases, biographical
+information - **Social Media Enumeration**: Cross-platform profile discovery - **Professional
+Background**: Employment history, skills, certifications - **Personal Interests**: Hobbies,
+activities, travel patterns, preferences - **Duration**: 45-90 minutes
 
-#### Vulnerability Assessment
-- **Information Disclosure**: Sensitive documents, credentials, internal data
-- **System Exposure**: Database access, admin interfaces, backup files
-- **Configuration Analysis**: Server configs, API keys, environment variables
-- **Attack Surface Mapping**: Entry points, authentication bypass opportunities
-- **Duration**: 90-180 minutes
+#### Vulnerability Assessment - **Information Disclosure**: Sensitive documents, credentials,
+internal data - **System Exposure**: Database access, admin interfaces, backup files -
+**Configuration Analysis**: Server configs, API keys, environment variables - **Attack Surface
+Mapping**: Entry points, authentication bypass opportunities - **Duration**: 90-180 minutes
 
-#### Czech OSINT Specialized
-- **Business Registry**: Justice.cz, ARES.gov.cz company intelligence
-- **Government Intelligence**: Public contracts, political connections
-- **Real Estate Intelligence**: Property ownership, rental listings
-- **Social Intelligence**: Czech social networks, professional platforms
-- **Duration**: 60-150 minutes
+#### Czech OSINT Specialized - **Business Registry**: Justice.cz, ARES.gov.cz company intelligence -
+**Government Intelligence**: Public contracts, political connections - **Real Estate Intelligence**:
+Property ownership, rental listings - **Social Intelligence**: Czech social networks, professional
+platforms - **Duration**: 60-150 minutes
 
 ### Advanced Google Dorking Arsenal
 
 #### Information Disclosure Queries
+
 ```
 High-Value Intelligence Discovery:
 ├── Confidential Documents
@@ -171,6 +112,7 @@ High-Value Intelligence Discovery:
 ```
 
 #### Administrative Interface Discovery
+
 ```
 Admin Portal and System Access Discovery:
 ├── Administrative Panels
@@ -196,6 +138,7 @@ Admin Portal and System Access Discovery:
 ```
 
 #### Social Intelligence Gathering
+
 ```
 Human Intelligence and Social Reconnaissance:
 ├── Employee Discovery
@@ -221,6 +164,7 @@ Human Intelligence and Social Reconnaissance:
 ```
 
 #### Czech Republic Specialized Queries
+
 ```
 Czech OSINT Intelligence Operations:
 ├── Business Intelligence
@@ -253,6 +197,7 @@ Czech OSINT Intelligence Operations:
 ### Advanced Techniques
 
 #### Dorking Chain Analysis
+
 ```
 Progressive Intelligence Building:
 ├── Phase 1: Initial Discovery
@@ -278,6 +223,7 @@ Progressive Intelligence Building:
 ```
 
 #### Temporal Intelligence Gathering
+
 ```
 Historical and Time-Based Intelligence:
 ├── Historical Data
@@ -299,26 +245,24 @@ Historical and Time-Based Intelligence:
 
 ### Operational Security Framework
 
-#### Stealth Configuration
-| OPSEC Measure | Implementation | Detection Avoidance |
-|---------------|----------------|---------------------|
-| **Query Timing** | Random 30-180 second intervals | Avoid pattern recognition |
-| **Session Management** | Rotate every 50-100 queries | Prevent behavior profiling |
-| **User Agent Rotation** | Realistic browser signatures | Avoid automated detection |
-| **IP Address Rotation** | VPN/Proxy cycling | Geographic distribution |
-| **Search Pattern Variation** | Randomized query structures | Prevent algorithmic detection |
+#### Stealth Configuration | OPSEC Measure | Implementation | Detection Avoidance |
+|---------------|----------------|---------------------| | **Query Timing** | Random 30-180 second
+intervals | Avoid pattern recognition | | **Session Management** | Rotate every 50-100 queries |
+Prevent behavior profiling | | **User Agent Rotation** | Realistic browser signatures | Avoid
+automated detection | | **IP Address Rotation** | VPN/Proxy cycling | Geographic distribution | |
+**Search Pattern Variation** | Randomized query structures | Prevent algorithmic detection |
 
-#### Risk Assessment Matrix
-| Risk Level | Queries | Precautions | Legal Considerations |
-|------------|---------|-------------|---------------------|
-| **CRITICAL** | Credentials, admin access | Maximum OPSEC, legal review | Authorization required |
-| **HIGH** | Internal documents, configs | Enhanced stealth measures | Careful documentation |
-| **MEDIUM** | Employee data, directories | Standard OPSEC protocols | Monitor for detection |
-| **LOW** | Public information | Basic stealth sufficient | Standard practices |
+#### Risk Assessment Matrix | Risk Level | Queries | Precautions | Legal Considerations |
+|------------|---------|-------------|---------------------| | **CRITICAL** | Credentials, admin
+access | Maximum OPSEC, legal review | Authorization required | | **HIGH** | Internal documents,
+configs | Enhanced stealth measures | Careful documentation | | **MEDIUM** | Employee data,
+directories | Standard OPSEC protocols | Monitor for detection | | **LOW** | Public information |
+Basic stealth sufficient | Standard practices |
 
 ### Intelligence Analysis Framework
 
 #### Result Classification
+
 ```
 Intelligence Value Assessment:
 ├── Critical Intelligence
@@ -343,21 +287,16 @@ Intelligence Value Assessment:
     └── Basic web presence
 ```
 
-#### Confidence Scoring
-- **Verified (90-100%)**: Multiple independent confirmations
-- **Probable (70-89%)**: Single reliable source or logical inference
-- **Possible (50-69%)**: Circumstantial evidence or single unconfirmed source
-- **Unconfirmed (0-49%)**: Requires additional verification
+#### Confidence Scoring - **Verified (90-100%)**: Multiple independent confirmations - **Probable
+(70-89%)**: Single reliable source or logical inference - **Possible (50-69%)**: Circumstantial
+evidence or single unconfirmed source - **Unconfirmed (0-49%)**: Requires additional verification
 
 ### Success Metrics
 
-| Metric | Quick | Standard | Comprehensive |
-|--------|-------|----------|---------------|
-| **Intelligence Nodes** | 50+ | 200+ | 1000+ |
-| **Source Diversity** | 3+ engines | 5+ engines | All available |
-| **Depth Coverage** | Surface | Moderate | Deep |
-| **Time Investment** | 30-60 min | 1-3 hours | 4-8 hours |
-| **OPSEC Compliance** | Standard | Enhanced | Maximum |
+| Metric | Quick | Standard | Comprehensive | |--------|-------|----------|---------------| |
+**Intelligence Nodes** | 50+ | 200+ | 1000+ | | **Source Diversity** | 3+ engines | 5+ engines | All
+available | | **Depth Coverage** | Surface | Moderate | Deep | | **Time Investment** | 30-60 min |
+1-3 hours | 4-8 hours | | **OPSEC Compliance** | Standard | Enhanced | Maximum |
 
 ### Usage Examples
 
@@ -378,13 +317,11 @@ Intelligence Value Assessment:
 /google-hacking "example.com" reconnaissance quick
 ```
 
-Engaging Google Hacking Specialist for advanced search engine intelligence exploitation with maximum operational security...
-
+Engaging Google Hacking Specialist for advanced search engine intelligence exploitation with maximum
+operational security...
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/google-hacking.md
-- **Migrated**: 2025-11-13T21:04:47.461777Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/google-hacking.md - **Migrated**:
+2025-11-13T21:04:47.461777Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

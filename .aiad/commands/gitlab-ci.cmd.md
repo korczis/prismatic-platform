@@ -1,9 +1,7 @@
 # GitLab CI Command
 
-**Command**: `/gitlab-ci`
-**Agent**: `gitlab-ci-specialist`
-**Type**: Domain Command
-**Version**: 1.0.0
+**Command**: `/gitlab-ci` **Agent**: `gitlab-ci-specialist` **Type**: Domain Command **Version**:
+1.0.0
 
 ## Purpose
 
@@ -11,168 +9,108 @@ Manage GitLab CI/CD pipelines, quality gates, and deployment workflows for the P
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  name: gitlab-ci
-  version: 1.0.0
-  agent: gitlab-ci-specialist
-  category: devops
-
-  parameters:
-    - name: action
-      type: string
-      required: true
-      enum:
-        - analyze
-        - optimize
-        - add-quality-gate
-        - design-deployment
-        - fix-pipeline
-        - update-docker-image
-        - configure-caching
-        - add-stage
-      description: CI/CD action to perform
-
-    - name: focus
-      type: string
-      required: false
-      description: Focus areas for optimization (e.g., "caching,parallelization")
-
-    - name: type
-      type: string
-      required: false
-      description: Quality gate type or stage name
-
-    - name: environment
-      type: string
-      required: false
-      enum: [staging, production, development]
-      description: Target environment for deployment design
-
-  workflows:
-    - gitlab-integration
-    - quality-gate-enforcement
-    - deployment-orchestration
-
-  integration:
-    - .gitlab-ci.yml
-    - GitLab CI/CD variables
-    - Fly.io deployment
-```
+`command-spec yaml command-spec: name: gitlab-ci version: 1.0.0 agent: gitlab-ci-specialist category: devops parameters: - name: action type: string required: true enum: - analyze - optimize - add-quality-gate - design-deployment - fix-pipeline - update-docker-image - configure-caching - add-stage description: CI/CD action to perform - name: focus type: string required: false description: Focus areas for optimization (e.g., "caching,parallelization") - name: type type: string required: false description: Quality gate type or stage name - name: environment type: string required: false enum: [staging, production, development] description: Target environment for deployment design workflows: - gitlab-integration - quality-gate-enforcement - deployment-orchestration integration: - .gitlab-ci.yml - GitLab CI/CD variables - Fly.io deployment`
 
 ## Usage
 
 ### Analyze Current Pipeline
+
 ```bash
 /gitlab-ci analyze
 ```
+
 Analyzes current `.gitlab-ci.yml` configuration, identifies bottlenecks, suggests optimizations.
 
-**Output**:
-- Pipeline structure analysis
-- Job dependency graph
-- Performance metrics
-- Optimization recommendations
+**Output**: - Pipeline structure analysis - Job dependency graph - Performance metrics -
+Optimization recommendations
 
 ### Optimize Pipeline
+
 ```bash
 /gitlab-ci optimize --focus=caching,parallelization
 ```
+
 Optimizes pipeline performance by improving caching strategy and job parallelization.
 
-**Actions**:
-- Analyze cache usage and hit rates
-- Identify parallelization opportunities
-- Update job dependencies
-- Optimize Docker layer caching
+**Actions**: - Analyze cache usage and hit rates - Identify parallelization opportunities - Update
+job dependencies - Optimize Docker layer caching
 
 ### Add Quality Gate
+
 ```bash
 /gitlab-ci add-quality-gate --type=memory-safety
 ```
+
 Adds a new quality gate to the pipeline.
 
-**Supported Gates**:
-- `memory-safety` - String.to_atom violation detection
-- `timing-patterns` - Process.sleep detection in lib/
-- `todo-format` - TODO ticket reference validation
-- `guard-functions` - Guard function complexity check
-- `typespec-coverage` - Typespec coverage validation
-- `credo-strict` - Credo strict mode
+**Supported Gates**: - `memory-safety` - String.to_atom violation detection - `timing-patterns` -
+Process.sleep detection in lib/ - `todo-format` - TODO ticket reference validation -
+`guard-functions` - Guard function complexity check - `typespec-coverage` - Typespec coverage
+validation - `credo-strict` - Credo strict mode
 
-**Actions**:
-- Adds quality gate job to `.gitlab-ci.yml`
-- Configures blocking behavior (allow_failure: false)
-- Sets up proper stage ordering
-- Adds documentation
+**Actions**: - Adds quality gate job to `.gitlab-ci.yml` - Configures blocking behavior
+(allow_failure: false) - Sets up proper stage ordering - Adds documentation
 
 ### Design Deployment Strategy
+
 ```bash
 /gitlab-ci design-deployment --environment=production
 ```
+
 Designs deployment workflow for specified environment.
 
-**Includes**:
-- Deployment job configuration
-- Manual approval gates
-- Environment variables setup
-- Rollback strategy
-- Health check integration
-- Notification configuration
+**Includes**: - Deployment job configuration - Manual approval gates - Environment variables setup -
+Rollback strategy - Health check integration - Notification configuration
 
 ### Fix Pipeline Issues
+
 ```bash
 /gitlab-ci fix-pipeline
 ```
+
 Diagnoses and fixes common pipeline issues.
 
-**Common Fixes**:
-- Docker image tag corrections
-- Missing dependencies
-- Cache configuration issues
-- Service dependency problems
-- Variable configuration errors
+**Common Fixes**: - Docker image tag corrections - Missing dependencies - Cache configuration issues
+- Service dependency problems - Variable configuration errors
 
 ### Update Docker Image
+
 ```bash
 /gitlab-ci update-docker-image
 ```
+
 Updates Docker image to latest compatible version.
 
-**Actions**:
-- Queries Docker Hub for available images
-- Selects appropriate Elixir/Erlang version
-- Updates `.gitlab-ci.yml`
-- Validates image availability
+**Actions**: - Queries Docker Hub for available images - Selects appropriate Elixir/Erlang version -
+Updates `.gitlab-ci.yml` - Validates image availability
 
 ### Configure Caching
+
 ```bash
 /gitlab-ci configure-caching
 ```
+
 Optimizes caching strategy for faster builds.
 
-**Optimizations**:
-- Global cache configuration
-- Per-job cache customization
-- Cache key strategies
+**Optimizations**: - Global cache configuration - Per-job cache customization - Cache key strategies
 - Cache path optimization
 
 ### Add Pipeline Stage
+
 ```bash
 /gitlab-ci add-stage --type=security
 ```
+
 Adds a new stage to the pipeline.
 
-**Supported Stages**:
-- `security` - Security scanning jobs
-- `performance` - Performance testing
-- `migration` - Database migration validation
-- `documentation` - Documentation generation
-- `notification` - Notification/reporting
+**Supported Stages**: - `security` - Security scanning jobs - `performance` - Performance testing -
+`migration` - Database migration validation - `documentation` - Documentation generation -
+`notification` - Notification/reporting
 
 ## Examples
 
 ### Example 1: Fix Failing Pipeline
+
 ```bash
 # User reports pipeline failing with Docker image error
 /gitlab-ci fix-pipeline
@@ -184,6 +122,7 @@ Adds a new stage to the pipeline.
 ```
 
 ### Example 2: Add Comprehensive Quality Gates
+
 ```bash
 # Add all quality gates for production readiness
 /gitlab-ci add-quality-gate --type=memory-safety
@@ -195,6 +134,7 @@ Adds a new stage to the pipeline.
 ```
 
 ### Example 3: Optimize Slow Pipeline
+
 ```bash
 # Pipeline taking 15+ minutes
 /gitlab-ci analyze
@@ -209,6 +149,7 @@ Adds a new stage to the pipeline.
 ```
 
 ### Example 4: Production Deployment Setup
+
 ```bash
 # Set up production deployment with proper gates
 /gitlab-ci design-deployment --environment=production
@@ -223,17 +164,15 @@ Adds a new stage to the pipeline.
 
 ## Integration with Quality Gates
 
-### Mandatory Quality Gates
-The command ensures these quality gates are always present and blocking:
+### Mandatory Quality Gates The command ensures these quality gates are always present and blocking:
 
-1. **Compilation (dev/test/prod)** - Zero warnings required
-2. **Credo Strict Mode** - All Credo checks passing
-3. **Code Formatting** - mix format --check-formatted
-4. **Memory Safety** - No String.to_atom violations
-5. **Timing Patterns** - No Process.sleep in lib/
-6. **TODO Format** - All TODOs have ticket references
+1. **Compilation (dev/test/prod)** - Zero warnings required 2. **Credo Strict Mode** - All Credo
+checks passing 3. **Code Formatting** - mix format --check-formatted 4. **Memory Safety** - No
+String.to_atom violations 5. **Timing Patterns** - No Process.sleep in lib/ 6. **TODO Format** - All
+TODOs have ticket references
 
 ### Quality Gate Configuration
+
 ```yaml
 quality:compile:dev:
   stage: quality
@@ -250,14 +189,12 @@ quality:memory_safety:
 
 ## Pipeline Structure
 
-### Standard Pipeline Stages
-1. **setup** - Dependency installation
-2. **quality** - Quality gates (parallel execution)
-3. **test** - Unit and integration tests
-4. **build** - Production build
-5. **deploy** - Deployment to environments
+### Standard Pipeline Stages 1. **setup** - Dependency installation 2. **quality** - Quality gates
+(parallel execution) 3. **test** - Unit and integration tests 4. **build** - Production build 5.
+**deploy** - Deployment to environments
 
 ### Job Dependencies
+
 ```
 setup:deps
   ↓
@@ -275,38 +212,30 @@ quality:timing_patterns┘   build:production
 
 ## Best Practices
 
-1. **Always use latest stable Docker images** - Prevents manifest not found errors
-2. **Configure all quality gates as blocking** - Ensures code quality
-3. **Use aggressive caching** - Speeds up builds significantly
-4. **Parallelize quality checks** - Reduces pipeline duration
-5. **Manual approval for production** - Prevents accidental deploys
-6. **Monitor pipeline metrics** - Continuously optimize
-7. **Document all changes** - Keep team informed
-8. **Test in staging first** - Validate changes before production
+1. **Always use latest stable Docker images** - Prevents manifest not found errors 2. **Configure
+all quality gates as blocking** - Ensures code quality 3. **Use aggressive caching** - Speeds up
+builds significantly 4. **Parallelize quality checks** - Reduces pipeline duration 5. **Manual
+approval for production** - Prevents accidental deploys 6. **Monitor pipeline metrics** -
+Continuously optimize 7. **Document all changes** - Keep team informed 8. **Test in staging first**
+- Validate changes before production
 
 ## Related Commands
 
-- `/gitlab-mr` - Merge request management
-- `/gitlab-api` - GitLab API operations
-- `/gitlab-security` - Security scanning
-- `/deploy` - Deployment orchestration
-- `/validate` - Validation workflows
+- `/gitlab-mr` - Merge request management - `/gitlab-api` - GitLab API operations -
+`/gitlab-security` - Security scanning - `/deploy` - Deployment orchestration - `/validate` -
+Validation workflows
 
 ## Related Agents
 
-- `gitlab-ci-specialist` - Primary agent
-- `gitlab-mr-specialist` - MR integration
-- `deployment-commander` - Deployment coordination
-- `qa-testing-specialist` - Testing integration
+- `gitlab-ci-specialist` - Primary agent - `gitlab-mr-specialist` - MR integration -
+`deployment-commander` - Deployment coordination - `qa-testing-specialist` - Testing integration
 
 ## Related Workflows
 
-- `gitlab-integration.workflow.md` - Complete GitLab integration
-- `quality-gate-enforcement.workflow.md` - Quality gate setup
-- `deployment-orchestration.workflow.md` - Deployment workflows
+- `gitlab-integration.workflow.md` - Complete GitLab integration -
+`quality-gate-enforcement.workflow.md` - Quality gate setup - `deployment-orchestration.workflow.md`
+- Deployment workflows
 
 ---
 
-**Maintained by**: AIAD Standard v1.0.0
-**Last Updated**: 2025-11-13
-**Command Path**: `.aiad/commands/gitlab-ci.cmd.md`
+**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-ci.cmd.md`

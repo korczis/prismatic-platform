@@ -1,131 +1,65 @@
 # GitLab Merge Request Command
 
-**Command**: `/gitlab-mr`
-**Agent**: `gitlab-mr-specialist`
-**Type**: Domain Command
-**Version**: 1.0.0
+**Command**: `/gitlab-mr` **Agent**: `gitlab-mr-specialist` **Type**: Domain Command **Version**:
+1.0.0
 
 ## Purpose
 
-Manage GitLab merge requests, code review automation, approval workflows, and quality validation for the Prismatic Platform.
+Manage GitLab merge requests, code review automation, approval workflows, and quality validation for
+the Prismatic Platform.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  name: gitlab-mr
-  version: 1.0.0
-  agent: gitlab-mr-specialist
-  category: code-review
-
-  parameters:
-    - name: action
-      type: string
-      required: true
-      enum:
-        - create
-        - review
-        - check-approvals
-        - analyze-risk
-        - add-labels
-        - update-description
-        - validate-quality
-        - merge
-      description: MR action to perform
-
-    - name: mr
-      type: string
-      required: false
-      description: MR number (e.g., !123)
-
-    - name: title
-      type: string
-      required: false
-      description: MR title (for create action)
-
-    - name: template
-      type: string
-      required: false
-      enum: [feature, bugfix, refactor, docs, hotfix]
-      description: MR template to use
-
-    - name: depth
-      type: string
-      required: false
-      enum: [quick, standard, comprehensive]
-      default: standard
-      description: Review depth level
-
-  workflows:
-    - mr-creation-workflow
-    - code-review-workflow
-    - approval-management
-
-  integration:
-    - .gitlab/merge_request_templates/
-    - .gitlab/CODEOWNERS
-    - GitLab API
-```
+`command-spec yaml command-spec: name: gitlab-mr version: 1.0.0 agent: gitlab-mr-specialist category: code-review parameters: - name: action type: string required: true enum: - create - review - check-approvals - analyze-risk - add-labels - update-description - validate-quality - merge description: MR action to perform - name: mr type: string required: false description: MR number (e.g., !123) - name: title type: string required: false description: MR title (for create action) - name: template type: string required: false enum: [feature, bugfix, refactor, docs, hotfix] description: MR template to use - name: depth type: string required: false enum: [quick, standard, comprehensive] default: standard description: Review depth level workflows: - mr-creation-workflow - code-review-workflow - approval-management integration: - .gitlab/merge_request_templates/ - .gitlab/CODEOWNERS - GitLab API`
 
 ## Usage
 
 ### Create Merge Request
+
 ```bash
 /gitlab-mr create --title="Feature: Add GraphQL API" --template=feature
 ```
+
 Creates a new merge request with comprehensive description using specified template.
 
-**Actions**:
-- Generates MR description from template
-- Analyzes changes and suggests labels
-- Links related issues
-- Requests appropriate reviewers
-- Sets up approval requirements
+**Actions**: - Generates MR description from template - Analyzes changes and suggests labels - Links
+related issues - Requests appropriate reviewers - Sets up approval requirements
 
 ### Review Merge Request
+
 ```bash
 /gitlab-mr review --mr=!123 --depth=comprehensive
 ```
+
 Performs comprehensive code review of specified MR.
 
-**Review Areas**:
-- Code quality and style
-- Test coverage
-- Documentation completeness
-- Breaking changes
-- Security concerns
-- Performance implications
-- Architecture alignment
+**Review Areas**: - Code quality and style - Test coverage - Documentation completeness - Breaking
+changes - Security concerns - Performance implications - Architecture alignment
 
 ### Check Approval Status
+
 ```bash
 /gitlab-mr check-approvals --mr=!123
 ```
+
 Checks approval status and identifies blocking issues.
 
-**Output**:
-- Current approval count
-- Required approvals remaining
-- Code owner approval status
-- Security approval status (if required)
-- Blocking issues
+**Output**: - Current approval count - Required approvals remaining - Code owner approval status -
+Security approval status (if required) - Blocking issues
 
 ### Analyze MR Risk
+
 ```bash
 /gitlab-mr analyze-risk --mr=!123
 ```
+
 Analyzes risk level of merge request.
 
-**Risk Factors**:
-- Lines of code changed
-- Number of files modified
-- Breaking changes present
-- Test coverage impact
-- Dependencies modified
-- Security implications
-- Deployment complexity
+**Risk Factors**: - Lines of code changed - Number of files modified - Breaking changes present -
+Test coverage impact - Dependencies modified - Security implications - Deployment complexity
 
 **Output**:
+
 ```markdown
 ## MR Risk Analysis - !123
 
@@ -147,69 +81,58 @@ Analyzes risk level of merge request.
 ```
 
 ### Add Labels
+
 ```bash
 /gitlab-mr add-labels --mr=!123
 ```
+
 Automatically adds appropriate labels based on MR content.
 
-**Label Categories**:
-- **Status**: draft, review, approved
-- **Type**: feature, bugfix, refactor, docs
-- **Priority**: critical, high, normal, low
-- **Area**: backend, frontend, infrastructure, database
-- **Impact**: breaking, enhancement, maintenance
+**Label Categories**: - **Status**: draft, review, approved - **Type**: feature, bugfix, refactor,
+docs - **Priority**: critical, high, normal, low - **Area**: backend, frontend, infrastructure,
+database - **Impact**: breaking, enhancement, maintenance
 
 ### Update Description
+
 ```bash
 /gitlab-mr update-description --mr=!123
 ```
+
 Updates MR description to ensure completeness.
 
-**Updates**:
-- Adds missing sections
-- Links related issues
-- Updates quality gate checklist
-- Adds testing instructions
-- Documents breaking changes
+**Updates**: - Adds missing sections - Links related issues - Updates quality gate checklist - Adds
+testing instructions - Documents breaking changes
 
 ### Validate Quality
+
 ```bash
 /gitlab-mr validate-quality --mr=!123
 ```
+
 Validates MR meets all quality requirements before merge.
 
-**Validations**:
-- ✅ All CI/CD jobs passing
-- ✅ All quality gates passed
-- ✅ Required approvals obtained
-- ✅ No merge conflicts
-- ✅ Documentation updated
-- ✅ Tests added/updated
-- ✅ CHANGELOG updated (if needed)
+**Validations**: - ✅ All CI/CD jobs passing - ✅ All quality gates passed - ✅ Required approvals
+obtained - ✅ No merge conflicts - ✅ Documentation updated - ✅ Tests added/updated - ✅ CHANGELOG
+updated (if needed)
 
 ### Merge Request
+
 ```bash
 /gitlab-mr merge --mr=!123
 ```
+
 Merges MR after final validation.
 
-**Pre-Merge Checks**:
-- All validations passing
-- All approvals obtained
-- No blocking threads
-- Pipeline succeeded
-- No merge conflicts
+**Pre-Merge Checks**: - All validations passing - All approvals obtained - No blocking threads -
+Pipeline succeeded - No merge conflicts
 
-**Actions**:
-- Performs final validation
-- Merges MR
-- Deletes source branch (optional)
-- Updates related issues
-- Sends notifications
+**Actions**: - Performs final validation - Merges MR - Deletes source branch (optional) - Updates
+related issues - Sends notifications
 
 ## MR Templates
 
 ### Feature Template
+
 ```markdown
 ## Summary
 [Brief description of the feature]
@@ -264,6 +187,7 @@ Related to #YYY
 ```
 
 ### Bugfix Template
+
 ```markdown
 ## Bug Description
 [Clear description of the bug behavior]
@@ -315,6 +239,7 @@ Fixes #XXX
 ### Automated Review Checks
 
 #### Code Quality
+
 ```markdown
 ## Code Quality Review
 
@@ -335,6 +260,7 @@ Fixes #XXX
 ```
 
 #### Security Review
+
 ```markdown
 ## Security Review
 
@@ -350,6 +276,7 @@ Fixes #XXX
 ```
 
 #### Performance Review
+
 ```markdown
 ## Performance Review
 
@@ -365,35 +292,24 @@ Fixes #XXX
 
 ## Approval Workflows
 
-### Standard Approval Flow
-1. **Code Owner Approval** (Required)
-   - At least one code owner must approve
-   - Based on CODEOWNERS file
+### Standard Approval Flow 1. **Code Owner Approval** (Required) - At least one code owner must
+approve - Based on CODEOWNERS file
 
-2. **Quality Gates** (Automatic)
-   - All CI/CD checks must pass
-   - All quality gates must pass
+2. **Quality Gates** (Automatic) - All CI/CD checks must pass - All quality gates must pass
 
-3. **Security Review** (Conditional)
-   - Required for changes to security-sensitive code
-   - Required for dependency updates
+3. **Security Review** (Conditional) - Required for changes to security-sensitive code - Required
+for dependency updates
 
-4. **Architecture Review** (Conditional)
-   - Required for architectural changes
-   - Required for breaking changes
+4. **Architecture Review** (Conditional) - Required for architectural changes - Required for
+breaking changes
 
-### High-Risk MR Approval Flow
-1. **Multiple Code Owner Approvals** (2+ required)
-2. **Quality Gates** (Automatic)
-3. **Security Review** (Required)
-4. **Architecture Review** (Required)
-5. **QA Verification** (Required)
-6. **Staging Deployment Test** (Required)
+### High-Risk MR Approval Flow 1. **Multiple Code Owner Approvals** (2+ required) 2. **Quality
+Gates** (Automatic) 3. **Security Review** (Required) 4. **Architecture Review** (Required) 5. **QA
+Verification** (Required) 6. **Staging Deployment Test** (Required)
 
 ## Quality Gate Integration
 
-### Pre-Merge Quality Gates
-All MRs must pass these quality gates:
+### Pre-Merge Quality Gates All MRs must pass these quality gates:
 
 ```yaml
 quality_gates:
@@ -426,39 +342,29 @@ quality_gates:
 
 ## Best Practices
 
-1. **Use templates consistently** - Ensures complete MR descriptions
-2. **Request specific reviewers** - Based on code ownership
-3. **Keep MRs small and focused** - <500 LOC when possible
-4. **Link to related issues** - For traceability
-5. **Add labels immediately** - For proper categorization
-6. **Write comprehensive descriptions** - Provide context
-7. **Address all review comments** - Don't merge with unresolved threads
-8. **Ensure pipelines pass** - Before requesting review
-9. **Update documentation** - Alongside code changes
-10. **Test thoroughly** - Before marking as ready for review
+1. **Use templates consistently** - Ensures complete MR descriptions 2. **Request specific
+reviewers** - Based on code ownership 3. **Keep MRs small and focused** - <500 LOC when possible 4.
+**Link to related issues** - For traceability 5. **Add labels immediately** - For proper
+categorization 6. **Write comprehensive descriptions** - Provide context 7. **Address all review
+comments** - Don't merge with unresolved threads 8. **Ensure pipelines pass** - Before requesting
+review 9. **Update documentation** - Alongside code changes 10. **Test thoroughly** - Before marking
+as ready for review
 
 ## Related Commands
 
-- `/gitlab-ci` - CI/CD pipeline management
-- `/gitlab-api` - GitLab API operations
-- `/review` - Comprehensive code review
-- `/validate` - Validation workflows
+- `/gitlab-ci` - CI/CD pipeline management - `/gitlab-api` - GitLab API operations - `/review` -
+Comprehensive code review - `/validate` - Validation workflows
 
 ## Related Agents
 
-- `gitlab-mr-specialist` - Primary agent
-- `gitlab-ci-specialist` - CI/CD integration
-- `code-review-automation-agent` - Automated review
-- `qa-review-specialist` - QA verification
+- `gitlab-mr-specialist` - Primary agent - `gitlab-ci-specialist` - CI/CD integration -
+`code-review-automation-agent` - Automated review - `qa-review-specialist` - QA verification
 
 ## Related Workflows
 
-- `mr-creation-workflow.md` - MR creation process
-- `code-review-workflow.md` - Code review process
+- `mr-creation-workflow.md` - MR creation process - `code-review-workflow.md` - Code review process
 - `approval-management.workflow.md` - Approval workflows
 
 ---
 
-**Maintained by**: AIAD Standard v1.0.0
-**Last Updated**: 2025-11-13
-**Command Path**: `.aiad/commands/gitlab-mr.cmd.md`
+**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-mr.cmd.md`

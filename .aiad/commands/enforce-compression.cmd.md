@@ -1,64 +1,17 @@
 # /enforce-compression - MANDATORY Context Compression Command
 
-**Command**: `/enforce-compression`
-**Agent**: `context-compression-enforcer`
-**Category**: mandatory-enforcement
-**Priority**: SUPREME (P0)
-**Authority**: UNIVERSAL_ENFORCEMENT
+**Command**: `/enforce-compression` **Agent**: `context-compression-enforcer` **Category**:
+mandatory-enforcement **Priority**: SUPREME (P0) **Authority**: UNIVERSAL_ENFORCEMENT
 
 ## Description
 
-**MANDATORY** enforcement of automatic context compression across ALL AI providers through AIAD standard integration. This command ensures 100% compliance with context compression requirements and BLOCKS operations that don't meet compression standards.
+**MANDATORY** enforcement of automatic context compression across ALL AI providers through AIAD
+standard integration. This command ensures 100% compliance with context compression requirements and
+BLOCKS operations that don't meet compression standards.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "enforce-compression"
-  name: "/enforce-compression"
-  version: "1.0.0"
-  agent: "context-compression-enforcer"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION: enable|validate|enforce|emergency] [SCOPE: provider|session|universal] [OPTIONS]"
-    model: "claude-opus-4.5"
-    tools: [Read, Write, Edit, Bash, Grep, Glob, Task, TodoWrite]
-    authority: "UNIVERSAL_ENFORCEMENT"
-    mandatory: true
-
-    parameters:
-      - name: "action"
-        position: 1
-        required: true
-        type: "string"
-        enum: ["enable", "validate", "enforce", "emergency", "status"]
-        description: "Enforcement action to execute"
-
-      - name: "scope"
-        position: 2
-        required: false
-        type: "string"
-        default: "universal"
-        enum: ["provider", "session", "universal", "claude", "gemini", "zed", "aide"]
-        description: "Scope of enforcement (provider-specific or universal)"
-
-      - name: "options"
-        position: 3
-        required: false
-        type: "string"
-        description: "Additional options: --force, --emergency, --validate-only, --dry-run"
-
-  metadata:
-    category: "mandatory-enforcement"
-    priority: "SUPREME"
-    source: ".aiad/commands/enforce-compression.cmd.md"
-    created_at: "2025-12-06T00:00:00Z"
-    aiad_version: "2.0.0"
-    authority: "UNIVERSAL_ENFORCEMENT"
-    mandatory: true
-    self_enforced: true
-```
+`command-spec yaml command-spec: id: "enforce-compression" name: "/enforce-compression" version: "1.0.0" agent: "context-compression-enforcer" invocation: prefix: "/" argument_hint: "[ACTION: enable|validate|enforce|emergency] [SCOPE: provider|session|universal] [OPTIONS]" model: "claude-opus-4.5" tools: [Read, Write, Edit, Bash, Grep, Glob, Task, TodoWrite] authority: "UNIVERSAL_ENFORCEMENT" mandatory: true parameters: - name: "action" position: 1 required: true type: "string" enum: ["enable", "validate", "enforce", "emergency", "status"] description: "Enforcement action to execute" - name: "scope" position: 2 required: false type: "string" default: "universal" enum: ["provider", "session", "universal", "claude", "gemini", "zed", "aide"] description: "Scope of enforcement (provider-specific or universal)" - name: "options" position: 3 required: false type: "string" description: "Additional options: --force, --emergency, --validate-only, --dry-run" metadata: category: "mandatory-enforcement" priority: "SUPREME" source: ".aiad/commands/enforce-compression.cmd.md" created_at: "2025-12-06T00:00:00Z" aiad_version: "2.0.0" authority: "UNIVERSAL_ENFORCEMENT" mandatory: true self_enforced: true`
 
 ## Enforcement Actions
 
@@ -69,6 +22,7 @@ command-spec:
 **Purpose**: Activate mandatory compression enforcement across specified scope
 
 **Examples**:
+
 ```bash
 # Enable universal enforcement (ALL providers)
 /enforce-compression enable universal
@@ -82,14 +36,13 @@ command-spec:
 /enforce-compression enable universal --force
 ```
 
-**Actions Performed**:
-- ✅ Updates AIAD manifest with compression requirements
-- ✅ Modifies bootstrap protocol to include compression enforcement
-- ✅ Enhances provider adapters with compression hooks
-- ✅ Installs compression validation gates
-- ✅ Enables real-time compression monitoring
+**Actions Performed**: - ✅ Updates AIAD manifest with compression requirements - ✅ Modifies
+bootstrap protocol to include compression enforcement - ✅ Enhances provider adapters with
+compression hooks - ✅ Installs compression validation gates - ✅ Enables real-time compression
+monitoring
 
 **Output**:
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🛡️  AIAD COMPRESSION ENFORCEMENT ENABLED
@@ -128,6 +81,7 @@ Authority: SUPREME_COMMAND
 **Purpose**: Validate current compression enforcement status and compliance
 
 **Examples**:
+
 ```bash
 # Validate universal enforcement
 /enforce-compression validate universal
@@ -139,15 +93,12 @@ Authority: SUPREME_COMMAND
 /enforce-compression validate universal --detailed
 ```
 
-**Validation Checks**:
-- ✅ AIAD manifest compression configuration
-- ✅ Bootstrap protocol integration status
-- ✅ Provider adapter enhancement verification
-- ✅ Compression validation gates functionality
-- ✅ Real-time monitoring system status
-- ✅ Cross-provider coordination capability
+**Validation Checks**: - ✅ AIAD manifest compression configuration - ✅ Bootstrap protocol
+integration status - ✅ Provider adapter enhancement verification - ✅ Compression validation gates
+functionality - ✅ Real-time monitoring system status - ✅ Cross-provider coordination capability
 
 **Output**:
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🔍 COMPRESSION ENFORCEMENT VALIDATION
@@ -187,6 +138,7 @@ Average Processing: 1.8ms
 **Purpose**: Immediately enforce compression on current session and validate all operations
 
 **Examples**:
+
 ```bash
 # Immediate universal enforcement
 /enforce-compression enforce universal
@@ -198,14 +150,13 @@ Average Processing: 1.8ms
 /enforce-compression enforce universal --validate-only
 ```
 
-**Immediate Actions**:
-- ✅ Scans current session for uncompressed contexts
-- ✅ Applies mandatory compression to all contexts >50KB
-- ✅ Validates all compressed contexts against AIAD requirements
-- ✅ Updates provider configurations for immediate compliance
-- ✅ Activates emergency protocols if oversized contexts found
+**Immediate Actions**: - ✅ Scans current session for uncompressed contexts - ✅ Applies mandatory
+compression to all contexts >50KB - ✅ Validates all compressed contexts against AIAD requirements -
+✅ Updates provider configurations for immediate compliance - ✅ Activates emergency protocols if
+oversized contexts found
 
 **Output**:
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ⚡ IMMEDIATE COMPRESSION ENFORCEMENT
@@ -244,6 +195,7 @@ Decompression Integrity: ✅ ALL 100%
 **Purpose**: Emergency compression for critical situations (oversized contexts, system overload)
 
 **Examples**:
+
 ```bash
 # Emergency universal compression
 /enforce-compression emergency universal
@@ -255,14 +207,14 @@ Decompression Integrity: ✅ ALL 100%
 /enforce-compression emergency universal --max-compression
 ```
 
-**Emergency Protocols**:
-- 🚨 **Immediate Action**: Compress ALL contexts regardless of size
-- 🚨 **Maximum Compression**: Use extreme compression (20:1) for oversized content
-- 🚨 **Performance Override**: Allow longer processing times for emergency
-- 🚨 **Retention Relaxation**: Accept 80% retention for critical size reduction
-- 🚨 **Parallel Processing**: Use all available compression resources
+**Emergency Protocols**: - 🚨 **Immediate Action**: Compress ALL contexts regardless of size - 🚨
+**Maximum Compression**: Use extreme compression (20:1) for oversized content - 🚨 **Performance
+Override**: Allow longer processing times for emergency - 🚨 **Retention Relaxation**: Accept 80%
+retention for critical size reduction - 🚨 **Parallel Processing**: Use all available compression
+resources
 
 **Output**:
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🚨 EMERGENCY COMPRESSION PROTOCOL ACTIVATED
@@ -300,6 +252,7 @@ Memory Usage: 95% → 23%
 **Purpose**: Real-time status of compression enforcement across all systems
 
 **Examples**:
+
 ```bash
 # Universal status check
 /enforce-compression status universal
@@ -311,17 +264,14 @@ Memory Usage: 95% → 23%
 /enforce-compression status universal --detailed
 ```
 
-**Status Information**:
-- 📊 Current enforcement configuration
-- 📊 Provider-specific compliance status
-- 📊 Real-time compression metrics
-- 📊 Quality gate status
-- 📊 Emergency protocol status
-- 📊 Performance monitoring data
+**Status Information**: - 📊 Current enforcement configuration - 📊 Provider-specific compliance
+status - 📊 Real-time compression metrics - 📊 Quality gate status - 📊 Emergency protocol status - 📊
+Performance monitoring data
 
 ## Advanced Options
 
 ### Force Operations
+
 ```bash
 # Force enable enforcement (override existing)
 /enforce-compression enable universal --force
@@ -334,6 +284,7 @@ Memory Usage: 95% → 23%
 ```
 
 ### Dry Run Mode
+
 ```bash
 # Preview enforcement changes
 /enforce-compression enable universal --dry-run
@@ -346,6 +297,7 @@ Memory Usage: 95% → 23%
 ```
 
 ### Validation Only
+
 ```bash
 # Validate without enforcing
 /enforce-compression enforce universal --validate-only
@@ -355,6 +307,7 @@ Memory Usage: 95% → 23%
 ```
 
 ### Provider-Specific Operations
+
 ```bash
 # Claude-specific enforcement
 /enforce-compression enable claude
@@ -372,6 +325,7 @@ Memory Usage: 95% → 23%
 ### 1. Manifest Integration
 
 **Automatically Updates**: `.aiad/manifest.toml`
+
 ```toml
 [compression_enforcement]
 enabled = true
@@ -383,6 +337,7 @@ universal_coverage = true
 ### 2. Bootstrap Integration
 
 **Automatically Enhances**: `.aiad/bootstrap.md`
+
 ```yaml
 compression_enforcement_phase:
   priority: 0  # HIGHEST PRIORITY
@@ -392,23 +347,19 @@ compression_enforcement_phase:
 
 ### 3. Provider Adapter Enhancement
 
-**Automatically Modifies**:
-- `.aiad/providers/claude/adapter.yaml`
-- `.aiad/providers/gemini/adapter.yaml`
-- `.aiad/providers/zed/adapter.yaml`
-- All AIAD provider adapters
+**Automatically Modifies**: - `.aiad/providers/claude/adapter.yaml` -
+`.aiad/providers/gemini/adapter.yaml` - `.aiad/providers/zed/adapter.yaml` - All AIAD provider
+adapters
 
 ### 4. Universal Command Integration
 
-**Enhances ALL AIAD Commands**:
-- Adds compression enforcement hooks
-- Enables automatic validation
-- Implements emergency protocols
-- Ensures universal compliance
+**Enhances ALL AIAD Commands**: - Adds compression enforcement hooks - Enables automatic validation
+- Implements emergency protocols - Ensures universal compliance
 
 ## Quality Gates Integration
 
 ### Pre-Execution Gates
+
 ```yaml
 pre_execution_gates:
   compression_capability_check: "MANDATORY"
@@ -417,6 +368,7 @@ pre_execution_gates:
 ```
 
 ### Post-Execution Gates
+
 ```yaml
 post_execution_gates:
   compression_ratio_validation: "≥5:1"
@@ -426,6 +378,7 @@ post_execution_gates:
 ```
 
 ### Emergency Gates
+
 ```yaml
 emergency_gates:
   oversized_context_detection: "AUTO_TRIGGER"
@@ -436,6 +389,7 @@ emergency_gates:
 ## Monitoring and Telemetry
 
 ### Real-Time Metrics
+
 ```elixir
 # Automatic telemetry emission
 :telemetry.execute(
@@ -455,6 +409,7 @@ emergency_gates:
 ```
 
 ### Performance Monitoring
+
 ```yaml
 performance_metrics:
   compression_time_percentiles: [p50, p95, p99]
@@ -465,6 +420,7 @@ performance_metrics:
 ```
 
 ### Alerting System
+
 ```yaml
 alerts:
   compliance_violation:
@@ -486,6 +442,7 @@ alerts:
 ## Error Handling and Recovery
 
 ### Compression Failures
+
 ```yaml
 compression_failure_recovery:
   level_1: "RETRY_WITH_HIGHER_COMPRESSION"
@@ -495,6 +452,7 @@ compression_failure_recovery:
 ```
 
 ### Provider Failures
+
 ```yaml
 provider_failure_recovery:
   detection: "AUTOMATIC_HEALTH_CHECKS"
@@ -504,6 +462,7 @@ provider_failure_recovery:
 ```
 
 ### System Overload
+
 ```yaml
 system_overload_recovery:
   detection: "REAL_TIME_RESOURCE_MONITORING"
@@ -514,36 +473,27 @@ system_overload_recovery:
 
 ## Related Commands and Agents
 
-### Related Commands
-- `/compress` - Direct compression operations
-- `/orchestrate` - Orchestration with compression
-- `/archer-supreme` - Supreme command with compression
-- `/evolve` - Evolution with compression enforcement
+### Related Commands - `/compress` - Direct compression operations - `/orchestrate` - Orchestration
+with compression - `/archer-supreme` - Supreme command with compression - `/evolve` - Evolution with
+compression enforcement
 
-### Related Agents
-- `context-compression-enforcer` - This agent (primary)
-- `compressor` - Core compression engine
-- `context-preservation-specialist` - Context management
-- `mycelial-context` - Claude-specific implementation
+### Related Agents - `context-compression-enforcer` - This agent (primary) - `compressor` - Core
+compression engine - `context-preservation-specialist` - Context management - `mycelial-context` -
+Claude-specific implementation
 
-### Integration Commands
-- All AIAD commands automatically enhanced with compression
-- Universal command hooks for compression validation
-- Emergency command protocols for oversized contexts
+### Integration Commands - All AIAD commands automatically enhanced with compression - Universal
+command hooks for compression validation - Emergency command protocols for oversized contexts
 
 ---
 
-**ENFORCEMENT AUTHORITY**: SUPREME COMMAND - Universal AI Provider Coverage
-**COMPLIANCE REQUIREMENT**: MANDATORY - Zero Tolerance Policy
-**IMPLEMENTATION STATUS**: Production Ready - Cross-Provider Validated
-**EMERGENCY CAPABILITY**: Full Emergency Protocol Suite with Automatic Recovery
+**ENFORCEMENT AUTHORITY**: SUPREME COMMAND - Universal AI Provider Coverage **COMPLIANCE
+REQUIREMENT**: MANDATORY - Zero Tolerance Policy **IMPLEMENTATION STATUS**: Production Ready -
+Cross-Provider Validated **EMERGENCY CAPABILITY**: Full Emergency Protocol Suite with Automatic
+Recovery
 
 ---
 
-**Metadata**:
-- **Created**: 2025-12-06 (ARCHER SUPREME Mission)
-- **AIAD Version**: 2.0.0
-- **Authority**: UNIVERSAL_ENFORCEMENT
-- **Status**: MANDATORY PRODUCTION DEPLOYMENT
-- **Self-Enforced**: Yes (this command enforces its own compression)
-- **Cross-Provider**: Yes (Claude, Gemini, Zed, Aide, all AIAD providers)
+**Metadata**: - **Created**: 2025-12-06 (ARCHER SUPREME Mission) - **AIAD Version**: 2.0.0 -
+**Authority**: UNIVERSAL_ENFORCEMENT - **Status**: MANDATORY PRODUCTION DEPLOYMENT -
+**Self-Enforced**: Yes (this command enforces its own compression) - **Cross-Provider**: Yes
+(Claude, Gemini, Zed, Aide, all AIAD providers)

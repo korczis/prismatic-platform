@@ -1,9 +1,7 @@
 # GitLab API Command
 
-**Command**: `/gitlab-api`
-**Agent**: `gitlab-api-specialist`
-**Type**: Domain Command
-**Version**: 1.0.0
+**Command**: `/gitlab-api` **Agent**: `gitlab-api-specialist` **Type**: Domain Command **Version**:
+1.0.0
 
 ## Purpose
 
@@ -11,77 +9,12 @@ Interact with GitLab API for automation, integration, and programmatic repositor
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  name: gitlab-api
-  version: 1.0.0
-  agent: gitlab-api-specialist
-  category: integration
-
-  parameters:
-    - name: action
-      type: string
-      required: true
-      enum:
-        - query
-        - create-issue
-        - trigger-pipeline
-        - setup-webhook
-        - manage-labels
-        - configure-project
-        - get-statistics
-        - manage-variables
-      description: API action to perform
-
-    - name: resource
-      type: string
-      required: false
-      description: Resource type (e.g., project, issue, pipeline)
-
-    - name: fields
-      type: string
-      required: false
-      description: Comma-separated list of fields to query
-
-    - name: title
-      type: string
-      required: false
-      description: Title for created resources
-
-    - name: labels
-      type: string
-      required: false
-      description: Comma-separated list of labels
-
-    - name: ref
-      type: string
-      required: false
-      description: Git ref (branch/tag) for pipeline triggers
-
-    - name: url
-      type: string
-      required: false
-      description: Webhook URL
-
-    - name: events
-      type: string
-      required: false
-      description: Comma-separated webhook events
-
-  workflows:
-    - gitlab-api-integration
-    - webhook-setup
-    - automation-workflow
-
-  integration:
-    - GitLab API v4
-    - Personal Access Tokens
-    - Webhook endpoints
-```
+`command-spec yaml command-spec: name: gitlab-api version: 1.0.0 agent: gitlab-api-specialist category: integration parameters: - name: action type: string required: true enum: - query - create-issue - trigger-pipeline - setup-webhook - manage-labels - configure-project - get-statistics - manage-variables description: API action to perform - name: resource type: string required: false description: Resource type (e.g., project, issue, pipeline) - name: fields type: string required: false description: Comma-separated list of fields to query - name: title type: string required: false description: Title for created resources - name: labels type: string required: false description: Comma-separated list of labels - name: ref type: string required: false description: Git ref (branch/tag) for pipeline triggers - name: url type: string required: false description: Webhook URL - name: events type: string required: false description: Comma-separated webhook events workflows: - gitlab-api-integration - webhook-setup - automation-workflow integration: - GitLab API v4 - Personal Access Tokens - Webhook endpoints`
 
 ## Usage
 
 ### Query Resources
+
 ```bash
 # Query project information
 /gitlab-api query --resource=project --fields=name,description,stats
@@ -94,24 +27,31 @@ command-spec:
 ```
 
 ### Create Issue
+
 ```bash
 /gitlab-api create-issue --title="Bug: Login not working" --labels=bug,priority::high
 ```
+
 Creates a new issue with specified title and labels.
 
 ### Trigger Pipeline
+
 ```bash
 /gitlab-api trigger-pipeline --ref=main --variables="ENV=production,DEPLOY=true"
 ```
+
 Triggers a pipeline for specified ref with custom variables.
 
 ### Setup Webhook
+
 ```bash
 /gitlab-api setup-webhook --url=https://api.example.com/gitlab --events=push,merge_request,pipeline
 ```
+
 Configures a webhook for specified events.
 
 ### Manage Labels
+
 ```bash
 # List all labels
 /gitlab-api manage-labels --action=list
@@ -124,16 +64,19 @@ Configures a webhook for specified events.
 ```
 
 ### Configure Project
+
 ```bash
 /gitlab-api configure-project --settings="auto_devops_enabled=false,merge_requests_enabled=true"
 ```
 
 ### Get Statistics
+
 ```bash
 /gitlab-api get-statistics --type=commit_activity,code_coverage,pipeline_success_rate
 ```
 
 ### Manage CI/CD Variables
+
 ```bash
 # List variables
 /gitlab-api manage-variables --action=list
@@ -148,6 +91,7 @@ Configures a webhook for specified events.
 ## Examples
 
 ### Example 1: Automated Issue Creation from Error
+
 ```bash
 # When production error occurs
 /gitlab-api create-issue \
@@ -163,6 +107,7 @@ Impact: High"
 ```
 
 ### Example 2: Trigger Deployment Pipeline
+
 ```bash
 # Trigger production deployment
 /gitlab-api trigger-pipeline \
@@ -171,6 +116,7 @@ Impact: High"
 ```
 
 ### Example 3: Setup Comprehensive Webhook
+
 ```bash
 # Configure webhook for all important events
 /gitlab-api setup-webhook \
@@ -180,6 +126,7 @@ Impact: High"
 ```
 
 ### Example 4: Query Pipeline Statistics
+
 ```bash
 # Get pipeline statistics for last 30 days
 /gitlab-api get-statistics \
@@ -190,6 +137,7 @@ Impact: High"
 ## API Integration Patterns
 
 ### Pattern 1: Automated Quality Report
+
 ```elixir
 defmodule PrismaticWeb.GitLabIntegration.QualityReporter do
   @moduledoc """
@@ -236,6 +184,7 @@ end
 ```
 
 ### Pattern 2: Pipeline Monitoring
+
 ```elixir
 defmodule PrismaticWeb.GitLabIntegration.PipelineMonitor do
   @moduledoc """
@@ -261,6 +210,7 @@ end
 ```
 
 ### Pattern 3: Webhook Event Handler
+
 ```elixir
 defmodule PrismaticWeb.GitLabWebhookController do
   use PrismaticWeb, :controller
@@ -309,6 +259,7 @@ end
 ## Environment Configuration
 
 ### Required Environment Variables
+
 ```bash
 # .env.gitlab
 GITLAB_URL=https://gitlab.com
@@ -319,6 +270,7 @@ GITLAB_WEBHOOK_SECRET=your-secure-webhook-secret
 ```
 
 ### Elixir Configuration
+
 ```elixir
 # config/runtime.exs
 config :prismatic, :gitlab,
@@ -333,32 +285,23 @@ config :prismatic, :gitlab,
 
 ## Security Best Practices
 
-### Token Management
-1. **Never commit tokens** to version control
-2. **Use environment variables** for all secrets
-3. **Rotate tokens regularly** (quarterly minimum)
-4. **Use minimal scopes** (read_api, write_repository, api)
-5. **Use project tokens** when possible (limited scope)
+### Token Management 1. **Never commit tokens** to version control 2. **Use environment variables**
+for all secrets 3. **Rotate tokens regularly** (quarterly minimum) 4. **Use minimal scopes**
+(read_api, write_repository, api) 5. **Use project tokens** when possible (limited scope)
 
-### Webhook Security
-1. **Always validate webhook tokens** using X-GitLab-Token header
-2. **Use HTTPS endpoints** only
-3. **Implement rate limiting** for webhook endpoints
-4. **Log all webhook events** for audit trail
-5. **Handle replay attacks** with request IDs
+### Webhook Security 1. **Always validate webhook tokens** using X-GitLab-Token header 2. **Use
+HTTPS endpoints** only 3. **Implement rate limiting** for webhook endpoints 4. **Log all webhook
+events** for audit trail 5. **Handle replay attacks** with request IDs
 
-### Rate Limiting
-1. **Respect API rate limits** (300 req/min authenticated)
-2. **Implement exponential backoff** for retries
-3. **Cache API responses** when appropriate
-4. **Monitor rate limit headers**:
-   - `RateLimit-Limit`: Total limit
-   - `RateLimit-Remaining`: Remaining requests
-   - `RateLimit-Reset`: Reset timestamp
+### Rate Limiting 1. **Respect API rate limits** (300 req/min authenticated) 2. **Implement
+exponential backoff** for retries 3. **Cache API responses** when appropriate 4. **Monitor rate
+limit headers**: - `RateLimit-Limit`: Total limit - `RateLimit-Remaining`: Remaining requests -
+`RateLimit-Reset`: Reset timestamp
 
 ## API Client Implementation
 
 ### Basic GitLab API Client
+
 ```elixir
 defmodule PrismaticWeb.GitLabClient do
   @moduledoc """
@@ -426,37 +369,27 @@ end
 
 ## Best Practices
 
-1. **Use API v4** - Latest stable version
-2. **Implement proper error handling** - Handle rate limits, timeouts
-3. **Cache aggressively** - Reduce API calls
-4. **Use batch operations** when available
-5. **Monitor API usage** - Track rate limits
-6. **Implement retries** with exponential backoff
-7. **Log all API calls** for debugging
-8. **Validate inputs** before API calls
-9. **Handle pagination** for large result sets
-10. **Use webhooks** instead of polling when possible
+1. **Use API v4** - Latest stable version 2. **Implement proper error handling** - Handle rate
+limits, timeouts 3. **Cache aggressively** - Reduce API calls 4. **Use batch operations** when
+available 5. **Monitor API usage** - Track rate limits 6. **Implement retries** with exponential
+backoff 7. **Log all API calls** for debugging 8. **Validate inputs** before API calls 9. **Handle
+pagination** for large result sets 10. **Use webhooks** instead of polling when possible
 
 ## Related Commands
 
-- `/gitlab-ci` - CI/CD pipeline management
-- `/gitlab-mr` - Merge request operations
-- `/gitlab-security` - Security operations
+- `/gitlab-ci` - CI/CD pipeline management - `/gitlab-mr` - Merge request operations -
+`/gitlab-security` - Security operations
 
 ## Related Agents
 
-- `gitlab-api-specialist` - Primary agent
-- `gitlab-ci-specialist` - CI/CD integration
-- `gitlab-mr-specialist` - MR automation
+- `gitlab-api-specialist` - Primary agent - `gitlab-ci-specialist` - CI/CD integration -
+`gitlab-mr-specialist` - MR automation
 
 ## Related Workflows
 
-- `gitlab-api-integration.workflow.md` - API integration setup
-- `webhook-setup.workflow.md` - Webhook configuration
-- `automation-workflow.workflow.md` - Automation workflows
+- `gitlab-api-integration.workflow.md` - API integration setup - `webhook-setup.workflow.md` -
+Webhook configuration - `automation-workflow.workflow.md` - Automation workflows
 
 ---
 
-**Maintained by**: AIAD Standard v1.0.0
-**Last Updated**: 2025-11-13
-**Command Path**: `.aiad/commands/gitlab-api.cmd.md`
+**Maintained by**: AIAD Standard v1.0.0 **Last Updated**: 2025-11-13 **Command Path**: `.aiad/commands/gitlab-api.cmd.md`

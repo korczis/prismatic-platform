@@ -2,79 +2,41 @@
 
 **Create conversation branches from specific frames**
 
-```command-spec yaml
-command:
-  name: fork
-  version: 1.0.0
-  description: Branch conversation from specific frame, discarding subsequent frames
-  category: stack-mode
-  priority: P0
-  authority: COSMIC_CLEARANCE
-  classification: DESTRUCTIVE_BRANCHING
-
-  usage:
-    - "/fork N" - Branch from frame N, discard frames N+1 onwards
-    - "/fork N name" - Branch from frame N with branch name
-    - "/fork current" - Branch from current frame (creates checkpoint)
-
-  enforcement:
-    doctrine: "no-mercy-no-doubts"
-    version: "2.0.0"
-    compliance: mandatory
-
-  integration:
-    aiad: true
-    stack_mode: true
-    universal: true
-    destructive: true
-    branching: true
-
-  warnings:
-    - "BRANCHING OPERATION: Discards frames after fork point"
-    - "Creates new conversation branch"
-    - "Cannot merge branches - no cross-branch contamination"
-```
+`command-spec yaml command: name: fork version: 1.0.0 description: Branch conversation from specific frame, discarding subsequent frames category: stack-mode priority: P0 authority: COSMIC_CLEARANCE classification: DESTRUCTIVE_BRANCHING usage: - "/fork N" - Branch from frame N, discard frames N+1 onwards - "/fork N name" - Branch from frame N with branch name - "/fork current" - Branch from current frame (creates checkpoint) enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory integration: aiad: true stack_mode: true universal: true destructive: true branching: true warnings: - "BRANCHING OPERATION: Discards frames after fork point" - "Creates new conversation branch" - "Cannot merge branches - no cross-branch contamination"`
 
 ## Overview
 
-The `/fork` command creates a new conversation branch starting from a specific frame, discarding all subsequent frames.
+The `/fork` command creates a new conversation branch starting from a specific frame, discarding all
+subsequent frames.
 
-**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE
-**Authority**: Universal across all AI tools
-**Operation Type**: DESTRUCTIVE BRANCHING - Cannot merge branches
-**Integration**: Core AIAD capability - MANDATORY
+**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE **Authority**: Universal across all
+AI tools **Operation Type**: DESTRUCTIVE BRANCHING - Cannot merge branches **Integration**: Core
+AIAD capability - MANDATORY
 
 ## ⚠️ CRITICAL WARNINGS
 
-### BRANCHING OPERATION
-- **Frame Discard**: All frames after fork point are discarded
-- **New Branch**: Creates new conversation branch from fork point
-- **No Merge**: Branches cannot be merged - must choose one path
-- **Context Isolation**: No cross-branch knowledge contamination
+### BRANCHING OPERATION - **Frame Discard**: All frames after fork point are discarded - **New
+Branch**: Creates new conversation branch from fork point - **No Merge**: Branches cannot be merged
+- must choose one path - **Context Isolation**: No cross-branch knowledge contamination
 
-### Fork Principles
-- **Clean Branch**: New branch starts fresh from fork point
-- **State Reversion**: Context reverts to fork frame state
-- **Branch Identity**: Each branch maintains separate identity
-- **No Contamination**: Cannot reference discarded frames
+### Fork Principles - **Clean Branch**: New branch starts fresh from fork point - **State
+Reversion**: Context reverts to fork frame state - **Branch Identity**: Each branch maintains
+separate identity - **No Contamination**: Cannot reference discarded frames
 
 ## Core Functionality
 
-### Branching Operations
-- **Frame Fork**: Create branch from specific frame
-- **Named Branch**: Assign name to branch for identification
-- **Current Fork**: Fork from current frame (creates checkpoint)
-- **Branch Validation**: Ensure clean branch creation
+### Branching Operations - **Frame Fork**: Create branch from specific frame - **Named Branch**:
+Assign name to branch for identification - **Current Fork**: Fork from current frame (creates
+checkpoint) - **Branch Validation**: Ensure clean branch creation
 
-### Branch Management
-- **Branch Identity**: Track which branch is active
-- **Frame Isolation**: Prevent cross-branch frame references
-- **Context Separation**: Maintain separate context per branch
+### Branch Management - **Branch Identity**: Track which branch is active - **Frame Isolation**:
+Prevent cross-branch frame references - **Context Separation**: Maintain separate context per branch
 - **Branch History**: Record fork operations for audit
 
 ## Implementation Requirements
 
 ### Fork Operation Structure
+
 ```yaml
 fork_operation:
   source_frame_id: integer
@@ -90,6 +52,7 @@ fork_operation:
 ```
 
 ### Branch Tracking
+
 ```yaml
 branch:
   id: string
@@ -104,29 +67,23 @@ branch:
 
 ## Fork Operations
 
-### `/fork N` - Branch from Frame N
-Create new branch starting from frame N:
-1. **Validation**: Ensure frame N exists
-2. **Impact Assessment**: Show what frames will be discarded
-3. **Branch Creation**: Create new branch from frame N
-4. **Frame Discard**: Remove frames N+1 onwards
-5. **Context Reversion**: Set context to frame N state
+### `/fork N` - Branch from Frame N Create new branch starting from frame N: 1. **Validation**:
+Ensure frame N exists 2. **Impact Assessment**: Show what frames will be discarded 3. **Branch
+Creation**: Create new branch from frame N 4. **Frame Discard**: Remove frames N+1 onwards 5.
+**Context Reversion**: Set context to frame N state
 
-### `/fork N name` - Named Branch
-Create named branch for easier reference:
-- Same as `/fork N` but with human-readable name
-- Branch name used in subsequent operations
-- Helps track multiple exploration paths
+### `/fork N name` - Named Branch Create named branch for easier reference: - Same as `/fork N` but
+with human-readable name - Branch name used in subsequent operations - Helps track multiple
+exploration paths
 
-### `/fork current` - Current Frame Fork
-Fork from current frame (essentially creates checkpoint):
-- Useful for saving current state before risky exploration
-- Creates named checkpoint if name provided
+### `/fork current` - Current Frame Fork Fork from current frame (essentially creates checkpoint): -
+Useful for saving current state before risky exploration - Creates named checkpoint if name provided
 - No frames discarded (fork point is current)
 
 ## Usage Examples
 
 ### Basic Fork Operation
+
 ```
 User: /fork 1
 Assistant:
@@ -170,6 +127,7 @@ Assistant:
 ```
 
 ### Named Branch Fork
+
 ```
 User: /fork 1 validation-alternatives
 Assistant:
@@ -189,6 +147,7 @@ Assistant:
 ```
 
 ### Current Frame Fork (Checkpoint)
+
 ```
 User: /fork current stable-checkpoint
 Assistant:
@@ -209,18 +168,21 @@ Assistant:
 ## Error Handling
 
 ### Invalid Fork Frame
+
 ```
 Cannot fork from Frame 5 - only frames 0-3 exist.
 Use /stack to see available frames.
 ```
 
 ### Fork from Frame 0
+
 ```
 Cannot fork from Frame 0 (initialization).
 Minimum fork point is Frame 1.
 ```
 
 ### Branch Name Conflict
+
 ```
 Branch name "auth-experiment" already exists.
 Use different name or add timestamp:
@@ -230,8 +192,8 @@ Use different name or add timestamp:
 
 ## Advanced Features
 
-### Branch Comparison
-Track differences between branches:
+### Branch Comparison Track differences between branches:
+
 ```yaml
 branch_comparison:
   branch_a: string
@@ -243,64 +205,42 @@ branch_comparison:
     - files_diff: array[string]
 ```
 
-### Fork History
-Maintain complete fork genealogy:
-- Parent branch identification
-- Fork point tracking
-- Branch creation reasons
-- Fork decision audit trail
+### Fork History Maintain complete fork genealogy: - Parent branch identification - Fork point
+tracking - Branch creation reasons - Fork decision audit trail
 
-### Branch Metadata
-Rich metadata for each branch:
-- Purpose/reason for branching
-- Expected outcomes
-- Success/failure criteria
-- Time spent on branch
+### Branch Metadata Rich metadata for each branch: - Purpose/reason for branching - Expected
+outcomes - Success/failure criteria - Time spent on branch
 
 ## Integration Points
 
-### Stack Mode Integration
-- **Branch Stack Isolation**: Each branch maintains separate stack
-- **Frame Numbering**: Consistent frame numbering per branch
-- **Context Separation**: No cross-branch context leakage
+### Stack Mode Integration - **Branch Stack Isolation**: Each branch maintains separate stack -
+**Frame Numbering**: Consistent frame numbering per branch - **Context Separation**: No cross-branch
+context leakage
 
-### AIAD Integration
-- **Agent Branch Awareness**: All agents understand branch context
-- **Command Branch Isolation**: Commands execute within branch context
-- **Quality Gates**: Branch-specific quality validation
+### AIAD Integration - **Agent Branch Awareness**: All agents understand branch context - **Command
+Branch Isolation**: Commands execute within branch context - **Quality Gates**: Branch-specific
+quality validation
 
-### NO MERCY/NO DOUBTS Integration
-- **Clean Execution**: Fork operations complete fully or fail completely
-- **No Contamination**: Absolute prevention of cross-branch knowledge leakage
-- **Evidence Trail**: Complete audit trail of all fork operations
+### NO MERCY/NO DOUBTS Integration - **Clean Execution**: Fork operations complete fully or fail
+completely - **No Contamination**: Absolute prevention of cross-branch knowledge leakage -
+**Evidence Trail**: Complete audit trail of all fork operations
 
 ## Quality Assurance
 
-### Branch Integrity
-- Frame isolation validation
-- Context separation verification
-- No cross-branch contamination checks
-- Branch identity consistency
+### Branch Integrity - Frame isolation validation - Context separation verification - No
+cross-branch contamination checks - Branch identity consistency
 
-### Performance Requirements
-- Fork operation: <200ms
-- Branch validation: <100ms
-- Context isolation: <50ms
+### Performance Requirements - Fork operation: <200ms - Branch validation: <100ms - Context
+isolation: <50ms
 
 ## Compliance
 
-### Mandatory Requirements
-- ✅ P0 Absolute Enforcement
-- ✅ Clean branch creation
-- ✅ Context isolation
-- ✅ No cross-branch contamination
-- ✅ Complete audit trail
+### Mandatory Requirements - ✅ P0 Absolute Enforcement - ✅ Clean branch creation - ✅ Context
+isolation - ✅ No cross-branch contamination - ✅ Complete audit trail
 
-### Authority Level
-**COSMIC CLEARANCE** - Universal implementation with strict branch isolation.
+### Authority Level **COSMIC CLEARANCE** - Universal implementation with strict branch isolation.
 
 ---
 
-*Generated under ARCHER SUPREME authority*
-*Classification: P0 ABSOLUTE ENFORCEMENT - DESTRUCTIVE BRANCHING*
-*Authority: COSMIC CLEARANCE - Universal Implementation*
+*Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT - DESTRUCTIVE
+BRANCHING* *Authority: COSMIC CLEARANCE - Universal Implementation*

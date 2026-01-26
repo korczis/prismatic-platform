@@ -1,76 +1,29 @@
 # /garden-analyze - Command Specification
 
-**Command**: `/garden-analyze`
-**Agent**: `garden-analyzer`
-**Category**: development
-**Priority**: normal
+**Command**: `/garden-analyze` **Agent**: `garden-analyzer` **Category**: development **Priority**:
+normal
 
 ## Description
 
-Deep analysis of garden repositories with pattern detection, architecture assessment, dependency mapping, and evolution tracking across 20+ years of development history.
+Deep analysis of garden repositories with pattern detection, architecture assessment, dependency
+mapping, and evolution tracking across 20+ years of development history.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "garden-analyze"
-  name: "/garden-analyze"
-  version: "1.0.0"
-  agent: "garden-analyzer"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TARGET] [--type=TYPE] [--depth=DEPTH] [--output=FORMAT]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Bash]
-    parameters:
-      - name: "target"
-        position: 1
-        required: true
-        type: "string"
-        description: "Target (all, repo name, pattern name, or 'dependencies'/'evolution')"
-      - name: "type"
-        flag: "--type"
-        required: false
-        type: "string"
-        description: "Analysis type (patterns, architecture, dependencies, evolution, metrics)"
-      - name: "depth"
-        flag: "--depth"
-        required: false
-        type: "string"
-        default: "medium"
-        description: "Analysis depth (shallow, medium, deep)"
-      - name: "output"
-        flag: "--output"
-        required: false
-        type: "string"
-        default: "summary"
-        description: "Output format (summary, detailed, json, graph)"
-
-  metadata:
-    category: "development"
-    priority: "normal"
-    source: ".aiad/commands/garden-analyze.cmd.md"
-    created_at: "2025-12-15"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "garden-analyze" name: "/garden-analyze" version: "1.0.0" agent: "garden-analyzer" invocation: prefix: "/" argument_hint: "[TARGET] [--type=TYPE] [--depth=DEPTH] [--output=FORMAT]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Bash] parameters: - name: "target" position: 1 required: true type: "string" description: "Target (all, repo name, pattern name, or 'dependencies'/'evolution')" - name: "type" flag: "--type" required: false type: "string" description: "Analysis type (patterns, architecture, dependencies, evolution, metrics)" - name: "depth" flag: "--depth" required: false type: "string" default: "medium" description: "Analysis depth (shallow, medium, deep)" - name: "output" flag: "--output" required: false type: "string" default: "summary" description: "Output format (summary, detailed, json, graph)" metadata: category: "development" priority: "normal" source: ".aiad/commands/garden-analyze.cmd.md" created_at: "2025-12-15" aiad_version: "1.0.0"`
 
 ## Analysis Types
 
-### Pattern Analysis (`--type=patterns`)
-Discover recurring code patterns across repositories.
+### Pattern Analysis (`--type=patterns`) Discover recurring code patterns across repositories.
 
-### Architecture Analysis (`--type=architecture`)
-Understand high-level structure and design decisions.
+### Architecture Analysis (`--type=architecture`) Understand high-level structure and design
+decisions.
 
-### Dependency Analysis (`--type=dependencies`)
-Map internal and external dependency relationships.
+### Dependency Analysis (`--type=dependencies`) Map internal and external dependency relationships.
 
-### Evolution Analysis (`--type=evolution`)
-Track how code evolved over 20+ years.
+### Evolution Analysis (`--type=evolution`) Track how code evolved over 20+ years.
 
-### Metrics Analysis (`--type=metrics`)
-Collect quantitative code metrics.
+### Metrics Analysis (`--type=metrics`) Collect quantitative code metrics.
 
 ## Usage Examples
 
@@ -81,6 +34,7 @@ Collect quantitative code metrics.
 ```
 
 Output:
+
 ```
 Garden Analysis Report
 ======================
@@ -125,6 +79,7 @@ Recommendations:
 ```
 
 Output:
+
 ```
 Pattern Analysis: GenServer
 ===========================
@@ -165,6 +120,7 @@ Use registry-based pattern from sig for new implementations.
 ```
 
 Output:
+
 ```
 Dependency Analysis
 ===================
@@ -201,6 +157,7 @@ Graph exported to: garden/DEPENDENCY_GRAPH.md
 ```
 
 Output:
+
 ```
 Evolution Timeline: 2015-2025
 =============================
@@ -244,6 +201,7 @@ Key Evolution Patterns:
 ```
 
 Output:
+
 ```
 Metrics Analysis: sig
 =====================
@@ -281,28 +239,20 @@ Architecture:
 
 ## Output Formats
 
-### Summary (Default)
-Concise overview with key findings.
+### Summary (Default) Concise overview with key findings.
 
-### Detailed
-Full analysis with code examples.
+### Detailed Full analysis with code examples.
 
-### JSON
-Machine-readable structured output.
+### JSON Machine-readable structured output.
 
-### Graph
-Visual dependency/evolution graphs.
+### Graph Visual dependency/evolution graphs.
 
 ## Related Commands
 
-- `/garden-explore` - Interactive exploration
-- `/garden-extract` - Extract components
-- `/garden-search` - Quick pattern search
-- `/garden-sync` - Update repositories
+- `/garden-explore` - Interactive exploration - `/garden-extract` - Extract components -
+`/garden-search` - Quick pattern search - `/garden-sync` - Update repositories
 
 ---
 
-**Classification**: Development Analysis
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Last Updated**: 2025-12-15
+**Classification**: Development Analysis **Doctrine**: Prismatic Neuroevolution **Status**:
+Production Ready **Last Updated**: 2025-12-15

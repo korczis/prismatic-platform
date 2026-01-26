@@ -2,49 +2,20 @@
 
 **MANDATORY command for progressive quality debt elimination and regression test enforcement**
 
-**Enforcement Level**: P0 - ABSOLUTE MANDATORY
-**Authority**: Platform-wide quality governance
+**Enforcement Level**: P0 - ABSOLUTE MANDATORY **Authority**: Platform-wide quality governance
 
 ## Machine-Readable Specification
 
-```command-spec yaml
-id: "quality-enforce"
-version: "1.0.0"
-name: "/quality-enforce"
-description: "Mandatory progressive quality debt elimination with regression test enforcement"
-usage: "/quality-enforce [phase] [scope]"
-parameters:
-  - name: "phase"
-    type: "string"
-    required: false
-    description: "Quality enforcement phase (assessment|elimination|verification)"
-    default: "full"
-    values: ["assessment", "elimination", "verification", "full"]
-  - name: "scope"
-    type: "string"
-    required: false
-    description: "Enforcement scope (todos|warnings|all)"
-    default: "all"
-    values: ["todos", "warnings", "static_analysis", "all"]
-agent: "quality-enforcement-commander.v1"
-pipeline: "pipelines/quality-enforcement.pipe.md"
-policies: ["policies/quality.md"]
-quality_gates: ["progressive_elimination", "regression_tests", "zero_warnings"]
-metadata:
-  priority: 1
-  enforcement: "mandatory"
-  escalation: "supreme_command"
-```
+`command-spec yaml id: "quality-enforce" version: "1.0.0" name: "/quality-enforce" description: "Mandatory progressive quality debt elimination with regression test enforcement" usage: "/quality-enforce [phase] [scope]" parameters: - name: "phase" type: "string" required: false description: "Quality enforcement phase (assessment|elimination|verification)" default: "full" values: ["assessment", "elimination", "verification", "full"] - name: "scope" type: "string" required: false description: "Enforcement scope (todos|warnings|all)" default: "all" values: ["todos", "warnings", "static_analysis", "all"] agent: "quality-enforcement-commander.v1" pipeline: "pipelines/quality-enforcement.pipe.md" policies: ["policies/quality.md"] quality_gates: ["progressive_elimination", "regression_tests", "zero_warnings"] metadata: priority: 1 enforcement: "mandatory" escalation: "supreme_command"`
 
 ## Command Overview
 
 **PRIMARY FUNCTION**: Execute mandatory progressive quality debt elimination
 
-**OPERATIONAL MODES**:
-- **Assessment**: Calculate current Quality Debt Points (QDP) and determine required elimination quota
-- **Elimination**: Implement fixes for selected quality debt items with regression tests
-- **Verification**: Verify all quality gates pass and document results
-- **Full**: Complete end-to-end progressive elimination workflow
+**OPERATIONAL MODES**: - **Assessment**: Calculate current Quality Debt Points (QDP) and determine
+required elimination quota - **Elimination**: Implement fixes for selected quality debt items with
+regression tests - **Verification**: Verify all quality gates pass and document results - **Full**:
+Complete end-to-end progressive elimination workflow
 
 ## Usage Examples
 
@@ -89,6 +60,7 @@ metadata:
 ### Phase 1: Assessment
 
 **Automatic QDP calculation**:
+
 ```
 1. Scan for TODOs: find . -name "*.ex" | xargs grep -n "# TODO"
 2. Run static analysis: mix credo --strict
@@ -98,16 +70,15 @@ metadata:
 
 ### Phase 2: Elimination
 
-**Adaptive scaling application**:
-- **>500 QDP**: Crisis phase → eliminate 30 QDP minimum
-- **300-500 QDP**: Aggressive phase → eliminate 20 QDP minimum
-- **150-300 QDP**: Accelerated phase → eliminate 15 QDP minimum
-- **75-150 QDP**: Standard phase → eliminate 10 QDP minimum
-- **<75 QDP**: Final push → eliminate ALL remaining
+**Adaptive scaling application**: - **>500 QDP**: Crisis phase → eliminate 30 QDP minimum -
+**300-500 QDP**: Aggressive phase → eliminate 20 QDP minimum - **150-300 QDP**: Accelerated phase →
+eliminate 15 QDP minimum - **75-150 QDP**: Standard phase → eliminate 10 QDP minimum - **<75 QDP**:
+Final push → eliminate ALL remaining
 
 ### Phase 3: Verification
 
 **Mandatory quality gate verification**:
+
 ```bash
 # Compilation verification
 mix compile --warnings-as-errors --force
@@ -124,59 +95,47 @@ mix test --cover
 
 **MANDATORY for ALL quality debt elimination**:
 
-1. ✅ Create failing test reproducing any eliminated issue
-2. ✅ Implement comprehensive test coverage
-3. ✅ Include edge cases and boundary conditions
-4. ✅ Verify test fails before fix, passes after fix
+1. ✅ Create failing test reproducing any eliminated issue 2. ✅ Implement comprehensive test coverage
+3. ✅ Include edge cases and boundary conditions 4. ✅ Verify test fails before fix, passes after fix
 5. ✅ Add to CI/CD pipeline for regression prevention
 
 ## Output & Reporting
 
-**Generated artifacts**:
-- **Elimination Report**: `.claude/quality-debt-eliminations/YYYY-MM-DD-quality-enforce-eliminations.md`
-- **QDP Calculation Log**: Detailed before/after QDP calculations
-- **Test Coverage Report**: Evidence of regression test implementation
-- **Quality Metrics**: Platform quality score progression
+**Generated artifacts**: - **Elimination Report**:
+`.claude/quality-debt-eliminations/YYYY-MM-DD-quality-enforce-eliminations.md` - **QDP Calculation
+Log**: Detailed before/after QDP calculations - **Test Coverage Report**: Evidence of regression
+test implementation - **Quality Metrics**: Platform quality score progression
 
 ## Integration with Platform
 
-**ENFORCES**:
-- Progressive elimination requirements from `policies/quality.md`
-- Regression test requirements for ALL fixes
-- Platform-wide quality score progression
+**ENFORCES**: - Progressive elimination requirements from `policies/quality.md` - Regression test
+requirements for ALL fixes - Platform-wide quality score progression
 
-**ESCALATES TO**:
-- `archer-supreme` for impossible quality missions
-- `supreme-command` for platform-wide quality violations
+**ESCALATES TO**: - `archer-supreme` for impossible quality missions - `supreme-command` for
+platform-wide quality violations
 
-**COORDINATES WITH**:
-- `qa-testing-specialist` for comprehensive testing strategy
-- `code-review-specialist` for code quality assessment
+**COORDINATES WITH**: - `qa-testing-specialist` for comprehensive testing strategy -
+`code-review-specialist` for code quality assessment
 
 ## Error Handling
 
-**Command Failures**:
-- **Quality gates fail**: Task marked INCOMPLETE, escalation to Supreme Command
-- **Regression tests missing**: MANDATORY implementation before continuation
-- **QDP quota not met**: Task marked INCOMPLETE until quota satisfied
+**Command Failures**: - **Quality gates fail**: Task marked INCOMPLETE, escalation to Supreme
+Command - **Regression tests missing**: MANDATORY implementation before continuation - **QDP quota
+not met**: Task marked INCOMPLETE until quota satisfied
 
-**Critical Violations**:
-- **Quality debt increases**: IMMEDIATE escalation to Supreme Command
-- **Regression detected**: MANDATORY root cause analysis and enhanced coverage
+**Critical Violations**: - **Quality debt increases**: IMMEDIATE escalation to Supreme Command -
+**Regression detected**: MANDATORY root cause analysis and enhanced coverage
 
 ## Compliance & Audit
 
-**MANDATORY compliance**:
-- ALL tasks using this command MUST complete progressive elimination
-- NO exceptions for quality requirements
-- ABSOLUTE enforcement of regression test coverage
+**MANDATORY compliance**: - ALL tasks using this command MUST complete progressive elimination - NO
+exceptions for quality requirements - ABSOLUTE enforcement of regression test coverage
 
-**Audit trail**:
-- Complete QDP calculations with timestamps
-- Evidence of eliminated debt items
-- Proof of regression test implementation
-- Quality gate verification results
+**Audit trail**: - Complete QDP calculations with timestamps - Evidence of eliminated debt items -
+Proof of regression test implementation - Quality gate verification results
 
 ---
 
-**ENFORCEMENT NOTICE**: This command enforces ABSOLUTE quality requirements. NO task is complete without satisfying progressive elimination and regression test requirements. Quality violations will be escalated to Supreme Command.
+**ENFORCEMENT NOTICE**: This command enforces ABSOLUTE quality requirements. NO task is complete
+without satisfying progressive elimination and regression test requirements. Quality violations will
+be escalated to Supreme Command.

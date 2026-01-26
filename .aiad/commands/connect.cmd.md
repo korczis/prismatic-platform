@@ -1,71 +1,27 @@
 # /connect - Multi-Instance Coordination Command
 
-**Command**: `/connect`
-**Agent**: `mcp-coordination-specialist`
-**Category**: coordination
+**Command**: `/connect` **Agent**: `mcp-coordination-specialist` **Category**: coordination
 **Priority**: high
 
 ## Description
 
-Connect and coordinate multiple Claude Code instances for parallel development operations using MCP protocol and blackboard coordination.
+Connect and coordinate multiple Claude Code instances for parallel development operations using MCP
+protocol and blackboard coordination.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "connect"
-  name: "/connect"
-  version: "1.0.0"
-  agent: "mcp-coordination-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [INSTANCE-ID or OPTIONS]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Bash, Read, Write, Grep]
-
-  parameters:
-    - name: "action"
-      position: 1
-      required: false
-      type: "string"
-      values: ["status", "list", "join", "leave", "broadcast", "sync"]
-      default: "status"
-      description: "Connection action to perform"
-
-    - name: "instance_id"
-      position: 2
-      required: false
-      type: "string"
-      description: "Target instance ID for join/leave/broadcast"
-
-  options:
-    - name: "--role"
-      type: "string"
-      values: ["coordinator", "worker", "observer"]
-      default: "worker"
-      description: "Role in multi-instance coordination"
-
-  metadata:
-    category: "coordination"
-    priority: "high"
-    source: ".claude/commands/connect.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "connect" name: "/connect" version: "1.0.0" agent: "mcp-coordination-specialist" invocation: prefix: "/" argument_hint: "[ACTION] [INSTANCE-ID or OPTIONS]" model: "claude-sonnet-4-20250514" tools: [Bash, Read, Write, Grep] parameters: - name: "action" position: 1 required: false type: "string" values: ["status", "list", "join", "leave", "broadcast", "sync"] default: "status" description: "Connection action to perform" - name: "instance_id" position: 2 required: false type: "string" description: "Target instance ID for join/leave/broadcast" options: - name: "--role" type: "string" values: ["coordinator", "worker", "observer"] default: "worker" description: "Role in multi-instance coordination" metadata: category: "coordination" priority: "high" source: ".claude/commands/connect.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **mcp-coordination-specialist** agent, which provides:
-- Multi-instance coordination via MCP protocol
-- Blackboard-based shared state management
-- Role-based coordination (coordinator/worker/observer)
-- Real-time synchronization
-- Conflict resolution
+This command invokes the **mcp-coordination-specialist** agent, which provides: - Multi-instance
+coordination via MCP protocol - Blackboard-based shared state management - Role-based coordination
+(coordinator/worker/observer) - Real-time synchronization - Conflict resolution
 
 ## Parameters
 
-- **$1** (action): status, list, join, leave, broadcast, sync (default: status)
-- **$2** (instance_id): Target instance ID
+- **$1** (action): status, list, join, leave, broadcast, sync (default: status) - **$2**
+(instance_id): Target instance ID
 
 ## Options
 
@@ -149,14 +105,10 @@ Health: EXCELLENT
 
 ## Multi-Instance Workflows
 
-1. **Launch instances**: `./scripts/dev/launch-multi-claude.sh`
-2. **Join coordination**: `/connect join --role worker`
-3. **Check status**: `/connect status`
-4. **Coordinate work**: Via blackboard and broadcasts
-5. **Sync state**: `/connect sync`
+1. **Launch instances**: `./scripts/dev/launch-multi-claude.sh` 2. **Join coordination**: `/connect
+join --role worker` 3. **Check status**: `/connect status` 4. **Coordinate work**: Via blackboard
+and broadcasts 5. **Sync state**: `/connect sync`
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/connect.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/connect.md - **AIAD Version**: 1.0.0

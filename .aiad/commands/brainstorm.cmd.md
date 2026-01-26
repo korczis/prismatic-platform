@@ -1,9 +1,7 @@
 # /brainstorm - Command Specification
 
-**Command**: `/brainstorm`
-**Agent**: `strategic-command`
-**Category**: collaboration
-**Priority**: normal
+**Command**: `/brainstorm` **Agent**: `strategic-command` **Category**: collaboration **Priority**:
+normal
 
 ## Description
 
@@ -11,46 +9,17 @@ Intelligent brainstorming command with agent-based query refinement and interact
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "brainstorm"
-  name: "/brainstorm"
-  version: "1.0.0"
-  agent: "strategic-command"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TOPIC or CHALLENGE]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "collaboration"
-    priority: "normal"
-    source: ".claude/commands/brainstorm.md"
-    migrated_at: "2025-11-13T20:11:35.620512Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "brainstorm" name: "/brainstorm" version: "1.0.0" agent: "strategic-command" invocation: prefix: "/" argument_hint: "[TOPIC or CHALLENGE]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "collaboration" priority: "normal" source: ".claude/commands/brainstorm.md" migrated_at: "2025-11-13T20:11:35.620512Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **strategic-command** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **strategic-command** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -58,30 +27,22 @@ This command invokes the **strategic-command** agent, which provides:
 /brainstorm "How should we architect multi-tenant data isolation in Prismatic Storage?"
 ```
 
-
 ## Original Documentation
-
 
 # 🧠 /brainstorm - Intelligent Ideation Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | STRATEGIC INTELLIGENCE |
-| **Operational Authority** | Strategic Command + Creative Ideation |
-| **Mission Type** | Multi-Agent Creative Problem Solving |
-| **Auto-Routing** | INTELLIGENT AGENT DISCOVERY |
-| **Query Refinement** | INTERACTIVE MULTI-STAGE |
+| Attribute | Value | |-----------|-------| | **Classification** | STRATEGIC INTELLIGENCE | |
+**Operational Authority** | Strategic Command + Creative Ideation | | **Mission Type** | Multi-Agent
+Creative Problem Solving | | **Auto-Routing** | INTELLIGENT AGENT DISCOVERY | | **Query Refinement**
+| INTERACTIVE MULTI-STAGE |
 
 Central command for creative problem-solving with intelligent agent discovery and query refinement.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Topic** | $1 (challenge, idea, problem to explore) |
-| **Agent Discovery** | AUTOMATIC (from registry) |
-| **Query Refinement** | INTERACTIVE (multi-stage) |
-| **User Interaction** | CONTINUOUS (refine/continue/adjust) |
+| Parameter | Value | |-----------|-------| | **Topic** | $1 (challenge, idea, problem to explore) |
+| **Agent Discovery** | AUTOMATIC (from registry) | | **Query Refinement** | INTERACTIVE
+(multi-stage) | | **User Interaction** | CONTINUOUS (refine/continue/adjust) |
 
 ## Command Workflow
 
@@ -124,6 +85,7 @@ PHASE 4: CREATIVE IDEATION
 The `/brainstorm` command automatically discovers and selects agents based on:
 
 ### Discovery Algorithm
+
 ```typescript
 interface AgentDiscoveryEngine {
   // Phase 1: Query Analysis
@@ -157,12 +119,12 @@ interface AgentDiscoveryEngine {
 }
 ```
 
-### Agent Selection Criteria
-1. **Domain Match**: Primary domain alignment (80% weight)
-2. **Capability Coverage**: Required capability overlap (15% weight)
-3. **Complexity Match**: Agent expertise level vs. problem complexity (5% weight)
+### Agent Selection Criteria 1. **Domain Match**: Primary domain alignment (80% weight) 2.
+**Capability Coverage**: Required capability overlap (15% weight) 3. **Complexity Match**: Agent
+expertise level vs. problem complexity (5% weight)
 
 ### Automatic Agent Categories
+
 ```
 Strategic Leadership:
 ├── supreme-coordinator (Cross-domain orchestration)
@@ -187,6 +149,7 @@ Creative Specialists:
 ## Query Refinement Engine
 
 ### Multi-Agent Query Expansion
+
 ```typescript
 interface QueryRefinementEngine {
   // Initial Requirements
@@ -228,17 +191,16 @@ interface QueryRefinementEngine {
 }
 ```
 
-### Refinement Stages
-1. **Initial Extraction**: Parse user input for explicit requirements
-2. **Agent Analysis**: Each selected agent analyzes from their perspective
-3. **Requirement Expansion**: Merge agent insights into comprehensive requirements
-4. **Assumption Surfacing**: Identify and present implicit assumptions
-5. **Alternative Framing**: Suggest different problem framings
-6. **Interactive Validation**: Present to user for feedback
+### Refinement Stages 1. **Initial Extraction**: Parse user input for explicit requirements 2.
+**Agent Analysis**: Each selected agent analyzes from their perspective 3. **Requirement
+Expansion**: Merge agent insights into comprehensive requirements 4. **Assumption Surfacing**:
+Identify and present implicit assumptions 5. **Alternative Framing**: Suggest different problem
+framings 6. **Interactive Validation**: Present to user for feedback
 
 ## Interactive User Workflow
 
 ### Next-Step Options Presentation
+
 ```markdown
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🧠 BRAINSTORM QUERY REFINEMENT COMPLETE
@@ -275,6 +237,7 @@ Your choice:
 ```
 
 ### Interactive Response Handling
+
 ```typescript
 interface InteractiveWorkflow {
   async handleUserResponse(choice: string): Promise<void> {
@@ -326,6 +289,7 @@ interface InteractiveWorkflow {
 Once user proceeds, execute multi-agent brainstorming:
 
 ### Brainstorming Framework
+
 ```
 IDEATION PHASE
 ├── Divergent Thinking (Idea Generation)
@@ -359,6 +323,7 @@ IDEATION PHASE
 The command automatically updates when agent registry changes:
 
 ### Auto-Update System
+
 ```typescript
 interface AutoUpdateSystem {
   // Monitor agent registry for changes
@@ -393,6 +358,7 @@ interface AutoUpdateSystem {
 ## Usage Examples
 
 ### Example 1: Storage Architecture Challenge
+
 ```bash
 /brainstorm "How should we architect multi-tenant data isolation in Prismatic Storage?"
 
@@ -416,6 +382,7 @@ Selected Agents:
 ```
 
 ### Example 2: Performance Optimization
+
 ```bash
 /brainstorm "Our LiveView dashboard is slow with 1000+ concurrent users"
 
@@ -443,6 +410,7 @@ Selected Agents:
 ```
 
 ### Example 3: Feature Ideation
+
 ```bash
 /brainstorm "Ideas for making Prismatic Storage more accessible to non-technical users"
 
@@ -466,18 +434,18 @@ Selected Agents:
 
 ## Integration with Command System
 
-### Registration
-File: `.claude/commands/brainstorm.md` (this file)
+### Registration File: `.claude/commands/brainstorm.md` (this file)
 
-### Auto-discovery
-Commands are automatically loaded at Claude startup from `.claude/commands/` directory.
+### Auto-discovery Commands are automatically loaded at Claude startup from `.claude/commands/`
+directory.
 
-### Update on Registry Changes
-Whenever `.claude/agents/**/*.md` files are added/modified, the agent discovery system automatically updates its index.
+### Update on Registry Changes Whenever `.claude/agents/**/*.md` files are added/modified, the agent
+discovery system automatically updates its index.
 
 ## Technical Implementation
 
 ### File Structure
+
 ```
 .claude/
 ├── commands/
@@ -495,14 +463,14 @@ Whenever `.claude/agents/**/*.md` files are added/modified, the agent discovery 
     └── interactive-workflow.ts # User interaction system
 ```
 
-### Performance Optimization
-- **Agent Index Caching**: Pre-built searchable index for fast discovery
-- **Lazy Loading**: Load full agent specs only when selected
-- **Incremental Updates**: Update only changed agents, not full registry
+### Performance Optimization - **Agent Index Caching**: Pre-built searchable index for fast
+discovery - **Lazy Loading**: Load full agent specs only when selected - **Incremental Updates**:
+Update only changed agents, not full registry
 
 ## Deliverable Format
 
 ### Brainstorming Report Structure
+
 ```markdown
 # 🧠 Brainstorming Report: [Topic]
 
@@ -559,13 +527,12 @@ Whenever `.claude/agents/**/*.md` files are added/modified, the agent discovery 
 
 ---
 
-**SUPREME COMMAND NOTE**: This command implements enterprise-grade intelligent agent discovery with interactive query refinement. Every brainstorming session leverages the full power of the Prismatic Platform agent ecosystem for maximum creative output and strategic value.
-
+**SUPREME COMMAND NOTE**: This command implements enterprise-grade intelligent agent discovery with
+interactive query refinement. Every brainstorming session leverages the full power of the Prismatic
+Platform agent ecosystem for maximum creative output and strategic value.
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/brainstorm.md
-- **Migrated**: 2025-11-13T20:11:35.621920Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/brainstorm.md - **Migrated**:
+2025-11-13T20:11:35.621920Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

@@ -1,68 +1,22 @@
 # /fofr - Fit or Fix or Refactor Command
 
-**Command**: `/fofr`
-**Agent**: `code-quality-commander`
-**Category**: code_quality
-**Priority**: high
+**Command**: `/fofr` **Agent**: `code-quality-commander` **Category**: code_quality **Priority**:
+high
 
 ## Description
 
-Intelligent code quality command that analyzes code and determines whether it fits quality standards, needs fixing, or requires refactoring.
+Intelligent code quality command that analyzes code and determines whether it fits quality
+standards, needs fixing, or requires refactoring.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "fofr"
-  name: "/fofr"
-  version: "1.0.0"
-  agent: "code-quality-commander"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TARGET] [OPTIONS]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Grep, Glob, Read, Edit, Write]
-
-  parameters:
-    - name: "target"
-      position: 1
-      required: false
-      type: "string"
-      description: "Target file, module, or directory"
-
-  options:
-    - name: "--action"
-      type: "string"
-      values: ["auto", "fit", "fix", "refactor"]
-      default: "auto"
-      description: "Action to perform (auto-detect by default)"
-
-    - name: "--depth"
-      type: "string"
-      values: ["quick", "standard", "deep"]
-      default: "standard"
-      description: "Analysis depth"
-
-    - name: "--dry-run"
-      type: "boolean"
-      default: false
-      description: "Preview changes without applying"
-
-  metadata:
-    category: "code_quality"
-    priority: "high"
-    source: ".claude/commands/fofr.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "fofr" name: "/fofr" version: "1.0.0" agent: "code-quality-commander" invocation: prefix: "/" argument_hint: "[TARGET] [OPTIONS]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Grep, Glob, Read, Edit, Write] parameters: - name: "target" position: 1 required: false type: "string" description: "Target file, module, or directory" options: - name: "--action" type: "string" values: ["auto", "fit", "fix", "refactor"] default: "auto" description: "Action to perform (auto-detect by default)" - name: "--depth" type: "string" values: ["quick", "standard", "deep"] default: "standard" description: "Analysis depth" - name: "--dry-run" type: "boolean" default: false description: "Preview changes without applying" metadata: category: "code_quality" priority: "high" source: ".claude/commands/fofr.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **code-quality-commander** agent, which provides:
-- Code quality assessment (FIT check)
-- Bug and issue fixing (FIX action)
-- Structural improvement (REFACTOR action)
-- Intelligent action selection (AUTO mode)
+This command invokes the **code-quality-commander** agent, which provides: - Code quality assessment
+(FIT check) - Bug and issue fixing (FIX action) - Structural improvement (REFACTOR action) -
+Intelligent action selection (AUTO mode)
 
 ## Parameters
 
@@ -70,9 +24,8 @@ This command invokes the **code-quality-commander** agent, which provides:
 
 ## Options
 
-- `--action=ACTION`: auto, fit, fix, refactor (default: auto)
-- `--depth=DEPTH`: quick, standard, deep (default: standard)
-- `--dry-run`: Preview changes without applying
+- `--action=ACTION`: auto, fit, fix, refactor (default: auto) - `--depth=DEPTH`: quick, standard,
+deep (default: standard) - `--dry-run`: Preview changes without applying
 
 ## Usage Examples
 
@@ -183,6 +136,4 @@ PHASE 4: VERIFICATION
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/fofr.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/fofr.md - **AIAD Version**: 1.0.0

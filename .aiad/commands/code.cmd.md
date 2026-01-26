@@ -1,9 +1,6 @@
 # /code - Command Specification
 
-**Command**: `/code`
-**Agent**: `tactical-command`
-**Category**: deployment
-**Priority**: normal
+**Command**: `/code` **Agent**: `tactical-command` **Category**: deployment **Priority**: normal
 
 ## Description
 
@@ -11,46 +8,17 @@ Intelligent code generation command with agent-based requirement refinement and 
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "code"
-  name: "/code"
-  version: "1.0.0"
-  agent: "tactical-command"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[CODE REQUEST or FEATURE]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "deployment"
-    priority: "normal"
-    source: ".claude/commands/code.md"
-    migrated_at: "2025-11-13T20:32:53.873546Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "code" name: "/code" version: "1.0.0" agent: "tactical-command" invocation: prefix: "/" argument_hint: "[CODE REQUEST or FEATURE]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "deployment" priority: "normal" source: ".claude/commands/code.md" migrated_at: "2025-11-13T20:32:53.873546Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **tactical-command** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **tactical-command** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -58,30 +26,23 @@ This command invokes the **tactical-command** agent, which provides:
 /code "Add Redis caching layer to storage adapters for improved read performance"
 ```
 
-
 ## Original Documentation
-
 
 # 💻 /code - Intelligent Code Generation Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | TACTICAL IMPLEMENTATION |
-| **Operational Authority** | Tactical Command + Implementation Specialists |
-| **Mission Type** | Multi-Agent Code Generation & QA |
-| **Auto-Routing** | INTELLIGENT AGENT DISCOVERY |
-| **Quality Assurance** | MANDATORY PRE-COMMIT VALIDATION |
+| Attribute | Value | |-----------|-------| | **Classification** | TACTICAL IMPLEMENTATION | |
+**Operational Authority** | Tactical Command + Implementation Specialists | | **Mission Type** |
+Multi-Agent Code Generation & QA | | **Auto-Routing** | INTELLIGENT AGENT DISCOVERY | | **Quality
+Assurance** | MANDATORY PRE-COMMIT VALIDATION |
 
-Central command for code generation with intelligent agent discovery, requirement refinement, and automated quality assurance.
+Central command for code generation with intelligent agent discovery, requirement refinement, and
+automated quality assurance.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Code Request** | $1 (feature, bug fix, refactoring task) |
-| **Agent Discovery** | AUTOMATIC (from registry) |
-| **Requirement Refinement** | INTERACTIVE (multi-stage) |
-| **Quality Gates** | ENFORCED (testing, review, validation) |
+| Parameter | Value | |-----------|-------| | **Code Request** | $1 (feature, bug fix, refactoring
+task) | | **Agent Discovery** | AUTOMATIC (from registry) | | **Requirement Refinement** |
+INTERACTIVE (multi-stage) | | **Quality Gates** | ENFORCED (testing, review, validation) |
 
 ## Command Workflow
 
@@ -139,6 +100,7 @@ PHASE 6: DELIVERABLE PRESENTATION
 The `/code` command automatically discovers and selects coding agents based on:
 
 ### Code-Specific Discovery Algorithm
+
 ```typescript
 interface CodeAgentDiscovery {
   // Phase 1: Request Analysis
@@ -176,6 +138,7 @@ interface CodeAgentDiscovery {
 ```
 
 ### Code Agent Categories
+
 ```
 Implementation Specialists:
 ├── elixir-core-specialist (Elixir/OTP code)
@@ -199,6 +162,7 @@ Architecture & Design:
 ## Requirement Refinement for Code
 
 ### Technical Requirement Extraction
+
 ```typescript
 interface CodeRequirementEngine {
   // Extract technical requirements
@@ -258,6 +222,7 @@ interface CodeRequirementEngine {
 ```
 
 ### Refinement Presentation
+
 ```markdown
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 💻 CODE REQUIREMENT REFINEMENT COMPLETE
@@ -331,6 +296,7 @@ Your choice:
 ## Code Generation Process
 
 ### Multi-Agent Collaborative Coding
+
 ```typescript
 interface CodeGenerationEngine {
   async generateCode(plan: ImplementationPlan, team: CodeTeam): Promise<CodeOutput> {
@@ -419,6 +385,7 @@ ALL GATES MUST PASS BEFORE DELIVERY
 ## Interactive User Workflow
 
 ### Implementation Approach Validation
+
 ```typescript
 interface CodeWorkflowInteraction {
   async handleUserChoice(choice: string, context: CodeContext): Promise<void> {
@@ -457,6 +424,7 @@ interface CodeWorkflowInteraction {
 ## Code Deliverable Format
 
 ### Generated Code Package
+
 ```
 code-deliverable-[timestamp]/
 ├── source/
@@ -481,6 +449,7 @@ code-deliverable-[timestamp]/
 ```
 
 ### Summary Report Structure
+
 ```markdown
 # 💻 Code Generation Summary: [Feature Name]
 
@@ -521,15 +490,14 @@ code-deliverable-[timestamp]/
 3. [Step 3]
 
 ## Testing Instructions
-```bash
-# Run tests
-mix test
+```
 
-# Run with coverage
-mix test --cover
+# Run tests mix test
 
-# Run specific test file
-mix test test/[module]_test.exs
+# Run with coverage mix test --cover
+
+# Run specific test file mix test test/[module]_test.exs
+
 ```
 
 ## Next Steps
@@ -549,6 +517,7 @@ mix test test/[module]_test.exs
 ## Usage Examples
 
 ### Example 1: New Feature Implementation
+
 ```bash
 /code "Add Redis caching layer to storage adapters for improved read performance"
 
@@ -584,6 +553,7 @@ Selected Agents:
 ```
 
 ### Example 2: Bug Fix
+
 ```bash
 /code "Fix memory leak in LiveView dashboard when subscribing to real-time updates"
 
@@ -613,6 +583,7 @@ Selected Agents:
 ```
 
 ### Example 3: Refactoring
+
 ```bash
 /code "Refactor storage adapter contract tests to use property-based testing"
 
@@ -643,6 +614,7 @@ Selected Agents:
 ## Integration with Development Workflow
 
 ### Pre-Commit Hook Integration
+
 ```bash
 # Automatically run quality gates before commit
 .git/hooks/pre-commit
@@ -655,6 +627,7 @@ mix dialyzer
 ```
 
 ### CI/CD Integration
+
 ```yaml
 # .github/workflows/generated-code-validation.yml
 name: Validate Generated Code
@@ -677,6 +650,7 @@ jobs:
 Same as `/brainstorm` - automatically updates when agent registry changes.
 
 ### Code Agent Index
+
 ```json
 {
   "version": "1.0.0",
@@ -703,13 +677,12 @@ Same as `/brainstorm` - automatically updates when agent registry changes.
 
 ---
 
-**SUPREME COMMAND NOTE**: This command enforces enterprise-grade code quality through mandatory QA gates and multi-agent code review. No code is delivered without passing all quality validation. This ensures platform stability, security, and maintainability at all times.
-
+**SUPREME COMMAND NOTE**: This command enforces enterprise-grade code quality through mandatory QA
+gates and multi-agent code review. No code is delivered without passing all quality validation. This
+ensures platform stability, security, and maintainability at all times.
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/code.md
-- **Migrated**: 2025-11-13T20:32:53.875083Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/code.md - **Migrated**:
+2025-11-13T20:32:53.875083Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

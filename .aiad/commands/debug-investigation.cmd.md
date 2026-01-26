@@ -1,67 +1,22 @@
 # /debug-investigation - Debug Investigation Command
 
-**Command**: `/debug-investigation`
-**Agent**: `debug-investigation-specialist`
-**Category**: debugging
-**Priority**: high
+**Command**: `/debug-investigation` **Agent**: `debug-investigation-specialist` **Category**:
+debugging **Priority**: high
 
 ## Description
 
-Comprehensive debugging investigation command for systematic analysis, root cause identification, and resolution of complex bugs and issues.
+Comprehensive debugging investigation command for systematic analysis, root cause identification,
+and resolution of complex bugs and issues.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "debug-investigation"
-  name: "/debug-investigation"
-  version: "1.0.0"
-  agent: "debug-investigation-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ISSUE-DESCRIPTION or ERROR-MESSAGE]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Grep, Glob, Read, Edit, Write]
-
-  parameters:
-    - name: "issue"
-      position: 1
-      required: true
-      type: "string"
-      description: "Issue description or error message to investigate"
-
-  options:
-    - name: "--scope"
-      type: "string"
-      description: "Scope of investigation (module, app, platform)"
-
-    - name: "--depth"
-      type: "string"
-      values: ["quick", "standard", "deep"]
-      default: "standard"
-      description: "Investigation depth"
-
-    - name: "--fix"
-      type: "boolean"
-      default: false
-      description: "Auto-fix if solution is found"
-
-  metadata:
-    category: "debugging"
-    priority: "high"
-    source: ".claude/commands/debug-investigation.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "debug-investigation" name: "/debug-investigation" version: "1.0.0" agent: "debug-investigation-specialist" invocation: prefix: "/" argument_hint: "[ISSUE-DESCRIPTION or ERROR-MESSAGE]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Grep, Glob, Read, Edit, Write] parameters: - name: "issue" position: 1 required: true type: "string" description: "Issue description or error message to investigate" options: - name: "--scope" type: "string" description: "Scope of investigation (module, app, platform)" - name: "--depth" type: "string" values: ["quick", "standard", "deep"] default: "standard" description: "Investigation depth" - name: "--fix" type: "boolean" default: false description: "Auto-fix if solution is found" metadata: category: "debugging" priority: "high" source: ".claude/commands/debug-investigation.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **debug-investigation-specialist** agent, which provides:
-- Systematic bug reproduction
-- Root cause analysis
-- Hypothesis formation and testing
-- Solution identification
-- Regression test generation
+This command invokes the **debug-investigation-specialist** agent, which provides: - Systematic bug
+reproduction - Root cause analysis - Hypothesis formation and testing - Solution identification -
+Regression test generation
 
 ## Parameters
 
@@ -69,9 +24,8 @@ This command invokes the **debug-investigation-specialist** agent, which provide
 
 ## Options
 
-- `--scope=SCOPE`: Scope of investigation
-- `--depth=DEPTH`: Investigation depth (quick, standard, deep)
-- `--fix`: Auto-fix if solution is found
+- `--scope=SCOPE`: Scope of investigation - `--depth=DEPTH`: Investigation depth (quick, standard,
+deep) - `--fix`: Auto-fix if solution is found
 
 ## Usage Examples
 
@@ -156,6 +110,5 @@ PHASE 5: RESOLUTION
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/debug-investigation.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/debug-investigation.md - **AIAD Version**:
+1.0.0

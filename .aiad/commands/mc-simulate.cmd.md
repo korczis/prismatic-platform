@@ -1,93 +1,16 @@
 # /mc-simulate - Monte Carlo Simulation Command
 
-**Command ID**: `/mc-simulate`
-**Version**: 1.0.0
-**Classification**: SIMULATION_INTELLIGENCE
-**Authority**: TECHNICAL_SPECIALIST
-**Status**: active
+**Command ID**: `/mc-simulate` **Version**: 1.0.0 **Classification**: SIMULATION_INTELLIGENCE
+**Authority**: TECHNICAL_SPECIALIST **Status**: active
 
 ## Purpose
 
-Unified Monte Carlo simulation command with full integration to MENDEL genetic optimization, MYCELIALIZE network patterns, Societies consensus, and AIAD agent coordination.
+Unified Monte Carlo simulation command with full integration to MENDEL genetic optimization,
+MYCELIALIZE network patterns, Societies consensus, and AIAD agent coordination.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "mc-simulate"
-  name: "/mc-simulate"
-  version: "1.0.0"
-  type: "simulation"
-
-  aliases:
-    - "monte-carlo"
-    - "mc"
-    - "simulate"
-
-  parameters:
-    type:
-      description: "Simulation type"
-      type: "enum"
-      values: ["investment", "risk", "forecast", "custom", "mendel", "mycelial", "society"]
-      required: true
-
-    iterations:
-      description: "Number of simulation iterations"
-      type: "number"
-      default: 10000
-      min: 100
-      max: 1000000
-
-    parallel:
-      description: "Enable parallel execution"
-      type: "boolean"
-      default: true
-
-    distribution:
-      description: "Primary distribution type"
-      type: "enum"
-      values: ["normal", "uniform", "beta", "exponential", "poisson", "custom"]
-      default: "normal"
-
-    mendel:
-      description: "Enable MENDEL genetic optimization"
-      type: "boolean"
-      default: false
-
-    mycelial:
-      description: "Enable mycelial network distribution"
-      type: "boolean"
-      default: false
-
-    society:
-      description: "Society ID for consensus simulation"
-      type: "string"
-      required_if: "type=society"
-
-    convergence:
-      description: "Convergence threshold for adaptive stopping"
-      type: "number"
-      default: 0.01
-
-    output:
-      description: "Output format"
-      type: "enum"
-      values: ["summary", "full", "json", "stream"]
-      default: "summary"
-
-  agent: "monte-carlo-simulation-specialist"
-
-  integration_points:
-    - "PrismaticCore.MonteCarlo"
-    - "PrismaticCore.MonteCarlo.MendelIntegration"
-    - "PrismaticCore.MonteCarlo.MycelialIntegration"
-    - "PrismaticCore.MonteCarlo.SocietiesIntegration"
-
-  metadata:
-    domain: "simulation"
-    created_at: "2025-12-18"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "mc-simulate" name: "/mc-simulate" version: "1.0.0" type: "simulation" aliases: - "monte-carlo" - "mc" - "simulate" parameters: type: description: "Simulation type" type: "enum" values: ["investment", "risk", "forecast", "custom", "mendel", "mycelial", "society"] required: true iterations: description: "Number of simulation iterations" type: "number" default: 10000 min: 100 max: 1000000 parallel: description: "Enable parallel execution" type: "boolean" default: true distribution: description: "Primary distribution type" type: "enum" values: ["normal", "uniform", "beta", "exponential", "poisson", "custom"] default: "normal" mendel: description: "Enable MENDEL genetic optimization" type: "boolean" default: false mycelial: description: "Enable mycelial network distribution" type: "boolean" default: false society: description: "Society ID for consensus simulation" type: "string" required_if: "type=society" convergence: description: "Convergence threshold for adaptive stopping" type: "number" default: 0.01 output: description: "Output format" type: "enum" values: ["summary", "full", "json", "stream"] default: "summary" agent: "monte-carlo-simulation-specialist" integration_points: - "PrismaticCore.MonteCarlo" - "PrismaticCore.MonteCarlo.MendelIntegration" - "PrismaticCore.MonteCarlo.MycelialIntegration" - "PrismaticCore.MonteCarlo.SocietiesIntegration" metadata: domain: "simulation" created_at: "2025-12-18" aiad_version: "1.0.0"`
 
 ## Usage
 
@@ -256,17 +179,11 @@ Risk Metrics:
 
 ## Success Metrics
 
-| Metric | Target |
-|--------|--------|
-| Simulation accuracy | >98% |
-| Convergence efficiency | <5000 iterations |
-| Parallel speedup | >8x on 8-core |
-| Streaming latency | <100ms |
-| MENDEL evolution improvement | >30% fitness gain |
-| Mycelial consensus agreement | >85% |
-| Society decision confidence | >90% |
+| Metric | Target | |--------|--------| | Simulation accuracy | >98% | | Convergence efficiency |
+<5000 iterations | | Parallel speedup | >8x on 8-core | | Streaming latency | <100ms | | MENDEL
+evolution improvement | >30% fitness gain | | Mycelial consensus agreement | >85% | | Society
+decision confidence | >90% |
 
 ---
 
-**Production Status**: Ready
-**AIAD Compliance**: Full 1.0.0 specification
+**Production Status**: Ready **AIAD Compliance**: Full 1.0.0 specification

@@ -1,8 +1,6 @@
 # /web-crawler - Command Specification
 
-**Command**: `/web-crawler`
-**Agent**: `osint-technical-security-specialist`
-**Category**: general
+**Command**: `/web-crawler` **Agent**: `osint-technical-security-specialist` **Category**: general
 **Priority**: normal
 
 ## Description
@@ -11,52 +9,17 @@ Assisted web crawler development with AI-powered analysis
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "web-crawler"
-  name: "/web-crawler"
-  version: "1.0.0"
-  agent: "crawler-development-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[target-url] [analysis-type]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "general"
-    priority: "normal"
-    source: ".claude/commands/web-crawler.md"
-    migrated_at: "2025-11-13T21:05:06.360635Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "web-crawler" name: "/web-crawler" version: "1.0.0" agent: "crawler-development-specialist" invocation: prefix: "/" argument_hint: "[target-url] [analysis-type]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "general" priority: "normal" source: ".claude/commands/web-crawler.md" migrated_at: "2025-11-13T21:05:06.360635Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **crawler-development-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **crawler-development-specialist** agent, which provides: - Strategic
+execution capabilities - Expert domain knowledge - Coordinated multi-agent workflows -
+Quality-assured deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -72,29 +35,20 @@ This command invokes the **crawler-development-specialist** agent, which provide
 /web-crawler https://protected-site.com advanced-protection-bypass
 ```
 
-
 ## Original Documentation
-
 
 # 🕷️ Web Crawler Assistant - Intelligent Scraper Development
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | SECRET |
-| **Operational Authority** | Crawler Development Specialist |
-| **Mission Type** | Assisted Web Scraping Engineering |
-| **Analysis Mode** | AI-POWERED PAGE ANALYSIS |
+| Attribute | Value | |-----------|-------| | **Classification** | SECRET | | **Operational
+Authority** | Crawler Development Specialist | | **Mission Type** | Assisted Web Scraping
+Engineering | | **Analysis Mode** | AI-POWERED PAGE ANALYSIS |
 
 Execute intelligent web crawler development with automated page analysis and code generation.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Target URL** | $1 |
-| **Analysis Type** | $2 (default: comprehensive) |
-| **Development Mode** | ASSISTED |
-| **Code Generation** | AUTOMATIC |
+| Parameter | Value | |-----------|-------| | **Target URL** | $1 | | **Analysis Type** | $2
+(default: comprehensive) | | **Development Mode** | ASSISTED | | **Code Generation** | AUTOMATIC |
 
 ## Web Crawler Operations
 
@@ -102,67 +56,53 @@ Initiating assisted crawler development for target: **$1** with analysis type: *
 
 ### Analysis Types
 
-#### Comprehensive Analysis
-- **DOM Structure**: Complete page hierarchy analysis
-- **Extraction Targets**: All identifiable data extraction points
-- **Anti-Scraping Assessment**: Protection mechanism detection
-- **Performance Profiling**: Load time and resource analysis
-- **Code Generation**: Full Elixir scraper with tests
+#### Comprehensive Analysis - **DOM Structure**: Complete page hierarchy analysis - **Extraction
+Targets**: All identifiable data extraction points - **Anti-Scraping Assessment**: Protection
+mechanism detection - **Performance Profiling**: Load time and resource analysis - **Code
+Generation**: Full Elixir scraper with tests
 
-#### Quick Scan
-- **Basic Structure**: Essential page elements identification
-- **Primary Targets**: Main content extraction points
-- **Simple Scraper**: Basic Floki-based scraper generation
-- **Rapid Development**: Minimal configuration approach
+#### Quick Scan - **Basic Structure**: Essential page elements identification - **Primary Targets**:
+Main content extraction points - **Simple Scraper**: Basic Floki-based scraper generation - **Rapid
+Development**: Minimal configuration approach
 
-#### Czech News Specialized
-- **News Portal Analysis**: Czech news site specific patterns
-- **Content Extraction**: Article, author, date, category extraction
-- **Fact-Checking Integration**: Cross-source verification hooks
-- **Daily Intelligence**: Automated news monitoring setup
+#### Czech News Specialized - **News Portal Analysis**: Czech news site specific patterns -
+**Content Extraction**: Article, author, date, category extraction - **Fact-Checking Integration**:
+Cross-source verification hooks - **Daily Intelligence**: Automated news monitoring setup
 
-#### Advanced Protection Bypass
-- **Cloudflare Detection**: Advanced protection mechanism analysis
-- **JavaScript Requirements**: Dynamic content loading assessment
-- **Anti-Bot Measures**: CAPTCHA and rate limiting detection
-- **Stealth Configuration**: Advanced evasion technique implementation
+#### Advanced Protection Bypass - **Cloudflare Detection**: Advanced protection mechanism analysis -
+**JavaScript Requirements**: Dynamic content loading assessment - **Anti-Bot Measures**: CAPTCHA and
+rate limiting detection - **Stealth Configuration**: Advanced evasion technique implementation
 
 ### Crawler Development Pipeline
 
-#### Phase 1: Automated Page Analysis (2-5 minutes)
-- **URL Validation**: Target accessibility and robots.txt compliance
-- **DOM Structure Analysis**: Page hierarchy and content organization
-- **Extraction Target Identification**: Automated data point discovery
-- **Protection Assessment**: Anti-scraping mechanism detection
+#### Phase 1: Automated Page Analysis (2-5 minutes) - **URL Validation**: Target accessibility and
+robots.txt compliance - **DOM Structure Analysis**: Page hierarchy and content organization -
+**Extraction Target Identification**: Automated data point discovery - **Protection Assessment**:
+Anti-scraping mechanism detection
 
-#### Phase 2: Strategy Recommendation (1-2 minutes)
-- **Approach Selection**: Optimal scraping strategy recommendation
-- **Tool Selection**: Floki vs Playwright vs hybrid approach
-- **Performance Optimization**: Concurrent processing recommendations
-- **Anti-Detection Strategy**: Stealth configuration suggestions
+#### Phase 2: Strategy Recommendation (1-2 minutes) - **Approach Selection**: Optimal scraping
+strategy recommendation - **Tool Selection**: Floki vs Playwright vs hybrid approach - **Performance
+Optimization**: Concurrent processing recommendations - **Anti-Detection Strategy**: Stealth
+configuration suggestions
 
-#### Phase 3: Automated Code Generation (3-8 minutes)
-- **Module Generation**: Complete Elixir scraper module
-- **Test Suite Creation**: Comprehensive testing framework
-- **Configuration Templates**: Deployment and monitoring setup
-- **Documentation**: Complete implementation documentation
+#### Phase 3: Automated Code Generation (3-8 minutes) - **Module Generation**: Complete Elixir
+scraper module - **Test Suite Creation**: Comprehensive testing framework - **Configuration
+Templates**: Deployment and monitoring setup - **Documentation**: Complete implementation
+documentation
 
-#### Phase 4: Integration and Deployment (5-15 minutes)
-- **Ecosystem Integration**: Phoenix/LiveView dashboard integration
-- **Scheduler Setup**: Automated crawling schedule configuration
-- **Monitoring Dashboard**: Real-time scraper performance tracking
-- **Alert Configuration**: Failure detection and notification setup
+#### Phase 4: Integration and Deployment (5-15 minutes) - **Ecosystem Integration**:
+Phoenix/LiveView dashboard integration - **Scheduler Setup**: Automated crawling schedule
+configuration - **Monitoring Dashboard**: Real-time scraper performance tracking - **Alert
+Configuration**: Failure detection and notification setup
 
 ### Czech News Integration Capabilities
 
-#### Supported Czech News Sources
-- **Seznam Zprávy** (seznamzpravy.cz) - Rate limit: 1000ms
-- **iDNES.cz** (idnes.cz) - Rate limit: 800ms
-- **Aktuálně.cz** (aktualne.cz) - Rate limit: 1200ms
-- **Deník.cz** (denik.cz) - Rate limit: 1500ms
-- **Novinky.cz** (novinky.cz) - Rate limit: 1000ms
+#### Supported Czech News Sources - **Seznam Zprávy** (seznamzpravy.cz) - Rate limit: 1000ms -
+**iDNES.cz** (idnes.cz) - Rate limit: 800ms - **Aktuálně.cz** (aktualne.cz) - Rate limit: 1200ms -
+**Deník.cz** (denik.cz) - Rate limit: 1500ms - **Novinky.cz** (novinky.cz) - Rate limit: 1000ms
 
 #### News Intelligence Features
+
 ```
 News Extraction Framework:
 ├── Article Content (main text, images, videos)
@@ -173,35 +113,29 @@ News Extraction Framework:
 └── Intelligence Correlation (ongoing case integration)
 ```
 
-#### Fact-Checking Integration
-- **Multi-Source Verification**: Cross-reference with other Czech sources
-- **Credibility Scoring**: AI-powered source reliability assessment
-- **Bias Detection**: Political and editorial bias identification
-- **Evidence Chain**: Immutable audit trail for intelligence gathering
-- **Expert Validation**: Integration with subject matter expert networks
+#### Fact-Checking Integration - **Multi-Source Verification**: Cross-reference with other Czech
+sources - **Credibility Scoring**: AI-powered source reliability assessment - **Bias Detection**:
+Political and editorial bias identification - **Evidence Chain**: Immutable audit trail for
+intelligence gathering - **Expert Validation**: Integration with subject matter expert networks
 
 ### Advanced Scraping Techniques
 
-#### Anti-Detection Arsenal
-| Technique | Implementation | Effectiveness |
-|-----------|----------------|---------------|
-| **User Agent Rotation** | 50+ real browser signatures | 95% |
-| **Proxy Integration** | Rotating IP addresses | 90% |
-| **Request Timing** | Human-like browsing patterns | 85% |
-| **Session Management** | Cookie and referrer simulation | 92% |
-| **Browser Fingerprinting** | Realistic browser environment | 88% |
+#### Anti-Detection Arsenal | Technique | Implementation | Effectiveness |
+|-----------|----------------|---------------| | **User Agent Rotation** | 50+ real browser
+signatures | 95% | | **Proxy Integration** | Rotating IP addresses | 90% | | **Request Timing** |
+Human-like browsing patterns | 85% | | **Session Management** | Cookie and referrer simulation | 92%
+| | **Browser Fingerprinting** | Realistic browser environment | 88% |
 
-#### Performance Optimization
-| Strategy | Benefit | Implementation |
-|----------|---------|----------------|
-| **Concurrent Processing** | 10x faster scraping | Worker pool management |
-| **Intelligent Caching** | 50% reduced requests | Smart cache invalidation |
-| **DOM Pruning** | 70% memory reduction | Selective element retention |
-| **Streaming Parsers** | Real-time data processing | Event-driven architecture |
+#### Performance Optimization | Strategy | Benefit | Implementation |
+|----------|---------|----------------| | **Concurrent Processing** | 10x faster scraping | Worker
+pool management | | **Intelligent Caching** | 50% reduced requests | Smart cache invalidation | |
+**DOM Pruning** | 70% memory reduction | Selective element retention | | **Streaming Parsers** |
+Real-time data processing | Event-driven architecture |
 
 ### Code Generation Templates
 
 #### Floki-Based Scraper Template
+
 ```elixir
 defmodule GeneratedScraper.{SiteName} do
   @moduledoc """
@@ -236,6 +170,7 @@ end
 ```
 
 #### Playwright-Based Dynamic Scraper
+
 ```elixir
 defmodule GeneratedScraper.{SiteName}Dynamic do
   @moduledoc """
@@ -273,6 +208,7 @@ end
 ### Intelligence Integration Hooks
 
 #### Daily News Briefing System
+
 ```elixir
 defmodule CzechNewsIntelligence do
   def daily_briefing() do
@@ -288,13 +224,11 @@ end
 
 ### Success Metrics
 
-| Metric | Target | Verification |
-|--------|--------|--------------|
-| **Generation Speed** | < 5 minutes for basic scraper | Performance timing |
-| **Code Quality** | 90%+ test coverage | Automated testing |
-| **Extraction Accuracy** | 95%+ successful data extraction | Validation testing |
-| **Anti-Detection** | Zero blocking incidents | Monitoring dashboards |
-| **Czech News Coverage** | 100% of major sources supported | Source integration testing |
+| Metric | Target | Verification | |--------|--------|--------------| | **Generation Speed** | < 5
+minutes for basic scraper | Performance timing | | **Code Quality** | 90%+ test coverage | Automated
+testing | | **Extraction Accuracy** | 95%+ successful data extraction | Validation testing | |
+**Anti-Detection** | Zero blocking incidents | Monitoring dashboards | | **Czech News Coverage** |
+100% of major sources supported | Source integration testing |
 
 ### Usage Examples
 
@@ -314,11 +248,8 @@ end
 
 Engaging Crawler Development Specialist for intelligent web scraping assistance...
 
-
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/web-crawler.md
-- **Migrated**: 2025-11-13T21:05:06.362000Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/web-crawler.md - **Migrated**:
+2025-11-13T21:05:06.362000Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

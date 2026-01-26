@@ -4,13 +4,7 @@ Pricing strategy - develops pricing options, cost analysis, and ROI modeling.
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales-price"
-name: "/presales-price"
-version: "1.0.0"
-agent: "pricing-strategist"
-category: "presales"
-```
+`command-spec yaml id: "presales-price" name: "/presales-price" version: "1.0.0" agent: "pricing-strategist" category: "presales"`
 
 ## Usage
 
@@ -20,12 +14,10 @@ category: "presales"
 
 ## Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--model` | Pricing model: `t&m`, `fixed`, `value`, `hybrid` | Auto-select |
-| `--margin` | Target margin: `standard`, `premium`, `competitive` | `standard` |
-| `--competitive` | Include competitive pricing analysis | `true` |
-| `--roi` | Include client ROI analysis | `true` |
+| Option | Description | Default | |--------|-------------|---------| | `--model` | Pricing model:
+`t&m`, `fixed`, `value`, `hybrid` | Auto-select | | `--margin` | Target margin: `standard`,
+`premium`, `competitive` | `standard` | | `--competitive` | Include competitive pricing analysis |
+`true` | | `--roi` | Include client ROI analysis | `true` |
 
 ## Examples
 
@@ -42,13 +34,9 @@ category: "presales"
 
 ## Output
 
-Generates pricing strategy including:
-- Cost breakdown (direct, indirect, risk buffer)
-- Pricing options (conservative, aggressive, premium)
-- Margin analysis
-- Competitive pricing comparison
-- Client ROI analysis
-- Negotiation guidelines
+Generates pricing strategy including: - Cost breakdown (direct, indirect, risk buffer) - Pricing
+options (conservative, aggressive, premium) - Margin analysis - Competitive pricing comparison -
+Client ROI analysis - Negotiation guidelines
 
 ```yaml
 command-spec:

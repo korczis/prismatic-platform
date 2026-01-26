@@ -1,73 +1,22 @@
 # /deploy-meilisearch - Meilisearch Deployment Command
 
-**Command**: `/deploy-meilisearch`
-**Agent**: `devops-deployment-specialist`
-**Category**: deployment
-**Priority**: high
+**Command**: `/deploy-meilisearch` **Agent**: `devops-deployment-specialist` **Category**:
+deployment **Priority**: high
 
 ## Description
 
-Deploy and configure Meilisearch search engine for the Prismatic Platform with full-text search capabilities.
+Deploy and configure Meilisearch search engine for the Prismatic Platform with full-text search
+capabilities.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "deploy-meilisearch"
-  name: "/deploy-meilisearch"
-  version: "1.0.0"
-  agent: "devops-deployment-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ENVIRONMENT] [OPTIONS]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Bash, Read, Write, Edit]
-
-  parameters:
-    - name: "environment"
-      position: 1
-      required: false
-      type: "string"
-      values: ["development", "staging", "production"]
-      default: "development"
-      description: "Deployment environment"
-
-  options:
-    - name: "--version"
-      type: "string"
-      default: "latest"
-      description: "Meilisearch version to deploy"
-
-    - name: "--master-key"
-      type: "string"
-      description: "Master key for Meilisearch (auto-generated if not provided)"
-
-    - name: "--port"
-      type: "integer"
-      default: 7700
-      description: "Port for Meilisearch service"
-
-    - name: "--docker"
-      type: "boolean"
-      default: true
-      description: "Deploy using Docker"
-
-  metadata:
-    category: "deployment"
-    priority: "high"
-    source: ".claude/commands/deploy-meilisearch.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "deploy-meilisearch" name: "/deploy-meilisearch" version: "1.0.0" agent: "devops-deployment-specialist" invocation: prefix: "/" argument_hint: "[ENVIRONMENT] [OPTIONS]" model: "claude-sonnet-4-20250514" tools: [Bash, Read, Write, Edit] parameters: - name: "environment" position: 1 required: false type: "string" values: ["development", "staging", "production"] default: "development" description: "Deployment environment" options: - name: "--version" type: "string" default: "latest" description: "Meilisearch version to deploy" - name: "--master-key" type: "string" description: "Master key for Meilisearch (auto-generated if not provided)" - name: "--port" type: "integer" default: 7700 description: "Port for Meilisearch service" - name: "--docker" type: "boolean" default: true description: "Deploy using Docker" metadata: category: "deployment" priority: "high" source: ".claude/commands/deploy-meilisearch.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **devops-deployment-specialist** agent, which provides:
-- Meilisearch installation and configuration
-- Index creation and management
-- Docker deployment support
-- Environment-specific settings
-- Health check and validation
+This command invokes the **devops-deployment-specialist** agent, which provides: - Meilisearch
+installation and configuration - Index creation and management - Docker deployment support -
+Environment-specific settings - Health check and validation
 
 ## Parameters
 
@@ -75,10 +24,9 @@ This command invokes the **devops-deployment-specialist** agent, which provides:
 
 ## Options
 
-- `--version=VERSION`: Meilisearch version (default: latest)
-- `--master-key=KEY`: Master key (auto-generated if not provided)
-- `--port=PORT`: Service port (default: 7700)
-- `--docker`: Deploy using Docker (default: true)
+- `--version=VERSION`: Meilisearch version (default: latest) - `--master-key=KEY`: Master key
+(auto-generated if not provided) - `--port=PORT`: Service port (default: 7700) - `--docker`: Deploy
+using Docker (default: true)
 
 ## Usage Examples
 
@@ -161,6 +109,5 @@ curl http://localhost:7700/health
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/deploy-meilisearch.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/deploy-meilisearch.md - **AIAD Version**:
+1.0.0
