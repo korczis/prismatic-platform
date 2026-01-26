@@ -2,18 +2,41 @@
 name = "prismatic_audio_native"
 version = "0.1.0"
 edition = "2021"
+description = "Native Rust NIFs for Prismatic Audio - Local Whisper STT with GPU acceleration"
+authors = ["Prismatic Platform Team"]
 
 [lib]
 crate-type = ["cdylib"]
 
+# Suppress cfg warnings for whisper_enabled/whisper_stub which are set at build time
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ['cfg(whisper_enabled)', 'cfg(whisper_stub)'] }
+
 [profile.release]
+# Disable LTO to work around clang segfault on macOS
 lto = false
 codegen-units = 16
+opt-level = 2
+
+[profile.dev]
+opt-level = 1  # Slight optimization even in dev for faster audio processing
+
+[build-dependencies]
+# Build script for whisper.cpp linking
+# No external build deps needed - just cargo:rustc-link directives
 
 [dependencies]
 rustler = "0.34.0"
 
-# Phase 4-5 dependencies (will be uncommented later)
-# opus = "0.3"
-# rubato = "0.15"  # For resampling
-# hound = "3.5"    # For audio I/O
+# Audio processing (Phase 8)
+# Uncomment when needed:
+# hound = "3.5"      # WAV file I/O
+# rubato = "0.15"    # High-quality audio resampling
+# opus = "0.3"       # Opus codec support
+
+[features]
+default = []
+# Enable GPU acceleration (Metal on macOS, CUDA on Linux)
+gpu = []
+# Enable CoreML support on Apple Silicon
+coreml = []

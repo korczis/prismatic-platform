@@ -168,14 +168,190 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.BridgeTest do
   end
 
   describe "resolve_entity_from_behavior/2" do
-    test "returns not implemented error" do
+    test "resolves entity from behavioral patterns" do
       behavioral_data = %{
-        pages_visited: ["/pricing", "/enterprise"],
+        pages_visited: ["/pricing", "/enterprise", "/contact", "/api-docs"],
         session_duration: 1800,
-        technology_stack: ["React"]
+        technology_stack: ["React", "Node.js"],
+        company_size_indicators: ["enterprise", "scale"],
+        intent_signals: ["pricing_view", "demo_request"]
       }
 
-      assert {:error, :not_implemented} = Bridge.resolve_entity_from_behavior(behavioral_data)
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+
+      # Verify entity structure
+      assert entity.type == :behavioral_entity
+      assert Map.has_key?(entity, :confidence)
+      assert Map.has_key?(entity, :role_hypothesis)
+      assert Map.has_key?(entity, :intent)
+      assert Map.has_key?(entity, :company_size)
+      assert entity.nmnd_compliant == true
+
+      # Verify confidence is within valid range
+      assert entity.confidence >= 0.0 and entity.confidence <= 1.0
+
+      # Verify role hypothesis structure
+      assert Map.has_key?(entity.role_hypothesis, :role)
+      assert Map.has_key?(entity.role_hypothesis, :score)
+      assert entity.role_hypothesis.epistemic_status == :hypothesis
+
+      # Verify intent structure
+      assert Map.has_key?(entity.intent, :score)
+      assert Map.has_key?(entity.intent, :level)
+      assert entity.intent.level in [:very_high, :high, :medium, :low, :minimal]
+    end
+
+    test "detects enterprise company size" do
+      behavioral_data = %{
+        pages_visited: ["/enterprise", "/compliance", "/security", "/sso"],
+        session_duration: 600,
+        company_size_indicators: ["enterprise", "large"]
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+      assert entity.company_size == :enterprise
+    end
+
+    test "detects technical role from technical page visits" do
+      behavioral_data = %{
+        pages_visited: ["/api", "/docs", "/documentation", "/developer", "/sdk"],
+        session_duration: 900,
+        technology_stack: ["React", "Node.js", "Python"]
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+
+      # Should infer technical role
+      assert entity.role_hypothesis.role in [:cto_vp_engineering, :technical_individual_contributor]
+      assert entity.role_hypothesis.signals.technical_depth > 0.5
+    end
+
+    test "calculates high intent for pricing + demo visitors" do
+      behavioral_data = %{
+        pages_visited: ["/pricing", "/demo", "/contact", "/trial"],
+        session_duration: 300
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+
+      # Should have high intent score
+      assert entity.intent.score >= 0.5
+      assert entity.intent.level in [:high, :very_high]
+    end
+
+    test "returns low confidence for minimal engagement" do
+      behavioral_data = %{
+        pages_visited: ["/about"],
+        session_duration: 15
+      }
+
+      # With default threshold (0.80), this should fail due to low confidence
+      assert {:error, :insufficient_confidence} = Bridge.resolve_entity_from_behavior(behavioral_data)
+    end
+
+    test "accepts lower confidence with custom threshold" do
+      behavioral_data = %{
+        pages_visited: ["/about"],
+        session_duration: 30
+      }
+
+      # With lower threshold, should succeed
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(
+        behavioral_data,
+        confidence_threshold: 0.30
+      )
+
+      assert entity.engagement_level in [:minimal, :low]
+    end
+
+    test "excludes role hypothesis when option is false" do
+      behavioral_data = %{
+        pages_visited: ["/pricing", "/features"],
+        session_duration: 300
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(
+        behavioral_data,
+        role_hypothesis: false,
+        confidence_threshold: 0.50
+      )
+
+      refute Map.has_key?(entity, :role_hypothesis)
+    end
+
+    test "excludes intent analysis when option is false" do
+      behavioral_data = %{
+        pages_visited: ["/pricing", "/features"],
+        session_duration: 300
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(
+        behavioral_data,
+        intent_analysis: false,
+        confidence_threshold: 0.50
+      )
+
+      refute Map.has_key?(entity, :intent)
+    end
+
+    test "handles nil behavioral data" do
+      assert {:error, :nil_behavioral_data} = Bridge.resolve_entity_from_behavior(nil)
+    end
+
+    test "handles invalid behavioral data type" do
+      assert {:error, :invalid_behavioral_data} = Bridge.resolve_entity_from_behavior("not a map")
+      assert {:error, :invalid_behavioral_data} = Bridge.resolve_entity_from_behavior(123)
+    end
+
+    test "handles empty behavioral data with low threshold" do
+      behavioral_data = %{}
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(
+        behavioral_data,
+        confidence_threshold: 0.20
+      )
+
+      assert entity.engagement_level == :minimal
+      assert entity.company_size == :unknown
+    end
+
+    test "handles string keys in behavioral data" do
+      behavioral_data = %{
+        "pages_visited" => ["/pricing", "/enterprise"],
+        "session_duration" => 600,
+        "technology_stack" => ["React"]
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(
+        behavioral_data,
+        confidence_threshold: 0.50
+      )
+
+      assert entity.type == :behavioral_entity
+    end
+
+    test "detects evaluator pattern" do
+      behavioral_data = %{
+        pages_visited: ["/pricing", "/plans", "/compare", "/features", "/demo"],
+        session_duration: 450
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+
+      # Should detect evaluator pattern
+      assert entity.role_hypothesis.signals.evaluator_pattern > 0.5
+    end
+
+    test "calculates conversion path progress" do
+      behavioral_data = %{
+        pages_visited: ["/features", "/pricing", "/demo", "/contact"],
+        session_duration: 600
+      }
+
+      assert {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+
+      # Should have high conversion progress
+      assert entity.intent.signals.conversion_path_progress >= 0.6
     end
   end
 

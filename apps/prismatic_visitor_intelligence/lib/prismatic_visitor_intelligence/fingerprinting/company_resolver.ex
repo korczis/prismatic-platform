@@ -418,37 +418,257 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   defp resolve_from_companies_house(domain) do
     Logger.debug("Resolving company from UK Companies House", %{domain: domain})
 
-    # UK Companies House resolution - placeholder
-    # Would use CompaniesHouse adapter in production
+    alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
 
-    {:error, :not_implemented}
+    # Extract company search term from domain
+    search_term = domain_to_search_term(domain)
+
+    case CompaniesHouse.search(search_term, limit: 5) do
+      {:ok, []} ->
+        {:error, :no_companies_found}
+
+      {:ok, [result | _] = results} ->
+        # Find best match based on domain similarity
+        best_match = find_best_match(results, domain)
+
+        formatted_company = %{
+          name: get_in(best_match, [:data, :company_name]) || best_match[:title],
+          source: :uk_companies_house,
+          source_id: get_in(best_match, [:data, :company_number]) || best_match[:source_id],
+          confidence: best_match[:confidence] || @confidence_threshold_medium,
+          registration: %{
+            number: get_in(best_match, [:data, :company_number]),
+            type: get_in(best_match, [:data, :company_type]),
+            status: get_in(best_match, [:data, :company_status]),
+            date_created: get_in(best_match, [:data, :date_of_creation])
+          },
+          location: %{
+            country: "United Kingdom",
+            address: get_in(best_match, [:data, :address])
+          },
+          jurisdiction: "england-wales",
+          public_url: best_match[:url]
+        }
+
+        {:ok, formatted_company}
+
+      {:error, :invalid_credentials} ->
+        Logger.warning("UK Companies House API key not configured")
+        {:error, :api_not_configured}
+
+      {:error, reason} ->
+        Logger.error("UK Companies House resolution failed", %{domain: domain, reason: reason})
+        {:error, reason}
+    end
   end
 
   defp resolve_from_opencorporates(domain) do
     Logger.debug("Resolving company from OpenCorporates", %{domain: domain})
 
-    # OpenCorporates resolution - placeholder
-    # Would use OpenCorporates adapter in production
+    alias PrismaticOsintSources.Adapters.Global.OpenCorporates
 
-    {:error, :not_implemented}
+    search_term = domain_to_search_term(domain)
+
+    # Initialize OpenCorporates adapter
+    case OpenCorporates.init([]) do
+      {:ok, state} ->
+        case OpenCorporates.search_companies(search_term, [per_page: 10], state) do
+          {:ok, data} ->
+            companies = get_in(data, ["results", "companies"]) || []
+
+            case companies do
+              [] ->
+                {:error, :no_companies_found}
+
+              [first | _] = results ->
+                company_data = Map.get(first, "company") || %{}
+
+                # Find best match
+                best_match =
+                  results
+                  |> Enum.map(fn r -> Map.get(r, "company") || %{} end)
+                  |> find_best_opencorp_match(domain)
+
+                formatted_company = %{
+                  name: Map.get(best_match, "name"),
+                  source: :opencorporates,
+                  source_id: "#{Map.get(best_match, "jurisdiction_code")}/#{Map.get(best_match, "company_number")}",
+                  confidence: calculate_domain_match_confidence(best_match, domain),
+                  registration: %{
+                    number: Map.get(best_match, "company_number"),
+                    type: Map.get(best_match, "company_type"),
+                    status: Map.get(best_match, "current_status"),
+                    date_created: Map.get(best_match, "incorporation_date"),
+                    date_dissolved: Map.get(best_match, "dissolution_date")
+                  },
+                  location: %{
+                    country: Map.get(best_match, "jurisdiction_code"),
+                    address: get_in(best_match, ["registered_address", "street_address"])
+                  },
+                  jurisdiction: Map.get(best_match, "jurisdiction_code"),
+                  public_url: Map.get(best_match, "opencorporates_url"),
+                  registry_url: Map.get(best_match, "registry_url")
+                }
+
+                {:ok, formatted_company}
+            end
+
+          {:error, reason} ->
+            Logger.error("OpenCorporates search failed", %{domain: domain, reason: reason})
+            {:error, reason}
+        end
+
+      {:error, :missing_api_token} ->
+        Logger.warning("OpenCorporates API token not configured")
+        {:error, :api_not_configured}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp resolve_from_email_intelligence(domain) do
     Logger.debug("Resolving company from Email Intelligence", %{domain: domain})
 
-    # Email Intelligence resolution - placeholder
-    # Would use EmailIntelligence adapter in production
+    # Email Intelligence resolution via WHOIS and DNS analysis
+    # This provides company hints from domain registration data
 
-    {:error, :not_implemented}
+    with {:ok, whois_data} <- get_whois_data(domain),
+         {:ok, company_hints} <- extract_company_hints(whois_data) do
+      formatted_company = %{
+        name: company_hints[:registrant_organization],
+        source: :email_intelligence,
+        source_id: domain,
+        confidence: @confidence_threshold_low, # WHOIS data often incomplete
+        registration: %{
+          domain: domain,
+          registrar: company_hints[:registrar],
+          created: company_hints[:creation_date],
+          expires: company_hints[:expiry_date]
+        },
+        location: %{
+          country: company_hints[:registrant_country],
+          city: company_hints[:registrant_city]
+        },
+        contact: %{
+          email: company_hints[:registrant_email],
+          phone: company_hints[:registrant_phone]
+        }
+      }
+
+      {:ok, formatted_company}
+    else
+      {:error, reason} ->
+        Logger.debug("Email intelligence resolution failed", %{domain: domain, reason: reason})
+        {:error, reason}
+    end
   end
 
   defp resolve_from_linkedin(domain) do
     Logger.debug("Resolving company from LinkedIn", %{domain: domain})
 
-    # LinkedIn company resolution - placeholder
-    # Would use LinkedIn adapter in production
+    # LinkedIn company resolution
+    # Note: LinkedIn API requires OAuth and has strict terms of service
+    # This is a placeholder for when LinkedIn integration is available
 
-    {:error, :not_implemented}
+    # For now, return graceful degradation
+    {:error, :linkedin_not_available}
+  end
+
+  # Helper functions for company resolution
+
+  defp domain_to_search_term(domain) do
+    # Extract meaningful company name from domain
+    domain
+    |> String.replace(~r/\.(com|co|org|net|io|uk|cz|eu|de|fr|es|it|pl|nl|be|at|ch).*$/, "")
+    |> String.replace(~r/^www\./, "")
+    |> String.replace("-", " ")
+    |> String.replace("_", " ")
+    |> String.split(".")
+    |> List.first()
+    |> String.capitalize()
+  end
+
+  defp find_best_match(results, domain) do
+    search_term = domain_to_search_term(domain) |> String.downcase()
+
+    results
+    |> Enum.max_by(fn result ->
+      name = (result[:title] || get_in(result, [:data, :company_name]) || "") |> String.downcase()
+      String.jaro_distance(name, search_term)
+    end)
+  end
+
+  defp find_best_opencorp_match(companies, domain) do
+    search_term = domain_to_search_term(domain) |> String.downcase()
+
+    companies
+    |> Enum.max_by(fn company ->
+      name = (Map.get(company, "name") || "") |> String.downcase()
+      String.jaro_distance(name, search_term)
+    end, fn -> %{} end)
+  end
+
+  defp calculate_domain_match_confidence(company, domain) do
+    search_term = domain_to_search_term(domain) |> String.downcase()
+    name = (Map.get(company, "name") || "") |> String.downcase()
+
+    # Jaro-Winkler similarity
+    similarity = String.jaro_distance(name, search_term)
+
+    # Scale to confidence range
+    base_confidence = @confidence_threshold_low
+    max_boost = @confidence_threshold_high - @confidence_threshold_low
+
+    min(base_confidence + similarity * max_boost, @confidence_threshold_high)
+  end
+
+  defp get_whois_data(domain) do
+    # Simple WHOIS lookup - could be expanded with PrismaticOsintCore WHOIS adapter
+    case System.cmd("whois", [domain], stderr_to_stdout: true) do
+      {output, 0} ->
+        {:ok, parse_whois_output(output)}
+
+      {_, _} ->
+        # WHOIS command not available or failed
+        {:error, :whois_unavailable}
+    end
+  rescue
+    _ -> {:error, :whois_unavailable}
+  end
+
+  defp parse_whois_output(output) do
+    lines = String.split(output, "\n")
+
+    %{
+      registrar: extract_whois_field(lines, ["Registrar:", "registrar"]),
+      registrant_organization: extract_whois_field(lines, ["Registrant Organization:", "Registrant:", "org-name"]),
+      registrant_country: extract_whois_field(lines, ["Registrant Country:", "country"]),
+      registrant_city: extract_whois_field(lines, ["Registrant City:", "city"]),
+      registrant_email: extract_whois_field(lines, ["Registrant Email:", "e-mail"]),
+      creation_date: extract_whois_field(lines, ["Creation Date:", "created"]),
+      expiry_date: extract_whois_field(lines, ["Registry Expiry Date:", "Expiry Date:"])
+    }
+  end
+
+  defp extract_whois_field(lines, patterns) do
+    Enum.find_value(lines, fn line ->
+      if Enum.any?(patterns, &String.contains?(String.downcase(line), String.downcase(&1))) do
+        line
+        |> String.split(":")
+        |> Enum.drop(1)
+        |> Enum.join(":")
+        |> String.trim()
+      end
+    end)
+  end
+
+  defp extract_company_hints(whois_data) do
+    if whois_data[:registrant_organization] || whois_data[:registrar] do
+      {:ok, whois_data}
+    else
+      {:error, :no_company_hints}
+    end
   end
 
   # Result Fusion
