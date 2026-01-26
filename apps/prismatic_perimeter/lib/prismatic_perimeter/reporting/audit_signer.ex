@@ -64,9 +64,9 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   @default_key_size 4096
   @hash_algorithm :sha256
 
-  # Key storage paths (in production would use HSM or key management service)
-  @key_storage_path "priv/keys"
-  @cert_storage_path "priv/certs"
+  # Key storage paths - reserved for production HSM/key management service
+  # @key_storage_path "priv/keys"
+  # @cert_storage_path "priv/certs"
 
   # ============================================================================
   # Public API - Document Signing

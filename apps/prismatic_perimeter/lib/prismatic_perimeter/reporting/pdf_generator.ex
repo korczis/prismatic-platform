@@ -51,14 +51,14 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
     metadata: map()
   }
 
-  # PDF/A-3 compliance settings
-  @pdfa_settings %{
-    conformance_level: "PDF/A-3b",
-    embed_fonts: true,
-    color_profile: "sRGB",
-    metadata_required: true,
-    unicode: true
-  }
+  # PDF/A-3 compliance settings - reserved for future PDF/A generation
+  # @pdfa_settings %{
+  #   conformance_level: "PDF/A-3b",
+  #   embed_fonts: true,
+  #   color_profile: "sRGB",
+  #   metadata_required: true,
+  #   unicode: true
+  # }
 
   # Available templates
   @templates %{

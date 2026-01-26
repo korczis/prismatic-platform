@@ -47,7 +47,8 @@ defmodule Mix.Tasks.Mcp.Daemon do
   @default_pid_file "/tmp/prismatic-mcp.pid"
   @default_log_file "/tmp/prismatic-mcp.log"
   @xbar_plugin_dir "#{System.user_home()}/Library/Application Support/xbar/plugins"
-  @launchd_agents_dir "#{System.user_home()}/Library/LaunchAgents"
+  # Reserved for macOS launchd agent management
+  # @launchd_agents_dir "#{System.user_home()}/Library/LaunchAgents"
 
   @impl Mix.Task
   def run(args) do

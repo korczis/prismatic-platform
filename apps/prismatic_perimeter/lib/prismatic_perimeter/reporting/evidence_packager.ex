@@ -88,11 +88,11 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     algorithm: String.t()
   }
 
-  # Compression and archive settings
-  @compression_level 9  # Maximum compression
+  # Compression and archive settings - reserved for future archive generation
+  # @compression_level 9  # Maximum compression
   @archive_format :tar_gz
   @hash_algorithm :sha256
-  @signature_algorithm :rsa_sha256
+  # @signature_algorithm :rsa_sha256
 
   # ============================================================================
   # Public API

@@ -645,57 +645,63 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   end
 
   defp collect_evidence_from_content(content) do
-    evidence = []
+    []
+    |> maybe_add_attack_surface_evidence(content)
+    |> maybe_add_vulnerability_evidence(content)
+    |> maybe_add_threat_intel_evidence(content)
+    |> maybe_add_compliance_evidence(content)
+  end
 
-    # Collect attack surface evidence
-    if surface = get_in(content, [:attack_surface]) do
-      evidence = [
-        %{
+  defp maybe_add_attack_surface_evidence(evidence, content) do
+    case get_in(content, [:attack_surface]) do
+      nil -> evidence
+      surface ->
+        [%{
           type: :osint_data,
           source: "attack_surface",
           data: surface,
           collected_at: DateTime.utc_now()
-        } | evidence
-      ]
+        } | evidence]
     end
+  end
 
-    # Collect vulnerability evidence
-    if vulns = get_in(content, [:vulnerabilities]) do
-      evidence = [
-        %{
+  defp maybe_add_vulnerability_evidence(evidence, content) do
+    case get_in(content, [:vulnerabilities]) do
+      nil -> evidence
+      vulns ->
+        [%{
           type: :scan_results,
           source: "vulnerability_scanner",
           data: vulns,
           collected_at: DateTime.utc_now()
-        } | evidence
-      ]
+        } | evidence]
     end
+  end
 
-    # Collect threat intelligence evidence
-    if threat_intel = get_in(content, [:threat_intelligence]) do
-      evidence = [
-        %{
+  defp maybe_add_threat_intel_evidence(evidence, content) do
+    case get_in(content, [:threat_intelligence]) do
+      nil -> evidence
+      threat_intel ->
+        [%{
           type: :threat_intelligence,
           source: "threat_feeds",
           data: threat_intel,
           collected_at: DateTime.utc_now()
-        } | evidence
-      ]
+        } | evidence]
     end
+  end
 
-    # Collect compliance evidence
-    if compliance = get_in(content, [:framework_results]) do
-      evidence = [
-        %{
+  defp maybe_add_compliance_evidence(evidence, content) do
+    case get_in(content, [:framework_results]) do
+      nil -> evidence
+      compliance ->
+        [%{
           type: :compliance_artifacts,
           source: "compliance_assessor",
           data: compliance,
           collected_at: DateTime.utc_now()
-        } | evidence
-      ]
+        } | evidence]
     end
-
-    evidence
   end
 
   # ============================================================================

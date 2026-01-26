@@ -112,23 +112,24 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   @spec health_check() :: {:ok, PrismaticAudio.STT.Behaviour.health_status()} | {:error, term()}
   def health_check do
     try do
-      case Native.whisper_available() do
-        true ->
-          # Check if model is available
-          case get_default_model_path() do
-            {:ok, path} ->
-              if File.exists?(path) do
-                {:ok, :healthy}
-              else
-                {:ok, :degraded}
-              end
+      # Check NIF availability - may return true when NIF is loaded
+      nif_available = Native.whisper_available()
 
-            {:error, _} ->
+      if nif_available do
+        # Check if model is available
+        case get_default_model_path() do
+          {:ok, path} ->
+            if File.exists?(path) do
+              {:ok, :healthy}
+            else
               {:ok, :degraded}
-          end
+            end
 
-        false ->
-          {:ok, :unhealthy}
+          {:error, _} ->
+            {:ok, :degraded}
+        end
+      else
+        {:ok, :unhealthy}
       end
     rescue
       _error ->
@@ -283,7 +284,10 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
     )
 
     try do
-      case Native.transcribe(model_path, audio_data, language, n_threads, use_gpu) do
+      # Call NIF transcribe function - result type varies based on NIF state
+      transcribe_result = Native.transcribe(model_path, audio_data, language, n_threads, use_gpu)
+
+      case transcribe_result do
         {:ok, result} ->
           {:ok, result}
 
@@ -350,6 +354,17 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
       }}}
   end
 
+  # Check if NIF is available - separated to help type checker
+  @spec check_nif_available() :: boolean()
+  defp check_nif_available do
+    try do
+      result = Native.whisper_available()
+      result == true
+    rescue
+      _ -> false
+    end
+  end
+
   @spec installation_instructions() :: String.t()
   defp installation_instructions do
     """
@@ -398,12 +413,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   """
   @spec implementation_status() :: map()
   def implementation_status do
-    nif_loaded =
-      try do
-        Native.whisper_available()
-      rescue
-        _ -> false
-      end
+    nif_loaded = check_nif_available()
 
     model_available =
       case get_default_model_path() do
@@ -422,8 +432,10 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
         "NIF not loaded"
       end
 
+    ready_status = if nif_loaded && model_available, do: :ready, else: :not_ready
+
     %{
-      status: if(nif_loaded and model_available, do: :ready, else: :not_ready),
+      status: ready_status,
       nif_loaded: nif_loaded,
       model_available: model_available,
       system_info: system_info,
