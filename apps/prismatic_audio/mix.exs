@@ -55,7 +55,8 @@ defmodule PrismaticAudio.MixProject do
     base_deps = [
       {:telemetry, "~> 1.2"},
       {:telemetry_poller, "~> 1.0"},
-      {:req, "~> 0.5"}
+      {:req, "~> 0.5"},
+      {:stream_data, "~> 1.1", only: :test}
     ]
 
     # Only include rustler when NIF compilation is enabled
