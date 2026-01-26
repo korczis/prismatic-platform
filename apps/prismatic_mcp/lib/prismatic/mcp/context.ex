@@ -68,10 +68,10 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.put("user:123", %{name: "Alice"}, namespace: "session")
+      iex> Prismatic.MCP.Context.put("user:123", %{name: "Alice"}, namespace: "session")
       :ok
 
-      iex> Context.put("task:456", %{status: :running}, namespace: "task", ttl: 7200)
+      iex> Prismatic.MCP.Context.put("task:456", %{status: :running}, namespace: "task", ttl: 7200)
       :ok
   """
   @spec put(term(), term(), term()) :: term()
@@ -86,10 +86,10 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.get("user:123")
+      iex> Prismatic.MCP.Context.get("user:123")
       {:ok, %{name: "Alice"}}
 
-      iex> Context.get("nonexistent")
+      iex> Prismatic.MCP.Context.get("nonexistent")
       {:error, :not_found}
   """
   @spec get(term(), term()) :: term()
@@ -117,7 +117,7 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.delete("user:123")
+      iex> Prismatic.MCP.Context.delete("user:123")
       :ok
   """
   @spec delete(term(), term()) :: term()
@@ -133,7 +133,7 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.update("counter", fn
+      iex> Prismatic.MCP.Context.update("counter", fn
       ...>   nil -> 1
       ...>   count -> count + 1
       ...> end)
@@ -149,7 +149,7 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.list_keys(namespace: "session")
+      iex> Prismatic.MCP.Context.list_keys(namespace: "session")
       ["user:123", "user:456"]
   """
   @spec list_keys(term()) :: list()
@@ -165,7 +165,7 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.stats()
+      iex> Prismatic.MCP.Context.stats()
       %{
         total_entries: 42,
         by_namespace: %{
@@ -187,10 +187,10 @@ defmodule Prismatic.MCP.Context do
 
   ## Examples
 
-      iex> Context.clear(namespace: "session")
+      iex> Prismatic.MCP.Context.clear(namespace: "session")
       :ok
 
-      iex> Context.clear()  # Clear all
+      iex> Prismatic.MCP.Context.clear()  # Clear all
       :ok
   """
   @spec clear(term()) :: term()

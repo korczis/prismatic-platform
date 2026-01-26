@@ -32,7 +32,8 @@ defmodule Prismatic.MCP.PerformanceTest do
       1..operation_count
       |> Enum.each(fn i ->
         key = "perf_test_#{i}"
-        assert {:ok, "value_#{i}"} = Blackboard.get(blackboard_pid, key)
+        expected_value = "value_#{i}"
+        assert {:ok, ^expected_value} = Blackboard.get(blackboard_pid, key)
       end)
 
       end_time = System.monotonic_time(:millisecond)

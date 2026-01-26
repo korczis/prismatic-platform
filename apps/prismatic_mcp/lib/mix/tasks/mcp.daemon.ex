@@ -336,128 +336,131 @@ defmodule Mix.Tasks.Mcp.Daemon do
     end
   end
 
-  defp install_launchd(_opts) do
+  defp install_launchd(opts) do
+    alias Prismatic.MCP.Service.Generator
+
     Mix.shell().info("Installing launchd service...")
 
-    project_dir = File.cwd!()
-    elixir_path = System.find_executable("elixir") || "/usr/local/bin/elixir"
+    # Parse options
+    port = Keyword.get(opts, :port) |> parse_port()
+    run_at_load = Keyword.get(opts, :run_at_load, true)
 
-    plist_content = """
-    <?xml version="1.0" encoding="UTF-8"?>
-    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-    <plist version="1.0">
-    <dict>
-        <key>Label</key>
-        <string>com.prismatic.mcp</string>
-        <key>ProgramArguments</key>
-        <array>
-            <string>#{elixir_path}</string>
-            <string>-S</string>
-            <string>mix</string>
-            <string>mcp.daemon</string>
-            <string>start</string>
-            <string>--detach</string>
-        </array>
-        <key>WorkingDirectory</key>
-        <string>#{project_dir}</string>
-        <key>EnvironmentVariables</key>
-        <dict>
-            <key>MIX_ENV</key>
-            <string>prod</string>
-            <key>PATH</key>
-            <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-        </dict>
-        <key>RunAtLoad</key>
-        <true/>
-        <key>KeepAlive</key>
-        <dict>
-            <key>SuccessfulExit</key>
-            <false/>
-        </dict>
-        <key>StandardOutPath</key>
-        <string>/tmp/prismatic-mcp.stdout.log</string>
-        <key>StandardErrorPath</key>
-        <string>/tmp/prismatic-mcp.stderr.log</string>
-        <key>ProcessType</key>
-        <string>Background</string>
-    </dict>
-    </plist>
-    """
+    # Build extra env from system environment (for API keys etc.)
+    extra_env = build_extra_env()
 
-    target_dir = @launchd_agents_dir
-    target = Path.join(target_dir, "com.prismatic.mcp.plist")
+    generator_opts = [
+      port: port,
+      run_at_load: run_at_load,
+      mix_env: "prod",
+      extra_env: extra_env
+    ]
 
-    File.mkdir_p!(target_dir)
-    File.write!(target, plist_content)
+    case Generator.install_launchd(generator_opts) do
+      {:ok, target} ->
+        Mix.shell().info("launchd plist installed to: #{target}")
+        Mix.shell().info("")
+        Mix.shell().info("Environment auto-detected:")
 
-    Mix.shell().info("launchd plist installed to: #{target}")
-    Mix.shell().info("")
-    Mix.shell().info("To activate:")
-    Mix.shell().info("  launchctl load #{target}")
-    Mix.shell().info("")
-    Mix.shell().info("To start:")
-    Mix.shell().info("  launchctl start com.prismatic.mcp")
-    Mix.shell().info("")
-    Mix.shell().info("To stop:")
-    Mix.shell().info("  launchctl stop com.prismatic.mcp")
-    Mix.shell().info("")
-    Mix.shell().info("To unload:")
-    Mix.shell().info("  launchctl unload #{target}")
-  end
+        env = Generator.detect_environment()
+        Mix.shell().info("  Elixir: #{env.elixir_path}")
+        Mix.shell().info("  Working Dir: #{env.working_directory}")
+        Mix.shell().info("  Home: #{env.home}")
+        Mix.shell().info("")
+        Mix.shell().info("To activate:")
+        Mix.shell().info("  launchctl load #{target}")
+        Mix.shell().info("")
+        Mix.shell().info("To start:")
+        Mix.shell().info("  launchctl start com.prismatic.mcp")
+        Mix.shell().info("")
+        Mix.shell().info("To stop:")
+        Mix.shell().info("  launchctl stop com.prismatic.mcp")
+        Mix.shell().info("")
+        Mix.shell().info("To unload:")
+        Mix.shell().info("  launchctl unload #{target}")
 
-  defp uninstall_launchd do
-    target = Path.join(@launchd_agents_dir, "com.prismatic.mcp.plist")
-
-    if File.exists?(target) do
-      System.cmd("launchctl", ["unload", target], stderr_to_stdout: true)
-      File.rm!(target)
-      Mix.shell().info("launchd service removed")
-    else
-      Mix.shell().info("launchd service not installed")
+      {:error, reason} ->
+        Mix.shell().error("Failed to install launchd service: #{inspect(reason)}")
+        exit({:shutdown, 1})
     end
   end
 
-  defp install_systemd(_opts) do
+  defp parse_port(nil), do: nil
+  defp parse_port(port) when is_integer(port), do: port
+  defp parse_port(port) when is_binary(port), do: String.to_integer(port)
+
+  defp build_extra_env do
+    # Include common API keys if they exist in environment
+    env_vars = [
+      "CONTEXT7_API_KEY",
+      "GITHUB_TOKEN",
+      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "MCP_API_TOKEN"
+    ]
+
+    env_vars
+    |> Enum.map(fn key -> {key, System.get_env(key)} end)
+    |> Enum.filter(fn {_key, value} -> value != nil end)
+  end
+
+  defp uninstall_launchd do
+    alias Prismatic.MCP.Service.Generator
+
+    case Generator.uninstall_launchd() do
+      :ok ->
+        Mix.shell().info("launchd service removed successfully")
+
+      {:error, :not_installed} ->
+        Mix.shell().info("launchd service not installed")
+
+      {:error, reason} ->
+        Mix.shell().error("Failed to uninstall: #{inspect(reason)}")
+    end
+  end
+
+  defp install_systemd(opts) do
+    alias Prismatic.MCP.Service.Generator
+
     Mix.shell().info("Installing systemd service...")
 
-    project_dir = File.cwd!()
-    elixir_path = System.find_executable("elixir") || "/usr/bin/elixir"
-    user = System.get_env("USER") || "root"
+    # Build extra env from system environment
+    extra_env = build_extra_env()
 
-    service_content = """
-    [Unit]
-    Description=Prismatic MCP Daemon
-    After=network.target
+    generator_opts = [
+      mix_env: "prod",
+      restart: Keyword.get(opts, :restart, "on-failure"),
+      restart_sec: Keyword.get(opts, :restart_sec, 5),
+      extra_env: extra_env
+    ]
 
-    [Service]
-    Type=simple
-    User=#{user}
-    WorkingDirectory=#{project_dir}
-    Environment=MIX_ENV=prod
-    Environment=PATH=/usr/local/bin:/usr/bin:/bin
-    ExecStart=#{elixir_path} -S mix mcp.daemon start
-    ExecStop=#{elixir_path} -S mix mcp.daemon stop
-    Restart=on-failure
-    RestartSec=5
+    case Generator.install_systemd(generator_opts) do
+      {:ok, target} ->
+        env = Generator.detect_environment()
 
-    [Install]
-    WantedBy=multi-user.target
-    """
+        Mix.shell().info("systemd service installed to: #{target}")
+        Mix.shell().info("")
+        Mix.shell().info("Environment auto-detected:")
+        Mix.shell().info("  Elixir: #{env.elixir_path}")
+        Mix.shell().info("  Working Dir: #{env.working_directory}")
+        Mix.shell().info("  User: #{env.user}")
+        Mix.shell().info("")
+        Mix.shell().info("To enable and start (user service):")
+        Mix.shell().info("  systemctl --user daemon-reload")
+        Mix.shell().info("  systemctl --user enable prismatic-mcp")
+        Mix.shell().info("  systemctl --user start prismatic-mcp")
+        Mix.shell().info("")
+        Mix.shell().info("To check status:")
+        Mix.shell().info("  systemctl --user status prismatic-mcp")
+        Mix.shell().info("")
+        Mix.shell().info("For system-wide service (requires root):")
+        Mix.shell().info("  sudo cp #{target} /etc/systemd/system/")
+        Mix.shell().info("  sudo systemctl daemon-reload")
+        Mix.shell().info("  sudo systemctl enable prismatic-mcp")
 
-    target = "/etc/systemd/system/prismatic-mcp.service"
-
-    Mix.shell().info("Service file content:")
-    Mix.shell().info(service_content)
-    Mix.shell().info("")
-    Mix.shell().info("To install, run as root:")
-    Mix.shell().info("  sudo tee #{target} << 'EOF'")
-    Mix.shell().info(service_content)
-    Mix.shell().info("EOF")
-    Mix.shell().info("")
-    Mix.shell().info("Then enable and start:")
-    Mix.shell().info("  sudo systemctl daemon-reload")
-    Mix.shell().info("  sudo systemctl enable prismatic-mcp")
-    Mix.shell().info("  sudo systemctl start prismatic-mcp")
+      {:error, reason} ->
+        Mix.shell().error("Failed to install systemd service: #{inspect(reason)}")
+        exit({:shutdown, 1})
+    end
   end
 
   defp show_help do
