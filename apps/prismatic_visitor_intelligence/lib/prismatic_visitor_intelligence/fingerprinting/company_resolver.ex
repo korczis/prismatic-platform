@@ -427,7 +427,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
       {:ok, []} ->
         {:error, :no_companies_found}
 
-      {:ok, [result | _] = results} ->
+      {:ok, [_result | _] = results} ->
         # Find best match based on domain similarity
         best_match = find_best_match(results, domain)
 
@@ -480,9 +480,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
               [] ->
                 {:error, :no_companies_found}
 
-              [first | _] = results ->
-                company_data = Map.get(first, "company") || %{}
-
+              [_first | _] = results ->
                 # Find best match
                 best_match =
                   results

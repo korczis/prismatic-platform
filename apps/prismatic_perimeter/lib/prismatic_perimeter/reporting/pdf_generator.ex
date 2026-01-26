@@ -269,7 +269,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
         html = EEx.eval_string(template_content, assigns: assigns)
         {:ok, html}
 
-      {:error, reason} ->
+      {:error, _reason} ->
         # Fallback to basic template
         {:ok, render_basic_template(content, language, opts)}
     end
@@ -388,7 +388,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
           {:ok, pdf_data}
         end
 
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         Logger.error("[PDFGenerator] ChromicPDF failed: #{inspect(reason)}")
         # Fallback to alternative method
         generate_pdf_fallback(html, format, opts)
@@ -405,7 +405,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
     {:ok, html}
   end
 
-  defp build_chrome_options(format, opts) do
+  defp build_chrome_options(format, _opts) do
     base_opts = [
       print_to_pdf: %{
         format: "A4",
@@ -443,7 +443,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
   # Signing & Security
   # ============================================================================
 
-  defp maybe_sign(pdf_data, false, _opts), do: {:ok, nil}
+  defp maybe_sign(_pdf_data, false, _opts), do: {:ok, nil}
 
   defp maybe_sign(pdf_data, true, opts) do
     case AuditSigner.sign_document(pdf_data, opts) do

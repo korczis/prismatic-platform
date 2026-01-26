@@ -38,7 +38,7 @@ defmodule PrismaticManipulation.Analysis.Forensics do
   """
   @spec build_timeline(incident :: map(), evidence :: map()) ::
           {:ok, timeline :: [map()]} | {:error, term()}
-  def build_timeline(incident, evidence) do
+  def build_timeline(_incident, evidence) do
     events =
       evidence.evidence_items
       |> Enum.map(&extract_timeline_event/1)

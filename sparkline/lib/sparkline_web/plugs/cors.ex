@@ -154,10 +154,4 @@ defmodule SparklineWeb.Plugs.CORS do
   end
 
   def is_origin_allowed?(_), do: false
-
-  defp is_staging_environment? do
-    System.get_env("ENVIRONMENT") == "staging" ||
-      System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
-      System.get_env("PHX_HOST") == "sparkline-staging.fly.dev"
-  end
 end

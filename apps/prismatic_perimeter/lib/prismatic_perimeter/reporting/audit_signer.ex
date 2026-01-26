@@ -203,7 +203,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
 
       {:ok, result}
     else
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         Logger.error("[AuditSigner] Signature verification failed: #{inspect(reason)}")
         log_signature_event(%{error: reason}, :verify_failed)
 
@@ -598,7 +598,7 @@ defmodule PrismaticPerimeter.Reporting.AuditSigner do
   # Key & Certificate Management
   # ============================================================================
 
-  defp load_key(key_id) do
+  defp load_key(_key_id) do
     # In production, would load from secure key storage
     # For now, generate ephemeral key
     get_or_create_default_key(@default_algorithm, @default_key_size)

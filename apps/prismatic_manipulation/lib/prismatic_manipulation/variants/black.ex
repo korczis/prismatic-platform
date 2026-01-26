@@ -768,7 +768,7 @@ defmodule PrismaticManipulation.Variants.Black do
     {sources, confidence}
   end
 
-  defp generate_attribution_recommendations(sources, confidence) do
+  defp generate_attribution_recommendations(_sources, confidence) do
     base = ["Continue evidence collection"]
 
     if confidence < 0.5 do
@@ -1006,7 +1006,7 @@ defmodule PrismaticManipulation.Variants.Black do
     "REPT-#{Date.utc_today()}-#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
   end
 
-  defp log_secure_audit(result, context) do
+  defp log_secure_audit(_result, context) do
     require Logger
     Logger.info("[BLACK Audit] Operation: #{context[:operation]} Incident: #{context[:authorization][:incident_id]} Audit: #{context[:audit_id]}")
   end

@@ -592,6 +592,13 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache do
     {:reply, :ok, state}
   end
 
+  @impl true
+  def handle_cast({:promote, key, value, :l1}, state) do
+    # Promote value to L1 cache asynchronously
+    Store.put(state.l1_cache, key, value, ttl: @default_ttl)
+    {:noreply, state}
+  end
+
   # ============================================================================
   # Private Implementation
   # ============================================================================

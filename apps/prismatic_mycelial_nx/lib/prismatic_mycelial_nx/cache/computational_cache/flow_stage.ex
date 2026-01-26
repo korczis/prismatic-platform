@@ -293,7 +293,7 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.FlowStage do
     fetch_fn = Keyword.get(opts, :fetch_fn)
     ttl = Keyword.get(opts, :ttl, @default_ttl)
 
-    Flow.each(flow, fn item ->
+    Flow.map(flow, fn item ->
       keys = prefetch_fn.(item)
 
       Enum.each(keys, fn key ->
@@ -310,6 +310,9 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.FlowStage do
             :ok
         end
       end)
+
+      # Return the item unchanged after prefetching
+      item
     end)
   end
 

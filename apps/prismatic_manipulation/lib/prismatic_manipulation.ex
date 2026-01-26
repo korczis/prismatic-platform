@@ -169,7 +169,7 @@ defmodule PrismaticManipulation do
 
     with {:ok, _auth} <- Safety.Gate.authorize(:detect, variant, context),
          {:ok, result} <- Detection.Engine.detect(content, opts),
-         {:ok, envelope} <- DIL.Envelope.wrap(result, :manipulation_detected, context) do
+         {:ok, _envelope} <- DIL.Envelope.wrap(result, :manipulation_detected, context) do
       {:ok, result}
     end
   end
@@ -398,7 +398,7 @@ defmodule PrismaticManipulation do
 
       with {:ok, _auth} <- Safety.Gate.authorize(:analyze, variant, context),
            {:ok, analysis} <- Analysis.Engine.analyze(content, opts),
-           {:ok, envelope} <- DIL.Envelope.wrap(analysis, :manipulation_analyzed, context) do
+           {:ok, _envelope} <- DIL.Envelope.wrap(analysis, :manipulation_analyzed, context) do
         {:ok, analysis}
       end
     end

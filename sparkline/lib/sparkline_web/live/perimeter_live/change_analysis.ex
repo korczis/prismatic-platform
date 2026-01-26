@@ -155,22 +155,21 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   def handle_event("analyze_impact", %{"id" => change_id}, socket) do
     change = Enum.find(socket.assigns.changes, & &1.id == change_id)
 
-    if change do
-      # Trigger impact analysis
-      Task.start(fn ->
-        # Simulate impact analysis
-        Process.sleep(1000)
-        send(self(), {:impact_analysis_complete, change_id, generate_impact_analysis()})
-      end)
+    updated_socket =
+      if change do
+        # Trigger impact analysis
+        Task.start(fn ->
+          # Simulate impact analysis
+          Process.sleep(1000)
+          send(self(), {:impact_analysis_complete, change_id, generate_impact_analysis()})
+        end)
 
-      socket =
+        put_flash(socket, :info, "Analyzing impact...")
+      else
         socket
-        |> put_flash(:info, "Analyzing impact...")
-    else
-      socket
-    end
+      end
 
-    {:noreply, socket}
+    {:noreply, updated_socket}
   end
 
   @impl true

@@ -562,7 +562,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   # Archive Creation
   # ============================================================================
 
-  defp maybe_create_archive(evidence_items, manifest, false) do
+  defp maybe_create_archive(evidence_items, _manifest, false) do
     {:ok, %{compressed: false, data: evidence_items}}
   end
 
@@ -590,7 +590,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     evidence_files =
       evidence_items
       |> Enum.with_index()
-      |> Enum.map(fn {item, index} ->
+      |> Enum.map(fn {item, _index} ->
         filename = "evidence/#{item.id}.json"
         content = Jason.encode!(item, pretty: true)
         {filename, content}
@@ -892,7 +892,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     {:ok, evidence}
   end
 
-  defp replay_evidence_collection(replay, false = _simulate?) do
+  defp replay_evidence_collection(_replay, false = _simulate?) do
     # Actual replay - would re-execute evidence collection
     # This would integrate with the actual evidence collection system
     {:error, :replay_not_implemented}

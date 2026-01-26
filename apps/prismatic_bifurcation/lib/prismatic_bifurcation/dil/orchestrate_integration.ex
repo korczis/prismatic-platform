@@ -291,10 +291,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
         {:modify, modifications}
 
       :rollback ->
-        case BidirectionalValidator.perform_rollback(context, "checkpoint_rollback") do
-          {:ok, rolled_back} -> {:abort, "Rolled back due to checkpoint failure"}
-          {:error, _} -> {:abort, "Checkpoint failed, rollback unavailable"}
-        end
+        {:abort, "Checkpoint requires rollback"}
     end
   end
 
@@ -530,7 +527,7 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
     # If auto_proceed is set, continue despite checkpoint
     if Keyword.get(opts, :auto_proceed, false) do
       # Force proceed by updating context phase
-      forced_context = Map.put(context, :current_phase, :executing)
+      _forced_context = Map.put(context, :current_phase, :executing)
       dispatch_with_dil(command, Keyword.put(opts, :forced_checkpoint, true))
     else
       # Return checkpoint requirement error
@@ -546,15 +543,10 @@ defmodule PrismaticBifurcation.DIL.OrchestrateIntegration do
       # No agents to sync, proceed
       {:ok, context}
     else
-      case sync_with_agents(context, agent_ids) do
-        {:ok, sync_result} ->
-          # Add sync result to context
-          updated_context = Map.put(context, :agent_sync, sync_result)
-          {:ok, updated_context}
-
-        {:error, reason} ->
-          {:error, {:agent_sync_failed, reason}}
-      end
+      {:ok, sync_result} = sync_with_agents(context, agent_ids)
+      # Add sync result to context
+      updated_context = Map.put(context, :agent_sync, sync_result)
+      {:ok, updated_context}
     end
   end
 

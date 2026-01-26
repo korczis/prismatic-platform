@@ -89,9 +89,8 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Compressor do
     do_zstd_compress(binary, level)
   end
 
-  def compress(binary, :gzip, opts) do
-    level = Keyword.get(opts, :level, @default_level)
-    :zlib.gzip(binary, level)
+  def compress(binary, :gzip, _opts) do
+    :zlib.gzip(binary)
   end
 
   def compress(binary, :none, _opts), do: binary
@@ -260,9 +259,9 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Compressor do
   # ============================================================================
 
   # Zstd fallback using zlib (in production, use ezstd NIF)
-  defp do_zstd_compress(binary, level) do
+  defp do_zstd_compress(binary, _level) do
     # Fallback to zlib with higher compression
-    :zlib.compress(binary, min(level + 3, 9))
+    :zlib.compress(binary)
   end
 
   defp do_zstd_decompress(compressed) do

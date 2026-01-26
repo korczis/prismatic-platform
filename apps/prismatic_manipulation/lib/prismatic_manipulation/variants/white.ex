@@ -160,7 +160,7 @@ defmodule PrismaticManipulation.Variants.White do
   Generate an alert for detected manipulation.
   """
   @spec alert(detection :: map(), opts :: keyword()) :: {:ok, map()} | {:error, term()}
-  def alert(detection, opts) do
+  def alert(detection, _opts) do
     severity = calculate_severity(detection)
 
     alert = %{

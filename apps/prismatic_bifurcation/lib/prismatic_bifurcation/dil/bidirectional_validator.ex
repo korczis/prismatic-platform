@@ -280,7 +280,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
 
         # High risk - checkpoint required
         risk_assessment.level in [:high, :critical] ->
-          checkpoint = create_checkpoint(context, :pre_execution, %{
+          checkpoint = create_checkpoint(:pre_execution, %{
             risk_assessment: risk_assessment,
             feasibility: feasibility
           })
@@ -294,8 +294,10 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
            "High risk detected: #{risk_assessment.reason}"}
 
         # Low feasibility - error
-        not feasibility.feasible ->
-          {:error, {:not_feasible, feasibility.reason}}
+        # NOTE: Currently check_feasibility always returns feasible: true
+        # This clause will be needed when proper feasibility checking is implemented
+        # not feasibility.feasible ->
+        #   {:error, {:not_feasible, feasibility.reason}}
 
         # All checks passed
         true ->
@@ -361,7 +363,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
         duration_ms = end_time - start_time
 
         # Post-execution checkpoint
-        checkpoint = create_checkpoint(context, :post_execution, %{
+        checkpoint = create_checkpoint(:post_execution, %{
           result: result,
           duration_ms: duration_ms
         })
@@ -611,8 +613,8 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
 
   """
   @spec create_execution_checkpoint(validation_context(), map()) :: checkpoint()
-  def create_execution_checkpoint(context, state_snapshot) do
-    create_checkpoint(context, :checkpoint, state_snapshot)
+  def create_execution_checkpoint(_context, state_snapshot) do
+    create_checkpoint(:checkpoint, state_snapshot)
   end
 
   @doc """
@@ -876,7 +878,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
     }
   end
 
-  defp create_checkpoint(context, phase, state_snapshot) do
+  defp create_checkpoint(phase, state_snapshot) do
     validation_result = validate_checkpoint_state(state_snapshot)
 
     %{

@@ -616,7 +616,7 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
 
       {:ok, result}
     else
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         Logger.warning("[ReportGenerator] PDF generation failed, using fallback: #{inspect(reason)}")
         # Fallback to HTML format
         format_output(content, :html, report_type, opts)

@@ -872,7 +872,7 @@ defmodule PrismaticManipulation.Variants.Gray do
     "GSIM-#{System.system_time(:microsecond)}-#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
   end
 
-  defp log_audit(result, context) do
+  defp log_audit(_result, context) do
     # In production, would write to audit log
     require Logger
     Logger.debug("[GRAY Audit] Operation completed: #{context[:audit_id]}")

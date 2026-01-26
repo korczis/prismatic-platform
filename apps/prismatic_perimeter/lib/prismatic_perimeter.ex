@@ -603,14 +603,14 @@ defmodule PrismaticPerimeter do
 
   defp count_recent_alerts(_tenant_id, opts) do
     # In production, query alerts table
-    hours = Keyword.get(opts, :hours, 24)
+    _hours = Keyword.get(opts, :hours, 24)
     # Return 0 for now
     0
   end
 
   defp count_recent_changes(_tenant_id, opts) do
     # In production, query change detection results
-    hours = Keyword.get(opts, :hours, 24)
+    _hours = Keyword.get(opts, :hours, 24)
     # Return 0 for now
     0
   end
@@ -622,13 +622,13 @@ defmodule PrismaticPerimeter do
 
   defp count_new_threats(_tenant_id, opts) do
     # In production, query threat intel with date filter
-    days = Keyword.get(opts, :days, 7)
+    _days = Keyword.get(opts, :days, 7)
     0
   end
 
   defp count_resolved_threats(_tenant_id, opts) do
     # In production, query resolved threats
-    days = Keyword.get(opts, :days, 7)
+    _days = Keyword.get(opts, :days, 7)
     0
   end
 end

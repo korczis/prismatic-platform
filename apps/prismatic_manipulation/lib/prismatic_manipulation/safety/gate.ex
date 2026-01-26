@@ -75,7 +75,7 @@ defmodule PrismaticManipulation.Safety.Gate do
   use GenServer
   require Logger
 
-  alias PrismaticManipulation.Safety.{Authorization, AuditLog, CircuitBreaker}
+  alias PrismaticManipulation.Safety.Authorization
 
   @layers [
     :authorization,
