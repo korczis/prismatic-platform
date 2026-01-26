@@ -133,11 +133,52 @@ else
 fi
 
 # =============================================================================
+# PHASE 4: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# =============================================================================
+echo -e "\n${YELLOW}🔒 PHASE 4: SECURITY CHECK${NC}"
+echo "────────────────────────────────────────────────"
+
+# Run security pre-commit hook if available
+if [ -x "$SCRIPT_DIR/pre-commit-security" ]; then
+    if "$SCRIPT_DIR/pre-commit-security" 2>&1 | tail -10; then
+        check_result "Security" "PASS" "No critical vulnerabilities"
+    else
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 1 ]; then
+            check_result "Security" "FAIL" "Critical security issues detected"
+        else
+            check_result "Security" "WARN" "Security check had warnings"
+        fi
+    fi
+else
+    # Fallback: Quick secret pattern check on staged files
+    STAGED_EX=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ex|exs)$' || true)
+    if [ -n "$STAGED_EX" ]; then
+        SECRETS_FOUND=0
+        for file in $STAGED_EX; do
+            if grep -qE '(api_key|secret_key|password)\s*=\s*"[^"]{10,}"' "$file" 2>/dev/null; then
+                if ! grep -E '(api_key|secret_key|password)' "$file" | grep -qE 'System\.get_env'; then
+                    SECRETS_FOUND=$((SECRETS_FOUND + 1))
+                fi
+            fi
+        done
+        if [ $SECRETS_FOUND -eq 0 ]; then
+            check_result "Security" "PASS" "No secrets in staged files"
+        else
+            check_result "Security" "WARN" "$SECRETS_FOUND potential secret(s) detected"
+        fi
+    else
+        check_result "Security" "PASS" "No Elixir files staged"
+    fi
+fi
+
+# =============================================================================
 # SKIPPED CHECKS (Deferred to pre-push)
 # =============================================================================
 echo -e "\n${BLUE}ℹ️  DEFERRED TO PRE-PUSH:${NC}"
 echo "   • Dialyzer type checking (2+ min)"
 echo "   • Full quality.gates analysis"
+echo "   • Full security scan"
 echo "   • Trinity Bridge verification"
 echo "   • Full test suite"
 

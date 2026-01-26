@@ -1,0 +1,296 @@
+# =============================================================================
+# ARCHER SUPREME Security Pipeline
+# =============================================================================
+# Comprehensive security scanning for Prismatic Platform
+#
+# Stages:
+# 1. Sobelow static analysis
+# 2. Dependency vulnerability scanning
+# 3. Secret detection
+# 4. Security audit reporting
+#
+# Authority: ARCHER SUPREME SECURITY
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Security Base Template
+# -----------------------------------------------------------------------------
+.security_base:
+  extends:
+    - .elixir_base
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only ${MIX_ENV:-test}
+  timeout: 10 minutes
+  retry:
+    max: 1
+    when: [runner_system_failure, stuck_or_timeout_failure]
+  artifacts:
+    paths:
+      - .aiad/reports/security/
+      - .aiad/evidence/security/
+    expire_in: 30 days
+    when: always
+
+# -----------------------------------------------------------------------------
+# Sobelow Static Analysis
+# -----------------------------------------------------------------------------
+security:sobelow:
+  stage: quality
+  extends: .security_base
+  script:
+    - echo "=== SOBELOW SECURITY SCAN ==="
+    - mkdir -p .aiad/reports/security .aiad/evidence/security
+    - |
+      mix security.scan --ci --output .aiad/reports/security/sobelow-${CI_COMMIT_SHORT_SHA}.json || EXIT_CODE=$?
+
+      # Generate SARIF report for GitLab Security Dashboard
+      mix sobelow --config --format sarif > .aiad/evidence/security/sobelow.sarif 2>/dev/null || true
+
+      # Determine result based on exit code
+      case ${EXIT_CODE:-0} in
+        0)
+          echo "No security findings"
+          ;;
+        1)
+          echo "Low/medium security findings (warning)"
+          ;;
+        2)
+          echo "High severity findings detected"
+          exit 2
+          ;;
+        3)
+          echo "CRITICAL security vulnerabilities detected"
+          exit 3
+          ;;
+      esac
+  artifacts:
+    reports:
+      sast: .aiad/evidence/security/sobelow.sarif
+    paths:
+      - .aiad/reports/security/
+      - .aiad/evidence/security/
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Dependency Vulnerability Scanning
+# -----------------------------------------------------------------------------
+security:deps:
+  stage: quality
+  extends: .security_base
+  script:
+    - echo "=== DEPENDENCY SECURITY AUDIT ==="
+    - mkdir -p .aiad/reports/security
+    - |
+      # Run mix_audit for known vulnerabilities
+      echo "Checking dependencies for known vulnerabilities..."
+      mix deps.audit > .aiad/reports/security/deps-audit-${CI_COMMIT_SHORT_SHA}.txt 2>&1 || DEPS_EXIT=$?
+
+      # Run hex.audit for package issues
+      echo "Checking Hex packages..."
+      mix hex.audit >> .aiad/reports/security/deps-audit-${CI_COMMIT_SHORT_SHA}.txt 2>&1 || HEX_EXIT=$?
+
+      # Check for outdated dependencies with known security issues
+      echo "Checking for outdated packages..."
+      mix hex.outdated >> .aiad/reports/security/deps-audit-${CI_COMMIT_SHORT_SHA}.txt 2>&1 || true
+
+      # Generate JSON summary
+      cat > .aiad/reports/security/deps-summary-${CI_COMMIT_SHORT_SHA}.json << EOF
+      {
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "commit": "${CI_COMMIT_SHA}",
+        "deps_audit_exit": ${DEPS_EXIT:-0},
+        "hex_audit_exit": ${HEX_EXIT:-0},
+        "pipeline_id": "${CI_PIPELINE_ID}"
+      }
+      EOF
+
+      # Fail on vulnerability findings
+      if [ "${DEPS_EXIT:-0}" -ne 0 ]; then
+        echo "VULNERABLE DEPENDENCIES DETECTED"
+        cat .aiad/reports/security/deps-audit-${CI_COMMIT_SHORT_SHA}.txt
+        exit 1
+      fi
+
+      echo "All dependency checks passed"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Secret Detection
+# -----------------------------------------------------------------------------
+security:secrets:
+  stage: quality
+  extends: .security_base
+  script:
+    - echo "=== SECRET DETECTION SCAN ==="
+    - mkdir -p .aiad/reports/security
+    - |
+      # Patterns that indicate potential secrets
+      SECRET_PATTERNS=(
+        'api_key\s*=\s*"[A-Za-z0-9_-]{20,}"'
+        'secret_key\s*=\s*"[A-Za-z0-9_-]{20,}"'
+        'password\s*=\s*"[^"]{8,}"'
+        '-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----'
+        'ghp_[A-Za-z0-9]{36}'
+        'sk-[A-Za-z0-9]{48}'
+        'xox[baprs]-[A-Za-z0-9-]+'
+      )
+
+      SECRETS_FOUND=0
+      REPORT_FILE=".aiad/reports/security/secrets-${CI_COMMIT_SHORT_SHA}.txt"
+
+      echo "Secret Detection Report" > "$REPORT_FILE"
+      echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$REPORT_FILE"
+      echo "Commit: ${CI_COMMIT_SHA}" >> "$REPORT_FILE"
+      echo "" >> "$REPORT_FILE"
+
+      # Scan all Elixir files
+      for file in $(find apps -name "*.ex" -o -name "*.exs" | grep -v "_build" | grep -v "deps" | grep -v "test"); do
+        for pattern in "${SECRET_PATTERNS[@]}"; do
+          if grep -qE "$pattern" "$file" 2>/dev/null; then
+            # Check if it's a System.get_env reference (OK)
+            if ! grep -E "$pattern" "$file" | grep -qE 'System\.(get_env|fetch_env)'; then
+              echo "POTENTIAL SECRET: $file" >> "$REPORT_FILE"
+              grep -nE "$pattern" "$file" >> "$REPORT_FILE" 2>/dev/null || true
+              SECRETS_FOUND=$((SECRETS_FOUND + 1))
+            fi
+          fi
+        done
+      done
+
+      echo "" >> "$REPORT_FILE"
+      echo "Total potential secrets found: $SECRETS_FOUND" >> "$REPORT_FILE"
+
+      # Generate JSON summary
+      cat > .aiad/reports/security/secrets-summary-${CI_COMMIT_SHORT_SHA}.json << EOF
+      {
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "commit": "${CI_COMMIT_SHA}",
+        "secrets_found": $SECRETS_FOUND,
+        "status": "$([ $SECRETS_FOUND -eq 0 ] && echo 'passed' || echo 'failed')"
+      }
+      EOF
+
+      if [ $SECRETS_FOUND -gt 0 ]; then
+        echo "POTENTIAL SECRETS DETECTED"
+        cat "$REPORT_FILE"
+        exit 1
+      fi
+
+      echo "No secrets detected"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Comprehensive Security Audit (Scheduled)
+# -----------------------------------------------------------------------------
+security:audit:
+  stage: quality
+  extends: .security_base
+  script:
+    - echo "=== COMPREHENSIVE SECURITY AUDIT ==="
+    - mkdir -p .aiad/reports/security
+    - |
+      mix security.audit --ci --output .aiad/reports/security/audit-${CI_COMMIT_SHORT_SHA}.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_TAG'
+  timeout: 15 minutes
+
+# -----------------------------------------------------------------------------
+# Security Gate for Releases
+# -----------------------------------------------------------------------------
+security:release-gate:
+  stage: verify
+  extends:
+    - .security_base
+    - .non_interruptible
+  needs:
+    - job: "security:sobelow"
+      artifacts: true
+    - job: "security:deps"
+      artifacts: true
+    - job: "security:secrets"
+      artifacts: true
+  script:
+    - echo "=== SECURITY RELEASE GATE ==="
+    - |
+      # Verify all security checks passed
+      SOBELOW_REPORT=".aiad/reports/security/sobelow-${CI_COMMIT_SHORT_SHA}.json"
+      DEPS_REPORT=".aiad/reports/security/deps-summary-${CI_COMMIT_SHORT_SHA}.json"
+      SECRETS_REPORT=".aiad/reports/security/secrets-summary-${CI_COMMIT_SHORT_SHA}.json"
+
+      FAILED=0
+
+      if [ -f "$SOBELOW_REPORT" ]; then
+        CRITICAL=$(jq -r '.summary.critical // 0' "$SOBELOW_REPORT")
+        HIGH=$(jq -r '.summary.high // 0' "$SOBELOW_REPORT")
+        if [ "$CRITICAL" -gt 0 ] || [ "$HIGH" -gt 0 ]; then
+          echo "FAILED: Sobelow found $CRITICAL critical, $HIGH high severity issues"
+          FAILED=1
+        fi
+      fi
+
+      if [ -f "$DEPS_REPORT" ]; then
+        DEPS_EXIT=$(jq -r '.deps_audit_exit // 0' "$DEPS_REPORT")
+        if [ "$DEPS_EXIT" -ne 0 ]; then
+          echo "FAILED: Dependency vulnerabilities detected"
+          FAILED=1
+        fi
+      fi
+
+      if [ -f "$SECRETS_REPORT" ]; then
+        SECRETS=$(jq -r '.secrets_found // 0' "$SECRETS_REPORT")
+        if [ "$SECRETS" -gt 0 ]; then
+          echo "FAILED: Potential secrets detected"
+          FAILED=1
+        fi
+      fi
+
+      if [ $FAILED -eq 1 ]; then
+        echo ""
+        echo "SECURITY GATE FAILED - Release blocked"
+        exit 1
+      fi
+
+      echo "SECURITY GATE PASSED - Release authorized"
+
+      # Generate release security attestation
+      cat > .aiad/reports/security/release-attestation-${CI_COMMIT_SHORT_SHA}.json << EOF
+      {
+        "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+        "commit": "${CI_COMMIT_SHA}",
+        "tag": "${CI_COMMIT_TAG:-none}",
+        "pipeline_id": "${CI_PIPELINE_ID}",
+        "security_gate": "passed",
+        "checks": {
+          "sobelow": "passed",
+          "dependencies": "passed",
+          "secrets": "passed"
+        },
+        "attested_by": "ARCHER_SUPREME_SECURITY"
+      }
+      EOF
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
