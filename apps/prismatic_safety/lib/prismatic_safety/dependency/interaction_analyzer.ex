@@ -1366,7 +1366,8 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       cognitive_patterns = analyze_sequence_cognitive(interactions)
 
       # Extract dependency indicators
-      dependency_indicators = analyze_sequence_dependency(interactions, temporal_patterns, cognitive_patterns)
+      dependency_indicators =
+        analyze_sequence_dependency(interactions, temporal_patterns, cognitive_patterns)
 
       %{
         analysis: :complete,
@@ -1385,7 +1386,7 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
   defp analyze_sequence_temporal(interactions) do
     timestamps =
       interactions
-      |> Enum.map(& &1[:timestamp] || &1["timestamp"])
+      |> Enum.map(&(&1[:timestamp] || &1["timestamp"]))
       |> Enum.filter(&(&1 != nil))
       |> Enum.sort()
 
@@ -1404,13 +1405,15 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
           case {t1, t2} do
             {%DateTime{} = d1, %DateTime{} = d2} ->
               DateTime.diff(d2, d1, :second)
+
             _ ->
               nil
           end
         end)
         |> Enum.filter(&(&1 != nil && &1 > 0))
 
-      avg_interval = if Enum.empty?(intervals), do: nil, else: Enum.sum(intervals) / length(intervals)
+      avg_interval =
+        if Enum.empty?(intervals), do: nil, else: Enum.sum(intervals) / length(intervals)
 
       # Detect session clustering (burst behavior)
       clustering =
@@ -1448,9 +1451,11 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
           if length(timestamps) >= 2 do
             first = List.first(timestamps)
             last = List.last(timestamps)
+
             case {first, last} do
               {%DateTime{} = d1, %DateTime{} = d2} ->
                 DateTime.diff(d2, d1, :hour)
+
               _ ->
                 nil
             end
@@ -1537,9 +1542,11 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     # Cognitive offloading indicator
     cognitive_score =
       case cognitive.complexity_trend do
-        :decreasing_complexity -> 0.4  # User may be offloading to AI
+        # User may be offloading to AI
+        :decreasing_complexity -> 0.4
         :stable_complexity -> 0.2
-        :increasing_complexity -> 0.1  # User is thinking more
+        # User is thinking more
+        :increasing_complexity -> 0.1
         _ -> 0.15
       end
 
@@ -1567,10 +1574,17 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
       interaction_count: count,
       recommendation:
         case risk_level do
-          :high -> "Consider implementing usage breaks and encouraging independent problem-solving"
-          :moderate -> "Monitor usage patterns and provide periodic reflection prompts"
-          :low -> "Normal usage patterns, continue standard monitoring"
-          :minimal -> "Healthy interaction pattern observed"
+          :high ->
+            "Consider implementing usage breaks and encouraging independent problem-solving"
+
+          :moderate ->
+            "Monitor usage patterns and provide periodic reflection prompts"
+
+          :low ->
+            "Normal usage patterns, continue standard monitoring"
+
+          :minimal ->
+            "Healthy interaction pattern observed"
         end
     }
   end
@@ -1594,7 +1608,11 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
         |> Enum.map(& &1.dependency_indicators.dependency_risk_score)
         |> Enum.filter(&is_number/1)
 
-      avg_risk = if Enum.empty?(dependency_scores), do: 0.0, else: Enum.sum(dependency_scores) / length(dependency_scores)
+      avg_risk =
+        if Enum.empty?(dependency_scores),
+          do: 0.0,
+          else: Enum.sum(dependency_scores) / length(dependency_scores)
+
       max_risk = if Enum.empty?(dependency_scores), do: 0.0, else: Enum.max(dependency_scores)
       min_risk = if Enum.empty?(dependency_scores), do: 0.0, else: Enum.min(dependency_scores)
 
