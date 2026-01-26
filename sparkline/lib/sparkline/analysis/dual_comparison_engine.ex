@@ -106,8 +106,8 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
 
   # Safe percentage difference calculation (handles zero division)
   # Signed difference - positive when a > b, negative when b > a
-  defp safe_percentage_diff(a, b) when abs(b) < 0.0001 and abs(a) < 0.0001, do: 0.0
-  defp safe_percentage_diff(a, b) when abs(b) < 0.0001, do: 100.0
+  defp safe_percentage_diff(_a, _b) when abs(_b) < 0.0001 and abs(_a) < 0.0001, do: 0.0
+  defp safe_percentage_diff(_a, _b) when abs(_b) < 0.0001, do: 100.0
   defp safe_percentage_diff(a, b), do: ((a - b) / abs(b)) * 100.0
 
   # Determine advantage for a specific metric comparison
@@ -402,7 +402,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Add comparison counterfactuals to extensions (contract-compliant)
-  defp add_comparison_counterfactuals(comparison, metrics_a, metrics_b) do
+  defp add_comparison_counterfactuals(comparison, _metrics_a, _metrics_b) do
     # For now, just return the base comparison
     # Future: Generate comparison-specific counterfactuals based on winner
     comparison

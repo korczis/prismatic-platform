@@ -18,7 +18,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   alias Phoenix.PubSub
 
   @refresh_interval 30_000  # 30 seconds
-  @chart_days 30            # Show 30 days of trend data
+  # Reserved for trend chart visualization
+  # @chart_days 30            # Show 30 days of trend data
 
   @impl true
   def mount(%{"domain" => domain}, _session, socket) do
@@ -90,16 +91,18 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
     # Generate PDF or JSON report
     assessment = socket.assigns.assessment
 
-    if assessment do
-      report_data = generate_report_data(assessment)
+    socket =
+      if assessment do
+        report_data = generate_report_data(assessment)
 
-      socket =
         socket
         |> push_event("download_report", %{
           data: Jason.encode!(report_data),
           filename: "risk_scorecard_#{assessment.domain}_#{Date.utc_today()}.json"
         })
-    end
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -225,19 +228,21 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   defp level_to_badge_class(:high), do: "bg-orange-100 text-orange-800"
   defp level_to_badge_class(:critical), do: "bg-red-100 text-red-800"
 
-  defp trend_icon(:improving), do: "heroicon-arrow-trending-down"
-  defp trend_icon(:stable), do: "heroicon-minus"
-  defp trend_icon(:degrading), do: "heroicon-arrow-trending-up"
+  # Used in template rendering for trend visualization
+  defp _trend_icon(:improving), do: "heroicon-arrow-trending-down"
+  defp _trend_icon(:stable), do: "heroicon-minus"
+  defp _trend_icon(:degrading), do: "heroicon-arrow-trending-up"
 
   defp trend_color(:improving), do: "text-green-600"
   defp trend_color(:stable), do: "text-gray-600"
   defp trend_color(:degrading), do: "text-red-600"
 
-  defp severity_icon(:critical), do: "heroicon-exclamation-triangle"
-  defp severity_icon(:high), do: "heroicon-exclamation-circle"
-  defp severity_icon(:medium), do: "heroicon-information-circle"
-  defp severity_icon(:low), do: "heroicon-check-circle"
-  defp severity_icon(_), do: "heroicon-minus-circle"
+  # Used in template rendering for severity indication
+  defp _severity_icon(:critical), do: "heroicon-exclamation-triangle"
+  defp _severity_icon(:high), do: "heroicon-exclamation-circle"
+  defp _severity_icon(:medium), do: "heroicon-information-circle"
+  defp _severity_icon(:low), do: "heroicon-check-circle"
+  defp _severity_icon(_), do: "heroicon-minus-circle"
 
   defp generate_report_data(assessment) do
     %{

@@ -4,7 +4,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   Provides automated gap detection, prioritization, and remediation planning.
   """
 
-  alias Sparkline.Perimeter.Finding
+  # Finding schema module for structured security findings
+  # alias Sparkline.Perimeter.Finding
   alias Sparkline.Perimeter.Compliance.ZKBMapper
 
   @doc """

@@ -248,7 +248,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
         {:noreply, state}
 
       {:error, reason} ->
-        Logger.warn("Retry #{attempt} failed for #{perimeter_id}: #{inspect(reason)}")
+        Logger.warning("Retry #{attempt} failed for #{perimeter_id}: #{inspect(reason)}")
 
         if attempt < @max_retries do
           retry_check(perimeter_id, attempt + 1)
@@ -328,7 +328,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     end
   end
 
-  defp fetch_attack_surface(perimeter_id, config) do
+  defp fetch_attack_surface(perimeter_id, _config) do
     # In production, this would call the actual AttackSurface module
     # For now, simulating with realistic data structure
 

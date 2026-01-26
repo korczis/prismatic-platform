@@ -19,7 +19,6 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
   use GenServer
   require Logger
 
-  alias Sparkline.Perimeter.Risk.WorkerPool
   alias Sparkline.Perimeter.Risk.Performance
   alias Sparkline.Perimeter.Risk.EvidenceCache
 
@@ -95,7 +94,7 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
   """
   def calculate_risk(domain, opts \\ []) do
     Performance.track(:single_risk_calculation, fn ->
-      timeout = Keyword.get(opts, :timeout, @default_timeout)
+      _timeout = Keyword.get(opts, :timeout, @default_timeout)
       use_cache = Keyword.get(opts, :use_cache, true)
 
       # Check cache first
@@ -408,7 +407,7 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
     |> Enum.uniq()
   end
 
-  defp recalculate_category(category, domain, updated_evidence, existing) do
+  defp recalculate_category(category, _domain, updated_evidence, existing) do
     # Merge new evidence with existing
     merged_evidence =
       Map.merge(

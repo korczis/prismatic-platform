@@ -16,10 +16,13 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   require Logger
 
   alias Phoenix.PubSub
-  alias Sparkline.Perimeter.Monitoring.{ChangeDetector, ChangeAnalyzer}
+  # Change detection modules for future change analysis functionality
+  # alias Sparkline.Perimeter.Monitoring.ChangeDetector
+  # alias Sparkline.Perimeter.Monitoring.ChangeAnalyzer
 
   @refresh_interval 10_000  # 10 seconds
-  @chart_days 30            # 30 days of historical data
+  # Reserved for historical chart visualization
+  # @chart_days 30            # 30 days of historical data
   @max_changes 500          # Maximum changes to display
 
   @impl true

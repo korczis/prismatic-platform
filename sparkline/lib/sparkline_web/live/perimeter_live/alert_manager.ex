@@ -303,17 +303,18 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
   def handle_event("test_webhook", %{"id" => webhook_id}, socket) do
     webhook = Enum.find(socket.assigns.webhooks, & &1.id == webhook_id)
 
-    if webhook do
-      # Simulate webhook test
-      Task.start(fn ->
-        Process.sleep(1000)
-        send(self(), {:webhook_test_result, webhook_id, :success})
-      end)
+    socket =
+      if webhook do
+        # Simulate webhook test
+        Task.start(fn ->
+          Process.sleep(1000)
+          send(self(), {:webhook_test_result, webhook_id, :success})
+        end)
 
-      socket = put_flash(socket, :info, "Testing webhook...")
-    else
-      socket
-    end
+        put_flash(socket, :info, "Testing webhook...")
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -377,7 +378,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
   end
 
   @impl true
-  def handle_info({:webhook_test_result, webhook_id, result}, socket) do
+  def handle_info({:webhook_test_result, _webhook_id, result}, socket) do
     message = case result do
       :success -> "Webhook test successful"
       :failure -> "Webhook test failed"

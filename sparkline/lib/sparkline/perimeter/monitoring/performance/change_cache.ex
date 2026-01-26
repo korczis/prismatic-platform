@@ -18,7 +18,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   @hot_cache_size 100
   @warm_cache_size 500
-  @cold_cache_size 2000
+  # Reserved for tiered cache implementation
+  # @cold_cache_size 2000
   @compression_threshold 1024 * 10  # 10KB
   @sync_interval :timer.minutes(5)
 

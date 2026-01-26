@@ -59,7 +59,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     end
   end
 
-  defp sync_perimeter_config(%{"perimeter_id" => perimeter_id} = args) do
+  defp sync_perimeter_config(%{"perimeter_id" => perimeter_id} = _args) do
     with {:ok, config} <- fetch_perimeter_configuration(perimeter_id),
          {:ok, validated} <- validate_configuration(config),
          {:ok, _} <- apply_perimeter_configuration(perimeter_id, validated) do
@@ -177,7 +177,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
   defp get_active_monitors do
     # Get list of active monitors from ContinuousMonitor
-    stats = ContinuousMonitor.get_stats()
+    _stats = ContinuousMonitor.get_stats()
 
     # In production, would query actual monitor states
     monitors = [
@@ -214,7 +214,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
       {:ok, config}
     else
       {:error, reason} ->
-        Logger.warn("Invalid configuration for #{config[:perimeter_id]}: #{inspect(reason)}")
+        Logger.warning("Invalid configuration for #{config[:perimeter_id]}: #{inspect(reason)}")
         {:error, {config[:perimeter_id], reason}}
     end
   end
@@ -383,7 +383,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     :ok
   end
 
-  defp calculate_next_scan_time(interval, offset) do
+  defp calculate_next_scan_time(_interval, offset) do
     DateTime.add(DateTime.utc_now(), offset, :second)
   end
 
@@ -391,7 +391,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
   defp identify_stale_monitors do
     # Monitors that haven't reported in over 24 hours
-    cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+    _cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
 
     # In production, query from database
     stale = []
@@ -401,7 +401,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
   defp remove_stale_monitors(monitors) do
     Enum.each(monitors, fn monitor ->
-      Logger.warn("Removing stale monitor: #{monitor.perimeter_id}")
+      Logger.warning("Removing stale monitor: #{monitor.perimeter_id}")
       ContinuousMonitor.stop_monitoring(monitor.perimeter_id)
       cancel_scheduled_scans(monitor.perimeter_id)
     end)

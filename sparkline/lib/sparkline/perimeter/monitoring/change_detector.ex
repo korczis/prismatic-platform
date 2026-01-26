@@ -11,7 +11,8 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
   require Logger
 
-  @change_categories [:assets, :vulnerabilities, :exposure, :configuration, :network]
+  # Change categories for classification
+  # @change_categories [:assets, :vulnerabilities, :exposure, :configuration, :network]
   @significance_thresholds %{
     critical: 0.8,
     high: 0.6,

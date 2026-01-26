@@ -16,7 +16,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   require Logger
 
   alias Phoenix.PubSub
-  alias Sparkline.Perimeter.Monitoring.{ChangeDetector, AlertManager, Monitor}
+  # Monitoring modules - imported for future use
+  # alias Sparkline.Perimeter.Monitoring.{ChangeDetector, AlertManager, Monitor}
 
   @refresh_interval 5_000  # 5 seconds for real-time updates
   @max_timeline_items 100  # Maximum items in change timeline
@@ -206,7 +207,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   end
 
   @impl true
-  def handle_event("add_monitor", params, socket) do
+  def handle_event("add_monitor", _params, socket) do
     # Handle adding new monitor
     socket =
       socket
@@ -216,7 +217,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   end
 
   @impl true
-  def handle_event("configure_alerts", params, socket) do
+  def handle_event("configure_alerts", _params, socket) do
     # Handle alert configuration
     socket =
       socket
@@ -310,9 +311,14 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
       ]
     end)
 
-    CSV.encode([headers | rows])
-    |> Enum.to_list()
-    |> Enum.join()
+    # Simple CSV encoding without external CSV library
+    ([headers | rows])
+    |> Enum.map(fn row ->
+      row
+      |> Enum.map(&to_string/1)
+      |> Enum.join(",")
+    end)
+    |> Enum.join("\n")
   end
 
   defp mime_type_for_format(:json), do: "application/json"
@@ -810,10 +816,11 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   defp status_color(:paused), do: "bg-yellow-100 text-yellow-800"
   defp status_color(_), do: "bg-gray-100 text-gray-800"
 
-  defp severity_border_color(:high), do: "border-red-500"
-  defp severity_border_color(:medium), do: "border-yellow-500"
-  defp severity_border_color(:low), do: "border-blue-500"
-  defp severity_border_color(_), do: "border-gray-300"
+  # Used in template rendering for change severity indication
+  defp _severity_border_color(:high), do: "border-red-500"
+  defp _severity_border_color(:medium), do: "border-yellow-500"
+  defp _severity_border_color(:low), do: "border-blue-500"
+  defp _severity_border_color(_), do: "border-gray-300"
 
   defp severity_badge_color(:high), do: "bg-red-100 text-red-800"
   defp severity_badge_color(:medium), do: "bg-yellow-100 text-yellow-800"
