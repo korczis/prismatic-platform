@@ -4,7 +4,11 @@
   "title": "AIAD Command Specification Schema",
   "description": "Schema for command specification embedded in .cmd.md files",
   "type": "object",
-  "required": ["id", "version", "name"],
+  "required": [
+    "id",
+    "version",
+    "name"
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -32,14 +36,23 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "type"],
+        "required": [
+          "name",
+          "type"
+        ],
         "properties": {
           "name": {
             "type": "string"
           },
           "type": {
             "type": "string",
-            "enum": ["string", "integer", "boolean", "array", "object"]
+            "enum": [
+              "string",
+              "integer",
+              "boolean",
+              "array",
+              "object"
+            ]
           },
           "required": {
             "type": "boolean",

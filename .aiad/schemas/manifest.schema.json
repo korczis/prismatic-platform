@@ -4,11 +4,18 @@
   "title": "AIAD Manifest Schema",
   "description": "Schema for .aiad/manifest configuration file",
   "type": "object",
-  "required": ["project", "version", "kernel", "autoload"],
+  "required": [
+    "project",
+    "version",
+    "kernel",
+    "autoload"
+  ],
   "properties": {
     "project": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -33,7 +40,9 @@
     },
     "kernel": {
       "type": "object",
-      "required": ["min_requirements"],
+      "required": [
+        "min_requirements"
+      ],
       "properties": {
         "min_requirements": {
           "type": "object",
@@ -59,7 +68,9 @@
     },
     "autoload": {
       "type": "object",
-      "required": ["enabled"],
+      "required": [
+        "enabled"
+      ],
       "properties": {
         "enabled": {
           "type": "boolean",
@@ -69,7 +80,13 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["aiad", "claude", "agents", "zed", "aide"]
+            "enum": [
+              "aiad",
+              "claude",
+              "agents",
+              "zed",
+              "aide"
+            ]
           },
           "description": "Loading priority order"
         }
@@ -82,7 +99,11 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["claude", "zed", "aide"]
+            "enum": [
+              "claude",
+              "zed",
+              "aide"
+            ]
           },
           "description": "Enabled adapter integrations"
         }

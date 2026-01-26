@@ -1,8 +1,6 @@
 # GitLab CI Validation Pattern
 
-**Pattern ID**: `gitlab-ci-validation`
-**Category**: CI/CD | Quality Gates
-**Version**: 1.0.0
+**Pattern ID**: `gitlab-ci-validation` **Category**: CI/CD | Quality Gates **Version**: 1.0.0
 **Created**: 2025-11-29
 
 ## Pattern Description
@@ -12,6 +10,7 @@ Systematic validation of GitLab CI configuration to prevent pipeline failures fr
 ## Problem Statement
 
 Invalid GitLab CI YAML causes pipelines to fail immediately with **zero jobs**, showing:
+
 - `status: failed`
 - `started_at: null`
 - `finished_at: <same as created_at>`
@@ -31,6 +30,7 @@ curl -s --header "PRIVATE-TOKEN: $GITLAB_PAT" \
 ## Common Validation Errors
 
 ### 1. Invalid Environment Action
+
 ```yaml
 # ❌ WRONG - "rollback" is not valid
 environment:
@@ -42,6 +42,7 @@ environment:
 ```
 
 ### 2. Invalid YAML Syntax
+
 ```yaml
 # ❌ WRONG - Missing quotes around special chars
 script:
@@ -53,6 +54,7 @@ script:
 ```
 
 ### 3. Invalid Includes
+
 ```yaml
 # ❌ WRONG - File doesn't exist
 include:
@@ -68,33 +70,34 @@ include:
 When pipeline fails with no jobs:
 
 1. **Check CI Lint**
-   ```bash
-   curl -s --header "PRIVATE-TOKEN: $PAT" \
-     "https://gitlab.com/api/v4/projects/ID/ci/lint?ref=main" | jq
-   ```
-
-2. **Check Pipeline Details**
-   ```bash
-   curl -s --header "PRIVATE-TOKEN: $PAT" \
-     "https://gitlab.com/api/v4/projects/ID/pipelines/PIPELINE_ID" | jq '{yaml_errors, status}'
-   ```
-
-3. **Verify Includes Exist**
-   ```bash
-   ls -la .gitlab-ci/*.yml
-   ```
-
-4. **Local YAML Validation**
-   ```bash
-   yamllint .gitlab-ci.yml .gitlab-ci/*.yml
-   ```
+1.
+```bash
+curl -s --header "PRIVATE-TOKEN: $PAT" \
+  "https://gitlab.com/api/v4/projects/ID/ci/lint?ref=main" | jq
+```
+1. **Check Pipeline Details**
+1.
+```bash
+curl -s --header "PRIVATE-TOKEN: $PAT" \
+  "https://gitlab.com/api/v4/projects/ID/pipelines/PIPELINE_ID" | jq '{yaml_errors, status}'
+```
+1. **Verify Includes Exist**
+1.
+```bash
+ls -la .gitlab-ci/*.yml
+```
+1. **Local YAML Validation**
+1.
+```bash
+yamllint .gitlab-ci.yml .gitlab-ci/*.yml
+```
 
 ## Prevention
 
 1. **Pre-commit Hook**: Validate YAML before commit
-2. **Local Lint**: Run `yamllint` on CI files
-3. **API Validation**: Check lint before push
-4. **Modular Templates**: Isolate changes to minimize blast radius
+1. **Local Lint**: Run `yamllint` on CI files
+1. **API Validation**: Check lint before push
+1. **Modular Templates**: Isolate changes to minimize blast radius
 
 ## Related Documents
 

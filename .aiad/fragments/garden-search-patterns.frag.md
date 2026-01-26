@@ -4,16 +4,12 @@ Common search patterns for exploring garden repositories efficiently.
 
 ## Fragment Specification
 
-```fragment-spec yaml
-id: "garden-search-patterns"
-version: "1.0.0"
-type: "patterns"
-inject_into: ["commands", "prompts"]
-```
+`fragment-spec yaml id: "garden-search-patterns" version: "1.0.0" type: "patterns" inject_into: ["commands", "prompts"]`
 
 ## Elixir Patterns
 
 ### GenServer
+
 ```bash
 /garden-search "use GenServer" --type=ex
 /garden-search "def handle_call" --type=ex
@@ -23,6 +19,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Phoenix
+
 ```bash
 /garden-search "use Phoenix.Controller" --type=ex
 /garden-search "use Phoenix.LiveView" --type=ex
@@ -32,6 +29,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Ecto
+
 ```bash
 /garden-search "use Ecto.Schema" --type=ex
 /garden-search "Ecto.Changeset" --type=ex
@@ -41,6 +39,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Supervision
+
 ```bash
 /garden-search "use Supervisor" --type=ex
 /garden-search "DynamicSupervisor" --type=ex
@@ -49,6 +48,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Testing
+
 ```bash
 /garden-search "use ExUnit.Case" --type=exs
 /garden-search "describe.*do" --regex --type=exs
@@ -60,6 +60,7 @@ inject_into: ["commands", "prompts"]
 ## Configuration Patterns
 
 ### Mix Dependencies
+
 ```bash
 /garden-search "defp deps" --type=ex
 /garden-search "{:phoenix" --type=ex
@@ -68,6 +69,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Config
+
 ```bash
 /garden-search "config :app" --type=ex
 /garden-search "config_env" --type=ex
@@ -78,6 +80,7 @@ inject_into: ["commands", "prompts"]
 ## Architecture Patterns
 
 ### API Design
+
 ```bash
 /garden-search "plug :accepts" --type=ex
 /garden-search "render(conn" --type=ex
@@ -86,6 +89,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### Background Jobs
+
 ```bash
 /garden-search "use Oban.Worker" --type=ex
 /garden-search "Oban.insert" --type=ex
@@ -93,6 +97,7 @@ inject_into: ["commands", "prompts"]
 ```
 
 ### PubSub
+
 ```bash
 /garden-search "Phoenix.PubSub" --type=ex
 /garden-search "broadcast" --type=ex
@@ -128,6 +133,4 @@ Include in search-related prompts:
 
 ---
 
-**Fragment ID**: garden-search-patterns
-**Version**: 1.0.0
-**Last Updated**: 2025-12-15
+**Fragment ID**: garden-search-patterns **Version**: 1.0.0 **Last Updated**: 2025-12-15

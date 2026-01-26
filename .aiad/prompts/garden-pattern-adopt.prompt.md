@@ -1,24 +1,11 @@
 # Garden Pattern Adoption Prompt
 
-**Prompt ID**: garden-pattern-adopt
-**Version**: 1.0.0
-**Category**: Pattern Integration
-**Agent**: garden-analyzer
+**Prompt ID**: garden-pattern-adopt **Version**: 1.0.0 **Category**: Pattern Integration **Agent**:
+garden-analyzer
 
 ## Prompt Specification
 
-```prompt-spec yaml
-id: "garden-pattern-adopt"
-version: "1.0.0"
-variables:
-  - name: "pattern"
-    type: "string"
-    required: true
-  - name: "target_context"
-    type: "string"
-    required: false
-output_format: "adoption_guide"
-```
+`prompt-spec yaml id: "garden-pattern-adopt" version: "1.0.0" variables: - name: "pattern" type: "string" required: true - name: "target_context" type: "string" required: false output_format: "adoption_guide"`
 
 ## Template
 
@@ -28,8 +15,10 @@ output_format: "adoption_guide"
 ## Pattern Discovery
 
 Search for pattern implementations:
-```bash
+```
+
 /garden-search "{{pattern}}" --output=detailed
+
 ```
 
 ## Found Implementations
@@ -74,9 +63,11 @@ Search for pattern implementations:
 ## Adoption Steps
 
 1. **Review Source**
-   ```bash
-   /garden-explore "{{pattern}}" --repo=[best_source] --depth=deep
-   ```
+```
+
+ /garden-explore "{{pattern}}" --repo=[best_source] --depth=deep
+
+```
 
 2. **Extract or Reference**
    - If extracting: `/garden-extract [component] --from=[repo] --to=[app]`
@@ -91,11 +82,11 @@ Search for pattern implementations:
    - Configure for platform
 
 4. **Validate**
-   ```bash
-   mix compile --warnings-as-errors
-   mix test
-   mix credo --strict
-   ```
+```
+
+ mix compile --warnings-as-errors mix test mix credo --strict
+
+```
 
 5. **Document**
    - Add to pattern library if new
@@ -104,18 +95,15 @@ Search for pattern implementations:
 
 ## Code Template
 
-```elixir
-# Based on best implementation from [repo]
-defmodule MyApp.{{pattern}} do
-  @moduledoc """
-  {{pattern}} implementation.
+```
 
-  Adopted from: garden/[repo]/lib/[path]
-  Pattern: {{pattern}}
-  """
+# Based on best implementation from [repo] defmodule MyApp.{{pattern}} do @moduledoc """ {{pattern}}
+implementation.
 
-  # Implementation follows...
-end
+ Adopted from: garden/[repo]/lib/[path] Pattern: {{pattern}} """
+
+ # Implementation follows... end
+
 ```
 
 ## Watch Out For
@@ -136,5 +124,4 @@ end
 
 ---
 
-**Classification**: Pattern Integration
-**Last Updated**: 2025-12-15
+**Classification**: Pattern Integration **Last Updated**: 2025-12-15

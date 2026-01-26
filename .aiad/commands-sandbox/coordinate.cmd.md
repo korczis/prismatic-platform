@@ -1,51 +1,22 @@
 # /coordinate - Command Specification
 
-**Command**: `/coordinate`
-**Agent**: `multi-agent-coordinator`
-**Category**: coordination
+**Command**: `/coordinate` **Agent**: `multi-agent-coordinator` **Category**: coordination
 **Priority**: P0
 
 ## Description
 
-Orchestrate complex multi-agent operations with sequential and parallel execution for problems requiring specialist collaboration
+Orchestrate complex multi-agent operations with sequential and parallel execution for problems
+requiring specialist collaboration
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "coordinate"
-  name: "/coordinate"
-  version: "1.0.0"
-  agent: "multi-agent-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[problem-description]"
-    model: "claude-opus-4.5"
-    tools: [Read, Grep, Glob, Bash, Edit, Write]
-    parameters:
-      - name: "problem"
-        position: 1
-        required: true
-        type: "string"
-        description: "Problem description requiring multi-agent coordination"
-
-  metadata:
-    category: "coordination"
-    priority: "P0"
-    source: "Operation Type Inference Fix success pattern"
-    aiad_version: "1.0.0"
-    created_at: "2025-11-24"
-```
+`command-spec yaml command-spec: id: "coordinate" name: "/coordinate" version: "1.0.0" agent: "multi-agent-coordinator" invocation: prefix: "/" argument_hint: "[problem-description]" model: "claude-opus-4.5" tools: [Read, Grep, Glob, Bash, Edit, Write] parameters: - name: "problem" position: 1 required: true type: "string" description: "Problem description requiring multi-agent coordination" metadata: category: "coordination" priority: "P0" source: "Operation Type Inference Fix success pattern" aiad_version: "1.0.0" created_at: "2025-11-24"`
 
 ## Agent Association
 
-This command invokes the **multi-agent-coordinator** agent, which provides:
-- Sequential agent deployment
-- Parallel verification orchestration
-- Inter-agent communication via MCP
-- Specialist squad coordination
-- Comprehensive result aggregation
+This command invokes the **multi-agent-coordinator** agent, which provides: - Sequential agent
+deployment - Parallel verification orchestration - Inter-agent communication via MCP - Specialist
+squad coordination - Comprehensive result aggregation
 
 ## Parameters
 
@@ -53,19 +24,15 @@ This command invokes the **multi-agent-coordinator** agent, which provides:
 
 ## Coordination Patterns
 
-### Pattern 1: Sequential + Parallel (Recommended)
-Used for complex problems with dependencies:
-- **Alpha Squad** → Initial implementation (sequential)
-- **Bravo Squad** → Verification and discovery (sequential after Alpha)
-- **Audit Team** → Platform-wide validation (parallel)
+### Pattern 1: Sequential + Parallel (Recommended) Used for complex problems with dependencies: -
+**Alpha Squad** → Initial implementation (sequential) - **Bravo Squad** → Verification and discovery
+(sequential after Alpha) - **Audit Team** → Platform-wide validation (parallel)
 
-### Pattern 2: Pure Parallel
-Used for independent verification tasks:
-- Multiple audit teams scan different areas simultaneously
+### Pattern 2: Pure Parallel Used for independent verification tasks: - Multiple audit teams scan
+different areas simultaneously
 
-### Pattern 3: Pure Sequential
-Used for strictly dependent operations:
-- Each step builds on previous results
+### Pattern 3: Pure Sequential Used for strictly dependent operations: - Each step builds on
+previous results
 
 ## Workflow
 
@@ -115,11 +82,13 @@ PHASE 6: COMPREHENSIVE REPORT
 ## Usage Examples
 
 ### Example 1: Type System Bug (from real operation)
+
 ```bash
 /coordinate "Fix type inference causing Dialyzer warnings + pattern matching causing FunctionClauseError"
 ```
 
 **Output**:
+
 ```markdown
 # 🎯 Multi-Agent Coordination: Type System Bug Fix
 
@@ -144,11 +113,10 @@ PHASE 6: COMPREHENSIVE REPORT
 
 ## Execution Plan
 ```
-Alpha Squad (Fix typespecs)
-    ↓ HANDOFF
-Bravo Squad (Verify patterns, discover more bugs)
-    ↓ PARALLEL
+
+Alpha Squad (Fix typespecs) ↓ HANDOFF Bravo Squad (Verify patterns, discover more bugs) ↓ PARALLEL
 Audit Team (Platform-wide validation)
+
 ```
 
 ## Proceed? [Y/n]
@@ -196,24 +164,22 @@ Audit Team (Platform-wide validation)
 ```
 
 ### Example 2: Performance Investigation
+
 ```bash
 /coordinate "Investigate and fix ETS adapter timeout on large queries"
 ```
 
-**Agent Team**:
-- Alpha: performance-specialist
-- Bravo: database-specialist
-- Audit: systematic-verifier
+**Agent Team**: - Alpha: performance-specialist - Bravo: database-specialist - Audit:
+systematic-verifier
 
 ### Example 3: Security Audit
+
 ```bash
 /coordinate "Comprehensive security audit for production deployment"
 ```
 
-**Agent Team**:
-- Alpha: security-audit-specialist
-- Bravo: vulnerability-scanning-specialist
-- Audit: systematic-verifier
+**Agent Team**: - Alpha: security-audit-specialist - Bravo: vulnerability-scanning-specialist -
+Audit: systematic-verifier
 
 ## MCP Blackboard Integration
 
@@ -230,35 +196,27 @@ end
 
 ## Quality Gates
 
-All coordinated operations MUST:
-- All agents complete successfully
-- Sequential dependencies respected
-- Parallel operations synchronized
-- Zero regressions introduced
-- Comprehensive documentation
+All coordinated operations MUST: - All agents complete successfully - Sequential dependencies
+respected - Parallel operations synchronized - Zero regressions introduced - Comprehensive
+documentation
 
 ## Success Metrics
 
-- **Agent Efficiency**: Parallel execution saves time
-- **Problem Coverage**: Multiple perspectives catch more
-- **Quality**: Independent verification ensures correctness
-- **Documentation**: Complete audit trail
+- **Agent Efficiency**: Parallel execution saves time - **Problem Coverage**: Multiple perspectives
+catch more - **Quality**: Independent verification ensures correctness - **Documentation**: Complete
+audit trail
 
 ## Related Commands
 
-- `/coordinate` → generates multiple specialist reports
-- Works with `/debug-types`, `/verify-patterns`, `/verify-impact`
+- `/coordinate` → generates multiple specialist reports - Works with `/debug-types`,
+`/verify-patterns`, `/verify-impact`
 
 ## Performance
 
-- **Analysis**: 1-2 minutes
-- **Agent Selection**: <1 minute
-- **Execution**: Varies by problem (10-60 minutes)
-- **Parallelization Benefit**: 30-50% time savings
+- **Analysis**: 1-2 minutes - **Agent Selection**: <1 minute - **Execution**: Varies by problem
+(10-60 minutes) - **Parallelization Benefit**: 30-50% time savings
 
 ---
 
-**Command Status**: ✅ Validation Phase
-**Version**: 1.0.0
-**Created**: 2025-11-24
-**Source**: Operation Type Inference Fix success pattern
+**Command Status**: ✅ Validation Phase **Version**: 1.0.0 **Created**: 2025-11-24 **Source**:
+Operation Type Inference Fix success pattern

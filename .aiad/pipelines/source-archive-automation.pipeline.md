@@ -2,86 +2,12 @@
 
 **AUTOMATED SOURCE ARCHIVING FOR AI/LLM CONTEXT SHARING**
 
-This pipeline automates source archive creation with quality integration, session context, and multi-platform upload support.
+This pipeline automates source archive creation with quality integration, session context, and
+multi-platform upload support.
 
 ## Machine-Readable Specification
 
-```pipeline-spec yaml
-name: source-archive-automation
-version: "1.0.0"
-category: archive
-priority: 5  # Normal priority
-authority: "ARCHER SUPREME"
-
-# TRIGGER CONFIGURATION
-trigger_events:
-  - on_tag_push               # Archive on new version tags
-  - on_deployment             # Archive before deployments
-  - on_major_milestone        # Archive on significant achievements
-  - schedule: "0 0 * * 0"     # Weekly archive (Sunday midnight)
-  - manual: "/archive"        # Manual trigger via command
-
-# ENFORCEMENT
-enforcement:
-  doctrine: "no-mercy-no-doubts"
-  version: "2.0.0"
-  compliance: optional
-  bypass_allowed: true
-
-# MYCELIAL INTEGRATION
-mycelial_intelligence:
-  generation: 15
-  network_role: "archive_coordinator"
-  propagation_channels:
-    primary: "mcp:archive_core"
-    secondary: "mcp:quality_score"
-  quality_integration: true
-
-# INPUTS
-inputs:
-  - source_files: "apps/**/*.ex"
-  - config_files: "config/**/*.exs"
-  - aiad_ecosystem: ".aiad/**"
-  - claude_ecosystem: ".claude/**"
-  - documentation: "**/*.md"
-  - quality_state: ".claude/quality-dna/current-state.json"
-  - session_context: ".claude/session-context/LATEST_SESSION.md"
-
-# OUTPUTS
-outputs:
-  - archive: "prismatic-platform-*.zip"
-  - manifest: "prismatic-platform-*.manifest.json"
-  - upload_status: ".aiad/archive/upload-status.json"
-  - archive_history: ".aiad/archive/history.jsonl"
-
-# STAGE DEFINITIONS
-stages:
-  - stage_1_quality_check
-  - stage_2_session_capture
-  - stage_3_archive_creation
-  - stage_4_manifest_generation
-  - stage_5_quality_enrichment
-  - stage_6_upload_distribution
-  - stage_7_history_update
-  - stage_8_notification
-
-# CONFIGURATION OPTIONS
-options:
-  default_mode: "balanced"
-  include_quality: true
-  include_session: true
-  manifest_required: true
-  upload_targets:
-    - chatgpt: false
-    - s3: false
-    - fly: false
-
-metadata:
-  author: "ARCHER SUPREME"
-  tags: ["archive", "automation", "ai-context", "chatgpt", "claude"]
-  created_at: "2025-12-28"
-  updated_at: "2025-12-28"
-```
+`pipeline-spec yaml name: source-archive-automation version: "1.0.0" category: archive priority: 5 # Normal priority authority: "ARCHER SUPREME" # TRIGGER CONFIGURATION trigger_events: - on_tag_push # Archive on new version tags - on_deployment # Archive before deployments - on_major_milestone # Archive on significant achievements - schedule: "0 0 * * 0" # Weekly archive (Sunday midnight) - manual: "/archive" # Manual trigger via command # ENFORCEMENT enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: optional bypass_allowed: true # MYCELIAL INTEGRATION mycelial_intelligence: generation: 15 network_role: "archive_coordinator" propagation_channels: primary: "mcp:archive_core" secondary: "mcp:quality_score" quality_integration: true # INPUTS inputs: - source_files: "apps/**/*.ex" - config_files: "config/**/*.exs" - aiad_ecosystem: ".aiad/**" - claude_ecosystem: ".claude/**" - documentation: "**/*.md" - quality_state: ".claude/quality-dna/current-state.json" - session_context: ".claude/session-context/LATEST_SESSION.md" # OUTPUTS outputs: - archive: "prismatic-platform-*.zip" - manifest: "prismatic-platform-*.manifest.json" - upload_status: ".aiad/archive/upload-status.json" - archive_history: ".aiad/archive/history.jsonl" # STAGE DEFINITIONS stages: - stage_1_quality_check - stage_2_session_capture - stage_3_archive_creation - stage_4_manifest_generation - stage_5_quality_enrichment - stage_6_upload_distribution - stage_7_history_update - stage_8_notification # CONFIGURATION OPTIONS options: default_mode: "balanced" include_quality: true include_session: true manifest_required: true upload_targets: - chatgpt: false - s3: false - fly: false metadata: author: "ARCHER SUPREME" tags: ["archive", "automation", "ai-context", "chatgpt", "claude"] created_at: "2025-12-28" updated_at: "2025-12-28"`
 
 ---
 
@@ -302,9 +228,8 @@ mix pack --quality --manifest
 
 ### Scheduled Triggers
 
-- **Weekly**: Sunday midnight UTC
-- **On Tag**: When version tags are pushed
-- **On Deploy**: Before production deployments
+- **Weekly**: Sunday midnight UTC - **On Tag**: When version tags are pushed - **On Deploy**: Before
+production deployments
 
 ---
 
@@ -346,26 +271,19 @@ Prismatic.MCP.Tools.Pack.tool_definitions()
 
 ## Metrics
 
-| Metric | Target | Description |
-|--------|--------|-------------|
-| Archive Creation Time | <60s | Fast mode |
-| Archive Creation Time | <300s | Full mode |
-| Manifest Generation | <5s | With quality |
-| Upload Time (ChatGPT) | <120s | 512MB limit |
-| Quality Score | 100/100 | Legendary |
+| Metric | Target | Description | |--------|--------|-------------| | Archive Creation Time | <60s |
+Fast mode | | Archive Creation Time | <300s | Full mode | | Manifest Generation | <5s | With quality
+| | Upload Time (ChatGPT) | <120s | 512MB limit | | Quality Score | 100/100 | Legendary |
 
 ---
 
 ## Related Resources
 
-- **Command**: `/archive`, `/pack-sources`
-- **Mix Task**: `mix pack`, `mix pack.fast`, `mix pack.full`
-- **Script**: `scripts/pack-sources.sh`
-- **MCP Tools**: `pack.create`, `pack.fast`, `pack.full`, `pack.status`
-- **Agent**: `source-archive-specialist`
+- **Command**: `/archive`, `/pack-sources` - **Mix Task**: `mix pack`, `mix pack.fast`, `mix
+pack.full` - **Script**: `scripts/pack-sources.sh` - **MCP Tools**: `pack.create`, `pack.fast`,
+`pack.full`, `pack.status` - **Agent**: `source-archive-specialist`
 
 ---
 
-**Authority**: ARCHER SUPREME
-**Classification**: ARCHIVE AUTOMATION | AI CONTEXT | DEPLOYMENT SUPPORT
-**Evolution Status**: v1.0.0 (Quality-Integrated)
+**Authority**: ARCHER SUPREME **Classification**: ARCHIVE AUTOMATION | AI CONTEXT | DEPLOYMENT
+SUPPORT **Evolution Status**: v1.0.0 (Quality-Integrated)

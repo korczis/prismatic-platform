@@ -1,33 +1,15 @@
 # Stack Mode Prolog Pattern
 
-**Pattern ID**: `stack-mode-prolog`
-**Version**: 1.0.0
-**Domain**: Prolog Knowledge Base Integration
+**Pattern ID**: `stack-mode-prolog` **Version**: 1.0.0 **Domain**: Prolog Knowledge Base Integration
 **Classification**: P0 ABSOLUTE
 
-```pattern-spec yaml
-id: "stack-mode-prolog"
-version: "1.0.0"
-type: "knowledge_representation"
-domain: "prolog"
-source_pattern: "stack-based-conversation-mode"
-
-propagation:
-  confidence: 0.95
-  adaptations:
-    - "Prolog term representation"
-    - "First-argument indexing"
-    - "Backtracking alignment"
-
-quality_indicators:
-  - "Immutable frame assertions"
-  - "Stack state queries"
-  - "Frame relationship tracking"
-```
+`pattern-spec yaml id: "stack-mode-prolog" version: "1.0.0" type: "knowledge_representation" domain: "prolog" source_pattern: "stack-based-conversation-mode" propagation: confidence: 0.95 adaptations: - "Prolog term representation" - "First-argument indexing" - "Backtracking alignment" quality_indicators: - "Immutable frame assertions" - "Stack state queries" - "Frame relationship tracking"`
 
 ## Pattern Description
 
-This pattern integrates Stack-Based Conversation Mode with the Prismatic Logic Prolog knowledge base, providing logical reasoning capabilities for frame management, backtracking, and decision auditing.
+This pattern integrates Stack-Based Conversation Mode with the Prismatic Logic Prolog knowledge
+base, providing logical reasoning capabilities for frame management, backtracking, and decision
+auditing.
 
 ## Prolog Term Representation
 
@@ -260,22 +242,16 @@ end
 
 ## Quality Gates
 
-| Gate | Criterion | Enforcement |
-|------|-----------|-------------|
-| **Frame Uniqueness** | No duplicate frame IDs | HARD |
-| **Stack Ordering** | Frames sorted by ID | HARD |
-| **Immutability** | No modification after assertion | HARD |
-| **Active State** | Only active frames queryable | HARD |
+| Gate | Criterion | Enforcement | |------|-----------|-------------| | **Frame Uniqueness** | No
+duplicate frame IDs | HARD | | **Stack Ordering** | Frames sorted by ID | HARD | | **Immutability**
+| No modification after assertion | HARD | | **Active State** | Only active frames queryable | HARD
+|
 
 ## Propagation Triggers
 
-- Frame creation event
-- Stack modification event
-- Checkpoint creation/restoration
-- Quality gate violation
+- Frame creation event - Stack modification event - Checkpoint creation/restoration - Quality gate
+violation
 
 ---
 
-**Domain**: Prolog Knowledge Base
-**Confidence**: 0.95
-**Status**: Propagation Complete
+**Domain**: Prolog Knowledge Base **Confidence**: 0.95 **Status**: Propagation Complete

@@ -1,84 +1,11 @@
 # Czech Legal Adapters Mycelial Network Pattern
 
-**Version**: 1.0.0
-**Created**: 2025-12-18
-**Pattern ID**: `mycelial:czech-legal-adapters`
-**Category**: `osint_adapters`
-**Mycelial Connected**: true
+**Version**: 1.0.0 **Created**: 2025-12-18 **Pattern ID**: `mycelial:czech-legal-adapters`
+**Category**: `osint_adapters` **Mycelial Connected**: true
 
 ## Pattern Specification
 
-```pattern-spec yaml
-id: "czech-legal-adapters-mycelial"
-version: "1.0.0"
-type: "mycelial_network"
-category: "osint_adapters"
-domain: "czech_legal"
-searchable: true
-extractable: true
-auto_propagate: true
-cross_adapter_learning: true
-drift_detection: true
-
-adapters:
-  - id: "ares"
-    module: "PrismaticOsintSources.Adapters.Czech.Ares"
-    source_url: "https://ares.gov.cz"
-    data_type: "business_registry"
-
-  - id: "isir"
-    module: "PrismaticOsintSources.Adapters.Czech.Isir"
-    source_url: "https://isir.justice.cz"
-    data_type: "insolvency_registry"
-
-  - id: "justice"
-    module: "PrismaticOsintSources.Adapters.Czech.Justice"
-    source_url: "https://or.justice.cz"
-    data_type: "commercial_register"
-
-  - id: "commercial_register"
-    module: "PrismaticOsintSources.Adapters.Czech.CommercialRegister"
-    source_url: "https://or.justice.cz"
-    data_type: "commercial_register"
-
-  - id: "court_cases"
-    module: "PrismaticOsintSources.Adapters.Czech.CourtCases"
-    source_url: "https://infosoud.justice.cz"
-    data_type: "litigation"
-
-  - id: "executors"
-    module: "PrismaticOsintSources.Adapters.Czech.Executors"
-    source_url: "https://ekcr.cz"
-    data_type: "enforcement"
-
-  - id: "cnb"
-    module: "PrismaticOsintSources.Adapters.Czech.Cnb"
-    source_url: "https://apl.cnb.cz"
-    data_type: "financial_registry"
-
-  - id: "hlidac_statu"
-    module: "PrismaticOsintSources.Adapters.Czech.HlidacStatu"
-    source_url: "https://www.hlidacstatu.cz"
-    data_type: "government_contracts"
-
-  - id: "rejstrik_firem"
-    module: "PrismaticOsintSources.Adapters.Czech.RejstrikFirem"
-    source_url: "https://rejstrik-firem.kurzy.cz"
-    data_type: "company_registry"
-
-chemical_signals:
-  - signal: "drift_detected"
-    strength: "strong"
-    propagation: "all_adapters"
-
-  - signal: "fix_propagated"
-    strength: "moderate"
-    propagation: "similar_adapters"
-
-  - signal: "health_degraded"
-    strength: "strong"
-    propagation: "domain_aggregate"
-```
+`pattern-spec yaml id: "czech-legal-adapters-mycelial" version: "1.0.0" type: "mycelial_network" category: "osint_adapters" domain: "czech_legal" searchable: true extractable: true auto_propagate: true cross_adapter_learning: true drift_detection: true adapters: - id: "ares" module: "PrismaticOsintSources.Adapters.Czech.Ares" source_url: "https://ares.gov.cz" data_type: "business_registry" - id: "isir" module: "PrismaticOsintSources.Adapters.Czech.Isir" source_url: "https://isir.justice.cz" data_type: "insolvency_registry" - id: "justice" module: "PrismaticOsintSources.Adapters.Czech.Justice" source_url: "https://or.justice.cz" data_type: "commercial_register" - id: "commercial_register" module: "PrismaticOsintSources.Adapters.Czech.CommercialRegister" source_url: "https://or.justice.cz" data_type: "commercial_register" - id: "court_cases" module: "PrismaticOsintSources.Adapters.Czech.CourtCases" source_url: "https://infosoud.justice.cz" data_type: "litigation" - id: "executors" module: "PrismaticOsintSources.Adapters.Czech.Executors" source_url: "https://ekcr.cz" data_type: "enforcement" - id: "cnb" module: "PrismaticOsintSources.Adapters.Czech.Cnb" source_url: "https://apl.cnb.cz" data_type: "financial_registry" - id: "hlidac_statu" module: "PrismaticOsintSources.Adapters.Czech.HlidacStatu" source_url: "https://www.hlidacstatu.cz" data_type: "government_contracts" - id: "rejstrik_firem" module: "PrismaticOsintSources.Adapters.Czech.RejstrikFirem" source_url: "https://rejstrik-firem.kurzy.cz" data_type: "company_registry" chemical_signals: - signal: "drift_detected" strength: "strong" propagation: "all_adapters" - signal: "fix_propagated" strength: "moderate" propagation: "similar_adapters" - signal: "health_degraded" strength: "strong" propagation: "domain_aggregate"`
 
 ---
 
@@ -758,28 +685,22 @@ CzechLegalCoordinator.propagate_fix(
 
 ### 8.1 Pattern Updates
 
-This pattern file should be updated when:
-- New Czech legal adapter is added
-- Adapter similarity groups change
-- Drift detection algorithms improve
-- New health metrics are identified
-- Cross-adapter learning patterns emerge
+This pattern file should be updated when: - New Czech legal adapter is added - Adapter similarity
+groups change - Drift detection algorithms improve - New health metrics are identified -
+Cross-adapter learning patterns emerge
 
 ### 8.2 Related Patterns
 
-- `garden-patterns.library.md` - GenServer patterns used in adapters
-- `cache-intelligence.pattern.md` - ETS caching patterns
-- `epistemic-safeguards.pattern.md` - Data validation patterns
+- `garden-patterns.library.md` - GenServer patterns used in adapters -
+`cache-intelligence.pattern.md` - ETS caching patterns - `epistemic-safeguards.pattern.md` - Data
+validation patterns
 
 ### 8.3 Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0.0 | 2025-12-18 | Initial pattern definition |
+| Version | Date | Changes | |---------|------|---------| | 1.0.0 | 2025-12-18 | Initial pattern
+definition |
 
 ---
 
-**Pattern Author**: Claude (Anthropic AI)
-**Pattern Type**: Mycelial Network Integration
-**Domain**: Czech Legal OSINT
-**Status**: Active
+**Pattern Author**: Claude (Anthropic AI) **Pattern Type**: Mycelial Network Integration **Domain**:
+Czech Legal OSINT **Status**: Active

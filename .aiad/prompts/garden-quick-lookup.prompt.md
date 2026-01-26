@@ -1,22 +1,11 @@
 # Garden Quick Lookup Prompt
 
-**Prompt ID**: garden-quick-lookup
-**Version**: 1.0.0
-**Category**: Quick Reference
-**Agent**: garden-explorer
+**Prompt ID**: garden-quick-lookup **Version**: 1.0.0 **Category**: Quick Reference **Agent**:
+garden-explorer
 
 ## Prompt Specification
 
-```prompt-spec yaml
-id: "garden-quick-lookup"
-version: "1.0.0"
-variables:
-  - name: "need"
-    type: "string"
-    required: true
-    description: "What you're looking for"
-output_format: "concise_reference"
-```
+`prompt-spec yaml id: "garden-quick-lookup" version: "1.0.0" variables: - name: "need" type: "string" required: true description: "What you're looking for" output_format: "concise_reference"`
 
 ## Template
 
@@ -68,15 +57,14 @@ output_format: "concise_reference"
 
 ## Search Commands
 
-```bash
-# Quick pattern search
-/garden-search "{{need}}"
+```
 
-# Deep exploration
-/garden-explore "{{need}}" --depth=deep
+# Quick pattern search /garden-search "{{need}}"
 
-# Find implementations
-grep -r "{{need}}" garden/*/lib/ --include="*.ex"
+# Deep exploration /garden-explore "{{need}}" --depth=deep
+
+# Find implementations grep -r "{{need}}" garden/*/lib/ --include="*.ex"
+
 ```
 
 ## Time-Saving Tips
@@ -97,5 +85,4 @@ grep -r "{{need}}" garden/*/lib/ --include="*.ex"
 
 ---
 
-**Classification**: Quick Reference
-**Last Updated**: 2025-12-15
+**Classification**: Quick Reference **Last Updated**: 2025-12-15

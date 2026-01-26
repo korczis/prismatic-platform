@@ -5,7 +5,14 @@
   "description": "OpenTelemetry-compatible event schema for AIAD runtime telemetry",
   "version": "1.0.0",
   "type": "object",
-  "required": ["event_name", "timestamp", "trace_id", "span_id", "measurements", "metadata"],
+  "required": [
+    "event_name",
+    "timestamp",
+    "trace_id",
+    "span_id",
+    "measurements",
+    "metadata"
+  ],
   "properties": {
     "event_name": {
       "type": "array",
@@ -16,9 +23,22 @@
         "pattern": "^[a-z_][a-z0-9_]*$"
       },
       "examples": [
-        ["prismatic", "aiad", "workflow", "start"],
-        ["prismatic", "ir", "update"],
-        ["prismatic", "mcp", "request"]
+        [
+          "prismatic",
+          "aiad",
+          "workflow",
+          "start"
+        ],
+        [
+          "prismatic",
+          "ir",
+          "update"
+        ],
+        [
+          "prismatic",
+          "mcp",
+          "request"
+        ]
       ]
     },
     "timestamp": {
@@ -37,7 +57,10 @@
       "pattern": "^[0-9a-f]{16}$"
     },
     "parent_span_id": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Parent span ID for nested operations",
       "pattern": "^[0-9a-f]{16}$"
     },
@@ -123,7 +146,12 @@
         },
         "status": {
           "type": "string",
-          "enum": ["success", "failure", "degraded", "timeout"],
+          "enum": [
+            "success",
+            "failure",
+            "degraded",
+            "timeout"
+          ],
           "description": "Operation status"
         },
         "node": {
@@ -136,7 +164,13 @@
         },
         "severity": {
           "type": "string",
-          "enum": ["debug", "info", "warning", "error", "critical"],
+          "enum": [
+            "debug",
+            "info",
+            "warning",
+            "error",
+            "critical"
+          ],
           "description": "Event severity"
         },
         "tags": {
@@ -183,27 +217,47 @@
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "aiad", "workflow", "start"]
+              "const": [
+                "prismatic",
+                "aiad",
+                "workflow",
+                "start"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "aiad", "workflow", "step"]
+              "const": [
+                "prismatic",
+                "aiad",
+                "workflow",
+                "step"
+              ]
             },
             "metadata": {
-              "required": ["workflow_id", "step_id"]
+              "required": [
+                "workflow_id",
+                "step_id"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "aiad", "workflow", "complete"]
+              "const": [
+                "prismatic",
+                "aiad",
+                "workflow",
+                "complete"
+              ]
             },
             "measurements": {
-              "required": ["duration_ms"]
+              "required": [
+                "duration_ms"
+              ]
             }
           }
         }
@@ -215,30 +269,49 @@
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "ir", "update"]
+              "const": [
+                "prismatic",
+                "ir",
+                "update"
+              ]
             },
             "measurements": {
-              "required": ["latency_ms"]
+              "required": [
+                "latency_ms"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "ir", "conflict"]
+              "const": [
+                "prismatic",
+                "ir",
+                "conflict"
+              ]
             },
             "measurements": {
-              "required": ["count", "coherence_index"]
+              "required": [
+                "count",
+                "coherence_index"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "ir", "repair"]
+              "const": [
+                "prismatic",
+                "ir",
+                "repair"
+              ]
             },
             "metadata": {
-              "required": ["status"]
+              "required": [
+                "status"
+              ]
             }
           }
         }
@@ -250,33 +323,55 @@
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "mcp", "request"]
+              "const": [
+                "prismatic",
+                "mcp",
+                "request"
+              ]
             },
             "measurements": {
-              "required": ["latency_ms"]
+              "required": [
+                "latency_ms"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "mcp", "error"]
+              "const": [
+                "prismatic",
+                "mcp",
+                "error"
+              ]
             },
             "metadata": {
-              "required": ["status"]
+              "required": [
+                "status"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "mcp", "circuit"]
+              "const": [
+                "prismatic",
+                "mcp",
+                "circuit"
+              ]
             },
             "metadata": {
-              "required": ["status"],
+              "required": [
+                "status"
+              ],
               "properties": {
                 "status": {
-                  "enum": ["open", "closed", "half_open"]
+                  "enum": [
+                    "open",
+                    "closed",
+                    "half_open"
+                  ]
                 }
               }
             }
@@ -290,20 +385,32 @@
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "bb", "broadcast"]
+              "const": [
+                "prismatic",
+                "bb",
+                "broadcast"
+              ]
             },
             "metadata": {
-              "required": ["topic"]
+              "required": [
+                "topic"
+              ]
             }
           }
         },
         {
           "properties": {
             "event_name": {
-              "const": ["prismatic", "bb", "merge"]
+              "const": [
+                "prismatic",
+                "bb",
+                "merge"
+              ]
             },
             "measurements": {
-              "required": ["duration_ms"]
+              "required": [
+                "duration_ms"
+              ]
             }
           }
         }
@@ -313,10 +420,18 @@
       "description": "UI interaction events",
       "properties": {
         "event_name": {
-          "const": ["prismatic", "ui", "link", "follow"]
+          "const": [
+            "prismatic",
+            "ui",
+            "link",
+            "follow"
+          ]
         },
         "metadata": {
-          "required": ["source", "target"],
+          "required": [
+            "source",
+            "target"
+          ],
           "properties": {
             "source": {
               "type": "string",
@@ -338,17 +453,35 @@
       "description": "Quality gate events",
       "properties": {
         "event_name": {
-          "const": ["prismatic", "quality", "gate", "status"]
+          "const": [
+            "prismatic",
+            "quality",
+            "gate",
+            "status"
+          ]
         },
         "metadata": {
-          "required": ["gate", "status"],
+          "required": [
+            "gate",
+            "status"
+          ],
           "properties": {
             "gate": {
               "type": "string",
-              "enum": ["compile", "credo", "test", "coverage", "dialyzer"]
+              "enum": [
+                "compile",
+                "credo",
+                "test",
+                "coverage",
+                "dialyzer"
+              ]
             },
             "status": {
-              "enum": ["pass", "fail", "skip"]
+              "enum": [
+                "pass",
+                "fail",
+                "skip"
+              ]
             }
           }
         }
@@ -357,7 +490,12 @@
   },
   "examples": [
     {
-      "event_name": ["prismatic", "aiad", "workflow", "step"],
+      "event_name": [
+        "prismatic",
+        "aiad",
+        "workflow",
+        "step"
+      ],
       "timestamp": "2025-11-11T18:30:00.123456Z",
       "trace_id": "550e8400e29b41d4a716446655440000",
       "span_id": "6ba7b8109dad11d1",

@@ -1,21 +1,16 @@
 # Garden Extractable Components Fragment
 
-Comprehensive catalog of extractable components from garden repositories for injection into prompts and agent contexts.
+Comprehensive catalog of extractable components from garden repositories for injection into prompts
+and agent contexts.
 
 ## Fragment Specification
 
-```fragment-spec yaml
-id: "garden-extractable-components"
-version: "1.0.0"
-type: "catalog"
-inject_into: ["agents", "commands", "prompts"]
-auto_update: true
-source: "garden/GARDEN_CATALOG.yaml"
-```
+`fragment-spec yaml id: "garden-extractable-components" version: "1.0.0" type: "catalog" inject_into: ["agents", "commands", "prompts"] auto_update: true source: "garden/GARDEN_CATALOG.yaml"`
 
 ## Tier 1: High Value - Ready for Extraction
 
 ### Blackboard Architecture
+
 ```yaml
 id: blackboard
 source: sig
@@ -47,6 +42,7 @@ usage: |
 ```
 
 ### LLM Middleware Pipeline
+
 ```yaml
 id: llm_middleware
 source: prismatic
@@ -82,6 +78,7 @@ usage: |
 ```
 
 ### OSINT Provider System
+
 ```yaml
 id: osint_providers
 source: sig
@@ -112,6 +109,7 @@ usage: |
 ```
 
 ### ADR Management System
+
 ```yaml
 id: adr_management
 source: sig
@@ -143,6 +141,7 @@ usage: |
 ```
 
 ### Multi-Level Cache
+
 ```yaml
 id: multi_level_cache
 source: platform
@@ -175,6 +174,7 @@ usage: |
 ## Tier 2: Medium Value - Requires Adaptation
 
 ### Hugging Face Client
+
 ```yaml
 id: hugging_face_client
 source: prismatic-legacy
@@ -200,6 +200,7 @@ adaptation_required:
 ```
 
 ### NLP Document Framework
+
 ```yaml
 id: nlp_framework
 source: prismatic-legacy
@@ -225,6 +226,7 @@ adaptation_required:
 ```
 
 ### LSP Server
+
 ```yaml
 id: lsp_server
 source: code-weaver
@@ -252,6 +254,7 @@ adaptation_required:
 ## Tier 3: Reference Value
 
 ### Chat Command System
+
 ```yaml
 id: chat_commands
 source: prismatic-legacy
@@ -260,6 +263,7 @@ use_for: "Inspiration for CLI command systems"
 ```
 
 ### Browser Worker Pool
+
 ```yaml
 id: browser_pool
 source: prismatic-legacy, crisstal
@@ -270,6 +274,7 @@ use_for: "Web scraping infrastructure patterns"
 ```
 
 ### Graph Database Integration
+
 ```yaml
 id: graph_integration
 source: platform, prismatic, crisstal
@@ -279,22 +284,23 @@ use_for: "Relationship modeling patterns"
 ## Usage in Prompts
 
 Include full catalog:
+
 ```
 {{include:garden-extractable-components}}
 ```
 
 Include specific tier:
+
 ```
 {{include:garden-extractable-components#tier1}}
 ```
 
 Include specific component:
+
 ```
 {{include:garden-extractable-components#blackboard}}
 ```
 
 ---
 
-**Fragment ID**: garden-extractable-components
-**Version**: 1.0.0
-**Last Updated**: 2025-12-15
+**Fragment ID**: garden-extractable-components **Version**: 1.0.0 **Last Updated**: 2025-12-15

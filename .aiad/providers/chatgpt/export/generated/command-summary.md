@@ -1,11 +1,11 @@
 # AIAD Command Registry Summary
 
-**Total Commands**: 94
-**Version**: 2025-12-08
+**Total Commands**: 94 **Version**: 2025-12-08
 
 ## Command Categories
 
 ### Development Commands
+
 ```
 /code           - Generate implementation code
 /test           - Create and run tests
@@ -15,6 +15,7 @@
 ```
 
 ### Quality Commands
+
 ```
 /evolve         - Quality improvement workflow
 /quality-enforce - Enforce quality gates
@@ -23,6 +24,7 @@
 ```
 
 ### Analysis Commands
+
 ```
 /analyze        - Code analysis
 /security-audit - Security vulnerability scan
@@ -31,6 +33,7 @@
 ```
 
 ### Orchestration Commands
+
 ```
 /orchestrate    - AI-powered task routing
 /archer-supreme - Complex mission coordination
@@ -38,6 +41,7 @@
 ```
 
 ### OSINT Commands
+
 ```
 /investigate    - Investigation workflow
 /osint-engines  - OSINT tool coordination
@@ -45,6 +49,7 @@
 ```
 
 ### Operations Commands
+
 ```
 /deploy         - Deployment operations
 /health         - System health check
@@ -63,4 +68,3 @@
 # Analyze code for issues
 /analyze path=apps/prismatic/lib/
 ```
-

@@ -4,7 +4,13 @@
   "title": "AIAD SIX SIGMA Report (PSYCHO MODE)",
   "description": "Schema for AIAD SIX SIGMA quality enforcement reports with two-phase compliance system",
   "type": "object",
-  "required": ["version", "timestamp", "mode", "gates", "summary"],
+  "required": [
+    "version",
+    "timestamp",
+    "mode",
+    "gates",
+    "summary"
+  ],
   "properties": {
     "version": {
       "type": "string",
@@ -19,12 +25,25 @@
     "mode": {
       "type": "string",
       "description": "Execution mode",
-      "enum": ["precommit", "prepush", "ci", "full", "guard", "deployment:strict", "deployment:essential", "deployment:full"]
+      "enum": [
+        "precommit",
+        "prepush",
+        "ci",
+        "full",
+        "guard",
+        "deployment:strict",
+        "deployment:essential",
+        "deployment:full"
+      ]
     },
     "phase": {
       "type": "string",
       "description": "Execution phase in PSYCHO MODE",
-      "enum": ["detect", "verify", "full"]
+      "enum": [
+        "detect",
+        "verify",
+        "full"
+      ]
     },
     "duration_ms": {
       "type": "integer",
@@ -36,7 +55,12 @@
       "description": "Gate execution results",
       "items": {
         "type": "object",
-        "required": ["id", "name", "status", "duration_ms"],
+        "required": [
+          "id",
+          "name",
+          "status",
+          "duration_ms"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -63,7 +87,12 @@
           "status": {
             "type": "string",
             "description": "Gate execution status",
-            "enum": ["pass", "fail", "skip", "warning"]
+            "enum": [
+              "pass",
+              "fail",
+              "skip",
+              "warning"
+            ]
           },
           "duration_ms": {
             "type": "integer",
@@ -73,7 +102,12 @@
           "category": {
             "type": "string",
             "description": "Gate category",
-            "enum": ["critical", "high", "medium", "low"]
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
           },
           "severity": {
             "type": "integer",
@@ -125,7 +159,14 @@
     "summary": {
       "type": "object",
       "description": "Execution summary",
-      "required": ["total_gates", "passed", "failed", "score", "exit_code", "verdict"],
+      "required": [
+        "total_gates",
+        "passed",
+        "failed",
+        "score",
+        "exit_code",
+        "verdict"
+      ],
       "properties": {
         "total_gates": {
           "type": "integer",
@@ -161,12 +202,24 @@
         "exit_code": {
           "type": "integer",
           "description": "Exit code",
-          "enum": [0, 1, 2, 3, 4]
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
         },
         "verdict": {
           "type": "string",
           "description": "Final verdict",
-          "enum": ["PERFECT", "PASS", "FAIL", "CRITICAL", "BLOCKED"]
+          "enum": [
+            "PERFECT",
+            "PASS",
+            "FAIL",
+            "CRITICAL",
+            "BLOCKED"
+          ]
         }
       }
     },
@@ -212,32 +265,50 @@
       "properties": {
         "chain_integrity": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "Evidence chain integrity check"
         },
         "contract_digest": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "Contract digest verification"
         },
         "git_tree_clean": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "Git tree clean check"
         },
         "lockfile_integrity": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "Lockfile unchanged check"
         },
         "no_taint": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "No taint markers check"
         },
         "evidence_recompute": {
           "type": "string",
-          "enum": ["pass", "fail"],
+          "enum": [
+            "pass",
+            "fail"
+          ],
           "description": "Evidence recomputation match"
         }
       }

@@ -1,41 +1,21 @@
 # Deployment Domain Knowledge Base
 
-**Version**: 1.0.0
-**Generated**: 2025-12-15
-**Domain**: DevOps & Deployment Operations
-**Total Agents**: 15+ deployment and infrastructure agents
-**Coverage**: CI/CD, containerization, monitoring, infrastructure as code
-**Platforms**: Fly.io, GitLab CI/CD, Docker, Kubernetes
+**Version**: 1.0.0 **Generated**: 2025-12-15 **Domain**: DevOps & Deployment Operations **Total
+Agents**: 15+ deployment and infrastructure agents **Coverage**: CI/CD, containerization,
+monitoring, infrastructure as code **Platforms**: Fly.io, GitLab CI/CD, Docker, Kubernetes
 **Maintainer**: DevOps Engineering Team
 
 ## Knowledge Base Specification
 
-```knowledge-spec yaml
-id: "deployment-domain-knowledge"
-version: "1.0.0"
-type: "knowledge_base"
-category: "devops_operations"
-auto_index: true
-searchable: true
-extractable: true
-mycelial_connected: true
-deployment_platforms:
-  - Fly.io
-  - GitLab CI/CD
-  - Docker
-  - Kubernetes
-infrastructure_patterns:
-  - Blue-Green Deployment
-  - Canary Releases
-  - Rolling Updates
-  - Infrastructure as Code
-```
+`knowledge-spec yaml id: "deployment-domain-knowledge" version: "1.0.0" type: "knowledge_base" category: "devops_operations" auto_index: true searchable: true extractable: true mycelial_connected: true deployment_platforms: - Fly.io - GitLab CI/CD - Docker - Kubernetes infrastructure_patterns: - Blue-Green Deployment - Canary Releases - Rolling Updates - Infrastructure as Code`
 
 ---
 
 ## Deployment Domain Overview
 
-The Deployment Domain provides comprehensive DevOps and deployment capabilities across **15+ specialized agents**, covering CI/CD pipelines, containerization, monitoring, infrastructure management, and production operations.
+The Deployment Domain provides comprehensive DevOps and deployment capabilities across **15+
+specialized agents**, covering CI/CD pipelines, containerization, monitoring, infrastructure
+management, and production operations.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -76,33 +56,34 @@ The Deployment Domain provides comprehensive DevOps and deployment capabilities 
 
 ### CI/CD & Pipeline (5 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **devops-deployment-specialist** | Deployment orchestration | Multi-environment deployment, rollback strategies, zero-downtime |
-| **ci-cd-specialist** | Pipeline automation | Build automation, test integration, deployment pipelines |
-| **release-management-specialist** | Release coordination | Version management, release notes, deployment scheduling |
-| **build-automation-specialist** | Build processes | Compilation, asset bundling, optimization, caching |
-| **deployment-strategy-specialist** | Deployment patterns | Blue-green, canary, rolling updates, feature flags |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**devops-deployment-specialist** | Deployment orchestration | Multi-environment deployment, rollback
+strategies, zero-downtime | | **ci-cd-specialist** | Pipeline automation | Build automation, test
+integration, deployment pipelines | | **release-management-specialist** | Release coordination |
+Version management, release notes, deployment scheduling | | **build-automation-specialist** | Build
+processes | Compilation, asset bundling, optimization, caching | |
+**deployment-strategy-specialist** | Deployment patterns | Blue-green, canary, rolling updates,
+feature flags |
 
 ### Infrastructure & Platform (4 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **infrastructure-automation-specialist** | Infrastructure as Code | Terraform, configuration management, provisioning |
-| **cloud-infrastructure-specialist** | Cloud platforms | Fly.io configuration, cloud resource management |
-| **container-orchestration-specialist** | Container management | Docker, Docker Compose, image optimization |
-| **network-infrastructure-specialist** | Network configuration | Load balancing, DNS, CDN, network security |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**infrastructure-automation-specialist** | Infrastructure as Code | Terraform, configuration
+management, provisioning | | **cloud-infrastructure-specialist** | Cloud platforms | Fly.io
+configuration, cloud resource management | | **container-orchestration-specialist** | Container
+management | Docker, Docker Compose, image optimization | | **network-infrastructure-specialist** |
+Network configuration | Load balancing, DNS, CDN, network security |
 
 ### Monitoring & Operations (6 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **health-monitoring-specialist** | Service health | Uptime monitoring, health checks, availability tracking |
-| **performance-monitoring-specialist** | Performance metrics | Response times, throughput, resource utilization |
-| **log-analysis-specialist** | Log management | Log aggregation, pattern detection, troubleshooting |
-| **system-metrics-specialist** | System monitoring | CPU, memory, disk, network metrics |
-| **incident-response-specialist** | Incident management | Alert handling, escalation, post-mortems |
-| **backup-recovery-specialist** | Data protection | Backup automation, disaster recovery, restoration |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**health-monitoring-specialist** | Service health | Uptime monitoring, health checks, availability
+tracking | | **performance-monitoring-specialist** | Performance metrics | Response times,
+throughput, resource utilization | | **log-analysis-specialist** | Log management | Log aggregation,
+pattern detection, troubleshooting | | **system-metrics-specialist** | System monitoring | CPU,
+memory, disk, network metrics | | **incident-response-specialist** | Incident management | Alert
+handling, escalation, post-mortems | | **backup-recovery-specialist** | Data protection | Backup
+automation, disaster recovery, restoration |
 
 ---
 
@@ -1016,16 +997,12 @@ workflows:
 
 ### Deployment Metrics Dashboard
 
-| Metric | Target | Current | Trend |
-|--------|--------|---------|-------|
-| Deployment Frequency | Daily | 2-3/day | ✅ Above target |
-| Deployment Success Rate | > 95% | 98% | ✅ Exceeding |
-| Mean Time to Deploy | < 30 min | 22 min | ✅ Ahead |
-| Mean Time to Recovery | < 1 hour | 35 min | ✅ Ahead |
-| Change Failure Rate | < 5% | 2% | ✅ Excellent |
-| Deployment Rollback Rate | < 3% | 1.5% | ✅ Excellent |
-| Zero-Downtime Deploys | 100% | 100% | ✅ Perfect |
-| Health Check Coverage | 100% | 100% | ✅ Complete |
+| Metric | Target | Current | Trend | |--------|--------|---------|-------| | Deployment Frequency |
+Daily | 2-3/day | ✅ Above target | | Deployment Success Rate | > 95% | 98% | ✅ Exceeding | | Mean
+Time to Deploy | < 30 min | 22 min | ✅ Ahead | | Mean Time to Recovery | < 1 hour | 35 min | ✅ Ahead
+| | Change Failure Rate | < 5% | 2% | ✅ Excellent | | Deployment Rollback Rate | < 3% | 1.5% | ✅
+Excellent | | Zero-Downtime Deploys | 100% | 100% | ✅ Perfect | | Health Check Coverage | 100% |
+100% | ✅ Complete |
 
 ---
 
@@ -1061,18 +1038,13 @@ fly releases rollback <version> --app prismatic
 
 ### Agent Quick Access
 
-| Need | Agent | Command |
-|------|-------|---------|
-| Production deploy | devops-deployment-specialist | /deploy --env=production |
-| Build validation | build-automation-specialist | /build --validate |
-| Health check | health-monitoring-specialist | /health-check |
-| Infrastructure | infrastructure-automation-specialist | /infrastructure --plan |
-| Incident response | incident-response-specialist | /incident |
+| Need | Agent | Command | |------|-------|---------| | Production deploy |
+devops-deployment-specialist | /deploy --env=production | | Build validation |
+build-automation-specialist | /build --validate | | Health check | health-monitoring-specialist |
+/health-check | | Infrastructure | infrastructure-automation-specialist | /infrastructure --plan | |
+Incident response | incident-response-specialist | /incident |
 
 ---
 
-**Classification**: Knowledge Base v1.0
-**Domain**: DevOps Operations
-**Mycelial Status**: CONNECTED
-**Last Updated**: 2025-12-15
-**Maintained By**: DevOps Engineering Team
+**Classification**: Knowledge Base v1.0 **Domain**: DevOps Operations **Mycelial Status**: CONNECTED
+**Last Updated**: 2025-12-15 **Maintained By**: DevOps Engineering Team

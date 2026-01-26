@@ -6,177 +6,13 @@
 
 **End-to-end investigation workflow from subject analysis to strategic intelligence delivery**
 
-```pipeline-spec yaml
-pipeline-spec:
-  id: comprehensive-investigation
-  name: Comprehensive Investigation Pipeline
-  version: 1.0.0
-  description: Complete investigation workflow with intelligent routing, multi-agent coordination, and evidence-based reporting
-  category: intelligence
-  priority: P1
-
-  trigger:
-    command: "/investigate"
-    conditions:
-      - subject_provided
-      - investigation_depth_specified
-
-  stages:
-    - id: subject-analysis
-      name: Subject Analysis and Classification
-      agent: investigate-coordinator
-      duration: "5-10 minutes"
-      dependencies: []
-      outputs:
-        - subject_type
-        - investigation_scope
-        - agent_routing_plan
-
-    - id: specialized-routing
-      name: Specialized Agent Routing
-      agent: investigate-coordinator
-      duration: "2-5 minutes"
-      dependencies: [subject-analysis]
-      outputs:
-        - selected_agents
-        - coordination_plan
-
-    - id: primary-intelligence
-      name: Primary Intelligence Collection
-      agents:
-        - email-intelligence-specialist (if email)
-        - osint-engines-specialist (if domain)
-        - czech-business-intelligence-specialist (if czech-company)
-      duration: "30 minutes - 4 hours"
-      dependencies: [specialized-routing]
-      parallel: true
-      outputs:
-        - primary_intelligence
-        - evidence_artifacts
-        - confidence_scores
-
-    - id: network-analysis
-      name: Network and Relationship Analysis
-      agent: network-intelligence-commander
-      duration: "1-2 hours"
-      dependencies: [primary-intelligence]
-      outputs:
-        - relationship_map
-        - network_metrics
-        - influence_analysis
-
-    - id: deep-investigation
-      name: Deep Investigation and Validation
-      agents:
-        - osint-intelligence-operative
-        - identity-intelligence-commander
-      duration: "2-8 hours"
-      dependencies: [network-analysis]
-      parallel: true
-      outputs:
-        - validated_intelligence
-        - cross_references
-        - confidence_updates
-
-    - id: intelligence-fusion
-      name: Intelligence Fusion and Synthesis
-      agent: investigate-coordinator
-      duration: "1-2 hours"
-      dependencies: [deep-investigation]
-      outputs:
-        - synthesized_intelligence
-        - intelligence_gaps
-        - risk_assessment
-
-    - id: evidence-verification
-      name: Evidence Verification and Chain
-      agent: investigate-coordinator
-      duration: "30 minutes - 1 hour"
-      dependencies: [intelligence-fusion]
-      outputs:
-        - verified_evidence
-        - chain_of_custody
-        - source_reliability
-
-    - id: risk-assessment
-      name: Comprehensive Risk Assessment
-      agent: risk-intelligence-commander
-      duration: "30 minutes - 1 hour"
-      dependencies: [evidence-verification]
-      outputs:
-        - risk_scores
-        - threat_indicators
-        - vulnerability_assessment
-
-    - id: report-generation
-      name: Investigation Report Generation
-      agent: intelligence-export-coordinator
-      duration: "30 minutes - 2 hours"
-      dependencies: [risk-assessment]
-      outputs:
-        - executive_summary
-        - detailed_report
-        - evidence_archive
-        - recommendations
-
-    - id: monitoring-setup
-      name: Continuous Monitoring Setup (Optional)
-      agent: falcon-strike-specialist
-      duration: "15-30 minutes"
-      dependencies: [report-generation]
-      optional: true
-      outputs:
-        - monitoring_systems
-        - alert_configuration
-
-  quality_gates:
-    - stage: primary-intelligence
-      checks:
-        - minimum_3_sources_validation
-        - confidence_scores_above_70
-        - evidence_preservation_complete
-
-    - stage: intelligence-fusion
-      checks:
-        - cross_reference_validation_100
-        - intelligence_gaps_identified
-        - epistemic_confidence_scored
-
-    - stage: evidence-verification
-      checks:
-        - chain_of_custody_complete
-        - source_reliability_assessed
-        - audit_trail_documented
-
-    - stage: report-generation
-      checks:
-        - executive_summary_complete
-        - evidence_archive_indexed
-        - recommendations_actionable
-
-  success_criteria:
-    - all_quality_gates_passed
-    - evidence_chain_complete
-    - confidence_scores_documented
-    - report_deliverables_generated
-    - stakeholder_approval
-
-  rollback_triggers:
-    - quality_gate_failure
-    - legal_compliance_issue
-    - ethical_concern_raised
-    - insufficient_evidence
-
-  estimated_duration:
-    quick: "30-60 minutes"
-    standard: "2-4 hours"
-    comprehensive: "8-24 hours"
-    strategic: "24+ hours"
-```
+`pipeline-spec yaml pipeline-spec: id: comprehensive-investigation name: Comprehensive Investigation Pipeline version: 1.0.0 description: Complete investigation workflow with intelligent routing, multi-agent coordination, and evidence-based reporting category: intelligence priority: P1 trigger: command: "/investigate" conditions: - subject_provided - investigation_depth_specified stages: - id: subject-analysis name: Subject Analysis and Classification agent: investigate-coordinator duration: "5-10 minutes" dependencies: [] outputs: - subject_type - investigation_scope - agent_routing_plan - id: specialized-routing name: Specialized Agent Routing agent: investigate-coordinator duration: "2-5 minutes" dependencies: [subject-analysis] outputs: - selected_agents - coordination_plan - id: primary-intelligence name: Primary Intelligence Collection agents: - email-intelligence-specialist (if email) - osint-engines-specialist (if domain) - czech-business-intelligence-specialist (if czech-company) duration: "30 minutes - 4 hours" dependencies: [specialized-routing] parallel: true outputs: - primary_intelligence - evidence_artifacts - confidence_scores - id: network-analysis name: Network and Relationship Analysis agent: network-intelligence-commander duration: "1-2 hours" dependencies: [primary-intelligence] outputs: - relationship_map - network_metrics - influence_analysis - id: deep-investigation name: Deep Investigation and Validation agents: - osint-intelligence-operative - identity-intelligence-commander duration: "2-8 hours" dependencies: [network-analysis] parallel: true outputs: - validated_intelligence - cross_references - confidence_updates - id: intelligence-fusion name: Intelligence Fusion and Synthesis agent: investigate-coordinator duration: "1-2 hours" dependencies: [deep-investigation] outputs: - synthesized_intelligence - intelligence_gaps - risk_assessment - id: evidence-verification name: Evidence Verification and Chain agent: investigate-coordinator duration: "30 minutes - 1 hour" dependencies: [intelligence-fusion] outputs: - verified_evidence - chain_of_custody - source_reliability - id: risk-assessment name: Comprehensive Risk Assessment agent: risk-intelligence-commander duration: "30 minutes - 1 hour" dependencies: [evidence-verification] outputs: - risk_scores - threat_indicators - vulnerability_assessment - id: report-generation name: Investigation Report Generation agent: intelligence-export-coordinator duration: "30 minutes - 2 hours" dependencies: [risk-assessment] outputs: - executive_summary - detailed_report - evidence_archive - recommendations - id: monitoring-setup name: Continuous Monitoring Setup (Optional) agent: falcon-strike-specialist duration: "15-30 minutes" dependencies: [report-generation] optional: true outputs: - monitoring_systems - alert_configuration quality_gates: - stage: primary-intelligence checks: - minimum_3_sources_validation - confidence_scores_above_70 - evidence_preservation_complete - stage: intelligence-fusion checks: - cross_reference_validation_100 - intelligence_gaps_identified - epistemic_confidence_scored - stage: evidence-verification checks: - chain_of_custody_complete - source_reliability_assessed - audit_trail_documented - stage: report-generation checks: - executive_summary_complete - evidence_archive_indexed - recommendations_actionable success_criteria: - all_quality_gates_passed - evidence_chain_complete - confidence_scores_documented - report_deliverables_generated - stakeholder_approval rollback_triggers: - quality_gate_failure - legal_compliance_issue - ethical_concern_raised - insufficient_evidence estimated_duration: quick: "30-60 minutes" standard: "2-4 hours" comprehensive: "8-24 hours" strategic: "24+ hours"`
 
 ## Overview
 
-The Comprehensive Investigation Pipeline orchestrates end-to-end intelligence operations from initial subject analysis through final report delivery, coordinating multiple specialized agents and ensuring quality, compliance, and evidence integrity.
+The Comprehensive Investigation Pipeline orchestrates end-to-end intelligence operations from
+initial subject analysis through final report delivery, coordinating multiple specialized agents and
+ensuring quality, compliance, and evidence integrity.
 
 ## Pipeline Stages
 
@@ -428,29 +264,17 @@ Outputs:
 
 ### Quality Gates
 
-**Gate 1: Primary Intelligence**
-- ✓ 3+ independent sources
-- ✓ Confidence scores ≥ 70%
-- ✓ Evidence preserved with metadata
-- ✓ Source reliability assessed
+**Gate 1: Primary Intelligence** - ✓ 3+ independent sources - ✓ Confidence scores ≥ 70% - ✓ Evidence
+preserved with metadata - ✓ Source reliability assessed
 
-**Gate 2: Intelligence Fusion**
-- ✓ 100% cross-reference validation
-- ✓ All intelligence gaps documented
-- ✓ Epistemic confidence scores assigned
-- ✓ Pattern analysis complete
+**Gate 2: Intelligence Fusion** - ✓ 100% cross-reference validation - ✓ All intelligence gaps
+documented - ✓ Epistemic confidence scores assigned - ✓ Pattern analysis complete
 
-**Gate 3: Evidence Verification**
-- ✓ Complete chain of custody
-- ✓ Source reliability matrix
-- ✓ Audit trail documented
-- ✓ Legal compliance verified
+**Gate 3: Evidence Verification** - ✓ Complete chain of custody - ✓ Source reliability matrix - ✓
+Audit trail documented - ✓ Legal compliance verified
 
-**Gate 4: Report Delivery**
-- ✓ Executive summary (clear and actionable)
-- ✓ Evidence archive (complete and indexed)
-- ✓ Recommendations (specific and prioritized)
-- ✓ Stakeholder approval
+**Gate 4: Report Delivery** - ✓ Executive summary (clear and actionable) - ✓ Evidence archive
+(complete and indexed) - ✓ Recommendations (specific and prioritized) - ✓ Stakeholder approval
 
 ## Success Metrics
 
@@ -479,10 +303,9 @@ Business Value:
 
 ### Rollback Triggers
 
-1. **Quality Gate Failure**: Intelligence below quality threshold
-2. **Legal Compliance Issue**: GDPR or legal violation detected
-3. **Ethical Concern**: Investigation ethics questioned
-4. **Insufficient Evidence**: Unable to reach confidence thresholds
+1. **Quality Gate Failure**: Intelligence below quality threshold 2. **Legal Compliance Issue**:
+GDPR or legal violation detected 3. **Ethical Concern**: Investigation ethics questioned 4.
+**Insufficient Evidence**: Unable to reach confidence thresholds
 
 ### Recovery Actions
 
@@ -511,10 +334,9 @@ Insufficient Evidence:
 
 ## Related Pipelines
 
-- **osint-collection.pipe.md** - Pure OSINT gathering
-- **epistemic-analysis.pipe.md** - Advanced confidence scoring
-- **czech-due-diligence.pipe.md** - Czech business investigation
-- **social-media-monitoring.pipe.md** - Social media intelligence
+- **osint-collection.pipe.md** - Pure OSINT gathering - **epistemic-analysis.pipe.md** - Advanced
+confidence scoring - **czech-due-diligence.pipe.md** - Czech business investigation -
+**social-media-monitoring.pipe.md** - Social media intelligence
 
 ## Usage Example
 
@@ -531,7 +353,5 @@ Insufficient Evidence:
 
 ---
 
-**Pipeline Status**: ACTIVE
-**Version**: 1.0.0
-**Last Updated**: 2025-11-13
-**Classification**: TOP SECRET
+**Pipeline Status**: ACTIVE **Version**: 1.0.0 **Last Updated**: 2025-11-13 **Classification**: TOP
+SECRET

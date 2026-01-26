@@ -1,33 +1,14 @@
 # Stack Mode MCP Server Integration Pattern
 
-**Pattern ID**: `stack-mode-mcp`
-**Version**: 1.0.0
-**Domain**: MCP Server Integration
+**Pattern ID**: `stack-mode-mcp` **Version**: 1.0.0 **Domain**: MCP Server Integration
 **Classification**: P0 ABSOLUTE
 
-```pattern-spec yaml
-id: "stack-mode-mcp"
-version: "1.0.0"
-type: "mcp_integration"
-domain: "mcp"
-source_pattern: "stack-based-conversation-mode"
-
-propagation:
-  confidence: 0.95
-  adaptations:
-    - "MCP tool definitions"
-    - "Blackboard coordination"
-    - "Event streaming"
-
-quality_indicators:
-  - "Tool schema compliance"
-  - "Frame persistence"
-  - "Cross-session continuity"
-```
+`pattern-spec yaml id: "stack-mode-mcp" version: "1.0.0" type: "mcp_integration" domain: "mcp" source_pattern: "stack-based-conversation-mode" propagation: confidence: 0.95 adaptations: - "MCP tool definitions" - "Blackboard coordination" - "Event streaming" quality_indicators: - "Tool schema compliance" - "Frame persistence" - "Cross-session continuity"`
 
 ## Pattern Description
 
-MCP (Model Context Protocol) server integration for Stack-Based Conversation Mode, enabling tool-based frame management, blackboard coordination, and cross-session continuity.
+MCP (Model Context Protocol) server integration for Stack-Based Conversation Mode, enabling
+tool-based frame management, blackboard coordination, and cross-session continuity.
 
 ## MCP Tool Definitions
 
@@ -611,15 +592,10 @@ end
 
 ## Quality Gates
 
-| Gate | Requirement | Enforcement |
-|------|-------------|-------------|
-| **Tool Schema** | Valid JSON Schema | HARD |
-| **Confirmation** | Destructive ops require confirm | HARD |
-| **Persistence** | All changes persisted | HARD |
-| **Telemetry** | All ops emit events | HARD |
+| Gate | Requirement | Enforcement | |------|-------------|-------------| | **Tool Schema** | Valid
+JSON Schema | HARD | | **Confirmation** | Destructive ops require confirm | HARD | | **Persistence**
+| All changes persisted | HARD | | **Telemetry** | All ops emit events | HARD |
 
 ---
 
-**Domain**: MCP Server Integration
-**Confidence**: 0.95
-**Status**: Propagation Complete
+**Domain**: MCP Server Integration **Confidence**: 0.95 **Status**: Propagation Complete

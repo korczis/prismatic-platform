@@ -1,33 +1,15 @@
 # Stack Mode Lean4 Formal Verification Pattern
 
-**Pattern ID**: `stack-mode-lean4`
-**Version**: 1.0.0
-**Domain**: Lean4 Formal Verification
+**Pattern ID**: `stack-mode-lean4` **Version**: 1.0.0 **Domain**: Lean4 Formal Verification
 **Classification**: P0 ABSOLUTE
 
-```pattern-spec yaml
-id: "stack-mode-lean4"
-version: "1.0.0"
-type: "formal_verification"
-domain: "lean4"
-source_pattern: "stack-based-conversation-mode"
-
-propagation:
-  confidence: 0.98
-  adaptations:
-    - "Dependent type representation"
-    - "Proof-carrying invariants"
-    - "Formal correctness guarantees"
-
-quality_indicators:
-  - "Type-safe frame operations"
-  - "Proven invariant preservation"
-  - "Verified backtracking semantics"
-```
+`pattern-spec yaml id: "stack-mode-lean4" version: "1.0.0" type: "formal_verification" domain: "lean4" source_pattern: "stack-based-conversation-mode" propagation: confidence: 0.98 adaptations: - "Dependent type representation" - "Proof-carrying invariants" - "Formal correctness guarantees" quality_indicators: - "Type-safe frame operations" - "Proven invariant preservation" - "Verified backtracking semantics"`
 
 ## Pattern Description
 
-This pattern provides formal verification for Stack-Based Conversation Mode using Lean4's dependent type system, ensuring mathematical correctness of frame operations, stack invariants, and backtracking semantics.
+This pattern provides formal verification for Stack-Based Conversation Mode using Lean4's dependent
+type system, ensuring mathematical correctness of frame operations, stack invariants, and
+backtracking semantics.
 
 ## Lean4 Type Definitions
 
@@ -298,22 +280,18 @@ def executeWithTelemetry
 
 ## Quality Gates
 
-| Gate | Formal Property | Verification Status |
-|------|-----------------|---------------------|
-| **Uniqueness** | ∀ f1 f2, f1.id = f2.id → f1 = f2 | PROVEN |
-| **Ordering** | ∀ i j, i < j → frames[i].id < frames[j].id | PROVEN |
-| **Pop Correctness** | pop removes exactly N frames | PROVEN |
-| **Fork Correctness** | fork keeps only frames ≤ N | PROVEN |
-| **Invariant Preservation** | All ops preserve invariant | PROVEN |
+| Gate | Formal Property | Verification Status | |------|-----------------|---------------------| |
+**Uniqueness** | ∀ f1 f2, f1.id = f2.id → f1 = f2 | PROVEN | | **Ordering** | ∀ i j, i < j →
+frames[i].id < frames[j].id | PROVEN | | **Pop Correctness** | pop removes exactly N frames | PROVEN
+| | **Fork Correctness** | fork keeps only frames ≤ N | PROVEN | | **Invariant Preservation** | All
+ops preserve invariant | PROVEN |
 
 ## Propagation Confidence
 
-- **Type Safety**: 100% (enforced by Lean4 type system)
-- **Operation Correctness**: 98% (proofs complete)
-- **Invariant Preservation**: 95% (some sorry placeholders)
+- **Type Safety**: 100% (enforced by Lean4 type system) - **Operation Correctness**: 98% (proofs
+complete) - **Invariant Preservation**: 95% (some sorry placeholders)
 
 ---
 
-**Domain**: Lean4 Formal Verification
-**Confidence**: 0.98
-**Status**: Propagation Complete with Formal Guarantees
+**Domain**: Lean4 Formal Verification **Confidence**: 0.98 **Status**: Propagation Complete with
+Formal Guarantees

@@ -4,131 +4,7 @@
 
 ## Machine-Readable Specification
 
-```policy-spec yaml
-id: "no-verify-absolute-prohibition"
-version: "1.0.0"
-classification: "CRITICAL_SECURITY"
-authority: "ARCHER SUPREME ABSOLUTE"
-doctrine: "no-mercy-no-doubts"
-
-enforcement:
-  level: "absolute"
-  bypass_allowed: false
-  exceptions: []
-  violation_severity: "critical"
-  auto_block: true
-
-scope:
-  - git_commands
-  - shell_scripts
-  - ci_cd_pipelines
-  - ide_configurations
-  - automation_tools
-  - documentation
-
-banned_flags:
-  git_commit:
-    - "--no-verify"
-    - "-n"  # Short form of --no-verify for commit
-  git_push:
-    - "--no-verify"
-  git_merge:
-    - "--no-verify"
-  git_cherry_pick:
-    - "--no-verify"
-  git_revert:
-    - "--no-verify"
-  git_am:
-    - "--no-verify"
-
-banned_environment_variables:
-  - GIT_SKIP_HOOKS
-  - HUSKY_SKIP_HOOKS
-  - PRE_COMMIT_ALLOW_NO_CONFIG
-  - SKIP_HOOKS
-  - NO_VERIFY
-
-enforcement_layers:
-  layer_1_shell_guard:
-    type: "shell_function"
-    file: ".git-no-verify-guard"
-    enforcement: "intercept and block"
-
-  layer_2_git_hooks:
-    pre_commit: ".githooks/pre-commit-bypass-guard"
-    pre_push: ".githooks/pre-push-bypass-guard"
-    enforcement: "blocking"
-
-  layer_3_git_wrapper:
-    script: "scripts/git-no-verify-guard.sh"
-    enforcement: "intercept and block"
-
-  layer_4_direnv:
-    file: ".envrc"
-    enforcement: "environment protection"
-
-  layer_5_ci_cd:
-    gitlab: ".gitlab-ci/no-verify-detector.yml"
-    enforcement: "pipeline blocking"
-
-  layer_6_aiad:
-    six_sigma: "integrated bypass detection"
-    three_nl: "pattern recognition"
-    enforcement: "audit + blocking"
-
-audit_trail:
-  location: ".aiad/audit/"
-  files:
-    - "no_verify_attempts.jsonl"
-    - "bypass_attempts.jsonl"
-  format: "jsonl"
-  retention: "permanent"
-  fields:
-    - timestamp
-    - violation_type
-    - user
-    - hostname
-    - command
-    - blocked
-
-violations:
-  on_detection:
-    - log_to_audit_trail
-    - block_operation
-    - create_incident
-    - alert_security
-
-  escalation:
-    level_1: "Immediate block"
-    level_2: "Create critical incident"
-    level_3: "Security team notification"
-
-integration:
-  six_sigma:
-    enabled: true
-    mode: "PSYCHO"
-    check: "mandatory"
-
-  three_nl:
-    enabled: true
-    layer_1: "pattern detection"
-    layer_2: "semantic analysis"
-    layer_3: "intent classification"
-
-  direnv:
-    enabled: true
-    protection: "environment hardening"
-
-  mycelial:
-    enabled: true
-    propagation: "security events"
-
-metadata:
-  created_at: "2025-12-27"
-  created_by: "ARCHER SUPREME"
-  last_updated: "2025-12-27"
-  review_cycle: "never (absolute policy)"
-```
+`policy-spec yaml id: "no-verify-absolute-prohibition" version: "1.0.0" classification: "CRITICAL_SECURITY" authority: "ARCHER SUPREME ABSOLUTE" doctrine: "no-mercy-no-doubts" enforcement: level: "absolute" bypass_allowed: false exceptions: [] violation_severity: "critical" auto_block: true scope: - git_commands - shell_scripts - ci_cd_pipelines - ide_configurations - automation_tools - documentation banned_flags: git_commit: - "--no-verify" - "-n" # Short form of --no-verify for commit git_push: - "--no-verify" git_merge: - "--no-verify" git_cherry_pick: - "--no-verify" git_revert: - "--no-verify" git_am: - "--no-verify" banned_environment_variables: - GIT_SKIP_HOOKS - HUSKY_SKIP_HOOKS - PRE_COMMIT_ALLOW_NO_CONFIG - SKIP_HOOKS - NO_VERIFY enforcement_layers: layer_1_shell_guard: type: "shell_function" file: ".git-no-verify-guard" enforcement: "intercept and block" layer_2_git_hooks: pre_commit: ".githooks/pre-commit-bypass-guard" pre_push: ".githooks/pre-push-bypass-guard" enforcement: "blocking" layer_3_git_wrapper: script: "scripts/git-no-verify-guard.sh" enforcement: "intercept and block" layer_4_direnv: file: ".envrc" enforcement: "environment protection" layer_5_ci_cd: gitlab: ".gitlab-ci/no-verify-detector.yml" enforcement: "pipeline blocking" layer_6_aiad: six_sigma: "integrated bypass detection" three_nl: "pattern recognition" enforcement: "audit + blocking" audit_trail: location: ".aiad/audit/" files: - "no_verify_attempts.jsonl" - "bypass_attempts.jsonl" format: "jsonl" retention: "permanent" fields: - timestamp - violation_type - user - hostname - command - blocked violations: on_detection: - log_to_audit_trail - block_operation - create_incident - alert_security escalation: level_1: "Immediate block" level_2: "Create critical incident" level_3: "Security team notification" integration: six_sigma: enabled: true mode: "PSYCHO" check: "mandatory" three_nl: enabled: true layer_1: "pattern detection" layer_2: "semantic analysis" layer_3: "intent classification" direnv: enabled: true protection: "environment hardening" mycelial: enabled: true propagation: "security events" metadata: created_at: "2025-12-27" created_by: "ARCHER SUPREME" last_updated: "2025-12-27" review_cycle: "never (absolute policy)"`
 
 ---
 
@@ -136,18 +12,17 @@ metadata:
 
 **THE --no-verify FLAG IS ABSOLUTELY PROHIBITED.**
 
-This policy establishes an **immutable, non-negotiable prohibition** against any attempt to use the `--no-verify` flag or any equivalent mechanism to bypass git hooks on the Prismatic Platform. There are **NO EXCEPTIONS** under any circumstances.
+This policy establishes an **immutable, non-negotiable prohibition** against any attempt to use the
+`--no-verify` flag or any equivalent mechanism to bypass git hooks on the Prismatic Platform. There
+are **NO EXCEPTIONS** under any circumstances.
 
 ---
 
 ## Why --no-verify is Banned
 
-The `--no-verify` flag:
-- **Bypasses pre-commit hooks** that enforce quality gates
-- **Bypasses pre-push hooks** that prevent bad code from reaching remote
-- **Circumvents all quality enforcement** built into the platform
-- **Creates technical debt** by allowing unvalidated code
-- **Violates the NO MERCY, NO DOUBTS doctrine**
+The `--no-verify` flag: - **Bypasses pre-commit hooks** that enforce quality gates - **Bypasses
+pre-push hooks** that prevent bad code from reaching remote - **Circumvents all quality
+enforcement** built into the platform - **Creates technical debt** by allowing unvalidated code - **Violates the NO MERCY, NO DOUBTS doctrine**
 
 ---
 
@@ -155,24 +30,16 @@ The `--no-verify` flag:
 
 ### Git Commands with --no-verify
 
-| Command | Banned Form |
-|---------|-------------|
-| `git commit` | `git commit --no-verify`, `git commit -n` |
-| `git push` | `git push --no-verify` |
-| `git merge` | `git merge --no-verify` |
-| `git cherry-pick` | `git cherry-pick --no-verify` |
-| `git revert` | `git revert --no-verify` |
-| `git am` | `git am --no-verify` |
+| Command | Banned Form | |---------|-------------| | `git commit` | `git commit --no-verify`, `git
+commit -n` | | `git push` | `git push --no-verify` | | `git merge` | `git merge --no-verify` | |
+`git cherry-pick` | `git cherry-pick --no-verify` | | `git revert` | `git revert --no-verify` | |
+`git am` | `git am --no-verify` |
 
 ### Environment Variables
 
-| Variable | Purpose (BANNED) |
-|----------|------------------|
-| `GIT_SKIP_HOOKS` | Skip git hooks |
-| `HUSKY_SKIP_HOOKS` | Skip Husky hooks |
-| `PRE_COMMIT_ALLOW_NO_CONFIG` | Allow no pre-commit config |
-| `SKIP_HOOKS` | Generic hook skip |
-| `NO_VERIFY` | Generic verify skip |
+| Variable | Purpose (BANNED) | |----------|------------------| | `GIT_SKIP_HOOKS` | Skip git hooks
+| | `HUSKY_SKIP_HOOKS` | Skip Husky hooks | | `PRE_COMMIT_ALLOW_NO_CONFIG` | Allow no pre-commit
+config | | `SKIP_HOOKS` | Generic hook skip | | `NO_VERIFY` | Generic verify skip |
 
 ---
 
@@ -223,9 +90,8 @@ no-verify-detector:
 
 ### Layer 6: AIAD Integration
 
-- Six Sigma PSYCHO MODE: Integrated detection
-- 3NL Framework: Pattern recognition
-- Mycelial Network: Security event propagation
+- Six Sigma PSYCHO MODE: Integrated detection - 3NL Framework: Pattern recognition - Mycelial
+Network: Security event propagation
 
 ---
 
@@ -233,10 +99,9 @@ no-verify-detector:
 
 When `--no-verify` usage is detected:
 
-1. **IMMEDIATE BLOCK**: Operation is stopped
-2. **AUDIT LOG**: Violation recorded with full context
-3. **INCIDENT CREATION**: Critical incident created
-4. **SECURITY ALERT**: Security team notified (if configured)
+1. **IMMEDIATE BLOCK**: Operation is stopped 2. **AUDIT LOG**: Violation recorded with full context
+3. **INCIDENT CREATION**: Critical incident created 4. **SECURITY ALERT**: Security team notified
+(if configured)
 
 ---
 
@@ -244,13 +109,8 @@ When `--no-verify` usage is detected:
 
 This policy has **ZERO EXCEPTIONS**. The following are NOT valid reasons for using `--no-verify`:
 
-- ❌ "Pre-commit hook is slow"
-- ❌ "I'm in a hurry"
-- ❌ "It's just a small fix"
-- ❌ "The hook has a bug"
-- ❌ "Someone else will review it"
-- ❌ "CI will catch it"
-- ❌ ANY OTHER REASON
+- ❌ "Pre-commit hook is slow" - ❌ "I'm in a hurry" - ❌ "It's just a small fix" - ❌ "The hook has a
+bug" - ❌ "Someone else will review it" - ❌ "CI will catch it" - ❌ ANY OTHER REASON
 
 **If a hook fails, FIX THE UNDERLYING ISSUE.**
 
@@ -260,8 +120,8 @@ This policy has **ZERO EXCEPTIONS**. The following are NOT valid reasons for usi
 
 **NO MERCY, NO DOUBTS**
 
-- **No Mercy**: Zero tolerance for `--no-verify` usage
-- **No Doubts**: Absolute certainty in enforcement
+- **No Mercy**: Zero tolerance for `--no-verify` usage - **No Doubts**: Absolute certainty in
+enforcement
 
 Quality is non-negotiable. Hook bypass is impossible.
 
@@ -269,20 +129,15 @@ Quality is non-negotiable. Hook bypass is impossible.
 
 ## Authority
 
-- **Policy Authority**: ARCHER SUPREME ABSOLUTE
-- **Enforcement**: PSYCHO MODE
-- **Classification**: CRITICAL SECURITY
-- **Review Cycle**: NEVER (immutable policy)
+- **Policy Authority**: ARCHER SUPREME ABSOLUTE - **Enforcement**: PSYCHO MODE - **Classification**:
+CRITICAL SECURITY - **Review Cycle**: NEVER (immutable policy)
 
 ---
 
-*This policy is enforced automatically by multiple layers of protection.*
-*--no-verify attempts are logged, blocked, and trigger security escalation.*
+*This policy is enforced automatically by multiple layers of protection.* *--no-verify attempts are logged, blocked, and trigger security escalation.*
 
 **`git commit --no-verify` WILL NEVER WORK.**
 
 ---
 
-*Created: 2025-12-27*
-*Authority: ARCHER SUPREME COSMIC CLEARANCE*
-*Classification: PSYCHO MODE ABSOLUTE ENFORCEMENT*
+*Created: 2025-12-27* *Authority: ARCHER SUPREME COSMIC CLEARANCE* *Classification: PSYCHO MODE ABSOLUTE ENFORCEMENT*

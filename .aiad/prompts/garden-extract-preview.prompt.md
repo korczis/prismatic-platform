@@ -1,27 +1,11 @@
 # Garden Extract Preview Prompt
 
-**Prompt ID**: garden-extract-preview
-**Version**: 1.0.0
-**Category**: Extraction Planning
+**Prompt ID**: garden-extract-preview **Version**: 1.0.0 **Category**: Extraction Planning
 **Agent**: garden-extractor
 
 ## Prompt Specification
 
-```prompt-spec yaml
-id: "garden-extract-preview"
-version: "1.0.0"
-variables:
-  - name: "component"
-    type: "string"
-    required: true
-  - name: "from"
-    type: "string"
-    required: true
-  - name: "to"
-    type: "string"
-    required: true
-output_format: "extraction_plan"
-```
+`prompt-spec yaml id: "garden-extract-preview" version: "1.0.0" variables: - name: "component" type: "string" required: true - name: "from" type: "string" required: true - name: "to" type: "string" required: true output_format: "extraction_plan"`
 
 ## Template
 
@@ -36,8 +20,10 @@ output_format: "extraction_plan"
 ### Step 1: Locate Source Files
 
 Search for component files:
-```bash
+```
+
 find garden/{{from}}/lib -name "*{{component}}*" -type f
+
 ```
 
 ### Step 2: Analyze Dependencies
@@ -57,37 +43,35 @@ For each file, identify:
 
 Files to create:
 ```
-{{to}}/lib/
-├── {{component}}/
-│   ├── {{component}}.ex
-│   └── [submodules].ex
-└── [supporting_files].ex
+
+{{to}}/lib/ ├── {{component}}/ │ ├── {{component}}.ex │ └── [submodules].ex └──
+[supporting_files].ex
+
 ```
 
 ### Step 5: Test Migration
 
 Tests to migrate:
-```bash
+```
+
 find garden/{{from}}/test -name "*{{component}}*" -type f
+
 ```
 
 ### Step 6: Dependencies to Add
 
-```elixir
-# Add to {{to}}/mix.exs
-defp deps do
-  [
-    # Dependencies from extraction
-  ]
-end
+```
+
+# Add to {{to}}/mix.exs defp deps do [ # Dependencies from extraction ] end
+
 ```
 
 ### Step 7: Configuration
 
-```elixir
-# Add to config/config.exs
-config :{{to}}, :{{component}},
-  # configuration options
+```
+
+# Add to config/config.exs config :{{to}}, :{{component}}, # configuration options
+
 ```
 
 ## Quality Checklist
@@ -106,10 +90,12 @@ Post-extraction:
 
 ## Execution Command
 
-```bash
-# After review, execute:
-/garden-extract {{component}} --from={{from}} --to={{to}} --execute
 ```
+
+# After review, execute: /garden-extract {{component}} --from={{from}} --to={{to}} --execute
+
+```
+
 ```
 
 ## Usage
@@ -121,5 +107,4 @@ Post-extraction:
 
 ---
 
-**Classification**: Extraction Planning
-**Last Updated**: 2025-12-15
+**Classification**: Extraction Planning **Last Updated**: 2025-12-15

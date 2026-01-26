@@ -1,31 +1,21 @@
 # Garden Knowledge Base
 
-**Version**: 3.0.0
-**Generated**: 2025-12-15
-**Total Repositories**: 109 (expanded from GitLab portfolio)
-**Total Source Files**: ~5,000+
-**Languages**: Elixir, Rust, Go, JavaScript/TypeScript, Ruby, Python
-**History Span**: 20+ years of programming evolution
-**Maintainer**: GARDENER SUPREME
+**Version**: 3.0.0 **Generated**: 2025-12-15 **Total Repositories**: 109 (expanded from GitLab
+portfolio) **Total Source Files**: ~5,000+ **Languages**: Elixir, Rust, Go, JavaScript/TypeScript,
+Ruby, Python **History Span**: 20+ years of programming evolution **Maintainer**: GARDENER SUPREME
 
 ## Knowledge Base Specification
 
-```knowledge-spec yaml
-id: "garden-knowledge-base"
-version: "2.0.0"
-type: "knowledge_base"
-category: "legacy_integration"
-auto_index: true
-searchable: true
-extractable: true
-mycelial_connected: true
-```
+`knowledge-spec yaml id: "garden-knowledge-base" version: "2.0.0" type: "knowledge_base" category: "legacy_integration" auto_index: true searchable: true extractable: true mycelial_connected: true`
 
 ---
 
 ## Garden Ecosystem Overview
 
-The garden is a curated collection of **109 repositories** representing two decades of software development evolution. It serves as a living reference library for patterns, implementations, and architectural decisions. The ecosystem was significantly expanded on 2025-12-15 with the complete GitLab portfolio.
+The garden is a curated collection of **109 repositories** representing two decades of software
+development evolution. It serves as a living reference library for patterns, implementations, and
+architectural decisions. The ecosystem was significantly expanded on 2025-12-15 with the complete
+GitLab portfolio.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -68,50 +58,48 @@ The garden is a curated collection of **109 repositories** representing two deca
 ### Tier 1: Production Ready
 
 | Repository | Path | Files | Tech Stack | Primary Purpose |
-|------------|------|-------|------------|-----------------|
-| **sig** | `garden/sig` | 770 | Elixir/Phoenix 1.8 | OSINT Intelligence, Multi-Agent, 250+ providers |
-| **prismatic** | `garden/prismatic` | 179 | Elixir/Phoenix 1.7 | AI Agent Framework, BEAM Introspection |
+|------------|------|-------|------------|-----------------| | **sig** | `garden/sig` | 770 |
+Elixir/Phoenix 1.8 | OSINT Intelligence, Multi-Agent, 250+ providers | | **prismatic** |
+`garden/prismatic` | 179 | Elixir/Phoenix 1.7 | AI Agent Framework, BEAM Introspection |
 
 ### Tier 2: Active Development / Beta
 
 | Repository | Path | Files | Tech Stack | Primary Purpose |
-|------------|------|-------|------------|-----------------|
-| **code-weaver** | `garden/code-weaver` | 87 | Elixir/Phoenix | LSP Server, Code Intelligence |
-| **crisstal** | `garden/crisstal` | 114 | Elixir/Broadway | Web Scraping, Bumblebee ML |
-| **browser-scout** | `garden/browser-scout` | 4 | Elixir | Persistent Playwright Management |
-| **kuzu-ex** | `garden/kuzu-ex` | 29 | Elixir | KuzuDB Graph Database SDK |
-| **v6** | `garden/v6` | 32 | Elixir/Rust | Async Task Processing, Broadway |
-| **korczis.github.io** | `garden/korczis.github.io` | 20 | Elixir/Rust | Personal Site with NIFs |
-| **grasp** | `garden/grasp` | 17 | Elixir/Phoenix | Fresh Phoenix Scaffold |
-| **the-con-one** | `garden/the-con-one` | 51+ | Elixir | NLP Persona Research |
+|------------|------|-------|------------|-----------------| | **code-weaver** |
+`garden/code-weaver` | 87 | Elixir/Phoenix | LSP Server, Code Intelligence | | **crisstal** |
+`garden/crisstal` | 114 | Elixir/Broadway | Web Scraping, Bumblebee ML | | **browser-scout** |
+`garden/browser-scout` | 4 | Elixir | Persistent Playwright Management | | **kuzu-ex** |
+`garden/kuzu-ex` | 29 | Elixir | KuzuDB Graph Database SDK | | **v6** | `garden/v6` | 32 |
+Elixir/Rust | Async Task Processing, Broadway | | **korczis.github.io** | `garden/korczis.github.io`
+| 20 | Elixir/Rust | Personal Site with NIFs | | **grasp** | `garden/grasp` | 17 | Elixir/Phoenix |
+Fresh Phoenix Scaffold | | **the-con-one** | `garden/the-con-one` | 51+ | Elixir | NLP Persona
+Research |
 
 ### Tier 3: Libraries & Tools
 
 | Repository | Path | Files | Tech Stack | Primary Purpose |
-|------------|------|-------|------------|-----------------|
-| **kuzu-ex** | `garden/kuzu-ex` | 29 | Elixir | Graph Database Client |
-| **browser-scout** | `garden/browser-scout` | 4 | Elixir | Browser Automation |
-| **dispatcher** | `garden/dispatcher` | 6 | TypeScript | Chrome Extension Messaging |
-| **simple_geocoder** | `garden/simple_geocoder` | 15 | Elixir | Geocoding Library |
-| **job-processor** | `garden/job-processor` | 3 | Elixir/Plug | Task Dependency DAG |
+|------------|------|-------|------------|-----------------| | **kuzu-ex** | `garden/kuzu-ex` | 29 |
+Elixir | Graph Database Client | | **browser-scout** | `garden/browser-scout` | 4 | Elixir | Browser
+Automation | | **dispatcher** | `garden/dispatcher` | 6 | TypeScript | Chrome Extension Messaging |
+| **simple_geocoder** | `garden/simple_geocoder` | 15 | Elixir | Geocoding Library | |
+**job-processor** | `garden/job-processor` | 3 | Elixir/Plug | Task Dependency DAG |
 
 ### Tier 4: Archive / Reference
 
 | Repository | Path | Files | Tech Stack | Primary Purpose |
-|------------|------|-------|------------|-----------------|
-| **prismatic-legacy** | `garden/prismatic-legacy` | 1,302 | Elixir | Historical AI Framework |
-| **platform** | `garden/platform` | 331 | Elixir | Multi-app Platform |
-| **hydra** | `garden/hydra` | 29 | Elixir | Web Automation (Legacy) |
-| **GHT** | `garden/GHT` | Legal | Prose | Custom License |
-| **prism** | `garden/prism` | 1 | Markdown | Pattern Recognition Spec |
-| **psychonautic** | `garden/psychonautic` | 71 | Zola/MD | Scientific Documentation |
+|------------|------|-------|------------|-----------------| | **prismatic-legacy** |
+`garden/prismatic-legacy` | 1,302 | Elixir | Historical AI Framework | | **platform** |
+`garden/platform` | 331 | Elixir | Multi-app Platform | | **hydra** | `garden/hydra` | 29 | Elixir |
+Web Automation (Legacy) | | **GHT** | `garden/GHT` | Legal | Prose | Custom License | | **prism** |
+`garden/prism` | 1 | Markdown | Pattern Recognition Spec | | **psychonautic** |
+`garden/psychonautic` | 71 | Zola/MD | Scientific Documentation |
 
 ### Tier 5: R&D / Experimental
 
 | Repository | Path | Files | Tech Stack | Primary Purpose |
-|------------|------|-------|------------|-----------------|
-| **comtesse** | `garden/comtesse` | Rust | Rust/Tokio | Commit Analysis Engine |
-| **prismatic-scrapper** | `garden/prismatic-scrapper` | 20 | Elixir | Modern Scraping |
+|------------|------|-------|------------|-----------------| | **comtesse** | `garden/comtesse` |
+Rust | Rust/Tokio | Commit Analysis Engine | | **prismatic-scrapper** | `garden/prismatic-scrapper`
+| 20 | Elixir | Modern Scraping |
 
 ---
 
@@ -120,35 +108,26 @@ The garden is a curated collection of **109 repositories** representing two deca
 ### Tier 1: High Value - Ready Now
 
 | Component | Source | Files | Complexity | Value |
-|-----------|--------|-------|------------|-------|
-| `blackboard` | sig | 4 | Medium | ★★★★★ |
-| `llm_middleware` | prismatic | 8 | Low | ★★★★☆ |
-| `osint_providers` | sig | 50+ | High | ★★★★★ |
-| `adr_management` | sig | 5 | Low | ★★★☆☆ |
-| `multi_level_cache` | platform | 6 | Low | ★★★★☆ |
-| `kuzu_client` | kuzu-ex | 29 | Medium | ★★★★★ |
-| `browser_pool` | browser-scout | 4 | Low | ★★★★☆ |
+|-----------|--------|-------|------------|-------| | `blackboard` | sig | 4 | Medium | ★★★★★ | |
+`llm_middleware` | prismatic | 8 | Low | ★★★★☆ | | `osint_providers` | sig | 50+ | High | ★★★★★ | |
+`adr_management` | sig | 5 | Low | ★★★☆☆ | | `multi_level_cache` | platform | 6 | Low | ★★★★☆ | |
+`kuzu_client` | kuzu-ex | 29 | Medium | ★★★★★ | | `browser_pool` | browser-scout | 4 | Low | ★★★★☆ |
 | `job_dag` | job-processor | 3 | Low | ★★★☆☆ |
 
 ### Tier 2: Adaptation Required
 
 | Component | Source | Files | Complexity | Notes |
-|-----------|--------|-------|------------|-------|
-| `hugging_face_client` | prismatic-legacy | 12 | Medium | Update to latest HF API |
-| `nlp_framework` | prismatic-legacy | 15 | Medium | Modernize patterns |
-| `lsp_server` | code-weaver | 20 | High | Integrate with GenLSP |
-| `chat_commands` | prismatic-legacy | 8 | Medium | Port command registry |
-| `rust_nifs` | v6, korczis.github.io | - | High | Rustler patterns |
-| `broadway_pipelines` | v6, crisstal | - | Medium | Broadway patterns |
+|-----------|--------|-------|------------|-------| | `hugging_face_client` | prismatic-legacy | 12
+| Medium | Update to latest HF API | | `nlp_framework` | prismatic-legacy | 15 | Medium | Modernize
+patterns | | `lsp_server` | code-weaver | 20 | High | Integrate with GenLSP | | `chat_commands` |
+prismatic-legacy | 8 | Medium | Port command registry | | `rust_nifs` | v6, korczis.github.io | - |
+High | Rustler patterns | | `broadway_pipelines` | v6, crisstal | - | Medium | Broadway patterns |
 
 ### Tier 3: Reference Patterns
 
-| Pattern | Sources | Use For |
-|---------|---------|---------|
-| Persona modeling | the-con-one | NLP research |
-| Static site gen | psychonautic | Zola patterns |
-| Chrome extensions | dispatcher | TS messaging |
-| Commit analysis | comtesse | Rust CLI patterns |
+| Pattern | Sources | Use For | |---------|---------|---------| | Persona modeling | the-con-one |
+NLP research | | Static site gen | psychonautic | Zola patterns | | Chrome extensions | dispatcher |
+TS messaging | | Commit analysis | comtesse | Rust CLI patterns |
 
 ---
 
@@ -156,67 +135,37 @@ The garden is a curated collection of **109 repositories** representing two deca
 
 ### Languages
 
-| Language | Repos | Primary Use |
-|----------|-------|-------------|
-| **Elixir** | 18 | Core platform language |
-| **Rust** | 3 | NIFs, performance-critical |
-| **TypeScript** | 1 | Browser extensions |
-| **Markdown** | 2 | Documentation |
+| Language | Repos | Primary Use | |----------|-------|-------------| | **Elixir** | 18 | Core
+platform language | | **Rust** | 3 | NIFs, performance-critical | | **TypeScript** | 1 | Browser
+extensions | | **Markdown** | 2 | Documentation |
 
 ### Frameworks
 
-| Framework | Version Range | Repos |
-|-----------|--------------|-------|
-| Phoenix | 1.7 - 1.8 | 12 |
-| LiveView | 0.18 - 1.1 | 8 |
-| Broadway | 1.x | 3 |
-| Oban | 2.x | 2 |
-| Rustler | 0.x | 2 |
-| Plug/Cowboy | - | 2 |
+| Framework | Version Range | Repos | |-----------|--------------|-------| | Phoenix | 1.7 - 1.8 |
+12 | | LiveView | 0.18 - 1.1 | 8 | | Broadway | 1.x | 3 | | Oban | 2.x | 2 | | Rustler | 0.x | 2 | |
+Plug/Cowboy | - | 2 |
 
 ### Key Dependencies
 
-| Dependency | Repos | Purpose |
-|------------|-------|---------|
-| phoenix | 12 | Web framework |
-| ecto_sql | 10 | Database |
-| nebulex | 5 | Caching |
-| req/tesla | 8 | HTTP client |
-| floki | 6 | HTML parsing |
-| broadway | 3 | Data pipelines |
-| rustler | 2 | Rust NIFs |
+| Dependency | Repos | Purpose | |------------|-------|---------| | phoenix | 12 | Web framework | |
+ecto_sql | 10 | Database | | nebulex | 5 | Caching | | req/tesla | 8 | HTTP client | | floki | 6 |
+HTML parsing | | broadway | 3 | Data pipelines | | rustler | 2 | Rust NIFs |
 
 ---
 
 ## Pattern Categories
 
-### GenServer Patterns (15 total)
-- Basic state container
-- State machine FSM
-- Registry-based lookup
-- Pooled workers
-- Supervisor strategies
+### GenServer Patterns (15 total) - Basic state container - State machine FSM - Registry-based
+lookup - Pooled workers - Supervisor strategies
 
-### Phoenix Patterns (12 total)
-- LiveView forms
-- LiveView streams
-- PubSub broadcasting
-- API versioning
-- Plug pipelines
+### Phoenix Patterns (12 total) - LiveView forms - LiveView streams - PubSub broadcasting - API
+versioning - Plug pipelines
 
-### Data Patterns (8 total)
-- Ecto soft delete
-- Multi-tenant schemas
-- Audit logging
-- Graph relationships
-- Broadway pipelines
+### Data Patterns (8 total) - Ecto soft delete - Multi-tenant schemas - Audit logging - Graph
+relationships - Broadway pipelines
 
-### Integration Patterns (6 total)
-- Rust NIFs
-- External API clients
-- Browser automation
-- Caching layers
-- Message queues
+### Integration Patterns (6 total) - Rust NIFs - External API clients - Browser automation - Caching
+layers - Message queues
 
 ---
 
@@ -352,23 +301,13 @@ web:
 
 ## Metrics Dashboard
 
-| Metric | Value | Trend |
-|--------|-------|-------|
-| Total Repositories | 109 | ↑ +87 (GitLab expansion) |
-| Total Source Files | ~5,000+ | ↑ +2,000 estimated |
-| Elixir Files | ~3,500 | ↑ +600 |
-| Other Languages | ~1,500 | Rust, Go, JS/TS, Ruby, Python |
-| Patterns Cataloged | 55+ | ↑ +8 |
-| Extractable Components | 14 | ↑ +2 |
-| Production Ready | 2 | = |
-| Active Development | 8+ | = |
-| Libraries | 4+ | = |
-| GitLab Portfolio | 89 | NEW |
+| Metric | Value | Trend | |--------|-------|-------| | Total Repositories | 109 | ↑ +87 (GitLab
+expansion) | | Total Source Files | ~5,000+ | ↑ +2,000 estimated | | Elixir Files | ~3,500 | ↑ +600
+| | Other Languages | ~1,500 | Rust, Go, JS/TS, Ruby, Python | | Patterns Cataloged | 55+ | ↑ +8 | |
+Extractable Components | 14 | ↑ +2 | | Production Ready | 2 | = | | Active Development | 8+ | = | |
+Libraries | 4+ | = | | GitLab Portfolio | 89 | NEW |
 
 ---
 
-**Classification**: Knowledge Base v3.0
-**Doctrine**: Prismatic Neuroevolution
-**Mycelial Status**: CONNECTED
-**Last Sync**: 2025-12-15
-**Maintained By**: GARDENER SUPREME
+**Classification**: Knowledge Base v3.0 **Doctrine**: Prismatic Neuroevolution **Mycelial Status**:
+CONNECTED **Last Sync**: 2025-12-15 **Maintained By**: GARDENER SUPREME

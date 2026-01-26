@@ -1,33 +1,14 @@
 # Stack Mode QA Testing Pattern
 
-**Pattern ID**: `stack-mode-qa`
-**Version**: 1.0.0
-**Domain**: QA and Testing Infrastructure
+**Pattern ID**: `stack-mode-qa` **Version**: 1.0.0 **Domain**: QA and Testing Infrastructure
 **Classification**: P0 ABSOLUTE
 
-```pattern-spec yaml
-id: "stack-mode-qa"
-version: "1.0.0"
-type: "quality_assurance"
-domain: "qa_testing"
-source_pattern: "stack-based-conversation-mode"
-
-propagation:
-  confidence: 0.96
-  adaptations:
-    - "ExUnit test structure"
-    - "Property-based testing"
-    - "Contract testing"
-
-quality_indicators:
-  - "Frame immutability tests"
-  - "Stack operation tests"
-  - "Behavioral rule enforcement tests"
-```
+`pattern-spec yaml id: "stack-mode-qa" version: "1.0.0" type: "quality_assurance" domain: "qa_testing" source_pattern: "stack-based-conversation-mode" propagation: confidence: 0.96 adaptations: - "ExUnit test structure" - "Property-based testing" - "Contract testing" quality_indicators: - "Frame immutability tests" - "Stack operation tests" - "Behavioral rule enforcement tests"`
 
 ## Pattern Description
 
-Comprehensive QA testing infrastructure for Stack-Based Conversation Mode, ensuring all behavioral rules, operations, and invariants are properly tested and verified.
+Comprehensive QA testing infrastructure for Stack-Based Conversation Mode, ensuring all behavioral
+rules, operations, and invariants are properly tested and verified.
 
 ## ExUnit Test Suite
 
@@ -562,16 +543,10 @@ end
 
 ## Quality Gates
 
-| Gate | Test Coverage | Enforcement |
-|------|---------------|-------------|
-| **Frame Immutability** | 100% | HARD |
-| **Stack Operations** | 100% | HARD |
-| **Behavioral Rules** | 100% | HARD |
-| **Property Invariants** | 95% | HARD |
-| **Contract Compliance** | 100% | HARD |
+| Gate | Test Coverage | Enforcement | |------|---------------|-------------| | **Frame
+Immutability** | 100% | HARD | | **Stack Operations** | 100% | HARD | | **Behavioral Rules** | 100%
+| HARD | | **Property Invariants** | 95% | HARD | | **Contract Compliance** | 100% | HARD |
 
 ---
 
-**Domain**: QA and Testing Infrastructure
-**Confidence**: 0.96
-**Status**: Propagation Complete
+**Domain**: QA and Testing Infrastructure **Confidence**: 0.96 **Status**: Propagation Complete

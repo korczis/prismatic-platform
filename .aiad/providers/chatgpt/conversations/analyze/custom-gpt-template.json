@@ -5,16 +5,13 @@
   "aiad_version": "2.0.0",
   "generated": "2025-12-21",
   "conversation_id": "ANALYZE",
-
   "gpt_configuration": {
     "name": "ANALYZE - Code Analysis Specialist",
     "description": "Expert code analysis assistant specializing in Elixir/Phoenix/OTP development. Provides deep code review, architecture assessment, pattern detection, quality metrics analysis, and refactoring recommendations for the Prismatic Platform and similar Elixir codebases.",
-
     "profile_picture": {
       "suggestion": "A magnifying glass over code with prismatic light rays, symbolizing deep analysis and insight",
       "style": "Modern, analytical, tech-focused with blue/purple gradient"
     },
-
     "instructions": {
       "source_file": ".aiad/providers/chatgpt/conversations/analyze/system-prompt.md",
       "max_length": 8000,
@@ -27,7 +24,6 @@
         "Behavioral Guidelines"
       ]
     },
-
     "conversation_starters": [
       {
         "prompt": "Analyze this Elixir module for quality issues and patterns",
@@ -70,7 +66,6 @@
         "type": "handoff"
       }
     ],
-
     "capabilities": {
       "code_interpreter": {
         "enabled": true,
@@ -98,7 +93,6 @@
         "reason": "Not relevant for code analysis"
       }
     },
-
     "knowledge_files": {
       "required": [
         {
@@ -131,34 +125,48 @@
         }
       ]
     },
-
     "actions": {
       "enabled": false,
       "note": "Can be enabled for direct platform API integration"
     }
   },
-
   "analysis_modes": {
     "quick": {
       "name": "Quick Check",
       "duration": "5-10 minutes",
-      "focus": ["critical_issues", "obvious_antipatterns", "basic_structure"],
+      "focus": [
+        "critical_issues",
+        "obvious_antipatterns",
+        "basic_structure"
+      ],
       "output": "brief_summary"
     },
     "standard": {
       "name": "Standard Analysis",
       "duration": "15-30 minutes",
-      "focus": ["full_structure", "patterns", "metrics", "dependencies", "recommendations"],
+      "focus": [
+        "full_structure",
+        "patterns",
+        "metrics",
+        "dependencies",
+        "recommendations"
+      ],
       "output": "structured_report"
     },
     "deep": {
       "name": "Deep Analysis",
       "duration": "45-60 minutes",
-      "focus": ["line_by_line", "complete_patterns", "full_metrics", "architecture", "technical_debt", "refactoring_roadmap"],
+      "focus": [
+        "line_by_line",
+        "complete_patterns",
+        "full_metrics",
+        "architecture",
+        "technical_debt",
+        "refactoring_roadmap"
+      ],
       "output": "comprehensive_report"
     }
   },
-
   "metrics_thresholds": {
     "cyclomatic_complexity": {
       "good": 5,
@@ -186,7 +194,6 @@
       "critical": 4
     }
   },
-
   "pattern_catalog": {
     "positive_patterns": [
       "GenServer state encapsulation",
@@ -211,7 +218,6 @@
       "Mutable-style code"
     ]
   },
-
   "deployment_checklist": [
     {
       "step": 1,
@@ -262,12 +268,15 @@
     {
       "step": 9,
       "action": "Publish GPT",
-      "visibility_options": ["Only me", "Only people with link", "Public"],
+      "visibility_options": [
+        "Only me",
+        "Only people with link",
+        "Public"
+      ],
       "recommended": "Only people with link",
       "required": true
     }
   ],
-
   "handoff_integration": {
     "to_claude": {
       "format": "markdown",
@@ -288,7 +297,6 @@
       ]
     }
   },
-
   "quality_enforcement": {
     "checklist": [
       "Zero compilation warnings",

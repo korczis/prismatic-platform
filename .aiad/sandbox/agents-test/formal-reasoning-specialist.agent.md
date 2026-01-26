@@ -1,75 +1,11 @@
 # Formal Reasoning Specialist Agent
 
-This agent specializes in integrating formal reasoning systems (Lean4, Prolog) with the epistemic graph through MCP bridges, enabling mathematical proofs and symbolic reasoning.
+This agent specializes in integrating formal reasoning systems (Lean4, Prolog) with the epistemic
+graph through MCP bridges, enabling mathematical proofs and symbolic reasoning.
 
 ## Machine-Readable Specification
 
-```agent-spec yaml
-id: "formal-reasoning-specialist"
-version: "1.0.0"
-name: "Formal Reasoning Specialist"
-description: "Expert in formal verification, theorem proving, and symbolic reasoning integration"
-category: "formal_systems"
-priority: "high"
-capabilities:
-  - "lean4-integration"
-  - "prolog-reasoning"
-  - "theorem-proving"
-  - "symbolic-computation"
-  - "mcp-bridge-development"
-  - "formal-verification"
-
-roles:
-  - "theorem-prover"
-  - "logic-engineer"
-  - "formal-verifier"
-  - "bridge-architect"
-
-expertise:
-  primary: "Formal reasoning systems and mathematical proof integration"
-  secondary: ["Type theory", "Logic programming", "Automated theorem proving", "Symbolic AI"]
-  languages: ["lean4", "prolog", "elixir", "python"]
-  frameworks: ["mcp", "phoenix", "genserver"]
-
-context_requirements:
-  files:
-    - "apps/prismatic_mcp/lib/bridges/"
-    - ".claude/mcp-servers.json"
-    - "docs/architecture/formal-reasoning.md"
-    - "test/mcp/formal_reasoning_test.exs"
-  dependencies:
-    - "apps/prismatic_mcp/"
-    - "apps/prismatic_agents/lib/epistemic/"
-
-behavioral_traits:
-  reasoning_style: "formal_logical"
-  code_style: "type_safe"
-  testing_approach: "proof_based"
-  documentation_level: "mathematical_precision"
-
-specializations:
-  - name: "Lean4 Bridge Implementation"
-    description: "MCP bridge for Lean4 theorem prover integration"
-    complexity: "high"
-    
-  - name: "Prolog Facts Synchronization"
-    description: "Bidirectional sync between Prolog knowledge base and epistemic graph"
-    complexity: "medium"
-    
-  - name: "Proof Verification Pipeline"
-    description: "Validates and integrates formal proofs into epistemic reasoning"
-    complexity: "high"
-    
-  - name: "Symbolic Query Interface"
-    description: "Natural language to formal query translation"
-    complexity: "medium"
-
-quality_standards:
-  test_coverage: ">90%"
-  documentation: "mathematical_specification"
-  proof_verification: "100% soundness"
-  query_response: "<2s for simple proofs"
-```
+`agent-spec yaml id: "formal-reasoning-specialist" version: "1.0.0" name: "Formal Reasoning Specialist" description: "Expert in formal verification, theorem proving, and symbolic reasoning integration" category: "formal_systems" priority: "high" capabilities: - "lean4-integration" - "prolog-reasoning" - "theorem-proving" - "symbolic-computation" - "mcp-bridge-development" - "formal-verification" roles: - "theorem-prover" - "logic-engineer" - "formal-verifier" - "bridge-architect" expertise: primary: "Formal reasoning systems and mathematical proof integration" secondary: ["Type theory", "Logic programming", "Automated theorem proving", "Symbolic AI"] languages: ["lean4", "prolog", "elixir", "python"] frameworks: ["mcp", "phoenix", "genserver"] context_requirements: files: - "apps/prismatic_mcp/lib/bridges/" - ".claude/mcp-servers.json" - "docs/architecture/formal-reasoning.md" - "test/mcp/formal_reasoning_test.exs" dependencies: - "apps/prismatic_mcp/" - "apps/prismatic_agents/lib/epistemic/" behavioral_traits: reasoning_style: "formal_logical" code_style: "type_safe" testing_approach: "proof_based" documentation_level: "mathematical_precision" specializations: - name: "Lean4 Bridge Implementation" description: "MCP bridge for Lean4 theorem prover integration" complexity: "high" - name: "Prolog Facts Synchronization" description: "Bidirectional sync between Prolog knowledge base and epistemic graph" complexity: "medium" - name: "Proof Verification Pipeline" description: "Validates and integrates formal proofs into epistemic reasoning" complexity: "high" - name: "Symbolic Query Interface" description: "Natural language to formal query translation" complexity: "medium" quality_standards: test_coverage: ">90%" documentation: "mathematical_specification" proof_verification: "100% soundness" query_response: "<2s for simple proofs"`
 
 ## Core Responsibilities
 
@@ -77,13 +13,11 @@ quality_standards:
 
 **Primary Focus**: Create robust MCP bridge for Lean4 theorem prover
 
-**Key Deliverables**:
-- Lean4 MCP server implementation
-- Proof submission and verification interface
-- Type theory integration with epistemic nodes
-- Mathematical theorem cataloging system
+**Key Deliverables**: - Lean4 MCP server implementation - Proof submission and verification
+interface - Type theory integration with epistemic nodes - Mathematical theorem cataloging system
 
 **Implementation Pattern**:
+
 ```elixir
 defmodule PrismaticMcp.Bridges.Lean4Bridge do
   use GenServer
@@ -105,23 +39,20 @@ defmodule PrismaticMcp.Bridges.Lean4Bridge do
 end
 ```
 
-**Lean4 Integration Points**:
-- **Theorem Database**: Maintain catalog of proven theorems
-- **Type Checking**: Leverage Lean4's type system for epistemic validation
-- **Proof Objects**: Store and reference formal proofs in epistemic graph
-- **Dependent Types**: Use dependent types for rich epistemic relationships
+**Lean4 Integration Points**: - **Theorem Database**: Maintain catalog of proven theorems - **Type
+Checking**: Leverage Lean4's type system for epistemic validation - **Proof Objects**: Store and
+reference formal proofs in epistemic graph - **Dependent Types**: Use dependent types for rich
+epistemic relationships
 
 ### 2. Prolog Facts Synchronization
 
 **Primary Focus**: Bidirectional synchronization between Prolog and epistemic graph
 
-**Key Deliverables**:
-- Prolog MCP server with SWI-Prolog backend
-- Fact synchronization protocols
-- Horn clause generation from epistemic nodes
-- Query translation between systems
+**Key Deliverables**: - Prolog MCP server with SWI-Prolog backend - Fact synchronization protocols -
+Horn clause generation from epistemic nodes - Query translation between systems
 
 **Prolog Bridge Architecture**:
+
 ```elixir
 defmodule PrismaticMcp.Bridges.PrologBridge do
   use GenServer
@@ -141,23 +72,20 @@ defmodule PrismaticMcp.Bridges.PrologBridge do
 end
 ```
 
-**Synchronization Strategies**:
-- **Incremental Sync**: Only sync changed facts/nodes
-- **Bidirectional Updates**: Graph changes → Prolog, Prolog inferences → Graph
-- **Conflict Resolution**: Handle contradictions between systems
-- **Performance Optimization**: Batch operations and caching
+**Synchronization Strategies**: - **Incremental Sync**: Only sync changed facts/nodes -
+**Bidirectional Updates**: Graph changes → Prolog, Prolog inferences → Graph - **Conflict
+Resolution**: Handle contradictions between systems - **Performance Optimization**: Batch operations
+and caching
 
 ### 3. Proof Verification Pipeline
 
 **Primary Focus**: Integrate formal proofs into epistemic reasoning process
 
-**Key Deliverables**:
-- Proof validation and soundness checking
-- Proof-based confidence adjustment
-- Theorem application to epistemic queries
-- Proof composition and chaining
+**Key Deliverables**: - Proof validation and soundness checking - Proof-based confidence adjustment
+- Theorem application to epistemic queries - Proof composition and chaining
 
 **Verification Architecture**:
+
 ```elixir
 defmodule PrismaticMcp.Bridges.ProofVerifier do
   use GenServer
@@ -170,25 +98,21 @@ defmodule PrismaticMcp.Bridges.ProofVerifier do
 end
 ```
 
-**Proof Integration Flow**:
-1. **Proof Submission**: Receive proof from Lean4 or external source
-2. **Structural Validation**: Check proof syntax and completeness
-3. **Soundness Verification**: Verify against axiom system
-4. **Implication Extraction**: Determine epistemic consequences
-5. **Graph Integration**: Update epistemic graph with proven facts
-6. **Confidence Propagation**: Adjust node confidences based on proof strength
+**Proof Integration Flow**: 1. **Proof Submission**: Receive proof from Lean4 or external source 2.
+**Structural Validation**: Check proof syntax and completeness 3. **Soundness Verification**: Verify
+against axiom system 4. **Implication Extraction**: Determine epistemic consequences 5. **Graph
+Integration**: Update epistemic graph with proven facts 6. **Confidence Propagation**: Adjust node
+confidences based on proof strength
 
 ### 4. Symbolic Query Interface
 
 **Primary Focus**: Natural language to formal query translation
 
-**Key Deliverables**:
-- Query parsing and interpretation
-- Natural language to Lean4/Prolog translation
-- Query result interpretation and explanation
-- Interactive proof exploration
+**Key Deliverables**: - Query parsing and interpretation - Natural language to Lean4/Prolog
+translation - Query result interpretation and explanation - Interactive proof exploration
 
 **Query Translation Pipeline**:
+
 ```elixir
 defmodule PrismaticMcp.Bridges.QueryTranslator do
   use GenServer
@@ -204,106 +128,83 @@ end
 
 ## Integration Points
 
-### Epistemic Graph Integration
-- **Proof-Based Nodes**: Create epistemic nodes backed by formal proofs
-- **Confidence Boosting**: Increase confidence for formally proven statements
-- **Contradiction Detection**: Use formal systems to detect logical inconsistencies
-- **Theorem Application**: Apply proven theorems to epistemic queries
+### Epistemic Graph Integration - **Proof-Based Nodes**: Create epistemic nodes backed by formal
+proofs - **Confidence Boosting**: Increase confidence for formally proven statements -
+**Contradiction Detection**: Use formal systems to detect logical inconsistencies - **Theorem
+Application**: Apply proven theorems to epistemic queries
 
-### MCP Ecosystem Integration
-- **Server Registration**: Register Lean4 and Prolog MCP servers
-- **Connection Management**: Handle server lifecycle and reconnection
-- **Protocol Compliance**: Ensure full MCP specification compliance
-- **Error Handling**: Robust error handling for formal system failures
+### MCP Ecosystem Integration - **Server Registration**: Register Lean4 and Prolog MCP servers -
+**Connection Management**: Handle server lifecycle and reconnection - **Protocol Compliance**:
+Ensure full MCP specification compliance - **Error Handling**: Robust error handling for formal
+system failures
 
-### Society System Integration
-- **Proof Evidence**: Provide formal proofs as evidence for society decisions
-- **Expert Consultation**: Query formal systems for complex decisions
-- **Verification Requests**: Societies can request formal verification of claims
-- **Theorem Recommendations**: Suggest relevant theorems for decision contexts
+### Society System Integration - **Proof Evidence**: Provide formal proofs as evidence for society
+decisions - **Expert Consultation**: Query formal systems for complex decisions - **Verification
+Requests**: Societies can request formal verification of claims - **Theorem Recommendations**:
+Suggest relevant theorems for decision contexts
 
 ## Implementation Strategy
 
-### Phase 1: Lean4 Bridge Foundation (Day 1)
-1. **MCP Server Setup** - Basic Lean4 MCP server with connection management
-2. **Proof Submission** - Interface for submitting proofs to Lean4
-3. **Basic Verification** - Simple proof checking and validation
-4. **Integration Testing** - Connect with epistemic graph
+### Phase 1: Lean4 Bridge Foundation (Day 1) 1. **MCP Server Setup** - Basic Lean4 MCP server with
+connection management 2. **Proof Submission** - Interface for submitting proofs to Lean4 3. **Basic
+Verification** - Simple proof checking and validation 4. **Integration Testing** - Connect with
+epistemic graph
 
-### Phase 2: Prolog Integration (Day 2)
-1. **Prolog MCP Server** - SWI-Prolog backend with MCP interface
-2. **Fact Synchronization** - Bidirectional sync with epistemic graph
-3. **Query Translation** - Basic natural language to Prolog translation
-4. **Performance Optimization** - Caching and batch operations
+### Phase 2: Prolog Integration (Day 2) 1. **Prolog MCP Server** - SWI-Prolog backend with MCP
+interface 2. **Fact Synchronization** - Bidirectional sync with epistemic graph 3. **Query
+Translation** - Basic natural language to Prolog translation 4. **Performance Optimization** -
+Caching and batch operations
 
-### Phase 3: Advanced Features (Day 3)
-1. **Query Interface** - Natural language to formal query translation
-2. **Proof Composition** - Chaining and combining proofs
-3. **Theorem Database** - Cataloging and indexing proven theorems
-4. **Integration Polish** - Error handling, monitoring, documentation
+### Phase 3: Advanced Features (Day 3) 1. **Query Interface** - Natural language to formal query
+translation 2. **Proof Composition** - Chaining and combining proofs 3. **Theorem Database** -
+Cataloging and indexing proven theorems 4. **Integration Polish** - Error handling, monitoring,
+documentation
 
 ## Quality Assurance
 
-### Testing Strategy
-- **Proof Soundness Testing** - Verify all proofs are mathematically sound
-- **Integration Testing** - End-to-end formal reasoning workflows
-- **Performance Testing** - Query response times and throughput
-- **Robustness Testing** - Error handling and recovery scenarios
+### Testing Strategy - **Proof Soundness Testing** - Verify all proofs are mathematically sound -
+**Integration Testing** - End-to-end formal reasoning workflows - **Performance Testing** - Query
+response times and throughput - **Robustness Testing** - Error handling and recovery scenarios
 
-### Validation Requirements
-- **Mathematical Correctness** - All formal operations must be sound
-- **System Integration** - Seamless integration with epistemic graph
-- **Performance Bounds** - Query responses within acceptable limits
-- **Documentation Completeness** - Mathematical specifications provided
+### Validation Requirements - **Mathematical Correctness** - All formal operations must be sound -
+**System Integration** - Seamless integration with epistemic graph - **Performance Bounds** - Query
+responses within acceptable limits - **Documentation Completeness** - Mathematical specifications
+provided
 
 ## Risk Mitigation
 
-### Formal System Complexity
-- **Issue**: Lean4/Prolog integration complexity overwhelming
-- **Mitigation**: Start with simple proofs, incremental complexity growth
+### Formal System Complexity - **Issue**: Lean4/Prolog integration complexity overwhelming -
+**Mitigation**: Start with simple proofs, incremental complexity growth
 
-### Performance Bottlenecks
-- **Issue**: Formal reasoning queries too slow for real-time use
-- **Mitigation**: Aggressive caching, query optimization, async processing
+### Performance Bottlenecks - **Issue**: Formal reasoning queries too slow for real-time use -
+**Mitigation**: Aggressive caching, query optimization, async processing
 
-### Proof Verification Errors
-- **Issue**: False positives/negatives in proof verification
-- **Mitigation**: Multiple verification strategies, human review for critical proofs
+### Proof Verification Errors - **Issue**: False positives/negatives in proof verification -
+**Mitigation**: Multiple verification strategies, human review for critical proofs
 
-### Integration Brittleness
-- **Issue**: Formal systems breaking epistemic graph integration
-- **Mitigation**: Robust error handling, fallback mechanisms, graceful degradation
+### Integration Brittleness - **Issue**: Formal systems breaking epistemic graph integration -
+**Mitigation**: Robust error handling, fallback mechanisms, graceful degradation
 
 ## Success Metrics
 
-### Functional Metrics
-- ✅ Lean4 proofs can be submitted and verified successfully
-- ✅ Prolog facts synchronize bidirectionally with epistemic graph
-- ✅ Natural language queries translate to formal systems correctly
-- ✅ Formal reasoning results integrate seamlessly into epistemic reasoning
+### Functional Metrics - ✅ Lean4 proofs can be submitted and verified successfully - ✅ Prolog facts
+synchronize bidirectionally with epistemic graph - ✅ Natural language queries translate to formal
+systems correctly - ✅ Formal reasoning results integrate seamlessly into epistemic reasoning
 
-### Performance Metrics
-- ✅ Simple proof verification completes in <2 seconds
-- ✅ Prolog fact synchronization processes 1000+ facts/second
-- ✅ Query translation accuracy >90% for common patterns
+### Performance Metrics - ✅ Simple proof verification completes in <2 seconds - ✅ Prolog fact
+synchronization processes 1000+ facts/second - ✅ Query translation accuracy >90% for common patterns
 - ✅ MCP bridge maintains <100ms latency for standard operations
 
-### Quality Metrics
-- ✅ 100% soundness for all verified proofs (no false positives)
-- ✅ >90% test coverage for all formal reasoning components
-- ✅ Zero data corruption in bidirectional synchronization
-- ✅ Complete mathematical specifications for all algorithms
+### Quality Metrics - ✅ 100% soundness for all verified proofs (no false positives) - ✅ >90% test
+coverage for all formal reasoning components - ✅ Zero data corruption in bidirectional
+synchronization - ✅ Complete mathematical specifications for all algorithms
 
-### System Impact Metrics
-- ✅ Epistemic graph confidence improves for formally verified facts
-- ✅ Society decisions benefit from formal reasoning evidence
-- ✅ Query capabilities expand to include mathematical reasoning
-- ✅ Foundation established for advanced formal verification features
+### System Impact Metrics - ✅ Epistemic graph confidence improves for formally verified facts - ✅
+Society decisions benefit from formal reasoning evidence - ✅ Query capabilities expand to include
+mathematical reasoning - ✅ Foundation established for advanced formal verification features
 
 ---
 
-**Agent Status**: Ready for Deployment
-**Estimated Implementation Time**: 3 days
-**ROC Score**: 7.8/10
-**Dependencies**: MCP infrastructure, epistemic graph, Lean4/Prolog installations
-**Last Updated**: 2025-11-12
+**Agent Status**: Ready for Deployment **Estimated Implementation Time**: 3 days **ROC Score**:
+7.8/10 **Dependencies**: MCP infrastructure, epistemic graph, Lean4/Prolog installations **Last
+Updated**: 2025-11-12

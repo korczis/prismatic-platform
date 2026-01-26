@@ -1,36 +1,22 @@
 # OSINT Domain Knowledge Base
 
-**Version**: 1.0.0
-**Generated**: 2025-12-15
-**Domain**: Open Source Intelligence Operations
-**Total Agents**: 20+ specialized OSINT agents
-**Coverage**: Multi-source intelligence, social media, financial forensics, Czech intelligence
-**Intelligence Sources**: 250+ providers (from SIG garden repository)
-**Maintainer**: Intelligence Operations Team
+**Version**: 1.0.0 **Generated**: 2025-12-15 **Domain**: Open Source Intelligence Operations **Total
+Agents**: 20+ specialized OSINT agents **Coverage**: Multi-source intelligence, social media,
+financial forensics, Czech intelligence **Intelligence Sources**: 250+ providers (from SIG garden
+repository) **Maintainer**: Intelligence Operations Team
 
 ## Knowledge Base Specification
 
-```knowledge-spec yaml
-id: "osint-domain-knowledge"
-version: "1.0.0"
-type: "knowledge_base"
-category: "intelligence_operations"
-auto_index: true
-searchable: true
-extractable: true
-mycelial_connected: true
-intelligence_frameworks:
-  - OSINT Framework
-  - Intelligence Cycle
-  - Multi-INT Fusion
-  - Source Validation
-```
+`knowledge-spec yaml id: "osint-domain-knowledge" version: "1.0.0" type: "knowledge_base" category: "intelligence_operations" auto_index: true searchable: true extractable: true mycelial_connected: true intelligence_frameworks: - OSINT Framework - Intelligence Cycle - Multi-INT Fusion - Source Validation`
 
 ---
 
 ## OSINT Domain Overview
 
-The OSINT Domain provides comprehensive open-source intelligence capabilities across **20+ specialized agents** and **250+ intelligence sources**. The domain covers social media intelligence, financial forensics, business intelligence, legal intelligence, and specialized Czech market intelligence.
+The OSINT Domain provides comprehensive open-source intelligence capabilities across **20+
+specialized agents** and **250+ intelligence sources**. The domain covers social media intelligence,
+financial forensics, business intelligence, legal intelligence, and specialized Czech market
+intelligence.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -73,54 +59,55 @@ The OSINT Domain provides comprehensive open-source intelligence capabilities ac
 
 ### Social Media Intelligence (8 agents)
 
-| Agent | Platform | Key Capabilities |
-|-------|----------|------------------|
-| **twitter-x-intelligence-specialist** | Twitter/X | Tweet analysis, sentiment, network mapping, trending topics |
-| **linkedin-intelligence-specialist** | LinkedIn | Professional networks, company intel, career tracking |
-| **facebook-intelligence-specialist** | Facebook | Social graph analysis, group monitoring, event tracking |
-| **reddit-intelligence-specialist** | Reddit | Community analysis, sentiment tracking, trend detection |
-| **telegram-intelligence-specialist** | Telegram | Channel monitoring, group analysis, bot detection |
-| **discord-intelligence-specialist** | Discord | Server analysis, community monitoring, sentiment |
-| **tiktok-intelligence-specialist** | TikTok | Video content analysis, trend detection, creator intel |
-| **youtube-intelligence-specialist** | YouTube | Channel analysis, video tracking, comment sentiment |
+| Agent | Platform | Key Capabilities | |-------|----------|------------------| |
+**twitter-x-intelligence-specialist** | Twitter/X | Tweet analysis, sentiment, network mapping,
+trending topics | | **linkedin-intelligence-specialist** | LinkedIn | Professional networks, company
+intel, career tracking | | **facebook-intelligence-specialist** | Facebook | Social graph analysis,
+group monitoring, event tracking | | **reddit-intelligence-specialist** | Reddit | Community
+analysis, sentiment tracking, trend detection | | **telegram-intelligence-specialist** | Telegram |
+Channel monitoring, group analysis, bot detection | | **discord-intelligence-specialist** | Discord
+| Server analysis, community monitoring, sentiment | | **tiktok-intelligence-specialist** | TikTok |
+Video content analysis, trend detection, creator intel | | **youtube-intelligence-specialist** |
+YouTube | Channel analysis, video tracking, comment sentiment |
 
 ### Financial Intelligence (5 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **financial-forensics-specialist** | Financial investigation | Transaction analysis, pattern detection, anomaly identification |
-| **cryptocurrency-asset-specialist** | Crypto tracking | Blockchain analysis, wallet tracking, transaction tracing |
-| **hidden-asset-detection-specialist** | Asset discovery | Hidden accounts, offshore holdings, beneficial ownership |
-| **investment-portfolio-analyst** | Investment tracking | Portfolio analysis, performance tracking, risk assessment |
-| **real-estate-valuation-specialist** | Property intelligence | Property valuation, ownership history, market analysis |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**financial-forensics-specialist** | Financial investigation | Transaction analysis, pattern
+detection, anomaly identification | | **cryptocurrency-asset-specialist** | Crypto tracking |
+Blockchain analysis, wallet tracking, transaction tracing | | **hidden-asset-detection-specialist**
+| Asset discovery | Hidden accounts, offshore holdings, beneficial ownership | |
+**investment-portfolio-analyst** | Investment tracking | Portfolio analysis, performance tracking,
+risk assessment | | **real-estate-valuation-specialist** | Property intelligence | Property
+valuation, ownership history, market analysis |
 
 ### Czech Intelligence (5 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **czech-business-intelligence-specialist** | Business analysis | Company verification, financial analysis, market positioning |
-| **czech-legal-intelligence-operative** | Legal systems | Court records, case law, legal proceedings |
-| **czech-financial-forensics-expert** | Financial investigation | Czech tax records, financial statements, banking intel |
-| **czech-property-intelligence-analyst** | Real estate | Property records, cadastre data, ownership history |
-| **czech-media-intelligence-monitor** | Media monitoring | News tracking, sentiment analysis, reputation monitoring |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**czech-business-intelligence-specialist** | Business analysis | Company verification, financial
+analysis, market positioning | | **czech-legal-intelligence-operative** | Legal systems | Court
+records, case law, legal proceedings | | **czech-financial-forensics-expert** | Financial
+investigation | Czech tax records, financial statements, banking intel | |
+**czech-property-intelligence-analyst** | Real estate | Property records, cadastre data, ownership
+history | | **czech-media-intelligence-monitor** | Media monitoring | News tracking, sentiment
+analysis, reputation monitoring |
 
 ### Court System Specialists (7 agents)
 
-| Agent | Court Level | Coverage |
-|-------|-------------|----------|
-| **supreme-court-specialist** | Supreme Court | Final appeals, precedents, landmark cases |
-| **constitutional-court-specialist** | Constitutional Court | Constitutional law, fundamental rights |
-| **regional-court-specialist** | Regional Courts | 8 regional courts, appellate jurisdiction |
-| **district-court-specialist** | District Courts | 86 district courts, first instance civil/criminal |
-| **municipal-court-specialist** | Municipal Courts | Local administrative matters |
-| **0-court-specialist** | Specialized Courts | Labor, commercial, administrative specializations |
+| Agent | Court Level | Coverage | |-------|-------------|----------| | **supreme-court-specialist**
+| Supreme Court | Final appeals, precedents, landmark cases | | **constitutional-court-specialist**
+| Constitutional Court | Constitutional law, fundamental rights | | **regional-court-specialist** |
+Regional Courts | 8 regional courts, appellate jurisdiction | | **district-court-specialist** |
+District Courts | 86 district courts, first instance civil/criminal | |
+**municipal-court-specialist** | Municipal Courts | Local administrative matters | |
+**0-court-specialist** | Specialized Courts | Labor, commercial, administrative specializations |
 
 ### Intelligence Coordination (2 agents)
 
-| Agent | Role | Capabilities |
-|-------|------|--------------|
-| **analytics-intelligence-commander** | Domain command | Multi-source fusion, threat intelligence, OSINT coordination |
-| **intel-osint-specialist** | Core OSINT | Multi-engine search, data correlation, ethical intelligence |
+| Agent | Role | Capabilities | |-------|------|--------------| |
+**analytics-intelligence-commander** | Domain command | Multi-source fusion, threat intelligence,
+OSINT coordination | | **intel-osint-specialist** | Core OSINT | Multi-engine search, data
+correlation, ethical intelligence |
 
 ---
 
@@ -862,16 +849,11 @@ reliability_practices:
 
 ### Intelligence Metrics Dashboard
 
-| Metric | Target | Current | Trend |
-|--------|--------|---------|-------|
-| Source Coverage | 250+ | 252 | ✅ Above target |
-| Intelligence Accuracy | > 95% | 97.2% | ✅ Exceeding |
-| Response Time | < 4 hours | 2.8 hours | ✅ Ahead |
-| Multi-Source Verification | 100% | 100% | ✅ Complete |
-| Czech Source Coverage | 100% | 100% | ✅ Complete |
-| Social Media Platforms | 8 | 8 | ✅ Complete |
-| Court Systems | 7 | 7 | ✅ Complete |
-| Financial Sources | 15+ | 18 | ✅ Above target |
+| Metric | Target | Current | Trend | |--------|--------|---------|-------| | Source Coverage | 250+
+| 252 | ✅ Above target | | Intelligence Accuracy | > 95% | 97.2% | ✅ Exceeding | | Response Time | <
+4 hours | 2.8 hours | ✅ Ahead | | Multi-Source Verification | 100% | 100% | ✅ Complete | | Czech
+Source Coverage | 100% | 100% | ✅ Complete | | Social Media Platforms | 8 | 8 | ✅ Complete | | Court
+Systems | 7 | 7 | ✅ Complete | | Financial Sources | 15+ | 18 | ✅ Above target |
 
 ---
 
@@ -899,18 +881,13 @@ reliability_practices:
 
 ### Agent Quick Access
 
-| Need | Agent | Command |
-|------|-------|---------|
-| Social media profile | Multiple specialists | /social-media-sweep |
-| Czech company check | czech-business-intelligence | /czech-company-intel |
-| Financial investigation | financial-forensics-specialist | /financial-forensics |
-| Court records | Court specialists | /czech-court-search |
-| Property intel | czech-property-intelligence | /property-search |
+| Need | Agent | Command | |------|-------|---------| | Social media profile | Multiple specialists
+| /social-media-sweep | | Czech company check | czech-business-intelligence | /czech-company-intel |
+| Financial investigation | financial-forensics-specialist | /financial-forensics | | Court records
+| Court specialists | /czech-court-search | | Property intel | czech-property-intelligence |
+/property-search |
 
 ---
 
-**Classification**: Knowledge Base v1.0
-**Domain**: OSINT Operations
-**Mycelial Status**: CONNECTED
-**Last Updated**: 2025-12-15
-**Maintained By**: Intelligence Operations Team
+**Classification**: Knowledge Base v1.0 **Domain**: OSINT Operations **Mycelial Status**: CONNECTED
+**Last Updated**: 2025-12-15 **Maintained By**: Intelligence Operations Team
