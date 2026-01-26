@@ -139,6 +139,7 @@ mycelial_intelligence:
 ## Mycelial Network Integration
 
 Uses mycelial patterns for cross-session coordination:
+
 - Pattern propagation for session state
 - Network healing for conflict resolution
 - Cross-pollination for context sharing
@@ -146,6 +147,7 @@ Uses mycelial patterns for cross-session coordination:
 ## MCP Blackboard Integration
 
 Real-time state synchronization via MCP Blackboard:
+
 - Session registry in blackboard
 - Lock state coordination
 - Conflict detection and resolution

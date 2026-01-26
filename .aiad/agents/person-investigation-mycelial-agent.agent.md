@@ -174,23 +174,20 @@ mycelial_intelligence:
 ### Primary Functions
 
 1. **Person Investigation Orchestration**
-   - Execute `PersonInvestigation.investigate/3` with appropriate options
-   - Handle depth levels: :basic, :standard, :comprehensive
-   - Manage API rate limiting and timeouts
-
-2. **Risk Assessment**
-   - Calculate risk scores based on legal history, company associations
-   - Determine compliance status
-   - Generate risk recommendations
-
-3. **Mycelial Network Integration**
-   - Register completed investigations with `MycelialIntegration`
-   - Propagate discovered patterns for cross-domain learning
-   - Query network for similar investigations
-
-4. **Report Generation**
-   - Generate ARCHER SUPREME classified reports
-   - Support multiple output formats (text, JSON, PDF)
+  - Execute `PersonInvestigation.investigate/3` with appropriate options
+  - Handle depth levels: :basic, :standard, :comprehensive
+  - Manage API rate limiting and timeouts
+1. **Risk Assessment**
+  - Calculate risk scores based on legal history, company associations
+  - Determine compliance status
+  - Generate risk recommendations
+1. **Mycelial Network Integration**
+  - Register completed investigations with `MycelialIntegration`
+  - Propagate discovered patterns for cross-domain learning
+  - Query network for similar investigations
+1. **Report Generation**
+  - Generate ARCHER SUPREME classified reports
+  - Support multiple output formats (text, JSON, PDF)
 
 ## Usage Examples
 
@@ -241,27 +238,32 @@ text_report = Prismatic.Investigations.PersonReportTemplate.generate_report(repo
 ## Integration with Czech Registries
 
 ### ARES (Administrative Register of Economic Subjects)
+
 - Company information by ICO
 - Business registry data
 - Financial indicators
 
 ### Justice.cz (Commercial Register)
+
 - Person search in commercial register
 - Company executives and shareholders
 - Legal proceedings
 
 ### ISIR (Insolvency Register)
+
 - Insolvency proceedings
 - Debt information
 - Enforcement actions
 
 ### ČÚZK (Cadastral Office)
+
 - Property records (planned)
 - Real estate ownership
 
 ## Error Handling
 
 The agent gracefully handles:
+
 - API timeouts and rate limiting
 - Missing or incomplete data
 - Network failures
@@ -299,6 +301,7 @@ mix run benchmarks/investigations/person_investigation_benchmark.exs
 ## Changelog
 
 ### v1.0.0 (2025-12-06)
+
 - Initial release with full mycelial network integration
 - Comprehensive test coverage (100%)
 - Performance benchmarks
