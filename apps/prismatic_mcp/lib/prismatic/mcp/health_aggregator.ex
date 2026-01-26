@@ -13,7 +13,6 @@ defmodule Prismatic.MCP.HealthAggregator do
   @cpu_threshold 80.0
   @memory_threshold 85.0
 
-
   defstruct [
     :orchestrator_health,
     :servers_health,
@@ -68,7 +67,11 @@ defmodule Prismatic.MCP.HealthAggregator do
 
     initial_state = %__MODULE__{
       orchestrator_health: %{status: :unknown, level: :unknown},
-      servers_health: %{essential: %{healthy: 0, total: 0}, important: %{healthy: 0, total: 0}, optional: %{healthy: 0, total: 0}},
+      servers_health: %{
+        essential: %{healthy: 0, total: 0},
+        important: %{healthy: 0, total: 0},
+        optional: %{healthy: 0, total: 0}
+      },
       system_health: %{cpu: 0, memory: 0, level: :unknown},
       overall_health: %{level: :unknown, score: 0},
       last_check: nil,
@@ -152,13 +155,14 @@ defmodule Prismatic.MCP.HealthAggregator do
     # Generate recommendations
     recommendations = generate_recommendations(orchestrator_health, servers_health, system_health)
 
-    %{state |
-      orchestrator_health: orchestrator_health,
-      servers_health: servers_health,
-      system_health: system_health,
-      overall_health: overall_health,
-      last_check: now,
-      recommendations: recommendations
+    %{
+      state
+      | orchestrator_health: orchestrator_health,
+        servers_health: servers_health,
+        system_health: system_health,
+        overall_health: overall_health,
+        last_check: now,
+        recommendations: recommendations
     }
   end
 
@@ -171,14 +175,15 @@ defmodule Prismatic.MCP.HealthAggregator do
         try do
           case GenServer.call(pid, :get_status, 5000) do
             %{phase: phase} = status ->
-              level = case phase do
-                :ready -> :healthy
-                :starting -> :warning
-                :external_servers -> :warning
-                :validation -> :warning
-                :failed -> :critical
-                _ -> :degraded
-              end
+              level =
+                case phase do
+                  :ready -> :healthy
+                  :starting -> :warning
+                  :external_servers -> :warning
+                  :validation -> :warning
+                  :failed -> :critical
+                  _ -> :degraded
+                end
 
               %{status: :running, level: level, phase: phase, details: status}
 
@@ -219,13 +224,14 @@ defmodule Prismatic.MCP.HealthAggregator do
     total = length(servers)
     healthy = Enum.count(servers, &(&1.status == :running))
 
-    level = cond do
-      total == 0 -> :unknown
-      healthy == total -> :healthy
-      healthy >= total * 0.8 -> :warning
-      healthy >= total * 0.5 -> :degraded
-      true -> :critical
-    end
+    level =
+      cond do
+        total == 0 -> :unknown
+        healthy == total -> :healthy
+        healthy >= total * 0.8 -> :warning
+        healthy >= total * 0.5 -> :degraded
+        true -> :critical
+      end
 
     %{
       healthy: healthy,
@@ -254,12 +260,13 @@ defmodule Prismatic.MCP.HealthAggregator do
     cpu_usage = get_cpu_usage()
     memory_usage = get_memory_usage()
 
-    level = cond do
-      cpu_usage > @cpu_threshold or memory_usage > @memory_threshold -> :critical
-      cpu_usage > @cpu_threshold * 0.8 or memory_usage > @memory_threshold * 0.8 -> :degraded
-      cpu_usage > @cpu_threshold * 0.6 or memory_usage > @memory_threshold * 0.6 -> :warning
-      true -> :healthy
-    end
+    level =
+      cond do
+        cpu_usage > @cpu_threshold or memory_usage > @memory_threshold -> :critical
+        cpu_usage > @cpu_threshold * 0.8 or memory_usage > @memory_threshold * 0.8 -> :degraded
+        cpu_usage > @cpu_threshold * 0.6 or memory_usage > @memory_threshold * 0.6 -> :warning
+        true -> :healthy
+      end
 
     %{
       cpu: cpu_usage,
@@ -275,6 +282,7 @@ defmodule Prismatic.MCP.HealthAggregator do
           load when is_number(load) ->
             # Convert load average to percentage (approximate)
             min(load * 100 / System.schedulers_online(), 100.0)
+
           _ ->
             0.0
         end
@@ -295,7 +303,7 @@ defmodule Prismatic.MCP.HealthAggregator do
         total = Keyword.get(memory_info, :total_memory, 1)
         free = Keyword.get(memory_info, :free_memory, 0)
         used = total - free
-        (used / total) * 100
+        used / total * 100
       else
         get_fallback_memory_usage()
       end
@@ -312,7 +320,7 @@ defmodule Prismatic.MCP.HealthAggregator do
     processes = Keyword.get(memory, :processes, 0)
     system = Keyword.get(memory, :system, 0)
     used = processes + system
-    (used / total) * 100
+    used / total * 100
   end
 
   defp calculate_overall_health(orchestrator_health, servers_health, system_health) do
@@ -327,9 +335,10 @@ defmodule Prismatic.MCP.HealthAggregator do
     system_score = health_level_to_score(system_health.level)
 
     # Calculate weighted average
-    overall_score = (orchestrator_score * orchestrator_weight +
-                    servers_score * servers_weight +
-                    system_score * system_weight)
+    overall_score =
+      orchestrator_score * orchestrator_weight +
+        servers_score * servers_weight +
+        system_score * system_weight
 
     # Convert score back to level
     overall_level = score_to_health_level(overall_score)
@@ -346,7 +355,7 @@ defmodule Prismatic.MCP.HealthAggregator do
     optional_score = health_level_to_score(servers_health.optional.level)
 
     # Essential servers have the most weight
-    (essential_score * 0.6 + important_score * 0.3 + optional_score * 0.1)
+    essential_score * 0.6 + important_score * 0.3 + optional_score * 0.1
   end
 
   defp health_level_to_score(level) do
@@ -373,55 +382,70 @@ defmodule Prismatic.MCP.HealthAggregator do
     recommendations = []
 
     # Orchestrator recommendations
-    recommendations = case orchestrator_health.level do
-      :critical ->
-        [%{
-          priority: :critical,
-          component: :orchestrator,
-          issue: "AutoBootOrchestrator not running",
-          action: "Start AutoBootOrchestrator process",
-          command: "mix mcp.autoboot start"
-        } | recommendations]
+    recommendations =
+      case orchestrator_health.level do
+        :critical ->
+          [
+            %{
+              priority: :critical,
+              component: :orchestrator,
+              issue: "AutoBootOrchestrator not running",
+              action: "Start AutoBootOrchestrator process",
+              command: "mix mcp.autoboot start"
+            }
+            | recommendations
+          ]
 
-      :degraded ->
-        [%{
-          priority: :high,
-          component: :orchestrator,
-          issue: "AutoBootOrchestrator in degraded state",
-          action: "Check orchestrator logs and restart if necessary",
-          command: "mix mcp.autoboot status --verbose"
-        } | recommendations]
+        :degraded ->
+          [
+            %{
+              priority: :high,
+              component: :orchestrator,
+              issue: "AutoBootOrchestrator in degraded state",
+              action: "Check orchestrator logs and restart if necessary",
+              command: "mix mcp.autoboot status --verbose"
+            }
+            | recommendations
+          ]
 
-      _ ->
-        recommendations
-    end
+        _ ->
+          recommendations
+      end
 
     # Servers recommendations
     recommendations = check_servers_recommendations(servers_health, recommendations)
 
     # System recommendations
-    recommendations = case system_health.level do
-      :critical ->
-        [%{
-          priority: :critical,
-          component: :system,
-          issue: "High resource usage (CPU: #{system_health.cpu}%, Memory: #{system_health.memory}%)",
-          action: "Investigate resource usage and optimize processes",
-          command: "htop / Activity Monitor"
-        } | recommendations]
+    recommendations =
+      case system_health.level do
+        :critical ->
+          [
+            %{
+              priority: :critical,
+              component: :system,
+              issue:
+                "High resource usage (CPU: #{system_health.cpu}%, Memory: #{system_health.memory}%)",
+              action: "Investigate resource usage and optimize processes",
+              command: "htop / Activity Monitor"
+            }
+            | recommendations
+          ]
 
-      :degraded ->
-        [%{
-          priority: :medium,
-          component: :system,
-          issue: "Elevated resource usage",
-          action: "Monitor system performance",
-          command: "monitor system resources"
-        } | recommendations]
+        :degraded ->
+          [
+            %{
+              priority: :medium,
+              component: :system,
+              issue: "Elevated resource usage",
+              action: "Monitor system performance",
+              command: "monitor system resources"
+            }
+            | recommendations
+          ]
 
-      _ ->
-        recommendations
-    end
+        _ ->
+          recommendations
+      end
 
     # Sort by priority
     Enum.sort_by(recommendations, fn rec ->
@@ -435,29 +459,39 @@ defmodule Prismatic.MCP.HealthAggregator do
   end
 
   defp check_servers_recommendations(servers_health, recommendations) do
-    recommendations = if servers_health.essential.level in [:critical, :degraded] do
-      [%{
-        priority: :critical,
-        component: :servers,
-        issue: "Essential servers unhealthy (#{servers_health.essential.healthy}/#{servers_health.essential.total})",
-        action: "Restart failed essential servers",
-        command: "mix mcp.autoboot recover --essential"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if servers_health.essential.level in [:critical, :degraded] do
+        [
+          %{
+            priority: :critical,
+            component: :servers,
+            issue:
+              "Essential servers unhealthy (#{servers_health.essential.healthy}/#{servers_health.essential.total})",
+            action: "Restart failed essential servers",
+            command: "mix mcp.autoboot recover --essential"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
-    recommendations = if servers_health.important.level in [:critical, :degraded] do
-      [%{
-        priority: :high,
-        component: :servers,
-        issue: "Important servers unhealthy (#{servers_health.important.healthy}/#{servers_health.important.total})",
-        action: "Check and restart important servers",
-        command: "mix mcp.autoboot recover"
-      } | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if servers_health.important.level in [:critical, :degraded] do
+        [
+          %{
+            priority: :high,
+            component: :servers,
+            issue:
+              "Important servers unhealthy (#{servers_health.important.healthy}/#{servers_health.important.total})",
+            action: "Check and restart important servers",
+            command: "mix mcp.autoboot recover"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -465,18 +499,20 @@ defmodule Prismatic.MCP.HealthAggregator do
   defp perform_server_health_check(server_name, server_config) do
     case Prismatic.MCP.ServerManager.check_server_health(server_name) do
       {:ok, health_data} ->
-        {:ok, Map.merge(health_data, %{
-          server_name: server_name,
-          status: server_config.status,
-          uptime: server_config.uptime_seconds
-        })}
+        {:ok,
+         Map.merge(health_data, %{
+           server_name: server_name,
+           status: server_config.status,
+           uptime: server_config.uptime_seconds
+         })}
 
       {:error, reason} ->
-        {:error, %{
-          server_name: server_name,
-          status: :unhealthy,
-          reason: reason
-        }}
+        {:error,
+         %{
+           server_name: server_name,
+           status: :unhealthy,
+           reason: reason
+         }}
     end
   end
 end

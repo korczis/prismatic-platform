@@ -53,7 +53,11 @@ defmodule Prismatic.MCP.ServerManager do
   Restart a specific MCP server.
   """
   def restart_server(server_name) do
-    GenServer.call(__MODULE__, {:restart_server, server_name}, @startup_timeout + @shutdown_timeout + 10_000)
+    GenServer.call(
+      __MODULE__,
+      {:restart_server, server_name},
+      @startup_timeout + @shutdown_timeout + 10_000
+    )
   end
 
   @doc """
@@ -78,10 +82,11 @@ defmodule Prismatic.MCP.ServerManager do
 
   @impl true
   def handle_call(:list_servers, _from, state) do
-    servers = :ets.tab2list(:mcp_servers)
-    |> Enum.map(fn {name, config} ->
-      Map.merge(%{name: name}, config)
-    end)
+    servers =
+      :ets.tab2list(:mcp_servers)
+      |> Enum.map(fn {name, config} ->
+        Map.merge(%{name: name}, config)
+      end)
 
     {:reply, servers, state}
   end
@@ -91,6 +96,7 @@ defmodule Prismatic.MCP.ServerManager do
     case :ets.lookup(:mcp_servers, server_name) do
       [{^server_name, config}] ->
         {:reply, {:ok, config}, state}
+
       [] ->
         {:reply, {:error, :server_not_found}, state}
     end
@@ -102,6 +108,7 @@ defmodule Prismatic.MCP.ServerManager do
       {:ok, pid} ->
         update_server_status(server_name, :running, %{pid: pid})
         {:reply, {:ok, pid}, state}
+
       {:error, reason} ->
         update_server_status(server_name, :failed, %{error: reason})
         {:reply, {:error, reason}, state}
@@ -116,9 +123,11 @@ defmodule Prismatic.MCP.ServerManager do
           :ok ->
             update_server_status(server_name, :stopped, %{})
             {:reply, :ok, state}
+
           {:error, reason} ->
             {:reply, {:error, reason}, state}
         end
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -130,6 +139,7 @@ defmodule Prismatic.MCP.ServerManager do
     case get_server_pid(server_name) do
       {:ok, pid} ->
         stop_server_process(pid)
+
       _ ->
         :ok
     end
@@ -139,6 +149,7 @@ defmodule Prismatic.MCP.ServerManager do
       {:ok, pid} ->
         update_server_status(server_name, :running, %{pid: pid})
         {:reply, {:ok, pid}, state}
+
       {:error, reason} ->
         update_server_status(server_name, :failed, %{error: reason})
         {:reply, {:error, reason}, state}
@@ -151,6 +162,7 @@ defmodule Prismatic.MCP.ServerManager do
       {:ok, config} ->
         health_result = perform_health_check(server_name, config)
         {:reply, health_result, state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -178,13 +190,17 @@ defmodule Prismatic.MCP.ServerManager do
                 last_health_check: nil,
                 restart_count: 0
               }
+
               :ets.insert(:mcp_servers, {name, server_config})
             end)
+
             Logger.info("Loaded #{map_size(servers)} MCP server configurations")
+
           {:error, reason} ->
             Logger.error("Failed to parse MCP servers config: #{inspect(reason)}")
             create_default_config()
         end
+
       {:error, reason} ->
         Logger.warning("Failed to read MCP servers config: #{inspect(reason)}")
         create_default_config()
@@ -213,6 +229,7 @@ defmodule Prismatic.MCP.ServerManager do
         last_health_check: nil,
         restart_count: 0
       }
+
       :ets.insert(:mcp_servers, {name, server_config})
     end)
 
@@ -234,6 +251,7 @@ defmodule Prismatic.MCP.ServerManager do
           :stdio -> start_stdio_server(server_name, config.config)
           :http -> start_http_server(server_name, config.config)
         end
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -245,16 +263,17 @@ defmodule Prismatic.MCP.ServerManager do
     env = Map.get(config, "env", %{})
 
     try do
-      port = Port.open(
-        {:spawn_executable, System.find_executable(command)},
-        [
-          :binary,
-          :exit_status,
-          args: args,
-          env: Enum.to_list(env),
-          cd: System.get_env("PWD", ".")
-        ]
-      )
+      port =
+        Port.open(
+          {:spawn_executable, System.find_executable(command)},
+          [
+            :binary,
+            :exit_status,
+            args: args,
+            env: Enum.to_list(env),
+            cd: System.get_env("PWD", ".")
+          ]
+        )
 
       Logger.info("Started stdio MCP server: #{server_name}")
       {:ok, port}
@@ -299,6 +318,7 @@ defmodule Prismatic.MCP.ServerManager do
           nil -> {:error, :not_running}
           pid -> {:ok, pid}
         end
+
       [] ->
         {:error, :server_not_found}
     end
@@ -314,12 +334,14 @@ defmodule Prismatic.MCP.ServerManager do
   defp update_server_status(server_name, status, updates) do
     case :ets.lookup(:mcp_servers, server_name) do
       [{^server_name, config}] ->
-        updated_config = config
-        |> Map.put(:status, status)
-        |> Map.merge(updates)
-        |> Map.put(:last_updated, DateTime.utc_now())
+        updated_config =
+          config
+          |> Map.put(:status, status)
+          |> Map.merge(updates)
+          |> Map.put(:last_updated, DateTime.utc_now())
 
         :ets.insert(:mcp_servers, {server_name, updated_config})
+
       [] ->
         Logger.error("Attempted to update status for unknown server: #{server_name}")
     end
@@ -340,14 +362,17 @@ defmodule Prismatic.MCP.ServerManager do
     case Map.get(config, :pid) do
       nil ->
         {:error, :not_running}
+
       pid when is_port(pid) ->
         # Check if port is still alive
         port_info = Port.info(pid)
+
         if port_info do
           {:ok, %{status: :running, type: :stdio}}
         else
           {:error, :process_dead}
         end
+
       _other ->
         {:ok, %{status: :running, type: :stdio}}
     end
@@ -374,6 +399,7 @@ defmodule Prismatic.MCP.ServerManager do
     _error ->
       # HTTP client might not be available, fall back to basic check
       fallback_url = Map.get(config.config, "baseUrl", "http://localhost:4000")
+
       case :inet.gethostbyname(extract_host_from_url(fallback_url)) do
         {:ok, _} -> :ok
         {:error, reason} -> {:error, {:dns_error, reason}}

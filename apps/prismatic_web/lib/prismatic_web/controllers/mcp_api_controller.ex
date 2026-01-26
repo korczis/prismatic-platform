@@ -69,19 +69,25 @@ defmodule PrismaticWeb.McpApiController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
 
-  alias Prismatic.MCP.{AutoBootOrchestrator, HealthAggregator, ServerManager}
+  alias Prismatic.MCP.AutoBootOrchestrator
+  alias Prismatic.MCP.HealthAggregator
+  alias Prismatic.MCP.ServerManager
+
+  require Logger
 
   # =============================================================================
   # Plugs
   # =============================================================================
 
   # Optional API token authentication
-  plug :authenticate_api_token when action in [
-    :start_infrastructure, :stop_infrastructure, :recover_infrastructure,
-    :restart_server
-  ]
+  plug :authenticate_api_token
+       when action in [
+              :start_infrastructure,
+              :stop_infrastructure,
+              :recover_infrastructure,
+              :restart_server
+            ]
 
   # =============================================================================
   # Status Endpoints
@@ -93,24 +99,22 @@ defmodule PrismaticWeb.McpApiController do
   Includes orchestrator status, all servers, health overview, and system metrics.
   """
   def infrastructure_status(conn, _params) do
-    try do
-      orchestrator_status = get_orchestrator_status()
-      servers = get_servers_status()
-      health = get_health_status()
+    orchestrator_status = get_orchestrator_status()
+    servers = get_servers_status()
+    health = get_health_status()
 
-      data = %{
-        orchestrator: orchestrator_status,
-        servers: servers,
-        health: health,
-        summary: build_status_summary(orchestrator_status, servers, health)
-      }
+    data = %{
+      orchestrator: orchestrator_status,
+      servers: servers,
+      health: health,
+      summary: build_status_summary(orchestrator_status, servers, health)
+    }
 
-      render_success(conn, data)
-    rescue
-      error ->
-        Logger.error("Failed to get infrastructure status: #{inspect(error)}")
-        render_error(conn, "Failed to retrieve infrastructure status", 500)
-    end
+    render_success(conn, data)
+  rescue
+    error ->
+      Logger.error("Failed to get infrastructure status: #{inspect(error)}")
+      render_error(conn, "Failed to retrieve infrastructure status", 500)
   end
 
   @doc """
@@ -119,33 +123,32 @@ defmodule PrismaticWeb.McpApiController do
   Returns 200 OK if infrastructure is healthy, 503 if degraded/critical.
   """
   def infrastructure_health(conn, _params) do
-    try do
-      case HealthAggregator.get_health_overview() do
-        {:ok, %{overall: %{level: level}} = health} ->
-          status_code = case level do
+    case HealthAggregator.get_health_overview() do
+      {:ok, %{overall: %{level: level}} = health} ->
+        status_code =
+          case level do
             level when level in [:healthy, :warning] -> 200
             _ -> 503
           end
 
-          data = %{
-            level: level,
-            score: get_in(health, [:overall, :score]) || 0,
-            essential_healthy: all_essential_servers_healthy?(health),
-            last_check: get_in(health, [:last_check])
-          }
+        data = %{
+          level: level,
+          score: get_in(health, [:overall, :score]) || 0,
+          essential_healthy: all_essential_servers_healthy?(health),
+          last_check: get_in(health, [:last_check])
+        }
 
-          conn
-          |> put_status(status_code)
-          |> render_success(data)
+        conn
+        |> put_status(status_code)
+        |> render_success(data)
 
-        {:error, reason} ->
-          render_error(conn, "Health check failed: #{inspect(reason)}", 503)
-      end
-    rescue
-      error ->
-        Logger.error("Health check error: #{inspect(error)}")
-        render_error(conn, "Health check unavailable", 503)
+      {:error, reason} ->
+        render_error(conn, "Health check failed: #{inspect(reason)}", 503)
     end
+  rescue
+    error ->
+      Logger.error("Health check error: #{inspect(error)}")
+      render_error(conn, "Health check unavailable", 503)
   end
 
   @doc """
@@ -154,56 +157,51 @@ defmodule PrismaticWeb.McpApiController do
   Returns 200 if ready, 503 if not ready. Minimal response for fast checks.
   """
   def infrastructure_ready(conn, _params) do
-    try do
-      ready = AutoBootOrchestrator.ready?()
+    ready = AutoBootOrchestrator.ready?()
 
-      status_code = if ready, do: 200, else: 503
+    status_code = if ready, do: 200, else: 503
 
-      data = %{
-        ready: ready,
-        checked_at: DateTime.utc_now()
-      }
+    data = %{
+      ready: ready,
+      checked_at: DateTime.utc_now()
+    }
 
-      conn
-      |> put_status(status_code)
-      |> render_success(data)
-    rescue
-      error ->
-        Logger.error("Readiness check error: #{inspect(error)}")
-        render_error(conn, "Readiness check unavailable", 503)
-    end
+    conn
+    |> put_status(status_code)
+    |> render_success(data)
+  rescue
+    error ->
+      Logger.error("Readiness check error: #{inspect(error)}")
+      render_error(conn, "Readiness check unavailable", 503)
   end
 
   @doc """
   Lists all configured servers with their current status.
   """
   def list_servers(conn, _params) do
-    try do
-      servers = ServerManager.list_servers()
+    servers = ServerManager.list_servers()
 
-      servers_map = servers
-      |> Enum.map(fn server ->
+    servers_map =
+      Map.new(servers, fn server ->
         {server.name, Map.take(server, [:name, :type, :status, :uptime_seconds])}
       end)
-      |> Map.new()
 
-      summary = %{
-        total: length(servers),
-        running: Enum.count(servers, & &1.status == :running),
-        failed: Enum.count(servers, & &1.status in [:failed, :stopped])
-      }
+    summary = %{
+      total: length(servers),
+      running: Enum.count(servers, &(&1.status == :running)),
+      failed: Enum.count(servers, &(&1.status in [:failed, :stopped]))
+    }
 
-      data = %{
-        servers: servers_map,
-        summary: summary
-      }
+    data = %{
+      servers: servers_map,
+      summary: summary
+    }
 
-      render_success(conn, data)
-    rescue
-      error ->
-        Logger.error("Failed to list servers: #{inspect(error)}")
-        render_error(conn, "Failed to retrieve server list", 500)
-    end
+    render_success(conn, data)
+  rescue
+    error ->
+      Logger.error("Failed to list servers: #{inspect(error)}")
+      render_error(conn, "Failed to retrieve server list", 500)
   end
 
   @doc """
@@ -254,94 +252,96 @@ defmodule PrismaticWeb.McpApiController do
   Starts the orchestrator and initiates infrastructure startup.
   """
   def start_infrastructure(conn, _params) do
-    try do
-      case AutoBootOrchestrator.start_all_servers() do
-        :ok ->
-          data = %{
-            message: "Infrastructure startup initiated",
-            started_at: DateTime.utc_now()
-          }
-          render_success(conn, data, "Infrastructure startup initiated")
+    case AutoBootOrchestrator.start_all_servers() do
+      :ok ->
+        data = %{
+          message: "Infrastructure startup initiated",
+          started_at: DateTime.utc_now()
+        }
 
-        {:error, {:already_starting, phase}} ->
-          data = %{
-            message: "Infrastructure startup already in progress",
-            current_phase: phase
-          }
-          render_success(conn, data, "Startup already in progress")
+        render_success(conn, data, "Infrastructure startup initiated")
 
-        {:error, reason} ->
-          render_error(conn, "Failed to start infrastructure: #{inspect(reason)}", 500)
-      end
-    rescue
-      error ->
-        Logger.error("Failed to start infrastructure: #{inspect(error)}")
-        render_error(conn, "Infrastructure startup failed", 500)
+      {:error, {:already_starting, phase}} ->
+        data = %{
+          message: "Infrastructure startup already in progress",
+          current_phase: phase
+        }
+
+        render_success(conn, data, "Startup already in progress")
+
+      {:error, reason} ->
+        render_error(conn, "Failed to start infrastructure: #{inspect(reason)}", 500)
     end
+  rescue
+    error ->
+      Logger.error("Failed to start infrastructure: #{inspect(error)}")
+      render_error(conn, "Infrastructure startup failed", 500)
   end
 
   @doc """
   Stops all servers gracefully.
   """
   def stop_infrastructure(conn, _params) do
-    try do
-      case AutoBootOrchestrator.stop_all_servers() do
-        :ok ->
-          data = %{
-            message: "Infrastructure shutdown initiated",
-            stopped_at: DateTime.utc_now()
-          }
-          render_success(conn, data, "Infrastructure shutdown initiated")
+    case AutoBootOrchestrator.stop_all_servers() do
+      :ok ->
+        data = %{
+          message: "Infrastructure shutdown initiated",
+          stopped_at: DateTime.utc_now()
+        }
 
-        {:error, reason} ->
-          render_error(conn, "Failed to stop infrastructure: #{inspect(reason)}", 500)
-      end
-    rescue
-      error ->
-        Logger.error("Failed to stop infrastructure: #{inspect(error)}")
-        render_error(conn, "Infrastructure shutdown failed", 500)
+        render_success(conn, data, "Infrastructure shutdown initiated")
+
+      {:error, reason} ->
+        render_error(conn, "Failed to stop infrastructure: #{inspect(reason)}", 500)
     end
+  rescue
+    error ->
+      Logger.error("Failed to stop infrastructure: #{inspect(error)}")
+      render_error(conn, "Infrastructure shutdown failed", 500)
   end
 
   @doc """
   Attempts recovery of failed servers.
   """
   def recover_infrastructure(conn, _params) do
-    try do
-      case AutoBootOrchestrator.recover_failed_servers() do
-        :ok ->
-          # Get updated status after recovery attempt
-          receive do after 2000 -> :ok end  # Give recovery a moment
+    case AutoBootOrchestrator.recover_failed_servers() do
+      :ok ->
+        # Get updated status after recovery attempt
+        # Give recovery a moment
+        receive do
+        after
+          2000 -> :ok
+        end
 
-          case HealthAggregator.get_health_overview() do
-            {:ok, health} ->
-              recommendations = Map.get(health, :recommendations, [])
+        case HealthAggregator.get_health_overview() do
+          {:ok, health} ->
+            recommendations = Map.get(health, :recommendations, [])
 
-              data = %{
-                message: "Recovery process completed",
-                completed_at: DateTime.utc_now(),
-                health_level: get_in(health, [:overall, :level]),
-                recommendations: recommendations
-              }
+            data = %{
+              message: "Recovery process completed",
+              completed_at: DateTime.utc_now(),
+              health_level: get_in(health, [:overall, :level]),
+              recommendations: recommendations
+            }
 
-              render_success(conn, data, "Recovery process completed")
+            render_success(conn, data, "Recovery process completed")
 
-            {:error, _} ->
-              data = %{
-                message: "Recovery initiated but health status unclear",
-                completed_at: DateTime.utc_now()
-              }
-              render_success(conn, data, "Recovery process initiated")
-          end
+          {:error, _} ->
+            data = %{
+              message: "Recovery initiated but health status unclear",
+              completed_at: DateTime.utc_now()
+            }
 
-        {:error, reason} ->
-          render_error(conn, "Recovery failed: #{inspect(reason)}", 500)
-      end
-    rescue
-      error ->
-        Logger.error("Failed to recover infrastructure: #{inspect(error)}")
-        render_error(conn, "Recovery process failed", 500)
+            render_success(conn, data, "Recovery process initiated")
+        end
+
+      {:error, reason} ->
+        render_error(conn, "Recovery failed: #{inspect(reason)}", 500)
     end
+  rescue
+    error ->
+      Logger.error("Failed to recover infrastructure: #{inspect(error)}")
+      render_error(conn, "Recovery process failed", 500)
   end
 
   @doc """
@@ -351,7 +351,10 @@ defmodule PrismaticWeb.McpApiController do
     case ServerManager.restart_server(server_name) do
       :ok ->
         # Wait a moment and check new status
-        receive do after 2000 -> :ok end
+        receive do
+        after
+          2000 -> :ok
+        end
 
         case ServerManager.get_server_status(server_name) do
           {:ok, status} ->
@@ -361,6 +364,7 @@ defmodule PrismaticWeb.McpApiController do
               status: status,
               restarted_at: DateTime.utc_now()
             }
+
             render_success(conn, data, "Server restarted successfully")
 
           {:error, _} ->
@@ -369,6 +373,7 @@ defmodule PrismaticWeb.McpApiController do
               server_name: server_name,
               restarted_at: DateTime.utc_now()
             }
+
             render_success(conn, data, "Server restart initiated")
         end
 
@@ -417,11 +422,9 @@ defmodule PrismaticWeb.McpApiController do
   defp get_servers_status do
     case ServerManager.list_servers() do
       servers when is_list(servers) ->
-        servers
-        |> Enum.map(fn server ->
+        Map.new(servers, fn server ->
           {server.name, Map.take(server, [:name, :type, :status, :uptime_seconds])}
         end)
-        |> Map.new()
 
       _ ->
         %{}
@@ -462,6 +465,7 @@ defmodule PrismaticWeb.McpApiController do
   defp all_essential_servers_healthy?(%{servers: %{essential: %{healthy: healthy, total: total}}}) do
     healthy > 0 && healthy == total
   end
+
   defp all_essential_servers_healthy?(_), do: false
 
   # Response helpers
@@ -472,11 +476,12 @@ defmodule PrismaticWeb.McpApiController do
       timestamp: DateTime.utc_now()
     }
 
-    response = if message do
-      Map.put(response, :message, message)
-    else
-      response
-    end
+    response =
+      if message do
+        Map.put(response, :message, message)
+      else
+        response
+      end
 
     json(conn, response)
   end

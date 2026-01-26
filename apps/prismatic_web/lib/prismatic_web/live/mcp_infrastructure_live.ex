@@ -33,12 +33,17 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   """
 
   use PrismaticWeb, :live_view
+
+  alias Prismatic.MCP.AutoBootOrchestrator
+  alias Prismatic.MCP.HealthAggregator
+  alias Prismatic.MCP.ServerManager
+
   require Logger
 
-  alias Prismatic.MCP.{AutoBootOrchestrator, HealthAggregator, ServerManager}
-
-  @refresh_interval 5_000  # 5 seconds
-  @health_check_interval 30_000  # 30 seconds
+  # 5 seconds
+  @refresh_interval 5_000
+  # 30 seconds
+  @health_check_interval 30_000
 
   # =============================================================================
   # LiveView Callbacks
@@ -58,13 +63,14 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     end
 
     # Load initial data
-    socket = socket
-    |> assign(:page_title, "MCP Infrastructure")
-    |> assign(:loading, true)
-    |> assign(:error, nil)
-    |> assign(:selected_server, nil)
-    |> assign(:show_recovery_modal, false)
-    |> load_initial_data()
+    socket =
+      socket
+      |> assign(:page_title, "MCP Infrastructure")
+      |> assign(:loading, true)
+      |> assign(:error, nil)
+      |> assign(:selected_server, nil)
+      |> assign(:show_recovery_modal, false)
+      |> load_initial_data()
 
     {:ok, socket}
   end
@@ -88,48 +94,56 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   @impl true
   def handle_event("start_orchestrator", _params, socket) do
-    socket = case AutoBootOrchestrator.start_all_servers() do
-      :ok ->
-        put_flash(socket, :info, "Orchestrator startup initiated")
-      {:error, reason} ->
-        put_flash(socket, :error, "Failed to start orchestrator: #{inspect(reason)}")
-    end
+    socket =
+      case AutoBootOrchestrator.start_all_servers() do
+        :ok ->
+          put_flash(socket, :info, "Orchestrator startup initiated")
+
+        {:error, reason} ->
+          put_flash(socket, :error, "Failed to start orchestrator: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("stop_orchestrator", _params, socket) do
-    socket = case AutoBootOrchestrator.stop_all_servers() do
-      :ok ->
-        put_flash(socket, :info, "Orchestrator shutdown initiated")
-      {:error, reason} ->
-        put_flash(socket, :error, "Failed to stop orchestrator: #{inspect(reason)}")
-    end
+    socket =
+      case AutoBootOrchestrator.stop_all_servers() do
+        :ok ->
+          put_flash(socket, :info, "Orchestrator shutdown initiated")
+
+        {:error, reason} ->
+          put_flash(socket, :error, "Failed to stop orchestrator: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("restart_server", %{"server" => server_name}, socket) do
-    socket = case ServerManager.restart_server(server_name) do
-      :ok ->
-        put_flash(socket, :info, "Server #{server_name} restart initiated")
-      {:error, reason} ->
-        put_flash(socket, :error, "Failed to restart #{server_name}: #{inspect(reason)}")
-    end
+    socket =
+      case ServerManager.restart_server(server_name) do
+        :ok ->
+          put_flash(socket, :info, "Server #{server_name} restart initiated")
+
+        {:error, reason} ->
+          put_flash(socket, :error, "Failed to restart #{server_name}: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("recover_all", _params, socket) do
-    socket = case AutoBootOrchestrator.recover_failed_servers() do
-      :ok ->
-        put_flash(socket, :info, "Recovery process initiated for all failed servers")
-      {:error, reason} ->
-        put_flash(socket, :error, "Failed to initiate recovery: #{inspect(reason)}")
-    end
+    socket =
+      case AutoBootOrchestrator.recover_failed_servers() do
+        :ok ->
+          put_flash(socket, :info, "Recovery process initiated for all failed servers")
+
+        {:error, reason} ->
+          put_flash(socket, :error, "Failed to initiate recovery: #{inspect(reason)}")
+      end
 
     {:noreply, socket}
   end
@@ -171,6 +185,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       case HealthAggregator.force_health_check() do
         {:ok, _health} ->
           Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:health", {:health_updated})
+
         {:error, reason} ->
           Logger.warning("Health check failed: #{inspect(reason)}")
       end
@@ -225,8 +240,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                 phx-click="refresh"
                 class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
               </button>
 
               <button
@@ -234,8 +248,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                 phx-click="show_recovery_modal"
                 class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <.icon name="hero-wrench-screwdriver" class="h-4 w-4 mr-2" />
-                Recovery Actions
+                <.icon name="hero-wrench-screwdriver" class="h-4 w-4 mr-2" /> Recovery Actions
               </button>
             </div>
           </div>
@@ -245,14 +258,14 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Error Message -->
         <.error_banner :if={@error} message={@error} />
-
-        <!-- Loading State -->
+        
+    <!-- Loading State -->
         <div :if={@loading} class="text-center py-12">
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           <p class="mt-2 text-sm text-gray-600">Loading MCP infrastructure status...</p>
         </div>
-
-        <!-- Main Dashboard -->
+        
+    <!-- Main Dashboard -->
         <div :if={!@loading and !@error} class="space-y-6">
           <!-- Overview Cards -->
           <.overview_cards
@@ -260,27 +273,27 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             health={@health_overview}
             servers={@servers}
           />
-
-          <!-- Server Detail Modal -->
+          
+    <!-- Server Detail Modal -->
           <.server_detail_modal
             :if={@selected_server}
             server_name={@selected_server}
             server_data={Map.get(@servers, @selected_server, %{})}
           />
-
-          <!-- Recovery Modal -->
+          
+    <!-- Recovery Modal -->
           <.recovery_modal
             :if={@show_recovery_modal}
             recommendations={Map.get(@health_overview, :recommendations, [])}
           />
-
-          <!-- Servers Grid -->
+          
+    <!-- Servers Grid -->
           <.servers_grid servers={@servers} health={@health_overview} />
-
-          <!-- Health Chart -->
+          
+    <!-- Health Chart -->
           <.health_chart health={@health_overview} />
-
-          <!-- System Resources -->
+          
+    <!-- System Resources -->
           <.system_resources_panel system={Map.get(@health_overview, :system, %{})} />
         </div>
       </div>
@@ -298,7 +311,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       orchestrator_badge_class(@status)
     ]}>
-      <%= format_orchestrator_status(@status) %>
+      {format_orchestrator_status(@status)}
     </span>
     """
   end
@@ -317,15 +330,15 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Orchestrator</dt>
                 <dd class="text-lg font-medium text-gray-900">
-                  <%= format_orchestrator_status(@orchestrator) %>
+                  {format_orchestrator_status(@orchestrator)}
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Health Score -->
+      
+    <!-- Health Score -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -336,15 +349,15 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Health Score</dt>
                 <dd class="text-lg font-medium text-gray-900">
-                  <%= Map.get(@health, :overall, %{}) |> Map.get(:score, 0) %>/100
+                  {Map.get(@health, :overall, %{}) |> Map.get(:score, 0)}/100
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Active Servers -->
+      
+    <!-- Active Servers -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -355,15 +368,15 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Active Servers</dt>
                 <dd class="text-lg font-medium text-gray-900">
-                  <%= count_active_servers(@servers) %> / <%= map_size(@servers) %>
+                  {count_active_servers(@servers)} / {map_size(@servers)}
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Failed Servers -->
+      
+    <!-- Failed Servers -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -374,7 +387,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Failed Servers</dt>
                 <dd class="text-lg font-medium text-gray-900">
-                  <%= count_failed_servers(@servers) %>
+                  {count_failed_servers(@servers)}
                 </dd>
               </dl>
             </div>
@@ -407,18 +420,17 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                     phx-value-server={name}
                     class="text-sm font-medium text-blue-600 hover:text-blue-500"
                   >
-                    <%= name %>
+                    {name}
                   </button>
                   <p class="text-sm text-gray-500">
-                    <%= format_server_type(Map.get(server, :type, :unknown)) %>
-                    • Priority: <%= Map.get(server, :priority, "N/A") %>
+                    {format_server_type(Map.get(server, :type, :unknown))} • Priority: {Map.get(server, :priority, "N/A")}
                   </p>
                 </div>
               </div>
 
               <div class="flex items-center space-x-3">
                 <span class="text-xs text-gray-500">
-                  <%= format_uptime(Map.get(server, :uptime_seconds, 0)) %>
+                  {format_uptime(Map.get(server, :uptime_seconds, 0))}
                 </span>
 
                 <button
@@ -444,7 +456,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
       <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-medium text-gray-900">Server Details: <%= @server_name %></h3>
+          <h3 class="text-lg font-medium text-gray-900">Server Details: {@server_name}</h3>
           <button
             type="button"
             phx-click="deselect_server"
@@ -460,7 +472,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             <div class="mt-1 flex items-center">
               <.server_status_indicator status={Map.get(@server_data, :status, :unknown)} />
               <span class="ml-2 text-sm text-gray-900">
-                <%= format_server_status(Map.get(@server_data, :status, :unknown)) %>
+                {format_server_status(Map.get(@server_data, :status, :unknown))}
               </span>
             </div>
           </div>
@@ -468,21 +480,21 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           <div>
             <label class="block text-sm font-medium text-gray-700">Type</label>
             <p class="mt-1 text-sm text-gray-900">
-              <%= format_server_type(Map.get(@server_data, :type, :unknown)) %>
+              {format_server_type(Map.get(@server_data, :type, :unknown))}
             </p>
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700">Uptime</label>
             <p class="mt-1 text-sm text-gray-900">
-              <%= format_uptime(Map.get(@server_data, :uptime_seconds, 0)) %>
+              {format_uptime(Map.get(@server_data, :uptime_seconds, 0))}
             </p>
           </div>
 
           <div :if={Map.get(@server_data, :last_health_check)}>
             <label class="block text-sm font-medium text-gray-700">Last Health Check</label>
             <p class="mt-1 text-sm text-gray-900">
-              <%= format_datetime(Map.get(@server_data, :last_health_check)) %>
+              {format_datetime(Map.get(@server_data, :last_health_check))}
             </p>
           </div>
         </div>
@@ -554,10 +566,10 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     priority_badge_class(Map.get(rec, :priority, :medium))
                   ]}>
-                    <%= String.upcase(to_string(Map.get(rec, :priority, :medium))) %>
+                    {String.upcase(to_string(Map.get(rec, :priority, :medium)))}
                   </span>
                 </div>
-                <p class="mt-2 text-sm text-gray-700"><%= Map.get(rec, :description, "") %></p>
+                <p class="mt-2 text-sm text-gray-700">{Map.get(rec, :description, "")}</p>
               </div>
             <% end %>
           </div>
@@ -595,14 +607,14 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                 "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                 health_level_class(Map.get(@health, :overall, %{}) |> Map.get(:level, :unknown))
               ]}>
-                <%= format_health_level(Map.get(@health, :overall, %{}) |> Map.get(:level, :unknown)) %>
+                {format_health_level(Map.get(@health, :overall, %{}) |> Map.get(:level, :unknown))}
               </span>
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Health Score</dt>
             <dd class="mt-1 text-sm text-gray-900">
-              <%= Map.get(@health, :overall, %{}) |> Map.get(:score, 0) %> / 100
+              {Map.get(@health, :overall, %{}) |> Map.get(:score, 0)} / 100
             </dd>
           </div>
         </dl>
@@ -622,19 +634,19 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           <div>
             <dt class="text-sm font-medium text-gray-500">CPU Usage</dt>
             <dd class="mt-1 text-sm text-gray-900">
-              <%= Map.get(@system, :cpu_usage, 0) %>%
+              {Map.get(@system, :cpu_usage, 0)}%
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Memory Usage</dt>
             <dd class="mt-1 text-sm text-gray-900">
-              <%= Map.get(@system, :memory_usage, 0) %>MB
+              {Map.get(@system, :memory_usage, 0)}MB
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Network Status</dt>
             <dd class="mt-1 text-sm text-gray-900">
-              <%= format_network_status(Map.get(@system, :network_status, :unknown)) %>
+              {format_network_status(Map.get(@system, :network_status, :unknown))}
             </dd>
           </div>
         </dl>
@@ -663,7 +675,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         <div class="ml-3">
           <h3 class="text-sm font-medium text-red-800">Error</h3>
           <div class="mt-2 text-sm text-red-700">
-            <p><%= @message %></p>
+            <p>{@message}</p>
           </div>
         </div>
       </div>
@@ -681,32 +693,28 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   end
 
   defp load_infrastructure_data(socket) do
-    try do
-      orchestrator_status = get_orchestrator_status()
-      servers = get_servers_data()
-      health_overview = get_health_overview()
+    orchestrator_status = get_orchestrator_status()
+    servers = get_servers_data()
+    health_overview = get_health_overview()
 
-      socket
-      |> assign(:orchestrator_status, orchestrator_status)
-      |> assign(:servers, servers)
-      |> assign(:health_overview, health_overview)
-      |> assign(:error, nil)
-    rescue
-      error ->
-        Logger.error("Failed to load infrastructure data: #{inspect(error)}")
-        assign(socket, :error, "Failed to load data: #{Exception.message(error)}")
-    end
+    socket
+    |> assign(:orchestrator_status, orchestrator_status)
+    |> assign(:servers, servers)
+    |> assign(:health_overview, health_overview)
+    |> assign(:error, nil)
+  rescue
+    error ->
+      Logger.error("Failed to load infrastructure data: #{inspect(error)}")
+      assign(socket, :error, "Failed to load data: #{Exception.message(error)}")
   end
 
   defp load_health_data(socket) do
-    try do
-      health_overview = get_health_overview()
-      assign(socket, :health_overview, health_overview)
-    rescue
-      error ->
-        Logger.warning("Failed to load health data: #{inspect(error)}")
-        socket
-    end
+    health_overview = get_health_overview()
+    assign(socket, :health_overview, health_overview)
+  rescue
+    error ->
+      Logger.warning("Failed to load health data: #{inspect(error)}")
+      socket
   end
 
   defp get_orchestrator_status do
@@ -721,11 +729,9 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   defp get_servers_data do
     case ServerManager.list_servers() do
       servers when is_list(servers) ->
-        servers
-        |> Enum.map(fn server ->
+        Map.new(servers, fn server ->
           {server.name, server}
         end)
-        |> Map.new()
 
       _ ->
         %{}
@@ -775,11 +781,13 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp format_uptime(0), do: "Not started"
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_uptime(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     secs = rem(seconds, 60)
     "#{minutes}m #{secs}s"
   end
+
   defp format_uptime(seconds) do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)
@@ -787,6 +795,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S")
   end
