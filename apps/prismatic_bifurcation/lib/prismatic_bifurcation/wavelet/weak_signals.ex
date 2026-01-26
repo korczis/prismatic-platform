@@ -54,6 +54,18 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
       # Bifurcation prediction from weak signals
       {:ok, prediction} = WeakSignals.predict_bifurcation(analysis)
 
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :medium)
+      iex> is_list(analysis.signals)
+      true
+      iex> is_map(analysis.energy_analysis)
+      true
+      iex> analysis.cross_scale_coherence >= 0.0 and analysis.cross_scale_coherence <= 1.0
+      true
+
   """
 
   alias PrismaticBifurcation.Wavelet.DWT
@@ -126,6 +138,34 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
 
       IO.inspect(analysis.signals, label: "Detected weak signals")
       IO.inspect(analysis.bifurcation_indicators, label: "Bifurcation indicators")
+
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Stable sinusoidal signal
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, wavelet: :db4, sensitivity: :low)
+      iex> is_map(analysis.bifurcation_indicators)
+      true
+      iex> Map.has_key?(analysis.bifurcation_indicators, :combined_indicator)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Signal with step transition
+      iex> signal = List.duplicate(0.0, 32) ++ List.duplicate(1.0, 32)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :high)
+      iex> is_map(analysis.overall_assessment)
+      true
+      iex> analysis.overall_assessment.risk_level in [:minimal, :low, :medium, :high, :critical]
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Different wavelet types produce valid results
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i) + 0.1 * :rand.uniform()
+      iex> {:ok, db4_analysis} = WeakSignals.analyze(signal, wavelet: :db4)
+      iex> {:ok, db6_analysis} = WeakSignals.analyze(signal, wavelet: :db6)
+      iex> is_map(db4_analysis) and is_map(db6_analysis)
+      true
 
   """
   @spec analyze([float()], keyword()) :: {:ok, analysis_result()} | {:error, term()}
@@ -207,6 +247,28 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
         sensitivity: :high
       )
 
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> base_time = DateTime.utc_now()
+      iex> events = for i <- 0..31, do: %{timestamp: DateTime.add(base_time, i * 5, :second)}
+      iex> {:ok, analysis} = WeakSignals.analyze_events(events, resolution: 5000, sensitivity: :medium)
+      iex> is_list(analysis.signals)
+      true
+      iex> is_map(analysis.temporal_distribution)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> base_time = DateTime.utc_now()
+      iex> # Events with changing frequency pattern
+      iex> events = for i <- 0..39 do
+      ...>   interval = if i < 20, do: 10, else: 5
+      ...>   %{timestamp: DateTime.add(base_time, i * interval, :second)}
+      ...> end
+      iex> {:ok, analysis} = WeakSignals.analyze_events(events, resolution: 5000, aggregation: :count)
+      iex> is_float(analysis.cross_scale_coherence)
+      true
+
   """
   @spec analyze_events([map()], keyword()) :: {:ok, analysis_result()} | {:error, term()}
   def analyze_events(events, opts \\ []) do
@@ -249,6 +311,38 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
         :medium -> increase_sampling_rate()
         _ -> continue_normal_operation()
       end
+
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :medium)
+      iex> {:ok, prediction} = WeakSignals.predict_bifurcation(analysis)
+      iex> prediction.probability >= 0.0 and prediction.probability <= 1.0
+      true
+      iex> prediction.warning_level in [:none, :low, :medium, :high, :critical]
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Signal with oscillation onset pattern
+      iex> signal = for i <- 0..127 do
+      ...>   amplitude = (i / 127) * (i / 127)
+      ...>   amplitude * :math.sin(2 * :math.pi() * 0.1 * i)
+      ...> end
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :high)
+      iex> {:ok, prediction} = WeakSignals.predict_bifurcation(analysis)
+      iex> prediction.confidence >= 0.0 and prediction.confidence <= 1.0
+      true
+      iex> is_list(prediction.supporting_evidence)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Stable signal should have low probability
+      iex> signal = List.duplicate(1.0, 64)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :low)
+      iex> {:ok, prediction} = WeakSignals.predict_bifurcation(analysis)
+      iex> prediction.warning_level in [:none, :low]
+      true
 
   """
   @spec predict_bifurcation(analysis_result(), keyword()) ::
@@ -338,6 +432,25 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
         {:error, reason} -> log_error(reason)
       end)
 
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Create a data stream of random values
+      iex> data_stream = Stream.repeatedly(fn -> :rand.uniform() end) |> Stream.take(256)
+      iex> monitor_stream = WeakSignals.stream_monitor(data_stream, window_size: 64, step_size: 32)
+      iex> predictions = Enum.take(monitor_stream, 2)
+      iex> length(predictions) > 0
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Stream with sinusoidal data
+      iex> data = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> stream = Stream.cycle(data) |> Stream.take(512)
+      iex> monitor = WeakSignals.stream_monitor(stream, window_size: 128, step_size: 64, sensitivity: :medium)
+      iex> results = Enum.take(monitor, 3)
+      iex> Enum.all?(results, fn r -> match?({:ok, _}, r) or match?({:error, _}, r) end)
+      true
+
   """
   @spec stream_monitor(Enumerable.t(), keyword()) :: Enumerable.t()
   def stream_monitor(data_stream, opts \\ []) do
@@ -374,6 +487,30 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
       config = %{weak_signal_analysis: true}
       Detection.analyze(detector, time_series, config: config, external_weak_signals: weak_signal_list)
 
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Signal with step change to generate weak signals
+      iex> signal = List.duplicate(0.0, 32) ++ [2.0, -2.0, 2.0] ++ List.duplicate(0.0, 29)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :ultra)
+      iex> detection_format = WeakSignals.to_detection_format(analysis)
+      iex> is_list(detection_format)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Format structure verification
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i) + (if i == 32, do: 3.0, else: 0.0)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :high)
+      iex> detection_list = WeakSignals.to_detection_format(analysis)
+      iex> Enum.all?(detection_list, fn item ->
+      ...>   Map.has_key?(item, :signal_type) and
+      ...>   Map.has_key?(item, :strength) and
+      ...>   Map.has_key?(item, :temporal_pattern) and
+      ...>   Map.has_key?(item, :confidence) and
+      ...>   Map.has_key?(item, :description)
+      ...> end)
+      true
+
   """
   @spec to_detection_format(analysis_result()) :: [map()]
   def to_detection_format(analysis) do
@@ -394,6 +531,42 @@ defmodule PrismaticBifurcation.Wavelet.WeakSignals do
 
   Provides weak signal evidence in a format suitable for epistemic
   analysis of interpretation changes.
+
+  ## Doctests
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :medium)
+      iex> epistemic = WeakSignals.to_epistemic_format(analysis)
+      iex> Map.has_key?(epistemic, :weak_signal_evidence)
+      true
+      iex> Map.has_key?(epistemic, :bifurcation_probability)
+      true
+      iex> Map.has_key?(epistemic, :confidence_reduction_factor)
+      true
+      iex> Map.has_key?(epistemic, :new_uncertainties)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Epistemic evidence structure verification
+      iex> signal = List.duplicate(0.0, 32) ++ List.duplicate(1.0, 32)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal, sensitivity: :high)
+      iex> epistemic = WeakSignals.to_epistemic_format(analysis)
+      iex> evidence = epistemic.weak_signal_evidence
+      iex> is_integer(evidence.signal_count)
+      true
+      iex> is_integer(evidence.max_persistence) or evidence.max_persistence == 0
+      true
+      iex> is_float(evidence.cross_scale_coherence)
+      true
+
+      iex> alias PrismaticBifurcation.Wavelet.WeakSignals
+      iex> # Confidence reduction factor bounds
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
+      iex> {:ok, analysis} = WeakSignals.analyze(signal)
+      iex> epistemic = WeakSignals.to_epistemic_format(analysis)
+      iex> epistemic.confidence_reduction_factor >= 0.5 and epistemic.confidence_reduction_factor <= 1.0
+      true
 
   """
   @spec to_epistemic_format(analysis_result()) :: map()
