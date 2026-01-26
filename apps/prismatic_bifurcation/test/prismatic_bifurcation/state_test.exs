@@ -126,7 +126,8 @@ defmodule PrismaticBifurcation.StateTest do
     test "returns error for non-numeric variable values" do
       state = State.new(variables: @invalid_variables, parameters: @valid_parameters)
       assert {:error, reason} = State.validate(state)
-      assert String.contains?(to_string(reason), "variable")
+      # Reason is a tuple, check its structure
+      assert match?({:variables_must_be_numeric, _}, reason)
     end
 
     test "returns error for non-numeric parameter values" do
@@ -503,10 +504,10 @@ defmodule PrismaticBifurcation.StateTest do
       # Create stable state with margin well above threshold
       stable_cache = %{
         is_stable: true,
-        stability_margin: 0.5,  # Well above threshold
+        stability_margin: 0.5,  # Well above threshold (default threshold is 0.1)
         eigenvalues: [
-          %Complex{real: -0.5, imaginary: 0.0},
-          %Complex{real: -0.3, imaginary: 0.2}
+          %State.Complex{real: -0.5, imaginary: 0.0},
+          %State.Complex{real: -0.3, imaginary: 0.2}
         ]
       }
 
@@ -517,7 +518,8 @@ defmodule PrismaticBifurcation.StateTest do
       )
 
       assert {:no, indicators} = State.near_bifurcation?(state)
-      assert indicators.stability_margin_low == false
+      # stability_margin is the actual value, not a boolean
+      assert indicators.stability_margin >= 0.1  # Above threshold means no bifurcation
       assert indicators.near_zero_eigenvalue == false
       assert indicators.crossing_imaginary_axis == false
     end

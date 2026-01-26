@@ -241,7 +241,8 @@ defmodule PrismaticBifurcation.DetectionTest do
     test "returns DecisionEnvelope with weak signal analysis" do
       case Detection.weak_signals(@sample_time_series) do
         {:ok, %DecisionEnvelope{} = envelope} ->
-          assert envelope.decision_type == :weak_signal_analysis
+          # DIL-normalized type: :weak_signal_analysis -> :weak_signal
+          assert envelope.decision_type == :weak_signal
           assert is_map(envelope.payload)
 
         {:error, _reason} ->

@@ -203,17 +203,25 @@ defmodule PrismaticBifurcation.Detection do
       true
 
   """
-  @spec weak_signals([number()], keyword()) :: {:ok, [weak_signal()]} | {:error, term()}
+  @spec weak_signals([number()], keyword()) :: {:ok, DecisionEnvelope.t()} | {:error, term()}
   def weak_signals(time_series, opts \\ []) do
+    # Get raw weak signals and wrap in DIL envelope
+    with {:ok, signals} <- do_weak_signals(time_series, opts),
+         {:ok, envelope} <- wrap_in_decision_envelope(%{weak_signals: signals}, :weak_signal_analysis, {__MODULE__, :weak_signals, 2}) do
+      {:ok, envelope}
+    end
+  end
+
+  # Internal: compute raw weak signals without DIL wrapping
+  @spec do_weak_signals([number()], keyword()) :: {:ok, [weak_signal()]} | {:error, term()}
+  defp do_weak_signals(time_series, opts) do
     sensitivity = Keyword.get(opts, :sensitivity, :medium)
     signal_types = Keyword.get(opts, :signal_types, all_weak_signal_types())
 
     with :ok <- validate_time_series(time_series),
          {:ok, preprocessed} <- preprocess_for_weak_signals(time_series, sensitivity),
-         {:ok, signals} <- detect_weak_signals(preprocessed, signal_types, sensitivity),
-         {:ok, envelope} <- wrap_in_decision_envelope(%{weak_signals: signals}, :weak_signal_analysis, {__MODULE__, :weak_signals, 2}) do
-
-      {:ok, envelope}
+         {:ok, signals} <- detect_weak_signals(preprocessed, signal_types, sensitivity) do
+      {:ok, signals}
     end
   end
 
@@ -450,7 +458,8 @@ defmodule PrismaticBifurcation.Detection do
   @spec analyze_weak_signals([number()], detection_config()) :: {:ok, [weak_signal()]} | {:error, term()}
   defp analyze_weak_signals(time_series, config) do
     if config.weak_signal_analysis do
-      weak_signals(time_series, sensitivity: config.sensitivity)
+      # Use internal function to get raw signals (not DIL-wrapped)
+      do_weak_signals(time_series, sensitivity: config.sensitivity)
     else
       {:ok, []}
     end
@@ -1484,7 +1493,8 @@ defmodule PrismaticBifurcation.Detection do
     # Validate with L2 level (standard validation)
     case DecisionEnvelope.Validator.validate(envelope, level: :l2) do
       {:ok, validated_envelope} ->
-        {:ok, DecisionEnvelope.seal(validated_envelope)}
+        # seal/1 returns {:ok, sealed_envelope} or {:error, reason}
+        DecisionEnvelope.seal(validated_envelope)
       {:error, reason} ->
         {:error, {:dil_validation_failed, reason}}
     end

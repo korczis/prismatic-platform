@@ -277,15 +277,17 @@ defmodule PrismaticBifurcation.State do
     threshold = Keyword.get(opts, :threshold, 0.1)
 
     with {:ok, stability} <- analyze_stability(state) do
+      stability_margin_low = stability.stability_margin < threshold
       indicators = %{
         stability_margin: stability.stability_margin,
+        stability_margin_low: stability_margin_low,
         near_zero_eigenvalue: has_near_zero_eigenvalue?(stability.eigenvalues, threshold),
         crossing_imaginary_axis: crossing_imaginary_axis?(stability.eigenvalues),
         rapid_parameter_change: rapid_parameter_change?(state),
         critical_slowing_down: detect_critical_slowing_down(state)
       }
 
-      is_near = indicators.stability_margin < threshold or
+      is_near = stability_margin_low or
                 indicators.near_zero_eigenvalue or
                 indicators.crossing_imaginary_axis
 
@@ -813,7 +815,9 @@ defmodule PrismaticBifurcation.State do
     |> Enum.with_index()
     |> Enum.map(fn {row, i} ->
       diag_element = Enum.at(row, i) || 0.0
-      Complex.new(diag_element, 0.0)
+      # Use internal Complex struct format (map with :real and :imaginary keys)
+      # Can't use struct syntax due to cyclic module compilation
+      %{__struct__: __MODULE__.Complex, real: diag_element, imaginary: 0.0}
     end)
   end
 
@@ -830,8 +834,7 @@ defmodule PrismaticBifurcation.State do
   defp find_dominant_eigenvalue(eigenvalues) do
     eigenvalues
     |> Enum.max_by(fn eigenval ->
-      real_part = Complex.real(eigenval)
-      real_part
+      get_real_from_complex(eigenval)
     end)
   end
 
@@ -839,14 +842,14 @@ defmodule PrismaticBifurcation.State do
   defp is_stable?(eigenvalues) do
     eigenvalues
     |> Enum.all?(fn eigenval ->
-      Complex.real(eigenval) < 0
+      get_real_from_complex(eigenval) < 0
     end)
   end
 
   @spec compute_stability_margin([complex()]) :: float()
   defp compute_stability_margin(eigenvalues) do
     eigenvalues
-    |> Enum.map(&Complex.real/1)
+    |> Enum.map(&get_real_from_complex/1)
     |> Enum.max()
     |> abs()
   end
@@ -878,7 +881,7 @@ defmodule PrismaticBifurcation.State do
   defp has_near_zero_eigenvalue?(eigenvalues, threshold) do
     eigenvalues
     |> Enum.any?(fn eigenval ->
-      abs(Complex.real(eigenval)) < threshold
+      abs(get_real_from_complex(eigenval)) < threshold
     end)
   end
 
@@ -897,7 +900,10 @@ defmodule PrismaticBifurcation.State do
   defp get_real_part(val) when is_number(val), do: val
   defp get_real_part(val) when is_struct(val) do
     cond do
-      function_exported?(Complex, :real, 1) -> apply(Complex, :real, [val])
+      # Check for internal State.Complex first (uses :real key)
+      Map.has_key?(val, :real) -> Map.get(val, :real, 0.0)
+      # Then check for external Complex package (uses :re key)
+      Map.has_key?(val, :re) -> Map.get(val, :re, 0.0)
       true -> 0.0
     end
   end
@@ -908,8 +914,10 @@ defmodule PrismaticBifurcation.State do
   defp get_imaginary_part(val) when is_number(val), do: 0.0
   defp get_imaginary_part(val) when is_struct(val) do
     cond do
-      function_exported?(Complex, :imag, 1) -> apply(Complex, :imag, [val])
-      function_exported?(Complex, :imaginary, 1) -> apply(Complex, :imaginary, [val])
+      # Check for internal State.Complex first (uses :imaginary key)
+      Map.has_key?(val, :imaginary) -> Map.get(val, :imaginary, 0.0)
+      # Then check for external Complex package (uses :im key)
+      Map.has_key?(val, :im) -> Map.get(val, :im, 0.0)
       true -> 0.0
     end
   end

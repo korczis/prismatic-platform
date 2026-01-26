@@ -149,6 +149,22 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   - `:enable_nabla` - Enable NABLA axiom enforcement (default: true)
   - `:confidence_threshold` - Default confidence threshold (default: 0.80)
 
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, pid} = UnifiedEngine.start_link(name: :test_engine_1)
+      iex> Process.alive?(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, pid} = UnifiedEngine.start_link(name: :test_engine_2, enable_lean4: false, confidence_threshold: 0.90)
+      iex> Process.alive?(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -174,6 +190,20 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   A comprehensive `unified_result` containing detection results, verification
   status, Prolog reasoning, epistemic analysis, and platform impact assessment.
 
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_analyze_1, enable_prolog: false)
+      iex> data = Enum.map(1..20, fn _ -> 0.5 + :rand.uniform() * 0.1 end)
+      iex> context = %{source: :test, session_id: nil, frame_id: nil, agent_id: "test", conversation_stack: nil, epistemic_level: 0, confidence_threshold: 0.80, require_formal_verification: false, require_prolog_reasoning: false}
+      iex> {:ok, result} = UnifiedEngine.analyze(engine, data, context)
+      iex> Map.has_key?(result, :detection)
+      true
+      iex> Map.has_key?(result, :platform_impact)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec analyze(GenServer.server(), list() | map(), analysis_context()) ::
           {:ok, unified_result()} | {:error, term()}
@@ -185,6 +215,21 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   Perform quick analysis without full verification.
 
   Useful for real-time monitoring where latency is critical.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_quick_1, enable_prolog: false)
+      iex> data = Enum.map(1..20, fn i -> 0.5 + :math.sin(i * 0.5) * 0.3 end)
+      iex> {:ok, envelope} = UnifiedEngine.quick_analyze(engine, data, detector: :hopf)
+      iex> %PrismaticBifurcation.DecisionEnvelope{} = envelope
+      iex> envelope.decision_type in [:bifurcation_detected, :no_decision]
+      true
+      iex> is_map(envelope.payload)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec quick_analyze(GenServer.server(), list(), keyword()) ::
           {:ok, Detection.result()} | {:error, term()}
@@ -194,6 +239,19 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   @doc """
   Get current platform-wide bifurcation status.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_status_1, enable_prolog: false)
+      iex> status = UnifiedEngine.platform_status(engine)
+      iex> status.overall_health in [:nominal, :caution, :degraded, :critical]
+      true
+      iex> is_integer(status.active_bifurcations)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec platform_status(GenServer.server()) :: map()
   def platform_status(engine) do
@@ -206,6 +264,17 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   When enabled, bifurcation detection can trigger hard stops
   in the conversation stack, preventing potentially catastrophic
   decisions from propagating.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_frame_1, enable_prolog: false)
+      iex> frame_context = %{session_id: "test", has_bifurcation: false}
+      iex> UnifiedEngine.register_stack_frame(engine, 1, frame_context)
+      :ok
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec register_stack_frame(GenServer.server(), non_neg_integer(), map()) :: :ok
   def register_stack_frame(engine, frame_id, frame_context) do
@@ -214,6 +283,25 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   @doc """
   Check if a hard bifurcation stop is required for current context.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_hardstop_1, enable_prolog: false)
+      iex> context = %{frame_id: 1}
+      iex> {:continue, _} = UnifiedEngine.check_hard_stop(engine, context)
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_hardstop_2, enable_prolog: false)
+      iex> context = %{frame_id: 1, axiom_violations: [:signal_plurality]}
+      iex> {:hard_stop, reason, _} = UnifiedEngine.check_hard_stop(engine, context)
+      iex> String.contains?(reason, "NABLA axiom")
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec check_hard_stop(GenServer.server(), map()) ::
           {:continue, map()} | {:hard_stop, String.t(), map()}
@@ -223,6 +311,18 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   @doc """
   Invoke VETO authority evaluation.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_veto_1, enable_prolog: false)
+      iex> context = %{confidence: 0.95, bifurcation_type: :none, signals: ["s1"], trinity_gate_passed: true}
+      iex> result = UnifiedEngine.evaluate_veto(engine, context)
+      iex> is_boolean(result.should_veto)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec evaluate_veto(GenServer.server(), map()) :: veto_result()
   def evaluate_veto(engine, decision_context) do
@@ -231,6 +331,18 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   @doc """
   Evaluate HALT recommendation.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_halt_1, enable_prolog: false)
+      iex> context = %{current_state: %{bifurcation_type: :hopf}, available_actions: [:proceed, :halt], uncertainty_level: 0.7}
+      iex> result = UnifiedEngine.evaluate_halt(engine, context)
+      iex> is_boolean(result.halt_recommended)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec evaluate_halt(GenServer.server(), map()) :: halt_result()
   def evaluate_halt(engine, action_context) do
@@ -257,8 +369,16 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   ## Examples
 
-      {:ok, envelope} = UnifiedEngine.analyze_dil(engine, time_series, context)
-      envelope.decision_type  # => :bifurcation_detected or :no_decision
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_dil_1, enable_prolog: false)
+      iex> data = Enum.map(1..20, fn _ -> 0.5 + :rand.uniform() * 0.1 end)
+      iex> context = %{source: :test, session_id: nil, frame_id: nil, agent_id: "test", conversation_stack: nil, epistemic_level: 0, confidence_threshold: 0.80, require_formal_verification: false, require_prolog_reasoning: false}
+      iex> {:ok, envelope} = UnifiedEngine.analyze_dil(engine, data, context)
+      iex> %PrismaticBifurcation.DecisionEnvelope{} = envelope
+      iex> envelope.decision_type in [:bifurcation_detected, :no_decision, :veto, :halt]
+      true
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec analyze_dil(GenServer.server(), list() | map(), analysis_context()) ::
@@ -272,6 +392,19 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   Useful for real-time monitoring where latency is critical but DIL
   compliance is still required.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_quick_dil_1, enable_prolog: false)
+      iex> data = Enum.map(1..20, fn i -> 0.5 + :math.sin(i * 0.5) * 0.3 end)
+      iex> {:ok, envelope} = UnifiedEngine.quick_analyze_dil(engine, data, detector: :hopf)
+      iex> %PrismaticBifurcation.DecisionEnvelope{} = envelope
+      iex> is_float(envelope.confidence)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec quick_analyze_dil(GenServer.server(), list(), keyword()) ::
           {:ok, DecisionEnvelope.t()} | {:error, term()}
@@ -281,6 +414,26 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
   @doc """
   Validate through Trinity Gate (4-layer verification).
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_trinity_1, enable_prolog: false, enable_lean4: false)
+      iex> entity = %{type: :decision, content: "test", confidence: 0.9}
+      iex> case UnifiedEngine.trinity_gate_validate(engine, entity) do
+      ...>   {:ok, validation} -> is_list(validation.layers_passed)
+      ...>   {:error, _layer, _reason} -> true
+      ...> end
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.UnifiedEngine
+      iex> {:ok, engine} = UnifiedEngine.start_link(name: :test_trinity_2, enable_prolog: false, enable_lean4: false)
+      iex> {:error, :structural_failure, _} = UnifiedEngine.trinity_gate_validate(engine, %{})
+      iex> GenServer.stop(engine)
+      :ok
+
   """
   @spec trinity_gate_validate(GenServer.server(), map()) ::
           {:ok, map()} | {:error, atom(), String.t()}
@@ -1079,13 +1232,20 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   @spec wrap_detection_result_in_envelope(Detection.result(), keyword()) ::
           {:ok, DecisionEnvelope.t()} | {:error, term()}
   defp wrap_detection_result_in_envelope(result, opts) do
+    # Result is already a DecisionEnvelope from Detection.analyze
+    # Extract payload data for additional wrapping
+    payload_data = result.payload
+
+    # Get bifurcation_type from the payload map (Detection results structure)
+    bifurcation_type = get_bifurcation_type_from_payload(payload_data)
+
     decision_type =
-      if result.bifurcation_type != :none,
+      if bifurcation_type != :none,
         do: :bifurcation_detected,
         else: :no_decision
 
-    confidence = Map.get(result, :confidence, 0.5)
-    uncertainty = max(0.0, 0.3 - confidence * 0.2)
+    confidence = result.confidence
+    uncertainty = result.uncertainty
 
     {final_confidence, final_uncertainty} = apply_epistemic_cap(confidence, uncertainty)
 
@@ -1096,7 +1256,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
       source: "#{__MODULE__}.quick_analyze_dil/3",
       payload: result,
       evidence: %{
-        bifurcation_type: result.bifurcation_type,
+        bifurcation_type: bifurcation_type,
         detector_type: Keyword.get(opts, :detector, :hopf)
       },
       uncertainty_sources: ["quick_analysis", "single_detector"]
@@ -1110,6 +1270,24 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
         {:error, {:dil_validation_failed, violations}}
     end
   end
+
+  defp get_bifurcation_type_from_payload(payload) when is_map(payload) do
+    # Try different possible locations for bifurcation type
+    cond do
+      Map.has_key?(payload, :bifurcation_type) ->
+        payload.bifurcation_type
+
+      Map.has_key?(payload, :evidence) and is_map(payload.evidence) and
+          Map.has_key?(payload.evidence, :classification) and is_map(payload.evidence.classification) ->
+        # Nested in evidence.classification.type
+        get_in(payload, [:evidence, :classification, :type]) || :none
+
+      true ->
+        :none
+    end
+  end
+
+  defp get_bifurcation_type_from_payload(_), do: :none
 
   defp determine_decision_type(result) do
     cond do

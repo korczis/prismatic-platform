@@ -82,6 +82,36 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   - `{:pass_with_conditions, conditions, metadata}` - Passes with conditions
   - `{:block, reason, metadata}` - Operation blocked
 
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> context = %{
+      ...>   operation: :commit,
+      ...>   agent_id: "developer",
+      ...>   affected_files: ["lib/test.ex"],
+      ...>   test_coverage: 95.0,
+      ...>   compilation_warnings: 0,
+      ...>   credo_issues: 0,
+      ...>   dialyzer_warnings: 0
+      ...> }
+      iex> {:pass, _meta} = QualityGateIntegration.check_gate(:commit, context)
+      iex> :ok
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> context = %{
+      ...>   operation: :commit,
+      ...>   agent_id: "developer",
+      ...>   affected_files: ["lib/test.ex"],
+      ...>   test_coverage: 75.0,
+      ...>   compilation_warnings: 2,
+      ...>   credo_issues: 1,
+      ...>   dialyzer_warnings: 0
+      ...> }
+      iex> {:pass_with_conditions, issues, _meta} = QualityGateIntegration.check_gate(:commit, context)
+      iex> length(issues) > 0
+      true
+
   """
   @spec check_gate(atom(), gate_context()) :: gate_result()
   def check_gate(operation, context) do
@@ -131,6 +161,14 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
 
   @doc """
   Get the current gate level based on platform bifurcation state.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> level = QualityGateIntegration.get_current_gate_level()
+      iex> level in [:l0_nominal, :l1_caution, :l2_warning, :l3_critical, :l4_emergency]
+      true
+
   """
   @spec get_current_gate_level() :: gate_level()
   def get_current_gate_level do
@@ -159,6 +197,32 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   Register a gate override for specific operations.
 
   Overrides require SUPREME authority and must have an expiration.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> expires_at = DateTime.add(DateTime.utc_now(), 3600, :second)
+      iex> override = %{
+      ...>   authorized_by: "SUPREME_COMMANDER",
+      ...>   reason: "Emergency deployment",
+      ...>   expires_at: expires_at,
+      ...>   operations: [:deploy, :merge]
+      ...> }
+      iex> {:ok, override_id} = QualityGateIntegration.register_override(override)
+      iex> is_binary(override_id)
+      true
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> expired = DateTime.add(DateTime.utc_now(), -3600, :second)
+      iex> override = %{
+      ...>   authorized_by: "SUPREME_COMMANDER",
+      ...>   reason: "Test",
+      ...>   expires_at: expired,
+      ...>   operations: [:deploy]
+      ...> }
+      iex> QualityGateIntegration.register_override(override)
+      {:error, :override_already_expired}
+
   """
   @spec register_override(gate_override()) :: {:ok, String.t()} | {:error, term()}
   def register_override(override) do
@@ -185,6 +249,21 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
 
   @doc """
   Revoke a gate override.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> expires_at = DateTime.add(DateTime.utc_now(), 3600, :second)
+      iex> override = %{
+      ...>   authorized_by: "SUPREME_COMMANDER",
+      ...>   reason: "Test override",
+      ...>   expires_at: expires_at,
+      ...>   operations: [:deploy]
+      ...> }
+      iex> {:ok, override_id} = QualityGateIntegration.register_override(override)
+      iex> :ok = QualityGateIntegration.revoke_override(override_id)
+      :ok
+
   """
   @spec revoke_override(String.t()) :: :ok
   def revoke_override(override_id) do
@@ -201,6 +280,35 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   Check pre-commit quality gate.
 
   Called by git hooks before allowing a commit.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> commit_ctx = %{
+      ...>   author: "developer",
+      ...>   files: ["lib/test.ex"],
+      ...>   test_coverage: 90.0,
+      ...>   warnings: 0,
+      ...>   credo_issues: 0,
+      ...>   dialyzer_warnings: 0
+      ...> }
+      iex> {:pass, meta} = QualityGateIntegration.pre_commit_check(commit_ctx)
+      iex> meta.commit_allowed
+      true
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> commit_ctx = %{
+      ...>   author: "developer",
+      ...>   files: ["lib/test.ex"],
+      ...>   test_coverage: 70.0,
+      ...>   warnings: 3,
+      ...>   credo_issues: 2,
+      ...>   dialyzer_warnings: 1
+      ...> }
+      iex> {:pass_with_conditions, _issues, meta} = QualityGateIntegration.pre_commit_check(commit_ctx)
+      iex> meta.commit_allowed
+      true
+
   """
   @spec pre_commit_check(map()) :: gate_result()
   def pre_commit_check(commit_context) do
@@ -236,6 +344,29 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   Check CI/CD pipeline gate.
 
   Called during CI/CD pipeline to determine if deployment should proceed.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> pipeline_ctx = %{
+      ...>   triggered_by: "ci_system",
+      ...>   changed_files: ["lib/feature.ex"],
+      ...>   coverage: 92.0
+      ...> }
+      iex> {:pass, _meta} = QualityGateIntegration.pipeline_gate_check("test", pipeline_ctx)
+      iex> :ok
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> pipeline_ctx = %{
+      ...>   triggered_by: "ci_system",
+      ...>   changed_files: ["lib/feature.ex"],
+      ...>   coverage: 88.0
+      ...> }
+      iex> result = QualityGateIntegration.pipeline_gate_check("deploy", pipeline_ctx)
+      iex> match?({:pass, _}, result) or match?({:pass_with_conditions, _, _}, result)
+      true
+
   """
   @spec pipeline_gate_check(String.t(), map()) :: gate_result()
   def pipeline_gate_check(stage, pipeline_context) do
@@ -286,6 +417,41 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
   Check merge request gate.
 
   Evaluates if a merge request should be allowed to merge.
+
+  ## Examples
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> mr_ctx = %{
+      ...>   author: "developer",
+      ...>   changed_files: ["lib/feature.ex"],
+      ...>   coverage: 93.0,
+      ...>   warnings: 0,
+      ...>   credo_issues: 0,
+      ...>   dialyzer_warnings: 0,
+      ...>   approved: true,
+      ...>   ci_passed: true,
+      ...>   has_conflicts: false
+      ...> }
+      iex> {:pass, _meta} = QualityGateIntegration.merge_gate_check(mr_ctx)
+      iex> :ok
+      :ok
+
+      iex> alias PrismaticBifurcation.Supreme.QualityGateIntegration
+      iex> mr_ctx = %{
+      ...>   author: "developer",
+      ...>   changed_files: ["lib/feature.ex"],
+      ...>   coverage: 93.0,
+      ...>   warnings: 0,
+      ...>   credo_issues: 0,
+      ...>   dialyzer_warnings: 0,
+      ...>   approved: false,
+      ...>   ci_passed: true,
+      ...>   has_conflicts: false
+      ...> }
+      iex> {:block, reason, _meta} = QualityGateIntegration.merge_gate_check(mr_ctx)
+      iex> String.contains?(reason, "approval")
+      true
+
   """
   @spec merge_gate_check(map()) :: gate_result()
   def merge_gate_check(mr_context) do
@@ -348,7 +514,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
     end
   end
 
-  defp check_critical_gate(operation, context) do
+  defp check_critical_gate(operation, _context) do
     # Block high-risk operations during critical
     high_risk_operations = [:deploy, :merge, :schema_migration, :major_refactor]
 
@@ -386,7 +552,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
     end
   end
 
-  defp check_caution_gate(operation, context) do
+  defp check_caution_gate(operation, _context) do
     # Enhanced logging at caution level
     Logger.info(
       "[QualityGateIntegration] L1 CAUTION: #{operation} proceeding with enhanced monitoring"
@@ -395,7 +561,7 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegration do
     {:pass, %{gate_level: :l1_caution, enhanced_logging: true}}
   end
 
-  defp check_nominal_gate(operation, context) do
+  defp check_nominal_gate(_operation, context) do
     # Standard quality checks
     quality_issues = []
 

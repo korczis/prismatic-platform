@@ -85,6 +85,23 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   - `:name` - Process name (default: __MODULE__)
   - `:config` - Custom configuration map
 
+  ## Examples
+
+      # Start with default configuration
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :test_validator_1)
+      iex> is_pid(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Start with custom configuration
+      iex> config = %{confidence_threshold: 0.5, enable_cross_validation: false}
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :test_validator_2, config: config)
+      iex> is_pid(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -102,14 +119,54 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   - `:historical_data` - Previous detections for temporal validation
   - `:cross_detectors` - Other detector results for cross-validation
 
+  ## Validation Levels
+
+  - **L1 - Input Validation**: Data quality, format, completeness
+  - **L2 - Detection Validation**: Result consistency, confidence bounds
+  - **L3 - Cross-Validation**: Multi-detector agreement
+  - **L4 - Temporal Validation**: Historical coherence
+
   ## Examples
 
-      {:ok, validated} = RealtimeValidator.validate(detection_result, level: :l2)
+      # L1 validation - basic input checks
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :validate_test_1)
+      iex> detection = %{bifurcation_type: :hopf, confidence: 0.8, evidence: %{eigenvalues: [0.0, 1.0]}}
+      iex> {:ok, result} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(detection, server: pid, level: :l1)
+      iex> result.valid
+      true
+      iex> result.level
+      :l1
+      iex> GenServer.stop(pid)
+      :ok
 
-      case validated.valid do
-        true -> accept_detection(detection_result)
-        false -> reject_detection(validated.issues)
-      end
+      # L2 validation - detection consistency
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :validate_test_2)
+      iex> detection = %{bifurcation_type: :saddle_node, confidence: 0.7, evidence: %{eigenvalue: 0.0}}
+      iex> {:ok, result} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(detection, server: pid, level: :l2)
+      iex> result.level
+      :l2
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Validation with missing fields fails
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :validate_test_3)
+      iex> incomplete = %{bifurcation_type: :hopf}
+      iex> {:ok, result} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(incomplete, server: pid, level: :l1)
+      iex> result.valid
+      false
+      iex> Enum.any?(result.issues, fn i -> i.type == :missing_fields end)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Invalid confidence range detection
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :validate_test_4)
+      iex> bad_conf = %{bifurcation_type: :hopf, confidence: 1.5, evidence: %{}}
+      iex> {:ok, result} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(bad_conf, server: pid, level: :l1)
+      iex> result.valid
+      false
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec validate(map(), keyword()) :: {:ok, validation_result()} | {:error, term()}
@@ -123,7 +180,42 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   Validate a batch of detection results.
 
   More efficient than individual validation for processing
-  multiple results at once.
+  multiple results at once. Useful for real-time systems that
+  accumulate detections and need periodic bulk validation.
+
+  ## Options
+
+  - `:level` - Validation level (:l1, :l2, :l3, :l4)
+  - `:server` - Validator server name
+
+  ## Examples
+
+      # Batch validation of multiple detections
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :batch_test_1)
+      iex> detections = [
+      ...>   %{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
+      ...>   %{bifurcation_type: :saddle_node, confidence: 0.7, evidence: %{}},
+      ...>   %{bifurcation_type: :none, confidence: 0.9, evidence: %{}}
+      ...> ]
+      iex> {:ok, results} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate_batch(detections, server: pid, level: :l1)
+      iex> length(results)
+      3
+      iex> Enum.all?(results, fn r -> is_map(r) and Map.has_key?(r, :valid) end)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Batch with mixed valid/invalid detections
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :batch_test_2)
+      iex> mixed = [
+      ...>   %{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}},
+      ...>   %{bifurcation_type: :invalid_type, confidence: 0.5, evidence: %{}}
+      ...> ]
+      iex> {:ok, results} = PrismaticBifurcation.Infrastructure.RealtimeValidator.validate_batch(mixed, server: pid, level: :l1)
+      iex> Enum.count(results, fn r -> r.valid end)
+      1
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec validate_batch([map()], keyword()) :: {:ok, [validation_result()]} | {:error, term()}
@@ -137,7 +229,44 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   Get validation statistics.
 
   Returns aggregate statistics about validation performance
-  and common issues.
+  and common issues, including total validations, validity rate,
+  and issue histogram.
+
+  ## Statistics Fields
+
+  - `:total_validations` - Total number of validations performed
+  - `:valid_count` - Number of successful validations
+  - `:invalid_count` - Number of failed validations
+  - `:validity_rate` - Ratio of valid to total (0.0 to 1.0)
+  - `:issue_histogram` - Map of issue types to occurrence counts
+  - `:recent_validation_count` - Size of recent validation buffer
+  - `:config` - Current validator configuration
+
+  ## Examples
+
+      # Get stats after some validations
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :stats_test_1)
+      iex> PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}}, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(%{bifurcation_type: :invalid, confidence: 0.5, evidence: %{}}, server: pid)
+      iex> stats = PrismaticBifurcation.Infrastructure.RealtimeValidator.get_stats(server: pid)
+      iex> stats.total_validations
+      2
+      iex> stats.valid_count >= 0 and stats.invalid_count >= 0
+      true
+      iex> is_float(stats.validity_rate)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Initial stats should be zero
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :stats_test_2)
+      iex> stats = PrismaticBifurcation.Infrastructure.RealtimeValidator.get_stats(server: pid)
+      iex> stats.total_validations
+      0
+      iex> stats.validity_rate
+      0.0
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec get_stats(keyword()) :: map()
@@ -148,6 +277,27 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
 
   @doc """
   Reset validation statistics.
+
+  Clears all accumulated statistics including validation counts,
+  issue histogram, and recent validations buffer. Configuration
+  is preserved.
+
+  ## Examples
+
+      # Reset after accumulating stats
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :reset_test_1)
+      iex> PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}}, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.9, evidence: %{}}, server: pid)
+      iex> stats_before = PrismaticBifurcation.Infrastructure.RealtimeValidator.get_stats(server: pid)
+      iex> stats_before.total_validations
+      2
+      iex> :ok = PrismaticBifurcation.Infrastructure.RealtimeValidator.reset_stats(server: pid)
+      iex> stats_after = PrismaticBifurcation.Infrastructure.RealtimeValidator.get_stats(server: pid)
+      iex> stats_after.total_validations
+      0
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec reset_stats(keyword()) :: :ok
   def reset_stats(opts \\ []) do
@@ -159,7 +309,32 @@ defmodule PrismaticBifurcation.Infrastructure.RealtimeValidator do
   Register a validation callback.
 
   Callbacks are invoked after each validation with the result.
-  Useful for logging, metrics collection, or alerting.
+  Useful for logging, metrics collection, or alerting. Callbacks
+  are executed in try/rescue blocks to prevent failures from
+  affecting validation.
+
+  ## Callback Signature
+
+  The callback receives a validation result map with fields:
+  - `:valid` - boolean indicating validation success
+  - `:level` - validation level used
+  - `:issues` - list of validation issues
+  - `:warnings` - list of warnings
+  - `:confidence` - validation confidence score
+  - `:validation_time_us` - time taken in microseconds
+
+  ## Examples
+
+      # Register a callback to track validations
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.RealtimeValidator.start_link(name: :callback_test_1)
+      iex> test_pid = self()
+      iex> callback = fn result -> send(test_pid, {:validation, result.valid}) end
+      iex> :ok = PrismaticBifurcation.Infrastructure.RealtimeValidator.register_callback(callback, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.RealtimeValidator.validate(%{bifurcation_type: :hopf, confidence: 0.8, evidence: %{}}, server: pid)
+      iex> receive do {:validation, valid} -> valid after 1000 -> :timeout end
+      true
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec register_callback(function(), keyword()) :: :ok
