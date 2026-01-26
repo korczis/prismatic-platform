@@ -130,8 +130,29 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
   ## Examples
 
-      eigenvalues = [%{real: 0.0, imaginary: 2.0}, %{real: 0.0, imaginary: -2.0}]
-      {:ok, [:hopf]} = BifurcationRules.classify_bifurcation(engine, eigenvalues)
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_classify_1)
+      iex> eigenvalues = [%{real: 0.0, imaginary: 2.0}, %{real: 0.0, imaginary: -2.0}]
+      iex> {:ok, types} = PrismaticBifurcation.Prolog.BifurcationRules.classify_bifurcation(engine, eigenvalues)
+      iex> :hopf in types
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_classify_2)
+      iex> eigenvalues = [%{real: 0.0, imaginary: 0.0}, %{real: -1.0, imaginary: 0.0}]
+      iex> {:ok, types} = PrismaticBifurcation.Prolog.BifurcationRules.classify_bifurcation(engine, eigenvalues)
+      iex> :saddle_node in types
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_classify_3)
+      iex> eigenvalues = []
+      iex> {:ok, types} = PrismaticBifurcation.Prolog.BifurcationRules.classify_bifurcation(engine, eigenvalues)
+      iex> types
+      []
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec classify_bifurcation(t(), [eigenvalue()]) :: classification_result()
@@ -144,8 +165,21 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
   ## Examples
 
-      context = %{confidence: 0.3, signals: [], trinity_gate: :failed}
-      {:ok, true} = BifurcationRules.should_veto?(engine, context)
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_veto_1)
+      iex> context = %{confidence: 0.3, signals: [], trinity_gate: :failed}
+      iex> {:ok, should_veto} = PrismaticBifurcation.Prolog.BifurcationRules.should_veto?(engine, context)
+      iex> should_veto
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_veto_2)
+      iex> context = %{confidence: 0.8, signals: [%{}, %{}], trinity_gate: :passed}
+      iex> {:ok, should_veto} = PrismaticBifurcation.Prolog.BifurcationRules.should_veto?(engine, context)
+      iex> is_boolean(should_veto)
+      true
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec should_veto?(t(), map()) :: {:ok, boolean()} | {:error, term()}
@@ -158,8 +192,21 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
   ## Examples
 
-      state = %{uncertainty: 0.8, confidence: 0.3}
-      {:ok, true} = BifurcationRules.halt_optimal?(engine, state)
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_halt_1)
+      iex> state = %{uncertainty: 0.8, confidence: 0.3}
+      iex> {:ok, halt_optimal} = PrismaticBifurcation.Prolog.BifurcationRules.halt_optimal?(engine, state)
+      iex> halt_optimal
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_halt_2)
+      iex> state = %{uncertainty: 0.2, confidence: 0.9}
+      iex> {:ok, halt_optimal} = PrismaticBifurcation.Prolog.BifurcationRules.halt_optimal?(engine, state)
+      iex> is_boolean(halt_optimal)
+      true
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec halt_optimal?(t(), map()) :: {:ok, boolean()} | {:error, term()}
@@ -172,8 +219,21 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
   ## Examples
 
-      context = %{layer1: :passed, layer2: :passed, layer3: :passed, layer4: :passed}
-      {:ok, true} = BifurcationRules.validate_trinity_gate(engine, context)
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_trinity_1)
+      iex> context = %{structural: :passed, logical: :passed, formal: :passed, consciousness: :passed}
+      iex> {:ok, passed} = PrismaticBifurcation.Prolog.BifurcationRules.validate_trinity_gate(engine, context)
+      iex> passed
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_trinity_2)
+      iex> context = %{structural: :failed, logical: :passed, formal: :passed, consciousness: :passed}
+      iex> {:ok, passed} = PrismaticBifurcation.Prolog.BifurcationRules.validate_trinity_gate(engine, context)
+      iex> passed
+      false
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec validate_trinity_gate(t(), map()) :: {:ok, boolean()} | {:error, term()}
@@ -186,8 +246,31 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRules do
 
   ## Examples
 
-      detection = %{signals: [s1, s2], timestamp: DateTime.utc_now()}
-      {:ok, %{compliant: true}} = BifurcationRules.check_axioms(engine, detection)
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_axioms_1)
+      iex> detection = %{
+      ...>   signals: [
+      ...>     %{timestamp: DateTime.utc_now(), source: "detector_1"},
+      ...>     %{timestamp: DateTime.utc_now(), source: "detector_2"}
+      ...>   ],
+      ...>   force_conclusion: false
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Prolog.BifurcationRules.check_axioms(engine, detection)
+      iex> is_map(result)
+      true
+      iex> Map.has_key?(result, :compliant)
+      true
+      iex> Map.has_key?(result, :axioms)
+      true
+      iex> GenServer.stop(engine)
+      :ok
+
+      iex> {:ok, engine} = PrismaticBifurcation.Prolog.BifurcationRules.start_link(name: :doctest_axioms_2)
+      iex> detection = %{signals: []}
+      iex> {:ok, result} = PrismaticBifurcation.Prolog.BifurcationRules.check_axioms(engine, detection)
+      iex> result.compliant
+      false
+      iex> GenServer.stop(engine)
+      :ok
 
   """
   @spec check_axioms(t(), map()) :: {:ok, map()} | {:error, term()}
