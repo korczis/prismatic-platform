@@ -240,7 +240,7 @@ defmodule PrismaticWeb.AccountsTest do
       user = user_fixture()
       token = Accounts.generate_user_confirmation_token(user)
       assert {:ok, confirmed_user} = Accounts.confirm_user(token)
-      assert confirmed_user.confirmed_at != nil
+      assert confirmed_user.confirmed_at
     end
 
     test "confirm_user/1 returns error for invalid token" do

@@ -437,14 +437,15 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
         {:error, :rate_limited} ->
           # Return heuristic without validation
-          {:ok, %{
-            platform: :twitter,
-            handle: potential_handle,
-            url: "https://twitter.com/#{potential_handle}",
-            verified: false,
-            confidence: 0.3,
-            note: "Unvalidated - rate limited"
-          }}
+          {:ok,
+           %{
+             platform: :twitter,
+             handle: potential_handle,
+             url: "https://twitter.com/#{potential_handle}",
+             verified: false,
+             confidence: 0.3,
+             note: "Unvalidated - rate limited"
+           }}
 
         {:error, _reason} ->
           # Try alternative handles
@@ -477,9 +478,7 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     Logger.debug("[CandidateAggregator] Looking up GitHub profile for #{inspect(candidate[:name])}")
 
     # Check if this is likely a technical role
-    unless technical_role?(candidate) do
-      {:error, :non_technical_role}
-    else
+    if technical_role?(candidate) do
       # Try multiple strategies to find GitHub profile
       strategies = [
         fn -> find_github_by_email(candidate) end,
@@ -493,6 +492,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
           {:error, _} -> {:cont, {:error, :profile_not_found}}
         end
       end)
+    else
+      {:error, :non_technical_role}
     end
   end
 
@@ -512,33 +513,32 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     end
   end
 
+  # Try to use LinkedIn Sales Navigator adapter if available
   defp linkedin_search(query, candidate) do
-    # Try to use LinkedIn Sales Navigator adapter if available
-    try do
-      alias PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator
+    alias PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator
 
-      case LinkedInSalesNavigator.init([]) do
-        {:ok, state} ->
-          search_params = %{
-            query: query,
-            company: candidate[:company],
-            title: candidate[:title]
-          }
+    case LinkedInSalesNavigator.init([]) do
+      {:ok, state} ->
+        search_params = %{
+          query: query,
+          company: candidate[:company],
+          title: candidate[:title]
+        }
 
-          LinkedInSalesNavigator.run(search_params, state)
+        LinkedInSalesNavigator.run(search_params, state)
 
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      _ -> {:error, :adapter_unavailable}
+      {:error, reason} ->
+        {:error, reason}
     end
+  rescue
+    _ -> {:error, :adapter_unavailable}
   end
 
   defp find_best_linkedin_match(results, candidate) do
     # Score each result based on match quality
     scored_results =
-      Enum.map(results, fn result ->
+      results
+      |> Enum.map(fn result ->
         score = calculate_linkedin_match_score(result, candidate)
         {result, score}
       end)
@@ -611,13 +611,17 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   defp generate_linkedin_url_heuristic(candidate) do
     # Generate probable LinkedIn URL from name
     name = candidate[:name] || ""
-    slug = name
-           |> String.downcase()
-           |> String.replace(~r/[^a-z\s]/, "")
-           |> String.split()
-           |> Enum.join("-")
 
-    if slug != "" do
+    slug =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z\s]/, "")
+      |> String.split()
+      |> Enum.join("-")
+
+    if slug == "" do
+      %{platform: :linkedin, found: false}
+    else
       %{
         platform: :linkedin,
         probable_url: "https://www.linkedin.com/in/#{slug}",
@@ -625,8 +629,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
         verified: false,
         note: "Heuristic URL - requires manual verification"
       }
-    else
-      %{platform: :linkedin, found: false}
     end
   end
 
@@ -638,10 +640,9 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       [username, _domain] when username != "" ->
         # Clean up for Twitter handle format
         clean_handle = String.replace(username, ~r/[^a-zA-Z0-9_]/, "")
+
         if String.length(clean_handle) >= 3 and String.length(clean_handle) <= 15 do
           clean_handle
-        else
-          nil
         end
 
       _ ->
@@ -651,8 +652,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
 
         case parts do
           [first | _] ->
-            clean = String.replace(first, ~r/[^a-zA-Z0-9_]/, "") |> String.downcase()
-            if String.length(clean) >= 3, do: clean, else: nil
+            clean = first |> String.replace(~r/[^a-zA-Z0-9_]/, "") |> String.downcase()
+            if String.length(clean) >= 3, do: clean
 
           _ ->
             nil
@@ -663,29 +664,27 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
   defp validate_twitter_handle(handle) do
     # In production, this would call Twitter API
     # For now, return unvalidated result
-    {:ok, %{
-      platform: :twitter,
-      handle: handle,
-      url: "https://twitter.com/#{handle}",
-      verified: false,
-      confidence: 0.4,
-      note: "Unvalidated - API not configured"
-    }}
+    {:ok,
+     %{
+       platform: :twitter,
+       handle: handle,
+       url: "https://twitter.com/#{handle}",
+       verified: false,
+       confidence: 0.4,
+       note: "Unvalidated - API not configured"
+     }}
   end
 
   defp generate_alternative_twitter_handles(candidate) do
     name = candidate[:name] || ""
-    parts = String.split(name) |> Enum.map(&String.downcase/1)
+    parts = name |> String.split() |> Enum.map(&String.downcase/1)
 
     case parts do
       [first, last | _] ->
-        [
-          first <> last,
-          first <> "_" <> last,
-          String.first(first) <> last,
-          first <> String.first(last)
-        ]
-        |> Enum.filter(&(String.length(&1) <= 15))
+        Enum.filter(
+          [first <> last, first <> "_" <> last, String.first(first) <> last, first <> String.first(last)],
+          &(String.length(&1) <= 15)
+        )
 
       [single] ->
         [single]
@@ -728,14 +727,15 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       [username, _] when username != "" ->
         github_url = "https://github.com/#{username}"
 
-        {:ok, %{
-          platform: :github,
-          username: username,
-          url: github_url,
-          verified: false,
-          confidence: 0.3,
-          note: "Pattern-based - requires verification"
-        }}
+        {:ok,
+         %{
+           platform: :github,
+           username: username,
+           url: github_url,
+           verified: false,
+           confidence: 0.3,
+           note: "Pattern-based - requires verification"
+         }}
 
       _ ->
         {:error, :no_pattern}
@@ -750,23 +750,25 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     else
       # Would search GitHub API for users matching name
       # For now, return heuristic
-      slug = name
-             |> String.downcase()
-             |> String.replace(~r/[^a-z\s]/, "")
-             |> String.split()
-             |> Enum.join("")
+      slug =
+        name
+        |> String.downcase()
+        |> String.replace(~r/[^a-z\s]/, "")
+        |> String.split()
+        |> Enum.join("")
 
-      if slug != "" do
-        {:ok, %{
-          platform: :github,
-          probable_username: slug,
-          search_url: "https://github.com/search?q=#{URI.encode(name)}&type=users",
-          verified: false,
-          confidence: 0.2,
-          note: "Search-based - requires manual verification"
-        }}
-      else
+      if slug == "" do
         {:error, :invalid_name}
+      else
+        {:ok,
+         %{
+           platform: :github,
+           probable_username: slug,
+           search_url: "https://github.com/search?q=#{URI.encode(name)}&type=users",
+           verified: false,
+           confidence: 0.2,
+           note: "Search-based - requires manual verification"
+         }}
       end
     end
   end

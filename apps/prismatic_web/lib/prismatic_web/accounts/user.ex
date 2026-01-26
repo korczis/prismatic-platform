@@ -133,12 +133,12 @@ defmodule PrismaticWeb.Accounts.User do
   """
   @spec confirm_changeset(Ecto.Changeset.t() | %__MODULE__{}) :: Ecto.Changeset.t()
   def confirm_changeset(%Ecto.Changeset{} = changeset) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     Ecto.Changeset.change(changeset, %{confirmed_at: now})
   end
 
   def confirm_changeset(%__MODULE__{} = user) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     change(user, %{confirmed_at: now})
   end
 
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Accounts.User do
   def locked?(%__MODULE__{locked_until: nil}), do: false
 
   def locked?(%__MODULE__{locked_until: locked_until}) do
-    DateTime.compare(DateTime.utc_now(), locked_until) == :lt
+    DateTime.before?(DateTime.utc_now(), locked_until)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Accounts.User do
   """
   @spec lockout_changeset(%__MODULE__{}, DateTime.t()) :: Ecto.Changeset.t()
   def lockout_changeset(user, locked_until) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     change(user, %{
       locked_at: now,
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Accounts.User do
   """
   @spec failed_login_changeset(%__MODULE__{}) :: Ecto.Changeset.t()
   def failed_login_changeset(user) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     change(user, %{
       failed_login_attempts: (user.failed_login_attempts || 0) + 1,
@@ -254,9 +254,7 @@ defmodule PrismaticWeb.Accounts.User do
     |> validate_length(:password, min: 8, max: 72)
     |> validate_format(:password, ~r/[a-z]/, message: "at least one lower case character")
     |> validate_format(:password, ~r/[A-Z]/, message: "at least one upper case character")
-    |> validate_format(:password, ~r/[!?@#$%^&*_0-9]/,
-      message: "at least one digit or punctuation character"
-    )
+    |> validate_format(:password, ~r/[!?@#$%^&*_0-9]/, message: "at least one digit or punctuation character")
     |> maybe_hash_password(opts)
   end
 

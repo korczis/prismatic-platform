@@ -32,8 +32,9 @@ defmodule PrismaticWeb.Accounts do
 
   import Ecto.Query, warn: false
 
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Accounts.UserToken
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Accounts.{User, UserToken}
 
   require Logger
 
@@ -98,8 +99,7 @@ defmodule PrismaticWeb.Accounts do
       nil
   """
   @spec get_user_by_email_and_password(email(), password()) :: User.t() | nil
-  def get_user_by_email_and_password(email, password)
-      when is_binary(email) and is_binary(password) do
+  def get_user_by_email_and_password(email, password) when is_binary(email) and is_binary(password) do
     user = get_user_by_email(email)
 
     if user && User.valid_password?(user, password) do
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Accounts do
   @spec delete_expired_tokens(keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def delete_expired_tokens(_opts \\ []) do
     # Delete tokens older than 60 days (session tokens)
-    cutoff = DateTime.utc_now() |> DateTime.add(-60 * 24 * 60 * 60, :second)
+    cutoff = DateTime.add(DateTime.utc_now(), -60 * 24 * 60 * 60, :second)
 
     query =
       from(t in UserToken,
