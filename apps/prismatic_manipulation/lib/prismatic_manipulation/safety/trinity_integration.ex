@@ -298,12 +298,16 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
     end
   end
 
-  defp check_invariants(operation, _variant, context) do
+  defp check_invariants(_operation, _variant, context) do
     # Check system invariants are maintained
+    weaponization_risk = context[:weaponization_risk] == true
+    audit_disabled = context[:audit_enabled] == false
+    safety_bypassed = context[:safety_bypassed] == true
+
     invariants = [
-      {:no_weaponization, not context[:weaponization_risk]},
-      {:audit_trail, context[:audit_enabled] != false},
-      {:safety_first, context[:safety_bypassed] != true}
+      {:no_weaponization, not weaponization_risk},
+      {:audit_trail, not audit_disabled},
+      {:safety_first, not safety_bypassed}
     ]
 
     violated =
@@ -372,12 +376,17 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
       |> Enum.filter(fn {_, violated} -> violated end)
       |> Enum.map(&elem(&1, 0))
 
-    # Research and authorization checks are waived for properly authorized BLACK ops
+    # Research and authorization checks are waived for properly authorized GRAY/BLACK ops
     waived =
-      if variant == :black and context[:authorization][:legal_basis] do
-        violated -- [:authorization_required]
-      else
-        violated
+      cond do
+        variant == :black and context[:authorization][:legal_basis] ->
+          violated -- [:authorization_required]
+
+        variant == :gray and context[:authorization][:type] in [:irb_approval, :research_grant, :institutional_agreement] ->
+          violated -- [:authorization_required]
+
+        true ->
+          violated
       end
 
     if Enum.empty?(waived) do
@@ -410,19 +419,26 @@ defmodule PrismaticManipulation.Safety.TrinityIntegration do
 
   defp get_variant_operations(_), do: []
 
-  defp get_valid_transitions(:idle), do: [:detecting, :analyzing, :protecting]
+  # State transitions - idle can go to any operational state
+  defp get_valid_transitions(:idle), do: [:detecting, :analyzing, :protecting, :alerting, :reporting, :investigating]
   defp get_valid_transitions(:detecting), do: [:idle, :analyzing, :alerting]
   defp get_valid_transitions(:analyzing), do: [:idle, :detecting, :reporting]
   defp get_valid_transitions(:protecting), do: [:idle, :alerting]
   defp get_valid_transitions(:alerting), do: [:idle]
   defp get_valid_transitions(:reporting), do: [:idle]
-  defp get_valid_transitions(_), do: [:idle]
+  defp get_valid_transitions(:investigating), do: [:idle, :reporting]
+  defp get_valid_transitions(_), do: [:idle, :detecting, :analyzing, :protecting, :alerting, :reporting, :investigating]
 
   defp get_target_state(:detect), do: :detecting
+  defp get_target_state(:detect_batch), do: :detecting
+  defp get_target_state(:detect_stream), do: :detecting
   defp get_target_state(:analyze), do: :analyzing
   defp get_target_state(:protect), do: :protecting
   defp get_target_state(:alert), do: :alerting
   defp get_target_state(:generate_report), do: :reporting
+  defp get_target_state(:collect_evidence), do: :investigating
+  defp get_target_state(:hunt_threats), do: :investigating
+  defp get_target_state(:forensic_analyze), do: :analyzing
   defp get_target_state(_), do: nil
 
   defp get_required_conditions(operation, variant) do

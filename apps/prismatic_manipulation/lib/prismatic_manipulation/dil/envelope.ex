@@ -54,6 +54,8 @@ defmodule PrismaticManipulation.DIL.Envelope do
         evidence: build_evidence(result, context),
         created_at: DateTime.utc_now(),
         sealed: false,
+        published_at: nil,
+        validated_at: nil,
         metadata: %{
           subsystem: :manipulation,
           variant: context[:variant] || :white,

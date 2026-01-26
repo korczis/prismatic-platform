@@ -280,7 +280,7 @@ defmodule PrismaticManipulation.Safety.TrinityIntegrationTest do
     end
 
     test "BLACK includes GRAY operations plus forensic operations" do
-      context = %{authorization: %{type: :security_clearance, legal_basis: "Test"}}
+      context = %{authorization: %{type: :security_clearance, legal_basis: "Test", incident_id: "INC-001"}}
 
       {:ok, _} = TrinityIntegration.verify(:detect, :black, context)
       {:ok, _} = TrinityIntegration.verify(:analyze, :black, context)

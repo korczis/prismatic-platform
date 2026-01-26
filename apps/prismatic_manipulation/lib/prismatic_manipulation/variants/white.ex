@@ -111,11 +111,12 @@ defmodule PrismaticManipulation.Variants.White do
   @spec post_process(result :: map(), context :: map()) :: {:ok, map()} | {:error, term()}
   def post_process(result, _context) do
     # Add educational content and recommendations for WHITE variant
-    enhanced = %{
-      result
-      | recommendations: enhance_recommendations(result.recommendations),
-        education: generate_education(result)
-    }
+    recommendations = Map.get(result, :recommendations, [])
+    education = generate_education(result)
+
+    enhanced = result
+               |> Map.put(:recommendations, enhance_recommendations(recommendations))
+               |> Map.put(:education, education)
 
     {:ok, enhanced}
   end
@@ -262,14 +263,17 @@ defmodule PrismaticManipulation.Variants.White do
   end
 
   defp generate_education(result) do
-    if result.detected do
+    detected = Map.get(result, :detected, false)
+    technique_matches = Map.get(result, :technique_matches, [])
+
+    if detected do
       %{
         what_is_manipulation: """
         Manipulation involves techniques designed to influence your thoughts,
         feelings, or behaviors without transparent reasoning. These techniques
         exploit psychological biases and emotional responses.
         """,
-        detected_categories: result.technique_matches
+        detected_categories: technique_matches
                              |> Enum.map(& &1.category)
                              |> Enum.uniq()
                              |> Enum.map(&explain_category/1),
