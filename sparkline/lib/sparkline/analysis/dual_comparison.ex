@@ -20,6 +20,10 @@ defmodule Sparkline.Analysis.DualComparison do
     field :analysis_a_id, :binary_id
     field :analysis_b_id, :binary_id
 
+    # Associations
+    belongs_to :analysis_a, Sparkline.Analysis.Analysis, foreign_key: :analysis_a_id, define_field: false
+    belongs_to :analysis_b, Sparkline.Analysis.Analysis, foreign_key: :analysis_b_id, define_field: false
+
     # Core comparison results
     field :winner, :string
     field :confidence, :float

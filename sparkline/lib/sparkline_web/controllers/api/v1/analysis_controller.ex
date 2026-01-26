@@ -1937,24 +1937,31 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     else
       with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
            {:ok, _workspace} <- get_workspace_with_access(user, workspace_id) do
-        # Get limit from params (default 15, max 50)
+        # Get pagination params (match documentation format)
+        page =
+          params
+          |> Map.get("page", "1")
+          |> String.to_integer()
+          |> max(1)
+
         limit =
           params
-          |> Map.get("limit", "15")
+          |> Map.get("limit", "20")
           |> String.to_integer()
-          |> min(50)
+          |> min(100)
           |> max(1)
 
         # Fetch dual comparison history
         comparisons = Analysis.get_dual_comparison_history(workspace_id, limit)
 
-        # Format response
+        # Format response to match LOVABLE_DUAL_ANALYSIS_INTEGRATION.md
         response = %{
-          data: format_dual_history(comparisons),
-          meta: %{
-            count: length(comparisons),
-            workspace_id: workspace_id,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+          analyses: format_dual_history(comparisons),
+          pagination: %{
+            page: page,
+            limit: limit,
+            total: length(comparisons),
+            total_pages: max(1, div(length(comparisons) + limit - 1, limit))
           }
         }
 
@@ -1993,27 +2000,31 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       )
     end
 
-    # Check if params are already flat (have content/image_url at top level)
-    if Map.has_key?(params, "content") || Map.has_key?(params, "image_url") do
-      # Already flat, use as-is
-      Logger.debug("DUAL VISION DEBUG: Params already flat")
-      params
-    else
-      # Might be nested under "data" key from some clients
-      # Extract the inner data if present
-      case Map.get(params, "data") do
-        nil ->
-          Logger.debug("DUAL VISION DEBUG: No nested data, using original params")
-          params  # No nested data, use original
-        data when is_map(data) ->
-          Logger.debug("DUAL VISION DEBUG: Found nested data, extracting",
-            nested_keys: Map.keys(data) |> Enum.take(10)
-          )
-          data  # Use nested data
-        _ ->
-          Logger.debug("DUAL VISION DEBUG: Data is not a map, using original")
-          params  # Data is not a map, use original
-      end
+    # VISION PARITY FIX: Properly flatten params from dual endpoint structure
+    # The dual endpoint passes post_a/post_b params directly from the nested structure
+    # We need to ensure ALL fields are available at the top level for normalize_params
+    cond do
+      # Already flat (has key vision-related fields at top level)
+      Map.has_key?(params, "content") || Map.has_key?(params, "image_url") || Map.has_key?(params, "caption") ->
+        Logger.debug("DUAL VISION DEBUG: Params already flat")
+        params
+
+      # Nested under "data" key (some client formats)
+      Map.has_key?(params, "data") and is_map(params["data"]) ->
+        Logger.debug("DUAL VISION DEBUG: Found nested data, extracting",
+          nested_keys: Map.keys(params["data"]) |> Enum.take(10)
+        )
+        params["data"]
+
+      # Default case: params are the actual post data already
+      # This happens when perform_dual_analysis passes post_a/post_b directly
+      true ->
+        Logger.debug("DUAL VISION DEBUG: Using params as-is (likely already post data)",
+          param_keys: Map.keys(params) |> Enum.take(10),
+          has_image_url: Map.has_key?(params, "image_url"),
+          has_content: Map.has_key?(params, "content")
+        )
+        params
     end
   end
 
@@ -2021,17 +2032,31 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   defp format_dual_history(comparisons) do
     Enum.map(comparisons, fn comparison ->
       %{
-        comparison_id: comparison.id,
-        post_a_id: comparison.analysis_a_id,
-        post_b_id: comparison.analysis_b_id,
-        winner: comparison.winner,
-        confidence: comparison.confidence,
-        confidence_level: comparison.confidence_level,
-        primary_driver_metric: comparison.primary_driver_metric,
-        reason_short: comparison.reason_short,
+        id: comparison.id,
+        status: "completed",
         created_at: comparison.inserted_at |> DateTime.to_iso8601(),
-        comparison_result: comparison.comparison_data
+        comparison: comparison.comparison_data,
+        post_a: extract_post_data(comparison.analysis_a),
+        post_b: extract_post_data(comparison.analysis_b)
       }
     end)
+  end
+
+  # Extract post content, platform, and image_url from analysis
+  defp extract_post_data(analysis) do
+    if analysis do
+      %{
+        content: analysis.input_content || "",
+        platform: get_in(analysis.input_metadata, ["platform"]) || "unknown",
+        image_url: get_in(analysis.input_metadata, ["image_url"])
+      }
+    else
+      # Fallback if analysis is not loaded
+      %{
+        content: "",
+        platform: "unknown",
+        image_url: nil
+      }
+    end
   end
 end

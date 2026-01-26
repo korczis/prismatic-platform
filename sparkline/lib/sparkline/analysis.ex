@@ -465,6 +465,7 @@ defmodule Sparkline.Analysis do
     |> where([dc], dc.workspace_id == ^workspace_id)
     |> order_by([dc], desc: dc.inserted_at)
     |> limit(^limit)
+    |> preload([:analysis_a, :analysis_b])
     |> Repo.all()
   end
 
