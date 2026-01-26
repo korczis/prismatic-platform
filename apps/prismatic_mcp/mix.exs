@@ -55,6 +55,7 @@ defmodule PrismaticMcp.MixProject do
       {:mox, "~> 1.1", only: :test},
       {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:excoveralls, "~> 0.18", only: :test},
+      {:propcheck, "~> 1.4", only: :test},
 
       # Umbrella dependencies
       {:prismatic_core, in_umbrella: true},

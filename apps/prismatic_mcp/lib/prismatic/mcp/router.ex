@@ -55,13 +55,13 @@ defmodule Prismatic.MCP.Router do
 
   ## Examples
 
-      iex> Router.route_request()
+      iex> Prismatic.MCP.Router.route_request()
       {:ok, "instance-1"}
 
-      iex> Router.route_request(strategy: :least_connections)
+      iex> Prismatic.MCP.Router.route_request(strategy: :least_connections)
       {:ok, "instance-2"}
 
-      iex> Router.route_request(capability: "tools", version: "~> 1.0")
+      iex> Prismatic.MCP.Router.route_request(capability: "tools", version: "~> 1.0")
       {:ok, "instance-1"}
   """
   @spec route_request(term()) :: term()
@@ -94,7 +94,7 @@ defmodule Prismatic.MCP.Router do
 
   ## Examples
 
-      iex> Router.get_metrics()
+      iex> Prismatic.MCP.Router.get_metrics()
       %{
         "instance-1" => %{
           active_connections: 2,
