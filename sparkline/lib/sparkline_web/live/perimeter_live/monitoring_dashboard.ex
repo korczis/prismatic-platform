@@ -817,10 +817,13 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   defp status_color(_), do: "bg-gray-100 text-gray-800"
 
   # Used in template rendering for change severity indication
-  defp _severity_border_color(:high), do: "border-red-500"
-  defp _severity_border_color(:medium), do: "border-yellow-500"
-  defp _severity_border_color(:low), do: "border-blue-500"
-  defp _severity_border_color(_), do: "border-gray-300"
+  # @doc false - reserved for future template integration
+  @doc false
+  @spec severity_border_color(atom()) :: String.t()
+  def severity_border_color(:high), do: "border-red-500"
+  def severity_border_color(:medium), do: "border-yellow-500"
+  def severity_border_color(:low), do: "border-blue-500"
+  def severity_border_color(_), do: "border-gray-300"
 
   defp severity_badge_color(:high), do: "bg-red-100 text-red-800"
   defp severity_badge_color(:medium), do: "bg-yellow-100 text-yellow-800"

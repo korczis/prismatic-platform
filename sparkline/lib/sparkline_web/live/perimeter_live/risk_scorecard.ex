@@ -116,8 +116,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
   @impl true
   def handle_info({:risk_updated, %{domain: domain} = assessment}, socket) do
-    if socket.assigns.domain == domain do
-      socket =
+    updated_socket =
+      if socket.assigns.domain == domain do
         socket
         |> assign(:assessment, assessment)
         |> assign(:loading, false)
@@ -126,9 +126,11 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
           trend_data: format_trend_data(assessment.trend_data, socket.assigns.trend_view),
           factor_data: format_factor_data(assessment.factors)
         })
-    end
+      else
+        socket
+      end
 
-    {:noreply, socket}
+    {:noreply, updated_socket}
   end
 
   # Private functions
@@ -229,20 +231,26 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   defp level_to_badge_class(:critical), do: "bg-red-100 text-red-800"
 
   # Used in template rendering for trend visualization
-  defp _trend_icon(:improving), do: "heroicon-arrow-trending-down"
-  defp _trend_icon(:stable), do: "heroicon-minus"
-  defp _trend_icon(:degrading), do: "heroicon-arrow-trending-up"
+  # @doc false - reserved for future template integration
+  @doc false
+  @spec trend_icon(atom()) :: String.t()
+  def trend_icon(:improving), do: "heroicon-arrow-trending-down"
+  def trend_icon(:stable), do: "heroicon-minus"
+  def trend_icon(:degrading), do: "heroicon-arrow-trending-up"
 
   defp trend_color(:improving), do: "text-green-600"
   defp trend_color(:stable), do: "text-gray-600"
   defp trend_color(:degrading), do: "text-red-600"
 
   # Used in template rendering for severity indication
-  defp _severity_icon(:critical), do: "heroicon-exclamation-triangle"
-  defp _severity_icon(:high), do: "heroicon-exclamation-circle"
-  defp _severity_icon(:medium), do: "heroicon-information-circle"
-  defp _severity_icon(:low), do: "heroicon-check-circle"
-  defp _severity_icon(_), do: "heroicon-minus-circle"
+  # @doc false - reserved for future template integration
+  @doc false
+  @spec severity_icon(atom()) :: String.t()
+  def severity_icon(:critical), do: "heroicon-exclamation-triangle"
+  def severity_icon(:high), do: "heroicon-exclamation-circle"
+  def severity_icon(:medium), do: "heroicon-information-circle"
+  def severity_icon(:low), do: "heroicon-check-circle"
+  def severity_icon(_), do: "heroicon-minus-circle"
 
   defp generate_report_data(assessment) do
     %{
