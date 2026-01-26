@@ -129,8 +129,12 @@ defmodule Prismatic.Audio.STT.AzureSTT do
   @spec get_config() :: {:ok, map()} | {:error, :not_configured}
   defp get_config do
     app_config = Application.get_env(:prismatic, __MODULE__, [])
-    subscription_key = Keyword.get(app_config, :subscription_key) || System.get_env("AZURE_SPEECH_KEY")
-    region = Keyword.get(app_config, :region) || System.get_env("AZURE_SPEECH_REGION") || @default_region
+
+    subscription_key =
+      Keyword.get(app_config, :subscription_key) || System.get_env("AZURE_SPEECH_KEY")
+
+    region =
+      Keyword.get(app_config, :region) || System.get_env("AZURE_SPEECH_REGION") || @default_region
 
     if subscription_key && subscription_key != "" do
       {:ok,

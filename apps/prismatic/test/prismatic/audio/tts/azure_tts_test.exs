@@ -165,12 +165,14 @@ defmodule Prismatic.Audio.TTS.AzureTTSTest do
     end
 
     test "accepts multiple options" do
-      result = AzureTTS.synthesize("test",
-        voice: "en-GB-RyanNeural",
-        format: :mp3,
-        speed: 0.8,
-        pitch: -3
-      )
+      result =
+        AzureTTS.synthesize("test",
+          voice: "en-GB-RyanNeural",
+          format: :mp3,
+          speed: 0.8,
+          pitch: -3
+        )
+
       assert {:error, _} = result
     end
   end

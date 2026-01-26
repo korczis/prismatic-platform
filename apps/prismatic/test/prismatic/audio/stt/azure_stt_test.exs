@@ -8,7 +8,14 @@ defmodule Prismatic.Audio.STT.AzureSTTTest do
       # Clear any cached token
       :persistent_term.erase({:azure_stt_token, "eastus"})
 
-      audio = %{data: <<0, 1, 2, 3>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 1000}
+      audio = %{
+        data: <<0, 1, 2, 3>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 1000
+      }
+
       result = AzureSTT.transcribe(audio)
 
       assert {:error, {:feature_disabled, :azure_stt, message}} = result
@@ -17,7 +24,14 @@ defmodule Prismatic.Audio.STT.AzureSTTTest do
     end
 
     test "returns feature_disabled error with language option" do
-      audio = %{data: <<0, 1, 2>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 500}
+      audio = %{
+        data: <<0, 1, 2>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 500
+      }
+
       result = AzureSTT.transcribe(audio, language: "en")
 
       assert {:error, {:feature_disabled, :azure_stt, _message}} = result
@@ -31,7 +45,14 @@ defmodule Prismatic.Audio.STT.AzureSTTTest do
 
     test "handles various audio formats" do
       for format <- [:wav, :mp3, :opus, :webm, :flac] do
-        audio = %{data: <<0, 1, 2>>, format: format, sample_rate: 16_000, channels: 1, duration_ms: 500}
+        audio = %{
+          data: <<0, 1, 2>>,
+          format: format,
+          sample_rate: 16_000,
+          channels: 1,
+          duration_ms: 500
+        }
+
         result = AzureSTT.transcribe(audio)
         assert {:error, _} = result
       end
@@ -115,30 +136,60 @@ defmodule Prismatic.Audio.STT.AzureSTTTest do
 
   describe "options handling" do
     test "accepts language option" do
-      audio = %{data: <<0, 1, 2>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 500}
+      audio = %{
+        data: <<0, 1, 2>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 500
+      }
+
       result = AzureSTT.transcribe(audio, language: "cs")
       assert {:error, _} = result
     end
 
     test "accepts timestamps option" do
-      audio = %{data: <<0, 1, 2>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 500}
+      audio = %{
+        data: <<0, 1, 2>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 500
+      }
+
       result = AzureSTT.transcribe(audio, timestamps: true)
       assert {:error, _} = result
     end
 
     test "accepts timeout option" do
-      audio = %{data: <<0, 1, 2>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 500}
+      audio = %{
+        data: <<0, 1, 2>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 500
+      }
+
       result = AzureSTT.transcribe(audio, timeout: 60_000)
       assert {:error, _} = result
     end
 
     test "accepts multiple options" do
-      audio = %{data: <<0, 1, 2>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 500}
-      result = AzureSTT.transcribe(audio,
-        language: "de",
-        timestamps: true,
-        timeout: 45_000
-      )
+      audio = %{
+        data: <<0, 1, 2>>,
+        format: :wav,
+        sample_rate: 16_000,
+        channels: 1,
+        duration_ms: 500
+      }
+
+      result =
+        AzureSTT.transcribe(audio,
+          language: "de",
+          timestamps: true,
+          timeout: 45_000
+        )
+
       assert {:error, _} = result
     end
   end
@@ -147,7 +198,24 @@ defmodule Prismatic.Audio.STT.AzureSTTTest do
     # These tests verify that short language codes are handled
     # The actual normalization happens internally but we can verify through options
     test "accepts short language codes" do
-      for lang <- ["en", "cs", "de", "fr", "es", "it", "pl", "ru", "zh", "ja", "ko", "ar", "hi", "pt", "nl", "sv"] do
+      for lang <- [
+            "en",
+            "cs",
+            "de",
+            "fr",
+            "es",
+            "it",
+            "pl",
+            "ru",
+            "zh",
+            "ja",
+            "ko",
+            "ar",
+            "hi",
+            "pt",
+            "nl",
+            "sv"
+          ] do
         audio = %{data: <<0>>, format: :wav, sample_rate: 16_000, channels: 1, duration_ms: 100}
         result = AzureSTT.transcribe(audio, language: lang)
         # Should not crash with any supported language
