@@ -583,6 +583,18 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngine do
     |> String.to_atom()
   end
 
+  defp extract_app_from_module(module) when is_binary(module) do
+    module
+    |> String.split(".")
+    |> List.first()
+    |> String.split("-")
+    |> List.first()
+    |> Macro.underscore()
+    |> String.to_atom()
+  end
+
+  defp extract_app_from_module(_), do: :unknown
+
   defp find_longest_path(graph, current, path, visited) do
     if MapSet.member?(visited, current) do
       path

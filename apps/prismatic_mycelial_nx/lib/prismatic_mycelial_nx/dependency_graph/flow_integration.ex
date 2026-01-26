@@ -428,6 +428,12 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
     alias PrismaticMycelialNx.Graph.DAG
     alias PrismaticMycelialNx.Affected.Detector
 
+    @doc """
+    Starts the Broadway producer.
+    """
+    def start_link(opts) do
+      GenStage.start_link(__MODULE__, opts)
+    end
 
     @impl true
     def init(opts) do
@@ -445,13 +451,7 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
           |> Enum.map(fn module_id ->
             case DAG.get_node(graph, module_id) do
               {:ok, node} ->
-                # Use struct/2 to avoid module nesting issues
-                struct(Broadway.Message, %{
-                  data: %{module: module_id, node: node},
-                  acknowledger:
-                    {PrismaticMycelialNx.DependencyGraph.FlowIntegration.BroadwayProducer, :ack,
-                     []}
-                })
+                %{module: module_id, node: node}
 
               _ ->
                 nil
