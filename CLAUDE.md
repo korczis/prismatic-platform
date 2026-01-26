@@ -260,17 +260,36 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 **✅ REQUIRED**: TailwindCSS utilities + Flowbite components only
 **❌ FORBIDDEN**: Inline styles, custom CSS
 
-### 3.5 Git Trees (MANDATORY)
+### 3.5 Git Trees (MANDATORY) ✅ IMPLEMENTED
 **ALL codebase exploration MUST use Git Trees** (~100x faster)
+
 ```bash
+# Mix Task (requires compilation)
 mix git_trees              # Repository statistics
-mix git_trees list [path]  # List files
+mix git_trees list [path]  # List files in path
 mix git_trees find <regex> # Find by pattern
 mix git_trees elixir       # Elixir files only
-./scripts/git-trees.sh stats
+mix git_trees apps         # List applications with file counts
+mix git_trees recent [N]   # Recently modified files
+mix git_trees size         # Largest files
+mix git_trees duplicates   # Find duplicate filenames
+mix git_trees --type=test  # Filter by type (ex, exs, elixir, ts, js, md, yaml, json, test, lean)
+mix git_trees --format=json # JSON output
+
+# Shell Script (instant, no compilation)
+./scripts/git-trees.sh stats         # Repository statistics (~80ms)
+./scripts/git-trees.sh list [path]   # List files
+./scripts/git-trees.sh find <regex>  # Find by pattern
+./scripts/git-trees.sh apps          # List applications
+./scripts/git-trees.sh elixir        # Elixir files only
+./scripts/git-trees.sh count [path]  # Count files by extension
+./scripts/git-trees.sh size          # Largest files
+./scripts/git-trees.sh recent [N]    # Recently modified
 ```
-**Performance**: `git ls-tree` ~5ms vs `find/ls -R` ~500ms+ for 10,000 files
-**Enforcement**: All agents MUST use `mix git_trees` or `git ls-tree`
+
+**Performance**: `git ls-tree` ~80ms vs `find/ls -R` ~500ms+ for 35,000 files
+**Enforcement**: All agents MUST use `mix git_trees` or `./scripts/git-trees.sh`
+**Docs**: `mix git_trees --help` | `./scripts/git-trees.sh help`
 
 ### 4. Zero-Warning + Credo + Static Analysis
 ```bash

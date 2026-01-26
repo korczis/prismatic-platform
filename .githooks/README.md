@@ -15,13 +15,32 @@ Git hooks enforce **AIAD SIX SIGMA QUALITY** through a three-tier enforcement sy
 ## Quick Start
 
 ```bash
-# Install hooks (one-time, after cloning)
-./scripts/setup-quality-enforcement.sh
+# Install hooks with profile selection (RECOMMENDED)
+./scripts/install-git-hooks.sh
 
-# Or manually:
-git config core.hooksPath .githooks
-chmod +x .githooks/*
+# Or install specific profile:
+./scripts/install-git-hooks.sh --profile=standard  # Recommended
+./scripts/install-git-hooks.sh --profile=minimal   # Core only
+./scripts/install-git-hooks.sh --profile=strict    # Full enforcement
+./scripts/install-git-hooks.sh --profile=paranoid  # Maximum protection
+
+# List available hooks:
+./scripts/install-git-hooks.sh --list
+
+# Check current status:
+./scripts/install-git-hooks.sh --status
 ```
+
+### Profiles
+
+| Profile | Hooks | Description |
+|---------|-------|-------------|
+| `minimal` | 4 | Core hooks only (fastest commits) |
+| `standard` | 7 | Core + security + cascade (recommended) |
+| `strict` | 12 | Standard + quality gates + six sigma |
+| `paranoid` | 21 | Maximum protection (slowest) |
+| `dev` | 11 | Standard + development aids |
+| `full` | 38 | All available hooks |
 
 ## Enforcement Tiers
 
