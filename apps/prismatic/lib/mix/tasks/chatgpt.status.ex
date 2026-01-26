@@ -105,11 +105,14 @@ defmodule Mix.Tasks.Chatgpt.Status do
     history
     |> Enum.take(10)
     |> Enum.each(fn entry ->
-      Mix.shell().info("  #{IO.ANSI.green()}•#{IO.ANSI.reset()} #{entry.timestamp} - #{entry.method} (#{entry.commit})")
+      Mix.shell().info(
+        "  #{IO.ANSI.green()}•#{IO.ANSI.reset()} #{entry.timestamp} - #{entry.method} (#{entry.commit})"
+      )
     end)
   end
 
   defp format_last_sync(nil), do: "Never"
+
   defp format_last_sync(sync) do
     "#{sync.timestamp} via #{sync.method}"
   end

@@ -388,7 +388,12 @@ defmodule Prismatic.Mycelium.MCPBridge do
         # Exponential backoff with interruptible delay
         sleep_time = (100 * :math.pow(2, retry_count)) |> round()
         Logger.debug("MCPBridge: Retry #{retry_count + 1}/#{@max_retries} after #{sleep_time}ms")
-        receive do after sleep_time -> :ok end
+
+        receive do
+        after
+          sleep_time -> :ok
+        end
+
         attempt_mcp_send(message, retry_count + 1)
 
       {:error, _} = error ->

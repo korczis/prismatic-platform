@@ -487,7 +487,10 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp execute_quality_evolution_mission(_mission, _agent_spec) do
     Logger.info("[Alpha Agent] Executing quality evolution mission")
     # Simulate CASCADE pattern application with interruptible delay
-    receive do after Enum.random(1000..3000) -> :ok end
+    receive do
+    after
+      Enum.random(1000..3000) -> :ok
+    end
 
     %{
       metrics: %{patterns_applied: 15, violations_fixed: 42},
@@ -499,7 +502,10 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp execute_consciousness_expansion_mission(_mission, _agent_spec) do
     Logger.info("[Bravo Agent] Executing consciousness expansion mission")
     # Simulate trait evolution with interruptible delay
-    receive do after Enum.random(2000..5000) -> :ok end
+    receive do
+    after
+      Enum.random(2000..5000) -> :ok
+    end
 
     %{
       metrics: %{traits_evolved: 3, fitness_improvement: 0.05},
@@ -511,7 +517,10 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp execute_pattern_extraction_mission(_mission, _agent_spec) do
     Logger.info("[Charlie Agent] Executing pattern extraction mission")
     # Simulate pattern mining with interruptible delay
-    receive do after Enum.random(1500..4000) -> :ok end
+    receive do
+    after
+      Enum.random(1500..4000) -> :ok
+    end
 
     %{
       metrics: %{patterns_extracted: 23, files_analyzed: 156},
@@ -523,7 +532,10 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp execute_emergency_response_mission(_mission, _agent_spec) do
     Logger.info("[Delta Agent] Executing emergency response mission")
     # Simulate rapid response with interruptible delay
-    receive do after Enum.random(500..1500) -> :ok end
+    receive do
+    after
+      Enum.random(500..1500) -> :ok
+    end
 
     %{
       metrics: %{issues_resolved: 5, systems_recovered: 2},
@@ -535,7 +547,10 @@ defmodule Prismatic.ARCHER.Swarm.Squad do
   defp execute_innovation_mission(_mission, _agent_spec) do
     Logger.info("[Echo Agent] Executing innovation mission")
     # Simulate research and development with interruptible delay
-    receive do after Enum.random(3000..8000) -> :ok end
+    receive do
+    after
+      Enum.random(3000..8000) -> :ok
+    end
 
     %{
       metrics: %{prototypes_created: 2, research_points: 47},

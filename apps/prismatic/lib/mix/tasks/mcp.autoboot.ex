@@ -87,25 +87,26 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
   @impl Mix.Task
   def run(args) do
-    {opts, args, invalid} = OptionParser.parse(args,
-      switches: [
-        all_servers: :boolean,
-        server: :string,
-        timeout: :integer,
-        verbose: :boolean,
-        quiet: :boolean,
-        format: :string,
-        help: :boolean
-      ],
-      aliases: [
-        s: :server,
-        t: :timeout,
-        v: :verbose,
-        q: :quiet,
-        f: :format,
-        h: :help
-      ]
-    )
+    {opts, args, invalid} =
+      OptionParser.parse(args,
+        switches: [
+          all_servers: :boolean,
+          server: :string,
+          timeout: :integer,
+          verbose: :boolean,
+          quiet: :boolean,
+          format: :string,
+          help: :boolean
+        ],
+        aliases: [
+          s: :server,
+          t: :timeout,
+          v: :verbose,
+          q: :quiet,
+          f: :format,
+          h: :help
+        ]
+      )
 
     if Enum.any?(invalid) do
       Mix.shell().error("Invalid options: #{inspect(invalid)}")
@@ -142,7 +143,8 @@ defmodule Mix.Tasks.Mcp.Autoboot do
       ["info" | _] -> handle_info_command(opts, output_config)
       ["ready" | _] -> handle_ready_command(opts, output_config)
       ["restart" | _] -> handle_restart_command(opts, output_config)
-      [] -> handle_status_command(opts, output_config)  # Default to status
+      # Default to status
+      [] -> handle_status_command(opts, output_config)
       _ -> show_help() && exit({:shutdown, 1})
     end
   end
@@ -296,7 +298,9 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
   defp ensure_mcp_application_started do
     case Application.ensure_all_started(:prismatic_mcp) do
-      {:ok, _} -> :ok
+      {:ok, _} ->
+        :ok
+
       {:error, reason} ->
         Mix.shell().error("Failed to start MCP application: #{inspect(reason)}")
         exit({:shutdown, 3})
@@ -320,7 +324,8 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
   defp wait_for_startup_completion(timeout, output_config) do
     start_time = System.monotonic_time(:millisecond)
-    check_interval = 2_000  # Check every 2 seconds
+    # Check every 2 seconds
+    check_interval = 2_000
 
     wait_loop(start_time, timeout, check_interval, output_config)
   end
@@ -344,7 +349,12 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
       %{phase: phase} ->
         output_info("Startup phase: #{phase}... (#{elapsed}ms elapsed)", output_config)
-        receive do after check_interval -> :ok end
+
+        receive do
+        after
+          check_interval -> :ok
+        end
+
         wait_loop(start_time, timeout, check_interval, output_config)
     end
   end
@@ -379,7 +389,11 @@ defmodule Mix.Tasks.Mcp.Autoboot do
         output_success("Server #{server_name} recovery initiated", output_config)
 
         # Verify the server is now healthy
-        receive do after 3000 -> :ok end  # Give it time to start
+        # Give it time to start
+        receive do
+        after
+          3000 -> :ok
+        end
 
         case ServerManager.get_server_status(server_name) do
           {:ok, %{status: :running}} ->
@@ -423,8 +437,15 @@ defmodule Mix.Tasks.Mcp.Autoboot do
           unless output_config.quiet do
             Mix.shell().info("")
             Mix.shell().info("📊 Startup Summary:")
-            Mix.shell().info("  Essential: #{servers.essential.healthy}/#{servers.essential.total}")
-            Mix.shell().info("  Important: #{servers.important.healthy}/#{servers.important.total}")
+
+            Mix.shell().info(
+              "  Essential: #{servers.essential.healthy}/#{servers.essential.total}"
+            )
+
+            Mix.shell().info(
+              "  Important: #{servers.important.healthy}/#{servers.important.total}"
+            )
+
             Mix.shell().info("  Optional:  #{servers.optional.healthy}/#{servers.optional.total}")
           end
         end
@@ -443,15 +464,19 @@ defmodule Mix.Tasks.Mcp.Autoboot do
         Mix.shell().info("🔧 Recovery Recommendations:")
 
         recommendations
-        |> Enum.take(5)  # Show top 5 recommendations
+        # Show top 5 recommendations
+        |> Enum.take(5)
         |> Enum.each(fn rec ->
-          priority_color = case rec.priority do
-            :critical -> IO.ANSI.red()
-            :high -> IO.ANSI.yellow()
-            _ -> IO.ANSI.white()
-          end
+          priority_color =
+            case rec.priority do
+              :critical -> IO.ANSI.red()
+              :high -> IO.ANSI.yellow()
+              _ -> IO.ANSI.white()
+            end
 
-          Mix.shell().info("  #{priority_color}#{String.upcase(to_string(rec.priority))}#{IO.ANSI.reset()}: #{rec.description}")
+          Mix.shell().info(
+            "  #{priority_color}#{String.upcase(to_string(rec.priority))}#{IO.ANSI.reset()}: #{rec.description}"
+          )
 
           if output_config.verbose do
             Enum.each(rec.commands, fn cmd ->
@@ -469,13 +494,15 @@ defmodule Mix.Tasks.Mcp.Autoboot do
         output_info("Available servers:", output_config)
 
         servers
-        |> Enum.take(10)  # Show first 10
+        # Show first 10
+        |> Enum.take(10)
         |> Enum.each(fn server ->
-          status_color = case server.status do
-            :running -> IO.ANSI.green()
-            :failed -> IO.ANSI.red()
-            _ -> IO.ANSI.yellow()
-          end
+          status_color =
+            case server.status do
+              :running -> IO.ANSI.green()
+              :failed -> IO.ANSI.red()
+              _ -> IO.ANSI.yellow()
+            end
 
           Mix.shell().info("  #{status_color}#{server.name}#{IO.ANSI.reset()} (#{server.status})")
         end)
@@ -531,15 +558,18 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   end
 
   defp output_status_details(status, output_config) do
-
-    phase_color = case status.phase do
-      :ready -> IO.ANSI.green()
-      :error -> IO.ANSI.red()
-      _ -> IO.ANSI.yellow()
-    end
+    phase_color =
+      case status.phase do
+        :ready -> IO.ANSI.green()
+        :error -> IO.ANSI.red()
+        _ -> IO.ANSI.yellow()
+      end
 
     Mix.shell().info("🚀 MCP Auto-Boot Orchestrator")
-    Mix.shell().info("Phase: #{phase_color}#{String.upcase(to_string(status.phase))}#{IO.ANSI.reset()}")
+
+    Mix.shell().info(
+      "Phase: #{phase_color}#{String.upcase(to_string(status.phase))}#{IO.ANSI.reset()}"
+    )
 
     if status.started_at do
       Mix.shell().info("Started: #{status.started_at}")
@@ -557,6 +587,7 @@ defmodule Mix.Tasks.Mcp.Autoboot do
     if output_config.verbose and not Enum.empty?(status.errors || []) do
       Mix.shell().info("")
       Mix.shell().info("❌ Errors:")
+
       Enum.each(status.errors, fn error ->
         Mix.shell().info("  • #{inspect(error)}")
       end)
@@ -564,11 +595,12 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   end
 
   defp output_server_tier_status(tier_name, %{total: total, healthy: healthy}) do
-    health_color = if healthy == total and total > 0 do
-      IO.ANSI.green()
-    else
-      IO.ANSI.yellow()
-    end
+    health_color =
+      if healthy == total and total > 0 do
+        IO.ANSI.green()
+      else
+        IO.ANSI.yellow()
+      end
 
     Mix.shell().info("  #{tier_name}: #{health_color}#{healthy}/#{total}#{IO.ANSI.reset()}")
   end
@@ -578,18 +610,22 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   end
 
   defp output_health_details(health, output_config) do
-
     overall = Map.get(health, :overall, %{})
-    level_color = case Map.get(overall, :level) do
-      :healthy -> IO.ANSI.green()
-      :warning -> IO.ANSI.yellow()
-      :degraded -> IO.ANSI.yellow()
-      :critical -> IO.ANSI.red()
-      _ -> IO.ANSI.white()
-    end
+
+    level_color =
+      case Map.get(overall, :level) do
+        :healthy -> IO.ANSI.green()
+        :warning -> IO.ANSI.yellow()
+        :degraded -> IO.ANSI.yellow()
+        :critical -> IO.ANSI.red()
+        _ -> IO.ANSI.white()
+      end
 
     Mix.shell().info("🏥 MCP Health Overview")
-    Mix.shell().info("Overall: #{level_color}#{String.upcase(to_string(Map.get(overall, :level, :unknown)))}#{IO.ANSI.reset()} (Score: #{Map.get(overall, :score, 0)})")
+
+    Mix.shell().info(
+      "Overall: #{level_color}#{String.upcase(to_string(Map.get(overall, :level, :unknown)))}#{IO.ANSI.reset()} (Score: #{Map.get(overall, :score, 0)})"
+    )
 
     if output_config.verbose do
       daemon = Map.get(health, :daemon, %{})
@@ -598,12 +634,17 @@ defmodule Mix.Tasks.Mcp.Autoboot do
       Mix.shell().info("")
       Mix.shell().info("Components:")
       Mix.shell().info("  Daemon: #{format_health_status(Map.get(daemon, :status))}")
-      Mix.shell().info("  Servers: #{Map.get(servers, :healthy, 0)}/#{Map.get(servers, :total, 0)} healthy")
+
+      Mix.shell().info(
+        "  Servers: #{Map.get(servers, :healthy, 0)}/#{Map.get(servers, :total, 0)} healthy"
+      )
 
       recommendations = Map.get(health, :recommendations, [])
+
       if not Enum.empty?(recommendations) do
         Mix.shell().info("")
         Mix.shell().info("🔧 Top Recommendations:")
+
         recommendations
         |> Enum.take(3)
         |> Enum.each(fn rec ->
@@ -614,19 +655,25 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   end
 
   defp output_server_details_text(server_name, server_info, output_config) do
-    if output_config.quiet, do: :ok, else: output_server_details_content(server_name, server_info, output_config)
+    if output_config.quiet,
+      do: :ok,
+      else: output_server_details_content(server_name, server_info, output_config)
   end
 
   defp output_server_details_content(server_name, server_info, output_config) do
-
-    status_color = case server_info.status do
-      :running -> IO.ANSI.green()
-      :failed -> IO.ANSI.red()
-      _ -> IO.ANSI.yellow()
-    end
+    status_color =
+      case server_info.status do
+        :running -> IO.ANSI.green()
+        :failed -> IO.ANSI.red()
+        _ -> IO.ANSI.yellow()
+      end
 
     Mix.shell().info("📋 Server Info: #{server_name}")
-    Mix.shell().info("Status: #{status_color}#{String.upcase(to_string(server_info.status))}#{IO.ANSI.reset()}")
+
+    Mix.shell().info(
+      "Status: #{status_color}#{String.upcase(to_string(server_info.status))}#{IO.ANSI.reset()}"
+    )
+
     Mix.shell().info("Type: #{server_info.type}")
 
     if server_info.started_at do
@@ -649,7 +696,6 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   end
 
   defp output_status_table_content(status, _output_config) do
-
     # Simple table format for status
     Mix.shell().info("Phase\tEssential\tImportant\tOptional")
 
@@ -657,7 +703,9 @@ defmodule Mix.Tasks.Mcp.Autoboot do
     important = Map.get(status.servers || %{}, :important, %{total: 0, healthy: 0})
     optional = Map.get(status.servers || %{}, :optional, %{total: 0, healthy: 0})
 
-    Mix.shell().info("#{status.phase}\t#{essential.healthy}/#{essential.total}\t#{important.healthy}/#{important.total}\t#{optional.healthy}/#{optional.total}")
+    Mix.shell().info(
+      "#{status.phase}\t#{essential.healthy}/#{essential.total}\t#{important.healthy}/#{important.total}\t#{optional.healthy}/#{optional.total}"
+    )
   end
 
   defp output_json(data, _output_config) do
@@ -693,19 +741,24 @@ defmodule Mix.Tasks.Mcp.Autoboot do
 
   defp format_health_status(:healthy), do: "#{IO.ANSI.green()}HEALTHY#{IO.ANSI.reset()}"
   defp format_health_status(:unhealthy), do: "#{IO.ANSI.red()}UNHEALTHY#{IO.ANSI.reset()}"
-  defp format_health_status(status), do: "#{IO.ANSI.yellow()}#{String.upcase(to_string(status))}#{IO.ANSI.reset()}"
+
+  defp format_health_status(status),
+    do: "#{IO.ANSI.yellow()}#{String.upcase(to_string(status))}#{IO.ANSI.reset()}"
 
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_uptime(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     secs = rem(seconds, 60)
     "#{minutes}m #{secs}s"
   end
+
   defp format_uptime(seconds) when seconds < 86400 do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)
     "#{hours}h #{minutes}m"
   end
+
   defp format_uptime(seconds) do
     days = div(seconds, 86400)
     hours = div(rem(seconds, 86400), 3600)
@@ -715,5 +768,4 @@ defmodule Mix.Tasks.Mcp.Autoboot do
   defp show_help do
     Mix.shell().info(@moduledoc)
   end
-
 end

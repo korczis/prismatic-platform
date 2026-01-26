@@ -567,7 +567,12 @@ defmodule Prismatic.Mycelium.MCPClient do
         # Exponential backoff with interruptible delay
         sleep_time = (delay * :math.pow(2, attempt)) |> round()
         Logger.debug("[MCPClient] Retry #{attempt + 1}/#{max} after #{sleep_time}ms")
-        receive do after sleep_time -> :ok end
+
+        receive do
+        after
+          sleep_time -> :ok
+        end
+
         do_with_retries(fun, attempt + 1, max, delay)
 
       {:error, _} = error ->

@@ -121,6 +121,7 @@ defmodule Mix.Tasks.Dx.Brutal do
   end
 
   defp parse_days([]), do: 14
+
   defp parse_days([days_str | _]) do
     case Integer.parse(days_str) do
       {days, ""} when days > 0 -> days
@@ -130,7 +131,10 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   defp parse_scope([]), do: "all"
   defp parse_scope([_days]), do: "all"
-  defp parse_scope([_days, scope | _]) when scope in ["all", "dx", "aiad", "agents", "ci-cd", "git-hooks"], do: scope
+
+  defp parse_scope([_days, scope | _])
+       when scope in ["all", "dx", "aiad", "agents", "ci-cd", "git-hooks"], do: scope
+
   defp parse_scope(_), do: "all"
 
   defp generate_brutalist_analysis(forensics, scope, style, days) do
@@ -284,18 +288,18 @@ defmodule Mix.Tasks.Dx.Brutal do
     case style do
       "brutal" ->
         "#{commit_count} commits show disciplined platform evolution with genuine capability expansion. " <>
-        "Quality enforcement works. DX investments appear strategic rather than cosmetic. " <>
-        "Reality: systematic improvement without obvious waste."
+          "Quality enforcement works. DX investments appear strategic rather than cosmetic. " <>
+          "Reality: systematic improvement without obvious waste."
 
       "technical" ->
         "Platform demonstrates architectural discipline with #{commit_count} commits focused on " <>
-        "tooling infrastructure and quality maintenance. Technical debt management effective " <>
-        "through automation."
+          "tooling infrastructure and quality maintenance. Technical debt management effective " <>
+          "through automation."
 
       "forensic" ->
         "Evidence suggests #{commit_count} commits represent intentional platform capability " <>
-        "expansion rather than reactive maintenance. Developer behavior patterns indicate " <>
-        "systematic approach to DX improvement."
+          "expansion rather than reactive maintenance. Developer behavior patterns indicate " <>
+          "systematic approach to DX improvement."
 
       _ ->
         "#{commit_count} commits. Platform evolving with discipline. Quality maintained. Progress genuine."
@@ -363,7 +367,9 @@ defmodule Mix.Tasks.Dx.Brutal do
 
   defp count_systematic_improvements(commits) do
     commits
-    |> Enum.count(&String.contains?(get_message(&1), ["systematic", "framework", "infrastructure"]))
+    |> Enum.count(
+      &String.contains?(get_message(&1), ["systematic", "framework", "infrastructure"])
+    )
   end
 
   defp count_file_changes(commits) do
@@ -430,18 +436,18 @@ defmodule Mix.Tasks.Dx.Brutal do
     ## 4. QUALITY SIGNALS
 
     ### Positive Signals
-    #{Enum.map_join(analysis.quality_signals.positive_signals, "\n", &("- #{&1}"))}
+    #{Enum.map_join(analysis.quality_signals.positive_signals, "\n", &"- #{&1}")}
 
     ### Negative Signals
-    #{Enum.map_join(analysis.quality_signals.negative_signals, "\n", &("- #{&1}"))}
+    #{Enum.map_join(analysis.quality_signals.negative_signals, "\n", &"- #{&1}")}
 
     ## 5. COST LEDGER
 
     ### Gained
-    #{Enum.map_join(analysis.cost_ledger.gained, "\n", &("- #{&1}"))}
+    #{Enum.map_join(analysis.cost_ledger.gained, "\n", &"- #{&1}")}
 
     ### Sacrificed
-    #{Enum.map_join(analysis.cost_ledger.sacrificed, "\n", &("- #{&1}"))}
+    #{Enum.map_join(analysis.cost_ledger.sacrificed, "\n", &"- #{&1}")}
 
     ## 6. VERDICT
 

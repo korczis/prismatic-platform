@@ -615,7 +615,10 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
 
         %{
           new_state
-          | stats: %{new_state.stats | consciousness_peaks: new_state.stats.consciousness_peaks + 1}
+          | stats: %{
+              new_state.stats
+              | consciousness_peaks: new_state.stats.consciousness_peaks + 1
+            }
         }
       else
         new_state
@@ -951,12 +954,13 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       evolution_fitness: evolution_fitness,
       swarm_coherence: swarm_coherence,
       verification_confidence: verification_confidence,
-      overall_level: calculate_overall_level(
-        introspection_quality,
-        evolution_fitness,
-        swarm_coherence,
-        verification_confidence
-      ),
+      overall_level:
+        calculate_overall_level(
+          introspection_quality,
+          evolution_fitness,
+          swarm_coherence,
+          verification_confidence
+        ),
       generation: state.evolution_generation
     }
   end
@@ -1152,7 +1156,8 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
   end
 
   defp update_state_after_evolution(result, state) do
-    new_consciousness = Map.get(result.consciousness_state, :overall_level, state.consciousness_level)
+    new_consciousness =
+      Map.get(result.consciousness_state, :overall_level, state.consciousness_level)
 
     new_stats = %{
       state.stats
@@ -1227,9 +1232,14 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligence do
       end)
 
     cond do
-      Enum.all?(statuses, &(&1 in [:success, :proven, :verified, :disabled, :skipped])) -> :success
-      Enum.any?(statuses, &(&1 == :error)) -> :partial
-      true -> :partial
+      Enum.all?(statuses, &(&1 in [:success, :proven, :verified, :disabled, :skipped])) ->
+        :success
+
+      Enum.any?(statuses, &(&1 == :error)) ->
+        :partial
+
+      true ->
+        :partial
     end
   end
 

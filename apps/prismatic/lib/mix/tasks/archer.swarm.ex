@@ -336,11 +336,13 @@ defmodule Mix.Tasks.Archer.Swarm do
   defp start_swarm(_nodes) do
     # In real implementation, would start the actual swarm
     # For now, simulate successful start
-    coordinator_pid = spawn(fn ->
-      receive do
-        :shutdown -> :ok
-      end
-    end)
+    coordinator_pid =
+      spawn(fn ->
+        receive do
+          :shutdown -> :ok
+        end
+      end)
+
     {:ok, coordinator_pid}
   end
 

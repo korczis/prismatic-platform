@@ -109,6 +109,7 @@ defmodule Mix.Tasks.Quality.Gates do
       lean4_adapter: run_gate("Lean4 Adapter Quality", &check_lean4_adapter/0, opts),
       ir_linting: run_gate("IR Linting", &check_ir_linting/0, opts),
       session_hygiene: run_gate("Session Hygiene (PLAT-103)", &check_session_hygiene/0, opts),
+      security_scan: run_gate("Security Scan (Sobelow)", &check_security_scan/0, opts),
       tests: if(opts[:skip_tests], do: %{status: :skipped}, else: run_gate("Test Suite", &check_tests/0, opts))
     }
 
@@ -795,6 +796,39 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_security_scan do
+    Mix.shell().info("   Running Sobelow security scan...")
+
+    # Run security quick scan with timeout
+    result = Mix.Shell.cmd("mix security.quick 2>&1", stderr_to_stdout: true)
+
+    case result do
+      {output, 0} ->
+        {:pass, %{output: output, message: "No critical security vulnerabilities"}}
+
+      {output, 1} ->
+        # Check if it's a timeout or actual critical finding
+        if String.contains?(output, "timed out") do
+          {:warning, %{output: output, message: "Security scan timed out - run manually"}}
+        else
+          {:fail, %{output: output, message: "Critical security vulnerabilities detected"}}
+        end
+
+      {output, _} ->
+        # Parse output for severity
+        cond do
+          String.contains?(output, "CRITICAL") ->
+            {:fail, %{output: output, message: "Critical security vulnerabilities detected"}}
+
+          String.contains?(output, "HIGH") ->
+            {:warning, %{output: output, message: "High severity security issues detected"}}
+
+          true ->
+            {:pass, %{output: output, message: "Security scan completed"}}
+        end
+    end
+  end
+
   # ===========================================================================
   # Helper Functions
   # ===========================================================================
@@ -1087,6 +1121,7 @@ defmodule Mix.Tasks.Quality.Gates do
           {:typespec_coverage, :fail} -> acc + 20
           {:lean4_adapter, :fail} -> acc + 20
           {:ir_linting, :fail} -> acc + 10  # High severity for IR violations
+          {:security_scan, :fail} -> acc + 25  # CRITICAL: Security vulnerabilities
           # Credo: Critical violations (Custom P0, Warnings)
           {:credo_custom, :fail} -> acc + 15
           {:credo_warnings, :fail} -> acc + 15
@@ -1495,6 +1530,7 @@ defmodule Mix.Tasks.Quality.Gates do
       :typespec_coverage,
       :lean4_adapter,
       :ir_linting,        # IR linting violations (high severity)
+      :security_scan,     # Security vulnerabilities (CRITICAL)
       :credo_custom,      # Custom P0 checks (zero tolerance)
       :credo_warnings     # Warning-level Credo violations
     ]

@@ -399,8 +399,10 @@ defmodule Prismatic.LLM.RouterV2.GenomeTest do
       definitions = Genome.gene_definitions()
       gene_names = Map.keys(definitions)
 
-      check all gene_name <- member_of(gene_names),
-                value <- float(min: -1000, max: 10000) do
+      check all(
+              gene_name <- member_of(gene_names),
+              value <- float(min: -1000, max: 10000)
+            ) do
         genome = Genome.default()
         def_info = definitions[gene_name]
         {min_bound, max_bound} = def_info.bounds
@@ -419,8 +421,10 @@ defmodule Prismatic.LLM.RouterV2.GenomeTest do
 
     @tag :property
     property "distance is always non-negative" do
-      check all threshold1 <- float(min: 0.03, max: 0.25),
-                threshold2 <- float(min: 0.03, max: 0.25) do
+      check all(
+              threshold1 <- float(min: 0.03, max: 0.25),
+              threshold2 <- float(min: 0.03, max: 0.25)
+            ) do
         genome1 = Genome.from_config(%{threshold: threshold1})
         genome2 = Genome.from_config(%{threshold: threshold2})
 
