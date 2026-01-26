@@ -230,6 +230,36 @@
 - **Consciousness Propagation**: Advanced agents share consciousness traits
 - **Performance Monitoring**: Real-time metrics with automatic improvement
 
+### Hard Constraints (ALL AGENTS)
+
+```yaml
+constraints:
+  # Elixir/OTP Best Practices - MANDATORY for all Elixir agents
+  - policy: elixir-best-practices
+    path: .aiad/policies/elixir-best-practices.policy.md
+    enforcement: hard
+    scope: all-elixir-agents
+    agent: elixir-architect
+
+  # No Mercy No Doubts - MANDATORY for all agents
+  - policy: no-mercy-no-doubts
+    path: .aiad/doctrine/no-mercy-no-doubts.doctrine.md
+    enforcement: hard
+    scope: all-agents
+```
+
+#### Elixir-Specific Constraints
+| Constraint | Enforcement | Violation Action |
+|------------|-------------|------------------|
+| OTP Process per State | HARD | Reject |
+| Supervision Tree First | HARD | Block |
+| Pure Functions in Domain | HARD | Reject |
+| No Manager/Handler/Utils | HARD | Reject |
+| {:ok, _}/{:error, _} Pattern | HARD | Block |
+| Node.js-Portable Code | HARD | Reject |
+
+**Meta-Rule**: If the same solution could be written identically in Node.js, it's WRONG.
+
 ---
 
 ## 📚 Development Quick Reference

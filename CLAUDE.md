@@ -288,6 +288,36 @@ mix test --cover                           # 100% coverage
 
 ---
 
+## Elixir/OTP Best Practices (ENFORCED)
+
+**MANDATORY POLICY**: All Elixir code MUST comply with [Elixir Best Practices Policy](.aiad/policies/elixir-best-practices.policy.md)
+**Enforcement Agent**: [Elixir Architect](.aiad/agents/elixir-architect.agent.md)
+
+### Absolute Rules
+| Rule | Enforcement |
+|------|-------------|
+| **OTP First** | Every state has own process, no shared mutable state |
+| **Process Topology** | Supervision tree documented before code |
+| **Functional Purity** | Side-effects only at system edges |
+| **Naming Standards** | No Manager/Handler/Utils/Helper |
+| **Error Handling** | `{:ok, _}` / `{:error, _}` everywhere |
+| **No Magic Macros** | Macros only for boilerplate |
+
+### Quick Checklist
+```
+□ Process for every stateful entity
+□ Supervision tree documented
+□ Functions are pure (side-effects at edges)
+□ {:ok, _} / {:error, _} pattern
+□ No forbidden naming (Manager, Handler, Utils)
+□ Could NOT be written same way in Node.js
+```
+
+### Meta-Rule
+> **If the same solution could be written identically in Node.js, it's WRONG.**
+
+---
+
 ## Architecture
 
 **Stack**: Elixir 1.19+/Phoenix umbrella | LiveView/Flowbite/TailwindCSS | PostgreSQL/ETS/Redis/Meilisearch/KuzuDB | Ollama
