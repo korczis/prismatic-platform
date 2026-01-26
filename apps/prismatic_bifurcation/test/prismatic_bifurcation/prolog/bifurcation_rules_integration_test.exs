@@ -341,7 +341,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesIntegrationTest do
         {:ok, %{r_squared: r2}} ->
           # R-squared from DFA indicates quality of fit
           confidence = r2
-          uncertainty = 1.0 - r2
+          _uncertainty = 1.0 - r2
 
           context = %{
             confidence: confidence,
@@ -439,7 +439,7 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesIntegrationTest do
       {:ok, stats} = Statistics.compute(time_series)
 
       # Extract key statistics
-      mean = stats.mean
+      _mean = stats.mean
       variance = stats.variance
       skewness = stats.skewness
       kurtosis = stats.kurtosis

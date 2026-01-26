@@ -10,9 +10,10 @@ defmodule PrismaticBifurcation.Prolog.BifurcationRulesBenchmarkTest do
   """
 
   use ExUnit.Case
-  use Benchee
 
   alias PrismaticBifurcation.Prolog.BifurcationRules
+
+  import Benchee, only: [run: 2]
 
   @moduletag :benchmark
   @moduletag timeout: :infinity
