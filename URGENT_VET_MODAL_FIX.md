@@ -7,15 +7,16 @@
 ## Root Cause
 
 1. The VET case `VET-20251207-019781` does not exist in production database
-2. All recent VET cases are from December 6th (no December 7th cases yet)
-3. The UI is somehow showing this non-existent VET ID to the user
-4. When clicked, the system correctly returns "not found" but this appears as a crash
+1. All recent VET cases are from December 6th (no December 7th cases yet)
+1. The UI is somehow showing this non-existent VET ID to the user
+1. When clicked, the system correctly returns "not found" but this appears as a crash
 
 ## Immediate Actions
 
 ### 1. Verify How Non-Existent ID Appears
 
 The ID might appear from:
+
 - **Client-side generation**: JavaScript generating IDs before saving
 - **Optimistic UI**: Showing ID before database save completes
 - **Failed save**: Vetting started but save failed
@@ -117,17 +118,17 @@ IO.puts("Generated test ID: #{test_id}")
 ## Deployment Steps
 
 1. Apply defensive fix to prevent crash
-2. Deploy as hotfix v136
-3. Monitor logs for "VET not found" warnings
-4. Investigate how non-existent IDs appear in UI
-5. Fix root cause in v137
+1. Deploy as hotfix v136
+1. Monitor logs for "VET not found" warnings
+1. Investigate how non-existent IDs appear in UI
+1. Fix root cause in v137
 
 ## Prevention
 
 1. **Never display VET IDs that don't exist in database**
-2. **Add database constraint to prevent orphan references**
-3. **Improve error UX for not found cases**
-4. **Add monitoring for VET creation failures**
+1. **Add database constraint to prevent orphan references**
+1. **Improve error UX for not found cases**
+1. **Add monitoring for VET creation failures**
 
 ## Testing
 

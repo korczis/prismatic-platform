@@ -23,7 +23,8 @@ vault operator init -key-shares=5 -key-threshold=3
 # - 1 root token (save this securely)
 ```
 
-**CRITICAL**: Save the unseal keys and root token in a secure password manager. You cannot recover these!
+**CRITICAL**: Save the unseal keys and root token in a secure password manager. You cannot recover
+these!
 
 ### 3. Unseal Vault
 
@@ -89,6 +90,7 @@ iex> PrismaticVault.health_check()
 After completing the setup, you will have:
 
 ### Unseal Keys (5 keys)
+
 ```
 Unseal Key 1: <key-1>
 Unseal Key 2: <key-2>
@@ -97,26 +99,26 @@ Unseal Key 4: <key-4>
 Unseal Key 5: <key-5>
 ```
 
-**Storage**: Keep in password manager (e.g., 1Password, LastPass)
-**Usage**: Need 3 of 5 to unseal Vault after restart
+**Storage**: Keep in password manager (e.g., 1Password, LastPass) **Usage**: Need 3 of 5 to unseal
+Vault after restart
 
 ### Root Token
+
 ```
 Initial Root Token: <root-token>
 ```
 
-**Storage**: Keep in password manager
-**Usage**: Administrative tasks only (create policies, tokens)
+**Storage**: Keep in password manager **Usage**: Administrative tasks only (create policies, tokens)
 
 ### Application Token
+
 ```
 Token: <app-token>
 TTL: 768 hours (32 days)
 Policy: prismatic-app
 ```
 
-**Storage**: Fly.io secrets (`VAULT_TOKEN`)
-**Usage**: Application secret access
+**Storage**: Fly.io secrets (`VAULT_TOKEN`) **Usage**: Application secret access
 
 ### Vault URLs
 
@@ -173,12 +175,12 @@ fly ssh console -a prismatic-vault -C "vault operator raft snapshot restore -for
 ## Security Best Practices
 
 1. **Never commit tokens or keys** to version control
-2. **Rotate tokens regularly** (every 30 days)
-3. **Use separate tokens** for different applications
-4. **Enable audit logging** for compliance
-5. **Monitor Vault metrics** for suspicious activity
-6. **Keep unseal keys separate** (different team members)
-7. **Use auto-unseal** in production (AWS KMS, GCP KMS)
+1. **Rotate tokens regularly** (every 30 days)
+1. **Use separate tokens** for different applications
+1. **Enable audit logging** for compliance
+1. **Monitor Vault metrics** for suspicious activity
+1. **Keep unseal keys separate** (different team members)
+1. **Use auto-unseal** in production (AWS KMS, GCP KMS)
 
 ## Monitoring
 
@@ -246,9 +248,9 @@ fly secrets set VAULT_TOKEN=<new-token> --app prismatic-prod
 ## Next Steps
 
 1. ✅ Deploy Vault infrastructure
-2. ✅ Initialize and unseal Vault
-3. ✅ Create application policy and token
-4. ⏭️ Migrate secrets from environment variables
-5. ⏭️ Set up backup automation
-6. ⏭️ Enable audit logging
-7. ⏭️ Configure auto-unseal (AWS KMS)
+1. ✅ Initialize and unseal Vault
+1. ✅ Create application policy and token
+1. ⏭️ Migrate secrets from environment variables
+1. ⏭️ Set up backup automation
+1. ⏭️ Enable audit logging
+1. ⏭️ Configure auto-unseal (AWS KMS)

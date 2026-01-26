@@ -3,11 +3,13 @@
 ## SITUATION ANALYSIS
 
 **Current State (REGRESSION)**:
+
 - API returns wrapper: `{id, status, permalink, input, processing, result, error}`
 - Canonical data buried under `result.*` requiring client-side digging
 - Lovable frontend broken - expects canonical at root level
 
 **Target State (RESTORATION)**:
+
 - Canonical JSON structure as primary response (root-level)
 - No client requirement to dig into result.*
 - Backward compatibility for existing wrapper-expecting clients
@@ -17,6 +19,7 @@
 ### Option A: Query Parameter Control (RECOMMENDED)
 
 **POST /api/v1/analyze_jwt**:
+
 ```elixir
 # New query parameters:
 # ?wait=true (default) - Block and return canonical JSON
@@ -29,6 +32,7 @@ wait=false OR timeout → 202 + wrapper {id, status, permalink}
 ```
 
 **GET /api/v1/analyses/:id**:
+
 ```elixir
 # New query parameter:
 # ?format=canonical - Return canonical JSON root
@@ -321,17 +325,20 @@ end
 ## BACKWARD COMPATIBILITY PLAN
 
 ### Phase 1: Deploy with Defaults (Week 1)
+
 - Deploy code with `wait=true` as default for `/analyze_jwt`
 - Deploy code with `format=wrapper` as default for `/analyses/:id`
 - Lovable automatically gets canonical responses
 - Existing clients unaffected
 
 ### Phase 2: Client Migration (Week 2-3)
+
 - Notify wrapper-dependent clients about new parameters
 - Clients explicitly set `wait=false` if they want async
 - Clients explicitly set `format=wrapper` if they need wrapper
 
 ### Phase 3: Flip Defaults (Week 4)
+
 - Change `/analyses/:id` default to `format=canonical`
 - All new clients get canonical by default
 - Legacy clients explicitly request wrapper
@@ -423,13 +430,13 @@ end
 ## SUCCESS CRITERIA
 
 1. ✅ Lovable receives canonical JSON at root level (no digging required)
-2. ✅ Existing wrapper clients continue working unchanged
-3. ✅ Zero fabrication - all data from upstream engine
-4. ✅ Golden contract exact match
-5. ✅ No performance degradation
-6. ✅ Full backward compatibility
+1. ✅ Existing wrapper clients continue working unchanged
+1. ✅ Zero fabrication - all data from upstream engine
+1. ✅ Golden contract exact match
+1. ✅ No performance degradation
+1. ✅ Full backward compatibility
 
 ## AUTHORITY
 
-Supreme Command - P0 Priority - Lovable Integration Restoration
-Execute with military precision. Zero client-breaking changes.
+Supreme Command - P0 Priority - Lovable Integration Restoration Execute with military precision.
+Zero client-breaking changes.
