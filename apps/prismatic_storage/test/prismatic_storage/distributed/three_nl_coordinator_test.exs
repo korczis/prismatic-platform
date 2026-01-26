@@ -99,8 +99,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:node1@localhost, :node2@localhost],
         topology: :ring,
         health_status: %{
-          node1@localhost => %{status: :healthy, load: 0.3},
-          node2@localhost => %{status: :degraded, load: 0.8}
+          :node1@localhost => %{status: :healthy, load: 0.3},
+          :node2@localhost => %{status: :degraded, load: 0.8}
         }
       }
 
@@ -121,9 +121,9 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         topology: :random,
         performance_data: %{
-          node1@localhost => %{latency_ms: 50, cpu: 0.6},
-          node2@localhost => %{latency_ms: 100, cpu: 0.4},
-          node3@localhost => %{latency_ms: 75, cpu: 0.8}
+          :node1@localhost => %{latency_ms: 50, cpu: 0.6},
+          :node2@localhost => %{latency_ms: 100, cpu: 0.4},
+          :node3@localhost => %{latency_ms: 75, cpu: 0.8}
         }
       }
 
@@ -145,8 +145,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:fast1@localhost, :fast2@localhost],
         topology: :ring,
         performance_data: %{
-          fast1@localhost => %{latency_ms: 5, cpu: 0.2},
-          fast2@localhost => %{latency_ms: 8, cpu: 0.3}
+          :fast1@localhost => %{latency_ms: 5, cpu: 0.2},
+          :fast2@localhost => %{latency_ms: 8, cpu: 0.3}
         }
       }
 
@@ -155,8 +155,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:slow1@localhost, :slow2@localhost],
         topology: :ring,
         performance_data: %{
-          slow1@localhost => %{latency_ms: 200, cpu: 0.9},
-          slow2@localhost => %{latency_ms: 180, cpu: 0.95}
+          :slow1@localhost => %{latency_ms: 200, cpu: 0.9},
+          :slow2@localhost => %{latency_ms: 180, cpu: 0.95}
         }
       }
 
@@ -175,8 +175,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:report_node1@localhost, :report_node2@localhost],
         topology: :mesh,
         health_status: %{
-          report_node1@localhost => %{status: :healthy, uptime: 3600},
-          report_node2@localhost => %{status: :healthy, uptime: 7200}
+          :report_node1@localhost => %{status: :healthy, uptime: 3600},
+          :report_node2@localhost => %{status: :healthy, uptime: 7200}
         }
       }
 
@@ -247,7 +247,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       invalid_operation = %{
         type: :invalid_operation,
         malformed: true,
-        nodes: []  # Empty nodes should be invalid
+        # Empty nodes should be invalid
+        nodes: []
       }
 
       result = ThreeNLCoordinator.trinity_validate(invalid_operation)
@@ -341,10 +342,12 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       state = :sys.get_state(ThreeNLCoordinator)
 
       # Simulate layer in error state
-      corrupted_state = %{state |
-        logic_layer: nil,  # Simulate corruption
-        neural_layer: state.neural_layer,
-        linguistic_layer: state.linguistic_layer
+      corrupted_state = %{
+        state
+        | # Simulate corruption
+          logic_layer: nil,
+          neural_layer: state.neural_layer,
+          linguistic_layer: state.linguistic_layer
       }
 
       # Should still handle basic operations
@@ -376,22 +379,25 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
   describe "concurrency" do
     test "handles concurrent requests safely" do
       # Test concurrent access to coordinator
-      tasks = Enum.map(1..10, fn i ->
-        Task.async(fn ->
-          cluster_state = %{
-            nodes: [:"concurrent_node#{i}@localhost"],
-            topology: :star,
-            request_id: i
-          }
-          ThreeNLCoordinator.update_cluster_state(cluster_state)
-          ThreeNLCoordinator.analyze_cluster_state()
+      tasks =
+        Enum.map(1..10, fn i ->
+          Task.async(fn ->
+            cluster_state = %{
+              nodes: [:"concurrent_node#{i}@localhost"],
+              topology: :star,
+              request_id: i
+            }
+
+            ThreeNLCoordinator.update_cluster_state(cluster_state)
+            ThreeNLCoordinator.analyze_cluster_state()
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All requests should succeed
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         assert is_map(result)
         assert Map.has_key?(result, :cluster_health)
@@ -426,7 +432,11 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
       scenarios = [
         %{nodes: [:n1@localhost], topology: :single, performance: %{latency: 10}},
         %{nodes: [:n1@localhost, :n2@localhost], topology: :ring, performance: %{latency: 25}},
-        %{nodes: [:n1@localhost, :n2@localhost, :n3@localhost], topology: :mesh, performance: %{latency: 15}}
+        %{
+          nodes: [:n1@localhost, :n2@localhost, :n3@localhost],
+          topology: :mesh,
+          performance: %{latency: 15}
+        }
       ]
 
       Enum.each(scenarios, fn scenario ->
@@ -446,8 +456,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
         nodes: [:report1@localhost, :report2@localhost],
         topology: :mesh,
         health_status: %{
-          report1@localhost => %{status: :healthy, cpu: 0.3, memory: 0.5},
-          report2@localhost => %{status: :degraded, cpu: 0.8, memory: 0.9}
+          :report1@localhost => %{status: :healthy, cpu: 0.3, memory: 0.5},
+          :report2@localhost => %{status: :degraded, cpu: 0.8, memory: 0.9}
         },
         recent_events: [
           %{type: :node_join, node: :report2@localhost, timestamp: DateTime.utc_now()},
@@ -542,7 +552,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
     test "emits telemetry events for operations" do
       ThreeNLCoordinator.analyze_cluster_state()
 
-      assert_receive {:telemetry, [:prismatic_storage, :three_nl, :operation], measurements, metadata, nil}
+      assert_receive {:telemetry, [:prismatic_storage, :three_nl, :operation], measurements,
+                      metadata, nil}
 
       assert is_map(measurements)
       assert Map.has_key?(measurements, :duration_ms)
@@ -553,7 +564,8 @@ defmodule PrismaticStorage.Distributed.ThreeNLCoordinatorTest do
     test "emits performance telemetry" do
       ThreeNLCoordinator.get_stats()
 
-      assert_receive {:telemetry, [:prismatic_storage, :three_nl, :operation], _measurements, metadata, nil}
+      assert_receive {:telemetry, [:prismatic_storage, :three_nl, :operation], _measurements,
+                      metadata, nil}
 
       assert metadata.operation_type == :get_stats
     end

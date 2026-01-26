@@ -20,7 +20,7 @@ defmodule PrismaticTraits.MixProject do
       package: package(),
       aliases: aliases(),
       elixirc_paths: elixirc_paths(Mix.env()),
-      test_coverage: [tool: ExCoveralls],
+      test_coverage: [tool: ExCoveralls]
     ]
   end
 

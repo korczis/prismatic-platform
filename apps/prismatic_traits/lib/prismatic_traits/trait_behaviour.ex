@@ -361,6 +361,7 @@ defmodule PrismaticTraits.TraitBehaviour do
         [] ->
           @impl true
           def handle_event(state, _event), do: state
+
         fields when is_list(fields) ->
           @impl true
           def handle_event(%__MODULE__{} = state, _event), do: state
@@ -466,8 +467,10 @@ defmodule PrismaticTraits.TraitBehaviour do
         case @state_fields do
           [] ->
             :ok
+
           fields when is_list(fields) and not is_struct(state, __MODULE__) ->
             {:error, "Expected #{__MODULE__} struct, got: #{inspect(state)}"}
+
           _ ->
             :ok
         end

@@ -48,6 +48,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   require Logger
 
   alias PrismaticBifurcation.Detection
+  alias PrismaticBifurcation.DecisionEnvelope
 
   alias PrismaticBifurcation.Lean4.VerificationBridge
   alias PrismaticBifurcation.Prolog.BifurcationRules
@@ -237,6 +238,48 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
   end
 
   @doc """
+  Analyze with DIL-compliant DecisionEnvelope wrapping.
+
+  Returns analysis results wrapped in a validated `DecisionEnvelope` with:
+  - Full invariant validation (I1-I14)
+  - Audit trail and provenance tracking
+  - Confidence and uncertainty derived from analysis quality
+
+  ## Parameters
+
+  - `engine` - The engine process (pid or name)
+  - `data` - Time series data or state representation
+  - `context` - Analysis context with integration settings
+
+  ## Returns
+
+  A `DecisionEnvelope` containing the comprehensive `unified_result` as payload.
+
+  ## Examples
+
+      {:ok, envelope} = UnifiedEngine.analyze_dil(engine, time_series, context)
+      envelope.decision_type  # => :bifurcation_detected or :no_decision
+
+  """
+  @spec analyze_dil(GenServer.server(), list() | map(), analysis_context()) ::
+          {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def analyze_dil(engine, data, context \\ default_context()) do
+    GenServer.call(engine, {:analyze_dil, data, context}, :timer.seconds(35))
+  end
+
+  @doc """
+  Perform quick analysis with DIL wrapping.
+
+  Useful for real-time monitoring where latency is critical but DIL
+  compliance is still required.
+  """
+  @spec quick_analyze_dil(GenServer.server(), list(), keyword()) ::
+          {:ok, DecisionEnvelope.t()} | {:error, term()}
+  def quick_analyze_dil(engine, data, opts \\ []) do
+    GenServer.call(engine, {:quick_analyze_dil, data, opts}, :timer.seconds(10))
+  end
+
+  @doc """
   Validate through Trinity Gate (4-layer verification).
   """
   @spec trinity_gate_validate(GenServer.server(), map()) ::
@@ -296,6 +339,35 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     case Detection.analyze(detector, data, opts) do
       {:ok, result} -> {:reply, {:ok, result}, state}
       error -> {:reply, error, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:analyze_dil, data, context}, _from, state) do
+    result = perform_unified_analysis(data, context, state)
+    new_state = update_history(state, result)
+
+    # Wrap in DIL-compliant DecisionEnvelope
+    case wrap_unified_result_in_envelope(result, context) do
+      {:ok, envelope} -> {:reply, {:ok, envelope}, new_state}
+      {:error, reason} -> {:reply, {:error, reason}, new_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:quick_analyze_dil, data, opts}, _from, state) do
+    detector_type = Keyword.get(opts, :detector, :hopf)
+    detector = PrismaticBifurcation.detector(detector_type, opts)
+
+    case Detection.analyze(detector, data, opts) do
+      {:ok, result} ->
+        case wrap_detection_result_in_envelope(result, opts) do
+          {:ok, envelope} -> {:reply, {:ok, envelope}, state}
+          {:error, reason} -> {:reply, {:error, reason}, state}
+        end
+
+      error ->
+        {:reply, error, state}
     end
   end
 
@@ -948,5 +1020,219 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
       high: Enum.count(history, fn r -> r.platform_impact.severity == :high end),
       bifurcations: Enum.count(history, fn r -> r.detection.bifurcation_type != :none end)
     }
+  end
+
+  # ============================================================================
+  # Decision Integrity Layer (DIL) Integration
+  # ============================================================================
+
+  @doc false
+  @spec wrap_unified_result_in_envelope(unified_result(), analysis_context()) ::
+          {:ok, DecisionEnvelope.t()} | {:error, term()}
+  defp wrap_unified_result_in_envelope(result, context) do
+    # Determine decision type based on detection result
+    decision_type = determine_decision_type(result)
+
+    # Calculate confidence from multiple sources
+    confidence = calculate_unified_confidence(result)
+
+    # Calculate uncertainty from analysis quality
+    uncertainty = calculate_unified_uncertainty(result, confidence)
+
+    # Apply epistemic cap (I3: confidence + uncertainty <= 1.0)
+    {final_confidence, final_uncertainty} = apply_epistemic_cap(confidence, uncertainty)
+
+    # Build evidence from analysis components
+    evidence = build_unified_evidence(result)
+
+    # Identify uncertainty sources
+    uncertainty_sources = identify_unified_uncertainty_sources(result)
+
+    # Create decision envelope
+    envelope = DecisionEnvelope.new(
+      decision_type: decision_type,
+      confidence: final_confidence,
+      uncertainty: final_uncertainty,
+      source: "#{__MODULE__}.analyze_dil/3",
+      payload: result,
+      evidence: evidence,
+      uncertainty_sources: uncertainty_sources,
+      metadata: %{
+        context_source: context[:source],
+        session_id: context[:session_id],
+        frame_id: context[:frame_id],
+        agent_id: context[:agent_id],
+        epistemic_level: context[:epistemic_level]
+      }
+    )
+
+    # Validate with L2 level
+    case DecisionEnvelope.validate(envelope, level: :l2) do
+      {:ok, validated_envelope} ->
+        DecisionEnvelope.seal(validated_envelope)
+
+      {:error, violations} ->
+        {:error, {:dil_validation_failed, violations}}
+    end
+  end
+
+  @doc false
+  @spec wrap_detection_result_in_envelope(Detection.result(), keyword()) ::
+          {:ok, DecisionEnvelope.t()} | {:error, term()}
+  defp wrap_detection_result_in_envelope(result, opts) do
+    decision_type =
+      if result.bifurcation_type != :none,
+        do: :bifurcation_detected,
+        else: :no_decision
+
+    confidence = Map.get(result, :confidence, 0.5)
+    uncertainty = max(0.0, 0.3 - confidence * 0.2)
+
+    {final_confidence, final_uncertainty} = apply_epistemic_cap(confidence, uncertainty)
+
+    envelope = DecisionEnvelope.new(
+      decision_type: decision_type,
+      confidence: final_confidence,
+      uncertainty: final_uncertainty,
+      source: "#{__MODULE__}.quick_analyze_dil/3",
+      payload: result,
+      evidence: %{
+        bifurcation_type: result.bifurcation_type,
+        detector_type: Keyword.get(opts, :detector, :hopf)
+      },
+      uncertainty_sources: ["quick_analysis", "single_detector"]
+    )
+
+    case DecisionEnvelope.validate(envelope, level: :l1) do
+      {:ok, validated_envelope} ->
+        DecisionEnvelope.seal(validated_envelope)
+
+      {:error, violations} ->
+        {:error, {:dil_validation_failed, violations}}
+    end
+  end
+
+  defp determine_decision_type(result) do
+    cond do
+      # VETO triggered
+      result.veto_decision.should_veto ->
+        :veto
+
+      # HALT recommended
+      result.halt_recommendation.halt_recommended ->
+        :halt
+
+      # Bifurcation detected
+      result.detection.bifurcation_type != :none ->
+        :bifurcation_detected
+
+      # No significant detection
+      true ->
+        :no_decision
+    end
+  end
+
+  defp calculate_unified_confidence(result) do
+    # Aggregate confidence from multiple analysis layers
+    detection_confidence = Map.get(result.detection, :confidence, 0.0)
+    epistemic_confidence = result.epistemic_analysis.confidence_level
+
+    # Formal verification boost
+    verification_boost =
+      case result.formal_verification.proof_status do
+        :fully_verified -> 0.1
+        :partially_verified -> 0.05
+        _ -> 0.0
+      end
+
+    # Calculate weighted average
+    base_confidence = (detection_confidence * 0.6 + epistemic_confidence * 0.4)
+    min(1.0, base_confidence + verification_boost)
+  end
+
+  defp calculate_unified_uncertainty(result, confidence) do
+    # Base uncertainty from confidence
+    base_uncertainty = 1.0 - confidence
+
+    # Additional uncertainty from various sources
+    additional_uncertainty = 0.0
+
+    # NABLA axiom violations increase uncertainty
+    axiom_violation_penalty = length(result.epistemic_analysis.axioms_violated) * 0.05
+
+    # Prolog reasoning uncertainty
+    prolog_uncertainty =
+      if result.prolog_reasoning.classification == :unknown, do: 0.1, else: 0.0
+
+    # VETO/HALT decisions indicate uncertainty
+    decision_uncertainty =
+      cond do
+        result.veto_decision.should_veto -> 0.15
+        result.halt_recommendation.halt_recommended -> 0.10
+        true -> 0.0
+      end
+
+    total_additional = axiom_violation_penalty + prolog_uncertainty + decision_uncertainty
+    min(1.0, base_uncertainty * 0.5 + total_additional + additional_uncertainty)
+  end
+
+  defp apply_epistemic_cap(confidence, uncertainty) do
+    bounded_confidence = min(1.0, max(0.0, confidence))
+    bounded_uncertainty = min(1.0, max(0.0, uncertainty))
+
+    if bounded_confidence + bounded_uncertainty > 1.0 do
+      total = bounded_confidence + bounded_uncertainty
+      {bounded_confidence / total, bounded_uncertainty / total}
+    else
+      {bounded_confidence, bounded_uncertainty}
+    end
+  end
+
+  defp build_unified_evidence(result) do
+    %{
+      bifurcation_type: result.detection.bifurcation_type,
+      detection_confidence: Map.get(result.detection, :confidence, 0.0),
+      formal_verification_status: result.formal_verification.proof_status,
+      prolog_classification: result.prolog_reasoning.classification,
+      axioms_satisfied: length(result.epistemic_analysis.axioms_satisfied),
+      axioms_violated: length(result.epistemic_analysis.axioms_violated),
+      stack_action: result.stack_mode_action,
+      platform_impact_severity: result.platform_impact.severity,
+      veto_triggered: result.veto_decision.should_veto,
+      halt_recommended: result.halt_recommendation.halt_recommended
+    }
+  end
+
+  defp identify_unified_uncertainty_sources(result) do
+    sources = []
+
+    # Add source based on verification status
+    sources =
+      case result.formal_verification.proof_status do
+        :unverified -> ["unverified_detection" | sources]
+        :partially_verified -> ["partial_verification" | sources]
+        _ -> sources
+      end
+
+    # Add source for Prolog reasoning
+    sources =
+      if result.prolog_reasoning.classification == :unknown,
+        do: ["unknown_classification" | sources],
+        else: sources
+
+    # Add source for axiom violations
+    sources =
+      if length(result.epistemic_analysis.axioms_violated) > 0,
+        do: ["axiom_violations" | sources],
+        else: sources
+
+    # Add source for critical impact
+    sources =
+      if result.platform_impact.severity in [:critical, :high],
+        do: ["high_severity_impact" | sources],
+        else: sources
+
+    # Ensure at least one source
+    if Enum.empty?(sources), do: ["analysis_method"], else: sources
   end
 end

@@ -289,6 +289,14 @@ config :sparkline, Sparkline.Repo,
   pool: Sandbox,
   pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
+# Sparkline Oban configuration for test environment
+# Using :manual testing mode - jobs can be tested explicitly
+# name: ensures unique Oban instance to avoid conflicts with other apps
+config :sparkline, Oban,
+  name: Sparkline.Oban,
+  repo: Sparkline.Repo,
+  testing: :manual
+
 # ============================================================================
 # STRIPE TEST CONFIGURATION
 # ============================================================================

@@ -152,11 +152,42 @@ defmodule PrismaticPerimeterPropertyTest do
 
   @tag :property
   property "dashboard_metrics/1 satisfies properties" do
-    check all _tenant_id <- non_empty_string() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.dashboard_metrics(_tenant_id)
-      assert result != nil or is_nil(result)
+    check all tenant_id <- non_empty_string() do
+      # Type preservation: function returns {:ok, map()} or {:error, _}
+      result = PrismaticPerimeter.dashboard_metrics(tenant_id)
 
+      case result do
+        {:ok, metrics} ->
+          # Verify metrics structure
+          assert is_map(metrics)
+          assert Map.has_key?(metrics, :summary)
+          assert Map.has_key?(metrics, :security_ratings)
+          assert Map.has_key?(metrics, :risk_metrics)
+          assert Map.has_key?(metrics, :monitoring)
+          assert Map.has_key?(metrics, :compliance)
+          assert Map.has_key?(metrics, :threat_intel)
+          assert Map.has_key?(metrics, :timestamp)
+
+          # Verify summary structure
+          summary = metrics.summary
+          assert is_integer(summary.total_domains)
+          assert is_integer(summary.monitored_domains)
+          assert is_integer(summary.average_security_score)
+          assert summary.overall_grade in [:A, :B, :C, :D, :F]
+          assert summary.risk_level in [:minimal, :low, :medium, :high, :critical]
+
+          # Verify security ratings has all grades
+          ratings = metrics.security_ratings
+          assert Map.has_key?(ratings, :A)
+          assert Map.has_key?(ratings, :B)
+          assert Map.has_key?(ratings, :C)
+          assert Map.has_key?(ratings, :D)
+          assert Map.has_key?(ratings, :F)
+
+        {:error, _reason} ->
+          # Error is acceptable
+          assert true
+      end
     end
   end
 

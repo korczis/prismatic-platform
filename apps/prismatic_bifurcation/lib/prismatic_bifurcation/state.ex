@@ -712,9 +712,13 @@ defmodule PrismaticBifurcation.State do
   defp get_real_from_complex({real, _imag}) when is_number(real), do: real
   defp get_real_from_complex(val) when is_number(val), do: val
   defp get_real_from_complex(val) when is_struct(val) do
-    # Handle Complex struct dynamically to avoid cyclic compilation
+    # Handle both internal State.Complex (:real) and external Complex (:re) structs
     cond do
+      # Internal State.Complex struct uses :real
       Map.has_key?(val, :real) -> Map.get(val, :real, 0.0)
+      # External Complex hex package uses :re
+      Map.has_key?(val, :re) -> Map.get(val, :re, 0.0)
+      # Fallback to module function if available
       function_exported?(__MODULE__.Complex, :real, 1) -> apply(__MODULE__.Complex, :real, [val])
       true -> 0.0
     end

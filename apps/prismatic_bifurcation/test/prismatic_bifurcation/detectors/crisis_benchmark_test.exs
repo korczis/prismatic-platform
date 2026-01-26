@@ -410,10 +410,10 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
     detector = Crisis.new()
 
     lyapunov_scenarios = [
-      {"Stable (negative)", for _ <- 1..1000, do: 0.1 * :math.sin(:rand.uniform() * 5)},
-      {"Marginally stable", for i <- 1..1000, do: 0.1 * :math.sin(i * 0.1) * (1 + 0.001 * i)},
+      {"Stable (negative)", (for _ <- 1..1000, do: 0.1 * :math.sin(:rand.uniform() * 5))},
+      {"Marginally stable", (for i <- 1..1000, do: 0.1 * :math.sin(i * 0.1) * (1 + 0.001 * i))},
       {"Chaotic (positive)", generate_chaotic_signal(1000)},
-      {"Hyperchaotic", for(i <- 1..1000, do: :math.sin(i * 0.1) + 0.5 * :math.sin(i * 0.17) + 0.3 * :math.sin(i * 0.23))}
+      {"Hyperchaotic", (for i <- 1..1000, do: :math.sin(i * 0.1) + 0.5 * :math.sin(i * 0.17) + 0.3 * :math.sin(i * 0.23))}
     ]
 
     benchmark_data = for {name, signal} <- lyapunov_scenarios do
@@ -442,15 +442,16 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
 
     attractor_scenarios = [
       {"Fixed point", List.duplicate(1.5, 1000)},
-      {"Limit cycle", for i <- 1..1000, do: :math.sin(2 * :math.pi * i / 50)},
-      {"Torus (quasi-periodic)", for i <- 1..1000, do:
-        :math.sin(2 * :math.pi * i / 50) + 0.5 * :math.sin(2 * :math.pi * i / 73)
-      end},
+      {"Limit cycle", (for i <- 1..1000, do: :math.sin(2 * :math.pi * i / 50))},
+      {"Torus (quasi-periodic)",
+       (for i <- 1..1000,
+            do: :math.sin(2 * :math.pi * i / 50) + 0.5 * :math.sin(2 * :math.pi * i / 73))},
       {"Strange attractor", generate_chaotic_signal(1000)},
-      {"Switching attractors", Enum.concat([
-        for _ <- 1..500, do: :math.sin(:rand.uniform() * 10) * 0.5,
-        for _ <- 1..500, do: :math.cos(:rand.uniform() * 15) * 0.8
-      ])}
+      {"Switching attractors",
+       Enum.concat([
+         (for _ <- 1..500, do: :math.sin(:rand.uniform() * 10) * 0.5),
+         (for _ <- 1..500, do: :math.cos(:rand.uniform() * 15) * 0.8)
+       ])}
     ]
 
     benchmark_data = for {name, signal} <- attractor_scenarios do

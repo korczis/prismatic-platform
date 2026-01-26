@@ -316,17 +316,16 @@ defmodule Prismatic.Umbrella.MixProject do
         "credo --mute-exit-status"
       ],
 
-      # Full CI-equivalent local check (~2-3min)
+      # Full CI-equivalent local check (~5-10min)
       # Run this before opening a merge request
       # Usage: mix check.ci
-      # Note: Using `credo --mute-exit-status` to focus on errors, not warnings
-      # Tests temporarily disabled - 31 pre-existing failures need fixing
-      # NOTE: Tests temporarily disabled - 31 pre-existing failures need fixing
-      # For strict checks with tests, use mix check.strict
+      # Note: Using `credo --mute-exit-status` to report issues without blocking
+      # Tests run with exclusions for external services (integration, e2e, slow, property, performance)
       "check.ci": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
-        "credo --mute-exit-status"
+        "credo --mute-exit-status",
+        "test --exclude integration --exclude e2e --exclude slow --exclude property --exclude performance --exclude external"
       ],
 
       # Stricter check including all environments and dialyzer
@@ -443,10 +442,16 @@ defmodule Prismatic.Umbrella.MixProject do
       "coverage.github": ["coveralls.github"],
 
       # ========================================================================
-      # SECURITY ALIASES
+      # SECURITY ALIASES (ARCHER SUPREME)
       # ========================================================================
 
+      # Legacy audit (kept for backward compatibility)
       audit: ["deps.audit", "hex.audit", "sobelow --config"],
+
+      # ARCHER SUPREME Security Commands
+      "security.full": ["security.audit"],
+      "security.ci": ["security.scan --ci"],
+      "security.check": ["security.quick"],
 
       # ========================================================================
       # CI/CD ALIASES (Extended)

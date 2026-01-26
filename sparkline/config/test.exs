@@ -55,3 +55,7 @@ config :sparkline, :analysis_async, false
 # Use mock implementations for testing
 config :sparkline, :image_ingestor_impl, Sparkline.Image.IngestorMock
 config :sparkline, :vision_analyzer_impl, Sparkline.Vision.AnalyzerMock
+
+# Oban configuration for test environment
+# Using Oban.Testing for isolated job testing
+config :sparkline, Oban, testing: :inline

@@ -174,7 +174,9 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
   def create_or_update_subscription(repo, attrs) do
     workspace_id = attrs.workspace_id || Map.get(attrs, :workspace_id)
     provider = attrs.provider || Map.get(attrs, :provider)
-    provider_subscription_id = attrs.provider_subscription_id || Map.get(attrs, :provider_subscription_id)
+
+    provider_subscription_id =
+      attrs.provider_subscription_id || Map.get(attrs, :provider_subscription_id)
 
     if workspace_id && provider && provider_subscription_id do
       # Try to find existing subscription by workspace + provider OR provider_subscription_id
