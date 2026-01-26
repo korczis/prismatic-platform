@@ -397,6 +397,30 @@ defmodule Sparkline.Analysis do
     archived_count
   end
 
+  @doc """
+  Enforce retention limit for dual comparisons per workspace.
+  Deletes older comparisons beyond the limit (hard delete).
+  Must be called within a transaction for consistency.
+  """
+  def enforce_dual_comparison_retention(workspace_id, keep_count \\ 15) do
+    # Subquery to find the IDs to keep (newest N)
+    keep_ids_query =
+      from dc in DualComparison,
+        where: dc.workspace_id == ^workspace_id,
+        order_by: [desc: dc.inserted_at, desc: dc.id],
+        limit: ^keep_count,
+        select: dc.id
+
+    # Delete everything NOT in the keep list
+    delete_query =
+      from dc in DualComparison,
+        where: dc.workspace_id == ^workspace_id,
+        where: dc.id not in subquery(keep_ids_query)
+
+    {deleted_count, _} = Repo.delete_all(delete_query)
+    deleted_count
+  end
+
   # Helper function to normalize data structures for JSON encoding
   defp normalize_json_term(term) do
     # First sanitize UTF-8 to prevent encoding errors
@@ -447,13 +471,31 @@ defmodule Sparkline.Analysis do
 
   @doc """
   Creates a dual comparison record from dual analysis result.
+  Enforces retention limit of 15 comparisons per workspace.
   """
   def create_dual_comparison(dual_result, workspace_id, analysis_a, analysis_b, request_id) do
     attrs = DualComparison.from_dual_result(dual_result, workspace_id, analysis_a, analysis_b, request_id)
 
-    %DualComparison{}
-    |> DualComparison.changeset(attrs)
-    |> Repo.insert()
+    # Transaction to ensure atomicity of insert + retention
+    result =
+      Repo.transaction(fn ->
+        case %DualComparison{}
+             |> DualComparison.changeset(attrs)
+             |> Repo.insert() do
+          {:ok, comparison} ->
+            # Enforce retention within same transaction
+            enforce_dual_comparison_retention(workspace_id, 15)
+            comparison
+
+          {:error, changeset} ->
+            Repo.rollback(changeset)
+        end
+      end)
+
+    case result do
+      {:ok, comparison} -> {:ok, comparison}
+      {:error, changeset} -> {:error, changeset}
+    end
   end
 
   @doc """
