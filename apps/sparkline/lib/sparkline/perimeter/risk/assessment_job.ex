@@ -130,7 +130,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
     Logger.info("Running scheduled monitoring for #{length(domains)} domains")
 
     # Process all domains
-    results = Parallel.map(domains, fn domain ->
+    results = Enum.map(domains, fn domain ->
       UnifiedScorer.calculate_risk(domain)
     end)
 
@@ -261,7 +261,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
         calculated_at: assessment.calculated_at,
         job_id: args["job_id"]
       }
-      |> RiskAssessment.create()
+      |> Sparkline.Perimeter.RiskAssessment.create()
     end
 
     # Always cache the result

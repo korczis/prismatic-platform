@@ -20,17 +20,15 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   """
 
   use GenServer
+
+  alias Sparkline.Perimeter.RiskAssessment
+  alias Sparkline.Perimeter.RiskCache
+  alias Sparkline.Perimeter.RiskMetric
+
   require Logger
 
-  alias Sparkline.Perimeter.{RiskAssessment, RiskMetric, RiskCache}
-
-  # TODO: TECH DEBT - These dependencies violate umbrella app architecture
-  # Sparkline should not depend on PrismaticPerimeter
-  # See /sparkline/TECH_DEBT.md for resolution options
-  # Priority: P1 - Must fix before production deployment
-  alias PrismaticPerimeter.AttackSurface
-  alias PrismaticPerimeter.ThreatIntelligence
-  alias PrismaticPerimeter.Compliance
+  # Using boundary interface pattern to decouple from external dependencies
+  # The provider can be configured via Application env to use different implementations
 
   @type score :: float()
   @type risk_level :: :minimal | :low | :medium | :high | :critical
@@ -234,7 +232,10 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
     # Check cache unless force_refresh
     result =
-      if not force_refresh do
+      if force_refresh do
+        Logger.debug("[UnifiedScorer] Force refresh for #{domain}")
+        perform_assessment(domain, workspace_id, opts, state)
+      else
         case RiskCache.get_assessment(workspace_id, domain) do
           {:ok, cached} ->
             Logger.debug("[UnifiedScorer] Cache hit for #{domain}")
@@ -244,9 +245,6 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
             Logger.debug("[UnifiedScorer] Cache miss for #{domain}, calculating...")
             perform_assessment(domain, workspace_id, opts, state)
         end
-      else
-        Logger.debug("[UnifiedScorer] Force refresh for #{domain}")
-        perform_assessment(domain, workspace_id, opts, state)
       end
 
     case result do
@@ -300,7 +298,6 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
     with {:ok, surface} <- get_attack_surface(domain),
          {:ok, threat_intel} <- get_threat_intel(domain),
          {:ok, compliance_gaps} <- get_compliance_gaps(domain, frameworks) do
-
       # Calculate assessment
       factors = calculate_factors(surface, threat_intel, compliance_gaps)
       evidence = collect_evidence(surface, threat_intel, compliance_gaps)
@@ -312,7 +309,8 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       # Get trend from database
       trend_data =
         if include_trends do
-          RiskAssessment.get_history(workspace_id, domain, limit: 10)
+          workspace_id
+          |> RiskAssessment.get_history(domain, limit: 10)
           |> Enum.map(fn assessment ->
             %{
               score: assessment.score,
@@ -365,8 +363,6 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
           # Return assessment even if persistence fails
           {:ok, assessment}
       end
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -377,6 +373,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
     # Record factor scores
     Enum.each(factors, fn factor ->
       metric_type = Atom.to_string(factor.name)
+
       RiskMetric.record(workspace_id, domain, metric_type, factor.score, %{
         confidence: factor.confidence,
         findings_count: length(factor.findings)
@@ -388,10 +385,17 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   # External Service Integration
   # ============================================================================
 
+  # Helper to get configured risk provider
+  defp get_risk_provider do
+    Application.get_env(:sparkline, :external_risk_provider, Sparkline.Perimeter.DefaultRiskProvider)
+  end
+
   defp get_attack_surface(domain) do
-    case AttackSurface.Monitor.get_current(domain) do
+    provider = get_risk_provider()
+
+    case provider.get_attack_surface(domain) do
       {:ok, surface} -> {:ok, surface}
-      {:error, :not_monitored} -> AttackSurface.Monitor.discover(domain)
+      {:error, :not_monitored} -> provider.discover_attack_surface(domain)
       error -> error
     end
   rescue
@@ -401,7 +405,8 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   end
 
   defp get_threat_intel(domain) do
-    ThreatIntelligence.Aggregator.query(domain)
+    provider = get_risk_provider()
+    provider.query_threat_intelligence(domain)
   rescue
     error ->
       Logger.warning("[UnifiedScorer] Threat intel query failed: #{inspect(error)}")
@@ -409,7 +414,9 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   end
 
   defp get_compliance_gaps(domain, frameworks) do
-    case Compliance.Assessor.assess(domain, frameworks) do
+    provider = get_risk_provider()
+
+    case provider.assess_compliance(domain, frameworks) do
       {:ok, assessment} ->
         gaps = extract_gaps_from_assessment(assessment)
         findings = extract_findings_from_assessment(assessment)
@@ -555,6 +562,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       analyze_service_risk(service)
     end)
   end
+
   defp extract_network_findings(_), do: []
 
   defp extract_app_security_findings(%{vulnerabilities: vulns}) when is_list(vulns) do
@@ -567,6 +575,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_app_security_findings(_), do: []
 
   defp extract_patching_findings(%{vulnerabilities: vulns}) when is_list(vulns) do
@@ -581,6 +590,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_patching_findings(_), do: []
 
   defp extract_dns_email_findings(_), do: []
@@ -595,6 +605,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_threat_intel_findings(_), do: []
 
   defp extract_cloud_findings(%{assets: %{cloud_resources: resources}}) when is_list(resources) do
@@ -609,6 +620,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_cloud_findings(_), do: []
 
   defp is_misconfigured?(%{public: true}), do: true
@@ -616,7 +628,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   defp is_misconfigured?(_), do: false
 
   defp analyze_service_risk(%{port: port}) do
-    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27_017, 6379]
     critical_ports = [23, 135, 139]
 
     cond do
@@ -630,6 +642,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
         []
     end
   end
+
   defp analyze_service_risk(_), do: []
 
   # ============================================================================
@@ -660,8 +673,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   end
 
   defp extract_findings_from_assessment(assessment) do
-    assessment.findings
-    |> Enum.map(fn finding ->
+    Enum.map(assessment.findings, fn finding ->
       %{
         id: finding.id,
         framework: finding.framework,
@@ -689,6 +701,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   defp severity_order(_), do: 4
 
   defp calculate_factor_score([]), do: 0.0
+
   defp calculate_factor_score(findings) do
     severity_weights = %{critical: 1.0, high: 0.7, medium: 0.4, low: 0.2, minimal: 0.05}
 
@@ -708,13 +721,15 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   end
 
   defp calculate_confidence([]), do: 0.5
+
   defp calculate_confidence(findings) do
     count = length(findings)
     min(1.0, 0.5 + count * 0.1)
   end
 
   defp score_to_grade(score) do
-    Enum.find(@grade_thresholds, fn {threshold, _grade, _numeric} ->
+    @grade_thresholds
+    |> Enum.find(fn {threshold, _grade, _numeric} ->
       score <= threshold
     end)
     |> case do
@@ -731,6 +746,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
   defp determine_trend([]), do: :stable
   defp determine_trend([_single]), do: :stable
+
   defp determine_trend(trend_data) do
     scores = Enum.map(trend_data, & &1.score)
     recent = Enum.take(scores, -3)
@@ -771,6 +787,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_surface_evidence(_, _), do: []
 
   defp extract_ti_evidence(%{iocs: iocs}, timestamp) when is_list(iocs) do
@@ -786,6 +803,7 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_ti_evidence(_, _), do: []
 
   defp extract_compliance_evidence(%{gaps: gaps}, timestamp) when is_list(gaps) do
@@ -801,10 +819,11 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
       }
     end)
   end
+
   defp extract_compliance_evidence(_, _), do: []
 
   defp generate_evidence_id do
-    :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp generate_recommendations(factors, _compliance_gaps) do
@@ -818,24 +837,31 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   defp factor_to_recommendation(%{name: :network_security}) do
     "Review and restrict exposed network services. Close unnecessary ports."
   end
+
   defp factor_to_recommendation(%{name: :application_security}) do
     "Address identified application vulnerabilities. Implement WAF protection."
   end
+
   defp factor_to_recommendation(%{name: :patching_cadence}) do
     "Apply available security patches promptly. Establish patch management policy."
   end
+
   defp factor_to_recommendation(%{name: :dns_email_security}) do
     "Implement DMARC, DKIM, and SPF. Enable DNSSEC."
   end
+
   defp factor_to_recommendation(%{name: :threat_intelligence}) do
     "Investigate matched IOCs. Block known malicious indicators."
   end
+
   defp factor_to_recommendation(%{name: :compliance}) do
     "Address compliance gaps. Prioritize critical control failures."
   end
+
   defp factor_to_recommendation(%{name: :cloud_security}) do
     "Review cloud configurations. Restrict public access to sensitive resources."
   end
+
   defp factor_to_recommendation(_) do
     "Review and address identified security issues."
   end

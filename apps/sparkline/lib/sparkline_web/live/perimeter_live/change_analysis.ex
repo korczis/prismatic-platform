@@ -16,10 +16,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   require Logger
 
   alias Phoenix.PubSub
-  alias Sparkline.Perimeter.Monitoring.{ChangeDetector, ChangeAnalyzer}
 
   @refresh_interval 10_000  # 10 seconds
-  @chart_days 30            # 30 days of historical data
   @max_changes 500          # Maximum changes to display
 
   @impl true
@@ -152,7 +150,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   def handle_event("analyze_impact", %{"id" => change_id}, socket) do
     change = Enum.find(socket.assigns.changes, & &1.id == change_id)
 
-    if change do
+    socket = if change do
       # Trigger impact analysis
       Task.start(fn ->
         # Simulate impact analysis
@@ -160,9 +158,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
         send(self(), {:impact_analysis_complete, change_id, generate_impact_analysis()})
       end)
 
-      socket =
-        socket
-        |> put_flash(:info, "Analyzing impact...")
+      socket
+      |> put_flash(:info, "Analyzing impact...")
     else
       socket
     end
@@ -363,9 +360,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
       ]
     end)
 
-    CSV.encode([headers | rows])
-    |> Enum.to_list()
-    |> Enum.join()
+    # TODO: Add CSV dependency or implement simple CSV encoding
+    [headers | rows]
+    |> Enum.map(&Enum.join(&1, ","))
+    |> Enum.join("\n")
   end
 
   defp mime_type_for_format(:json), do: "application/json"

@@ -7,8 +7,10 @@ defmodule Sparkline.Perimeter.RiskAssessment do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
+
   alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
 
@@ -37,22 +39,29 @@ defmodule Sparkline.Perimeter.RiskAssessment do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "risk_assessments" do
-    field :domain, :string
-    field :assessed_at, :utc_datetime_usec
-    field :score, :float
-    field :level, :string  # minimal, low, medium, high, critical
-    field :grade, :string  # A, B, C, D, F
-    field :numeric_grade, :integer  # 300-900 scale
-    field :factors, :map  # Detailed risk factors with scores
-    field :evidence, {:array, :map}  # Evidence chain
-    field :trend, :string  # improving, stable, degrading
-    field :trend_data, {:array, :map}  # Historical trend points
-    field :recommendations, {:array, :string}
-    field :next_review, :utc_datetime_usec
-    field :metadata, :map, default: %{}
-    field :cached_until, :utc_datetime_usec
+    field(:domain, :string)
+    field(:assessed_at, :utc_datetime_usec)
+    field(:score, :float)
+    # minimal, low, medium, high, critical
+    field(:level, :string)
+    # A, B, C, D, F
+    field(:grade, :string)
+    # 300-900 scale
+    field(:numeric_grade, :integer)
+    # Detailed risk factors with scores
+    field(:factors, :map)
+    # Evidence chain
+    field(:evidence, {:array, :map})
+    # improving, stable, degrading
+    field(:trend, :string)
+    # Historical trend points
+    field(:trend_data, {:array, :map})
+    field(:recommendations, {:array, :string})
+    field(:next_review, :utc_datetime_usec)
+    field(:metadata, :map, default: %{})
+    field(:cached_until, :utc_datetime_usec)
 
-    belongs_to :workspace, Workspace
+    belongs_to(:workspace, Workspace)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -79,8 +88,8 @@ defmodule Sparkline.Perimeter.RiskAssessment do
     |> validate_domain()
     |> foreign_key_constraint(:workspace_id)
     |> unique_constraint([:workspace_id, :domain, :assessed_at],
-        name: :risk_assessments_workspace_domain_timestamp_index
-      )
+      name: :risk_assessments_workspace_domain_timestamp_index
+    )
   end
 
   defp validate_domain(changeset) do
@@ -115,10 +124,11 @@ defmodule Sparkline.Perimeter.RiskAssessment do
   @spec get_latest(binary(), String.t()) :: {:ok, t()} | {:error, :not_found}
   def get_latest(workspace_id, domain) do
     query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id and ra.domain == ^domain,
         order_by: [desc: ra.assessed_at],
         limit: 1
+      )
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -135,14 +145,15 @@ defmodule Sparkline.Perimeter.RiskAssessment do
     since = Keyword.get(opts, :since)
 
     query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id and ra.domain == ^domain,
         order_by: [desc: ra.assessed_at],
         limit: ^limit
+      )
 
     query =
       if since do
-        from ra in query, where: ra.assessed_at >= ^since
+        from(ra in query, where: ra.assessed_at >= ^since)
       else
         query
       end
@@ -158,11 +169,12 @@ defmodule Sparkline.Perimeter.RiskAssessment do
     now = DateTime.utc_now()
 
     query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id and ra.domain == ^domain,
         where: ra.cached_until > ^now,
         order_by: [desc: ra.assessed_at],
         limit: 1
+      )
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -205,11 +217,7 @@ defmodule Sparkline.Perimeter.RiskAssessment do
   def prune_old(workspace_id, days_to_keep \\ 90) do
     cutoff = DateTime.add(DateTime.utc_now(), -days_to_keep * 24 * 60 * 60, :second)
 
-    from(ra in __MODULE__,
-      where: ra.workspace_id == ^workspace_id,
-      where: ra.assessed_at < ^cutoff
-    )
-    |> Repo.delete_all()
+    Repo.delete_all(from(ra in __MODULE__, where: ra.workspace_id == ^workspace_id, where: ra.assessed_at < ^cutoff))
   end
 
   @doc """
@@ -218,26 +226,30 @@ defmodule Sparkline.Perimeter.RiskAssessment do
   @spec get_stats(binary()) :: map()
   def get_stats(workspace_id) do
     total_query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         select: count(ra.id)
+      )
 
     by_grade_query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         group_by: ra.grade,
         select: {ra.grade, count(ra.id)}
+      )
 
     by_level_query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         group_by: ra.level,
         select: {ra.level, count(ra.id)}
+      )
 
     avg_score_query =
-      from ra in __MODULE__,
+      from(ra in __MODULE__,
         where: ra.workspace_id == ^workspace_id,
         select: avg(ra.score)
+      )
 
     %{
       total_assessments: Repo.one(total_query) || 0,

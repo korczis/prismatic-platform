@@ -32,6 +32,11 @@ config :sparkline, :security,
   max_failed_login_attempts: 5,
   lockout_duration_minutes: 30
 
+# External Risk Provider Configuration
+# This uses a boundary interface pattern to decouple Sparkline from direct
+# dependencies on other umbrella apps like PrismaticPerimeter
+config :sparkline, :external_risk_provider, Sparkline.Perimeter.DefaultRiskProvider
+
 # Guardian configuration for JWT
 config :sparkline, Sparkline.Auth.Guardian,
   issuer: "sparkline",

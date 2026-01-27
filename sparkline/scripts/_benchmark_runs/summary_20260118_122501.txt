@@ -1,9 +1,0 @@
-LLM INTERPRETATION BENCHMARK SUMMARY
-====================================
-Timestamp: 20260118_122501
-Total Tests: 2
-LLM Success: 2 (100.0%)
-Fallbacks: 0
-Average Duration: 3500ms
-
-Results saved to: ./scripts/_benchmark_runs/results_20260118_122501.json

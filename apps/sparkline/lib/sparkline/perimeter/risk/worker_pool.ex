@@ -13,15 +13,11 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
   use Supervisor
   require Logger
 
-  alias Sparkline.Perimeter.Risk.Worker
   alias Sparkline.Perimeter.Risk.Performance
 
   @default_pool_size System.schedulers_online() * 2
   @max_pool_size 50
   @min_pool_size 2
-  @health_check_interval :timer.seconds(30)
-  @circuit_breaker_threshold 5
-  @circuit_breaker_timeout :timer.seconds(60)
 
   # Supervisor callbacks
 

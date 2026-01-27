@@ -269,10 +269,10 @@ defmodule Sparkline.AIAD.Facade do
     _ -> nil
   end
 
-  defp check_file_boundaries(%{file: file} = change) do
+  defp check_file_boundaries(%{file: file} = _change) do
     # This is a simplified check - real implementation would parse the file
     # and check actual imports/aliases
-    domain = get_file_domain(file)
+    _domain = get_file_domain(file)
 
     # For now, return empty - real implementation would check imports
     []

@@ -7,8 +7,10 @@ defmodule Sparkline.Perimeter.RiskMetric do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
+
   alias Sparkline.Repo
   alias Sparkline.Workspace.Workspace
 
@@ -28,13 +30,13 @@ defmodule Sparkline.Perimeter.RiskMetric do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "risk_metrics" do
-    field :domain, :string
-    field :metric_type, :string
-    field :timestamp, :utc_datetime_usec
-    field :value, :float
-    field :metadata, :map, default: %{}
+    field(:domain, :string)
+    field(:metric_type, :string)
+    field(:timestamp, :utc_datetime_usec)
+    field(:value, :float)
+    field(:metadata, :map, default: %{})
 
-    belongs_to :workspace, Workspace
+    belongs_to(:workspace, Workspace)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -70,8 +72,8 @@ defmodule Sparkline.Perimeter.RiskMetric do
     |> validate_number(:value, greater_than_or_equal_to: 0.0)
     |> foreign_key_constraint(:workspace_id)
     |> unique_constraint([:workspace_id, :domain, :metric_type, :timestamp],
-        name: :risk_metrics_unique_index
-      )
+      name: :risk_metrics_unique_index
+    )
   end
 
   # ============================================================================
@@ -82,7 +84,7 @@ defmodule Sparkline.Perimeter.RiskMetric do
   Records a new metric value.
   """
   @spec record(binary(), String.t(), String.t(), float(), map()) ::
-    {:ok, t()} | {:error, Ecto.Changeset.t()}
+          {:ok, t()} | {:error, Ecto.Changeset.t()}
   def record(workspace_id, domain, metric_type, value, metadata \\ %{}) do
     %__MODULE__{}
     |> changeset(%{
@@ -120,10 +122,11 @@ defmodule Sparkline.Perimeter.RiskMetric do
         }
       end)
 
-    {count, _} = Repo.insert_all(__MODULE__, entries,
-      on_conflict: {:replace, [:value, :metadata, :updated_at]},
-      conflict_target: [:workspace_id, :domain, :metric_type, :timestamp]
-    )
+    {count, _} =
+      Repo.insert_all(__MODULE__, entries,
+        on_conflict: {:replace, [:value, :metadata, :updated_at]},
+        conflict_target: [:workspace_id, :domain, :metric_type, :timestamp]
+      )
 
     {:ok, count}
   end
@@ -137,16 +140,17 @@ defmodule Sparkline.Perimeter.RiskMetric do
     until = Keyword.get(opts, :until, DateTime.utc_now())
     limit = Keyword.get(opts, :limit, 1000)
 
-    from(rm in __MODULE__,
-      where: rm.workspace_id == ^workspace_id,
-      where: rm.domain == ^domain,
-      where: rm.metric_type == ^metric_type,
-      where: rm.timestamp >= ^since,
-      where: rm.timestamp <= ^until,
-      order_by: [asc: rm.timestamp],
-      limit: ^limit
+    Repo.all(
+      from(rm in __MODULE__,
+        where: rm.workspace_id == ^workspace_id,
+        where: rm.domain == ^domain,
+        where: rm.metric_type == ^metric_type,
+        where: rm.timestamp >= ^since,
+        where: rm.timestamp <= ^until,
+        order_by: [asc: rm.timestamp],
+        limit: ^limit
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -155,12 +159,13 @@ defmodule Sparkline.Perimeter.RiskMetric do
   @spec get_latest(binary(), String.t(), String.t()) :: {:ok, t()} | {:error, :not_found}
   def get_latest(workspace_id, domain, metric_type) do
     query =
-      from rm in __MODULE__,
+      from(rm in __MODULE__,
         where: rm.workspace_id == ^workspace_id,
         where: rm.domain == ^domain,
         where: rm.metric_type == ^metric_type,
         order_by: [desc: rm.timestamp],
         limit: 1
+      )
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -173,7 +178,7 @@ defmodule Sparkline.Perimeter.RiskMetric do
   Returns :improving, :stable, or :degrading based on recent vs older values.
   """
   @spec calculate_trend(binary(), String.t(), String.t(), keyword()) ::
-    {:ok, atom()} | {:error, :insufficient_data}
+          {:ok, atom()} | {:error, :insufficient_data}
   def calculate_trend(workspace_id, domain, metric_type, opts \\ []) do
     days = Keyword.get(opts, :days, 30)
     threshold = Keyword.get(opts, :threshold, 0.05)
@@ -196,7 +201,8 @@ defmodule Sparkline.Perimeter.RiskMetric do
 
         trend =
           cond do
-            diff < -threshold -> :improving  # Lower scores are better
+            # Lower scores are better
+            diff < -threshold -> :improving
             diff > threshold -> :degrading
             true -> :stable
           end
@@ -213,14 +219,15 @@ defmodule Sparkline.Perimeter.RiskMetric do
     since = Keyword.get(opts, :since, days_ago(30))
 
     query =
-      from rm in __MODULE__,
+      from(rm in __MODULE__,
         where: rm.workspace_id == ^workspace_id,
         where: rm.domain == ^domain,
         where: rm.metric_type == ^metric_type,
         where: rm.timestamp >= ^since
+      )
 
     stats_query =
-      from rm in query,
+      from(rm in query,
         select: %{
           count: count(rm.id),
           min: min(rm.value),
@@ -228,14 +235,16 @@ defmodule Sparkline.Perimeter.RiskMetric do
           avg: avg(rm.value),
           stddev: fragment("stddev(?)", rm.value)
         }
+      )
 
-    Repo.one(stats_query) || %{
-      count: 0,
-      min: nil,
-      max: nil,
-      avg: nil,
-      stddev: nil
-    }
+    Repo.one(stats_query) ||
+      %{
+        count: 0,
+        min: nil,
+        max: nil,
+        avg: nil,
+        stddev: nil
+      }
   end
 
   @doc """
@@ -245,11 +254,7 @@ defmodule Sparkline.Perimeter.RiskMetric do
   def prune_old(workspace_id, days_to_keep \\ 180) do
     cutoff = days_ago(days_to_keep)
 
-    from(rm in __MODULE__,
-      where: rm.workspace_id == ^workspace_id,
-      where: rm.timestamp < ^cutoff
-    )
-    |> Repo.delete_all()
+    Repo.delete_all(from(rm in __MODULE__, where: rm.workspace_id == ^workspace_id, where: rm.timestamp < ^cutoff))
   end
 
   # ============================================================================
@@ -261,6 +266,7 @@ defmodule Sparkline.Perimeter.RiskMetric do
   end
 
   defp average_value(metrics) when metrics == [], do: 0.0
+
   defp average_value(metrics) do
     sum = Enum.reduce(metrics, 0.0, fn m, acc -> acc + m.value end)
     sum / length(metrics)

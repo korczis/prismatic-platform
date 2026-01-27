@@ -1,9 +1,0 @@
-{
-  "type": "payment.succeeded",
-  "data": {
-    "payment_id": "pay_test_intent_verification_1736721166",
-    "product_cart": [{"product_id": "pdt_0NVgfw3xekACXtEBDfnWf"}],
-    "customer_id": "test_customer",
-    "metadata": {"workspace_id": "test_workspace"}
-  }
-}

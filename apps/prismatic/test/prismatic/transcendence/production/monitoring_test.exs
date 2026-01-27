@@ -7,7 +7,12 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
   use ExUnit.Case, async: true
 
   alias Prismatic.Transcendence.Production.Monitoring
-  alias Prismatic.Transcendence.Production.Monitoring.{HealthReport, MetricsReport, AlertEvaluation}
+
+  alias Prismatic.Transcendence.Production.Monitoring.{
+    HealthReport,
+    MetricsReport,
+    AlertEvaluation
+  }
 
   describe "health monitoring" do
     test "assess_transcendence_health/0 returns valid health report" do
@@ -135,7 +140,10 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
 
       # Safety scores should be in expected ranges
       assert metrics.quality_floor_score >= 0.0 and metrics.quality_floor_score <= 100.0
-      assert metrics.safety_compliance_percent >= 0.0 and metrics.safety_compliance_percent <= 100.0
+
+      assert metrics.safety_compliance_percent >= 0.0 and
+               metrics.safety_compliance_percent <= 100.0
+
       assert metrics.emergency_response_time_ms >= 0
     end
 
@@ -163,10 +171,11 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
       assert is_list(evaluation.info_alerts)
       assert %DateTime{} = evaluation.timestamp
       assert is_integer(evaluation.total_alerts)
+
       assert evaluation.total_alerts ==
-        length(evaluation.critical_alerts) +
-        length(evaluation.warning_alerts) +
-        length(evaluation.info_alerts)
+               length(evaluation.critical_alerts) +
+                 length(evaluation.warning_alerts) +
+                 length(evaluation.info_alerts)
     end
 
     test "check_critical_thresholds/0 identifies critical issues" do
@@ -175,7 +184,12 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
       assert is_map(thresholds)
 
       # Should always have these threshold checks
-      required_checks = [:cpu_threshold, :memory_threshold, :error_rate_threshold, :response_time_threshold]
+      required_checks = [
+        :cpu_threshold,
+        :memory_threshold,
+        :error_rate_threshold,
+        :response_time_threshold
+      ]
 
       for check <- required_checks do
         assert Map.has_key?(thresholds, check)
@@ -194,13 +208,16 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
       assert {:ok, summary} = Monitoring.generate_health_summary(health_report)
 
       assert is_binary(summary)
-      assert String.length(summary) > 100  # Should be a substantial summary
+      # Should be a substantial summary
+      assert String.length(summary) > 100
       assert String.contains?(summary, "Transcendence Health Summary")
       assert String.contains?(summary, health_report.overall_status)
     end
 
     test "generate_health_summary/1 with invalid input" do
-      assert {:error, :invalid_health_report} = Monitoring.generate_health_summary(%{invalid: :data})
+      assert {:error, :invalid_health_report} =
+               Monitoring.generate_health_summary(%{invalid: :data})
+
       assert {:error, :invalid_health_report} = Monitoring.generate_health_summary(nil)
     end
   end
@@ -250,7 +267,8 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
 
       # Verify defaults are restored
       {:ok, config} = Monitoring.get_monitoring_config()
-      assert config.health_check_interval_ms == 30_000  # Default value
+      # Default value
+      assert config.health_check_interval_ms == 30_000
     end
   end
 
@@ -264,16 +282,20 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
     test "handles system metric collection failures gracefully" do
       # We can't easily simulate system failures in tests, but we can verify
       # that the functions return proper error tuples when they should
-      assert match?({:ok, _}, Monitoring.collect_system_metrics() or match?({:error, _}, Monitoring.collect_system_metrics())
+      # Verify the function returns either success or error tuple
+      result = Monitoring.collect_system_metrics()
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles configuration validation" do
       invalid_config = %{
-        health_check_interval_ms: -1,  # Invalid negative value
+        # Invalid negative value
+        health_check_interval_ms: -1,
         invalid_key: "invalid"
       }
 
-      assert {:error, :invalid_configuration} = Monitoring.update_monitoring_config(invalid_config)
+      assert {:error, :invalid_configuration} =
+               Monitoring.update_monitoring_config(invalid_config)
     end
   end
 
@@ -302,7 +324,8 @@ defmodule Prismatic.Transcendence.Production.MonitoringTest do
     test "monitoring state consistency" do
       # Collect metrics multiple times and verify consistency
       {:ok, metrics1} = Monitoring.collect_system_metrics()
-      Process.sleep(100)  # Brief delay
+      # Brief delay
+      Process.sleep(100)
       {:ok, metrics2} = Monitoring.collect_system_metrics()
 
       # Uptime should increase

@@ -13,7 +13,7 @@ defmodule Sparkline.Perimeter.RiskCache do
   alias Sparkline.Perimeter.RiskAssessment
 
   # Default TTL: 15 minutes
-  @default_ttl :timer.minutes(15)
+  @default_ttl to_timeout(minute: 15)
 
   # Cache key prefixes
   @assessment_prefix "assessment:"
@@ -114,7 +114,8 @@ defmodule Sparkline.Perimeter.RiskCache do
   """
   @spec put_stats(binary(), map(), keyword()) :: :ok
   def put_stats(workspace_id, stats, opts \\ []) do
-    ttl = Keyword.get(opts, :ttl, :timer.minutes(30))  # Longer TTL for stats
+    # Longer TTL for stats
+    ttl = Keyword.get(opts, :ttl, to_timeout(minute: 30))
     key = stats_key(workspace_id)
 
     put(key, stats, ttl: ttl)
@@ -136,9 +137,14 @@ defmodule Sparkline.Perimeter.RiskCache do
     # Note: In production, you might want to track metric types
     # and invalidate them specifically
     metric_types = [
-      "overall_score", "network_security", "application_security",
-      "patching_cadence", "dns_email_security", "threat_intelligence",
-      "compliance", "cloud_security"
+      "overall_score",
+      "network_security",
+      "application_security",
+      "patching_cadence",
+      "dns_email_security",
+      "threat_intelligence",
+      "compliance",
+      "cloud_security"
     ]
 
     Enum.each(metric_types, fn metric_type ->

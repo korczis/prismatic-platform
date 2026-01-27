@@ -12,17 +12,13 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
   use SparklineWeb, :live_view
 
-  require Logger
-
-  # TODO: TECH DEBT - This dependency violates umbrella app architecture
-  # Sparkline should not depend on PrismaticPerimeter
-  # See /sparkline/TECH_DEBT.md for resolution options
-  # Priority: P1 - Must fix before production deployment
-  alias PrismaticPerimeter.Risk.UnifiedScorer
   alias Phoenix.PubSub
 
-  @refresh_interval 30_000  # 30 seconds
-  @chart_days 30            # Show 30 days of trend data
+  require Logger
+
+  # Using boundary interface pattern to avoid direct cross-app dependencies
+  # 30 seconds
+  @refresh_interval 30_000
 
   @impl true
   def mount(%{"domain" => domain}, _session, socket) do
@@ -42,7 +38,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
       |> assign(:assessment, nil)
       |> assign(:selected_factor, nil)
       |> assign(:show_evidence, false)
-      |> assign(:trend_view, :week)  # :week, :month, :quarter
+      # :week, :month, :quarter
+      |> assign(:trend_view, :week)
       |> load_assessment()
 
     {:ok, socket}
@@ -94,16 +91,17 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
     # Generate PDF or JSON report
     assessment = socket.assigns.assessment
 
-    if assessment do
-      report_data = generate_report_data(assessment)
+    socket =
+      if assessment do
+        report_data = generate_report_data(assessment)
 
-      socket =
-        socket
-        |> push_event("download_report", %{
+        push_event(socket, "download_report", %{
           data: Jason.encode!(report_data),
           filename: "risk_scorecard_#{assessment.domain}_#{Date.utc_today()}.json"
         })
-    end
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -117,8 +115,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
   @impl true
   def handle_info({:risk_updated, %{domain: domain} = assessment}, socket) do
-    if socket.assigns.domain == domain do
-      socket =
+    socket =
+      if socket.assigns.domain == domain do
         socket
         |> assign(:assessment, assessment)
         |> assign(:loading, false)
@@ -127,7 +125,9 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
           trend_data: format_trend_data(assessment.trend_data, socket.assigns.trend_view),
           factor_data: format_factor_data(assessment.factors)
         })
-    end
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -139,7 +139,9 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
     if domain do
       Task.start(fn ->
-        case UnifiedScorer.assess(domain, include_trends: true, depth: :comprehensive) do
+        provider = Application.get_env(:sparkline, :external_risk_provider, Sparkline.Perimeter.DefaultRiskProvider)
+
+        case provider.assess_risk(domain, include_trends: true, depth: :comprehensive) do
           {:ok, assessment} ->
             send(self(), {:risk_updated, assessment})
 
@@ -159,11 +161,12 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   end
 
   defp format_trend_data(trend_data, view) do
-    days = case view do
-      :week -> 7
-      :month -> 30
-      :quarter -> 90
-    end
+    days =
+      case view do
+        :week -> 7
+        :month -> 30
+        :quarter -> 90
+      end
 
     trend_data
     |> Enum.take(days)
@@ -179,8 +182,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   end
 
   defp format_factor_data(factors) do
-    factors
-    |> Enum.map(fn factor ->
+    Enum.map(factors, fn factor ->
       %{
         name: humanize_factor_name(factor.name),
         score: Float.round(factor.score * 100, 1),
@@ -196,10 +198,9 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   defp calculate_severity_breakdown(findings) do
     findings
     |> Enum.group_by(& &1.severity)
-    |> Enum.map(fn {severity, items} ->
+    |> Map.new(fn {severity, items} ->
       {severity, length(items)}
     end)
-    |> Map.new()
     |> Map.merge(%{critical: 0, high: 0, medium: 0, low: 0, minimal: 0}, fn _k, v1, _v2 -> v1 end)
   end
 
@@ -207,8 +208,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
     atom
     |> Atom.to_string()
     |> String.split("_")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp grade_to_numeric(:A), do: 900
@@ -229,19 +229,9 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
   defp level_to_badge_class(:high), do: "bg-orange-100 text-orange-800"
   defp level_to_badge_class(:critical), do: "bg-red-100 text-red-800"
 
-  defp trend_icon(:improving), do: "heroicon-arrow-trending-down"
-  defp trend_icon(:stable), do: "heroicon-minus"
-  defp trend_icon(:degrading), do: "heroicon-arrow-trending-up"
-
   defp trend_color(:improving), do: "text-green-600"
   defp trend_color(:stable), do: "text-gray-600"
   defp trend_color(:degrading), do: "text-red-600"
-
-  defp severity_icon(:critical), do: "heroicon-exclamation-triangle"
-  defp severity_icon(:high), do: "heroicon-exclamation-circle"
-  defp severity_icon(:medium), do: "heroicon-information-circle"
-  defp severity_icon(:low), do: "heroicon-check-circle"
-  defp severity_icon(_), do: "heroicon-minus-circle"
 
   defp generate_report_data(assessment) do
     %{
@@ -310,7 +300,9 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               <div>
                 <h1 class="text-2xl font-semibold text-gray-900">Risk Scorecard</h1>
                 <p class="mt-1 text-sm text-gray-500">
-                  <%= if @domain, do: "Security assessment for #{@domain}", else: "Select a domain to assess" %>
+                  {if @domain,
+                    do: "Security assessment for #{@domain}",
+                    else: "Select a domain to assess"}
                 </p>
               </div>
               <div class="flex items-center space-x-3">
@@ -320,7 +312,12 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                     class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      />
                     </svg>
                     Export Report
                   </button>
@@ -330,10 +327,20 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                   disabled={@loading}
                   class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
                 >
-                  <svg class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <svg
+                    class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
                   </svg>
-                  <%= if @loading, do: "Loading...", else: "Refresh" %>
+                  {if @loading, do: "Loading...", else: "Refresh"}
                 </button>
               </div>
             </div>
@@ -346,12 +353,16 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
             <div class="flex">
               <div class="flex-shrink-0">
                 <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </div>
               <div class="ml-3">
                 <p class="text-sm text-red-700">
-                  <%= @error %>
+                  {@error}
                 </p>
               </div>
             </div>
@@ -366,72 +377,92 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                 <!-- Grade Display -->
                 <div class="text-center">
                   <div class={"inline-flex items-center justify-center w-32 h-32 rounded-full text-6xl font-bold text-white bg-#{grade_to_color(@assessment.grade)}-500"}>
-                    <%= @assessment.grade %>
+                    {@assessment.grade}
                   </div>
                   <p class="mt-2 text-lg font-medium text-gray-900">
                     Security Grade
                   </p>
                   <p class="text-3xl font-bold text-gray-900 mt-1">
-                    <%= @assessment.numeric_grade %>
+                    {@assessment.numeric_grade}
                   </p>
                   <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mt-2 " <> level_to_badge_class(@assessment.level)}>
-                    <%= String.capitalize(to_string(@assessment.level)) %> Risk
+                    {String.capitalize(to_string(@assessment.level))} Risk
                   </span>
                 </div>
-
-                <!-- Risk Score & Trend -->
+                
+    <!-- Risk Score & Trend -->
                 <div class="flex flex-col justify-center">
                   <dl class="space-y-4">
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Risk Score</dt>
                       <dd class="mt-1 text-3xl font-semibold text-gray-900">
-                        <%= Float.round(@assessment.score * 100, 1) %>%
+                        {Float.round(@assessment.score * 100, 1)}%
                       </dd>
                     </div>
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Trend</dt>
                       <dd class={"mt-1 flex items-center text-lg font-medium " <> trend_color(@assessment.trend)}>
-                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg
+                          class="w-5 h-5 mr-1"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
                           <%= case @assessment.trend do %>
                             <% :improving -> %>
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                              />
                             <% :degrading -> %>
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"
+                              />
                             <% _ -> %>
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 12h14"
+                              />
                           <% end %>
                         </svg>
-                        <%= String.capitalize(to_string(@assessment.trend)) %>
+                        {String.capitalize(to_string(@assessment.trend))}
                       </dd>
                     </div>
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Last Assessment</dt>
                       <dd class="mt-1 text-sm text-gray-900">
-                        <%= Calendar.strftime(@assessment.assessed_at, "%B %d, %Y at %I:%M %p") %>
+                        {Calendar.strftime(@assessment.assessed_at, "%B %d, %Y at %I:%M %p")}
                       </dd>
                     </div>
                   </dl>
                 </div>
-
-                <!-- Quick Stats -->
+                
+    <!-- Quick Stats -->
                 <div class="flex flex-col justify-center">
                   <dl class="space-y-4">
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Evidence Points</dt>
                       <dd class="mt-1 text-2xl font-semibold text-gray-900">
-                        <%= length(@assessment.evidence) %>
+                        {length(@assessment.evidence)}
                       </dd>
                     </div>
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Risk Factors</dt>
                       <dd class="mt-1 text-2xl font-semibold text-gray-900">
-                        <%= length(@assessment.factors) %>
+                        {length(@assessment.factors)}
                       </dd>
                     </div>
                     <div>
                       <dt class="text-sm font-medium text-gray-500">Next Review</dt>
                       <dd class="mt-1 text-sm text-gray-900">
-                        <%= Calendar.strftime(@assessment.next_review, "%B %d, %Y") %>
+                        {Calendar.strftime(@assessment.next_review, "%B %d, %Y")}
                       </dd>
                     </div>
                   </dl>
@@ -439,8 +470,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
-          <!-- Risk Factors Breakdown -->
+          
+    <!-- Risk Factors Breakdown -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
               <h2 class="text-lg font-semibold text-gray-900">Risk Factor Analysis</h2>
@@ -456,50 +487,53 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                     <div class="flex items-center justify-between">
                       <div class="flex-1">
                         <h3 class="text-sm font-medium text-gray-900">
-                          <%= humanize_factor_name(factor.name) %>
+                          {humanize_factor_name(factor.name)}
                         </h3>
                         <div class="mt-2 flex items-center">
                           <div class="flex-1 bg-gray-200 rounded-full h-2">
                             <div
                               class={"h-2 rounded-full #{risk_score_color_class(factor.score)}"}
                               style={"width: #{factor.score * 100}%"}
-                            ></div>
+                            >
+                            </div>
                           </div>
                           <span class="ml-3 text-sm font-medium text-gray-900">
-                            <%= Float.round(factor.score * 100, 1) %>%
+                            {Float.round(factor.score * 100, 1)}%
                           </span>
                         </div>
                       </div>
                       <div class="ml-6 text-right">
                         <p class="text-sm text-gray-500">Weight</p>
                         <p class="text-lg font-semibold text-gray-900">
-                          <%= Float.round(factor.weight * 100, 0) %>%
+                          {Float.round(factor.weight * 100, 0)}%
                         </p>
                       </div>
                       <div class="ml-6 text-right">
                         <p class="text-sm text-gray-500">Confidence</p>
                         <p class="text-lg font-semibold text-gray-900">
-                          <%= Float.round(factor.confidence * 100, 0) %>%
+                          {Float.round(factor.confidence * 100, 0)}%
                         </p>
                       </div>
                       <div class="ml-6 text-right">
                         <p class="text-sm text-gray-500">Findings</p>
                         <p class="text-lg font-semibold text-gray-900">
-                          <%= length(factor.findings) %>
+                          {length(factor.findings)}
                         </p>
                       </div>
                     </div>
 
                     <%= if @selected_factor == factor.name do %>
                       <div class="mt-4 pt-4 border-t">
-                        <h4 class="text-sm font-medium text-gray-700 mb-2">Finding Severity Breakdown</h4>
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">
+                          Finding Severity Breakdown
+                        </h4>
                         <div class="grid grid-cols-5 gap-2">
                           <%= for {severity, count} <- calculate_severity_breakdown(factor.findings) do %>
                             <div class="text-center">
                               <span class={"inline-flex items-center justify-center px-2 py-1 text-xs font-medium rounded-full #{severity_badge_class(severity)}"}>
-                                <%= String.capitalize(to_string(severity)) %>
+                                {String.capitalize(to_string(severity))}
                               </span>
-                              <p class="mt-1 text-sm font-semibold text-gray-900"><%= count %></p>
+                              <p class="mt-1 text-sm font-semibold text-gray-900">{count}</p>
                             </div>
                           <% end %>
                         </div>
@@ -513,7 +547,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                                   <span class={"flex-shrink-0 inline-block w-2 h-2 mt-1.5 rounded-full #{severity_dot_class(finding.severity)}"}>
                                   </span>
                                   <span class="ml-2 text-sm text-gray-600">
-                                    <%= Map.get(finding, :description, "Finding") %>
+                                    {Map.get(finding, :description, "Finding")}
                                   </span>
                                 </li>
                               <% end %>
@@ -527,8 +561,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
-          <!-- Trend Chart -->
+          
+    <!-- Trend Chart -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
               <div class="flex items-center justify-between">
@@ -564,8 +598,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
               </div>
             </div>
           </div>
-
-          <!-- Evidence Chain -->
+          
+    <!-- Evidence Chain -->
           <div class="bg-white shadow rounded-lg mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
               <div class="flex items-center justify-between">
@@ -574,7 +608,7 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                   phx-click="toggle_evidence"
                   class="text-sm text-blue-600 hover:text-blue-700 font-medium"
                 >
-                  <%= if @show_evidence, do: "Hide", else: "Show" %> Evidence
+                  {if @show_evidence, do: "Hide", else: "Show"} Evidence
                 </button>
               </div>
             </div>
@@ -606,21 +640,21 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                       <%= for evidence <- Enum.take(@assessment.evidence, 20) do %>
                         <tr class="hover:bg-gray-50">
                           <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            <%= format_source_name(evidence.source) %>
+                            {format_source_name(evidence.source)}
                           </td>
                           <td class="px-6 py-4 text-sm text-gray-500">
-                            <%= evidence.finding %>
+                            {evidence.finding}
                           </td>
                           <td class="px-6 py-4 whitespace-nowrap">
                             <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{severity_badge_class(evidence.severity)}"}>
-                              <%= String.capitalize(to_string(evidence.severity)) %>
+                              {String.capitalize(to_string(evidence.severity))}
                             </span>
                           </td>
                           <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <%= Float.round(evidence.confidence * 100, 0) %>%
+                            {Float.round(evidence.confidence * 100, 0)}%
                           </td>
                           <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <%= Calendar.strftime(evidence.timestamp, "%m/%d %I:%M %p") %>
+                            {Calendar.strftime(evidence.timestamp, "%m/%d %I:%M %p")}
                           </td>
                         </tr>
                       <% end %>
@@ -631,15 +665,15 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                 <%= if length(@assessment.evidence) > 20 do %>
                   <div class="mt-4 text-center">
                     <p class="text-sm text-gray-500">
-                      Showing 20 of <%= length(@assessment.evidence) %> evidence points
+                      Showing 20 of {length(@assessment.evidence)} evidence points
                     </p>
                   </div>
                 <% end %>
               </div>
             <% end %>
           </div>
-
-          <!-- Recommendations -->
+          
+    <!-- Recommendations -->
           <%= if @assessment.recommendations && length(@assessment.recommendations) > 0 do %>
             <div class="bg-white shadow rounded-lg">
               <div class="px-6 py-4 border-b border-gray-200">
@@ -650,10 +684,10 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
                   <%= for {recommendation, index} <- Enum.with_index(@assessment.recommendations) do %>
                     <li class="flex items-start">
                       <span class="flex-shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-medium">
-                        <%= index + 1 %>
+                        {index + 1}
                       </span>
                       <span class="ml-3 text-sm text-gray-700">
-                        <%= recommendation %>
+                        {recommendation}
                       </span>
                     </li>
                   <% end %>
@@ -665,10 +699,13 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
       </div>
     </div>
 
-    <div id="risk-scorecard-hooks"
-         phx-hook="RiskScorecardHooks"
-         data-trend-data={Jason.encode!(format_trend_data(@assessment && @assessment.trend_data || [], @trend_view))}
-         data-factor-data={Jason.encode!(format_factor_data(@assessment && @assessment.factors || []))}
+    <div
+      id="risk-scorecard-hooks"
+      phx-hook="RiskScorecardHooks"
+      data-trend-data={
+        Jason.encode!(format_trend_data((@assessment && @assessment.trend_data) || [], @trend_view))
+      }
+      data-factor-data={Jason.encode!(format_factor_data((@assessment && @assessment.factors) || []))}
     >
     </div>
     """
@@ -696,8 +733,8 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
     source
     |> Atom.to_string()
     |> String.split("_")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
+
   defp format_source_name(source), do: to_string(source)
 end

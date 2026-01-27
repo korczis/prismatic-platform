@@ -11,9 +11,9 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         topology: :mesh,
         health_status: %{
-          node1@localhost => %{status: :healthy, cpu: 0.3, memory: 0.4, uptime: 3600},
-          node2@localhost => %{status: :healthy, cpu: 0.4, memory: 0.5, uptime: 7200},
-          node3@localhost => %{status: :healthy, cpu: 0.2, memory: 0.3, uptime: 10800}
+          "node1@localhost" => %{status: :healthy, cpu: 0.3, memory: 0.4, uptime: 3600},
+          "node2@localhost" => %{status: :healthy, cpu: 0.4, memory: 0.5, uptime: 7200},
+          "node3@localhost" => %{status: :healthy, cpu: 0.2, memory: 0.3, uptime: 10800}
         },
         connectivity_matrix: %{
           {[:node1@localhost, :node2@localhost]} => :connected,
@@ -63,14 +63,17 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
     test "validate_cluster_state/1 detects structural inconsistencies" do
       structurally_invalid_cluster = %{
         nodes: [:node1@localhost, :node2@localhost],
-        topology: :mesh,  # Mesh requires ≥3 nodes for redundancy
+        # Mesh requires ≥3 nodes for redundancy
+        topology: :mesh,
         health_status: %{
-          node1@localhost => %{status: :healthy, cpu: 0.3},
-          node2@localhost => %{status: :healthy, cpu: 0.4},
-          node3@localhost => %{status: :healthy, cpu: 0.2}  # Node not in nodes list!
+          "node1@localhost" => %{status: :healthy, cpu: 0.3},
+          "node2@localhost" => %{status: :healthy, cpu: 0.4},
+          # Node not in nodes list!
+          "node3@localhost" => %{status: :healthy, cpu: 0.2}
         },
         connectivity_matrix: %{
-          {[:node1@localhost, :nonexistent@localhost]} => :connected  # Invalid connection
+          # Invalid connection
+          {[:node1@localhost, :nonexistent@localhost]} => :connected
         }
       }
 
@@ -94,17 +97,21 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         topology: :ring,
         health_status: %{
-          node1@localhost => %{status: :healthy, cpu: 0.3},
-          node2@localhost => %{status: :failed, cpu: 0.0},  # Failed node
-          node3@localhost => %{status: :healthy, cpu: 0.4}
+          "node1@localhost" => %{status: :healthy, cpu: 0.3},
+          # Failed node
+          "node2@localhost" => %{status: :failed, cpu: 0.0},
+          "node3@localhost" => %{status: :healthy, cpu: 0.4}
         },
         connectivity_matrix: %{
           # Ring should have sequential connections, but this breaks the ring
-          {[:node1@localhost, :node3@localhost]} => :connected,  # Skips failed node2
-          {[:node2@localhost, :node3@localhost]} => :disconnected  # Logical contradiction
+          # Skips failed node2
+          {[:node1@localhost, :node3@localhost]} => :connected,
+          # Logical contradiction
+          {[:node2@localhost, :node3@localhost]} => :disconnected
         },
         consensus: %{
-          leader: :node2@localhost,  # Failed node cannot be leader!
+          # Failed node cannot be leader!
+          leader: :node2@localhost,
           term: 5,
           committed_index: 100
         }
@@ -120,9 +127,10 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       # Should detect logical issues
       assert is_list(logical_layer.issues)
       logical_issues_text = Enum.join(logical_layer.issues, " ")
+
       assert String.contains?(logical_issues_text, "leader") or
-             String.contains?(logical_issues_text, "failed") or
-             String.contains?(logical_issues_text, "contradiction")
+               String.contains?(logical_issues_text, "failed") or
+               String.contains?(logical_issues_text, "contradiction")
     end
 
     test "validate_cluster_state/1 detects formal validation failures" do
@@ -130,20 +138,23 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         topology: :mesh,
         health_status: %{
-          node1@localhost => %{status: :healthy, cpu: 0.3},
-          node2@localhost => %{status: :healthy, cpu: 0.4},
-          node3@localhost => %{status: :healthy, cpu: 0.2}
+          "node1@localhost" => %{status: :healthy, cpu: 0.3},
+          "node2@localhost" => %{status: :healthy, cpu: 0.4},
+          "node3@localhost" => %{status: :healthy, cpu: 0.2}
         },
         # Byzantine fault tolerance requirements
         consensus: %{
           leader: :node1@localhost,
           term: 5,
           committed_index: 100,
-          byzantine_threshold: 1  # f=1, so need 3f+1=4 nodes, but only have 3
+          # f=1, so need 3f+1=4 nodes, but only have 3
+          byzantine_threshold: 1
         },
         fault_tolerance: %{
-          max_byzantine_faults: 2,  # Cannot tolerate 2 faults with only 3 nodes
-          required_agreement: 0.67  # 2/3 agreement
+          # Cannot tolerate 2 faults with only 3 nodes
+          max_byzantine_faults: 2,
+          # 2/3 agreement
+          required_agreement: 0.67
         }
       }
 
@@ -157,9 +168,10 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       # Should have formal/mathematical issues
       assert is_list(formal_layer.issues)
       formal_issues_text = Enum.join(formal_layer.issues, " ")
+
       assert String.contains?(formal_issues_text, "Byzantine") or
-             String.contains?(formal_issues_text, "fault") or
-             String.contains?(formal_issues_text, "theorem")
+               String.contains?(formal_issues_text, "fault") or
+               String.contains?(formal_issues_text, "theorem")
     end
 
     test "validate_cluster_state/1 handles empty cluster" do
@@ -173,7 +185,8 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
 
       # Empty cluster should be structurally valid but logically questionable
       assert is_map(result)
-      assert result.overall_valid == false  # Can't have useful cluster with 0 nodes
+      # Can't have useful cluster with 0 nodes
+      assert result.overall_valid == false
 
       structural = result.validation_layers.structural
       logical = result.validation_layers.logical
@@ -193,20 +206,21 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         type: :ring,
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :healthy,
-          node3@localhost => :healthy
+          "node1@localhost" => :healthy,
+          "node2@localhost" => :healthy,
+          "node3@localhost" => :healthy
         },
         performance: %{latency_ms: 100, throughput_rps: 800}
       }
 
       proposed_topology = %{
         type: :mesh,
-        nodes: [:node1@localhost, :node2@localhost, :node3@localhost],  # Same nodes
+        # Same nodes
+        nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :healthy,
-          node3@localhost => :healthy
+          "node1@localhost" => :healthy,
+          "node2@localhost" => :healthy,
+          "node3@localhost" => :healthy
         },
         expected_performance: %{latency_ms: 80, throughput_rps: 1200}
       }
@@ -233,21 +247,24 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         type: :mesh,
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :degraded,  # One degraded node
-          node3@localhost => :healthy
+          "node1@localhost" => :healthy,
+          # One degraded node
+          "node2@localhost" => :degraded,
+          "node3@localhost" => :healthy
         },
         performance: %{latency_ms: 80, throughput_rps: 1200}
       }
 
       risky_proposed_topology = %{
-        type: :star,  # Star topology creates single point of failure
+        # Star topology creates single point of failure
+        type: :star,
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
-        hub_node: :node2@localhost,  # Using degraded node as hub!
+        # Using degraded node as hub!
+        hub_node: :node2@localhost,
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :degraded,
-          node3@localhost => :healthy
+          "node1@localhost" => :healthy,
+          "node2@localhost" => :degraded,
+          "node3@localhost" => :healthy
         }
       }
 
@@ -271,20 +288,21 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         type: :ring,
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :healthy,
-          node3@localhost => :healthy
+          "node1@localhost" => :healthy,
+          "node2@localhost" => :healthy,
+          "node3@localhost" => :healthy
         }
       }
 
       expanded_topology = %{
         type: :ring,
-        nodes: [:node1@localhost, :node2@localhost, :node3@localhost, :node4@localhost],  # New node added
+        # New node added
+        nodes: [:node1@localhost, :node2@localhost, :node3@localhost, :node4@localhost],
         health: %{
-          node1@localhost => :healthy,
-          node2@localhost => :healthy,
-          node3@localhost => :healthy,
-          node4@localhost => :healthy
+          "node1@localhost" => :healthy,
+          "node2@localhost" => :healthy,
+          "node3@localhost" => :healthy,
+          "node4@localhost" => :healthy
         }
       }
 
@@ -307,7 +325,8 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         type: :load_balancing,
         target_nodes: [:node1@localhost, :node2@localhost],
         parameters: %{
-          redistribution_percentage: 0.2,  # Gradual 20% redistribution
+          # Gradual 20% redistribution
+          redistribution_percentage: 0.2,
           timeout_seconds: 300,
           rollback_enabled: true
         },
@@ -334,14 +353,16 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
     test "validate_operation/1 rejects dangerous operations" do
       dangerous_operation = %{
         type: :bulk_node_shutdown,
-        target_nodes: [:node1@localhost, :node2@localhost, :node3@localhost],  # All nodes!
+        # All nodes!
+        target_nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         parameters: %{
           force_shutdown: true,
           ignore_warnings: true,
           no_rollback: true
         },
         prerequisites: %{
-          all_nodes_healthy: false,  # Prerequisites not met
+          # Prerequisites not met
+          all_nodes_healthy: false,
           sufficient_capacity: false,
           backup_available: false
         }
@@ -360,16 +381,18 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       assert length(safety_concerns) > 0
 
       dangerous_text = Enum.join(safety_concerns, " ")
+
       assert String.contains?(dangerous_text, "shutdown") or
-             String.contains?(dangerous_text, "dangerous") or
-             String.contains?(dangerous_text, "all nodes")
+               String.contains?(dangerous_text, "dangerous") or
+               String.contains?(dangerous_text, "all nodes")
     end
 
     test "validate_operation/1 handles gradual scaling operations" do
       scaling_operation = %{
         type: :horizontal_scaling,
         action: :scale_up,
-        target_nodes: 2,  # Add 2 nodes
+        # Add 2 nodes
+        target_nodes: 2,
         parameters: %{
           scaling_strategy: :gradual,
           nodes_per_batch: 1,
@@ -403,8 +426,8 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:node1@localhost, :node2@localhost],
         topology: :ring,
         health_status: %{
-          node1@localhost => %{status: :healthy},
-          node2@localhost => %{status: :healthy}
+          "node1@localhost" => %{status: :healthy},
+          "node2@localhost" => %{status: :healthy}
         }
       }
 
@@ -446,7 +469,7 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:perf_test@localhost],
         topology: :single,
         health_status: %{
-          perf_test@localhost => %{status: :healthy}
+          "perf_test@localhost" => %{status: :healthy}
         }
       }
 
@@ -471,7 +494,8 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
 
       # Performance should be reasonable
       assert perf_metrics.average_validation_time_ms > 0
-      assert perf_metrics.total_validation_time_ms <= total_duration + 100  # Some tolerance
+      # Some tolerance
+      assert perf_metrics.total_validation_time_ms <= total_duration + 100
     end
   end
 
@@ -483,14 +507,15 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         topology: :mesh,
         consensus: %{
           byzantine_threshold: 1,
-          agreement_threshold: 0.75,  # 3/4 agreement needed
+          # 3/4 agreement needed
+          agreement_threshold: 0.75,
           voting_nodes: 4
         },
         health_status: %{
-          byz1@localhost => %{status: :healthy},
-          byz2@localhost => %{status: :healthy},
-          byz3@localhost => %{status: :healthy},
-          byz4@localhost => %{status: :healthy}
+          "byz1@localhost" => %{status: :healthy},
+          "byz2@localhost" => %{status: :healthy},
+          "byz3@localhost" => %{status: :healthy},
+          "byz4@localhost" => %{status: :healthy}
         }
       }
 
@@ -514,14 +539,17 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:byz1@localhost, :byz2@localhost, :byz3@localhost],
         topology: :mesh,
         consensus: %{
-          byzantine_threshold: 1,  # Want to tolerate 1 fault
-          agreement_threshold: 0.67,  # 2/3 agreement
-          voting_nodes: 3  # But only 3 nodes total
+          # Want to tolerate 1 fault
+          byzantine_threshold: 1,
+          # 2/3 agreement
+          agreement_threshold: 0.67,
+          # But only 3 nodes total
+          voting_nodes: 3
         },
         health_status: %{
-          byz1@localhost => %{status: :healthy},
-          byz2@localhost => %{status: :healthy},
-          byz3@localhost => %{status: :healthy}
+          "byz1@localhost" => %{status: :healthy},
+          "byz2@localhost" => %{status: :healthy},
+          "byz3@localhost" => %{status: :healthy}
         }
       }
 
@@ -544,23 +572,25 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:concurrent1@localhost, :concurrent2@localhost],
         topology: :ring,
         health_status: %{
-          concurrent1@localhost => %{status: :healthy},
-          concurrent2@localhost => %{status: :healthy}
+          "concurrent1@localhost" => %{status: :healthy},
+          "concurrent2@localhost" => %{status: :healthy}
         }
       }
 
       # Run concurrent validations
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
-          cluster_with_id = Map.put(cluster, :validation_id, i)
-          TrinityGate.validate_cluster_state(cluster_with_id)
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            cluster_with_id = Map.put(cluster, :validation_id, i)
+            TrinityGate.validate_cluster_state(cluster_with_id)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
       # All validations should succeed
       assert length(results) == 20
+
       Enum.each(results, fn result ->
         assert is_map(result)
         assert Map.has_key?(result, :overall_valid)
@@ -576,25 +606,27 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
         nodes: [:load_test@localhost],
         topology: :single,
         health_status: %{
-          load_test@localhost => %{status: :healthy}
+          "load_test@localhost" => %{status: :healthy}
         }
       }
 
       # High concurrent load
-      tasks = Enum.map(1..100, fn i ->
-        Task.async(fn ->
-          if rem(i, 2) == 0 do
-            TrinityGate.validate_cluster_state(cluster)
-          else
-            TrinityGate.validate_operation(%{type: :test, id: i})
-          end
+      tasks =
+        Enum.map(1..100, fn i ->
+          Task.async(fn ->
+            if rem(i, 2) == 0 do
+              TrinityGate.validate_cluster_state(cluster)
+            else
+              TrinityGate.validate_operation(%{type: :test, id: i})
+            end
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10000)
 
       # Should handle all requests without errors
       assert length(results) == 100
+
       Enum.each(results, fn result ->
         assert is_map(result)
       end)
@@ -610,7 +642,8 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
     test "handles malformed cluster state gracefully" do
       malformed_cluster = %{
         nodes: "not_a_list",
-        topology: 42,  # Should be atom
+        # Should be atom
+        topology: 42,
         health_status: "not_a_map",
         invalid_key: %{deeply: %{nested: "ignored"}}
       }
@@ -634,9 +667,10 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
       large_cluster = %{
         nodes: large_nodes,
         topology: :mesh,
-        health_status: Enum.reduce(large_nodes, %{}, fn node, acc ->
-          Map.put(acc, node, %{status: :healthy, cpu: :rand.uniform()})
-        end)
+        health_status:
+          Enum.reduce(large_nodes, %{}, fn node, acc ->
+            Map.put(acc, node, %{status: :healthy, cpu: :rand.uniform()})
+          end)
       }
 
       start_time = System.monotonic_time(:millisecond)
@@ -673,12 +707,14 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
     test "handles recursive or circular references" do
       # Create cluster state with circular reference
       circular_ref = %{nodes: []}
+
       circular_cluster = %{
         nodes: [:circular@localhost],
         topology: :custom,
-        self_reference: nil,  # Will be set to create circular reference
+        # Will be set to create circular reference
+        self_reference: nil,
         health_status: %{
-          circular@localhost => %{status: :healthy}
+          "circular@localhost" => %{status: :healthy}
         }
       }
 
@@ -703,15 +739,18 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
             name: "minimum_uptime",
             predicate: fn health_status ->
               Enum.all?(health_status, fn {_node, status} ->
-                Map.get(status, :uptime, 0) > 3600  # 1 hour minimum uptime
+                # 1 hour minimum uptime
+                Map.get(status, :uptime, 0) > 3600
               end)
             end,
             severity: :warning
           }
         ],
         health_status: %{
-          custom1@localhost => %{status: :healthy, uptime: 7200},  # 2 hours - OK
-          custom2@localhost => %{status: :healthy, uptime: 1800}   # 30 min - violation
+          # 2 hours - OK
+          "custom1@localhost" => %{status: :healthy, uptime: 7200},
+          # 30 min - violation
+          "custom2@localhost" => %{status: :healthy, uptime: 1800}
         }
       }
 
@@ -745,15 +784,15 @@ defmodule PrismaticStorage.Distributed.TrinityGateTest do
           committed_index: 150,
           last_applied: 150,
           member_states: %{
-            raft1@localhost => %{role: :leader, last_heartbeat: DateTime.utc_now()},
-            raft2@localhost => %{role: :follower, last_heartbeat: DateTime.utc_now()},
-            raft3@localhost => %{role: :follower, last_heartbeat: DateTime.utc_now()}
+            "raft1@localhost" => %{role: :leader, last_heartbeat: DateTime.utc_now()},
+            "raft2@localhost" => %{role: :follower, last_heartbeat: DateTime.utc_now()},
+            "raft3@localhost" => %{role: :follower, last_heartbeat: DateTime.utc_now()}
           }
         },
         health_status: %{
-          raft1@localhost => %{status: :healthy},
-          raft2@localhost => %{status: :healthy},
-          raft3@localhost => %{status: :healthy}
+          "raft1@localhost" => %{status: :healthy},
+          "raft2@localhost" => %{status: :healthy},
+          "raft3@localhost" => %{status: :healthy}
         }
       }
 

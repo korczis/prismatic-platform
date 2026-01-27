@@ -122,27 +122,21 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   def handle_call({:start_monitoring, perimeter_id, config}, _from, state) do
     Logger.info("Starting monitoring for perimeter: #{perimeter_id}")
 
-    case create_monitor(perimeter_id, config, state.global_config) do
-      {:ok, monitor} ->
-        new_monitors = Map.put(state.monitors, perimeter_id, monitor)
+    {:ok, monitor} = create_monitor(perimeter_id, config, state.global_config)
+    new_monitors = Map.put(state.monitors, perimeter_id, monitor)
 
-        # Store initial state for change detection
-        :ets.insert(:monitoring_states, {perimeter_id, %{
-          last_scan: nil,
-          last_state: nil,
-          changes: [],
-          status: :active
-        }})
+    # Store initial state for change detection
+    :ets.insert(:monitoring_states, {perimeter_id, %{
+      last_scan: nil,
+      last_state: nil,
+      changes: [],
+      status: :active
+    }})
 
-        # Schedule immediate check
-        send(self(), {:check_perimeter, perimeter_id})
+    # Schedule immediate check
+    send(self(), {:check_perimeter, perimeter_id})
 
-        {:reply, {:ok, perimeter_id}, %{state | monitors: new_monitors}}
-
-      {:error, reason} = error ->
-        Logger.error("Failed to start monitoring for #{perimeter_id}: #{inspect(reason)}")
-        {:reply, error, state}
-    end
+    {:reply, {:ok, perimeter_id}, %{state | monitors: new_monitors}}
   end
 
   @impl true
@@ -248,7 +242,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
         {:noreply, state}
 
       {:error, reason} ->
-        Logger.warn("Retry #{attempt} failed for #{perimeter_id}: #{inspect(reason)}")
+        Logger.warning("Retry #{attempt} failed for #{perimeter_id}: #{inspect(reason)}")
 
         if attempt < @max_retries do
           retry_check(perimeter_id, attempt + 1)
@@ -328,7 +322,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     end
   end
 
-  defp fetch_attack_surface(perimeter_id, config) do
+  defp fetch_attack_surface(perimeter_id, _config) do
     # In production, this would call the actual AttackSurface module
     # For now, simulating with realistic data structure
 
@@ -446,15 +440,15 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     if result.changes != %{} and result.changes != [] do
       state = update_stats(state, :changes_detected, 1)
 
-      # Generate alerts based on changes
-      alerts = AlertingEngine.analyze_changes(result.changes, state.monitors[perimeter_id])
+      # Generate alerts based on changes (AlertingEngine not implemented yet)
+      alerts = analyze_changes_for_alerts(result.changes, state.monitors[perimeter_id])
 
       if length(alerts) > 0 do
         state = update_stats(state, :alerts_generated, length(alerts))
 
-        # Process alerts
+        # Process alerts (AlertingEngine not implemented yet)
         Enum.each(alerts, fn alert ->
-          AlertingEngine.process_alert(alert, state.monitors[perimeter_id])
+          process_alert(alert, state.monitors[perimeter_id])
         end)
 
         # Broadcast changes for real-time dashboard updates
@@ -509,7 +503,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
       }
     }
 
-    AlertingEngine.process_critical_alert(alert, state.monitors[perimeter_id])
+    process_critical_alert(alert, state.monitors[perimeter_id])
   end
 
   defp cleanup_scheduled_jobs(perimeter_id) do
@@ -547,5 +541,26 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
         new_public_assets: 20
       }
     }
+  end
+
+  # Placeholder functions for AlertingEngine functionality
+  # TODO: Implement proper AlertingEngine module
+  defp analyze_changes_for_alerts(changes, _monitor_config) do
+    # Simple placeholder implementation
+    if is_map(changes) and map_size(changes) > 0 do
+      [%{severity: :medium, type: :change_detected, changes: changes}]
+    else
+      []
+    end
+  end
+
+  defp process_alert(alert, _monitor_config) do
+    Logger.info("Processing alert: #{inspect(alert)}")
+    :ok
+  end
+
+  defp process_critical_alert(alert, _monitor_config) do
+    Logger.warning("Processing critical alert: #{inspect(alert)}")
+    :ok
   end
 end

@@ -13,6 +13,8 @@ defmodule Mix.Tasks.Credits.Add do
   use Mix.Task
   require Logger
 
+  alias Sparkline.Billing.LedgerIntegration
+
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")

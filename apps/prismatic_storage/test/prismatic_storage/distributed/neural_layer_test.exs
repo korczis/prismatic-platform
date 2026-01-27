@@ -48,9 +48,10 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       cluster_data = %{
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         performance_metrics: %{
-          node1@localhost => %{cpu: 0.3, memory: 0.4, latency_ms: 50},
-          node2@localhost => %{cpu: 0.9, memory: 0.8, latency_ms: 200},  # High load
-          node3@localhost => %{cpu: 0.4, memory: 0.5, latency_ms: 60}
+          "node1@localhost" => %{cpu: 0.3, memory: 0.4, latency_ms: 50},
+          # High load
+          "node2@localhost" => %{cpu: 0.9, memory: 0.8, latency_ms: 200},
+          "node3@localhost" => %{cpu: 0.4, memory: 0.5, latency_ms: 60}
         },
         time_series: [
           %{timestamp: ~N[2023-01-01 10:00:00], node: :node1@localhost, cpu: 0.3},
@@ -82,14 +83,19 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
 
       # Create data with clear clustering pattern
       cluster_data = %{
-        nodes: [:frontend1@localhost, :frontend2@localhost, :backend1@localhost, :backend2@localhost],
+        nodes: [
+          :frontend1@localhost,
+          :frontend2@localhost,
+          :backend1@localhost,
+          :backend2@localhost
+        ],
         performance_metrics: %{
           # Frontend nodes (similar pattern)
-          frontend1@localhost => %{cpu: 0.2, memory: 0.3, requests_per_sec: 100},
-          frontend2@localhost => %{cpu: 0.25, memory: 0.35, requests_per_sec: 95},
+          "frontend1@localhost" => %{cpu: 0.2, memory: 0.3, requests_per_sec: 100},
+          "frontend2@localhost" => %{cpu: 0.25, memory: 0.35, requests_per_sec: 95},
           # Backend nodes (different pattern)
-          backend1@localhost => %{cpu: 0.6, memory: 0.7, requests_per_sec: 20},
-          backend2@localhost => %{cpu: 0.65, memory: 0.75, requests_per_sec: 18}
+          "backend1@localhost" => %{cpu: 0.6, memory: 0.7, requests_per_sec: 20},
+          "backend2@localhost" => %{cpu: 0.65, memory: 0.75, requests_per_sec: 18}
         }
       }
 
@@ -114,14 +120,16 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       # Create time series data with clear trend
       time_series_data = %{
         nodes: [:trending_node@localhost],
-        time_series: Enum.map(0..10, fn i ->
-          %{
-            timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-            node: :trending_node@localhost,
-            cpu: 0.2 + (i * 0.05),  # Increasing trend
-            memory: 0.3 + (i * 0.03)
-          }
-        end)
+        time_series:
+          Enum.map(0..10, fn i ->
+            %{
+              timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+              node: :trending_node@localhost,
+              # Increasing trend
+              cpu: 0.2 + i * 0.05,
+              memory: 0.3 + i * 0.03
+            }
+          end)
       }
 
       analysis = NeuralLayer.analyze_patterns(state, time_series_data)
@@ -131,9 +139,12 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
 
       # Should detect increasing trends
       assert is_list(trends)
-      increasing_trends = Enum.filter(trends, fn trend ->
-        trend.direction == :increasing
-      end)
+
+      increasing_trends =
+        Enum.filter(trends, fn trend ->
+          trend.direction == :increasing
+        end)
+
       assert length(increasing_trends) > 0
     end
   end
@@ -153,9 +164,9 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       }
 
       performance_data = %{
-        node1@localhost => %{cpu: 0.8, memory: 0.7, network_io: 1000},
-        node2@localhost => %{cpu: 0.3, memory: 0.4, network_io: 300},
-        node3@localhost => %{cpu: 0.5, memory: 0.6, network_io: 600}
+        "node1@localhost" => %{cpu: 0.8, memory: 0.7, network_io: 1000},
+        "node2@localhost" => %{cpu: 0.3, memory: 0.4, network_io: 300},
+        "node3@localhost" => %{cpu: 0.5, memory: 0.6, network_io: 600}
       }
 
       prediction = NeuralLayer.predict_optimal_topology(state, current_topology, performance_data)
@@ -195,12 +206,15 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       }
 
       imbalanced_performance = %{
-        hub@localhost => %{cpu: 0.95, memory: 0.9, network_io: 5000},  # Overloaded hub
-        spoke1@localhost => %{cpu: 0.1, memory: 0.2, network_io: 100},  # Underutilized
-        spoke2@localhost => %{cpu: 0.15, memory: 0.25, network_io: 150}
+        # Overloaded hub
+        "hub@localhost" => %{cpu: 0.95, memory: 0.9, network_io: 5000},
+        # Underutilized
+        "spoke1@localhost" => %{cpu: 0.1, memory: 0.2, network_io: 100},
+        "spoke2@localhost" => %{cpu: 0.15, memory: 0.25, network_io: 150}
       }
 
-      prediction = NeuralLayer.predict_optimal_topology(state, imbalanced_topology, imbalanced_performance)
+      prediction =
+        NeuralLayer.predict_optimal_topology(state, imbalanced_topology, imbalanced_performance)
 
       # Should suggest a more balanced topology
       assert prediction.suggested_topology.type != :star
@@ -216,7 +230,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
         original_topology: :ring,
         suggested_topology: :mesh,
         actual_improvement: %{
-          latency_improvement: 0.3,  # 30% improvement
+          # 30% improvement
+          latency_improvement: 0.3,
           throughput_improvement: 0.25,
           fault_tolerance_improvement: 0.5
         },
@@ -228,7 +243,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
         after: %{latency_ms: 105, throughput: 500}
       }
 
-      updated_state = NeuralLayer.learn_from_optimization(state, optimization_result, performance_delta)
+      updated_state =
+        NeuralLayer.learn_from_optimization(state, optimization_result, performance_delta)
 
       # Learning data should be updated
       assert length(updated_state.learning_data) > length(state.learning_data)
@@ -250,7 +266,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
         original_topology: :ring,
         suggested_topology: :mesh,
         actual_improvement: %{
-          latency_improvement: -0.1,  # Worse performance
+          # Worse performance
+          latency_improvement: -0.1,
           throughput_improvement: -0.05
         },
         success: false,
@@ -262,7 +279,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
         after: %{latency_ms: 110, throughput: 475}
       }
 
-      updated_state = NeuralLayer.learn_from_optimization(state, failed_optimization, performance_delta)
+      updated_state =
+        NeuralLayer.learn_from_optimization(state, failed_optimization, performance_delta)
 
       # Should still learn from failures
       assert length(updated_state.learning_data) > length(state.learning_data)
@@ -278,18 +296,23 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       state = NeuralLayer.init_state()
 
       # Simulate historical performance data
-      historical_data = Enum.map(1..20, fn i ->
-        %{
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),  # i hours ago
-          topology: if(rem(i, 2) == 0, do: :ring, else: :mesh),
-          nodes: 3 + rem(i, 3),  # 3-5 nodes
-          performance: %{
-            latency_ms: 50 + rem(i * 7, 100),  # Variable latency
-            throughput: 400 + rem(i * 11, 200),  # Variable throughput
-            cpu_utilization: 0.3 + rem(i, 5) * 0.1
+      historical_data =
+        Enum.map(1..20, fn i ->
+          %{
+            # i hours ago
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+            topology: if(rem(i, 2) == 0, do: :ring, else: :mesh),
+            # 3-5 nodes
+            nodes: 3 + rem(i, 3),
+            performance: %{
+              # Variable latency
+              latency_ms: 50 + rem(i * 7, 100),
+              # Variable throughput
+              throughput: 400 + rem(i * 11, 200),
+              cpu_utilization: 0.3 + rem(i, 5) * 0.1
+            }
           }
-        }
-      end)
+        end)
 
       learning_config = %{
         batch_size: 5,
@@ -406,9 +429,9 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
         nodes: [:node1@localhost, :node2@localhost, :node3@localhost],
         topology: :ring,
         performance_metrics: %{
-          node1@localhost => %{cpu: 0.3, memory: 0.4, latency_ms: 50},
-          node2@localhost => %{cpu: 0.6, memory: 0.5, latency_ms: 75},
-          node3@localhost => %{cpu: 0.4, memory: 0.6, latency_ms: 60}
+          "node1@localhost" => %{cpu: 0.3, memory: 0.4, latency_ms: 50},
+          "node2@localhost" => %{cpu: 0.6, memory: 0.5, latency_ms: 75},
+          "node3@localhost" => %{cpu: 0.4, memory: 0.6, latency_ms: 60}
         },
         network_metrics: %{
           total_bandwidth: 1000,
@@ -496,7 +519,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
 
       performance_metrics = %{
         recent_accuracy: 0.85,
-        improvement_rate: 0.02,  # Slow improvement
+        # Slow improvement
+        improvement_rate: 0.02,
         training_loss: 0.15,
         epochs_since_improvement: 5
       }
@@ -571,7 +595,8 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
     end
 
     test "handles prediction with insufficient training data" do
-      state = NeuralLayer.init_state()  # No training data
+      # No training data
+      state = NeuralLayer.init_state()
 
       input_features = %{
         topology: :ring,
@@ -594,11 +619,15 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       extreme_data = %{
         nodes: [:extreme_node@localhost],
         performance_metrics: %{
-          extreme_node@localhost => %{
-            cpu: 1.5,  # > 100%
-            memory: -0.1,  # Negative
-            latency_ms: 999_999,  # Very high
-            throughput: 0  # Zero throughput
+          "extreme_node@localhost" => %{
+            # > 100%
+            cpu: 1.5,
+            # Negative
+            memory: -0.1,
+            # Very high
+            latency_ms: 999_999,
+            # Zero throughput
+            throughput: 0
           }
         }
       }
@@ -619,21 +648,23 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       # Generate large dataset
       large_dataset = %{
         nodes: Enum.map(1..100, fn i -> :"node#{i}@localhost" end),
-        performance_metrics: Enum.reduce(1..100, %{}, fn i, acc ->
-          Map.put(acc, :"node#{i}@localhost", %{
-            cpu: :rand.uniform(),
-            memory: :rand.uniform(),
-            latency_ms: :rand.uniform(200)
-          })
-        end),
-        time_series: Enum.map(1..500, fn i ->
-          %{
-            timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-            node: :"node#{rem(i, 100) + 1}@localhost",
-            cpu: :rand.uniform(),
-            memory: :rand.uniform()
-          }
-        end)
+        performance_metrics:
+          Enum.reduce(1..100, %{}, fn i, acc ->
+            Map.put(acc, :"node#{i}@localhost", %{
+              cpu: :rand.uniform(),
+              memory: :rand.uniform(),
+              latency_ms: :rand.uniform(200)
+            })
+          end),
+        time_series:
+          Enum.map(1..500, fn i ->
+            %{
+              timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+              node: :"node#{rem(i, 100) + 1}@localhost",
+              cpu: :rand.uniform(),
+              memory: :rand.uniform()
+            }
+          end)
       }
 
       start_time = System.monotonic_time(:millisecond)
@@ -655,27 +686,29 @@ defmodule PrismaticStorage.Distributed.NeuralLayerTest do
       state = NeuralLayer.init_state()
 
       # Add large amount of training data
-      large_training_data = Enum.map(1..1000, fn i ->
-        %{
-          topology: Enum.random([:ring, :mesh, :star]),
-          nodes: 3 + rem(i, 7),
-          performance: %{
-            latency_ms: 50 + rem(i * 7, 150),
-            throughput: 400 + rem(i * 11, 400),
-            cpu: :rand.uniform()
-          },
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second)
-        }
-      end)
+      large_training_data =
+        Enum.map(1..1000, fn i ->
+          %{
+            topology: Enum.random([:ring, :mesh, :star]),
+            nodes: 3 + rem(i, 7),
+            performance: %{
+              latency_ms: 50 + rem(i * 7, 150),
+              throughput: 400 + rem(i * 11, 400),
+              cpu: :rand.uniform()
+            },
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second)
+          }
+        end)
 
       state_with_data = %{state | learning_data: large_training_data}
 
       # Should handle large training dataset
-      prediction = NeuralLayer.get_prediction(state_with_data, :topology_optimization, %{
-        current_topology: :ring,
-        nodes: 4,
-        cpu_load: 0.5
-      })
+      prediction =
+        NeuralLayer.get_prediction(state_with_data, :topology_optimization, %{
+          current_topology: :ring,
+          nodes: 4,
+          cpu_load: 0.5
+        })
 
       assert is_map(prediction)
       assert prediction.confidence > 0.0
