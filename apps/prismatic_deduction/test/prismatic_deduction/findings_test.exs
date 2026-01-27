@@ -2,11 +2,10 @@ defmodule PrismaticDeduction.FindingsTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import StreamData
 
   doctest PrismaticDeduction.Findings
 
-  alias PrismaticDeduction.{Findings, Claim, Relation}
+  alias PrismaticDeduction.Findings
 
   setup do
     # Sample contradiction

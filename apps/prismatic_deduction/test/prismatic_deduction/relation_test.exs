@@ -2,7 +2,6 @@ defmodule PrismaticDeduction.RelationTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  import StreamData
 
   doctest PrismaticDeduction.Relation
 
