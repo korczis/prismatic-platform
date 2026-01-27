@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Behaviours.Source
 
   require Logger

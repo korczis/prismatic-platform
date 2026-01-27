@@ -45,6 +45,8 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBP do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -502,90 +504,105 @@ defmodule PrismaticOsintSources.Adapters.Global.HIBP do
 
   @spec make_authenticated_request(String.t(), state()) :: {:ok, term()} | {:error, term()}
   defp make_authenticated_request(url, state) do
-    headers = [
-      {"hibp-api-key", state.api_key},
-      {"User-Agent", "Prismatic-OSINT/1.0"},
-      {"Accept", "application/json"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"hibp-api-key", state.api_key},
+          {"User-Agent", "Prismatic-OSINT/1.0"},
+          {"Accept", "application/json"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} ->
+            {:ok, body}
 
-      {:ok, %{status: 401}} ->
-        {:error, :invalid_credentials}
+          {:ok, %{status: 401}} ->
+            {:error, :invalid_credentials}
 
-      {:ok, %{status: 403}} ->
-        {:error, :forbidden}
+          {:ok, %{status: 403}} ->
+            {:error, :forbidden}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
 
-      {:ok, %{status: 429}} ->
-        {:error, :rate_limited}
+          {:ok, %{status: 429}} ->
+            {:error, :rate_limited}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, %Req.TransportError{reason: :timeout}} ->
-        {:error, :timeout}
+          {:error, %Req.TransportError{reason: :timeout}} ->
+            {:error, :timeout}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec make_request(String.t(), state()) :: {:ok, term()} | {:error, term()}
   defp make_request(url, state) do
-    headers = [
-      {"User-Agent", "Prismatic-OSINT/1.0"},
-      {"Accept", "application/json"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"User-Agent", "Prismatic-OSINT/1.0"},
+          {"Accept", "application/json"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} ->
+            {:ok, body}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
 
-      {:ok, %{status: 429}} ->
-        {:error, :rate_limited}
+          {:ok, %{status: 429}} ->
+            {:error, :rate_limited}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, %Req.TransportError{reason: :timeout}} ->
-        {:error, :timeout}
+          {:error, %Req.TransportError{reason: :timeout}} ->
+            {:error, :timeout}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec make_password_request(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
   defp make_password_request(url, state) do
-    headers = [
-      {"User-Agent", "Prismatic-OSINT/1.0"},
-      {"Accept", "text/plain"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"User-Agent", "Prismatic-OSINT/1.0"},
+          {"Accept", "text/plain"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 429}} ->
-        {:error, :rate_limited}
+          {:ok, %{status: 429}} ->
+            {:error, :rate_limited}
 
-      {:ok, %{status: status}} ->
-        {:error, {:api_error, status, "Password check failed"}}
+          {:ok, %{status: status}} ->
+            {:error, {:api_error, status, "Password check failed"}}
 
-      {:error, %Req.TransportError{reason: :timeout}} ->
-        {:error, :timeout}
+          {:error, %Req.TransportError{reason: :timeout}} ->
+            {:error, :timeout}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec get_config(atom()) :: term()
