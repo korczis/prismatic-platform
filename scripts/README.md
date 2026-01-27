@@ -1,61 +1,109 @@
-# Prismatic Platform Scripts
+# Prismatic Platform Scripts - Mycelial Network
 
-**Total Scripts**: 240 shell scripts, 217 .exs, 11 .py (~95,764 LOC)
-**Last Updated**: 2026-01-27 (ARCHER SUPREME Evolution Phase 1)
-**Status**: Error handling standardization complete, consolidation planned
-**Evolution Score**: 100% (18/18 scripts with proper error handling)
+**Total Scripts**: 244 shell scripts, 217 .exs, 11 .py
+**Last Updated**: 2026-01-27 (Mycelial Network Formalization)
+**Status**: MYCELIAL NETWORK COMPLETE - 6 clusters, 6 orchestrators
+**Evolution Score**: 100% (error handling standardization complete)
 
-## Evolution Status (Phase 1 Complete)
+---
 
-All 18 scripts missing error handling have been standardized with `set -Eeuo pipefail`:
+## Quick Start
 
-| Script | Fix Applied |
-|--------|-------------|
-| `analyze-multi-alias-patterns.sh` | Added `set -Eeuo pipefail` |
-| `create_granular_issues.sh` | Added `set -Eeuo pipefail` |
-| `fix_module_names.sh` | Added `set -Eeuo pipefail` |
-| `fix_unused_vars.sh` | Added `set -Eeuo pipefail` |
-| `mcp-stdio-proxy.sh` | Added `set -Euo pipefail` |
-| `quick-alias-fix.sh` | Added `set -Eeuo pipefail` |
-| `scan_missing_functionality.sh` | Added `set -Eeuo pipefail` |
-| `trinity-hooks-manager.sh` | Added `set -Eeuo pipefail` |
-| `update_issues_curl.sh` | Added `set -Eeuo pipefail` |
-| `update_milestone.sh` | Added `set -Eeuo pipefail` |
-| `vault-init.sh` | Added `set -eu` (sh compatible) |
-| `vault-unseal.sh` | Added `set -Eeuo pipefail` |
-| `verify_privacy_fixes.sh` | Added `set -Eeuo pipefail` |
+```bash
+# Full environment setup
+./scripts/setup.sh all
 
-**Sourced Files (No Fix Needed)**: `claude-aliases.sh`, `prod-aliases.sh` - These are sourced, not executed directly.
+# Run quality checks
+./scripts/quality.sh quick
 
-**Already Compliant**: `chatgpt-project-sync.sh`, `git-trees.sh`, `pack-sources-v3.sh`
+# Deploy to staging
+./scripts/deploy.sh staging
 
-## Consolidation Plan (Phase 2)
+# Run verifications
+./scripts/verify.sh all
 
-### Mycelial Clusters Identified
+# Install enforcement hooks
+./scripts/enforce.sh install all
 
-| Cluster | Scripts | Consolidation Target |
-|---------|---------|---------------------|
-| **Quality** | `quality.sh`, `quality-quick.sh`, `quality-full.sh`, `quality-v2.sh` | Deprecate `-quick` and `-full`, use `quality.sh quick` and `quality.sh full` |
-| **Verify** | 11 verify scripts | Create `scripts/verify/` directory, unified `verify.sh` orchestrator |
-| **Fix** | 13 fix scripts | Create `scripts/fix/` directory with `fix.sh` dispatcher |
-| **Setup** | 15 setup scripts | Create `scripts/setup/` directory, unified `setup.sh` |
-| **Deploy** | 12 deploy scripts | Already in `scripts/deploy/`, add `deploy.sh` orchestrator |
+# OSINT operations
+./scripts/osint.sh status
+```
 
-### Priority Consolidations
+---
 
-1. **Quality Cluster** (P0): `quality.sh` already has subcommands - deprecate standalone scripts
-2. **Verify Cluster** (P1): Create unified `verify.sh` with subcommands for different verification types
-3. **Fix Cluster** (P2): Create `fix.sh` with subcommands for different fix operations
-4. **Setup Cluster** (P3): Create `setup.sh` with subcommands for different setup tasks
+## Mycelial Network Architecture
 
-### Shared Library Usage
+```
+                              +------------------+
+                              |   lib/common.sh  |
+                              |   (530 LOC)      |
+                              |   Central Node   |
+                              +--------+---------+
+                                       |
+              +------------------------+------------------------+
+              |                        |                        |
+    +---------v--------+     +---------v--------+     +---------v--------+
+    |  QUALITY CLUSTER |     | DEPLOYMENT CLSTR |     |  SETUP CLUSTER   |
+    |   quality.sh     |     |   deploy.sh      |     |   setup.sh       |
+    +--------+---------+     +---------+--------+     +---------+--------+
+             |                         |                        |
+    +--------v--------+      +---------v--------+     +---------v--------+
+    | VERIFICATION    |      | ENFORCEMENT      |     | OSINT CLUSTER    |
+    | CLUSTER         |      | CLUSTER          |     |                  |
+    | verify.sh       |      | enforce.sh       |     | osint.sh         |
+    +-----------------+      +------------------+     +-----------------+
 
-All scripts should source `lib/common.sh` for:
-- Logging functions (`log`, `log_success`, `log_error`, `log_warn`)
-- Color support (`RED`, `GREEN`, `YELLOW`, `BLUE`, `CYAN`, `NC`)
-- Validation functions (`require_commands`, `require_git_repo`, `require_file`)
-- Progress indicators (`show_progress`, `spinner`)
-- Error handling (`setup_error_handler`)
+                              +------------------+
+                              |  lib/steroid.sh  |
+                              |   (952 LOC)      |
+                              |  Enhancement     |
+                              +------------------+
+```
+
+---
+
+## Cluster Orchestrators
+
+| Cluster | Orchestrator | Purpose |
+|---------|--------------|---------|
+| **QUALITY** | `quality.sh` | Code quality, testing, static analysis |
+| **DEPLOYMENT** | `deploy.sh` | Environment deployment, rollback |
+| **VERIFICATION** | `verify.sh` | Validation, verification, checks |
+| **ENFORCEMENT** | `enforce.sh` | Policy enforcement, git hooks |
+| **SETUP** | `setup.sh` | Environment setup, initialization |
+| **OSINT** | `osint.sh` | Intelligence operations, Hawkeye |
+
+---
+
+## Shared Libraries
+
+### lib/common.sh (530 LOC)
+Central shared library providing:
+- Color support and logging functions
+- Validation utilities (command_exists, require_commands)
+- Git helpers (git_current_branch, git_is_clean)
+- Progress indicators
+- Error handling (setup_error_handler)
+- Timer functions
+- Script initialization/completion
+
+### lib/steroid.sh (952 LOC)
+Enhanced library providing:
+- Parallel execution engine
+- Intelligent caching
+- Performance benchmarking
+- Resource monitoring
+- Self-healing mechanisms
+- Progress dashboards
+- Notifications
+
+---
+
+## Pattern Compliance (MANDATORY)
+
+**1. shared-lib Pattern**: All scripts SHOULD source `lib/common.sh`
+**2. error-handling Pattern**: All scripts MUST use `set -Eeuo pipefail`
+**3. orchestrator-dispatch Pattern**: Each cluster has a central orchestrator
 
 ---
 
