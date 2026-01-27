@@ -47,6 +47,10 @@ defmodule PrismaticAlgorithms.MixProject do
       {:nx, "~> 0.8"},
       {:exla, "~> 0.8", optional: true},
 
+      # In-umbrella dependencies
+      {:prismatic_blackboard, in_umbrella: true},
+      {:prismatic_bifurcation, in_umbrella: true},
+
       # Testing
       {:stream_data, "~> 1.0", only: [:dev, :test]},
       {:benchee, "~> 1.0", only: [:dev, :test]},

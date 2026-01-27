@@ -91,8 +91,7 @@ defmodule PrismaticDeduction.Rules do
           {:ok, to_claim} <- [Graph.get_claim(graph, to_id)],
           from_claim.confidence >= min_confidence,
           # Look for negation of the target claim
-          neg_claims <- find_negation_claims(graph, to_claim),
-          neg_claim <- neg_claims,
+          neg_claim <- find_negation_claims(graph, to_claim),
           neg_claim.confidence >= min_confidence,
           Claim.compatible_scope?(from_claim, neg_claim) do
         %{
