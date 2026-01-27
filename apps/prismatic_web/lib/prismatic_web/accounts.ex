@@ -535,6 +535,34 @@ defmodule PrismaticWeb.Accounts do
     {:ok, %{token: token, user_id: user.id, context: "api"}}
   end
 
+  @doc """
+  Creates an API token from attributes map.
+
+  Used by EnterpriseGuardian for enterprise API token creation with hash storage.
+  Note: Full API token table not yet implemented - returns stub response.
+
+  ## Attributes
+
+    * `:user_id` - Required. The user ID who owns the token.
+    * `:token_hash` - Required. Hash of the token for revocation.
+    * `:name` - Token name (default: "API Token").
+    * `:type` - Token type (default: :service).
+    * `:scopes` - List of scopes (default: []).
+    * `:expires_at` - Token expiration datetime.
+
+  ## Examples
+
+      iex> create_api_token(%{user_id: "123", token_hash: "abc", name: "My Token"})
+      {:error, :not_implemented}
+  """
+  @spec create_api_token(map()) :: {:ok, map()} | {:error, term()}
+  def create_api_token(%{user_id: _user_id, token_hash: _token_hash} = _attrs) do
+    # NOTE: Full API token table with revocation support not yet implemented.
+    # This stub allows EnterpriseGuardian to compile while the feature is pending.
+    # TODO: Implement api_tokens table and full CRUD operations.
+    {:error, :not_implemented}
+  end
+
   ## Public key
 
   @doc """
