@@ -26,6 +26,7 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
