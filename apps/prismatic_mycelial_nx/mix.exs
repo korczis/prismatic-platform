@@ -92,12 +92,37 @@ defmodule PrismaticMycelialNx.MixProject do
   defp docs do
     [
       main: "readme",
+      # logo: "../../priv/static/images/logo.png",
+      output: "doc",
+      formatters: ["html"],
       extras: [
-        "README.md",
-        "ARCHITECTURE.md",
-        "CHANGELOG.md"
+        "README.md": [title: "Overview"],
+        "ARCHITECTURE.md": [title: "Architecture"],
+        "CLAUDE.md": [title: "Development Guide"],
+        "CHANGELOG.md": [title: "Changelog"],
+        "../../docs/architecture/MYCELIAL_NX_MASTER_ARCHITECTURE.md": [
+          title: "Master Architecture",
+          filename: "master-architecture"
+        ],
+        "../../docs/guides/MYCELIAL_NX_INTEGRATION_GUIDE.md": [
+          title: "Integration Guide",
+          filename: "integration-guide"
+        ],
+        "../../docs/performance/MYCELIAL_NX_PERFORMANCE.md": [
+          title: "Performance Guide",
+          filename: "performance-guide"
+        ]
+      ],
+      groups_for_extras: [
+        "Getting Started": ~r/README|Overview/,
+        Architecture: ~r/ARCHITECTURE|architecture/i,
+        Guides: ~r/guide|GUIDE/i,
+        Reference: ~r/CHANGELOG|Development/
       ],
       groups_for_modules: [
+        "Main API": [
+          PrismaticMycelialNx
+        ],
         "Core Protocols": [
           ~r/^PrismaticMycelialNx\.Core\.Protocols\./
         ],
@@ -105,29 +130,145 @@ defmodule PrismaticMycelialNx.MixProject do
           ~r/^PrismaticMycelialNx\.Core\.Behaviours\./
         ],
         "Graph Engine": [
+          PrismaticMycelialNx.Graph.DAG,
+          PrismaticMycelialNx.Graph.Node,
+          PrismaticMycelialNx.Graph.Edge,
           ~r/^PrismaticMycelialNx\.Graph\./
         ],
+        "Dependency Analysis": [
+          PrismaticMycelialNx.DependencyGraph,
+          ~r/^PrismaticMycelialNx\.DependencyGraph\./,
+          ~r/^PrismaticMycelialNx\.Affected\./
+        ],
         "Cache System": [
+          PrismaticMycelialNx.Cache.Store,
+          PrismaticMycelialNx.Cache.Hasher,
+          PrismaticMycelialNx.Cache.ComputationalCache,
           ~r/^PrismaticMycelialNx\.Cache\./
         ],
+        "Streaming Sync": [
+          PrismaticMycelialNx.Sync,
+          PrismaticMycelialNx.Sync.VectorClock,
+          PrismaticMycelialNx.Sync.CRDT,
+          PrismaticMycelialNx.Sync.Coordinator,
+          PrismaticMycelialNx.Sync.Consensus,
+          ~r/^PrismaticMycelialNx\.Sync\./
+        ],
         "Flow Integration": [
+          PrismaticMycelialNx.Flow.Stage,
           ~r/^PrismaticMycelialNx\.Flow\./
         ],
         "Broadway Integration": [
+          PrismaticMycelialNx.Broadway.Pipeline,
           ~r/^PrismaticMycelialNx\.Broadway\./
         ],
+        "Pipeline Infrastructure": [
+          PrismaticMycelialNx.Pipeline.Producer,
+          PrismaticMycelialNx.Pipeline.Processor,
+          PrismaticMycelialNx.Pipeline.Event,
+          ~r/^PrismaticMycelialNx\.Pipeline\./
+        ],
+        "Evolution Engine": [
+          PrismaticMycelialNx.Evolution.Orchestrator,
+          PrismaticMycelialNx.Evolution.Strategy,
+          ~r/^PrismaticMycelialNx\.Evolution\./
+        ],
         "Metaprogramming": [
+          PrismaticMycelialNx.Meta.PipelineDSL,
+          PrismaticMycelialNx.Meta.StageBuilder,
+          PrismaticMycelialNx.Meta.Registry,
           ~r/^PrismaticMycelialNx\.Meta\./
         ],
-        "Testing": [
+        "Testing Utilities": [
+          PrismaticMycelialNx.Testing.Generators,
+          PrismaticMycelialNx.Testing.MasterRunner,
           ~r/^PrismaticMycelialNx\.Testing\./
         ],
         "Benchmarking": [
+          PrismaticMycelialNx.Benchmark.Suite,
           ~r/^PrismaticMycelialNx\.Benchmark\./
+        ],
+        "Telemetry": [
+          PrismaticMycelialNx.Telemetry.Handler,
+          ~r/^PrismaticMycelialNx\.Telemetry\./
         ]
       ],
+      groups_for_docs: [
+        "Graph Operations": &(&1[:section] == :graph),
+        "Cache Operations": &(&1[:section] == :cache),
+        "Sync Operations": &(&1[:section] == :sync),
+        Callbacks: &(&1[:kind] == :callback),
+        Types: &(&1[:kind] == :type)
+      ],
+      nest_modules_by_prefix: [
+        PrismaticMycelialNx.Core.Protocols,
+        PrismaticMycelialNx.Core.Behaviours,
+        PrismaticMycelialNx.Graph,
+        PrismaticMycelialNx.Cache,
+        PrismaticMycelialNx.Sync,
+        PrismaticMycelialNx.Flow,
+        PrismaticMycelialNx.Broadway,
+        PrismaticMycelialNx.Pipeline,
+        PrismaticMycelialNx.Evolution,
+        PrismaticMycelialNx.Meta,
+        PrismaticMycelialNx.Testing,
+        PrismaticMycelialNx.Benchmark,
+        PrismaticMycelialNx.DependencyGraph
+      ],
+      before_closing_head_tag: &before_closing_head_tag/1,
+      before_closing_body_tag: &before_closing_body_tag/1,
       source_url: @source_url,
-      source_ref: "v#{@version}"
+      source_ref: "v#{@version}",
+      api_reference: true,
+      skip_undefined_reference_warnings_on: ["CHANGELOG.md"]
     ]
   end
+
+  defp before_closing_head_tag(:html) do
+    """
+    <style>
+      /* Custom Mycelial NX Documentation Styles */
+      .content-inner {
+        max-width: 900px;
+      }
+      .sidebar-projectVersion {
+        color: #7c3aed;
+        font-weight: bold;
+      }
+      code.inline {
+        background-color: #f3f4f6;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+      .performance-table td:nth-child(2),
+      .performance-table td:nth-child(3) {
+        font-family: monospace;
+        text-align: right;
+      }
+    </style>
+    """
+  end
+
+  defp before_closing_head_tag(_), do: ""
+
+  defp before_closing_body_tag(:html) do
+    """
+    <script>
+      // Add copy buttons to code blocks
+      document.querySelectorAll('pre code').forEach(function(codeBlock) {
+        var button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.addEventListener('click', function() {
+          navigator.clipboard.writeText(codeBlock.textContent);
+          button.textContent = 'Copied!';
+          setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+        });
+        codeBlock.parentNode.insertBefore(button, codeBlock);
+      });
+    </script>
+    """
+  end
+
+  defp before_closing_body_tag(_), do: ""
 end

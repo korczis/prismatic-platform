@@ -72,7 +72,7 @@ defmodule PrismaticMycelialNx.Sync.StreamProducer do
 
   require Logger
 
-  alias PrismaticMycelialNx.Sync.{KnowledgeState, VectorClock}
+  alias PrismaticMycelialNx.Sync.KnowledgeState
   alias PrismaticMycelialNx.Pipeline.Event
 
   @type event_type ::
@@ -318,10 +318,13 @@ defmodule PrismaticMycelialNx.Sync.StreamProducer do
     # Try to fulfill demand
     {events, state} = take_events(state, demand)
 
-    if length(events) > 0 do
-      emit_telemetry(state, :emit, %{count: length(events)})
-      state = update_stats(state, {:events_emitted, length(events)})
-    end
+    state =
+      if length(events) > 0 do
+        emit_telemetry(state, :emit, %{count: length(events)})
+        update_stats(state, {:events_emitted, length(events)})
+      else
+        state
+      end
 
     {:noreply, events, state}
   end

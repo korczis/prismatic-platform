@@ -15,7 +15,7 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Aggregator do
   defmodule State do
     @moduledoc false
     @type t :: %__MODULE__{
-            adapter_statuses: %{adapter_id() => health_status()},
+            adapter_statuses: %{String.t() => :healthy | :degraded | :unhealthy | :unknown},
             last_updated: DateTime.t()
           }
 

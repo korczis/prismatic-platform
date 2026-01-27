@@ -711,7 +711,7 @@ defmodule PrismaticMycelialNx.Sync.CRDT do
     Sets a new value, superseding causally-dominated values.
     """
     @spec set(t(), term()) :: t()
-    def set(%__MODULE__{node_id: node_id, clock: clock} = reg, value) do
+    def set(%__MODULE__{clock: clock} = reg, value) do
       new_clock = VectorClock.increment(clock)
 
       %{reg | values: [{value, new_clock}], clock: new_clock}

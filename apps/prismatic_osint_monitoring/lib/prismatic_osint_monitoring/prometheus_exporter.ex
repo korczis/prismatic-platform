@@ -64,7 +64,7 @@ defmodule PrismaticOsintMonitoring.PrometheusExporter do
 
     # Start Prometheus reporter
     {:ok, _} =
-      TelemetryMetricsPrometheus.start_link(
+      TelemetryMetricsPrometheus.Core.start_link(
         metrics: PrismaticOsintMonitoring.Telemetry.MetricsRegistry.metrics(),
         port: port,
         name: __MODULE__.Reporter

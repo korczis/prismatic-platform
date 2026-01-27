@@ -15,11 +15,6 @@ defmodule PrismaticOsintMonitoring.MixProject do
       deps: deps(),
       aliases: aliases(),
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.html": :test
-      ],
       docs: [
         main: "PrismaticOsintMonitoring",
         extras: ["README.md", "CLAUDE.md"]
@@ -47,12 +42,12 @@ defmodule PrismaticOsintMonitoring.MixProject do
       {:telemetry, "~> 1.2"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.1"},
-      {:telemetry_metrics_prometheus, "~> 1.2"},
+      {:telemetry_metrics_prometheus_core, "~> 1.2"},
 
       # OpenTelemetry for distributed tracing
-      {:opentelemetry, "~> 1.5"},
-      {:opentelemetry_api, "~> 1.4"},
-      {:opentelemetry_exporter, "~> 1.8"},
+      {:opentelemetry, "~> 1.4"},
+      {:opentelemetry_api, "~> 1.3"},
+      {:opentelemetry_exporter, "~> 1.7"},
       {:opentelemetry_telemetry, "~> 1.1"},
 
       # PagerDuty integration
@@ -83,6 +78,16 @@ defmodule PrismaticOsintMonitoring.MixProject do
         "format --check-formatted",
         "credo --strict",
         "dialyzer"
+      ]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.html": :test
       ]
     ]
   end
