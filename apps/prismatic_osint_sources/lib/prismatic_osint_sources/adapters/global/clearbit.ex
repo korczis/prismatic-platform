@@ -26,6 +26,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -122,38 +123,43 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
 
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
-    auth = Base.encode64("#{state.api_key}:")
+    with_circuit_breaker(
+      fn ->
+        auth = Base.encode64("#{state.api_key}:")
 
-    headers = [
-      {~c"Accept", ~c"application/json"},
-      {~c"Authorization", String.to_charlist("Basic #{auth}")},
-      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {~c"Accept", ~c"application/json"},
+          {~c"Authorization", String.to_charlist("Basic #{auth}")},
+          {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
 
-      {:ok, {{_, 202, _}, _, _}} ->
-        {:error, :processing}
+          {:ok, {{_, 202, _}, _, _}} ->
+            {:error, :processing}
 
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("Clearbit API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("Clearbit API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("Clearbit HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("Clearbit HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

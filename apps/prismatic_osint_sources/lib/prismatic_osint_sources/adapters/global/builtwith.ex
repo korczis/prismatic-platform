@@ -25,6 +25,7 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -154,35 +155,40 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
 
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
 
-        if Map.get(data, "Errors") do
-          {:error, Map.get(data, "Errors")}
-        else
-          {:ok, data}
+            if Map.get(data, "Errors") do
+              {:error, Map.get(data, "Errors")}
+            else
+              {:ok, data}
+            end
+
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
+
+          {:ok, {{_, 403, _}, _, _}} ->
+            {:error, :unauthorized}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("BuiltWith API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("BuiltWith HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
-
-      {:ok, {{_, 403, _}, _, _}} ->
-        {:error, :unauthorized}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("BuiltWith API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("BuiltWith HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

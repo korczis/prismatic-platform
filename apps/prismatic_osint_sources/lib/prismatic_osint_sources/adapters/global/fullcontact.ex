@@ -26,6 +26,7 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -115,45 +116,50 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
 
   @spec post_request(String.t(), map(), state()) :: {:ok, map()} | {:error, term()}
   defp post_request(url, body, state) do
-    headers = [
-      {~c"Accept", ~c"application/json"},
-      {~c"Content-Type", ~c"application/json"},
-      {~c"Authorization", String.to_charlist("Bearer #{state.api_key}")},
-      {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {~c"Accept", ~c"application/json"},
+          {~c"Content-Type", ~c"application/json"},
+          {~c"Authorization", String.to_charlist("Bearer #{state.api_key}")},
+          {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
+        ]
 
-    body_json = Jason.encode!(body)
+        body_json = Jason.encode!(body)
 
-    case :httpc.request(
-           :post,
-           {String.to_charlist(url), headers, ~c"application/json", body_json},
-           [timeout: state.timeout],
-           []
-         ) do
-      {:ok, {{_, 200, _}, _headers, resp_body}} ->
-        {:ok, Jason.decode!(List.to_string(resp_body))}
+        case :httpc.request(
+               :post,
+               {String.to_charlist(url), headers, ~c"application/json", body_json},
+               [timeout: state.timeout],
+               []
+             ) do
+          {:ok, {{_, 200, _}, _headers, resp_body}} ->
+            {:ok, Jason.decode!(List.to_string(resp_body))}
 
-      {:ok, {{_, 202, _}, _headers, resp_body}} ->
-        # Accepted but processing
-        {:ok, Jason.decode!(List.to_string(resp_body))}
+          {:ok, {{_, 202, _}, _headers, resp_body}} ->
+            # Accepted but processing
+            {:ok, Jason.decode!(List.to_string(resp_body))}
 
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, resp_body}} ->
-        Logger.warning("FullContact API error: #{status} - #{resp_body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, resp_body}} ->
+            Logger.warning("FullContact API error: #{status} - #{resp_body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("FullContact HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("FullContact HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================
