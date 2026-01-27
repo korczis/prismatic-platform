@@ -154,7 +154,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
         jacobian = [[0.0, -2.0], [2.0, 0.0]]
 
         # QUEBEC numerical eigenvalue computation
-        case NxIntegration.compute_eigenvalues(jacobian) do
+        case NxIntegration.compute_eigenvalues_batch([jacobian]) do
           {:ok, eigenvalues} ->
             # Convert to Lean4 format
             lean4_eigenvalues =
@@ -179,7 +179,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
         jacobian = [[-1.0, 0.0], [0.0, -2.0]]
 
         # QUEBEC stability analysis
-        case NxIntegration.compute_eigenvalues(jacobian) do
+        case NxIntegration.compute_eigenvalues_batch([jacobian]) do
           {:ok, eigenvalues} ->
             # All negative real parts = stable
             all_stable = Enum.all?(eigenvalues, fn ev -> ev.real < 0 end)
@@ -208,7 +208,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
         # Test double zero eigenvalue (codimension 2)
         jacobian = [[0.0, 0.0], [0.0, 0.0]]
 
-        case NxIntegration.compute_eigenvalues(jacobian) do
+        case NxIntegration.compute_eigenvalues_batch([jacobian]) do
           {:ok, eigenvalues} ->
             lean4_eigenvalues =
               Enum.map(eigenvalues, fn ev ->
@@ -331,7 +331,7 @@ defmodule PrismaticBifurcation.Lean4.CrossSystemIntegrationTest do
 
       structural_check =
         if Code.ensure_loaded?(Nx) do
-          case NxIntegration.compute_eigenvalues(jacobian) do
+          case NxIntegration.compute_eigenvalues_batch([jacobian]) do
             {:ok, _eigenvalues} -> :passed
             _ -> :failed
           end

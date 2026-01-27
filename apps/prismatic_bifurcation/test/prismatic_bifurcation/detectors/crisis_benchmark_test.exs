@@ -128,12 +128,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_new.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_new.html"
-      }
+      ]
     )
   end
 
@@ -161,12 +158,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_detect_by_length.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_detect_by_length.html"
-      }
+      ]
     )
   end
 
@@ -211,12 +205,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_signal_types.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_signal_types.html"
-      }
+      ]
     )
   end
 
@@ -244,12 +235,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 4,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_expansion_thresholds.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_expansion_thresholds.html"
-      }
+      ]
     )
   end
 
@@ -276,12 +264,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_window_sizes.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_window_sizes.html"
-      }
+      ]
     )
   end
 
@@ -330,12 +315,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_mathematical_functions.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_mathematical_functions.html"
-      }
+      ]
     )
   end
 
@@ -361,12 +343,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_memory_usage.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_memory_usage.html"
-      }
+      ]
     )
   end
 
@@ -395,12 +374,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_supported_bifurcations.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_supported_bifurcations.html"
-      }
+      ]
     )
   end
 
@@ -426,12 +402,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_lyapunov_analysis.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_lyapunov_analysis.html"
-      }
+      ]
     )
   end
 
@@ -464,12 +437,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_attractor_analysis.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_attractor_analysis.html"
-      }
+      ]
     )
   end
 
@@ -499,12 +469,9 @@ defmodule PrismaticBifurcation.Detectors.CrisisBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/crisis_edge_cases.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/crisis_edge_cases.html"
-      }
+      ]
     )
   end
 

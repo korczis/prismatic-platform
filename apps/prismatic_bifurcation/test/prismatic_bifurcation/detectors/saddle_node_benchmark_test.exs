@@ -87,12 +87,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_new.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_new.html"
-      }
+      ]
     )
   end
 
@@ -120,12 +117,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_detect_by_length.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_detect_by_length.html"
-      }
+      ]
     )
   end
 
@@ -170,12 +164,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_signal_types.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_signal_types.html"
-      }
+      ]
     )
   end
 
@@ -203,12 +194,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_window_sizes.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_window_sizes.html"
-      }
+      ]
     )
   end
 
@@ -237,12 +225,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 4,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_thresholds.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_thresholds.html"
-      }
+      ]
     )
   end
 
@@ -268,12 +253,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_memory_usage.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_memory_usage.html"
-      }
+      ]
     )
   end
 
@@ -297,12 +279,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_supported_bifurcations.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_supported_bifurcations.html"
-      }
+      ]
     )
   end
 
@@ -329,12 +308,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_variance_complexity.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_variance_complexity.html"
-      }
+      ]
     )
   end
 
@@ -362,12 +338,9 @@ defmodule PrismaticBifurcation.Detectors.SaddleNodeBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/saddle_node_edge_cases.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/saddle_node_edge_cases.html"
-      }
+      ]
     )
   end
 

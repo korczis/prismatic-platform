@@ -88,12 +88,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_analyze_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_analyze_by_size.html"
-      }
+      ]
     )
   end
 
@@ -121,12 +118,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_analyze_by_noise.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_analyze_by_noise.html"
-      }
+      ]
     )
   end
 
@@ -153,12 +147,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_multi_detect.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_multi_detect.html"
-      }
+      ]
     )
   end
 
@@ -190,12 +181,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_weak_signals.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_weak_signals.html"
-      }
+      ]
     )
   end
 
@@ -222,12 +210,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_adaptive_thresholds.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_adaptive_thresholds.html"
-      }
+      ]
     )
   end
 
@@ -293,12 +278,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_validate_result.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_validate_result.html"
-      }
+      ]
     )
   end
 
@@ -319,12 +301,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_validation_overhead.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_validation_overhead.html"
-      }
+      ]
     )
   end
 
@@ -345,12 +324,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_infrastructure_health.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_infrastructure_health.html"
-      }
+      ]
     )
   end
 
@@ -377,12 +353,9 @@ defmodule PrismaticBifurcation.DetectionBenchmarkTest do
       time: 5,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/detection_memory_scaling.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/detection_memory_scaling.html"
-      }
+      ]
     )
   end
 

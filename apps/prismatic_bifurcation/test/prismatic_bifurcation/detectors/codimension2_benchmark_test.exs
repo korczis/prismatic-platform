@@ -123,12 +123,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_new.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_new.html"
-      }
+      ]
     )
   end
 
@@ -156,12 +153,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_detect_by_length.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_detect_by_length.html"
-      }
+      ]
     )
   end
 
@@ -206,12 +200,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_bifurcation_types.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_bifurcation_types.html"
-      }
+      ]
     )
   end
 
@@ -239,12 +230,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 4,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_sensitivity.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_sensitivity.html"
-      }
+      ]
     )
   end
 
@@ -271,12 +259,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_window_sizes.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_window_sizes.html"
-      }
+      ]
     )
   end
 
@@ -330,12 +315,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_mathematical_complexity.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_mathematical_complexity.html"
-      }
+      ]
     )
   end
 
@@ -361,12 +343,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_memory_usage.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_memory_usage.html"
-      }
+      ]
     )
   end
 
@@ -394,12 +373,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_supported_bifurcations.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_supported_bifurcations.html"
-      }
+      ]
     )
   end
 
@@ -426,12 +402,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_parameter_space.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_parameter_space.html"
-      }
+      ]
     )
   end
 
@@ -461,12 +434,9 @@ defmodule PrismaticBifurcation.Detectors.Codimension2BenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/codimension2_edge_cases.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/codimension2_edge_cases.html"
-      }
+      ]
     )
   end
 

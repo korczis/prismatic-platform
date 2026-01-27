@@ -83,12 +83,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_eigenvalue_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_eigenvalue_by_size.html"
-      }
+      ]
     )
   end
 
@@ -114,12 +111,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_batch_scaling.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_batch_scaling.html"
-      }
+      ]
     )
   end
 
@@ -140,12 +134,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_precision_comparison.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_precision_comparison.html"
-      }
+      ]
     )
   end
 
@@ -174,12 +165,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_stability_grid_scaling.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_stability_grid_scaling.html"
-      }
+      ]
     )
   end
 
@@ -212,12 +200,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_chunk_size_comparison.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_chunk_size_comparison.html"
-      }
+      ]
     )
   end
 
@@ -243,12 +228,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_high_dimensional_methods.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_high_dimensional_methods.html"
-      }
+      ]
     )
   end
 
@@ -285,12 +267,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_jacobian_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_jacobian_by_size.html"
-      }
+      ]
     )
   end
 
@@ -324,12 +303,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_diagram_resolution.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_diagram_resolution.html"
-      }
+      ]
     )
   end
 
@@ -351,12 +327,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 5,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_memory_large_batch.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_memory_large_batch.html"
-      }
+      ]
     )
   end
 
@@ -378,12 +351,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_backend_checks.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_backend_checks.html"
-      }
+      ]
     )
   end
 
@@ -404,12 +374,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_sorting_impact.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_sorting_impact.html"
-      }
+      ]
     )
   end
 
@@ -440,12 +407,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegrationBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/nx_matrix_characteristics.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/nx_matrix_characteristics.html"
-      }
+      ]
     )
   end
 end

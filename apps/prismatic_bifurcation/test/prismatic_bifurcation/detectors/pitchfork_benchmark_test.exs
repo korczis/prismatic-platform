@@ -98,12 +98,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_new.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_new.html"
-      }
+      ]
     )
   end
 
@@ -131,12 +128,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_detect_by_length.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_detect_by_length.html"
-      }
+      ]
     )
   end
 
@@ -181,12 +175,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_signal_types.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_signal_types.html"
-      }
+      ]
     )
   end
 
@@ -214,12 +205,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 4,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_thresholds.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_thresholds.html"
-      }
+      ]
     )
   end
 
@@ -266,12 +254,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_mathematical_functions.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_mathematical_functions.html"
-      }
+      ]
     )
   end
 
@@ -297,12 +282,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 6,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_memory_usage.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_memory_usage.html"
-      }
+      ]
     )
   end
 
@@ -330,12 +312,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_supported_bifurcations.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_supported_bifurcations.html"
-      }
+      ]
     )
   end
 
@@ -361,12 +340,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 5,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_skewness_computation.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_skewness_computation.html"
-      }
+      ]
     )
   end
 
@@ -392,12 +368,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_configuration_impact.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_configuration_impact.html"
-      }
+      ]
     )
   end
 
@@ -426,12 +399,9 @@ defmodule PrismaticBifurcation.Detectors.PitchforkBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/pitchfork_edge_cases.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/pitchfork_edge_cases.html"
-      }
+      ]
     )
   end
 

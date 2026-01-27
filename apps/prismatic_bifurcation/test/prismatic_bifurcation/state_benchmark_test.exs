@@ -71,12 +71,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_new_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_new_by_size.html"
-      }
+      ]
     )
   end
 
@@ -105,12 +102,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_new_by_metadata.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_new_by_metadata.html"
-      }
+      ]
     )
   end
 
@@ -135,12 +129,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_validate_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_validate_by_size.html"
-      }
+      ]
     )
   end
 
@@ -184,12 +175,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_stability_caching.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_stability_caching.html"
-      }
+      ]
     )
   end
 
@@ -231,12 +219,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_gradients_by_time.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_gradients_by_time.html"
-      }
+      ]
     )
   end
 
@@ -276,12 +261,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_gradients_by_size.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_gradients_by_size.html"
-      }
+      ]
     )
   end
 
@@ -338,12 +320,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 3,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_bifurcation_detection.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_bifurcation_detection.html"
-      }
+      ]
     )
   end
 
@@ -367,12 +346,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 4,
       memory_time: 2,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_bifurcation_uncached.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_bifurcation_uncached.html"
-      }
+      ]
     )
   end
 
@@ -404,12 +380,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 5,
       memory_time: 3,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_memory_usage.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_memory_usage.html"
-      }
+      ]
     )
   end
 
@@ -441,12 +414,9 @@ defmodule PrismaticBifurcation.StateBenchmarkTest do
       time: 2,
       memory_time: 1,
       formatters: [
-        Benchee.Formatters.HTML,
+        {Benchee.Formatters.HTML, file: "test/benchmarks/state_complex_operations.html"},
         Benchee.Formatters.Console
-      ],
-      html: %{
-        file: "test/benchmarks/state_complex_operations.html"
-      }
+      ]
     )
   end
 
