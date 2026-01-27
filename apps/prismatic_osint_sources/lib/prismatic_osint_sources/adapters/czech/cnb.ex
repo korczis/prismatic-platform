@@ -36,7 +36,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
-  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
@@ -763,4 +762,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
     end
   end
 
+  defp reset_circuit_breaker do
+    Process.put(@circuit_breaker_key, {0, nil})
+  end
 end
