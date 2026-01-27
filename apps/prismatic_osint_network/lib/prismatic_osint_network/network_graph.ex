@@ -18,7 +18,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
       {:ok, central} = NetworkGraph.find_central_nodes(graph)
   """
 
-  alias PrismaticOsintNetwork.{DNS, IP, Certificate, Correlation}
+  alias PrismaticOsintNetwork.{DNS, IP, Certificate}
 
   require Logger
 
@@ -176,7 +176,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
     {nodes, edges}
   end
 
-  defp traverse_graph(node, depth, visited, nodes, edges, include, max_nodes)
+  defp traverse_graph(node, depth, _visited, nodes, edges, _include, max_nodes)
        when length(nodes) >= max_nodes do
     {[node | nodes], edges}
   end
