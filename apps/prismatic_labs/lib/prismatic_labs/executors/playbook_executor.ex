@@ -69,7 +69,7 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
         :ok
 
       unknown ->
-        Logger.warn("Unknown message in playbook executor: #{inspect(unknown)}")
+        Logger.warning("Unknown message in playbook executor: #{inspect(unknown)}")
         execution_loop(state)
     end
   end

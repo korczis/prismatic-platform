@@ -66,7 +66,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
   ## Event Handlers
 
   @spec handle_event([atom()], map(), map(), any()) :: :ok
-  def handle_event([:prismatic, :osint, :investigation, :start] = event, measurements, metadata, _config) do
+  def handle_event([:prismatic, :osint, :investigation, :start] = event, _measurements, metadata, _config) do
     Logger.debug("Investigation started",
       source: metadata[:source],
       type: metadata[:type],
@@ -103,7 +103,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :investigation, :exception] = event, measurements, metadata, _config) do
+  def handle_event([:prismatic, :osint, :investigation, :exception] = event, _measurements, metadata, _config) do
     Logger.error("Investigation failed",
       source: metadata[:source],
       type: metadata[:type],
@@ -141,7 +141,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
   end
 
   def handle_event([:prismatic, :osint, :rate_limit, :hit] = event, _measurements, metadata, _config) do
-    Logger.warn("Rate limit hit",
+    Logger.warning("Rate limit hit",
       source: metadata[:source],
       event: event
     )

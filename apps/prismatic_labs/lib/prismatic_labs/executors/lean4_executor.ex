@@ -73,7 +73,7 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
         :ok
 
       unknown ->
-        Logger.warn("Unknown message in Lean4 executor: #{inspect(unknown)}")
+        Logger.warning("Unknown message in Lean4 executor: #{inspect(unknown)}")
         execution_loop(state)
     end
   end

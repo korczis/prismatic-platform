@@ -76,7 +76,7 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
         :ok
 
       unknown ->
-        Logger.warn("Unknown message in blackboard executor: #{inspect(unknown)}")
+        Logger.warning("Unknown message in blackboard executor: #{inspect(unknown)}")
         execution_loop(state)
     end
   end

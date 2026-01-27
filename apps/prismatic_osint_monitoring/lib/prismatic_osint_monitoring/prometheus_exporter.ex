@@ -32,7 +32,8 @@ defmodule PrismaticOsintMonitoring.PrometheusExporter do
 
   require Logger
 
-  alias Plug.Cowboy
+  # Cowboy is used as a dependency, not aliased directly
+  # alias Plug.Cowboy
 
   @default_port 9568
   @default_path "/metrics"

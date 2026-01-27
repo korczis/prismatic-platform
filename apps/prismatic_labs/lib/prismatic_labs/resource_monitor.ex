@@ -54,7 +54,6 @@ defmodule PrismaticLabs.ResourceMonitor do
 
   # GenServer implementation
 
-  @impl true
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
@@ -192,7 +191,7 @@ defmodule PrismaticLabs.ResourceMonitor do
 
     cond do
       memory_usage_ratio >= 1.0 ->
-        Logger.warn("Process #{inspect(pid)} exceeded memory limit, terminating")
+        Logger.warning("Process #{inspect(pid)} exceeded memory limit, terminating")
         Process.exit(pid, :memory_limit_exceeded)
 
         Telemetry.emit(:resource_limit_exceeded, %{
@@ -204,7 +203,7 @@ defmodule PrismaticLabs.ResourceMonitor do
 
       memory_usage_ratio >= @memory_warning_threshold and
           not Map.get(process_info.warnings_sent, :memory, false) ->
-        Logger.warn("Process #{inspect(pid)} approaching memory limit: #{round(memory_usage_ratio * 100)}%")
+        Logger.warning("Process #{inspect(pid)} approaching memory limit: #{round(memory_usage_ratio * 100)}%")
 
         Telemetry.emit(:resource_warning, %{
           pid: pid,
@@ -253,12 +252,12 @@ defmodule PrismaticLabs.ResourceMonitor do
     end
   end
 
-  defp check_execution_time_limit(pid, usage, limits, process_info) do
+  defp check_execution_time_limit(pid, _usage, limits, process_info) do
     time_limit_ms = Map.get(limits, :max_execution_time_ms, 30_000)
     elapsed_ms = DateTime.diff(DateTime.utc_now(), process_info.started_at, :millisecond)
 
     if elapsed_ms >= time_limit_ms do
-      Logger.warn("Process #{inspect(pid)} exceeded execution time limit, terminating")
+      Logger.warning("Process #{inspect(pid)} exceeded execution time limit, terminating")
       Process.exit(pid, :execution_time_exceeded)
 
       Telemetry.emit(:resource_limit_exceeded, %{

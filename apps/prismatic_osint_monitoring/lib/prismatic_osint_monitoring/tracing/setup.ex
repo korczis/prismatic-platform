@@ -10,7 +10,6 @@ defmodule PrismaticOsintMonitoring.Tracing.Setup do
   require Logger
   require OpenTelemetry.Tracer
 
-  @impl true
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

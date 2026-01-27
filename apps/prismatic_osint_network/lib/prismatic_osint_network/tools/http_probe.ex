@@ -350,14 +350,72 @@ defmodule PrismaticOsintNetwork.Tools.HttpProbe do
   # Private Functions
 
   defp validate_target(target) when is_binary(target) do
-    if String.length(target) > 0 do
-      :ok
-    else
-      {:error, :invalid_target}
+    cond do
+      String.length(target) == 0 ->
+        {:error, :invalid_target}
+
+      not String.printable?(target) ->
+        {:error, :invalid_target}
+
+      # Check for obviously invalid characters
+      String.contains?(target, ["\n", "\r", "\t", "\0"]) ->
+        {:error, :invalid_target}
+
+      # If it looks like a URL, validate the host part
+      String.starts_with?(target, ["http://", "https://"]) ->
+        case URI.parse(target) do
+          %URI{host: host} when is_binary(host) and host != "" ->
+            if valid_hostname?(host), do: :ok, else: {:error, :invalid_target}
+
+          _ ->
+            {:error, :invalid_target}
+        end
+
+      # Otherwise treat as hostname and validate
+      true ->
+        # Strip port if present
+        hostname =
+          case String.split(target, ":", parts: 2) do
+            [h, _port] -> h
+            [h] -> h
+          end
+
+        if valid_hostname?(hostname), do: :ok, else: {:error, :invalid_target}
     end
   end
 
   defp validate_target(_), do: {:error, :invalid_target}
+
+  defp valid_hostname?(host) when is_binary(host) do
+    # Basic hostname validation:
+    # - Must be non-empty
+    # - Must only contain alphanumeric, hyphen, dot
+    # - Must not start or end with hyphen or dot
+    # - Must have at least one segment
+    # - IP addresses are also valid
+    cond do
+      String.length(host) == 0 ->
+        false
+
+      # Check if valid IP address
+      :inet.parse_address(String.to_charlist(host)) != {:error, :einval} ->
+        true
+
+      # Hostname validation
+      String.match?(host, ~r/^[a-zA-Z0-9]([a-zA-Z0-9\-\.]*[a-zA-Z0-9])?$/) and
+          String.contains?(host, ".") ->
+        true
+
+      # Single word hostname (like 'localhost')
+      String.match?(host, ~r/^[a-zA-Z][a-zA-Z0-9\-]*$/) ->
+        true
+
+      true ->
+        false
+    end
+  end
+
+  defp valid_hostname?(_), do: false
 
   defp validate_url(url) when is_binary(url) do
     if String.starts_with?(url, "http://") or String.starts_with?(url, "https://") do

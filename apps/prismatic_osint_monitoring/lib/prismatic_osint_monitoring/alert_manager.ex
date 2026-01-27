@@ -66,7 +66,7 @@ defmodule PrismaticOsintMonitoring.AlertManager do
     cooldown = Application.get_env(:prismatic_osint_monitoring, :alert_cooldown_seconds, 300)
 
     if is_nil(api_key) or is_nil(integration_key) do
-      Logger.warn("PagerDuty credentials not configured - alerts will be logged only")
+      Logger.warning("PagerDuty credentials not configured - alerts will be logged only")
     end
 
     state = %{

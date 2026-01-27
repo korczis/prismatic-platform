@@ -68,7 +68,6 @@ defmodule PrismaticLabs.SessionManager do
 
   # GenServer implementation
 
-  @impl true
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
@@ -268,7 +267,7 @@ defmodule PrismaticLabs.SessionManager do
 
     new_state =
       Enum.reduce(expired_sessions, state, fn {session_id, session_info}, acc_state ->
-        Logger.warn("Found expired session #{session_id}, cleaning up")
+        Logger.warning("Found expired session #{session_id}, cleaning up")
         cleanup_session(session_id, session_info, "expired_cleanup", acc_state)
       end)
 

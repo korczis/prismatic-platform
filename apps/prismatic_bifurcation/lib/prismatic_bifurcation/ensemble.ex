@@ -48,7 +48,7 @@ defmodule PrismaticBifurcation.Ensemble do
 
   """
 
-  alias PrismaticBifurcation.{Types, Detection, DecisionEnvelope}
+  alias PrismaticBifurcation.{Types, DecisionEnvelope}
 
   @typedoc "Ensemble configuration"
   @type t :: %__MODULE__{

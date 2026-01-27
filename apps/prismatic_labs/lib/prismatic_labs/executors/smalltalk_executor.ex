@@ -73,7 +73,7 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
         :ok
 
       unknown ->
-        Logger.warn("Unknown message in Smalltalk executor: #{inspect(unknown)}")
+        Logger.warning("Unknown message in Smalltalk executor: #{inspect(unknown)}")
         execution_loop(state)
     end
   end
