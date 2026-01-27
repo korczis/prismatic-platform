@@ -192,7 +192,7 @@ defmodule PrismaticDeduction do
   ## Examples
 
       iex> graph = build_test_graph()
-      iex> {unchanged_graph, findings} = PrismaticDeduction.run(graph)
+      iex> {_unchanged_graph, findings} = PrismaticDeduction.run(graph)
       iex> PrismaticDeduction.Findings.total_count(findings) >= 0
       true
 

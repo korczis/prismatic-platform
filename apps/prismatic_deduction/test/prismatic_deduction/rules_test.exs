@@ -3,7 +3,6 @@ defmodule PrismaticDeduction.RulesTest do
   use ExUnitProperties
 
   import StreamData
-  import StreamData, only: [choose: 2]
 
   alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
 
@@ -136,7 +135,7 @@ defmodule PrismaticDeduction.RulesTest do
   describe "rule R1: implication contradiction" do
     test "detects contradiction when A implies B but ¬B exists", %{
       claims: claims,
-      relations: relations
+      relations: _relations
     } do
       graph = Graph.new()
 
