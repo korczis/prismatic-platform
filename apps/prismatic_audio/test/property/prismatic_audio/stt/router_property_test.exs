@@ -35,10 +35,11 @@ defmodule PrismaticAudio.Stt.RouterPropertyTest do
 
   @tag :property
   property "set_policy/1 satisfies properties" do
-    check all(policy <- StreamData.term()) do
+    # Use only valid policy atoms that the router accepts
+    check all(policy <- StreamData.member_of([:latency, :cost, :privacy, :accuracy])) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.Router.set_policy(policy)
-      assert result != nil or is_nil(result)
+      assert result == :ok
     end
   end
 end

@@ -172,7 +172,8 @@ defmodule PrismaticAudio.NativePropertyTest do
             # Non-silent: should use most of dynamic range
             max_output = normalized |> Enum.map(&abs/1) |> Enum.max(fn -> 0.0 end)
             assert max_output > 0.9
-            assert max_output <= 0.95
+            # Use delta comparison to handle floating point precision
+            assert_in_delta(max_output, 0.95, 0.001)
           else
             # Silent or near-silent: should be unchanged
             for {original, norm} <- Enum.zip(audio, normalized) do

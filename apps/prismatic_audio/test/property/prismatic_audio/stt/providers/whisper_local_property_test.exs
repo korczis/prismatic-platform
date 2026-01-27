@@ -17,7 +17,9 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
   @moduletag capture_log: true
 
   # Generator helpers
-  defp audio_binary(min_size \\ 0, max_size \\ 10_000) do
+  defp audio_binary(opts \\ []) do
+    min_size = Keyword.get(opts, :min_size, 0)
+    max_size = Keyword.get(opts, :max_size, 10_000)
     StreamData.binary(min_length: min_size, max_length: max_size)
   end
 
