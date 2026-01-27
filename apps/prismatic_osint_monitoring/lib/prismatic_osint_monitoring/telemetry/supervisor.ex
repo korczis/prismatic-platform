@@ -10,7 +10,6 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
 
   require Logger
 
-  @impl true
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -41,8 +40,8 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
   defp periodic_measurements do
     [
       # BEAM VM metrics
-      {:process_count, :erlang, :system_info, [:process_count]},
-      {:memory, :erlang, :memory, []},
+      :memory,
+      :total_run_queue_lengths,
       {:scheduler_usage, &scheduler_usage/0},
 
       # OSINT-specific metrics
