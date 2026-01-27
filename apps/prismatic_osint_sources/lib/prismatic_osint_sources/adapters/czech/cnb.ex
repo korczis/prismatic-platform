@@ -762,4 +762,5 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
         Process.put(@circuit_breaker_key, {1, System.monotonic_time(:millisecond)})
     end
   end
+
 end
