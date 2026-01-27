@@ -54,10 +54,10 @@ defmodule PrismaticBifurcation.Nabla.AxiomEnforcementIntegrationTest do
     time_series = Enum.map(0..100, fn i -> {i / 10.0, :math.sin(i / 10.0)} end)
 
     %State{
-      time_series: time_series,
-      parameter_value: 1.0,
-      detection_history: [],
-      metadata: %{}
+      variables: %{time_series: time_series},
+      parameters: %{value: 1.0},
+      timestamp: DateTime.utc_now(),
+      metadata: %{detection_history: []}
     }
   end
 

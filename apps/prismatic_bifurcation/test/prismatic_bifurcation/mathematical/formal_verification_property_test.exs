@@ -807,7 +807,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
         result = FormalVerification.verify_hopf_bifurcation(eigenvalues, jacobian, parameters)
 
         # Should complete without error
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -853,7 +853,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
         result2 = FormalVerification.verify_saddle_node_bifurcation(eigenvalues, jacobian, parameters)
         result3 = FormalVerification.verify_pitchfork_bifurcation(eigenvalues, jacobian, parameters)
 
-        assert match?({:ok, _} | {:error, _}, result1)
+        assert match?({:ok, _}, result1) or match?({:error, _}, result1)
         assert match?({:ok, _}, result2)
         assert match?({:ok, _}, result3)
       end
@@ -868,7 +868,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
           jacobian, param_ranges, resolution: resolution
         )
 
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
 
@@ -878,7 +878,7 @@ defmodule PrismaticBifurcation.Mathematical.FormalVerificationPropertyTest do
                 max_runs: 50 do
         result = FormalVerification.compute_normal_form(jacobian, bifurcation_type)
 
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end

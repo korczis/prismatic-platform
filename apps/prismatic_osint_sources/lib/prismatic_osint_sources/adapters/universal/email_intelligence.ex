@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -355,27 +357,13 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
         %{valid: false, hosts: [], priority: nil, error: :no_domain}
 
       domain_str ->
-        domain_charlist = String.to_charlist(domain_str)
-
-        case :inet_res.lookup(domain_charlist, :in, :mx) do
-          [] ->
-            # No MX records - check if domain has A record as fallback
-            case :inet_res.lookup(domain_charlist, :in, :a) do
-              [] -> %{valid: false, hosts: [], priority: nil, error: :no_mx_or_a}
-              _a_records -> %{valid: true, hosts: [domain_str], priority: 10, fallback: true}
-            end
-
-          mx_records when is_list(mx_records) ->
-            sorted = Enum.sort_by(mx_records, fn {priority, _host} -> priority end)
-            {top_priority, _} = List.first(sorted)
-
-            hosts =
-              sorted
-              |> Enum.map(fn {_pri, host} -> List.to_string(host) end)
-              |> Enum.take(5)
-
-            %{valid: true, hosts: hosts, priority: top_priority}
-        end
+        with_circuit_breaker(
+          fn -> perform_mx_lookup(domain_str) end,
+          fallback: fn ->
+            Logger.warning("MX lookup circuit open for #{email}, using fallback")
+            %{valid: false, hosts: [], priority: nil, error: :circuit_open, fallback: true}
+          end
+        )
     end
   rescue
     e ->
@@ -383,29 +371,43 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
       %{valid: false, hosts: [], priority: nil, error: :lookup_failed}
   end
 
+  @spec perform_mx_lookup(String.t()) :: map()
+  defp perform_mx_lookup(domain_str) do
+    domain_charlist = String.to_charlist(domain_str)
+
+    case :inet_res.lookup(domain_charlist, :in, :mx) do
+      [] ->
+        # No MX records - check if domain has A record as fallback
+        case :inet_res.lookup(domain_charlist, :in, :a) do
+          [] -> %{valid: false, hosts: [], priority: nil, error: :no_mx_or_a}
+          _a_records -> %{valid: true, hosts: [domain_str], priority: 10, fallback: true}
+        end
+
+      mx_records when is_list(mx_records) ->
+        sorted = Enum.sort_by(mx_records, fn {priority, _host} -> priority end)
+        {top_priority, _} = List.first(sorted)
+
+        hosts =
+          sorted
+          |> Enum.map(fn {_pri, host} -> List.to_string(host) end)
+          |> Enum.take(5)
+
+        %{valid: true, hosts: hosts, priority: top_priority}
+    end
+  end
+
   @spec check_spf_record(String.t()) :: map()
   defp check_spf_record(email) do
     domain = extract_domain(email)
 
     if domain do
-      domain_charlist = String.to_charlist(domain)
-
-      case :inet_res.lookup(domain_charlist, :in, :txt) do
-        records when is_list(records) ->
-          spf =
-            records
-            |> Enum.map(&List.to_string/1)
-            |> Enum.find(&String.starts_with?(&1, "v=spf1"))
-
-          if spf do
-            %{exists: true, record: spf, valid: true}
-          else
-            %{exists: false, record: nil, valid: false}
-          end
-
-        _ ->
-          %{exists: false, record: nil, valid: false}
-      end
+      with_circuit_breaker(
+        fn -> perform_spf_lookup(domain) end,
+        fallback: fn ->
+          Logger.warning("SPF lookup circuit open for #{email}, using fallback")
+          %{exists: false, record: nil, valid: false, error: :circuit_open, fallback: true}
+        end
+      )
     else
       %{exists: false, record: nil, valid: false}
     end
@@ -413,35 +415,68 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
     _ -> %{exists: false, record: nil, valid: false, error: :lookup_failed}
   end
 
+  @spec perform_spf_lookup(String.t()) :: map()
+  defp perform_spf_lookup(domain) do
+    domain_charlist = String.to_charlist(domain)
+
+    case :inet_res.lookup(domain_charlist, :in, :txt) do
+      records when is_list(records) ->
+        spf =
+          records
+          |> Enum.map(&List.to_string/1)
+          |> Enum.find(&String.starts_with?(&1, "v=spf1"))
+
+        if spf do
+          %{exists: true, record: spf, valid: true}
+        else
+          %{exists: false, record: nil, valid: false}
+        end
+
+      _ ->
+        %{exists: false, record: nil, valid: false}
+    end
+  end
+
   @spec check_dmarc_record(String.t()) :: map()
   defp check_dmarc_record(email) do
     domain = extract_domain(email)
 
     if domain do
-      dmarc_domain = "_dmarc.#{domain}"
-      domain_charlist = String.to_charlist(dmarc_domain)
-
-      case :inet_res.lookup(domain_charlist, :in, :txt) do
-        records when is_list(records) ->
-          dmarc =
-            records
-            |> Enum.map(&List.to_string/1)
-            |> Enum.find(&String.starts_with?(&1, "v=DMARC1"))
-
-          if dmarc do
-            %{exists: true, record: dmarc, policy: extract_dmarc_policy(dmarc)}
-          else
-            %{exists: false, record: nil, policy: nil}
-          end
-
-        _ ->
-          %{exists: false, record: nil, policy: nil}
-      end
+      with_circuit_breaker(
+        fn -> perform_dmarc_lookup(domain) end,
+        fallback: fn ->
+          Logger.warning("DMARC lookup circuit open for #{email}, using fallback")
+          %{exists: false, record: nil, policy: nil, error: :circuit_open, fallback: true}
+        end
+      )
     else
       %{exists: false, record: nil, policy: nil}
     end
   rescue
     _ -> %{exists: false, record: nil, policy: nil, error: :lookup_failed}
+  end
+
+  @spec perform_dmarc_lookup(String.t()) :: map()
+  defp perform_dmarc_lookup(domain) do
+    dmarc_domain = "_dmarc.#{domain}"
+    domain_charlist = String.to_charlist(dmarc_domain)
+
+    case :inet_res.lookup(domain_charlist, :in, :txt) do
+      records when is_list(records) ->
+        dmarc =
+          records
+          |> Enum.map(&List.to_string/1)
+          |> Enum.find(&String.starts_with?(&1, "v=DMARC1"))
+
+        if dmarc do
+          %{exists: true, record: dmarc, policy: extract_dmarc_policy(dmarc)}
+        else
+          %{exists: false, record: nil, policy: nil}
+        end
+
+      _ ->
+        %{exists: false, record: nil, policy: nil}
+    end
   end
 
   defp extract_dmarc_policy(dmarc_record) do
