@@ -73,8 +73,9 @@ defmodule Prismatic.MixProject do
       # OSINT sources (Czech registries, etc.)
       {:prismatic_osint_sources, in_umbrella: true},
 
-      # Sparkline app (canonicalized location)
-      {:sparkline, path: "../../sparkline"},
+      # Sparkline app (umbrella app - Phase 1 scaffolding)
+      # NOTE: This is temporary scaffolding. The actual code will be moved in Phase 2
+      {:sparkline, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
