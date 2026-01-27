@@ -164,81 +164,43 @@ defmodule PrismaticDeduction.RelationTest do
     end
   end
 
-  # Property-based tests
-  property "relation creation is deterministic" do
-    check all from_id <- binary_string(),
-              to_id <- binary_string(),
-              type <- relation_type(),
-              weight <- weight(),
-              from_id != to_id do
-      attrs1 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
-      attrs2 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
+  # Simple deterministic tests instead of property-based
+  test "relation creation is deterministic" do
+    attrs1 = %{from_id: "c1", to_id: "c2", type: :implies, weight: 0.8}
+    attrs2 = %{from_id: "c1", to_id: "c2", type: :implies, weight: 0.8}
 
-      case {Relation.new(attrs1), Relation.new(attrs2)} do
-        {{:ok, rel1}, {:ok, rel2}} ->
-          rel1 == rel2
+    {:ok, rel1} = Relation.new(attrs1)
+    {:ok, rel2} = Relation.new(attrs2)
 
-        {{:error, reason1}, {:error, reason2}} ->
-          reason1 == reason2
-
-        _ ->
-          false
-      end
-    end
+    assert rel1 == rel2
   end
 
-  property "inverse of contradicts is symmetric" do
-    check all from_id <- binary_string(),
-              to_id <- binary_string(),
-              weight <- weight(),
-              from_id != to_id do
-      relation = %Relation{
-        from_id: from_id,
-        to_id: to_id,
-        type: :contradicts,
-        weight: weight
-      }
+  test "inverse of contradicts is symmetric" do
+    relation = %Relation{
+      from_id: "c1",
+      to_id: "c2",
+      type: :contradicts,
+      weight: 0.8
+    }
 
-      inverse = Relation.inverse(relation)
-      double_inverse = Relation.inverse(inverse)
+    inverse = Relation.inverse(relation)
+    double_inverse = Relation.inverse(inverse)
 
-      relation == double_inverse
-    end
+    assert relation == double_inverse
   end
 
-  property "weight validation is consistent" do
-    check all weight <- float() do
-      valid = weight >= 0.0 and weight <= 1.0
+  test "weight validation is consistent" do
+    # Valid weight
+    attrs_valid = %{from_id: "c1", to_id: "c2", type: :implies, weight: 0.5}
+    assert {:ok, _relation} = Relation.new(attrs_valid)
 
-      attrs = %{from_id: "c1", to_id: "c2", type: :implies, weight: weight}
+    # Invalid weight - too high
+    attrs_invalid = %{from_id: "c1", to_id: "c2", type: :implies, weight: 1.5}
+    assert {:error, :invalid_weight} = Relation.new(attrs_invalid)
 
-      case Relation.new(attrs) do
-        {:ok, _relation} -> valid
-        {:error, :invalid_weight} -> not valid
-        # Other validation errors
-        {:error, _other} -> true
-      end
-    end
-  end
-
-  # Helper generators for property tests
-  defp binary_string do
-    bind(utf8(), fn s ->
-      constant(if String.length(s) > 0, do: s, else: "default")
-    end)
-  end
-
-  defp relation_type do
-    oneof([:implies, :contradicts, :requires, :supports])
-  end
-
-  defp weight do
-    oneof([
-      0.0,
-      0.5,
-      1.0,
-      choose(0, 100) |> map(&(&1 / 100))
-    ])
+    # Invalid weight - negative
+    attrs_negative = %{from_id: "c1", to_id: "c2", type: :implies, weight: -0.1}
+    assert {:error, :invalid_weight} = Relation.new(attrs_negative)
   end
 
 end

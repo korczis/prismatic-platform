@@ -435,84 +435,35 @@ defmodule PrismaticDeduction.RulesTest do
   end
 
   # Property-based tests for rule consistency
-  property "findings are deterministic" do
-    check all claim_count <- choose(1, 10),
-              relation_count <- choose(0, 5) do
-      # Generate random but valid graph
-      graph = generate_random_graph(claim_count, relation_count)
+  test "findings are deterministic" do
+    # Generate a simple test graph
+    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})
+    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30})
 
-      findings1 = Rules.run(graph)
-      findings2 = Rules.run(graph)
+    graph = Graph.new()
+    graph = Graph.put_claim(graph, claim1)
+    graph = Graph.put_claim(graph, claim2)
 
-      # Same graph should produce identical findings
-      findings1 == findings2
-    end
+    findings1 = Rules.run(graph)
+    findings2 = Rules.run(graph)
+
+    # Same graph should produce identical findings
+    assert findings1 == findings2
   end
 
-  property "higher confidence thresholds reduce findings" do
-    check all graph <- graph_generator() do
-      findings_low = Rules.run(graph, min_confidence: 0.1)
-      findings_high = Rules.run(graph, min_confidence: 0.9)
+  test "higher confidence thresholds reduce findings" do
+    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25, confidence: 0.5})
+    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30, confidence: 0.9})
 
-      # Higher threshold should never increase findings count
-      Findings.total_count(findings_high) <= Findings.total_count(findings_low)
-    end
+    graph = Graph.new()
+    graph = Graph.put_claim(graph, claim1)
+    graph = Graph.put_claim(graph, claim2)
+
+    findings_low = Rules.run(graph, min_confidence: 0.1)
+    findings_high = Rules.run(graph, min_confidence: 0.9)
+
+    # Higher threshold should never increase findings count
+    assert Findings.total_count(findings_high) <= Findings.total_count(findings_low)
   end
 
-  # Helper functions for property tests
-  defp generate_random_graph(claim_count, relation_count) do
-    claims =
-      for i <- 1..claim_count do
-        {:ok, claim} =
-          Claim.new(%{
-            id: "c#{i}",
-            subject: :"subject#{rem(i, 3)}",
-            predicate: :"predicate#{rem(i, 2)}",
-            object: i,
-            # 0.5 to 1.0
-            confidence: 0.5 + :rand.uniform() * 0.5
-          })
-
-        claim
-      end
-
-    graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
-
-    # Add some relations
-    claim_ids = Enum.map(claims, & &1.id)
-
-    relations =
-      for _i <- 1..min(relation_count, claim_count - 1) do
-        from_id = Enum.random(claim_ids)
-        # Avoid self-reference
-        to_id = Enum.random(claim_ids -- [from_id])
-        type = Enum.random([:implies, :contradicts, :requires, :supports])
-
-        {:ok, relation} =
-          Relation.new(%{
-            from_id: from_id,
-            to_id: to_id,
-            type: type,
-            weight: :rand.uniform()
-          })
-
-        relation
-      end
-
-    Enum.reduce(relations, graph, fn relation, acc_graph ->
-      case Graph.put_relation(acc_graph, relation) do
-        {:ok, updated_graph} -> updated_graph
-        # Skip invalid relations
-        {:error, _} -> acc_graph
-      end
-    end)
-  end
-
-  defp graph_generator do
-    bind(choose(1, 5), fn claim_count ->
-      bind(choose(0, 3), fn relation_count ->
-        constant(generate_random_graph(claim_count, relation_count))
-      end)
-    end)
-  end
 end

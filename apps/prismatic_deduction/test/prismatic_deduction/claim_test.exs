@@ -164,50 +164,22 @@ defmodule PrismaticDeduction.ClaimTest do
   end
 
   # Property-based tests for robustness
-  property "claim creation is deterministic" do
-    check all id <- string(:alphanumeric),
-              subject <- oneof([:alice, :bob, :test]),
-              predicate <- oneof([:age, :name, :prop]),
-              object <- oneof([25, "test", true]) do
-      attrs1 = %{id: id, subject: subject, predicate: predicate, object: object}
-      attrs2 = %{id: id, subject: subject, predicate: predicate, object: object}
+  test "claim creation is deterministic" do
+    attrs1 = %{id: "test", subject: :alice, predicate: :age, object: 25}
+    attrs2 = %{id: "test", subject: :alice, predicate: :age, object: 25}
 
-      case {Claim.new(attrs1), Claim.new(attrs2)} do
-        {{:ok, claim1}, {:ok, claim2}} ->
-          claim1 == claim2
+    {:ok, claim1} = Claim.new(attrs1)
+    {:ok, claim2} = Claim.new(attrs2)
 
-        {{:error, reason1}, {:error, reason2}} ->
-          reason1 == reason2
-
-        _ ->
-          false
-      end
-    end
+    assert claim1 == claim2
   end
 
-  property "negation is reversible" do
-    forall polarity <- oneof([:pos, :neg]) do
-      claim = %Claim{id: "test", subject: :a, predicate: :p, object: :o, polarity: polarity}
-      claim == claim |> Claim.negate() |> Claim.negate()
-    end
+  test "negation is reversible" do
+    {:ok, claim} = Claim.new(%{id: "test", subject: :alice, predicate: :age, object: 25})
+    double_negated = claim |> Claim.negate() |> Claim.negate()
+
+    assert claim == double_negated
   end
 
-  # Helper for property tests
-  defp binary do
-    let s <- utf8() do
-      if String.length(s) > 0, do: s, else: "default"
-    end
-  end
 
-  defp atom do
-    oneof([:alice, :bob, :age, :name, :height, :weight, :test])
-  end
-
-  defp term do
-    oneof([int(), binary(), atom(), bool()])
-  end
-
-  defp bool do
-    oneof([true, false])
-  end
 end

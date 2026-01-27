@@ -196,7 +196,7 @@ defmodule PrismaticDeduction do
       iex> PrismaticDeduction.Findings.total_count(findings) >= 0
       true
 
-      iex> {graph, findings} = PrismaticDeduction.run(graph, min_confidence: 0.9)
+      iex> {_graph, findings} = PrismaticDeduction.run(graph, min_confidence: 0.9)
       iex> is_struct(findings, PrismaticDeduction.Findings)
       true
   """
@@ -211,8 +211,10 @@ defmodule PrismaticDeduction do
 
   ## Examples
 
+      iex> {:ok, claim1} = PrismaticDeduction.Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})
+      iex> {:ok, claim2} = PrismaticDeduction.Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30})
       iex> claims = [claim1, claim2]
-      iex> relations = [relation1]
+      iex> relations = []
       iex> {:ok, graph} = PrismaticDeduction.build_graph(claims, relations)
       iex> PrismaticDeduction.Graph.claim_count(graph) == 2
       true

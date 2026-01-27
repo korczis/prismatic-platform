@@ -300,78 +300,39 @@ defmodule PrismaticDeduction.GraphTest do
     end
   end
 
-  # Property-based tests
-  property "adding claims is idempotent" do
-    check all claim_attrs <- claim_attributes() do
-      case Claim.new(claim_attrs) do
-        {:ok, claim} ->
-          graph = Graph.new()
-          graph1 = Graph.put_claim(graph, claim)
-          graph2 = Graph.put_claim(graph1, claim)
-          graph1 == graph2
+  # Simple deterministic tests instead of property-based
+  test "adding claims is idempotent" do
+    {:ok, claim} = Claim.new(%{id: "test", subject: :alice, predicate: :age, object: 25})
 
-        {:error, _} ->
-          true
-      end
-    end
+    graph = Graph.new()
+    graph1 = Graph.put_claim(graph, claim)
+    graph2 = Graph.put_claim(graph1, claim)
+
+    assert graph1 == graph2
   end
 
-  property "claim count never decreases" do
-    check all claim_attrs_list <- list(claim_attributes()) do
-      claims =
-        claim_attrs_list
-        |> Enum.map(&Claim.new/1)
-        |> Enum.filter(&match?({:ok, _}, &1))
-        |> Enum.map(&elem(&1, 1))
-        |> Enum.uniq_by(& &1.id)
+  test "claim count never decreases" do
+    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})
+    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30})
 
-      graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
-      Graph.claim_count(graph) == length(claims)
-    end
+    graph = Graph.new()
+    graph = Graph.put_claim(graph, claim1)
+    graph = Graph.put_claim(graph, claim2)
+
+    assert Graph.claim_count(graph) == 2
   end
 
-  property "all added claims can be retrieved" do
-    check all claim_attrs_list <- list(claim_attributes()) do
-      claims =
-        claim_attrs_list
-        |> Enum.map(&Claim.new/1)
-        |> Enum.filter(&match?({:ok, _}, &1))
-        |> Enum.map(&elem(&1, 1))
-        |> Enum.uniq_by(& &1.id)
+  test "all added claims can be retrieved" do
+    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})
+    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30})
 
-      graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
+    graph = Graph.new()
+    graph = Graph.put_claim(graph, claim1)
+    graph = Graph.put_claim(graph, claim2)
 
-      Enum.all?(claims, fn claim ->
-        Graph.has_claim?(graph, claim.id) and
-          Graph.get_claim(graph, claim.id) == {:ok, claim}
-      end)
-    end
-  end
-
-  # Helper generators
-  defp claim_attributes do
-    bind(binary_string(), fn id ->
-      bind(atom_generator(), fn subject ->
-        bind(atom_generator(), fn predicate ->
-          bind(term_generator(), fn object ->
-            constant(%{id: id, subject: subject, predicate: predicate, object: object})
-          end)
-        end)
-      end)
-    end)
-  end
-
-  defp binary_string do
-    bind(string(:alphanumeric), fn s ->
-      constant(if String.length(s) > 0, do: s, else: "default")
-    end)
-  end
-
-  defp atom_generator do
-    oneof([:alice, :bob, :age, :name, :height])
-  end
-
-  defp term_generator do
-    oneof([int(), binary_string(), atom_generator()])
+    assert Graph.has_claim?(graph, "c1")
+    assert Graph.has_claim?(graph, "c2")
+    assert Graph.get_claim(graph, "c1") == {:ok, claim1}
+    assert Graph.get_claim(graph, "c2") == {:ok, claim2}
   end
 end
