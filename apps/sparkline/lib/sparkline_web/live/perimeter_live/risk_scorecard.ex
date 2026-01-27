@@ -14,6 +14,10 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
   require Logger
 
+  # TODO: TECH DEBT - This dependency violates umbrella app architecture
+  # Sparkline should not depend on PrismaticPerimeter
+  # See /sparkline/TECH_DEBT.md for resolution options
+  # Priority: P1 - Must fix before production deployment
   alias PrismaticPerimeter.Risk.UnifiedScorer
   alias Phoenix.PubSub
 

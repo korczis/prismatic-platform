@@ -23,6 +23,11 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
   require Logger
 
   alias Sparkline.Perimeter.{RiskAssessment, RiskMetric, RiskCache}
+
+  # TODO: TECH DEBT - These dependencies violate umbrella app architecture
+  # Sparkline should not depend on PrismaticPerimeter
+  # See /sparkline/TECH_DEBT.md for resolution options
+  # Priority: P1 - Must fix before production deployment
   alias PrismaticPerimeter.AttackSurface
   alias PrismaticPerimeter.ThreatIntelligence
   alias PrismaticPerimeter.Compliance
