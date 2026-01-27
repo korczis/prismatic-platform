@@ -1,10 +1,10 @@
 # Prismatic Platform Glossary
 
-**Version**: 2.0.0
-**Last Updated**: 2025-12-14
-**Total Terms**: 350+
+**Version**: 3.0.0
+**Last Updated**: 2026-01-27
+**Total Terms**: 400+
 **Cross-References**: Fully linked
-**Categories**: 25+
+**Categories**: 30+
 
 This glossary defines all key terms, acronyms, and concepts used throughout the Prismatic Platform. Terms are organized alphabetically with cross-references to related concepts.
 
@@ -52,10 +52,10 @@ Tool-specific integration configuration for AIAD. Supports Claude Code, Zed, Aid
 Health check utility validating AIAD installation. Command: `./.aiad/bin/aiad-doctor`. Checks: Bridge, Manifest, Entities, Structure, Performance. **See also**: [AIAD](#aiad-ai-assisted-development)
 
 ### Agent
-Autonomous AI component performing specialized tasks. Prismatic has 285 agents across 14 domains. Defined in `.aiad/agents/` with `.agent.md` extension. **See also**: [Agent Registry](#agent-registry), [Supreme Coordinator](#supreme-coordinator), [Agent Spec](#agent-spec)
+Autonomous AI component performing specialized tasks. Prismatic has 393 agents across 14 domains. Defined in `.aiad/agents/` with `.agent.md` extension. **See also**: [Agent Registry](#agent-registry), [Supreme Coordinator](#supreme-coordinator), [Agent Spec](#agent-spec)
 
 ### Agent Registry
-Master catalog of all 285 platform agents. Location: `.claude/AGENT_REGISTRY.md`. Version 5.0.0. **See also**: [Agent](#agent), [AIAD](#aiad-ai-assisted-development)
+Master catalog of all 393 platform agents. Location: `.claude/AGENT_REGISTRY.md`. Version 6.0.0. **See also**: [Agent](#agent), [AIAD](#aiad-ai-assisted-development)
 
 ### Agent Spec
 Machine-readable YAML block within `.agent.md` files. Properties: id, version, roles, inputs, outputs, capabilities, dependencies. **See also**: [Agent](#agent), [AIAD](#aiad-ai-assisted-development)

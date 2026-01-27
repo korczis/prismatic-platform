@@ -1,7 +1,7 @@
 # Security Policy - Prismatic Platform
 
-**Version**: 2.0  
-**Last Updated**: November 2025  
+**Version**: 3.0
+**Last Updated**: January 2026
 **Contact**: security@prismatic-platform.dev
 
 ---
@@ -16,8 +16,10 @@ We actively maintain security updates for the following versions:
 
 | Version | Supported          | End of Life    |
 | ------- | ------------------ | -------------- |
-| 0.3.x   | ✅ **Current**     | TBD           |
-| 0.2.x   | ⚠️ **Limited**     | 2025-03-01    |
+| 0.5.x   | ✅ **Current**     | TBD           |
+| 0.4.x   | ⚠️ **Limited**     | 2026-06-01    |
+| 0.3.x   | ⚠️ **Limited**     | 2026-03-01    |
+| 0.2.x   | ❌ **Unsupported** | 2025-03-01    |
 | 0.1.x   | ❌ **Unsupported** | 2024-12-01    |
 
 **Security Update Policy:**
