@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.DependencyGraph — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.DependencyGraph</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>NX-style dependency graf system pro Prismatic platform.</p><p>Komplexni system pro sledovani a analyzu zavislosti pres cely
+umbrella projekt s podporou inkrementalni affected analyzy.</p><h2 id="module-vlastnosti" class="section-heading"><a href="#module-vlastnosti" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vlastnosti</span></h2><ul><li><strong>NX-Inspired Affected Analysis</strong>: Detekce vsech ovlivnenych modulu</li><li><strong>Static Analysis</strong>: AST analyza Elixir modulu pro extrakci zavislosti</li><li><strong>Runtime Tracking</strong>: Sledovani zavislosti za behu pomoci telemetry</li><li><strong>Git Integration</strong>: Detekce zmen pomoci git diff</li><li><strong>Content Hashing</strong>: Inkrementalni vypocet pomoci hashu</li><li><strong>Flow/Broadway</strong>: Integrace s data pipelines</li></ul><h2 id="module-architektura" class="section-heading"><a href="#module-architektura" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architektura</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">                      </span><span class="nc">DEPENDENCY</span><span class="w"> </span><span class="nc">GRAPH</span><span class="w"> </span><span class="nc">SYSTEM</span><span class="w">                                   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">ANALYZER</span><span class="w">         </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="nc">AFFECTED</span><span class="w"> </span><span class="nc">ENGINE</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">GIT</span><span class="w"> </span><span class="nc">INTEGRATION</span><span class="w">     </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">AST</span><span class="w"> </span><span class="nc">Parse</span><span class="w">      </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">BFS</span><span class="w"> </span><span class="nc">Traversal</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Change</span><span class="w"> </span><span class="nc">Detection</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Module</span><span class="w"> </span><span class="nc">Deps</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">Hash</span><span class="w"> </span><span class="nc">Snapshots</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">PR</span><span class="w"> </span><span class="nc">Impact</span><span class="w">         </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">File</span><span class="w"> </span><span class="nc">Hashing</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">Partitioning</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="n">ls</span><span class="o">-</span><span class="n">tree</span><span class="w">       </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">FLOW</span><span class="w"> </span><span class="nc">INTEGRATION</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">BROADWAY</span><span class="w"> </span><span class="nc">PIPELINE</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">BENCHMARK</span><span class="w"> </span><span class="nc">SUITE</span><span class="w">     </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">filter_affected</span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Graph</span><span class="w"> </span><span class="nc">Producer</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Large</span><span class="w"> </span><span class="nc">Graphs</span><span class="w">      </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">from_graph</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Affected</span><span class="w"> </span><span class="nc">Events</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Regression</span><span class="w"> </span><span class="nc">Test</span><span class="w">   </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">partition</span><span class="w">      </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Batch</span><span class="w"> </span><span class="nc">Processing</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">CI</span><span class="w"> </span><span class="nc">Mode</span><span class="w">           </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span></code></pre><h2 id="module-quick-start" class="section-heading"><a href="#module-quick-start" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Quick Start</span></h2><h3 id="module-analyza-projektu" class="section-heading"><a href="#module-analyza-projektu" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Analyza projektu</span></h3><pre><code class="makeup elixir" translate="no"><span class="c1"># Analyzuj cely umbrella</span><span class="w">
+</span><span class="p" data-group-id="8213601908-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">graph</span><span class="p" data-group-id="8213601908-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">analyze_project</span><span class="p" data-group-id="8213601908-2">(</span><span class="p" data-group-id="8213601908-2">)</span><span class="w">
+
+</span><span class="c1"># Analyzuj konkretni aplikaci</span><span class="w">
+</span><span class="p" data-group-id="8213601908-3">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">graph</span><span class="p" data-group-id="8213601908-3">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">analyze_app</span><span class="p" data-group-id="8213601908-4">(</span><span class="ss">:prismatic_core</span><span class="p" data-group-id="8213601908-4">)</span></code></pre><h3 id="module-affected-analyza" class="section-heading"><a href="#module-affected-analyza" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Affected analyza</span></h3><pre><code class="makeup elixir" translate="no"><span class="c1"># Zjisti ovlivnene moduly</span><span class="w">
+</span><span class="p" data-group-id="5675774450-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="5675774450-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">affected_by_files</span><span class="p" data-group-id="5675774450-2">(</span><span class="n">graph</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="5675774450-3">[</span><span class="s">&quot;lib/my_module.ex&quot;</span><span class="p" data-group-id="5675774450-3">]</span><span class="p" data-group-id="5675774450-2">)</span><span class="w">
+</span><span class="n">result</span><span class="o">.</span><span class="n">affected</span><span class="w">
+</span><span class="c1"># =&gt; MapSet.new([MyModule, DependentModule, ...])</span><span class="w">
+
+</span><span class="c1"># Inkrementalni analyza</span><span class="w">
+</span><span class="p" data-group-id="5675774450-4">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="5675774450-4">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">incremental_affected</span><span class="p" data-group-id="5675774450-5">(</span><span class="n">graph</span><span class="p" data-group-id="5675774450-5">)</span></code></pre><h3 id="module-git-integrace" class="section-heading"><a href="#module-git-integrace" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Git integrace</span></h3><pre><code class="makeup elixir" translate="no"><span class="c1"># Zmeny od posledniho commitu</span><span class="w">
+</span><span class="p" data-group-id="0432611504-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="0432611504-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">affected_since_head</span><span class="p" data-group-id="0432611504-2">(</span><span class="n">graph</span><span class="p" data-group-id="0432611504-2">)</span><span class="w">
+
+</span><span class="c1"># PR impact analyza</span><span class="w">
+</span><span class="p" data-group-id="0432611504-3">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">impact</span><span class="p" data-group-id="0432611504-3">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">pr_impact</span><span class="p" data-group-id="0432611504-4">(</span><span class="n">graph</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;main&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;feature/branch&quot;</span><span class="p" data-group-id="0432611504-4">)</span></code></pre><h3 id="module-flow-zpracovani" class="section-heading"><a href="#module-flow-zpracovani" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Flow zpracovani</span></h3><pre><code class="makeup elixir" translate="no"><span class="c1"># Zpracuj pouze ovlivnene moduly</span><span class="w">
+</span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">process_affected</span><span class="p" data-group-id="8528622668-1">(</span><span class="n">graph</span><span class="p">,</span><span class="w"> </span><span class="n">changed_modules</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">compile_module</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="8528622668-1">)</span></code></pre><h2 id="module-konfigurace" class="section-heading"><a href="#module-konfigurace" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Konfigurace</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:dependency_graph</span><span class="p">,</span><span class="w">
+  </span><span class="ss">cache_ttl</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">hours</span><span class="p" data-group-id="6017334751-1">(</span><span class="mi">1</span><span class="p" data-group-id="6017334751-1">)</span><span class="p">,</span><span class="w">
+  </span><span class="ss">parallel_analysis</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p">,</span><span class="w">
+  </span><span class="ss">git_integration</span><span class="p">:</span><span class="w"> </span><span class="no">true</span></code></pre><h2 id="module-performance" class="section-heading"><a href="#module-performance" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Performance</span></h2><table><thead><tr><th style="text-align: left;">Operace</th><th style="text-align: left;">1k modulu</th><th style="text-align: left;">10k modulu</th></tr></thead><tbody><tr><td style="text-align: left;">analyze_project</td><td style="text-align: left;">~5s</td><td style="text-align: left;">~50s</td></tr><tr><td style="text-align: left;">affected_by_files</td><td style="text-align: left;">~5ms</td><td style="text-align: left;">~50ms</td></tr><tr><td style="text-align: left;">incremental_affected</td><td style="text-align: left;">~2ms</td><td style="text-align: left;">~20ms</td></tr><tr><td style="text-align: left;">pr_impact</td><td style="text-align: left;">~10ms</td><td style="text-align: left;">~100ms</td></tr></tbody></table>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:file_path/0" data-no-tooltip="" translate="no">file_path()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:module_name/0" data-no-tooltip="" translate="no">module_name()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_between/4" data-no-tooltip="" translate="no">affected_between(graph, base_ref, head_ref \\ &quot;HEAD&quot;, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zjisti ovlivnene moduly mezi dvema Git referencemi.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_by_files/3" data-no-tooltip="" translate="no">affected_by_files(graph, changed_files, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zjisti vsechny moduly ovlivnene zmenami v souborech.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_by_modules/3" data-no-tooltip="" translate="no">affected_by_modules(graph, changed_modules, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zjisti vsechny moduly ovlivnene zmenami v modulech.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_flow/3" data-no-tooltip="" translate="no">affected_flow(graph, changed_modules, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Vytvori Flow z ovlivnenych uzlu.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_since_head/2" data-no-tooltip="" translate="no">affected_since_head(graph, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zjisti ovlivnene moduly od posledniho commitu.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#analyze_app/2" data-no-tooltip="" translate="no">analyze_app(app, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Analyzuje konkretni aplikaci.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#analyze_project/1" data-no-tooltip="" translate="no">analyze_project(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Analyzuje cely projekt a vytvori dependency graf.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#diff_snapshots/2" data-no-tooltip="" translate="no">diff_snapshots(snapshot1, snapshot2)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Porovnej dva snapshoty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#estimate_impact/3" data-no-tooltip="" translate="no">estimate_impact(graph, changed_modules, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Odhad dopadu zmen bez uplneho traversalu.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#git_stats/0" data-no-tooltip="" translate="no">git_stats()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Vrati statistiky Git repozitare.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#graph_flow/2" data-no-tooltip="" translate="no">graph_flow(graph, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Vytvori Flow z celeho grafu v topologickem poradi.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#incremental_affected/4" data-no-tooltip="" translate="no">incremental_affected(graph, old_hashes \\ &quot;latest&quot;, new_hashes \\ %{}, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Inkrementalni affected analyza porovnanim hashu.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#init/1" data-no-tooltip="" translate="no">init(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Inicializuje dependency graph system.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pr_impact/4" data-no-tooltip="" translate="no">pr_impact(graph, base_branch, head_branch, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Analyzuje dopad pull requestu.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#process_affected/4" data-no-tooltip="" translate="no">process_affected(graph, changed_modules, processor, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zpracuje pouze ovlivnene moduly pomoci Flow.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#save_snapshot/3" data-no-tooltip="" translate="no">save_snapshot(graph, name \\ &quot;latest&quot;, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Ulozi hash snapshot pro pozdejsi porovnani.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tests_to_run/2" data-no-tooltip="" translate="no">tests_to_run(graph, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zjisti ktere testy spustit na zaklade zmen.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:file_path/0">
+
+  <div class="detail-header">
+    <a href="#t:file_path/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">file_path()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L95" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> file_path() :: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:module_name/0">
+
+  <div class="detail-header">
+    <a href="#t:module_name/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">module_name()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L94" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> module_name() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="affected_between/4">
+
+    <span id="affected_between/2"></span>
+
+    <span id="affected_between/3"></span>
+
+  <div class="detail-header">
+    <a href="#affected_between/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_between(graph, base_ref, head_ref \\ &quot;HEAD&quot;, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L303" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_between(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) ::
+  {:ok, <a href="PrismaticMycelialNx.DependencyGraph.AffectedEngine.html#t:affected_result/0">PrismaticMycelialNx.DependencyGraph.AffectedEngine.affected_result</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Zjisti ovlivnene moduly mezi dvema Git referencemi.</p><h2 id="affected_between/4-parametry" class="section-heading"><a href="#affected_between/4-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">base_ref</code> - Zakladni reference (branch, tag, commit)</li><li><code class="inline">head_ref</code> - Cilova reference (default: &quot;HEAD&quot;)</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="affected_between/4-vraci" class="section-heading"><a href="#affected_between/4-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, result}</code> - Vysledek affected analyzy</li></ul>
+  </section>
+</section>
+<section class="detail" id="affected_by_files/3">
+
+    <span id="affected_by_files/2"></span>
+
+  <div class="detail-header">
+    <a href="#affected_by_files/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_by_files(graph, changed_files, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L173" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_by_files(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), [<a href="#t:file_path/0">file_path</a>()], <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  {:ok, <a href="PrismaticMycelialNx.DependencyGraph.AffectedEngine.html#t:affected_result/0">PrismaticMycelialNx.DependencyGraph.AffectedEngine.affected_result</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Zjisti vsechny moduly ovlivnene zmenami v souborech.</p><h2 id="affected_by_files/3-parametry" class="section-heading"><a href="#affected_by_files/3-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">changed_files</code> - Seznam zmenenych souboru</li><li><code class="inline">opts</code> - Moznosti:<ul><li><code class="inline">:include_self</code> - Zahrnout zmenene moduly (default: true)</li><li><code class="inline">:apps</code> - Omez na specificke aplikace</li><li><code class="inline">:max_depth</code> - Maximalni hloubka traversalu</li></ul></li></ul><h2 id="affected_by_files/3-vraci" class="section-heading"><a href="#affected_by_files/3-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, result}</code> - Vysledek affected analyzy</li></ul><h2 id="affected_by_files/3-priklady" class="section-heading"><a href="#affected_by_files/3-priklady" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Priklady</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="7388934805-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="7388934805-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">affected_by_files</span><span class="p" data-group-id="7388934805-2">(</span><span class="n">graph</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="7388934805-3">[</span><span class="s">&quot;lib/my_module.ex&quot;</span><span class="p" data-group-id="7388934805-3">]</span><span class="p" data-group-id="7388934805-2">)</span><span class="w">
+</span><span class="n">result</span><span class="o">.</span><span class="n">affected</span><span class="w">
+</span><span class="c1"># =&gt; MapSet.new([MyModule, DependentModule, ...])</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="affected_by_modules/3">
+
+    <span id="affected_by_modules/2"></span>
+
+  <div class="detail-header">
+    <a href="#affected_by_modules/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_by_modules(graph, changed_modules, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L192" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_by_modules(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  [<a href="#t:module_name/0">module_name</a>()],
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) ::
+  {:ok, <a href="PrismaticMycelialNx.DependencyGraph.AffectedEngine.html#t:affected_result/0">PrismaticMycelialNx.DependencyGraph.AffectedEngine.affected_result</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Zjisti vsechny moduly ovlivnene zmenami v modulech.</p><h2 id="affected_by_modules/3-parametry" class="section-heading"><a href="#affected_by_modules/3-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">changed_modules</code> - Seznam zmenenych modulu</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="affected_by_modules/3-vraci" class="section-heading"><a href="#affected_by_modules/3-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, result}</code> - Vysledek affected analyzy</li></ul>
+  </section>
+</section>
+<section class="detail" id="affected_flow/3">
+
+    <span id="affected_flow/2"></span>
+
+  <div class="detail-header">
+    <a href="#affected_flow/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_flow(graph, changed_modules, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L389" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_flow(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), [<a href="#t:module_name/0">module_name</a>()], <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  <a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()</pre>
+
+      </div>
+
+<p>Vytvori Flow z ovlivnenych uzlu.</p><h2 id="affected_flow/3-parametry" class="section-heading"><a href="#affected_flow/3-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">changed_modules</code> - Seznam zmenenych modulu</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="affected_flow/3-vraci" class="section-heading"><a href="#affected_flow/3-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><p>Flow s ovlivnenymi uzly.</p>
+  </section>
+</section>
+<section class="detail" id="affected_since_head/2">
+
+    <span id="affected_since_head/1"></span>
+
+  <div class="detail-header">
+    <a href="#affected_since_head/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_since_head(graph, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L280" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_since_head(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) ::
+  {:ok, <a href="PrismaticMycelialNx.DependencyGraph.AffectedEngine.html#t:affected_result/0">PrismaticMycelialNx.DependencyGraph.AffectedEngine.affected_result</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Zjisti ovlivnene moduly od posledniho commitu.</p><h2 id="affected_since_head/2-parametry" class="section-heading"><a href="#affected_since_head/2-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">opts</code> - Moznosti:<ul><li><code class="inline">:staged_only</code> - Pouze staged zmeny (default: false)</li></ul></li></ul><h2 id="affected_since_head/2-vraci" class="section-heading"><a href="#affected_since_head/2-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, result}</code> - Vysledek affected analyzy</li></ul>
+  </section>
+</section>
+<section class="detail" id="analyze_app/2">
+
+    <span id="analyze_app/1"></span>
+
+  <div class="detail-header">
+    <a href="#analyze_app/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">analyze_app(app, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L141" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> analyze_app(
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>() | <a href="#t:file_path/0">file_path</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: {:ok, <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Analyzuje konkretni aplikaci.</p><h2 id="analyze_app/2-parametry" class="section-heading"><a href="#analyze_app/2-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">app</code> - Nazev aplikace nebo cesta</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="analyze_app/2-vraci" class="section-heading"><a href="#analyze_app/2-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, dag}</code> - Dependency graf aplikace</li></ul>
+  </section>
+</section>
+<section class="detail" id="analyze_project/1">
+
+    <span id="analyze_project/0"></span>
+
+  <div class="detail-header">
+    <a href="#analyze_project/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">analyze_project(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L123" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> analyze_project(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  {:ok, <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Analyzuje cely projekt a vytvori dependency graf.</p><h2 id="analyze_project/1-parametry" class="section-heading"><a href="#analyze_project/1-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">opts</code> - Moznosti:<ul><li><code class="inline">:root_path</code> - Cesta k projektu (default: aktualni adresar)</li><li><code class="inline">:parallel</code> - Paralelni analyza (default: true)</li><li><code class="inline">:force</code> - Ignoruj cache (default: false)</li></ul></li></ul><h2 id="analyze_project/1-vraci" class="section-heading"><a href="#analyze_project/1-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, dag}</code> - Dependency graf</li><li><code class="inline">{:error, reason}</code> - Chyba</li></ul><h2 id="analyze_project/1-priklady" class="section-heading"><a href="#analyze_project/1-priklady" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Priklady</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="2129485166-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">graph</span><span class="p" data-group-id="2129485166-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">analyze_project</span><span class="p" data-group-id="2129485166-2">(</span><span class="p" data-group-id="2129485166-2">)</span><span class="w">
+</span><span class="nc">DAG</span><span class="o">.</span><span class="n">node_count</span><span class="p" data-group-id="2129485166-3">(</span><span class="n">graph</span><span class="p" data-group-id="2129485166-3">)</span><span class="w">
+</span><span class="c1"># =&gt; 4370</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="diff_snapshots/2">
+
+  <div class="detail-header">
+    <a href="#diff_snapshots/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">diff_snapshots(snapshot1, snapshot2)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L446" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> diff_snapshots(<a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>() | <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>() | <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()}</pre>
+
+      </div>
+
+<p>Porovnej dva snapshoty.</p><h2 id="diff_snapshots/2-parametry" class="section-heading"><a href="#diff_snapshots/2-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">snapshot1</code> - Prvni snapshot (nazev nebo mapa)</li><li><code class="inline">snapshot2</code> - Druhy snapshot (nazev nebo mapa)</li></ul><h2 id="diff_snapshots/2-vraci" class="section-heading"><a href="#diff_snapshots/2-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, diff}</code> - Rozdily</li></ul>
+  </section>
+</section>
+<section class="detail" id="estimate_impact/3">
+
+    <span id="estimate_impact/2"></span>
+
+  <div class="detail-header">
+    <a href="#estimate_impact/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">estimate_impact(graph, changed_modules, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L257" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> estimate_impact(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), [<a href="#t:module_name/0">module_name</a>()], <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()}</pre>
+
+      </div>
+
+<p>Odhad dopadu zmen bez uplneho traversalu.</p><h2 id="estimate_impact/3-parametry" class="section-heading"><a href="#estimate_impact/3-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">changed_modules</code> - Seznam zmenenych modulu</li><li><code class="inline">opts</code> - Moznosti:<ul><li><code class="inline">:max_depth</code> - Maximalni hloubka (default: 3)</li></ul></li></ul><h2 id="estimate_impact/3-vraci" class="section-heading"><a href="#estimate_impact/3-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, impact}</code> - Odhad dopadu</li></ul>
+  </section>
+</section>
+<section class="detail" id="git_stats/0">
+
+  <div class="detail-header">
+    <a href="#git_stats/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">git_stats()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L458" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> git_stats() :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Vrati statistiky Git repozitare.</p><h2 id="git_stats/0-vraci" class="section-heading"><a href="#git_stats/0-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, stats}</code> - Statistiky</li></ul>
+  </section>
+</section>
+<section class="detail" id="graph_flow/2">
+
+    <span id="graph_flow/1"></span>
+
+  <div class="detail-header">
+    <a href="#graph_flow/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">graph_flow(graph, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L406" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> graph_flow(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="https://hexdocs.pm/flow/1.2.4/Flow.html#t:t/0">Flow.t</a>()</pre>
+
+      </div>
+
+<p>Vytvori Flow z celeho grafu v topologickem poradi.</p><h2 id="graph_flow/2-parametry" class="section-heading"><a href="#graph_flow/2-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="graph_flow/2-vraci" class="section-heading"><a href="#graph_flow/2-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><p>Flow se vsemi uzly.</p>
+  </section>
+</section>
+<section class="detail" id="incremental_affected/4">
+
+    <span id="incremental_affected/1"></span>
+
+    <span id="incremental_affected/2"></span>
+
+    <span id="incremental_affected/3"></span>
+
+  <div class="detail-header">
+    <a href="#incremental_affected/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">incremental_affected(graph, old_hashes \\ &quot;latest&quot;, new_hashes \\ %{}, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L226" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> incremental_affected(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>() | <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>() | <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) ::
+  {:ok, <a href="PrismaticMycelialNx.DependencyGraph.AffectedEngine.html#t:affected_result/0">PrismaticMycelialNx.DependencyGraph.AffectedEngine.affected_result</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Inkrementalni affected analyza porovnanim hashu.</p><h2 id="incremental_affected/4-parametry" class="section-heading"><a href="#incremental_affected/4-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">old_hashes</code> - Mapa modul -&gt; hash (nebo nazev snapshotu)</li><li><code class="inline">new_hashes</code> - Mapa modul -&gt; hash (nebo &quot;current&quot; pro aktualni stav)</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="incremental_affected/4-vraci" class="section-heading"><a href="#incremental_affected/4-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, result}</code> - Vysledek affected analyzy</li></ul>
+  </section>
+</section>
+<section class="detail" id="init/1">
+
+    <span id="init/0"></span>
+
+  <div class="detail-header">
+    <a href="#init/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">init(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L474" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> init(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: :ok</pre>
+
+      </div>
+
+<p>Inicializuje dependency graph system.</p><h2 id="init/1-parametry" class="section-heading"><a href="#init/1-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">opts</code> - Konfigurace</li></ul><h2 id="init/1-priklady" class="section-heading"><a href="#init/1-priklady" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Priklady</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">init</span><span class="p" data-group-id="6373131155-1">(</span><span class="p" data-group-id="6373131155-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="pr_impact/4">
+
+    <span id="pr_impact/3"></span>
+
+  <div class="detail-header">
+    <a href="#pr_impact/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pr_impact(graph, base_branch, head_branch, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L325" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> pr_impact(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()}</pre>
+
+      </div>
+
+<p>Analyzuje dopad pull requestu.</p><h2 id="pr_impact/4-parametry" class="section-heading"><a href="#pr_impact/4-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">base_branch</code> - Zakladni branch (napr. &quot;main&quot;)</li><li><code class="inline">head_branch</code> - PR branch</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="pr_impact/4-vraci" class="section-heading"><a href="#pr_impact/4-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, impact}</code> - Analyza dopadu PR</li></ul>
+  </section>
+</section>
+<section class="detail" id="process_affected/4">
+
+    <span id="process_affected/3"></span>
+
+  <div class="detail-header">
+    <a href="#process_affected/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">process_affected(graph, changed_modules, processor, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L369" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> process_affected(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  [<a href="#t:module_name/0">module_name</a>()],
+  (<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: [<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()]</pre>
+
+      </div>
+
+<p>Zpracuje pouze ovlivnene moduly pomoci Flow.</p><h2 id="process_affected/4-parametry" class="section-heading"><a href="#process_affected/4-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">changed_modules</code> - Seznam zmenenych modulu</li><li><code class="inline">processor</code> - Funkce pro zpracovani</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="process_affected/4-vraci" class="section-heading"><a href="#process_affected/4-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><p>Seznam zpracovanych vysledku.</p><h2 id="process_affected/4-priklady" class="section-heading"><a href="#process_affected/4-priklady" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Priklady</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DependencyGraph</span><span class="o">.</span><span class="n">process_affected</span><span class="p" data-group-id="6707910668-1">(</span><span class="n">graph</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="6707910668-2">[</span><span class="ss">:my_module</span><span class="p" data-group-id="6707910668-2">]</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">compile_module</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="6707910668-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="save_snapshot/3">
+
+    <span id="save_snapshot/1"></span>
+
+    <span id="save_snapshot/2"></span>
+
+  <div class="detail-header">
+    <a href="#save_snapshot/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">save_snapshot(graph, name \\ &quot;latest&quot;, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L428" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> save_snapshot(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) ::
+  {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()}</pre>
+
+      </div>
+
+<p>Ulozi hash snapshot pro pozdejsi porovnani.</p><h2 id="save_snapshot/3-parametry" class="section-heading"><a href="#save_snapshot/3-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">name</code> - Nazev snapshotu (default: &quot;latest&quot;)</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="save_snapshot/3-vraci" class="section-heading"><a href="#save_snapshot/3-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, count}</code> - Pocet ulozenych hashu</li></ul>
+  </section>
+</section>
+<section class="detail" id="tests_to_run/2">
+
+    <span id="tests_to_run/1"></span>
+
+  <div class="detail-header">
+    <a href="#tests_to_run/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tests_to_run(graph, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/dependency_graph.ex#L342" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> tests_to_run(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: {:ok, [<a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()]}</pre>
+
+      </div>
+
+<p>Zjisti ktere testy spustit na zaklade zmen.</p><h2 id="tests_to_run/2-parametry" class="section-heading"><a href="#tests_to_run/2-parametry" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parametry</span></h2><ul><li><code class="inline">graph</code> - Dependency DAG</li><li><code class="inline">opts</code> - Moznosti</li></ul><h2 id="tests_to_run/2-vraci" class="section-heading"><a href="#tests_to_run/2-vraci" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Vraci</span></h2><ul><li><code class="inline">{:ok, tests}</code> - Seznam testu ke spusteni</li></ul>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

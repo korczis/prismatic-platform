@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Pipeline.Processor — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-behaviour" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Pipeline.Processor</span> <small>behaviour</small>
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>GenStage producer-consumer for staged event processing.</p><p>Implements a three-level processing hierarchy:</p><ul><li><strong>L1 Basic</strong>: Fast, simple transformations</li><li><strong>L2 Advanced</strong>: Complex processing with caching</li><li><strong>L3 Intelligence</strong>: AI/ML-enhanced processing</li></ul><h2 id="module-architecture" class="section-heading"><a href="#module-architecture" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architecture</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">    </span><span class="nc">Producer</span><span class="w">      </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">
+         </span><span class="o">|</span><span class="w">
+         </span><span class="n">v</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="nc">L1</span><span class="w"> </span><span class="nc">Processor</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="ss">Basic</span><span class="p">:</span><span class="w"> </span><span class="n">validation</span><span class="p">,</span><span class="w"> </span><span class="n">normalization</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">
+         </span><span class="o">|</span><span class="w">
+         </span><span class="n">v</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="nc">L2</span><span class="w"> </span><span class="nc">Processor</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="ss">Advanced</span><span class="p">:</span><span class="w"> </span><span class="n">enrichment</span><span class="p">,</span><span class="w"> </span><span class="n">correlation</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">
+         </span><span class="o">|</span><span class="w">
+         </span><span class="n">v</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="nc">L3</span><span class="w"> </span><span class="nc">Processor</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="ss">Intelligence</span><span class="p">:</span><span class="w"> </span><span class="nc">ML</span><span class="w"> </span><span class="n">inference</span><span class="p">,</span><span class="w"> </span><span class="n">scoring</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">
+         </span><span class="o">|</span><span class="w">
+         </span><span class="n">v</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">    </span><span class="nc">Consumer</span><span class="w">      </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create processor with custom handler</span><span class="w">
+</span><span class="p" data-group-id="1436586488-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">processor</span><span class="p" data-group-id="1436586488-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Processor</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="1436586488-2">(</span><span class="w">
+  </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l2</span><span class="p">,</span><span class="w">
+  </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_handler</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="w">
+  </span><span class="ss">subscribe_to</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="1436586488-3">[</span><span class="p" data-group-id="1436586488-4">{</span><span class="n">producer</span><span class="p">,</span><span class="w"> </span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p" data-group-id="1436586488-4">}</span><span class="p" data-group-id="1436586488-3">]</span><span class="w">
+</span><span class="p" data-group-id="1436586488-2">)</span><span class="w">
+
+</span><span class="c1"># Use built-in processor macro</span><span class="w">
+</span><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MyProcessor</span><span class="w"> </span><span class="k" data-group-id="1436586488-5">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Pipeline.Processor</span><span class="p">,</span><span class="w">
+    </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l1</span><span class="p">,</span><span class="w">
+    </span><span class="ss">cache</span><span class="p">:</span><span class="w"> </span><span class="ss">:processing_cache</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">process</span><span class="p" data-group-id="1436586488-6">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p" data-group-id="1436586488-6">)</span><span class="w"> </span><span class="k" data-group-id="1436586488-7">do</span><span class="w">
+    </span><span class="c1"># Custom processing logic</span><span class="w">
+    </span><span class="p" data-group-id="1436586488-8">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p" data-group-id="1436586488-9">(</span><span class="n">event</span><span class="p" data-group-id="1436586488-9">)</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p" data-group-id="1436586488-8">}</span><span class="w">
+  </span><span class="k" data-group-id="1436586488-7">end</span><span class="w">
+</span><span class="k" data-group-id="1436586488-5">end</span></code></pre><h2 id="module-handler-return-values" class="section-heading"><a href="#module-handler-return-values" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Handler Return Values</span></h2><ul><li><code class="inline">{:ok, event, context}</code> - Continue with single event</li><li><code class="inline">{:ok, [events], context}</code> - Split into multiple events</li><li><code class="inline">{:skip, context}</code> - Drop event (filtered)</li><li><code class="inline">{:error, reason, context}</code> - Move to DLQ</li></ul><h2 id="module-telemetry-events" class="section-heading"><a href="#module-telemetry-events" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Telemetry Events</span></h2><ul><li><code class="inline">[:prismatic_mycelial_nx, :pipeline, :processor, :process]</code></li><li><code class="inline">[:prismatic_mycelial_nx, :pipeline, :processor, :error]</code></li><li><code class="inline">[:prismatic_mycelial_nx, :pipeline, :processor, :skip]</code></li></ul>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-callbacks summary">
+  <h2>
+    <a href="#callbacks">Callbacks</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:init_context/1" data-no-tooltip="" translate="no">init_context(keyword)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Initializes the processor context.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:process/2" data-no-tooltip="" translate="no">process(t, context)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Processes a single event.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:context/0" data-no-tooltip="" translate="no">context()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:handler/0" data-no-tooltip="" translate="no">handler()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:handler_result/0" data-no-tooltip="" translate="no">handler_result()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:level/0" data-no-tooltip="" translate="no">level()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:opts/0" data-no-tooltip="" translate="no">opts()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:state/0" data-no-tooltip="" translate="no">state()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#__using__/1" data-no-tooltip="" translate="no">__using__(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Provides a macro for defining custom processors.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#start_link/1" data-no-tooltip="" translate="no">start_link(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Starts the processor with given options.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stats/1" data-no-tooltip="" translate="no">stats(processor)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns processor statistics.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#update_context/2" data-no-tooltip="" translate="no">update_context(processor, fun)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Updates the processor context.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="callbacks" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h1>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:init_context/1">
+
+  <div class="detail-header">
+    <a href="#c:init_context/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">init_context(keyword)</h1>
+
+        <span class="note">(optional)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L155" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> init_context(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: {:ok, <a href="#t:context/0">context</a>()}</pre>
+
+      </div>
+
+<p>Initializes the processor context.</p><h2 id="c:init_context/1-parameters" class="section-heading"><a href="#c:init_context/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">opts</code> - Processor options</li></ul><h2 id="c:init_context/1-returns" class="section-heading"><a href="#c:init_context/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, context}</code> - Initial context</li></ul>
+  </section>
+</section>
+<section class="detail" id="c:process/2">
+
+  <div class="detail-header">
+    <a href="#c:process/2" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">process(t, context)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L142" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> process(<a href="PrismaticMycelialNx.Pipeline.Event.html#t:t/0">PrismaticMycelialNx.Pipeline.Event.t</a>(), <a href="#t:context/0">context</a>()) :: <a href="#t:handler_result/0">handler_result</a>()</pre>
+
+      </div>
+
+<p>Processes a single event.</p><h2 id="c:process/2-parameters" class="section-heading"><a href="#c:process/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">event</code> - Event to process</li><li><code class="inline">context</code> - Processing context</li></ul><h2 id="c:process/2-returns" class="section-heading"><a href="#c:process/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, event, context}</code> - Processed event</li><li><code class="inline">{:ok, [events], context}</code> - Multiple output events</li><li><code class="inline">{:skip, context}</code> - Skip event</li><li><code class="inline">{:error, reason, context}</code> - Processing error</li></ul>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:context/0">
+
+  <div class="detail-header">
+    <a href="#t:context/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">context()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L87" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> context() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:handler/0">
+
+  <div class="detail-header">
+    <a href="#t:handler/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">handler()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L86" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> handler() :: (<a href="PrismaticMycelialNx.Pipeline.Event.html#t:t/0">PrismaticMycelialNx.Pipeline.Event.t</a>(), <a href="#t:context/0">context</a>() -&gt;
+                <a href="#t:handler_result/0">handler_result</a>())</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:handler_result/0">
+
+  <div class="detail-header">
+    <a href="#t:handler_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">handler_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L88" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> handler_result() ::
+  {:ok, <a href="PrismaticMycelialNx.Pipeline.Event.html#t:t/0">PrismaticMycelialNx.Pipeline.Event.t</a>(), <a href="#t:context/0">context</a>()}
+  | {:ok, [<a href="PrismaticMycelialNx.Pipeline.Event.html#t:t/0">PrismaticMycelialNx.Pipeline.Event.t</a>()], <a href="#t:context/0">context</a>()}
+  | {:skip, <a href="#t:context/0">context</a>()}
+  | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>(), <a href="#t:context/0">context</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:level/0">
+
+  <div class="detail-header">
+    <a href="#t:level/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">level()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L85" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> level() :: :l1 | :l2 | :l3</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:opts/0">
+
+  <div class="detail-header">
+    <a href="#t:opts/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">opts()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L94" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> opts() :: [
+  level: <a href="#t:level/0">level</a>(),
+  handler: <a href="#t:handler/0">handler</a>(),
+  subscribe_to: [<a href="https://hexdocs.pm/gen_stage/1.3.2/GenStage.html#t:subscription_options/0">GenStage.subscription_options</a>()],
+  cache: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>() | nil,
+  cache_ttl: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  max_demand: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  min_demand: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  batch_size: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  name: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()
+]</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:state/0">
+
+  <div class="detail-header">
+    <a href="#t:state/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">state()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L106" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> state() :: %{
+  level: <a href="#t:level/0">level</a>(),
+  handler: <a href="#t:handler/0">handler</a>(),
+  cache: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>() | nil,
+  cache_ttl: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  context: <a href="#t:context/0">context</a>(),
+  stats: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="__using__/1">
+
+  <div class="detail-header">
+    <a href="#__using__/1" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">__using__(opts)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L186" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Provides a macro for defining custom processors.</p><h2 id="__using__/1-options" class="section-heading"><a href="#__using__/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:level</code> - Processing level (:l1, :l2, :l3)</li><li><code class="inline">:cache</code> - Cache name for result caching</li><li><code class="inline">:cache_ttl</code> - Cache TTL in milliseconds</li></ul><h2 id="__using__/1-example" class="section-heading"><a href="#__using__/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MyProcessor</span><span class="w"> </span><span class="k" data-group-id="8972968981-1">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Pipeline.Processor</span><span class="p">,</span><span class="w">
+    </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l2</span><span class="p">,</span><span class="w">
+    </span><span class="ss">cache</span><span class="p">:</span><span class="w"> </span><span class="ss">:my_cache</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">process</span><span class="p" data-group-id="8972968981-2">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p" data-group-id="8972968981-2">)</span><span class="w"> </span><span class="k" data-group-id="8972968981-3">do</span><span class="w">
+    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">transform</span><span class="p" data-group-id="8972968981-4">(</span><span class="n">event</span><span class="p" data-group-id="8972968981-4">)</span><span class="w">
+    </span><span class="p" data-group-id="8972968981-5">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p" data-group-id="8972968981-5">}</span><span class="w">
+  </span><span class="k" data-group-id="8972968981-3">end</span><span class="w">
+</span><span class="k" data-group-id="8972968981-1">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="start_link/1">
+
+  <div class="detail-header">
+    <a href="#start_link/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">start_link(opts)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L255" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> start_link(<a href="#t:opts/0">opts</a>()) :: <a href="https://hexdocs.pm/elixir/GenServer.html#t:on_start/0">GenServer.on_start</a>()</pre>
+
+      </div>
+
+<p>Starts the processor with given options.</p><h2 id="start_link/1-options" class="section-heading"><a href="#start_link/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:level</code> - Processing level (default: :l1)</li><li><code class="inline">:handler</code> - Event handler function (required)</li><li><code class="inline">:subscribe_to</code> - Producer subscriptions</li><li><code class="inline">:cache</code> - Cache for result caching</li><li><code class="inline">:cache_ttl</code> - Cache TTL</li><li><code class="inline">:max_demand</code> - Maximum demand (default: 100)</li><li><code class="inline">:min_demand</code> - Minimum demand (default: 50)</li><li><code class="inline">:name</code> - Process name</li></ul><h2 id="start_link/1-examples" class="section-heading"><a href="#start_link/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="9526759119-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p" data-group-id="9526759119-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Processor</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="9526759119-2">(</span><span class="w">
+  </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l2</span><span class="p">,</span><span class="w">
+  </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_handler</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="w">
+  </span><span class="ss">subscribe_to</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9526759119-3">[</span><span class="p" data-group-id="9526759119-4">{</span><span class="n">producer</span><span class="p">,</span><span class="w"> </span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p" data-group-id="9526759119-4">}</span><span class="p" data-group-id="9526759119-3">]</span><span class="w">
+</span><span class="p" data-group-id="9526759119-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="stats/1">
+
+  <div class="detail-header">
+    <a href="#stats/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stats(processor)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L265" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> stats(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns processor statistics.</p>
+  </section>
+</section>
+<section class="detail" id="update_context/2">
+
+  <div class="detail-header">
+    <a href="#update_context/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">update_context(processor, fun)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/processor.ex#L273" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> update_context(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>(), (<a href="#t:context/0">context</a>() -&gt; <a href="#t:context/0">context</a>())) :: :ok</pre>
+
+      </div>
+
+<p>Updates the processor context.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

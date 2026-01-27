@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Evolution.SafetyGate — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Evolution.SafetyGate</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Safety Gate - Trinity Gate Integration for Evolution Validation</p><p>Implements multi-layer safety validation before evolution:</p><ol><li><strong>Structural Consistency</strong> - Graph theory validation</li><li><strong>Logical Consistency</strong> - Rule-based validation</li><li><strong>Formal Necessity</strong> - Modal logic (via Lean4/NABLA integration)</li></ol><h2 id="module-no-mercy-no-doubts-enforcement" class="section-heading"><a href="#module-no-mercy-no-doubts-enforcement" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">NO MERCY, NO DOUBTS Enforcement</span></h2><p>All evolutions must pass Trinity Gate validation. No exceptions.
+Failed validations result in immediate rejection.</p><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Validate analysis before evolution</span><span class="w">
+</span><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SafetyGate</span><span class="o">.</span><span class="n">validate_trinity_gate</span><span class="p" data-group-id="0941760871-1">(</span><span class="n">analysis</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p" data-group-id="0941760871-1">)</span><span class="w">
+
+</span><span class="c1"># Check specific gate</span><span class="w">
+</span><span class="p" data-group-id="0941760871-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="0941760871-2">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SafetyGate</span><span class="o">.</span><span class="n">check_structural_consistency</span><span class="p" data-group-id="0941760871-3">(</span><span class="n">analysis</span><span class="p" data-group-id="0941760871-3">)</span><span class="w">
+
+</span><span class="c1"># Full safety audit</span><span class="w">
+</span><span class="p" data-group-id="0941760871-4">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">audit</span><span class="p" data-group-id="0941760871-4">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SafetyGate</span><span class="o">.</span><span class="n">full_safety_audit</span><span class="p" data-group-id="0941760871-5">(</span><span class="n">analysis</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p" data-group-id="0941760871-5">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:gate_result/0" data-no-tooltip="" translate="no">gate_result()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:validation_result/0" data-no-tooltip="" translate="no">validation_result()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check_formal_necessity/2" data-no-tooltip="" translate="no">check_formal_necessity(analysis, config)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks formal necessity using modal logic and Lean4 integration.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check_logical_consistency/1" data-no-tooltip="" translate="no">check_logical_consistency(analysis)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks logical consistency using rule-based validation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check_structural_consistency/1" data-no-tooltip="" translate="no">check_structural_consistency(analysis)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks structural consistency using graph theory principles.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#full_safety_audit/2" data-no-tooltip="" translate="no">full_safety_audit(analysis, config)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Performs a complete safety audit of the analysis.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#validate_trinity_gate/2" data-no-tooltip="" translate="no">validate_trinity_gate(analysis, config)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validates an analysis through the complete Trinity Gate.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:gate_result/0">
+
+  <div class="detail-header">
+    <a href="#t:gate_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">gate_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L30" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> gate_result() :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:validation_result/0">
+
+  <div class="detail-header">
+    <a href="#t:validation_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validation_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L29" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> validation_result() :: :ok | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="check_formal_necessity/2">
+
+  <div class="detail-header">
+    <a href="#check_formal_necessity/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_formal_necessity(analysis, config)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L209" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> check_formal_necessity(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:gate_result/0">gate_result</a>()</pre>
+
+      </div>
+
+<p>Checks formal necessity using modal logic and Lean4 integration.</p><p>Validates:</p><ul><li>Modal necessity (changes are necessarily correct)</li><li>Temporal consistency (changes maintain temporal properties)</li><li>Epistemic validity (changes respect epistemic constraints)</li><li>NABLA axiom compliance (7 non-negotiable axioms)</li></ul><h2 id="check_formal_necessity/2-parameters" class="section-heading"><a href="#check_formal_necessity/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">analysis</code> - Analysis to validate</li><li><code class="inline">config</code> - Configuration with Lean4/NABLA settings</li></ul><h2 id="check_formal_necessity/2-returns" class="section-heading"><a href="#check_formal_necessity/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, result}</code> - Validation passed with details</li><li><code class="inline">{:error, reason}</code> - Validation failed</li></ul>
+  </section>
+</section>
+<section class="detail" id="check_logical_consistency/1">
+
+  <div class="detail-header">
+    <a href="#check_logical_consistency/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_logical_consistency(analysis)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L162" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> check_logical_consistency(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:gate_result/0">gate_result</a>()</pre>
+
+      </div>
+
+<p>Checks logical consistency using rule-based validation.</p><p>Validates:</p><ul><li>Type consistency across changes</li><li>Invariant preservation</li><li>Contract compliance</li><li>State machine validity</li></ul><h2 id="check_logical_consistency/1-parameters" class="section-heading"><a href="#check_logical_consistency/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">analysis</code> - Analysis to validate</li></ul><h2 id="check_logical_consistency/1-returns" class="section-heading"><a href="#check_logical_consistency/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, result}</code> - Validation passed with details</li><li><code class="inline">{:error, reason}</code> - Validation failed</li></ul>
+  </section>
+</section>
+<section class="detail" id="check_structural_consistency/1">
+
+  <div class="detail-header">
+    <a href="#check_structural_consistency/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_structural_consistency(analysis)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L116" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> check_structural_consistency(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:gate_result/0">gate_result</a>()</pre>
+
+      </div>
+
+<p>Checks structural consistency using graph theory principles.</p><p>Validates:</p><ul><li>DAG validity (no cycles in dependency graph)</li><li>Reachability (all affected modules are reachable)</li><li>Dependency completeness (no missing dependencies)</li></ul><h2 id="check_structural_consistency/1-parameters" class="section-heading"><a href="#check_structural_consistency/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">analysis</code> - Analysis to validate</li></ul><h2 id="check_structural_consistency/1-returns" class="section-heading"><a href="#check_structural_consistency/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, result}</code> - Validation passed with details</li><li><code class="inline">{:error, reason}</code> - Validation failed</li></ul>
+  </section>
+</section>
+<section class="detail" id="full_safety_audit/2">
+
+  <div class="detail-header">
+    <a href="#full_safety_audit/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">full_safety_audit(analysis, config)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L261" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> full_safety_audit(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Performs a complete safety audit of the analysis.</p><h2 id="full_safety_audit/2-parameters" class="section-heading"><a href="#full_safety_audit/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">analysis</code> - Analysis to audit</li><li><code class="inline">config</code> - Configuration settings</li></ul><h2 id="full_safety_audit/2-returns" class="section-heading"><a href="#full_safety_audit/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, audit}</code> - Complete audit report</li><li><code class="inline">{:error, reason}</code> - Audit failed</li></ul>
+  </section>
+</section>
+<section class="detail" id="validate_trinity_gate/2">
+
+  <div class="detail-header">
+    <a href="#validate_trinity_gate/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validate_trinity_gate(analysis, config)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/safety_gate.ex#L80" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> validate_trinity_gate(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:validation_result/0">validation_result</a>()</pre>
+
+      </div>
+
+<p>Validates an analysis through the complete Trinity Gate.</p><p>All three gates must pass for evolution to proceed:</p><ol><li>Structural Consistency (Graph Theory)</li><li>Logical Consistency (Rule-Based)</li><li>Formal Necessity (Modal Logic + Lean4)</li></ol><h2 id="validate_trinity_gate/2-parameters" class="section-heading"><a href="#validate_trinity_gate/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">analysis</code> - Evolution analysis to validate</li><li><code class="inline">config</code> - Configuration with safety settings</li></ul><h2 id="validate_trinity_gate/2-returns" class="section-heading"><a href="#validate_trinity_gate/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">:ok</code> - All gates passed</li><li><code class="inline">{:error, {:gate_failed, gate, reason}}</code> - A gate failed</li></ul><h2 id="validate_trinity_gate/2-examples" class="section-heading"><a href="#validate_trinity_gate/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SafetyGate</span><span class="o">.</span><span class="n">validate_trinity_gate</span><span class="p" data-group-id="1686220642-1">(</span><span class="n">analysis</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p" data-group-id="1686220642-1">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

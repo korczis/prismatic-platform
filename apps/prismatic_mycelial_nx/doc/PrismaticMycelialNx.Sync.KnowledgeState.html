@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Sync.KnowledgeState — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Sync.KnowledgeState</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Knowledge state container for mycelial network synchronization.</p><p>Represents a unit of knowledge that can be synchronized across the distributed
+mycelial network with full causality tracking and conflict resolution.</p><h2 id="module-features" class="section-heading"><a href="#module-features" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Features</span></h2><ul><li><strong>Versioned State</strong>: Vector clock-based versioning</li><li><strong>CRDT Integration</strong>: Automatic conflict resolution</li><li><strong>Domain Awareness</strong>: Knowledge tagged by domain</li><li><strong>Dependency Tracking</strong>: Links to dependent states</li><li><strong>Compression Support</strong>: Large state compression</li></ul><h2 id="module-architecture" class="section-heading"><a href="#module-architecture" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architecture</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">                       </span><span class="nc">KNOWLEDGE</span><span class="w"> </span><span class="nc">STATE</span><span class="w">                                          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">METADATA</span><span class="w">         </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">PAYLOAD</span><span class="w">            </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">VERSIONING</span><span class="w">          </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">ID</span><span class="w">             </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Data</span><span class="w"> </span><span class="p" data-group-id="4129722024-1">(</span><span class="n">any</span><span class="w"> </span><span class="n">term</span><span class="p" data-group-id="4129722024-1">)</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Vector</span><span class="w"> </span><span class="nc">Clock</span><span class="w">      </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Domain</span><span class="w">         </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Schema</span><span class="w"> </span><span class="nc">Version</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Content</span><span class="w"> </span><span class="nc">Hash</span><span class="w">      </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Source</span><span class="w"> </span><span class="nc">Node</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Compressed</span><span class="sc">? </span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Predecessors</span><span class="w">      </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">DEPENDENCIES</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">CONFLICT</span><span class="w"> </span><span class="nc">RESOLUTION</span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">SERIALIZATION</span><span class="w">       </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Parent</span><span class="w"> </span><span class="nc">States</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">LWW</span><span class="w">             </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Binary</span><span class="w">            </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Child</span><span class="w"> </span><span class="nc">States</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Custom</span><span class="w"> </span><span class="nc">Resolver</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">JSON</span><span class="w">              </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Domain</span><span class="w"> </span><span class="nc">Links</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Manual</span><span class="w">          </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Protobuf</span><span class="w">          </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create knowledge state</span><span class="w">
+</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="8645803437-1">(</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">:osint</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8645803437-2">%{</span><span class="ss">entity</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;target&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">intel</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8645803437-3">%{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;sig&quot;</span><span class="p" data-group-id="8645803437-3">}</span><span class="p" data-group-id="8645803437-2">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">dependencies</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8645803437-4">[</span><span class="s">&quot;parent-state-id&quot;</span><span class="p" data-group-id="8645803437-4">]</span><span class="w">
+</span><span class="p" data-group-id="8645803437-1">)</span><span class="w">
+
+</span><span class="c1"># Update state</span><span class="w">
+</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">update</span><span class="p" data-group-id="8645803437-5">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="8645803437-6">%{</span><span class="ss">entity</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;target&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">intel</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8645803437-7">%{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;sig&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">confidence</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p" data-group-id="8645803437-7">}</span><span class="p" data-group-id="8645803437-6">}</span><span class="p" data-group-id="8645803437-5">)</span><span class="w">
+
+</span><span class="c1"># Merge with remote state</span><span class="w">
+</span><span class="n">merged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">merge</span><span class="p" data-group-id="8645803437-8">(</span><span class="n">local_state</span><span class="p">,</span><span class="w"> </span><span class="n">remote_state</span><span class="p" data-group-id="8645803437-8">)</span><span class="w">
+
+</span><span class="c1"># Check for conflicts</span><span class="w">
+</span><span class="k">if</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">conflicted?</span><span class="p" data-group-id="8645803437-9">(</span><span class="n">merged</span><span class="p" data-group-id="8645803437-9">)</span><span class="w"> </span><span class="k" data-group-id="8645803437-10">do</span><span class="w">
+  </span><span class="c1"># Resolve manually or use custom resolver</span><span class="w">
+  </span><span class="n">resolved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">resolve</span><span class="p" data-group-id="8645803437-11">(</span><span class="n">merged</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_resolver</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="8645803437-11">)</span><span class="w">
+</span><span class="k" data-group-id="8645803437-10">end</span></code></pre><h2 id="module-synchronization-flow" class="section-heading"><a href="#module-synchronization-flow" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Synchronization Flow</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">Node</span><span class="w"> </span><span class="nc">A</span><span class="w">                    </span><span class="nc">Node</span><span class="w"> </span><span class="nc">B</span><span class="w">
+  </span><span class="o">|</span><span class="w">                          </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w"> </span><span class="o">--</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="w"> </span><span class="o">--</span><span class="o">--</span><span class="o">-&gt;</span><span class="w"> </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">                          </span><span class="o">|</span><span class="w"> </span><span class="n">validate</span><span class="w">
+  </span><span class="o">|</span><span class="w">                          </span><span class="o">|</span><span class="w"> </span><span class="n">merge</span><span class="w">
+  </span><span class="o">|</span><span class="w">                          </span><span class="o">|</span><span class="w"> </span><span class="n">store</span><span class="w">
+  </span><span class="o">|</span><span class="w"> </span><span class="o">&lt;-</span><span class="o">-</span><span class="w"> </span><span class="n">acknowledgment</span><span class="w"> </span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="w"> </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">                          </span><span class="o">|</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:conflict_resolution/0" data-no-tooltip="" translate="no">conflict_resolution()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:domain/0" data-no-tooltip="" translate="no">domain()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:node_id/0" data-no-tooltip="" translate="no">node_id()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:schema_version/0" data-no-tooltip="" translate="no">schema_version()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:state_id/0" data-no-tooltip="" translate="no">state_id()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_dependency/2" data-no-tooltip="" translate="no">add_dependency(state, dep_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adds a dependency to the state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#concurrent?/2" data-no-tooltip="" translate="no">concurrent?(knowledge_state1, knowledge_state2)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if two states are concurrent (potential conflict).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#conflict_values/1" data-no-tooltip="" translate="no">conflict_values(knowledge_state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns all conflict values including current data.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#conflicted?/1" data-no-tooltip="" translate="no">conflicted?(knowledge_state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if the state has conflicts.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode/1" data-no-tooltip="" translate="no">decode(binary)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decodes a state from binary format.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#encode/2" data-no-tooltip="" translate="no">encode(state, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Encodes the state to binary format.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_components/1" data-no-tooltip="" translate="no">from_components(components)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a knowledge state from existing components.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#happens_before?/2" data-no-tooltip="" translate="no">happens_before?(knowledge_state1, knowledge_state2)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if this state happened before another.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#merge/3" data-no-tooltip="" translate="no">merge(local, remote, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merges two knowledge states.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#new/3" data-no-tooltip="" translate="no">new(node_id, domain, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a new knowledge state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#remove_dependency/2" data-no-tooltip="" translate="no">remove_dependency(state, dep_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Removes a dependency from the state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#resolve/2" data-no-tooltip="" translate="no">resolve(state, resolver)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Resolves conflicts in a state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_map/1" data-no-tooltip="" translate="no">to_map(state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Converts state to a JSON-serializable map.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#update/3" data-no-tooltip="" translate="no">update(state, new_data, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Updates the knowledge state with new data.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#verify_integrity/1" data-no-tooltip="" translate="no">verify_integrity(knowledge_state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Verifies data integrity using content hash.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#version/1" data-no-tooltip="" translate="no">version(knowledge_state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the version number (local clock count).</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:conflict_resolution/0">
+
+  <div class="detail-header">
+    <a href="#t:conflict_resolution/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">conflict_resolution()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L82" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> conflict_resolution() :: :lww | :merge | :manual | (<a href="#t:t/0">t</a>(), <a href="#t:t/0">t</a>() -&gt; <a href="#t:t/0">t</a>())</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:domain/0">
+
+  <div class="detail-header">
+    <a href="#t:domain/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">domain()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L78" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> domain() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:node_id/0">
+
+  <div class="detail-header">
+    <a href="#t:node_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_id()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L79" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> node_id() :: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:schema_version/0">
+
+  <div class="detail-header">
+    <a href="#t:schema_version/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">schema_version()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L80" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> schema_version() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:state_id/0">
+
+  <div class="detail-header">
+    <a href="#t:state_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">state_id()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L77" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> state_id() :: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L101" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: %PrismaticMycelialNx.Sync.KnowledgeState{
+  clock: <a href="PrismaticMycelialNx.Sync.VectorClock.html#t:t/0">PrismaticMycelialNx.Sync.VectorClock.t</a>(),
+  compressed: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>(),
+  conflict_values: [<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()] | nil,
+  content_hash: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">binary</a>() | nil,
+  created_at: <a href="https://hexdocs.pm/elixir/DateTime.html#t:t/0">DateTime.t</a>(),
+  data: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>(),
+  dependencies: [<a href="#t:state_id/0">state_id</a>()],
+  domain: <a href="#t:domain/0">domain</a>(),
+  id: <a href="#t:state_id/0">state_id</a>(),
+  metadata: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(),
+  node_id: <a href="#t:node_id/0">node_id</a>(),
+  schema_version: <a href="#t:schema_version/0">schema_version</a>(),
+  updated_at: <a href="https://hexdocs.pm/elixir/DateTime.html#t:t/0">DateTime.t</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="add_dependency/2">
+
+  <div class="detail-header">
+    <a href="#add_dependency/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_dependency(state, dep_id)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L341" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> add_dependency(<a href="#t:t/0">t</a>(), <a href="#t:state_id/0">state_id</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Adds a dependency to the state.</p><h2 id="add_dependency/2-examples" class="section-heading"><a href="#add_dependency/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">add_dependency</span><span class="p" data-group-id="1444540209-1">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;parent-state-id&quot;</span><span class="p" data-group-id="1444540209-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="concurrent?/2">
+
+  <div class="detail-header">
+    <a href="#concurrent?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">concurrent?(knowledge_state1, knowledge_state2)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L407" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> concurrent?(<a href="#t:t/0">t</a>(), <a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if two states are concurrent (potential conflict).</p><h2 id="concurrent?/2-examples" class="section-heading"><a href="#concurrent?/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">concurrent?</span><span class="p" data-group-id="8169470705-1">(</span><span class="n">state_a</span><span class="p">,</span><span class="w"> </span><span class="n">state_b</span><span class="p" data-group-id="8169470705-1">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="conflict_values/1">
+
+  <div class="detail-header">
+    <a href="#conflict_values/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">conflict_values(knowledge_state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L382" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> conflict_values(<a href="#t:t/0">t</a>()) :: [<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()]</pre>
+
+      </div>
+
+<p>Returns all conflict values including current data.</p><h2 id="conflict_values/1-examples" class="section-heading"><a href="#conflict_values/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">conflict_values</span><span class="p" data-group-id="7851591958-1">(</span><span class="n">state</span><span class="p" data-group-id="7851591958-1">)</span><span class="w">
+</span><span class="c1"># =&gt; [current_data, conflict_1, conflict_2]</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="conflicted?/1">
+
+  <div class="detail-header">
+    <a href="#conflicted?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">conflicted?(knowledge_state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L370" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> conflicted?(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if the state has conflicts.</p><h2 id="conflicted?/1-examples" class="section-heading"><a href="#conflicted?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">conflicted?</span><span class="p" data-group-id="0956858000-1">(</span><span class="n">state</span><span class="p" data-group-id="0956858000-1">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="decode/1">
+
+  <div class="detail-header">
+    <a href="#decode/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode(binary)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L497" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> decode(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">binary</a>()) :: {:ok, <a href="#t:t/0">t</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Decodes a state from binary format.</p><h2 id="decode/1-examples" class="section-heading"><a href="#decode/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="2963316726-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p" data-group-id="2963316726-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">decode</span><span class="p" data-group-id="2963316726-2">(</span><span class="n">binary</span><span class="p" data-group-id="2963316726-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="encode/2">
+
+    <span id="encode/1"></span>
+
+  <div class="detail-header">
+    <a href="#encode/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">encode(state, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L453" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> encode(
+  <a href="#t:t/0">t</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">binary</a>()</pre>
+
+      </div>
+
+<p>Encodes the state to binary format.</p><h2 id="encode/2-options" class="section-heading"><a href="#encode/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:compress</code> - Force compression (default: auto based on size)</li></ul><h2 id="encode/2-examples" class="section-heading"><a href="#encode/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">binary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">encode</span><span class="p" data-group-id="2968093074-1">(</span><span class="n">state</span><span class="p" data-group-id="2968093074-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="from_components/1">
+
+  <div class="detail-header">
+    <a href="#from_components/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_components(components)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L183" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> from_components(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: {:ok, <a href="#t:t/0">t</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Creates a knowledge state from existing components.</p><p>Used for deserialization and reconstruction.</p>
+  </section>
+</section>
+<section class="detail" id="happens_before?/2">
+
+  <div class="detail-header">
+    <a href="#happens_before?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">happens_before?(knowledge_state1, knowledge_state2)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L394" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> happens_before?(<a href="#t:t/0">t</a>(), <a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if this state happened before another.</p><h2 id="happens_before?/2-examples" class="section-heading"><a href="#happens_before?/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">happens_before?</span><span class="p" data-group-id="7298130101-1">(</span><span class="n">state_a</span><span class="p">,</span><span class="w"> </span><span class="n">state_b</span><span class="p" data-group-id="7298130101-1">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="merge/3">
+
+    <span id="merge/2"></span>
+
+  <div class="detail-header">
+    <a href="#merge/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">merge(local, remote, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L270" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> merge(<a href="#t:t/0">t</a>(), <a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Merges two knowledge states.</p><p>Handles conflicts based on vector clock comparison.</p><h2 id="merge/3-parameters" class="section-heading"><a href="#merge/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">local</code> - Local state</li><li><code class="inline">remote</code> - Remote state</li><li><code class="inline">opts</code> - Options:<ul><li><code class="inline">:resolution</code> - Conflict resolution strategy (:lww, :merge, :manual, or function)</li></ul></li></ul><h2 id="merge/3-returns" class="section-heading"><a href="#merge/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Merged knowledge state, potentially with conflicts.</p><h2 id="merge/3-examples" class="section-heading"><a href="#merge/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">merged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">merge</span><span class="p" data-group-id="1824052686-1">(</span><span class="n">local</span><span class="p">,</span><span class="w"> </span><span class="n">remote</span><span class="p" data-group-id="1824052686-1">)</span><span class="w">
+
+</span><span class="c1"># With custom resolution</span><span class="w">
+</span><span class="n">merged</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">merge</span><span class="p" data-group-id="1824052686-2">(</span><span class="n">local</span><span class="p">,</span><span class="w"> </span><span class="n">remote</span><span class="p">,</span><span class="w"> </span><span class="ss">resolution</span><span class="p">:</span><span class="w"> </span><span class="ss">:lww</span><span class="p" data-group-id="1824052686-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="new/3">
+
+    <span id="new/2"></span>
+
+  <div class="detail-header">
+    <a href="#new/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">new(node_id, domain, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L149" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> new(<a href="#t:node_id/0">node_id</a>(), <a href="#t:domain/0">domain</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Creates a new knowledge state.</p><h2 id="new/3-parameters" class="section-heading"><a href="#new/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">node_id</code> - ID of the creating node</li><li><code class="inline">domain</code> - Knowledge domain (e.g., :osint, :nabla, :agent)</li><li><code class="inline">opts</code> - Options:<ul><li><code class="inline">:id</code> - Custom state ID (default: generated UUID)</li><li><code class="inline">:data</code> - Initial data (required)</li><li><code class="inline">:dependencies</code> - List of dependency state IDs</li><li><code class="inline">:metadata</code> - Additional metadata</li><li><code class="inline">:schema_version</code> - Data schema version</li></ul></li></ul><h2 id="new/3-returns" class="section-heading"><a href="#new/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>New knowledge state.</p><h2 id="new/3-examples" class="section-heading"><a href="#new/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="0251522212-1">(</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">:osint</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0251522212-2">%{</span><span class="ss">target</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;example.com&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">intel</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0251522212-3">[</span><span class="p" data-group-id="0251522212-3">]</span><span class="p" data-group-id="0251522212-2">}</span><span class="w">
+</span><span class="p" data-group-id="0251522212-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="remove_dependency/2">
+
+  <div class="detail-header">
+    <a href="#remove_dependency/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">remove_dependency(state, dep_id)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L353" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> remove_dependency(<a href="#t:t/0">t</a>(), <a href="#t:state_id/0">state_id</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Removes a dependency from the state.</p>
+  </section>
+</section>
+<section class="detail" id="resolve/2">
+
+  <div class="detail-header">
+    <a href="#resolve/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">resolve(state, resolver)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L318" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> resolve(<a href="#t:t/0">t</a>(), (<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>())) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Resolves conflicts in a state.</p><h2 id="resolve/2-parameters" class="section-heading"><a href="#resolve/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">state</code> - State with conflicts</li><li><code class="inline">resolver</code> - Resolver function taking list of values, returning chosen value</li></ul><h2 id="resolve/2-returns" class="section-heading"><a href="#resolve/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Resolved state without conflicts.</p><h2 id="resolve/2-examples" class="section-heading"><a href="#resolve/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">resolved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">resolve</span><span class="p" data-group-id="4834410470-1">(</span><span class="n">conflicted_state</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="4834410470-2">fn</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+  </span><span class="c1"># Pick the most recent by some criteria</span><span class="w">
+  </span><span class="nc">Enum</span><span class="o">.</span><span class="n">max_by</span><span class="p" data-group-id="4834410470-3">(</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="ni">&amp;1</span><span class="p" data-group-id="4834410470-4">[</span><span class="ss">:updated_at</span><span class="p" data-group-id="4834410470-4">]</span><span class="p" data-group-id="4834410470-3">)</span><span class="w">
+</span><span class="k" data-group-id="4834410470-2">end</span><span class="p" data-group-id="4834410470-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="to_map/1">
+
+  <div class="detail-header">
+    <a href="#to_map/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_map(state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L517" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> to_map(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Converts state to a JSON-serializable map.</p><h2 id="to_map/1-examples" class="section-heading"><a href="#to_map/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">to_map</span><span class="p" data-group-id="0662012033-1">(</span><span class="n">state</span><span class="p" data-group-id="0662012033-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="update/3">
+
+    <span id="update/2"></span>
+
+  <div class="detail-header">
+    <a href="#update/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">update(state, new_data, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L223" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> update(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Updates the knowledge state with new data.</p><p>Increments the vector clock and updates content hash.</p><h2 id="update/3-parameters" class="section-heading"><a href="#update/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">state</code> - Current state</li><li><code class="inline">new_data</code> - New data value</li><li><code class="inline">opts</code> - Options:<ul><li><code class="inline">:merge</code> - Merge with existing data (default: false)</li></ul></li></ul><h2 id="update/3-returns" class="section-heading"><a href="#update/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Updated knowledge state.</p><h2 id="update/3-examples" class="section-heading"><a href="#update/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">update</span><span class="p" data-group-id="1752075849-1">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="1752075849-2">%{</span><span class="ss">intel</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="1752075849-3">[</span><span class="p" data-group-id="1752075849-4">%{</span><span class="ss">new</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;data&quot;</span><span class="p" data-group-id="1752075849-4">}</span><span class="p" data-group-id="1752075849-3">]</span><span class="p" data-group-id="1752075849-2">}</span><span class="p" data-group-id="1752075849-1">)</span><span class="w">
+
+</span><span class="c1"># Merge with existing</span><span class="w">
+</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">update</span><span class="p" data-group-id="1752075849-5">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="1752075849-6">%{</span><span class="ss">additional</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;field&quot;</span><span class="p" data-group-id="1752075849-6">}</span><span class="p">,</span><span class="w"> </span><span class="ss">merge</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p" data-group-id="1752075849-5">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="verify_integrity/1">
+
+  <div class="detail-header">
+    <a href="#verify_integrity/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">verify_integrity(knowledge_state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L433" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> verify_integrity(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Verifies data integrity using content hash.</p><h2 id="verify_integrity/1-examples" class="section-heading"><a href="#verify_integrity/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">verify_integrity</span><span class="p" data-group-id="4093900057-1">(</span><span class="n">state</span><span class="p" data-group-id="4093900057-1">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="version/1">
+
+  <div class="detail-header">
+    <a href="#version/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">version(knowledge_state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/knowledge_state.ex#L420" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> version(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()</pre>
+
+      </div>
+
+<p>Returns the version number (local clock count).</p><h2 id="version/1-examples" class="section-heading"><a href="#version/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">KnowledgeState</span><span class="o">.</span><span class="n">version</span><span class="p" data-group-id="8531578424-1">(</span><span class="n">state</span><span class="p" data-group-id="8531578424-1">)</span><span class="w">
+</span><span class="c1"># =&gt; 5</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

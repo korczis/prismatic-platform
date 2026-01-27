@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Pipeline.CircuitBreaker — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Pipeline.CircuitBreaker</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Circuit breaker with self-healing for pipeline resilience.</p><p>Implements the circuit breaker pattern with three states:</p><ul><li><strong>Closed</strong>: Normal operation, failures tracked</li><li><strong>Open</strong>: Failing fast, requests rejected</li><li><strong>Half-Open</strong>: Testing recovery with limited requests</li></ul><h2 id="module-state-machine" class="section-heading"><a href="#module-state-machine" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">State Machine</span></h2><pre><code class="makeup elixir" translate="no"><span class="w">          </span><span class="n">success</span><span class="w">
+  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">CLOSED</span><span class="w"> </span><span class="o">&lt;-</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">    </span><span class="n">failures</span><span class="w">       </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">    </span><span class="n">exceed</span><span class="w">         </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">    </span><span class="n">threshold</span><span class="w">      </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="n">v</span><span class="w">     </span><span class="n">success</span><span class="w">
+  </span><span class="o">|</span><span class="w">      </span><span class="nc">OPEN</span><span class="w"> </span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">HALF_OPEN</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="o">^</span><span class="w">               </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="o">|</span><span class="w">    </span><span class="n">failure</span><span class="w">    </span><span class="o">|</span><span class="w">
+  </span><span class="o">|</span><span class="w">        </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">
+  </span><span class="o">|</span><span class="w">                        </span><span class="o">|</span><span class="w">
+  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">
+         </span><span class="n">recovery</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create circuit breaker</span><span class="w">
+</span><span class="p" data-group-id="1417507303-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">breaker</span><span class="p" data-group-id="1417507303-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="1417507303-2">(</span><span class="w">
+  </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="ss">:api_breaker</span><span class="p">,</span><span class="w">
+  </span><span class="ss">threshold</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">
+  </span><span class="ss">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">seconds</span><span class="p" data-group-id="1417507303-3">(</span><span class="mi">30</span><span class="p" data-group-id="1417507303-3">)</span><span class="p">,</span><span class="w">
+  </span><span class="ss">half_open_max</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="w">
+</span><span class="p" data-group-id="1417507303-2">)</span><span class="w">
+
+</span><span class="c1"># Execute with protection</span><span class="w">
+</span><span class="k">case</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">call</span><span class="p" data-group-id="1417507303-4">(</span><span class="n">breaker</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="1417507303-5">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">risky_operation</span><span class="p" data-group-id="1417507303-6">(</span><span class="p" data-group-id="1417507303-6">)</span><span class="w"> </span><span class="k" data-group-id="1417507303-5">end</span><span class="p" data-group-id="1417507303-4">)</span><span class="w"> </span><span class="k" data-group-id="1417507303-7">do</span><span class="w">
+  </span><span class="p" data-group-id="1417507303-8">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="1417507303-8">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">handle_success</span><span class="p" data-group-id="1417507303-9">(</span><span class="n">result</span><span class="p" data-group-id="1417507303-9">)</span><span class="w">
+  </span><span class="p" data-group-id="1417507303-10">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="ss">:circuit_open</span><span class="p" data-group-id="1417507303-10">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">handle_fallback</span><span class="p" data-group-id="1417507303-11">(</span><span class="p" data-group-id="1417507303-11">)</span><span class="w">
+  </span><span class="p" data-group-id="1417507303-12">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p" data-group-id="1417507303-12">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">handle_error</span><span class="p" data-group-id="1417507303-13">(</span><span class="n">reason</span><span class="p" data-group-id="1417507303-13">)</span><span class="w">
+</span><span class="k" data-group-id="1417507303-7">end</span><span class="w">
+
+</span><span class="c1"># Manual control</span><span class="w">
+</span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">trip</span><span class="p" data-group-id="1417507303-14">(</span><span class="n">breaker</span><span class="p" data-group-id="1417507303-14">)</span><span class="w">
+</span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">reset</span><span class="p" data-group-id="1417507303-15">(</span><span class="n">breaker</span><span class="p" data-group-id="1417507303-15">)</span></code></pre><h2 id="module-self-healing" class="section-heading"><a href="#module-self-healing" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Self-Healing</span></h2><p>The circuit breaker automatically attempts recovery:</p><ol><li>After timeout, transitions to half-open</li><li>Allows limited test requests</li><li>Closes on success, reopens on failure</li><li>Exponential backoff on repeated failures</li></ol><h2 id="module-telemetry-events" class="section-heading"><a href="#module-telemetry-events" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Telemetry Events</span></h2><ul><li><code class="inline">[:prismatic_mycelial_nx, :circuit_breaker, :state_change]</code></li><li><code class="inline">[:prismatic_mycelial_nx, :circuit_breaker, :call]</code></li><li><code class="inline">[:prismatic_mycelial_nx, :circuit_breaker, :trip]</code></li></ul>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:call_result/0" data-no-tooltip="" translate="no">call_result()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:opts/0" data-no-tooltip="" translate="no">opts()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:state_name/0" data-no-tooltip="" translate="no">state_name()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#allow?/1" data-no-tooltip="" translate="no">allow?(breaker)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if the circuit breaker allows requests.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#call/3" data-no-tooltip="" translate="no">call(breaker, fun, timeout \\ 5000)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Executes a function through the circuit breaker.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#child_spec/1" data-no-tooltip="" translate="no">child_spec(init_arg)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns a specification to start this module under a supervisor.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reset/1" data-no-tooltip="" translate="no">reset(breaker)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Manually resets the circuit breaker to closed state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#start_link/1" data-no-tooltip="" translate="no">start_link(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Starts the circuit breaker.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#state/1" data-no-tooltip="" translate="no">state(breaker)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the current state of the circuit breaker.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stats/1" data-no-tooltip="" translate="no">stats(breaker)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns detailed circuit breaker statistics.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trip/1" data-no-tooltip="" translate="no">trip(breaker)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Manually trips the circuit breaker to open state.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:call_result/0">
+
+  <div class="detail-header">
+    <a href="#t:call_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">call_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L75" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> call_result() :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:opts/0">
+
+  <div class="detail-header">
+    <a href="#t:opts/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">opts()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L77" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> opts() :: [
+  name: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(),
+  threshold: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  timeout: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  half_open_max: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  on_state_change: (<a href="#t:state_name/0">state_name</a>(), <a href="#t:state_name/0">state_name</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">any</a>()) | nil
+]</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:state_name/0">
+
+  <div class="detail-header">
+    <a href="#t:state_name/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">state_name()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L74" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> state_name() :: :closed | :open | :half_open</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L85" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: %{
+  name: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(),
+  state: <a href="#t:state_name/0">state_name</a>(),
+  failure_count: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  success_count: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  threshold: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  timeout: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  half_open_max: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  half_open_count: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  last_failure_time: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">integer</a>() | nil,
+  consecutive_failures: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  on_state_change: (<a href="#t:state_name/0">state_name</a>(), <a href="#t:state_name/0">state_name</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">any</a>()) | nil,
+  stats: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="allow?/1">
+
+  <div class="detail-header">
+    <a href="#allow?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">allow?(breaker)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L232" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> allow?(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if the circuit breaker allows requests.</p><h2 id="allow?/1-examples" class="section-heading"><a href="#allow?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="k">if</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">allow?</span><span class="p" data-group-id="2959757132-1">(</span><span class="ss">:api_breaker</span><span class="p" data-group-id="2959757132-1">)</span><span class="w"> </span><span class="k" data-group-id="2959757132-2">do</span><span class="w">
+  </span><span class="n">make_request</span><span class="p" data-group-id="2959757132-3">(</span><span class="p" data-group-id="2959757132-3">)</span><span class="w">
+</span><span class="k" data-group-id="2959757132-2">else</span><span class="w">
+  </span><span class="n">use_fallback</span><span class="p" data-group-id="2959757132-4">(</span><span class="p" data-group-id="2959757132-4">)</span><span class="w">
+</span><span class="k" data-group-id="2959757132-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="call/3">
+
+    <span id="call/2"></span>
+
+  <div class="detail-header">
+    <a href="#call/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">call(breaker, fun, timeout \\ 5000)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L161" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> call(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>(), (-&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">timeout</a>()) :: <a href="#t:call_result/0">call_result</a>()</pre>
+
+      </div>
+
+<p>Executes a function through the circuit breaker.</p><h2 id="call/3-parameters" class="section-heading"><a href="#call/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">breaker</code> - Circuit breaker name or pid</li><li><code class="inline">fun</code> - Zero-arity function to execute</li><li><code class="inline">timeout</code> - Call timeout (default: 5000ms)</li></ul><h2 id="call/3-returns" class="section-heading"><a href="#call/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, result}</code> - Function succeeded</li><li><code class="inline">{:error, :circuit_open}</code> - Circuit is open</li><li><code class="inline">{:error, reason}</code> - Function failed</li></ul><h2 id="call/3-examples" class="section-heading"><a href="#call/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="k">case</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">call</span><span class="p" data-group-id="0002704278-1">(</span><span class="ss">:api_breaker</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="0002704278-2">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">api_request</span><span class="p" data-group-id="0002704278-3">(</span><span class="p" data-group-id="0002704278-3">)</span><span class="w"> </span><span class="k" data-group-id="0002704278-2">end</span><span class="p" data-group-id="0002704278-1">)</span><span class="w"> </span><span class="k" data-group-id="0002704278-4">do</span><span class="w">
+  </span><span class="p" data-group-id="0002704278-5">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p" data-group-id="0002704278-5">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">process_response</span><span class="p" data-group-id="0002704278-6">(</span><span class="n">response</span><span class="p" data-group-id="0002704278-6">)</span><span class="w">
+  </span><span class="p" data-group-id="0002704278-7">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="ss">:circuit_open</span><span class="p" data-group-id="0002704278-7">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">fallback_response</span><span class="p" data-group-id="0002704278-8">(</span><span class="p" data-group-id="0002704278-8">)</span><span class="w">
+  </span><span class="p" data-group-id="0002704278-9">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p" data-group-id="0002704278-9">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">handle_error</span><span class="p" data-group-id="0002704278-10">(</span><span class="n">reason</span><span class="p" data-group-id="0002704278-10">)</span><span class="w">
+</span><span class="k" data-group-id="0002704278-4">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="child_spec/1">
+
+  <div class="detail-header">
+    <a href="#child_spec/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">child_spec(init_arg)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L66" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Returns a specification to start this module under a supervisor.</p><p>See <a href="https://hexdocs.pm/elixir/Supervisor.html"><code class="inline">Supervisor</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="reset/1">
+
+  <div class="detail-header">
+    <a href="#reset/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reset(breaker)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L185" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> reset(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: :ok</pre>
+
+      </div>
+
+<p>Manually resets the circuit breaker to closed state.</p><h2 id="reset/1-examples" class="section-heading"><a href="#reset/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">reset</span><span class="p" data-group-id="3537427874-1">(</span><span class="ss">:api_breaker</span><span class="p" data-group-id="3537427874-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="start_link/1">
+
+  <div class="detail-header">
+    <a href="#start_link/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">start_link(opts)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L132" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> start_link(<a href="#t:opts/0">opts</a>()) :: <a href="https://hexdocs.pm/elixir/GenServer.html#t:on_start/0">GenServer.on_start</a>()</pre>
+
+      </div>
+
+<p>Starts the circuit breaker.</p><h2 id="start_link/1-options" class="section-heading"><a href="#start_link/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:name</code> - Process name (required)</li><li><code class="inline">:threshold</code> - Failure count to trip (default: 5)</li><li><code class="inline">:timeout</code> - Time before recovery attempt in ms (default: 30s)</li><li><code class="inline">:half_open_max</code> - Max requests in half-open state (default: 3)</li><li><code class="inline">:on_state_change</code> - Callback on state changes</li></ul><h2 id="start_link/1-examples" class="section-heading"><a href="#start_link/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="5166143650-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="c">_pid</span><span class="p" data-group-id="5166143650-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="5166143650-2">(</span><span class="w">
+  </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="ss">:external_api</span><span class="p">,</span><span class="w">
+  </span><span class="ss">threshold</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w">
+  </span><span class="ss">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">seconds</span><span class="p" data-group-id="5166143650-3">(</span><span class="mi">60</span><span class="p" data-group-id="5166143650-3">)</span><span class="w">
+</span><span class="p" data-group-id="5166143650-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="state/1">
+
+  <div class="detail-header">
+    <a href="#state/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">state(breaker)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L203" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> state(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="#t:state_name/0">state_name</a>()</pre>
+
+      </div>
+
+<p>Returns the current state of the circuit breaker.</p><h2 id="state/1-returns" class="section-heading"><a href="#state/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">:closed</code> - Normal operation</li><li><code class="inline">:open</code> - Rejecting requests</li><li><code class="inline">:half_open</code> - Testing recovery</li></ul><h2 id="state/1-examples" class="section-heading"><a href="#state/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="ss">:closed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">state</span><span class="p" data-group-id="0640142387-1">(</span><span class="ss">:api_breaker</span><span class="p" data-group-id="0640142387-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="stats/1">
+
+  <div class="detail-header">
+    <a href="#stats/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stats(breaker)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L216" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> stats(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns detailed circuit breaker statistics.</p><h2 id="stats/1-examples" class="section-heading"><a href="#stats/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">stats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">stats</span><span class="p" data-group-id="8252481762-1">(</span><span class="ss">:api_breaker</span><span class="p" data-group-id="8252481762-1">)</span><span class="w">
+</span><span class="nc">IO</span><span class="o">.</span><span class="n">puts</span><span class="p" data-group-id="8252481762-2">(</span><span class="s">&quot;Failure rate: </span><span class="si" data-group-id="8252481762-3">#{</span><span class="n">stats</span><span class="o">.</span><span class="n">failure_rate</span><span class="si" data-group-id="8252481762-3">}</span><span class="s">%&quot;</span><span class="p" data-group-id="8252481762-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="trip/1">
+
+  <div class="detail-header">
+    <a href="#trip/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trip(breaker)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/circuit_breaker.ex#L173" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> trip(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: :ok</pre>
+
+      </div>
+
+<p>Manually trips the circuit breaker to open state.</p><h2 id="trip/1-examples" class="section-heading"><a href="#trip/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">CircuitBreaker</span><span class="o">.</span><span class="n">trip</span><span class="p" data-group-id="9767068353-1">(</span><span class="ss">:api_breaker</span><span class="p" data-group-id="9767068353-1">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>
