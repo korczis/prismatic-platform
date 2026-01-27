@@ -61,6 +61,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Rzp do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Source
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   require Logger
 
