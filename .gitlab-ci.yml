@@ -40,6 +40,7 @@ include:
   - local: '.gitlab-ci/pipeline-efficiency.yml'
   - local: '.gitlab-ci/chatgpt-sync.yml'       # ChatGPT Project Sync on merge to main
   - local: '.gitlab-ci/security.yml'           # ARCHER SUPREME Security (Sobelow + deps audit)
+  - local: '.gitlab-ci/docs-enforcement.yml'  # Documentation Enforcement (NO MERCY, NO DOUBTS)
 
 # =============================================================================
 # Workflow Configuration - Pipeline Optimization

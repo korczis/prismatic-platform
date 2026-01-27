@@ -1,0 +1,53 @@
+# Prismatic Lean4 - Agent Deployment Guide
+
+**Version**: 0.1.0
+**Last Updated**: 2026-01-26
+**Status**: Production
+**Domain**: Logic
+
+---
+
+## Navigation
+
+| Level | Document | Description |
+|-------|----------|-------------|
+| **Platform Agents** | [AGENTS.md](../../AGENTS.md) | Complete agent ecosystem |
+| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Platform documentation |
+
+### App Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [README.md](./README.md) | User-facing overview |
+| [CLAUDE.md](./CLAUDE.md) | Development guide |
+| [AGENTS.md](./AGENTS.md) | Agent deployment (this file) |
+
+---
+
+## Overview
+
+Agent deployment patterns for **prismatic_lean4**, Lean4 theorem proving integration.
+
+---
+
+## Primary Agents
+
+| Agent | Authority | Use Case | Command |
+|-------|-----------|----------|---------|
+| **Logic Coordinator** | DOMAIN | Formal verification | `/lean` |
+| **Theorem Expert** | TACTICAL | Proof writing | `/code` |
+
+---
+
+## Deployment Patterns
+
+```bash
+/orchestrate "design formal verification"
+/lean "prove theorem"
+/test "verify proof correctness"
+```
+
+---
+
+**Authority**: Logic Coordinator
+**Template Version**: 2.0.0

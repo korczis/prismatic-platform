@@ -1,0 +1,53 @@
+# Prismatic Presales - Agent Deployment Guide
+
+**Version**: 0.1.0
+**Last Updated**: 2026-01-26
+**Status**: Beta
+**Domain**: Intelligence
+
+---
+
+## Navigation
+
+| Level | Document | Description |
+|-------|----------|-------------|
+| **Platform Agents** | [AGENTS.md](../../AGENTS.md) | Complete agent ecosystem |
+| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Platform documentation |
+
+### App Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [README.md](./README.md) | User-facing overview |
+| [CLAUDE.md](./CLAUDE.md) | Development guide |
+| [AGENTS.md](./AGENTS.md) | Agent deployment (this file) |
+
+---
+
+## Overview
+
+Agent deployment patterns for **prismatic_presales**, presales intelligence.
+
+---
+
+## Primary Agents
+
+| Agent | Authority | Use Case | Command |
+|-------|-----------|----------|---------|
+| **Intelligence Coordinator** | DOMAIN | Presales decisions | `/presales` |
+| **Research Expert** | TACTICAL | Implementation | `/code` |
+
+---
+
+## Deployment Patterns
+
+```bash
+/orchestrate "design presales workflow"
+/code "implement opportunity scoring"
+/test "test scoring accuracy"
+```
+
+---
+
+**Authority**: Intelligence Coordinator
+**Template Version**: 2.0.0
