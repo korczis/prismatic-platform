@@ -122,6 +122,8 @@ defmodule PrismaticAlgorithms.Preprocessing do
     # MAD = median(|x - median|)
     # Approximation: use standard deviation scaled by a factor
     deviations = Nx.abs(Nx.subtract(data, median))
-    Nx.standard_deviation(deviations, axes: [axis], keep_axes: true) * 1.4826
+    std_dev = Nx.standard_deviation(deviations, axes: [axis], keep_axes: true)
+    # Use Nx.multiply for tensor * scalar
+    Nx.multiply(std_dev, 1.4826)
   end
 end

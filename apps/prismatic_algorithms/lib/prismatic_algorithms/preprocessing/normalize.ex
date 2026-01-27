@@ -37,7 +37,10 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
   end
 
   @doc """
-  Apply pre-computed Z-score normalization.
+  Apply inverse Z-score transformation to reconstruct original data.
+
+  Given normalized data and the statistics from normalization,
+  reconstructs the original data: original = normalized * std + mean
   """
   @spec apply_zscore(Nx.t(), Nx.t(), Nx.t()) :: {:ok, Nx.t()} | {:error, String.t()}
   def apply_zscore(data, mean, std) do
@@ -50,10 +53,11 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
       try do
         # Handle zero standard deviation
         std_safe = Nx.select(Nx.equal(std, 0), Nx.broadcast(1.0, Nx.shape(std)), std)
-        normalized = Nx.divide(Nx.subtract(data, mean), std_safe)
-        {:ok, normalized}
+        # Inverse transformation: original = normalized * std + mean
+        reconstructed = Nx.add(Nx.multiply(data, std_safe), mean)
+        {:ok, reconstructed}
       rescue
-        e -> {:error, "Z-score application failed: #{Exception.message(e)}"}
+        e -> {:error, "Z-score inverse transformation failed: #{Exception.message(e)}"}
       end
     end
   end
@@ -119,6 +123,8 @@ defmodule PrismaticAlgorithms.Preprocessing.Normalize do
   defp approximate_mad(data, median, axis) do
     # MAD = median(|x - median|) ≈ std * 1.4826
     deviations = Nx.abs(Nx.subtract(data, median))
-    Nx.standard_deviation(deviations, axes: [axis], keep_axes: true) * 1.4826
+    std_dev = Nx.standard_deviation(deviations, axes: [axis], keep_axes: true)
+    # Use Nx.multiply for tensor * scalar
+    Nx.multiply(std_dev, 1.4826)
   end
 end

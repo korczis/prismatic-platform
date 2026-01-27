@@ -163,10 +163,13 @@ defmodule PrismaticAlgorithms.Core.Validate do
   end
 
   # Helper functions for finite value checking
-  # NaN detection: NaN is not equal to itself, but we use :erlang.is_number
-  # to avoid Credo false positives about "comparison will always return true"
+  # NaN from Nx tensors is returned as :nan atom when using to_list
+  defp nan?(value) when is_atom(value) do
+    value == :nan
+  end
+
   defp nan?(value) when is_float(value) do
-    # Use Erlang term comparison which properly handles NaN
+    # Use Erlang term comparison: NaN is not equal to itself
     :erlang."/="(value, value)
   end
 
