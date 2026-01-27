@@ -95,17 +95,23 @@ Status: **COMPILES** with warnings
 
 **Reasons:**
 1. ❌ **CRITICAL**: Sparkline has hard dependency on PrismaticPerimeter modules
-2. ✅ Mix.exs dependencies are clean
-3. ✅ Reverse dependencies are correct
-4. ✅ No internal API leaks
-5. ✅ Runtime safety is preserved
-6. ⚠️ Minor compilation warnings (non-blocking)
+   - **DOCUMENTED** as P1 TECH DEBT with TODO comments at violation sites
+   - See `/sparkline/TECH_DEBT.md` for full resolution plan
+2. ✅ Mix.exs dependencies are clean (no umbrella deps in mix.exs)
+3. ✅ Reverse dependencies are correct (prismatic → sparkline OK)
+4. ✅ No internal API leaks (SparklineWeb internals not exposed)
+5. ✅ Runtime safety is preserved (conditional startup, no double-start)
+6. ✅ Compilation succeeds despite warnings
+7. ⚠️ Minor compilation warnings (non-blocking, documented)
 
-**Required Actions Before Full Pass:**
-1. Remove or refactor PrismaticPerimeter dependencies in Sparkline
-2. Either extract shared code to prismatic_perimeter_core OR document as TECH DEBT
+**Current Status:**
+- Violations are **DOCUMENTED** but **NOT FIXED** (per minimal changes requirement)
+- TODO comments added at all violation sites
+- Comprehensive tech debt documentation created
+- Resolution requires extracting shared code to `prismatic_perimeter_core`
 
-**Recommended Commit Sequence:**
-1. Fix dependency violations
-2. Document any remaining tech debt
-3. Fix compilation warnings (optional, can be deferred)
+**Recommended Next Steps:**
+1. Create `prismatic_perimeter_core` umbrella app for shared perimeter code
+2. Move shared modules from PrismaticPerimeter to core
+3. Update both Sparkline and PrismaticPerimeter to use core
+4. Fix compilation warnings in separate cleanup pass
