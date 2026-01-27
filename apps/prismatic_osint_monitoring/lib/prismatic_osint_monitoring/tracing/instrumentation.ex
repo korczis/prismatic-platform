@@ -33,19 +33,23 @@ defmodule PrismaticOsintMonitoring.Tracing.Instrumentation do
   def init(_opts) do
     Logger.info("Attaching tracing instrumentation handlers")
 
-    # Attach OpenTelemetry handlers to telemetry events
-    :opentelemetry_telemetry.setup(
-      @events,
-      %{
-        # Configure span attributes
-        extra_attributes: %{
-          "service.name" => "prismatic-osint",
-          "service.version" => "1.0.0"
+    # Attach OpenTelemetry handlers to telemetry events if available
+    if Code.ensure_loaded?(:opentelemetry_telemetry) do
+      :opentelemetry_telemetry.setup(
+        @events,
+        %{
+          # Configure span attributes
+          extra_attributes: %{
+            "service.name" => "prismatic-osint",
+            "service.version" => "1.0.0"
+          }
         }
-      }
-    )
+      )
 
-    Logger.info("Tracing instrumentation active for #{length(@events)} events")
+      Logger.info("Tracing instrumentation active for #{length(@events)} events")
+    else
+      Logger.info("OpenTelemetry telemetry not available - tracing instrumentation disabled")
+    end
 
     {:ok, %{}}
   end
