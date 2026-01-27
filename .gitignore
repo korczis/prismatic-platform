@@ -468,3 +468,15 @@ garden/github/
 
 # SQLite in-memory database artifacts
 :memory:_*
+
+# ------------------------------------------------------------------------------
+# BENCHMARK GENERATED ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# Benchee HTML reports (auto-generated, not source code)
+apps/*/test/benchmarks/**/*.html
+apps/*/bench/**/*.html
+
+# Benchmark result files
+*.benchee
+benchmark_results/
