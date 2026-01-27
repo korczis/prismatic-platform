@@ -13,11 +13,15 @@ defmodule Sparkline.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      compilers: Mix.compilers(),
+      releases: releases()
     ]
   end
 
-  # Configuration for the OTP application
+  # Configuration for the OTP application.
+  #
+  # Type `mix help compile.app` for more information.
   def application do
     [
       mod: {Sparkline.Application, []},
@@ -25,14 +29,21 @@ defmodule Sparkline.MixProject do
     ]
   end
 
-  # Specifies which paths to compile per environment
+  def cli do
+    [
+      preferred_envs: [precommit: :test]
+    ]
+  end
+
+  # Specifies which paths to compile per environment.
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
-  # Dependencies - matching the original sparkline/mix.exs
+  # Specifies your project dependencies.
+  #
+  # Type `mix help deps` for examples and options.
   defp deps do
     [
-      # Phoenix and related
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
@@ -66,7 +77,7 @@ defmodule Sparkline.MixProject do
       {:redix, "~> 1.5"},
       {:cors_plug, "~> 3.0"},
 
-      # HTTP Client
+      # HTTP Client for secure image fetching
       {:finch, "~> 0.18"},
 
       # JSON Schema Validation
@@ -79,13 +90,13 @@ defmodule Sparkline.MixProject do
       {:nebulex, "~> 2.6"},
       {:decorator, "~> 1.4"},
 
-      # Serialization
+      # Serialization for Evidence Chain
       {:msgpax, "~> 2.4"},
 
       # Background Jobs
       {:oban, "~> 2.17"},
 
-      # Testing
+      # Testing & Benchmarking
       {:ex_machina, "~> 2.7", only: :test},
       {:faker, "~> 0.18", only: :test},
       {:mox, "~> 1.1", only: :test},
@@ -94,7 +105,7 @@ defmodule Sparkline.MixProject do
       {:assertions, "~> 0.20", only: :test},
       {:wallaby, "~> 0.30", only: :test, runtime: false},
 
-      # Benchmarking
+      # Benchmarking & Profiling
       {:benchee, "~> 1.3", only: [:dev, :test]},
       {:benchee_html, "~> 1.0", only: [:dev, :test]},
       {:benchee_json, "~> 1.0", only: [:dev, :test]},
@@ -105,32 +116,97 @@ defmodule Sparkline.MixProject do
       {:sobelow, "~> 0.13", only: [:dev, :test]},
       {:doctor, "~> 0.21", only: :dev},
 
-      # Monitoring
+      # Deployment & Monitoring
+      # {:distillery, "~> 2.1", runtime: false},  # Switched to Mix Release
       {:prometheus_ex, "~> 3.1"},
       {:prometheus_plugs, "~> 1.1"},
       {:prometheus_ecto, "~> 1.4"},
 
-      # OpenAPI
+      # OpenAPI Documentation
       {:open_api_spex, "~> 3.12"},
 
-      # Image Processing
+      # Image Processing with libvips
       {:vix, "~> 0.26", optional: true}
     ]
   end
 
-  # Aliases for the umbrella app
+  # Aliases are shortcuts or tasks specific to the current project.
+  # For example, to install project dependencies and perform other setup tasks, run:
+  #
+  #     $ mix setup
+  #
+  # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
       setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
+      "test.all": [
+        "test.unit",
+        "test.integration",
+        "test.performance"
+      ],
+      "test.unit": ["test --only unit"],
+      "test.integration": ["test --only integration"],
+      "test.performance": ["test --only performance"],
+      "test.coverage": ["test --cover"],
+      "test.watch": ["test.watch --stale"],
+
+      # Benchmarking aliases
+      benchmark: ["run benchmarks/run_all.exs"],
+      "benchmark.api": ["run benchmarks/api_benchmark.exs"],
+      "benchmark.analysis": ["run benchmarks/analysis_benchmark.exs"],
+      "benchmark.db": ["run benchmarks/db_benchmark.exs"],
+      "benchmark.compare": ["run benchmarks/compare.exs"],
+
+      # Load testing
+      "load.test": ["run load_tests/run_all.exs"],
+      "load.api": ["run load_tests/api_load_test.exs"],
+      "load.analysis": ["run load_tests/analysis_load_test.exs"],
+
+      # Quality checks
+      quality: [
+        "format --check-formatted",
+        "credo --strict",
+        "dialyzer",
+        "sobelow --config"
+      ],
+      "quality.full": [
+        "compile --warnings-as-errors",
+        "format --check-formatted",
+        "credo --strict",
+        "dialyzer",
+        "sobelow --config",
+        "doctor",
+        "test.coverage"
+      ],
+
+      # Deployment
+      "docker.build": ["cmd docker build -t sparkline:latest ."],
+      "docker.run": ["cmd docker run -p 4000:4000 sparkline:latest"],
+      # release: ["compile", "assets.deploy", "phx.digest"], # Use `mix release` directly (Mix Release built-in)
+
+      # Assets
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["tailwind sparkline", "esbuild sparkline"],
+      "assets.build": ["compile", "tailwind sparkline", "esbuild sparkline"],
       "assets.deploy": [
         "tailwind sparkline --minify",
         "esbuild sparkline --minify",
         "phx.digest"
+      ],
+
+      # Development
+      precommit: ["quality", "test.all"]
+    ]
+  end
+
+  defp releases do
+    [
+      sparkline: [
+        include_executables_for: [:unix],
+        applications: [runtime_tools: :permanent],
+        steps: [:assemble, :tar]
       ]
     ]
   end

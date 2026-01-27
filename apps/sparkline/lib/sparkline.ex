@@ -1,15 +1,9 @@
 defmodule Sparkline do
   @moduledoc """
-  Sparkline Phoenix application placeholder.
+  Sparkline keeps the contexts that define your domain
+  and business logic.
 
-  This module is a temporary placeholder for the Sparkline umbrella app.
-  The actual implementation will be moved from /sparkline directory in Phase 2.
+  Contexts are also responsible for managing your data, regardless
+  if it comes from the database, an external API or others.
   """
-
-  @doc """
-  Hello world placeholder function.
-  """
-  def hello do
-    :world
-  end
 end
