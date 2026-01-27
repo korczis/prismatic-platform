@@ -116,7 +116,8 @@ defmodule PrismaticDeduction.ClaimTest do
       claim = %Claim{id: "c1", subject: :alice, predicate: :age, object: 25, polarity: :pos}
       negated = Claim.negate(claim)
       assert negated.polarity == :neg
-      assert negated.id == "c1"  # Other fields unchanged
+      # Other fields unchanged
+      assert negated.id == "c1"
     end
 
     test "flips negative polarity to positive" do
@@ -129,7 +130,14 @@ defmodule PrismaticDeduction.ClaimTest do
   describe "compatible_scope?/2" do
     test "global scope is compatible with any scope" do
       claim1 = %Claim{id: "c1", subject: :a, predicate: :p, object: :o, scope: :global}
-      claim2 = %Claim{id: "c2", subject: :b, predicate: :q, object: :p, scope: {:scenario, "test"}}
+
+      claim2 = %Claim{
+        id: "c2",
+        subject: :b,
+        predicate: :q,
+        object: :p,
+        scope: {:scenario, "test"}
+      }
 
       assert Claim.compatible_scope?(claim1, claim2)
       assert Claim.compatible_scope?(claim2, claim1)

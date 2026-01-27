@@ -208,7 +208,8 @@ defmodule PrismaticDeduction.RelationTest do
       case Relation.new(attrs) do
         {:ok, _relation} -> valid
         {:error, :invalid_weight} -> not valid
-        {:error, _other} -> true  # Other validation errors
+        # Other validation errors
+        {:error, _other} -> true
       end
     end
   end

@@ -145,7 +145,8 @@ defmodule PrismaticDeduction.Adapter do
   - `{:ok, {updated_graph, new_relations}}` on success
   - `{:error, reason}` on failure
   """
-  @callback batch_convert(list(), Graph.t()) :: {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
+  @callback batch_convert(list(), Graph.t()) ::
+              {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
 
   @doc """
   Optional callback for adapter-specific configuration validation.
@@ -204,7 +205,8 @@ defmodule PrismaticDeduction.Adapter do
           Enum.reduce(all_relations, updated_graph, fn relation, acc_graph ->
             case Graph.put_relation(acc_graph, relation) do
               {:ok, new_graph} -> new_graph
-              {:error, _} -> acc_graph # Skip invalid relations
+              # Skip invalid relations
+              {:error, _} -> acc_graph
             end
           end)
 
@@ -242,7 +244,8 @@ defmodule PrismaticDeduction.Adapter do
       iex> PrismaticDeduction.Adapter.convert(MyAdapter, data, graph)
       {:ok, {updated_graph, [relation1, relation2]}}
   """
-  @spec convert(module(), term(), Graph.t()) :: {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
+  @spec convert(module(), term(), Graph.t()) ::
+          {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
   def convert(adapter_module, data, %Graph{} = graph) do
     with {:ok, claim} <- adapter_module.to_claim(data) do
       updated_graph = Graph.put_claim(graph, claim)
@@ -291,8 +294,10 @@ defmodule PrismaticDeduction.Adapter do
   @spec list_adapters() :: [atom()]
   def list_adapters do
     Process.get()
-    |> Enum.filter(fn {{:adapter_registry, _name}, _module} -> true
-                      _ -> false end)
+    |> Enum.filter(fn
+      {{:adapter_registry, _name}, _module} -> true
+      _ -> false
+    end)
     |> Enum.map(fn {{:adapter_registry, name}, _module} -> name end)
   end
 end

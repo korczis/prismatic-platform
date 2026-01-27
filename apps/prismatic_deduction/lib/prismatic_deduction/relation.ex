@@ -94,7 +94,9 @@ defmodule PrismaticDeduction.Relation do
 
   # Validates that the relation type is one of the allowed values.
   @spec validate_relation_type(map()) :: :ok | {:error, :invalid_relation_type}
-  defp validate_relation_type(%{type: type}) when type in [:implies, :contradicts, :requires, :supports], do: :ok
+  defp validate_relation_type(%{type: type})
+       when type in [:implies, :contradicts, :requires, :supports], do: :ok
+
   defp validate_relation_type(%{type: _}), do: {:error, :invalid_relation_type}
 
   # Validates weight is between 0.0 and 1.0.

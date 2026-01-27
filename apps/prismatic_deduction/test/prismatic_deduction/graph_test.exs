@@ -1,5 +1,6 @@
 defmodule PrismaticDeduction.GraphTest do
   use ExUnit.Case, async: true
+  use ExUnitProperties
   doctest PrismaticDeduction.Graph
 
   alias PrismaticDeduction.{Graph, Claim, Relation}
@@ -7,7 +8,9 @@ defmodule PrismaticDeduction.GraphTest do
   setup do
     {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25})
     {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30})
-    {:ok, claim3} = Claim.new(%{id: "c3", subject: :alice, predicate: :name, object: "Alice Smith"})
+
+    {:ok, claim3} =
+      Claim.new(%{id: "c3", subject: :alice, predicate: :name, object: "Alice Smith"})
 
     {:ok, relation1} = Relation.new(%{from_id: "c1", to_id: "c2", type: :implies})
     {:ok, relation2} = Relation.new(%{from_id: "c2", to_id: "c3", type: :requires})
@@ -68,7 +71,10 @@ defmodule PrismaticDeduction.GraphTest do
   end
 
   describe "put_relation/2" do
-    test "adds relation between existing claims", %{claims: [claim1, claim2 | _], relations: [relation1 | _]} do
+    test "adds relation between existing claims", %{
+      claims: [claim1, claim2 | _],
+      relations: [relation1 | _]
+    } do
       graph = Graph.new()
       graph = Graph.put_claim(graph, claim1)
       graph = Graph.put_claim(graph, claim2)
@@ -86,7 +92,10 @@ defmodule PrismaticDeduction.GraphTest do
       assert List.first(inbound).from_id == "c1"
     end
 
-    test "fails when from_claim does not exist", %{claims: [_, claim2 | _], relations: [relation1 | _]} do
+    test "fails when from_claim does not exist", %{
+      claims: [_, claim2 | _],
+      relations: [relation1 | _]
+    } do
       graph = Graph.new()
       graph = Graph.put_claim(graph, claim2)
 
@@ -100,7 +109,10 @@ defmodule PrismaticDeduction.GraphTest do
       assert {:error, :claim_not_found} = Graph.put_relation(graph, relation1)
     end
 
-    test "adds symmetric relation for contradicts", %{claims: [claim1, _, claim3 | _], contradiction: contradiction} do
+    test "adds symmetric relation for contradicts", %{
+      claims: [claim1, _, claim3 | _],
+      contradiction: contradiction
+    } do
       graph = Graph.new()
       graph = Graph.put_claim(graph, claim1)
       graph = Graph.put_claim(graph, claim3)
@@ -148,7 +160,10 @@ defmodule PrismaticDeduction.GraphTest do
   end
 
   describe "neighbors/2" do
-    test "returns both inbound and outbound neighbors", %{claims: claims, relations: [relation1 | _]} do
+    test "returns both inbound and outbound neighbors", %{
+      claims: claims,
+      relations: [relation1 | _]
+    } do
       graph = Graph.new()
 
       # Add claims

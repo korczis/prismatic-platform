@@ -126,7 +126,8 @@ defmodule PrismaticDeduction.Rules do
     min_weight = opts[:min_weight]
 
     contradictions =
-      for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <- contradictions_relations,
+      for %Relation{from_id: from_id, to_id: to_id, weight: weight} = relation <-
+            contradictions_relations,
           weight >= min_weight,
           {:ok, from_claim} <- [Graph.get_claim(graph, from_id)],
           {:ok, to_claim} <- [Graph.get_claim(graph, to_id)],
@@ -252,9 +253,10 @@ defmodule PrismaticDeduction.Rules do
       %{
         type: :contradiction_proof,
         premises: [contradiction.source_id, contradiction.target_id],
-        conclusion: :false,
+        conclusion: false,
         rule: contradiction.rule,
-        lean_theorem: "theorem contradiction_#{contradiction.source_id}_#{contradiction.target_id} : False := sorry"
+        lean_theorem:
+          "theorem contradiction_#{contradiction.source_id}_#{contradiction.target_id} : False := sorry"
       }
     end
   end
@@ -274,7 +276,8 @@ defmodule PrismaticDeduction.Rules do
           pattern: contradiction.meta[:evolution_pattern],
           opportunity: :conflict_resolution,
           priority: contradiction.severity,
-          adaptation_hint: "Implement mediation logic for #{contradiction.source_id} <-> #{contradiction.target_id}"
+          adaptation_hint:
+            "Implement mediation logic for #{contradiction.source_id} <-> #{contradiction.target_id}"
         }
       end
 
@@ -297,15 +300,18 @@ defmodule PrismaticDeduction.Rules do
 
   @spec normalize_options(rule_options()) :: keyword()
   defp normalize_options(opts) do
-    Keyword.merge([
-      min_confidence: 0.7,
-      min_weight: 0.5,
-      scope_strict: false,
-      enable_r1: true,
-      enable_r2: true,
-      enable_r3: true,
-      enable_r4: true
-    ], opts)
+    Keyword.merge(
+      [
+        min_confidence: 0.7,
+        min_weight: 0.5,
+        scope_strict: false,
+        enable_r1: true,
+        enable_r2: true,
+        enable_r3: true,
+        enable_r4: true
+      ],
+      opts
+    )
   end
 
   @spec maybe_apply_rule(Findings.t(), Graph.t(), keyword(), atom(), function()) :: Findings.t()
@@ -325,7 +331,12 @@ defmodule PrismaticDeduction.Rules do
   end
 
   @spec same_content?(Claim.t(), Claim.t()) :: boolean()
-  defp same_content?(%Claim{subject: s, predicate: p, object: o}, %Claim{subject: s, predicate: p, object: o}), do: true
+  defp same_content?(%Claim{subject: s, predicate: p, object: o}, %Claim{
+         subject: s,
+         predicate: p,
+         object: o
+       }), do: true
+
   defp same_content?(_, _), do: false
 
   @spec opposite_polarity?(Claim.t(), Claim.t()) :: boolean()
@@ -345,6 +356,7 @@ defmodule PrismaticDeduction.Rules do
 
   @spec calculate_implication_severity(float(), float()) :: float()
   defp calculate_implication_severity(confidence, weight) do
-    confidence * weight * 0.8  # Slightly lower than requirements
+    # Slightly lower than requirements
+    confidence * weight * 0.8
   end
 end

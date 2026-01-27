@@ -6,9 +6,14 @@ defmodule PrismaticDeductionTest do
 
   setup do
     # Create test data
-    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25, confidence: 0.9})
-    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30, confidence: 0.8})
-    {:ok, claim3} = Claim.new(%{id: "c3", subject: :alice, predicate: :name, object: "Alice", confidence: 1.0})
+    {:ok, claim1} =
+      Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25, confidence: 0.9})
+
+    {:ok, claim2} =
+      Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30, confidence: 0.8})
+
+    {:ok, claim3} =
+      Claim.new(%{id: "c3", subject: :alice, predicate: :name, object: "Alice", confidence: 1.0})
 
     {:ok, relation1} = Relation.new(%{from_id: "c1", to_id: "c2", type: :implies, weight: 0.8})
     {:ok, relation2} = Relation.new(%{from_id: "c2", to_id: "c3", type: :requires, weight: 0.6})
@@ -53,7 +58,10 @@ defmodule PrismaticDeductionTest do
   end
 
   describe "add_relation/2" do
-    test "adds relation between existing claims", %{claims: [claim1, claim2 | _], relations: [relation1 | _]} do
+    test "adds relation between existing claims", %{
+      claims: [claim1, claim2 | _],
+      relations: [relation1 | _]
+    } do
       graph = PrismaticDeduction.new_graph()
       graph = PrismaticDeduction.add_claim(graph, claim1)
       graph = PrismaticDeduction.add_claim(graph, claim2)
@@ -76,7 +84,8 @@ defmodule PrismaticDeductionTest do
 
       {result_graph, findings} = PrismaticDeduction.run(graph)
 
-      assert result_graph == graph  # Graph unchanged
+      # Graph unchanged
+      assert result_graph == graph
       assert is_struct(findings, Findings)
       assert Findings.total_count(findings) >= 0
     end
@@ -196,32 +205,35 @@ defmodule PrismaticDeductionTest do
       graph = PrismaticDeduction.new_graph()
 
       # 2. Add claims
-      {:ok, claim_adult} = Claim.new(%{
-        id: "adult_claim",
-        subject: :person,
-        predicate: :age_category,
-        object: :adult,
-        confidence: 0.9
-      })
+      {:ok, claim_adult} =
+        Claim.new(%{
+          id: "adult_claim",
+          subject: :person,
+          predicate: :age_category,
+          object: :adult,
+          confidence: 0.9
+        })
 
-      {:ok, claim_minor} = Claim.new(%{
-        id: "minor_claim",
-        subject: :person,
-        predicate: :age_category,
-        object: :minor,
-        confidence: 0.8
-      })
+      {:ok, claim_minor} =
+        Claim.new(%{
+          id: "minor_claim",
+          subject: :person,
+          predicate: :age_category,
+          object: :minor,
+          confidence: 0.8
+        })
 
       graph = PrismaticDeduction.add_claim(graph, claim_adult)
       graph = PrismaticDeduction.add_claim(graph, claim_minor)
 
       # 3. Add contradictory relation
-      {:ok, contradiction} = Relation.new(%{
-        from_id: "adult_claim",
-        to_id: "minor_claim",
-        type: :contradicts,
-        weight: 1.0
-      })
+      {:ok, contradiction} =
+        Relation.new(%{
+          from_id: "adult_claim",
+          to_id: "minor_claim",
+          type: :contradicts,
+          weight: 1.0
+        })
 
       {:ok, graph} = PrismaticDeduction.add_relation(graph, contradiction)
 
@@ -242,6 +254,7 @@ defmodule PrismaticDeductionTest do
 
       # 8. Check adaptation suggestions
       suggestions = export.adaptation_suggestions
+
       if length(suggestions) > 0 do
         assert List.first(suggestions).type == :conflict_resolution
       end

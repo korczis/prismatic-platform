@@ -123,7 +123,9 @@ defmodule PrismaticDeduction.Claim do
 
   # Validates modality is one of the allowed values.
   @spec validate_modality(map()) :: :ok | {:error, :invalid_modality}
-  defp validate_modality(%{modality: mod}) when mod in [:asserted, :assumed, :hypothetical, :counterfactual], do: :ok
+  defp validate_modality(%{modality: mod})
+       when mod in [:asserted, :assumed, :hypothetical, :counterfactual], do: :ok
+
   defp validate_modality(%{modality: _}), do: {:error, :invalid_modality}
   defp validate_modality(_), do: :ok
 

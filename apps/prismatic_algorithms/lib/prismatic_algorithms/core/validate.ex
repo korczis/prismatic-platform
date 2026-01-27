@@ -172,8 +172,13 @@ defmodule PrismaticAlgorithms.Core.Validate do
 
   defp nan?(_value), do: false
 
-  defp infinity?(value) when is_float(value) do
+  defp infinity?(value) when is_atom(value) do
     value == :infinity or value == :neg_infinity
+  end
+
+  defp infinity?(value) when is_float(value) do
+    # Handle edge case where float might be very large (checked by :math.exp overflow)
+    abs(value) > 1.0e308
   end
 
   defp infinity?(_value), do: false

@@ -74,7 +74,7 @@ defmodule PrismaticDeduction.Util do
     confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.8)
 
     # Base severity as harmonic mean of confidences weighted by relation weight
-    base_severity = (2 * confidence1 * confidence2) / (confidence1 + confidence2) * weight
+    base_severity = 2 * confidence1 * confidence2 / (confidence1 + confidence2) * weight
 
     # Apply boost for high-confidence combinations
     if confidence1 >= confidence_threshold and confidence2 >= confidence_threshold do
@@ -136,13 +136,14 @@ defmodule PrismaticDeduction.Util do
   """
   @spec confidence_decay(float(), atom()) :: function()
   def confidence_decay(decay_rate, time_unit) when decay_rate >= 0.0 and decay_rate <= 1.0 do
-    time_multiplier = case time_unit do
-      :second -> 1
-      :minute -> 60
-      :hour -> 3600
-      :day -> 86400
-      _ -> 1
-    end
+    time_multiplier =
+      case time_unit do
+        :second -> 1
+        :minute -> 60
+        :hour -> 3600
+        :day -> 86400
+        _ -> 1
+      end
 
     fn original_confidence, time_elapsed ->
       decay_factor = :math.exp(-decay_rate * time_elapsed / time_multiplier)
@@ -167,7 +168,9 @@ defmodule PrismaticDeduction.Util do
   @spec relation_meets_thresholds?(Relation.t(), keyword()) :: boolean()
   def relation_meets_thresholds?(%Relation{} = relation, opts) do
     min_weight = Keyword.get(opts, :min_weight, 0.0)
-    allowed_types = Keyword.get(opts, :allowed_types, [:implies, :contradicts, :requires, :supports])
+
+    allowed_types =
+      Keyword.get(opts, :allowed_types, [:implies, :contradicts, :requires, :supports])
 
     relation.weight >= min_weight and relation.type in allowed_types
   end
@@ -235,13 +238,14 @@ defmodule PrismaticDeduction.Util do
   """
   @spec format_finding(map()) :: binary()
   def format_finding(finding) when is_map(finding) do
-    type_str = case finding.type do
-      :implication_contradiction -> "Implication Contradiction"
-      :direct_contradiction -> "Direct Contradiction"
-      :missing_requirement -> "Missing Requirement"
-      :implied_missing -> "Implied Missing"
-      other -> String.capitalize(to_string(other))
-    end
+    type_str =
+      case finding.type do
+        :implication_contradiction -> "Implication Contradiction"
+        :direct_contradiction -> "Direct Contradiction"
+        :missing_requirement -> "Missing Requirement"
+        :implied_missing -> "Implied Missing"
+        other -> String.capitalize(to_string(other))
+      end
 
     severity_str = :erlang.float_to_binary(finding.severity, decimals: 2)
     rule_str = finding.rule

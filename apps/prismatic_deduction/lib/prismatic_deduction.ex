@@ -217,7 +217,8 @@ defmodule PrismaticDeduction do
       iex> PrismaticDeduction.Graph.claim_count(graph) == 2
       true
   """
-  @spec build_graph([Claim.t()], [Relation.t()], graph_options()) :: {:ok, Graph.t()} | {:error, term()}
+  @spec build_graph([Claim.t()], [Relation.t()], graph_options()) ::
+          {:ok, Graph.t()} | {:error, term()}
   def build_graph(claims, relations, opts \\ []) do
     graph = new_graph(opts)
 
@@ -265,7 +266,8 @@ defmodule PrismaticDeduction do
       iex> length(relations) >= 0
       true
   """
-  @spec batch_add_via_adapter(Graph.t(), module(), [term()]) :: {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
+  @spec batch_add_via_adapter(Graph.t(), module(), [term()]) ::
+          {:ok, {Graph.t(), [Relation.t()]}} | {:error, term()}
   def batch_add_via_adapter(%Graph{} = graph, adapter_module, data_items) do
     adapter_module.batch_convert(data_items, graph)
   end
@@ -423,7 +425,8 @@ defmodule PrismaticDeduction do
 
   # Simplified evolution opportunity calculations
   @spec count_disconnected_components(Graph.t()) :: non_neg_integer()
-  defp count_disconnected_components(_graph), do: 0 # Simplified for now
+  # Simplified for now
+  defp count_disconnected_components(_graph), do: 0
 
   @spec count_low_confidence_claims(Graph.t()) :: non_neg_integer()
   defp count_low_confidence_claims(graph) do

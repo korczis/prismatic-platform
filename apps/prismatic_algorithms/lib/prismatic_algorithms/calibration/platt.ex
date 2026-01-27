@@ -286,7 +286,10 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
 
   defp apply_sigmoid_transform(scores, a, b) do
     # p = 1 / (1 + exp(a * score + b)) = sigmoid(-(a * score + b))
-    logits = Nx.add(Nx.multiply(scores, a), b)
+    # Ensure scalars are converted to tensors for Nx operations
+    a_tensor = Nx.tensor(a, type: Nx.type(scores))
+    b_tensor = Nx.tensor(b, type: Nx.type(scores))
+    logits = Nx.add(Nx.multiply(scores, a_tensor), b_tensor)
     Nx.sigmoid(Nx.negate(logits))
   end
 
@@ -313,15 +316,19 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
 
   defp validate_binary_labels(labels) do
     with {:ok, labels} <- Validate.tensor(labels),
-         {:ok, labels} <- Validate.tensor_rank(labels, 1),
-         {:ok, labels} <- Validate.tensor_finite(labels),
-         {:ok, labels} <- Validate.tensor_range(labels, 0, 1) do
-      # Verify labels are actually 0 or 1
-      unique_values = labels |> Nx.to_list() |> Enum.uniq()
-      if Enum.all?(unique_values, &(&1 in [0, 1])) do
-        {:ok, labels}
+         {:ok, labels} <- Validate.tensor_rank(labels, 1) do
+      # Convert to float for consistent handling and verify binary values
+      labels_float = Nx.as_type(labels, :f32)
+      unique_values = labels_float |> Nx.to_list() |> Enum.uniq()
+
+      valid_binary = Enum.all?(unique_values, fn val ->
+        abs(val - 0.0) < 1.0e-6 or abs(val - 1.0) < 1.0e-6
+      end)
+
+      if valid_binary do
+        {:ok, labels_float}
       else
-        {:error, "Labels must be binary (0 or 1)"}
+        {:error, "Labels must be binary (0 or 1), got: #{inspect(unique_values)}, range check failed"}
       end
     end
   end

@@ -170,6 +170,19 @@ defmodule PrismaticDeduction.Findings do
   end
 
   @doc """
+  Groups findings by rule.
+  """
+  @spec group_by_rule(t()) :: map()
+  def group_by_rule(%__MODULE__{} = findings) do
+    all_items =
+      findings.contradictions ++
+        findings.missing_requirements ++
+        findings.implied_missing
+
+    Enum.group_by(all_items, fn item -> Map.get(item, :rule, "unknown") end)
+  end
+
+  @doc """
   Adds a note to the findings.
   """
   @spec add_note(t(), atom(), binary(), :info | :warning | :error, map()) :: t()
@@ -219,7 +232,8 @@ defmodule PrismaticDeduction.Findings do
 
     # Gap frames for missing requirements/implications
     gap_frames =
-      for {gap, index} <- Enum.with_index(findings.missing_requirements ++ findings.implied_missing) do
+      for {gap, index} <-
+            Enum.with_index(findings.missing_requirements ++ findings.implied_missing) do
         %{
           id: "gap_#{session_id}_#{index}",
           type: "deduction_finding",
@@ -230,7 +244,7 @@ defmodule PrismaticDeduction.Findings do
             timestamp: timestamp,
             severity: gap.severity,
             rule: gap.rule,
-            opportunity_type: gap.meta[:mycelial_growth_hint] && :growth || :completion
+            opportunity_type: (gap.meta[:mycelial_growth_hint] && :growth) || :completion
           },
           tier: determine_memory_tier(gap.severity)
         }
@@ -271,9 +285,10 @@ defmodule PrismaticDeduction.Findings do
     # Contradiction entities
     contradiction_entities =
       for {contradiction, index} <- Enum.with_index(findings.contradictions) do
-        id = generate_deterministic_id(
-          "#{namespace}:contradiction:#{contradiction.source_id}:#{contradiction.target_id}:#{index}"
-        )
+        id =
+          generate_deterministic_id(
+            "#{namespace}:contradiction:#{contradiction.source_id}:#{contradiction.target_id}:#{index}"
+          )
 
         %{
           id: id,
@@ -292,10 +307,12 @@ defmodule PrismaticDeduction.Findings do
 
     # Gap entities
     gap_entities =
-      for {gap, index} <- Enum.with_index(findings.missing_requirements ++ findings.implied_missing) do
-        id = generate_deterministic_id(
-          "#{namespace}:gap:#{gap.source_id}:#{gap.missing_id}:#{index}"
-        )
+      for {gap, index} <-
+            Enum.with_index(findings.missing_requirements ++ findings.implied_missing) do
+        id =
+          generate_deterministic_id(
+            "#{namespace}:gap:#{gap.source_id}:#{gap.missing_id}:#{index}"
+          )
 
         %{
           id: id,
@@ -330,7 +347,8 @@ defmodule PrismaticDeduction.Findings do
           type: :conflict_resolution,
           pattern: contradiction.meta[:evolution_pattern],
           priority: contradiction.severity,
-          description: "Implement mediation for #{contradiction.source_id} ↔ #{contradiction.target_id}",
+          description:
+            "Implement mediation for #{contradiction.source_id} ↔ #{contradiction.target_id}",
           implementation_hints: [
             "Add confidence decay mechanisms",
             "Implement temporal validity windows",

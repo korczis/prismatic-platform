@@ -1,5 +1,6 @@
 defmodule PrismaticDeduction.FindingsTest do
   use ExUnit.Case, async: true
+  use ExUnitProperties
   doctest PrismaticDeduction.Findings
 
   alias PrismaticDeduction.{Findings, Claim, Relation}
@@ -63,7 +64,10 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   describe "merge/2" do
-    test "merges two findings structures", %{contradiction: contradiction, missing_req: missing_req} do
+    test "merges two findings structures", %{
+      contradiction: contradiction,
+      missing_req: missing_req
+    } do
       findings1 = %Findings{contradictions: [contradiction]}
       findings2 = %Findings{missing_requirements: [missing_req]}
 
@@ -83,12 +87,17 @@ defmodule PrismaticDeduction.FindingsTest do
 
       assert merged.meta.key1 == "value1"
       assert merged.meta.key2 == "value2"
-      assert merged.meta.shared == "updated"  # Second value wins
+      # Second value wins
+      assert merged.meta.shared == "updated"
     end
   end
 
   describe "total_count/1" do
-    test "counts all findings across categories", %{contradiction: contradiction, missing_req: missing_req, implied_missing: implied_missing} do
+    test "counts all findings across categories", %{
+      contradiction: contradiction,
+      missing_req: missing_req,
+      implied_missing: implied_missing
+    } do
       findings = %Findings{
         contradictions: [contradiction],
         missing_requirements: [missing_req],
@@ -104,10 +113,15 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   describe "max_severity/1" do
-    test "returns highest severity across all findings", %{contradiction: contradiction, missing_req: missing_req} do
+    test "returns highest severity across all findings", %{
+      contradiction: contradiction,
+      missing_req: missing_req
+    } do
       findings = %Findings{
-        contradictions: [contradiction],      # severity: 0.8
-        missing_requirements: [missing_req]   # severity: 0.6
+        # severity: 0.8
+        contradictions: [contradiction],
+        # severity: 0.6
+        missing_requirements: [missing_req]
       }
 
       assert Findings.max_severity(findings) == 0.8
@@ -119,11 +133,18 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   describe "filter_by_severity/2" do
-    test "filters findings by minimum severity", %{contradiction: contradiction, missing_req: missing_req, implied_missing: implied_missing} do
+    test "filters findings by minimum severity", %{
+      contradiction: contradiction,
+      missing_req: missing_req,
+      implied_missing: implied_missing
+    } do
       findings = %Findings{
-        contradictions: [contradiction],      # severity: 0.8
-        missing_requirements: [missing_req],  # severity: 0.6
-        implied_missing: [implied_missing]    # severity: 0.4
+        # severity: 0.8
+        contradictions: [contradiction],
+        # severity: 0.6
+        missing_requirements: [missing_req],
+        # severity: 0.4
+        implied_missing: [implied_missing]
       }
 
       filtered = Findings.filter_by_severity(findings, 0.5)
@@ -137,8 +158,10 @@ defmodule PrismaticDeduction.FindingsTest do
   describe "group_by_rule/1" do
     test "groups findings by rule", %{contradiction: contradiction, missing_req: missing_req} do
       findings = %Findings{
-        contradictions: [contradiction],      # rule: "R2"
-        missing_requirements: [missing_req]   # rule: "R3"
+        # rule: "R2"
+        contradictions: [contradiction],
+        # rule: "R3"
+        missing_requirements: [missing_req]
       }
 
       grouped = Findings.group_by_rule(findings)
@@ -173,7 +196,10 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   describe "to_blackboard_frames/2" do
-    test "converts findings to blackboard memory frames", %{contradiction: contradiction, missing_req: missing_req} do
+    test "converts findings to blackboard memory frames", %{
+      contradiction: contradiction,
+      missing_req: missing_req
+    } do
       findings = %Findings{
         contradictions: [contradiction],
         missing_requirements: [missing_req]
@@ -222,7 +248,10 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   describe "to_storage_entities/2" do
-    test "converts findings to storage entities", %{contradiction: contradiction, missing_req: missing_req} do
+    test "converts findings to storage entities", %{
+      contradiction: contradiction,
+      missing_req: missing_req
+    } do
       findings = %Findings{
         contradictions: [contradiction],
         missing_requirements: [missing_req]
@@ -243,20 +272,25 @@ defmodule PrismaticDeduction.FindingsTest do
       # Check gap entity
       gap_entity = Enum.find(entities, &(&1.type == "deduction_gap"))
       assert gap_entity != nil
-      assert gap_entity.metadata.growth_potential == true  # From mycelial_growth_hint
+      # From mycelial_growth_hint
+      assert gap_entity.metadata.growth_potential == true
     end
 
     test "generates deterministic IDs" do
-      findings = %Findings{contradictions: [%{
-        type: :direct_contradiction,
-        source_id: "same_source",
-        target_id: "same_target",
-        reason: "Same reason",
-        severity: 0.5,
-        rule: "R2",
-        relation: %{},
-        meta: %{}
-      }]}
+      findings = %Findings{
+        contradictions: [
+          %{
+            type: :direct_contradiction,
+            source_id: "same_source",
+            target_id: "same_target",
+            reason: "Same reason",
+            severity: 0.5,
+            rule: "R2",
+            relation: %{},
+            meta: %{}
+          }
+        ]
+      }
 
       entities1 = Findings.to_storage_entities(findings, namespace: "test")
       entities2 = Findings.to_storage_entities(findings, namespace: "test")
@@ -303,7 +337,8 @@ defmodule PrismaticDeduction.FindingsTest do
         severity: 0.7,
         rule: "R2",
         relation: %{},
-        meta: %{}  # No evolution patterns
+        # No evolution patterns
+        meta: %{}
       }
 
       findings = %Findings{contradictions: [plain_contradiction]}
@@ -316,7 +351,8 @@ defmodule PrismaticDeduction.FindingsTest do
 
   # Property-based tests
   property "total_count is sum of all categories" do
-    forall {contradictions, missing_reqs, implied_missing} <- {list(contradiction()), list(missing_req()), list(implied_missing())} do
+    forall {contradictions, missing_reqs, implied_missing} <-
+             {list(contradiction()), list(missing_req()), list(implied_missing())} do
       findings = %Findings{
         contradictions: contradictions,
         missing_requirements: missing_reqs,
@@ -392,7 +428,8 @@ defmodule PrismaticDeduction.FindingsTest do
   end
 
   defp findings do
-    let {contradictions, missing_reqs, implied_missing} <- {list(contradiction()), list(missing_req()), list(implied_missing())} do
+    let {contradictions, missing_reqs, implied_missing} <-
+          {list(contradiction()), list(missing_req()), list(implied_missing())} do
       %Findings{
         contradictions: contradictions,
         missing_requirements: missing_reqs,
