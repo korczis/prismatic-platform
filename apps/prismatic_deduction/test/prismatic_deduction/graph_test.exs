@@ -350,10 +350,10 @@ defmodule PrismaticDeduction.GraphTest do
 
   # Helper generators
   defp claim_attributes do
-    bind(binary(), fn id ->
-      bind(atom(), fn subject ->
-        bind(atom(), fn predicate ->
-          bind(term(), fn object ->
+    bind(binary_string(), fn id ->
+      bind(atom_generator(), fn subject ->
+        bind(atom_generator(), fn predicate ->
+          bind(term_generator(), fn object ->
             constant(%{id: id, subject: subject, predicate: predicate, object: object})
           end)
         end)
@@ -361,17 +361,17 @@ defmodule PrismaticDeduction.GraphTest do
     end)
   end
 
-  defp binary do
+  defp binary_string do
     bind(string(:alphanumeric), fn s ->
       constant(if String.length(s) > 0, do: s, else: "default")
     end)
   end
 
-  defp atom do
+  defp atom_generator do
     oneof([:alice, :bob, :age, :name, :height])
   end
 
-  defp term do
-    oneof([int(), binary(), atom()])
+  defp term_generator do
+    oneof([int(), binary_string(), atom_generator()])
   end
 end

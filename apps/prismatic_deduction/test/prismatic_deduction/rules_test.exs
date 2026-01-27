@@ -3,6 +3,7 @@ defmodule PrismaticDeduction.RulesTest do
   use ExUnitProperties
 
   import StreamData
+  import StreamData, only: [choose: 2]
 
   alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
 

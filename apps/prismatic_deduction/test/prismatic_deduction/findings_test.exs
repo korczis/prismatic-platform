@@ -354,8 +354,9 @@ defmodule PrismaticDeduction.FindingsTest do
 
   # Property-based tests
   property "total_count is sum of all categories" do
-    forall {contradictions, missing_reqs, implied_missing} <-
-             {list(contradiction()), list(missing_req()), list(implied_missing())} do
+    check all contradictions <- list(contradiction()),
+              missing_reqs <- list(missing_req()),
+              implied_missing <- list(implied_missing()) do
       findings = %Findings{
         contradictions: contradictions,
         missing_requirements: missing_reqs,

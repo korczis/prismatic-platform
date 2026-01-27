@@ -165,7 +165,10 @@ defmodule PrismaticDeduction.ClaimTest do
 
   # Property-based tests for robustness
   property "claim creation is deterministic" do
-    forall {id, subject, predicate, object} <- {binary(), atom(), atom(), term()} do
+    check all id <- string(:alphanumeric),
+              subject <- oneof([:alice, :bob, :test]),
+              predicate <- oneof([:age, :name, :prop]),
+              object <- oneof([25, "test", true]) do
       attrs1 = %{id: id, subject: subject, predicate: predicate, object: object}
       attrs2 = %{id: id, subject: subject, predicate: predicate, object: object}
 

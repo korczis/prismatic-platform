@@ -166,8 +166,8 @@ defmodule PrismaticDeduction.RelationTest do
 
   # Property-based tests
   property "relation creation is deterministic" do
-    check all from_id <- binary(),
-              to_id <- binary(),
+    check all from_id <- binary_string(),
+              to_id <- binary_string(),
               type <- relation_type(),
               weight <- weight(),
               from_id != to_id do
@@ -188,8 +188,8 @@ defmodule PrismaticDeduction.RelationTest do
   end
 
   property "inverse of contradicts is symmetric" do
-    check all from_id <- binary(),
-              to_id <- binary(),
+    check all from_id <- binary_string(),
+              to_id <- binary_string(),
               weight <- weight(),
               from_id != to_id do
       relation = %Relation{
@@ -222,10 +222,10 @@ defmodule PrismaticDeduction.RelationTest do
   end
 
   # Helper generators for property tests
-  defp binary do
-    let s <- utf8() do
-      if String.length(s) > 0, do: s, else: "default"
-    end
+  defp binary_string do
+    bind(utf8(), fn s ->
+      constant(if String.length(s) > 0, do: s, else: "default")
+    end)
   end
 
   defp relation_type do
