@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -Euo pipefail
+
 # MCP stdio proxy - Bridges stdio to HTTP JSON-RPC endpoint
 # Usage: Called by Claude Desktop/Kilocode as MCP server
 
@@ -7,7 +9,7 @@ MCP_ENDPOINT="${MCP_ENDPOINT:-http://localhost:4000/api/mcp/jsonrpc}"
 CONTENT_TYPE="Content-Type: application/json"
 
 # Read from stdin and forward to HTTP endpoint
-while IFS= read -r line; do
+while IFS= read -r line || [[ -n "$line" ]]; do
     # Skip empty lines
     if [ -z "$line" ]; then
         continue

@@ -1,4 +1,6 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # Session 8: Analyze multi-alias patterns to classify Pattern A vs Pattern B
 
 echo "=== Session 8: Multi-Alias Pattern Analysis ==="

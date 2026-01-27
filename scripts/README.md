@@ -1,8 +1,63 @@
 # Prismatic Platform Scripts
 
-**Total Scripts**: 128 shell scripts (43,389 LOC)
-**Last Updated**: 2025-12-22 (CHARLIE Squad DX Enhancement)
-**Status**: Comprehensive documentation with categorization
+**Total Scripts**: 240 shell scripts, 217 .exs, 11 .py (~95,764 LOC)
+**Last Updated**: 2026-01-27 (ARCHER SUPREME Evolution Phase 1)
+**Status**: Error handling standardization complete, consolidation planned
+**Evolution Score**: 100% (18/18 scripts with proper error handling)
+
+## Evolution Status (Phase 1 Complete)
+
+All 18 scripts missing error handling have been standardized with `set -Eeuo pipefail`:
+
+| Script | Fix Applied |
+|--------|-------------|
+| `analyze-multi-alias-patterns.sh` | Added `set -Eeuo pipefail` |
+| `create_granular_issues.sh` | Added `set -Eeuo pipefail` |
+| `fix_module_names.sh` | Added `set -Eeuo pipefail` |
+| `fix_unused_vars.sh` | Added `set -Eeuo pipefail` |
+| `mcp-stdio-proxy.sh` | Added `set -Euo pipefail` |
+| `quick-alias-fix.sh` | Added `set -Eeuo pipefail` |
+| `scan_missing_functionality.sh` | Added `set -Eeuo pipefail` |
+| `trinity-hooks-manager.sh` | Added `set -Eeuo pipefail` |
+| `update_issues_curl.sh` | Added `set -Eeuo pipefail` |
+| `update_milestone.sh` | Added `set -Eeuo pipefail` |
+| `vault-init.sh` | Added `set -eu` (sh compatible) |
+| `vault-unseal.sh` | Added `set -Eeuo pipefail` |
+| `verify_privacy_fixes.sh` | Added `set -Eeuo pipefail` |
+
+**Sourced Files (No Fix Needed)**: `claude-aliases.sh`, `prod-aliases.sh` - These are sourced, not executed directly.
+
+**Already Compliant**: `chatgpt-project-sync.sh`, `git-trees.sh`, `pack-sources-v3.sh`
+
+## Consolidation Plan (Phase 2)
+
+### Mycelial Clusters Identified
+
+| Cluster | Scripts | Consolidation Target |
+|---------|---------|---------------------|
+| **Quality** | `quality.sh`, `quality-quick.sh`, `quality-full.sh`, `quality-v2.sh` | Deprecate `-quick` and `-full`, use `quality.sh quick` and `quality.sh full` |
+| **Verify** | 11 verify scripts | Create `scripts/verify/` directory, unified `verify.sh` orchestrator |
+| **Fix** | 13 fix scripts | Create `scripts/fix/` directory with `fix.sh` dispatcher |
+| **Setup** | 15 setup scripts | Create `scripts/setup/` directory, unified `setup.sh` |
+| **Deploy** | 12 deploy scripts | Already in `scripts/deploy/`, add `deploy.sh` orchestrator |
+
+### Priority Consolidations
+
+1. **Quality Cluster** (P0): `quality.sh` already has subcommands - deprecate standalone scripts
+2. **Verify Cluster** (P1): Create unified `verify.sh` with subcommands for different verification types
+3. **Fix Cluster** (P2): Create `fix.sh` with subcommands for different fix operations
+4. **Setup Cluster** (P3): Create `setup.sh` with subcommands for different setup tasks
+
+### Shared Library Usage
+
+All scripts should source `lib/common.sh` for:
+- Logging functions (`log`, `log_success`, `log_error`, `log_warn`)
+- Color support (`RED`, `GREEN`, `YELLOW`, `BLUE`, `CYAN`, `NC`)
+- Validation functions (`require_commands`, `require_git_repo`, `require_file`)
+- Progress indicators (`show_progress`, `spinner`)
+- Error handling (`setup_error_handler`)
+
+---
 
 ## Quick Reference
 

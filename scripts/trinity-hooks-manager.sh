@@ -1,4 +1,6 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # Trinity Hooks Manager - Runtime Management
 
 case "${1:-}" in

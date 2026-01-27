@@ -1,8 +1,9 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # Update GitLab Issues #168-#175 with implementation status
 
-if [ -z "$GITLAB_TOKEN" ]; then
+if [ -z "${GITLAB_TOKEN:-}" ]; then
     echo "Error: GITLAB_TOKEN environment variable is not set"
     exit 1
 fi

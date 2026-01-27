@@ -1,4 +1,6 @@
 #!/bin/sh
+set -eu
+
 # Vault initialization script
 # Runs inside the container
 

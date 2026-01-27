@@ -1,7 +1,9 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # BRAVO SQUAD: Quick batch fix for common unused variables
 
-echo "🟦 BRAVO SQUAD: Automated unused variable fixing..."
+echo "[BRAVO SQUAD] Automated unused variable fixing..."
 
 # Get count before
 BEFORE=$(env MIX_ENV=dev mix compile 2>&1 | grep -c "variable.*unused")

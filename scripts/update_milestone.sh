@@ -1,8 +1,9 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # Update GitLab Milestone with completion status
 
-if [ -z "$GITLAB_TOKEN" ]; then
+if [ -z "${GITLAB_TOKEN:-}" ]; then
     echo "Error: GITLAB_TOKEN environment variable is not set"
     exit 1
 fi

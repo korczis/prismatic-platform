@@ -1,8 +1,9 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # Quick fix for camelCase module names in test files
 
-echo "🔧 Fixing camelCase module names to PascalCase..."
+echo "Fixing camelCase module names to PascalCase..."
 
 # Create backup first
 cp -r apps/prismatic_web/test/prismatic_web/live apps/prismatic_web/test/prismatic_web/live.backup

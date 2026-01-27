@@ -1,7 +1,9 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # Quick alias elimination script for Session 8 Phase 2
 
-echo "🎯 Finding next unused alias to eliminate..."
+echo "Finding next unused alias to eliminate..."
 
 # Get the first unused alias warning with file location
 WARNING_INFO=$(mix compile --force 2>&1 | grep -A 3 "warning: unused alias" | head -8)

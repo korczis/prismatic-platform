@@ -1,4 +1,6 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # Quick Vault unseal script
 
 echo "Unsealing Vault..."
