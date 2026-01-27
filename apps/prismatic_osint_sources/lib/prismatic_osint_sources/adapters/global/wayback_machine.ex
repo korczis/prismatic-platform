@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -116,33 +118,38 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
 
   @spec get_request(String.t(), state()) :: {:ok, map() | list()} | {:error, term()}
   defp get_request(url, state) do
-    headers = [
-      {~c"Accept", ~c"application/json"},
-      {~c"User-Agent", ~c"PrismaticOSINT/1.0 (Research)"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {~c"Accept", ~c"application/json"},
+          {~c"User-Agent", ~c"PrismaticOSINT/1.0 (Research)"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        body_str = List.to_string(body)
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            body_str = List.to_string(body)
 
-        if String.starts_with?(body_str, "[") or String.starts_with?(body_str, "{") do
-          {:ok, Jason.decode!(body_str)}
-        else
-          # CDX returns newline-separated data
-          {:ok, parse_cdx_response(body_str)}
+            if String.starts_with?(body_str, "[") or String.starts_with?(body_str, "{") do
+              {:ok, Jason.decode!(body_str)}
+            else
+              # CDX returns newline-separated data
+              {:ok, parse_cdx_response(body_str)}
+            end
+
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:ok, %{"snapshots" => [], "count" => 0}}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("Wayback Machine API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("Wayback Machine HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:ok, %{"snapshots" => [], "count" => 0}}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("Wayback Machine API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("Wayback Machine HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec parse_cdx_response(String.t()) :: map()

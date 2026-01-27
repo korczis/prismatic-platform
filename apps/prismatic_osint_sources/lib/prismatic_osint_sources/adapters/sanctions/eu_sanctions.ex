@@ -326,33 +326,38 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EUSanctions do
   defp fetch_sanctions_list do
     Logger.info("EU Sanctions: Fetching sanctions list from EC...")
 
-    case Req.get(@sanctions_xml_url, receive_timeout: @timeout) do
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case parse_sanctions_xml(body) do
-          {:ok, entries} ->
-            # Cache the result
-            expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
+    with_circuit_breaker(
+      fn ->
+        case Req.get(@sanctions_xml_url, receive_timeout: @timeout) do
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case parse_sanctions_xml(body) do
+              {:ok, entries} ->
+                # Cache the result
+                expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
 
-            :persistent_term.put(
-              {:eu_sanctions_cache, "eu_sanctions_list"},
-              {entries, expires_at}
-            )
+                :persistent_term.put(
+                  {:eu_sanctions_cache, "eu_sanctions_list"},
+                  {entries, expires_at}
+                )
 
-            Logger.info("EU Sanctions: Cached #{length(entries)} entries")
-            {:ok, entries}
+                Logger.info("EU Sanctions: Cached #{length(entries)} entries")
+                {:ok, entries}
 
-          error ->
-            error
+              error ->
+                error
+            end
+
+          {:ok, %{status: status}} ->
+            Logger.error("EU Sanctions: HTTP error #{status}")
+            {:error, {:http_error, status}}
+
+          {:error, reason} ->
+            Logger.error("EU Sanctions: Request failed: #{inspect(reason)}")
+            {:error, reason}
         end
-
-      {:ok, %{status: status}} ->
-        Logger.error("EU Sanctions: HTTP error #{status}")
-        {:error, {:http_error, status}}
-
-      {:error, reason} ->
-        Logger.error("EU Sanctions: Request failed: #{inspect(reason)}")
-        {:error, reason}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   rescue
     e ->
       Logger.error("EU Sanctions: Exception: #{inspect(e)}")
