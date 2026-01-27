@@ -543,7 +543,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
   end
 
   @spec analyze_eigenvalue_characteristics([complex()]) :: {float(), float()}
-  defp analyze_eigenvalue_characteristics([]), do: {0.0, 0.0}
+  defp analyze_eigenvalue_characteristics(eigenvalues) when eigenvalues == [], do: {0.0, 0.0}
 
   defp analyze_eigenvalue_characteristics(eigenvalues) do
     # Find the eigenvalue with largest imaginary part (complex conjugate indicator)
@@ -779,7 +779,7 @@ defmodule PrismaticBifurcation.Detectors.NeimarkSacker do
 
   @spec compute_cf_recursive(float(), pos_integer(), [non_neg_integer()]) :: [non_neg_integer()]
   defp compute_cf_recursive(_, 0, acc), do: Enum.reverse(acc)
-  defp compute_cf_recursive(x, remaining, acc) when x < 1.0e-10, do: Enum.reverse(acc)
+  defp compute_cf_recursive(x, _remaining, acc) when x < 1.0e-10, do: Enum.reverse(acc)
 
   defp compute_cf_recursive(x, remaining, acc) do
     a = trunc(x)
