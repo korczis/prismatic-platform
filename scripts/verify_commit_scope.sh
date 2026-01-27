@@ -9,10 +9,10 @@ readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # Scope to path mappings
 declare -A SCOPE_PATTERNS
-SCOPE_PATTERNS["perimeter"]="^(apps/prismatic_perimeter|sparkline/lib/sparkline/perimeter|test/.*perimeter|docs/.*[Pp]erimeter)"
-SCOPE_PATTERNS["platform"]="^(apps/prismatic_[^p]|sparkline/lib/sparkline/(analysis|decision|intelligence)|docs/)"
-SCOPE_PATTERNS["shared"]="^(sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
-SCOPE_PATTERNS["aiad"]="^(.aiad/|apps/prismatic_agents|.claude/|sparkline/lib/sparkline/aiad/)"
+SCOPE_PATTERNS["perimeter"]="^(apps/prismatic_perimeter|apps/sparkline/lib/sparkline/perimeter|test/.*perimeter|docs/.*[Pp]erimeter)"
+SCOPE_PATTERNS["platform"]="^(apps/prismatic_[^p]|apps/sparkline/lib/sparkline/(analysis|decision|intelligence)|docs/)"
+SCOPE_PATTERNS["shared"]="^(apps/sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
+SCOPE_PATTERNS["aiad"]="^(.aiad/|apps/prismatic_agents|.claude/|apps/sparkline/lib/sparkline/aiad/)"
 SCOPE_PATTERNS["ci"]="^(.gitlab-ci.yml|scripts/ci/)"
 
 # Required trailers for cross-scope commits
@@ -29,7 +29,7 @@ Options:
     --help              Show this help
 
 Examples:
-    verify_commit_scope.sh --check-scope lib/sparkline/perimeter/new_feature.ex
+    verify_commit_scope.sh --check-scope apps/sparkline/lib/sparkline/perimeter/new_feature.ex
     verify_commit_scope.sh --commit-msg .git/COMMIT_EDITMSG
 
 Commit Message Format:

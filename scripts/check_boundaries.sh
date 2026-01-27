@@ -64,19 +64,19 @@ EOF
 
 # Define boundary patterns
 declare -A PERIMETER_PATTERNS
-PERIMETER_PATTERNS["source_paths"]="^(apps/prismatic_perimeter|lib/sparkline/perimeter|sparkline/lib/sparkline/perimeter|sparkline/lib/sparkline_web/.*perimeter)"
+PERIMETER_PATTERNS["source_paths"]="^(apps/prismatic_perimeter|apps/sparkline/lib/sparkline/perimeter|apps/sparkline/lib/sparkline_web/.*perimeter)"
 PERIMETER_PATTERNS["modules"]="^(Sparkline\.Perimeter|SparklineWeb\.PerimeterLive|PrismaticPerimeter)"
 
 declare -A PLATFORM_PATTERNS
-PLATFORM_PATTERNS["source_paths"]="^(apps/prismatic_[^p]|sparkline/lib/sparkline/(analysis|decision|intelligence))"
+PLATFORM_PATTERNS["source_paths"]="^(apps/prismatic_[^p]|apps/sparkline/lib/sparkline/(analysis|decision|intelligence))"
 PLATFORM_PATTERNS["modules"]="^(Sparkline\.(Analysis|Decision|Intelligence)|PrismaticWeb\.(?!Perimeter))"
 
 declare -A SHARED_PATTERNS
-SHARED_PATTERNS["source_paths"]="^(sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
+SHARED_PATTERNS["source_paths"]="^(apps/sparkline/lib/sparkline/(auth|billing|core)|config/|priv/)"
 SHARED_PATTERNS["modules"]="^(Sparkline\.(Auth|Billing|Core))"
 
 declare -A AIAD_PATTERNS
-AIAD_PATTERNS["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/|sparkline/lib/sparkline/aiad/)"
+AIAD_PATTERNS["source_paths"]="^(\.aiad/|apps/prismatic_agents|\.claude/|apps/sparkline/lib/sparkline/aiad/)"
 AIAD_PATTERNS["modules"]="^(Sparkline\.AIAD|PrismaticAgents|PrismaticAIAD)"
 
 # Allowed imports
