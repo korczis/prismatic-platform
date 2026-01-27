@@ -1,187 +1,161 @@
-# PrismaticDeduction
+# Prismatic Deduction - Logical Claim Reasoning Engine
 
-A pure, deterministic deduction engine for reasoning over claims and relationships within the Prismatic ecosystem.
+[![Status](https://img.shields.io/badge/status-MVP-yellow.svg)]()
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
+[![Elixir](https://img.shields.io/badge/Elixir-1.19+-purple.svg)]()
+[![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)]()
 
-## Purpose
+## Navigation
 
-PrismaticDeduction provides a clean, isolated layer for logical reasoning that integrates seamlessly with the broader Prismatic platform while maintaining strict determinism and immutability principles.
+| Link | Description |
+|------|-------------|
+| [Apps Overview](../README.md) | All applications |
+| [Platform Root](../../README.md) | Main documentation |
+| [AIAD Standard](../../.aiad/README.md) | AI-Assisted Development |
 
-### Key Features
+---
 
-- **Deterministic Logic**: Same input always produces same output
-- **Isolation**: No dependencies on Phoenix, LiveView, or Ecto
-- **Evolution-Ready**: Built-in hooks for DIL, Lean4, and mycelial patterns
-- **Blackboard Integration**: Native support for PrismaticBlackboard knowledge sharing
-- **Storage Compatibility**: Direct integration with PrismaticStorageCore traits
-- **Performance**: Efficient in-memory graph operations with O(1) lookups
-- **100% Test Coverage**: Comprehensive unit and property-based tests
+## Overview
 
-## Core Concepts
+**Prismatic Deduction** provides a deterministic rule engine for logical reasoning over claim graphs. It implements pure functions for detecting contradictions, missing requirements, and implied relationships between claims.
 
-### Claims
-Atomic assertions about the world in subject-predicate-object form:
+## Key Features
 
-```elixir
-{:ok, claim} = PrismaticDeduction.Claim.new(%{
-  id: "c1",
-  subject: :alice,
-  predicate: :age,
-  object: 25,
-  polarity: :pos,           # :pos or :neg
-  modality: :asserted,      # :asserted, :assumed, :hypothetical, :counterfactual
-  confidence: 0.9,          # 0.0 to 1.0
-  scope: :global,           # :global, {:scenario, id}, {:branch, id}
-  time: nil,                # timestamp or temporal context
-  meta: %{}                 # additional metadata
-})
+| Feature | Description | Status |
+|---------|-------------|--------|
+| Claim Graph | Typed claims with confidence and scope | Implemented |
+| Relation Types | implies, contradicts, requires | Implemented |
+| Rule Engine | R1-R4 deterministic rules | Implemented |
+| Findings | Categorized rule violations | Implemented |
+| DIL Hooks | Decision Integrity Layer integration | Prepared |
+| Lean4 Hooks | Formal verification integration | Prepared |
+
+## Architecture
+
+```
+lib/prismatic_deduction/
+├── claim.ex          # Claim data structure
+├── relation.ex       # Relation types and validation
+├── graph.ex          # Claim graph operations
+├── rules.ex          # Deterministic rule engine
+├── findings.ex       # Rule violation results
+└── application.ex    # OTP Application
 ```
 
-### Relations
-Directed relationships between claims:
+## Quick Start
+
+### Building a Claim Graph
 
 ```elixir
-{:ok, relation} = PrismaticDeduction.Relation.new(%{
-  from_id: "c1",
-  to_id: "c2",
-  type: :implies,           # :implies, :contradicts, :requires, :supports
-  weight: 0.8,              # 0.0 to 1.0 (strength of relationship)
-  meta: %{}                 # additional metadata
-})
+alias PrismaticDeduction.{Graph, Claim, Relation}
+
+# Create claims
+claim_a = Claim.new("A", subject: "user", predicate: "is", object: "admin", confidence: 0.9)
+claim_b = Claim.new("B", subject: "admin", predicate: "can", object: "delete", confidence: 0.85)
+
+# Build graph
+graph = Graph.new()
+|> Graph.add_claim(claim_a)
+|> Graph.add_claim(claim_b)
+|> Graph.add_relation(Relation.implies("A", "B", weight: 0.8))
 ```
 
-### Graph
-Container for claims and their relationships:
+### Running Deduction Rules
 
 ```elixir
-graph = PrismaticDeduction.new_graph()
-graph = PrismaticDeduction.add_claim(graph, claim)
-{:ok, graph} = PrismaticDeduction.add_relation(graph, relation)
+alias PrismaticDeduction.Rules
+
+# Run all rules
+findings = Rules.run(graph, min_confidence: 0.7, min_weight: 0.5)
+
+# Check for contradictions
+if length(findings.contradictions) > 0 do
+  IO.puts("Found #{length(findings.contradictions)} contradictions")
+end
+
+# Check for missing requirements
+for req <- findings.missing_requirements do
+  IO.puts("Missing: #{req.missing_id} required by #{req.source_id}")
+end
 ```
 
-### Rules & Findings
-Deterministic logic rules that detect patterns and inconsistencies:
+## Rule Definitions
 
-- **R1**: Implication Contradiction - A implies B, but ¬B exists
-- **R2**: Direct Contradiction - A contradicts B directly
-- **R3**: Missing Requirement - A requires B, but B is missing
-- **R4**: Implied Missing - A implies B, but B is missing (softer than requires)
+| Rule | Name | Description |
+|------|------|-------------|
+| R1 | Implication Contradiction | A implies B, but ¬B exists |
+| R2 | Direct Contradiction | A directly contradicts B |
+| R3 | Missing Requirement | A requires B, but B is absent |
+| R4 | Implied Missing | A implies B, but B is absent |
 
-```elixir
-{graph, findings} = PrismaticDeduction.run(graph,
-  min_confidence: 0.8,
-  min_weight: 0.5,
-  enable_r1: true
-)
-```
-
-## Basic Usage
+## Configuration
 
 ```elixir
-# 1. Create a deduction graph
-graph = PrismaticDeduction.new_graph()
+# Rule options
+opts = [
+  min_confidence: 0.7,    # Minimum claim confidence
+  min_weight: 0.5,        # Minimum relation weight
+  scope_strict: false,    # Enforce strict scope compatibility
+  enable_r1: true,        # Enable implication contradiction
+  enable_r2: true,        # Enable direct contradiction
+  enable_r3: true,        # Enable missing requirement
+  enable_r4: true         # Enable implied missing
+]
 
-# 2. Add claims
-{:ok, claim_alice_adult} = PrismaticDeduction.Claim.new(%{
-  id: "alice_adult",
-  subject: :alice,
-  predicate: :age_category,
-  object: :adult,
-  confidence: 0.9
-})
-
-graph = PrismaticDeduction.add_claim(graph, claim_alice_adult)
-
-# 3. Add relationships
-{:ok, requires_age} = PrismaticDeduction.Relation.new(%{
-  from_id: "alice_adult",
-  to_id: "alice_age_18_plus", # This claim doesn't exist yet
-  type: :requires,
-  weight: 0.8
-})
-
-{:ok, graph} = PrismaticDeduction.add_relation(graph, requires_age)
-
-# 4. Run deduction analysis
-{updated_graph, findings} = PrismaticDeduction.run(graph)
-
-# 5. Examine results
-IO.inspect(findings.missing_requirements)
-# => [%{type: :missing_requirement, source_id: "alice_adult", missing_id: "alice_age_18_plus", ...}]
-```
-
-## Evolution Integration
-
-### Blackboard Integration
-
-Convert findings to blackboard memory frames for multi-agent collaboration:
-
-```elixir
-frames = PrismaticDeduction.Findings.to_blackboard_frames(findings,
-  session_id: "investigation_001"
-)
-
-# Frames are automatically tiered by severity:
-# - High severity (0.8+) → :hot tier
-# - Medium severity (0.5-0.8) → :warm tier
-# - Low severity (<0.5) → :cold tier
-```
-
-### Storage Integration
-
-Convert findings to storage entities using PrismaticStorageCore patterns:
-
-```elixir
-entities = PrismaticDeduction.Findings.to_storage_entities(findings,
-  namespace: "deduction_session_001"
-)
-
-# Entities include:
-# - Deterministic IDs for deduplication
-# - Canonical types for storage trait compatibility
-# - Evolution hooks for future integration
-```
-
-### Adaptation Suggestions
-
-Generate mycelial evolution suggestions:
-
-```elixir
-suggestions = PrismaticDeduction.Findings.generate_adaptation_suggestions(findings)
-
-# Returns suggestions for:
-# - Conflict resolution mechanisms
-# - Knowledge expansion opportunities
-# - DIL integration points
-# - Lean4 proof obligations
+findings = Rules.run(graph, opts)
 ```
 
 ## Testing
 
-Run the comprehensive test suite:
-
 ```bash
-# From the umbrella root
-mix test apps/prismatic_deduction
-
-# From within the app
-cd apps/prismatic_deduction
+# Run all tests
 mix test
 
 # Run with coverage
 mix test --cover
 ```
 
-## Design Principles
+## Dependencies
 
-1. **Determinism**: Same input → same output, always
-2. **Isolation**: Zero external dependencies beyond stdlib
-3. **Immutability**: All data structures are immutable
-4. **Performance**: Efficient algorithms and data structures
-5. **Testability**: 100% unit test coverage requirement
-6. **Evolution-Ready**: Built-in hooks for future integration
+| Dependency | Purpose |
+|------------|---------|
+| None | Standalone pure-Elixir implementation |
+
+## Evolution Architecture
+
+This module is designed for future integration with:
+
+- **Decision Integrity Layer (DIL)**: Findings as integrity violations
+- **Lean4 Formal Verification**: Contradiction proof generation
+- **Mycelial Evolution**: Growth opportunity identification
+
+## AIAD Integration
+
+### Related Agents
+
+| Agent | Domain | Purpose |
+|-------|--------|---------|
+| [reasoning-specialist](../../.aiad/agents/reasoning-specialist.agent.md) | Logic | Claim reasoning |
+| [verification-commander](../../.aiad/agents/verification-commander.agent.md) | Verification | Proof validation |
+
+### Doctrine Compliance
+
+- **NO MERCY, NO DOUBTS** - Deterministic, reproducible results
+- **Pure Functions** - No side effects, full referential transparency
+- **Evidence-Based** - All findings include severity and metadata
+
+## License
+
+Copyright (c) 2024 Prismatic Platform
 
 ---
 
-**Built with precision for the Prismatic ecosystem.**
-**Version 0.1.0 | Deterministic Logic Layer**
+| Navigation | Link |
+|------------|------|
+| Platform Documentation | [../../CLAUDE.md](../../CLAUDE.md) |
+| Agent Registry | [../../.claude/AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) |
+| Command Registry | [../../.claude/COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) |
 
+---
+
+**Built with Elixir/OTP** | **Pure Functional Logic** | **Deterministic Reasoning**
