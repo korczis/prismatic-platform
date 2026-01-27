@@ -141,26 +141,48 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     scores_list = Nx.to_list(scores)
     labels_list = Nx.to_list(labels)
 
-    # Initialize with reasonable defaults
-    {initial_a, initial_b} = initialize_parameters(scores_list, labels_list)
+    # Check for degenerate cases where optimization would diverge
+    pos_rate = Enum.sum(labels_list) / length(labels_list)
 
-    # Optimize using Newton-Raphson
-    {final_a, final_b, convergence_info} = optimize_parameters(
-      scores_list,
-      labels_list,
-      initial_a,
-      initial_b,
-      max_iter,
-      tolerance,
-      regularization,
-      learning_rate
-    )
+    if pos_rate >= 1.0 - 1.0e-10 or pos_rate <= 1.0e-10 do
+      # Degenerate case: all same labels, skip optimization
+      {initial_a, initial_b} = initialize_parameters(scores_list, labels_list)
 
-    %__MODULE__{
-      a: final_a,
-      b: final_b,
-      convergence_info: convergence_info
-    }
+      convergence_info = %{
+        converged: true,
+        iterations: 0,
+        final_delta: 0.0,
+        history: [],
+        note: "Degenerate case: all labels are the same"
+      }
+
+      %__MODULE__{
+        a: initial_a,
+        b: initial_b,
+        convergence_info: convergence_info
+      }
+    else
+      # Normal case: run optimization
+      {initial_a, initial_b} = initialize_parameters(scores_list, labels_list)
+
+      {final_a, final_b, convergence_info} =
+        optimize_parameters(
+          scores_list,
+          labels_list,
+          initial_a,
+          initial_b,
+          max_iter,
+          tolerance,
+          regularization,
+          learning_rate
+        )
+
+      %__MODULE__{
+        a: final_a,
+        b: final_b,
+        convergence_info: convergence_info
+      }
+    end
   end
 
   defp initialize_parameters(scores, labels) do
@@ -169,15 +191,19 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     pos_rate = Enum.sum(labels) / length(labels)
 
     # Handle degenerate cases
+    # predict uses: sigmoid(-(a*score + b))
+    # For high probs (>0.5): need a*score + b < 0
+    # For low probs (<0.5): need a*score + b > 0
     cond do
       pos_rate >= 1.0 - 1.0e-10 ->
-        # All positive labels: set parameters to output high probabilities
-        # b should be large and positive (after negation in sigmoid)
-        {-0.1, 5.0}
+        # All positive labels: output high probabilities
+        # a*score + b should be negative for positive scores
+        {-0.1, -5.0}
 
       pos_rate <= 1.0e-10 ->
-        # All negative labels: set parameters to output low probabilities
-        {0.1, -5.0}
+        # All negative labels: output low probabilities
+        # a*score + b should be positive for positive scores
+        {0.1, 5.0}
 
       true ->
         # Normal case: Initialize b to achieve the right base rate
