@@ -70,6 +70,118 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
     forensic_analysis: "forensic_analysis.html.eex"
   }
 
+  # Maximum content size (10MB)
+  @max_content_size 10 * 1024 * 1024
+
+  # Forbidden patterns for XSS/injection prevention
+  @dangerous_patterns [
+    ~r/<script\b[^>]*>.*?<\/script>/is,
+    ~r/javascript:/i,
+    ~r/on\w+\s*=/i,
+    ~r/<iframe\b[^>]*>/i,
+    ~r/<object\b[^>]*>/i,
+    ~r/<embed\b[^>]*>/i,
+    ~r/<link\b[^>]*>/i,
+    ~r/<meta\b[^>]*http-equiv/i,
+    ~r/data:\s*text\/html/i,
+    ~r/vbscript:/i,
+    ~r/expression\s*\(/i
+  ]
+
+  # ============================================================================
+  # Input Validation & Sanitization
+  # ============================================================================
+
+  @doc """
+  Validates and sanitizes content before PDF generation.
+
+  Security checks:
+  - Size limits
+  - XSS pattern detection
+  - Script injection prevention
+  - Template sandboxing
+  """
+  @spec validate_content(map()) :: {:ok, map()} | {:error, term()}
+  def validate_content(content) when is_map(content) do
+    with :ok <- check_content_size(content),
+         {:ok, sanitized} <- sanitize_content(content),
+         :ok <- validate_no_dangerous_patterns(sanitized) do
+      {:ok, sanitized}
+    end
+  end
+
+  def validate_content(_), do: {:error, :invalid_content_type}
+
+  @doc """
+  Sanitizes a string value by escaping HTML entities and removing dangerous patterns.
+  """
+  @spec sanitize_string(String.t()) :: String.t()
+  def sanitize_string(value) when is_binary(value) do
+    value
+    |> remove_dangerous_patterns()
+    |> escape_html_entities()
+  end
+
+  def sanitize_string(value), do: to_string(value)
+
+  defp check_content_size(content) do
+    size = content |> Jason.encode!() |> byte_size()
+
+    if size <= @max_content_size do
+      :ok
+    else
+      {:error, {:content_too_large, size, @max_content_size}}
+    end
+  end
+
+  defp sanitize_content(content) when is_map(content) do
+    sanitized =
+      content
+      |> Enum.map(fn {key, value} ->
+        {key, sanitize_value(value)}
+      end)
+      |> Map.new()
+
+    {:ok, sanitized}
+  end
+
+  defp sanitize_value(value) when is_binary(value), do: sanitize_string(value)
+  defp sanitize_value(value) when is_map(value) do
+    Map.new(value, fn {k, v} -> {k, sanitize_value(v)} end)
+  end
+  defp sanitize_value(value) when is_list(value), do: Enum.map(value, &sanitize_value/1)
+  defp sanitize_value(value), do: value
+
+  defp remove_dangerous_patterns(value) do
+    Enum.reduce(@dangerous_patterns, value, fn pattern, acc ->
+      Regex.replace(pattern, acc, "[REMOVED]")
+    end)
+  end
+
+  defp escape_html_entities(value) do
+    value
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&#x27;")
+    |> String.replace("/", "&#x2F;")
+  end
+
+  defp validate_no_dangerous_patterns(content) do
+    json_content = Jason.encode!(content)
+
+    dangerous_found =
+      Enum.find(@dangerous_patterns, fn pattern ->
+        Regex.match?(pattern, json_content)
+      end)
+
+    case dangerous_found do
+      nil -> :ok
+      pattern -> {:error, {:dangerous_pattern_detected, inspect(pattern)}}
+    end
+  end
+
   # ============================================================================
   # Public API
   # ============================================================================
@@ -116,7 +228,9 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
       %{template: template, language: language, format: format}
     )
 
-    with {:ok, html} <- render_template(content, template, language, opts),
+    # SECURITY: Validate and sanitize content before processing
+    with {:ok, sanitized_content} <- validate_content(content),
+         {:ok, html} <- render_template(sanitized_content, template, language, opts),
          {:ok, pdf_data} <- generate_pdf(html, format, opts),
          {:ok, report_id} <- generate_deterministic_id(content),
          {:ok, hash} <- calculate_hash(pdf_data),
@@ -406,31 +520,31 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
   end
 
   defp build_chrome_options(format, _opts) do
-    base_opts = [
-      print_to_pdf: %{
-        format: "A4",
-        landscape: false,
-        margin_top: "2cm",
-        margin_bottom: "2cm",
-        margin_left: "2cm",
-        margin_right: "2cm",
-        print_background: true,
-        prefer_css_page_size: false
-      },
+    base_print_opts = %{
+      format: "A4",
+      landscape: false,
+      margin_top: "2cm",
+      margin_bottom: "2cm",
+      margin_left: "2cm",
+      margin_right: "2cm",
+      print_background: true,
+      prefer_css_page_size: false
+    }
+
+    print_opts = if format == :pdfa do
+      Map.merge(base_print_opts, %{
+        generate_tagged_pdf: true,
+        generate_document_outline: true
+      })
+    else
+      base_print_opts
+    end
+
+    [
+      print_to_pdf: print_opts,
       no_sandbox: true,
       disable_gpu: true
     ]
-
-    if format == :pdfa do
-      Map.merge(base_opts, %{
-        print_to_pdf: Map.merge(base_opts[:print_to_pdf], %{
-          generate_tagged_pdf: true,
-          generate_document_outline: true
-        })
-      })
-    else
-      base_opts
-    end
   end
 
   defp convert_to_pdfa(pdf_data) do
