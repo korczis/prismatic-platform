@@ -279,9 +279,4 @@ defmodule Sparkline.Billing.CreditLedgerRepositoryTest do
       assert Decimal.equal?(to_balance, Decimal.new(0))
     end
   end
-
-  # Helper functions
-  defp insert(:workspace) do
-    Sparkline.Factory.insert(:workspace)
-  end
 end
