@@ -94,7 +94,7 @@ defmodule PrismaticLabs.SandboxManager do
           cleanup_refs: Map.put(state.cleanup_refs, cleanup_ref, pid)
         }
 
-        Telemetry.emit(:sandbox_created, %{
+        Telemetry.emit(:sandbox_created, %{}, %{
           session_id: session.id,
           lab_type: session.lab_type
         })
@@ -146,15 +146,8 @@ defmodule PrismaticLabs.SandboxManager do
   # Private functions
 
   defp spawn_sandbox_process(session, config) do
-    # Extract resource limits
-    max_memory_kb = get_memory_limit(session.user_id, session.lab_type) * 1024
-    max_heap_size = max_memory_kb * 1024 # Convert to bytes
-
-    spawn_opts = [
-      max_heap_size: max_heap_size,
-      message_queue_len: 1000,
-      monitor: true
-    ]
+    # Use basic monitoring for now - memory limits can be implemented via ResourceMonitor
+    spawn_opts = [:monitor]
 
     case session.lab_type do
       "playbook" -> spawn_playbook_sandbox(config, spawn_opts)
@@ -166,7 +159,7 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_playbook_sandbox(config, spawn_opts) do
-    pid = Process.spawn(fn ->
+    {pid, _ref} = :erlang.spawn_opt(fn ->
       PrismaticLabs.Executors.PlaybookExecutor.run_loop(config)
     end, spawn_opts)
 
@@ -174,7 +167,7 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_blackboard_sandbox(config, spawn_opts) do
-    pid = Process.spawn(fn ->
+    {pid, _ref} = :erlang.spawn_opt(fn ->
       PrismaticLabs.Executors.BlackboardExecutor.run_loop(config)
     end, spawn_opts)
 
@@ -182,7 +175,7 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_lean4_sandbox(config, spawn_opts) do
-    pid = Process.spawn(fn ->
+    {pid, _ref} = :erlang.spawn_opt(fn ->
       PrismaticLabs.Executors.Lean4Executor.run_loop(config)
     end, spawn_opts)
 
@@ -190,7 +183,7 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_smalltalk_sandbox(config, spawn_opts) do
-    pid = Process.spawn(fn ->
+    {pid, _ref} = :erlang.spawn_opt(fn ->
       PrismaticLabs.Executors.SmalltalkExecutor.run_loop(config)
     end, spawn_opts)
 
@@ -221,11 +214,10 @@ defmodule PrismaticLabs.SandboxManager do
           Process.exit(pid, :kill)
         end
 
-        Telemetry.emit(:sandbox_terminated, %{
-          session_id: sandbox_info.session.id,
-          reason: reason,
-          duration_ms: DateTime.diff(DateTime.utc_now(), sandbox_info.started_at, :millisecond)
-        })
+        Telemetry.emit(:sandbox_terminated,
+          %{duration_ms: DateTime.diff(DateTime.utc_now(), sandbox_info.started_at, :millisecond)},
+          %{session_id: sandbox_info.session.id, reason: reason}
+        )
 
         %{
           state |

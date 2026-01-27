@@ -11,6 +11,22 @@ defmodule PrismaticLabs.Application do
 
   use Application
 
+  @doc """
+  Returns a child spec for starting the application under a supervisor.
+
+  This is used by tests and external supervisors that want to manage the
+  PrismaticLabs application lifecycle.
+  """
+  def child_spec(opts) do
+    %{
+      id: __MODULE__,
+      start: {__MODULE__, :start, [:normal, opts]},
+      type: :supervisor,
+      restart: :permanent,
+      shutdown: :infinity
+    }
+  end
+
   @impl true
   def start(_type, _args) do
     children = [

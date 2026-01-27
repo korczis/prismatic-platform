@@ -3,7 +3,11 @@ defmodule PrismaticLabs.TestHelpers do
   Test helpers for Prismatic Labs tests.
   """
 
-  alias PrismaticWebWeb.Schemas.{LabSession, LabExecution, LabAudit, LabQuota}
+  # Simple test data structures for isolated testing
+  defmodule TestLabSession, do: defstruct [:id, :user_id, :lab_type, :classification_level, :status, :config, :state, :resource_usage, :started_at, :last_activity_at, :expires_at]
+  defmodule TestLabExecution, do: defstruct [:id, :session_id, :execution_type, :input_data, :output_data, :status, :error_message, :execution_time_ms, :resource_usage, :started_at, :completed_at]
+  defmodule TestLabQuota, do: defstruct [:id, :user_id, :role_name, :lab_type, :max_concurrent_sessions, :max_memory_mb, :max_cpu_percent, :max_execution_time_ms, :max_daily_executions]
+  defmodule TestLabAudit, do: defstruct [:id, :session_id, :user_id, :action, :resource_type, :resource_id, :metadata, :ip_address, :user_agent, :classification_level]
 
   @doc """
   Creates a test lab session with default attributes.
@@ -23,7 +27,7 @@ defmodule PrismaticLabs.TestHelpers do
       expires_at: DateTime.add(DateTime.utc_now(), 3600, :second)
     }
 
-    struct(LabSession, Map.merge(default_attrs, attrs))
+    struct(TestLabSession, Map.merge(default_attrs, attrs))
   end
 
   @doc """
@@ -44,7 +48,7 @@ defmodule PrismaticLabs.TestHelpers do
       completed_at: nil
     }
 
-    struct(LabExecution, Map.merge(default_attrs, attrs))
+    struct(TestLabExecution, Map.merge(default_attrs, attrs))
   end
 
   @doc """
@@ -63,7 +67,7 @@ defmodule PrismaticLabs.TestHelpers do
       max_daily_executions: 100
     }
 
-    struct(LabQuota, Map.merge(default_attrs, attrs))
+    struct(TestLabQuota, Map.merge(default_attrs, attrs))
   end
 
   @doc """
@@ -83,7 +87,7 @@ defmodule PrismaticLabs.TestHelpers do
       classification_level: "public"
     }
 
-    struct(LabAudit, Map.merge(default_attrs, attrs))
+    struct(TestLabAudit, Map.merge(default_attrs, attrs))
   end
 
   @doc """
