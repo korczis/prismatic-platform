@@ -3,6 +3,7 @@ defmodule PrismaticOsintCore.Application do
   OTP Application for PrismaticOsintCore.
 
   This application provides the core OSINT investigation infrastructure including:
+  - Universal circuit breaker for fault tolerance
   - Investigation orchestration and coordination
   - Rate limiting for external API calls
   - Source behaviour definitions
@@ -12,6 +13,8 @@ defmodule PrismaticOsintCore.Application do
 
   ```
   PrismaticOsintCore.Supervisor
+  ├── Registry (CircuitBreakerRegistry) - Global circuit breaker registry
+  ├── CircuitBreakerSupervisor - Dynamic supervisor for circuit breakers
   └── Investigation.Supervisor
       ├── Registry (investigation_registry)
       ├── Registry (rate_limiter_registry)
@@ -36,6 +39,13 @@ defmodule PrismaticOsintCore.Application do
       Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintCore.Supervisor)
     else
       children = [
+        # Circuit Breaker Registry - Global process registry for circuit breakers
+        {Registry,
+         keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry, meta: [breakers: []]},
+
+        # Circuit Breaker Supervisor - Dynamic supervisor for all circuit breakers
+        PrismaticOsintCore.CircuitBreakerSupervisor,
+
         # Investigation subsystem supervisor - manages investigation orchestration
         PrismaticOsintCore.Investigation.Supervisor
       ]
