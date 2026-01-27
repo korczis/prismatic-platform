@@ -1,64 +1,28 @@
 # /agents - Agent Discovery and Management Command
 
-**Command**: `/agents`
-**Agent**: `agent-discovery-specialist`
-**Category**: orchestration
+**Command**: `/agents` **Agent**: `agent-discovery-specialist` **Category**: orchestration
 **Priority**: high
 
 ## Description
 
-Discover, list, and manage the 258+ AIAD agents in the Prismatic Platform ecosystem with filtering, search, and capability analysis.
+Discover, list, and manage the 258+ AIAD agents in the Prismatic Platform ecosystem with filtering,
+search, and capability analysis.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "agents"
-  name: "/agents"
-  version: "1.0.0"
-  agent: "agent-discovery-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [FILTER or AGENT-ID]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Read, Grep, Glob, Bash]
-
-  parameters:
-    - name: "action"
-      position: 1
-      required: false
-      type: "string"
-      values: ["list", "search", "show", "capabilities", "status", "stats"]
-      default: "list"
-      description: "Action to perform"
-
-    - name: "filter_or_id"
-      position: 2
-      required: false
-      type: "string"
-      description: "Filter pattern or agent ID"
-
-  metadata:
-    category: "orchestration"
-    priority: "high"
-    source: ".claude/commands/agents.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "agents" name: "/agents" version: "1.0.0" agent: "agent-discovery-specialist" invocation: prefix: "/" argument_hint: "[ACTION] [FILTER or AGENT-ID]" model: "claude-sonnet-4-20250514" tools: [Read, Grep, Glob, Bash] parameters: - name: "action" position: 1 required: false type: "string" values: ["list", "search", "show", "capabilities", "status", "stats"] default: "list" description: "Action to perform" - name: "filter_or_id" position: 2 required: false type: "string" description: "Filter pattern or agent ID" metadata: category: "orchestration" priority: "high" source: ".claude/commands/agents.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **agent-discovery-specialist** agent, which provides:
-- Complete agent registry access (258+ agents)
-- Domain-based filtering (OSINT, Storage, Web, Analytics, etc.)
-- Capability matching for task requirements
-- Agent hierarchy visualization
-- Status and health monitoring
+This command invokes the **agent-discovery-specialist** agent, which provides: - Complete agent
+registry access (258+ agents) - Domain-based filtering (OSINT, Storage, Web, Analytics, etc.) -
+Capability matching for task requirements - Agent hierarchy visualization - Status and health
+monitoring
 
 ## Parameters
 
-- **$1** (action): list, search, show, capabilities, status, stats (default: list)
-- **$2** (filter_or_id): Filter pattern for search or agent ID for show
+- **$1** (action): list, search, show, capabilities, status, stats (default: list) - **$2**
+(filter_or_id): Filter pattern for search or agent ID for show
 
 ## Usage Examples
 
@@ -107,21 +71,10 @@ STORAGE DOMAIN (32 agents)
 
 ## Domain Categories
 
-- Supreme Command
-- Strategic Planning
-- Tactical Operations
-- OSINT Intelligence
-- Storage & Database
-- Web & Frontend
-- Analytics & Intelligence
-- Testing & QA
-- Documentation
-- DevOps & CI/CD
-- Security
-- Performance
+- Supreme Command - Strategic Planning - Tactical Operations - OSINT Intelligence - Storage &
+Database - Web & Frontend - Analytics & Intelligence - Testing & QA - Documentation - DevOps & CI/CD
+- Security - Performance
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/agents.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/agents.md - **AIAD Version**: 1.0.0

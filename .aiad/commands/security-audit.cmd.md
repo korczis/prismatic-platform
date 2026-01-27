@@ -1,56 +1,26 @@
 # /security-audit - Command Specification
 
-**Command**: `/security-audit`
-**Agent**: `security-operations-specialist`
-**Category**: intelligence
-**Priority**: normal
+**Command**: `/security-audit` **Agent**: `security-operations-specialist` **Category**:
+intelligence **Priority**: normal
 
 ## Description
 
-Multi-agent security review with OWASP compliance, vulnerability assessment, and comprehensive threat analysis
+Multi-agent security review with OWASP compliance, vulnerability assessment, and comprehensive
+threat analysis
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "security-audit"
-  name: "/security-audit"
-  version: "1.0.0"
-  agent: "security-audit-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SCOPE]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Bash, WebFetch]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "normal"
-    source: ".claude/commands/security-audit.md"
-    migrated_at: "2025-11-13T20:33:10.685337Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "security-audit" name: "/security-audit" version: "1.0.0" agent: "security-audit-specialist" invocation: prefix: "/" argument_hint: "[SCOPE]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Bash, WebFetch] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "intelligence" priority: "normal" source: ".claude/commands/security-audit.md" migrated_at: "2025-11-13T20:33:10.685337Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **security-audit-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **security-audit-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -58,30 +28,23 @@ This command invokes the **security-audit-specialist** agent, which provides:
 /security-audit "authentication-flow"
 ```
 
-
 ## Original Documentation
-
 
 # 🔐 /security-audit - Security Analysis Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | SECURITY & COMPLIANCE |
-| **Operational Authority** | Multi-Agent Security Analysis |
-| **Mission Type** | Comprehensive Security Audit |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | VULNERABILITIES + COMPLIANCE + REMEDIATION |
+| Attribute | Value | |-----------|-------| | **Classification** | SECURITY & COMPLIANCE | |
+**Operational Authority** | Multi-Agent Security Analysis | | **Mission Type** | Comprehensive
+Security Audit | | **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** | VULNERABILITIES
++ COMPLIANCE + REMEDIATION |
 
 Comprehensive security review with OWASP compliance, vulnerability assessment, and threat modeling.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Scope** | $1 (authentication, API, data handling, or full system) |
-| **Agent Discovery** | AUTOMATIC (security + domain experts) |
-| **Standards** | OWASP Top 10, CWE Top 25, industry best practices |
-| **Severity Levels** | Critical, High, Medium, Low, Info |
+| Parameter | Value | |-----------|-------| | **Scope** | $1 (authentication, API, data handling, or
+full system) | | **Agent Discovery** | AUTOMATIC (security + domain experts) | | **Standards** |
+OWASP Top 10, CWE Top 25, industry best practices | | **Severity Levels** | Critical, High, Medium,
+Low, Info |
 
 ## Command Workflow
 
@@ -136,33 +99,23 @@ PHASE 6: REMEDIATION PLANNING
 
 **Security Team Selection**:
 
-1. **Security Expertise** (50%):
-   - Security specialists (general security)
-   - Penetration testing experts
-   - Compliance specialists
+1. **Security Expertise** (50%): - Security specialists (general security) - Penetration testing
+experts - Compliance specialists
 
-2. **Domain Matching** (35%):
-   - "authentication" → auth security experts
-   - "API" → API security specialists
-   - "data handling" → data protection experts
-   - "OSINT" → privacy and GDPR experts
+2. **Domain Matching** (35%): - "authentication" → auth security experts - "API" → API security
+specialists - "data handling" → data protection experts - "OSINT" → privacy and GDPR experts
 
-3. **Technology Matching** (15%):
-   - Elixir/Phoenix → Elixir security patterns
-   - Database → SQL injection, access control
-   - Web → XSS, CSRF, clickjacking
+3. **Technology Matching** (15%): - Elixir/Phoenix → Elixir security patterns - Database → SQL
+injection, access control - Web → XSS, CSRF, clickjacking
 
 ## OWASP Top 10 (2021) Checklist
 
-### A01:2021 – Broken Access Control
-**Checks**:
-- ✓ Authorization checks on all endpoints
-- ✓ Role-based access control (RBAC)
-- ✓ Horizontal privilege escalation prevention
-- ✓ Vertical privilege escalation prevention
-- ✓ Resource-level authorization
+### A01:2021 – Broken Access Control **Checks**: - ✓ Authorization checks on all endpoints - ✓
+Role-based access control (RBAC) - ✓ Horizontal privilege escalation prevention - ✓ Vertical
+privilege escalation prevention - ✓ Resource-level authorization
 
 **Example Vulnerability**:
+
 ```elixir
 # VULNERABLE: No authorization check
 def get_user_data(conn, %{"id" => id}) do
@@ -185,15 +138,12 @@ def get_user_data(conn, %{"id" => id}) do
 end
 ```
 
-### A02:2021 – Cryptographic Failures
-**Checks**:
-- ✓ Passwords hashed with bcrypt/argon2
-- ✓ TLS/SSL for data in transit
-- ✓ Encryption for sensitive data at rest
-- ✓ Secure random number generation
-- ✓ No hardcoded secrets
+### A02:2021 – Cryptographic Failures **Checks**: - ✓ Passwords hashed with bcrypt/argon2 - ✓
+TLS/SSL for data in transit - ✓ Encryption for sensitive data at rest - ✓ Secure random number
+generation - ✓ No hardcoded secrets
 
 **Example Vulnerability**:
+
 ```elixir
 # VULNERABLE: Weak hashing
 password_hash = :crypto.hash(:md5, password)
@@ -202,15 +152,12 @@ password_hash = :crypto.hash(:md5, password)
 password_hash = Bcrypt.hash_pwd_salt(password)
 ```
 
-### A03:2021 – Injection
-**Checks**:
-- ✓ Parameterized queries (Ecto prevents SQL injection)
-- ✓ Input validation and sanitization
-- ✓ Command injection prevention
-- ✓ LDAP injection prevention
-- ✓ XPath injection prevention
+### A03:2021 – Injection **Checks**: - ✓ Parameterized queries (Ecto prevents SQL injection) - ✓
+Input validation and sanitization - ✓ Command injection prevention - ✓ LDAP injection prevention - ✓
+XPath injection prevention
 
 **Example Vulnerability**:
+
 ```elixir
 # VULNERABLE: Command injection risk
 {result, _} = System.cmd("convert", [user_input])
@@ -225,23 +172,15 @@ defp sanitize_filename(filename) do
 end
 ```
 
-### A04:2021 – Insecure Design
-**Checks**:
-- ✓ Threat modeling performed
-- ✓ Security requirements defined
-- ✓ Defense in depth implemented
-- ✓ Least privilege principle
-- ✓ Secure defaults
+### A04:2021 – Insecure Design **Checks**: - ✓ Threat modeling performed - ✓ Security requirements
+defined - ✓ Defense in depth implemented - ✓ Least privilege principle - ✓ Secure defaults
 
-### A05:2021 – Security Misconfiguration
-**Checks**:
-- ✓ Debug mode disabled in production
-- ✓ Error messages don't leak information
-- ✓ Unnecessary features disabled
-- ✓ Security headers configured
-- ✓ Default credentials changed
+### A05:2021 – Security Misconfiguration **Checks**: - ✓ Debug mode disabled in production - ✓ Error
+messages don't leak information - ✓ Unnecessary features disabled - ✓ Security headers configured -
+✓ Default credentials changed
 
 **Example Vulnerability**:
+
 ```elixir
 # VULNERABLE: Debug info in production
 config :my_app, MyAppWeb.Endpoint,
@@ -254,46 +193,27 @@ config :my_app, MyAppWeb.Endpoint,
   force_ssl: [rewrite_on: [:x_forwarded_proto]]
 ```
 
-### A06:2021 – Vulnerable and Outdated Components
-**Checks**:
-- ✓ Dependencies up to date
-- ✓ No known vulnerabilities (mix audit)
-- ✓ Unused dependencies removed
-- ✓ Security patches applied
+### A06:2021 – Vulnerable and Outdated Components **Checks**: - ✓ Dependencies up to date - ✓ No
+known vulnerabilities (mix audit) - ✓ Unused dependencies removed - ✓ Security patches applied
 
-### A07:2021 – Identification and Authentication Failures
-**Checks**:
-- ✓ Multi-factor authentication (MFA) available
-- ✓ Weak password prevention
-- ✓ Session management secure
-- ✓ Credential stuffing prevention
-- ✓ Account lockout after failed attempts
+### A07:2021 – Identification and Authentication Failures **Checks**: - ✓ Multi-factor
+authentication (MFA) available - ✓ Weak password prevention - ✓ Session management secure - ✓
+Credential stuffing prevention - ✓ Account lockout after failed attempts
 
-### A08:2021 – Software and Data Integrity Failures
-**Checks**:
-- ✓ Code signing
-- ✓ Dependency integrity (checksums)
-- ✓ Secure CI/CD pipeline
-- ✓ Unsigned packages rejected
+### A08:2021 – Software and Data Integrity Failures **Checks**: - ✓ Code signing - ✓ Dependency
+integrity (checksums) - ✓ Secure CI/CD pipeline - ✓ Unsigned packages rejected
 
-### A09:2021 – Security Logging and Monitoring Failures
-**Checks**:
-- ✓ Security events logged
-- ✓ Failed login attempts tracked
-- ✓ Anomaly detection
-- ✓ Log tampering prevention
-- ✓ Audit trail maintained
+### A09:2021 – Security Logging and Monitoring Failures **Checks**: - ✓ Security events logged - ✓
+Failed login attempts tracked - ✓ Anomaly detection - ✓ Log tampering prevention - ✓ Audit trail
+maintained
 
-### A10:2021 – Server-Side Request Forgery (SSRF)
-**Checks**:
-- ✓ URL validation
-- ✓ Whitelist allowed hosts
-- ✓ Network segmentation
-- ✓ Response validation
+### A10:2021 – Server-Side Request Forgery (SSRF) **Checks**: - ✓ URL validation - ✓ Whitelist
+allowed hosts - ✓ Network segmentation - ✓ Response validation
 
 ## Usage Examples
 
 ### Example 1: Authentication Flow Audit
+
 ```bash
 /security-audit "authentication-flow"
 ```
@@ -301,6 +221,7 @@ config :my_app, MyAppWeb.Endpoint,
 **Findings**:
 
 **Critical Vulnerabilities** (1):
+
 ```
 CVE-2021-XXXX: Session fixation vulnerability
 Severity: CRITICAL
@@ -336,64 +257,52 @@ Impact: High - Attackers can hijack user sessions
 Effort: Low - 5 minutes to fix
 ```
 
-**High Vulnerabilities** (2):
-1. Missing rate limiting on login endpoint
-2. Weak password policy (minimum 6 characters)
+**High Vulnerabilities** (2): 1. Missing rate limiting on login endpoint 2. Weak password policy
+(minimum 6 characters)
 
-**Medium Vulnerabilities** (5):
-- Session timeout too long (7 days)
-- No MFA available
-- Password reset tokens don't expire
-- Passwords stored in logs
-- No account lockout after failed attempts
+**Medium Vulnerabilities** (5): - Session timeout too long (7 days) - No MFA available - Password
+reset tokens don't expire - Passwords stored in logs - No account lockout after failed attempts
 
 ---
 
 ### Example 2: API Endpoint Security
+
 ```bash
 /security-audit "api-endpoints"
 ```
 
 **Findings**:
 
-**OWASP Top 10 Compliance**:
-- ✅ A01 (Access Control): 95% compliant
-- ❌ A02 (Crypto): 60% compliant - Missing TLS on some endpoints
-- ✅ A03 (Injection): 100% compliant - Ecto parameterized queries
-- ⚠️ A05 (Misconfiguration): 75% compliant - Missing security headers
-- ❌ A09 (Logging): 40% compliant - Insufficient security logging
+**OWASP Top 10 Compliance**: - ✅ A01 (Access Control): 95% compliant - ❌ A02 (Crypto): 60% compliant
+- Missing TLS on some endpoints - ✅ A03 (Injection): 100% compliant - Ecto parameterized queries - ⚠️
+A05 (Misconfiguration): 75% compliant - Missing security headers - ❌ A09 (Logging): 40% compliant -
+Insufficient security logging
 
-**Recommendations**:
-1. Enable HTTPS on all API endpoints
-2. Add security headers (CSP, X-Frame-Options, etc.)
-3. Implement comprehensive security logging
-4. Add rate limiting
-5. Implement API key rotation
+**Recommendations**: 1. Enable HTTPS on all API endpoints 2. Add security headers (CSP,
+X-Frame-Options, etc.) 3. Implement comprehensive security logging 4. Add rate limiting 5. Implement
+API key rotation
 
 ---
 
 ### Example 3: Data Handling Audit
+
 ```bash
 /security-audit "osint-data-handling"
 ```
 
-**Privacy & Compliance**:
-- ✅ GDPR Article 6 lawful basis documented
-- ✅ Data minimization applied
-- ⚠️ Retention policy needs implementation
-- ❌ Missing right to erasure implementation
-- ✅ Encryption at rest for sensitive data
+**Privacy & Compliance**: - ✅ GDPR Article 6 lawful basis documented - ✅ Data minimization applied -
+⚠️ Retention policy needs implementation - ❌ Missing right to erasure implementation - ✅ Encryption
+at rest for sensitive data
 
-**Vulnerabilities**:
-- PII in application logs (Medium)
-- Insufficient access controls on OSINT data (High)
-- No audit trail for data access (Medium)
+**Vulnerabilities**: - PII in application logs (Medium) - Insufficient access controls on OSINT data
+(High) - No audit trail for data access (Medium)
 
 ---
 
 ## Security Headers Validation
 
 Required security headers:
+
 ```elixir
 # config/prod.exs
 config :my_app, MyAppWeb.Endpoint,
@@ -469,19 +378,14 @@ security-audit-deliverable-[scope]-[timestamp]/
 
 ## Performance
 
-- **Threat Modeling**: 2-5s
-- **Agent Discovery**: <500ms
-- **Vulnerability Scanning**: 10-30s
-- **Code Analysis**: 5-15s
-- **Compliance Check**: 5-10s
-- **Total**: 22-60s
+- **Threat Modeling**: 2-5s - **Agent Discovery**: <500ms - **Vulnerability Scanning**: 10-30s -
+**Code Analysis**: 5-15s - **Compliance Check**: 5-10s - **Total**: 22-60s
 
 ## Related Commands
 
-- `/security-audit` → `/fix` (remediate vulnerabilities)
-- `/code` → `/security-audit` (implement then audit)
-- `/security-audit` → `/test` (add security tests)
-- `/refactor` → `/security-audit` (ensure secure refactoring)
+- `/security-audit` → `/fix` (remediate vulnerabilities) - `/code` → `/security-audit` (implement
+then audit) - `/security-audit` → `/test` (add security tests) - `/refactor` → `/security-audit`
+(ensure secure refactoring)
 
 ## Configuration
 
@@ -489,21 +393,19 @@ security-audit-deliverable-[scope]-[timestamp]/
 /security-audit "scope" --standard=owasp --severity=high --compliance=gdpr
 ```
 
-**Flags**:
-- `--standard=[owasp|cwe|all]` - Security standard
-- `--severity=[critical|high|medium|low|all]` - Minimum severity
-- `--compliance=[gdpr|hipaa|pci|all]` - Compliance requirements
-- `--report-format=[markdown|json|pdf]` - Report format
+**Flags**: - `--standard=[owasp|cwe|all]` - Security standard -
+`--severity=[critical|high|medium|low|all]` - Minimum severity - `--compliance=[gdpr|hipaa|pci|all]`
+- Compliance requirements - `--report-format=[markdown|json|pdf]` - Report format
 
 ## Tips for Best Results
 
-1. **Scope Wisely**: Start with high-risk areas (auth, payment, PII)
-2. **Act Immediately**: Fix critical/high severity issues immediately
-3. **Test Fixes**: Validate all security fixes with tests
-4. **Regular Audits**: Run security audits regularly (monthly)
-5. **Stay Updated**: Keep dependencies updated
+1. **Scope Wisely**: Start with high-risk areas (auth, payment, PII) 2. **Act Immediately**: Fix
+critical/high severity issues immediately 3. **Test Fixes**: Validate all security fixes with tests
+4. **Regular Audits**: Run security audits regularly (monthly) 5. **Stay Updated**: Keep
+dependencies updated
 
 **Good Examples**:
+
 ```bash
 /security-audit "authentication-flow"
 /security-audit "api-endpoints --severity=high"
@@ -512,15 +414,10 @@ security-audit-deliverable-[scope]-[timestamp]/
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
-
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/security-audit.md
-- **Migrated**: 2025-11-13T20:33:10.686743Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/security-audit.md - **Migrated**:
+2025-11-13T20:33:10.686743Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Evolution.Rollback — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Evolution.Rollback</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Rollback Manager - Safe Recovery from Failed Evolutions</p><p>Provides comprehensive rollback capabilities:</p><ul><li>State checkpointing before evolution</li><li>Multi-level rollback (1 to N evolutions)</li><li>Atomic rollback operations</li><li>Rollback verification</li></ul><h2 id="module-safety-guarantees" class="section-heading"><a href="#module-safety-guarantees" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Safety Guarantees</span></h2><ul><li><strong>Atomic Operations</strong>: Rollbacks are all-or-nothing</li><li><strong>State Preservation</strong>: Original state preserved before changes</li><li><strong>Verification</strong>: Post-rollback state validation</li><li><strong>Audit Trail</strong>: All rollbacks are logged</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create rollback point</span><span class="w">
+</span><span class="n">rollback_point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">create_point</span><span class="p" data-group-id="6123632716-1">(</span><span class="n">state</span><span class="p" data-group-id="6123632716-1">)</span><span class="w">
+
+</span><span class="c1"># Rollback last N evolutions</span><span class="w">
+</span><span class="p" data-group-id="6123632716-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">new_stack</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="6123632716-2">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">rollback_n</span><span class="p" data-group-id="6123632716-3">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="6123632716-3">)</span><span class="w">
+
+</span><span class="c1"># Verify rollback success</span><span class="w">
+</span><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">verify_rollback</span><span class="p" data-group-id="6123632716-4">(</span><span class="n">result</span><span class="p" data-group-id="6123632716-4">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:rollback_point/0" data-no-tooltip="" translate="no">rollback_point()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:rollback_result/0" data-no-tooltip="" translate="no">rollback_result()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#create_point/1" data-no-tooltip="" translate="no">create_point(state)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a rollback point capturing current state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#info/1" data-no-tooltip="" translate="no">info(stack)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns information about available rollback points.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rollback_n/2" data-no-tooltip="" translate="no">rollback_n(stack, n)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rolls back the last N evolutions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rollback_to/2" data-no-tooltip="" translate="no">rollback_to(stack, checkpoint_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rolls back to a specific checkpoint ID.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#verify_rollback/1" data-no-tooltip="" translate="no">verify_rollback(result)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Verifies a rollback was successful.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:rollback_point/0">
+
+  <div class="detail-header">
+    <a href="#t:rollback_point/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rollback_point()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L32" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> rollback_point() :: %{
+  id: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  timestamp: <a href="https://hexdocs.pm/elixir/DateTime.html#t:t/0">DateTime.t</a>(),
+  state_snapshot: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(),
+  git_ref: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>() | nil,
+  files_snapshot: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:rollback_result/0">
+
+  <div class="detail-header">
+    <a href="#t:rollback_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rollback_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L40" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> rollback_result() :: %{
+  status: :success | :partial | :failed,
+  rolled_back: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  remaining: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  details: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="create_point/1">
+
+  <div class="detail-header">
+    <a href="#create_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">create_point(state)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L67" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> create_point(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:rollback_point/0">rollback_point</a>()</pre>
+
+      </div>
+
+<p>Creates a rollback point capturing current state.</p><h2 id="create_point/1-parameters" class="section-heading"><a href="#create_point/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">state</code> - Current orchestrator state</li></ul><h2 id="create_point/1-returns" class="section-heading"><a href="#create_point/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">rollback_point</code> - Captured state for potential rollback</li></ul><h2 id="create_point/1-examples" class="section-heading"><a href="#create_point/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">rollback_point</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">create_point</span><span class="p" data-group-id="0153434043-1">(</span><span class="n">state</span><span class="p" data-group-id="0153434043-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="info/1">
+
+  <div class="detail-header">
+    <a href="#info/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">info(stack)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L210" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> info([<a href="#t:rollback_point/0">rollback_point</a>()]) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns information about available rollback points.</p><h2 id="info/1-parameters" class="section-heading"><a href="#info/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">stack</code> - Current rollback stack</li></ul><h2 id="info/1-returns" class="section-heading"><a href="#info/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li>Map with rollback stack information</li></ul>
+  </section>
+</section>
+<section class="detail" id="rollback_n/2">
+
+  <div class="detail-header">
+    <a href="#rollback_n/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rollback_n(stack, n)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L99" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> rollback_n([<a href="#t:rollback_point/0">rollback_point</a>()], <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()) ::
+  {:ok, [<a href="#t:rollback_point/0">rollback_point</a>()], <a href="#t:rollback_result/0">rollback_result</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Rolls back the last N evolutions.</p><h2 id="rollback_n/2-parameters" class="section-heading"><a href="#rollback_n/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">stack</code> - Current rollback stack</li><li><code class="inline">n</code> - Number of evolutions to roll back</li></ul><h2 id="rollback_n/2-returns" class="section-heading"><a href="#rollback_n/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, new_stack, result}</code> - Rollback successful</li><li><code class="inline">{:error, reason}</code> - Rollback failed</li></ul><h2 id="rollback_n/2-examples" class="section-heading"><a href="#rollback_n/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="9089380738-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">new_stack</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="9089380738-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">rollback_n</span><span class="p" data-group-id="9089380738-2">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p" data-group-id="9089380738-2">)</span><span class="w">
+</span><span class="p" data-group-id="9089380738-3">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">new_stack</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="9089380738-3">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">rollback_n</span><span class="p" data-group-id="9089380738-4">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="9089380738-4">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="rollback_to/2">
+
+  <div class="detail-header">
+    <a href="#rollback_to/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rollback_to(stack, checkpoint_id)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L156" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> rollback_to([<a href="#t:rollback_point/0">rollback_point</a>()], <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()) ::
+  {:ok, [<a href="#t:rollback_point/0">rollback_point</a>()], <a href="#t:rollback_result/0">rollback_result</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Rolls back to a specific checkpoint ID.</p><h2 id="rollback_to/2-parameters" class="section-heading"><a href="#rollback_to/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">stack</code> - Current rollback stack</li><li><code class="inline">checkpoint_id</code> - Target checkpoint to roll back to</li></ul><h2 id="rollback_to/2-returns" class="section-heading"><a href="#rollback_to/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, new_stack, result}</code> - Rollback successful</li><li><code class="inline">{:error, :checkpoint_not_found}</code> - Checkpoint not in stack</li></ul><h2 id="rollback_to/2-examples" class="section-heading"><a href="#rollback_to/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="7111790795-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">new_stack</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="7111790795-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Rollback</span><span class="o">.</span><span class="n">rollback_to</span><span class="p" data-group-id="7111790795-2">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rb_20260126_120000&quot;</span><span class="p" data-group-id="7111790795-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="verify_rollback/1">
+
+  <div class="detail-header">
+    <a href="#verify_rollback/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">verify_rollback(result)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/evolution/rollback.ex#L180" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> verify_rollback(<a href="#t:rollback_result/0">rollback_result</a>()) :: :ok | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Verifies a rollback was successful.</p><h2 id="verify_rollback/1-parameters" class="section-heading"><a href="#verify_rollback/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">result</code> - Rollback result to verify</li></ul><h2 id="verify_rollback/1-returns" class="section-heading"><a href="#verify_rollback/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">:ok</code> - Rollback verified</li><li><code class="inline">{:error, reason}</code> - Verification failed</li></ul>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

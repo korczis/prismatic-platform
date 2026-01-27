@@ -17,7 +17,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeDetector do
   use GenServer
   require Logger
   alias Sparkline.Perimeter.Monitoring.Performance.{MerkleTree, BloomFilter, DiffEngine}
-  alias Sparkline.Perimeter.Monitoring.Performance.ChangeCache
+  # ChangeCache module for caching change detection results
+  # alias Sparkline.Perimeter.Monitoring.Performance.ChangeCache
 
   @max_workers System.schedulers_online() * 2
   @chunk_size 100

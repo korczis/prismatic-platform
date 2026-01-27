@@ -1,9 +1,7 @@
 # /investigate - Command Specification
 
-**Command**: `/investigate`
-**Agent**: `strategic-command`
-**Category**: general
-**Priority**: normal
+**Command**: `/investigate` **Agent**: `strategic-command` **Category**: general **Priority**:
+normal
 
 ## Description
 
@@ -11,52 +9,17 @@ Comprehensive multi-domain investigation command - Central investigation hub for
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "investigate"
-  name: "/investigate"
-  version: "1.0.0"
-  agent: "strategic-command"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SUBJECT] [investigation-depth]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "general"
-    priority: "normal"
-    source: ".claude/commands/investigate.md"
-    migrated_at: "2025-11-13T21:04:44.898401Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "investigate" name: "/investigate" version: "1.0.0" agent: "strategic-command" invocation: prefix: "/" argument_hint: "[SUBJECT] [investigation-depth]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "general" priority: "normal" source: ".claude/commands/investigate.md" migrated_at: "2025-11-13T21:04:44.898401Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **strategic-command** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **strategic-command** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -72,29 +35,21 @@ This command invokes the **strategic-command** agent, which provides:
 /investigate example.com quick
 ```
 
-
 ## Original Documentation
-
 
 # 🔍 /investigate - Universal Investigation Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | TOP SECRET |
-| **Operational Authority** | Investigation Intelligence Commander |
-| **Mission Type** | Comprehensive Multi-Domain Investigation |
-| **Auto-Routing** | INTELLIGENT SUBJECT DETECTION |
+| Attribute | Value | |-----------|-------| | **Classification** | TOP SECRET | | **Operational
+Authority** | Investigation Intelligence Commander | | **Mission Type** | Comprehensive Multi-Domain
+Investigation | | **Auto-Routing** | INTELLIGENT SUBJECT DETECTION |
 
 Central command for investigating any subject with intelligent routing to specialized agents.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Subject** | $1 (email, domain, company, person, phone, IP, etc.) |
-| **Investigation Depth** | $2 (default: comprehensive) |
-| **Auto-Routing** | ENABLED |
-| **Multi-Agent Coordination** | AUTOMATIC |
+| Parameter | Value | |-----------|-------| | **Subject** | $1 (email, domain, company, person,
+phone, IP, etc.) | | **Investigation Depth** | $2 (default: comprehensive) | | **Auto-Routing** |
+ENABLED | | **Multi-Agent Coordination** | AUTOMATIC |
 
 ## Universal Investigation Command
 
@@ -102,7 +57,8 @@ Initiating comprehensive investigation for: **$1** with depth: **${2:-comprehens
 
 ### Subject Auto-Detection and Routing
 
-The `/investigate` command intelligently detects subject type and routes to appropriate specialized agents:
+The `/investigate` command intelligently detects subject type and routes to appropriate specialized
+agents:
 
 ```
 Subject Type Detection:
@@ -120,41 +76,32 @@ Subject Type Detection:
 
 ### Investigation Depth Levels
 
-#### Quick Investigation (30-60 minutes)
-- **Automated Discovery**: Multi-engine search across primary sources
-- **Basic Profile**: Core identity and presence validation
-- **Primary Sources**: Main registries, social media, search engines
-- **Quick Risk Assessment**: Immediate red flags and alerts
-- **Deliverable**: Executive summary with key findings
+#### Quick Investigation (30-60 minutes) - **Automated Discovery**: Multi-engine search across
+primary sources - **Basic Profile**: Core identity and presence validation - **Primary Sources**:
+Main registries, social media, search engines - **Quick Risk Assessment**: Immediate red flags and
+alerts - **Deliverable**: Executive summary with key findings
 
-#### Standard Investigation (2-4 hours)
-- **Comprehensive Discovery**: All major sources and specialized databases
-- **Detailed Profile**: Cross-referenced identity validation
-- **Network Analysis**: Direct connections and associations
-- **Risk Assessment**: Multi-factor risk scoring
-- **Timeline Construction**: Basic temporal analysis
-- **Deliverable**: Detailed report with evidence
+#### Standard Investigation (2-4 hours) - **Comprehensive Discovery**: All major sources and
+specialized databases - **Detailed Profile**: Cross-referenced identity validation - **Network
+Analysis**: Direct connections and associations - **Risk Assessment**: Multi-factor risk scoring -
+**Timeline Construction**: Basic temporal analysis - **Deliverable**: Detailed report with evidence
 
-#### Comprehensive Investigation (8-24 hours)
-- **Full Spectrum Analysis**: All sources including deep web
-- **Advanced Profiling**: Multi-source correlation and validation
-- **Deep Network Mapping**: Multi-degree relationship analysis
-- **Advanced Risk Intelligence**: Predictive risk modeling
-- **Complete Timeline**: Behavioral pattern analysis
-- **Location Intelligence**: Geographic profiling and movement patterns
-- **Financial Analysis**: Asset discovery and financial profiling
-- **Deliverable**: Complete intelligence package with recommendations
+#### Comprehensive Investigation (8-24 hours) - **Full Spectrum Analysis**: All sources including
+deep web - **Advanced Profiling**: Multi-source correlation and validation - **Deep Network
+Mapping**: Multi-degree relationship analysis - **Advanced Risk Intelligence**: Predictive risk
+modeling - **Complete Timeline**: Behavioral pattern analysis - **Location Intelligence**:
+Geographic profiling and movement patterns - **Financial Analysis**: Asset discovery and financial
+profiling - **Deliverable**: Complete intelligence package with recommendations
 
-#### Strategic Investigation (24+ hours)
-- **Extended Operations**: Long-term systematic collection
-- **Intelligence Fusion**: Multi-domain correlation and synthesis
-- **Strategic Assessment**: Threat modeling and scenario analysis
-- **Continuous Monitoring**: Real-time alert system setup
-- **Deliverable**: Strategic intelligence briefing with ongoing monitoring
+#### Strategic Investigation (24+ hours) - **Extended Operations**: Long-term systematic collection
+- **Intelligence Fusion**: Multi-domain correlation and synthesis - **Strategic Assessment**: Threat
+modeling and scenario analysis - **Continuous Monitoring**: Real-time alert system setup -
+**Deliverable**: Strategic intelligence briefing with ongoing monitoring
 
 ### Subject-Specific Investigation Capabilities
 
 #### Email Address Investigation
+
 ```
 Email Intelligence Operations:
 ├── Identity Discovery: Name, age, location, employment
@@ -167,6 +114,7 @@ Email Intelligence Operations:
 ```
 
 #### Domain/Website Investigation
+
 ```
 Infrastructure Intelligence:
 ├── Domain Registration: WHOIS, registrar, history
@@ -180,6 +128,7 @@ Infrastructure Intelligence:
 ```
 
 #### Czech Company Investigation
+
 ```
 Czech Business Intelligence:
 ├── ARES Registry: Company details, statutory bodies, financials
@@ -194,6 +143,7 @@ Czech Business Intelligence:
 ```
 
 #### Person Investigation
+
 ```
 Personal Intelligence Operations:
 ├── Identity Verification: Name variants, DOB, location
@@ -208,6 +158,7 @@ Personal Intelligence Operations:
 ```
 
 #### Phone Number Investigation
+
 ```
 Phone Intelligence Analysis:
 ├── Carrier Identification: Network operator, type (mobile/landline)
@@ -220,6 +171,7 @@ Phone Intelligence Analysis:
 ```
 
 #### IP Address Investigation
+
 ```
 Infrastructure Intelligence:
 ├── Geolocation: Country, region, city, coordinates
@@ -277,6 +229,7 @@ IP/Infrastructure Investigation:
 ### Investigation Workflow
 
 #### Phase 1: Subject Analysis and Routing (5-10 minutes)
+
 ```
 Subject Classification:
 ├── Parse and identify subject type
@@ -288,6 +241,7 @@ Subject Classification:
 ```
 
 #### Phase 2: Primary Intelligence Collection (30 minutes - 4 hours)
+
 ```
 Multi-Source Collection:
 ├── Search engine orchestration (Google, DuckDuckGo, Bing, Yandex)
@@ -299,6 +253,7 @@ Multi-Source Collection:
 ```
 
 #### Phase 3: Deep Investigation and Analysis (1-8 hours)
+
 ```
 Comprehensive Analysis:
 ├── Cross-reference validation (3+ source confirmation)
@@ -311,6 +266,7 @@ Comprehensive Analysis:
 ```
 
 #### Phase 4: Intelligence Fusion and Synthesis (1-2 hours)
+
 ```
 Intelligence Integration:
 ├── Multi-source data correlation
@@ -323,6 +279,7 @@ Intelligence Integration:
 ```
 
 #### Phase 5: Reporting and Deliverables (30 minutes - 2 hours)
+
 ```
 Report Generation:
 ├── Executive summary creation
@@ -411,42 +368,32 @@ Czech Intelligence Integration:
 
 ### Advanced Investigation Features
 
-#### Multi-Degree Network Expansion
-- **1st Degree**: Direct connections (friends, family, colleagues)
-- **2nd Degree**: Connections of connections
-- **3rd Degree**: Extended network analysis
-- **Pattern Detection**: Relationship pattern recognition
-- **Influence Mapping**: Network position and influence analysis
+#### Multi-Degree Network Expansion - **1st Degree**: Direct connections (friends, family,
+colleagues) - **2nd Degree**: Connections of connections - **3rd Degree**: Extended network analysis
+- **Pattern Detection**: Relationship pattern recognition - **Influence Mapping**: Network position
+and influence analysis
 
-#### Temporal Intelligence Analysis
-- **Timeline Construction**: Complete activity timeline
-- **Pattern Recognition**: Behavioral and temporal patterns
-- **Predictive Analysis**: Future behavior prediction
-- **Anomaly Detection**: Unusual activity identification
-- **Event Correlation**: Cross-event relationship analysis
+#### Temporal Intelligence Analysis - **Timeline Construction**: Complete activity timeline -
+**Pattern Recognition**: Behavioral and temporal patterns - **Predictive Analysis**: Future behavior
+prediction - **Anomaly Detection**: Unusual activity identification - **Event Correlation**:
+Cross-event relationship analysis
 
-#### Geographic Intelligence
-- **Location Profiling**: Primary locations and movement patterns
-- **Geofencing Analysis**: Geographic boundaries and patterns
-- **Property Intelligence**: Real estate ownership and history
-- **Proximity Analysis**: Location-based relationship mapping
-- **Route Analysis**: Travel patterns and preferences
+#### Geographic Intelligence - **Location Profiling**: Primary locations and movement patterns -
+**Geofencing Analysis**: Geographic boundaries and patterns - **Property Intelligence**: Real estate
+ownership and history - **Proximity Analysis**: Location-based relationship mapping - **Route
+Analysis**: Travel patterns and preferences
 
 ### Security and Compliance
 
-#### Operational Security
-- **Attribution Control**: Zero-trace investigation methodology
-- **Data Protection**: Encrypted storage and transmission
-- **Access Control**: Role-based investigation access
-- **Audit Trail**: Complete investigation logging
-- **Evidence Chain**: Custody and provenance tracking
+#### Operational Security - **Attribution Control**: Zero-trace investigation methodology - **Data
+Protection**: Encrypted storage and transmission - **Access Control**: Role-based investigation
+access - **Audit Trail**: Complete investigation logging - **Evidence Chain**: Custody and
+provenance tracking
 
-#### Legal and Ethical Compliance
-- **GDPR Compliance**: Personal data protection
-- **Legitimate Purpose**: Legal investigation justification
-- **Proportionality**: Scope limited to investigation needs
-- **Transparency**: Clear methodology documentation
-- **Accountability**: Investigation oversight and review
+#### Legal and Ethical Compliance - **GDPR Compliance**: Personal data protection - **Legitimate
+Purpose**: Legal investigation justification - **Proportionality**: Scope limited to investigation
+needs - **Transparency**: Clear methodology documentation - **Accountability**: Investigation
+oversight and review
 
 ### Usage Examples
 
@@ -479,13 +426,11 @@ Czech Intelligence Integration:
 ### Investigation Quality Metrics
 
 | Metric | Quick | Standard | Comprehensive | Strategic |
-|--------|-------|----------|---------------|-----------|
-| **Source Coverage** | 5-10 | 15-30 | 50-100+ | 100-500+ |
-| **Data Accuracy** | 90%+ | 95%+ | 98%+ | 99%+ |
-| **Network Depth** | 1 degree | 2 degrees | 3-5 degrees | 5+ degrees |
-| **Timeline Detail** | Basic | Detailed | Complete | Comprehensive |
-| **Risk Assessment** | Basic | Standard | Advanced | Strategic |
-| **Report Pages** | 5-10 | 20-40 | 50-100+ | 100-500+ |
+|--------|-------|----------|---------------|-----------| | **Source Coverage** | 5-10 | 15-30 |
+50-100+ | 100-500+ | | **Data Accuracy** | 90%+ | 95%+ | 98%+ | 99%+ | | **Network Depth** | 1
+degree | 2 degrees | 3-5 degrees | 5+ degrees | | **Timeline Detail** | Basic | Detailed | Complete
+| Comprehensive | | **Risk Assessment** | Basic | Standard | Advanced | Strategic | | **Report
+Pages** | 5-10 | 20-40 | 50-100+ | 100-500+ |
 
 ### Emergency Investigation Protocol
 
@@ -502,30 +447,23 @@ Crisis Investigation Workflow:
 
 ### Integration with Other Commands
 
-- **/ghost-recon**: Maximum stealth investigation mode
-- **/delta-force**: Precision targeted investigation
-- **/green-beret**: Unconventional investigation tactics
-- **/email-osint**: Specialized email investigation
-- **/osint-engines**: Multi-engine search operations
-- **/czech-tactical**: Czech-specific rapid response
+- **/ghost-recon**: Maximum stealth investigation mode - **/delta-force**: Precision targeted
+investigation - **/green-beret**: Unconventional investigation tactics - **/email-osint**:
+Specialized email investigation - **/osint-engines**: Multi-engine search operations -
+**/czech-tactical**: Czech-specific rapid response
 
 ---
 
 ## Command Execution
 
-Engaging Investigation Intelligence Commander for comprehensive multi-domain investigation with intelligent subject detection, automated agent routing, and strategic intelligence fusion...
+Engaging Investigation Intelligence Commander for comprehensive multi-domain investigation with
+intelligent subject detection, automated agent routing, and strategic intelligence fusion...
 
-**Investigation initiated for**: $1
-**Investigation depth**: ${2:-comprehensive}
-**Multi-agent coordination**: ACTIVE
-**Intelligence fusion**: ENABLED
-**Reporting**: COMPREHENSIVE
-
+**Investigation initiated for**: $1 **Investigation depth**: ${2:-comprehensive} **Multi-agent
+coordination**: ACTIVE **Intelligence fusion**: ENABLED **Reporting**: COMPREHENSIVE
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/investigate.md
-- **Migrated**: 2025-11-13T21:04:44.900140Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/investigate.md - **Migrated**:
+2025-11-13T21:04:44.900140Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

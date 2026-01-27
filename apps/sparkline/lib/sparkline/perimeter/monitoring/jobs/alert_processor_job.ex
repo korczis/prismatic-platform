@@ -85,7 +85,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     alert = build_alert_from_args(args)
     escalation_level = Map.get(args, "escalation_level", 1)
 
-    Logger.warn("Escalating alert: #{alert.id}, level #{escalation_level}")
+    Logger.warning("Escalating alert: #{alert.id}, level #{escalation_level}")
 
     with {:ok, contacts} <- get_escalation_contacts(escalation_level),
          {:ok, _} <- notify_escalation_contacts(alert, contacts) do
@@ -273,7 +273,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   end
 
   defp deliver_to_channel(_alert, channel) do
-    Logger.warn("Unknown channel type: #{channel.type}")
+    Logger.warning("Unknown channel type: #{channel.type}")
     {:error, :unsupported_channel}
   end
 
@@ -355,9 +355,9 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     {:ok, contacts}
   end
 
-  defp notify_escalation_contacts(alert, contacts) do
+  defp notify_escalation_contacts(_alert, contacts) do
     Enum.each(contacts, fn contact ->
-      Logger.warn("Escalating to #{contact.name} via #{contact.channel}")
+      Logger.warning("Escalating to #{contact.name} via #{contact.channel}")
       # Send notification
     end)
 
@@ -430,7 +430,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
 
   # Private Functions - Storage
 
-  defp store_delivery_record(alert, result) do
+  defp store_delivery_record(alert, _result) do
     # In production, store in database
     Logger.debug("Stored delivery record for alert #{alert.id}")
     :ok
@@ -448,7 +448,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
 
   # Private Functions - History
 
-  defp fetch_alert_history(perimeter_id, type) do
+  defp fetch_alert_history(_perimeter_id, _type) do
     # In production, query from database
     []
   end
@@ -468,12 +468,12 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     end
   end
 
-  defp find_related_alerts(alert) do
+  defp find_related_alerts(_alert) do
     # In production, use correlation engine
     []
   end
 
-  defp load_alert_policies(perimeter_id) do
+  defp load_alert_policies(_perimeter_id) do
     # In production, load from configuration
     %{
       suppression_rules: [],
@@ -481,7 +481,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     }
   end
 
-  defp count_recent_alerts(perimeter_id, minutes) do
+  defp count_recent_alerts(_perimeter_id, _minutes) do
     # In production, query from database
     0
   end

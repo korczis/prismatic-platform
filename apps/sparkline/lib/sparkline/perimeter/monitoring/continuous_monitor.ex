@@ -21,6 +21,198 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   @max_retries 3
   @retry_backoff :timer.seconds(30)
 
+  # SSRF Protection - Private IP ranges to block
+  @private_ip_ranges [
+    # IPv4 private ranges
+    {0, 0, 0, 0},           # 0.0.0.0/8
+    {10, 0, 0, 0},          # 10.0.0.0/8
+    {127, 0, 0, 0},         # 127.0.0.0/8 (loopback)
+    {169, 254, 0, 0},       # 169.254.0.0/16 (link-local)
+    {172, 16, 0, 0},        # 172.16.0.0/12
+    {192, 168, 0, 0},       # 192.168.0.0/16
+    {224, 0, 0, 0},         # 224.0.0.0/4 (multicast)
+    {255, 255, 255, 255}    # broadcast
+  ]
+
+  # Allowed protocols for webhooks
+  @allowed_protocols ["https"]
+
+  # DNS resolution timeout (ms)
+  @dns_timeout 5000
+
+  # ============================================================================
+  # SSRF Protection - Webhook URL Validation
+  # ============================================================================
+
+  @doc """
+  Validates a webhook URL for SSRF vulnerabilities.
+
+  Security checks:
+  - Protocol must be HTTPS (no HTTP, no other protocols)
+  - No private/internal IP addresses
+  - No localhost or loopback addresses
+  - No link-local addresses
+  - DNS rebinding protection (resolve and verify)
+  - Optional domain whitelist
+
+  ## Examples
+
+      iex> validate_webhook_url("https://example.com/webhook")
+      {:ok, "https://example.com/webhook"}
+
+      iex> validate_webhook_url("http://localhost/webhook")
+      {:error, :protocol_not_allowed}
+
+      iex> validate_webhook_url("https://192.168.1.1/webhook")
+      {:error, :private_ip_blocked}
+  """
+  @spec validate_webhook_url(String.t(), keyword()) :: {:ok, String.t()} | {:error, atom()}
+  def validate_webhook_url(url, opts \\ []) do
+    whitelist = Keyword.get(opts, :domain_whitelist, [])
+
+    with {:ok, parsed} <- parse_url(url),
+         :ok <- validate_protocol(parsed),
+         :ok <- validate_not_private_host(parsed.host),
+         :ok <- validate_whitelist(parsed.host, whitelist),
+         :ok <- validate_dns_resolution(parsed.host) do
+      {:ok, url}
+    end
+  end
+
+  @doc """
+  Validates a list of webhook URLs, returning only valid ones.
+  """
+  @spec validate_webhook_urls([String.t()], keyword()) :: {:ok, [String.t()]}
+  def validate_webhook_urls(urls, opts \\ []) when is_list(urls) do
+    valid_urls =
+      urls
+      |> Enum.map(&validate_webhook_url(&1, opts))
+      |> Enum.filter(&match?({:ok, _}, &1))
+      |> Enum.map(&elem(&1, 1))
+
+    {:ok, valid_urls}
+  end
+
+  defp parse_url(url) when is_binary(url) do
+    case URI.parse(url) do
+      %URI{scheme: nil} -> {:error, :invalid_url}
+      %URI{host: nil} -> {:error, :invalid_url}
+      %URI{host: ""} -> {:error, :invalid_url}
+      parsed -> {:ok, parsed}
+    end
+  end
+
+  defp parse_url(_), do: {:error, :invalid_url}
+
+  defp validate_protocol(%URI{scheme: scheme}) do
+    if String.downcase(scheme) in @allowed_protocols do
+      :ok
+    else
+      {:error, :protocol_not_allowed}
+    end
+  end
+
+  defp validate_not_private_host(host) do
+    cond do
+      is_localhost?(host) -> {:error, :localhost_blocked}
+      is_private_ip?(host) -> {:error, :private_ip_blocked}
+      true -> :ok
+    end
+  end
+
+  defp is_localhost?(host) do
+    host in ["localhost", "127.0.0.1", "::1", "0.0.0.0"]
+  end
+
+  defp is_private_ip?(host) do
+    case parse_ip_address(host) do
+      {:ok, ip_tuple} -> is_private_ip_tuple?(ip_tuple)
+      :error -> false  # Not an IP, let DNS validation handle it
+    end
+  end
+
+  defp parse_ip_address(host) do
+    case :inet.parse_address(to_charlist(host)) do
+      {:ok, ip_tuple} -> {:ok, ip_tuple}
+      {:error, _} -> :error
+    end
+  end
+
+  defp is_private_ip_tuple?({a, _, _, _}) when a == 0, do: true
+  defp is_private_ip_tuple?({a, _, _, _}) when a == 10, do: true
+  defp is_private_ip_tuple?({a, _, _, _}) when a == 127, do: true
+  defp is_private_ip_tuple?({a, b, _, _}) when a == 169 and b == 254, do: true
+  defp is_private_ip_tuple?({a, b, _, _}) when a == 172 and b >= 16 and b <= 31, do: true
+  defp is_private_ip_tuple?({a, b, _, _}) when a == 192 and b == 168, do: true
+  defp is_private_ip_tuple?({a, _, _, _}) when a >= 224, do: true  # Multicast + reserved
+  # IPv6 private ranges
+  defp is_private_ip_tuple?({0, 0, 0, 0, 0, 0, 0, 1}), do: true  # ::1 loopback
+  defp is_private_ip_tuple?({0xfe80, _, _, _, _, _, _, _}), do: true  # fe80::/10 link-local
+  defp is_private_ip_tuple?({0xfc00, _, _, _, _, _, _, _}), do: true  # fc00::/7 unique local
+  defp is_private_ip_tuple?({0xfd00, _, _, _, _, _, _, _}), do: true  # fd00::/8 unique local
+  defp is_private_ip_tuple?(_), do: false
+
+  defp validate_whitelist(_host, []), do: :ok  # No whitelist = allow all external
+
+  defp validate_whitelist(host, whitelist) do
+    if host_matches_whitelist?(host, whitelist) do
+      :ok
+    else
+      {:error, :domain_not_whitelisted}
+    end
+  end
+
+  defp host_matches_whitelist?(host, whitelist) do
+    Enum.any?(whitelist, fn pattern ->
+      cond do
+        # Exact match
+        host == pattern -> true
+        # Wildcard subdomain match (*.example.com)
+        String.starts_with?(pattern, "*.") ->
+          domain = String.slice(pattern, 2..-1//1)
+          String.ends_with?(host, domain) and host != domain
+        true -> false
+      end
+    end)
+  end
+
+  defp validate_dns_resolution(host) do
+    # DNS rebinding protection: resolve the hostname and verify
+    # the resolved IP is not a private address
+    case resolve_host_with_timeout(host, @dns_timeout) do
+      {:ok, ip_addresses} ->
+        if Enum.any?(ip_addresses, &is_private_ip_tuple?/1) do
+          Logger.warning("[SSRF] DNS rebinding attempt detected for host: #{host}")
+          {:error, :dns_rebinding_detected}
+        else
+          :ok
+        end
+
+      {:error, :nxdomain} ->
+        {:error, :host_not_found}
+
+      {:error, :timeout} ->
+        {:error, :dns_timeout}
+
+      {:error, _reason} ->
+        {:error, :dns_resolution_failed}
+    end
+  end
+
+  defp resolve_host_with_timeout(host, timeout) do
+    task = Task.async(fn ->
+      case :inet.getaddrs(to_charlist(host), :inet) do
+        {:ok, addresses} -> {:ok, addresses}
+        error -> error
+      end
+    end)
+
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} -> result
+      nil -> {:error, :timeout}
+    end
+  end
+
   # Client API
 
   @doc """

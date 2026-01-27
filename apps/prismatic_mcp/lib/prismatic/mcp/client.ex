@@ -52,10 +52,10 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.execute_tool("echo", %{message: "Hello"})
+      iex> Prismatic.MCP.Client.execute_tool("echo", %{message: "Hello"})
       {:ok, %{result: "Hello"}}
 
-      iex> Client.execute_tool("echo", %{message: "Hello"}, instance_id: "instance-1")
+      iex> Prismatic.MCP.Client.execute_tool("echo", %{message: "Hello"}, instance_id: "instance-1")
       {:ok, %{result: "Hello"}}
   """
   @spec execute_tool(term(), term(), term()) :: term()
@@ -135,7 +135,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.list_tools()
+      iex> Prismatic.MCP.Client.list_tools()
       {:ok, [%{name: "echo", description: "Echo a message"}]}
   """
   @spec list_tools(term()) :: list()
@@ -202,7 +202,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.describe()
+      iex> Prismatic.MCP.Client.describe()
       {:ok, %{capabilities: ["tools", "resources"], version: "1.0.0"}}
   """
   @spec describe(term()) :: term()
@@ -274,7 +274,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.store("key", %{data: "value"}, frame: "ir_graphs")
+      iex> Prismatic.MCP.Client.store("key", %{data: "value"}, frame: "ir_graphs")
       {:ok, %{stored: true}}
   """
   @spec store(String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
@@ -303,7 +303,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.retrieve("key", frame: "ir_graphs")
+      iex> Prismatic.MCP.Client.retrieve("key", frame: "ir_graphs")
       {:ok, %{data: "value"}}
   """
   @spec retrieve(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
@@ -330,8 +330,9 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.query(%{complexity: :moderate}, frame: "ir_graphs")
-      {:ok, [%{...}, ...]}
+      # Query for items matching criteria
+      Client.query(%{complexity: :moderate}, frame: "ir_graphs")
+      # => {:ok, [%{id: "item1", complexity: :moderate}, ...]}
   """
   @spec query(map(), keyword()) :: {:ok, list()} | {:error, term()}
   def query(query_params, opts) do
@@ -356,7 +357,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.delete("key", frame: "ir_graphs")
+      iex> Prismatic.MCP.Client.delete("key", frame: "ir_graphs")
       {:ok, %{deleted: true}}
   """
   @spec delete(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
@@ -380,7 +381,7 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.call_tool("echo", %{message: "Hello"})
+      iex> Prismatic.MCP.Client.call_tool("echo", %{message: "Hello"})
       {:ok, %{result: "Hello"}}
   """
   @spec call_tool(String.t(), map()) :: {:ok, term()} | {:error, term()}
@@ -393,8 +394,9 @@ defmodule Prismatic.MCP.Client do
 
   ## Examples
 
-      iex> Client.call_jsonrpc("tools/list", %{})
-      {:ok, %{...}}
+      # Call a JSON-RPC method
+      Client.call_jsonrpc("tools/list", %{})
+      # => {:ok, %{"tools" => [...]}}
   """
   @spec call_jsonrpc(term(), term(), term()) :: term()
   def call_jsonrpc(method, params, opts \\ []) do

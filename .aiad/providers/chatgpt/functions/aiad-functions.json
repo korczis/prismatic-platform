@@ -24,7 +24,9 @@
             "description": "Optional: Stop reading at this line number"
           }
         },
-        "required": ["file_path"]
+        "required": [
+          "file_path"
+        ]
       }
     },
     {
@@ -41,7 +43,9 @@
             "description": "Array of file paths to read"
           }
         },
-        "required": ["file_paths"]
+        "required": [
+          "file_paths"
+        ]
       }
     },
     {
@@ -64,7 +68,9 @@
             "default": 50
           }
         },
-        "required": ["pattern"]
+        "required": [
+          "pattern"
+        ]
       }
     },
     {
@@ -96,7 +102,9 @@
             "default": 0
           }
         },
-        "required": ["pattern"]
+        "required": [
+          "pattern"
+        ]
       }
     },
     {
@@ -119,7 +127,10 @@
             "default": true
           }
         },
-        "required": ["file_path", "content"]
+        "required": [
+          "file_path",
+          "content"
+        ]
       }
     },
     {
@@ -146,7 +157,11 @@
             "default": false
           }
         },
-        "required": ["file_path", "old_text", "new_text"]
+        "required": [
+          "file_path",
+          "old_text",
+          "new_text"
+        ]
       }
     },
     {
@@ -176,7 +191,9 @@
             }
           }
         },
-        "required": ["command"]
+        "required": [
+          "command"
+        ]
       }
     },
     {
@@ -187,7 +204,14 @@
         "properties": {
           "check_type": {
             "type": "string",
-            "enum": ["full", "compile", "credo", "test", "dialyzer", "format"],
+            "enum": [
+              "full",
+              "compile",
+              "credo",
+              "test",
+              "dialyzer",
+              "format"
+            ],
             "description": "Type of quality check to run",
             "default": "full"
           },
@@ -231,7 +255,12 @@
           },
           "authority_level": {
             "type": "string",
-            "enum": ["supreme", "strategic", "tactical", "specialist"],
+            "enum": [
+              "supreme",
+              "strategic",
+              "tactical",
+              "specialist"
+            ],
             "description": "Optional: Filter by authority level"
           },
           "search": {
@@ -281,7 +310,9 @@
             "default": false
           }
         },
-        "required": ["workflow_id"]
+        "required": [
+          "workflow_id"
+        ]
       }
     },
     {
@@ -296,7 +327,13 @@
           },
           "analysis_type": {
             "type": "string",
-            "enum": ["quality", "security", "performance", "patterns", "cascade"],
+            "enum": [
+              "quality",
+              "security",
+              "performance",
+              "patterns",
+              "cascade"
+            ],
             "description": "Type of analysis to perform",
             "default": "quality"
           },
@@ -306,7 +343,9 @@
             "default": true
           }
         },
-        "required": ["file_path"]
+        "required": [
+          "file_path"
+        ]
       }
     },
     {
@@ -317,7 +356,11 @@
         "properties": {
           "scope": {
             "type": "string",
-            "enum": ["project", "app", "file"],
+            "enum": [
+              "project",
+              "app",
+              "file"
+            ],
             "description": "Scope of QDP calculation",
             "default": "project"
           },
@@ -380,20 +423,33 @@
                 },
                 "priority": {
                   "type": "string",
-                  "enum": ["high", "medium", "low"]
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
                 }
               },
-              "required": ["description"]
+              "required": [
+                "description"
+              ]
             },
             "description": "Recommended next steps"
           },
           "handoff_target": {
             "type": "string",
-            "enum": ["claude", "gemini", "zed", "any"],
+            "enum": [
+              "claude",
+              "gemini",
+              "zed",
+              "any"
+            ],
             "description": "Optional: Target provider for handoff"
           }
         },
-        "required": ["summary"]
+        "required": [
+          "summary"
+        ]
       }
     },
     {
@@ -404,7 +460,13 @@
         "properties": {
           "operation": {
             "type": "string",
-            "enum": ["status", "diff", "log", "branch", "show"],
+            "enum": [
+              "status",
+              "diff",
+              "log",
+              "branch",
+              "show"
+            ],
             "description": "Git operation to perform"
           },
           "args": {
@@ -415,7 +477,9 @@
             "description": "Optional: Additional arguments for the git command"
           }
         },
-        "required": ["operation"]
+        "required": [
+          "operation"
+        ]
       }
     },
     {
@@ -426,7 +490,14 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["module", "genserver", "liveview", "test", "migration", "context"],
+            "enum": [
+              "module",
+              "genserver",
+              "liveview",
+              "test",
+              "migration",
+              "context"
+            ],
             "description": "Type of code to generate"
           },
           "name": {
@@ -439,16 +510,42 @@
             "additionalProperties": true
           }
         },
-        "required": ["type", "name"]
+        "required": [
+          "type",
+          "name"
+        ]
       }
     }
   ],
   "function_groups": {
-    "file_operations": ["read_file", "read_files", "search_files", "search_content", "write_file", "edit_file"],
-    "quality": ["run_quality_check", "get_platform_status", "calculate_qdp", "analyze_code"],
-    "aiad": ["list_agents", "list_commands", "execute_workflow"],
-    "session": ["get_session_context", "save_session_context"],
-    "development": ["execute_command", "git_operation", "generate_code"]
+    "file_operations": [
+      "read_file",
+      "read_files",
+      "search_files",
+      "search_content",
+      "write_file",
+      "edit_file"
+    ],
+    "quality": [
+      "run_quality_check",
+      "get_platform_status",
+      "calculate_qdp",
+      "analyze_code"
+    ],
+    "aiad": [
+      "list_agents",
+      "list_commands",
+      "execute_workflow"
+    ],
+    "session": [
+      "get_session_context",
+      "save_session_context"
+    ],
+    "development": [
+      "execute_command",
+      "git_operation",
+      "generate_code"
+    ]
   },
   "usage_notes": {
     "rate_limiting": "Function calls are subject to OpenAI rate limits",

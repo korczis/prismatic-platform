@@ -2,7 +2,7 @@
 
 **Version**: 7.1.0 (GENERATION 17 DESIGN + AUTONOMOUS EVOLUTION)
 **Last Updated**: 2025-12-28
-**Platform Statistics**: 393 agents | 202 commands | 65 apps | 4,370 Elixir files | ~2.3M LOC | 9,755 docs | 3,377 test files | 116 GARDEN repos | Quality 100/100 (13/13 PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
+**Platform Statistics**: 393 agents | 202 commands | 73 apps | 4,370 Elixir files | ~2.3M LOC | 9,755 docs | 3,377 test files | 116 GARDEN repos | Quality 100/100 (13/13 PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions in `.claude/archive/`
 
@@ -260,17 +260,36 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 **✅ REQUIRED**: TailwindCSS utilities + Flowbite components only
 **❌ FORBIDDEN**: Inline styles, custom CSS
 
-### 3.5 Git Trees (MANDATORY)
+### 3.5 Git Trees (MANDATORY) ✅ IMPLEMENTED
 **ALL codebase exploration MUST use Git Trees** (~100x faster)
+
 ```bash
+# Mix Task (requires compilation)
 mix git_trees              # Repository statistics
-mix git_trees list [path]  # List files
+mix git_trees list [path]  # List files in path
 mix git_trees find <regex> # Find by pattern
 mix git_trees elixir       # Elixir files only
-./scripts/git-trees.sh stats
+mix git_trees apps         # List applications with file counts
+mix git_trees recent [N]   # Recently modified files
+mix git_trees size         # Largest files
+mix git_trees duplicates   # Find duplicate filenames
+mix git_trees --type=test  # Filter by type (ex, exs, elixir, ts, js, md, yaml, json, test, lean)
+mix git_trees --format=json # JSON output
+
+# Shell Script (instant, no compilation)
+./scripts/git-trees.sh stats         # Repository statistics (~80ms)
+./scripts/git-trees.sh list [path]   # List files
+./scripts/git-trees.sh find <regex>  # Find by pattern
+./scripts/git-trees.sh apps          # List applications
+./scripts/git-trees.sh elixir        # Elixir files only
+./scripts/git-trees.sh count [path]  # Count files by extension
+./scripts/git-trees.sh size          # Largest files
+./scripts/git-trees.sh recent [N]    # Recently modified
 ```
-**Performance**: `git ls-tree` ~5ms vs `find/ls -R` ~500ms+ for 10,000 files
-**Enforcement**: All agents MUST use `mix git_trees` or `git ls-tree`
+
+**Performance**: `git ls-tree` ~80ms vs `find/ls -R` ~500ms+ for 35,000 files
+**Enforcement**: All agents MUST use `mix git_trees` or `./scripts/git-trees.sh`
+**Docs**: `mix git_trees --help` | `./scripts/git-trees.sh help`
 
 ### 4. Zero-Warning + Credo + Static Analysis
 ```bash
@@ -285,6 +304,36 @@ mix test --cover                           # 100% coverage
 - **Testing Rule**: Run verification workflow after EVERY change
 - **TODO Tracking**: `.claude/todos/YYYY/MM/DD/`
 - **Reporting Protocol**: `.claude/reports/`
+
+---
+
+## Elixir/OTP Best Practices (ENFORCED)
+
+**MANDATORY POLICY**: All Elixir code MUST comply with [Elixir Best Practices Policy](.aiad/policies/elixir-best-practices.policy.md)
+**Enforcement Agent**: [Elixir Architect](.aiad/agents/elixir-architect.agent.md)
+
+### Absolute Rules
+| Rule | Enforcement |
+|------|-------------|
+| **OTP First** | Every state has own process, no shared mutable state |
+| **Process Topology** | Supervision tree documented before code |
+| **Functional Purity** | Side-effects only at system edges |
+| **Naming Standards** | No Manager/Handler/Utils/Helper |
+| **Error Handling** | `{:ok, _}` / `{:error, _}` everywhere |
+| **No Magic Macros** | Macros only for boilerplate |
+
+### Quick Checklist
+```
+□ Process for every stateful entity
+□ Supervision tree documented
+□ Functions are pure (side-effects at edges)
+□ {:ok, _} / {:error, _} pattern
+□ No forbidden naming (Manager, Handler, Utils)
+□ Could NOT be written same way in Node.js
+```
+
+### Meta-Rule
+> **If the same solution could be written identically in Node.js, it's WRONG.**
 
 ---
 
@@ -365,7 +414,7 @@ mix seadf heal quality_guardian
 ## Current Platform State
 
 **Quality**: 100/100 | 13/13 domains | 0 warnings | 0 debt | Trinity COMPLIANT
-**Codebase**: 4,370 .ex | 2.3M LOC | 65 apps | 9,755 docs | 3,377 tests
+**Codebase**: 4,370 .ex | 2.3M LOC | 73 apps | 9,755 docs | 3,377 tests
 **Evolution**: Gen 18 | 0.999 fitness | 11 consciousness traits | 629 trinity entities
 
 ---

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Affected.Detector — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Affected.Detector</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Change detection and affected node analysis.</p><p>Implements NX-style affected analysis where changes to inputs
+are tracked and downstream computations identified for re-execution.</p><h2 id="module-affected-analysis-algorithm" class="section-heading"><a href="#module-affected-analysis-algorithm" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Affected Analysis Algorithm</span></h2><p>Given a DAG and a set of changed nodes:</p><ol><li>Start from changed nodes</li><li>Traverse reverse edges (dependents)</li><li>Collect all reachable nodes</li><li>Return set of affected nodes</li></ol><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Single node change</span><span class="w">
+</span><span class="n">affected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Detector</span><span class="o">.</span><span class="n">detect</span><span class="p" data-group-id="3523705845-1">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="3523705845-2">[</span><span class="s">&quot;node-1&quot;</span><span class="p" data-group-id="3523705845-2">]</span><span class="p" data-group-id="3523705845-1">)</span><span class="w">
+
+</span><span class="c1"># Multiple changes</span><span class="w">
+</span><span class="n">affected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Detector</span><span class="o">.</span><span class="n">detect</span><span class="p" data-group-id="3523705845-3">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="3523705845-4">[</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-5&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-10&quot;</span><span class="p" data-group-id="3523705845-4">]</span><span class="p" data-group-id="3523705845-3">)</span><span class="w">
+
+</span><span class="c1"># With change set</span><span class="w">
+</span><span class="n">change_set</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">ChangeSet</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="3523705845-5">(</span><span class="p" data-group-id="3523705845-5">)</span><span class="w">
+             </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">ChangeSet</span><span class="o">.</span><span class="n">add</span><span class="p" data-group-id="3523705845-6">(</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">:modified</span><span class="p" data-group-id="3523705845-6">)</span><span class="w">
+             </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">ChangeSet</span><span class="o">.</span><span class="n">add</span><span class="p" data-group-id="3523705845-7">(</span><span class="s">&quot;node-2&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">:deleted</span><span class="p" data-group-id="3523705845-7">)</span><span class="w">
+
+</span><span class="n">affected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Detector</span><span class="o">.</span><span class="n">detect</span><span class="p" data-group-id="3523705845-8">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="n">change_set</span><span class="p" data-group-id="3523705845-8">)</span></code></pre><h2 id="module-flow-integration" class="section-heading"><a href="#module-flow-integration" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Flow Integration</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">items</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">from_enumerable</span><span class="p" data-group-id="7326818640-1">(</span><span class="p" data-group-id="7326818640-1">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">filter</span><span class="p" data-group-id="7326818640-2">(</span><span class="o">&amp;</span><span class="nc">Detector</span><span class="o">.</span><span class="n">affected?</span><span class="p" data-group-id="7326818640-3">(</span><span class="ni">&amp;1</span><span class="p">,</span><span class="w"> </span><span class="n">change_set</span><span class="p" data-group-id="7326818640-3">)</span><span class="p" data-group-id="7326818640-2">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="7326818640-4">(</span><span class="o">&amp;</span><span class="n">recompute</span><span class="o">/</span><span class="mi">1</span><span class="p" data-group-id="7326818640-4">)</span></code></pre><h2 id="module-performance" class="section-heading"><a href="#module-performance" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Performance</span></h2><table><thead><tr><th style="text-align: left;">DAG Size</th><th style="text-align: left;">Changed Nodes</th><th style="text-align: left;">Time</th></tr></thead><tbody><tr><td style="text-align: left;">100</td><td style="text-align: left;">1</td><td style="text-align: left;">~0.1ms</td></tr><tr><td style="text-align: left;">1,000</td><td style="text-align: left;">1</td><td style="text-align: left;">~0.5ms</td></tr><tr><td style="text-align: left;">10,000</td><td style="text-align: left;">1</td><td style="text-align: left;">~2ms</td></tr><tr><td style="text-align: left;">10,000</td><td style="text-align: left;">100</td><td style="text-align: left;">~10ms</td></tr></tbody></table>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:change_set/0" data-no-tooltip="" translate="no">change_set()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:change_type/0" data-no-tooltip="" translate="no">change_type()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:node_id/0" data-no-tooltip="" translate="no">node_id()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected?/2" data-no-tooltip="" translate="no">affected?(node, change_set)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if a specific node is affected by changes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#affected_by_depth/2" data-no-tooltip="" translate="no">affected_by_depth(dag, changes)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns affected nodes grouped by depth from changes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compute_minimal_affected/3" data-no-tooltip="" translate="no">compute_minimal_affected(dag, old_nodes, new_nodes)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Computes the minimal set of nodes that need re-execution.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#detect/2" data-no-tooltip="" translate="no">detect(dag, changes)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Detects all nodes affected by changes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#estimate_impact/3" data-no-tooltip="" translate="no">estimate_impact(dag, changes, max_depth \\ 3)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Estimates the impact of changes without full traversal.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#filter_affected/2" data-no-tooltip="" translate="no">filter_affected(nodes, change_set)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns only affected nodes from a collection.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:change_set/0">
+
+  <div class="detail-header">
+    <a href="#t:change_set/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">change_set()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L54" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> change_set() :: %{required(<a href="#t:node_id/0">node_id</a>()) =&gt; <a href="#t:change_type/0">change_type</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:change_type/0">
+
+  <div class="detail-header">
+    <a href="#t:change_type/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">change_type()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L53" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> change_type() :: :added | :modified | :deleted</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:node_id/0">
+
+  <div class="detail-header">
+    <a href="#t:node_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_id()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L52" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> node_id() :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="affected?/2">
+
+  <div class="detail-header">
+    <a href="#affected?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected?(node, change_set)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L110" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected?(<a href="#t:node_id/0">node_id</a>() | <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>(), <a href="https://hexdocs.pm/elixir/MapSet.html#t:t/0">MapSet.t</a>() | <a href="#t:change_set/0">change_set</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if a specific node is affected by changes.</p><h2 id="affected?/2-parameters" class="section-heading"><a href="#affected?/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">node</code> - The node to check (ID or Graphable entity)</li><li><code class="inline">change_set</code> - Set of changed node IDs or change set map</li></ul><h2 id="affected?/2-returns" class="section-heading"><a href="#affected?/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Boolean indicating if the node is affected.</p><h2 id="affected?/2-examples" class="section-heading"><a href="#affected?/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Detector</span><span class="o">.</span><span class="n">affected?</span><span class="p" data-group-id="1342086217-1">(</span><span class="s">&quot;node-b&quot;</span><span class="p">,</span><span class="w"> </span><span class="nc">MapSet</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="1342086217-2">(</span><span class="p" data-group-id="1342086217-3">[</span><span class="s">&quot;node-a&quot;</span><span class="p" data-group-id="1342086217-3">]</span><span class="p" data-group-id="1342086217-2">)</span><span class="p" data-group-id="1342086217-1">)</span><span class="w">
+</span><span class="no">true</span><span class="w">  </span><span class="c1"># if node-b depends on node-a</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="affected_by_depth/2">
+
+  <div class="detail-header">
+    <a href="#affected_by_depth/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">affected_by_depth(dag, changes)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L208" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> affected_by_depth(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), [<a href="#t:node_id/0">node_id</a>()]) :: %{
+  required(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()) =&gt; [<a href="#t:node_id/0">node_id</a>()]
+}</pre>
+
+      </div>
+
+<p>Returns affected nodes grouped by depth from changes.</p><p>Useful for understanding the impact cascade.</p><h2 id="affected_by_depth/2-parameters" class="section-heading"><a href="#affected_by_depth/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">dag</code> - The dependency graph</li><li><code class="inline">changes</code> - List of changed node IDs</li></ul><h2 id="affected_by_depth/2-returns" class="section-heading"><a href="#affected_by_depth/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map of depth =&gt; list of node IDs at that depth.</p><h2 id="affected_by_depth/2-examples" class="section-heading"><a href="#affected_by_depth/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Detector</span><span class="o">.</span><span class="n">affected_by_depth</span><span class="p" data-group-id="7836800517-1">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="7836800517-2">[</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="7836800517-2">]</span><span class="p" data-group-id="7836800517-1">)</span><span class="w">
+</span><span class="p" data-group-id="7836800517-3">%{</span><span class="mi">0</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="7836800517-4">[</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="7836800517-4">]</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="7836800517-5">[</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;c&quot;</span><span class="p" data-group-id="7836800517-5">]</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p" data-group-id="7836800517-6">[</span><span class="s">&quot;d&quot;</span><span class="p" data-group-id="7836800517-6">]</span><span class="p" data-group-id="7836800517-3">}</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="compute_minimal_affected/3">
+
+  <div class="detail-header">
+    <a href="#compute_minimal_affected/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compute_minimal_affected(dag, old_nodes, new_nodes)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L171" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> compute_minimal_affected(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  %{required(<a href="#t:node_id/0">node_id</a>()) =&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>()},
+  %{
+    required(<a href="#t:node_id/0">node_id</a>()) =&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>()
+  }
+) :: <a href="https://hexdocs.pm/elixir/MapSet.html#t:t/0">MapSet.t</a>()</pre>
+
+      </div>
+
+<p>Computes the minimal set of nodes that need re-execution.</p><p>Unlike <a href="#detect/2"><code class="inline">detect/2</code></a>, this considers actual changes using the
+Affectable protocol to filter out unchanged nodes.</p><h2 id="compute_minimal_affected/3-parameters" class="section-heading"><a href="#compute_minimal_affected/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">dag</code> - The dependency graph</li><li><code class="inline">old_nodes</code> - Map of node_id =&gt; old_node</li><li><code class="inline">new_nodes</code> - Map of node_id =&gt; new_node</li></ul><h2 id="compute_minimal_affected/3-returns" class="section-heading"><a href="#compute_minimal_affected/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>MapSet of node IDs that need re-execution.</p><h2 id="compute_minimal_affected/3-examples" class="section-heading"><a href="#compute_minimal_affected/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">Detector</span><span class="o">.</span><span class="n">compute_minimal_affected</span><span class="p" data-group-id="1405445363-1">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="n">old_map</span><span class="p">,</span><span class="w"> </span><span class="n">new_map</span><span class="p" data-group-id="1405445363-1">)</span><span class="w">
+</span><span class="nc">MapSet</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="1405445363-2">(</span><span class="p" data-group-id="1405445363-3">[</span><span class="s">&quot;actually-changed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;dependent-1&quot;</span><span class="p" data-group-id="1405445363-3">]</span><span class="p" data-group-id="1405445363-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="detect/2">
+
+  <div class="detail-header">
+    <a href="#detect/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">detect(dag, changes)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L79" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> detect(<a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(), [<a href="#t:node_id/0">node_id</a>()] | <a href="#t:change_set/0">change_set</a>()) ::
+  <a href="https://hexdocs.pm/elixir/MapSet.html#t:t/0">MapSet.t</a>()</pre>
+
+      </div>
+
+<p>Detects all nodes affected by changes.</p><h2 id="detect/2-parameters" class="section-heading"><a href="#detect/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">dag</code> - The dependency graph</li><li><code class="inline">changes</code> - List of changed node IDs or a change set map</li></ul><h2 id="detect/2-returns" class="section-heading"><a href="#detect/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>MapSet of affected node IDs.</p><h2 id="detect/2-examples" class="section-heading"><a href="#detect/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="n">dag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">DAG</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="6242669861-1">(</span><span class="p" data-group-id="6242669861-1">)</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">DAG</span><span class="o">.</span><span class="n">add_node</span><span class="p" data-group-id="6242669861-2">(</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="6242669861-2">)</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">DAG</span><span class="o">.</span><span class="n">add_node</span><span class="p" data-group-id="6242669861-3">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">deps</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="6242669861-4">[</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="6242669861-4">]</span><span class="p" data-group-id="6242669861-3">)</span><span class="w">
+</span><span class="gp unselectable">iex&gt; </span><span class="nc">Detector</span><span class="o">.</span><span class="n">detect</span><span class="p" data-group-id="6242669861-5">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="6242669861-6">[</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="6242669861-6">]</span><span class="p" data-group-id="6242669861-5">)</span><span class="w">
+</span><span class="nc">MapSet</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="6242669861-7">(</span><span class="p" data-group-id="6242669861-8">[</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;b&quot;</span><span class="p" data-group-id="6242669861-8">]</span><span class="p" data-group-id="6242669861-7">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="estimate_impact/3">
+
+    <span id="estimate_impact/2"></span>
+
+  <div class="detail-header">
+    <a href="#estimate_impact/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">estimate_impact(dag, changes, max_depth \\ 3)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L233" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> estimate_impact(
+  <a href="PrismaticMycelialNx.Graph.DAG.html#t:t/0">PrismaticMycelialNx.Graph.DAG.t</a>(),
+  [<a href="#t:node_id/0">node_id</a>()],
+  <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()
+) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Estimates the impact of changes without full traversal.</p><p>Useful for quick impact assessment in large graphs.</p><h2 id="estimate_impact/3-parameters" class="section-heading"><a href="#estimate_impact/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">dag</code> - The dependency graph</li><li><code class="inline">changes</code> - List of changed node IDs</li><li><code class="inline">max_depth</code> - Maximum depth to explore (default: 3)</li></ul><h2 id="estimate_impact/3-returns" class="section-heading"><a href="#estimate_impact/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map with:</p><ul><li><code class="inline">:direct</code> - Directly changed nodes</li><li><code class="inline">:estimated_affected</code> - Estimated total affected</li><li><code class="inline">:sample</code> - Sample of affected nodes</li></ul>
+  </section>
+</section>
+<section class="detail" id="filter_affected/2">
+
+  <div class="detail-header">
+    <a href="#filter_affected/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">filter_affected(nodes, change_set)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/affected/detector.ex#L144" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> filter_affected([<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>()], <a href="https://hexdocs.pm/elixir/MapSet.html#t:t/0">MapSet.t</a>() | <a href="#t:change_set/0">change_set</a>()) :: [<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>()]</pre>
+
+      </div>
+
+<p>Returns only affected nodes from a collection.</p><h2 id="filter_affected/2-parameters" class="section-heading"><a href="#filter_affected/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">nodes</code> - Collection of nodes (Graphable entities)</li><li><code class="inline">change_set</code> - Set of changed node IDs</li></ul><h2 id="filter_affected/2-returns" class="section-heading"><a href="#filter_affected/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>List of affected nodes.</p><h2 id="filter_affected/2-examples" class="section-heading"><a href="#filter_affected/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="n">nodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="9306979171-1">[</span><span class="n">node_a</span><span class="p">,</span><span class="w"> </span><span class="n">node_b</span><span class="p">,</span><span class="w"> </span><span class="n">node_c</span><span class="p" data-group-id="9306979171-1">]</span><span class="w">
+</span><span class="gp unselectable">iex&gt; </span><span class="nc">Detector</span><span class="o">.</span><span class="n">filter_affected</span><span class="p" data-group-id="9306979171-2">(</span><span class="n">nodes</span><span class="p">,</span><span class="w"> </span><span class="nc">MapSet</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="9306979171-3">(</span><span class="p" data-group-id="9306979171-4">[</span><span class="s">&quot;a&quot;</span><span class="p" data-group-id="9306979171-4">]</span><span class="p" data-group-id="9306979171-3">)</span><span class="p" data-group-id="9306979171-2">)</span><span class="w">
+</span><span class="p" data-group-id="9306979171-5">[</span><span class="n">node_a</span><span class="p">,</span><span class="w"> </span><span class="n">node_b</span><span class="p" data-group-id="9306979171-5">]</span><span class="w">  </span><span class="c1"># if node_b depends on node_a</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

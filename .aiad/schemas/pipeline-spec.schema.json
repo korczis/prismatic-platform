@@ -4,7 +4,11 @@
   "title": "AIAD Pipeline Specification Schema",
   "description": "Schema for pipeline specification embedded in .pipe.md files",
   "type": "object",
-  "required": ["id", "version", "steps"],
+  "required": [
+    "id",
+    "version",
+    "steps"
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -28,7 +32,10 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "action"],
+        "required": [
+          "id",
+          "action"
+        ],
         "properties": {
           "id": {
             "type": "string",

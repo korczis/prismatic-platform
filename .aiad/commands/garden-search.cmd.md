@@ -1,90 +1,40 @@
 # /garden-search - Command Specification
 
-**Command**: `/garden-search`
-**Agent**: `garden-explorer`
-**Category**: development
-**Priority**: normal
+**Command**: `/garden-search` **Agent**: `garden-explorer` **Category**: development **Priority**:
+normal
 
 ## Description
 
-Fast pattern search across all garden reference repositories. Find implementations, functions, modules, and code patterns for inspiration.
+Fast pattern search across all garden reference repositories. Find implementations, functions,
+modules, and code patterns for inspiration.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "garden-search"
-  name: "/garden-search"
-  version: "1.0.0"
-  agent: "garden-explorer"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[PATTERN] [--repo=NAME] [--type=LANG] [--context=N]"
-    model: "claude-sonnet-4"
-    tools: [Grep, Glob, Read, Bash]
-    parameters:
-      - name: "pattern"
-        position: 1
-        required: true
-        type: "string"
-        description: "Search pattern (text or regex)"
-      - name: "repo"
-        flag: "--repo"
-        required: false
-        type: "string"
-        description: "Limit to specific repo (platform, prismatic, prismatic-legacy)"
-      - name: "type"
-        flag: "--type"
-        required: false
-        type: "string"
-        description: "File type filter (ex, exs, js, ts, py)"
-      - name: "context"
-        flag: "--context"
-        required: false
-        type: "number"
-        default: 3
-        description: "Lines of context around matches"
-      - name: "regex"
-        flag: "--regex"
-        required: false
-        type: "boolean"
-        description: "Treat pattern as regex"
-
-  metadata:
-    category: "development"
-    priority: "normal"
-    source: ".aiad/commands/garden-search.cmd.md"
-    created_at: "2025-12-15"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "garden-search" name: "/garden-search" version: "1.0.0" agent: "garden-explorer" invocation: prefix: "/" argument_hint: "[PATTERN] [--repo=NAME] [--type=LANG] [--context=N]" model: "claude-sonnet-4" tools: [Grep, Glob, Read, Bash] parameters: - name: "pattern" position: 1 required: true type: "string" description: "Search pattern (text or regex)" - name: "repo" flag: "--repo" required: false type: "string" description: "Limit to specific repo (platform, prismatic, prismatic-legacy)" - name: "type" flag: "--type" required: false type: "string" description: "File type filter (ex, exs, js, ts, py)" - name: "context" flag: "--context" required: false type: "number" default: 3 description: "Lines of context around matches" - name: "regex" flag: "--regex" required: false type: "boolean" description: "Treat pattern as regex" metadata: category: "development" priority: "normal" source: ".aiad/commands/garden-search.cmd.md" created_at: "2025-12-15" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command utilizes the **garden-explorer** agent for:
-- Fast cross-repository search
-- Pattern matching and extraction
-- Context-aware result presentation
-- File type filtering
+This command utilizes the **garden-explorer** agent for: - Fast cross-repository search - Pattern
+matching and extraction - Context-aware result presentation - File type filtering
 
 ## Parameters
 
 | Parameter | Type | Required | Default | Description |
-|-----------|------|----------|---------|-------------|
-| `pattern` | string | Yes | - | Search pattern |
-| `--repo` | string | No | all | Target repository |
-| `--type` | string | No | all | File extension filter |
-| `--context` | number | No | 3 | Context lines |
-| `--regex` | boolean | No | false | Regex mode |
+|-----------|------|----------|---------|-------------| | `pattern` | string | Yes | - | Search
+pattern | | `--repo` | string | No | all | Target repository | | `--type` | string | No | all | File
+extension filter | | `--context` | number | No | 3 | Context lines | | `--regex` | boolean | No |
+false | Regex mode |
 
 ## Usage Examples
 
 ### Basic Search
+
 ```bash
 /garden-search "GenServer"
 ```
 
 Output:
+
 ```
 Found 47 matches across 3 repositories
 
@@ -105,21 +55,25 @@ prismatic (15 matches):
 ```
 
 ### Search with File Type Filter
+
 ```bash
 /garden-search "defmodule.*Controller" --type=ex
 ```
 
 ### Search Specific Repository
+
 ```bash
 /garden-search "authentication" --repo=platform
 ```
 
 ### Regex Search with Context
+
 ```bash
 /garden-search "def handle_call.*:ok" --regex --context=5
 ```
 
 ### Search for Patterns
+
 ```bash
 /garden-search "Ecto.Changeset" --type=ex
 ```
@@ -127,6 +81,7 @@ prismatic (15 matches):
 ## Search Tips
 
 ### Finding Implementations
+
 ```bash
 # GenServer patterns
 /garden-search "use GenServer"
@@ -142,6 +97,7 @@ prismatic (15 matches):
 ```
 
 ### Finding Configurations
+
 ```bash
 # Mix dependencies
 /garden-search "defp deps" --type=ex
@@ -154,6 +110,7 @@ prismatic (15 matches):
 ```
 
 ### Finding Error Handling
+
 ```bash
 # Error tuples
 /garden-search "{:error,"
@@ -167,43 +124,30 @@ prismatic (15 matches):
 
 ## Output Formats
 
-### Default (Summary)
-Shows file paths and matching lines
+### Default (Summary) Shows file paths and matching lines
 
-### Detailed (`--detailed`)
-Shows full context with syntax highlighting
+### Detailed (`--detailed`) Shows full context with syntax highlighting
 
-### Files Only (`--files`)
-Shows only matching file paths
+### Files Only (`--files`) Shows only matching file paths
 
-### Count (`--count`)
-Shows match count per file/repo
+### Count (`--count`) Shows match count per file/repo
 
 ## Performance
 
-- **Indexed Search**: Uses ripgrep for speed
-- **Parallel Execution**: Searches repos concurrently
-- **Smart Filtering**: Excludes build artifacts, deps
-- **Cached Results**: Recent searches cached
+- **Indexed Search**: Uses ripgrep for speed - **Parallel Execution**: Searches repos concurrently -
+**Smart Filtering**: Excludes build artifacts, deps - **Cached Results**: Recent searches cached
 
 ## Exclusions
 
-Automatically excludes:
-- `_build/` directories
-- `deps/` directories
-- `node_modules/`
-- `.git/` directories
-- Binary files
+Automatically excludes: - `_build/` directories - `deps/` directories - `node_modules/` - `.git/`
+directories - Binary files
 
 ## Related Commands
 
-- `/garden-explore` - Deep exploration with analysis
-- `/garden-sync` - Sync submodules
-- `/garden-inspire` - Generate implementation ideas
+- `/garden-explore` - Deep exploration with analysis - `/garden-sync` - Sync submodules -
+`/garden-inspire` - Generate implementation ideas
 
 ---
 
-**Classification**: Development Utility
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Last Updated**: 2025-12-15
+**Classification**: Development Utility **Doctrine**: Prismatic Neuroevolution **Status**:
+Production Ready **Last Updated**: 2025-12-15

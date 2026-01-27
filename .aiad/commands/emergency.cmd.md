@@ -1,89 +1,46 @@
 # /emergency - Command Specification
 
-**Command**: `/emergency`
-**Agent**: `archer-supreme`
-**Category**: crisis-management
-**Priority**: high
+**Command**: `/emergency` **Agent**: `archer-supreme` **Category**: crisis-management **Priority**:
+high
 
 ## Description
 
-Emergency response for critical system issues with supreme command authority and immediate crisis resolution protocols for mission-critical incidents
+Emergency response for critical system issues with supreme command authority and immediate crisis
+resolution protocols for mission-critical incidents
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "emergency"
-  name: "/emergency"
-  version: "1.0.0"
-  agent: "archer-supreme"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[CRISIS-TYPE] [SYSTEM-COMPONENT]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "crisis-management"
-    priority: "high"
-    source: ".claude/commands/emergency.md"
-    migrated_at: "2025-11-13T20:11:21.095598Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "emergency" name: "/emergency" version: "1.0.0" agent: "archer-supreme" invocation: prefix: "/" argument_hint: "[CRISIS-TYPE] [SYSTEM-COMPONENT]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "crisis-management" priority: "high" source: ".claude/commands/emergency.md" migrated_at: "2025-11-13T20:11:21.095598Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **archer-supreme** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **archer-supreme** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
-
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Original Documentation
 
-
 # 🚨 /emergency - Emergency Response Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | EMERGENCY RESPONSE |
-| **Operational Authority** | SUPREME COMMAND AUTHORITY |
-| **Mission Type** | Critical System Crisis Resolution |
-| **Auto-Routing** | EMERGENCY COMMAND HIERARCHY |
-| **Output** | CRISIS ASSESSMENT + RECOVERY PROCEDURES |
+| Attribute | Value | |-----------|-------| | **Classification** | EMERGENCY RESPONSE | |
+**Operational Authority** | SUPREME COMMAND AUTHORITY | | **Mission Type** | Critical System Crisis
+Resolution | | **Auto-Routing** | EMERGENCY COMMAND HIERARCHY | | **Output** | CRISIS ASSESSMENT +
+RECOVERY PROCEDURES |
 
-**🔴 CRITICAL ALERT: Emergency response for system-critical incidents requiring immediate intervention and supreme command authority.**
+**🔴 CRITICAL ALERT: Emergency response for system-critical incidents requiring immediate intervention
+and supreme command authority.**
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Crisis Type** | $1 (data-loss\|performance-degradation\|security-breach\|system-failure) |
-| **System Component** | $2 (database\|storage\|web\|api\|infrastructure) |
-| **Response Authority** | SUPREME COMMAND (unlimited emergency powers) |
-| **Response Time** | IMMEDIATE (<2 minutes activation) |
-| **Escalation** | Auto-escalate to highest authority |
+| Parameter | Value | |-----------|-------| | **Crisis Type** | $1
+(data-loss\|performance-degradation\|security-breach\|system-failure) | | **System Component** | $2
+(database\|storage\|web\|api\|infrastructure) | | **Response Authority** | SUPREME COMMAND
+(unlimited emergency powers) | | **Response Time** | IMMEDIATE (<2 minutes activation) | |
+**Escalation** | Auto-escalate to highest authority |
 
 ## Emergency Command Hierarchy
 
@@ -130,54 +87,36 @@ PHASE 5: POST-INCIDENT ANALYSIS
 
 **Supreme Command Response Team**:
 
-1. **Supreme Authority** (Immediate):
-   - prismatic-supreme-commander (ultimate authority)
-   - strategic-command (crisis coordination)
-   - tactical-command (immediate response)
+1. **Supreme Authority** (Immediate): - prismatic-supreme-commander (ultimate authority) -
+strategic-command (crisis coordination) - tactical-command (immediate response)
 
-2. **Crisis Specialists** (Auto-deployed):
-   - alpha-squad-critical-ops (mission-critical operations)
-   - backend-performance-engineer (performance crises)
-   - database-core-specialist (data emergencies)
-   - storage-core-architect (storage failures)
+2. **Crisis Specialists** (Auto-deployed): - alpha-squad-critical-ops (mission-critical operations)
+- backend-performance-engineer (performance crises) - database-core-specialist (data emergencies) -
+storage-core-architect (storage failures)
 
-3. **Domain Experts** (Crisis-specific):
-   - Security breach → security specialists
-   - Data loss → backup recovery specialists
-   - Performance → optimization experts
-   - Infrastructure → devops-operations-engineer
+3. **Domain Experts** (Crisis-specific): - Security breach → security specialists - Data loss →
+backup recovery specialists - Performance → optimization experts - Infrastructure →
+devops-operations-engineer
 
 ## Crisis Classification Matrix
 
-### 🔴 SEVERITY 1: CRITICAL (Supreme Command)
-**System down, data loss imminent, revenue impact**
+### 🔴 SEVERITY 1: CRITICAL (Supreme Command) **System down, data loss imminent, revenue impact**
 
-**Triggers**:
-- Complete system outage
-- Active data loss
-- Security breach with data exposure
-- Financial transaction failures
+**Triggers**: - Complete system outage - Active data loss - Security breach with data exposure -
+Financial transaction failures
 
 **Response**: <2 minutes activation, Supreme Commander authority
 
-### 🟠 SEVERITY 2: HIGH (Tactical Command)
-**Significant degradation, user impact, SLA breach**
+### 🟠 SEVERITY 2: HIGH (Tactical Command) **Significant degradation, user impact, SLA breach**
 
-**Triggers**:
-- >50% performance degradation
-- User authentication failures
-- Database connection issues
-- API gateway failures
+**Triggers**: - >50% performance degradation - User authentication failures - Database connection
+issues - API gateway failures
 
 **Response**: <5 minutes activation, Tactical Command authority
 
-### 🟡 SEVERITY 3: MEDIUM (Operational Response)
-**Service degradation, some user impact**
+### 🟡 SEVERITY 3: MEDIUM (Operational Response) **Service degradation, some user impact**
 
-**Triggers**:
-- 20-50% performance degradation
-- Non-critical service failures
-- Intermittent issues
+**Triggers**: - 20-50% performance degradation - Non-critical service failures - Intermittent issues
 - Warning threshold breaches
 
 **Response**: <10 minutes activation, Standard response
@@ -255,6 +194,7 @@ end
 ```
 
 **Recovery Decision Tree**:
+
 ```
 Data Loss Detected
 ├── Recent backup available? (< 1 hour)
@@ -334,6 +274,7 @@ end
 ```
 
 **Performance Triage Matrix**:
+
 ```
 Response Time Analysis:
 ├── P50 > 1000ms → Database query optimization
@@ -511,6 +452,7 @@ end
 ### Emergency Response Playbooks
 
 **Playbook Structure**:
+
 ```
 emergency-playbooks/
 ├── data-loss/
@@ -668,51 +610,38 @@ GATE 4: DOCUMENTATION COMPLETENESS
 
 ### Response Team Training
 
-1. **Crisis Simulation Drills**:
-   - Monthly emergency response exercises
-   - Different crisis scenarios
-   - Response time measurement
-   - Effectiveness evaluation
+1. **Crisis Simulation Drills**: - Monthly emergency response exercises - Different crisis scenarios
+- Response time measurement - Effectiveness evaluation
 
-2. **Authority Chain Training**:
-   - Clear escalation procedures
-   - Decision-making authority
-   - Communication protocols
-   - Resource access rights
+2. **Authority Chain Training**: - Clear escalation procedures - Decision-making authority -
+Communication protocols - Resource access rights
 
-3. **Technical Recovery Training**:
-   - Backup restoration procedures
-   - Failover processes
-   - System recovery techniques
-   - Emergency monitoring tools
+3. **Technical Recovery Training**: - Backup restoration procedures - Failover processes - System
+recovery techniques - Emergency monitoring tools
 
 ### Emergency Response Metrics
 
-- **Detection Time**: Average time to detect critical issues
-- **Response Time**: Average time from detection to response initiation
-- **Resolution Time**: Average time from response to full resolution
-- **False Positive Rate**: Percentage of non-critical alerts
-- **Recovery Success Rate**: Percentage of successful emergency recoveries
+- **Detection Time**: Average time to detect critical issues - **Response Time**: Average time from
+detection to response initiation - **Resolution Time**: Average time from response to full
+resolution - **False Positive Rate**: Percentage of non-critical alerts - **Recovery Success Rate**:
+Percentage of successful emergency recoveries
 
 ## Related Commands
 
-- `/emergency` → `/health` (post-incident system validation)
-- `/emergency` → `/analyze` (post-incident root cause analysis)
-- `/emergency` → `/optimize` (performance improvement after crisis)
-- `/fix` → `/emergency` (escalation path for critical fixes)
+- `/emergency` → `/health` (post-incident system validation) - `/emergency` → `/analyze`
+(post-incident root cause analysis) - `/emergency` → `/optimize` (performance improvement after
+crisis) - `/fix` → `/emergency` (escalation path for critical fixes)
 
 ---
 
-**🚨 EMERGENCY COMMAND AUTHORITY: This command has SUPREME COMMAND AUTHORITY and can override normal operational procedures during crisis situations. Use only for genuine system emergencies requiring immediate intervention.**
+**🚨 EMERGENCY COMMAND AUTHORITY: This command has SUPREME COMMAND AUTHORITY and can override normal
+operational procedures during crisis situations. Use only for genuine system emergencies requiring
+immediate intervention.**
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/emergency.md
-- **Migrated**: 2025-11-13T20:11:21.096900Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/emergency.md - **Migrated**:
+2025-11-13T20:11:21.096900Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

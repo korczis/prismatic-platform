@@ -45,6 +45,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -506,54 +508,59 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
   @spec make_request(String.t(), state(), atom(), String.t() | nil) ::
           {:ok, map()} | {:error, term()}
   defp make_request(url, state, method \\ :get, body \\ nil) do
-    auth = Base.encode64("#{state.api_id}:#{state.api_secret}")
+    with_circuit_breaker(
+      fn ->
+        auth = Base.encode64("#{state.api_id}:#{state.api_secret}")
 
-    headers = [
-      {"Authorization", "Basic #{auth}"},
-      {"Accept", "application/json"},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"Authorization", "Basic #{auth}"},
+          {"Accept", "application/json"},
+          {"Content-Type", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    request_opts = [headers: headers, receive_timeout: state.timeout]
+        request_opts = [headers: headers, receive_timeout: state.timeout]
 
-    result =
-      case method do
-        :get -> Req.get(url, request_opts)
-        :post -> Req.post(url, Keyword.put(request_opts, :body, body))
-      end
+        result =
+          case method do
+            :get -> Req.get(url, request_opts)
+            :post -> Req.post(url, Keyword.put(request_opts, :body, body))
+          end
 
-    case result do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case result do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 401}} ->
+            {:error, :invalid_credentials}
+
+          {:ok, %{status: 403}} ->
+            {:error, :forbidden}
+
+          {:ok, %{status: 429}} ->
+            {:error, :rate_limited}
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, %Req.TransportError{reason: :timeout}} ->
+            {:error, :timeout}
+
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
         end
-
-      {:ok, %{status: 401}} ->
-        {:error, :invalid_credentials}
-
-      {:ok, %{status: 403}} ->
-        {:error, :forbidden}
-
-      {:ok, %{status: 429}} ->
-        {:error, :rate_limited}
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, %Req.TransportError{reason: :timeout}} ->
-        {:error, :timeout}
-
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec get_config(atom()) :: term()

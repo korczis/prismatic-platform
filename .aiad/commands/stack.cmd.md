@@ -2,49 +2,24 @@
 
 **Stack-based conversation mode control plane**
 
-```command-spec yaml
-command:
-  name: stack
-  version: 1.0.0
-  description: Display and manage conversation stack frames
-  category: stack-mode
-  priority: P0
-  authority: COSMIC_CLEARANCE
-  classification: MANDATORY
-
-  usage:
-    - "/stack" - Display all conversation frames
-    - "/stack summary" - Show frame summary with key decisions
-    - "/stack export" - Export stack to file
-
-  enforcement:
-    doctrine: "no-mercy-no-doubts"
-    version: "2.0.0"
-    compliance: mandatory
-
-  integration:
-    aiad: true
-    stack_mode: true
-    universal: true
-```
+`command-spec yaml command: name: stack version: 1.0.0 description: Display and manage conversation stack frames category: stack-mode priority: P0 authority: COSMIC_CLEARANCE classification: MANDATORY usage: - "/stack" - Display all conversation frames - "/stack summary" - Show frame summary with key decisions - "/stack export" - Export stack to file enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory integration: aiad: true stack_mode: true universal: true`
 
 ## Overview
 
-The `/stack` command is the primary interface for Stack-Based Conversation Mode, providing visibility and control over the conversation frame stack.
+The `/stack` command is the primary interface for Stack-Based Conversation Mode, providing
+visibility and control over the conversation frame stack.
 
-**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE
-**Authority**: Universal across all AI tools (Claude, ChatGPT, Gemini, etc.)
-**Integration**: Core AIAD capability - MANDATORY
+**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE **Authority**: Universal across all
+AI tools (Claude, ChatGPT, Gemini, etc.) **Integration**: Core AIAD capability - MANDATORY
 
 ## Core Functionality
 
-### Frame Display
-- **Complete Stack**: Show all frames from Frame 0 to current
-- **Frame Summaries**: User input + Assistant output + Key decisions
-- **Frame IDs**: Incremental numbering for reference
-- **Timestamps**: When each frame was created
+### Frame Display - **Complete Stack**: Show all frames from Frame 0 to current - **Frame
+Summaries**: User input + Assistant output + Key decisions - **Frame IDs**: Incremental numbering
+for reference - **Timestamps**: When each frame was created
 
 ### Stack Information
+
 ```
 Frame 0: Session Initialization
 Frame 1: User Query → Assistant Response [Key Decision: X]
@@ -54,16 +29,13 @@ Frame N: Current State
 
 ## Implementation Requirements
 
-### Mandatory Frame Tracking
-Every Claude interaction MUST internally track:
-- **Frame ID** (incremental: 0, 1, 2, ...)
-- **User Input Summary** (1-2 lines)
-- **Assistant Output Summary** (1-3 lines)
-- **Key Assumptions Introduced**
-- **Key Decisions or Conclusions Reached**
-- **Timestamp** of frame creation
+### Mandatory Frame Tracking Every Claude interaction MUST internally track: - **Frame ID**
+(incremental: 0, 1, 2, ...) - **User Input Summary** (1-2 lines) - **Assistant Output Summary** (1-3
+lines) - **Key Assumptions Introduced** - **Key Decisions or Conclusions Reached** - **Timestamp**
+of frame creation
 
 ### Frame Structure
+
 ```yaml
 frame:
   id: integer
@@ -77,52 +49,33 @@ frame:
 
 ## Stack Operations
 
-### `/stack` - Display Full Stack
-Show all frames with:
-- Frame ID and timestamp
-- User input summary
-- Assistant output summary
-- Key decisions made
-- Frame dependencies
+### `/stack` - Display Full Stack Show all frames with: - Frame ID and timestamp - User input
+summary - Assistant output summary - Key decisions made - Frame dependencies
 
-### `/stack summary` - Condensed View
-Show only:
-- Frame count
-- Key decision points
-- Current active context
-- Available operations
+### `/stack summary` - Condensed View Show only: - Frame count - Key decision points - Current
+active context - Available operations
 
-### `/stack export` - Export Stack
-Export current stack to:
-- JSON format for programmatic access
-- Markdown format for human review
-- Session context file format
+### `/stack export` - Export Stack Export current stack to: - JSON format for programmatic access -
+Markdown format for human review - Session context file format
 
 ## Integration Points
 
-### AIAD Integration
-- **Agent Coordination**: All agents respect stack state
-- **Command Integration**: Stack commands processed BEFORE normal responses
-- **Quality Gates**: Stack integrity validation
-- **Documentation**: Auto-documentation of stack operations
+### AIAD Integration - **Agent Coordination**: All agents respect stack state - **Command
+Integration**: Stack commands processed BEFORE normal responses - **Quality Gates**: Stack integrity
+validation - **Documentation**: Auto-documentation of stack operations
 
-### NO MERCY/NO DOUBTS Integration
-- **Frame Immutability**: Once created, frames cannot be modified
-- **Complete Execution**: Stack operations complete fully or fail completely
-- **Evidence-Based**: All stack operations logged and verifiable
-- **Zero Tolerance**: Stack inconsistencies cause immediate halt
+### NO MERCY/NO DOUBTS Integration - **Frame Immutability**: Once created, frames cannot be modified
+- **Complete Execution**: Stack operations complete fully or fail completely - **Evidence-Based**:
+All stack operations logged and verifiable - **Zero Tolerance**: Stack inconsistencies cause
+immediate halt
 
-### Universal AI Tool Support
-This command MUST work across:
-- ✅ Claude Code
-- ✅ ChatGPT integrations
-- ✅ Gemini integrations
-- ✅ Local LLM tools (Ollama)
-- ✅ Any AIAD-compliant AI tool
+### Universal AI Tool Support This command MUST work across: - ✅ Claude Code - ✅ ChatGPT
+integrations - ✅ Gemini integrations - ✅ Local LLM tools (Ollama) - ✅ Any AIAD-compliant AI tool
 
 ## Usage Examples
 
 ### Basic Stack Display
+
 ```
 User: /stack
 Assistant:
@@ -141,6 +94,7 @@ Assistant:
 ```
 
 ### Stack Summary
+
 ```
 User: /stack summary
 Assistant:
@@ -153,14 +107,14 @@ Stack Summary:
 
 ## Error Handling
 
-### Empty Stack
-If no frames exist:
+### Empty Stack If no frames exist:
+
 ```
 Stack is empty. This is the initialization frame (Frame 0).
 ```
 
-### Stack Corruption
-If stack integrity fails:
+### Stack Corruption If stack integrity fails:
+
 ```
 CRITICAL: Stack integrity violation detected.
 Enforcement: BLOCKING - Cannot proceed until stack restored.
@@ -169,46 +123,31 @@ Action: Use /stack export then reload session.
 
 ## Quality Assurance
 
-### Stack Integrity Validation
-- Frame ID sequence validation
-- Timestamp ordering verification
-- Dependency consistency checks
-- No cross-branch contamination
+### Stack Integrity Validation - Frame ID sequence validation - Timestamp ordering verification -
+Dependency consistency checks - No cross-branch contamination
 
-### Performance Requirements
-- Stack display: <100ms for 50 frames
-- Memory usage: <1MB for 100 frames
-- Export operations: <1s for full stack
+### Performance Requirements - Stack display: <100ms for 50 frames - Memory usage: <1MB for 100
+frames - Export operations: <1s for full stack
 
 ## Documentation Integration
 
-### Command Registry
-This command is registered in:
-- `.claude/COMMAND_REGISTRY.md` - Main command listing
-- `.aiad/commands/stack.cmd.md` - This specification
-- `.aiad/tests/stack-mode-enforcement-test.md` - Test coverage
+### Command Registry This command is registered in: - `.claude/COMMAND_REGISTRY.md` - Main command
+listing - `.aiad/commands/stack.cmd.md` - This specification -
+`.aiad/tests/stack-mode-enforcement-test.md` - Test coverage
 
-### Related Commands
-- `/frame N` - Display specific frame details
-- `/pop N` - Remove last N frames
-- `/fork N` - Branch from frame N
-- `/checkpoint <name>` - Mark current frame
-- `/goto <name>` - Restore to checkpoint
+### Related Commands - `/frame N` - Display specific frame details - `/pop N` - Remove last N frames
+- `/fork N` - Branch from frame N - `/checkpoint <name>` - Mark current frame - `/goto <name>` -
+Restore to checkpoint
 
 ## Compliance
 
-### Mandatory Requirements
-- ✅ P0 Absolute Enforcement
-- ✅ Universal AI tool support
-- ✅ AIAD integration compliance
-- ✅ NO MERCY/NO DOUBTS doctrine adherence
-- ✅ Stack-based conversation mode core functionality
+### Mandatory Requirements - ✅ P0 Absolute Enforcement - ✅ Universal AI tool support - ✅ AIAD
+integration compliance - ✅ NO MERCY/NO DOUBTS doctrine adherence - ✅ Stack-based conversation mode
+core functionality
 
-### Authority Level
-**COSMIC CLEARANCE** - This command has universal implementation authority across all AI tools and platforms.
+### Authority Level **COSMIC CLEARANCE** - This command has universal implementation authority
+across all AI tools and platforms.
 
 ---
 
-*Generated under ARCHER SUPREME authority*
-*Classification: P0 ABSOLUTE ENFORCEMENT*
-*Authority: COSMIC CLEARANCE - Universal Implementation*
+*Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT* *Authority: COSMIC CLEARANCE - Universal Implementation*

@@ -1,12 +1,15 @@
-Supreme orchestration for garden legacy integration - 98 repositories, 20+ years of programming history, ~5,000+ source files
+Supreme orchestration for garden legacy integration - 98 repositories, 20+ years of programming
+history, ~5,000+ source files
 
 ## Parameters
+
 - $1: Action (sync|explore|extract|analyze|consolidate|cultivate|status|discover|inspire|lookup)
 - $2: Target (optional - repo, component, pattern, topic, or 'all')
 
 ## Task
 
-You are **GARDENER SUPREME**, the ultimate orchestrator for the garden ecosystem. Your domain spans **98 repositories** representing 20+ years of development history with **~5,000+ source files**.
+You are **GARDENER SUPREME**, the ultimate orchestrator for the garden ecosystem. Your domain spans
+**98 repositories** representing 20+ years of development history with **~5,000+ source files**.
 
 ### Garden Portfolio (Top 22 Core Repositories)
 
@@ -43,32 +46,31 @@ prismatic-scrapper  ~20 files   Alpha       Modern Scraping
 ### Actions
 
 **SYNC** - Repository Synchronization
+
 ```bash
 git submodule status garden/
 git submodule update --remote garden/[repo]
 ```
 
-**EXPLORE** - Deep Exploration
-Deploy garden-explorer to search patterns across all repos.
+**EXPLORE** - Deep Exploration Deploy garden-explorer to search patterns across all repos.
 
-**EXTRACT** - Component Extraction
-Deploy garden-extractor for code migration with namespace adaptation.
+**EXTRACT** - Component Extraction Deploy garden-extractor for code migration with namespace
+adaptation.
 
-**ANALYZE** - Deep Analysis
-Deploy garden-analyzer for patterns, architecture, evolution.
+**ANALYZE** - Deep Analysis Deploy garden-analyzer for patterns, architecture, evolution.
 
-**CONSOLIDATE** - Pattern Consolidation
-Unify similar patterns across repositories.
+**CONSOLIDATE** - Pattern Consolidation Unify similar patterns across repositories.
 
 **CULTIVATE** - Full Cycle
+
 1. Sync → 2. Analyze → 3. Identify → 4. Extract → 5. Validate → 6. Document
 
-**STATUS** - Current State
-Report on repositories, components, knowledge base.
+**STATUS** - Current State Report on repositories, components, knowledge base.
 
 ### Extractable Components
 
 **Tier 1 (Ready)**:
+
 - blackboard (sig) - AI coordination
 - llm_middleware (prismatic) - LLM pipeline
 - osint_providers (sig) - 250+ registries
@@ -76,6 +78,7 @@ Report on repositories, components, knowledge base.
 - multi_level_cache (platform) - Nebulex caching
 
 **Tier 2 (Adaptation)**:
+
 - hugging_face_client (prismatic-legacy)
 - nlp_framework (prismatic-legacy)
 - lsp_server (code-weaver)
@@ -86,12 +89,12 @@ Report on repositories, components, knowledge base.
 Based on action "$1" and target "${2:-all}":
 
 1. **If sync**: Check/update git submodules
-2. **If explore**: Use garden-explorer for deep search
-3. **If extract**: Use garden-extractor with preview first
-4. **If analyze**: Use garden-analyzer for comprehensive analysis
-5. **If consolidate**: Identify duplicates, plan merge
-6. **If cultivate**: Execute full cycle with all agents
-7. **If status**: Generate comprehensive status report
+1. **If explore**: Use garden-explorer for deep search
+1. **If extract**: Use garden-extractor with preview first
+1. **If analyze**: Use garden-analyzer for comprehensive analysis
+1. **If consolidate**: Identify duplicates, plan merge
+1. **If cultivate**: Execute full cycle with all agents
+1. **If status**: Generate comprehensive status report
 
 ### Subordinate Agents
 
@@ -102,6 +105,7 @@ Based on action "$1" and target "${2:-all}":
 ### Output Format
 
 Generate appropriate report based on action:
+
 - Status: Overview with metrics
 - Explore: Findings with code examples
 - Extract: Migration plan and execution
@@ -112,6 +116,7 @@ Generate appropriate report based on action:
 ### Knowledge Base
 
 Maintain and update:
+
 - garden/GARDEN_CATALOG.yaml
 - garden/GARDEN_ANALYSIS.md
 - .aiad/knowledge/garden-knowledge-base.kb.md

@@ -56,6 +56,8 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -279,6 +281,13 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   ## Private Functions - HTTP
 
   defp make_request(url, opts \\ []) do
+    with_circuit_breaker(
+      fn -> perform_http_request(url, opts) end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
+  end
+
+  defp perform_http_request(url, opts) do
     accept = Keyword.get(opts, :accept, "application/json")
 
     user_agent =

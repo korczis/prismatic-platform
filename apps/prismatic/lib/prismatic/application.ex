@@ -204,6 +204,13 @@ defmodule Prismatic.Application do
               # Society Registry - For tracking Society.Instance processes by society_id
               {Registry, keys: :unique, name: Prismatic.SocietyRegistry},
 
+              # STACK-BASED CONVERSATION MODE: Epistemic frame management (ARCHER SUPREME - 2026-01-23)
+              # Registry for per-session FrameStack process discovery
+              # Provides Stack-Based Conversation Policy enforcement with immutable frames
+              {Registry, keys: :unique, name: Prismatic.StackMode.Registry},
+              # DynamicSupervisor for per-session FrameStack processes
+              Prismatic.StackMode.Supervisor,
+
               # ARCHER SUPREME: Agent Orchestration System - The Living Heart
               {Task.Supervisor, name: Prismatic.TaskSupervisor},
               Prismatic.PubSub.Bridge,

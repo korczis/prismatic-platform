@@ -98,16 +98,17 @@ end
 
 # Test environment overrides
 if config_env() == :test do
-  # Disable cron and inline execution for tests
+  # Use :manual testing mode for proper test isolation (doesn't start Oban processes)
+  # name: ensures unique Oban instances to avoid conflicts between apps
   config :prismatic_czech_courts, Oban,
-    testing: :inline,
-    plugins: false,
-    queues: false
+    name: PrismaticCzechCourts.Oban,
+    repo: Prismatic.Repo,
+    testing: :manual
 
   config :prismatic_web, Oban,
-    testing: :inline,
-    plugins: false,
-    queues: false
+    name: PrismaticWeb.Oban,
+    repo: Prismatic.Repo,
+    testing: :manual
 end
 
 # Production overrides

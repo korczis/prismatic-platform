@@ -1,18 +1,21 @@
 # Healing Plan - Stabilization Hotfix
 
-**Generated**: 2025-10-09 from MCP diagnostic scan
-**Status**: CRITICAL - Multiple compile warnings blocking CI
+**Generated**: 2025-10-09 from MCP diagnostic scan **Status**: CRITICAL - Multiple compile warnings
+blocking CI
 
 ## Top 5 Critical Errors
 
 ### 1. Conflicting Behaviours - PrologAgent & Lean4Agent
+
 - **Files**: `lib/prismatic/agents/validation/prolog_agent.ex:1`, `lib/prismatic/agents/validation/lean4_agent.ex:1`
 - **Error**: Both GenServer and Prismatic.Agents.Behaviour define init/1 and terminate/2
-- **Fix**: Create behavior adapter to resolve conflict - use `@behaviour GenServer` and implement custom behavior via delegation
+- **Fix**: Create behavior adapter to resolve conflict - use `@behaviour GenServer` and implement
+  custom behavior via delegation
 - **Impact**: Critical - prevents compilation with --warnings-as-errors
 - **Test**: Add agent startup tests for validation agents
 
 ### 2. Never-matching Error Clauses
+
 - **Files**: Multiple validation modules
 - **Error**: {:error, reason} clauses will never match due to functions always returning {:ok, ...}
 - **Fix**: Remove dead error clauses or update functions to actually return errors
@@ -20,6 +23,7 @@
 - **Test**: Add property tests to verify error handling paths
 
 ### 3. System.uptime/0 Undefined Function
+
 - **File**: `lib/prismatic/analytics.ex:402`
 - **Error**: System.uptime/0 is undefined or private
 - **Fix**: Replace with `:erlang.statistics(:wall_clock)` or `System.monotonic_time(:second) - start_time`
@@ -27,6 +31,7 @@
 - **Test**: Add analytics health test
 
 ### 4. Blackboard.put/4 Wrong Arity
+
 - **File**: `lib/prismatic/policy/mcp_prefer.ex:78`
 - **Error**: Prismatic.Kernel.Blackboard.put/4 undefined, available: put/3
 - **Fix**: Remove extra argument or implement put/4 wrapper
@@ -34,6 +39,7 @@
 - **Test**: Add blackboard operation tests
 
 ### 5. Unused Variables & Module Attributes
+
 - **Files**: Multiple across healing, validation, analytics modules
 - **Error**: Variables and @attributes defined but never used
 - **Fix**: Prefix with underscore or remove if truly unused
@@ -43,10 +49,10 @@
 ## Healing Strategy
 
 1. **Stop the Bleed**: Fix behavior conflicts first (blocks compilation)
-2. **Type Safety**: Remove never-matching clauses
-3. **Function Fixes**: Replace undefined functions with working alternatives
-4. **Code Cleanup**: Prefix unused vars, remove dead attributes
-5. **Test Coverage**: Add smoke tests for all fixed modules
+1. **Type Safety**: Remove never-matching clauses
+1. **Function Fixes**: Replace undefined functions with working alternatives
+1. **Code Cleanup**: Prefix unused vars, remove dead attributes
+1. **Test Coverage**: Add smoke tests for all fixed modules
 
 ## Self-Healing Rules
 
@@ -59,9 +65,9 @@
 ## Next Actions
 
 1. Fix behavior conflicts in validation agents
-2. Replace System.uptime/0 with working alternative
-3. Fix Blackboard.put arity mismatch
-4. Clean unused variables systematically
-5. Run tests to verify fixes work
+1. Replace System.uptime/0 with working alternative
+1. Fix Blackboard.put arity mismatch
+1. Clean unused variables systematically
+1. Run tests to verify fixes work
 
 This healing plan will be tracked and executed automatically as the system learns to repair itself.

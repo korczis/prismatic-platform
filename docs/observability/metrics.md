@@ -2,7 +2,8 @@
 
 ## Overview
 
-The Prismatic Platform metrics system provides comprehensive performance monitoring and analysis capabilities. This document covers metric collection, aggregation, and analysis features.
+The Prismatic Platform metrics system provides comprehensive performance monitoring and analysis
+capabilities. This document covers metric collection, aggregation, and analysis features.
 
 ## Metric Types
 
@@ -11,12 +12,14 @@ The Prismatic Platform metrics system provides comprehensive performance monitor
 **Purpose**: Track response times across all system components
 
 **Key Metrics**:
+
 - `average_latency` - Mean response time in milliseconds
 - `latency_p50` - 50th percentile (median) response time
 - `latency_p95` - 95th percentile response time
 - `latency_p99` - 99th percentile response time
 
 **Collection Points**:
+
 - HTTP request/response cycles
 - Database query execution
 - External API calls
@@ -24,6 +27,7 @@ The Prismatic Platform metrics system provides comprehensive performance monitor
 - Agent task execution
 
 **Example Usage**:
+
 ```elixir
 alias PrismaticWeb.Telemetry.Observability
 
@@ -40,12 +44,14 @@ Observability.emit_latency_measurement("api_request", 150, %{
 **Purpose**: Monitor system capacity and load
 
 **Key Metrics**:
+
 - `requests_per_second` - Current request rate
 - `total_requests` - Total requests in time window
 - `peak_throughput` - Maximum observed throughput
 - `throughput_trend` - Throughput change over time
 
 **Collection Points**:
+
 - HTTP endpoint access
 - API calls
 - Background job processing
@@ -53,6 +59,7 @@ Observability.emit_latency_measurement("api_request", 150, %{
 - Database operations
 
 **Example Usage**:
+
 ```elixir
 # Emit throughput measurement
 Observability.emit_throughput_measurement("http_requests", 1, %{
@@ -66,12 +73,14 @@ Observability.emit_throughput_measurement("http_requests", 1, %{
 **Purpose**: Track system reliability and failure patterns
 
 **Key Metrics**:
+
 - `error_rate` - Error rate as percentage
 - `total_errors` - Total errors in time window
 - `error_breakdown` - Errors categorized by type
 - `mean_time_to_recovery` - Average recovery time
 
 **Error Categories**:
+
 - `http_4xx` - Client errors (400-499)
 - `http_5xx` - Server errors (500-599)
 - `database_error` - Database connection/query errors
@@ -79,6 +88,7 @@ Observability.emit_throughput_measurement("http_requests", 1, %{
 - `validation_error` - Input validation failures
 
 **Example Usage**:
+
 ```elixir
 # Emit error measurement
 Observability.emit_error_rate_measurement("api_calls", 5, 100, %{
@@ -92,17 +102,20 @@ Observability.emit_error_rate_measurement("api_calls", 5, 100, %{
 **Purpose**: Monitor fault isolation and system resilience
 
 **Key Metrics**:
+
 - `circuit_breakers_healthy` - Number of healthy breakers
 - `circuit_breakers_total` - Total number of breakers
 - `circuit_breaker_state` - Individual breaker states
 - `circuit_breaker_trips` - Number of breaker activations
 
 **States**:
+
 - `closed` - Normal operation, requests pass through
 - `open` - Breaker activated, requests fail fast
 - `half_open` - Testing recovery, limited requests allowed
 
 **Example Usage**:
+
 ```elixir
 # Update circuit breaker state
 PrismaticWeb.Metrics.Collector.update_circuit_breaker(
@@ -157,6 +170,7 @@ Metrics are stored in memory with configurable retention:
 ### Data Points
 
 Each metric data point contains:
+
 ```elixir
 %{
   value: 150.0,           # Metric value
@@ -217,6 +231,7 @@ end
 ### Phoenix Telemetry
 
 Automatic collection from Phoenix events:
+
 - Request duration
 - Database query time
 - LiveView mount/update cycles
@@ -225,6 +240,7 @@ Automatic collection from Phoenix events:
 ### Custom Application Events
 
 Manual instrumentation for business logic:
+
 - Agent task execution
 - Investigation completion
 - Document processing
@@ -233,6 +249,7 @@ Manual instrumentation for business logic:
 ### External Monitoring
 
 Export to external systems:
+
 - Prometheus/Grafana integration
 - DataDog custom metrics
 - New Relic insights
@@ -243,11 +260,13 @@ Export to external systems:
 ### Metric Naming
 
 Use consistent naming conventions:
+
 - `component_operation_metric` format
 - Lowercase with underscores
 - Descriptive but concise names
 
 Examples:
+
 - `database_query_duration`
 - `llm_request_latency`
 - `agent_task_success_rate`
@@ -255,6 +274,7 @@ Examples:
 ### Metadata Usage
 
 Include relevant context in metadata:
+
 - User identifiers (when appropriate)
 - Component/service names
 - Operation types
@@ -263,6 +283,7 @@ Include relevant context in metadata:
 ### Performance Impact
 
 Minimize collection overhead:
+
 - Use async emission
 - Avoid complex calculations in hot paths
 - Sample high-frequency events if needed
@@ -271,6 +292,7 @@ Minimize collection overhead:
 ### Data Retention
 
 Balance storage vs. analysis needs:
+
 - Short retention for real-time dashboards
 - Longer retention for trend analysis
 - Export historical data for long-term storage
@@ -281,53 +303,50 @@ Balance storage vs. analysis needs:
 ### Missing Metrics
 
 1. **Check Telemetry Attachments**
-   ```elixir
-   :telemetry.list_handlers([])
-   ```
-
-2. **Verify Event Emission**
-   ```elixir
-   :telemetry.execute([:test, :event], %{value: 1}, %{})
-   ```
-
-3. **Check Collector Status**
-   ```elixir
-   Process.whereis(PrismaticWeb.Metrics.Collector)
-   ```
+1.
+```elixir
+:telemetry.list_handlers([])
+```
+1. **Verify Event Emission**
+1.
+```elixir
+:telemetry.execute([:test, :event], %{value: 1}, %{})
+```
+1. **Check Collector Status**
+1.
+```elixir
+Process.whereis(PrismaticWeb.Metrics.Collector)
+```
 
 ### Performance Issues
 
 1. **High Memory Usage**
-   - Reduce retention period
-   - Check for metric leaks
-   - Monitor collector state size
-
-2. **Slow Aggregations**
-   - Reduce data point count
-   - Optimize calculation algorithms
-   - Consider sampling strategies
-
-3. **Dashboard Lag**
-   - Check WebSocket connection
-   - Verify PubSub performance
-   - Monitor JavaScript console
+  - Reduce retention period
+  - Check for metric leaks
+  - Monitor collector state size
+1. **Slow Aggregations**
+  - Reduce data point count
+  - Optimize calculation algorithms
+  - Consider sampling strategies
+1. **Dashboard Lag**
+  - Check WebSocket connection
+  - Verify PubSub performance
+  - Monitor JavaScript console
 
 ### Data Quality Issues
 
 1. **Incorrect Values**
-   - Verify measurement units
-   - Check calculation logic
-   - Validate input data
-
-2. **Missing Data Points**
-   - Check event emission
-   - Verify handler registration
-   - Review error logs
-
-3. **Inconsistent Timestamps**
-   - Use UTC consistently
-   - Check clock synchronization
-   - Validate time zone handling
+  - Verify measurement units
+  - Check calculation logic
+  - Validate input data
+1. **Missing Data Points**
+  - Check event emission
+  - Verify handler registration
+  - Review error logs
+1. **Inconsistent Timestamps**
+  - Use UTC consistently
+  - Check clock synchronization
+  - Validate time zone handling
 
 ## API Reference
 
@@ -412,4 +431,5 @@ defmodule MyApp.CustomDashboard do
 end
 ```
 
-This comprehensive metrics system provides the foundation for reliable system monitoring and performance optimization.
+This comprehensive metrics system provides the foundation for reliable system monitoring and
+performance optimization.

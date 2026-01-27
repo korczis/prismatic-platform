@@ -4,7 +4,11 @@
   "title": "AIAD Agent Specification Schema",
   "description": "Schema for agent specification embedded in .agent.md files",
   "type": "object",
-  "required": ["id", "version", "roles"],
+  "required": [
+    "id",
+    "version",
+    "roles"
+  ],
   "properties": {
     "id": {
       "type": "string",

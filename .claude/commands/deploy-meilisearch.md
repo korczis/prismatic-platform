@@ -1,6 +1,7 @@
 # /deploy-meilisearch - Standalone Meilisearch Deployment
 
-**Purpose**: Deploy and manage standalone Meilisearch search engine on Fly.io for the Prismatic Platform.
+**Purpose**: Deploy and manage standalone Meilisearch search engine on Fly.io for the Prismatic
+Platform.
 
 ## Command Usage
 
@@ -11,6 +12,7 @@
 ## Overview
 
 Deploys Meilisearch as a separate Fly.io application with:
+
 - Persistent volume for index data
 - Internal networking (only accessible by Prismatic app)
 - Auto-scaling configuration
@@ -19,14 +21,13 @@ Deploys Meilisearch as a separate Fly.io application with:
 ## Pre-Deployment Checklist
 
 1. **Configuration Verification**
-   - ✅ `fly.meilisearch.toml` exists and is valid
-   - ✅ API key is generated and secure
-   - ✅ Volume size is appropriate for data
-
-2. **Network Setup**
-   - ✅ Fly.io organization matches main app
-   - ✅ Private networking is configured
-   - ✅ Internal DNS is resolvable
+  - ✅ `fly.meilisearch.toml` exists and is valid
+  - ✅ API key is generated and secure
+  - ✅ Volume size is appropriate for data
+1. **Network Setup**
+  - ✅ Fly.io organization matches main app
+  - ✅ Private networking is configured
+  - ✅ Internal DNS is resolvable
 
 ## Deployment Steps
 
@@ -268,19 +269,17 @@ curl -X DELETE http://prismatic-meilisearch.internal:7700/indexes/investigations
 ## Security Considerations
 
 1. **API Key Management**
-   - Generate strong master key
-   - Use separate search-only keys for frontend
-   - Rotate keys periodically
-
-2. **Network Isolation**
-   - Only accessible via internal Fly.io network
-   - No public internet exposure
-   - Firewall rules in place
-
-3. **Data Protection**
-   - Encrypted volumes
-   - Regular backups
-   - Access logging enabled
+  - Generate strong master key
+  - Use separate search-only keys for frontend
+  - Rotate keys periodically
+1. **Network Isolation**
+  - Only accessible via internal Fly.io network
+  - No public internet exposure
+  - Firewall rules in place
+1. **Data Protection**
+  - Encrypted volumes
+  - Regular backups
+  - Access logging enabled
 
 ## Cost Optimization
 

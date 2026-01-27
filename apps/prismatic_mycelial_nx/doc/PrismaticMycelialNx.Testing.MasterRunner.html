@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Testing.MasterRunner — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Testing.MasterRunner</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Master Test Runner for Mycelial NX Testing Infrastructure.</p><p>Coordinates all testing activities:</p><ul><li>Unit tests execution</li><li>Property-based tests</li><li>Benchmark tests</li><li>Integration tests</li><li>Coverage reporting</li><li>Regression detection</li></ul><h2 id="module-architecture" class="section-heading"><a href="#module-architecture" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architecture</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">                          </span><span class="nc">MASTER</span><span class="w"> </span><span class="nc">TEST</span><span class="w"> </span><span class="nc">RUNNER</span><span class="w">                                   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                               </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">   </span><span class="nc">UNIT</span><span class="w"> </span><span class="nc">SUITE</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">PROPERTY</span><span class="w"> </span><span class="nc">SUITE</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w"> </span><span class="nc">BENCHMARK</span><span class="w"> </span><span class="nc">SUITE</span><span class="w">  </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Core</span><span class="w"> </span><span class="n">funcs</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Invariants</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Performance</span><span class="w">   </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Edge</span><span class="w"> </span><span class="n">cases</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">StreamData</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Regression</span><span class="w">    </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                               </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="nc">INTEGRATION</span><span class="w"> </span><span class="nc">SUITE</span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">COVERAGE</span><span class="w"> </span><span class="nc">SUITE</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">QUALITY</span><span class="w"> </span><span class="nc">GATES</span><span class="w">   </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Flow</span><span class="o">/</span><span class="nc">Broadway</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">ExCoveralls</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Credo</span><span class="o">/</span><span class="nc">Dialyzer</span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">End</span><span class="o">-</span><span class="n">to</span><span class="o">-</span><span class="k">end</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Reporting</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Compilation</span><span class="w">   </span><span class="o">|</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">          </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                               </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">+</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Run all test suites</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run_all</span><span class="p" data-group-id="5007347380-1">(</span><span class="p" data-group-id="5007347380-1">)</span><span class="w">
+
+</span><span class="c1"># Run specific suite</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="5007347380-2">(</span><span class="ss">:unit</span><span class="p" data-group-id="5007347380-2">)</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="5007347380-3">(</span><span class="ss">:property</span><span class="p" data-group-id="5007347380-3">)</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="5007347380-4">(</span><span class="ss">:benchmark</span><span class="p" data-group-id="5007347380-4">)</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="5007347380-5">(</span><span class="ss">:integration</span><span class="p" data-group-id="5007347380-5">)</span><span class="w">
+
+</span><span class="c1"># CI/CD mode</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">run_ci</span><span class="p" data-group-id="5007347380-6">(</span><span class="p" data-group-id="5007347380-6">)</span><span class="w">
+
+</span><span class="c1"># Generate coverage report</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx.Testing.MasterRunner</span><span class="o">.</span><span class="n">coverage_report</span><span class="p" data-group-id="5007347380-7">(</span><span class="p" data-group-id="5007347380-7">)</span></code></pre><h2 id="module-test-categories" class="section-heading"><a href="#module-test-categories" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Test Categories</span></h2><table><thead><tr><th style="text-align: left;">Suite</th><th style="text-align: left;">Tag</th><th style="text-align: left;">Description</th></tr></thead><tbody><tr><td style="text-align: left;">Unit</td><td style="text-align: left;">(default)</td><td style="text-align: left;">Basic function tests</td></tr><tr><td style="text-align: left;">Property</td><td style="text-align: left;">:property</td><td style="text-align: left;">StreamData property tests</td></tr><tr><td style="text-align: left;">Benchmark</td><td style="text-align: left;">:benchmark</td><td style="text-align: left;">Benchee performance tests</td></tr><tr><td style="text-align: left;">Integration</td><td style="text-align: left;">:integration</td><td style="text-align: left;">Flow/Broadway tests</td></tr></tbody></table>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:run_result/0" data-no-tooltip="" translate="no">run_result()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:suite/0" data-no-tooltip="" translate="no">suite()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#coverage_report/1" data-no-tooltip="" translate="no">coverage_report(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generates comprehensive coverage report.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#run/2" data-no-tooltip="" translate="no">run(suite, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Runs a specific test suite.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#run_all/1" data-no-tooltip="" translate="no">run_all(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Runs all test suites and returns comprehensive results.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#run_ci/1" data-no-tooltip="" translate="no">run_ci(opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Runs CI/CD optimized test suite with quality gates.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stats/0" data-no-tooltip="" translate="no">stats()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns test statistics for the current codebase.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#suites/0" data-no-tooltip="" translate="no">suites()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns list of available test suites.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:run_result/0">
+
+  <div class="detail-header">
+    <a href="#t:run_result/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">run_result()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L69" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> run_result() :: %{
+  suite: <a href="#t:suite/0">suite</a>(),
+  status: :passed | :failed | :skipped,
+  tests: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  failures: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  duration_ms: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  details: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:suite/0">
+
+  <div class="detail-header">
+    <a href="#t:suite/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">suite()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L68" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> suite() :: :unit | :property | :benchmark | :integration | :all</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="coverage_report/1">
+
+    <span id="coverage_report/0"></span>
+
+  <div class="detail-header">
+    <a href="#coverage_report/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">coverage_report(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L261" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> coverage_report(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Generates comprehensive coverage report.</p><h2 id="coverage_report/1-options" class="section-heading"><a href="#coverage_report/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:format</code> - Output format (:html, :json, :console) (default: :console)</li><li><code class="inline">:output_path</code> - Output directory (default: &quot;cover&quot;)</li></ul><h2 id="coverage_report/1-returns" class="section-heading"><a href="#coverage_report/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p><code class="inline">{:ok, coverage_stats}</code> with coverage statistics.</p>
+  </section>
+</section>
+<section class="detail" id="run/2">
+
+    <span id="run/1"></span>
+
+  <div class="detail-header">
+    <a href="#run/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">run(suite, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L158" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> run(
+  <a href="#t:suite/0">suite</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: <a href="#t:run_result/0">run_result</a>()</pre>
+
+      </div>
+
+<p>Runs a specific test suite.</p><h2 id="run/2-parameters" class="section-heading"><a href="#run/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">suite</code> - Suite to run (:unit, :property, :benchmark, :integration)</li><li><code class="inline">opts</code> - Runtime options</li></ul><h2 id="run/2-options" class="section-heading"><a href="#run/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:max_failures</code> - Maximum failures before stopping (default: :infinity)</li><li><code class="inline">:timeout</code> - Test timeout in ms (default: 60_000)</li><li><code class="inline">:seed</code> - Random seed for reproducibility</li></ul><h2 id="run/2-returns" class="section-heading"><a href="#run/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p><code class="inline">run_result()</code> with suite execution details.</p><h2 id="run/2-examples" class="section-heading"><a href="#run/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">MasterRunner</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="4653078196-1">(</span><span class="ss">:property</span><span class="p">,</span><span class="w"> </span><span class="ss">seed</span><span class="p">:</span><span class="w"> </span><span class="mi">12345</span><span class="p" data-group-id="4653078196-1">)</span><span class="w">
+</span><span class="nc">IO</span><span class="o">.</span><span class="n">puts</span><span class="p" data-group-id="4653078196-2">(</span><span class="s">&quot;Property tests: </span><span class="si" data-group-id="4653078196-3">#{</span><span class="n">result</span><span class="o">.</span><span class="n">tests</span><span class="si" data-group-id="4653078196-3">}</span><span class="s"> passed&quot;</span><span class="p" data-group-id="4653078196-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="run_all/1">
+
+    <span id="run_all/0"></span>
+
+  <div class="detail-header">
+    <a href="#run_all/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">run_all(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L103" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> run_all(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Runs all test suites and returns comprehensive results.</p><h2 id="run_all/1-options" class="section-heading"><a href="#run_all/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:parallel</code> - Run suites in parallel (default: false)</li><li><code class="inline">:stop_on_failure</code> - Stop on first suite failure (default: false)</li><li><code class="inline">:verbose</code> - Verbose output (default: true)</li></ul><h2 id="run_all/1-returns" class="section-heading"><a href="#run_all/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p><code class="inline">{:ok, results}</code> with results for all suites.</p><h2 id="run_all/1-examples" class="section-heading"><a href="#run_all/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="6595415396-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p" data-group-id="6595415396-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">MasterRunner</span><span class="o">.</span><span class="n">run_all</span><span class="p" data-group-id="6595415396-2">(</span><span class="p" data-group-id="6595415396-2">)</span><span class="w">
+</span><span class="nc">Enum</span><span class="o">.</span><span class="n">each</span><span class="p" data-group-id="6595415396-3">(</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="6595415396-4">fn</span><span class="w"> </span><span class="p" data-group-id="6595415396-5">{</span><span class="n">suite</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="6595415396-5">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+  </span><span class="nc">IO</span><span class="o">.</span><span class="n">puts</span><span class="p" data-group-id="6595415396-6">(</span><span class="s">&quot;</span><span class="si" data-group-id="6595415396-7">#{</span><span class="n">suite</span><span class="si" data-group-id="6595415396-7">}</span><span class="s">: </span><span class="si" data-group-id="6595415396-8">#{</span><span class="n">result</span><span class="o">.</span><span class="n">status</span><span class="si" data-group-id="6595415396-8">}</span><span class="s">&quot;</span><span class="p" data-group-id="6595415396-6">)</span><span class="w">
+</span><span class="k" data-group-id="6595415396-4">end</span><span class="p" data-group-id="6595415396-3">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="run_ci/1">
+
+    <span id="run_ci/0"></span>
+
+  <div class="detail-header">
+    <a href="#run_ci/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">run_ci(opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L203" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> run_ci(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: :ok | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">list</a>()}</pre>
+
+      </div>
+
+<p>Runs CI/CD optimized test suite with quality gates.</p><h2 id="run_ci/1-options" class="section-heading"><a href="#run_ci/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:fail_fast</code> - Stop on first failure (default: true)</li><li><code class="inline">:benchmark_threshold</code> - Regression threshold (default: 0.20)</li><li><code class="inline">:coverage_threshold</code> - Minimum coverage (default: 80)</li></ul><h2 id="run_ci/1-returns" class="section-heading"><a href="#run_ci/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">:ok</code> - All gates passed</li><li><code class="inline">{:error, failures}</code> - List of failed gates</li></ul><h2 id="run_ci/1-examples" class="section-heading"><a href="#run_ci/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="k">case</span><span class="w"> </span><span class="nc">MasterRunner</span><span class="o">.</span><span class="n">run_ci</span><span class="p" data-group-id="2369766757-1">(</span><span class="p" data-group-id="2369766757-1">)</span><span class="w"> </span><span class="k" data-group-id="2369766757-2">do</span><span class="w">
+  </span><span class="ss">:ok</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IO</span><span class="o">.</span><span class="n">puts</span><span class="p" data-group-id="2369766757-3">(</span><span class="s">&quot;CI passed&quot;</span><span class="p" data-group-id="2369766757-3">)</span><span class="w">
+  </span><span class="p" data-group-id="2369766757-4">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="n">failures</span><span class="p" data-group-id="2369766757-4">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IO</span><span class="o">.</span><span class="n">puts</span><span class="p" data-group-id="2369766757-5">(</span><span class="s">&quot;CI failed: </span><span class="si" data-group-id="2369766757-6">#{</span><span class="n">inspect</span><span class="p" data-group-id="2369766757-7">(</span><span class="n">failures</span><span class="p" data-group-id="2369766757-7">)</span><span class="si" data-group-id="2369766757-6">}</span><span class="s">&quot;</span><span class="p" data-group-id="2369766757-5">)</span><span class="w">
+</span><span class="k" data-group-id="2369766757-2">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="stats/0">
+
+  <div class="detail-header">
+    <a href="#stats/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stats()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L293" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> stats() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns test statistics for the current codebase.</p><h2 id="stats/0-returns" class="section-heading"><a href="#stats/0-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Map with test file counts, coverage estimates, etc.</p>
+  </section>
+</section>
+<section class="detail" id="suites/0">
+
+  <div class="detail-header">
+    <a href="#suites/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">suites()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/testing/master_runner.ex#L283" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> suites() :: [<a href="#t:suite/0">suite</a>()]</pre>
+
+      </div>
+
+<p>Returns list of available test suites.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

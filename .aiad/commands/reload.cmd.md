@@ -1,9 +1,7 @@
 # /reload - Hot Reload AIAD Ecosystem
 
-**Command**: `/reload`
-**Agent**: `aiad-hot-reload-coordinator`
-**Category**: system
-**Priority**: critical
+**Command**: `/reload` **Agent**: `aiad-hot-reload-coordinator` **Category**: system **Priority**:
+critical
 
 ## Description
 
@@ -11,98 +9,20 @@ Hot-reload MCP servers, AIAD registry, and platform configuration without Claude
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "reload"
-  name: "/reload"
-  version: "1.0.0"
-  agent: "aiad-hot-reload-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[OPTIONS] [COMPONENTS]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Read, Grep, Glob]
-
-  parameters:
-    - name: "dry_run"
-      position: null
-      required: false
-      type: "boolean"
-      flag: "--dry-run"
-      default: false
-      description: "Validate changes without applying reload"
-
-    - name: "force"
-      position: null
-      required: false
-      type: "boolean"
-      flag: "--force"
-      default: false
-      description: "Skip confirmation prompts and warnings"
-
-    - name: "preserve_state"
-      position: null
-      required: false
-      type: "boolean"
-      flag: "--preserve-state"
-      default: true
-      description: "Keep blackboard and circuit breaker state"
-
-    - name: "reset_circuits"
-      position: null
-      required: false
-      type: "boolean"
-      flag: "--reset-circuits"
-      default: false
-      description: "Reset all circuit breakers to closed state"
-
-    - name: "timeout"
-      position: null
-      required: false
-      type: "integer"
-      flag: "--timeout"
-      default: 30
-      description: "Maximum reload time in seconds"
-
-    - name: "verbose"
-      position: null
-      required: false
-      type: "boolean"
-      flag: "--verbose"
-      default: false
-      description: "Enable detailed progress logging"
-
-    - name: "components"
-      position: 1
-      required: false
-      type: "string"
-      values: ["mcp", "aiad", "config", "trinity", "all"]
-      default: "all"
-      description: "Components to reload"
-
-  outputs:
-    - type: "reload_result"
-      description: "Reload operation result with duration and status"
-    - type: "validation_summary"
-      description: "Pre and post-reload validation results"
-```
+`command-spec yaml command-spec: id: "reload" name: "/reload" version: "1.0.0" agent: "aiad-hot-reload-coordinator" invocation: prefix: "/" argument_hint: "[OPTIONS] [COMPONENTS]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Read, Grep, Glob] parameters: - name: "dry_run" position: null required: false type: "boolean" flag: "--dry-run" default: false description: "Validate changes without applying reload" - name: "force" position: null required: false type: "boolean" flag: "--force" default: false description: "Skip confirmation prompts and warnings" - name: "preserve_state" position: null required: false type: "boolean" flag: "--preserve-state" default: true description: "Keep blackboard and circuit breaker state" - name: "reset_circuits" position: null required: false type: "boolean" flag: "--reset-circuits" default: false description: "Reset all circuit breakers to closed state" - name: "timeout" position: null required: false type: "integer" flag: "--timeout" default: 30 description: "Maximum reload time in seconds" - name: "verbose" position: null required: false type: "boolean" flag: "--verbose" default: false description: "Enable detailed progress logging" - name: "components" position: 1 required: false type: "string" values: ["mcp", "aiad", "config", "trinity", "all"] default: "all" description: "Components to reload" outputs: - type: "reload_result" description: "Reload operation result with duration and status" - type: "validation_summary" description: "Pre and post-reload validation results"`
 
 ## Overview
 
-The `/reload` command provides zero-downtime hot-reloading of the entire AIAD ecosystem including:
-- MCP server configurations and tool registrations
-- AIAD agent registry (325+ agents)
-- AIAD command registry (155+ commands)
-- Platform workflows and pipelines
-- Trinity Bridge formal verification components
+The `/reload` command provides zero-downtime hot-reloading of the entire AIAD ecosystem including: -
+MCP server configurations and tool registrations - AIAD agent registry (325+ agents) - AIAD command
+registry (155+ commands) - Platform workflows and pipelines - Trinity Bridge formal verification
+components
 
-**Key Features**:
-- ✅ **Zero Session Restart** - Seamless reload without interrupting Claude session
-- ✅ **State Preservation** - Maintains blackboard data and circuit breaker states
-- ✅ **Rollback Capability** - Automatic rollback on failure with snapshot recovery
-- ✅ **MCP Integration** - Full integration with background `prismatic-mcp` service
-- ✅ **Trinity Bridge** - Formal verification compliance throughout reload process
+**Key Features**: - ✅ **Zero Session Restart** - Seamless reload without interrupting Claude session
+- ✅ **State Preservation** - Maintains blackboard data and circuit breaker states - ✅ **Rollback
+Capability** - Automatic rollback on failure with snapshot recovery - ✅ **MCP Integration** - Full
+integration with background `prismatic-mcp` service - ✅ **Trinity Bridge** - Formal verification
+compliance throughout reload process
 
 ## Command Syntax
 
@@ -112,24 +32,18 @@ The `/reload` command provides zero-downtime hot-reloading of the entire AIAD ec
 
 ### Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--dry-run` | Validate changes without applying reload | `false` |
-| `--force` | Skip confirmation prompts and warnings | `false` |
-| `--preserve-state` | Keep blackboard and circuit breaker state | `true` |
-| `--reset-circuits` | Reset all circuit breakers to closed state | `false` |
-| `--timeout` | Maximum reload time in seconds | `30` |
-| `--verbose` | Enable detailed progress logging | `false` |
+| Option | Description | Default | |--------|-------------|---------| | `--dry-run` | Validate
+changes without applying reload | `false` | | `--force` | Skip confirmation prompts and warnings |
+`false` | | `--preserve-state` | Keep blackboard and circuit breaker state | `true` | |
+`--reset-circuits` | Reset all circuit breakers to closed state | `false` | | `--timeout` | Maximum
+reload time in seconds | `30` | | `--verbose` | Enable detailed progress logging | `false` |
 
 ### Components
 
-| Component | Description |
-|-----------|-------------|
-| `mcp` | MCP server configurations and tool registry |
-| `aiad` | AIAD agents, commands, workflows, and pipelines |
-| `config` | Platform configuration and environment |
-| `trinity` | Trinity Bridge formal verification system |
-| `all` | Complete ecosystem reload (default) |
+| Component | Description | |-----------|-------------| | `mcp` | MCP server configurations and tool
+registry | | `aiad` | AIAD agents, commands, workflows, and pipelines | | `config` | Platform
+configuration and environment | | `trinity` | Trinity Bridge formal verification system | | `all` |
+Complete ecosystem reload (default) |
 
 ### Examples
 
@@ -153,6 +67,7 @@ The `/reload` command provides zero-downtime hot-reloading of the entire AIAD ec
 ## Execution Phases
 
 ### Phase 1: Preparation (Pre-Reload)
+
 ```yaml
 duration: 3-5 seconds
 operations:
@@ -164,6 +79,7 @@ operations:
 ```
 
 ### Phase 2: Execution (Reload)
+
 ```yaml
 duration: 8-15 seconds
 operations:
@@ -176,6 +92,7 @@ operations:
 ```
 
 ### Phase 3: Verification (Post-Reload)
+
 ```yaml
 duration: 5-8 seconds
 operations:
@@ -190,6 +107,7 @@ operations:
 ## Integration Points
 
 ### MCP Service Integration
+
 ```elixir
 # Primary integration with background prismatic-mcp service
 endpoint: "http://localhost:4000/mcp"
@@ -201,6 +119,7 @@ components:
 ```
 
 ### AIAD Ecosystem Integration
+
 ```bash
 # AIAD re-indexing command
 ./.aiad/bin/aiad index
@@ -211,6 +130,7 @@ components:
 ```
 
 ### Trinity Bridge Integration
+
 ```prolog
 % Formal verification during reload
 trinity_bridge_validate_reload(Phase, Components, State) :-
@@ -221,27 +141,21 @@ trinity_bridge_validate_reload(Phase, Components, State) :-
 
 ## State Preservation Strategy
 
-### Must Preserve
-- **Blackboard Data**: All ETS-based shared memory
-- **Circuit Breaker States**: Current failure counts and timeouts
-- **Active Connections**: WebSocket and HTTP connections
-- **Session Context**: Current Claude session state
-- **User Workflows**: In-progress user operations
+### Must Preserve - **Blackboard Data**: All ETS-based shared memory - **Circuit Breaker States**:
+Current failure counts and timeouts - **Active Connections**: WebSocket and HTTP connections -
+**Session Context**: Current Claude session state - **User Workflows**: In-progress user operations
 
-### Can Refresh
-- **Configuration Cache**: Platform and MCP configs
-- **Tool Registrations**: MCP tool mappings
-- **Health Status**: System health metrics
-- **Agent Metadata**: Agent descriptions and capabilities
+### Can Refresh - **Configuration Cache**: Platform and MCP configs - **Tool Registrations**: MCP
+tool mappings - **Health Status**: System health metrics - **Agent Metadata**: Agent descriptions
+and capabilities
 
-### Must Reset
-- **Stale Caches**: Expired TTL entries
-- **Failed Connections**: Dead connection pools
-- **Error Accumulation**: Non-critical error counts
+### Must Reset - **Stale Caches**: Expired TTL entries - **Failed Connections**: Dead connection
+pools - **Error Accumulation**: Non-critical error counts
 
 ## Error Handling & Rollback
 
 ### Failure Detection
+
 ```elixir
 reload_failures = [
   :config_validation_failed,
@@ -253,6 +167,7 @@ reload_failures = [
 ```
 
 ### Automatic Rollback
+
 ```yaml
 trigger_conditions:
   - Any phase exceeds timeout
@@ -270,13 +185,11 @@ rollback_process:
 
 ## Performance Metrics
 
-### Target Performance
-- **Total Reload Time**: < 30 seconds
-- **Downtime**: 0 seconds (hot reload)
-- **Memory Overhead**: < 50MB during reload
-- **CPU Spike**: < 2x baseline for duration
+### Target Performance - **Total Reload Time**: < 30 seconds - **Downtime**: 0 seconds (hot reload)
+- **Memory Overhead**: < 50MB during reload - **CPU Spike**: < 2x baseline for duration
 
 ### Monitoring
+
 ```elixir
 ReloadMetrics.track([
   :phase_duration,
@@ -289,22 +202,17 @@ ReloadMetrics.track([
 
 ## Security & Validation
 
-### Pre-Reload Validation
-- ✅ Configuration syntax validation
-- ✅ Agent specification compliance
-- ✅ MCP tool security checks
-- ✅ Trinity Bridge formal verification
-- ✅ Resource availability checks
+### Pre-Reload Validation - ✅ Configuration syntax validation - ✅ Agent specification compliance - ✅
+MCP tool security checks - ✅ Trinity Bridge formal verification - ✅ Resource availability checks
 
-### Runtime Security
-- 🔒 **State Isolation**: Prevent cross-contamination
-- 🔒 **Privilege Escalation**: Maintain current permissions
-- 🔒 **Data Integrity**: Cryptographic state checksums
-- 🔒 **Audit Trail**: Complete reload operation logging
+### Runtime Security - 🔒 **State Isolation**: Prevent cross-contamination - 🔒 **Privilege
+Escalation**: Maintain current permissions - 🔒 **Data Integrity**: Cryptographic state checksums - 🔒
+**Audit Trail**: Complete reload operation logging
 
 ## Usage Scenarios
 
 ### Development Workflow
+
 ```bash
 # After updating .aiad/agents/new-agent.agent.md
 /reload --verbose aiad
@@ -317,6 +225,7 @@ ReloadMetrics.track([
 ```
 
 ### Production Operations
+
 ```bash
 # Safe production reload with validation
 /reload --dry-run
@@ -327,6 +236,7 @@ ReloadMetrics.track([
 ```
 
 ### Troubleshooting
+
 ```bash
 # Diagnostic reload with full logging
 /reload --verbose --dry-run all
@@ -338,13 +248,12 @@ ReloadMetrics.track([
 
 ## Implementation Requirements
 
-### Prerequisites
-- ✅ Background `prismatic-mcp` service running on localhost:4000
-- ✅ `./.aiad/bin/aiad` executable available
-- ✅ Trinity Bridge components operational
-- ✅ Sufficient system resources (CPU/Memory)
+### Prerequisites - ✅ Background `prismatic-mcp` service running on localhost:4000 - ✅
+`./.aiad/bin/aiad` executable available - ✅ Trinity Bridge components operational - ✅ Sufficient
+system resources (CPU/Memory)
 
 ### Dependencies
+
 ```elixir
 # Required Elixir modules
 [
@@ -361,26 +270,19 @@ ReloadMetrics.track([
 
 This command integrates with the existing AIAD ecosystem via:
 
-1. **Agent Coordination**: Routes through appropriate specialist agents
-2. **MCP Protocol**: Uses standard MCP tool invocation patterns
-3. **Trinity Bridge**: Formal verification at each phase
-4. **Quality Gates**: Ensures reload maintains quality standards
-5. **Session Context**: Preserves Claude session state throughout
+1. **Agent Coordination**: Routes through appropriate specialist agents 2. **MCP Protocol**: Uses
+standard MCP tool invocation patterns 3. **Trinity Bridge**: Formal verification at each phase 4.
+**Quality Gates**: Ensures reload maintains quality standards 5. **Session Context**: Preserves
+Claude session state throughout
 
 ## Success Criteria
 
-✅ **Zero Downtime**: No interruption to user operations
-✅ **State Consistency**: All preserved data remains intact
-✅ **Configuration Sync**: New configs properly loaded
-✅ **Tool Availability**: All MCP tools remain accessible
-✅ **Performance Maintained**: No degradation post-reload
-✅ **Trinity Compliance**: Formal verification passes
-✅ **Rollback Capability**: Automatic recovery on failure
+✅ **Zero Downtime**: No interruption to user operations ✅ **State Consistency**: All preserved data
+remains intact ✅ **Configuration Sync**: New configs properly loaded ✅ **Tool Availability**: All
+MCP tools remain accessible ✅ **Performance Maintained**: No degradation post-reload ✅ **Trinity
+Compliance**: Formal verification passes ✅ **Rollback Capability**: Automatic recovery on failure
 
 ---
 
-**Command Authority**: ARCHER SUPREME
-**Integration Level**: Maximum (MCP + AIAD + Trinity Bridge)
-**Version**: 1.0.0
-**Created**: 2025-12-15
-**Maintained by**: ARCHER SUPREME Agent System
+**Command Authority**: ARCHER SUPREME **Integration Level**: Maximum (MCP + AIAD + Trinity Bridge)
+**Version**: 1.0.0 **Created**: 2025-12-15 **Maintained by**: ARCHER SUPREME Agent System

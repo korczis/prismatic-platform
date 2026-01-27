@@ -1340,13 +1340,329 @@ defmodule PrismaticSafety.Dependency.InteractionAnalyzer do
     end
   end
 
-  # Additional placeholder functions for completeness
+  # Additional helper functions for sequence analysis
   defp get_recent_sessions(_history, _opts), do: []
   defp group_interactions(interactions), do: Enum.group_by(interactions, & &1.user_id)
-  defp analyze_user_sequence(_interactions, _state), do: %{analysis: "placeholder"}
-  defp synthesize_sequence_analysis(_analysis, _opts), do: %{synthesis: "placeholder"}
   defp normalize_session_duration(_interaction), do: 0.5
   defp calculate_complexity_trend(_history), do: 0.0
+
+  # Analyze user interaction sequence for dependency patterns
+  defp analyze_user_sequence(interactions, _state) when is_list(interactions) do
+    count = length(interactions)
+
+    if count < 2 do
+      %{
+        analysis: :insufficient_data,
+        interaction_count: count,
+        temporal_patterns: nil,
+        cognitive_patterns: nil,
+        dependency_indicators: nil
+      }
+    else
+      # Calculate temporal patterns
+      temporal_patterns = analyze_sequence_temporal(interactions)
+
+      # Calculate cognitive patterns
+      cognitive_patterns = analyze_sequence_cognitive(interactions)
+
+      # Extract dependency indicators
+      dependency_indicators =
+        analyze_sequence_dependency(interactions, temporal_patterns, cognitive_patterns)
+
+      %{
+        analysis: :complete,
+        interaction_count: count,
+        temporal_patterns: temporal_patterns,
+        cognitive_patterns: cognitive_patterns,
+        dependency_indicators: dependency_indicators,
+        analyzed_at: DateTime.utc_now()
+      }
+    end
+  end
+
+  defp analyze_user_sequence(_, _state), do: %{analysis: :invalid_input}
+
+  # Temporal pattern analysis for sequences
+  defp analyze_sequence_temporal(interactions) do
+    timestamps =
+      interactions
+      |> Enum.map(&(&1[:timestamp] || &1["timestamp"]))
+      |> Enum.filter(&(&1 != nil))
+      |> Enum.sort()
+
+    if length(timestamps) < 2 do
+      %{
+        average_interval_seconds: nil,
+        session_clustering: :insufficient_data,
+        intensity_trend: :unknown
+      }
+    else
+      # Calculate intervals between interactions
+      intervals =
+        timestamps
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [t1, t2] ->
+          case {t1, t2} do
+            {%DateTime{} = d1, %DateTime{} = d2} ->
+              DateTime.diff(d2, d1, :second)
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.filter(&(&1 != nil && &1 > 0))
+
+      avg_interval =
+        if Enum.empty?(intervals), do: nil, else: Enum.sum(intervals) / length(intervals)
+
+      # Detect session clustering (burst behavior)
+      clustering =
+        cond do
+          avg_interval == nil -> :unknown
+          avg_interval < 60 -> :high_clustering
+          avg_interval < 300 -> :moderate_clustering
+          avg_interval < 3600 -> :low_clustering
+          true -> :sparse
+        end
+
+      # Calculate intensity trend
+      intensity_trend =
+        if length(intervals) >= 3 do
+          first_half = Enum.take(intervals, div(length(intervals), 2))
+          second_half = Enum.drop(intervals, div(length(intervals), 2))
+
+          first_avg = Enum.sum(first_half) / length(first_half)
+          second_avg = Enum.sum(second_half) / length(second_half)
+
+          cond do
+            second_avg < first_avg * 0.8 -> :intensifying
+            second_avg > first_avg * 1.2 -> :decreasing
+            true -> :stable
+          end
+        else
+          :insufficient_data
+        end
+
+      %{
+        average_interval_seconds: avg_interval,
+        session_clustering: clustering,
+        intensity_trend: intensity_trend,
+        total_time_span_hours:
+          if length(timestamps) >= 2 do
+            first = List.first(timestamps)
+            last = List.last(timestamps)
+
+            case {first, last} do
+              {%DateTime{} = d1, %DateTime{} = d2} ->
+                DateTime.diff(d2, d1, :hour)
+
+              _ ->
+                nil
+            end
+          else
+            nil
+          end
+      }
+    end
+  end
+
+  # Cognitive pattern analysis for sequences
+  defp analyze_sequence_cognitive(interactions) do
+    # Extract query lengths or complexity indicators
+    complexities =
+      interactions
+      |> Enum.map(fn interaction ->
+        query = interaction[:query] || interaction["query"] || ""
+        # Simple complexity proxy: word count and question depth
+        words = String.split(query) |> length()
+        questions = String.graphemes(query) |> Enum.count(&(&1 == "?"))
+        {words, questions}
+      end)
+
+    if Enum.empty?(complexities) do
+      %{
+        complexity_trend: :unknown,
+        average_query_length: 0,
+        question_frequency: 0.0
+      }
+    else
+      {word_counts, question_counts} = Enum.unzip(complexities)
+      avg_words = Enum.sum(word_counts) / length(word_counts)
+      total_questions = Enum.sum(question_counts)
+      question_frequency = total_questions / length(interactions)
+
+      # Detect complexity trend
+      complexity_trend =
+        if length(word_counts) >= 4 do
+          first_half = Enum.take(word_counts, div(length(word_counts), 2))
+          second_half = Enum.drop(word_counts, div(length(word_counts), 2))
+
+          first_avg = Enum.sum(first_half) / length(first_half)
+          second_avg = Enum.sum(second_half) / length(second_half)
+
+          cond do
+            second_avg > first_avg * 1.3 -> :increasing_complexity
+            second_avg < first_avg * 0.7 -> :decreasing_complexity
+            true -> :stable_complexity
+          end
+        else
+          :insufficient_data
+        end
+
+      %{
+        complexity_trend: complexity_trend,
+        average_query_length: Float.round(avg_words, 1),
+        question_frequency: Float.round(question_frequency, 2)
+      }
+    end
+  end
+
+  # Dependency indicator analysis from sequence
+  defp analyze_sequence_dependency(interactions, temporal, cognitive) do
+    count = length(interactions)
+
+    # Base dependency score from interaction frequency
+    frequency_score =
+      case temporal.session_clustering do
+        :high_clustering -> 0.7
+        :moderate_clustering -> 0.5
+        :low_clustering -> 0.3
+        _ -> 0.2
+      end
+
+    # Intensity trend contribution
+    intensity_score =
+      case temporal.intensity_trend do
+        :intensifying -> 0.3
+        :stable -> 0.1
+        :decreasing -> 0.0
+        _ -> 0.1
+      end
+
+    # Cognitive offloading indicator
+    cognitive_score =
+      case cognitive.complexity_trend do
+        # User may be offloading to AI
+        :decreasing_complexity -> 0.4
+        :stable_complexity -> 0.2
+        # User is thinking more
+        :increasing_complexity -> 0.1
+        _ -> 0.15
+      end
+
+    # Combined dependency risk
+    combined_score = (frequency_score + intensity_score + cognitive_score) / 3
+    normalized_score = min(1.0, max(0.0, combined_score))
+
+    # Determine risk level
+    risk_level =
+      cond do
+        normalized_score >= 0.7 -> :high
+        normalized_score >= 0.4 -> :moderate
+        normalized_score >= 0.2 -> :low
+        true -> :minimal
+      end
+
+    %{
+      dependency_risk_score: Float.round(normalized_score, 3),
+      risk_level: risk_level,
+      contributing_factors: %{
+        frequency_component: Float.round(frequency_score, 3),
+        intensity_component: Float.round(intensity_score, 3),
+        cognitive_component: Float.round(cognitive_score, 3)
+      },
+      interaction_count: count,
+      recommendation:
+        case risk_level do
+          :high ->
+            "Consider implementing usage breaks and encouraging independent problem-solving"
+
+          :moderate ->
+            "Monitor usage patterns and provide periodic reflection prompts"
+
+          :low ->
+            "Normal usage patterns, continue standard monitoring"
+
+          :minimal ->
+            "Healthy interaction pattern observed"
+        end
+    }
+  end
+
+  # Synthesize analysis results from multiple users
+  defp synthesize_sequence_analysis(sequence_analysis, opts) when is_map(sequence_analysis) do
+    user_analyses = Map.values(sequence_analysis)
+    valid_analyses = Enum.filter(user_analyses, &(&1.analysis == :complete))
+
+    if Enum.empty?(valid_analyses) do
+      %{
+        synthesis: :no_valid_data,
+        total_users: map_size(sequence_analysis),
+        analyzed_users: 0,
+        aggregate_metrics: nil
+      }
+    else
+      # Aggregate dependency scores
+      dependency_scores =
+        valid_analyses
+        |> Enum.map(& &1.dependency_indicators.dependency_risk_score)
+        |> Enum.filter(&is_number/1)
+
+      avg_risk =
+        if Enum.empty?(dependency_scores),
+          do: 0.0,
+          else: Enum.sum(dependency_scores) / length(dependency_scores)
+
+      max_risk = if Enum.empty?(dependency_scores), do: 0.0, else: Enum.max(dependency_scores)
+      min_risk = if Enum.empty?(dependency_scores), do: 0.0, else: Enum.min(dependency_scores)
+
+      # Count risk levels
+      risk_distribution =
+        valid_analyses
+        |> Enum.map(& &1.dependency_indicators.risk_level)
+        |> Enum.frequencies()
+
+      # Total interactions
+      total_interactions =
+        valid_analyses
+        |> Enum.map(& &1.interaction_count)
+        |> Enum.sum()
+
+      # Calculate overall risk level
+      overall_risk_level =
+        cond do
+          avg_risk >= 0.7 -> :high
+          avg_risk >= 0.4 -> :moderate
+          avg_risk >= 0.2 -> :low
+          true -> :minimal
+        end
+
+      include_details = Keyword.get(opts, :include_details, false)
+
+      synthesis = %{
+        synthesis: :complete,
+        total_users: map_size(sequence_analysis),
+        analyzed_users: length(valid_analyses),
+        aggregate_metrics: %{
+          average_dependency_risk: Float.round(avg_risk, 3),
+          max_dependency_risk: Float.round(max_risk, 3),
+          min_dependency_risk: Float.round(min_risk, 3),
+          overall_risk_level: overall_risk_level,
+          risk_distribution: risk_distribution,
+          total_interactions: total_interactions
+        },
+        synthesized_at: DateTime.utc_now()
+      }
+
+      if include_details do
+        Map.put(synthesis, :user_details, sequence_analysis)
+      else
+        synthesis
+      end
+    end
+  end
+
+  defp synthesize_sequence_analysis(_, _opts), do: %{synthesis: :invalid_input}
 
   # Additional sophisticated analysis function placeholders
   defp analyze_problem_solving_patterns(_history) do

@@ -1,35 +1,20 @@
 # Security Domain Knowledge Base
 
-**Version**: 1.0.0
-**Generated**: 2025-12-15
-**Domain**: Security & Compliance
-**Total Agents**: 10 specialized security agents
-**Coverage**: Application security, penetration testing, cloud security, compliance
-**Maintainer**: Security Operations Team
+**Version**: 1.0.0 **Generated**: 2025-12-15 **Domain**: Security & Compliance **Total Agents**: 10
+specialized security agents **Coverage**: Application security, penetration testing, cloud security,
+compliance **Maintainer**: Security Operations Team
 
 ## Knowledge Base Specification
 
-```knowledge-spec yaml
-id: "security-domain-knowledge"
-version: "1.0.0"
-type: "knowledge_base"
-category: "security_operations"
-auto_index: true
-searchable: true
-extractable: true
-mycelial_connected: true
-compliance_frameworks:
-  - OWASP Top 10
-  - CWE/SANS Top 25
-  - NIST Cybersecurity Framework
-  - ISO 27001
-```
+`knowledge-spec yaml id: "security-domain-knowledge" version: "1.0.0" type: "knowledge_base" category: "security_operations" auto_index: true searchable: true extractable: true mycelial_connected: true compliance_frameworks: - OWASP Top 10 - CWE/SANS Top 25 - NIST Cybersecurity Framework - ISO 27001`
 
 ---
 
 ## Security Domain Overview
 
-The Security Domain provides comprehensive security capabilities across application security, infrastructure protection, penetration testing, and compliance validation. With **10 specialized agents**, the domain covers the full security lifecycle from threat modeling through remediation.
+The Security Domain provides comprehensive security capabilities across application security,
+infrastructure protection, penetration testing, and compliance validation. With **10 specialized
+agents**, the domain covers the full security lifecycle from threat modeling through remediation.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -64,39 +49,39 @@ The Security Domain provides comprehensive security capabilities across applicat
 
 ### Application Security (3 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **web-application-security-specialist** | Web app vulnerabilities | XSS, CSRF, SQLi, authentication flaws |
-| **mobile-security-specialist** | Mobile app security | iOS/Android security, secure storage, API security |
-| **api-security-specialist** | API security patterns | OAuth/JWT, rate limiting, input validation |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**web-application-security-specialist** | Web app vulnerabilities | XSS, CSRF, SQLi, authentication
+flaws | | **mobile-security-specialist** | Mobile app security | iOS/Android security, secure
+storage, API security | | **api-security-specialist** | API security patterns | OAuth/JWT, rate
+limiting, input validation |
 
 ### Infrastructure Security (3 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **cloud-security-specialist** | Cloud security posture | IAM, encryption, compliance, cloud-native security |
-| **network-security-specialist** | Network protection | Firewall rules, network segmentation, traffic analysis |
-| **wireless-security-specialist** | Wireless security | Wi-Fi security, encryption protocols, rogue AP detection |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**cloud-security-specialist** | Cloud security posture | IAM, encryption, compliance, cloud-native
+security | | **network-security-specialist** | Network protection | Firewall rules, network
+segmentation, traffic analysis | | **wireless-security-specialist** | Wireless security | Wi-Fi
+security, encryption protocols, rogue AP detection |
 
 ### Offensive Security (2 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **penetration-testing-specialist** | Ethical hacking | Vulnerability exploitation, attack simulation, reporting |
-| **vulnerability-scanning-specialist** | Automated scanning | CVE detection, patch management, risk scoring |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**penetration-testing-specialist** | Ethical hacking | Vulnerability exploitation, attack
+simulation, reporting | | **vulnerability-scanning-specialist** | Automated scanning | CVE
+detection, patch management, risk scoring |
 
 ### Defensive Security (2 agents)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **security-audit-specialist** | Security auditing | Code review, configuration audit, compliance validation |
-| **security-operations-specialist** | SecOps | Incident response, threat hunting, security monitoring |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**security-audit-specialist** | Security auditing | Code review, configuration audit, compliance
+validation | | **security-operations-specialist** | SecOps | Incident response, threat hunting,
+security monitoring |
 
 ### Secrets Management (1 agent)
 
-| Agent | Focus | Key Capabilities |
-|-------|-------|------------------|
-| **secrets-management-specialist** | Secrets protection | Vault integration, secret rotation, environment security |
+| Agent | Focus | Key Capabilities | |-------|-------|------------------| |
+**secrets-management-specialist** | Secrets protection | Vault integration, secret rotation,
+environment security |
 
 ---
 
@@ -106,55 +91,36 @@ The Security Domain provides comprehensive security capabilities across applicat
 
 **Complete coverage across all 10 OWASP categories:**
 
-1. **Broken Access Control**
-   - Agent: web-application-security-specialist
-   - Patterns: Role-based access, attribute-based access, least privilege
-   - Tools: Phoenix.Token, Guardian, custom policies
+1. **Broken Access Control** - Agent: web-application-security-specialist - Patterns: Role-based
+access, attribute-based access, least privilege - Tools: Phoenix.Token, Guardian, custom policies
 
-2. **Cryptographic Failures**
-   - Agent: secrets-management-specialist
-   - Patterns: Encryption at rest/transit, key management, hashing
-   - Tools: Comeonin, Vault, TLS/SSL
+2. **Cryptographic Failures** - Agent: secrets-management-specialist - Patterns: Encryption at
+rest/transit, key management, hashing - Tools: Comeonin, Vault, TLS/SSL
 
-3. **Injection**
-   - Agent: web-application-security-specialist
-   - Patterns: Parameterized queries, input sanitization, CSP
-   - Tools: Ecto safe queries, HTML sanitization, SQL injection prevention
+3. **Injection** - Agent: web-application-security-specialist - Patterns: Parameterized queries,
+input sanitization, CSP - Tools: Ecto safe queries, HTML sanitization, SQL injection prevention
 
-4. **Insecure Design**
-   - Agent: security-audit-specialist
-   - Patterns: Threat modeling, secure architecture, defense in depth
-   - Tools: Threat Dragon, STRIDE methodology
+4. **Insecure Design** - Agent: security-audit-specialist - Patterns: Threat modeling, secure
+architecture, defense in depth - Tools: Threat Dragon, STRIDE methodology
 
-5. **Security Misconfiguration**
-   - Agent: cloud-security-specialist
-   - Patterns: Secure defaults, configuration management, hardening
-   - Tools: Config validation, environment checks, security headers
+5. **Security Misconfiguration** - Agent: cloud-security-specialist - Patterns: Secure defaults,
+configuration management, hardening - Tools: Config validation, environment checks, security headers
 
-6. **Vulnerable Components**
-   - Agent: vulnerability-scanning-specialist
-   - Patterns: Dependency scanning, patch management, SCA
-   - Tools: mix audit, Dependabot, Trivy
+6. **Vulnerable Components** - Agent: vulnerability-scanning-specialist - Patterns: Dependency
+scanning, patch management, SCA - Tools: mix audit, Dependabot, Trivy
 
-7. **Authentication Failures**
-   - Agent: web-application-security-specialist
-   - Patterns: MFA, session management, credential security
-   - Tools: Guardian, Pow, Phx.Gen.Auth
+7. **Authentication Failures** - Agent: web-application-security-specialist - Patterns: MFA, session
+management, credential security - Tools: Guardian, Pow, Phx.Gen.Auth
 
-8. **Software and Data Integrity**
-   - Agent: security-operations-specialist
-   - Patterns: Code signing, supply chain security, CI/CD security
-   - Tools: Git signing, artifact verification, SLSA compliance
+8. **Software and Data Integrity** - Agent: security-operations-specialist - Patterns: Code signing,
+supply chain security, CI/CD security - Tools: Git signing, artifact verification, SLSA compliance
 
-9. **Security Logging Failures**
-   - Agent: security-operations-specialist
-   - Patterns: Comprehensive logging, log protection, monitoring
-   - Tools: Logger, Telemetry, centralized logging
+9. **Security Logging Failures** - Agent: security-operations-specialist - Patterns: Comprehensive
+logging, log protection, monitoring - Tools: Logger, Telemetry, centralized logging
 
-10. **Server-Side Request Forgery (SSRF)**
-    - Agent: web-application-security-specialist
-    - Patterns: URL validation, network restrictions, allowlists
-    - Tools: URI parsing, network policies, proxy restrictions
+10. **Server-Side Request Forgery (SSRF)** - Agent: web-application-security-specialist - Patterns:
+URL validation, network restrictions, allowlists - Tools: URI parsing, network policies, proxy
+restrictions
 
 ---
 
@@ -265,6 +231,7 @@ phases:
 ### Authentication Patterns
 
 **Pattern: Multi-Factor Authentication (MFA)**
+
 ```elixir
 # Location: apps/prismatic_web/lib/prismatic_web/authentication/mfa.ex
 # Pattern: TOTP-based MFA with backup codes
@@ -306,6 +273,7 @@ end
 ```
 
 **Pattern: Secure Session Management**
+
 ```elixir
 # Location: apps/prismatic_web/lib/prismatic_web/authentication/session.ex
 # Pattern: Secure, short-lived sessions with automatic renewal
@@ -344,6 +312,7 @@ end
 ### Authorization Patterns
 
 **Pattern: Policy-Based Authorization**
+
 ```elixir
 # Location: apps/prismatic/lib/prismatic/authorization/policy.ex
 # Pattern: Attribute-based access control (ABAC)
@@ -399,6 +368,7 @@ end
 ### Input Validation Patterns
 
 **Pattern: Comprehensive Input Validation**
+
 ```elixir
 # Location: apps/prismatic/lib/prismatic/validation/input_validator.ex
 # Pattern: Multi-layer validation with sanitization
@@ -438,6 +408,7 @@ end
 ### Secrets Management Patterns
 
 **Pattern: Vault Integration**
+
 ```elixir
 # Location: apps/prismatic/lib/prismatic/secrets/vault.ex
 # Pattern: HashiCorp Vault integration for secrets
@@ -488,6 +459,7 @@ end
 ### Automated Security Testing
 
 **Pattern: Security Test Suite**
+
 ```elixir
 # Location: apps/prismatic_web/test/security/
 # Pattern: Comprehensive security test coverage
@@ -695,30 +667,20 @@ nist_csf_coverage:
 
 ### Security Development Lifecycle
 
-1. **Design Phase**
-   - Threat modeling with security-audit-specialist
-   - Security requirements definition
-   - Privacy by design principles
+1. **Design Phase** - Threat modeling with security-audit-specialist - Security requirements
+definition - Privacy by design principles
 
-2. **Development Phase**
-   - Secure coding guidelines
-   - Code review with security focus
-   - Security-focused pair programming
+2. **Development Phase** - Secure coding guidelines - Code review with security focus -
+Security-focused pair programming
 
-3. **Testing Phase**
-   - Automated security testing
-   - Manual penetration testing
-   - Security regression testing
+3. **Testing Phase** - Automated security testing - Manual penetration testing - Security regression
+testing
 
-4. **Deployment Phase**
-   - Security configuration validation
-   - Secrets management verification
-   - Security monitoring setup
+4. **Deployment Phase** - Security configuration validation - Secrets management verification -
+Security monitoring setup
 
-5. **Operations Phase**
-   - Continuous monitoring
-   - Incident response readiness
-   - Regular security audits
+5. **Operations Phase** - Continuous monitoring - Incident response readiness - Regular security
+audits
 
 ### Security Monitoring
 
@@ -778,16 +740,12 @@ mycelial_integration:
 
 ### Security Metrics Dashboard
 
-| Metric | Target | Current | Trend |
-|--------|--------|---------|-------|
-| Critical Vulnerabilities | 0 | 0 | ✅ Stable |
-| High Vulnerabilities | < 5 | 2 | ✅ Improving |
-| Medium Vulnerabilities | < 20 | 8 | ✅ Improving |
-| Security Test Coverage | > 80% | 85% | ✅ Above target |
-| Secrets in Code | 0 | 0 | ✅ Stable |
-| OWASP Top 10 Coverage | 100% | 100% | ✅ Complete |
-| Time to Patch Critical | < 24h | 18h | ✅ Within SLA |
-| Security Audit Frequency | Monthly | Monthly | ✅ On track |
+| Metric | Target | Current | Trend | |--------|--------|---------|-------| | Critical
+Vulnerabilities | 0 | 0 | ✅ Stable | | High Vulnerabilities | < 5 | 2 | ✅ Improving | | Medium
+Vulnerabilities | < 20 | 8 | ✅ Improving | | Security Test Coverage | > 80% | 85% | ✅ Above target |
+| Secrets in Code | 0 | 0 | ✅ Stable | | OWASP Top 10 Coverage | 100% | 100% | ✅ Complete | | Time
+to Patch Critical | < 24h | 18h | ✅ Within SLA | | Security Audit Frequency | Monthly | Monthly | ✅
+On track |
 
 ---
 
@@ -814,18 +772,13 @@ mix audit                             # Dependency vulnerability scan
 
 ### Security Agent Contacts
 
-| Need | Agent | Command |
-|------|-------|---------|
-| Web security review | web-application-security-specialist | /security-audit --web |
-| Pentest | penetration-testing-specialist | /pentest |
-| Cloud security | cloud-security-specialist | /cloud-security-review |
-| Secrets leak | secrets-management-specialist | /secrets-audit |
-| Security incident | security-operations-specialist | /incident-response |
+| Need | Agent | Command | |------|-------|---------| | Web security review |
+web-application-security-specialist | /security-audit --web | | Pentest |
+penetration-testing-specialist | /pentest | | Cloud security | cloud-security-specialist |
+/cloud-security-review | | Secrets leak | secrets-management-specialist | /secrets-audit | |
+Security incident | security-operations-specialist | /incident-response |
 
 ---
 
-**Classification**: Knowledge Base v1.0
-**Domain**: Security Operations
-**Mycelial Status**: CONNECTED
-**Last Updated**: 2025-12-15
-**Maintained By**: Security Domain Team
+**Classification**: Knowledge Base v1.0 **Domain**: Security Operations **Mycelial Status**:
+CONNECTED **Last Updated**: 2025-12-15 **Maintained By**: Security Domain Team

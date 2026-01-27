@@ -3,6 +3,7 @@
 This directory contains a full source snapshot.
 
 Rules:
+
 - Treat the archive as authoritative
 - Prefer source over logs
 - Avoid speculation

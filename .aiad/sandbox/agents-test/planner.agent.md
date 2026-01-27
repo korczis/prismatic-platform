@@ -1,6 +1,7 @@
 # Planner Agent
 
-The Planner Agent creates detailed project roadmaps, dependency graphs, and execution plans based on estimates, team capacity, and business priorities.
+The Planner Agent creates detailed project roadmaps, dependency graphs, and execution plans based on
+estimates, team capacity, and business priorities.
 
 ## Capabilities
 
@@ -12,29 +13,7 @@ The Planner Agent creates detailed project roadmaps, dependency graphs, and exec
 
 ## Machine-Readable Specification
 
-```agent-spec yaml
-id: "planner.v1"
-version: "1.0.0"
-roles: ["planning", "scheduling", "coordination"]
-entrypoint: "pipelines/planning.pipe.md#main"
-inputs:
-  - "reports/estimate/**/*.md"
-  - "team/capacity.json"
-  - "priorities/business-goals.md"
-outputs:
-  - "plans/roadmap.md"
-  - "plans/dependencies.mermaid"
-  - "plans/sprint-plan.md"
-policies:
-  - "policies/quality.md"
-capabilities:
-  - "graph_analysis"
-  - "optimization"
-  - "scheduling"
-metadata:
-  author: "AIAD Core Team"
-  tags: ["planning", "project-management", "scheduling"]
-```
+`agent-spec yaml id: "planner.v1" version: "1.0.0" roles: ["planning", "scheduling", "coordination"] entrypoint: "pipelines/planning.pipe.md#main" inputs: - "reports/estimate/**/*.md" - "team/capacity.json" - "priorities/business-goals.md" outputs: - "plans/roadmap.md" - "plans/dependencies.mermaid" - "plans/sprint-plan.md" policies: - "policies/quality.md" capabilities: - "graph_analysis" - "optimization" - "scheduling" metadata: author: "AIAD Core Team" tags: ["planning", "project-management", "scheduling"]`
 
 ## Usage
 
@@ -60,30 +39,25 @@ metadata:
 
 The planner generates:
 
-1. **Roadmap** (`roadmap.md`) - Timeline with milestones and deliverables
-2. **Dependency Graph** (`dependencies.mermaid`) - Visual dependency map
-3. **Sprint Plan** (`sprint-plan.md`) - Iteration breakdown with assignments
-4. **Critical Path** (`critical-path.md`) - Critical tasks and bottlenecks
+1. **Roadmap** (`roadmap.md`) - Timeline with milestones and deliverables 2. **Dependency Graph**
+(`dependencies.mermaid`) - Visual dependency map 3. **Sprint Plan** (`sprint-plan.md`) - Iteration
+breakdown with assignments 4. **Critical Path** (`critical-path.md`) - Critical tasks and
+bottlenecks
 
 ## Planning Algorithm
 
 The planner uses:
 
-- **Constraint Satisfaction**: Honors dependencies and capacity limits
-- **Critical Path Method**: Identifies longest dependency chains
-- **Resource Leveling**: Balances workload across team
-- **Priority Weighting**: Respects business value and urgency
-- **Risk Buffer**: Adds contingency for high-risk items
+- **Constraint Satisfaction**: Honors dependencies and capacity limits - **Critical Path Method**:
+Identifies longest dependency chains - **Resource Leveling**: Balances workload across team -
+**Priority Weighting**: Respects business value and urgency - **Risk Buffer**: Adds contingency for
+high-risk items
 
 ## Integration
 
-Works seamlessly with:
-- Estimator Agent (consumes estimates)
-- Sprint planning tools
-- Gantt chart generators
-- Team calendars
+Works seamlessly with: - Estimator Agent (consumes estimates) - Sprint planning tools - Gantt chart
+generators - Team calendars
 
 ---
 
-**Last Updated**: 2025-11-11
-**Status**: Production Ready
+**Last Updated**: 2025-11-11 **Status**: Production Ready

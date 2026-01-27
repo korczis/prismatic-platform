@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # Prismatic OSINT Application with Monitoring
+  prismatic-osint:
+    image: prismatic-osint:latest
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+    environment:
+      # PagerDuty Configuration
+      - PAGERDUTY_API_KEY=${PAGERDUTY_API_KEY}
+      - PAGERDUTY_INTEGRATION_KEY=${PAGERDUTY_INTEGRATION_KEY}
+
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+      - OTEL_SERVICE_NAME=prismatic-osint
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=production
+
+      # Monitoring Configuration
+      - PROMETHEUS_PORT=9568
+      - HEALTH_CHECK_INTERVAL=30000
+      - ALERT_COOLDOWN_SECONDS=300
+    ports:
+      - "4000:4000"  # Phoenix application
+      - "9568:9568"  # Prometheus metrics
+    depends_on:
+      - postgres
+      - prometheus
+      - jaeger
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+  # Prometheus - Metrics collection and alerting
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+  # Grafana - Metrics visualization
+  grafana:
+    image: grafana/grafana:10.2.2
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel,grafana-worldmap-panel
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+  # Jaeger - Distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:1.51
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - SPAN_STORAGE_TYPE=badger
+      - BADGER_EPHEMERAL=false
+      - BADGER_DIRECTORY_VALUE=/badger/data
+      - BADGER_DIRECTORY_KEY=/badger/key
+    volumes:
+      - jaeger-data:/badger
+    ports:
+      - "4318:4318"  # OTLP gRPC
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # Jaeger collector HTTP
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+  # AlertManager - Alert routing (optional)
+  alertmanager:
+    image: prom/alertmanager:v0.26.0
+    volumes:
+      - ./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    ports:
+      - "9093:9093"
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+  # PostgreSQL - Application database
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=prismatic
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-prismatic}
+      - POSTGRES_DB=prismatic_osint
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - osint-network
+    restart: unless-stopped
+
+networks:
+  osint-network:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  jaeger-data:
+  alertmanager-data:
+  postgres-data:

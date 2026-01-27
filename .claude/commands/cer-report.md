@@ -1,19 +1,21 @@
 # CER Compliance Report
 
-Generate CER/NIS2 compliance reports for Czech critical infrastructure operators per Law 266/2025 Sb. and Law 264/2025 Sb.
+Generate CER/NIS2 compliance reports for Czech critical infrastructure operators per Law 266/2025
+Sb. and Law 264/2025 Sb.
 
 ## Arguments
 
-- `$ARGUMENTS` - Company ICO and optional flags (--type, --format, --period-start, --period-end, --output)
+- `$ARGUMENTS` - Company ICO and optional flags (--type, --format, --period-start, --period-end,
+  --output)
 
 ## Execution
 
 When executing this command:
 
 1. **Parse Arguments**: Extract ICO and report parameters
-2. **Gather Data**: Aggregate screening/vetting/monitoring data
-3. **Generate Report**: Use `PrismaticCer.generate_report/3` or `mix cer.report`
-4. **Export**: Save to specified format (HTML, PDF, JSON)
+1. **Gather Data**: Aggregate screening/vetting/monitoring data
+1. **Generate Report**: Use `PrismaticCer.generate_report/3` or `mix cer.report`
+1. **Export**: Save to specified format (HTML, PDF, JSON)
 
 ## Report Types
 

@@ -1,27 +1,17 @@
-+++
-title = "Dynamic Configuration System"
-description = "Runtime modification of modalities, traits, templates, and other system components without requiring application restarts"
-date = 2025-01-27
-weight = 10
++++ title = "Dynamic Configuration System" description = "Runtime modification of modalities,
+traits, templates, and other system components without requiring application restarts" date =
+2025-01-27 weight = 10
 
-[taxonomies]
-tags = ["dynamic-configuration", "runtime-modification", "modalities", "traits", "templates", "hot-swapping"]
-categories = ["technical", "configuration"]
-audience = ["developers", "operators"]
-difficulty = ["advanced"]
-content_type = ["documentation", "reference"]
-language = ["english"]
-status = ["complete"]
+[taxonomies] tags = ["dynamic-configuration", "runtime-modification", "modalities", "traits",
+"templates", "hot-swapping"] categories = ["technical", "configuration"] audience = ["developers",
+"operators"] difficulty = ["advanced"] content_type = ["documentation", "reference"] language =
+["english"] status = ["complete"]
 
-[extra]
-toc = true
-github_edit = true
-show_code_examples = true
-dynamic_features = ["modalities", "traits", "templates", "rules"]
-versioning_support = true
-+++
+[extra] toc = true github_edit = true show_code_examples = true dynamic_features = ["modalities",
+"traits", "templates", "rules"] versioning_support = true +++
 
 # Dynamic Configuration System
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../README.md)** - Parent documentation
@@ -29,13 +19,13 @@ versioning_support = true
 - **[← Project Root](../../README.md)** - Project documentation
 - **[Architecture Guide](../../CLAUDE.md)** - System architecture
 
-
-
-The dynamic configuration system allows runtime modification of modalities, traits, templates, and other system components without requiring application restarts.
+The dynamic configuration system allows runtime modification of modalities, traits, templates, and
+other system components without requiring application restarts.
 
 ## 📋 Overview
 
 The dynamic configuration system enables:
+
 - **Hot-swappable Modalities**: Add/modify psychological states during runtime
 - **Dynamic Trait Definitions**: Create and update personality traits on-the-fly
 - **Template Management**: Modify agent and scenario templates without deployment
@@ -438,13 +428,11 @@ CREATE TABLE config_changes (
   - [ ] Configuration manager core
   - [ ] Modality registration system
   - [ ] Basic validation framework
-
 - [ ] **Phase 4**: Advanced Dynamic Features
   - [ ] Dynamic trait system
   - [ ] Template management
   - [ ] Live configuration updates
   - [ ] Version control and rollback
-
 - [ ] **Phase 6**: Full Dynamic System
   - [ ] Complex validation rules
   - [ ] Dependency management

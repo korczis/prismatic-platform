@@ -2,11 +2,13 @@
 
 ## Summary of Required Changes
 
-Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/landing_live.ex`, here are the specific changes needed to achieve Flowbite design consistency:
+Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/landing_live.ex`,
+here are the specific changes needed to achieve Flowbite design consistency:
 
 ## 1. Card Structure Standardization (9 instances)
 
 ### Current Pattern (INCORRECT):
+
 ```html
 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
   <div class="flex items-center justify-between mb-4">
@@ -17,6 +19,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ```
 
 ### Flowbite Pattern (CORRECT):
+
 ```html
 <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -31,37 +34,44 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ### Specific Lines to Change:
 
 **live_metrics_preview function (Line ~410):**
+
 - Change: `<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6`
 - To: `<div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
 - Apply header/content structure with `px-6 py-4` and `p-6`
 
 **interactive_features_grid function (Line ~481):**
+
 - Change: `rounded-xl shadow-lg hover:shadow-2xl`
 - To: `rounded-lg shadow-lg hover:shadow-xl`
 - Apply proper header/content separation
 
 **performance_stats_grid function (Line ~679):**
+
 - Change: `rounded-xl shadow-lg p-8`
 - To: `rounded-lg shadow-lg` with `p-6` content padding
 - Remove gradient backgrounds, use solid `bg-indigo-600`, `bg-emerald-600`
 
 **architecture_overview function (Line ~775):**
+
 - Change: `rounded-xl shadow-lg p-8`
 - To: `rounded-lg shadow-lg p-6`
 
 ## 2. Spacing Standardization
 
 ### Grid Gaps (4 instances):
+
 - Change: `gap-8` → `gap-6` (Lines 408, 479, 676)
 - Keep: `gap-6` in adapter_status_grid (already correct)
 
 ### Section Spacing:
+
 - Maintain: `py-16` for section padding
 - Maintain: `mb-12` for section header margins
 
 ## 3. Color Scheme Updates
 
 ### Status Indicators (Multiple instances):
+
 ```elixir
 # BEFORE:
 "live" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
@@ -75,6 +85,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ```
 
 ### Metric Colors (Lines 439, 443, 447):
+
 ```elixir
 # BEFORE:
 "text-green-600" (CPU)
@@ -88,6 +99,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ```
 
 ### Status Dot Colors (Lines 414, 432, 458):
+
 ```elixir
 # BEFORE:
 "bg-green-500" 
@@ -99,6 +111,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ## 4. Section Background Fixes
 
 ### Line 177:
+
 ```elixir
 # BEFORE:
 <section class="py-16 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm">
@@ -110,6 +123,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ## 5. Typography Improvements
 
 ### Icon Container Updates:
+
 ```elixir
 # BEFORE (Line 485):
 "w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg"
@@ -119,6 +133,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ```
 
 ### Performance Stats Icons (Lines 680, 700, 720, 740):
+
 ```elixir
 # BEFORE:
 "bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full"
@@ -136,6 +151,7 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 ## 6. Shadow Consistency
 
 ### Remove Excessive Shadows:
+
 ```elixir
 # BEFORE:
 "hover:shadow-2xl"
@@ -150,13 +166,12 @@ Based on comprehensive analysis of `/apps/prismatic_web/lib/prismatic_web/live/l
 
 After implementing these changes:
 
-✅ **Consistent Card Structure**: All cards follow Flowbite header/content pattern
-✅ **Standardized Spacing**: All components use `gap-6`, `p-6`, `px-6 py-4`
-✅ **Approved Colors**: Emerald for success, Indigo for primary, Amber for warnings
-✅ **Professional Shadows**: Consistent `shadow-lg` with `hover:shadow-xl`
-✅ **Improved Accessibility**: Better color contrast and visual hierarchy
-✅ **Mobile-First Design**: Responsive patterns maintained
-✅ **Design System Compliance**: Full Flowbite pattern adherence
+✅ **Consistent Card Structure**: All cards follow Flowbite header/content pattern ✅ **Standardized
+Spacing**: All components use `gap-6`, `p-6`, `px-6 py-4` ✅ **Approved Colors**: Emerald for
+success, Indigo for primary, Amber for warnings ✅ **Professional Shadows**: Consistent `shadow-lg`
+with `hover:shadow-xl` ✅ **Improved Accessibility**: Better color contrast and visual hierarchy ✅
+**Mobile-First Design**: Responsive patterns maintained ✅ **Design System Compliance**: Full
+Flowbite pattern adherence
 
 ## Validation Checklist
 
@@ -172,9 +187,10 @@ After implementing these changes:
 ## Implementation Priority
 
 1. **CRITICAL**: Card structure changes (affects UX consistency)
-2. **HIGH**: Spacing standardization (affects visual rhythm)
-3. **HIGH**: Color scheme compliance (affects brand consistency)
-4. **MEDIUM**: Shadow and border consistency
-5. **LOW**: Icon and typography fine-tuning
+1. **HIGH**: Spacing standardization (affects visual rhythm)
+1. **HIGH**: Color scheme compliance (affects brand consistency)
+1. **MEDIUM**: Shadow and border consistency
+1. **LOW**: Icon and typography fine-tuning
 
-These changes will transform the landing page into a professional, Flowbite-compliant interface while maintaining all existing functionality and improving overall user experience.
+These changes will transform the landing page into a professional, Flowbite-compliant interface
+while maintaining all existing functionality and improving overall user experience.

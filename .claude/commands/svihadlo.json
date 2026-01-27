@@ -4,13 +4,11 @@
   "classification": "RAPID_DEPLOYMENT",
   "philosophy": "If it's not in UI, it doesn't exist",
   "origin": "Czech verb 'svívat' (to rush/hurry/work quickly)",
-
   "mission": {
     "primary": "Ultra-fast implementation of visible, accessible UI features",
     "time_target": "5-15 minutes from concept to working UI",
     "quality_standard": "Minimum viable quality + Speed + Visibility"
   },
-
   "agent_discovery": {
     "strategy": "speed-optimized-minimal-team",
     "team_size": "2-4 agents maximum",
@@ -34,7 +32,6 @@
       ]
     }
   },
-
   "workflow": {
     "phases": [
       {
@@ -81,8 +78,16 @@
           "Verify navigation links",
           "Quick smoke test only"
         ],
-        "quality_gates": ["compilation", "route-accessibility", "navigation-visibility"],
-        "deferred_gates": ["comprehensive-tests", "security-audit", "performance-check"]
+        "quality_gates": [
+          "compilation",
+          "route-accessibility",
+          "navigation-visibility"
+        ],
+        "deferred_gates": [
+          "comprehensive-tests",
+          "security-audit",
+          "performance-check"
+        ]
       },
       {
         "name": "instant-delivery",
@@ -97,30 +102,49 @@
     ],
     "total_duration": "5-15 minutes"
   },
-
   "implementation_patterns": {
     "simple_dashboard": {
       "time": "5 minutes",
-      "files": ["live_module", "template", "route", "navigation_link"],
+      "files": [
+        "live_module",
+        "template",
+        "route",
+        "navigation_link"
+      ],
       "pattern": "card_grid_or_metrics"
     },
     "list_with_table": {
       "time": "7 minutes",
-      "files": ["live_module", "template", "route", "navigation_link"],
+      "files": [
+        "live_module",
+        "template",
+        "route",
+        "navigation_link"
+      ],
       "pattern": "flowbite_table_with_actions"
     },
     "detail_view": {
       "time": "6 minutes",
-      "files": ["live_module", "template", "route", "navigation_link"],
+      "files": [
+        "live_module",
+        "template",
+        "route",
+        "navigation_link"
+      ],
       "pattern": "detail_cards_or_sections"
     },
     "form_view": {
       "time": "8 minutes",
-      "files": ["live_module", "template", "route", "navigation_link", "schema"],
+      "files": [
+        "live_module",
+        "template",
+        "route",
+        "navigation_link",
+        "schema"
+      ],
       "pattern": "flowbite_form_with_validation"
     }
   },
-
   "quality_optimization": {
     "optimizes": [
       "time_to_visible_feature",
@@ -144,7 +168,6 @@
       "/fix [feature]"
     ]
   },
-
   "validation_gates": {
     "mandatory": {
       "compilation": {
@@ -170,7 +193,6 @@
       "complete_docs": "Use /doc command"
     }
   },
-
   "output_format": {
     "structure": [
       "feature_url",
@@ -184,7 +206,6 @@
     ],
     "presentation": "concise_and_actionable"
   },
-
   "emergency_mode": {
     "enabled": true,
     "flag": "--emergency",
@@ -196,7 +217,6 @@
       "Just make it visible!"
     ]
   },
-
   "examples": [
     {
       "input": "/svihadlo dashboard pro system monitoring",
@@ -217,10 +237,12 @@
       "url": "/investigations/new"
     }
   ],
-
   "coordination": {
     "primary_agent": "svihadlo-rapid-specialist",
-    "reports_to": ["tactical-command", "phoenix-liveview-specialist"],
+    "reports_to": [
+      "tactical-command",
+      "phoenix-liveview-specialist"
+    ],
     "collaborates_with": [
       "phoenix-liveview-specialist",
       "ui-flowbite-specialist",
@@ -228,7 +250,6 @@
     ],
     "escalates_to": "tactical-command (if complexity exceeds rapid scope)"
   },
-
   "success_metrics": {
     "implementation_time": {
       "target": "5-15 minutes",
@@ -251,7 +272,6 @@
       "measurement": "quick manual test"
     }
   },
-
   "philosophy_principles": {
     "speed": "Maximum speed without breaking compilation",
     "visibility": "If not in UI navigation, doesn't exist",
@@ -259,7 +279,6 @@
     "iteration": "Ship fast, iterate based on feedback",
     "pragmatism": "Hardcoded data acceptable for speed"
   },
-
   "use_cases": [
     "Rapid prototyping for stakeholder demos",
     "Making invisible backend features visible",
@@ -268,7 +287,6 @@
     "MVP feature implementation",
     "UI-first development approach"
   ],
-
   "limitations": {
     "not_for": [
       "Production-critical features requiring extensive validation",
@@ -284,7 +302,6 @@
       "Always run /doc for public APIs"
     ]
   },
-
   "comparison": {
     "vs_code_command": {
       "svihadlo": "5-15 min, visible UI, basic quality, fast iteration",

@@ -1,90 +1,41 @@
 # /garden-explore - Command Specification
 
-**Command**: `/garden-explore`
-**Agent**: `garden-explorer`
-**Category**: development
-**Priority**: normal
+**Command**: `/garden-explore` **Agent**: `garden-explorer` **Category**: development **Priority**:
+normal
 
 ## Description
 
-Deep exploration of garden reference repositories with pattern extraction, architecture analysis, and implementation comparison. The primary command for drawing inspiration from external projects.
+Deep exploration of garden reference repositories with pattern extraction, architecture analysis,
+and implementation comparison. The primary command for drawing inspiration from external projects.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "garden-explore"
-  name: "/garden-explore"
-  version: "1.0.0"
-  agent: "garden-explorer"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TOPIC or PATTERN] [--depth=LEVEL] [--compare] [--extract]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Bash]
-    parameters:
-      - name: "topic"
-        position: 1
-        required: true
-        type: "string"
-        description: "Topic, pattern, or feature to explore"
-      - name: "depth"
-        flag: "--depth"
-        required: false
-        type: "string"
-        default: "medium"
-        description: "Exploration depth (shallow, medium, deep)"
-      - name: "compare"
-        flag: "--compare"
-        required: false
-        type: "boolean"
-        description: "Compare implementations across repos"
-      - name: "extract"
-        flag: "--extract"
-        required: false
-        type: "boolean"
-        description: "Extract reusable patterns"
-      - name: "repo"
-        flag: "--repo"
-        required: false
-        type: "string"
-        description: "Focus on specific repository"
-
-  metadata:
-    category: "development"
-    priority: "normal"
-    source: ".aiad/commands/garden-explore.cmd.md"
-    created_at: "2025-12-15"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "garden-explore" name: "/garden-explore" version: "1.0.0" agent: "garden-explorer" invocation: prefix: "/" argument_hint: "[TOPIC or PATTERN] [--depth=LEVEL] [--compare] [--extract]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Bash] parameters: - name: "topic" position: 1 required: true type: "string" description: "Topic, pattern, or feature to explore" - name: "depth" flag: "--depth" required: false type: "string" default: "medium" description: "Exploration depth (shallow, medium, deep)" - name: "compare" flag: "--compare" required: false type: "boolean" description: "Compare implementations across repos" - name: "extract" flag: "--extract" required: false type: "boolean" description: "Extract reusable patterns" - name: "repo" flag: "--repo" required: false type: "string" description: "Focus on specific repository" metadata: category: "development" priority: "normal" source: ".aiad/commands/garden-explore.cmd.md" created_at: "2025-12-15" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **garden-explorer** agent with full exploration capabilities:
-- Cross-repository pattern discovery
-- Architecture comparison and analysis
-- Implementation extraction
-- Inspiration synthesis
+This command invokes the **garden-explorer** agent with full exploration capabilities: -
+Cross-repository pattern discovery - Architecture comparison and analysis - Implementation
+extraction - Inspiration synthesis
 
 ## Parameters
 
 | Parameter | Type | Required | Default | Description |
-|-----------|------|----------|---------|-------------|
-| `topic` | string | Yes | - | Exploration topic |
-| `--depth` | string | No | medium | shallow/medium/deep |
-| `--compare` | boolean | No | false | Cross-repo comparison |
-| `--extract` | boolean | No | false | Pattern extraction |
-| `--repo` | string | No | all | Target repository |
+|-----------|------|----------|---------|-------------| | `topic` | string | Yes | - | Exploration
+topic | | `--depth` | string | No | medium | shallow/medium/deep | | `--compare` | boolean | No |
+false | Cross-repo comparison | | `--extract` | boolean | No | false | Pattern extraction | |
+`--repo` | string | No | all | Target repository |
 
 ## Usage Examples
 
 ### Explore Authentication Patterns
+
 ```bash
 /garden-explore "authentication and authorization" --depth=deep
 ```
 
 Output:
+
 ```
 Authentication & Authorization Exploration
 ==========================================
@@ -122,11 +73,13 @@ Recommended for Prismatic Platform:
 ```
 
 ### Compare GenServer Implementations
+
 ```bash
 /garden-explore "GenServer state management" --compare
 ```
 
 Output:
+
 ```
 GenServer State Management Comparison
 =====================================
@@ -148,11 +101,13 @@ Recommendation:
 ```
 
 ### Extract LiveView Patterns
+
 ```bash
 /garden-explore "LiveView form handling" --extract
 ```
 
 Output:
+
 ```
 Extracted Patterns: LiveView Form Handling
 ==========================================
@@ -201,70 +156,39 @@ end
 
 ## Exploration Depths
 
-### Shallow
-- File listing and structure
-- Module names and counts
-- Quick overview
-- ~5 seconds
+### Shallow - File listing and structure - Module names and counts - Quick overview - ~5 seconds
 
-### Medium (Default)
-- Content search
-- Pattern identification
-- Dependency mapping
-- Key file analysis
-- ~30 seconds
+### Medium (Default) - Content search - Pattern identification - Dependency mapping - Key file
+analysis - ~30 seconds
 
-### Deep
-- Full AST analysis
-- Cross-reference building
-- Architecture mapping
-- Implementation comparison
-- Pattern extraction
-- ~2-5 minutes
+### Deep - Full AST analysis - Cross-reference building - Architecture mapping - Implementation
+comparison - Pattern extraction - ~2-5 minutes
 
 ## Topics to Explore
 
-### Architecture
-- "umbrella app structure"
-- "microservices communication"
-- "event sourcing patterns"
-- "CQRS implementation"
+### Architecture - "umbrella app structure" - "microservices communication" - "event sourcing
+patterns" - "CQRS implementation"
 
-### Features
-- "real-time notifications"
-- "file upload handling"
-- "background job processing"
-- "caching strategies"
+### Features - "real-time notifications" - "file upload handling" - "background job processing" -
+"caching strategies"
 
-### Technical
-- "database migrations"
-- "API versioning"
-- "error handling"
-- "logging patterns"
+### Technical - "database migrations" - "API versioning" - "error handling" - "logging patterns"
 
-### Testing
-- "integration test setup"
-- "mock strategies"
-- "factory patterns"
-- "property-based testing"
+### Testing - "integration test setup" - "mock strategies" - "factory patterns" - "property-based
+testing"
 
 ## Output Sections
 
-1. **Summary**: Overview of findings
-2. **Implementations**: Detailed code locations
-3. **Patterns**: Extracted reusable patterns
-4. **Comparison**: Cross-repo differences (if --compare)
+1. **Summary**: Overview of findings 2. **Implementations**: Detailed code locations 3.
+**Patterns**: Extracted reusable patterns 4. **Comparison**: Cross-repo differences (if --compare)
 5. **Recommendations**: Suggestions for current project
 
 ## Related Commands
 
-- `/garden-search` - Quick pattern search
-- `/garden-sync` - Sync repositories
-- `/garden-inspire` - Implementation ideas
+- `/garden-search` - Quick pattern search - `/garden-sync` - Sync repositories - `/garden-inspire` -
+Implementation ideas
 
 ---
 
-**Classification**: Deep Exploration
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Last Updated**: 2025-12-15
+**Classification**: Deep Exploration **Doctrine**: Prismatic Neuroevolution **Status**: Production
+Ready **Last Updated**: 2025-12-15

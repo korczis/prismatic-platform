@@ -62,6 +62,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ctu do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Source
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   require Logger
 
@@ -322,39 +323,44 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ctu do
   ## Private Functions - HTTP Requests
 
   defp make_request(endpoint, params) do
-    url = @base_url <> endpoint
+    with_circuit_breaker(
+      fn ->
+        url = @base_url <> endpoint
 
-    options = [
-      url: url,
-      params: params,
-      headers: [
-        {"Accept", "text/html,application/json"},
-        {"User-Agent", "Prismatic OSINT Platform/1.0"}
-      ],
-      receive_timeout: 30_000,
-      retry: :transient,
-      max_retries: 3
-    ]
+        options = [
+          url: url,
+          params: params,
+          headers: [
+            {"Accept", "text/html,application/json"},
+            {"User-Agent", "Prismatic OSINT Platform/1.0"}
+          ],
+          receive_timeout: 30_000,
+          retry: :transient,
+          max_retries: 3
+        ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        {:ok, body}
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
 
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("ČTÚ API error: status=#{status}, body=#{inspect(body)}")
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("ČTÚ API error: status=#{status}, body=#{inspect(body)}")
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, %{reason: reason}} ->
-        Logger.error("ČTÚ request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
+          {:error, %{reason: reason}} ->
+            Logger.error("ČTÚ request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
 
-      {:error, reason} ->
-        Logger.error("ČTÚ unexpected error: #{inspect(reason)}")
-        {:error, {:unexpected_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("ČTÚ unexpected error: #{inspect(reason)}")
+            {:error, {:unexpected_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   ## Private Functions - Caching

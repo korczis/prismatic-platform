@@ -2,18 +2,20 @@
 
 ## Overview
 
-This document outlines the comprehensive testing strategy for the Prismatic Platform LLM Hub, implementing the philosophy "co není otestováno, jako by neexistovalo" (what isn't tested doesn't exist). Our testing approach ensures ≥90% code coverage and comprehensive quality assurance.
+This document outlines the comprehensive testing strategy for the Prismatic Platform LLM Hub,
+implementing the philosophy "co není otestováno, jako by neexistovalo" (what isn't tested doesn't
+exist). Our testing approach ensures ≥90% code coverage and comprehensive quality assurance.
 
 ## Test Architecture
 
 ### Test Types Implemented
 
 1. **Unit Tests** - Individual component testing
-2. **Integration Tests** - Component interaction testing
-3. **Property-Based Tests** - Random input validation using StreamData
-4. **Contract Tests** - Provider behavior compliance
-5. **End-to-End Tests** - Complete user workflow testing
-6. **Performance Tests** - Load and scalability testing
+1. **Integration Tests** - Component interaction testing
+1. **Property-Based Tests** - Random input validation using StreamData
+1. **Contract Tests** - Provider behavior compliance
+1. **End-to-End Tests** - Complete user workflow testing
+1. **Performance Tests** - Load and scalability testing
 
 ### Coverage Requirements
 
@@ -57,6 +59,7 @@ test/
 **Coverage**: Database schemas, utility functions, business logic
 
 **Example**:
+
 ```elixir
 test "changeset with valid attributes" do
   changeset = LlmSocieties.changeset(%LlmSocieties{}, @valid_attrs)
@@ -65,6 +68,7 @@ end
 ```
 
 **Key Features**:
+
 - Fast execution (<100ms per test)
 - No external dependencies
 - Focused on single responsibility
@@ -77,6 +81,7 @@ end
 **Coverage**: LiveView components, API endpoints, service integrations
 
 **Example**:
+
 ```elixir
 test "renders LLM hub index page", %{conn: conn} do
   {:ok, _view, html} = live(conn, ~p"/llm")
@@ -85,6 +90,7 @@ end
 ```
 
 **Key Features**:
+
 - Database interactions
 - LiveView state management
 - Component communication
@@ -97,6 +103,7 @@ end
 **Coverage**: Data validation, edge cases, system resilience
 
 **Example**:
+
 ```elixir
 property "valid societies can always be created and retrieved" do
   check all name <- society_name_generator() do
@@ -107,6 +114,7 @@ end
 ```
 
 **Key Features**:
+
 - Random data generation
 - Edge case discovery
 - Hypothesis validation
@@ -119,6 +127,7 @@ end
 **Coverage**: LLM provider adapters, external service interfaces
 
 **Example**:
+
 ```elixir
 test "chat/2 returns proper response format" do
   case @module.chat(messages, @demo_config) do
@@ -130,6 +139,7 @@ end
 ```
 
 **Key Features**:
+
 - Cross-provider consistency
 - Interface compliance
 - Behavior verification
@@ -142,6 +152,7 @@ end
 **Coverage**: User journeys, multi-component workflows, system reliability
 
 **Example**:
+
 ```elixir
 test "user can create society, add agents, and have conversations" do
   {:ok, view, _html} = live(conn, ~p"/llm")
@@ -150,6 +161,7 @@ end
 ```
 
 **Key Features**:
+
 - Real user scenarios
 - Complete system integration
 - UI/UX validation
@@ -162,6 +174,7 @@ end
 **Coverage**: Concurrent users, large datasets, memory usage
 
 **Key Features**:
+
 - Load testing
 - Stress testing
 - Memory profiling
@@ -233,11 +246,11 @@ mix ci
 The CI/CD pipeline includes:
 
 1. **Multi-version testing** (Elixir 1.15+, OTP 25+)
-2. **Parallel test execution** by category
-3. **Coverage threshold enforcement** (≥90%)
-4. **Security scanning** (deps.audit, hex.audit, sobelow)
-5. **Code quality checks** (Credo, Dialyzer)
-6. **Documentation coverage** verification
+1. **Parallel test execution** by category
+1. **Coverage threshold enforcement** (≥90%)
+1. **Security scanning** (deps.audit, hex.audit, sobelow)
+1. **Code quality checks** (Credo, Dialyzer)
+1. **Documentation coverage** verification
 
 ### Quality Gates
 
@@ -288,34 +301,34 @@ The CI/CD pipeline includes:
 ### Writing Tests
 
 1. **Descriptive test names** that explain the behavior being tested
-2. **Arrange-Act-Assert** pattern for clarity
-3. **One assertion per test** when possible
-4. **Mock external dependencies** appropriately
-5. **Test both happy path and error cases**
+1. **Arrange-Act-Assert** pattern for clarity
+1. **One assertion per test** when possible
+1. **Mock external dependencies** appropriately
+1. **Test both happy path and error cases**
 
 ### Maintaining Tests
 
 1. **Update tests with code changes**
-2. **Refactor test code** like production code
-3. **Remove obsolete tests** promptly
-4. **Keep test data minimal** and focused
+1. **Refactor test code** like production code
+1. **Remove obsolete tests** promptly
+1. **Keep test data minimal** and focused
 
 ### Performance Considerations
 
 1. **Parallel test execution** for speed
-2. **Database transactions** for isolation
-3. **Shared test data** where appropriate
-4. **Test timeout configuration** per category
+1. **Database transactions** for isolation
+1. **Shared test data** where appropriate
+1. **Test timeout configuration** per category
 
 ## Future Enhancements
 
 ### Planned Improvements
 
 1. **Visual regression testing** for UI components
-2. **Chaos engineering** tests for resilience
-3. **A/B testing framework** integration
-4. **Automated performance regression** detection
-5. **Cross-browser E2E testing** with Wallaby
+1. **Chaos engineering** tests for resilience
+1. **A/B testing framework** integration
+1. **Automated performance regression** detection
+1. **Cross-browser E2E testing** with Wallaby
 
 ### Test Coverage Goals
 
@@ -325,6 +338,10 @@ The CI/CD pipeline includes:
 
 ## Conclusion
 
-This comprehensive testing strategy ensures that every component of the Prismatic Platform LLM Hub is thoroughly tested, maintainable, and reliable. By following the "co není otestováno, jako by neexistovalo" philosophy, we guarantee that all functionality is verified and ready for production use.
+This comprehensive testing strategy ensures that every component of the Prismatic Platform LLM Hub
+is thoroughly tested, maintainable, and reliable. By following the "co není otestováno, jako by
+neexistovalo" philosophy, we guarantee that all functionality is verified and ready for production
+use.
 
-The combination of multiple test types, automated CI/CD, and quality gates provides confidence in every release while maintaining rapid development velocity.
+The combination of multiple test types, automated CI/CD, and quality gates provides confidence in
+every release while maintaining rapid development velocity.

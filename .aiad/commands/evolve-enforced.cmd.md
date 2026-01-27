@@ -1,8 +1,6 @@
 # /evolve-enforced - QDP-Enforced Evolution Command
 
-**Command**: `/evolve-enforced`
-**Version**: 1.0.0 (QDP ENFORCEMENT)
-**Authority**: ABSOLUTE SUPREME
+**Command**: `/evolve-enforced` **Version**: 1.0.0 (QDP ENFORCEMENT) **Authority**: ABSOLUTE SUPREME
 **Created**: 2025-12-04
 
 ## Command Specification
@@ -57,10 +55,10 @@ command-spec:
 **MANDATORY QDP REDUCTION**:
 
 1. **Capture Baseline**: Record QDP before evolution
-2. **Execute Evolution**: Run intelligent evolution cycle
-3. **Calculate Delta**: Compare before/after QDP
-4. **Enforce Reduction**: Block if QDP increased
-5. **Update Tracking**: Record progress for trend analysis
+1. **Execute Evolution**: Run intelligent evolution cycle
+1. **Calculate Delta**: Compare before/after QDP
+1. **Enforce Reduction**: Block if QDP increased
+1. **Update Tracking**: Record progress for trend analysis
 
 ## Usage
 
@@ -78,11 +76,13 @@ command-spec:
 ## Integration
 
 **Called By**:
+
 - Pre-commit hook (automatic)
 - Pre-push hook (automatic)
 - End-of-session (automatic)
 - Manual invocation
 
 **Reports To**:
+
 - `.claude/quality-state/qdp-history.json`
 - `.claude/quality-state/qdp-baseline.txt`

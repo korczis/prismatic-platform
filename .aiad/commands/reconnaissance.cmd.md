@@ -1,61 +1,27 @@
 # /reconnaissance - Command Specification
 
-**Command**: `/reconnaissance`
-**Agent**: `code-reconnaissance-specialist`
-**Category**: development
+**Command**: `/reconnaissance` **Agent**: `code-reconnaissance-specialist` **Category**: development
 **Priority**: high
 
 ## Description
 
-Code reconnaissance and quality intelligence gathering with AI-enhanced TODO injection for optimal AIAD workflows
+Code reconnaissance and quality intelligence gathering with AI-enhanced TODO injection for optimal
+AIAD workflows
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "reconnaissance"
-  name: "/reconnaissance"
-  version: "1.0.0"
-  agent: "code-reconnaissance-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[OPTIONS] [SCOPE]"
-    model: "sonnet"
-    tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
-    parameters:
-        - name: "options"
-          position: 1
-          required: false
-          type: "string"
-          description: "Analysis options (--priority, --categories, --format, etc.)"
-        - name: "scope"
-          position: 2
-          required: false
-          type: "string"
-          description: "Target scope for reconnaissance (directory or file pattern)"
-
-  metadata:
-    category: "development"
-    priority: "high"
-    source: ".claude/commands/reconnaissance.md"
-    migrated_at: "2025-11-13T00:00:00Z"
-    migration_tool: "archer-supreme-manual"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "reconnaissance" name: "/reconnaissance" version: "1.0.0" agent: "code-reconnaissance-specialist" invocation: prefix: "/" argument_hint: "[OPTIONS] [SCOPE]" model: "sonnet" tools: [Read, Write, Edit, Bash, Grep, Glob, Task] parameters: - name: "options" position: 1 required: false type: "string" description: "Analysis options (--priority, --categories, --format, etc.)" - name: "scope" position: 2 required: false type: "string" description: "Target scope for reconnaissance (directory or file pattern)" metadata: category: "development" priority: "high" source: ".claude/commands/reconnaissance.md" migrated_at: "2025-11-13T00:00:00Z" migration_tool: "archer-supreme-manual" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **code-reconnaissance-specialist** agent, which provides:
-- Comprehensive codebase intelligence gathering
-- AI-enhanced TODO injection
-- Quality metrics and analysis
-- AIAD workflow integration
+This command invokes the **code-reconnaissance-specialist** agent, which provides: - Comprehensive
+codebase intelligence gathering - AI-enhanced TODO injection - Quality metrics and analysis - AIAD
+workflow integration
 
 ## Parameters
 
-- **$1** (options): (optional) Analysis options like --priority, --categories, --format
-- **$2** (scope): (optional) Target directory or file pattern for reconnaissance
+- **$1** (options): (optional) Analysis options like --priority, --categories, --format - **$2**
+(scope): (optional) Target directory or file pattern for reconnaissance
 
 ## Usage Examples
 
@@ -74,18 +40,14 @@ This command invokes the **code-reconnaissance-specialist** agent, which provide
 
 # /reconnaissance - Code Reconnaissance & Quality Intelligence
 
-**Category**: Development Quality
-**Priority**: High
-**Authority**: Tactical Intelligence
+**Category**: Development Quality **Priority**: High **Authority**: Tactical Intelligence
 
-Comprehensive codebase reconnaissance and quality intelligence gathering with AI-enhanced TODO injection for optimal AIAD workflows.
+Comprehensive codebase reconnaissance and quality intelligence gathering with AI-enhanced TODO
+injection for optimal AIAD workflows.
 
 [See full documentation in .claude/commands/reconnaissance.md]
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/reconnaissance.md
-- **Migrated**: 2025-11-13T00:00:00Z
-- **Tool**: ARCHER SUPREME Manual Migration (Wave 3)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/reconnaissance.md - **Migrated**:
+2025-11-13T00:00:00Z - **Tool**: ARCHER SUPREME Manual Migration (Wave 3) - **AIAD Version**: 1.0.0

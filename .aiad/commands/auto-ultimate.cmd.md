@@ -1,83 +1,23 @@
 # /auto-ultimate - Ultimate Autonomous Development Command
 
-**Command**: `/auto-ultimate`
-**Agent**: `autonomous-evolution-commander`
-**Category**: automation
+**Command**: `/auto-ultimate` **Agent**: `autonomous-evolution-commander` **Category**: automation
 **Priority**: critical
 
 ## Description
 
-Ultimate autonomous development with full integration of MENDEL genetics, mycelial intelligence, Lean4 formal verification, and Prolog logical reasoning for mathematically proven evolution.
+Ultimate autonomous development with full integration of MENDEL genetics, mycelial intelligence,
+Lean4 formal verification, and Prolog logical reasoning for mathematically proven evolution.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "auto-ultimate"
-  name: "/auto-ultimate"
-  version: "1.0.0"
-  agent: "autonomous-evolution-commander"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[MISSION] [OPTIONS]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Grep, Glob, Read, Edit, Write]
-
-  parameters:
-    - name: "mission"
-      position: 1
-      required: false
-      type: "string"
-      description: "Mission description for ultimate autonomous operation"
-
-  options:
-    - name: "--mendel"
-      type: "boolean"
-      default: true
-      description: "Enable MENDEL genetic evolution"
-
-    - name: "--mycelial"
-      type: "boolean"
-      default: true
-      description: "Enable mycelial pattern propagation"
-
-    - name: "--lean4"
-      type: "boolean"
-      default: true
-      description: "Enable Lean4 formal verification"
-
-    - name: "--prolog"
-      type: "boolean"
-      default: true
-      description: "Enable Prolog logical reasoning"
-
-    - name: "--generations"
-      type: "integer"
-      default: 10
-      description: "Number of genetic generations"
-
-    - name: "--proofs"
-      type: "string"
-      default: "verified"
-      values: ["verified", "generated", "cached"]
-      description: "Proof verification level"
-
-  metadata:
-    category: "automation"
-    priority: "critical"
-    source: ".claude/commands/auto-ultimate.cmd.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "auto-ultimate" name: "/auto-ultimate" version: "1.0.0" agent: "autonomous-evolution-commander" invocation: prefix: "/" argument_hint: "[MISSION] [OPTIONS]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Grep, Glob, Read, Edit, Write] parameters: - name: "mission" position: 1 required: false type: "string" description: "Mission description for ultimate autonomous operation" options: - name: "--mendel" type: "boolean" default: true description: "Enable MENDEL genetic evolution" - name: "--mycelial" type: "boolean" default: true description: "Enable mycelial pattern propagation" - name: "--lean4" type: "boolean" default: true description: "Enable Lean4 formal verification" - name: "--prolog" type: "boolean" default: true description: "Enable Prolog logical reasoning" - name: "--generations" type: "integer" default: 10 description: "Number of genetic generations" - name: "--proofs" type: "string" default: "verified" values: ["verified", "generated", "cached"] description: "Proof verification level" metadata: category: "automation" priority: "critical" source: ".claude/commands/auto-ultimate.cmd.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **autonomous-evolution-commander** agent with ultimate capabilities:
-- MENDEL genetic algorithm (multi-objective optimization)
-- Mycelial network (collective intelligence)
-- Lean4 theorem proving (formal correctness)
-- Prolog inference engine (logical reasoning)
-- Machine-checkable proof certificates
+This command invokes the **autonomous-evolution-commander** agent with ultimate capabilities: -
+MENDEL genetic algorithm (multi-objective optimization) - Mycelial network (collective intelligence)
+- Lean4 theorem proving (formal correctness) - Prolog inference engine (logical reasoning) -
+Machine-checkable proof certificates
 
 ## Parameters
 
@@ -85,12 +25,10 @@ This command invokes the **autonomous-evolution-commander** agent with ultimate 
 
 ## Options
 
-- `--mendel=true`: Enable MENDEL genetic evolution
-- `--mycelial=true`: Enable mycelial pattern propagation
-- `--lean4=true`: Enable Lean4 formal verification
-- `--prolog=true`: Enable Prolog logical reasoning
-- `--generations=N`: Number of genetic generations (default: 10)
-- `--proofs=level`: Proof verification level (verified/generated/cached)
+- `--mendel=true`: Enable MENDEL genetic evolution - `--mycelial=true`: Enable mycelial pattern
+propagation - `--lean4=true`: Enable Lean4 formal verification - `--prolog=true`: Enable Prolog
+logical reasoning - `--generations=N`: Number of genetic generations (default: 10) -
+`--proofs=level`: Proof verification level (verified/generated/cached)
 
 ## Usage Examples
 
@@ -113,16 +51,10 @@ This command invokes the **autonomous-evolution-commander** agent with ultimate 
 
 ## Comparison Matrix
 
-| Feature | /auto | /auto-pro | /auto-ultimate |
-|---------|-------|-----------|----------------|
-| Evolution Cycles | 3 | 5 | 10+ |
-| MENDEL Genetics | No | Yes | Yes |
-| Mycelial Network | No | Yes | Yes |
-| Lean4 Proofs | No | No | Yes |
-| Prolog Reasoning | No | No | Yes |
-| Quality Floor | 95 | 100 | 100 |
-| Proof Certificates | No | No | Yes |
-| Formal Verification | No | Partial | Full |
+| Feature | /auto | /auto-pro | /auto-ultimate | |---------|-------|-----------|----------------| |
+Evolution Cycles | 3 | 5 | 10+ | | MENDEL Genetics | No | Yes | Yes | | Mycelial Network | No | Yes
+| Yes | | Lean4 Proofs | No | No | Yes | | Prolog Reasoning | No | No | Yes | | Quality Floor | 95 |
+100 | 100 | | Proof Certificates | No | No | Yes | | Formal Verification | No | Partial | Full |
 
 ## Ultimate Workflow
 
@@ -174,6 +106,5 @@ theorem evolution_preserves_semantics
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/auto-ultimate.cmd.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/auto-ultimate.cmd.md - **AIAD Version**:
+1.0.0

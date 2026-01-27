@@ -7,6 +7,7 @@
 ### Required Process for All UI Modifications
 
 #### 1. **ANALYZE Current State**
+
 Before making ANY UI changes, use the Flowbite LLM to analyze the current state:
 
 ```elixir
@@ -18,12 +19,14 @@ Before making ANY UI changes, use the Flowbite LLM to analyze the current state:
 ```
 
 **Document the current state:**
+
 - What UI patterns are currently in use?
 - What Flowbite components are already implemented?
 - What inconsistencies exist?
 - What accessibility issues are present?
 
 #### 2. **DEFINE Goal State**
+
 Clearly articulate the desired outcome and consult Flowbite LLM for recommendations:
 
 ```elixir
@@ -36,12 +39,14 @@ Clearly articulate the desired outcome and consult Flowbite LLM for recommendati
 ```
 
 **Document the goal:**
+
 - What specific user experience are we trying to achieve?
 - What Flowbite patterns should be used?
 - What accessibility requirements must be met?
 - How does this fit into the overall design system?
 
 #### 3. **CREATE Implementation Plan**
+
 Use Flowbite LLM to validate the implementation approach:
 
 ```elixir
@@ -51,6 +56,7 @@ Use Flowbite LLM to validate the implementation approach:
 ```
 
 **Plan must include:**
+
 - Specific Flowbite components to be used
 - Color scheme following design system
 - Responsive breakpoints
@@ -58,9 +64,11 @@ Use Flowbite LLM to validate the implementation approach:
 - Integration with existing components
 
 #### 4. **IMPLEMENT with Validation**
+
 All implementations must use official Flowbite patterns and classes.
 
 #### 5. **VALIDATE Result**
+
 Post-implementation analysis is required:
 
 ```elixir
@@ -97,45 +105,46 @@ Post-implementation analysis is required:
 Every UI change must include:
 
 1. **Flowbite LLM Consultation Log**
-   ```markdown
-   ## Flowbite LLM Consultation
+1.
+```markdown
+## Flowbite LLM Consultation
 
-   ### Current State Analysis
-   - LLM Analysis Result: [paste analysis]
-   - Issues Identified: [list]
-   - Existing Patterns: [list]
+### Current State Analysis
+- LLM Analysis Result: [paste analysis]
+- Issues Identified: [list]
+- Existing Patterns: [list]
 
-   ### Goal Definition
-   - LLM Recommendations: [paste recommendations]
-   - Chosen Approach: [explain]
-   - Justification: [explain why this approach]
+### Goal Definition
+- LLM Recommendations: [paste recommendations]
+- Chosen Approach: [explain]
+- Justification: [explain why this approach]
 
-   ### Implementation Validation
-   - Components Used: [list Flowbite components]
-   - Classes Applied: [list specific Flowbite classes]
-   - Accessibility Features: [list]
-   - Responsive Behavior: [describe]
+### Implementation Validation
+- Components Used: [list Flowbite components]
+- Classes Applied: [list specific Flowbite classes]
+- Accessibility Features: [list]
+- Responsive Behavior: [describe]
 
-   ### Post-Implementation Analysis
-   - LLM Validation Result: [paste validation]
-   - Issues Resolved: [list]
-   - Remaining Improvements: [list]
-   ```
-
-2. **Design System Compliance Checklist**
-   - [ ] Uses official Flowbite components
-   - [ ] Follows established color palette
-   - [ ] Implements proper spacing (p-6, mb-8, etc.)
-   - [ ] Uses consistent border radius (rounded-lg)
-   - [ ] Applies appropriate shadows (shadow-md, shadow-lg)
-   - [ ] Maintains responsive design patterns
-   - [ ] Includes hover and focus states
-   - [ ] Meets accessibility standards
-   - [ ] Integrates with existing design system
+### Post-Implementation Analysis
+- LLM Validation Result: [paste validation]
+- Issues Resolved: [list]
+- Remaining Improvements: [list]
+```
+1. **Design System Compliance Checklist**
+  - [ ] Uses official Flowbite components
+  - [ ] Follows established color palette
+  - [ ] Implements proper spacing (p-6, mb-8, etc.)
+  - [ ] Uses consistent border radius (rounded-lg)
+  - [ ] Applies appropriate shadows (shadow-md, shadow-lg)
+  - [ ] Maintains responsive design patterns
+  - [ ] Includes hover and focus states
+  - [ ] Meets accessibility standards
+  - [ ] Integrates with existing design system
 
 ## Approved Design Patterns
 
 ### Layout Structure
+
 ```html
 <!-- APPROVED: Card-based layout -->
 <div class="bg-white shadow-lg rounded-lg border border-gray-200">
@@ -150,6 +159,7 @@ Every UI change must include:
 ```
 
 ### Color Palette (MANDATORY)
+
 ```css
 /* Primary Colors */
 bg-indigo-600, hover:bg-indigo-700
@@ -177,6 +187,7 @@ border-gray-200 (borders)
 ```
 
 ### Spacing Standards (MANDATORY)
+
 ```css
 /* Card padding */
 p-6 (primary content)
@@ -192,6 +203,7 @@ space-x-4 (horizontal spacing)
 ```
 
 ### Typography Hierarchy (MANDATORY)
+
 ```css
 /* Headings */
 text-3xl font-bold (page titles)
@@ -207,13 +219,15 @@ text-gray-500 (muted)
 ## Error Prevention
 
 ### Common Violations to Avoid
+
 1. **Using non-Flowbite classes** - Always use official Flowbite patterns
-2. **Inconsistent spacing** - Stick to approved spacing standards
-3. **Custom colors** - Only use approved color palette
-4. **Missing accessibility** - Always include ARIA labels and focus states
-5. **Skipping LLM consultation** - Every UI change must consult Flowbite LLM
+1. **Inconsistent spacing** - Stick to approved spacing standards
+1. **Custom colors** - Only use approved color palette
+1. **Missing accessibility** - Always include ARIA labels and focus states
+1. **Skipping LLM consultation** - Every UI change must consult Flowbite LLM
 
 ### Validation Tools
+
 ```bash
 # Check for non-standard classes (implement in CI)
 grep -r "class=" --include="*.heex" lib/ | grep -v "bg-white\|bg-gray-\|text-gray-\|border-gray-\|shadow\|rounded-lg\|p-6\|mb-8"
@@ -225,6 +239,7 @@ grep -r "data-" --include="*.heex" lib/ # Should show Flowbite data attributes
 ## Integration with CLAUDE.md and AGENTS.md
 
 ### CLAUDE.md Integration
+
 This document must be referenced in all CLAUDE.md files:
 
 ```markdown
@@ -243,6 +258,7 @@ No exceptions to this workflow are permitted.
 ```
 
 ### AGENTS.md Integration
+
 All agents working on UI must be configured with this constraint:
 
 ```markdown
@@ -259,6 +275,7 @@ All agents must:
 ## Enforcement Mechanisms
 
 ### Pre-commit Hooks
+
 ```bash
 #!/bin/bash
 # .git/hooks/pre-commit
@@ -286,6 +303,7 @@ echo "UI validation passed"
 ```
 
 ### CI/CD Validation
+
 ```yaml
 # .github/workflows/ui-validation.yml
 name: UI Design Validation
@@ -304,12 +322,14 @@ jobs:
 ## Official Flowbite Resources
 
 ### Primary References
+
 - **Flowbite Documentation**: https://flowbite.com/docs/
 - **Flowbite LLM Guide**: https://flowbite.com/docs/getting-started/llm/
 - **Component Library**: https://flowbite.com/docs/components/
 - **Design Tokens**: https://flowbite.com/docs/customize/configuration/
 
 ### LLM Integration Examples
+
 - **Analysis Example**: Use LLM to analyze current dashboard state
 - **Generation Example**: Use LLM to create new chart components
 - **Validation Example**: Use LLM to verify implementation quality
@@ -317,6 +337,7 @@ jobs:
 ## Conclusion
 
 This workflow ensures:
+
 - **Consistency**: All UI follows Flowbite standards
 - **Quality**: LLM validation catches issues early
 - **Maintainability**: Standardized patterns reduce technical debt

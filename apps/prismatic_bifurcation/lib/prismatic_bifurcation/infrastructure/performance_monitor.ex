@@ -105,6 +105,23 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   - `:pubsub` - Phoenix.PubSub module for broadcasts
   - `:alert_topic` - Topic for alert broadcasts
 
+  ## Examples
+
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_monitor_1)
+      iex> is_pid(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(
+      ...>   name: :doctest_monitor_2,
+      ...>   thresholds: %{custom_metric: {100, :warning}}
+      ...> )
+      iex> is_pid(pid)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -115,10 +132,48 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Record a metric value.
 
+  Records a single metric value with automatic timestamp. Uses async cast
+  for high-throughput scenarios without blocking the caller.
+
+  ## Parameters
+
+  - `metric` - Atom identifying the metric (e.g., `:detection_latency`)
+  - `value` - Numeric value to record
+  - `opts` - Keyword options including `:server` for target process
+
   ## Examples
 
-      PerformanceMonitor.record_metric(:detection_latency, 150)
-      PerformanceMonitor.record_metric(:throughput, 42.5)
+      # Basic metric recording
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_record_1)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:detection_latency, 150, server: pid)
+      iex> :timer.sleep(20)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid)
+      iex> Map.has_key?(metrics, :detection_latency)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Recording float values for throughput
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_record_2)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:throughput, 42.5, server: pid)
+      iex> :timer.sleep(20)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:throughput, server: pid)
+      iex> stats.last_value
+      42.5
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Multiple recordings accumulate
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_record_3)
+      iex> for v <- [100, 200, 300], do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:latency, v, server: pid)
+      iex> :timer.sleep(50)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:latency, server: pid)
+      iex> stats.count
+      3
+      iex> stats.mean
+      200.0
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec record_metric(metric_name(), number(), keyword()) :: :ok
@@ -130,7 +185,43 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Record multiple metrics at once.
 
-  More efficient than individual calls for batch updates.
+  More efficient than individual calls for batch updates. All metrics
+  share the same timestamp for consistency in time-series analysis.
+
+  ## Parameters
+
+  - `metrics_map` - Map of metric_name => value pairs
+  - `opts` - Keyword options including `:server`
+
+  ## Examples
+
+      # Batch recording multiple metrics
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_batch_1)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metrics(
+      ...>   %{latency: 100, throughput: 50.0, memory_mb: 256},
+      ...>   server: pid
+      ...> )
+      iex> :timer.sleep(30)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid)
+      iex> Map.keys(metrics) |> Enum.sort()
+      [:latency, :memory_mb, :throughput]
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Verifying batch metrics have consistent timestamps
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_batch_2)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metrics(
+      ...>   %{metric_a: 10, metric_b: 20},
+      ...>   server: pid
+      ...> )
+      iex> :timer.sleep(30)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid, include_raw: true)
+      iex> ts_a = metrics.metric_a.raw_data |> hd() |> Map.get(:timestamp)
+      iex> ts_b = metrics.metric_b.raw_data |> hd() |> Map.get(:timestamp)
+      iex> DateTime.compare(ts_a, ts_b)
+      :eq
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec record_metrics(map(), keyword()) :: :ok
@@ -144,12 +235,48 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   Record a timed operation.
 
   Convenience function that measures execution time and records it.
+  Uses monotonic time for accurate measurement immune to system clock adjustments.
+
+  ## Parameters
+
+  - `metric` - Name for the timing metric
+  - `fun` - Zero-arity function to time
+  - `opts` - Keyword options including `:server`
+
+  ## Returns
+
+  The result of the timed function.
 
   ## Examples
 
-      result = PerformanceMonitor.time(:detection_latency, fn ->
-        perform_detection(data)
-      end)
+      # Basic timing of an operation
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_time_1)
+      iex> result = PrismaticBifurcation.Infrastructure.PerformanceMonitor.time(:my_op, fn ->
+      ...>   :timer.sleep(10)
+      ...>   {:computed, 42}
+      ...> end, server: pid)
+      iex> result
+      {:computed, 42}
+      iex> :timer.sleep(30)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:my_op, server: pid)
+      iex> stats.last_value >= 10.0
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Timing a pure computation
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_time_2)
+      iex> result = PrismaticBifurcation.Infrastructure.PerformanceMonitor.time(:computation, fn ->
+      ...>   Enum.sum(1..1000)
+      ...> end, server: pid)
+      iex> result
+      500500
+      iex> :timer.sleep(30)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:computation, server: pid)
+      iex> stats.count
+      1
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec time(metric_name(), function(), keyword()) :: term()
@@ -167,10 +294,53 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Get current metrics summary.
 
+  Returns aggregated statistics for all or selected metrics. Includes
+  count, sum, min, max, mean, and percentiles (p50, p95, p99).
+
   ## Options
 
-  - `:metrics` - List of specific metrics to return
+  - `:metrics` - List of specific metrics to return (default: all)
   - `:include_raw` - Include raw data points (default: false)
+  - `:server` - Target server process
+
+  ## Examples
+
+      # Get all metrics
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_get_all)
+      iex> for v <- [10, 20, 30], do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:test, v, server: pid)
+      iex> :timer.sleep(50)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid)
+      iex> is_map(metrics)
+      true
+      iex> metrics.test.min
+      10
+      iex> metrics.test.max
+      30
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Get specific metrics only
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_get_specific)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:alpha, 1, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:beta, 2, server: pid)
+      iex> :timer.sleep(30)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid, metrics: [:alpha])
+      iex> Map.keys(metrics)
+      [:alpha]
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Include raw data points
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_get_raw)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:raw_test, 100, server: pid)
+      iex> :timer.sleep(30)
+      iex> metrics = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid, include_raw: true)
+      iex> is_list(metrics.raw_test.raw_data)
+      true
+      iex> length(metrics.raw_test.raw_data)
+      1
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec get_metrics(keyword()) :: map()
@@ -181,6 +351,57 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
 
   @doc """
   Get a specific metric's statistics.
+
+  Returns detailed statistics for a single metric including count, sum,
+  min, max, mean, and percentiles. Returns nil if metric doesn't exist.
+
+  ## Parameters
+
+  - `metric` - Name of the metric to retrieve
+  - `opts` - Keyword options including `:server`
+
+  ## Examples
+
+      # Get statistics for existing metric
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_metric_1)
+      iex> for v <- [5, 10, 15, 20, 25], do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:latency, v, server: pid)
+      iex> :timer.sleep(50)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:latency, server: pid)
+      iex> stats.count
+      5
+      iex> stats.sum
+      75
+      iex> stats.mean
+      15.0
+      iex> stats.min
+      5
+      iex> stats.max
+      25
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Non-existent metric returns nil
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_metric_2)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:nonexistent, server: pid)
+      iex> is_nil(stats)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Percentile calculations
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_metric_3)
+      iex> for v <- 1..100, do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:perc, v, server: pid)
+      iex> :timer.sleep(100)
+      iex> stats = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metric(:perc, server: pid)
+      iex> stats.p50 == 50.5
+      true
+      iex> stats.p95 >= 95
+      true
+      iex> stats.p99 >= 99
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec get_metric(metric_name(), keyword()) :: metric_stats() | nil
   def get_metric(metric, opts \\ []) do
@@ -191,10 +412,54 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Set an alert threshold.
 
+  Configures an alert threshold for a metric. When the metric exceeds
+  the threshold, an alert is triggered with the specified severity.
+
+  ## Parameters
+
+  - `metric` - Name of the metric to monitor
+  - `threshold` - Numeric threshold value
+  - `severity` - Alert severity (:info, :warning, :critical, :emergency)
+  - `opts` - Keyword options including `:server`
+
   ## Examples
 
-      PerformanceMonitor.set_threshold(:detection_latency_p99, 500, :warning)
-      PerformanceMonitor.set_threshold(:error_rate, 0.05, :critical)
+      # Set warning threshold for latency
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_threshold_1)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:latency, 100, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:latency, 150, server: pid)
+      iex> :timer.sleep(50)
+      iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> length(alerts) > 0
+      true
+      iex> hd(alerts).severity
+      :warning
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Set critical threshold for error rate
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_threshold_2)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:error_rate, 0.05, :critical, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:error_rate, 0.15, server: pid)
+      iex> :timer.sleep(50)
+      iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> hd(alerts).severity
+      :critical
+      iex> hd(alerts).threshold
+      0.05
+      iex> GenServer.stop(pid)
+      :ok
+
+      # No alert when below threshold
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_threshold_3)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:metric, 100, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:metric, 50, server: pid)
+      iex> :timer.sleep(50)
+      iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> Enum.any?(alerts, fn a -> a.metric == :metric end)
+      false
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec set_threshold(metric_name(), number(), severity(), keyword()) :: :ok
@@ -206,7 +471,54 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Get active alerts.
 
-  Returns list of alerts that are currently triggered.
+  Returns list of alerts that are currently triggered. Includes both
+  acknowledged and unacknowledged alerts.
+
+  ## Parameters
+
+  - `opts` - Keyword options including `:server`
+
+  ## Examples
+
+      # Empty alerts initially
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_alerts_1)
+      iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> is_list(alerts)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Alerts triggered by threshold violations
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_alerts_2)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:cpu, 80, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:cpu, 95, server: pid)
+      iex> :timer.sleep(50)
+      iex> alerts = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> length(alerts)
+      1
+      iex> [alert] = alerts
+      iex> alert.metric
+      :cpu
+      iex> alert.current_value
+      95
+      iex> alert.acknowledged
+      false
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Alert structure contains all required fields
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_alerts_3)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:mem, 1000, :critical, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:mem, 2000, server: pid)
+      iex> :timer.sleep(50)
+      iex> [alert] = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> is_binary(alert.id)
+      true
+      iex> is_binary(alert.message)
+      true
+      iex> %DateTime{} = alert.timestamp
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec get_alerts(keyword()) :: [alert()]
@@ -218,7 +530,43 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Acknowledge an alert.
 
-  Prevents repeated notifications for the same condition.
+  Marks an alert as acknowledged, preventing repeated notifications for the
+  same condition. Acknowledged alerts are retained but won't trigger callbacks.
+
+  ## Parameters
+
+  - `alert_id` - String ID of the alert to acknowledge
+  - `opts` - Keyword options including `:server`
+
+  ## Returns
+
+  - `:ok` - Alert successfully acknowledged
+  - `{:error, :not_found}` - Alert ID does not exist
+
+  ## Examples
+
+      # Successfully acknowledge an alert
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_ack_1)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:disk, 90, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:disk, 95, server: pid)
+      iex> :timer.sleep(50)
+      iex> [alert] = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> alert.acknowledged
+      false
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.acknowledge_alert(alert.id, server: pid)
+      iex> [acked_alert] = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> acked_alert.acknowledged
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Error for non-existent alert
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_ack_2)
+      iex> result = PrismaticBifurcation.Infrastructure.PerformanceMonitor.acknowledge_alert("nonexistent_id", server: pid)
+      iex> result
+      {:error, :not_found}
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec acknowledge_alert(String.t(), keyword()) :: :ok | {:error, :not_found}
@@ -230,7 +578,28 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   @doc """
   Register an alert callback.
 
-  Callback is invoked when new alerts are triggered.
+  Callback is invoked when new alerts are triggered. Multiple callbacks
+  can be registered and all will be invoked. Callbacks receive the alert
+  map as their only argument.
+
+  ## Parameters
+
+  - `callback` - Function that receives alert map
+  - `opts` - Keyword options including `:server`
+
+  ## Examples
+
+      # Register callback for alert notifications
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_callback_1)
+      iex> test_pid = self()
+      iex> callback = fn alert -> send(test_pid, {:alert, alert.metric}) end
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.register_alert_callback(callback, server: pid)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:network, 1000, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:network, 2000, server: pid)
+      iex> receive do {:alert, metric} -> metric after 1000 -> :timeout end
+      :network
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec register_alert_callback(function(), keyword()) :: :ok
@@ -243,6 +612,52 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
   Get performance report.
 
   Generates a comprehensive performance report for the specified time range.
+  Includes metric summaries, alert statistics, thresholds, and health status.
+
+  ## Options
+
+  - `:time_range` - `:all` or `{:last, seconds}` (default: `:all`)
+  - `:server` - Target server process
+
+  ## Examples
+
+      # Generate full report
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_report_1)
+      iex> for v <- [10, 20, 30], do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:latency, v, server: pid)
+      iex> :timer.sleep(50)
+      iex> report = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_report(server: pid)
+      iex> is_map(report)
+      true
+      iex> Map.has_key?(report, :generated_at)
+      true
+      iex> Map.has_key?(report, :metrics)
+      true
+      iex> Map.has_key?(report, :alerts)
+      true
+      iex> Map.has_key?(report, :health_status)
+      true
+      iex> Map.has_key?(report, :uptime_seconds)
+      true
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Report with time range filter
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_report_2)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:test, 100, server: pid)
+      iex> :timer.sleep(30)
+      iex> report = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_report(server: pid, time_range: {:last, 60})
+      iex> report.time_range
+      {:last, 60}
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Health status reflects alert severity
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_report_3)
+      iex> report = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_report(server: pid)
+      iex> report.health_status
+      :healthy
+      iex> GenServer.stop(pid)
+      :ok
 
   """
   @spec get_report(keyword()) :: map()
@@ -253,6 +668,45 @@ defmodule PrismaticBifurcation.Infrastructure.PerformanceMonitor do
 
   @doc """
   Reset all metrics.
+
+  Clears all recorded metrics and alerts, returning the monitor to
+  its initial state. Thresholds and callbacks are preserved.
+
+  ## Parameters
+
+  - `opts` - Keyword options including `:server`
+
+  ## Examples
+
+      # Reset clears all metrics
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_reset_1)
+      iex> for v <- 1..10, do: PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:test, v, server: pid)
+      iex> :timer.sleep(50)
+      iex> metrics_before = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid)
+      iex> map_size(metrics_before) > 0
+      true
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.reset(server: pid)
+      iex> metrics_after = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_metrics(server: pid)
+      iex> map_size(metrics_after)
+      0
+      iex> GenServer.stop(pid)
+      :ok
+
+      # Reset also clears alerts
+      iex> {:ok, pid} = PrismaticBifurcation.Infrastructure.PerformanceMonitor.start_link(name: :doctest_reset_2)
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.set_threshold(:metric, 10, :warning, server: pid)
+      iex> PrismaticBifurcation.Infrastructure.PerformanceMonitor.record_metric(:metric, 100, server: pid)
+      iex> :timer.sleep(50)
+      iex> alerts_before = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> length(alerts_before) > 0
+      true
+      iex> :ok = PrismaticBifurcation.Infrastructure.PerformanceMonitor.reset(server: pid)
+      iex> alerts_after = PrismaticBifurcation.Infrastructure.PerformanceMonitor.get_alerts(server: pid)
+      iex> length(alerts_after)
+      0
+      iex> GenServer.stop(pid)
+      :ok
+
   """
   @spec reset(keyword()) :: :ok
   def reset(opts \\ []) do

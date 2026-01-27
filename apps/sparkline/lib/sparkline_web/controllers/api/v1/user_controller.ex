@@ -8,20 +8,16 @@ defmodule SparklineWeb.Api.V1.UserController do
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
-
-  alias SparklineWeb.Schemas.UserApi.{
-    UpdateProfileRequest,
-    UpdateProfileResponse,
-    ChangePasswordRequest,
-    PasswordChangedResponse,
-    DeleteAccountRequest,
-    UserProfileResponse
-  }
-
-  alias SparklineWeb.Schemas.AuthApi.{
-    ErrorResponse,
-    MessageResponse
-  }
+  # OpenAPI schema modules - referenced via string refs in OpenAPI specs, not as module aliases
+  # These aliases ensure proper module compilation order for OpenAPI documentation
+  # alias SparklineWeb.Schemas.UserApi.UpdateProfileRequest
+  # alias SparklineWeb.Schemas.UserApi.UpdateProfileResponse
+  # alias SparklineWeb.Schemas.UserApi.PasswordChangedResponse
+  # alias SparklineWeb.Schemas.UserApi.UserProfileResponse
+  # alias SparklineWeb.Schemas.UserApi.ChangePasswordRequest
+  # alias SparklineWeb.Schemas.UserApi.DeleteAccountRequest
+  # alias SparklineWeb.Schemas.AuthApi.ErrorResponse
+  # alias SparklineWeb.Schemas.AuthApi.MessageResponse
 
   action_fallback SparklineWeb.FallbackController
 

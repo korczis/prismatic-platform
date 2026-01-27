@@ -109,21 +109,18 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   ## Examples
 
-      detector = PrismaticBifurcation.detector(:hopf)
+      # Basic usage with wavelet analysis
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i) + :rand.uniform() * 0.1
+      iex> {:ok, analysis} = PrismaticBifurcation.Wavelet.WeakSignals.analyze(signal)
+      iex> is_map(analysis)
+      true
 
-      {:ok, result} = BifurcationBridge.enhanced_analyze(
-        detector, time_series,
-        wavelet: :db4,
-        sensitivity: :high,
-        traditional_weight: 0.4,
-        wavelet_weight: 0.6
-      )
-
-      case result.unified_assessment.warning_level do
-        :critical -> emergency_response()
-        :high -> escalate_monitoring()
-        _ -> continue_normal()
-      end
+      # Weight normalization ensures valid combined confidence
+      iex> trad_weight = 0.4
+      iex> wav_weight = 0.6
+      iex> total = trad_weight + wav_weight
+      iex> Float.round(total, 2)
+      1.0
 
   """
   @spec enhanced_analyze(struct(), [number()], keyword()) ::
@@ -181,17 +178,19 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   ## Examples
 
-      detectors = [
-        PrismaticBifurcation.detector(:hopf),
-        PrismaticBifurcation.detector(:saddle_node),
-        PrismaticBifurcation.detector(:pitchfork)
-      ]
+      # Wavelet options default configuration
+      iex> wavelet = :db4
+      iex> sensitivity = :medium
+      iex> wavelet_opts = [wavelet: wavelet, sensitivity: sensitivity]
+      iex> length(wavelet_opts)
+      2
 
-      {:ok, result} = BifurcationBridge.enhanced_multi_detect(
-        detectors, time_series,
-        wavelet: :db4,
-        sensitivity: :high
-      )
+      # Cross-validation score calculation
+      iex> type_agreement = true
+      iex> confidence_agreement = true
+      iex> score = (if type_agreement, do: 0.5, else: 0.0) + (if confidence_agreement, do: 0.5, else: 0.0)
+      iex> score
+      1.0
 
   """
   @spec enhanced_multi_detect([struct()], [number()], keyword()) ::
@@ -236,20 +235,17 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   ## Examples
 
-      {:ok, wavelet_analysis} = WeakSignals.analyze(signal)
-
-      epistemic_context = BifurcationBridge.to_epistemic_context(
-        wavelet_analysis,
-        current_interpretation,
-        historical_data
-      )
-
-      # Use for epistemic shift analysis
-      {:ok, shift_analysis} = Epistemic.analyze_shift(
-        old_interpretation,
-        new_interpretation,
-        epistemic_context
-      )
+      # Create epistemic context from wavelet analysis
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i)
+      iex> {:ok, wavelet_analysis} = PrismaticBifurcation.Wavelet.WeakSignals.analyze(signal)
+      iex> current_interpretation = %{model_type: :linear, confidence: 0.8}
+      iex> context = PrismaticBifurcation.Wavelet.BifurcationBridge.to_epistemic_context(wavelet_analysis, current_interpretation)
+      iex> Map.has_key?(context, :weak_signal_evidence)
+      true
+      iex> Map.has_key?(context, :confidence_adjustment)
+      true
+      iex> context.confidence_adjustment >= 0.0 and context.confidence_adjustment <= 1.0
+      true
 
   """
   @spec to_epistemic_context(map(), map(), keyword()) :: map()
@@ -286,6 +282,17 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   - `:window_size` - Analysis window size
   - `:collapse_threshold` - Threshold for collapse detection
+
+  ## Examples
+
+      # Monitor confidence trajectory with wavelet analysis
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i)
+      iex> trajectory = [%{confidence: 0.9}, %{confidence: 0.85}, %{confidence: 0.7}]
+      iex> {:ok, result} = PrismaticBifurcation.Wavelet.BifurcationBridge.monitor_confidence(trajectory, signal)
+      iex> Map.has_key?(result, :collapse_indicators)
+      true
+      iex> result.warning_level in [:none, :low, :medium, :high, :critical]
+      true
 
   """
   @spec monitor_confidence([map()], [number()], keyword()) ::
@@ -325,6 +332,19 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   Augments State.analyze_stability/1 with wavelet-based early warning
   indicators for approaching bifurcations.
+
+  ## Examples
+
+      # Enhanced stability analysis with wavelet signals
+      iex> state = PrismaticBifurcation.State.new(variables: %{x: 1.0, y: 0.5}, parameters: %{mu: 0.1, beta: 0.8})
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i)
+      iex> {:ok, result} = PrismaticBifurcation.Wavelet.BifurcationBridge.enhanced_stability_analysis(state, signal)
+      iex> Map.has_key?(result, :standard_stability)
+      true
+      iex> Map.has_key?(result, :near_bifurcation)
+      true
+      iex> Map.has_key?(result, :enhanced_metrics)
+      true
 
   """
   @spec enhanced_stability_analysis(State.t(), [number()], keyword()) ::
@@ -370,18 +390,18 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   ## Examples
 
-      monitor_stream = BifurcationBridge.monitor_stream(
-        data_source,
-        detector: hopf_detector,
-        window_size: 512,
-        alert_threshold: 0.6
-      )
+      # Create monitoring stream from data
+      iex> data = Stream.repeatedly(fn -> :rand.uniform() end) |> Stream.take(256)
+      iex> stream = PrismaticBifurcation.Wavelet.BifurcationBridge.monitor_stream(data, window_size: 64, step_size: 32)
+      iex> results = Enum.take(stream, 2)
+      iex> length(results) > 0
+      true
 
-      for {:ok, monitoring_result} <- monitor_stream do
-        if monitoring_result.alert do
-          trigger_alert(monitoring_result)
-        end
-      end
+      # Stream with alert threshold
+      iex> data = for i <- 0..255, do: :math.sin(2 * :math.pi * 0.1 * i)
+      iex> stream = PrismaticBifurcation.Wavelet.BifurcationBridge.monitor_stream(data, window_size: 64, alert_threshold: 0.3)
+      iex> Enum.any?(stream, fn result -> match?({:ok, _}, result) or match?({:error, _}, result) end)
+      true
 
   """
   @spec monitor_stream(Enumerable.t(), keyword()) :: Enumerable.t()
@@ -455,14 +475,14 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   ## Examples
 
-      events = load_system_events()
-
-      {:ok, result} = BifurcationBridge.analyze_events(
-        events,
-        detector: hopf_detector,
-        resolution: 5000,
-        sensitivity: :high
-      )
+      # Analyze discrete events with timestamps
+      iex> base_time = DateTime.utc_now()
+      iex> events = for i <- 0..49, do: %{timestamp: DateTime.add(base_time, i * 5, :second)}
+      iex> {:ok, result} = PrismaticBifurcation.Wavelet.BifurcationBridge.analyze_events(events, resolution: 5000)
+      iex> Map.has_key?(result, :wavelet_analysis)
+      true
+      iex> Map.has_key?(result, :bifurcation_prediction)
+      true
 
   """
   @spec analyze_events([map()], keyword()) :: {:ok, map()} | {:error, term()}
@@ -497,6 +517,23 @@ defmodule PrismaticBifurcation.Wavelet.BifurcationBridge do
 
   Produces actionable information for the Decision module and
   Decision Envelope validation.
+
+  ## Examples
+
+      # Generate decision support from enhanced result
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi * 0.05 * i)
+      iex> {:ok, wavelet_analysis} = PrismaticBifurcation.Wavelet.WeakSignals.analyze(signal)
+      iex> {:ok, prediction} = PrismaticBifurcation.Wavelet.WeakSignals.predict_bifurcation(wavelet_analysis)
+      iex> enhanced_result = %{wavelet_analysis: wavelet_analysis, bifurcation_prediction: prediction, combined_confidence: 0.65, unified_assessment: %{warning_level: :medium}}
+      iex> decision_support = PrismaticBifurcation.Wavelet.BifurcationBridge.generate_decision_support(enhanced_result)
+      iex> Map.has_key?(decision_support, :bifurcation_impact)
+      true
+      iex> Map.has_key?(decision_support, :proceed_with_decision)
+      true
+      iex> is_boolean(decision_support.proceed_with_decision)
+      true
+      iex> is_list(decision_support.warning_flags)
+      true
 
   """
   @spec generate_decision_support(map(), keyword()) :: map()

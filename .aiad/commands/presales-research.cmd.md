@@ -4,13 +4,7 @@ Competitive intelligence research - analyzes competitive landscape and positioni
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales-research"
-name: "/presales-research"
-version: "1.0.0"
-agent: "competitor-researcher"
-category: "presales"
-```
+`command-spec yaml id: "presales-research" name: "/presales-research" version: "1.0.0" agent: "competitor-researcher" category: "presales"`
 
 ## Usage
 
@@ -20,11 +14,9 @@ category: "presales"
 
 ## Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--competitors` | Specific competitors to analyze | Auto-detect |
-| `--depth` | Research depth: `full` or `quick` | `full` |
-| `--update-kb` | Update knowledge base with findings | `true` |
+| Option | Description | Default | |--------|-------------|---------| | `--competitors` | Specific
+competitors to analyze | Auto-detect | | `--depth` | Research depth: `full` or `quick` | `full` | |
+`--update-kb` | Update knowledge base with findings | `true` |
 
 ## Examples
 
@@ -41,13 +33,8 @@ category: "presales"
 
 ## Output
 
-Generates competitive analysis including:
-- Identified competitors
-- SWOT analysis per competitor
-- Competitive positioning matrix
-- Win/loss patterns
-- Differentiation strategy
-- Pricing intelligence
+Generates competitive analysis including: - Identified competitors - SWOT analysis per competitor -
+Competitive positioning matrix - Win/loss patterns - Differentiation strategy - Pricing intelligence
 
 ```yaml
 command-spec:

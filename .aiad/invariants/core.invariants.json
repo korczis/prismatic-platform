@@ -16,7 +16,9 @@
         {
           "type": "test",
           "target": "mix test --seed 0",
-          "args": { "deterministic": true }
+          "args": {
+            "deterministic": true
+          }
         }
       ],
       "on_violation": "halt_evolution",
@@ -44,7 +46,9 @@
         {
           "type": "test",
           "target": "mix test test/boot_test.exs",
-          "args": { "only": "boot" }
+          "args": {
+            "only": "boot"
+          }
         }
       ],
       "on_violation": "halt_evolution",
@@ -67,12 +71,16 @@
         {
           "type": "audit_check",
           "target": ".aiad/audit/change_log.json",
-          "args": { "verify_chain": true }
+          "args": {
+            "verify_chain": true
+          }
         },
         {
           "type": "query",
           "target": "git log --oneline -1",
-          "args": { "must_exist": true }
+          "args": {
+            "must_exist": true
+          }
         }
       ],
       "on_violation": "halt_evolution",
@@ -95,12 +103,16 @@
         {
           "type": "metric",
           "target": "documentation_coverage",
-          "args": { "threshold": 0.90 }
+          "args": {
+            "threshold": 0.9
+          }
         },
         {
           "type": "test",
           "target": "mix test --cover",
-          "args": { "min_coverage": 80 }
+          "args": {
+            "min_coverage": 80
+          }
         }
       ],
       "on_violation": "rollback_change",
@@ -123,12 +135,16 @@
         {
           "type": "query",
           "target": "find docs/DECISIONS -name 'ADR-*.md' | wc -l",
-          "args": { "min_count": 1 }
+          "args": {
+            "min_count": 1
+          }
         },
         {
           "type": "audit_check",
           "target": ".aiad/invariants/adr_coverage.json",
-          "args": { "verify_coverage": true }
+          "args": {
+            "verify_coverage": true
+          }
         }
       ],
       "on_violation": "rollback_change",
@@ -151,7 +167,9 @@
         {
           "type": "audit_check",
           "target": ".aiad/audit/state_transitions.json",
-          "args": { "verify_descriptions": true }
+          "args": {
+            "verify_descriptions": true
+          }
         },
         {
           "type": "test",
@@ -178,12 +196,16 @@
         {
           "type": "metric",
           "target": "mix credo --strict",
-          "args": { "max_new_issues": 0 }
+          "args": {
+            "max_new_issues": 0
+          }
         },
         {
           "type": "metric",
           "target": "cyclomatic_complexity",
-          "args": { "max_delta": 5 }
+          "args": {
+            "max_delta": 5
+          }
         }
       ],
       "on_violation": "freeze_evolution",
@@ -206,12 +228,16 @@
         {
           "type": "query",
           "target": ".aiad/agents/*.agent.md",
-          "args": { "verify_ownership": true }
+          "args": {
+            "verify_ownership": true
+          }
         },
         {
           "type": "audit_check",
           "target": ".aiad/governance/ownership.json",
-          "args": { "verify_evaluable": true }
+          "args": {
+            "verify_evaluable": true
+          }
         }
       ],
       "on_violation": "freeze_evolution",
@@ -234,12 +260,16 @@
         {
           "type": "audit_check",
           "target": ".aiad/identity/system_role.json",
-          "args": { "verify_stable": true }
+          "args": {
+            "verify_stable": true
+          }
         },
         {
           "type": "query",
           "target": "CLAUDE.md",
-          "args": { "check_identity_section": true }
+          "args": {
+            "check_identity_section": true
+          }
         }
       ],
       "on_violation": "freeze_evolution",

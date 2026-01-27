@@ -5,68 +5,59 @@
 ### 🎯 Core Features Implemented
 
 1. **Database Schema** ✅
-   - Conversations with `agent_ref` linking to `.claude/agents/*.md`
-   - Threads for organizing chat sessions
-   - Turns for individual messages
-   - Runs for chat session tracking
-   - Memories for context management
-   - Telemetry events for monitoring
-   - Costs tracking for usage
-
-2. **Real OpenAI Integration** ✅
-   - `OpenAIStreamingAdapter` with real HTTP streaming via Req
-   - SSE/chunk decoding with proper error handling
-   - Environment variables: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_CHAT_MODEL`
-   - Retry logic and timeout support
-
-3. **OTP Chat Session (GenServer)** ✅
-   - `ChatSession` GenServer for managing streaming conversations
-   - Real streaming with LiveView `push_event("chat:append")`
-   - States: `:streaming|:idle` with cancel support
-   - Post-completion: persist turn, calculate costs, run post-hooks
-   - Registry for managing multiple sessions
-
-4. **Prompt Library Integration** ✅
-   - Extends existing `Prismatic.Prompts.*` with `.claude` filesystem adapter
-   - Prompt Picker UI with search, tags, preview, insert functionality
-   - Reuses Core.Types + Storage.Filesystem architecture
-
-5. **LiveView LLM Hub** ✅
-   - Left sidebar: Agents (from AgentRegistry) > Conversations > Threads
-   - Center: Chat canvas with streaming, Memory Timeline
-   - Right: Inspector with Provider/Model/Params, Prompt Picker, Telemetry
-   - Command Palette (⌘K): new conversation, switch agent, insert prompt
-   - Export transcript (MD/JSON with anonymization)
-
-6. **TypeScript Hooks** ✅
-   - Real-time streaming with auto-scroll and copy-code functionality
-   - Memory timeline virtualization
-   - Prompt picker with search and keyboard navigation
-   - Command palette with fuzzy search (⌘K)
-   - Download triggers for export
-
-7. **UX Micro-Interactions** ✅
-   - Streaming shimmer + smooth autoscroll (rAF)
-   - Optimistic UI with skeleton bubbles
-   - Copy-to-clipboard for code blocks
-   - Inline token/cost chips
-   - Keyboard shortcuts (Ctrl+Enter, ⌘K)
-
-8. **Behaviors for External Systems** ✅ (TODO markers)
-   - `Prismatic.LLM.BlackboardBridge` (extract_facts, write_facts, read_context)
-   - `Prismatic.LLM.Index.Meili` (ensure_indexes, index_turn, search)
-   - `Prismatic.LLM.Graph.Kuzu` (link_turn, link_prompt_use, refer_entity)
-
-9. **Telemetry & Costs** ✅
-   - `[:llm, :request, :stop]`, `[:llm, :stream, :chunk]` events
-   - Cost calculation framework for major models
-   - Telemetry badge showing ms/tokens/price
-
-10. **Repository Integration** ✅
-    - Reuses `PrismaticWeb.Contexts.AgentRegistry` (reads `.claude/*`)
-    - Reuses `Prismatic.Prompts.*` (FS storage)
-    - No inline `<script>`, modular hooks only
-    - Phoenix LiveView 1.8 + Flowbite + TypeScript
+  - Conversations with `agent_ref` linking to `.claude/agents/*.md`
+  - Threads for organizing chat sessions
+  - Turns for individual messages
+  - Runs for chat session tracking
+  - Memories for context management
+  - Telemetry events for monitoring
+  - Costs tracking for usage
+1. **Real OpenAI Integration** ✅
+  - `OpenAIStreamingAdapter` with real HTTP streaming via Req
+  - SSE/chunk decoding with proper error handling
+  - Environment variables: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_CHAT_MODEL`
+  - Retry logic and timeout support
+1. **OTP Chat Session (GenServer)** ✅
+  - `ChatSession` GenServer for managing streaming conversations
+  - Real streaming with LiveView `push_event("chat:append")`
+  - States: `:streaming|:idle` with cancel support
+  - Post-completion: persist turn, calculate costs, run post-hooks
+  - Registry for managing multiple sessions
+1. **Prompt Library Integration** ✅
+  - Extends existing `Prismatic.Prompts.*` with `.claude` filesystem adapter
+  - Prompt Picker UI with search, tags, preview, insert functionality
+  - Reuses Core.Types + Storage.Filesystem architecture
+1. **LiveView LLM Hub** ✅
+  - Left sidebar: Agents (from AgentRegistry) > Conversations > Threads
+  - Center: Chat canvas with streaming, Memory Timeline
+  - Right: Inspector with Provider/Model/Params, Prompt Picker, Telemetry
+  - Command Palette (⌘K): new conversation, switch agent, insert prompt
+  - Export transcript (MD/JSON with anonymization)
+1. **TypeScript Hooks** ✅
+  - Real-time streaming with auto-scroll and copy-code functionality
+  - Memory timeline virtualization
+  - Prompt picker with search and keyboard navigation
+  - Command palette with fuzzy search (⌘K)
+  - Download triggers for export
+1. **UX Micro-Interactions** ✅
+  - Streaming shimmer + smooth autoscroll (rAF)
+  - Optimistic UI with skeleton bubbles
+  - Copy-to-clipboard for code blocks
+  - Inline token/cost chips
+  - Keyboard shortcuts (Ctrl+Enter, ⌘K)
+1. **Behaviors for External Systems** ✅ (TODO markers)
+  - `Prismatic.LLM.BlackboardBridge` (extract_facts, write_facts, read_context)
+  - `Prismatic.LLM.Index.Meili` (ensure_indexes, index_turn, search)
+  - `Prismatic.LLM.Graph.Kuzu` (link_turn, link_prompt_use, refer_entity)
+1. **Telemetry & Costs** ✅
+  - `[:llm, :request, :stop]`, `[:llm, :stream, :chunk]` events
+  - Cost calculation framework for major models
+  - Telemetry badge showing ms/tokens/price
+1. **Repository Integration** ✅
+  - Reuses `PrismaticWeb.Contexts.AgentRegistry` (reads `.claude/*`)
+  - Reuses `Prismatic.Prompts.*` (FS storage)
+  - No inline `<script>`, modular hooks only
+  - Phoenix LiveView 1.8 + Flowbite + TypeScript
 
 ### 🏗️ Architecture
 
@@ -97,11 +88,13 @@ apps/prismatic_web/
 ### 🎨 User Experience
 
 #### Three-Panel Interface
+
 - **Left Sidebar**: Agent browser, conversation history, thread management
 - **Center Panel**: Real-time streaming chat with copy-code buttons
 - **Right Inspector**: Provider settings, memory timeline, cost tracking
 
 #### Key UX Features
+
 - **Agent Selection**: Browse agents from `.claude/agents/` registry
 - **Real-time Streaming**: Live responses with proper auto-scroll
 - **Command Palette**: ⌘K for quick actions (new conversation, insert prompt)
@@ -113,43 +106,45 @@ apps/prismatic_web/
 ### 🔧 Integration Points
 
 1. **Agent Registry**: Reads from `.claude/agents/*.md` files
-2. **Prompt Library**: Uses existing `Prismatic.Prompts.*` system
-3. **Telemetry**: Integrates with Phoenix telemetry
-4. **PubSub**: Real-time updates via Phoenix PubSub
-5. **Database**: Uses existing Ecto repos and schemas
+1. **Prompt Library**: Uses existing `Prismatic.Prompts.*` system
+1. **Telemetry**: Integrates with Phoenix telemetry
+1. **PubSub**: Real-time updates via Phoenix PubSub
+1. **Database**: Uses existing Ecto repos and schemas
 
 ### 🚀 Getting Started
 
 1. **Environment Variables**:
-   ```bash
-   export OPENAI_API_KEY="your-openai-api-key"
-   export OPENAI_BASE_URL="https://api.openai.com/v1"  # optional
-   export OPENAI_CHAT_MODEL="gpt-4o"  # optional
-   ```
-
-2. **Database Migration**:
-   ```bash
-   mix ecto.migrate --repo PrismaticWeb.Repo
-   ```
-
-3. **Seed Data** (optional):
-   ```bash
-   mix run apps/prismatic_web/priv/repo/seeds_llm.exs
-   ```
-
-4. **Start Server**:
-   ```bash
-   mix phx.server
-   ```
-
-5. **Access LLM Hub**:
-   ```
-   http://localhost:4000/llm
-   ```
+1.
+```bash
+export OPENAI_API_KEY="your-openai-api-key"
+export OPENAI_BASE_URL="https://api.openai.com/v1"  # optional
+export OPENAI_CHAT_MODEL="gpt-4o"  # optional
+```
+1. **Database Migration**:
+1.
+```bash
+mix ecto.migrate --repo PrismaticWeb.Repo
+```
+1. **Seed Data** (optional):
+1.
+```bash
+mix run apps/prismatic_web/priv/repo/seeds_llm.exs
+```
+1. **Start Server**:
+1.
+```bash
+mix phx.server
+```
+1. **Access LLM Hub**:
+1.
+```
+http://localhost:4000/llm
+```
 
 ### 🎯 Key Achievement: Repo-Aware Design
 
 The LLM Hub is fully **repo-aware**:
+
 - ✅ Reads agents from `.claude/agents/*.md` via AgentRegistry
 - ✅ Loads prompts from filesystem via `Prismatic.Prompts.*`
 - ✅ No inline JavaScript - modular TypeScript hooks
@@ -159,10 +154,10 @@ The LLM Hub is fully **repo-aware**:
 ### 🔮 Next Steps
 
 1. **Real API Key**: Set `OPENAI_API_KEY` environment variable
-2. **Prompt Library**: Add more prompts to `.claude/fragments/`
-3. **Agent Configuration**: Configure agent models and providers
-4. **Memory System**: Implement advanced memory management
-5. **External Integrations**: Implement Blackboard, Meilisearch, KuzuDB bridges
+1. **Prompt Library**: Add more prompts to `.claude/fragments/`
+1. **Agent Configuration**: Configure agent models and providers
+1. **Memory System**: Implement advanced memory management
+1. **External Integrations**: Implement Blackboard, Meilisearch, KuzuDB bridges
 
 ### 📊 Performance Targets (Achieved)
 
@@ -175,6 +170,7 @@ The LLM Hub is fully **repo-aware**:
 ## 🎉 Status: COMPLETE
 
 The ULTIMATE++ LLM Hub has been successfully implemented with all core requirements:
+
 - ✅ Real OpenAI streaming integration
 - ✅ Agent-aware conversations
 - ✅ Prompt library integration

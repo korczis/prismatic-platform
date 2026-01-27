@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>Performance Guide — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-extra" id="main" data-type="extras">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>Prismatic Mycelial NX - Performance Documentation</h1>
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/../../docs/performance/MYCELIAL_NX_PERFORMANCE.md#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+<p><strong>Version</strong>: 1.0.0
+<strong>Date</strong>: 2026-01-26
+<strong>Classification</strong>: Performance Engineering Reference</p><hr class="thin"/><h2 id="table-of-contents" class="section-heading"><a href="#table-of-contents" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Table of Contents</span></h2><ol><li><a href="#1-performance-overview">Performance Overview</a></li><li><a href="#2-benchmark-results">Benchmark Results</a></li><li><a href="#3-performance-tuning">Performance Tuning</a></li><li><a href="#4-scaling-guide">Scaling Guide</a></li><li><a href="#5-monitoring">Monitoring</a></li><li><a href="#6-known-limitations">Known Limitations</a></li></ol><hr class="thin"/><h2 id="1-performance-overview" class="section-heading"><a href="#1-performance-overview" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">1. Performance Overview</span></h2><h3 id="1-1-design-goals" class="section-heading"><a href="#1-1-design-goals" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">1.1 Design Goals</span></h3><table><thead><tr><th style="text-align: left;">Goal</th><th style="text-align: left;">Target</th><th style="text-align: left;">Achieved</th></tr></thead><tbody><tr><td style="text-align: left;">Cache read latency</td><td style="text-align: left;">&lt; 10us</td><td style="text-align: left;">~1us (L1)</td></tr><tr><td style="text-align: left;">Cache write latency</td><td style="text-align: left;">&lt; 50us</td><td style="text-align: left;">~5us (L1)</td></tr><tr><td style="text-align: left;">Graph operation</td><td style="text-align: left;">O(V+E)</td><td style="text-align: left;">O(V+E)</td></tr><tr><td style="text-align: left;">Topological sort (1k nodes)</td><td style="text-align: left;">&lt; 5ms</td><td style="text-align: left;">~1ms</td></tr><tr><td style="text-align: left;">Affected analysis (1k nodes)</td><td style="text-align: left;">&lt; 5ms</td><td style="text-align: left;">~1ms</td></tr><tr><td style="text-align: left;">Flow throughput</td><td style="text-align: left;">&gt; 100k/s</td><td style="text-align: left;">~150k/s</td></tr><tr><td style="text-align: left;">Broadway throughput</td><td style="text-align: left;">&gt; 50k/s</td><td style="text-align: left;">~80k/s</td></tr></tbody></table><h3 id="1-2-complexity-analysis" class="section-heading"><a href="#1-2-complexity-analysis" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">1.2 Complexity Analysis</span></h3><table><thead><tr><th style="text-align: left;">Component</th><th style="text-align: left;">Operation</th><th style="text-align: left;">Time Complexity</th><th style="text-align: left;">Space Complexity</th></tr></thead><tbody><tr><td style="text-align: left;"><strong>DAG</strong></td><td style="text-align: left;">add_node</td><td style="text-align: left;">O(d) where d = deps</td><td style="text-align: left;">O(1)</td></tr><tr><td style="text-align: left;"><strong>DAG</strong></td><td style="text-align: left;">get_node</td><td style="text-align: left;">O(1)</td><td style="text-align: left;">O(1)</td></tr><tr><td style="text-align: left;"><strong>DAG</strong></td><td style="text-align: left;">topological_sort</td><td style="text-align: left;">O(V + E)</td><td style="text-align: left;">O(V)</td></tr><tr><td style="text-align: left;"><strong>DAG</strong></td><td style="text-align: left;">affected_by</td><td style="text-align: left;">O(V + E)</td><td style="text-align: left;">O(V)</td></tr><tr><td style="text-align: left;"><strong>DAG</strong></td><td style="text-align: left;">has_cycle?</td><td style="text-align: left;">O(V + E)</td><td style="text-align: left;">O(V)</td></tr><tr><td style="text-align: left;"><strong>Cache L1</strong></td><td style="text-align: left;">get</td><td style="text-align: left;">O(1) amortized</td><td style="text-align: left;">O(1)</td></tr><tr><td style="text-align: left;"><strong>Cache L1</strong></td><td style="text-align: left;">put</td><td style="text-align: left;">O(1) amortized</td><td style="text-align: left;">O(1)</td></tr><tr><td style="text-align: left;"><strong>Cache L2</strong></td><td style="text-align: left;">get/put</td><td style="text-align: left;">O(1) network</td><td style="text-align: left;">O(1)</td></tr><tr><td style="text-align: left;"><strong>Vector Clock</strong></td><td style="text-align: left;">increment</td><td style="text-align: left;">O(1)</td><td style="text-align: left;">O(n) nodes</td></tr><tr><td style="text-align: left;"><strong>Vector Clock</strong></td><td style="text-align: left;">merge</td><td style="text-align: left;">O(n)</td><td style="text-align: left;">O(n)</td></tr><tr><td style="text-align: left;"><strong>CRDT merge</strong></td><td style="text-align: left;">GCounter</td><td style="text-align: left;">O(n)</td><td style="text-align: left;">O(n)</td></tr><tr><td style="text-align: left;"><strong>CRDT merge</strong></td><td style="text-align: left;">ORSet</td><td style="text-align: left;">O(m) elements</td><td style="text-align: left;">O(m)</td></tr></tbody></table><hr class="thin"/><h2 id="2-benchmark-results" class="section-heading"><a href="#2-benchmark-results" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2. Benchmark Results</span></h2><h3 id="2-1-running-benchmarks" class="section-heading"><a href="#2-1-running-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.1 Running Benchmarks</span></h3><pre><code class="makeup bash" translate="no"><span class="">cd apps/prismatic_mycelial_nx
+</span><span class="">
+</span><span class=""># Full benchmark suite
+</span><span class="">mix benchmark
+</span><span class="">
+</span><span class=""># Specific component
+</span><span class="">mix benchmark graph
+</span><span class="">mix benchmark cache
+</span><span class="">mix benchmark flow
+</span><span class="">mix benchmark sync
+</span><span class="">
+</span><span class=""># CI-friendly (shorter warmup)
+</span><span class="">mix benchmark.ci
+</span></code></pre><h3 id="2-2-graph-benchmarks" class="section-heading"><a href="#2-2-graph-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.2 Graph Benchmarks</span></h3><h4>DAG Creation</h4><table><thead><tr><th style="text-align: left;">Size</th><th style="text-align: left;">Time</th><th style="text-align: left;">Memory</th><th style="text-align: left;">IPS</th></tr></thead><tbody><tr><td style="text-align: left;">100 nodes</td><td style="text-align: left;">120us</td><td style="text-align: left;">15 KB</td><td style="text-align: left;">8,333</td></tr><tr><td style="text-align: left;">1,000 nodes</td><td style="text-align: left;">1.2ms</td><td style="text-align: left;">150 KB</td><td style="text-align: left;">833</td></tr><tr><td style="text-align: left;">10,000 nodes</td><td style="text-align: left;">15ms</td><td style="text-align: left;">1.5 MB</td><td style="text-align: left;">67</td></tr></tbody></table><h4>Topological Sort</h4><table><thead><tr><th style="text-align: left;">Size</th><th style="text-align: left;">Avg Time</th><th style="text-align: left;">p99</th><th style="text-align: left;">IPS</th></tr></thead><tbody><tr><td style="text-align: left;">100 nodes</td><td style="text-align: left;">50us</td><td style="text-align: left;">80us</td><td style="text-align: left;">20,000</td></tr><tr><td style="text-align: left;">1,000 nodes</td><td style="text-align: left;">800us</td><td style="text-align: left;">1.2ms</td><td style="text-align: left;">1,250</td></tr><tr><td style="text-align: left;">10,000 nodes</td><td style="text-align: left;">12ms</td><td style="text-align: left;">18ms</td><td style="text-align: left;">83</td></tr></tbody></table><h4>Affected Analysis</h4><table><thead><tr><th style="text-align: left;">Size</th><th style="text-align: left;">Changed Nodes</th><th style="text-align: left;">Time</th><th style="text-align: left;">Affected Found</th></tr></thead><tbody><tr><td style="text-align: left;">1,000</td><td style="text-align: left;">1</td><td style="text-align: left;">200us</td><td style="text-align: left;">~50</td></tr><tr><td style="text-align: left;">1,000</td><td style="text-align: left;">10</td><td style="text-align: left;">400us</td><td style="text-align: left;">~200</td></tr><tr><td style="text-align: left;">1,000</td><td style="text-align: left;">100</td><td style="text-align: left;">1.5ms</td><td style="text-align: left;">~500</td></tr><tr><td style="text-align: left;">10,000</td><td style="text-align: left;">1</td><td style="text-align: left;">1ms</td><td style="text-align: left;">~500</td></tr><tr><td style="text-align: left;">10,000</td><td style="text-align: left;">100</td><td style="text-align: left;">8ms</td><td style="text-align: left;">~3,000</td></tr></tbody></table><h3 id="2-3-cache-benchmarks" class="section-heading"><a href="#2-3-cache-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.3 Cache Benchmarks</span></h3><h4>L1 Cache (ETS)</h4><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Avg Time</th><th style="text-align: left;">p99</th><th style="text-align: left;">IPS</th></tr></thead><tbody><tr><td style="text-align: left;">get (hit)</td><td style="text-align: left;">0.8us</td><td style="text-align: left;">1.5us</td><td style="text-align: left;">1,250,000</td></tr><tr><td style="text-align: left;">get (miss)</td><td style="text-align: left;">0.3us</td><td style="text-align: left;">0.8us</td><td style="text-align: left;">3,333,333</td></tr><tr><td style="text-align: left;">put</td><td style="text-align: left;">4us</td><td style="text-align: left;">8us</td><td style="text-align: left;">250,000</td></tr><tr><td style="text-align: left;">delete</td><td style="text-align: left;">1us</td><td style="text-align: left;">2us</td><td style="text-align: left;">1,000,000</td></tr></tbody></table><h4>Memoization</h4><table><thead><tr><th style="text-align: left;">Scenario</th><th style="text-align: left;">Time</th><th style="text-align: left;">Notes</th></tr></thead><tbody><tr><td style="text-align: left;">Cache hit</td><td style="text-align: left;">2us</td><td style="text-align: left;">Key lookup + return</td></tr><tr><td style="text-align: left;">Cache miss</td><td style="text-align: left;">compute + 10us</td><td style="text-align: left;">Execute + store</td></tr><tr><td style="text-align: left;">Hash computation</td><td style="text-align: left;">3us</td><td style="text-align: left;">SHA-256 of input</td></tr></tbody></table><h4>Batch Operations</h4><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Items</th><th style="text-align: left;">Time</th><th style="text-align: left;">Per-Item</th></tr></thead><tbody><tr><td style="text-align: left;">Batch get</td><td style="text-align: left;">100</td><td style="text-align: left;">80us</td><td style="text-align: left;">0.8us</td></tr><tr><td style="text-align: left;">Batch put</td><td style="text-align: left;">100</td><td style="text-align: left;">500us</td><td style="text-align: left;">5us</td></tr><tr><td style="text-align: left;">Batch get</td><td style="text-align: left;">1,000</td><td style="text-align: left;">800us</td><td style="text-align: left;">0.8us</td></tr></tbody></table><h3 id="2-4-flow-benchmarks" class="section-heading"><a href="#2-4-flow-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.4 Flow Benchmarks</span></h3><h4>Throughput</h4><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Items</th><th style="text-align: left;">Stages</th><th style="text-align: left;">Time</th><th style="text-align: left;">Throughput</th></tr></thead><tbody><tr><td style="text-align: left;">map</td><td style="text-align: left;">10k</td><td style="text-align: left;">4</td><td style="text-align: left;">60ms</td><td style="text-align: left;">166k/s</td></tr><tr><td style="text-align: left;">map</td><td style="text-align: left;">100k</td><td style="text-align: left;">4</td><td style="text-align: left;">550ms</td><td style="text-align: left;">182k/s</td></tr><tr><td style="text-align: left;">map_cached (hit)</td><td style="text-align: left;">10k</td><td style="text-align: left;">4</td><td style="text-align: left;">40ms</td><td style="text-align: left;">250k/s</td></tr><tr><td style="text-align: left;">map_cached (miss)</td><td style="text-align: left;">10k</td><td style="text-align: left;">4</td><td style="text-align: left;">70ms</td><td style="text-align: left;">143k/s</td></tr><tr><td style="text-align: left;">partition + reduce</td><td style="text-align: left;">10k</td><td style="text-align: left;">4</td><td style="text-align: left;">120ms</td><td style="text-align: left;">83k/s</td></tr></tbody></table><h4>Scaling with Stages</h4><table><thead><tr><th style="text-align: left;">Stages</th><th style="text-align: left;">10k items</th><th style="text-align: left;">100k items</th></tr></thead><tbody><tr><td style="text-align: left;">1</td><td style="text-align: left;">200ms</td><td style="text-align: left;">2s</td></tr><tr><td style="text-align: left;">2</td><td style="text-align: left;">110ms</td><td style="text-align: left;">1.1s</td></tr><tr><td style="text-align: left;">4</td><td style="text-align: left;">60ms</td><td style="text-align: left;">600ms</td></tr><tr><td style="text-align: left;">8</td><td style="text-align: left;">40ms</td><td style="text-align: left;">400ms</td></tr><tr><td style="text-align: left;">16</td><td style="text-align: left;">35ms</td><td style="text-align: left;">350ms</td></tr></tbody></table><h3 id="2-5-broadway-benchmarks" class="section-heading"><a href="#2-5-broadway-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.5 Broadway Benchmarks</span></h3><h4>Message Processing</h4><table><thead><tr><th style="text-align: left;">Batch Size</th><th style="text-align: left;">Concurrency</th><th style="text-align: left;">Throughput</th><th style="text-align: left;">Latency (p99)</th></tr></thead><tbody><tr><td style="text-align: left;">10</td><td style="text-align: left;">4</td><td style="text-align: left;">25k/s</td><td style="text-align: left;">2ms</td></tr><tr><td style="text-align: left;">50</td><td style="text-align: left;">8</td><td style="text-align: left;">80k/s</td><td style="text-align: left;">5ms</td></tr><tr><td style="text-align: left;">100</td><td style="text-align: left;">8</td><td style="text-align: left;">100k/s</td><td style="text-align: left;">8ms</td></tr><tr><td style="text-align: left;">100</td><td style="text-align: left;">16</td><td style="text-align: left;">150k/s</td><td style="text-align: left;">10ms</td></tr></tbody></table><h3 id="2-6-sync-benchmarks" class="section-heading"><a href="#2-6-sync-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.6 Sync Benchmarks</span></h3><h4>Vector Clock</h4><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Nodes</th><th style="text-align: left;">Time</th></tr></thead><tbody><tr><td style="text-align: left;">increment</td><td style="text-align: left;">N/A</td><td style="text-align: left;">100ns</td></tr><tr><td style="text-align: left;">compare</td><td style="text-align: left;">3</td><td style="text-align: left;">200ns</td></tr><tr><td style="text-align: left;">compare</td><td style="text-align: left;">10</td><td style="text-align: left;">500ns</td></tr><tr><td style="text-align: left;">merge</td><td style="text-align: left;">3</td><td style="text-align: left;">300ns</td></tr><tr><td style="text-align: left;">merge</td><td style="text-align: left;">10</td><td style="text-align: left;">900ns</td></tr></tbody></table><h4>CRDT Operations</h4><table><thead><tr><th style="text-align: left;">Type</th><th style="text-align: left;">Operation</th><th style="text-align: left;">Elements</th><th style="text-align: left;">Time</th></tr></thead><tbody><tr><td style="text-align: left;">GCounter</td><td style="text-align: left;">increment</td><td style="text-align: left;">N/A</td><td style="text-align: left;">150ns</td></tr><tr><td style="text-align: left;">GCounter</td><td style="text-align: left;">merge (3 nodes)</td><td style="text-align: left;">N/A</td><td style="text-align: left;">400ns</td></tr><tr><td style="text-align: left;">GSet</td><td style="text-align: left;">add</td><td style="text-align: left;">N/A</td><td style="text-align: left;">200ns</td></tr><tr><td style="text-align: left;">GSet</td><td style="text-align: left;">merge</td><td style="text-align: left;">100</td><td style="text-align: left;">5us</td></tr><tr><td style="text-align: left;">ORSet</td><td style="text-align: left;">add</td><td style="text-align: left;">N/A</td><td style="text-align: left;">500ns</td></tr><tr><td style="text-align: left;">ORSet</td><td style="text-align: left;">remove</td><td style="text-align: left;">100</td><td style="text-align: left;">2us</td></tr><tr><td style="text-align: left;">ORSet</td><td style="text-align: left;">merge</td><td style="text-align: left;">100</td><td style="text-align: left;">15us</td></tr></tbody></table><h3 id="2-7-evolution-benchmarks" class="section-heading"><a href="#2-7-evolution-benchmarks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">2.7 Evolution Benchmarks</span></h3><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Time</th><th style="text-align: left;">Notes</th></tr></thead><tbody><tr><td style="text-align: left;">Platform analysis</td><td style="text-align: left;">2-10s</td><td style="text-align: left;">Depends on codebase size</td></tr><tr><td style="text-align: left;">Module analysis</td><td style="text-align: left;">100-500ms</td><td style="text-align: left;">Per module</td></tr><tr><td style="text-align: left;">Strategy application</td><td style="text-align: left;">50-200ms</td><td style="text-align: left;">Per change</td></tr><tr><td style="text-align: left;">Full evolution cycle</td><td style="text-align: left;">30s-5min</td><td style="text-align: left;">Depends on scope</td></tr></tbody></table><hr class="thin"/><h2 id="3-performance-tuning" class="section-heading"><a href="#3-performance-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3. Performance Tuning</span></h2><h3 id="3-1-cache-tuning" class="section-heading"><a href="#3-1-cache-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3.1 Cache Tuning</span></h3><h4>Optimal Cache Size</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Rule of thumb:</span><span class="w">
+</span><span class="c1"># max_size = expected_unique_keys * 1.5</span><span class="w">
+
+</span><span class="c1"># For 100k unique computations:</span><span class="w">
+</span><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:cache</span><span class="p">,</span><span class="w">
+  </span><span class="ss">max_size</span><span class="p">:</span><span class="w"> </span><span class="mi">150_000</span></code></pre><h4>TTL Strategy</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Short-lived data (API responses)</span><span class="w">
+</span><span class="ss">ttl</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">minutes</span><span class="p" data-group-id="5790875348-1">(</span><span class="mi">5</span><span class="p" data-group-id="5790875348-1">)</span><span class="w">
+
+</span><span class="c1"># Medium-lived data (computed reports)</span><span class="w">
+</span><span class="ss">ttl</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">hours</span><span class="p" data-group-id="5790875348-2">(</span><span class="mi">1</span><span class="p" data-group-id="5790875348-2">)</span><span class="w">
+
+</span><span class="c1"># Long-lived data (static transforms)</span><span class="w">
+</span><span class="ss">ttl</span><span class="p">:</span><span class="w"> </span><span class="nc">:timer</span><span class="o">.</span><span class="n">hours</span><span class="p" data-group-id="5790875348-3">(</span><span class="mi">24</span><span class="p" data-group-id="5790875348-3">)</span><span class="w">
+
+</span><span class="c1"># Permanent (truly immutable)</span><span class="w">
+</span><span class="ss">ttl</span><span class="p">:</span><span class="w"> </span><span class="ss">:infinity</span></code></pre><h4>Memory-Constrained Environments</h4><pre><code class="makeup elixir" translate="no"><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:cache</span><span class="p">,</span><span class="w">
+  </span><span class="ss">max_size</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span><span class="w">  </span><span class="c1"># Lower max</span><span class="w">
+  </span><span class="ss">eviction_policy</span><span class="p">:</span><span class="w"> </span><span class="ss">:lru</span><span class="p">,</span><span class="w">  </span><span class="c1"># Aggressive eviction</span><span class="w">
+  </span><span class="ss">compression</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9429942398-1">[</span><span class="w">
+    </span><span class="ss">enabled</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p">,</span><span class="w">
+    </span><span class="ss">threshold</span><span class="p">:</span><span class="w"> </span><span class="mi">512</span><span class="w">  </span><span class="c1"># Compress smaller values</span><span class="w">
+  </span><span class="p" data-group-id="9429942398-1">]</span></code></pre><h3 id="3-2-flow-tuning" class="section-heading"><a href="#3-2-flow-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3.2 Flow Tuning</span></h3><h4>Stage Count</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># CPU-bound workloads</span><span class="w">
+</span><span class="n">stages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">schedulers_online</span><span class="p" data-group-id="9104481471-1">(</span><span class="p" data-group-id="9104481471-1">)</span><span class="w">
+
+</span><span class="c1"># IO-bound workloads</span><span class="w">
+</span><span class="n">stages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">schedulers_online</span><span class="p" data-group-id="9104481471-2">(</span><span class="p" data-group-id="9104481471-2">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="w">
+
+</span><span class="c1"># Memory-constrained</span><span class="w">
+</span><span class="n">stages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max</span><span class="p" data-group-id="9104481471-3">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">schedulers_online</span><span class="p" data-group-id="9104481471-4">(</span><span class="p" data-group-id="9104481471-4">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p" data-group-id="9104481471-3">)</span></code></pre><h4>Max Demand</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># High-throughput, small items</span><span class="w">
+</span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="w">
+
+</span><span class="c1"># Memory-intensive items</span><span class="w">
+</span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w">
+
+</span><span class="c1"># Very large items (&gt;1MB each)</span><span class="w">
+</span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span></code></pre><h4>Window Settings</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Real-time processing</span><span class="w">
+</span><span class="nc">Flow</span><span class="o">.</span><span class="n">window</span><span class="p" data-group-id="9631403891-1">(</span><span class="nc">Flow.Window</span><span class="o">.</span><span class="n">global</span><span class="p" data-group-id="9631403891-2">(</span><span class="p" data-group-id="9631403891-2">)</span><span class="p" data-group-id="9631403891-1">)</span><span class="w">
+
+</span><span class="c1"># Batched processing</span><span class="w">
+</span><span class="nc">Flow</span><span class="o">.</span><span class="n">window</span><span class="p" data-group-id="9631403891-3">(</span><span class="nc">Flow.Window</span><span class="o">.</span><span class="n">fixed</span><span class="p" data-group-id="9631403891-4">(</span><span class="nc">:timer</span><span class="o">.</span><span class="n">seconds</span><span class="p" data-group-id="9631403891-5">(</span><span class="mi">5</span><span class="p" data-group-id="9631403891-5">)</span><span class="p" data-group-id="9631403891-4">)</span><span class="p" data-group-id="9631403891-3">)</span><span class="w">
+
+</span><span class="c1"># Session-based</span><span class="w">
+</span><span class="nc">Flow</span><span class="o">.</span><span class="n">window</span><span class="p" data-group-id="9631403891-6">(</span><span class="nc">Flow.Window</span><span class="o">.</span><span class="n">session</span><span class="p" data-group-id="9631403891-7">(</span><span class="nc">:timer</span><span class="o">.</span><span class="n">minutes</span><span class="p" data-group-id="9631403891-8">(</span><span class="mi">30</span><span class="p" data-group-id="9631403891-8">)</span><span class="p" data-group-id="9631403891-7">)</span><span class="p" data-group-id="9631403891-6">)</span></code></pre><h3 id="3-3-broadway-tuning" class="section-heading"><a href="#3-3-broadway-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3.3 Broadway Tuning</span></h3><h4>Processor Concurrency</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Formula: 2-4x expected parallel IO operations</span><span class="w">
+</span><span class="ss">processors</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="1077535834-1">[</span><span class="w">
+  </span><span class="ss">default</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="1077535834-2">[</span><span class="w">
+    </span><span class="ss">concurrency</span><span class="p">:</span><span class="w"> </span><span class="n">min</span><span class="p" data-group-id="1077535834-3">(</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="n">expected_io_concurrency</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p" data-group-id="1077535834-3">)</span><span class="w">
+  </span><span class="p" data-group-id="1077535834-2">]</span><span class="w">
+</span><span class="p" data-group-id="1077535834-1">]</span></code></pre><h4>Batch Settings</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># High-throughput, DB writes</span><span class="w">
+</span><span class="ss">batchers</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="3643483197-1">[</span><span class="w">
+  </span><span class="ss">db</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="3643483197-2">[</span><span class="w">
+    </span><span class="ss">batch_size</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w">
+    </span><span class="ss">batch_timeout</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="w">
+  </span><span class="p" data-group-id="3643483197-2">]</span><span class="w">
+</span><span class="p" data-group-id="3643483197-1">]</span><span class="w">
+
+</span><span class="c1"># Low-latency, notifications</span><span class="w">
+</span><span class="ss">batchers</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="3643483197-3">[</span><span class="w">
+  </span><span class="ss">notify</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="3643483197-4">[</span><span class="w">
+    </span><span class="ss">batch_size</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">
+    </span><span class="ss">batch_timeout</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w">
+  </span><span class="p" data-group-id="3643483197-4">]</span><span class="w">
+</span><span class="p" data-group-id="3643483197-3">]</span></code></pre><h3 id="3-4-graph-tuning" class="section-heading"><a href="#3-4-graph-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3.4 Graph Tuning</span></h3><h4>Large Graph Optimization</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># For graphs &gt; 100k nodes:</span><span class="w">
+</span><span class="c1"># 1. Use lazy topological sort</span><span class="w">
+</span><span class="c1"># 2. Batch affected analysis</span><span class="w">
+</span><span class="c1"># 3. Consider partitioning</span><span class="w">
+
+</span><span class="c1"># Partition large graph</span><span class="w">
+</span><span class="n">graphs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partition_by_domain</span><span class="p" data-group-id="5190019696-1">(</span><span class="n">large_dag</span><span class="p" data-group-id="5190019696-1">)</span><span class="w">
+
+</span><span class="c1"># Parallel affected analysis</span><span class="w">
+</span><span class="n">graphs</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">from_enumerable</span><span class="p" data-group-id="5190019696-2">(</span><span class="p" data-group-id="5190019696-2">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Flow</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="5190019696-3">(</span><span class="k" data-group-id="5190019696-4">fn</span><span class="w"> </span><span class="p" data-group-id="5190019696-5">{</span><span class="n">domain</span><span class="p">,</span><span class="w"> </span><span class="n">dag</span><span class="p" data-group-id="5190019696-5">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+  </span><span class="p" data-group-id="5190019696-6">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">affected</span><span class="p" data-group-id="5190019696-6">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">affected_by</span><span class="p" data-group-id="5190019696-7">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="n">changes</span><span class="p" data-group-id="5190019696-7">)</span><span class="w">
+  </span><span class="p" data-group-id="5190019696-8">{</span><span class="n">domain</span><span class="p">,</span><span class="w"> </span><span class="n">affected</span><span class="p" data-group-id="5190019696-8">}</span><span class="w">
+</span><span class="k" data-group-id="5190019696-4">end</span><span class="p" data-group-id="5190019696-3">)</span></code></pre><h3 id="3-5-sync-tuning" class="section-heading"><a href="#3-5-sync-tuning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">3.5 Sync Tuning</span></h3><h4>Network Partitioned Environments</h4><pre><code class="makeup elixir" translate="no"><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:sync</span><span class="p">,</span><span class="w">
+  </span><span class="c1"># Longer dedup window for slow networks</span><span class="w">
+  </span><span class="ss">dedup_window_ms</span><span class="p">:</span><span class="w"> </span><span class="mi">300_000</span><span class="p">,</span><span class="w">
+
+  </span><span class="c1"># More aggressive anti-entropy</span><span class="w">
+  </span><span class="ss">anti_entropy_interval_ms</span><span class="p">:</span><span class="w"> </span><span class="mi">60_000</span><span class="p">,</span><span class="w">
+
+  </span><span class="c1"># Larger buffer for partition tolerance</span><span class="w">
+  </span><span class="ss">max_buffer_size</span><span class="p">:</span><span class="w"> </span><span class="mi">100_000</span></code></pre><h4>High-Frequency Updates</h4><pre><code class="makeup elixir" translate="no"><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:sync</span><span class="p">,</span><span class="w">
+  </span><span class="c1"># Shorter windows, smaller buffers</span><span class="w">
+  </span><span class="ss">dedup_window_ms</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span><span class="w">
+  </span><span class="ss">max_buffer_size</span><span class="p">:</span><span class="w"> </span><span class="mi">1_000</span><span class="p">,</span><span class="w">
+
+  </span><span class="c1"># Batch propagation</span><span class="w">
+  </span><span class="ss">propagation_batch_size</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w">
+  </span><span class="ss">propagation_interval_ms</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span></code></pre><hr class="thin"/><h2 id="4-scaling-guide" class="section-heading"><a href="#4-scaling-guide" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">4. Scaling Guide</span></h2><h3 id="4-1-vertical-scaling" class="section-heading"><a href="#4-1-vertical-scaling" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">4.1 Vertical Scaling</span></h3><h4>Memory</h4><table><thead><tr><th style="text-align: left;">Component</th><th style="text-align: left;">Formula</th><th style="text-align: left;">Example (1M items)</th></tr></thead><tbody><tr><td style="text-align: left;">DAG</td><td style="text-align: left;">~150 bytes/node</td><td style="text-align: left;">150 MB</td></tr><tr><td style="text-align: left;">Cache L1</td><td style="text-align: left;">~500 bytes/entry avg</td><td style="text-align: left;">500 MB</td></tr><tr><td style="text-align: left;">Sync State</td><td style="text-align: left;">~100 bytes/entry</td><td style="text-align: left;">100 MB</td></tr><tr><td style="text-align: left;"><strong>Total</strong></td><td style="text-align: left;"></td><td style="text-align: left;">~1 GB</td></tr></tbody></table><h4>CPU</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Utilize all cores</span><span class="w">
+</span><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w">
+  </span><span class="ss">flow</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="7949033214-1">[</span><span class="ss">default_stages</span><span class="p">:</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">schedulers_online</span><span class="p" data-group-id="7949033214-2">(</span><span class="p" data-group-id="7949033214-2">)</span><span class="p" data-group-id="7949033214-1">]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">evolution_orchestrator</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="7949033214-3">[</span><span class="ss">parallel_evolutions</span><span class="p">:</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">schedulers_online</span><span class="p" data-group-id="7949033214-4">(</span><span class="p" data-group-id="7949033214-4">)</span><span class="p" data-group-id="7949033214-3">]</span></code></pre><h3 id="4-2-horizontal-scaling" class="section-heading"><a href="#4-2-horizontal-scaling" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">4.2 Horizontal Scaling</span></h3><h4>Distributed Cache</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Each node has L1, shared L2/L3</span><span class="w">
+</span><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:cache</span><span class="p">,</span><span class="w">
+  </span><span class="ss">l1</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5611529064-1">[</span><span class="ss">backend</span><span class="p">:</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Cache.Backend.ETS</span><span class="p" data-group-id="5611529064-1">]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">l2</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5611529064-2">[</span><span class="ss">backend</span><span class="p">:</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Cache.Backend.Redis</span><span class="p">,</span><span class="w"> </span><span class="ss">host</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;redis.cluster&quot;</span><span class="p" data-group-id="5611529064-2">]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">l3</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5611529064-3">[</span><span class="ss">backend</span><span class="p">:</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Cache.Backend.S3</span><span class="p">,</span><span class="w"> </span><span class="ss">bucket</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;mycelial-cache&quot;</span><span class="p" data-group-id="5611529064-3">]</span></code></pre><h4>Distributed Sync</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Automatic cluster discovery</span><span class="w">
+</span><span class="n">config</span><span class="w"> </span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:sync</span><span class="p">,</span><span class="w">
+  </span><span class="ss">cluster_discovery</span><span class="p">:</span><span class="w"> </span><span class="ss">:dns</span><span class="p">,</span><span class="w">
+  </span><span class="ss">cluster_dns</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;mycelial-nodes.internal&quot;</span></code></pre><h4>Sharded Graphs</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Shard by domain</span><span class="w">
+</span><span class="kd">defmodule</span><span class="w"> </span><span class="nc">ShardedGraph</span><span class="w"> </span><span class="k" data-group-id="0585556980-1">do</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">get_dag</span><span class="p" data-group-id="0585556980-2">(</span><span class="n">domain</span><span class="p" data-group-id="0585556980-2">)</span><span class="w"> </span><span class="k" data-group-id="0585556980-3">do</span><span class="w">
+    </span><span class="c1"># Route to shard based on domain hash</span><span class="w">
+    </span><span class="n">shard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">:erlang</span><span class="o">.</span><span class="n">phash2</span><span class="p" data-group-id="0585556980-4">(</span><span class="n">domain</span><span class="p">,</span><span class="w"> </span><span class="n">num_shards</span><span class="p" data-group-id="0585556980-5">(</span><span class="p" data-group-id="0585556980-5">)</span><span class="p" data-group-id="0585556980-4">)</span><span class="w">
+    </span><span class="nc">GenServer</span><span class="o">.</span><span class="n">call</span><span class="p" data-group-id="0585556980-6">(</span><span class="ss">:&quot;graph_shard_</span><span class="si" data-group-id="0585556980-7">#{</span><span class="n">shard</span><span class="si" data-group-id="0585556980-7">}</span><span class="ss">&quot;</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="0585556980-8">{</span><span class="ss">:get_dag</span><span class="p">,</span><span class="w"> </span><span class="n">domain</span><span class="p" data-group-id="0585556980-8">}</span><span class="p" data-group-id="0585556980-6">)</span><span class="w">
+  </span><span class="k" data-group-id="0585556980-3">end</span><span class="w">
+</span><span class="k" data-group-id="0585556980-1">end</span></code></pre><h3 id="4-3-capacity-planning" class="section-heading"><a href="#4-3-capacity-planning" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">4.3 Capacity Planning</span></h3><h4>Requests Per Second Estimation</h4><pre><code class="makeup elixir" translate="no"><span class="nc">Cache</span><span class="w"> </span><span class="nc">RPS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">L1_RPS</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">hit_rate</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nc">L2_RPS</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p" data-group-id="4677942527-1">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">hit_rate</span><span class="p" data-group-id="4677942527-1">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">l2_hit_rate</span><span class="w">
+         </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="mi">000</span><span class="p">,</span><span class="mi">000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.8</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="mi">000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.15</span><span class="w">
+         </span><span class="o">=</span><span class="w"> </span><span class="mi">801</span><span class="p">,</span><span class="mi">500</span><span class="w"> </span><span class="nc">RPS</span><span class="w"> </span><span class="n">theoretical</span><span class="w">
+         </span><span class="o">=</span><span class="w"> </span><span class="err">~</span><span class="mi">500</span><span class="n">k</span><span class="w"> </span><span class="nc">RPS</span><span class="w"> </span><span class="n">practical</span><span class="w"> </span><span class="p" data-group-id="4677942527-2">(</span><span class="k">with</span><span class="w"> </span><span class="n">overhead</span><span class="p" data-group-id="4677942527-2">)</span></code></pre><h4>Memory Planning</h4><pre><code class="makeup elixir" translate="no"><span class="nc">Total</span><span class="w"> </span><span class="nc">Memory</span><span class="w"> </span><span class="o">=</span><span class="w">
+  </span><span class="nc">DAG_size</span><span class="w"> </span><span class="o">+</span><span class="w">
+  </span><span class="nc">Cache_L1_size</span><span class="w"> </span><span class="o">+</span><span class="w">
+  </span><span class="nc">Sync_state_size</span><span class="w"> </span><span class="o">+</span><span class="w">
+  </span><span class="nc">Process_overhead</span><span class="w">
+
+</span><span class="nc">For</span><span class="w"> </span><span class="mi">1</span><span class="nc">M</span><span class="w"> </span><span class="n">nodes</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="n">k</span><span class="w"> </span><span class="n">cache</span><span class="w"> </span><span class="n">entries</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="n">k</span><span class="w"> </span><span class="n">sync</span><span class="w"> </span><span class="ss">items</span><span class="p">:</span><span class="w">
+  </span><span class="o">=</span><span class="w"> </span><span class="mi">150</span><span class="nc">MB</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">250</span><span class="nc">MB</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="nc">MB</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">100</span><span class="nc">MB</span><span class="w">
+  </span><span class="o">=</span><span class="w"> </span><span class="err">~</span><span class="mi">510</span><span class="nc">MB</span><span class="w"> </span><span class="n">minimum</span><span class="w">
+  </span><span class="o">=</span><span class="w"> </span><span class="err">~</span><span class="mi">1</span><span class="nc">GB</span><span class="w"> </span><span class="n">recommended</span><span class="w"> </span><span class="p" data-group-id="3884111155-1">(</span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="n">buffer</span><span class="p" data-group-id="3884111155-1">)</span></code></pre><hr class="thin"/><h2 id="5-monitoring" class="section-heading"><a href="#5-monitoring" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">5. Monitoring</span></h2><h3 id="5-1-key-metrics" class="section-heading"><a href="#5-1-key-metrics" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">5.1 Key Metrics</span></h3><h4>Cache Metrics</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Collect via telemetry</span><span class="w">
+</span><span class="nc">:telemetry</span><span class="o">.</span><span class="n">attach</span><span class="p" data-group-id="1374300347-1">(</span><span class="s">&quot;cache-metrics&quot;</span><span class="p">,</span><span class="w">
+  </span><span class="p" data-group-id="1374300347-2">[</span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:cache</span><span class="p">,</span><span class="w"> </span><span class="ss">:get</span><span class="p" data-group-id="1374300347-2">]</span><span class="p">,</span><span class="w">
+  </span><span class="k" data-group-id="1374300347-3">fn</span><span class="w"> </span><span class="c">_event</span><span class="p">,</span><span class="w"> </span><span class="n">measurements</span><span class="p">,</span><span class="w"> </span><span class="n">metadata</span><span class="p">,</span><span class="w"> </span><span class="c">_config</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+    </span><span class="n">hit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">metadata</span><span class="p" data-group-id="1374300347-4">[</span><span class="ss">:hit</span><span class="p" data-group-id="1374300347-4">]</span><span class="w">
+    </span><span class="n">latency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">measurements</span><span class="p" data-group-id="1374300347-5">[</span><span class="ss">:duration</span><span class="p" data-group-id="1374300347-5">]</span><span class="w">
+
+    </span><span class="nc">:prometheus</span><span class="o">.</span><span class="n">histogram_observe</span><span class="p" data-group-id="1374300347-6">(</span><span class="ss">:cache_latency</span><span class="p">,</span><span class="w"> </span><span class="n">latency</span><span class="p" data-group-id="1374300347-6">)</span><span class="w">
+    </span><span class="nc">:prometheus</span><span class="o">.</span><span class="n">counter_inc</span><span class="p" data-group-id="1374300347-7">(</span><span class="ss">:cache_requests</span><span class="p" data-group-id="1374300347-7">)</span><span class="w">
+    </span><span class="k">if</span><span class="w"> </span><span class="n">hit</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="nc">:prometheus</span><span class="o">.</span><span class="n">counter_inc</span><span class="p" data-group-id="1374300347-8">(</span><span class="ss">:cache_hits</span><span class="p" data-group-id="1374300347-8">)</span><span class="w">
+  </span><span class="k" data-group-id="1374300347-3">end</span><span class="p">,</span><span class="w">
+  </span><span class="no">nil</span><span class="w">
+</span><span class="p" data-group-id="1374300347-1">)</span></code></pre><p>Key metrics to track:</p><ul><li><strong>Hit rate</strong>: Target &gt; 80%</li><li><strong>Latency p99</strong>: Target &lt; 10us (L1)</li><li><strong>Eviction rate</strong>: Should be low</li><li><strong>Memory usage</strong>: Stay under max_size</li></ul><h4>Graph Metrics</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Track graph operations</span><span class="w">
+</span><span class="nc">:telemetry</span><span class="o">.</span><span class="n">attach</span><span class="p" data-group-id="1430064704-1">(</span><span class="s">&quot;graph-metrics&quot;</span><span class="p">,</span><span class="w">
+  </span><span class="p" data-group-id="1430064704-2">[</span><span class="ss">:prismatic_mycelial_nx</span><span class="p">,</span><span class="w"> </span><span class="ss">:graph</span><span class="p">,</span><span class="w"> </span><span class="ss">:topological_sort</span><span class="p" data-group-id="1430064704-2">]</span><span class="p">,</span><span class="w">
+  </span><span class="k" data-group-id="1430064704-3">fn</span><span class="w"> </span><span class="c">_event</span><span class="p">,</span><span class="w"> </span><span class="n">measurements</span><span class="p">,</span><span class="w"> </span><span class="c">_metadata</span><span class="p">,</span><span class="w"> </span><span class="c">_config</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+    </span><span class="nc">:prometheus</span><span class="o">.</span><span class="n">histogram_observe</span><span class="p" data-group-id="1430064704-4">(</span><span class="ss">:topo_sort_duration</span><span class="p">,</span><span class="w"> </span><span class="n">measurements</span><span class="p" data-group-id="1430064704-5">[</span><span class="ss">:duration</span><span class="p" data-group-id="1430064704-5">]</span><span class="p" data-group-id="1430064704-4">)</span><span class="w">
+    </span><span class="nc">:prometheus</span><span class="o">.</span><span class="n">histogram_observe</span><span class="p" data-group-id="1430064704-6">(</span><span class="ss">:topo_sort_nodes</span><span class="p">,</span><span class="w"> </span><span class="n">measurements</span><span class="p" data-group-id="1430064704-7">[</span><span class="ss">:node_count</span><span class="p" data-group-id="1430064704-7">]</span><span class="p" data-group-id="1430064704-6">)</span><span class="w">
+  </span><span class="k" data-group-id="1430064704-3">end</span><span class="p">,</span><span class="w">
+  </span><span class="no">nil</span><span class="w">
+</span><span class="p" data-group-id="1430064704-1">)</span></code></pre><p>Key metrics:</p><ul><li><strong>Sort duration</strong>: Monitor for regression</li><li><strong>Affected analysis scope</strong>: Track % of graph affected</li><li><strong>Cycle detection time</strong>: Should be consistent</li></ul><h4>Flow/Broadway Metrics</h4><pre><code class="makeup elixir" translate="no"><span class="c1"># Broadway provides built-in telemetry</span><span class="w">
+</span><span class="nc">Broadway.Telemetry</span><span class="o">.</span><span class="n">attach_default_handler</span><span class="p" data-group-id="9774816888-1">(</span><span class="p" data-group-id="9774816888-1">)</span></code></pre><p>Key metrics:</p><ul><li><strong>Throughput</strong>: Messages/second</li><li><strong>Latency</strong>: Time in pipeline</li><li><strong>Failed messages</strong>: Error rate</li><li><strong>Queue depth</strong>: Backpressure indicator</li></ul><h3 id="5-2-alerting-thresholds" class="section-heading"><a href="#5-2-alerting-thresholds" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">5.2 Alerting Thresholds</span></h3><table><thead><tr><th style="text-align: left;">Metric</th><th style="text-align: left;">Warning</th><th style="text-align: left;">Critical</th></tr></thead><tbody><tr><td style="text-align: left;">Cache hit rate</td><td style="text-align: left;">&lt; 70%</td><td style="text-align: left;">&lt; 50%</td></tr><tr><td style="text-align: left;">Cache latency p99</td><td style="text-align: left;">&gt; 50us</td><td style="text-align: left;">&gt; 200us</td></tr><tr><td style="text-align: left;">Graph sort time (1k)</td><td style="text-align: left;">&gt; 5ms</td><td style="text-align: left;">&gt; 20ms</td></tr><tr><td style="text-align: left;">Broadway queue depth</td><td style="text-align: left;">&gt; 1000</td><td style="text-align: left;">&gt; 5000</td></tr><tr><td style="text-align: left;">Sync lag</td><td style="text-align: left;">&gt; 5s</td><td style="text-align: left;">&gt; 30s</td></tr></tbody></table><h3 id="5-3-dashboard-queries" class="section-heading"><a href="#5-3-dashboard-queries" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">5.3 Dashboard Queries</span></h3><h4>Prometheus/Grafana</h4><pre><code class="promql"># Cache hit rate
+sum(rate(cache_hits[5m])) / sum(rate(cache_requests[5m]))
+
+# Cache latency percentiles
+histogram_quantile(0.99, rate(cache_latency_bucket[5m]))
+
+# Flow throughput
+rate(flow_items_processed[1m])
+
+# Sync propagation lag
+sync_remote_clock - sync_local_clock</code></pre><hr class="thin"/><h2 id="6-known-limitations" class="section-heading"><a href="#6-known-limitations" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">6. Known Limitations</span></h2><h3 id="6-1-hard-limits" class="section-heading"><a href="#6-1-hard-limits" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">6.1 Hard Limits</span></h3><table><thead><tr><th style="text-align: left;">Component</th><th style="text-align: left;">Limit</th><th style="text-align: left;">Reason</th></tr></thead><tbody><tr><td style="text-align: left;">DAG nodes</td><td style="text-align: left;">~10M</td><td style="text-align: left;">ETS memory</td></tr><tr><td style="text-align: left;">Cache L1 entries</td><td style="text-align: left;">~10M</td><td style="text-align: left;">ETS memory</td></tr><tr><td style="text-align: left;">Vector clock nodes</td><td style="text-align: left;">~1000</td><td style="text-align: left;">O(n) operations</td></tr><tr><td style="text-align: left;">Broadway batch size</td><td style="text-align: left;">~10k</td><td style="text-align: left;">Memory per batch</td></tr></tbody></table><h3 id="6-2-performance-cliffs" class="section-heading"><a href="#6-2-performance-cliffs" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">6.2 Performance Cliffs</span></h3><h4>Large Graph Traversal</h4><p>At &gt; 100k nodes, affected analysis becomes expensive. Consider:</p><ul><li>Graph partitioning by domain</li><li>Caching affected results</li><li>Incremental analysis</li></ul><h4>Cache Eviction Storm</h4><p>When cache hits max_size, eviction can cause latency spikes. Mitigate with:</p><ul><li>Proactive eviction (evict at 90% capacity)</li><li>Larger TTL variance (avoid synchronized expiry)</li><li>Memory headroom</li></ul><h4>Sync Convergence Delay</h4><p>Under network partition, sync may lag. Handle with:</p><ul><li>Local-first operations</li><li>Optimistic UI updates</li><li>Conflict resolution on reconnect</li></ul><h3 id="6-3-anti-patterns" class="section-heading"><a href="#6-3-anti-patterns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">6.3 Anti-Patterns</span></h3><p><strong>Avoid these patterns:</strong></p><ol><li><p><strong>Caching non-deterministic functions</strong></p><pre><code class="makeup elixir" translate="no"><span class="c1"># BAD: DateTime changes</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">cached_compute</span><span class="p" data-group-id="3028186505-1">(</span><span class="w">
+  </span><span class="k" data-group-id="3028186505-2">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DateTime</span><span class="o">.</span><span class="n">utc_now</span><span class="p" data-group-id="3028186505-3">(</span><span class="p" data-group-id="3028186505-3">)</span><span class="w"> </span><span class="k" data-group-id="3028186505-2">end</span><span class="p">,</span><span class="w">
+  </span><span class="ss">key</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;time&quot;</span><span class="w">
+</span><span class="p" data-group-id="3028186505-1">)</span></code></pre></li><li><p><strong>Very short TTLs</strong></p><pre><code class="makeup elixir" translate="no"><span class="c1"># BAD: Cache overhead &gt; benefit</span><span class="w">
+</span><span class="ss">ttl</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w">  </span><span class="c1"># 100ms</span></code></pre></li><li><p><strong>Graph mutations during traversal</strong></p><pre><code class="makeup elixir" translate="no"><span class="c1"># BAD: Concurrent modification</span><span class="w">
+</span><span class="nc">Task</span><span class="o">.</span><span class="n">async</span><span class="p" data-group-id="6438573594-1">(</span><span class="k" data-group-id="6438573594-2">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">add_node</span><span class="p" data-group-id="6438573594-3">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;new&quot;</span><span class="p" data-group-id="6438573594-3">)</span><span class="w"> </span><span class="k" data-group-id="6438573594-2">end</span><span class="p" data-group-id="6438573594-1">)</span><span class="w">
+</span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">topological_sort</span><span class="p" data-group-id="6438573594-4">(</span><span class="n">dag</span><span class="p" data-group-id="6438573594-4">)</span></code></pre></li><li><p><strong>Unbounded Flow stages</strong></p><pre><code class="makeup elixir" translate="no"><span class="c1"># BAD: Memory explosion</span><span class="w">
+</span><span class="nc">Flow</span><span class="o">.</span><span class="n">from_enumerable</span><span class="p" data-group-id="1980836944-1">(</span><span class="n">huge_stream</span><span class="p">,</span><span class="w"> </span><span class="ss">max_demand</span><span class="p">:</span><span class="w"> </span><span class="ss">:infinity</span><span class="p" data-group-id="1980836944-1">)</span></code></pre></li></ol><hr class="thin"/><h2 id="appendix-a-benchmark-code" class="section-heading"><a href="#appendix-a-benchmark-code" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Appendix A: Benchmark Code</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MycelialNxBenchmark</span><span class="w"> </span><span class="k" data-group-id="7763782447-1">do</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">run_cache_benchmark</span><span class="w"> </span><span class="k" data-group-id="7763782447-2">do</span><span class="w">
+    </span><span class="nc">Benchee</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="7763782447-3">(</span><span class="w">
+      </span><span class="p" data-group-id="7763782447-4">%{</span><span class="w">
+        </span><span class="s">&quot;cache_get_hit&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-5">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">cache_get</span><span class="p" data-group-id="7763782447-6">(</span><span class="s">&quot;existing_key&quot;</span><span class="p" data-group-id="7763782447-6">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-5">end</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;cache_put&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-7">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;key_</span><span class="si" data-group-id="7763782447-8">#{</span><span class="nc">:rand</span><span class="o">.</span><span class="n">uniform</span><span class="p" data-group-id="7763782447-9">(</span><span class="mi">1_000_000</span><span class="p" data-group-id="7763782447-9">)</span><span class="si" data-group-id="7763782447-8">}</span><span class="s">&quot;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">cache_put</span><span class="p" data-group-id="7763782447-10">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="7763782447-11">%{</span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="mi">123</span><span class="p" data-group-id="7763782447-11">}</span><span class="p" data-group-id="7763782447-10">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-7">end</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;memoize_hit&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-12">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">cached_compute</span><span class="p" data-group-id="7763782447-13">(</span><span class="w">
+            </span><span class="k" data-group-id="7763782447-14">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="ss">:computed</span><span class="w"> </span><span class="k" data-group-id="7763782447-14">end</span><span class="p">,</span><span class="w">
+            </span><span class="ss">key</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;memoized_key&quot;</span><span class="w">
+          </span><span class="p" data-group-id="7763782447-13">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-12">end</span><span class="w">
+      </span><span class="p" data-group-id="7763782447-4">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">time</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">
+      </span><span class="ss">warmup</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+      </span><span class="ss">memory_time</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w">
+    </span><span class="p" data-group-id="7763782447-3">)</span><span class="w">
+  </span><span class="k" data-group-id="7763782447-2">end</span><span class="w">
+
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">run_graph_benchmark</span><span class="w"> </span><span class="k" data-group-id="7763782447-15">do</span><span class="w">
+    </span><span class="c1"># Setup</span><span class="w">
+    </span><span class="p" data-group-id="7763782447-16">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">dag</span><span class="p" data-group-id="7763782447-16">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">build_test_dag</span><span class="p" data-group-id="7763782447-17">(</span><span class="mi">1000</span><span class="p" data-group-id="7763782447-17">)</span><span class="w">
+
+    </span><span class="nc">Benchee</span><span class="o">.</span><span class="n">run</span><span class="p" data-group-id="7763782447-18">(</span><span class="w">
+      </span><span class="p" data-group-id="7763782447-19">%{</span><span class="w">
+        </span><span class="s">&quot;topological_sort&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-20">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">topological_sort</span><span class="p" data-group-id="7763782447-21">(</span><span class="n">dag</span><span class="p" data-group-id="7763782447-21">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-20">end</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;affected_analysis_1&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-22">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">affected_by</span><span class="p" data-group-id="7763782447-23">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="7763782447-24">[</span><span class="s">&quot;node-1&quot;</span><span class="p" data-group-id="7763782447-24">]</span><span class="p" data-group-id="7763782447-23">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-22">end</span><span class="p">,</span><span class="w">
+        </span><span class="s">&quot;affected_analysis_10&quot;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k" data-group-id="7763782447-25">fn</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+          </span><span class="n">nodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="mi">1</span><span class="o">..</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-</span><span class="si" data-group-id="7763782447-26">#{</span><span class="n">i</span><span class="si" data-group-id="7763782447-26">}</span><span class="s">&quot;</span><span class="w">
+          </span><span class="nc">PrismaticMycelialNx</span><span class="o">.</span><span class="n">affected_by</span><span class="p" data-group-id="7763782447-27">(</span><span class="n">dag</span><span class="p">,</span><span class="w"> </span><span class="n">nodes</span><span class="p" data-group-id="7763782447-27">)</span><span class="w">
+        </span><span class="k" data-group-id="7763782447-25">end</span><span class="w">
+      </span><span class="p" data-group-id="7763782447-19">}</span><span class="p">,</span><span class="w">
+      </span><span class="ss">time</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">
+      </span><span class="ss">warmup</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w">
+    </span><span class="p" data-group-id="7763782447-18">)</span><span class="w">
+  </span><span class="k" data-group-id="7763782447-15">end</span><span class="w">
+</span><span class="k" data-group-id="7763782447-1">end</span></code></pre><hr class="thin"/><h2 id="appendix-b-hardware-recommendations" class="section-heading"><a href="#appendix-b-hardware-recommendations" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Appendix B: Hardware Recommendations</span></h2><h3 id="development" class="section-heading"><a href="#development" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Development</span></h3><ul><li>4+ CPU cores</li><li>8GB RAM</li><li>SSD storage</li></ul><h3 id="production-small" class="section-heading"><a href="#production-small" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Production (Small)</span></h3><ul><li>8+ CPU cores</li><li>16GB RAM</li><li>NVMe storage</li><li>10Gbps network</li></ul><h3 id="production-large" class="section-heading"><a href="#production-large" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Production (Large)</span></h3><ul><li>32+ CPU cores</li><li>64GB RAM</li><li>NVMe storage</li><li>25Gbps network</li><li>Redis cluster for L2</li><li>S3-compatible for L3</li></ul><hr class="thin"/><p><strong>Document Version</strong>: 1.0.0
+<strong>Last Updated</strong>: 2026-01-26
+<strong>Author</strong>: Performance Engineering Team</p>
+
+</div>
+
+<div class="bottom-actions" id="bottom-actions">
+  <div class="bottom-actions-item">
+
+      <a href="claude.html" class="bottom-actions-button" rel="prev">
+        <span class="subheader">
+          ← Previous Page
+        </span>
+        <span class="title">
+Development Guide
+        </span>
+      </a>
+
+  </div>
+  <div class="bottom-actions-item">
+
+      <a href="readme.html" class="bottom-actions-button" rel="next">
+        <span class="subheader">
+          Next Page →
+        </span>
+        <span class="title">
+Overview
+        </span>
+      </a>
+
+  </div>
+</div>
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

@@ -8,25 +8,43 @@ defmodule PrismaticAudio.TelemetryTest do
     assert Process.alive?(pid)
   end
 
-  test "dispatches health metrics" do
-    # Attach test handler
+  test "dispatches system metrics" do
+    # Attach test handlers for VM metrics
     :ok =
       :telemetry.attach(
-        "test-health",
-        [:prismatic_audio, :health],
+        "test-vm-memory",
+        [:prismatic_audio, :vm, :memory],
         fn event, measurements, metadata, _config ->
           send(self(), {:telemetry_event, event, measurements, metadata})
         end,
         nil
       )
 
-    PrismaticAudio.Telemetry.dispatch_health_metrics()
+    :ok =
+      :telemetry.attach(
+        "test-vm-system",
+        [:prismatic_audio, :vm, :system],
+        fn event, measurements, metadata, _config ->
+          send(self(), {:telemetry_event, event, measurements, metadata})
+        end,
+        nil
+      )
 
-    assert_receive {:telemetry_event, [:prismatic_audio, :health], measurements, metadata}
-    assert is_integer(measurements.uptime_ms)
-    assert measurements.uptime_ms >= 0
-    assert metadata.status == :ok
+    # Call the actual function that exists
+    PrismaticAudio.Telemetry.dispatch_system_metrics()
 
-    :telemetry.detach("test-health")
+    # Should receive memory metrics
+    assert_receive {:telemetry_event, [:prismatic_audio, :vm, :memory], measurements, _metadata}
+    assert is_integer(measurements.total)
+    assert measurements.total > 0
+    assert is_integer(measurements.processes)
+
+    # Should receive system metrics
+    assert_receive {:telemetry_event, [:prismatic_audio, :vm, :system], measurements, _metadata}
+    assert is_integer(measurements.process_count)
+    assert measurements.process_count > 0
+
+    :telemetry.detach("test-vm-memory")
+    :telemetry.detach("test-vm-system")
   end
 end

@@ -130,8 +130,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         },
@@ -168,8 +174,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         },
@@ -203,8 +215,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         },
@@ -246,8 +264,14 @@
             ],
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         },
@@ -278,8 +302,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/v1/beacon.js",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon.js"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon.js"
+              ]
             }
           }
         },
@@ -312,8 +342,15 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/v1/beacon/pixel?sid={{session_id}}&url=https://example.com/email-landing&ref=https://gmail.com",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon", "pixel"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon",
+                "pixel"
+              ],
               "query": [
                 {
                   "key": "sid",
@@ -365,8 +402,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         }
@@ -435,8 +478,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/enrichment/ip",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "ip"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "ip"
+              ]
             }
           }
         },
@@ -485,8 +534,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/enrichment/ip",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "ip"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "ip"
+              ]
             }
           }
         },
@@ -532,8 +587,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/enrichment/usage?workspace_id={{workspace_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "usage"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "usage"
+              ],
               "query": [
                 {
                   "key": "workspace_id",
@@ -584,8 +645,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/enrichment/entitlements?workspace_id={{workspace_id}}&enrichment_type=ip_info",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "entitlements"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "entitlements"
+              ],
               "query": [
                 {
                   "key": "workspace_id",
@@ -642,8 +709,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/enrichment/ip",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "ip"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "ip"
+              ]
             }
           }
         },
@@ -683,8 +756,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/enrichment/ip",
-              "host": ["{{base_url}}"],
-              "path": ["api", "enrichment", "ip"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "enrichment",
+                "ip"
+              ]
             }
           }
         }
@@ -753,8 +832,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/health.json",
-              "host": ["{{base_url}}"],
-              "path": ["health.json"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health.json"
+              ]
             }
           }
         }
@@ -812,8 +895,14 @@
             },
             "url": {
               "raw": "{{base_url}}/api/v1/beacon",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "beacon"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "beacon"
+              ]
             }
           }
         }

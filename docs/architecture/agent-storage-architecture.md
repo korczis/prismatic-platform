@@ -2,15 +2,16 @@
 
 ## Overview
 
-This document describes the comprehensive data persistence and storage strategy for the Prismatic Platform agent system, supporting 100+ agents with millions of performance data points.
+This document describes the comprehensive data persistence and storage strategy for the Prismatic
+Platform agent system, supporting 100+ agents with millions of performance data points.
 
 ## Architecture Principles
 
 1. **Multi-Tier Storage** - Hot data in ETS, warm data in PostgreSQL, time-series in TimescaleDB
-2. **Query Optimization** - Strategic indexing, continuous aggregates, materialized views
-3. **Data Lifecycle** - Automated compression and retention policies
-4. **High Performance** - Sub-millisecond lookups, efficient time-series aggregations
-5. **Scalability** - Designed for millions of metrics and thousands of concurrent operations
+1. **Query Optimization** - Strategic indexing, continuous aggregates, materialized views
+1. **Data Lifecycle** - Automated compression and retention policies
+1. **High Performance** - Sub-millisecond lookups, efficient time-series aggregations
+1. **Scalability** - Designed for millions of metrics and thousands of concurrent operations
 
 ## Storage Tiers
 
@@ -254,6 +255,7 @@ CREATE INDEX idx_agent_registry_key_trgm ON agent_registry USING GIN(agent_key g
 ```
 
 **Query Examples:**
+
 - `WHERE agent_key = 'prismatic_supreme_commander'` → O(log n) via B-tree
 - `WHERE type = 'domain_specialist' AND status = 'active'` → O(log n) composite
 - `WHERE capabilities @> '{"search": true}'` → O(1) via GIN
@@ -271,6 +273,7 @@ CREATE INDEX idx_agent_executions_time ON agent_executions(started_at);
 ```
 
 **Query Examples:**
+
 - `WHERE agent_id = X AND started_at > NOW() - INTERVAL '1 day'` → O(log n)
 - `WHERE execution_id = Y` → O(log n) for coordinated executions
 - `WHERE status = 'running'` → O(k) where k = running count
@@ -286,6 +289,7 @@ CREATE UNIQUE INDEX idx_agent_relationships_unique
 ```
 
 **Query Examples:**
+
 - Graph traversal: `WHERE source_agent_id = X` → O(log n)
 - Reverse lookup: `WHERE target_agent_id = Y` → O(log n)
 - Relationship filtering: `WHERE relationship_type = 'supervises'` → O(k)
@@ -304,6 +308,7 @@ CREATE INDEX idx_agent_metrics_tags ON agent_metrics USING GIN(tags);
 ```
 
 **Query Examples:**
+
 - `WHERE agent_id = X AND time > NOW() - INTERVAL '1 hour'` → O(log n) via chunk exclusion
 - `WHERE metric_type = 'execution_time'` → O(k/chunks) with partition pruning
 - Time bucket aggregations leverage chunk architecture for O(chunks) performance
@@ -327,6 +332,7 @@ WHERE specialization_domain = 'storage' AND status = 'active';
 ```
 
 **Optimization:**
+
 - Composite index (type, status) eliminates sort
 - Query planner uses index-only scan when possible
 
@@ -363,6 +369,7 @@ ORDER BY bucket;
 ```
 
 **Optimization:**
+
 - Continuous aggregates pre-compute common time windows
 - TimescaleDB chunks enable parallel query execution
 - Compression reduces I/O by 10x-20x for older data
@@ -399,6 +406,7 @@ ORDER BY avg_duration;
 ```
 
 **Optimization:**
+
 - Partition pruning limits scanned chunks
 - Aggregate pushdown to storage layer
 - Parallel query execution for multi-agent analysis
@@ -425,6 +433,7 @@ ORDER BY health_score;
 ```
 
 **Optimization:**
+
 - Status index enables fast filtering
 - Materialized view for complex health calculations
 - Partial index on `status = 'running'` for active monitoring
@@ -818,9 +827,10 @@ Prismatic.Agents.Metrics.record(registered.id, "execution_time", 1250.5, %{
 This storage architecture provides:
 
 1. **High Performance**: Sub-millisecond lookups, efficient time-series queries
-2. **Scalability**: Handles millions of metrics with automatic compression
-3. **Reliability**: Automated backups, point-in-time recovery, data integrity
-4. **Maintainability**: Clear schema, optimized queries, monitoring integration
-5. **Cost Efficiency**: 10x-20x compression, automated retention policies
+1. **Scalability**: Handles millions of metrics with automatic compression
+1. **Reliability**: Automated backups, point-in-time recovery, data integrity
+1. **Maintainability**: Clear schema, optimized queries, monitoring integration
+1. **Cost Efficiency**: 10x-20x compression, automated retention policies
 
-The multi-tier approach ensures optimal performance for each access pattern while maintaining data durability and enabling comprehensive analytics.
+The multi-tier approach ensures optimal performance for each access pattern while maintaining data
+durability and enabling comprehensive analytics.

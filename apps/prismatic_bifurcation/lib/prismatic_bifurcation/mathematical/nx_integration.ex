@@ -60,9 +60,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      if NxIntegration.available?() do
-        NxIntegration.compute_eigenvalues_batch(jacobians)
-      end
+      iex> result = PrismaticBifurcation.Mathematical.NxIntegration.available?()
+      iex> is_boolean(result)
+      true
 
   """
   @spec available?() :: boolean()
@@ -75,7 +75,9 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      backend = if NxIntegration.gpu_available?(), do: :exla, else: :binary
+      iex> result = PrismaticBifurcation.Mathematical.NxIntegration.gpu_available?()
+      iex> is_boolean(result)
+      true
 
   """
   @spec gpu_available?() :: boolean()
@@ -85,6 +87,18 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   @doc """
   Get the optimal backend for the current system.
+
+  Returns the best available backend in order of preference:
+  1. `:exla` - GPU-accelerated (if EXLA loaded)
+  2. `:torchx` - PyTorch backend (if Torchx loaded)
+  3. `:binary` - Pure Elixir fallback
+
+  ## Examples
+
+      iex> backend = PrismaticBifurcation.Mathematical.NxIntegration.optimal_backend()
+      iex> backend in [:binary, :exla, :torchx]
+      true
+
   """
   @spec optimal_backend() :: backend()
   def optimal_backend do
@@ -103,6 +117,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
   Compute eigenvalues for a batch of Jacobian matrices.
 
   Leverages Nx parallelization for efficient batch processing.
+  Supports GPU acceleration via EXLA with graceful CPU fallback.
 
   ## Options
 
@@ -112,13 +127,24 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      jacobians = [
-        [[0.0, -1.0], [1.0, 0.0]],
-        [[1.0, 0.0], [0.0, -1.0]],
-        [[-0.1, 1.0], [-1.0, -0.1]]
-      ]
+      # Basic batch computation
+      iex> jacobians = [[[2.0, 0.0], [0.0, -1.0]]]
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.compute_eigenvalues_batch(jacobians, backend: :binary)
+      iex> is_map(result) and Map.has_key?(result, :eigenvalues)
+      true
 
-      {:ok, result} = NxIntegration.compute_eigenvalues_batch(jacobians)
+      # Multiple matrices with stability detection
+      iex> stable = [[-2.0, 0.0], [0.0, -1.0]]
+      iex> unstable = [[2.0, 0.0], [0.0, 1.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.compute_eigenvalues_batch([stable, unstable], backend: :binary)
+      iex> length(result.bifurcation_indices) >= 0
+      true
+
+      # Precision control
+      iex> jacobian = [[1.0, 0.0], [0.0, 2.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.compute_eigenvalues_batch([jacobian], precision: :f32, backend: :binary)
+      iex> Nx.type(result.eigenvalues) == {:f, 32}
+      true
 
   """
   @spec compute_eigenvalues_batch([[number()]] | [[[number()]]], keyword()) ::
@@ -171,6 +197,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   Evaluates system stability at each point in a parameter grid,
   identifying stability boundaries and bifurcation curves.
+  Automatically chunks large grids for memory efficiency.
 
   ## Options
 
@@ -180,19 +207,19 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      parameter_grid = %{
-        mu: {-1.0, 1.0, 100},  # {min, max, points}
-        beta: {0.0, 2.0, 50}
-      }
+      # 1D parameter sweep
+      iex> grid = %{mu: {-1.0, 1.0, 10}}
+      iex> system_fn = fn params -> mu = params[:mu]; [[mu, -1.0], [1.0, mu]] end
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.parallel_stability_analysis(grid, system_fn, backend: :binary)
+      iex> result.total_points == 10
+      true
 
-      system_fn = fn params ->
-        mu = params[:mu]
-        [[mu, -1.0], [1.0, mu]]
-      end
-
-      {:ok, result} = NxIntegration.parallel_stability_analysis(
-        parameter_grid, system_fn
-      )
+      # 2D parameter grid
+      iex> grid = %{mu: {-0.5, 0.5, 5}, beta: {0.0, 1.0, 5}}
+      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, -beta], [beta, mu]] end
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.parallel_stability_analysis(grid, system_fn, backend: :binary)
+      iex> result.total_points == 25 and result.stability_map.dimensions == 2
+      true
 
   """
   @spec parallel_stability_analysis(map(), function(), keyword()) ::
@@ -250,6 +277,7 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   For large systems (n > 10), uses iterative methods and
   tensor decomposition for efficient eigenvalue approximation.
+  Automatically selects direct vs iterative methods based on size.
 
   ## Options
 
@@ -259,12 +287,18 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
 
   ## Examples
 
-      # 100x100 Jacobian
-      large_jacobian = create_large_jacobian(100)
+      # Small system (direct computation)
+      iex> jacobian = [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, -1.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.analyze_high_dimensional(jacobian, backend: :binary)
+      iex> result.dimension == 3 and is_number(result.max_eigenvalue)
+      true
 
-      {:ok, result} = NxIntegration.analyze_high_dimensional(
-        large_jacobian, max_eigenvalues: 10
-      )
+      # Large stable system (power iteration)
+      iex> n = 15
+      iex> jacobian = for i <- 0..(n-1), do: for(j <- 0..(n-1), do: if(i == j, do: -5.0, else: 0.1))
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.analyze_high_dimensional(jacobian, max_eigenvalues: 5, method: :power_iteration, backend: :binary)
+      iex> result.dimension == 15 and result.is_stable == true
+      true
 
   """
   @spec analyze_high_dimensional([[number()]], keyword()) ::
@@ -330,19 +364,23 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
   @doc """
   Compute Jacobian tensor from vectorized system function.
 
-  Uses automatic differentiation when available, otherwise
-  numerical differentiation.
+  Uses numerical differentiation with central differences for accuracy.
+  Supports parametric systems for bifurcation analysis.
 
   ## Examples
 
-      system_fn = fn x, params ->
-        mu = params[:mu]
-        [x[0] * (1 - x[0]) - mu * x[1], x[1] * (x[0] - 1)]
-      end
+      # Simple nonlinear system
+      iex> system_fn = fn point, _params -> [x, y] = point; [x * x, y] end
+      iex> {:ok, jacobian} = PrismaticBifurcation.Mathematical.NxIntegration.compute_jacobian_tensor(system_fn, [1.0, 1.0], %{}, backend: :binary)
+      iex> Nx.shape(jacobian) == {2, 2}
+      true
 
-      {:ok, jacobian} = NxIntegration.compute_jacobian_tensor(
-        system_fn, [0.5, 0.5], %{mu: 0.1}
-      )
+      # Parametric system
+      iex> system_fn = fn point, params -> [x, y] = point; mu = params[:mu]; [mu * x, -y] end
+      iex> {:ok, jacobian} = PrismaticBifurcation.Mathematical.NxIntegration.compute_jacobian_tensor(system_fn, [1.0, 1.0], %{mu: 0.5}, backend: :binary)
+      iex> vals = Nx.to_flat_list(jacobian)
+      iex> abs(Enum.at(vals, 0) - 0.5) < 0.01
+      true
 
   """
   @spec compute_jacobian_tensor(function(), [number()], map(), keyword()) ::
@@ -380,13 +418,21 @@ defmodule PrismaticBifurcation.Mathematical.NxIntegration do
   Create stability diagram as tensor for visualization.
 
   Generates a 2D tensor representing stability regions in
-  parameter space for plotting.
+  parameter space for plotting bifurcation diagrams.
 
   ## Examples
 
-      {:ok, diagram} = NxIntegration.create_stability_diagram(
-        system_fn, %{mu: {-2, 2}, beta: {0, 4}}, resolution: 200
-      )
+      # Generate stability diagram for parameter space
+      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, -beta], [beta, mu]] end
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.create_stability_diagram(system_fn, %{mu: {-1.0, 1.0}, beta: {0.0, 2.0}}, resolution: 10, backend: :binary)
+      iex> Nx.shape(result.diagram) == {10, 10}
+      true
+
+      # Verify parameter metadata
+      iex> system_fn = fn params -> mu = params[:mu]; beta = params[:beta]; [[mu, 0.0], [0.0, -beta]] end
+      iex> {:ok, result} = PrismaticBifurcation.Mathematical.NxIntegration.create_stability_diagram(system_fn, %{mu: {-1.0, 1.0}, beta: {0.0, 1.0}}, resolution: 5, backend: :binary)
+      iex> result.resolution == 5 and is_atom(result.p1_name) and is_atom(result.p2_name)
+      true
 
   """
   @spec create_stability_diagram(function(), map(), keyword()) ::

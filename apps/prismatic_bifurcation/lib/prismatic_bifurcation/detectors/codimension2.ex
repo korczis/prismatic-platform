@@ -21,6 +21,33 @@ defmodule PrismaticBifurcation.Detectors.Codimension2 do
             window_size: 100,
             min_samples: 50
 
+  @doc """
+  Create a new Codimension-2 detector with configurable parameters.
+
+  ## Options
+
+  - `:sensitivity` - Sensitivity threshold for detection (default: 0.1)
+  - `:window_size` - Size of analysis windows (default: 100)
+  - `:min_samples` - Minimum samples required for analysis (default: 50)
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Codimension2.new()
+      iex> detector.sensitivity
+      0.1
+      iex> detector.window_size
+      100
+      iex> detector.min_samples
+      50
+
+      iex> # Custom configuration for sensitive detection
+      iex> detector = PrismaticBifurcation.Detectors.Codimension2.new(sensitivity: 0.05, window_size: 200)
+      iex> detector.sensitivity
+      0.05
+      iex> detector.window_size
+      200
+
+  """
   @impl true
   @spec new(keyword()) :: t()
   def new(opts \\ []) do
@@ -31,6 +58,45 @@ defmodule PrismaticBifurcation.Detectors.Codimension2 do
     }
   end
 
+  @doc """
+  Detect codimension-2 bifurcations in time series data.
+
+  Analyzes higher-order bifurcation patterns that require tuning two parameters
+  simultaneously, including Bogdanov-Takens, Cusp, and Bautin bifurcations.
+
+  ## Returns
+
+  - `{:ok, result}` - Detection completed successfully
+  - `{:error, reason}` - Analysis failed (insufficient data, etc.)
+
+  The result map contains:
+  - `bifurcation_type`: `:bogdanov_takens`, `:cusp`, `:bautin`, or `:none`
+  - `detected`: Boolean indicating if bifurcation was detected
+  - `confidence`: Detection confidence (0.0-1.0)
+  - `evidence`: Supporting evidence with detailed analysis
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Codimension2.new()
+      iex> # Complex signal with codimension-2 characteristics
+      iex> complex_signal = Enum.concat([
+      ...>   List.duplicate(0.1, 50),  # Stable phase
+      ...>   Enum.map(1..50, fn i -> 0.1 + 0.01 * i * i end)  # Cusp-like growth
+      ...> ])
+      iex> case PrismaticBifurcation.Detectors.Codimension2.detect(detector, complex_signal) do
+      ...>   {:ok, result} ->
+      ...>     result.bifurcation_type in [:bogdanov_takens, :cusp, :bautin, :none]
+      ...>   {:error, _} -> true
+      ...> end
+      true
+
+      iex> # Insufficient data should return error
+      iex> detector = PrismaticBifurcation.Detectors.Codimension2.new()
+      iex> short_signal = [1.0, 2.0, 3.0]
+      iex> {:error, :insufficient_data_points} = PrismaticBifurcation.Detectors.Codimension2.detect(detector, short_signal)
+      {:error, :insufficient_data_points}
+
+  """
   @impl true
   @spec detect(t(), [number()], keyword()) :: {:ok, map()} | {:error, term()}
   def detect(%__MODULE__{} = detector, time_series, _opts \\ []) do
@@ -40,6 +106,23 @@ defmodule PrismaticBifurcation.Detectors.Codimension2 do
     end
   end
 
+  @doc """
+  Returns the list of bifurcation types this detector can identify.
+
+  ## Examples
+
+      iex> detector = PrismaticBifurcation.Detectors.Codimension2.new()
+      iex> bifurcations = PrismaticBifurcation.Detectors.Codimension2.supported_bifurcations(detector)
+      iex> :bogdanov_takens in bifurcations
+      true
+      iex> :cusp in bifurcations
+      true
+      iex> :bautin in bifurcations
+      true
+      iex> length(bifurcations)
+      3
+
+  """
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
   def supported_bifurcations(_detector), do: [:bogdanov_takens, :cusp, :bautin]

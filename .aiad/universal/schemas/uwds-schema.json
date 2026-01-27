@@ -5,7 +5,11 @@
   "description": "LLM-agnostic workflow definition standard for cross-provider AI assistant coordination",
   "version": "1.0.0",
   "type": "object",
-  "required": ["uwds_version", "workflow", "phases"],
+  "required": [
+    "uwds_version",
+    "workflow",
+    "phases"
+  ],
   "properties": {
     "uwds_version": {
       "type": "string",
@@ -14,7 +18,12 @@
     },
     "workflow": {
       "type": "object",
-      "required": ["id", "name", "classification", "trigger"],
+      "required": [
+        "id",
+        "name",
+        "classification",
+        "trigger"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -27,16 +36,30 @@
         },
         "classification": {
           "type": "string",
-          "enum": ["P0-MANDATORY", "P1-CRITICAL", "P2-IMPORTANT", "P3-OPTIONAL"],
+          "enum": [
+            "P0-MANDATORY",
+            "P1-CRITICAL",
+            "P2-IMPORTANT",
+            "P3-OPTIONAL"
+          ],
           "description": "Priority classification"
         },
         "trigger": {
           "type": "object",
-          "required": ["type"],
+          "required": [
+            "type"
+          ],
           "properties": {
             "type": {
               "type": "string",
-              "enum": ["session-start", "session-end", "command", "event", "schedule", "manual"]
+              "enum": [
+                "session-start",
+                "session-end",
+                "command",
+                "event",
+                "schedule",
+                "manual"
+              ]
             },
             "command": {
               "type": "string",
@@ -70,11 +93,20 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["chunk_id", "path"],
+            "required": [
+              "chunk_id",
+              "path"
+            ],
             "properties": {
-              "chunk_id": { "type": "string" },
-              "path": { "type": "string" },
-              "purpose": { "type": "string" }
+              "chunk_id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": "string"
+              }
             }
           }
         },
@@ -82,11 +114,20 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["chunk_id", "path"],
+            "required": [
+              "chunk_id",
+              "path"
+            ],
             "properties": {
-              "chunk_id": { "type": "string" },
-              "path": { "type": "string" },
-              "condition": { "type": "string" }
+              "chunk_id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              }
             }
           }
         }
@@ -97,7 +138,11 @@
       "description": "Ordered workflow phases",
       "items": {
         "type": "object",
-        "required": ["id", "name", "actions"],
+        "required": [
+          "id",
+          "name",
+          "actions"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -121,7 +166,12 @@
           },
           "on_failure": {
             "type": "string",
-            "enum": ["abort", "continue", "retry", "fallback"]
+            "enum": [
+              "abort",
+              "continue",
+              "retry",
+              "fallback"
+            ]
           },
           "fallback": {
             "type": "string",
@@ -138,11 +188,26 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["name", "type"],
+            "required": [
+              "name",
+              "type"
+            ],
             "properties": {
-              "name": { "type": "string" },
-              "type": { "type": "string", "enum": ["text", "file", "json", "boolean"] },
-              "description": { "type": "string" }
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "file",
+                  "json",
+                  "boolean"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
             }
           }
         },
@@ -150,10 +215,17 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["name", "type"],
+            "required": [
+              "name",
+              "type"
+            ],
             "properties": {
-              "name": { "type": "string" },
-              "type": { "type": "string" }
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
             }
           }
         }
@@ -170,7 +242,9 @@
   "definitions": {
     "action": {
       "type": "object",
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "properties": {
         "type": {
           "type": "string",

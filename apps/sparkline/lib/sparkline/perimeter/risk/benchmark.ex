@@ -12,7 +12,8 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
   require Logger
 
   alias Sparkline.Perimeter.Risk.UnifiedScorer
-  alias Sparkline.Perimeter.Risk.Performance
+  # Performance tracking module for metrics
+  # alias Sparkline.Perimeter.Risk.Performance
   alias Sparkline.Perimeter.Risk.WorkerPool
   alias Sparkline.Perimeter.Risk.EvidenceCache
 
@@ -171,7 +172,7 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
 
     # Force garbage collection to get baseline
     :erlang.garbage_collect()
-    baseline_memory = :erlang.memory(:total)
+    _baseline_memory = :erlang.memory(:total)
 
     # Run 10 assessments
     domains = for i <- 1..10, do: "memory-test-#{i}.com"
@@ -208,7 +209,7 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     domain = "cache-benchmark.com"
 
     # Warm up cache
-    {:ok, original} = UnifiedScorer.calculate_risk(domain, use_cache: true)
+    {:ok, _original} = UnifiedScorer.calculate_risk(domain, use_cache: true)
 
     # Benchmark cache hits
     iterations = 1000
@@ -255,12 +256,12 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
       fn -> UnifiedScorer.calculate_risk("worker-pool-#{i}.com") end
     end
 
-    {pool_time_us, pool_results} = :timer.tc(fn ->
+    {pool_time_us, _pool_results} = :timer.tc(fn ->
       WorkerPool.parallel_execute(tasks)
     end)
 
     # Compare with sequential execution
-    {seq_time_us, seq_results} = :timer.tc(fn ->
+    {seq_time_us, _seq_results} = :timer.tc(fn ->
       Enum.map(Enum.take(tasks, 20), & &1.())  # Sample for sequential
     end)
 
@@ -295,7 +296,7 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     iterations = 100
 
     {incremental_time_us, _} = :timer.tc(fn ->
-      for i <- 1..iterations do
+      for _i <- 1..iterations do
         updated_evidence = %{
           ssl_certificate: {:valid, :rand.uniform()},
           uptime: {:percentage, 95 + :rand.uniform() * 4}

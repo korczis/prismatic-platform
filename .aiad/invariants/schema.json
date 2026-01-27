@@ -4,27 +4,43 @@
   "title": "AIAD Formal Invariant Schema",
   "description": "Machine-readable specification for evolution invariants. Violations trigger automatic enforcement.",
   "version": "1.0.0",
-
   "definitions": {
     "InvariantLevel": {
       "type": "string",
-      "enum": ["L0", "L1", "L2"],
+      "enum": [
+        "L0",
+        "L1",
+        "L2"
+      ],
       "description": "L0=Existential (halt), L1=Epistemic (rollback), L2=Evolutionary (freeze)"
     },
-
     "ViolationAction": {
       "type": "string",
-      "enum": ["halt_evolution", "rollback_change", "freeze_evolution", "log_warning"],
+      "enum": [
+        "halt_evolution",
+        "rollback_change",
+        "freeze_evolution",
+        "log_warning"
+      ],
       "description": "Automatic action on violation"
     },
-
     "VerificationMethod": {
       "type": "object",
-      "required": ["type", "target"],
+      "required": [
+        "type",
+        "target"
+      ],
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["test", "metric", "proof", "query", "compile", "audit_check"]
+          "enum": [
+            "test",
+            "metric",
+            "proof",
+            "query",
+            "compile",
+            "audit_check"
+          ]
         },
         "target": {
           "type": "string",
@@ -40,10 +56,16 @@
         }
       }
     },
-
     "Invariant": {
       "type": "object",
-      "required": ["id", "level", "name", "statement", "verification", "on_violation"],
+      "required": [
+        "id",
+        "level",
+        "name",
+        "statement",
+        "verification",
+        "on_violation"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -89,18 +111,31 @@
         "metadata": {
           "type": "object",
           "properties": {
-            "created": { "type": "string", "format": "date" },
-            "author": { "type": "string" },
-            "last_verified": { "type": "string", "format": "date-time" },
-            "violation_count": { "type": "integer", "default": 0 }
+            "created": {
+              "type": "string",
+              "format": "date"
+            },
+            "author": {
+              "type": "string"
+            },
+            "last_verified": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "violation_count": {
+              "type": "integer",
+              "default": 0
+            }
           }
         }
       }
     }
   },
-
   "type": "object",
-  "required": ["version", "invariants"],
+  "required": [
+    "version",
+    "invariants"
+  ],
   "properties": {
     "version": {
       "type": "string",
@@ -115,9 +150,18 @@
     "enforcement": {
       "type": "object",
       "properties": {
-        "enabled": { "type": "boolean", "default": true },
-        "strict_mode": { "type": "boolean", "default": true },
-        "kill_switch_active": { "type": "boolean", "default": false }
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "strict_mode": {
+          "type": "boolean",
+          "default": true
+        },
+        "kill_switch_active": {
+          "type": "boolean",
+          "default": false
+        }
       }
     }
   }

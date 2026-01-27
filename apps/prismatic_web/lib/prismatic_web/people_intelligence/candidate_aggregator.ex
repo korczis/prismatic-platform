@@ -355,23 +355,423 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     emails
   end
 
-  # Social profile finding - unused, kept for future implementation
+  # Social Profile Finding Functions
+  # These functions search for social profiles using available identifiers
 
-  # defp find_linkedin_profile(_candidate) do
-  #   # This would typically use a service or search API
-  #   # Placeholder implementation
-  #   {:error, :not_implemented}
-  # end
+  @doc """
+  Find LinkedIn profile for a candidate using name and company information.
 
-  # defp find_twitter_profile(_candidate) do
-  #   # Placeholder implementation
-  #   {:error, :not_implemented}
-  # end
+  ## Parameters
 
-  # defp find_github_profile(_candidate) do
-  #   # Placeholder implementation
-  #   {:error, :not_implemented}
-  # end
+  - `candidate` - Map containing candidate info (name, email, company, title)
+
+  ## Returns
+
+  - `{:ok, profile}` - LinkedIn profile data
+  - `{:error, reason}` - Profile not found or lookup failed
+
+  ## Examples
+
+      candidate = %{name: "John Doe", company: "ACME Corp", title: "Engineer"}
+      {:ok, profile} = find_linkedin_profile(candidate)
+  """
+  @spec find_linkedin_profile(map()) :: {:ok, map()} | {:error, term()}
+  def find_linkedin_profile(candidate) when is_map(candidate) do
+    Logger.debug("[CandidateAggregator] Looking up LinkedIn profile for #{inspect(candidate[:name])}")
+
+    # Build search query from candidate data
+    search_query = build_linkedin_search_query(candidate)
+
+    if is_nil(search_query) or search_query == "" do
+      {:error, :insufficient_data}
+    else
+      # Check if LinkedIn Sales Navigator adapter is available
+      case linkedin_search(search_query, candidate) do
+        {:ok, results} when is_list(results) and length(results) > 0 ->
+          # Return best matching profile
+          best_match = find_best_linkedin_match(results, candidate)
+          {:ok, format_linkedin_profile(best_match)}
+
+        {:ok, []} ->
+          {:error, :profile_not_found}
+
+        {:error, :missing_access_token} ->
+          # Fallback to heuristic URL generation
+          {:ok, generate_linkedin_url_heuristic(candidate)}
+
+        {:error, reason} ->
+          Logger.warning("[CandidateAggregator] LinkedIn lookup failed: #{inspect(reason)}")
+          {:error, reason}
+      end
+    end
+  end
+
+  def find_linkedin_profile(_), do: {:error, :invalid_candidate}
+
+  @doc """
+  Find Twitter/X profile for a candidate.
+
+  ## Parameters
+
+  - `candidate` - Map containing candidate info
+
+  ## Returns
+
+  - `{:ok, profile}` - Twitter profile data
+  - `{:error, reason}` - Profile not found or lookup failed
+  """
+  @spec find_twitter_profile(map()) :: {:ok, map()} | {:error, term()}
+  def find_twitter_profile(candidate) when is_map(candidate) do
+    Logger.debug("[CandidateAggregator] Looking up Twitter profile for #{inspect(candidate[:name])}")
+
+    # Extract potential Twitter handle from email or name
+    potential_handle = extract_twitter_handle(candidate)
+
+    if is_nil(potential_handle) do
+      {:error, :insufficient_data}
+    else
+      # Try to validate the handle exists
+      case validate_twitter_handle(potential_handle) do
+        {:ok, profile} ->
+          {:ok, profile}
+
+        {:error, :rate_limited} ->
+          # Return heuristic without validation
+          {:ok,
+           %{
+             platform: :twitter,
+             handle: potential_handle,
+             url: "https://twitter.com/#{potential_handle}",
+             verified: false,
+             confidence: 0.3,
+             note: "Unvalidated - rate limited"
+           }}
+
+        {:error, _reason} ->
+          # Try alternative handles
+          alternative_handles = generate_alternative_twitter_handles(candidate)
+
+          case find_valid_twitter_handle(alternative_handles) do
+            {:ok, profile} -> {:ok, profile}
+            {:error, _} -> {:error, :profile_not_found}
+          end
+      end
+    end
+  end
+
+  def find_twitter_profile(_), do: {:error, :invalid_candidate}
+
+  @doc """
+  Find GitHub profile for a candidate (primarily for technical roles).
+
+  ## Parameters
+
+  - `candidate` - Map containing candidate info
+
+  ## Returns
+
+  - `{:ok, profile}` - GitHub profile data with repositories
+  - `{:error, reason}` - Profile not found or lookup failed
+  """
+  @spec find_github_profile(map()) :: {:ok, map()} | {:error, term()}
+  def find_github_profile(candidate) when is_map(candidate) do
+    Logger.debug("[CandidateAggregator] Looking up GitHub profile for #{inspect(candidate[:name])}")
+
+    # Check if this is likely a technical role
+    if technical_role?(candidate) do
+      # Try multiple strategies to find GitHub profile
+      strategies = [
+        fn -> find_github_by_email(candidate) end,
+        fn -> find_github_by_username_pattern(candidate) end,
+        fn -> find_github_by_name_search(candidate) end
+      ]
+
+      Enum.reduce_while(strategies, {:error, :not_found}, fn strategy, _acc ->
+        case strategy.() do
+          {:ok, profile} -> {:halt, {:ok, profile}}
+          {:error, _} -> {:cont, {:error, :profile_not_found}}
+        end
+      end)
+    else
+      {:error, :non_technical_role}
+    end
+  end
+
+  def find_github_profile(_), do: {:error, :invalid_candidate}
+
+  # Private helper functions for social profile lookups
+
+  defp build_linkedin_search_query(candidate) do
+    parts = []
+
+    parts = if candidate[:name], do: [candidate[:name] | parts], else: parts
+    parts = if candidate[:company], do: [candidate[:company] | parts], else: parts
+
+    case parts do
+      [] -> nil
+      _ -> Enum.join(parts, " ")
+    end
+  end
+
+  # Try to use LinkedIn Sales Navigator adapter if available
+  defp linkedin_search(query, candidate) do
+    alias PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator
+
+    case LinkedInSalesNavigator.init([]) do
+      {:ok, state} ->
+        search_params = %{
+          query: query,
+          company: candidate[:company],
+          title: candidate[:title]
+        }
+
+        LinkedInSalesNavigator.run(search_params, state)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    _ -> {:error, :adapter_unavailable}
+  end
+
+  defp find_best_linkedin_match(results, candidate) do
+    # Score each result based on match quality
+    scored_results =
+      results
+      |> Enum.map(fn result ->
+        score = calculate_linkedin_match_score(result, candidate)
+        {result, score}
+      end)
+      |> Enum.sort_by(fn {_, score} -> score end, :desc)
+
+    case scored_results do
+      [{best, _score} | _] -> best
+      [] -> nil
+    end
+  end
+
+  defp calculate_linkedin_match_score(result, candidate) do
+    score = 0.0
+
+    # Name match
+    result_name = String.downcase(result[:name] || result["name"] || "")
+    candidate_name = String.downcase(candidate[:name] || "")
+
+    score =
+      if String.jaro_distance(result_name, candidate_name) > 0.85 do
+        score + 0.4
+      else
+        score
+      end
+
+    # Company match
+    result_company = String.downcase(result[:company] || result["company"] || "")
+    candidate_company = String.downcase(candidate[:company] || "")
+
+    score =
+      if result_company != "" and candidate_company != "" and
+           String.contains?(result_company, candidate_company) do
+        score + 0.3
+      else
+        score
+      end
+
+    # Title match
+    result_title = String.downcase(result[:title] || result["title"] || "")
+    candidate_title = String.downcase(candidate[:title] || "")
+
+    score =
+      if result_title != "" and candidate_title != "" and
+           String.jaro_distance(result_title, candidate_title) > 0.7 do
+        score + 0.2
+      else
+        score
+      end
+
+    score
+  end
+
+  defp format_linkedin_profile(nil), do: %{platform: :linkedin, found: false}
+
+  defp format_linkedin_profile(result) do
+    %{
+      platform: :linkedin,
+      found: true,
+      name: result[:name] || result["name"],
+      headline: result[:headline] || result["headline"],
+      company: result[:company] || result["company"],
+      title: result[:title] || result["title"],
+      location: result[:location] || result["location"],
+      profile_url: result[:profile_url] || result["profile_url"],
+      confidence: 0.8,
+      verified: true
+    }
+  end
+
+  defp generate_linkedin_url_heuristic(candidate) do
+    # Generate probable LinkedIn URL from name
+    name = candidate[:name] || ""
+
+    slug =
+      name
+      |> String.downcase()
+      |> String.replace(~r/[^a-z\s]/, "")
+      |> String.split()
+      |> Enum.join("-")
+
+    if slug == "" do
+      %{platform: :linkedin, found: false}
+    else
+      %{
+        platform: :linkedin,
+        probable_url: "https://www.linkedin.com/in/#{slug}",
+        confidence: 0.2,
+        verified: false,
+        note: "Heuristic URL - requires manual verification"
+      }
+    end
+  end
+
+  defp extract_twitter_handle(candidate) do
+    # Try to extract from email username
+    email = candidate[:email] || ""
+
+    case String.split(email, "@") do
+      [username, _domain] when username != "" ->
+        # Clean up for Twitter handle format
+        clean_handle = String.replace(username, ~r/[^a-zA-Z0-9_]/, "")
+
+        if String.length(clean_handle) >= 3 and String.length(clean_handle) <= 15 do
+          clean_handle
+        end
+
+      _ ->
+        # Try from name
+        name = candidate[:name] || ""
+        parts = String.split(name)
+
+        case parts do
+          [first | _] ->
+            clean = first |> String.replace(~r/[^a-zA-Z0-9_]/, "") |> String.downcase()
+            if String.length(clean) >= 3, do: clean
+
+          _ ->
+            nil
+        end
+    end
+  end
+
+  defp validate_twitter_handle(handle) do
+    # In production, this would call Twitter API
+    # For now, return unvalidated result
+    {:ok,
+     %{
+       platform: :twitter,
+       handle: handle,
+       url: "https://twitter.com/#{handle}",
+       verified: false,
+       confidence: 0.4,
+       note: "Unvalidated - API not configured"
+     }}
+  end
+
+  defp generate_alternative_twitter_handles(candidate) do
+    name = candidate[:name] || ""
+    parts = name |> String.split() |> Enum.map(&String.downcase/1)
+
+    case parts do
+      [first, last | _] ->
+        Enum.filter(
+          [first <> last, first <> "_" <> last, String.first(first) <> last, first <> String.first(last)],
+          &(String.length(&1) <= 15)
+        )
+
+      [single] ->
+        [single]
+
+      _ ->
+        []
+    end
+  end
+
+  defp find_valid_twitter_handle([]), do: {:error, :no_valid_handle}
+
+  defp find_valid_twitter_handle([handle | rest]) do
+    case validate_twitter_handle(handle) do
+      {:ok, profile} -> {:ok, profile}
+      {:error, _} -> find_valid_twitter_handle(rest)
+    end
+  end
+
+  defp technical_role?(candidate) do
+    title = String.downcase(candidate[:title] || "")
+    title =~ ~r/engineer|developer|programmer|architect|devops|data|scientist|sre|frontend|backend|fullstack/
+  end
+
+  defp find_github_by_email(candidate) do
+    email = candidate[:email]
+
+    if is_nil(email) do
+      {:error, :no_email}
+    else
+      # GitHub API search by email (would need API token)
+      # For now, return not found
+      {:error, :api_not_configured}
+    end
+  end
+
+  defp find_github_by_username_pattern(candidate) do
+    email = candidate[:email] || ""
+
+    case String.split(email, "@") do
+      [username, _] when username != "" ->
+        github_url = "https://github.com/#{username}"
+
+        {:ok,
+         %{
+           platform: :github,
+           username: username,
+           url: github_url,
+           verified: false,
+           confidence: 0.3,
+           note: "Pattern-based - requires verification"
+         }}
+
+      _ ->
+        {:error, :no_pattern}
+    end
+  end
+
+  defp find_github_by_name_search(candidate) do
+    name = candidate[:name]
+
+    if is_nil(name) or name == "" do
+      {:error, :no_name}
+    else
+      # Would search GitHub API for users matching name
+      # For now, return heuristic
+      slug =
+        name
+        |> String.downcase()
+        |> String.replace(~r/[^a-z\s]/, "")
+        |> String.split()
+        |> Enum.join("")
+
+      if slug == "" do
+        {:error, :invalid_name}
+      else
+        {:ok,
+         %{
+           platform: :github,
+           probable_username: slug,
+           search_url: "https://github.com/search?q=#{URI.encode(name)}&type=users",
+           verified: false,
+           confidence: 0.2,
+           note: "Search-based - requires manual verification"
+         }}
+      end
+    end
+  end
 
   # Helper functions
 

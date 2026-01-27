@@ -4,7 +4,10 @@
       "description": "Stealth OSINT reconnaissance with full operational security",
       "usage": "/ghost-recon [target] [stealth-level]",
       "classification": "TOP_SECRET",
-      "agents": ["intel-osint-specialist", "ai-cognitive-specialist"],
+      "agents": [
+        "intel-osint-specialist",
+        "ai-cognitive-specialist"
+      ],
       "workflow": "ghost-reconnaissance-workflow",
       "examples": [
         "/ghost-recon company:12345678 maximum-stealth",
@@ -22,7 +25,11 @@
       "description": "Rapid multi-vector intelligence assault on high-value targets",
       "usage": "/falcon-strike [target-list] [assault-type]",
       "classification": "SECRET",
-      "agents": ["intel-osint-specialist", "repository-analysis-expert", "ai-coordination-expert"],
+      "agents": [
+        "intel-osint-specialist",
+        "repository-analysis-expert",
+        "ai-coordination-expert"
+      ],
       "workflow": "rapid-intelligence-assault-workflow",
       "examples": [
         "/falcon-strike registry:all blitz-penetration",
@@ -40,7 +47,10 @@
       "description": "Long-term intelligence siege with systematic target analysis",
       "usage": "/siege-master [fortress-target] [siege-duration]",
       "classification": "SECRET",
-      "agents": ["intel-osint-specialist", "migration-orchestration-specialist"],
+      "agents": [
+        "intel-osint-specialist",
+        "migration-orchestration-specialist"
+      ],
       "workflow": "intelligence-siege-workflow",
       "examples": [
         "/siege-master competitor:major-corp 90-days",
@@ -58,7 +68,11 @@
       "description": "Ultimate authority intelligence operation for impossible missions",
       "usage": "/archer-supreme [impossible-mission] [unlimited-resources]",
       "classification": "COSMIC_CLEARANCE",
-      "agents": ["prismatic-supreme-commander", "intel-osint-specialist", "ALL_AVAILABLE"],
+      "agents": [
+        "prismatic-supreme-commander",
+        "intel-osint-specialist",
+        "ALL_AVAILABLE"
+      ],
       "workflow": "impossible-mission-workflow",
       "examples": [
         "/archer-supreme market-manipulation-investigation unlimited",
@@ -76,7 +90,9 @@
       "description": "Routine surveillance and monitoring operations",
       "usage": "/ranger-patrol [patrol-route] [surveillance-type]",
       "classification": "CONFIDENTIAL",
-      "agents": ["intel-osint-specialist"],
+      "agents": [
+        "intel-osint-specialist"
+      ],
       "workflow": "surveillance-patrol-workflow",
       "examples": [
         "/ranger-patrol competitor-monitoring daily-sweep",
@@ -94,7 +110,10 @@
       "description": "Precision OSINT operations with surgical accuracy",
       "usage": "/delta-force [precise-target] [surgical-operation]",
       "classification": "TOP_SECRET",
-      "agents": ["intel-osint-specialist", "elixir-core-specialist"],
+      "agents": [
+        "intel-osint-specialist",
+        "elixir-core-specialist"
+      ],
       "workflow": "precision-intelligence-workflow",
       "examples": [
         "/delta-force executive:target-person background-check",
@@ -112,7 +131,11 @@
       "description": "Unconventional OSINT warfare and irregular intelligence operations",
       "usage": "/green-beret [unconventional-target] [irregular-tactics]",
       "classification": "SECRET",
-      "agents": ["intel-osint-specialist", "ai-cognitive-specialist", "consolidation-architect"],
+      "agents": [
+        "intel-osint-specialist",
+        "ai-cognitive-specialist",
+        "consolidation-architect"
+      ],
       "workflow": "unconventional-intelligence-workflow",
       "examples": [
         "/green-beret shadow-networks social-engineering",
@@ -130,7 +153,10 @@
       "description": "Deep-water OSINT operations in hostile digital environments",
       "usage": "/navy-seal [deep-target] [aquatic-operation]",
       "classification": "TOP_SECRET",
-      "agents": ["intel-osint-specialist", "backend-performance-engineer"],
+      "agents": [
+        "intel-osint-specialist",
+        "backend-performance-engineer"
+      ],
       "workflow": "deep-environment-intelligence-workflow",
       "examples": [
         "/navy-seal dark-web-intelligence deep-dive",
@@ -150,7 +176,10 @@
       "description": "Aerial surveillance and reconnaissance support",
       "usage": "/air-support [ground-operation] [support-type]",
       "classification": "SECRET",
-      "agents": ["intel-osint-specialist", "ai-coordination-expert"],
+      "agents": [
+        "intel-osint-specialist",
+        "ai-coordination-expert"
+      ],
       "workflow": "aerial-support-workflow",
       "examples": [
         "/air-support ground-investigation satellite-imagery",
@@ -162,7 +191,11 @@
       "description": "Heavy intelligence bombardment and massive data collection",
       "usage": "/artillery [target-zone] [bombardment-type]",
       "classification": "SECRET",
-      "agents": ["intel-osint-specialist", "backend-performance-engineer", "database-core-specialist"],
+      "agents": [
+        "intel-osint-specialist",
+        "backend-performance-engineer",
+        "database-core-specialist"
+      ],
       "workflow": "mass-collection-workflow",
       "examples": [
         "/artillery industry-sector saturation-bombardment",
@@ -174,7 +207,10 @@
       "description": "Intelligence supply chain and operational support",
       "usage": "/logistics [operation-support] [supply-type]",
       "classification": "CONFIDENTIAL",
-      "agents": ["consolidation-architect", "devops-operations-engineer"],
+      "agents": [
+        "consolidation-architect",
+        "devops-operations-engineer"
+      ],
       "workflow": "operational-support-workflow",
       "examples": [
         "/logistics operation:ghost-recon data-resupply",
@@ -188,7 +224,10 @@
       "description": "Deep analytical processing of collected intelligence",
       "usage": "/analyst-desk [intelligence-data] [analysis-type]",
       "classification": "SECRET",
-      "agents": ["ai-cognitive-specialist", "intel-osint-specialist"],
+      "agents": [
+        "ai-cognitive-specialist",
+        "intel-osint-specialist"
+      ],
       "workflow": "intelligence-analysis-workflow",
       "examples": [
         "/analyst-desk operation:ghost-recon pattern-analysis",
@@ -200,7 +239,11 @@
       "description": "Multi-source intelligence fusion and correlation",
       "usage": "/fusion-center [intelligence-sources] [fusion-type]",
       "classification": "TOP_SECRET",
-      "agents": ["ai-coordination-expert", "intel-osint-specialist", "ai-cognitive-specialist"],
+      "agents": [
+        "ai-coordination-expert",
+        "intel-osint-specialist",
+        "ai-cognitive-specialist"
+      ],
       "workflow": "intelligence-fusion-workflow",
       "examples": [
         "/fusion-center multi-operation comprehensive-fusion",
@@ -212,7 +255,10 @@
       "description": "Comprehensive threat analysis and risk evaluation",
       "usage": "/threat-assessment [intelligence-scope] [threat-level]",
       "classification": "SECRET",
-      "agents": ["ai-cognitive-specialist", "qa-review-specialist"],
+      "agents": [
+        "ai-cognitive-specialist",
+        "qa-review-specialist"
+      ],
       "workflow": "threat-assessment-workflow",
       "examples": [
         "/threat-assessment competitor:major strategic-threat",
@@ -226,7 +272,10 @@
       "description": "Generate detailed operation orders for special operations",
       "usage": "/operation-order [mission-type] [complexity-level]",
       "classification": "SECRET",
-      "agents": ["prismatic-guru", "migration-orchestration-specialist"],
+      "agents": [
+        "prismatic-guru",
+        "migration-orchestration-specialist"
+      ],
       "workflow": "operation-planning-workflow",
       "examples": [
         "/operation-order intelligence-collection complex",
@@ -238,7 +287,10 @@
       "description": "Strategic mission briefing and objective setting",
       "usage": "/mission-brief [operation-codename] [briefing-level]",
       "classification": "SECRET",
-      "agents": ["prismatic-guru", "intel-osint-specialist"],
+      "agents": [
+        "prismatic-guru",
+        "intel-osint-specialist"
+      ],
       "workflow": "mission-briefing-workflow",
       "examples": [
         "/mission-brief operation:falcon-strike commander-level",
@@ -250,22 +302,32 @@
   "classification_levels": {
     "COSMIC_CLEARANCE": {
       "authority": "unlimited",
-      "agents": ["prismatic-supreme-commander"],
+      "agents": [
+        "prismatic-supreme-commander"
+      ],
       "override_capability": true
     },
     "TOP_SECRET": {
       "authority": "strategic",
-      "agents": ["prismatic-guru", "intel-osint-specialist"],
+      "agents": [
+        "prismatic-guru",
+        "intel-osint-specialist"
+      ],
       "compartmentalized": true
     },
     "SECRET": {
       "authority": "operational",
-      "agents": ["domain_specialists", "tactical_agents"],
+      "agents": [
+        "domain_specialists",
+        "tactical_agents"
+      ],
       "need_to_know": true
     },
     "CONFIDENTIAL": {
       "authority": "tactical",
-      "agents": ["all_agents"],
+      "agents": [
+        "all_agents"
+      ],
       "routine_access": true
     }
   }

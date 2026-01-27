@@ -1,95 +1,22 @@
 # /reasoning - Command Specification
 
-**Command**: `/reasoning`
-**Agent**: `reasoning-coordinator`
-**Category**: analysis
-**Priority**: high
+**Command**: `/reasoning` **Agent**: `reasoning-coordinator` **Category**: analysis **Priority**:
+high
 
 ## Description
 
-Multi-paradigm reasoning command for complex analysis combining Bayesian probabilistic inference, Prolog logical derivation, and Lean4 formal verification through the NABLA Reasoning System.
+Multi-paradigm reasoning command for complex analysis combining Bayesian probabilistic inference,
+Prolog logical derivation, and Lean4 formal verification through the NABLA Reasoning System.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "reasoning"
-  name: "/reasoning"
-  version: "1.0.0"
-  agent: "reasoning-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[PROBLEM or CLAIM to analyze]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Bash, Grep, Glob]
-
-  parameters:
-    - name: "problem"
-      position: 1
-      required: true
-      type: "string"
-      description: "The problem, claim, or question to analyze"
-
-    - name: "--paradigms"
-      required: false
-      type: "array"
-      default: ["bayesian", "logical"]
-      values: ["bayesian", "logical", "formal", "all"]
-      description: "Reasoning paradigms to employ"
-
-    - name: "--confidence"
-      required: false
-      type: "float"
-      default: 0.9
-      range: [0.5, 0.999]
-      description: "Required confidence threshold"
-
-    - name: "--formal"
-      required: false
-      type: "boolean"
-      default: false
-      description: "Enable formal verification for critical paths"
-
-    - name: "--explain"
-      required: false
-      type: "boolean"
-      default: true
-      description: "Generate reasoning explanations"
-
-    - name: "--trace"
-      required: false
-      type: "boolean"
-      default: false
-      description: "Include detailed proof traces"
-
-    - name: "--timeout"
-      required: false
-      type: "integer"
-      default: 30000
-      description: "Timeout in milliseconds"
-
-    - name: "--output"
-      required: false
-      type: "string"
-      values: ["json", "markdown", "summary"]
-      default: "markdown"
-      description: "Output format"
-
-  metadata:
-    category: "analysis"
-    priority: "high"
-    source: ".aiad/commands/reasoning.cmd.md"
-    created_at: "2025-12-18"
-    aiad_version: "2.0.0"
-```
+`command-spec yaml command-spec: id: "reasoning" name: "/reasoning" version: "1.0.0" agent: "reasoning-coordinator" invocation: prefix: "/" argument_hint: "[PROBLEM or CLAIM to analyze]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "problem" position: 1 required: true type: "string" description: "The problem, claim, or question to analyze" - name: "--paradigms" required: false type: "array" default: ["bayesian", "logical"] values: ["bayesian", "logical", "formal", "all"] description: "Reasoning paradigms to employ" - name: "--confidence" required: false type: "float" default: 0.9 range: [0.5, 0.999] description: "Required confidence threshold" - name: "--formal" required: false type: "boolean" default: false description: "Enable formal verification for critical paths" - name: "--explain" required: false type: "boolean" default: true description: "Generate reasoning explanations" - name: "--trace" required: false type: "boolean" default: false description: "Include detailed proof traces" - name: "--timeout" required: false type: "integer" default: 30000 description: "Timeout in milliseconds" - name: "--output" required: false type: "string" values: ["json", "markdown", "summary"] default: "markdown" description: "Output format" metadata: category: "analysis" priority: "high" source: ".aiad/commands/reasoning.cmd.md" created_at: "2025-12-18" aiad_version: "2.0.0"`
 
 ## Agent Association
 
-This command invokes the **reasoning-coordinator** agent (L2), which orchestrates:
-- **bayesian-analyst** (L3) - Probabilistic reasoning
-- **prolog-reasoner** (L3) - Logical inference
-- **formal-validator** (L3) - Formal verification
+This command invokes the **reasoning-coordinator** agent (L2), which orchestrates: -
+**bayesian-analyst** (L3) - Probabilistic reasoning - **prolog-reasoner** (L3) - Logical inference -
+**formal-validator** (L3) - Formal verification
 
 ## Command Workflow
 
@@ -295,24 +222,19 @@ PHASE 5: OUTPUT DELIVERY
 
 ## Success Criteria
 
-| Criterion | Requirement |
-|-----------|-------------|
-| **Conclusion Delivery** | Clear, actionable conclusion |
-| **Confidence Level** | Meets specified threshold |
-| **Cross-Validation** | Results consistent across paradigms |
-| **Explanation Quality** | Comprehensive, interpretable |
-| **Performance** | <5s for standard, <30s with formal |
-| **Auditability** | Complete trace available |
+| Criterion | Requirement | |-----------|-------------| | **Conclusion Delivery** | Clear,
+actionable conclusion | | **Confidence Level** | Meets specified threshold | | **Cross-Validation**
+| Results consistent across paradigms | | **Explanation Quality** | Comprehensive, interpretable | |
+**Performance** | <5s for standard, <30s with formal | | **Auditability** | Complete trace available
+|
 
 ## Error Handling
 
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| `PARADIGM_UNAVAILABLE` | Agent not responding | Fallback to available paradigms |
-| `CONFIDENCE_UNMET` | Cannot achieve threshold | Report best achievable confidence |
-| `FORMAL_TIMEOUT` | Proof too complex | Provide partial verification |
-| `CROSS_VALIDATION_FAILED` | Paradigms disagree | Report conflict with details |
-| `INSUFFICIENT_EVIDENCE` | Not enough data | Request additional evidence |
+| Error | Cause | Resolution | |-------|-------|------------| | `PARADIGM_UNAVAILABLE` | Agent not
+responding | Fallback to available paradigms | | `CONFIDENCE_UNMET` | Cannot achieve threshold |
+Report best achievable confidence | | `FORMAL_TIMEOUT` | Proof too complex | Provide partial
+verification | | `CROSS_VALIDATION_FAILED` | Paradigms disagree | Report conflict with details | |
+`INSUFFICIENT_EVIDENCE` | Not enough data | Request additional evidence |
 
 ## Integration with NABLA
 
@@ -337,14 +259,13 @@ ETS Cache + Telemetry
 
 ## Quality Metrics
 
-- **Command Latency**: <5s P99 (standard), <30s P99 (formal)
-- **Confidence Accuracy**: >95% calibration
-- **Cross-Validation Rate**: 100% when multiple paradigms
-- **Explanation Coverage**: 100% of conclusions explained
-- **Formal Certificate Rate**: 100% when formal enabled
+- **Command Latency**: <5s P99 (standard), <30s P99 (formal) - **Confidence Accuracy**: >95%
+calibration - **Cross-Validation Rate**: 100% when multiple paradigms - **Explanation Coverage**:
+100% of conclusions explained - **Formal Certificate Rate**: 100% when formal enabled
 
 ---
 
 **Classification**: ANALYSIS | **Priority**: HIGH | **Agent**: reasoning-coordinator
 
-*Multi-paradigm reasoning command for the NABLA Reasoning System - combining probabilistic, logical, and formal verification for comprehensive analysis.*
+*Multi-paradigm reasoning command for the NABLA Reasoning System - combining probabilistic, logical,
+and formal verification for comprehensive analysis.*

@@ -1,18 +1,17 @@
-+++
-title = "For Business"
-description = "AI-powered language analysis for negotiation, leadership, and corporate strategy."
-sort_by = "weight"
-weight = 4
-insert_anchor_links = "right"
-+++
++++ title = "For Business" description = "AI-powered language analysis for negotiation, leadership,
+and corporate strategy." sort_by = "weight" weight = 4 insert_anchor_links = "right" +++
 
 # **Prismatic for Business & Leadership**
 
-Effective communication is the foundation of **business success, corporate strategy, and leadership**. Whether you are negotiating deals, managing stakeholders, or shaping your company’s public image, **understanding language and persuasion tactics** gives you a competitive advantage.
+Effective communication is the foundation of **business success, corporate strategy, and
+leadership**. Whether you are negotiating deals, managing stakeholders, or shaping your company’s
+public image, **understanding language and persuasion tactics** gives you a competitive advantage.
 
 ## **How Prismatic Enhances Business Communication**
 
-Prismatic helps businesses analyze and optimize **strategic messaging, contracts, and leadership speeches** by revealing **hidden intent, logical inconsistencies, and subtle persuasion techniques**.
+Prismatic helps businesses analyze and optimize **strategic messaging, contracts, and leadership
+speeches** by revealing **hidden intent, logical inconsistencies, and subtle persuasion
+techniques**.
 
 ### **🔍 Negotiation & Corporate Strategy**
 
@@ -30,6 +29,6 @@ Prismatic helps businesses analyze and optimize **strategic messaging, contracts
 - Craft **persuasive, high-impact messaging** for board meetings and public relations.
 - Develop a **strong corporate narrative that resonates with stakeholders and employees**.
 
-🚀 **Transform business communication with AI-powered insights.**  
+🚀 **Transform business communication with AI-powered insights.** 
 
 🔗 [Explore other applications](/docs/applications/readme.md)

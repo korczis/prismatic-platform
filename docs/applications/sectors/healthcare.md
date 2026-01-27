@@ -1,18 +1,16 @@
-+++
-title = "For Healthcare"
-description = "AI-powered analysis for medical communication, patient interactions, and documentation."
-sort_by = "weight"
-weight = 9
-insert_anchor_links = "right"
-+++
++++ title = "For Healthcare" description = "AI-powered analysis for medical communication, patient
+interactions, and documentation." sort_by = "weight" weight = 9 insert_anchor_links = "right" +++
 
 # **Prismatic for Healthcare & Medical Communication**
 
-Clear communication in healthcare is **critical for patient trust, diagnosis accuracy, and medical documentation**. Prismatic provides **AI-assisted language analysis** for healthcare professionals, helping them **improve clarity, empathy, and precision in medical communication**.
+Clear communication in healthcare is **critical for patient trust, diagnosis accuracy, and medical
+documentation**. Prismatic provides **AI-assisted language analysis** for healthcare professionals,
+helping them **improve clarity, empathy, and precision in medical communication**.
 
 ## **How Prismatic Enhances Medical Language**
 
-Prismatic applies **linguistic analysis to doctor-patient interactions, medical research, and clinical documentation**.
+Prismatic applies **linguistic analysis to doctor-patient interactions, medical research, and
+clinical documentation**.
 
 ### **🔍 Patient Communication Optimization**
 

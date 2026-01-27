@@ -1,33 +1,14 @@
 # Stack Mode CI/CD Pipeline Pattern
 
-**Pattern ID**: `stack-mode-cicd`
-**Version**: 1.0.0
-**Domain**: CI/CD Pipelines
-**Classification**: P0 ABSOLUTE
+**Pattern ID**: `stack-mode-cicd` **Version**: 1.0.0 **Domain**: CI/CD Pipelines **Classification**:
+P0 ABSOLUTE
 
-```pattern-spec yaml
-id: "stack-mode-cicd"
-version: "1.0.0"
-type: "pipeline_integration"
-domain: "ci_cd"
-source_pattern: "stack-based-conversation-mode"
-
-propagation:
-  confidence: 0.94
-  adaptations:
-    - "GitLab CI/CD integration"
-    - "Quality gate enforcement"
-    - "Audit trail generation"
-
-quality_indicators:
-  - "Stack mode validation stage"
-  - "Frame integrity checks"
-  - "Behavioral compliance audit"
-```
+`pattern-spec yaml id: "stack-mode-cicd" version: "1.0.0" type: "pipeline_integration" domain: "ci_cd" source_pattern: "stack-based-conversation-mode" propagation: confidence: 0.94 adaptations: - "GitLab CI/CD integration" - "Quality gate enforcement" - "Audit trail generation" quality_indicators: - "Stack mode validation stage" - "Frame integrity checks" - "Behavioral compliance audit"`
 
 ## Pattern Description
 
-CI/CD pipeline integration for Stack-Based Conversation Mode, ensuring continuous validation, automated testing, and comprehensive audit trails for frame-based epistemic architecture.
+CI/CD pipeline integration for Stack-Based Conversation Mode, ensuring continuous validation,
+automated testing, and comprehensive audit trails for frame-based epistemic architecture.
 
 ## GitLab CI/CD Integration
 
@@ -504,16 +485,10 @@ end
 
 ## Quality Gates
 
-| Gate | CI Stage | Enforcement |
-|------|----------|-------------|
-| **Validation** | validate | BLOCKING |
-| **Unit Tests** | test | BLOCKING |
-| **Property Tests** | test | BLOCKING |
-| **Compliance** | audit | BLOCKING |
-| **Behavioral Audit** | audit | BLOCKING |
+| Gate | CI Stage | Enforcement | |------|----------|-------------| | **Validation** | validate |
+BLOCKING | | **Unit Tests** | test | BLOCKING | | **Property Tests** | test | BLOCKING | |
+**Compliance** | audit | BLOCKING | | **Behavioral Audit** | audit | BLOCKING |
 
 ---
 
-**Domain**: CI/CD Pipelines
-**Confidence**: 0.94
-**Status**: Propagation Complete
+**Domain**: CI/CD Pipelines **Confidence**: 0.94 **Status**: Propagation Complete

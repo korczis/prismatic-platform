@@ -1,7 +1,7 @@
 # HAWKEYE DEPENDENCY CLEANUP PLAN
 
-**Status**: READY FOR IMPLEMENTATION
-**Risk**: LOW - Dependencies still used by other parts of system
+**Status**: READY FOR IMPLEMENTATION **Risk**: LOW - Dependencies still used by other parts of
+system
 
 ## Dependency Analysis
 
@@ -20,6 +20,7 @@ These dependencies must be kept as they are used by other LiveView dashboards:
 ### Hawkeye-Specific UI Code to REMOVE
 
 #### 1. LiveView Modules
+
 ```bash
 # DELETE these files - Hawkeye-specific UI components
 apps/prismatic_web/lib/prismatic_web/live/hawkeye/
@@ -32,6 +33,7 @@ apps/prismatic_web/lib/prismatic_web/live/hawkeye/
 ```
 
 #### 2. HTML Templates
+
 ```bash
 # DELETE these files - Hawkeye-specific templates
 apps/prismatic_web/lib/prismatic_web/controllers/hawkeye_landing_html.ex  # DELETE
@@ -40,6 +42,7 @@ apps/prismatic_web/lib/prismatic_web/controllers/auth_html/
 ```
 
 #### 3. Hawkeye Web Module
+
 ```bash
 # DELETE this file - Hawkeye web configuration
 apps/prismatic_web/lib/hawkeye_web.ex  # DELETE
@@ -48,6 +51,7 @@ apps/prismatic_web/lib/hawkeye_web.ex  # DELETE
 ## Implementation Steps
 
 ### Phase 1: Code Removal (Immediate)
+
 ```bash
 # Remove Hawkeye UI modules
 rm -rf apps/prismatic_web/lib/prismatic_web/live/hawkeye/
@@ -60,16 +64,19 @@ find apps/prismatic_web -name "*hawkeye*.heex" -delete
 ```
 
 ### Phase 2: Router Cleanup (Completed ✅)
+
 - ✅ Removed all `/hawkeye/*` LiveView routes
 - ✅ Removed Hawkeye registration routes
 - ✅ Updated comments to reflect headless architecture
 
 ### Phase 3: Configuration Updates (Completed ✅)
+
 - ✅ Added `api_only: true` configuration
 - ✅ Disabled UI features in config
 - ✅ Set up CORS for API access
 
 ### Phase 4: Controller Updates (Completed ✅)
+
 - ✅ Updated HawkeyeLandingController to return JSON
 - ✅ Removed HTML rendering logic
 - ✅ Added API endpoint documentation in response
@@ -77,12 +84,14 @@ find apps/prismatic_web -name "*hawkeye*.heex" -delete
 ## Validation Checklist
 
 ### Before Deletion
+
 - [ ] Verify no other modules import Hawkeye LiveView modules
 - [ ] Check for any Hawkeye-specific CSS/JS assets
 - [ ] Ensure API endpoints remain functional
 - [ ] Confirm tracker.js serving still works
 
 ### After Deletion
+
 - [ ] Run `mix compile --warnings-as-errors`
 - [ ] Run `mix test` to ensure no broken tests
 - [ ] Verify API endpoints: `curl http://localhost:4000/api/v1/visitor-intelligence/health`
@@ -101,6 +110,7 @@ find apps/prismatic_web -name "*hawkeye*.heex" -delete
 ## Testing Requirements
 
 ### API Tests to Add
+
 ```elixir
 # test/prismatic_web/controllers/visitor_intelligence_controller_test.exs
 test "beacon endpoint accepts events", %{conn: conn} do
@@ -120,6 +130,7 @@ end
 ```
 
 ### Tests to Remove/Update
+
 - Remove any Hawkeye LiveView tests
 - Update integration tests to use API endpoints
 - Remove any browser-based Hawkeye tests
@@ -127,16 +138,17 @@ end
 ## Migration Timeline
 
 1. **Week 1**: Remove UI code, update tests
-2. **Week 2**: Add API enhancements (rate limiting, OpenAPI docs)
-3. **Week 3**: Production deployment and monitoring
+1. **Week 2**: Add API enhancements (rate limiting, OpenAPI docs)
+1. **Week 3**: Production deployment and monitoring
 
 ## Rollback Plan
 
 If UI needs to be restored:
+
 1. Revert git commits removing UI files
-2. Re-enable routes in router.ex
-3. Update configuration to `api_only: false`
-4. Redeploy with UI components
+1. Re-enable routes in router.ex
+1. Update configuration to `api_only: false`
+1. Redeploy with UI components
 
 ## Notes
 

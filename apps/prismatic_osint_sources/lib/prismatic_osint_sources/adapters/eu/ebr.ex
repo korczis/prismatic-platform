@@ -40,6 +40,8 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Behaviours.Source
 
   require Logger
@@ -357,68 +359,73 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   # ============================================================================
 
   defp make_request(method, endpoint, params \\ %{}, retry_count \\ 0) do
-    url = "#{@base_url}#{endpoint}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{@base_url}#{endpoint}"
 
-    headers = [
-      {"Authorization", "Bearer #{@api_key}"},
-      {"Accept", "application/json"},
-      {"Content-Type", "application/json"}
-    ]
+        headers = [
+          {"Authorization", "Bearer #{@api_key}"},
+          {"Accept", "application/json"},
+          {"Content-Type", "application/json"}
+        ]
 
-    request_opts =
-      case method do
-        :get ->
-          [method: :get, url: url, headers: headers, params: params, receive_timeout: @timeout]
+        request_opts =
+          case method do
+            :get ->
+              [method: :get, url: url, headers: headers, params: params, receive_timeout: @timeout]
 
-        :post ->
-          [method: :post, url: url, headers: headers, json: params, receive_timeout: @timeout]
-      end
-
-    case Req.request(request_opts) do
-      {:ok, %{status: status, body: body}} when status in 200..299 ->
-        parse_response(body)
-
-      {:ok, %{status: 429}} ->
-        # Rate limited - retry with exponential backoff
-        if retry_count < @max_retries do
-          wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          # Non-blocking wait using receive/after pattern
-          receive do
-          after
-            wait_time -> :ok
+            :post ->
+              [method: :post, url: url, headers: headers, json: params, receive_timeout: @timeout]
           end
 
-          make_request(method, endpoint, params, retry_count + 1)
-        else
-          {:error, :rate_limited}
+        case Req.request(request_opts) do
+          {:ok, %{status: status, body: body}} when status in 200..299 ->
+            parse_response(body)
+
+          {:ok, %{status: 429}} ->
+            # Rate limited - retry with exponential backoff
+            if retry_count < @max_retries do
+              wait_time = (:math.pow(2, retry_count) * 1000) |> round()
+              # Non-blocking wait using receive/after pattern
+              receive do
+              after
+                wait_time -> :ok
+              end
+
+              make_request(method, endpoint, params, retry_count + 1)
+            else
+              {:error, :rate_limited}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: 401}} ->
+            Logger.error("EBR API: Authentication failed - check API key")
+            {:error, :unauthorized}
+
+          {:ok, %{status: status, body: body}} ->
+            Logger.warning("EBR API error: Status #{status}, Body: #{inspect(body)}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            if retry_count < @max_retries do
+              wait_time = (:math.pow(2, retry_count) * 1000) |> round()
+              # Non-blocking wait using receive/after pattern
+              receive do
+              after
+                wait_time -> :ok
+              end
+
+              make_request(method, endpoint, params, retry_count + 1)
+            else
+              Logger.error("EBR API request failed: #{inspect(reason)}")
+              {:error, reason}
+            end
         end
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: 401}} ->
-        Logger.error("EBR API: Authentication failed - check API key")
-        {:error, :unauthorized}
-
-      {:ok, %{status: status, body: body}} ->
-        Logger.warning("EBR API error: Status #{status}, Body: #{inspect(body)}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        if retry_count < @max_retries do
-          wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          # Non-blocking wait using receive/after pattern
-          receive do
-          after
-            wait_time -> :ok
-          end
-
-          make_request(method, endpoint, params, retry_count + 1)
-        else
-          Logger.error("EBR API request failed: #{inspect(reason)}")
-          {:error, reason}
-        end
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp parse_response(body) when is_binary(body) do

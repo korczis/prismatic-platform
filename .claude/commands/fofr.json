@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "description": "Rapid low-hanging fruit implementation command - identifies and delivers quick wins with maximum velocity",
   "category": "productivity",
-  "aliases": ["quick-wins", "low-hanging-fruit", "rapid"],
+  "aliases": [
+    "quick-wins",
+    "low-hanging-fruit",
+    "rapid"
+  ],
   "syntax": "/fofr [scope] [constraints]",
   "parameters": {
     "scope": {
@@ -40,13 +44,21 @@
         },
         "impact": {
           "type": "string",
-          "enum": ["low", "medium", "high"],
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
           "default": "medium",
           "description": "Minimum impact level required"
         },
         "difficulty": {
           "type": "string",
-          "enum": ["easy", "medium", "hard"],
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
           "default": "easy",
           "description": "Maximum difficulty allowed"
         },
@@ -96,7 +108,10 @@
       },
       {
         "name": "implementation",
-        "agents": ["fofr-commando", "fofr-executor"],
+        "agents": [
+          "fofr-commando",
+          "fofr-executor"
+        ],
         "duration": "15-90m",
         "parallel": true,
         "output": "implementations"

@@ -4,7 +4,17 @@
   "title": "AIAD SIX SIGMA Incident",
   "description": "Schema for AIAD SIX SIGMA PSYCHO MODE incident tracking",
   "type": "object",
-  "required": ["id", "schema_version", "type", "severity", "timestamp", "mode", "environment", "violation", "remediation"],
+  "required": [
+    "id",
+    "schema_version",
+    "type",
+    "severity",
+    "timestamp",
+    "mode",
+    "environment",
+    "violation",
+    "remediation"
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -19,12 +29,23 @@
     "type": {
       "type": "string",
       "description": "Incident type",
-      "enum": ["contract_mismatch", "evidence_tamper", "bypass_attempt", "regression", "gate_failure"]
+      "enum": [
+        "contract_mismatch",
+        "evidence_tamper",
+        "bypass_attempt",
+        "regression",
+        "gate_failure"
+      ]
     },
     "severity": {
       "type": "string",
       "description": "Incident severity level",
-      "enum": ["critical", "high", "medium", "low"]
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
     },
     "timestamp": {
       "type": "string",
@@ -34,12 +55,23 @@
     "mode": {
       "type": "string",
       "description": "Execution mode when incident occurred",
-      "enum": ["precommit", "prepush", "ci", "full", "guard", "unknown"]
+      "enum": [
+        "precommit",
+        "prepush",
+        "ci",
+        "full",
+        "guard",
+        "unknown"
+      ]
     },
     "environment": {
       "type": "object",
       "description": "Environment attestation at time of incident",
-      "required": ["user", "hostname", "timestamp"],
+      "required": [
+        "user",
+        "hostname",
+        "timestamp"
+      ],
       "properties": {
         "user": {
           "type": "string",
@@ -70,19 +102,31 @@
           "description": "OTP version"
         },
         "ci_job_id": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "CI job ID (if in CI environment)"
         },
         "ci_pipeline_id": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "CI pipeline ID (if in CI environment)"
         },
         "ci_project_path": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "CI project path"
         },
         "ci_commit_ref": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "CI commit reference"
         },
         "working_directory": {
@@ -99,7 +143,10 @@
     "violation": {
       "type": "object",
       "description": "Violation details",
-      "required": ["type", "message"],
+      "required": [
+        "type",
+        "message"
+      ],
       "properties": {
         "type": {
           "type": "string",
@@ -209,7 +256,10 @@
       }
     },
     "gate_details": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "description": "Detailed gate information (for gate_failure/regression)",
       "properties": {
         "gate": {
@@ -219,7 +269,13 @@
         "category": {
           "type": "string",
           "description": "Gate category",
-          "enum": ["critical", "security", "quality", "integrity", "unknown"]
+          "enum": [
+            "critical",
+            "security",
+            "quality",
+            "integrity",
+            "unknown"
+          ]
         },
         "duration_ms": {
           "type": "integer",
@@ -234,7 +290,10 @@
           }
         },
         "output": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Gate output (may be truncated)"
         },
         "current": {
@@ -250,7 +309,10 @@
     "remediation": {
       "type": "object",
       "description": "Suggested remediation steps",
-      "required": ["suggested_action", "priority"],
+      "required": [
+        "suggested_action",
+        "priority"
+      ],
       "properties": {
         "suggested_action": {
           "type": "string",
@@ -267,7 +329,12 @@
         "priority": {
           "type": "string",
           "description": "Remediation priority",
-          "enum": ["P0 - IMMEDIATE", "P1 - HIGH", "P2 - NORMAL", "P3 - LOW"]
+          "enum": [
+            "P0 - IMMEDIATE",
+            "P1 - HIGH",
+            "P2 - NORMAL",
+            "P3 - LOW"
+          ]
         }
       }
     },

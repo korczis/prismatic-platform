@@ -1,73 +1,19 @@
 # /coverage-baseline-create Command
 
-**ARCHER SUPREME Baseline Management** - Real baseline creation with GitLab artifact storage and branch-specific tracking.
+**ARCHER SUPREME Baseline Management** - Real baseline creation with GitLab artifact storage and
+branch-specific tracking.
 
-```command-spec yaml
-id: "coverage-baseline-create"
-name: "/coverage-baseline-create"
-agent: "coverage-enforcement-supreme"
-version: "1.0.0"
-priority: "high"
-
-description: "Create new coverage baseline from current state with GitLab storage"
-
-parameters:
-  - name: "branch"
-    type: "string"
-    required: false
-    description: "Target branch for baseline (defaults to current branch)"
-
-  - name: "force"
-    type: "boolean"
-    required: false
-    default: false
-    description: "Force overwrite existing baseline"
-
-  - name: "upload-gitlab"
-    type: "boolean"
-    required: false
-    default: true
-    description: "Upload baseline to GitLab artifacts"
-
-  - name: "comment"
-    type: "string"
-    required: false
-    description: "Comment describing baseline creation reason"
-
-execution:
-  mix_task: "coverage.enforce"
-  timeout: 120
-  working_dir: "."
-
-  parameter_mapping:
-    branch: "--branch"
-    force: "--force"
-    upload-gitlab: "--publish-gitlab"
-    comment: "--comment"
-
-  base_args: ["--create-baseline"]
-
-success_criteria:
-  - "baseline_created"
-  - "coverage_measured"
-  - "gitlab_upload_successful"
-
-error_handling:
-  - measurement_failure: "abort"
-  - gitlab_upload_failure: "continue_local"
-  - existing_baseline_conflict: "require_force"
-```
+`command-spec yaml id: "coverage-baseline-create" name: "/coverage-baseline-create" agent: "coverage-enforcement-supreme" version: "1.0.0" priority: "high" description: "Create new coverage baseline from current state with GitLab storage" parameters: - name: "branch" type: "string" required: false description: "Target branch for baseline (defaults to current branch)" - name: "force" type: "boolean" required: false default: false description: "Force overwrite existing baseline" - name: "upload-gitlab" type: "boolean" required: false default: true description: "Upload baseline to GitLab artifacts" - name: "comment" type: "string" required: false description: "Comment describing baseline creation reason" execution: mix_task: "coverage.enforce" timeout: 120 working_dir: "." parameter_mapping: branch: "--branch" force: "--force" upload-gitlab: "--publish-gitlab" comment: "--comment" base_args: ["--create-baseline"] success_criteria: - "baseline_created" - "coverage_measured" - "gitlab_upload_successful" error_handling: - measurement_failure: "abort" - gitlab_upload_failure: "continue_local" - existing_baseline_conflict: "require_force"`
 
 ## Real Implementation
 
-### Baseline Creation Process
-1. **Measure Current Coverage**: Execute `mix test --cover`
-2. **Parse Coverage Data**: Extract percentage, lines, files
-3. **Store Locally**: ETS table + local file backup
-4. **Upload to GitLab**: Create artifacts with metadata
-5. **Verify Storage**: Read-after-write verification
+### Baseline Creation Process 1. **Measure Current Coverage**: Execute `mix test --cover` 2. **Parse
+Coverage Data**: Extract percentage, lines, files 3. **Store Locally**: ETS table + local file
+backup 4. **Upload to GitLab**: Create artifacts with metadata 5. **Verify Storage**:
+Read-after-write verification
 
 ### GitLab Artifact Structure
+
 ```json
 {
   "baseline": {
@@ -92,6 +38,7 @@ error_handling:
 ## Usage Examples
 
 ### Basic Baseline Creation
+
 ```bash
 # Create baseline for current branch
 /coverage-baseline-create
@@ -104,6 +51,7 @@ error_handling:
 ```
 
 ### Advanced Operations
+
 ```bash
 # Create baseline without GitLab upload (local only)
 /coverage-baseline-create --upload-gitlab false
@@ -115,6 +63,7 @@ error_handling:
 ## Real Error Scenarios
 
 ### 1. Existing Baseline Conflict
+
 ```
 ❌ Baseline already exists for branch 'main'
 📊 Existing: 83.4% (commit: def456a, created: 2025-12-10)
@@ -125,6 +74,7 @@ Exit Code: 1
 ```
 
 ### 2. GitLab Upload Failure
+
 ```
 ✅ Coverage measured: 85.6%
 ✅ Baseline created locally
@@ -135,6 +85,7 @@ Exit Code: 0 (baseline created locally)
 ```
 
 ### 3. Coverage Measurement Failure
+
 ```
 ❌ Failed to measure coverage
 ❌ Tests failed: 3 failures, 42 total

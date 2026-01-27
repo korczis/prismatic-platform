@@ -1,30 +1,11 @@
 # Garden Compare Prompt Template
 
-**Prompt ID**: garden-compare
-**Version**: 1.0.0
-**Category**: Architecture Research
-**Agent**: garden-explorer
+**Prompt ID**: garden-compare **Version**: 1.0.0 **Category**: Architecture Research **Agent**:
+garden-explorer
 
 ## Prompt Specification
 
-```prompt-spec yaml
-id: "garden-compare"
-version: "1.0.0"
-variables:
-  - name: "feature"
-    type: "string"
-    required: true
-    description: "Feature to compare across repos"
-  - name: "repos"
-    type: "array"
-    default: ["platform", "prismatic", "prismatic-legacy"]
-    description: "Repositories to compare"
-  - name: "aspects"
-    type: "array"
-    default: ["architecture", "dependencies", "complexity", "maintainability"]
-    description: "Comparison aspects"
-output_format: "comparison_matrix"
-```
+`prompt-spec yaml id: "garden-compare" version: "1.0.0" variables: - name: "feature" type: "string" required: true description: "Feature to compare across repos" - name: "repos" type: "array" default: ["platform", "prismatic", "prismatic-legacy"] description: "Repositories to compare" - name: "aspects" type: "array" default: ["architecture", "dependencies", "complexity", "maintainability"] description: "Comparison aspects" output_format: "comparison_matrix"`
 
 ## Template
 
@@ -104,16 +85,19 @@ Generate comparison matrix:
 ## Usage Examples
 
 ### Compare Authentication
+
 ```
 /garden-compare "authentication" --repos=platform,prismatic
 ```
 
 ### Compare with Custom Aspects
+
 ```
 /garden-compare "caching" --aspects=performance,scalability,simplicity
 ```
 
 ### Full Comparison
+
 ```
 /garden-compare "API design" --repos=platform,prismatic,prismatic-legacy --aspects=architecture,dependencies,complexity,maintainability,testability
 ```
@@ -178,5 +162,4 @@ For Prismatic Platform, adopt:
 
 ---
 
-**Classification**: Architecture Research
-**Last Updated**: 2025-12-15
+**Classification**: Architecture Research **Last Updated**: 2025-12-15

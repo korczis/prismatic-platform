@@ -1,10 +1,8 @@
 # /orchestrate - Command Specification
 
-**Command**: `/orchestrate`
-**Agent**: `unified-orchestrator`
-**Category**: orchestration
-**Priority**: high
-**Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
+**Command**: `/orchestrate` **Agent**: `unified-orchestrator` **Category**: orchestration
+**Priority**: high **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with
+absolute confidence
 
 **[NO MERCY | NO DOUBTS] CERTIFIED**
 
@@ -14,46 +12,17 @@ Multi-agent orchestration command for complex cross-domain workflows and system 
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "orchestrate"
-  name: "/orchestrate"
-  version: "1.0.0"
-  agent: "unified-orchestrator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[COMPLEX WORKFLOW or MISSION]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "orchestration"
-    priority: "high"
-    source: ".claude/commands/orchestrate.md"
-    migrated_at: "2025-11-13T20:11:19.575323Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "orchestrate" name: "/orchestrate" version: "1.0.0" agent: "unified-orchestrator" invocation: prefix: "/" argument_hint: "[COMPLEX WORKFLOW or MISSION]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "orchestration" priority: "high" source: ".claude/commands/orchestrate.md" migrated_at: "2025-11-13T20:11:19.575323Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **unified-orchestrator** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **unified-orchestrator** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -61,30 +30,23 @@ This command invokes the **unified-orchestrator** agent, which provides:
 /orchestrate "Implement complete OSINT investigation platform with unified storage, real-time analytics dashboard, and multi-engine intelligence gathering"
 ```
 
-
 ## Original Documentation
-
 
 # 🎯 /orchestrate - Multi-Agent Orchestration Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | STRATEGIC OPERATIONAL |
-| **Operational Authority** | Supreme Command + Unified Coordination |
-| **Mission Type** | Complex Multi-Domain Orchestration |
-| **Auto-Routing** | HIERARCHICAL AGENT COORDINATION |
-| **Execution Model** | STRATEGIC-TACTICAL UNIFIED COMMAND |
+| Attribute | Value | |-----------|-------| | **Classification** | STRATEGIC OPERATIONAL | |
+**Operational Authority** | Supreme Command + Unified Coordination | | **Mission Type** | Complex
+Multi-Domain Orchestration | | **Auto-Routing** | HIERARCHICAL AGENT COORDINATION | | **Execution
+Model** | STRATEGIC-TACTICAL UNIFIED COMMAND |
 
-Central command for complex multi-domain operations requiring coordinated agent teams and cross-functional integration.
+Central command for complex multi-domain operations requiring coordinated agent teams and
+cross-functional integration.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Workflow Description** | $1 (complex mission or system integration) |
-| **Agent Discovery** | HIERARCHICAL (Supreme → Strategic → Tactical) |
-| **Coordination Model** | UNIFIED COMMAND |
-| **Execution Tracking** | REAL-TIME MISSION DASHBOARD |
+| Parameter | Value | |-----------|-------| | **Workflow Description** | $1 (complex mission or
+system integration) | | **Agent Discovery** | HIERARCHICAL (Supreme → Strategic → Tactical) | |
+**Coordination Model** | UNIFIED COMMAND | | **Execution Tracking** | REAL-TIME MISSION DASHBOARD |
 
 ## Command Workflow
 
@@ -157,6 +119,7 @@ PHASE 6: MISSION COMPLETION
 The `/orchestrate` command uses hierarchical discovery for complex missions:
 
 ### Orchestration Discovery Algorithm
+
 ```typescript
 interface OrchestrationDiscovery {
   // Phase 1: Mission Complexity Analysis
@@ -230,6 +193,7 @@ interface OrchestrationDiscovery {
 ```
 
 ### Command Hierarchy
+
 ```
 SUPREME COMMANDER (Platform-Wide Missions)
     ↓
@@ -266,6 +230,7 @@ QA TEAM (Quality Assurance - Mandatory)
 ## Strategic-Tactical Coordination
 
 ### Unified Planning Framework
+
 ```typescript
 interface UnifiedPlanningEngine {
   // Strategic Phase
@@ -348,6 +313,7 @@ interface UnifiedPlanningEngine {
 ```
 
 ### Coordination Presentation
+
 ```markdown
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🎯 MISSION ORCHESTRATION PLAN COMPLETE
@@ -447,6 +413,7 @@ Your choice:
 During execution, display live mission status:
 
 ### Execution Dashboard
+
 ```typescript
 interface MissionDashboard {
   displayRealTimeStatus(mission: ExecutingMission): void {
@@ -496,6 +463,7 @@ ${mission.issues.length > 0 ? mission.issues.join('\n') : 'None'}
 ## Parallel Squad Execution
 
 ### Concurrent Operations Engine
+
 ```typescript
 interface ParallelExecutionEngine {
   async executeParallelPhase(
@@ -563,6 +531,7 @@ interface ParallelExecutionEngine {
 ## Mission Deliverable Format
 
 ### Comprehensive Mission Package
+
 ```
 mission-deliverable-[mission-name]-[timestamp]/
 ├── strategic/
@@ -597,6 +566,7 @@ mission-deliverable-[mission-name]-[timestamp]/
 ```
 
 ### Mission Summary Report
+
 ```markdown
 # 🎯 Mission Execution Report: [Mission Name]
 
@@ -628,17 +598,14 @@ mission-deliverable-[mission-name]-[timestamp]/
 
 ## Execution Timeline
 ```
-Strategic Phase: 2 hours
-├── Intelligence: 45 min
-├── Architecture: 60 min
-└── Planning: 15 min
 
-Tactical Phase: 6 hours
-├── Phase 1: 2 hours (Alpha, Bravo parallel)
-├── Phase 2: 3 hours (All squads parallel)
-└── Phase 3: 1 hour (Integration)
+Strategic Phase: 2 hours ├── Intelligence: 45 min ├── Architecture: 60 min └── Planning: 15 min
+
+Tactical Phase: 6 hours ├── Phase 1: 2 hours (Alpha, Bravo parallel) ├── Phase 2: 3 hours (All
+squads parallel) └── Phase 3: 1 hour (Integration)
 
 Total: 8 hours (Estimated: 8-10 hours)
+
 ```
 
 ## Quality Assurance
@@ -704,6 +671,7 @@ Recommendations:
 ## Usage Examples
 
 ### Example 1: Platform-Wide System Integration
+
 ```bash
 /orchestrate "Implement complete OSINT investigation platform with unified storage, real-time analytics dashboard, and multi-engine intelligence gathering"
 
@@ -734,6 +702,7 @@ ESTIMATED DURATION: 12-16 hours
 ```
 
 ### Example 2: Cross-Domain Migration
+
 ```bash
 /orchestrate "Migrate legacy personality-driven analytics to unified behaviour-based storage system with data preservation and backward compatibility"
 
@@ -768,6 +737,7 @@ ESTIMATED DURATION: 10-12 hours
 ```
 
 ### Example 3: Performance Optimization
+
 ```bash
 /orchestrate "Optimize platform performance across all domains with 10x improvement target for storage operations and dashboard rendering"
 
@@ -805,6 +775,7 @@ OPTIMIZATION TARGETS:
 Same auto-update mechanism as other commands, with additional orchestration-specific features:
 
 ### Orchestration Agent Index
+
 ```json
 {
   "version": "1.0.0",
@@ -828,13 +799,13 @@ Same auto-update mechanism as other commands, with additional orchestration-spec
 
 ---
 
-**SUPREME COMMAND NOTE**: This command provides enterprise-grade multi-agent orchestration for complex missions requiring coordinated strategic-tactical execution. Platform transformation, system integration, and mission-critical operations are executed with military precision and guaranteed success through unified command authority.
-
+**SUPREME COMMAND NOTE**: This command provides enterprise-grade multi-agent orchestration for
+complex missions requiring coordinated strategic-tactical execution. Platform transformation, system
+integration, and mission-critical operations are executed with military precision and guaranteed
+success through unified command authority.
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/orchestrate.md
-- **Migrated**: 2025-11-13T20:11:19.576917Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/orchestrate.md - **Migrated**:
+2025-11-13T20:11:19.576917Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

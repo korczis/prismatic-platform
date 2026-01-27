@@ -1,255 +1,576 @@
 defmodule PrismaticWeb.Accounts do
   @moduledoc """
-  Stub module for user account management.
-  This is a placeholder until the full accounts system is implemented.
+  User accounts and authentication context for PrismaticWeb.
 
-  NOTE: This stub uses dynamic returns to prevent "clause will never match"
-  compilation warnings in callers. Once real implementation exists, replace this.
+  Provides secure user authentication with Bcrypt password hashing,
+  email verification, password reset, session management, and role-based access control.
+
+  ## Security Features
+
+  - Bcrypt password hashing with timing attack protection
+  - Session token management with expiration
+  - Account lockout after failed attempts
+  - Email confirmation workflow
+  - Password reset with time-limited tokens
+
+  ## Usage
+
+      # Register a new user
+      {:ok, user} = Accounts.register_user(%{
+        email: "user@example.com",
+        password: "SecurePass123!",
+        username: "johndoe"
+      })
+
+      # Authenticate
+      {:ok, user} = Accounts.authenticate_user("user@example.com", "SecurePass123!")
+
+      # Session management
+      token = Accounts.generate_user_session_token(user)
+      user = Accounts.get_user_by_session_token(token)
   """
+
+  import Ecto.Query, warn: false
+
   alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Accounts.UserToken
+  alias PrismaticWeb.Repo
 
   require Logger
 
-  # Suppress Dialyzer warnings for all callers - stub returns don't match expected types
-  @dialyzer [:no_return, :no_match, :no_contracts, :no_unused]
+  # Type definitions
+  @type user_attrs :: map()
+  @type changeset :: Ecto.Changeset.t()
+  @type email :: String.t()
+  @type password :: String.t()
+  @type token :: binary()
+  @type url_fun :: (String.t() -> String.t())
 
-  # Helper to prevent compiler from inferring specific return type
-  # The noop_transform prevents compile-time optimization
-  defp noop_transform(value) do
-    if Application.get_env(:prismatic_web, :stub_passthrough, true) do
-      value
-    else
-      value
-    end
-  end
+  # Account lockout configuration
+  @max_failed_attempts 5
+  @lockout_duration_minutes 30
+
+  ## Database getters
 
   @doc """
   Gets a user by email address.
-  Stub implementation - returns nil.
+
+  ## Examples
+
+      iex> get_user_by_email("foo@example.com")
+      %User{}
+
+      iex> get_user_by_email("unknown@example.com")
+      nil
   """
-  @spec get_user_by_email(String.t()) :: User.t() | nil
-  def get_user_by_email(_email) do
-    Logger.debug("[Accounts Stub] get_user_by_email called")
-    noop_transform(nil)
+  @spec get_user_by_email(email()) :: User.t() | nil
+  def get_user_by_email(email) when is_binary(email) do
+    normalized_email = String.downcase(String.trim(email))
+    Repo.get_by(User, email: normalized_email)
   end
 
   @doc """
   Gets a user by ID.
-  Stub implementation - returns nil.
+
+  Raises `Ecto.NoResultsError` if the User does not exist.
+
+  ## Examples
+
+      iex> get_user!(123)
+      %User{}
+
+      iex> get_user!(456)
+      ** (Ecto.NoResultsError)
   """
-  @spec get_user!(term()) :: User.t() | nil
-  def get_user!(_id) do
-    Logger.debug("[Accounts Stub] get_user! called")
-    noop_transform(nil)
+  @spec get_user!(term()) :: User.t()
+  def get_user!(id) do
+    Repo.get!(User, id)
   end
 
   @doc """
   Gets a user by email and password.
-  Stub implementation - returns nil.
+
+  ## Examples
+
+      iex> get_user_by_email_and_password("foo@example.com", "correct_password")
+      %User{}
+
+      iex> get_user_by_email_and_password("foo@example.com", "invalid_password")
+      nil
   """
-  @spec get_user_by_email_and_password(String.t(), String.t()) :: User.t() | nil
-  def get_user_by_email_and_password(_email, _password) do
-    Logger.debug("[Accounts Stub] get_user_by_email_and_password called")
-    noop_transform(nil)
+  @spec get_user_by_email_and_password(email(), password()) :: User.t() | nil
+  def get_user_by_email_and_password(email, password) when is_binary(email) and is_binary(password) do
+    user = get_user_by_email(email)
+
+    if user && User.valid_password?(user, password) do
+      # Reset failed login attempts on success
+      {:ok, _} = reset_failed_logins(user)
+      user
+    else
+      # Track failed login attempt
+      if user, do: track_failed_login(user)
+      nil
+    end
   end
 
   @doc """
   Gets a user by session token.
-  Stub implementation - returns nil.
+
+  ## Examples
+
+      iex> get_user_by_session_token(valid_token)
+      %User{}
+
+      iex> get_user_by_session_token(invalid_token)
+      nil
   """
-  @spec get_user_by_session_token(term()) :: User.t() | nil
-  def get_user_by_session_token(_token) do
-    Logger.debug("[Accounts Stub] get_user_by_session_token called")
-    noop_transform(nil)
+  @spec get_user_by_session_token(token()) :: User.t() | nil
+  def get_user_by_session_token(token) when is_binary(token) do
+    {:ok, query} = UserToken.verify_session_token_query(token)
+    Repo.one(query)
   end
+
+  def get_user_by_session_token(_), do: nil
+
+  ## User registration
 
   @doc """
   Registers a new user.
-  Stub implementation - returns error.
+
+  ## Examples
+
+      iex> register_user(%{email: "user@example.com", password: "SecurePass123!"})
+      {:ok, %User{}}
+
+      iex> register_user(%{email: "invalid"})
+      {:error, %Ecto.Changeset{}}
   """
-  @spec register_user(map()) :: {:ok, User.t()} | {:error, term()}
-  def register_user(_attrs) do
-    Logger.debug("[Accounts Stub] register_user called")
-    noop_transform({:error, :not_implemented})
+  @spec register_user(user_attrs()) :: {:ok, User.t()} | {:error, changeset()}
+  def register_user(attrs) do
+    %User{}
+    |> User.registration_changeset(attrs)
+    |> Repo.insert()
   end
 
   @doc """
-  Generates a user confirmation token.
-  Stub implementation - returns nil.
+  Returns an `%Ecto.Changeset{}` for tracking user changes.
+
+  ## Examples
+
+      iex> change_user_registration(user)
+      %Ecto.Changeset{data: %User{}}
   """
-  @spec generate_user_confirmation_token(any()) :: String.t() | nil
-  def generate_user_confirmation_token(_user) do
-    Logger.debug("[Accounts Stub] generate_user_confirmation_token called")
-    noop_transform(nil)
+  @spec change_user_registration(User.t(), user_attrs()) :: changeset()
+  def change_user_registration(%User{} = user, attrs \\ %{}) do
+    User.registration_changeset(user, attrs, hash_password: false, validate_email: false)
   end
 
-  @doc """
-  Confirms a user with the given token.
-  Stub implementation - returns error.
-  """
-  @spec confirm_user(String.t()) :: {:ok, User.t()} | {:error, term()} | :error
-  def confirm_user(_token) do
-    Logger.debug("[Accounts Stub] confirm_user called")
-    noop_transform(:error)
-  end
+  ## Authentication
 
   @doc """
-  Generates a password reset token.
-  Stub implementation - returns error.
+  Authenticates a user with email and password.
+
+  Returns {:ok, user} on success or {:error, reason} on failure.
+  Implements timing attack protection and account lockout.
+
+  ## Examples
+
+      iex> authenticate_user("user@example.com", "correct_password")
+      {:ok, %User{}}
+
+      iex> authenticate_user("user@example.com", "wrong_password")
+      {:error, :invalid_credentials}
+
+      iex> authenticate_user("locked@example.com", "password")
+      {:error, :account_locked}
   """
-  @spec generate_user_reset_password_token(any()) :: {:ok, String.t()} | {:error, term()}
-  def generate_user_reset_password_token(_user) do
-    Logger.debug("[Accounts Stub] generate_user_reset_password_token called")
-    noop_transform({:error, :not_implemented})
+  @spec authenticate_user(email(), password()) :: {:ok, User.t()} | {:error, atom()}
+  def authenticate_user(email, password) when is_binary(email) and is_binary(password) do
+    user = get_user_by_email(email)
+
+    cond do
+      is_nil(user) ->
+        # Timing attack protection
+        Bcrypt.no_user_verify()
+        {:error, :invalid_credentials}
+
+      User.locked?(user) ->
+        {:error, :account_locked}
+
+      User.valid_password?(user, password) ->
+        {:ok, _} = reset_failed_logins(user)
+        {:ok, user}
+
+      true ->
+        track_failed_login(user)
+        {:error, :invalid_credentials}
+    end
   end
 
-  @doc """
-  Resets a user's password.
-  Stub implementation - returns error.
-  """
-  @spec reset_user_password(String.t(), map()) :: {:ok, User.t()} | {:error, term()}
-  def reset_user_password(_token, _attrs) do
-    Logger.debug("[Accounts Stub] reset_user_password called")
-    noop_transform({:error, :not_implemented})
-  end
+  ## Session management
 
   @doc """
-  Gets a role by name.
-  Stub implementation - returns nil.
-  """
-  @spec get_role_by_name(term()) :: map() | nil
-  def get_role_by_name(_name) do
-    Logger.debug("[Accounts Stub] get_role_by_name called")
-    noop_transform(nil)
-  end
+  Generates a session token for the user.
 
-  @doc """
-  Creates a new role.
-  Stub implementation - returns error.
-  """
-  @spec create_role(map()) :: {:ok, map()} | {:error, term()}
-  def create_role(_attrs) do
-    Logger.debug("[Accounts Stub] create_role called")
-    noop_transform({:error, :not_implemented})
-  end
+  ## Examples
 
-  @doc """
-  Assigns a role to a user.
-  Stub implementation - returns error.
+      iex> generate_user_session_token(user)
+      "random_token_bytes..."
   """
-  @spec assign_role(any(), any()) :: :ok | {:error, term()}
-  def assign_role(_user, _role) do
-    Logger.debug("[Accounts Stub] assign_role called")
-    noop_transform({:error, :not_implemented})
-  end
-
-  @doc """
-  Deletes expired tokens.
-  Stub implementation - returns count of 0.
-  """
-  @spec delete_expired_tokens(keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
-  def delete_expired_tokens(_opts \\ []) do
-    Logger.debug("[Accounts Stub] delete_expired_tokens called")
-    noop_transform({:ok, 0})
-  end
-
-  @doc """
-  Updates a user.
-  Stub implementation - returns error.
-  """
-  @spec update_user(any(), map()) :: {:ok, User.t()} | {:error, term()}
-  def update_user(_user, _attrs) do
-    Logger.debug("[Accounts Stub] update_user called")
-    noop_transform({:error, :not_implemented})
-  end
-
-  @doc """
-  Creates a new user.
-  Stub implementation - returns error.
-  """
-  @spec create_user(map()) :: {:ok, User.t()} | {:error, term()}
-  def create_user(_attrs) do
-    Logger.debug("[Accounts Stub] create_user called")
-    noop_transform({:error, :not_implemented})
-  end
-
-  @doc """
-  Creates an API token.
-  Stub implementation - returns error.
-  """
-  @spec create_api_token(any()) :: {:ok, map()} | {:error, term()}
-  def create_api_token(_user_or_attrs) do
-    Logger.debug("[Accounts Stub] create_api_token called")
-    noop_transform({:error, :not_implemented})
-  end
-
-  @doc """
-  Authenticates a user.
-  Stub implementation - returns error.
-  """
-  @spec authenticate_user(String.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
-  def authenticate_user(_email, _password) do
-    Logger.debug("[Accounts Stub] authenticate_user called")
-    noop_transform({:error, :not_implemented})
-  end
-
-  @doc """
-  Generates a session token for user.
-  Stub implementation - returns nil.
-  """
-  @spec generate_user_session_token(any()) :: String.t() | nil
-  def generate_user_session_token(_user) do
-    Logger.debug("[Accounts Stub] generate_user_session_token called")
-    noop_transform(nil)
+  @spec generate_user_session_token(User.t()) :: token()
+  def generate_user_session_token(%User{} = user) do
+    {token, user_token} = UserToken.build_session_token(user)
+    Repo.insert!(user_token)
+    token
   end
 
   @doc """
   Deletes a session token.
-  Stub implementation - returns ok.
+
+  ## Examples
+
+      iex> delete_user_session_token(token)
+      :ok
   """
-  @spec delete_user_session_token(any()) :: :ok
-  def delete_user_session_token(_token) do
-    Logger.debug("[Accounts Stub] delete_user_session_token called")
-    noop_transform(:ok)
+  @spec delete_user_session_token(token()) :: :ok
+  def delete_user_session_token(token) when is_binary(token) do
+    Repo.delete_all(UserToken.token_and_context_query(token, "session"))
+    :ok
+  end
+
+  def delete_user_session_token(_), do: :ok
+
+  ## Email confirmation
+
+  @doc """
+  Generates a user confirmation token.
+
+  ## Examples
+
+      iex> generate_user_confirmation_token(user)
+      "encoded_token..."
+  """
+  @spec generate_user_confirmation_token(User.t()) :: String.t() | nil
+  def generate_user_confirmation_token(%User{} = user) do
+    if user.confirmed_at do
+      nil
+    else
+      {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
+      Repo.insert!(user_token)
+      encoded_token
+    end
+  end
+
+  @doc """
+  Confirms a user by the given token.
+
+  ## Examples
+
+      iex> confirm_user(valid_token)
+      {:ok, %User{}}
+
+      iex> confirm_user(invalid_token)
+      :error
+  """
+  @spec confirm_user(String.t()) :: {:ok, User.t()} | :error
+  def confirm_user(token) do
+    with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
+         %User{} = user <- Repo.one(query),
+         {:ok, %{user: user}} <- Repo.transaction(confirm_user_multi(user)) do
+      {:ok, user}
+    else
+      _ -> :error
+    end
+  end
+
+  defp confirm_user_multi(user) do
+    Ecto.Multi.new()
+    |> Ecto.Multi.update(:user, User.confirm_changeset(user))
+    |> Ecto.Multi.delete_all(:tokens, UserToken.user_and_contexts_query(user, ["confirm"]))
   end
 
   @doc """
   Delivers user confirmation instructions.
-  Stub implementation - returns ok.
+
+  ## Examples
+
+      iex> deliver_user_confirmation_instructions(user, &url("/confirm/\#{&1}"))
+      {:ok, %{to: ..., body: ...}}
+
+      iex> deliver_user_confirmation_instructions(confirmed_user, &url("/confirm/\#{&1}"))
+      {:error, :already_confirmed}
   """
-  @spec deliver_user_confirmation_instructions(any(), function()) :: {:ok, term()}
-  def deliver_user_confirmation_instructions(_user, _url_fn) do
-    Logger.debug("[Accounts Stub] deliver_user_confirmation_instructions called")
-    noop_transform({:ok, nil})
+  @spec deliver_user_confirmation_instructions(User.t(), url_fun()) ::
+          {:ok, term()} | {:error, :already_confirmed}
+  def deliver_user_confirmation_instructions(%User{} = user, confirmation_url_fun)
+      when is_function(confirmation_url_fun, 1) do
+    if user.confirmed_at do
+      {:error, :already_confirmed}
+    else
+      token = generate_user_confirmation_token(user)
+      # In production, this would send an email
+      Logger.info("[Accounts] Confirmation token generated for #{user.email}: #{token}")
+      {:ok, %{to: user.email, token: token, url: confirmation_url_fun.(token)}}
+    end
+  end
+
+  ## Password reset
+
+  @doc """
+  Generates a password reset token.
+
+  ## Examples
+
+      iex> generate_user_reset_password_token(user)
+      {:ok, "encoded_token..."}
+  """
+  @spec generate_user_reset_password_token(User.t()) :: {:ok, String.t()} | {:error, term()}
+  def generate_user_reset_password_token(%User{} = user) do
+    {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
+    Repo.insert!(user_token)
+    {:ok, encoded_token}
+  end
+
+  @doc """
+  Gets the user by reset password token.
+
+  ## Examples
+
+      iex> get_user_by_reset_password_token(valid_token)
+      %User{}
+
+      iex> get_user_by_reset_password_token(invalid_token)
+      nil
+  """
+  @spec get_user_by_reset_password_token(String.t()) :: User.t() | nil
+  def get_user_by_reset_password_token(token) do
+    with {:ok, query} <- UserToken.verify_email_token_query(token, "reset_password"),
+         %User{} = user <- Repo.one(query) do
+      user
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Resets a user's password.
+
+  ## Examples
+
+      iex> reset_user_password(token, %{password: "NewPass123!", password_confirmation: "NewPass123!"})
+      {:ok, %User{}}
+
+      iex> reset_user_password(invalid_token, %{password: "new"})
+      {:error, :invalid_token}
+  """
+  @spec reset_user_password(String.t(), user_attrs()) :: {:ok, User.t()} | {:error, term()}
+  def reset_user_password(token, attrs) do
+    case get_user_by_reset_password_token(token) do
+      nil ->
+        {:error, :invalid_token}
+
+      user ->
+        Ecto.Multi.new()
+        |> Ecto.Multi.update(:user, User.password_changeset(user, attrs))
+        |> Ecto.Multi.delete_all(:tokens, UserToken.user_and_contexts_query(user, :all))
+        |> Repo.transaction()
+        |> case do
+          {:ok, %{user: user}} -> {:ok, user}
+          {:error, :user, changeset, _} -> {:error, changeset}
+        end
+    end
+  end
+
+  ## User management
+
+  @doc """
+  Updates a user.
+
+  ## Examples
+
+      iex> update_user(user, %{username: "newname"})
+      {:ok, %User{}}
+
+      iex> update_user(user, %{email: "invalid"})
+      {:error, %Ecto.Changeset{}}
+  """
+  @spec update_user(User.t(), user_attrs()) :: {:ok, User.t()} | {:error, changeset()}
+  def update_user(%User{} = user, attrs) do
+    user
+    |> User.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Creates a new user (admin function).
+
+  ## Examples
+
+      iex> create_user(%{email: "admin@example.com", password: "SecurePass123!"})
+      {:ok, %User{}}
+  """
+  @spec create_user(user_attrs()) :: {:ok, User.t()} | {:error, changeset()}
+  def create_user(attrs) do
+    register_user(attrs)
+  end
+
+  ## Role management
+
+  @doc """
+  Gets a role by name.
+
+  ## Examples
+
+      iex> get_role_by_name("admin")
+      %{name: "admin", permissions: [...]}
+
+      iex> get_role_by_name("unknown")
+      nil
+  """
+  @spec get_role_by_name(String.t()) :: map() | nil
+  def get_role_by_name(name) when is_binary(name) do
+    roles = %{
+      "user" => %{name: "user", permissions: [:read]},
+      "admin" => %{name: "admin", permissions: [:read, :write, :delete, :admin]},
+      "moderator" => %{name: "moderator", permissions: [:read, :write]}
+    }
+
+    Map.get(roles, name)
+  end
+
+  @doc """
+  Creates a new role.
+  Note: In the current implementation, roles are predefined.
+  """
+  @spec create_role(map()) :: {:ok, map()} | {:error, term()}
+  def create_role(_attrs) do
+    {:error, :roles_are_predefined}
+  end
+
+  @doc """
+  Assigns a role to a user.
+
+  ## Examples
+
+      iex> assign_role(user, "admin")
+      :ok
+  """
+  @spec assign_role(User.t(), String.t()) :: :ok | {:error, term()}
+  def assign_role(%User{} = user, role) when is_binary(role) do
+    if get_role_by_name(role) do
+      case update_user(user, %{role: role}) do
+        {:ok, _} -> :ok
+        {:error, changeset} -> {:error, changeset}
+      end
+    else
+      {:error, :invalid_role}
+    end
   end
 
   @doc """
   Lists users with their roles.
-  Stub implementation - returns empty list.
+
+  ## Examples
+
+      iex> list_users_with_roles()
+      [%User{role: "admin"}, %User{role: "user"}]
   """
-  @spec list_users_with_roles() :: list()
+  @spec list_users_with_roles() :: [User.t()]
   def list_users_with_roles do
-    Logger.debug("[Accounts Stub] list_users_with_roles called")
-    noop_transform([])
+    User
+    |> order_by([u], asc: u.inserted_at)
+    |> Repo.all()
   end
 
   @doc """
   Gets user roles.
-  Stub implementation - returns empty list.
+
+  ## Examples
+
+      iex> get_user_roles(user)
+      ["user"]
   """
-  @spec get_user_roles(any()) :: list()
-  def get_user_roles(_user) do
-    Logger.debug("[Accounts Stub] get_user_roles called")
-    noop_transform([])
+  @spec get_user_roles(User.t()) :: [String.t()]
+  def get_user_roles(%User{role: role}) when is_binary(role), do: [role]
+  def get_user_roles(_), do: []
+
+  ## Token management
+
+  @doc """
+  Deletes expired tokens.
+
+  ## Examples
+
+      iex> delete_expired_tokens()
+      {:ok, 5}
+  """
+  @spec delete_expired_tokens(keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def delete_expired_tokens(_opts \\ []) do
+    # Delete tokens older than 60 days (session tokens)
+    cutoff = DateTime.add(DateTime.utc_now(), -60 * 24 * 60 * 60, :second)
+
+    query =
+      from(t in UserToken,
+        where: t.inserted_at < ^cutoff
+      )
+
+    {count, _} = Repo.delete_all(query)
+    {:ok, count}
   end
+
+  ## API tokens
+
+  @doc """
+  Creates an API token.
+
+  ## Examples
+
+      iex> create_api_token(user)
+      {:ok, %{token: "...", user_id: "..."}}
+  """
+  @spec create_api_token(User.t()) :: {:ok, map()} | {:error, term()}
+  def create_api_token(%User{} = user) do
+    {token, user_token} = UserToken.build_email_token(user, "api")
+    Repo.insert!(user_token)
+    {:ok, %{token: token, user_id: user.id, context: "api"}}
+  end
+
+  ## Public key
 
   @doc """
   Gets user public key.
-  Stub implementation - returns nil.
+  Note: Public key infrastructure not yet implemented.
   """
-  @spec get_user_public_key(any()) :: {:ok, String.t()} | nil
+  @spec get_user_public_key(User.t()) :: {:ok, String.t()} | nil
   def get_user_public_key(_user) do
-    Logger.debug("[Accounts Stub] get_user_public_key called")
-    noop_transform(nil)
+    # PKI not yet implemented
+    nil
+  end
+
+  ## Account lockout helpers
+
+  defp track_failed_login(%User{} = user) do
+    new_attempts = (user.failed_login_attempts || 0) + 1
+
+    changeset =
+      if new_attempts >= @max_failed_attempts do
+        locked_until =
+          DateTime.utc_now()
+          |> DateTime.add(@lockout_duration_minutes * 60, :second)
+          |> DateTime.truncate(:second)
+
+        Logger.warning("[Accounts] Account locked for #{user.email} until #{locked_until}")
+        User.lockout_changeset(user, locked_until)
+      else
+        User.failed_login_changeset(user)
+      end
+
+    Repo.update(changeset)
+  end
+
+  defp reset_failed_logins(%User{} = user) do
+    user
+    |> User.reset_failed_logins_changeset()
+    |> Repo.update()
   end
 end

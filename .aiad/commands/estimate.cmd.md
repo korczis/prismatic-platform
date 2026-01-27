@@ -4,42 +4,7 @@ Analyze backlog items and generate time/cost estimates with confidence intervals
 
 ## Machine-Readable Specification
 
-```command-spec yaml
-id: "estimate"
-version: "1.0.0"
-name: "/estimate"
-description: "Generate accurate project estimates from backlog analysis"
-usage: "/estimate <backlog_path> [options]"
-parameters:
-  - name: "backlog_path"
-    type: "string"
-    required: true
-    description: "Path to backlog files or directory"
-  - name: "velocity_file"
-    type: "string"
-    required: false
-    description: "Path to custom velocity metrics"
-    default: "metrics/velocity.json"
-  - name: "output"
-    type: "string"
-    required: false
-    description: "Output directory for reports"
-    default: "reports/estimate"
-  - name: "detailed"
-    type: "boolean"
-    required: false
-    description: "Generate detailed breakdown report"
-    default: false
-  - name: "format"
-    type: "string"
-    required: false
-    description: "Output format (markdown, json, both)"
-    default: "both"
-agent: "estimator.v1"
-pipeline: "pipelines/estimation.pipe.md"
-policies:
-  - "policies/quality.md"
-```
+`command-spec yaml id: "estimate" version: "1.0.0" name: "/estimate" description: "Generate accurate project estimates from backlog analysis" usage: "/estimate <backlog_path> [options]" parameters: - name: "backlog_path" type: "string" required: true description: "Path to backlog files or directory" - name: "velocity_file" type: "string" required: false description: "Path to custom velocity metrics" default: "metrics/velocity.json" - name: "output" type: "string" required: false description: "Output directory for reports" default: "reports/estimate" - name: "detailed" type: "boolean" required: false description: "Generate detailed breakdown report" default: false - name: "format" type: "string" required: false description: "Output format (markdown, json, both)" default: "both" agent: "estimator.v1" pipeline: "pipelines/estimation.pipe.md" policies: - "policies/quality.md"`
 
 ## Examples
 
@@ -79,19 +44,15 @@ Generates machine-readable JSON for dashboard integration.
 
 Creates the following files in output directory:
 
-- `summary.md` - Executive summary with totals
-- `breakdown.md` - Detailed per-item analysis (if --detailed)
-- `risks.md` - Risk assessment and mitigation strategies
-- `summary.json` - Machine-readable data
+- `summary.md` - Executive summary with totals - `breakdown.md` - Detailed per-item analysis (if
+--detailed) - `risks.md` - Risk assessment and mitigation strategies - `summary.json` -
+Machine-readable data
 
 ## Exit Codes
 
-- `0` - Success
-- `1` - Invalid backlog path
-- `2` - Velocity file not found
-- `3` - Estimation failed (insufficient data)
+- `0` - Success - `1` - Invalid backlog path - `2` - Velocity file not found - `3` - Estimation
+failed (insufficient data)
 
 ---
 
-**Status**: Production Ready
-**Agent**: estimator.v1
+**Status**: Production Ready **Agent**: estimator.v1

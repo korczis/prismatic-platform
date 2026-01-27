@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Meta.PipelineDSL — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Meta.PipelineDSL</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Metaprogramming DSL for pipeline generation.</p><p>Provides compile-time pipeline construction with:</p><ul><li>Declarative stage definitions</li><li>Type-safe configuration</li><li>Automatic wiring</li><li>Validation at compile time</li></ul><h2 id="module-architecture" class="section-heading"><a href="#module-architecture" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architecture</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">                         </span><span class="nc">PIPELINE</span><span class="w"> </span><span class="nc">DSL</span><span class="w">                                           </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                 </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">STAGE</span><span class="w"> </span><span class="nc">MACROS</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="nc">PIPELINE</span><span class="w"> </span><span class="nc">MACROS</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">RUNTIME</span><span class="w"> </span><span class="nc">BUILDER</span><span class="w">     </span><span class="o">|</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">producer</span><span class="o">/</span><span class="mi">2</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">pipeline</span><span class="o">/</span><span class="mi">2</span><span class="w">      </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">build_topology</span><span class="o">/</span><span class="mi">1</span><span class="w">  </span><span class="o">|</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">processor</span><span class="o">/</span><span class="mi">2</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">connect</span><span class="o">/</span><span class="mi">2</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">start_stages</span><span class="o">/</span><span class="mi">1</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">consumer</span><span class="o">/</span><span class="mi">2</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">router</span><span class="o">/</span><span class="mi">2</span><span class="w">        </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">wire_subscriptions</span><span class="o">|</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">   </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                 </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MyPipeline</span><span class="w"> </span><span class="k" data-group-id="8653537890-1">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Meta.PipelineDSL</span><span class="w">
+
+  </span><span class="n">pipeline</span><span class="w"> </span><span class="ss">:osint_processor</span><span class="w"> </span><span class="k" data-group-id="8653537890-2">do</span><span class="w">
+    </span><span class="n">producer</span><span class="w"> </span><span class="ss">:events</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:dag</span><span class="p">,</span><span class="w"> </span><span class="ss">dag</span><span class="p">:</span><span class="w"> </span><span class="nc">OsintGraph</span><span class="w">
+
+    </span><span class="n">processor</span><span class="w"> </span><span class="ss">:validator</span><span class="p">,</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l1</span><span class="w">
+    </span><span class="n">processor</span><span class="w"> </span><span class="ss">:enricher</span><span class="p">,</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l2</span><span class="p">,</span><span class="w"> </span><span class="ss">cache</span><span class="p">:</span><span class="w"> </span><span class="ss">:enrichment_cache</span><span class="w">
+    </span><span class="n">processor</span><span class="w"> </span><span class="ss">:scorer</span><span class="p">,</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l3</span><span class="w">
+
+    </span><span class="n">router</span><span class="w"> </span><span class="ss">:domain_router</span><span class="w"> </span><span class="k" data-group-id="8653537890-3">do</span><span class="w">
+      </span><span class="n">route</span><span class="w"> </span><span class="ss">:osint</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_batcher</span><span class="w">
+      </span><span class="n">route</span><span class="w"> </span><span class="ss">:nabla</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:nabla_batcher</span><span class="w">
+      </span><span class="n">route</span><span class="w"> </span><span class="ss">:default</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:default_batcher</span><span class="w">
+    </span><span class="k" data-group-id="8653537890-3">end</span><span class="w">
+
+    </span><span class="n">consumer</span><span class="w"> </span><span class="ss">:osint_batcher</span><span class="p">,</span><span class="w"> </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nc">OsintHandler</span><span class="o">.</span><span class="n">handle</span><span class="o">/</span><span class="mi">1</span><span class="w">
+    </span><span class="n">consumer</span><span class="w"> </span><span class="ss">:nabla_batcher</span><span class="p">,</span><span class="w"> </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nc">NablaHandler</span><span class="o">.</span><span class="n">handle</span><span class="o">/</span><span class="mi">1</span><span class="w">
+    </span><span class="n">consumer</span><span class="w"> </span><span class="ss">:default_batcher</span><span class="p">,</span><span class="w"> </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nc">DefaultHandler</span><span class="o">.</span><span class="n">handle</span><span class="o">/</span><span class="mi">1</span><span class="w">
+  </span><span class="k" data-group-id="8653537890-2">end</span><span class="w">
+</span><span class="k" data-group-id="8653537890-1">end</span><span class="w">
+
+</span><span class="c1"># Start the pipeline</span><span class="w">
+</span><span class="p" data-group-id="8653537890-4">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p" data-group-id="8653537890-4">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">MyPipeline</span><span class="o">.</span><span class="n">start_pipeline</span><span class="p" data-group-id="8653537890-5">(</span><span class="ss">:osint_processor</span><span class="p" data-group-id="8653537890-5">)</span></code></pre><h2 id="module-stage-types" class="section-heading"><a href="#module-stage-types" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Stage Types</span></h2><ul><li><strong>producer</strong>: Event source (DAG, external, manual)</li><li><strong>processor</strong>: Event transformation (L1/L2/L3)</li><li><strong>router</strong>: Conditional routing</li><li><strong>consumer</strong>: Terminal consumption</li></ul><h2 id="module-compile-time-validation" class="section-heading"><a href="#module-compile-time-validation" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Compile-Time Validation</span></h2><p>The DSL validates at compile time:</p><ul><li>Stage references exist</li><li>No cycles in stage graph</li><li>Required options present</li><li>Type compatibility</li></ul><h2 id="module-runtime-features" class="section-heading"><a href="#module-runtime-features" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Runtime Features</span></h2><ul><li>Automatic GenStage subscription wiring</li><li>Dynamic scaling support</li><li>Telemetry integration</li><li>Supervision tree generation</li></ul>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:pipeline_def/0" data-no-tooltip="" translate="no">pipeline_def()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:router_def/0" data-no-tooltip="" translate="no">router_def()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:stage_def/0" data-no-tooltip="" translate="no">stage_def()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:stage_name/0" data-no-tooltip="" translate="no">stage_name()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:stage_opts/0" data-no-tooltip="" translate="no">stage_opts()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:stage_type/0" data-no-tooltip="" translate="no">stage_type()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#__using__/1" data-no-tooltip="" translate="no">__using__(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Imports the Pipeline DSL macros.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#connect/2" data-no-tooltip="" translate="no">connect(from, opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Explicitly connects two stages.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#consumer/2" data-no-tooltip="" translate="no">consumer(name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a consumer stage.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pipeline/2" data-no-tooltip="" translate="no">pipeline(name, list)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a pipeline with the given name and configuration block.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#processor/2" data-no-tooltip="" translate="no">processor(name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a processor stage.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#producer/2" data-no-tooltip="" translate="no">producer(name, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a producer stage.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#route/2" data-no-tooltip="" translate="no">route(key, opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a route within a router.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#router/2" data-no-tooltip="" translate="no">router(name, list)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defines a router stage with conditional routing.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:pipeline_def/0">
+
+  <div class="detail-header">
+    <a href="#t:pipeline_def/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pipeline_def()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L84" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> pipeline_def() :: %{
+  name: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(),
+  stages: [<a href="#t:stage_def/0">stage_def</a>()],
+  connections: [{<a href="#t:stage_name/0">stage_name</a>(), <a href="#t:stage_name/0">stage_name</a>()}],
+  routers: [<a href="#t:router_def/0">router_def</a>()]
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:router_def/0">
+
+  <div class="detail-header">
+    <a href="#t:router_def/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">router_def()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L97" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> router_def() :: %{name: <a href="#t:stage_name/0">stage_name</a>(), routes: [{<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(), <a href="#t:stage_name/0">stage_name</a>()}]}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:stage_def/0">
+
+  <div class="detail-header">
+    <a href="#t:stage_def/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stage_def()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L91" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> stage_def() :: %{name: <a href="#t:stage_name/0">stage_name</a>(), type: <a href="#t:stage_type/0">stage_type</a>(), opts: <a href="#t:stage_opts/0">stage_opts</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:stage_name/0">
+
+  <div class="detail-header">
+    <a href="#t:stage_name/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stage_name()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L81" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> stage_name() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:stage_opts/0">
+
+  <div class="detail-header">
+    <a href="#t:stage_opts/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stage_opts()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L82" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> stage_opts() :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:stage_type/0">
+
+  <div class="detail-header">
+    <a href="#t:stage_type/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stage_type()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L80" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> stage_type() :: :producer | :processor | :consumer | :router</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="__using__/1">
+
+  <div class="detail-header">
+    <a href="#__using__/1" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">__using__(opts)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L119" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Imports the Pipeline DSL macros.</p><h2 id="__using__/1-example" class="section-heading"><a href="#__using__/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MyPipeline</span><span class="w"> </span><span class="k" data-group-id="4345513478-1">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Meta.PipelineDSL</span><span class="w">
+
+  </span><span class="n">pipeline</span><span class="w"> </span><span class="ss">:my_pipeline</span><span class="w"> </span><span class="k" data-group-id="4345513478-2">do</span><span class="w">
+    </span><span class="c1"># Pipeline definition</span><span class="w">
+  </span><span class="k" data-group-id="4345513478-2">end</span><span class="w">
+</span><span class="k" data-group-id="4345513478-1">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="connect/2">
+
+  <div class="detail-header">
+    <a href="#connect/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">connect(from, opts)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L325" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Explicitly connects two stages.</p><h2 id="connect/2-example" class="section-heading"><a href="#connect/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">connect</span><span class="w"> </span><span class="ss">:producer</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:processor</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="consumer/2">
+
+    <span id="consumer/1"></span>
+
+  <div class="detail-header">
+    <a href="#consumer/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">consumer(name, opts \\ [])</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L246" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a consumer stage.</p><h2 id="consumer/2-options" class="section-heading"><a href="#consumer/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:handler</code> - Handler function</li><li><code class="inline">:batch_handler</code> - Batch handler function</li><li><code class="inline">:dlq</code> - Dead letter queue name</li><li><code class="inline">:max_retries</code> - Maximum retry attempts</li><li><code class="inline">:subscribe_to</code> - Explicit upstream stage</li></ul><h2 id="consumer/2-example" class="section-heading"><a href="#consumer/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">consumer</span><span class="w"> </span><span class="ss">:output</span><span class="p">,</span><span class="w"> </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="n">persist_event</span><span class="o">/</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="ss">dlq</span><span class="p">:</span><span class="w"> </span><span class="ss">:failed_events</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="pipeline/2">
+
+  <div class="detail-header">
+    <a href="#pipeline/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pipeline(name, list)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L149" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a pipeline with the given name and configuration block.</p><h2 id="pipeline/2-parameters" class="section-heading"><a href="#pipeline/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">name</code> - Pipeline identifier (atom)</li><li><code class="inline">do: block</code> - Pipeline definition block</li></ul><h2 id="pipeline/2-example" class="section-heading"><a href="#pipeline/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">pipeline</span><span class="w"> </span><span class="ss">:my_pipeline</span><span class="w"> </span><span class="k" data-group-id="3661020255-1">do</span><span class="w">
+  </span><span class="n">producer</span><span class="w"> </span><span class="ss">:events</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:dag</span><span class="w">
+  </span><span class="n">processor</span><span class="w"> </span><span class="ss">:transform</span><span class="p">,</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l1</span><span class="w">
+  </span><span class="n">consumer</span><span class="w"> </span><span class="ss">:output</span><span class="p">,</span><span class="w"> </span><span class="ss">handler</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="n">handle</span><span class="o">/</span><span class="mi">1</span><span class="w">
+</span><span class="k" data-group-id="3661020255-1">end</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="processor/2">
+
+    <span id="processor/1"></span>
+
+  <div class="detail-header">
+    <a href="#processor/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">processor(name, opts \\ [])</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L210" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a processor stage.</p><h2 id="processor/2-options" class="section-heading"><a href="#processor/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:level</code> - Processing level (:l1, :l2, :l3)</li><li><code class="inline">:handler</code> - Processing function</li><li><code class="inline">:cache</code> - Cache name for result caching</li><li><code class="inline">:cache_ttl</code> - Cache TTL in milliseconds</li><li><code class="inline">:subscribe_to</code> - Explicit upstream stage (auto-detected if omitted)</li></ul><h2 id="processor/2-example" class="section-heading"><a href="#processor/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">processor</span><span class="w"> </span><span class="ss">:enricher</span><span class="p">,</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:l2</span><span class="p">,</span><span class="w"> </span><span class="ss">cache</span><span class="p">:</span><span class="w"> </span><span class="ss">:enrichment_cache</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="producer/2">
+
+    <span id="producer/1"></span>
+
+  <div class="detail-header">
+    <a href="#producer/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">producer(name, opts \\ [])</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L183" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a producer stage.</p><h2 id="producer/2-options" class="section-heading"><a href="#producer/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:source</code> - Source type (:dag, :external, :manual)</li><li><code class="inline">:dag</code> - DAG module for :dag source</li><li><code class="inline">:fetch_fn</code> - Fetch function for :external source</li><li><code class="inline">:buffer_size</code> - Internal buffer size</li></ul><h2 id="producer/2-example" class="section-heading"><a href="#producer/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">producer</span><span class="w"> </span><span class="ss">:events</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:dag</span><span class="p">,</span><span class="w"> </span><span class="ss">dag</span><span class="p">:</span><span class="w"> </span><span class="nc">MyGraph</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="route/2">
+
+  <div class="detail-header">
+    <a href="#route/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">route(key, opts)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L310" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a route within a router.</p><h2 id="route/2-example" class="section-heading"><a href="#route/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">route</span><span class="w"> </span><span class="ss">:osint</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_consumer</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="router/2">
+
+  <div class="detail-header">
+    <a href="#router/2" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">router(name, list)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/meta/pipeline_dsl.ex#L278" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Defines a router stage with conditional routing.</p><h2 id="router/2-example" class="section-heading"><a href="#router/2-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">router</span><span class="w"> </span><span class="ss">:domain_router</span><span class="w"> </span><span class="k" data-group-id="2242499449-1">do</span><span class="w">
+  </span><span class="n">route</span><span class="w"> </span><span class="ss">:osint</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_consumer</span><span class="w">
+  </span><span class="n">route</span><span class="w"> </span><span class="ss">:nabla</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:nabla_consumer</span><span class="w">
+  </span><span class="n">route</span><span class="w"> </span><span class="ss">:default</span><span class="p">,</span><span class="w"> </span><span class="ss">to</span><span class="p">:</span><span class="w"> </span><span class="ss">:default_consumer</span><span class="w">
+</span><span class="k" data-group-id="2242499449-1">end</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

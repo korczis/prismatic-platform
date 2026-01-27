@@ -1,56 +1,25 @@
 # /test - Command Specification
 
-**Command**: `/test`
-**Agent**: `test-specialist`
-**Category**: intelligence
-**Priority**: normal
+**Command**: `/test` **Agent**: `test-specialist` **Category**: intelligence **Priority**: normal
 
 ## Description
 
-Intelligent test generation with high coverage, edge case detection, and comprehensive test suite creation
+Intelligent test generation with high coverage, edge case detection, and comprehensive test suite
+creation
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "test"
-  name: "/test"
-  version: "1.0.0"
-  agent: "test-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[SCOPE]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Write, Edit, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "normal"
-    source: ".claude/commands/test.md"
-    migrated_at: "2025-11-13T20:33:00.131945Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "test" name: "/test" version: "1.0.0" agent: "test-specialist" invocation: prefix: "/" argument_hint: "[SCOPE]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Write, Edit, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" metadata: category: "intelligence" priority: "normal" source: ".claude/commands/test.md" migrated_at: "2025-11-13T20:33:00.131945Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **test-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **test-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
 - **$1** (arg1): (required)
-
 
 ## Usage Examples
 
@@ -58,30 +27,24 @@ This command invokes the **test-specialist** agent, which provides:
 /test "apps/prismatic_storage_ets"
 ```
 
-
 ## Original Documentation
-
 
 # 🧪 /test - Test Generation Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | TESTING & QUALITY ASSURANCE |
-| **Operational Authority** | Multi-Agent Test Generation |
-| **Mission Type** | Comprehensive Test Suite Creation |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | COMPLETE TEST SUITE + COVERAGE REPORT |
+| Attribute | Value | |-----------|-------| | **Classification** | TESTING & QUALITY ASSURANCE | |
+**Operational Authority** | Multi-Agent Test Generation | | **Mission Type** | Comprehensive Test
+Suite Creation | | **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** | COMPLETE TEST
+SUITE + COVERAGE REPORT |
 
-AI-generated comprehensive test suites with ≥90% coverage, edge case detection, and property-based testing.
+AI-generated comprehensive test suites with ≥90% coverage, edge case detection, and property-based
+testing.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Scope** | $1 (module, app, component, or system to test) |
-| **Agent Discovery** | AUTOMATIC (QA specialists + domain experts) |
-| **Test Types** | COMPREHENSIVE (unit + integration + property + performance) |
-| **Coverage Target** | ≥90% line coverage, ≥80% branch coverage |
+| Parameter | Value | |-----------|-------| | **Scope** | $1 (module, app, component, or system to
+test) | | **Agent Discovery** | AUTOMATIC (QA specialists + domain experts) | | **Test Types** |
+COMPREHENSIVE (unit + integration + property + performance) | | **Coverage Target** | ≥90% line
+coverage, ≥80% branch coverage |
 
 ## Command Workflow
 
@@ -138,33 +101,27 @@ PHASE 6: VALIDATION & COVERAGE
 
 **Testing Team Selection** based on scope analysis:
 
-1. **QA Expertise** (50%):
-   - Always include: qa-testing-specialist (test generation lead)
-   - Always include: qa-review-specialist (test quality validation)
-   - Test architecture: qa-testing-specialist
+1. **QA Expertise** (50%): - Always include: qa-testing-specialist (test generation lead) - Always
+include: qa-review-specialist (test quality validation) - Test architecture: qa-testing-specialist
 
-2. **Domain Matching** (35%):
-   - "storage" → storage-core-architect, database-core-specialist
-   - "LiveView" → phoenix-liveview-specialist, web-interface-supreme
-   - "OSINT" → intel-osint-specialist, analytics-intelligence-commander
+2. **Domain Matching** (35%): - "storage" → storage-core-architect, database-core-specialist -
+"LiveView" → phoenix-liveview-specialist, web-interface-supreme - "OSINT" → intel-osint-specialist,
+analytics-intelligence-commander
 
-3. **Technology Matching** (15%):
-   - Elixir/OTP → elixir-core-specialist
-   - Performance → backend-performance-engineer
-   - Database → database-core-specialist
+3. **Technology Matching** (15%): - Elixir/OTP → elixir-core-specialist - Performance →
+backend-performance-engineer - Database → database-core-specialist
 
 ## Usage Examples
 
 ### Example 1: Storage Adapter Tests
+
 ```bash
 /test "apps/prismatic_storage_ets"
 ```
 
-**Agent Discovery**:
-- `qa_testing_specialist` (test generation lead)
-- `storage_core_architect` (storage patterns)
-- `elixir_core_specialist` (ExUnit patterns)
-- `qa_review_specialist` (test quality)
+**Agent Discovery**: - `qa_testing_specialist` (test generation lead) - `storage_core_architect`
+(storage patterns) - `elixir_core_specialist` (ExUnit patterns) - `qa_review_specialist` (test
+quality)
 
 **Generated Test Suite**:
 
@@ -296,6 +253,7 @@ end
 ```
 
 **Integration Tests**:
+
 ```elixir
 defmodule PrismaticStorageETS.IntegrationTest do
   use ExUnit.Case
@@ -324,6 +282,7 @@ end
 ```
 
 **Coverage Report**:
+
 ```
 Coverage Summary:
   Total: 95.2%
@@ -344,16 +303,16 @@ Tests:
 ---
 
 ### Example 2: LiveView Component Tests
+
 ```bash
 /test "PrismaticWeb.DashboardLive"
 ```
 
-**Agent Discovery**:
-- `qa_testing_specialist` (test lead)
-- `phoenix_liveview_specialist` (LiveView testing patterns)
-- `frontend_dashboard_specialist` (dashboard behavior)
+**Agent Discovery**: - `qa_testing_specialist` (test lead) - `phoenix_liveview_specialist` (LiveView
+testing patterns) - `frontend_dashboard_specialist` (dashboard behavior)
 
 **Generated Tests**:
+
 ```elixir
 defmodule PrismaticWeb.DashboardLiveTest do
   use PrismaticWeb.ConnCase
@@ -407,55 +366,33 @@ end
 ---
 
 ### Example 3: OSINT Pipeline Tests
+
 ```bash
 /test "Prismatic.OSINT.Enrichment.Pipeline"
 ```
 
-**Generated Tests** include:
-- Unit tests for each pipeline stage
-- Integration tests for end-to-end flow
-- Property tests for data transformations
-- Performance tests for throughput
-- Error handling tests
-- Backpressure tests
+**Generated Tests** include: - Unit tests for each pipeline stage - Integration tests for end-to-end
+flow - Property tests for data transformations - Performance tests for throughput - Error handling
+tests - Backpressure tests
 
 ---
 
 ## Test Types Generated
 
-### 1. Unit Tests
-- Function-level testing
-- Happy path coverage
-- Error path coverage
-- Edge case coverage
-- Setup/teardown helpers
+### 1. Unit Tests - Function-level testing - Happy path coverage - Error path coverage - Edge case
+coverage - Setup/teardown helpers
 
-### 2. Integration Tests
-- Cross-module interaction
-- External service integration
-- Database integration
-- API endpoint testing
-- PubSub integration
+### 2. Integration Tests - Cross-module interaction - External service integration - Database
+integration - API endpoint testing - PubSub integration
 
-### 3. Property-Based Tests
-- Data invariants
-- Round-trip properties
-- State machine properties
-- Randomized input testing
-- Edge case discovery
+### 3. Property-Based Tests - Data invariants - Round-trip properties - State machine properties -
+Randomized input testing - Edge case discovery
 
-### 4. Performance Tests
-- Throughput benchmarks
-- Latency measurements
-- Load testing
-- Stress testing
-- Memory profiling
+### 4. Performance Tests - Throughput benchmarks - Latency measurements - Load testing - Stress
+testing - Memory profiling
 
-### 5. Contract Tests
-- Interface compliance
-- Behavior contracts
-- Protocol adherence
-- API compatibility
+### 5. Contract Tests - Interface compliance - Behavior contracts - Protocol adherence - API
+compatibility
 
 ---
 
@@ -604,49 +541,45 @@ end
 
 ## Performance
 
-- **Code Analysis**: 1-2s (identify testable units)
-- **Agent Discovery**: <500ms (QA + domain experts)
-- **Test Generation**: 3-10s (unit + integration + property tests)
-- **Coverage Analysis**: 1-2s (identify gaps)
-- **Test Execution**: 2-5s (run generated tests)
-- **Total**: 7-20s for complete test suite
+- **Code Analysis**: 1-2s (identify testable units) - **Agent Discovery**: <500ms (QA + domain
+experts) - **Test Generation**: 3-10s (unit + integration + property tests) - **Coverage Analysis**:
+1-2s (identify gaps) - **Test Execution**: 2-5s (run generated tests) - **Total**: 7-20s for
+complete test suite
 
 ---
 
 ## Related Commands
 
-- `/test` → `/code` (test-driven development)
-- `/code` → `/test` (implement then test)
-- `/refactor` → `/test` (ensure tests pass after refactor)
-- `/fix` → `/test` (add regression tests after fix)
+- `/test` → `/code` (test-driven development) - `/code` → `/test` (implement then test) -
+`/refactor` → `/test` (ensure tests pass after refactor) - `/fix` → `/test` (add regression tests
+after fix)
 
 ---
 
 ## Configuration
 
 **Customize via flags**:
+
 ```bash
 /test "module" --coverage=95 --types=unit,integration --property-tests=true
 ```
 
-**Flags**:
-- `--coverage=N` - Target coverage percentage (default: 90)
-- `--types=[unit|integration|property|performance|all]` - Test types
-- `--property-tests` - Include property-based tests
-- `--performance` - Include performance benchmarks
-- `--fast` - Skip slow tests, focus on unit tests
+**Flags**: - `--coverage=N` - Target coverage percentage (default: 90) -
+`--types=[unit|integration|property|performance|all]` - Test types - `--property-tests` - Include
+property-based tests - `--performance` - Include performance benchmarks - `--fast` - Skip slow
+tests, focus on unit tests
 
 ---
 
 ## Tips for Best Results
 
-1. **Specific Scope**: Target specific modules or apps
-2. **Clean Code**: Ensure code compiles before generating tests
-3. **Review Tests**: Always review generated tests for correctness
-4. **Run Tests**: Execute test suite to validate
-5. **Iterate**: Add custom tests for domain-specific edge cases
+1. **Specific Scope**: Target specific modules or apps 2. **Clean Code**: Ensure code compiles
+before generating tests 3. **Review Tests**: Always review generated tests for correctness 4. **Run
+Tests**: Execute test suite to validate 5. **Iterate**: Add custom tests for domain-specific edge
+cases
 
 **Good Examples**:
+
 ```bash
 /test "apps/prismatic_storage_ets"
 /test "PrismaticWeb.DashboardLive"
@@ -655,15 +588,10 @@ end
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
-
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/test.md
-- **Migrated**: 2025-11-13T20:33:00.133350Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/test.md - **Migrated**:
+2025-11-13T20:33:00.133350Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

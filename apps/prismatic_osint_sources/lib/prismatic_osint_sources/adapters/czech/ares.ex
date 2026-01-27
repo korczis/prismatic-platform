@@ -6,6 +6,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   ## Features
 
+  - **Universal Circuit Breaker**: Automatic fault tolerance with Redis-backed state
   - Complete ARES API coverage (search by name, IČO, person, VAT)
   - ETS caching with configurable TTL (default: 6 hours)
   - Rate limiting integration with `PrismaticOsintCore.Infrastructure.RateLimiter`
@@ -20,6 +21,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   - Base URL: https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/
   - Documentation: https://ares.gov.cz/dokumentace-rest-api
 
+  ## Circuit Breaker Configuration
+
+  - Failure Threshold: 5 failures → circuit opens
+  - Recovery Timeout: 30 seconds before retry
+  - Success Threshold: 3 successes → circuit closes
+  - Redis-Backed: Distributed state coordination
+
   ## Rate Limiting
 
   - No official rate limit documented
@@ -28,10 +36,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   ## Examples
 
-      # Search by company name
+      # Search by company name (circuit breaker protected)
       {:ok, results} = Ares.search("Navigara AI", limit: 10)
 
-      # Get company by IČO
+      # Get company by IČO (circuit breaker protected)
       {:ok, company} = Ares.get_by_ico("21893641")
 
       # Search by statutory representative
@@ -46,14 +54,25 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       # Rate limit status
       %RateLimitStatus{...} = Ares.rate_limit_info()
 
+      # Circuit breaker status
+      {:ok, :closed} = Ares.circuit_breaker_status()
+
+      # Circuit breaker statistics
+      {:ok, stats} = Ares.circuit_breaker_stats()
+
   ## Integration with Source Behaviour
 
   This adapter implements the `PrismaticOsintCore.Behaviours.Source` behaviour,
   providing standardized OSINT source interface for seamless integration with
   the investigation framework.
 
-  **Phase 2A - ALPHA SQUAD**
+  **Phase 2A - ALPHA SQUAD + ARCHER SUPREME CIRCUIT BREAKER UPGRADE**
   """
+
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin,
+    failure_threshold: 5,
+    recovery_timeout: 30_000,
+    success_threshold: 3
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
@@ -90,17 +109,22 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   def search(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, results} <- search_by_name(query, limit: limit) do
-      formatted_results =
-        results
-        |> Enum.take(limit)
-        |> Enum.map(&format_as_search_result/1)
+    with_circuit_breaker(
+      fn ->
+        with :ok <- RateLimiter.check_rate_limit(@source_name),
+             {:ok, results} <- search_by_name(query, limit: limit) do
+          formatted_results =
+            results
+            |> Enum.take(limit)
+            |> Enum.map(&format_as_search_result/1)
 
-      {:ok, formatted_results}
-    else
-      {:error, reason} -> {:error, reason}
-    end
+          {:ok, formatted_results}
+        else
+          {:error, reason} -> {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :service_unavailable} end
+    )
   end
 
   @impl Source
@@ -108,20 +132,35 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
           {:ok, Source.details()} | {:error, Source.error_reason()}
   def get_details(source_id, _opts \\ []) do
     # source_id is IČO
-    with :ok <- RateLimiter.check_rate_limit(@source_name),
-         {:ok, company_data} <- get_by_ico(source_id) do
-      {:ok, company_data}
-    else
-      {:error, reason} -> {:error, reason}
-    end
+    with_circuit_breaker(
+      fn ->
+        with :ok <- RateLimiter.check_rate_limit(@source_name),
+             {:ok, company_data} <- get_by_ico(source_id) do
+          {:ok, company_data}
+        else
+          {:error, reason} -> {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :service_unavailable} end
+    )
   end
 
   @impl Source
   @spec health_check() :: :ok | {:error, Source.error_reason()}
   def health_check do
-    case make_request("/ekonomicke-subjekty/vyhledat", %{"pocet" => 1}) do
-      {:ok, _} -> :ok
-      {:error, reason} -> {:error, reason}
+    # Check circuit breaker health first
+    case circuit_breaker_status() do
+      {:ok, :open} -> {:error, :circuit_open}
+      {:ok, :half_open} -> {:error, :circuit_testing}
+      {:ok, :closed} ->
+        # Circuit healthy - test actual API
+        with_circuit_breaker(fn ->
+          case make_request("/ekonomicke-subjekty/vyhledat", %{"pocet" => 1}) do
+            {:ok, _} -> :ok
+            {:error, reason} -> {:error, reason}
+          end
+        end)
+      _ -> {:error, :circuit_unavailable}
     end
   end
 

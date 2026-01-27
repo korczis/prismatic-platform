@@ -467,7 +467,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
   # Decision Evaluation
   # ============================================================================
 
-  defp evaluate_decision_result(agent_id, decision, result) do
+  defp evaluate_decision_result(_agent_id, _decision, result) do
     cond do
       # VETO triggered - block decision
       result.veto_decision.should_veto ->
@@ -584,7 +584,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
     end)
   end
 
-  defp execute_agent_role(agent_id, role, event) do
+  defp execute_agent_role(agent_id, role, _event) do
     Logger.debug("[AIADIntegration] Agent #{agent_id} executing role #{role}")
 
     # Simulate role execution (in production, this would dispatch to actual agents)
@@ -657,11 +657,16 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
 
   defp broadcast_via_pubsub(alert) do
     if Code.ensure_loaded?(Phoenix.PubSub) do
-      Phoenix.PubSub.broadcast(
-        Prismatic.PubSub,
-        "aiad:bifurcation_alerts",
-        {:bifurcation_alert, alert}
-      )
+      try do
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "aiad:bifurcation_alerts",
+          {:bifurcation_alert, alert}
+        )
+      rescue
+        ArgumentError -> :ok
+        _ -> :ok
+      end
     end
   end
 

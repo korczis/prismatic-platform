@@ -4,86 +4,16 @@
 
 **[NO MERCY | NO DOUBTS] CERTIFIED**
 
-**Version**: 1.0.0
-**Created**: 2025-12-14
-**Category**: Data Quality
-**Priority**: High
+**Version**: 1.0.0 **Created**: 2025-12-14 **Category**: Data Quality **Priority**: High
 
 ## Overview
 
-This workflow ensures data integrity in the Epistemic Pipeline by validating all artifacts and assertions against their contract specifications before storage and processing.
+This workflow ensures data integrity in the Epistemic Pipeline by validating all artifacts and
+assertions against their contract specifications before storage and processing.
 
 ## Workflow Specification
 
-```workflow-spec yaml
-workflow-spec:
-  id: "epistemic-contract-validation"
-  name: "Epistemic Contract Validation"
-  version: "1.0.0"
-
-  triggers:
-    - artifact_created
-    - assertion_created
-    - pipeline_run_start
-    - batch_import
-
-  steps:
-    - id: validate_artifact
-      name: "Validate Artifact Contract"
-      action: contract_validation
-      config:
-        contract: "PrismaticStorageCore.Contracts.ArtifactContract"
-        on_failure: reject
-        log_errors: true
-
-    - id: verify_integrity
-      name: "Verify Content Hash Integrity"
-      action: integrity_check
-      depends_on: [validate_artifact]
-      config:
-        verify_hash: true
-        compute_if_missing: false
-
-    - id: check_deduplication
-      name: "Check Request Fingerprint"
-      action: deduplication_check
-      depends_on: [verify_integrity]
-      config:
-        fingerprint_field: request_fingerprint
-        action_on_duplicate: skip_or_update
-
-    - id: validate_assertion
-      name: "Validate Assertion Contract"
-      action: contract_validation
-      config:
-        contract: "PrismaticStorageCore.Contracts.AssertionContract"
-        on_failure: reject
-        log_errors: true
-
-    - id: detect_conflicts
-      name: "Detect Assertion Conflicts"
-      action: conflict_detection
-      depends_on: [validate_assertion]
-      config:
-        scope: same_subject
-        alert_threshold: 1
-
-    - id: calculate_confidence
-      name: "Calculate Combined Confidence"
-      action: confidence_aggregation
-      depends_on: [detect_conflicts]
-      config:
-        formula: corroboration
-        min_threshold: 0.5
-
-  quality_gates:
-    - name: "All Artifacts Valid"
-      condition: "artifact_validation_errors == 0"
-    - name: "Hash Integrity Verified"
-      condition: "integrity_failures == 0"
-    - name: "All Assertions Valid"
-      condition: "assertion_validation_errors == 0"
-```
+`workflow-spec yaml workflow-spec: id: "epistemic-contract-validation" name: "Epistemic Contract Validation" version: "1.0.0" triggers: - artifact_created - assertion_created - pipeline_run_start - batch_import steps: - id: validate_artifact name: "Validate Artifact Contract" action: contract_validation config: contract: "PrismaticStorageCore.Contracts.ArtifactContract" on_failure: reject log_errors: true - id: verify_integrity name: "Verify Content Hash Integrity" action: integrity_check depends_on: [validate_artifact] config: verify_hash: true compute_if_missing: false - id: check_deduplication name: "Check Request Fingerprint" action: deduplication_check depends_on: [verify_integrity] config: fingerprint_field: request_fingerprint action_on_duplicate: skip_or_update - id: validate_assertion name: "Validate Assertion Contract" action: contract_validation config: contract: "PrismaticStorageCore.Contracts.AssertionContract" on_failure: reject log_errors: true - id: detect_conflicts name: "Detect Assertion Conflicts" action: conflict_detection depends_on: [validate_assertion] config: scope: same_subject alert_threshold: 1 - id: calculate_confidence name: "Calculate Combined Confidence" action: confidence_aggregation depends_on: [detect_conflicts] config: formula: corroboration min_threshold: 0.5 quality_gates: - name: "All Artifacts Valid" condition: "artifact_validation_errors == 0" - name: "Hash Integrity Verified" condition: "integrity_failures == 0" - name: "All Assertions Valid" condition: "assertion_validation_errors == 0"`
 
 ## Step Details
 
@@ -101,10 +31,8 @@ case ArtifactContract.validate(artifact) do
 end
 ```
 
-**Validation Points**:
-- Required fields present (id, source_id, entity_ref, content_hash, etc.)
-- Type correctness (atoms, strings, maps, DateTime)
-- Constraint satisfaction (patterns, lengths)
+**Validation Points**: - Required fields present (id, source_id, entity_ref, content_hash, etc.) -
+Type correctness (atoms, strings, maps, DateTime) - Constraint satisfaction (patterns, lengths)
 
 ### 2. Verify Content Hash Integrity
 
@@ -150,10 +78,8 @@ case AssertionContract.validate(assertion) do
 end
 ```
 
-**Validation Points**:
-- Required fields (id, claim, subject, value, source_id, artifact_hash, confidence, created_at)
-- Confidence range (0.0 - 1.0)
-- Artifact hash format (64-char hex)
+**Validation Points**: - Required fields (id, claim, subject, value, source_id, artifact_hash,
+confidence, created_at) - Confidence range (0.0 - 1.0) - Artifact hash format (64-char hex)
 
 ### 5. Detect Conflicts
 
@@ -264,23 +190,19 @@ end
 
 ### Recovery Strategies
 
-| Error Type | Strategy |
-|------------|----------|
-| missing_required | Reject, log, alert |
-| type_mismatch | Reject, attempt coercion if safe |
-| constraint_violation | Reject, log details |
-| integrity_error | Reject, flag for investigation |
-| conflict_detected | Continue, flag for resolution |
+| Error Type | Strategy | |------------|----------| | missing_required | Reject, log, alert | |
+type_mismatch | Reject, attempt coercion if safe | | constraint_violation | Reject, log details | |
+integrity_error | Reject, flag for investigation | | conflict_detected | Continue, flag for
+resolution |
 
 ## Metrics
 
 ### Key Performance Indicators
 
-- `artifact_validation_success_rate` - % of artifacts passing validation
-- `assertion_validation_success_rate` - % of assertions passing validation
-- `integrity_verification_failures` - Count of hash mismatches
-- `duplicate_artifact_rate` - % of artifacts rejected as duplicates
-- `conflict_detection_rate` - Conflicts per 100 assertions
+- `artifact_validation_success_rate` - % of artifacts passing validation -
+`assertion_validation_success_rate` - % of assertions passing validation -
+`integrity_verification_failures` - Count of hash mismatches - `duplicate_artifact_rate` - % of
+artifacts rejected as duplicates - `conflict_detection_rate` - Conflicts per 100 assertions
 
 ### Telemetry Events
 
@@ -296,6 +218,5 @@ end
 
 ## Related Documentation
 
-- [Contract Architecture Knowledge](./../knowledge/epistemic/contract-architecture.md)
-- [OSINT Investigation Workflow](./osint-investigation.workflow.md)
-- [Quality Gate Enforcement](./quality-gate-enforcement.workflow.md)
+- [Contract Architecture Knowledge](./../knowledge/epistemic/contract-architecture.md) - [OSINT
+Investigation Workflow](./osint-investigation.workflow.md) - [Quality Gate Enforcement](./quality-gate-enforcement.workflow.md)

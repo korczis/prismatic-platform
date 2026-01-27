@@ -1,89 +1,32 @@
 # /garden-extract - Command Specification
 
-**Command**: `/garden-extract`
-**Agent**: `garden-extractor`
-**Category**: development
-**Priority**: normal
+**Command**: `/garden-extract` **Agent**: `garden-extractor` **Category**: development **Priority**:
+normal
 
 ## Description
 
-Extract and adapt code components from garden legacy repositories into the current Prismatic Platform with intelligent namespace adaptation and dependency resolution.
+Extract and adapt code components from garden legacy repositories into the current Prismatic
+Platform with intelligent namespace adaptation and dependency resolution.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "garden-extract"
-  name: "/garden-extract"
-  version: "1.0.0"
-  agent: "garden-extractor"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[COMPONENT] [--from=REPO] [--to=PATH] [--preview] [--adapt]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-    parameters:
-      - name: "component"
-        position: 1
-        required: true
-        type: "string"
-        description: "Component to extract (blackboard, llm_middleware, osint_providers, etc.)"
-      - name: "from"
-        flag: "--from"
-        required: false
-        type: "string"
-        description: "Source repository (sig, prismatic, prismatic-legacy, etc.)"
-      - name: "to"
-        flag: "--to"
-        required: false
-        type: "string"
-        description: "Target path in current project"
-      - name: "preview"
-        flag: "--preview"
-        required: false
-        type: "boolean"
-        description: "Preview extraction without making changes"
-      - name: "adapt"
-        flag: "--adapt"
-        required: false
-        type: "boolean"
-        default: true
-        description: "Adapt namespaces to current project"
-      - name: "list"
-        flag: "--list"
-        required: false
-        type: "boolean"
-        description: "List all extractable components"
-
-  metadata:
-    category: "development"
-    priority: "normal"
-    source: ".aiad/commands/garden-extract.cmd.md"
-    created_at: "2025-12-15"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "garden-extract" name: "/garden-extract" version: "1.0.0" agent: "garden-extractor" invocation: prefix: "/" argument_hint: "[COMPONENT] [--from=REPO] [--to=PATH] [--preview] [--adapt]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "component" position: 1 required: true type: "string" description: "Component to extract (blackboard, llm_middleware, osint_providers, etc.)" - name: "from" flag: "--from" required: false type: "string" description: "Source repository (sig, prismatic, prismatic-legacy, etc.)" - name: "to" flag: "--to" required: false type: "string" description: "Target path in current project" - name: "preview" flag: "--preview" required: false type: "boolean" description: "Preview extraction without making changes" - name: "adapt" flag: "--adapt" required: false type: "boolean" default: true description: "Adapt namespaces to current project" - name: "list" flag: "--list" required: false type: "boolean" description: "List all extractable components" metadata: category: "development" priority: "normal" source: ".aiad/commands/garden-extract.cmd.md" created_at: "2025-12-15" aiad_version: "1.0.0"`
 
 ## Extractable Components
 
 ### Tier 1: High Value (Ready)
 
-| Component | Source | Files | Complexity |
-|-----------|--------|-------|------------|
-| `blackboard` | sig | ~10 | Medium |
-| `llm_middleware` | prismatic | ~8 | Low |
-| `osint_providers` | sig | ~50 | High |
-| `adr_management` | sig | ~5 | Low |
-| `multi_level_cache` | platform | ~6 | Low |
+| Component | Source | Files | Complexity | |-----------|--------|-------|------------| |
+`blackboard` | sig | ~10 | Medium | | `llm_middleware` | prismatic | ~8 | Low | | `osint_providers`
+| sig | ~50 | High | | `adr_management` | sig | ~5 | Low | | `multi_level_cache` | platform | ~6 |
+Low |
 
 ### Tier 2: Medium Value (Adaptation Required)
 
-| Component | Source | Files | Complexity |
-|-----------|--------|-------|------------|
-| `hugging_face_client` | prismatic-legacy | ~12 | Medium |
-| `nlp_framework` | prismatic-legacy | ~15 | Medium |
-| `lsp_server` | code-weaver | ~20 | High |
-| `chat_commands` | prismatic-legacy | ~8 | Medium |
+| Component | Source | Files | Complexity | |-----------|--------|-------|------------| |
+`hugging_face_client` | prismatic-legacy | ~12 | Medium | | `nlp_framework` | prismatic-legacy | ~15
+| Medium | | `lsp_server` | code-weaver | ~20 | High | | `chat_commands` | prismatic-legacy | ~8 |
+Medium |
 
 ## Usage Examples
 
@@ -94,6 +37,7 @@ command-spec:
 ```
 
 Output:
+
 ```
 Extractable Components from Garden
 ==================================
@@ -121,6 +65,7 @@ Use: /garden-extract [component] --from=[repo] --preview
 ```
 
 Output:
+
 ```
 Extraction Preview: blackboard from sig
 =======================================
@@ -156,6 +101,7 @@ Run without --preview to execute extraction.
 ```
 
 Output:
+
 ```
 Extracting: blackboard from sig
 ===============================
@@ -207,28 +153,17 @@ Knowledge base updated: garden-knowledge-base.kb.md
 
 ## Extraction Process
 
-### Phase 1: Analysis
-1. Locate component in source repository
-2. Identify all related modules
-3. Map internal dependencies
-4. Check for conflicts with existing code
+### Phase 1: Analysis 1. Locate component in source repository 2. Identify all related modules 3.
+Map internal dependencies 4. Check for conflicts with existing code
 
-### Phase 2: Extraction
-1. Create target directory structure
-2. Copy source files
-3. Apply namespace transformations
-4. Update internal references
+### Phase 2: Extraction 1. Create target directory structure 2. Copy source files 3. Apply namespace
+transformations 4. Update internal references
 
-### Phase 3: Integration
-1. Check for missing dependencies
-2. Suggest mix.exs additions
-3. Verify compilation
-4. Migrate associated tests
+### Phase 3: Integration 1. Check for missing dependencies 2. Suggest mix.exs additions 3. Verify
+compilation 4. Migrate associated tests
 
-### Phase 4: Documentation
-1. Update knowledge base
-2. Mark component as extracted
-3. Generate usage documentation
+### Phase 4: Documentation 1. Update knowledge base 2. Mark component as extracted 3. Generate usage
+documentation
 
 ## Namespace Mapping
 
@@ -244,22 +179,16 @@ default_mappings:
 
 ## Safety Features
 
-- **Preview Mode**: Always preview before extracting
-- **Conflict Detection**: Warns about namespace conflicts
-- **Rollback**: Can undo recent extractions
-- **Test Migration**: Includes associated tests
-- **Documentation**: Auto-generates docs
+- **Preview Mode**: Always preview before extracting - **Conflict Detection**: Warns about namespace
+conflicts - **Rollback**: Can undo recent extractions - **Test Migration**: Includes associated
+tests - **Documentation**: Auto-generates docs
 
 ## Related Commands
 
-- `/garden-explore` - Explore before extracting
-- `/garden-search` - Find specific patterns
-- `/garden-analyze` - Deep analysis
-- `/garden-sync` - Update repositories
+- `/garden-explore` - Explore before extracting - `/garden-search` - Find specific patterns -
+`/garden-analyze` - Deep analysis - `/garden-sync` - Update repositories
 
 ---
 
-**Classification**: Development Utility
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Last Updated**: 2025-12-15
+**Classification**: Development Utility **Doctrine**: Prismatic Neuroevolution **Status**:
+Production Ready **Last Updated**: 2025-12-15

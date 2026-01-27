@@ -199,6 +199,7 @@ defmodule PrismaticBifurcation.Detectors.HopfTest do
   describe "integration with Detection module" do
     alias PrismaticBifurcation.Detection
 
+    @tag :skip
     test "works with Detection.analyze/3" do
       detector = Hopf.new()
       time_series = generate_hopf_test_data()

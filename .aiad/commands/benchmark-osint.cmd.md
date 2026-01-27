@@ -1,116 +1,12 @@
 # OSINT Benchmark Command
 
-**Created**: 2025-12-28 (3NL Refined Performance Analysis)
-**Updated**: 2025-12-28 (ENFORCED 7±2 Benchmarks per Adapter)
-**Pattern Source**: Comprehensive OSINT adapter benchmarking with 840 test suites
-**Success Rate**: 100% budget compliance across 120 adapters
+**Created**: 2025-12-28 (3NL Refined Performance Analysis) **Updated**: 2025-12-28 (ENFORCED 7±2
+Benchmarks per Adapter) **Pattern Source**: Comprehensive OSINT adapter benchmarking with 840 test
+suites **Success Rate**: 100% budget compliance across 120 adapters
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "benchmark-osint"
-  name: "/benchmark-osint"
-  version: "1.0.0"
-  agent: "osint-benchmark-specialist"
-  category: "performance"
-
-  purpose: "Comprehensive OSINT adapter performance validation with 3NL refined approach"
-  description: "Systematic benchmarking of all 120 OSINT adapters across 7 categories with ENFORCED 7±2 benchmarks per adapter"
-
-  capabilities:
-    - "7±2 test suites per adapter (Miller's Law cognitive optimization)"
-    - "P50/P95/P99 percentile analysis for production accuracy"
-    - "Budget compliance checking with 40+ operation budgets"
-    - "Auto-opening HTML reports with interactive visualizations"
-    - "JSON/Markdown report generation for CI/CD integration"
-    - "Category-based benchmarking for focused analysis"
-    - "Czech-specific adapter testing with character encoding validation"
-
-  parameters:
-    - name: "category"
-      type: "string"
-      required: false
-      default: "all"
-      options:
-        - "threat_intelligence"
-        - "domain_intelligence"
-        - "email_intelligence"
-        - "ip_intelligence"
-        - "crypto_intelligence"
-        - "breach_intelligence"
-        - "social_intelligence"
-        - "czech_intelligence"
-        - "all"
-      description: "Intelligence category to benchmark"
-
-    - name: "quick"
-      type: "boolean"
-      required: false
-      default: false
-      description: "Quick validation run with reduced iterations"
-
-    - name: "comprehensive"
-      type: "boolean"
-      required: false
-      default: false
-      description: "Full statistical analysis with extended iterations"
-
-    - name: "warmup"
-      type: "integer"
-      required: false
-      default: 2
-      description: "Warmup duration in seconds"
-
-    - name: "time"
-      type: "integer"
-      required: false
-      default: 10
-      description: "Benchmark duration in seconds per suite"
-
-    - name: "report"
-      type: "boolean"
-      required: false
-      default: false
-      description: "Generate Markdown and JSON reports"
-
-  workflow:
-    phase_1_initialization:
-      - "Ensure benchmarks directory exists"
-      - "Load adapter configurations"
-      - "Initialize Benchee framework"
-
-    phase_2_execution:
-      - "Execute warmup iterations"
-      - "Run timed benchmark suites"
-      - "Collect memory metrics"
-      - "Track execution statistics"
-
-    phase_3_analysis:
-      - "Calculate percentiles (P50, P95, P99)"
-      - "Check budget compliance"
-      - "Detect anomalies and outliers"
-      - "Compare against baselines"
-
-    phase_4_reporting:
-      - "Generate console output (real-time)"
-      - "Create HTML report (auto-open)"
-      - "Export JSON data"
-      - "Generate Markdown summary"
-
-  success_criteria:
-    - "100% budget compliance on all operations"
-    - "All adapters successfully initialized"
-    - "P95 performance within defined budgets"
-    - "No memory leaks detected"
-    - "Error handling paths validated"
-
-  validation:
-    - "840 benchmark suites executed (120 adapters × 7 suites)"
-    - "120 adapters tested across 7 categories"
-    - "Czech (28), Global (84), EU (1), Sanctions (3), UK (1), US (1), Universal (2)"
-    - "Reports generated successfully"
-```
+`command-spec yaml command-spec: id: "benchmark-osint" name: "/benchmark-osint" version: "1.0.0" agent: "osint-benchmark-specialist" category: "performance" purpose: "Comprehensive OSINT adapter performance validation with 3NL refined approach" description: "Systematic benchmarking of all 120 OSINT adapters across 7 categories with ENFORCED 7±2 benchmarks per adapter" capabilities: - "7±2 test suites per adapter (Miller's Law cognitive optimization)" - "P50/P95/P99 percentile analysis for production accuracy" - "Budget compliance checking with 40+ operation budgets" - "Auto-opening HTML reports with interactive visualizations" - "JSON/Markdown report generation for CI/CD integration" - "Category-based benchmarking for focused analysis" - "Czech-specific adapter testing with character encoding validation" parameters: - name: "category" type: "string" required: false default: "all" options: - "threat_intelligence" - "domain_intelligence" - "email_intelligence" - "ip_intelligence" - "crypto_intelligence" - "breach_intelligence" - "social_intelligence" - "czech_intelligence" - "all" description: "Intelligence category to benchmark" - name: "quick" type: "boolean" required: false default: false description: "Quick validation run with reduced iterations" - name: "comprehensive" type: "boolean" required: false default: false description: "Full statistical analysis with extended iterations" - name: "warmup" type: "integer" required: false default: 2 description: "Warmup duration in seconds" - name: "time" type: "integer" required: false default: 10 description: "Benchmark duration in seconds per suite" - name: "report" type: "boolean" required: false default: false description: "Generate Markdown and JSON reports" workflow: phase_1_initialization: - "Ensure benchmarks directory exists" - "Load adapter configurations" - "Initialize Benchee framework" phase_2_execution: - "Execute warmup iterations" - "Run timed benchmark suites" - "Collect memory metrics" - "Track execution statistics" phase_3_analysis: - "Calculate percentiles (P50, P95, P99)" - "Check budget compliance" - "Detect anomalies and outliers" - "Compare against baselines" phase_4_reporting: - "Generate console output (real-time)" - "Create HTML report (auto-open)" - "Export JSON data" - "Generate Markdown summary" success_criteria: - "100% budget compliance on all operations" - "All adapters successfully initialized" - "P95 performance within defined budgets" - "No memory leaks detected" - "Error handling paths validated" validation: - "840 benchmark suites executed (120 adapters × 7 suites)" - "120 adapters tested across 7 categories" - "Czech (28), Global (84), EU (1), Sanctions (3), UK (1), US (1), Universal (2)" - "Reports generated successfully"`
 
 ## Usage Examples
 
@@ -172,15 +68,12 @@ mix benchmark.osint --report
 ### Category Coverage Matrix (ENFORCED)
 
 | Category | Adapters | Suites | Benchmarks | Key Providers |
-|----------|----------|--------|------------|---------------|
-| Czech | 28 | 7 | 196 | ARES, Justice, ISIR, CUZK, HlidacStatu, ExecutorRegistry, Ruian |
-| Global | 84 | 7 | 588 | VirusTotal, Shodan, Censys, HIBP, SecurityTrails, Etherscan |
-| EU | 1 | 7 | 7 | EU Business Registry |
-| Sanctions | 3 | 7 | 21 | OFAC, EU Sanctions, UN Sanctions |
-| UK | 1 | 7 | 7 | Companies House |
-| US | 1 | 7 | 7 | OpenCorporates US |
-| Universal | 2 | 7 | 14 | Generic adapters |
-| **TOTAL** | **120** | **7** | **840** | |
+|----------|----------|--------|------------|---------------| | Czech | 28 | 7 | 196 | ARES,
+Justice, ISIR, CUZK, HlidacStatu, ExecutorRegistry, Ruian | | Global | 84 | 7 | 588 | VirusTotal,
+Shodan, Censys, HIBP, SecurityTrails, Etherscan | | EU | 1 | 7 | 7 | EU Business Registry | |
+Sanctions | 3 | 7 | 21 | OFAC, EU Sanctions, UN Sanctions | | UK | 1 | 7 | 7 | Companies House | |
+US | 1 | 7 | 7 | OpenCorporates US | | Universal | 2 | 7 | 14 | Generic adapters | | **TOTAL** |
+**120** | **7** | **840** | |
 
 ### Test Suites per Adapter (7±2 Pattern)
 
@@ -296,23 +189,18 @@ operation_budgets:
 
 ## Agent Coordination
 
-**Primary Agent**: osint-benchmark-specialist
-**Support Agents**:
-- performance-benchmarking-specialist (core infrastructure)
-- 3nl-coordinator (3NL methodology)
-- backend-performance-engineer (optimization)
+**Primary Agent**: osint-benchmark-specialist **Support Agents**: -
+performance-benchmarking-specialist (core infrastructure) - 3nl-coordinator (3NL methodology) -
+backend-performance-engineer (optimization)
 
 ## Integration Points
 
-### Command Integration
-- **Triggered by**: `/orchestrate`, `/quality-gates`, `/validate`
-- **Pre-requisite for**: `/deploy`, `/deploy-production`
-- **Coordination with**: `/benchmark`, `/perf-profile`, `/health`
+### Command Integration - **Triggered by**: `/orchestrate`, `/quality-gates`, `/validate` -
+**Pre-requisite for**: `/deploy`, `/deploy-production` - **Coordination with**: `/benchmark`,
+`/perf-profile`, `/health`
 
-### Workflow Integration
-- **OSINT Quality Workflow**: Core component
-- **Performance Validation**: OSINT-specific phase
-- **Production Deployment**: Mandatory gate for OSINT apps
+### Workflow Integration - **OSINT Quality Workflow**: Core component - **Performance Validation**:
+OSINT-specific phase - **Production Deployment**: Mandatory gate for OSINT apps
 
 ### Mix Task Integration
 
@@ -368,19 +256,17 @@ benchmarks/osint/
 
 ## Evolution Impact
 
-**Pattern Propagation**: 3NL refined benchmarking → All adapter testing
-**Coverage**: 120 adapters × 7 suites = 840 comprehensive benchmarks (ENFORCED)
-**Quality Gate**: Mandatory for OSINT app deployment
+**Pattern Propagation**: 3NL refined benchmarking → All adapter testing **Coverage**: 120 adapters ×
+7 suites = 840 comprehensive benchmarks (ENFORCED) **Quality Gate**: Mandatory for OSINT app
+deployment
 
-**Cross-Domain Benefits**:
-- **Development**: Performance validation during adapter development
-- **CI/CD**: Automated regression prevention
-- **Production**: Deployment readiness certification
-- **Documentation**: Auto-generated performance documentation
+**Cross-Domain Benefits**: - **Development**: Performance validation during adapter development -
+**CI/CD**: Automated regression prevention - **Production**: Deployment readiness certification -
+**Documentation**: Auto-generated performance documentation
 
 ---
 
-**Evolution Source**: 3NL Refined Performance Analysis methodology
-**Implementation Priority**: High (OSINT quality assurance)
-**Validation**: 840 benchmarks across 7 adapter categories (ENFORCED 7±2 per adapter)
-**Innovation**: Miller's Law test suite design + auto-report generation + comprehensive adapter coverage
+**Evolution Source**: 3NL Refined Performance Analysis methodology **Implementation Priority**: High
+(OSINT quality assurance) **Validation**: 840 benchmarks across 7 adapter categories (ENFORCED 7±2
+per adapter) **Innovation**: Miller's Law test suite design + auto-report generation + comprehensive
+adapter coverage

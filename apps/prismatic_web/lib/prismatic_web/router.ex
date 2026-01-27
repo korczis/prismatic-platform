@@ -427,6 +427,11 @@ defmodule PrismaticWeb.Router do
     # Customer Discovery Dashboard - Beta Launch Initiative Week 2
     live "/customer-discovery", CustomerDiscoveryLive, :index
 
+    # Manipulation Detection Dashboard - Defensive manipulation detection system
+    # WHITE variant only - detection, protection, alerting
+    live "/manipulation/dashboard", Manipulation.DashboardLive, :index
+    live "/manipulation/dashboard/:tab", Manipulation.DashboardLive, :tab
+
     # Billing & Subscription Management
     live "/billing", Billing.DashboardLive, :index
     live "/billing/analytics", Billing.AnalyticsLive, :index

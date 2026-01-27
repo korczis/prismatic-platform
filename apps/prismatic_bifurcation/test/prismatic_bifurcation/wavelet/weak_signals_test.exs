@@ -1,11 +1,17 @@
 defmodule PrismaticBifurcation.Wavelet.WeakSignalsTest do
   @moduledoc """
   Tests for multi-scale weak signal aggregation and bifurcation prediction.
+
+  ## ARCHER SUPREME FOXTROT Squad - Supreme Quality Evolution
+  Includes comprehensive doctests, unit tests, and integration tests.
   """
 
   use ExUnit.Case, async: true
 
   alias PrismaticBifurcation.Wavelet.WeakSignals
+
+  # Enable doctests for the WeakSignals module
+  doctest PrismaticBifurcation.Wavelet.WeakSignals, except: [:moduledoc]
 
   describe "analyze/2" do
     test "performs comprehensive weak signal analysis" do

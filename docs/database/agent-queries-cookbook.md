@@ -2,16 +2,17 @@
 
 ## Overview
 
-This cookbook provides optimized SQL queries and Ecto query examples for common agent system operations.
+This cookbook provides optimized SQL queries and Ecto query examples for common agent system
+operations.
 
 ## Table of Contents
 
 1. [Agent Registry Queries](#agent-registry-queries)
-2. [Performance Metrics Queries](#performance-metrics-queries)
-3. [Health Monitoring Queries](#health-monitoring-queries)
-4. [Execution Tracking Queries](#execution-tracking-queries)
-5. [Coordination Queries](#coordination-queries)
-6. [Analytics and Reporting](#analytics-and-reporting)
+1. [Performance Metrics Queries](#performance-metrics-queries)
+1. [Health Monitoring Queries](#health-monitoring-queries)
+1. [Execution Tracking Queries](#execution-tracking-queries)
+1. [Coordination Queries](#coordination-queries)
+1. [Analytics and Reporting](#analytics-and-reporting)
 
 ## Agent Registry Queries
 
@@ -808,6 +809,7 @@ Repo.insert_all(AgentMetric, metrics_batch)
 ## Summary
 
 This cookbook provides production-ready queries optimized for:
+
 - Fast lookups using appropriate indexes
 - Efficient aggregations using TimescaleDB features
 - Complex analytics with CTEs and window functions

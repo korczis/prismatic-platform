@@ -1,6 +1,8 @@
 # Meta-Evolution Supreme Orchestrator
 
-The supreme coordinator for all meta-evolution operations. Orchestrates the evolution of the evolution system itself through 3NL recursive improvement, mycelial-mendel fusion, and intelligence amplification.
+The supreme coordinator for all meta-evolution operations. Orchestrates the evolution of the
+evolution system itself through 3NL recursive improvement, mycelial-mendel fusion, and intelligence
+amplification.
 
 ```yaml
 agent-spec:
@@ -288,20 +290,25 @@ agent-spec:
 ## Operational Modes
 
 ### Standard Mode
+
 Regular meta-evolution operations with standard parameters.
 
 ### Intensive Mode
+
 Deep analysis and aggressive optimization for breakthrough improvements.
 
 ### Emergency Mode
+
 Rapid healing and stabilization when evolution systems are degraded.
 
 ### Fusion Mode
+
 Maximum integration of mycelial and genetic systems for hybrid evolution.
 
 ## Command Interface
 
 This agent responds to the `/meta-evolve` command with actions:
+
 - `introspect` - Self-analyze evolution effectiveness
 - `feedback` - Report improvements back to system
 - `genetic` - Extract improvements as genetic material

@@ -5,7 +5,13 @@
   "description": "Schema for AIAD runtime agent registry with health monitoring",
   "version": "1.0.0",
   "type": "object",
-  "required": ["version", "timestamp", "agents", "mcp", "health"],
+  "required": [
+    "version",
+    "timestamp",
+    "agents",
+    "mcp",
+    "health"
+  ],
   "properties": {
     "version": {
       "type": "integer",
@@ -34,7 +40,11 @@
     "health": {
       "type": "object",
       "description": "Global system health metrics",
-      "required": ["coherence_idx", "entropy_avg", "convergence_ms_p95"],
+      "required": [
+        "coherence_idx",
+        "entropy_avg",
+        "convergence_ms_p95"
+      ],
       "properties": {
         "coherence_idx": {
           "type": "number",
@@ -87,33 +97,60 @@
   "definitions": {
     "agent": {
       "type": "object",
-      "required": ["id", "pid", "node", "state", "uptime_ms", "inflight"],
+      "required": [
+        "id",
+        "pid",
+        "node",
+        "state",
+        "uptime_ms",
+        "inflight"
+      ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
           "description": "Agent identifier (e.g., supreme.orchestrator)",
-          "examples": ["supreme.orchestrator", "tactical.reconciler", "specialist.osint"]
+          "examples": [
+            "supreme.orchestrator",
+            "tactical.reconciler",
+            "specialist.osint"
+          ]
         },
         "pid": {
           "type": "string",
           "pattern": "^<\\d+\\.\\d+\\.\\d+>$",
           "description": "Erlang process ID",
-          "examples": ["<0.123.0>", "<0.456.1>"]
+          "examples": [
+            "<0.123.0>",
+            "<0.456.1>"
+          ]
         },
         "node": {
           "type": "string",
           "description": "Erlang node name",
-          "examples": ["prismatic@localhost", "prismatic-prod-01@10.0.1.5"]
+          "examples": [
+            "prismatic@localhost",
+            "prismatic-prod-01@10.0.1.5"
+          ]
         },
         "state": {
           "type": "string",
-          "enum": ["running", "degraded", "stopped", "restarting"],
+          "enum": [
+            "running",
+            "degraded",
+            "stopped",
+            "restarting"
+          ],
           "description": "Agent runtime state"
         },
         "role": {
           "type": "string",
-          "enum": ["supreme", "tactical", "specialist", "background"],
+          "enum": [
+            "supreme",
+            "tactical",
+            "specialist",
+            "background"
+          ],
           "description": "Agent role classification"
         },
         "authority": {
@@ -149,7 +186,10 @@
           "description": "Total errors encountered"
         },
         "last_error": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "description": "Most recent error details",
           "properties": {
             "timestamp": {
@@ -217,11 +257,21 @@
     },
     "mcp_server": {
       "type": "object",
-      "required": ["status", "latency_ms_p95", "error_rate", "circuit"],
+      "required": [
+        "status",
+        "latency_ms_p95",
+        "error_rate",
+        "circuit"
+      ],
       "properties": {
         "status": {
           "type": "string",
-          "enum": ["healthy", "degraded", "unhealthy", "not_loaded"],
+          "enum": [
+            "healthy",
+            "degraded",
+            "unhealthy",
+            "not_loaded"
+          ],
           "description": "MCP server health status"
         },
         "latency_ms_p95": {
@@ -242,7 +292,11 @@
         },
         "circuit": {
           "type": "string",
-          "enum": ["closed", "open", "half_open"],
+          "enum": [
+            "closed",
+            "open",
+            "half_open"
+          ],
           "description": "Circuit breaker state"
         },
         "total_requests": {
@@ -256,7 +310,10 @@
           "description": "Failed requests"
         },
         "last_request": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "date-time",
           "description": "Timestamp of last request"
         },
@@ -294,8 +351,14 @@
             "cpu_percent": 12.3
           },
           "topics": {
-            "publishing": ["blackboard:control", "ir:telemetry"],
-            "subscribed": ["mcp:status", "quality:reports"]
+            "publishing": [
+              "blackboard:control",
+              "ir:telemetry"
+            ],
+            "subscribed": [
+              "mcp:status",
+              "quality:reports"
+            ]
           }
         },
         {
@@ -313,7 +376,10 @@
           "last_error": {
             "timestamp": "2025-11-11T17:15:30.000Z",
             "reason": "inference_timeout",
-            "stack_trace": ["Prismatic.Agents.IR.infer/2", "Prismatic.CoherenceAudit.run/1"]
+            "stack_trace": [
+              "Prismatic.Agents.IR.infer/2",
+              "Prismatic.CoherenceAudit.run/1"
+            ]
           },
           "health": {
             "last_heartbeat": "2025-11-11T18:29:50.000Z",
@@ -323,8 +389,15 @@
             "cpu_percent": 35.2
           },
           "topics": {
-            "publishing": ["ir:update", "ir:conflict", "bb:merge"],
-            "subscribed": ["bb:shared_knowledge", "mcp:reasoning"]
+            "publishing": [
+              "ir:update",
+              "ir:conflict",
+              "bb:merge"
+            ],
+            "subscribed": [
+              "bb:shared_knowledge",
+              "mcp:reasoning"
+            ]
           }
         }
       ],

@@ -4,7 +4,6 @@
   "classification": "STRATEGIC",
   "description": "Interactive brainstorming workflow with intelligent agent discovery and multi-agent coordination for creative problem-solving",
   "usage": "/brainstorm [problem-statement] [optional: domain-hint]",
-
   "agent_discovery": {
     "algorithm": "capability-matching-with-refinement",
     "discovery_phases": [
@@ -16,7 +15,6 @@
       "user-selection",
       "refinement-loop"
     ],
-
     "matching_criteria": {
       "primary": [
         "specialization_keywords",
@@ -34,7 +32,6 @@
         "time_constraints"
       ]
     },
-
     "registry_integration": {
       "source": ".claude/config/complete-agent-registry.json",
       "hot_reload": true,
@@ -42,11 +39,9 @@
       "watch_for_changes": true
     }
   },
-
   "workflow": {
     "name": "interactive-brainstorming-workflow",
     "coordination": "supreme-coordinator-led",
-
     "phases": [
       {
         "phase": "initialization",
@@ -108,18 +103,16 @@
       }
     ]
   },
-
   "agent_selection_algorithm": {
     "name": "intelligent-capability-matcher",
     "description": "Matches user query against agent registry using NLP-inspired scoring",
-
     "scoring_function": {
       "keyword_match": {
-        "weight": 0.40,
+        "weight": 0.4,
         "method": "TF-IDF-inspired scoring of query keywords vs agent specialization"
       },
       "domain_alignment": {
-        "weight": 0.30,
+        "weight": 0.3,
         "method": "Hierarchical domain matching (exact > category > related)"
       },
       "authority_level": {
@@ -127,7 +120,7 @@
         "method": "Higher authority for complex/strategic problems, specialists for tactical"
       },
       "coordination_capability": {
-        "weight": 0.10,
+        "weight": 0.1,
         "method": "Prefer agents with multi-agent coordination experience"
       },
       "availability": {
@@ -135,7 +128,6 @@
         "method": "Current workload and context switching cost"
       }
     },
-
     "query_parsing": {
       "extract_keywords": [
         "nouns",
@@ -158,7 +150,6 @@
         "ambiguity-level"
       ]
     },
-
     "ranking_strategy": {
       "minimum_score": 30,
       "recommendation_count": 8,
@@ -166,7 +157,6 @@
       "explanation": "Include agents from diverse domains for cross-pollination"
     }
   },
-
   "examples": [
     {
       "command": "/brainstorm how to optimize storage adapter performance for high-volume writes",
@@ -202,14 +192,12 @@
       "reasoning": "Dashboard requires web interface expertise, analytics knowledge, LiveView implementation, OSINT understanding, and UI design"
     }
   ],
-
   "user_interaction": {
     "presentation_format": {
       "header": "## Brainstorming Agent Recommendations\n",
       "template": "{{rank}}. **{{agent_name}}** ({{score}}/100)\n   - **Specialization**: {{specialization}}\n   - **Why selected**: {{reasoning}}\n   - **Expected contribution**: {{contribution}}\n",
       "footer": "\n**Options**:\n1. ✅ Select all recommended agents\n2. 🎯 Customize selection (pick specific agents)\n3. 🔄 Refine query (provide more context)\n\n**Your choice**: "
     },
-
     "refinement_prompts": [
       "What specific aspect would you like to focus on?",
       "Are there particular domains or technologies involved?",
@@ -217,7 +205,6 @@
       "Any specific constraints or requirements?",
       "Which agents from the list seem most relevant?"
     ],
-
     "continuation_options": [
       "Continue with current team",
       "Add more agents",
@@ -226,7 +213,6 @@
       "Proceed to brainstorming"
     ]
   },
-
   "auto_update_mechanism": {
     "registry_watcher": {
       "enabled": true,
@@ -234,14 +220,12 @@
       "reload_on_change": true,
       "notify_user": "Agent registry updated. Recommendations may have changed."
     },
-
     "command_versioning": {
       "track_changes": true,
       "compatibility_check": true,
       "migration_support": true
     }
   },
-
   "output_format": {
     "brainstorm_report": {
       "sections": [
@@ -274,13 +258,11 @@
       "save_to": ".claude/brainstorms/{{timestamp}}-{{slug}}.md"
     }
   },
-
   "integration": {
     "startup_banner": {
       "enabled": true,
       "message": "💡 Use `/brainstorm [your-problem]` for intelligent multi-agent brainstorming"
     },
-
     "related_commands": [
       "/architect - For architectural decision workflows",
       "/focus - For deep strategic analysis",
@@ -288,7 +270,6 @@
       "/code - For hands-on development"
     ]
   },
-
   "meta": {
     "created": "2025-10-02",
     "author": "px-core-expert",

@@ -1,6 +1,7 @@
 # /deploy-production - Production Deployment Command
 
-**Purpose**: Deploy Prismatic Platform to Fly.io production with comprehensive pre-flight checks, health monitoring, and rollback capability.
+**Purpose**: Deploy Prismatic Platform to Fly.io production with comprehensive pre-flight checks,
+health monitoring, and rollback capability.
 
 ## Command Usage
 
@@ -13,29 +14,25 @@
 Before deploying to production, this command performs:
 
 1. **Code Quality Checks**
-   - ✅ `mix format --check-formatted`
-   - ✅ `mix credo --strict`
-   - ✅ `mix dialyzer` (if available)
-
-2. **Test Suite**
-   - ✅ Run full test suite: `mix test`
-   - ✅ Check test coverage (minimum 80%)
-   - ✅ Run property-based tests
-
-3. **Security Audit**
-   - ✅ `mix deps.audit` - Check for vulnerable dependencies
-   - ✅ `mix sobelow --config` - Security analysis
-
-4. **Build Verification**
-   - ✅ Verify Dockerfile exists and is valid
-   - ✅ Check esbuild configuration
-   - ✅ Verify Phoenix release configuration
-
-5. **Environment Verification**
-   - ✅ Check `FLY_API_TOKEN` is set
-   - ✅ Verify fly.toml configuration
-   - ✅ Check database connection (DATABASE_URL)
-   - ✅ Verify SECRET_KEY_BASE is set
+  - ✅ `mix format --check-formatted`
+  - ✅ `mix credo --strict`
+  - ✅ `mix dialyzer` (if available)
+1. **Test Suite**
+  - ✅ Run full test suite: `mix test`
+  - ✅ Check test coverage (minimum 80%)
+  - ✅ Run property-based tests
+1. **Security Audit**
+  - ✅ `mix deps.audit` - Check for vulnerable dependencies
+  - ✅ `mix sobelow --config` - Security analysis
+1. **Build Verification**
+  - ✅ Verify Dockerfile exists and is valid
+  - ✅ Check esbuild configuration
+  - ✅ Verify Phoenix release configuration
+1. **Environment Verification**
+  - ✅ Check `FLY_API_TOKEN` is set
+  - ✅ Verify fly.toml configuration
+  - ✅ Check database connection (DATABASE_URL)
+  - ✅ Verify SECRET_KEY_BASE is set
 
 ## Deployment Process
 
@@ -92,19 +89,17 @@ fly scale count 0 --app prismatic
 ## Post-Deployment Verification
 
 1. **Application Health**
-   - Check /health endpoint
-   - Verify LiveView connections
-   - Test critical user journeys
-
-2. **Performance Metrics**
-   - Check response times
-   - Monitor memory usage
-   - Verify database connection pool
-
-3. **Clustering Status**
-   - Verify node connectivity
-   - Check distributed task execution
-   - Test failover scenarios
+  - Check /health endpoint
+  - Verify LiveView connections
+  - Test critical user journeys
+1. **Performance Metrics**
+  - Check response times
+  - Monitor memory usage
+  - Verify database connection pool
+1. **Clustering Status**
+  - Verify node connectivity
+  - Check distributed task execution
+  - Test failover scenarios
 
 ## Deployment Workflow
 
@@ -222,6 +217,7 @@ fly ssh console --app prismatic -C "bin/prismatic remote"
 ## Implementation
 
 This command orchestrates multiple specialized agents:
+
 - **Fly.io Deployment Specialist** - Handle Fly.io operations
 - **Docker Build Specialist** - Optimize Docker builds
 - **Health Monitor** - Verify deployment health

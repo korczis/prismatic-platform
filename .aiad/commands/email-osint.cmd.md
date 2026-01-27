@@ -1,8 +1,6 @@
 # /email-osint - Command Specification
 
-**Command**: `/email-osint`
-**Agent**: `email-intelligence-specialist`
-**Category**: intelligence
+**Command**: `/email-osint` **Agent**: `email-intelligence-specialist` **Category**: intelligence
 **Priority**: high
 
 ## Description
@@ -11,52 +9,17 @@ Comprehensive email-to-profile OSINT investigation with mesh expansion
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "email-osint"
-  name: "/email-osint"
-  version: "1.0.0"
-  agent: "email-intelligence-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[target-email] [investigation-depth]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "high"
-    source: ".claude/commands/email-osint.md"
-    migrated_at: "2025-11-13T21:04:45.747897Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "email-osint" name: "/email-osint" version: "1.0.0" agent: "email-intelligence-specialist" invocation: prefix: "/" argument_hint: "[target-email] [investigation-depth]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "intelligence" priority: "high" source: ".claude/commands/email-osint.md" migrated_at: "2025-11-13T21:04:45.747897Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **email-intelligence-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **email-intelligence-specialist** agent, which provides: - Strategic
+execution capabilities - Expert domain knowledge - Coordinated multi-agent workflows -
+Quality-assured deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -72,29 +35,20 @@ This command invokes the **email-intelligence-specialist** agent, which provides
 /email-osint jan.novak@seznam.cz standard
 ```
 
-
 ## Original Documentation
-
 
 # 📧 Email OSINT - Comprehensive Digital Profile Construction
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | TOP SECRET |
-| **Operational Authority** | Email Intelligence Specialist |
-| **Mission Type** | Comprehensive Digital Profile Construction |
-| **Mesh Expansion** | AUTOMATED + SUPERVISED |
+| Attribute | Value | |-----------|-------| | **Classification** | TOP SECRET | | **Operational
+Authority** | Email Intelligence Specialist | | **Mission Type** | Comprehensive Digital Profile
+Construction | | **Mesh Expansion** | AUTOMATED + SUPERVISED |
 
 Execute comprehensive email-to-profile intelligence construction with continuous mesh expansion.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Target Email** | $1 |
-| **Investigation Depth** | $2 (default: comprehensive) |
-| **Mesh Expansion** | CONTINUOUS |
-| **Learning Mode** | SUPERVISED |
+| Parameter | Value | |-----------|-------| | **Target Email** | $1 | | **Investigation Depth** | $2
+(default: comprehensive) | | **Mesh Expansion** | CONTINUOUS | | **Learning Mode** | SUPERVISED |
 
 ## Email Intelligence Operations
 
@@ -102,33 +56,28 @@ Initiating comprehensive email investigation for: **$1** with depth: **${2:-comp
 
 ### Investigation Depth Levels
 
-#### Quick Investigation (30-60 minutes)
-- **Multi-Engine Search**: Google, DuckDuckGo basic search
-- **Profile Discovery**: Primary social media and professional profiles
-- **Basic Classification**: Platform identification and profile validation
-- **Mesh Expansion**: Direct email variations only
+#### Quick Investigation (30-60 minutes) - **Multi-Engine Search**: Google, DuckDuckGo basic search
+- **Profile Discovery**: Primary social media and professional profiles - **Basic Classification**:
+Platform identification and profile validation - **Mesh Expansion**: Direct email variations only
 
-#### Standard Investigation (2-4 hours)
-- **Comprehensive Search**: All major search engines + specialized databases
-- **Profile Construction**: Detailed profile extraction and cross-reference
-- **Location Intelligence**: Address extraction and basic property lookup
-- **Network Analysis**: Direct connections and associated accounts
-- **Temporal Mapping**: Basic timeline construction
-- **Mesh Expansion**: Email variations + social handles + phone numbers
+#### Standard Investigation (2-4 hours) - **Comprehensive Search**: All major search engines +
+specialized databases - **Profile Construction**: Detailed profile extraction and cross-reference -
+**Location Intelligence**: Address extraction and basic property lookup - **Network Analysis**:
+Direct connections and associated accounts - **Temporal Mapping**: Basic timeline construction -
+**Mesh Expansion**: Email variations + social handles + phone numbers
 
-#### Comprehensive Investigation (8-24 hours)
-- **Full Spectrum Search**: All engines + deep web + specialized OSINT databases
-- **Advanced Profile Construction**: Multi-source correlation and validation
-- **Deep Location Intelligence**: Property ownership, movement patterns, geographic profiling
-- **Network Mapping**: Multi-degree connection analysis and influence mapping
-- **Advanced Temporal Analysis**: Complete timeline with behavioral patterns
-- **Photo Intelligence**: EXIF data, geolocation, device fingerprinting
-- **Continuous Mesh Expansion**: Automated expansion + supervised improvements
-- **Cross-Platform Correlation**: Advanced social media forensics
+#### Comprehensive Investigation (8-24 hours) - **Full Spectrum Search**: All engines + deep web +
+specialized OSINT databases - **Advanced Profile Construction**: Multi-source correlation and
+validation - **Deep Location Intelligence**: Property ownership, movement patterns, geographic
+profiling - **Network Mapping**: Multi-degree connection analysis and influence mapping - **Advanced
+Temporal Analysis**: Complete timeline with behavioral patterns - **Photo Intelligence**: EXIF data,
+geolocation, device fingerprinting - **Continuous Mesh Expansion**: Automated expansion + supervised
+improvements - **Cross-Platform Correlation**: Advanced social media forensics
 
 ### Search Engine Orchestration
 
 #### Primary Search Engines
+
 ```
 Multi-Engine Search Strategy:
 ├── Google.com (Primary western results)
@@ -140,6 +89,7 @@ Multi-Engine Search Strategy:
 ```
 
 #### Czech-Specific Search Enhancement
+
 ```
 Czech OSINT Integration:
 ├── Seznam.cz (Czech search engine)
@@ -152,21 +102,22 @@ Czech OSINT Integration:
 
 ### Intelligence Classification Framework
 
-#### Profile Classification Matrix
-| Classification | Description | Extraction Priority | Mesh Expansion |
-|----------------|-------------|-------------------|----------------|
-| **Professional Profile** | LinkedIn, XING, business directories | HIGH | Company investigation, colleagues |
-| **Social Media Profile** | Facebook, Twitter, Instagram, TikTok | HIGH | Social graph, tagged photos |
-| **Developer Profile** | GitHub, GitLab, Stack Overflow | MEDIUM | Code repositories, technical skills |
-| **Creative Portfolio** | Behance, Dribbble, DeviantArt | MEDIUM | Client work, creative network |
-| **Forum Participation** | Reddit, Quora, specialized forums | LOW | Discussion topics, expertise areas |
-| **E-commerce Activity** | eBay, Amazon, marketplace reviews | LOW | Purchase patterns, preferences |
-| **Real Estate Presence** | Property listings, rental ads | HIGH | Property ownership, location history |
-| **Business Registration** | Company filings, business directories | HIGH | Business ownership, partnerships |
+#### Profile Classification Matrix | Classification | Description | Extraction Priority | Mesh
+Expansion | |----------------|-------------|-------------------|----------------| | **Professional
+Profile** | LinkedIn, XING, business directories | HIGH | Company investigation, colleagues | |
+**Social Media Profile** | Facebook, Twitter, Instagram, TikTok | HIGH | Social graph, tagged photos
+| | **Developer Profile** | GitHub, GitLab, Stack Overflow | MEDIUM | Code repositories, technical
+skills | | **Creative Portfolio** | Behance, Dribbble, DeviantArt | MEDIUM | Client work, creative
+network | | **Forum Participation** | Reddit, Quora, specialized forums | LOW | Discussion topics,
+expertise areas | | **E-commerce Activity** | eBay, Amazon, marketplace reviews | LOW | Purchase
+patterns, preferences | | **Real Estate Presence** | Property listings, rental ads | HIGH | Property
+ownership, location history | | **Business Registration** | Company filings, business directories |
+HIGH | Business ownership, partnerships |
 
 ### Location Intelligence Pipeline
 
 #### Address Extraction and Analysis
+
 ```elixir
 Location Intelligence Workflow:
 ├── Address Pattern Recognition
@@ -195,16 +146,16 @@ Location Intelligence Workflow:
 
 ### Continuous Mesh Expansion
 
-#### Automated Expansion Triggers
-- **Email Variations**: username variations, domain alternatives, historical addresses
-- **Phone Numbers**: Found phone numbers → reverse phone lookup → additional profiles
-- **Names**: Full names, nicknames → name-based searches → identity verification
-- **Addresses**: Physical addresses → reverse address lookup → property records → neighbors
-- **Social Handles**: Username patterns → cross-platform account discovery
-- **Organizations**: Associated companies → employee directories → business networks
-- **Photo Metadata**: EXIF data → location history → device fingerprinting
+#### Automated Expansion Triggers - **Email Variations**: username variations, domain alternatives,
+historical addresses - **Phone Numbers**: Found phone numbers → reverse phone lookup → additional
+profiles - **Names**: Full names, nicknames → name-based searches → identity verification -
+**Addresses**: Physical addresses → reverse address lookup → property records → neighbors - **Social
+Handles**: Username patterns → cross-platform account discovery - **Organizations**: Associated
+companies → employee directories → business networks - **Photo Metadata**: EXIF data → location
+history → device fingerprinting
 
 #### Supervised Learning Integration
+
 ```
 Feedback Collection Workflow:
 ├── Extraction Quality Assessment
@@ -232,6 +183,7 @@ Feedback Collection Workflow:
 ### Advanced Investigation Workflows
 
 #### Phase 1: Initial Discovery (30-60 minutes)
+
 ```
 Discovery Operations:
 ├── Multi-Engine Search Orchestration
@@ -242,6 +194,7 @@ Discovery Operations:
 ```
 
 #### Phase 2: Deep Profile Construction (2-4 hours)
+
 ```
 Profile Construction:
 ├── Cross-Platform Profile Correlation
@@ -253,6 +206,7 @@ Profile Construction:
 ```
 
 #### Phase 3: Location Intelligence (1-2 hours)
+
 ```
 Location Analysis:
 ├── Address Extraction and Validation
@@ -264,6 +218,7 @@ Location Analysis:
 ```
 
 #### Phase 4: Network Expansion (3-6 hours)
+
 ```
 Network Investigation:
 ├── Social Connection Mapping
@@ -275,6 +230,7 @@ Network Investigation:
 ```
 
 #### Phase 5: Temporal Correlation (1-2 hours)
+
 ```
 Timeline Analysis:
 ├── Activity Timeline Construction
@@ -286,6 +242,7 @@ Timeline Analysis:
 ```
 
 #### Phase 6: Intelligence Synthesis (1-2 hours)
+
 ```
 Final Analysis:
 ├── Cross-Source Verification
@@ -298,17 +255,16 @@ Final Analysis:
 
 ### Specialized Czech Integration
 
-#### Czech OSINT Capabilities
-- **Business Registry Integration**: ARES database, Justice.cz company records
-- **Property Registry Access**: Cadastral records, ownership history
-- **Employment Intelligence**: Jobs.cz, LMC.eu professional profiles
-- **Real Estate Analysis**: Sreality.cz, property listings, market analysis
-- **Social Network Coverage**: Czech-specific platforms and communities
-- **Government Database Access**: Public records, municipal databases
+#### Czech OSINT Capabilities - **Business Registry Integration**: ARES database, Justice.cz company
+records - **Property Registry Access**: Cadastral records, ownership history - **Employment
+Intelligence**: Jobs.cz, LMC.eu professional profiles - **Real Estate Analysis**: Sreality.cz,
+property listings, market analysis - **Social Network Coverage**: Czech-specific platforms and
+communities - **Government Database Access**: Public records, municipal databases
 
 ### Anti-Detection and Stealth
 
 #### Advanced Stealth Configuration
+
 ```
 Stealth Operations Matrix:
 ├── User Agent Rotation (50+ realistic signatures)
@@ -322,22 +278,16 @@ Stealth Operations Matrix:
 
 ### Success Metrics and Quality Assurance
 
-#### Investigation Success Criteria
-| Metric | Quick | Standard | Comprehensive |
-|--------|-------|----------|---------------|
-| **Profile Coverage** | 60%+ | 80%+ | 95%+ |
-| **Data Accuracy** | 90%+ | 95%+ | 98%+ |
-| **Source Diversity** | 5+ sources | 15+ sources | 50+ sources |
-| **Mesh Expansion** | 2 degrees | 3 degrees | 5+ degrees |
-| **Timeline Completeness** | Basic | Detailed | Comprehensive |
-| **Location Intelligence** | Basic | Advanced | Complete |
+#### Investigation Success Criteria | Metric | Quick | Standard | Comprehensive |
+|--------|-------|----------|---------------| | **Profile Coverage** | 60%+ | 80%+ | 95%+ | | **Data
+Accuracy** | 90%+ | 95%+ | 98%+ | | **Source Diversity** | 5+ sources | 15+ sources | 50+ sources |
+| **Mesh Expansion** | 2 degrees | 3 degrees | 5+ degrees | | **Timeline Completeness** | Basic |
+Detailed | Comprehensive | | **Location Intelligence** | Basic | Advanced | Complete |
 
-#### Quality Assurance Framework
-- **Multi-Source Verification**: 3+ independent source confirmation
-- **Cross-Platform Validation**: Account linking verification
-- **Temporal Consistency**: Timeline logical coherence
-- **Geographic Validation**: Location pattern verification
-- **Identity Confidence**: Statistical identity matching
+#### Quality Assurance Framework - **Multi-Source Verification**: 3+ independent source confirmation
+- **Cross-Platform Validation**: Account linking verification - **Temporal Consistency**: Timeline
+logical coherence - **Geographic Validation**: Location pattern verification - **Identity
+Confidence**: Statistical identity matching
 
 ### Usage Examples
 
@@ -358,6 +308,7 @@ Stealth Operations Matrix:
 ### Interactive Improvement Workflow
 
 #### Supervised Learning Session
+
 ```
 Interactive Feedback Collection:
 ├── "Was pagination missed?" → Automatic pagination code generation
@@ -380,23 +331,21 @@ Interactive Feedback Collection:
 /email-osint korczis@gmail.com comprehensive
 ```
 
-The `/investigate` command automatically detects email addresses and routes to this specialized email intelligence workflow, while providing additional multi-agent coordination and cross-domain correlation.
+The `/investigate` command automatically detects email addresses and routes to this specialized
+email intelligence workflow, while providing additional multi-agent coordination and cross-domain
+correlation.
 
-**Related Commands**:
-- `/investigate` - Universal investigation command with intelligent routing
-- `/ghost-recon` - Maximum stealth email investigation
-- `/delta-force` - Precision email intelligence extraction
-- `/osint-engines` - Multi-engine email-focused search
-
----
-
-Engaging Email Intelligence Specialist for comprehensive digital profile construction with continuous mesh expansion and supervised learning integration...
-
+**Related Commands**: - `/investigate` - Universal investigation command with intelligent routing -
+`/ghost-recon` - Maximum stealth email investigation - `/delta-force` - Precision email intelligence
+extraction - `/osint-engines` - Multi-engine email-focused search
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/email-osint.md
-- **Migrated**: 2025-11-13T21:04:45.749404Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+Engaging Email Intelligence Specialist for comprehensive digital profile construction with
+continuous mesh expansion and supervised learning integration...
+
+---
+
+**Migration Information**: - **Source**: .claude/commands/email-osint.md - **Migrated**:
+2025-11-13T21:04:45.749404Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

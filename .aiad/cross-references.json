@@ -1,1 +1,1108 @@
-{"statistics":{"total_cross_references":191,"commands_with_agents":154,"orphan_count":16},"orphan_commands":[{"command":"autoheal","missing_agent":"autonomous-healing-commander"},{"command":"garden-explore","missing_agent":"garden-explorer"},{"command":"garden-extract","missing_agent":"garden-extractor"},{"command":"/aiad-dashboard","missing_agent":"aiad-dashboard-commander.agent.md"},{"command":"garden-analyze","missing_agent":"garden-analyzer"},{"command":"rc1-orchestrate","missing_agent":"archer-supreme.v1"},{"command":"pack-sources","missing_agent":"source-archive-specialist"},{"command":"darwinize","missing_agent":"darwinian-evolution-coordinator"},{"command":"reload","missing_agent":"aiad-hot-reload-coordinator"},{"command":"garden-search","missing_agent":"garden-explorer"},{"command":"perf-profile","missing_agent":"performance-profiling-agent"},{"command":"gardener","missing_agent":"gardener-supreme"},{"command":"web-crawler","missing_agent":"crawler-development-specialist"},{"command":"falcon-strike","missing_agent":"osint-intelligence-operative"},{"command":"garden-sync","missing_agent":"garden-explorer"},{"command":"ecosystem","missing_agent":"ecosystem-biologist-coordinator"}],"command_to_agent":{"adr":"architecture-decision-specialist","person-investigate":"czech-registry-person-investigator","autoevolve":"autonomous-evolution-commander","gitlab-mr":"gitlab-mr-specialist","chatgpt-analyze":"chatgpt-analyze","focus":"strategic-command","autoheal":"autonomous-healing-commander","archer-supreme":"archer-supreme","performance-profile":"performance-monitoring-specialist","local-llm":"local-llm-coordinator","presales-analyze":"opportunity-analyzer","gitlab-auto-sync":"gitlab-auto-sync-orchestrator","refactor":"refactoring-coordinator","coverage-enforce":"coverage-enforcement-supreme","ma-generate-report":"ma-deal-manager","garden-explore":"garden-explorer","mcp-service":"mcp-service-controller","prolog":"prolog-reasoning-agent","migrate-db":"database-migration-specialist","ir-generate":"ir-generator","auto":"autonomous-evolution-commander","garden-extract":"garden-extractor","setup-shell":"shell-setup-specialist.v1","pvm-execute":"pvm-executor","cicd-unified":"cicd-tooling-specialist","review":"supreme-coordinator","compress":"compressor","presales":"presales-intelligence-commander","reasoning":"reasoning-coordinator","connect":"mcp-coordination-specialist","debrief":"session-debrief-specialist","operation-order":"strategic-command","/aiad-dashboard":"aiad-dashboard-commander.agent.md","optimize":"performance-optimization-conductor","livebook":"livebook-coordinator","rebrief":"session-context-synthesizer","coordinate":"multi-agent-coordinator","security-audit":"security-audit-specialist","deploy-meilisearch":"devops-deployment-specialist","issues":"issue-tracking-specialist","brainstorm":"strategic-command","scripts-discover":"scripts-infrastructure-supreme","migrate":"data-migration-architect","chatgpt-workflow":"chatgpt-workflow-orchestrator","gitlab-sync":"gitlab-issue-sync-specialist","ramon-mode":"ramon-mode-guardian","inject":"aiad-injection-coordinator.v1","evolve-patterns":"autonomous-pattern-evolution-specialist.v1","estimate":"estimator.v1","navy-seal":"strategic-command","garden-analyze":"garden-analyzer","ir-examples":"ir-generator","rc1-orchestrate":"archer-supreme.v1","orchestrate":"unified-orchestrator","gitlab-ci":"gitlab-ci-specialist","mendelize":"mendelian-genetics-coordinator","chatgpt-consult":"chatgpt-consultation-coordinator","pack-sources":"source-archive-specialist","guardrails":"cicd-guardrails-enforcer","check":"verification-integrity-commander","mycelialize":"mycelial-network-coordinator","CASCADE Quality Elimination":"cascade-quality-specialist","debug-types":"type-inference-debugger","mycelialize-living":"mycelial-network-coordinator","pre-push":"cicd-coordinator","deploy":"deployment-commander","ir-benchmark":"ir-pvm-profiler","doc":"doc-specialist","lean.v1":"lean-specialist.v1","rollback":"deployment-rollback-specialist","darwinize":"darwinian-evolution-coordinator","agents":"agent-discovery-specialist","jtac":"marksman-jtac","siege-master":"strategic-command","ma-create-deal":"ma-deal-manager","explain":"explain-specialist","aiad-auto-evolution":"aiad-auto-evolution-supreme.v1","osint-engines":"osint-engines-specialist","modernize":"modernization-specialist","auto-ultimate":"autonomous-evolution-commander","ir-validate":"ir-validator","google-hacking":"osint-engines-specialist","code":"tactical-command","/cer-screen":"cer-screening-specialist","debug-investigation":"debug-investigation-specialist","coverage-baseline-create":"coverage-enforcement-supreme","plan":"planner.v2","chatgpt-sync":"chatgpt-integration-commander","benchmark":"performance-benchmarking-specialist","svihadlo":"rapid-feature-specialist","tech-debt":"tech-debt-analyst","presales-propose":"proposal-writer","pvm-compile":"pvm-compiler","verify-patterns":"pattern-matching-auditor","commit":"commit-coordinator","email-osint":"email-intelligence-specialist","context-preserve":"context-preservation-specialist","fix":"fix-specialist","reload":"aiad-hot-reload-coordinator","session-compress":"session-compressor-specialist","garden-search":"garden-explorer","ir-lint":"ir-linter","mc-simulate":"monte-carlo-simulation-specialist","perf-profile":"performance-profiling-agent","gardener":"gardener-supreme","fofr":"code-quality-commander","web-crawler":"crawler-development-specialist","archer-supreme-dx":"archer-supreme-dx-commander","quality-gates":"quality-gate-enforcer","falcon-strike":"osint-intelligence-operative","green-beret":"strategic-command","registry-sync":"registry-auto-sync-coordinator","enforce-compression":"context-compression-enforcer","gitlab-enforce.cmd.md":"brutal-gitlab-enforcer","evolve-mycelialize":"evolution-mycelial-fusion-commander","health":"health-monitoring-specialist","deploy-production":"deployment-commander","integrate":"cross-domain-integration-orchestrator","ma-start-dd":"ma-deal-manager","presales-research":"competitor-researcher","cer-report":"cer-compliance-commander","openrouter":"openrouter-llm-specialist","validate":"quality-gates-specialist","investigate":"strategic-command","neuroevolve":"neuroevolution-coordinator","quickstart":"quickstart-specialist","chatgpt-pack":"chatgpt-archive-specialist","meta-evolve":"meta-evolution-orchestrator","auto-pro":"autonomous-evolution-commander","ghost-recon":"tactical-command","consolidate":"consolidation-architect","mycelialize-formal":"mycelial-network-coordinator","orchestrate-enhanced":"sequential-coordinator","eliminate-unsafe-access":"unsafe-map-access-specialist","test":"test-specialist","presales-price":"pricing-strategist","backup":"backup-restore-specialist","garden-sync":"garden-explorer","route_test":"route_testing_specialist","hooks":"cicd-coordinator","quality-enforce":"quality-enforcement-commander.v1","intel-export":"intelligence-export-coordinator","cer-vet":"cer-compliance-commander","ui-enhance":"ui-flowbite-specialist","gitlab-api":"gitlab-api-specialist","architect":"system-architecture-specialist","security-scan":"security-operations-specialist","presales-case":"presales-coordinator","pvm-trace":"pvm-executor","reconnaissance":"code-reconnaissance-specialist","delta-force":"strategic-command","presales-assess":"technical-assessor","ecosystem":"ecosystem-biologist-coordinator","emergency":"archer-supreme"},"generated_at":"2025-12-23T17:12:53.876541Z","pipeline_to_agents":{"legacy-system-migration":["consolidation-architect","system-architecture-specialist","integration-testing-specialist"],"compliance-check":["regulatory-compliance-risk-specialist"],"planning-pipeline":["session-pattern-analyzer"],"osint-collection":["osint-engines-specialist"],"strategic-mission":["supreme-coordinator"],"czech-due-diligence":["intelligence-export-coordinator"],"threat-assessment":["risk-intelligence-commander"],"mycelial-orchestration":["network-health-monitor"],"social-media-monitoring":["social-media-network-analyst"],"feature-development":["git-specialist","deployment-specialist"],"deployment":["deployment-rollback-specialist","deployment-commander","flyio-deployment-specialist","zero-downtime-deployment-specialist","deployment-health-monitor","database-migration-specialist"],"crisis-response":["archer-supreme"],"automated-gap-analysis":["automated-gap-analysis-controller"],"unsafe-map-access-elimination":["quality-gate-enforcer.v1"],"quality-assurance":["quality-gates-specialist"],"quality-enforcement":["quality-enforcement-commander.v1"],"security-audit":["security-operations-specialist","vulnerability-scanning-specialist","penetration-testing-specialist","compliance-auditing-specialist","cloud-security-specialist","web-application-security-specialist","secrets-management-specialist"],"database-operations":["database-migration-specialist","database-core-specialist","backup-restore-specialist","data-integrity-specialist","database-performance-specialist","replication-specialist"],"business-intelligence":["czech-business-intelligence-specialist"],"czech-legal-research":["czech-legal-intelligence-operative"],"mandatory-session-tracking":["session-gitlab-enforcer"],"epistemic-analysis":["intelligence-export-coordinator"],"Brainstorm-to-Wiki Pipeline":["primary: \"brainstorm-to-wiki-automator\"","support: [\"gitlab-wiki-specialist\", \"gitlab-issue-specialist\"]"],"financial-analysis":["financial-intelligence-commander"],"session-compression":["session-compressor-specialist","context-preservation-specialist","pattern-quality-analyst"],"comprehensive-investigation":["falcon-strike-specialist","osint-intelligence-operative","identity-intelligence-commander"],"bug-fix-workflow":["git-specialist","deployment-specialist"],"local-quality-workflow":["cicd-coordinator"],"rc1-execution":["release-coordinator.v1"],"platform-modernization":["strangler-pattern-specialist","system-architecture-specialist","integration-testing-specialist"],"orchestration":["unified-orchestrator"],"estimation":["estimator.v1"],"health-monitoring":["incident-response-specialist","health-monitoring-specialist","system-metrics-specialist","performance-monitoring-specialist","log-analysis-specialist","alert-management-specialist"],"system-consolidation":["integration-testing-specialist","system-architecture-specialist"],"performance-tuning":["doc-specialist"],"Session-to-GitLab Pipeline":["primary: \"session-to-issue-automator\"","support: [\"gitlab-issue-specialist\", \"gitlab-auto-sync-orchestrator\"]"],"identity-verification":["identity-intelligence-commander"]},"agent_to_commands":{"chatgpt-project-manager":[],"zero-downtime-deployment-specialist":[],"compliance-auditing-specialist":[],"regional-court-specialist":[],"refactor-specialist":[],"meta-evolution-supreme-orchestrator":[],"green-beret-specialist":[],"supreme-coordinator":["review"],"linkedin-intelligence-specialist":[],"bayesian-analyst":[],"type-inference-debugger":["debug-types"],"garden-cultivator.v1":[],"llm-conversation-coordinator":[],"automated-gap-analysis-controller":[],"cryptocurrency-asset-specialist":[],"web-application-security-specialist":[],"mycelium-orchestrator":[],"employee-screening-specialist":[],"osint-digital-profile-specialist":[],"registry-auto-sync-coordinator":["registry-sync"],"docker-build-specialist":[],"chatgpt-analyze":["chatgpt-analyze"],"pricing-strategist":["presales-price"],"risk-assessment-commander":[],"mycelial-genetic-evolver":[],"archer-supreme":["archer-supreme","emergency"],"telegram-intelligence-specialist":[],"log-analysis-specialist":[],"ir-pvm-profiler":["ir-benchmark"],"vulnerability-scanning-specialist":[],"scalability-architect":[],"navy-seal-specialist":[],"unified-orchestrator":["orchestrate"],"aiad-customization-specialist.v1":[],"quality-enforcement-commander.v1":["quality-enforce"],"garden-tier1-production":[],"system-metrics-specialist":[],"aiad-adaptation-engine.v1":[],"evidence-enforcement-agent":[],"session-gitlab-enforcer":[],"ma-deal-manager":["ma-generate-report","ma-create-deal","ma-start-dd"],"code-consolidation-specialist":[],"corporate-governance-analyst":[],"system-architecture-specialist":["architect"],"gitlab-auto-sync-orchestrator":["gitlab-auto-sync"],"monte-carlo-specialist":[],"prolog-planning-agent":[],"brainstorm-to-wiki-automator":[],"deployment-commander":["deploy","deploy-production"],"session-debrief-specialist":["debrief"],"brutal-gitlab-enforcer":["gitlab-enforce.cmd.md"],"deployment-rollback-specialist":["rollback"],"refactoring-coordinator":["refactor"],"security-audit-specialist":["security-audit"],"document-authentication-specialist":[],"reasoning-coordinator":["reasoning"],"cicd-guardrails-enforcer":["guardrails"],"ma-financial-analyst":[],"doc-specialist":["doc"],"route_testing_specialist":["route_test"],"code-review-specialist":[],"gitlab-mcp-orchestrator":[],"recursive-optimizer.v1":[],"performance-optimization-conductor":["optimize"],"cascade-quality-specialist":["CASCADE Quality Elimination"],"api-gateway-specialist":[],"replication-specialist":[],"osint-quality-feedback-coordinator":[],"autonomous-pattern-evolution-specialist.v1":["evolve-patterns"],"data-integrity-specialist":[],"agent-discovery-specialist":["agents"],"ramon-mode-guardian":["ramon-mode"],"openrouter-llm-specialist":["openrouter"],"business-financial-intelligence-commander":[],"mycelial-emergence-sentinel":[],"tech-debt-analyst":["tech-debt"],"etl-pipeline-specialist":[],"youtube-intelligence-specialist":[],"caching-architecture-specialist":[],"tactical-command":["code","ghost-recon"],"alert-management-specialist":[],"presales-coordinator":["presales-case"],"elixir-otp-debugger":[],"chatgpt-integration-commander":["chatgpt-sync"],"czech-media-intelligence-monitor":[],"cicd-coordinator":["pre-push","hooks"],"route-testing-supreme":[],"aiad-template-generator.v1":[],"seadf-ecosystem-commander":[],"garden-tier2-platform":[],"garden-pattern-scout.v1":[],"custom-credo-quality-commander":[],"fix-specialist":["fix"],"universal-pattern-synthesizer.v1":[],"intelligence-diffusion-coordinator":[],"geopolitical-risk-analyst":[],"integration-testing-specialist":[],"emergence-detector-specialist":[],"nabla-quality-feedback-coordinator":[],"biometric-verification-specialist":[],"auto-evolution-engine":[],"gitlab-issue-sync-specialist":["gitlab-sync"],"refactor-specialist-coordinator":[],"regulatory-compliance-risk-specialist":[],"reddit-intelligence-specialist":[],"monte-carlo-simulation-specialist":["mc-simulate"],"ir-linter":["ir-lint"],"society-coordinator":[],"mycelial-healer-specialist":[],"district-court-specialist":[],"llm-context-optimizer":[],"czech-registry-person-investigator":["person-investigate"],"pvm-executor":["pvm-execute","pvm-trace"],"absolute-enforcement-commander-v6":[],"ma-integration-planner":[],"multi-agent-coordinator":["coordinate"],"pvm-adaptive-scheduler":[],"mycelial-network-coordinator":["mycelialize","mycelialize-living","mycelialize-formal"],"mycelial-topology-optimizer":[],"verification-integrity-commander":["check"],"matylda-spotter.agent":[],"reputation-risk-specialist":[],"ma-risk-assessor":[],"secrets-management-specialist":[],"dependency-optimization-specialist":[],"strategic-command":["focus","operation-order","brainstorm","navy-seal","siege-master","green-beret","investigate","delta-force"],"catch-quality-feedback-coordinator":[],"epistemic-intelligence-specialist":[],"billing-integration-specialist.v1":[],"garden-tier3-libraries":[],"mycelial-propagation-engine":[],"legacy-integration-specialist":[],"devops-deployment-specialist":["deploy-meilisearch"],"aiad-injection-coordinator.v1":["inject"],"gitlab-api-specialist":["gitlab-api"],"database-architecture-specialist":[],"garden-extractor.v1":[],"adr-specialist":[],"event-driven-architecture-specialist":[],"gardener-supreme.v2":[],"explain-specialist":["explain"],"cross-domain-intelligence-coordinator.v1":[],"realtime-architecture-specialist":[],"atomic-gap-analysis-specialist":[],"documentation-validation-commander":[],"pvm-compiler":["pvm-compile"],"garden-analyzer.v1":[],"commit-coordinator":["commit"],"prismatic-supreme-commander":[],"ghost-recon-specialist":[],"architecture-decision-specialist":["adr"],"workflow-orchestration-specialist":[],"phoenix-liveview-specialist":[],"data-migration-architect":["migrate"],"llm-routing-orchestrator":[],"technical-debt-reduction-specialist":[],"technical-assessor":["presales-assess"],"quality-gates-specialist":["validate"],"coverage-enforcement-supreme":["coverage-enforce","coverage-baseline-create"],"aiad-auto-evolution-supreme.v1":["aiad-auto-evolution"],"investment-portfolio-analyst":[],"test-specialist":["test"],"deployment-health-monitor":[],"ma-market-analyst":[],"financial-intelligence-commander":[],"mandatory-regression-prevention-commander.v1":[],"knowledge-evolution":[],"repair-society-coordinator":[],"microservices-architecture-specialist":[],"delta-force-specialist":[],"pattern-propagator-specialist":[],"session-pattern-analyzer":[],"aiad-backup-manager":[],"pvm-tracer.v1":[],"prolog-reasoner":[],"llm-model-selector":[],"chatgpt-workflow-orchestrator":["chatgpt-workflow"],"livebook-coordinator":["livebook"],"cloud-security-specialist":[],"database-specialist":[],"performance-benchmarking-specialist":["benchmark"],"lean-specialist.v1":["lean.v1"],"adapter-pattern-specialist":[],"context-preservation-specialist":["context-preserve"],"cer-compliance-commander":["cer-report","cer-vet"],"czech-legal-intelligence-operative":[],"session-context-synthesizer":["rebrief"],"ma-tech-assessor":[],"architecture-review-specialist.v1":[],"llm-fallback-coordinator":[],"llm-prompt-engineer":[],"multiuser-coordination-commander":[],"elixir-core-specialist":[],"evolution-analyzer-specialist":[],"pattern-quality-analyst":[],"debug-investigation-specialist":["debug-investigation"],"mycelial-evolution-specialist":[],"autonomous-evolution-commander":["autoevolve","auto","auto-ultimate","auto-pro"],"crypto-compliance-commander":[],"meta-evolution-orchestrator":["meta-evolve"],"discord-intelligence-specialist":[],"modernization-specialist":["modernize"],"auto-ultimate-orchestrator":[],"code-specialist":[],"cross-domain-integration-orchestrator":["integrate"],"supplier-vetting-specialist":[],"security-operations-specialist":["security-scan"],"twitter-x-intelligence-specialist":[],"municipal-court-specialist":[],"planner.v2":["plan"],"unified-evolution-mega-orchestrator":[],"supreme-court-specialist":[],"intelligence-export-coordinator":["intel-export"],"quickstart-specialist":["quickstart"],"health-monitoring-specialist":["health"],"ma-enforcement-commander":[],"email-intelligence-specialist":["email-osint"],"chatgpt-archive-specialist":["chatgpt-pack"],"hidden-asset-detection-specialist":[],"gitlab-ci-specialist":["gitlab-ci"],"network-security-specialist":[],"mendelian-genetics-coordinator":["mendelize"],"llm-performance-optimizer":[],"service-mesh-specialist":[],"czech-property-intelligence-analyst":[],"wireless-security-specialist":[],"falcon-strike-specialist":[],"osint-pattern-propagator":[],"neuroevolution-coordinator":["neuroevolve"],"qdp-enforcement-supreme":[],"llm-client-pattern-specialist":[],"cost-optimization-specialist":[],"formal-reasoning-specialist":[],"context-compression-enforcer":["enforce-compression"],"cross-pollination-specialist":[],"database-core-specialist":[],"social-media-network-analyst":[],"archer-supreme-dx-commander":["archer-supreme-dx"],"report-synthesis-specialist":[],"nuclear-cache-invalidation-specialist":[],"financial-crimes-detection-commander":[],"cross-domain-quality-propagator":[],"llm-cost-manager":[],"cer-screening-specialist":["/cer-screen"],"database-performance-specialist":[],"leon-cleaner.agent":[],"aiad-deployment-engine":[],"cicd-tooling-specialist":["cicd-unified"],"llm-aide-coordinator":[],"distributed-systems-specialist":[],"platform-integration-specialist":[],"network-health-monitor":[],"chatgpt-consultation-coordinator":["chatgpt-consult"],"osint-engines-specialist":["osint-engines","google-hacking"],"czech-financial-forensics-expert":[],"commit-orchestrator":[],"political-network-intelligence-specialist":[],"evolution-executor-specialist":[],"hbfs-quality-evolution":[],"performance-specialist":[],"ir-generator":["ir-generate","ir-examples"],"identity-intelligence-commander":[],"code-reconnaissance-specialist":["reconnaissance"],"backup-restore-specialist":["backup"],"societies-quality-feedback-coordinator":[],"systematic-verifier":[],"formal-validator":[],"performance-monitoring-specialist":["performance-profile"],"person-investigation-mycelial-agent":[],"presales-session-manager":[],"czech-legal-extraction-specialist":[],"ui-flowbite-specialist":["ui-enhance"],"osint-technical-security-specialist":[],"capability-emergence-detector.v1":[],"prolog-reasoning-agent":["prolog"],"competitor-researcher":["presales-research"],"penetration-testing-specialist":[],"consolidation-architect":["consolidate"],"postgresql-specialist":[],"sequential-coordinator":["orchestrate-enhanced"],"infrastructure-as-code-specialist":[],"api-design-specialist":[],"scripts-infrastructure-supreme":["scripts-discover"],"swarm-evolution-coordinator":[],"mcp-service-controller":["mcp-service"],"aiad-ecosystem-improver":[],"aiad-intelligence-selector.v1":[],"shell-setup-specialist.v1":["setup-shell"],"opportunity-analyzer":["presales-analyze"],"consolidation-architect-v2":[],"mcp-coordination-specialist":["connect"],"siege-master-specialist":[],"risk-intelligence-commander":[],"strangler-pattern-specialist":[],"issue-tracking-specialist":["issues"],"marksman-jtac":["jtac"],"local-llm-coordinator":["local-llm"],"cross-border-identity-specialist":[],"facebook-intelligence-specialist":[],"flyio-deployment-specialist":[],"proposal-writer":["presales-propose"],"data-sync-specialist":[],"ir-validator":["ir-validate"],"tiktok-intelligence-specialist":[],"session-context-coordinator":[],"gitlab-mr-specialist":["gitlab-mr"],"prolog-constraint-agent":[],"osint-legal-economic-risk-specialist":[],"czech-business-intelligence-specialist":[],"gemini.v1":[],"messaging-architecture-specialist":[],"trinity-bridge-coordinator":[],"primary-identity-verification-commander":[],"mobile-security-specialist":[],"financial-forensics-specialist":[],"aiad-verification-engine":[],"code-quality-commander":["fofr"],"documentation-verifier":[],"production-deployment-specialist":[],"rapid-feature-specialist":["svihadlo"],"garden-explorer.v1":[],"quality-gate-enforcer":["quality-gates"],"llm-generic-bridge":[],"performance-optimization-conductor-enhanced":[],"investigate-coordinator":[],"database-migration-specialist":["migrate-db"],"session-to-issue-automator":[],"evolution-mycelial-fusion-commander":["evolve-mycelialize"],"llm-zed-adapter":[],"mcp-evolution-coordinator":[],"incident-response-specialist":[],"regulatory-intelligence-commander":[],"supreme-commander":[],"compressor":["compress"],"git-specialist":[],"real-estate-valuation-specialist":[],"anti-corruption-layer-specialist":[],"session-compressor-specialist":["session-compress"],"epistemic-graph-specialist":[],"aiad-project-analyzer.v1":[],"emergent-collaboration-detector.v1":[],"core-quality-feedback-coordinator":[],"estimator.v1":["estimate"],"gitlab-security-specialist":[],"supplier-risk-specialist":[],"constitutional-court-specialist":[],"pattern-matching-auditor":["verify-patterns"],"presales-intelligence-commander":["presales"],"unsafe-map-access-specialist":["eliminate-unsafe-access"]},"workflow_references":{"adr-management.workflow":{"commands":[],"agents":[],"pipelines":[]},"ai-assisted-code-review.workflow":{"commands":[],"agents":[],"pipelines":[]},"ai-assisted-debugging.workflow":{"commands":[],"agents":[],"pipelines":[]},"ai-assisted-testing.workflow":{"commands":[],"agents":[],"pipelines":[]},"cascade-quality-improvement.workflow":{"commands":[],"agents":[],"pipelines":[]},"emergence-detection.workflow":{"commands":[],"agents":[],"pipelines":[]},"emergency-response.workflow":{"commands":[],"agents":[],"pipelines":[]},"epistemic-contract-validation.workflow":{"commands":[],"agents":[],"pipelines":[]},"evolution-cycle.workflow":{"commands":[],"agents":[],"pipelines":[]},"evolution-mycelial-fusion.workflow":{"commands":[],"agents":[],"pipelines":[]},"garden-cultivation.workflow":{"commands":[],"agents":[],"pipelines":[]},"garden-extraction.workflow":{"commands":[],"agents":[],"pipelines":[]},"garden-inspiration.workflow":{"commands":[],"agents":[],"pipelines":[]},"gitlab-auto-sync-master-workflow.workflow":{"commands":[],"agents":[],"pipelines":[]},"gitlab-cicd-recovery.workflow":{"commands":[],"agents":[],"pipelines":[]},"gitlab-integration.workflow":{"commands":[],"agents":[],"pipelines":[]},"gitlab-issue-sync.workflow":{"commands":[],"agents":[],"pipelines":[]},"mycelial-propagation.workflow":{"commands":[],"agents":[],"pipelines":[]},"network-healing.workflow":{"commands":[],"agents":[],"pipelines":[]},"osint-investigation.workflow":{"commands":[],"agents":[],"pipelines":[]},"quality-gate-enforcement.workflow":{"commands":[],"agents":[],"pipelines":[]},"quality_gates_playwright_integration.workflow":{"commands":[],"agents":[],"pipelines":[]},"seadf-ecosystem-integration.workflow":{"commands":[],"agents":[],"pipelines":[]},"self-development.workflow":{"commands":[],"agents":[],"pipelines":[]},"session-startup-enforcement.workflow":{"commands":[],"agents":[],"pipelines":[]}}}
+{
+  "statistics": {
+    "total_cross_references": 191,
+    "commands_with_agents": 154,
+    "orphan_count": 16
+  },
+  "orphan_commands": [
+    {
+      "command": "autoheal",
+      "missing_agent": "autonomous-healing-commander"
+    },
+    {
+      "command": "garden-explore",
+      "missing_agent": "garden-explorer"
+    },
+    {
+      "command": "garden-extract",
+      "missing_agent": "garden-extractor"
+    },
+    {
+      "command": "/aiad-dashboard",
+      "missing_agent": "aiad-dashboard-commander.agent.md"
+    },
+    {
+      "command": "garden-analyze",
+      "missing_agent": "garden-analyzer"
+    },
+    {
+      "command": "rc1-orchestrate",
+      "missing_agent": "archer-supreme.v1"
+    },
+    {
+      "command": "pack-sources",
+      "missing_agent": "source-archive-specialist"
+    },
+    {
+      "command": "darwinize",
+      "missing_agent": "darwinian-evolution-coordinator"
+    },
+    {
+      "command": "reload",
+      "missing_agent": "aiad-hot-reload-coordinator"
+    },
+    {
+      "command": "garden-search",
+      "missing_agent": "garden-explorer"
+    },
+    {
+      "command": "perf-profile",
+      "missing_agent": "performance-profiling-agent"
+    },
+    {
+      "command": "gardener",
+      "missing_agent": "gardener-supreme"
+    },
+    {
+      "command": "web-crawler",
+      "missing_agent": "crawler-development-specialist"
+    },
+    {
+      "command": "falcon-strike",
+      "missing_agent": "osint-intelligence-operative"
+    },
+    {
+      "command": "garden-sync",
+      "missing_agent": "garden-explorer"
+    },
+    {
+      "command": "ecosystem",
+      "missing_agent": "ecosystem-biologist-coordinator"
+    }
+  ],
+  "command_to_agent": {
+    "adr": "architecture-decision-specialist",
+    "person-investigate": "czech-registry-person-investigator",
+    "autoevolve": "autonomous-evolution-commander",
+    "gitlab-mr": "gitlab-mr-specialist",
+    "chatgpt-analyze": "chatgpt-analyze",
+    "focus": "strategic-command",
+    "autoheal": "autonomous-healing-commander",
+    "archer-supreme": "archer-supreme",
+    "performance-profile": "performance-monitoring-specialist",
+    "local-llm": "local-llm-coordinator",
+    "presales-analyze": "opportunity-analyzer",
+    "gitlab-auto-sync": "gitlab-auto-sync-orchestrator",
+    "refactor": "refactoring-coordinator",
+    "coverage-enforce": "coverage-enforcement-supreme",
+    "ma-generate-report": "ma-deal-manager",
+    "garden-explore": "garden-explorer",
+    "mcp-service": "mcp-service-controller",
+    "prolog": "prolog-reasoning-agent",
+    "migrate-db": "database-migration-specialist",
+    "ir-generate": "ir-generator",
+    "auto": "autonomous-evolution-commander",
+    "garden-extract": "garden-extractor",
+    "setup-shell": "shell-setup-specialist.v1",
+    "pvm-execute": "pvm-executor",
+    "cicd-unified": "cicd-tooling-specialist",
+    "review": "supreme-coordinator",
+    "compress": "compressor",
+    "presales": "presales-intelligence-commander",
+    "reasoning": "reasoning-coordinator",
+    "connect": "mcp-coordination-specialist",
+    "debrief": "session-debrief-specialist",
+    "operation-order": "strategic-command",
+    "/aiad-dashboard": "aiad-dashboard-commander.agent.md",
+    "optimize": "performance-optimization-conductor",
+    "livebook": "livebook-coordinator",
+    "rebrief": "session-context-synthesizer",
+    "coordinate": "multi-agent-coordinator",
+    "security-audit": "security-audit-specialist",
+    "deploy-meilisearch": "devops-deployment-specialist",
+    "issues": "issue-tracking-specialist",
+    "brainstorm": "strategic-command",
+    "scripts-discover": "scripts-infrastructure-supreme",
+    "migrate": "data-migration-architect",
+    "chatgpt-workflow": "chatgpt-workflow-orchestrator",
+    "gitlab-sync": "gitlab-issue-sync-specialist",
+    "ramon-mode": "ramon-mode-guardian",
+    "inject": "aiad-injection-coordinator.v1",
+    "evolve-patterns": "autonomous-pattern-evolution-specialist.v1",
+    "estimate": "estimator.v1",
+    "navy-seal": "strategic-command",
+    "garden-analyze": "garden-analyzer",
+    "ir-examples": "ir-generator",
+    "rc1-orchestrate": "archer-supreme.v1",
+    "orchestrate": "unified-orchestrator",
+    "gitlab-ci": "gitlab-ci-specialist",
+    "mendelize": "mendelian-genetics-coordinator",
+    "chatgpt-consult": "chatgpt-consultation-coordinator",
+    "pack-sources": "source-archive-specialist",
+    "guardrails": "cicd-guardrails-enforcer",
+    "check": "verification-integrity-commander",
+    "mycelialize": "mycelial-network-coordinator",
+    "CASCADE Quality Elimination": "cascade-quality-specialist",
+    "debug-types": "type-inference-debugger",
+    "mycelialize-living": "mycelial-network-coordinator",
+    "pre-push": "cicd-coordinator",
+    "deploy": "deployment-commander",
+    "ir-benchmark": "ir-pvm-profiler",
+    "doc": "doc-specialist",
+    "lean.v1": "lean-specialist.v1",
+    "rollback": "deployment-rollback-specialist",
+    "darwinize": "darwinian-evolution-coordinator",
+    "agents": "agent-discovery-specialist",
+    "jtac": "marksman-jtac",
+    "siege-master": "strategic-command",
+    "ma-create-deal": "ma-deal-manager",
+    "explain": "explain-specialist",
+    "aiad-auto-evolution": "aiad-auto-evolution-supreme.v1",
+    "osint-engines": "osint-engines-specialist",
+    "modernize": "modernization-specialist",
+    "auto-ultimate": "autonomous-evolution-commander",
+    "ir-validate": "ir-validator",
+    "google-hacking": "osint-engines-specialist",
+    "code": "tactical-command",
+    "/cer-screen": "cer-screening-specialist",
+    "debug-investigation": "debug-investigation-specialist",
+    "coverage-baseline-create": "coverage-enforcement-supreme",
+    "plan": "planner.v2",
+    "chatgpt-sync": "chatgpt-integration-commander",
+    "benchmark": "performance-benchmarking-specialist",
+    "svihadlo": "rapid-feature-specialist",
+    "tech-debt": "tech-debt-analyst",
+    "presales-propose": "proposal-writer",
+    "pvm-compile": "pvm-compiler",
+    "verify-patterns": "pattern-matching-auditor",
+    "commit": "commit-coordinator",
+    "email-osint": "email-intelligence-specialist",
+    "context-preserve": "context-preservation-specialist",
+    "fix": "fix-specialist",
+    "reload": "aiad-hot-reload-coordinator",
+    "session-compress": "session-compressor-specialist",
+    "garden-search": "garden-explorer",
+    "ir-lint": "ir-linter",
+    "mc-simulate": "monte-carlo-simulation-specialist",
+    "perf-profile": "performance-profiling-agent",
+    "gardener": "gardener-supreme",
+    "fofr": "code-quality-commander",
+    "web-crawler": "crawler-development-specialist",
+    "archer-supreme-dx": "archer-supreme-dx-commander",
+    "quality-gates": "quality-gate-enforcer",
+    "falcon-strike": "osint-intelligence-operative",
+    "green-beret": "strategic-command",
+    "registry-sync": "registry-auto-sync-coordinator",
+    "enforce-compression": "context-compression-enforcer",
+    "gitlab-enforce.cmd.md": "brutal-gitlab-enforcer",
+    "evolve-mycelialize": "evolution-mycelial-fusion-commander",
+    "health": "health-monitoring-specialist",
+    "deploy-production": "deployment-commander",
+    "integrate": "cross-domain-integration-orchestrator",
+    "ma-start-dd": "ma-deal-manager",
+    "presales-research": "competitor-researcher",
+    "cer-report": "cer-compliance-commander",
+    "openrouter": "openrouter-llm-specialist",
+    "validate": "quality-gates-specialist",
+    "investigate": "strategic-command",
+    "neuroevolve": "neuroevolution-coordinator",
+    "quickstart": "quickstart-specialist",
+    "chatgpt-pack": "chatgpt-archive-specialist",
+    "meta-evolve": "meta-evolution-orchestrator",
+    "auto-pro": "autonomous-evolution-commander",
+    "ghost-recon": "tactical-command",
+    "consolidate": "consolidation-architect",
+    "mycelialize-formal": "mycelial-network-coordinator",
+    "orchestrate-enhanced": "sequential-coordinator",
+    "eliminate-unsafe-access": "unsafe-map-access-specialist",
+    "test": "test-specialist",
+    "presales-price": "pricing-strategist",
+    "backup": "backup-restore-specialist",
+    "garden-sync": "garden-explorer",
+    "route_test": "route_testing_specialist",
+    "hooks": "cicd-coordinator",
+    "quality-enforce": "quality-enforcement-commander.v1",
+    "intel-export": "intelligence-export-coordinator",
+    "cer-vet": "cer-compliance-commander",
+    "ui-enhance": "ui-flowbite-specialist",
+    "gitlab-api": "gitlab-api-specialist",
+    "architect": "system-architecture-specialist",
+    "security-scan": "security-operations-specialist",
+    "presales-case": "presales-coordinator",
+    "pvm-trace": "pvm-executor",
+    "reconnaissance": "code-reconnaissance-specialist",
+    "delta-force": "strategic-command",
+    "presales-assess": "technical-assessor",
+    "ecosystem": "ecosystem-biologist-coordinator",
+    "emergency": "archer-supreme"
+  },
+  "generated_at": "2025-12-23T17:12:53.876541Z",
+  "pipeline_to_agents": {
+    "legacy-system-migration": [
+      "consolidation-architect",
+      "system-architecture-specialist",
+      "integration-testing-specialist"
+    ],
+    "compliance-check": [
+      "regulatory-compliance-risk-specialist"
+    ],
+    "planning-pipeline": [
+      "session-pattern-analyzer"
+    ],
+    "osint-collection": [
+      "osint-engines-specialist"
+    ],
+    "strategic-mission": [
+      "supreme-coordinator"
+    ],
+    "czech-due-diligence": [
+      "intelligence-export-coordinator"
+    ],
+    "threat-assessment": [
+      "risk-intelligence-commander"
+    ],
+    "mycelial-orchestration": [
+      "network-health-monitor"
+    ],
+    "social-media-monitoring": [
+      "social-media-network-analyst"
+    ],
+    "feature-development": [
+      "git-specialist",
+      "deployment-specialist"
+    ],
+    "deployment": [
+      "deployment-rollback-specialist",
+      "deployment-commander",
+      "flyio-deployment-specialist",
+      "zero-downtime-deployment-specialist",
+      "deployment-health-monitor",
+      "database-migration-specialist"
+    ],
+    "crisis-response": [
+      "archer-supreme"
+    ],
+    "automated-gap-analysis": [
+      "automated-gap-analysis-controller"
+    ],
+    "unsafe-map-access-elimination": [
+      "quality-gate-enforcer.v1"
+    ],
+    "quality-assurance": [
+      "quality-gates-specialist"
+    ],
+    "quality-enforcement": [
+      "quality-enforcement-commander.v1"
+    ],
+    "security-audit": [
+      "security-operations-specialist",
+      "vulnerability-scanning-specialist",
+      "penetration-testing-specialist",
+      "compliance-auditing-specialist",
+      "cloud-security-specialist",
+      "web-application-security-specialist",
+      "secrets-management-specialist"
+    ],
+    "database-operations": [
+      "database-migration-specialist",
+      "database-core-specialist",
+      "backup-restore-specialist",
+      "data-integrity-specialist",
+      "database-performance-specialist",
+      "replication-specialist"
+    ],
+    "business-intelligence": [
+      "czech-business-intelligence-specialist"
+    ],
+    "czech-legal-research": [
+      "czech-legal-intelligence-operative"
+    ],
+    "mandatory-session-tracking": [
+      "session-gitlab-enforcer"
+    ],
+    "epistemic-analysis": [
+      "intelligence-export-coordinator"
+    ],
+    "Brainstorm-to-Wiki Pipeline": [
+      "primary: \"brainstorm-to-wiki-automator\"",
+      "support: [\"gitlab-wiki-specialist\", \"gitlab-issue-specialist\"]"
+    ],
+    "financial-analysis": [
+      "financial-intelligence-commander"
+    ],
+    "session-compression": [
+      "session-compressor-specialist",
+      "context-preservation-specialist",
+      "pattern-quality-analyst"
+    ],
+    "comprehensive-investigation": [
+      "falcon-strike-specialist",
+      "osint-intelligence-operative",
+      "identity-intelligence-commander"
+    ],
+    "bug-fix-workflow": [
+      "git-specialist",
+      "deployment-specialist"
+    ],
+    "local-quality-workflow": [
+      "cicd-coordinator"
+    ],
+    "rc1-execution": [
+      "release-coordinator.v1"
+    ],
+    "platform-modernization": [
+      "strangler-pattern-specialist",
+      "system-architecture-specialist",
+      "integration-testing-specialist"
+    ],
+    "orchestration": [
+      "unified-orchestrator"
+    ],
+    "estimation": [
+      "estimator.v1"
+    ],
+    "health-monitoring": [
+      "incident-response-specialist",
+      "health-monitoring-specialist",
+      "system-metrics-specialist",
+      "performance-monitoring-specialist",
+      "log-analysis-specialist",
+      "alert-management-specialist"
+    ],
+    "system-consolidation": [
+      "integration-testing-specialist",
+      "system-architecture-specialist"
+    ],
+    "performance-tuning": [
+      "doc-specialist"
+    ],
+    "Session-to-GitLab Pipeline": [
+      "primary: \"session-to-issue-automator\"",
+      "support: [\"gitlab-issue-specialist\", \"gitlab-auto-sync-orchestrator\"]"
+    ],
+    "identity-verification": [
+      "identity-intelligence-commander"
+    ]
+  },
+  "agent_to_commands": {
+    "chatgpt-project-manager": [],
+    "zero-downtime-deployment-specialist": [],
+    "compliance-auditing-specialist": [],
+    "regional-court-specialist": [],
+    "refactor-specialist": [],
+    "meta-evolution-supreme-orchestrator": [],
+    "green-beret-specialist": [],
+    "supreme-coordinator": [
+      "review"
+    ],
+    "linkedin-intelligence-specialist": [],
+    "bayesian-analyst": [],
+    "type-inference-debugger": [
+      "debug-types"
+    ],
+    "garden-cultivator.v1": [],
+    "llm-conversation-coordinator": [],
+    "automated-gap-analysis-controller": [],
+    "cryptocurrency-asset-specialist": [],
+    "web-application-security-specialist": [],
+    "mycelium-orchestrator": [],
+    "employee-screening-specialist": [],
+    "osint-digital-profile-specialist": [],
+    "registry-auto-sync-coordinator": [
+      "registry-sync"
+    ],
+    "docker-build-specialist": [],
+    "chatgpt-analyze": [
+      "chatgpt-analyze"
+    ],
+    "pricing-strategist": [
+      "presales-price"
+    ],
+    "risk-assessment-commander": [],
+    "mycelial-genetic-evolver": [],
+    "archer-supreme": [
+      "archer-supreme",
+      "emergency"
+    ],
+    "telegram-intelligence-specialist": [],
+    "log-analysis-specialist": [],
+    "ir-pvm-profiler": [
+      "ir-benchmark"
+    ],
+    "vulnerability-scanning-specialist": [],
+    "scalability-architect": [],
+    "navy-seal-specialist": [],
+    "unified-orchestrator": [
+      "orchestrate"
+    ],
+    "aiad-customization-specialist.v1": [],
+    "quality-enforcement-commander.v1": [
+      "quality-enforce"
+    ],
+    "garden-tier1-production": [],
+    "system-metrics-specialist": [],
+    "aiad-adaptation-engine.v1": [],
+    "evidence-enforcement-agent": [],
+    "session-gitlab-enforcer": [],
+    "ma-deal-manager": [
+      "ma-generate-report",
+      "ma-create-deal",
+      "ma-start-dd"
+    ],
+    "code-consolidation-specialist": [],
+    "corporate-governance-analyst": [],
+    "system-architecture-specialist": [
+      "architect"
+    ],
+    "gitlab-auto-sync-orchestrator": [
+      "gitlab-auto-sync"
+    ],
+    "monte-carlo-specialist": [],
+    "prolog-planning-agent": [],
+    "brainstorm-to-wiki-automator": [],
+    "deployment-commander": [
+      "deploy",
+      "deploy-production"
+    ],
+    "session-debrief-specialist": [
+      "debrief"
+    ],
+    "brutal-gitlab-enforcer": [
+      "gitlab-enforce.cmd.md"
+    ],
+    "deployment-rollback-specialist": [
+      "rollback"
+    ],
+    "refactoring-coordinator": [
+      "refactor"
+    ],
+    "security-audit-specialist": [
+      "security-audit"
+    ],
+    "document-authentication-specialist": [],
+    "reasoning-coordinator": [
+      "reasoning"
+    ],
+    "cicd-guardrails-enforcer": [
+      "guardrails"
+    ],
+    "ma-financial-analyst": [],
+    "doc-specialist": [
+      "doc"
+    ],
+    "route_testing_specialist": [
+      "route_test"
+    ],
+    "code-review-specialist": [],
+    "gitlab-mcp-orchestrator": [],
+    "recursive-optimizer.v1": [],
+    "performance-optimization-conductor": [
+      "optimize"
+    ],
+    "cascade-quality-specialist": [
+      "CASCADE Quality Elimination"
+    ],
+    "api-gateway-specialist": [],
+    "replication-specialist": [],
+    "osint-quality-feedback-coordinator": [],
+    "autonomous-pattern-evolution-specialist.v1": [
+      "evolve-patterns"
+    ],
+    "data-integrity-specialist": [],
+    "agent-discovery-specialist": [
+      "agents"
+    ],
+    "ramon-mode-guardian": [
+      "ramon-mode"
+    ],
+    "openrouter-llm-specialist": [
+      "openrouter"
+    ],
+    "business-financial-intelligence-commander": [],
+    "mycelial-emergence-sentinel": [],
+    "tech-debt-analyst": [
+      "tech-debt"
+    ],
+    "etl-pipeline-specialist": [],
+    "youtube-intelligence-specialist": [],
+    "caching-architecture-specialist": [],
+    "tactical-command": [
+      "code",
+      "ghost-recon"
+    ],
+    "alert-management-specialist": [],
+    "presales-coordinator": [
+      "presales-case"
+    ],
+    "elixir-otp-debugger": [],
+    "chatgpt-integration-commander": [
+      "chatgpt-sync"
+    ],
+    "czech-media-intelligence-monitor": [],
+    "cicd-coordinator": [
+      "pre-push",
+      "hooks"
+    ],
+    "route-testing-supreme": [],
+    "aiad-template-generator.v1": [],
+    "seadf-ecosystem-commander": [],
+    "garden-tier2-platform": [],
+    "garden-pattern-scout.v1": [],
+    "custom-credo-quality-commander": [],
+    "fix-specialist": [
+      "fix"
+    ],
+    "universal-pattern-synthesizer.v1": [],
+    "intelligence-diffusion-coordinator": [],
+    "geopolitical-risk-analyst": [],
+    "integration-testing-specialist": [],
+    "emergence-detector-specialist": [],
+    "nabla-quality-feedback-coordinator": [],
+    "biometric-verification-specialist": [],
+    "auto-evolution-engine": [],
+    "gitlab-issue-sync-specialist": [
+      "gitlab-sync"
+    ],
+    "refactor-specialist-coordinator": [],
+    "regulatory-compliance-risk-specialist": [],
+    "reddit-intelligence-specialist": [],
+    "monte-carlo-simulation-specialist": [
+      "mc-simulate"
+    ],
+    "ir-linter": [
+      "ir-lint"
+    ],
+    "society-coordinator": [],
+    "mycelial-healer-specialist": [],
+    "district-court-specialist": [],
+    "llm-context-optimizer": [],
+    "czech-registry-person-investigator": [
+      "person-investigate"
+    ],
+    "pvm-executor": [
+      "pvm-execute",
+      "pvm-trace"
+    ],
+    "absolute-enforcement-commander-v6": [],
+    "ma-integration-planner": [],
+    "multi-agent-coordinator": [
+      "coordinate"
+    ],
+    "pvm-adaptive-scheduler": [],
+    "mycelial-network-coordinator": [
+      "mycelialize",
+      "mycelialize-living",
+      "mycelialize-formal"
+    ],
+    "mycelial-topology-optimizer": [],
+    "verification-integrity-commander": [
+      "check"
+    ],
+    "matylda-spotter.agent": [],
+    "reputation-risk-specialist": [],
+    "ma-risk-assessor": [],
+    "secrets-management-specialist": [],
+    "dependency-optimization-specialist": [],
+    "strategic-command": [
+      "focus",
+      "operation-order",
+      "brainstorm",
+      "navy-seal",
+      "siege-master",
+      "green-beret",
+      "investigate",
+      "delta-force"
+    ],
+    "catch-quality-feedback-coordinator": [],
+    "epistemic-intelligence-specialist": [],
+    "billing-integration-specialist.v1": [],
+    "garden-tier3-libraries": [],
+    "mycelial-propagation-engine": [],
+    "legacy-integration-specialist": [],
+    "devops-deployment-specialist": [
+      "deploy-meilisearch"
+    ],
+    "aiad-injection-coordinator.v1": [
+      "inject"
+    ],
+    "gitlab-api-specialist": [
+      "gitlab-api"
+    ],
+    "database-architecture-specialist": [],
+    "garden-extractor.v1": [],
+    "adr-specialist": [],
+    "event-driven-architecture-specialist": [],
+    "gardener-supreme.v2": [],
+    "explain-specialist": [
+      "explain"
+    ],
+    "cross-domain-intelligence-coordinator.v1": [],
+    "realtime-architecture-specialist": [],
+    "atomic-gap-analysis-specialist": [],
+    "documentation-validation-commander": [],
+    "pvm-compiler": [
+      "pvm-compile"
+    ],
+    "garden-analyzer.v1": [],
+    "commit-coordinator": [
+      "commit"
+    ],
+    "prismatic-supreme-commander": [],
+    "ghost-recon-specialist": [],
+    "architecture-decision-specialist": [
+      "adr"
+    ],
+    "workflow-orchestration-specialist": [],
+    "phoenix-liveview-specialist": [],
+    "data-migration-architect": [
+      "migrate"
+    ],
+    "llm-routing-orchestrator": [],
+    "technical-debt-reduction-specialist": [],
+    "technical-assessor": [
+      "presales-assess"
+    ],
+    "quality-gates-specialist": [
+      "validate"
+    ],
+    "coverage-enforcement-supreme": [
+      "coverage-enforce",
+      "coverage-baseline-create"
+    ],
+    "aiad-auto-evolution-supreme.v1": [
+      "aiad-auto-evolution"
+    ],
+    "investment-portfolio-analyst": [],
+    "test-specialist": [
+      "test"
+    ],
+    "deployment-health-monitor": [],
+    "ma-market-analyst": [],
+    "financial-intelligence-commander": [],
+    "mandatory-regression-prevention-commander.v1": [],
+    "knowledge-evolution": [],
+    "repair-society-coordinator": [],
+    "microservices-architecture-specialist": [],
+    "delta-force-specialist": [],
+    "pattern-propagator-specialist": [],
+    "session-pattern-analyzer": [],
+    "aiad-backup-manager": [],
+    "pvm-tracer.v1": [],
+    "prolog-reasoner": [],
+    "llm-model-selector": [],
+    "chatgpt-workflow-orchestrator": [
+      "chatgpt-workflow"
+    ],
+    "livebook-coordinator": [
+      "livebook"
+    ],
+    "cloud-security-specialist": [],
+    "database-specialist": [],
+    "performance-benchmarking-specialist": [
+      "benchmark"
+    ],
+    "lean-specialist.v1": [
+      "lean.v1"
+    ],
+    "adapter-pattern-specialist": [],
+    "context-preservation-specialist": [
+      "context-preserve"
+    ],
+    "cer-compliance-commander": [
+      "cer-report",
+      "cer-vet"
+    ],
+    "czech-legal-intelligence-operative": [],
+    "session-context-synthesizer": [
+      "rebrief"
+    ],
+    "ma-tech-assessor": [],
+    "architecture-review-specialist.v1": [],
+    "llm-fallback-coordinator": [],
+    "llm-prompt-engineer": [],
+    "multiuser-coordination-commander": [],
+    "elixir-core-specialist": [],
+    "evolution-analyzer-specialist": [],
+    "pattern-quality-analyst": [],
+    "debug-investigation-specialist": [
+      "debug-investigation"
+    ],
+    "mycelial-evolution-specialist": [],
+    "autonomous-evolution-commander": [
+      "autoevolve",
+      "auto",
+      "auto-ultimate",
+      "auto-pro"
+    ],
+    "crypto-compliance-commander": [],
+    "meta-evolution-orchestrator": [
+      "meta-evolve"
+    ],
+    "discord-intelligence-specialist": [],
+    "modernization-specialist": [
+      "modernize"
+    ],
+    "auto-ultimate-orchestrator": [],
+    "code-specialist": [],
+    "cross-domain-integration-orchestrator": [
+      "integrate"
+    ],
+    "supplier-vetting-specialist": [],
+    "security-operations-specialist": [
+      "security-scan"
+    ],
+    "twitter-x-intelligence-specialist": [],
+    "municipal-court-specialist": [],
+    "planner.v2": [
+      "plan"
+    ],
+    "unified-evolution-mega-orchestrator": [],
+    "supreme-court-specialist": [],
+    "intelligence-export-coordinator": [
+      "intel-export"
+    ],
+    "quickstart-specialist": [
+      "quickstart"
+    ],
+    "health-monitoring-specialist": [
+      "health"
+    ],
+    "ma-enforcement-commander": [],
+    "email-intelligence-specialist": [
+      "email-osint"
+    ],
+    "chatgpt-archive-specialist": [
+      "chatgpt-pack"
+    ],
+    "hidden-asset-detection-specialist": [],
+    "gitlab-ci-specialist": [
+      "gitlab-ci"
+    ],
+    "network-security-specialist": [],
+    "mendelian-genetics-coordinator": [
+      "mendelize"
+    ],
+    "llm-performance-optimizer": [],
+    "service-mesh-specialist": [],
+    "czech-property-intelligence-analyst": [],
+    "wireless-security-specialist": [],
+    "falcon-strike-specialist": [],
+    "osint-pattern-propagator": [],
+    "neuroevolution-coordinator": [
+      "neuroevolve"
+    ],
+    "qdp-enforcement-supreme": [],
+    "llm-client-pattern-specialist": [],
+    "cost-optimization-specialist": [],
+    "formal-reasoning-specialist": [],
+    "context-compression-enforcer": [
+      "enforce-compression"
+    ],
+    "cross-pollination-specialist": [],
+    "database-core-specialist": [],
+    "social-media-network-analyst": [],
+    "archer-supreme-dx-commander": [
+      "archer-supreme-dx"
+    ],
+    "report-synthesis-specialist": [],
+    "nuclear-cache-invalidation-specialist": [],
+    "financial-crimes-detection-commander": [],
+    "cross-domain-quality-propagator": [],
+    "llm-cost-manager": [],
+    "cer-screening-specialist": [
+      "/cer-screen"
+    ],
+    "database-performance-specialist": [],
+    "leon-cleaner.agent": [],
+    "aiad-deployment-engine": [],
+    "cicd-tooling-specialist": [
+      "cicd-unified"
+    ],
+    "llm-aide-coordinator": [],
+    "distributed-systems-specialist": [],
+    "platform-integration-specialist": [],
+    "network-health-monitor": [],
+    "chatgpt-consultation-coordinator": [
+      "chatgpt-consult"
+    ],
+    "osint-engines-specialist": [
+      "osint-engines",
+      "google-hacking"
+    ],
+    "czech-financial-forensics-expert": [],
+    "commit-orchestrator": [],
+    "political-network-intelligence-specialist": [],
+    "evolution-executor-specialist": [],
+    "hbfs-quality-evolution": [],
+    "performance-specialist": [],
+    "ir-generator": [
+      "ir-generate",
+      "ir-examples"
+    ],
+    "identity-intelligence-commander": [],
+    "code-reconnaissance-specialist": [
+      "reconnaissance"
+    ],
+    "backup-restore-specialist": [
+      "backup"
+    ],
+    "societies-quality-feedback-coordinator": [],
+    "systematic-verifier": [],
+    "formal-validator": [],
+    "performance-monitoring-specialist": [
+      "performance-profile"
+    ],
+    "person-investigation-mycelial-agent": [],
+    "presales-session-manager": [],
+    "czech-legal-extraction-specialist": [],
+    "ui-flowbite-specialist": [
+      "ui-enhance"
+    ],
+    "osint-technical-security-specialist": [],
+    "capability-emergence-detector.v1": [],
+    "prolog-reasoning-agent": [
+      "prolog"
+    ],
+    "competitor-researcher": [
+      "presales-research"
+    ],
+    "penetration-testing-specialist": [],
+    "consolidation-architect": [
+      "consolidate"
+    ],
+    "postgresql-specialist": [],
+    "sequential-coordinator": [
+      "orchestrate-enhanced"
+    ],
+    "infrastructure-as-code-specialist": [],
+    "api-design-specialist": [],
+    "scripts-infrastructure-supreme": [
+      "scripts-discover"
+    ],
+    "swarm-evolution-coordinator": [],
+    "mcp-service-controller": [
+      "mcp-service"
+    ],
+    "aiad-ecosystem-improver": [],
+    "aiad-intelligence-selector.v1": [],
+    "shell-setup-specialist.v1": [
+      "setup-shell"
+    ],
+    "opportunity-analyzer": [
+      "presales-analyze"
+    ],
+    "consolidation-architect-v2": [],
+    "mcp-coordination-specialist": [
+      "connect"
+    ],
+    "siege-master-specialist": [],
+    "risk-intelligence-commander": [],
+    "strangler-pattern-specialist": [],
+    "issue-tracking-specialist": [
+      "issues"
+    ],
+    "marksman-jtac": [
+      "jtac"
+    ],
+    "local-llm-coordinator": [
+      "local-llm"
+    ],
+    "cross-border-identity-specialist": [],
+    "facebook-intelligence-specialist": [],
+    "flyio-deployment-specialist": [],
+    "proposal-writer": [
+      "presales-propose"
+    ],
+    "data-sync-specialist": [],
+    "ir-validator": [
+      "ir-validate"
+    ],
+    "tiktok-intelligence-specialist": [],
+    "session-context-coordinator": [],
+    "gitlab-mr-specialist": [
+      "gitlab-mr"
+    ],
+    "prolog-constraint-agent": [],
+    "osint-legal-economic-risk-specialist": [],
+    "czech-business-intelligence-specialist": [],
+    "gemini.v1": [],
+    "messaging-architecture-specialist": [],
+    "trinity-bridge-coordinator": [],
+    "primary-identity-verification-commander": [],
+    "mobile-security-specialist": [],
+    "financial-forensics-specialist": [],
+    "aiad-verification-engine": [],
+    "code-quality-commander": [
+      "fofr"
+    ],
+    "documentation-verifier": [],
+    "production-deployment-specialist": [],
+    "rapid-feature-specialist": [
+      "svihadlo"
+    ],
+    "garden-explorer.v1": [],
+    "quality-gate-enforcer": [
+      "quality-gates"
+    ],
+    "llm-generic-bridge": [],
+    "performance-optimization-conductor-enhanced": [],
+    "investigate-coordinator": [],
+    "database-migration-specialist": [
+      "migrate-db"
+    ],
+    "session-to-issue-automator": [],
+    "evolution-mycelial-fusion-commander": [
+      "evolve-mycelialize"
+    ],
+    "llm-zed-adapter": [],
+    "mcp-evolution-coordinator": [],
+    "incident-response-specialist": [],
+    "regulatory-intelligence-commander": [],
+    "supreme-commander": [],
+    "compressor": [
+      "compress"
+    ],
+    "git-specialist": [],
+    "real-estate-valuation-specialist": [],
+    "anti-corruption-layer-specialist": [],
+    "session-compressor-specialist": [
+      "session-compress"
+    ],
+    "epistemic-graph-specialist": [],
+    "aiad-project-analyzer.v1": [],
+    "emergent-collaboration-detector.v1": [],
+    "core-quality-feedback-coordinator": [],
+    "estimator.v1": [
+      "estimate"
+    ],
+    "gitlab-security-specialist": [],
+    "supplier-risk-specialist": [],
+    "constitutional-court-specialist": [],
+    "pattern-matching-auditor": [
+      "verify-patterns"
+    ],
+    "presales-intelligence-commander": [
+      "presales"
+    ],
+    "unsafe-map-access-specialist": [
+      "eliminate-unsafe-access"
+    ]
+  },
+  "workflow_references": {
+    "adr-management.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "ai-assisted-code-review.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "ai-assisted-debugging.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "ai-assisted-testing.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "cascade-quality-improvement.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "emergence-detection.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "emergency-response.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "epistemic-contract-validation.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "evolution-cycle.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "evolution-mycelial-fusion.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "garden-cultivation.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "garden-extraction.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "garden-inspiration.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "gitlab-auto-sync-master-workflow.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "gitlab-cicd-recovery.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "gitlab-integration.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "gitlab-issue-sync.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "mycelial-propagation.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "network-healing.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "osint-investigation.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "quality-gate-enforcement.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "quality_gates_playwright_integration.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "seadf-ecosystem-integration.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "self-development.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    },
+    "session-startup-enforcement.workflow": {
+      "commands": [],
+      "agents": [],
+      "pipelines": []
+    }
+  }
+}

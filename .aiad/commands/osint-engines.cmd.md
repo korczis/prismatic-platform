@@ -1,8 +1,6 @@
 # /osint-engines - Command Specification
 
-**Command**: `/osint-engines`
-**Agent**: `osint-engines-specialist`
-**Category**: intelligence
+**Command**: `/osint-engines` **Agent**: `osint-engines-specialist` **Category**: intelligence
 **Priority**: high
 
 ## Description
@@ -11,58 +9,17 @@ Multi-engine OSINT operations with specialized search platforms
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "osint-engines"
-  name: "/osint-engines"
-  version: "1.0.0"
-  agent: "osint-engines-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[target] [engine-category] [operation-type]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-    - name: "arg3"
-      position: 3
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "high"
-    source: ".claude/commands/osint-engines.md"
-    migrated_at: "2025-11-13T21:04:46.604295Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "osint-engines" name: "/osint-engines" version: "1.0.0" agent: "osint-engines-specialist" invocation: prefix: "/" argument_hint: "[target] [engine-category] [operation-type]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" - name: "arg3" position: 3 required: false type: "string" metadata: category: "intelligence" priority: "high" source: ".claude/commands/osint-engines.md" migrated_at: "2025-11-13T21:04:46.604295Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **osint-engines-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **osint-engines-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-- **$3** (arg3): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional) - **$3** (arg3): (optional)
 
 ## Usage Examples
 
@@ -78,80 +35,67 @@ This command invokes the **osint-engines-specialist** agent, which provides:
 /osint-engines "john.doe@email.com" social identity-investigation
 ```
 
-
 ## Original Documentation
-
 
 # 🔍 OSINT Engines - Multi-Platform Intelligence Operations
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | SECRET |
-| **Operational Authority** | Multi-Engine OSINT Specialist |
-| **Mission Type** | Cross-Platform Intelligence Orchestration |
-| **Engine Coverage** | 50+ SPECIALIZED PLATFORMS |
+| Attribute | Value | |-----------|-------| | **Classification** | SECRET | | **Operational
+Authority** | Multi-Engine OSINT Specialist | | **Mission Type** | Cross-Platform Intelligence
+Orchestration | | **Engine Coverage** | 50+ SPECIALIZED PLATFORMS |
 
 Execute comprehensive multi-engine OSINT operations across specialized intelligence platforms.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Target** | $1 |
-| **Engine Category** | $2 (default: comprehensive) |
-| **Operation Type** | $3 (default: intelligence-gathering) |
-| **Orchestration** | PARALLEL EXECUTION |
+| Parameter | Value | |-----------|-------| | **Target** | $1 | | **Engine Category** | $2 (default:
+comprehensive) | | **Operation Type** | $3 (default: intelligence-gathering) | | **Orchestration** |
+PARALLEL EXECUTION |
 
 ## OSINT Engine Operations
 
-Initiating multi-engine intelligence operation against target: **$1** using engine category: **${2:-comprehensive}** for operation type: **${3:-intelligence-gathering}**
+Initiating multi-engine intelligence operation against target: **$1** using engine category:
+**${2:-comprehensive}** for operation type: **${3:-intelligence-gathering}**
 
 ### Engine Categories
 
-#### Comprehensive (Default)
-- **All Engines**: Coordinated execution across all available intelligence platforms
-- **Parallel Processing**: Simultaneous queries to maximize speed and coverage
-- **Cross-Correlation**: Intelligent result correlation across multiple sources
-- **Confidence Scoring**: Advanced scoring based on source reliability and cross-validation
+#### Comprehensive (Default) - **All Engines**: Coordinated execution across all available
+intelligence platforms - **Parallel Processing**: Simultaneous queries to maximize speed and
+coverage - **Cross-Correlation**: Intelligent result correlation across multiple sources -
+**Confidence Scoring**: Advanced scoring based on source reliability and cross-validation
 
-#### Infrastructure Intelligence
-- **Network Discovery**: Shodan, Censys, ZoomEye, BinaryEdge for device intelligence
-- **Certificate Analysis**: SSL/TLS certificate transparency and validation
-- **Domain Intelligence**: WHOIS, DNS history, subdomain enumeration
-- **ASN Analysis**: Regional internet registries (RIPE, ARIN, APNIC, LACNIC, AFRINIC)
+#### Infrastructure Intelligence - **Network Discovery**: Shodan, Censys, ZoomEye, BinaryEdge for
+device intelligence - **Certificate Analysis**: SSL/TLS certificate transparency and validation -
+**Domain Intelligence**: WHOIS, DNS history, subdomain enumeration - **ASN Analysis**: Regional
+internet registries (RIPE, ARIN, APNIC, LACNIC, AFRINIC)
 
-#### Security Intelligence
-- **Threat Analysis**: VirusTotal, Hybrid Analysis, URLVoid for malware intelligence
-- **Reputation Scoring**: Spamhaus, Barracuda, SURBL for reputation analysis
-- **Breach Intelligence**: Have I Been Pwned, DeHashed, Intelligence X for credential exposure
-- **IOC Analysis**: AlienVault OTX, threat intelligence feeds
+#### Security Intelligence - **Threat Analysis**: VirusTotal, Hybrid Analysis, URLVoid for malware
+intelligence - **Reputation Scoring**: Spamhaus, Barracuda, SURBL for reputation analysis - **Breach
+Intelligence**: Have I Been Pwned, DeHashed, Intelligence X for credential exposure - **IOC
+Analysis**: AlienVault OTX, threat intelligence feeds
 
-#### Social Intelligence
-- **Username Hunting**: Sherlock, WhatsMyName, Social Analyzer for account discovery
-- **Profile Analysis**: Cross-platform correlation and validation
-- **Public Data Extraction**: Facebook, Twitter, LinkedIn, Instagram public APIs
-- **Social Network Mapping**: Relationship analysis and influence scoring
+#### Social Intelligence - **Username Hunting**: Sherlock, WhatsMyName, Social Analyzer for account
+discovery - **Profile Analysis**: Cross-platform correlation and validation - **Public Data
+Extraction**: Facebook, Twitter, LinkedIn, Instagram public APIs - **Social Network Mapping**:
+Relationship analysis and influence scoring
 
-#### People Intelligence
-- **Identity Resolution**: Pipl, Spokeo, WhitePages for personal information
-- **Contact Discovery**: Phone numbers, addresses, email variations
-- **Background Analysis**: Public records, professional history, social connections
-- **Family Networks**: Relatives, associates, professional relationships
+#### People Intelligence - **Identity Resolution**: Pipl, Spokeo, WhitePages for personal
+information - **Contact Discovery**: Phone numbers, addresses, email variations - **Background
+Analysis**: Public records, professional history, social connections - **Family Networks**:
+Relatives, associates, professional relationships
 
-#### Financial Intelligence
-- **Cryptocurrency Analysis**: Chainalysis, Elliptic, OAS for blockchain intelligence
-- **Transaction Tracing**: Address clustering, flow analysis, compliance screening
-- **Risk Assessment**: AML compliance, sanctions screening, source of funds
+#### Financial Intelligence - **Cryptocurrency Analysis**: Chainalysis, Elliptic, OAS for blockchain
+intelligence - **Transaction Tracing**: Address clustering, flow analysis, compliance screening -
+**Risk Assessment**: AML compliance, sanctions screening, source of funds
 
-#### Czech OSINT Specialized
-- **Business Intelligence**: Justice.cz, ARES.gov.cz for company intelligence
-- **Real Estate Intelligence**: Sreality.cz for property analysis
-- **Employment Intelligence**: Jobs.cz for professional background
-- **Government Intelligence**: Public contract databases, political connections
+#### Czech OSINT Specialized - **Business Intelligence**: Justice.cz, ARES.gov.cz for company
+intelligence - **Real Estate Intelligence**: Sreality.cz for property analysis - **Employment
+Intelligence**: Jobs.cz for professional background - **Government Intelligence**: Public contract
+databases, political connections
 
 ### Multi-Engine Architecture
 
 #### Engine Coverage Matrix
+
 ```
 Intelligence Platform Distribution:
 ├── Traditional Web Search (5 engines)
@@ -215,39 +159,35 @@ Intelligence Platform Distribution:
 
 ### Advanced Operation Types
 
-#### Intelligence Gathering (Default)
-- **Comprehensive Discovery**: All available engines for maximum coverage
-- **Cross-Platform Correlation**: Result validation across multiple sources
-- **Confidence Scoring**: Reliability assessment based on source credibility
-- **Gap Analysis**: Identification of missing intelligence areas
+#### Intelligence Gathering (Default) - **Comprehensive Discovery**: All available engines for
+maximum coverage - **Cross-Platform Correlation**: Result validation across multiple sources -
+**Confidence Scoring**: Reliability assessment based on source credibility - **Gap Analysis**:
+Identification of missing intelligence areas
 
-#### Vulnerability Assessment
-- **Infrastructure Analysis**: Network device discovery and vulnerability scanning
-- **Certificate Analysis**: SSL/TLS security assessment and expired certificates
-- **Reputation Analysis**: Domain and IP reputation across multiple blacklists
-- **Threat Intelligence**: IOC correlation and malware analysis
+#### Vulnerability Assessment - **Infrastructure Analysis**: Network device discovery and
+vulnerability scanning - **Certificate Analysis**: SSL/TLS security assessment and expired
+certificates - **Reputation Analysis**: Domain and IP reputation across multiple blacklists -
+**Threat Intelligence**: IOC correlation and malware analysis
 
-#### Identity Investigation
-- **Multi-Platform Identity**: Comprehensive person search across all people engines
-- **Social Network Mapping**: Account discovery and relationship analysis
-- **Contact Intelligence**: Phone, email, and address discovery and validation
-- **Background Analysis**: Employment history, education, professional networks
+#### Identity Investigation - **Multi-Platform Identity**: Comprehensive person search across all
+people engines - **Social Network Mapping**: Account discovery and relationship analysis - **Contact
+Intelligence**: Phone, email, and address discovery and validation - **Background Analysis**:
+Employment history, education, professional networks
 
-#### Corporate Intelligence
-- **Business Intelligence**: Company registration, financial data, legal proceedings
-- **Infrastructure Mapping**: Corporate network discovery and technology stack
-- **Employee Intelligence**: Staff discovery, social media presence, contact information
-- **Competitive Analysis**: Market position, partnerships, business relationships
+#### Corporate Intelligence - **Business Intelligence**: Company registration, financial data, legal
+proceedings - **Infrastructure Mapping**: Corporate network discovery and technology stack -
+**Employee Intelligence**: Staff discovery, social media presence, contact information -
+**Competitive Analysis**: Market position, partnerships, business relationships
 
-#### Threat Hunting
-- **IOC Analysis**: Indicator of compromise correlation across threat feeds
-- **Malware Analysis**: File and URL analysis for malicious content
-- **Attribution Analysis**: Infrastructure correlation for threat actor identification
-- **Campaign Tracking**: Multi-source intelligence for campaign attribution
+#### Threat Hunting - **IOC Analysis**: Indicator of compromise correlation across threat feeds -
+**Malware Analysis**: File and URL analysis for malicious content - **Attribution Analysis**:
+Infrastructure correlation for threat actor identification - **Campaign Tracking**: Multi-source
+intelligence for campaign attribution
 
 ### Orchestration Strategies
 
 #### Parallel Execution Framework
+
 ```
 Multi-Engine Orchestration:
 ├── Query Distribution
@@ -272,29 +212,23 @@ Multi-Engine Orchestration:
     └── Evidence packaging for further analysis
 ```
 
-#### Rate Limit Management
-| Engine Type | Strategy | Fallback | Priority |
-|-------------|----------|----------|----------|
-| **High-Volume** | Burst processing with backoff | Secondary engines | LOW |
-| **Limited Quota** | Careful allocation, priority targets | Free alternatives | HIGH |
-| **Real-Time** | Immediate execution, retry on failure | Cached results | CRITICAL |
-| **Batch Processing** | Queue management, scheduled execution | Manual processing | MEDIUM |
+#### Rate Limit Management | Engine Type | Strategy | Fallback | Priority |
+|-------------|----------|----------|----------| | **High-Volume** | Burst processing with backoff |
+Secondary engines | LOW | | **Limited Quota** | Careful allocation, priority targets | Free
+alternatives | HIGH | | **Real-Time** | Immediate execution, retry on failure | Cached results |
+CRITICAL | | **Batch Processing** | Queue management, scheduled execution | Manual processing |
+MEDIUM |
 
 ### Success Metrics
 
-#### Coverage Metrics
-| Metric | Comprehensive | Infrastructure | Security | Social |
-|--------|---------------|----------------|----------|--------|
-| **Engines Used** | 50+ | 15+ | 12+ | 8+ |
-| **Data Sources** | 100+ | 30+ | 25+ | 15+ |
-| **Cross-Validation** | 95%+ | 90%+ | 95%+ | 85%+ |
-| **Confidence Score** | 0.90+ | 0.85+ | 0.92+ | 0.80+ |
+#### Coverage Metrics | Metric | Comprehensive | Infrastructure | Security | Social |
+|--------|---------------|----------------|----------|--------| | **Engines Used** | 50+ | 15+ | 12+
+| 8+ | | **Data Sources** | 100+ | 30+ | 25+ | 15+ | | **Cross-Validation** | 95%+ | 90%+ | 95%+ |
+85%+ | | **Confidence Score** | 0.90+ | 0.85+ | 0.92+ | 0.80+ |
 
-#### Performance Metrics
-- **Execution Time**: < 10 minutes for comprehensive operations
-- **Success Rate**: 95%+ successful engine responses
-- **Data Quality**: 90%+ validated and correlated results
-- **Coverage Completeness**: 85%+ of available intelligence sources utilized
+#### Performance Metrics - **Execution Time**: < 10 minutes for comprehensive operations - **Success
+Rate**: 95%+ successful engine responses - **Data Quality**: 90%+ validated and correlated results -
+**Coverage Completeness**: 85%+ of available intelligence sources utilized
 
 ### Usage Examples
 
@@ -321,6 +255,7 @@ Multi-Engine Orchestration:
 ### Real-Time Monitoring
 
 #### Operation Dashboard
+
 ```
 Multi-Engine OSINT Operations Status:
 ├── Engine Health Monitoring
@@ -357,23 +292,21 @@ Multi-Engine OSINT Operations Status:
 /osint-engines target-subject comprehensive intelligence-gathering
 ```
 
-The `/investigate` command automatically coordinates multi-engine searches when comprehensive coverage is needed, while this specialized command provides granular control over specific engine categories and operation types.
+The `/investigate` command automatically coordinates multi-engine searches when comprehensive
+coverage is needed, while this specialized command provides granular control over specific engine
+categories and operation types.
 
-**Related Commands**:
-- `/investigate` - Universal investigation command with intelligent engine selection
-- `/ghost-recon` - Multi-engine stealth operations
-- `/delta-force` - Precision multi-engine search
-- `/email-osint` - Email-focused engine orchestration
-
----
-
-Engaging Multi-Engine OSINT Specialist for comprehensive cross-platform intelligence operations with advanced orchestration and correlation...
-
+**Related Commands**: - `/investigate` - Universal investigation command with intelligent engine
+selection - `/ghost-recon` - Multi-engine stealth operations - `/delta-force` - Precision
+multi-engine search - `/email-osint` - Email-focused engine orchestration
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/osint-engines.md
-- **Migrated**: 2025-11-13T21:04:46.605696Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+Engaging Multi-Engine OSINT Specialist for comprehensive cross-platform intelligence operations with
+advanced orchestration and correlation...
+
+---
+
+**Migration Information**: - **Source**: .claude/commands/osint-engines.md - **Migrated**:
+2025-11-13T21:04:46.605696Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

@@ -66,6 +66,7 @@ defmodule PrismaticTooling.Quality do
   """
 
   alias PrismaticTooling.Quality.{Check, Score}
+  alias PrismaticTooling.Docs
 
   # Critical violation patterns
   @memory_safety_pattern ~r/String\.to_atom\(/
@@ -130,6 +131,8 @@ defmodule PrismaticTooling.Quality do
     parallel = Keyword.get(opts, :parallel, true)
 
     # Define all checks to run
+    skip_docs = Keyword.get(opts, :skip_docs, false)
+
     checks = [
       {:memory_safety, &check_memory_safety/0},
       {:timing_patterns, &check_timing_patterns/0},
@@ -140,6 +143,12 @@ defmodule PrismaticTooling.Quality do
       {:code_quality, &check_code_quality/0},
       {:formatting, &check_formatting/0}
     ]
+
+    # Add documentation check if not skipped
+    checks =
+      if skip_docs,
+        do: checks,
+        else: checks ++ [{:documentation, &check_documentation/0}]
 
     # Add tests check if not skipped
     checks =
@@ -326,6 +335,70 @@ defmodule PrismaticTooling.Quality do
   @spec check_tests() :: {:ok, check_result()}
   def check_tests do
     Check.run_tests()
+  end
+
+  @doc """
+  Checks documentation coverage across all umbrella applications.
+
+  Validates that all applications have required documentation files
+  (README.md, CLAUDE.md) and that documentation meets quality standards.
+
+  ## Examples
+
+      iex> {:ok, result} = PrismaticTooling.Quality.check_documentation()
+      iex> result.status
+      :ok
+
+  ## Returns
+
+  - `{:ok, check_result}` - Documentation check results
+  """
+  @spec check_documentation() :: {:ok, check_result()}
+  def check_documentation do
+    start_time = System.monotonic_time(:millisecond)
+
+    {:ok, stats} = Docs.coverage_stats()
+
+    # Calculate status based on coverage threshold
+    status =
+      cond do
+        stats.coverage_percentage >= 95.0 -> :ok
+        stats.coverage_percentage >= 80.0 -> :warning
+        true -> :error
+      end
+
+    # Build violations list from missing files
+    violations =
+      stats.missing_files
+      |> Enum.flat_map(fn missing ->
+        Enum.map(missing.files, fn file ->
+          %{
+            file: "apps/#{missing.app}/#{file}",
+            line: 0,
+            content: "Missing required documentation file: #{file}"
+          }
+        end)
+      end)
+
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    result = %{
+      status: status,
+      violations: violations,
+      violation_count: length(violations),
+      duration_ms: duration,
+      coverage_percentage: stats.coverage_percentage,
+      total_apps: stats.total_apps,
+      compliant_apps: stats.apps_compliant,
+      metadata: %{
+        check_type: "documentation",
+        readme_coverage: stats.readme_coverage,
+        claude_coverage: stats.claude_coverage,
+        quality_score: stats.quality_metrics.avg_quality_score
+      }
+    }
+
+    {:ok, result}
   end
 
   @doc """

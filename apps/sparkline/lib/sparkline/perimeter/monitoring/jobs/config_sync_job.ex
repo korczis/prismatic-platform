@@ -383,7 +383,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     :ok
   end
 
-  defp calculate_next_scan_time(interval, offset) do
+  defp calculate_next_scan_time(_interval, offset) do
     DateTime.add(DateTime.utc_now(), offset, :second)
   end
 
@@ -391,7 +391,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
   defp identify_stale_monitors do
     # Monitors that haven't reported in over 24 hours
-    cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
+    _cutoff = DateTime.add(DateTime.utc_now(), -86400, :second)
 
     # In production, query from database
     stale = []

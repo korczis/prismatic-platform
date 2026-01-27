@@ -470,7 +470,7 @@ defmodule PrismaticBifurcation.Engine do
   @spec estimate_memory_usage() :: non_neg_integer()
   defp estimate_memory_usage do
     # Simplified memory usage estimation
-    {:memory, memory_info} = :erlang.system_info(:memory)
+    memory_info = :erlang.memory()
     Keyword.get(memory_info, :total, 0)
   end
 

@@ -35,6 +35,12 @@
     "aiad_version": "2.0.0",
     "generated_by": "aiad-to-chatgpt.sh",
     "platform": "Prismatic Platform",
-    "technology_stack": ["Elixir", "Phoenix", "LiveView", "PostgreSQL", "TailwindCSS"]
+    "technology_stack": [
+      "Elixir",
+      "Phoenix",
+      "LiveView",
+      "PostgreSQL",
+      "TailwindCSS"
+    ]
   }
 }

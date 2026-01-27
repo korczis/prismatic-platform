@@ -1,73 +1,22 @@
 # /gardener - Supreme Garden Orchestration Command
 
-**Command**: `/gardener`
-**Agent**: `gardener-supreme`
-**Category**: supreme-coordination
+**Command**: `/gardener` **Agent**: `gardener-supreme` **Category**: supreme-coordination
 **Priority**: critical
 
 ## Description
 
-Supreme orchestration command for all garden-related operations across 12 repositories representing 20+ years of programming history. Central command for sync, explore, extract, analyze, consolidate, and cultivate operations.
+Supreme orchestration command for all garden-related operations across 12 repositories representing
+20+ years of programming history. Central command for sync, explore, extract, analyze, consolidate,
+and cultivate operations.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "gardener"
-  name: "/gardener"
-  version: "1.0.0"
-  agent: "gardener-supreme"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [TARGET] [OPTIONS]"
-    model: "claude-opus-4.5"
-    tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
-    parameters:
-      - name: "action"
-        position: 1
-        required: true
-        type: "string"
-        description: "Action (sync|explore|extract|analyze|consolidate|cultivate|status)"
-      - name: "target"
-        position: 2
-        required: false
-        type: "string"
-        description: "Target repository, component, or pattern"
-      - name: "from"
-        flag: "--from"
-        required: false
-        type: "string"
-        description: "Source repository for extraction"
-      - name: "to"
-        flag: "--to"
-        required: false
-        type: "string"
-        description: "Target app for integration"
-      - name: "depth"
-        flag: "--depth"
-        required: false
-        type: "string"
-        default: "medium"
-        description: "Analysis depth (shallow, medium, deep)"
-      - name: "scope"
-        flag: "--scope"
-        required: false
-        type: "string"
-        default: "all"
-        description: "Operation scope"
-
-  metadata:
-    category: "supreme-coordination"
-    priority: "critical"
-    source: ".aiad/commands/gardener.cmd.md"
-    created_at: "2025-12-15"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "gardener" name: "/gardener" version: "1.0.0" agent: "gardener-supreme" invocation: prefix: "/" argument_hint: "[ACTION] [TARGET] [OPTIONS]" model: "claude-opus-4.5" tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob] parameters: - name: "action" position: 1 required: true type: "string" description: "Action (sync|explore|extract|analyze|consolidate|cultivate|status)" - name: "target" position: 2 required: false type: "string" description: "Target repository, component, or pattern" - name: "from" flag: "--from" required: false type: "string" description: "Source repository for extraction" - name: "to" flag: "--to" required: false type: "string" description: "Target app for integration" - name: "depth" flag: "--depth" required: false type: "string" default: "medium" description: "Analysis depth (shallow, medium, deep)" - name: "scope" flag: "--scope" required: false type: "string" default: "all" description: "Operation scope" metadata: category: "supreme-coordination" priority: "critical" source: ".aiad/commands/gardener.cmd.md" created_at: "2025-12-15" aiad_version: "1.0.0"`
 
 ## Actions
 
 ### SYNC - Repository Synchronization
+
 ```bash
 /gardener sync                    # Status of all repos
 /gardener sync all               # Sync all repositories
@@ -75,6 +24,7 @@ command-spec:
 ```
 
 ### EXPLORE - Deep Exploration
+
 ```bash
 /gardener explore "GenServer"    # Explore pattern
 /gardener explore authentication # Explore topic
@@ -82,6 +32,7 @@ command-spec:
 ```
 
 ### EXTRACT - Component Extraction
+
 ```bash
 /gardener extract blackboard     # Auto-detect source
 /gardener extract llm_middleware --from=prismatic
@@ -89,6 +40,7 @@ command-spec:
 ```
 
 ### ANALYZE - Deep Analysis
+
 ```bash
 /gardener analyze all            # Full analysis
 /gardener analyze sig            # Specific repo
@@ -98,18 +50,21 @@ command-spec:
 ```
 
 ### CONSOLIDATE - Pattern Consolidation
+
 ```bash
 /gardener consolidate caching    # Unify caching patterns
 /gardener consolidate genserver  # Standardize GenServer
 ```
 
 ### CULTIVATE - Continuous Improvement
+
 ```bash
 /gardener cultivate              # Full cycle
 /gardener cultivate --scope=extraction
 ```
 
 ### STATUS - Garden Status
+
 ```bash
 /gardener status                 # Overall status
 /gardener status components      # Extractable components
@@ -139,26 +94,19 @@ TOTAL               ~2,900  12 repos    20+ years
 
 ## Extractable Components
 
-### Ready (Tier 1)
-| Component | Source | Complexity |
-|-----------|--------|------------|
-| blackboard | sig | Medium |
-| llm_middleware | prismatic | Low |
-| osint_providers | sig | High |
-| adr_management | sig | Low |
-| multi_level_cache | platform | Low |
+### Ready (Tier 1) | Component | Source | Complexity | |-----------|--------|------------| |
+blackboard | sig | Medium | | llm_middleware | prismatic | Low | | osint_providers | sig | High | |
+adr_management | sig | Low | | multi_level_cache | platform | Low |
 
-### Adaptation Required (Tier 2)
-| Component | Source | Complexity |
-|-----------|--------|------------|
-| hugging_face_client | prismatic-legacy | Medium |
-| nlp_framework | prismatic-legacy | Medium |
-| lsp_server | code-weaver | High |
-| chat_commands | prismatic-legacy | Medium |
+### Adaptation Required (Tier 2) | Component | Source | Complexity |
+|-----------|--------|------------| | hugging_face_client | prismatic-legacy | Medium | |
+nlp_framework | prismatic-legacy | Medium | | lsp_server | code-weaver | High | | chat_commands |
+prismatic-legacy | Medium |
 
 ## Usage Examples
 
 ### Weekly Maintenance
+
 ```bash
 /gardener sync all
 /gardener analyze all --type=metrics
@@ -166,6 +114,7 @@ TOTAL               ~2,900  12 repos    20+ years
 ```
 
 ### Component Extraction Flow
+
 ```bash
 /gardener explore "blackboard architecture"
 /gardener extract blackboard --preview
@@ -174,20 +123,17 @@ TOTAL               ~2,900  12 repos    20+ years
 ```
 
 ### Full Cultivation Cycle
+
 ```bash
 /gardener cultivate --scope=all
 ```
 
-This executes:
-1. Sync all repositories
-2. Analyze for new patterns
-3. Identify extraction opportunities
-4. Execute pending extractions
-5. Validate quality gates
-6. Update knowledge base
-7. Generate cultivation report
+This executes: 1. Sync all repositories 2. Analyze for new patterns 3. Identify extraction
+opportunities 4. Execute pending extractions 5. Validate quality gates 6. Update knowledge base 7.
+Generate cultivation report
 
 ### Discovery Session
+
 ```bash
 /gardener status
 /gardener explore "what patterns exist for rate limiting"
@@ -198,18 +144,16 @@ This executes:
 
 The gardener orchestrates these specialized commands:
 
-| Command | Purpose | Agent |
-|---------|---------|-------|
-| `/garden-explore` | Deep exploration | garden-explorer |
-| `/garden-extract` | Code extraction | garden-extractor |
-| `/garden-analyze` | Pattern analysis | garden-analyzer |
-| `/garden-search` | Quick search | garden-explorer |
-| `/garden-sync` | Repository sync | garden-explorer |
-| `/garden-inspire` | Inspiration | garden-explorer |
+| Command | Purpose | Agent | |---------|---------|-------| | `/garden-explore` | Deep exploration |
+garden-explorer | | `/garden-extract` | Code extraction | garden-extractor | | `/garden-analyze` |
+Pattern analysis | garden-analyzer | | `/garden-search` | Quick search | garden-explorer | |
+`/garden-sync` | Repository sync | garden-explorer | | `/garden-inspire` | Inspiration |
+garden-explorer |
 
 ## Output Formats
 
 ### Status Report
+
 ```
 Garden Status Report
 ====================
@@ -226,6 +170,7 @@ Pending Actions:
 ```
 
 ### Cultivation Report
+
 ```
 Cultivation Cycle Complete
 ==========================
@@ -246,7 +191,5 @@ Next Cycle Recommended: 7 days
 
 ---
 
-**Classification**: Supreme Command
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Last Updated**: 2025-12-15
+**Classification**: Supreme Command **Doctrine**: Prismatic Neuroevolution **Status**: Production
+Ready **Last Updated**: 2025-12-15

@@ -4,13 +4,7 @@ Initial opportunity analysis - extracts requirements, assesses fit, and generate
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales-analyze"
-name: "/presales-analyze"
-version: "1.0.0"
-agent: "opportunity-analyzer"
-category: "presales"
-```
+`command-spec yaml id: "presales-analyze" name: "/presales-analyze" version: "1.0.0" agent: "opportunity-analyzer" category: "presales"`
 
 ## Usage
 
@@ -20,18 +14,14 @@ category: "presales"
 
 ## Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--depth` | Analysis depth: `full` or `quick` | `full` |
-| `--output` | Output format: `md`, `json`, `yaml` | `md` |
-| `--case` | Existing case ID to update | None |
+| Option | Description | Default | |--------|-------------|---------| | `--depth` | Analysis depth:
+`full` or `quick` | `full` | | `--output` | Output format: `md`, `json`, `yaml` | `md` | | `--case`
+| Existing case ID to update | None |
 
 ## Input Sources
 
-- Direct text/paste
-- File path (PDF, DOCX, TXT, MD)
-- URL (Google Drive, web page)
-- Email thread reference
+- Direct text/paste - File path (PDF, DOCX, TXT, MD) - URL (Google Drive, web page) - Email thread
+  reference
 
 ## Examples
 
@@ -51,12 +41,8 @@ category: "presales"
 
 ## Output
 
-Generates initial assessment including:
-- Opportunity score (0-100)
-- Extracted requirements
-- Technical fit assessment
-- Red flags and risks
-- Recommended next steps
+Generates initial assessment including: - Opportunity score (0-100) - Extracted requirements -
+Technical fit assessment - Red flags and risks - Recommended next steps
 
 ```yaml
 command-spec:

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Core.Behaviours.Edge — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-behaviour" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Core.Behaviours.Edge</span> <small>behaviour</small>
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Behaviour for graph edges in the dependency system.</p><p>Edges connect nodes in the DAG and can carry weight and metadata
+for advanced graph algorithms.</p><h2 id="module-required-callbacks" class="section-heading"><a href="#module-required-callbacks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Required Callbacks</span></h2><ul><li><code class="inline">source/1</code> - Source node identifier</li><li><code class="inline">target/1</code> - Target node identifier</li></ul><h2 id="module-optional-callbacks" class="section-heading"><a href="#module-optional-callbacks" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Optional Callbacks</span></h2><ul><li><code class="inline">weight/1</code> - Edge weight for weighted algorithms</li><li><code class="inline">metadata/1</code> - Additional edge metadata</li></ul><h2 id="module-example-implementation" class="section-heading"><a href="#module-example-implementation" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example Implementation</span></h2><pre><code class="makeup elixir" translate="no"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">MyApp.DependencyEdge</span><span class="w"> </span><span class="k" data-group-id="4663436521-1">do</span><span class="w">
+  </span><span class="kn">use</span><span class="w"> </span><span class="nc">PrismaticMycelialNx.Core.Behaviours.Edge</span><span class="w">
+
+  </span><span class="kd">defstruct</span><span class="w"> </span><span class="p" data-group-id="4663436521-2">[</span><span class="ss">:source</span><span class="p">,</span><span class="w"> </span><span class="ss">:target</span><span class="p">,</span><span class="w"> </span><span class="ss">:weight</span><span class="p">,</span><span class="w"> </span><span class="ss">:metadata</span><span class="p" data-group-id="4663436521-2">]</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">source</span><span class="p" data-group-id="4663436521-3">(</span><span class="p">%</span><span class="bp">__MODULE__</span><span class="p" data-group-id="4663436521-4">{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="4663436521-4">}</span><span class="p" data-group-id="4663436521-3">)</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">target</span><span class="p" data-group-id="4663436521-5">(</span><span class="p">%</span><span class="bp">__MODULE__</span><span class="p" data-group-id="4663436521-6">{</span><span class="ss">target</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="4663436521-6">}</span><span class="p" data-group-id="4663436521-5">)</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">weight</span><span class="p" data-group-id="4663436521-7">(</span><span class="p">%</span><span class="bp">__MODULE__</span><span class="p" data-group-id="4663436521-8">{</span><span class="ss">weight</span><span class="p">:</span><span class="w"> </span><span class="n">w</span><span class="p" data-group-id="4663436521-8">}</span><span class="p" data-group-id="4663436521-7">)</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">1.0</span><span class="w">
+
+  </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
+  </span><span class="kd">def</span><span class="w"> </span><span class="nf">metadata</span><span class="p" data-group-id="4663436521-9">(</span><span class="p">%</span><span class="bp">__MODULE__</span><span class="p" data-group-id="4663436521-10">{</span><span class="ss">metadata</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="4663436521-10">}</span><span class="p" data-group-id="4663436521-9">)</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p" data-group-id="4663436521-11">%{</span><span class="p" data-group-id="4663436521-11">}</span><span class="w">
+</span><span class="k" data-group-id="4663436521-1">end</span></code></pre><h2 id="module-graph-algorithm-integration" class="section-heading"><a href="#module-graph-algorithm-integration" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Graph Algorithm Integration</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">edges</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Enum</span><span class="o">.</span><span class="n">map</span><span class="p" data-group-id="5131667112-1">(</span><span class="k" data-group-id="5131667112-2">fn</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="5131667112-3">{</span><span class="nc">Edge</span><span class="o">.</span><span class="n">source</span><span class="p" data-group-id="5131667112-4">(</span><span class="n">e</span><span class="p" data-group-id="5131667112-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Edge</span><span class="o">.</span><span class="n">target</span><span class="p" data-group-id="5131667112-5">(</span><span class="n">e</span><span class="p" data-group-id="5131667112-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Edge</span><span class="o">.</span><span class="n">weight</span><span class="p" data-group-id="5131667112-6">(</span><span class="n">e</span><span class="p" data-group-id="5131667112-6">)</span><span class="p" data-group-id="5131667112-3">}</span><span class="w"> </span><span class="k" data-group-id="5131667112-2">end</span><span class="p" data-group-id="5131667112-1">)</span><span class="w">
+</span><span class="o">|&gt;</span><span class="w"> </span><span class="n">build_weighted_graph</span><span class="p" data-group-id="5131667112-7">(</span><span class="p" data-group-id="5131667112-7">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-callbacks summary">
+  <h2>
+    <a href="#callbacks">Callbacks</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:metadata/1" data-no-tooltip="" translate="no">metadata(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns edge metadata.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:source/1" data-no-tooltip="" translate="no">source(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the source node identifier.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:target/1" data-no-tooltip="" translate="no">target(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the target node identifier.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:weight/1" data-no-tooltip="" translate="no">weight(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the edge weight.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:node_id/0" data-no-tooltip="" translate="no">node_id()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#__using__/1" data-no-tooltip="" translate="no">__using__(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Injects default implementations when used.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="callbacks" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h1>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:metadata/1">
+
+  <div class="detail-header">
+    <a href="#c:metadata/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">metadata(t)</h1>
+
+        <span class="note">(optional)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L92" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> metadata(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns edge metadata.</p><h2 id="c:metadata/1-examples" class="section-heading"><a href="#c:metadata/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MyEdge</span><span class="o">.</span><span class="n">metadata</span><span class="p" data-group-id="0202510205-1">(</span><span class="p" data-group-id="0202510205-2">%</span><span class="nc" data-group-id="0202510205-2">MyEdge</span><span class="p" data-group-id="0202510205-2">{</span><span class="ss">metadata</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="0202510205-3">%{</span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:dependency</span><span class="p" data-group-id="0202510205-3">}</span><span class="p" data-group-id="0202510205-2">}</span><span class="p" data-group-id="0202510205-1">)</span><span class="w">
+</span><span class="p" data-group-id="0202510205-4">%{</span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:dependency</span><span class="p" data-group-id="0202510205-4">}</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="c:source/1">
+
+  <div class="detail-header">
+    <a href="#c:source/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">source(t)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L56" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> source(<a href="#t:t/0">t</a>()) :: <a href="#t:node_id/0">node_id</a>()</pre>
+
+      </div>
+
+<p>Returns the source node identifier.</p><h2 id="c:source/1-examples" class="section-heading"><a href="#c:source/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MyEdge</span><span class="o">.</span><span class="n">source</span><span class="p" data-group-id="0490643214-1">(</span><span class="p" data-group-id="0490643214-2">%</span><span class="nc" data-group-id="0490643214-2">MyEdge</span><span class="p" data-group-id="0490643214-2">{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-a&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">target</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-b&quot;</span><span class="p" data-group-id="0490643214-2">}</span><span class="p" data-group-id="0490643214-1">)</span><span class="w">
+</span><span class="s">&quot;node-a&quot;</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="c:target/1">
+
+  <div class="detail-header">
+    <a href="#c:target/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">target(t)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L66" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> target(<a href="#t:t/0">t</a>()) :: <a href="#t:node_id/0">node_id</a>()</pre>
+
+      </div>
+
+<p>Returns the target node identifier.</p><h2 id="c:target/1-examples" class="section-heading"><a href="#c:target/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MyEdge</span><span class="o">.</span><span class="n">target</span><span class="p" data-group-id="4150570052-1">(</span><span class="p" data-group-id="4150570052-2">%</span><span class="nc" data-group-id="4150570052-2">MyEdge</span><span class="p" data-group-id="4150570052-2">{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-a&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">target</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-b&quot;</span><span class="p" data-group-id="4150570052-2">}</span><span class="p" data-group-id="4150570052-1">)</span><span class="w">
+</span><span class="s">&quot;node-b&quot;</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="c:weight/1">
+
+  <div class="detail-header">
+    <a href="#c:weight/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">weight(t)</h1>
+
+        <span class="note">(optional)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L82" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> weight(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">number</a>()</pre>
+
+      </div>
+
+<p>Returns the edge weight.</p><p>Used in weighted graph algorithms like critical path analysis.</p><h2 id="c:weight/1-returns" class="section-heading"><a href="#c:weight/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Numeric weight (default: 1.0).</p><h2 id="c:weight/1-examples" class="section-heading"><a href="#c:weight/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MyEdge</span><span class="o">.</span><span class="n">weight</span><span class="p" data-group-id="2236736869-1">(</span><span class="p" data-group-id="2236736869-2">%</span><span class="nc" data-group-id="2236736869-2">MyEdge</span><span class="p" data-group-id="2236736869-2">{</span><span class="ss">weight</span><span class="p">:</span><span class="w"> </span><span class="mf">2.5</span><span class="p" data-group-id="2236736869-2">}</span><span class="p" data-group-id="2236736869-1">)</span><span class="w">
+</span><span class="mf">2.5</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:node_id/0">
+
+  <div class="detail-header">
+    <a href="#t:node_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_id()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L46" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> node_id() :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L45" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">struct</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="__using__/1">
+
+  <div class="detail-header">
+    <a href="#__using__/1" class="detail-link" data-no-tooltip="" aria-label="Link to this macro">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">__using__(opts)</h1>
+
+        <span class="note">(macro)</span>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/core/behaviours/edge.ex#L99" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Injects default implementations when used.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

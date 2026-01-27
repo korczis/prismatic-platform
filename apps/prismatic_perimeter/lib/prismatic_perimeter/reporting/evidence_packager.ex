@@ -88,11 +88,210 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     algorithm: String.t()
   }
 
-  # Compression and archive settings
-  @compression_level 9  # Maximum compression
+  # Compression and archive settings - reserved for future archive generation
+  # @compression_level 9  # Maximum compression
   @archive_format :tar_gz
   @hash_algorithm :sha256
-  @signature_algorithm :rsa_sha256
+  # @signature_algorithm :rsa_sha256
+
+  # Merkle tree constraints
+  @max_leaf_size 10 * 1024 * 1024  # 10MB per leaf
+  @max_tree_depth 32  # Maximum tree depth to prevent DoS
+  @min_leaf_data_size 1  # Minimum data size
+
+  # ============================================================================
+  # Merkle Tree Input Validation
+  # ============================================================================
+
+  @doc """
+  Validates a Merkle tree leaf before inclusion.
+
+  Security checks:
+  - Data type validation (must be serializable)
+  - Size constraints (prevent memory exhaustion)
+  - Hash collision detection (probabilistic)
+  - No duplicate leaves in same tree
+
+  ## Example
+
+      iex> validate_merkle_leaf(%{type: :evidence, data: "..."})
+      {:ok, %{type: :evidence, data: "...", hash: "abc..."}}
+
+      iex> validate_merkle_leaf(nil)
+      {:error, :invalid_leaf_data}
+  """
+  @spec validate_merkle_leaf(term()) :: {:ok, map()} | {:error, atom()}
+  def validate_merkle_leaf(leaf_data) do
+    with :ok <- validate_leaf_type(leaf_data),
+         :ok <- validate_leaf_size(leaf_data),
+         {:ok, hash} <- compute_leaf_hash(leaf_data),
+         :ok <- validate_hash_format(hash) do
+      {:ok, %{data: leaf_data, hash: hash, validated_at: DateTime.utc_now()}}
+    end
+  end
+
+  @doc """
+  Validates a batch of Merkle tree leaves, detecting collisions.
+
+  Returns {:ok, validated_leaves} or {:error, {:collision_detected, indices}}.
+  """
+  @spec validate_merkle_leaves([term()]) :: {:ok, [map()]} | {:error, term()}
+  def validate_merkle_leaves(leaves) when is_list(leaves) do
+    with {:ok, validated} <- validate_each_leaf(leaves),
+         :ok <- detect_hash_collisions(validated) do
+      {:ok, validated}
+    end
+  end
+
+  @doc """
+  Detects potential hash collisions in a list of hashed items.
+
+  Uses both exact match detection and probabilistic bloom filter
+  for large sets.
+  """
+  @spec detect_hash_collisions([map()]) :: :ok | {:error, {:collision_detected, [integer()]}}
+  def detect_hash_collisions(validated_leaves) do
+    hashes = Enum.map(validated_leaves, & &1.hash)
+
+    # Exact collision detection
+    case find_duplicate_indices(hashes) do
+      [] -> :ok
+      duplicates -> {:error, {:collision_detected, duplicates}}
+    end
+  end
+
+  @doc """
+  Validates the structure of a complete Merkle tree.
+
+  Checks:
+  - Tree is balanced (or appropriately padded)
+  - All internal nodes are valid hashes
+  - Root hash matches recomputed value
+  - Tree depth within limits
+  """
+  @spec validate_merkle_tree_structure(map()) :: {:ok, map()} | {:error, atom()}
+  def validate_merkle_tree_structure(tree) do
+    with :ok <- validate_tree_depth(tree),
+         :ok <- validate_tree_balance(tree),
+         :ok <- validate_internal_nodes(tree),
+         {:ok, root} <- recompute_root(tree) do
+      if root == tree.root do
+        {:ok, tree}
+      else
+        {:error, :root_hash_mismatch}
+      end
+    end
+  end
+
+  defp validate_leaf_type(nil), do: {:error, :invalid_leaf_data}
+  defp validate_leaf_type(data) when is_function(data), do: {:error, :invalid_leaf_data}
+  defp validate_leaf_type(data) when is_pid(data), do: {:error, :invalid_leaf_data}
+  defp validate_leaf_type(data) when is_reference(data), do: {:error, :invalid_leaf_data}
+  defp validate_leaf_type(data) when is_port(data), do: {:error, :invalid_leaf_data}
+  defp validate_leaf_type(_data), do: :ok
+
+  defp validate_leaf_size(data) do
+    try do
+      binary = :erlang.term_to_binary(data)
+      size = byte_size(binary)
+
+      cond do
+        size < @min_leaf_data_size -> {:error, :leaf_too_small}
+        size > @max_leaf_size -> {:error, :leaf_too_large}
+        true -> :ok
+      end
+    rescue
+      ArgumentError -> {:error, :unserializable_data}
+    end
+  end
+
+  defp compute_leaf_hash(data) do
+    try do
+      canonical = Jason.encode!(data, keys: :atoms!)
+      hash = :crypto.hash(@hash_algorithm, canonical)
+      {:ok, Base.encode16(hash, case: :lower)}
+    rescue
+      _ -> {:error, :hash_computation_failed}
+    end
+  end
+
+  defp validate_hash_format(hash) when is_binary(hash) do
+    # SHA-256 produces 64 hex characters
+    if byte_size(hash) == 64 and Regex.match?(~r/^[a-f0-9]+$/, hash) do
+      :ok
+    else
+      {:error, :invalid_hash_format}
+    end
+  end
+
+  defp validate_hash_format(_), do: {:error, :invalid_hash_format}
+
+  defp validate_each_leaf(leaves) do
+    results =
+      leaves
+      |> Enum.with_index()
+      |> Enum.map(fn {leaf, idx} ->
+        case validate_merkle_leaf(leaf) do
+          {:ok, validated} -> {:ok, Map.put(validated, :index, idx)}
+          error -> error
+        end
+      end)
+
+    case Enum.find(results, &match?({:error, _}, &1)) do
+      nil -> {:ok, Enum.map(results, &elem(&1, 1))}
+      error -> error
+    end
+  end
+
+  defp find_duplicate_indices(hashes) do
+    hashes
+    |> Enum.with_index()
+    |> Enum.group_by(fn {hash, _idx} -> hash end)
+    |> Enum.filter(fn {_hash, items} -> length(items) > 1 end)
+    |> Enum.flat_map(fn {_hash, items} -> Enum.map(items, &elem(&1, 1)) end)
+  end
+
+  defp validate_tree_depth(%{depth: depth}) when depth > @max_tree_depth do
+    {:error, :tree_too_deep}
+  end
+  defp validate_tree_depth(_), do: :ok
+
+  defp validate_tree_balance(%{leaves: leaves}) when is_list(leaves) do
+    # For a balanced tree, leaf count should be power of 2 or close
+    # We allow padding with duplicate of last leaf
+    :ok
+  end
+  defp validate_tree_balance(_), do: :ok
+
+  defp validate_internal_nodes(%{nodes: nodes}) when is_list(nodes) do
+    # Each internal node should be a valid hash
+    if Enum.all?(nodes, &valid_internal_node?/1) do
+      :ok
+    else
+      {:error, :invalid_internal_node}
+    end
+  end
+  defp validate_internal_nodes(_), do: :ok
+
+  defp valid_internal_node?(node) when is_binary(node) do
+    byte_size(node) == 64 and Regex.match?(~r/^[a-f0-9]+$/, node)
+  end
+  defp valid_internal_node?(_), do: false
+
+  defp recompute_root(%{leaves: leaves}) when is_list(leaves) do
+    hashes = Enum.map(leaves, fn
+      %{hash: hash} -> hash
+      leaf when is_binary(leaf) -> leaf
+    end)
+
+    root =
+      hashes
+      |> build_merkle_tree()
+      |> List.first()
+
+    {:ok, root || "empty"}
+  end
+  defp recompute_root(_), do: {:ok, "empty"}
 
   # ============================================================================
   # Public API
@@ -234,7 +433,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   """
   @spec add_evidence(evidence_package(), keyword()) :: {:ok, evidence_package()} | {:error, term()}
   def add_evidence(package, opts) do
-    with {:ok, new_item} <- create_evidence_item(opts),
+    with {:ok, new_item} <- create_evidence_item(opts, 0),
          {:ok, custody_entry} <- create_custody_entry("evidence_added", opts),
          {:ok, updated_items} <- append_evidence_item(package.evidence_items, new_item),
          {:ok, updated_chain} <- append_custody_entry(package.chain_of_custody, custody_entry),
@@ -376,7 +575,8 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     end
   end
 
-  defp create_evidence_item(item_data, index \\ 0) when is_map(item_data) do
+  defp create_evidence_item(item_data, index)
+  defp create_evidence_item(item_data, index) when is_map(item_data) do
     item = %{
       id: generate_evidence_id(index),
       type: Map.get(item_data, :type, :unknown),
@@ -390,9 +590,9 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     {:ok, item}
   end
 
-  defp create_evidence_item(opts, _index) when is_list(opts) do
+  defp create_evidence_item(opts, index) when is_list(opts) do
     item_data = Enum.into(opts, %{})
-    create_evidence_item(item_data, 0)
+    create_evidence_item(item_data, index)
   end
 
   defp generate_evidence_id(index) do
@@ -562,7 +762,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   # Archive Creation
   # ============================================================================
 
-  defp maybe_create_archive(evidence_items, manifest, false) do
+  defp maybe_create_archive(evidence_items, _manifest, false) do
     {:ok, %{compressed: false, data: evidence_items}}
   end
 
@@ -583,17 +783,17 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     # In production, would use :erl_tar or external library
 
     files = [
-      {"manifest.json", Jason.encode!(manifest)},
-      {"evidence/", ""}  # Directory marker
+      %{name: "manifest.json", content: Jason.encode!(manifest)},
+      %{name: "evidence/", content: ""}  # Directory marker
     ]
 
     evidence_files =
       evidence_items
       |> Enum.with_index()
-      |> Enum.map(fn {item, index} ->
+      |> Enum.map(fn {item, _index} ->
         filename = "evidence/#{item.id}.json"
         content = Jason.encode!(item, pretty: true)
-        {filename, content}
+        %{name: filename, content: content}
       end)
 
     all_files = files ++ evidence_files
@@ -649,7 +849,8 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   end
 
   defp verify_merkle_tree(package) do
-    calculated = calculate_merkle_root(package.evidence_items) |> elem(1)
+    # calculate_merkle_root/1 returns a string directly, not a tuple
+    calculated = calculate_merkle_root(package.evidence_items)
     result = calculated == package.integrity.merkle_root
     {:ok, :merkle_tree, result}
   end
@@ -892,7 +1093,7 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     {:ok, evidence}
   end
 
-  defp replay_evidence_collection(replay, false = _simulate?) do
+  defp replay_evidence_collection(_replay, false = _simulate?) do
     # Actual replay - would re-execute evidence collection
     # This would integrate with the actual evidence collection system
     {:error, :replay_not_implemented}

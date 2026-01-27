@@ -12,6 +12,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
 
@@ -158,25 +160,30 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   defp execute_primary_search(query, search_type) do
     params = build_search_params(query, search_type)
 
-    case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
-      {:ok, %Req.Response{status: 200, body: html_body}} ->
-        parse_search_results(html_body, query)
+    with_circuit_breaker(
+      fn ->
+        case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
+          {:ok, %Req.Response{status: 200, body: html_body}} ->
+            parse_search_results(html_body, query)
 
-      {:ok, %Req.Response{status: 404}} ->
-        {:ok, []}
+          {:ok, %Req.Response{status: 404}} ->
+            {:ok, []}
 
-      {:ok, %Req.Response{status: 503}} ->
-        {:error, :service_unavailable}
+          {:ok, %Req.Response{status: 503}} ->
+            {:error, :service_unavailable}
 
-      {:ok, %Req.Response{status: status}} when status in 500..599 ->
-        {:error, :service_unavailable}
+          {:ok, %Req.Response{status: status}} when status in 500..599 ->
+            {:error, :service_unavailable}
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, {:http_error, status}}
+          {:ok, %Req.Response{status: status}} ->
+            {:error, {:http_error, status}}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp try_fallback_search(query, search_type) do
@@ -236,22 +243,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
     detail_url = "#{@primary_url}/rejstrik-firma.vysledky"
     params = [{"subjektId", company_id}, {"typ", "PLATNY"}]
 
-    case Req.get(detail_url, params: params, receive_timeout: 30_000) do
-      {:ok, %Req.Response{status: 200, body: html_body}} ->
-        parse_company_details(html_body, company_id)
+    with_circuit_breaker(
+      fn ->
+        case Req.get(detail_url, params: params, receive_timeout: 30_000) do
+          {:ok, %Req.Response{status: 200, body: html_body}} ->
+            parse_company_details(html_body, company_id)
 
-      {:ok, %Req.Response{status: 503}} ->
-        {:error, :service_unavailable}
+          {:ok, %Req.Response{status: 503}} ->
+            {:error, :service_unavailable}
 
-      {:ok, %Req.Response{status: status}} when status in 500..599 ->
-        {:error, :service_unavailable}
+          {:ok, %Req.Response{status: status}} when status in 500..599 ->
+            {:error, :service_unavailable}
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, {:http_error, status}}
+          {:ok, %Req.Response{status: status}} ->
+            {:error, {:http_error, status}}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp create_degraded_details(company_id) do
@@ -283,16 +295,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   end
 
   defp check_primary_service do
-    case Req.get(@primary_url, receive_timeout: 10_000) do
-      {:ok, %Req.Response{status: status}} when status in 200..299 ->
-        :ok
+    with_circuit_breaker(
+      fn ->
+        case Req.get(@primary_url, receive_timeout: 10_000) do
+          {:ok, %Req.Response{status: status}} when status in 200..299 ->
+            :ok
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, {:http_error, status}}
+          {:ok, %Req.Response{status: status}} ->
+            {:error, {:http_error, status}}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp check_fallback_availability do

@@ -1,62 +1,26 @@
 # /perf-profile - Command Specification
 
-**Command**: `/perf-profile`
-**Agent**: `performance-monitoring-specialist`
-**Category**: intelligence
-**Priority**: normal
+**Command**: `/perf-profile` **Agent**: `performance-monitoring-specialist` **Category**:
+intelligence **Priority**: normal
 
 ## Description
 
-Deep performance profiling with bottleneck identification, flame graphs, and actionable optimization recommendations
+Deep performance profiling with bottleneck identification, flame graphs, and actionable optimization
+recommendations
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "perf-profile"
-  name: "/perf-profile"
-  version: "1.0.0"
-  agent: "performance-profiling-agent"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[COMPONENT]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "normal"
-    source: ".claude/commands/perf-profile.md"
-    migrated_at: "2025-11-13T20:34:40.047649Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "perf-profile" name: "/perf-profile" version: "1.0.0" agent: "performance-profiling-agent" invocation: prefix: "/" argument_hint: "[COMPONENT]" model: "claude-opus-4.5" tools: [Task, Read, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "intelligence" priority: "normal" source: ".claude/commands/perf-profile.md" migrated_at: "2025-11-13T20:34:40.047649Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **performance-profiling-agent** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **performance-profiling-agent** agent, which provides: - Strategic
+execution capabilities - Expert domain knowledge - Coordinated multi-agent workflows -
+Quality-assured deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -64,30 +28,24 @@ This command invokes the **performance-profiling-agent** agent, which provides:
 /perf-profile "storage-query-pipeline"
 ```
 
-
 ## Original Documentation
-
 
 # 📈 /perf-profile - Performance Profiling Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | PERFORMANCE OPTIMIZATION |
-| **Operational Authority** | Multi-Agent Performance Analysis |
-| **Mission Type** | Deep Performance Profiling |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | BOTTLENECKS + OPTIMIZATION PLAN + BENCHMARKS |
+| Attribute | Value | |-----------|-------| | **Classification** | PERFORMANCE OPTIMIZATION | |
+**Operational Authority** | Multi-Agent Performance Analysis | | **Mission Type** | Deep Performance
+Profiling | | **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** | BOTTLENECKS +
+OPTIMIZATION PLAN + BENCHMARKS |
 
-Deep performance analysis with actionable optimization insights, flame graphs, and bottleneck identification.
+Deep performance analysis with actionable optimization insights, flame graphs, and bottleneck
+identification.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Component** | $1 (system, module, or operation to profile) |
-| **Agent Discovery** | AUTOMATIC (performance + domain experts) |
-| **Profiling Depth** | COMPREHENSIVE (CPU, memory, I/O, database) |
-| **Output Format** | Flame graphs, metrics, recommendations |
+| Parameter | Value | |-----------|-------| | **Component** | $1 (system, module, or operation to
+profile) | | **Agent Discovery** | AUTOMATIC (performance + domain experts) | | **Profiling Depth**
+| COMPREHENSIVE (CPU, memory, I/O, database) | | **Output Format** | Flame graphs, metrics,
+recommendations |
 
 ## Command Workflow
 
@@ -142,20 +100,15 @@ PHASE 6: DELIVERABLE GENERATION
 
 **Performance Team Selection**:
 
-1. **Performance Expertise** (50%):
-   - Always include: backend-performance-engineer (lead)
-   - Profiling specialists
-   - Optimization experts
+1. **Performance Expertise** (50%): - Always include: backend-performance-engineer (lead) -
+Profiling specialists - Optimization experts
 
-2. **Domain Matching** (35%):
-   - "storage" → storage-core-architect, database-core-specialist
-   - "LiveView" → phoenix-liveview-specialist, frontend-dashboard-specialist
-   - "OSINT" → analytics-intelligence-commander, data processing experts
+2. **Domain Matching** (35%): - "storage" → storage-core-architect, database-core-specialist -
+"LiveView" → phoenix-liveview-specialist, frontend-dashboard-specialist - "OSINT" →
+analytics-intelligence-commander, data processing experts
 
-3. **Technology Matching** (15%):
-   - Elixir/OTP → elixir-core-specialist
-   - Database → database-core-specialist
-   - Distributed systems → coordination experts
+3. **Technology Matching** (15%): - Elixir/OTP → elixir-core-specialist - Database →
+database-core-specialist - Distributed systems → coordination experts
 
 ## Profiling Tools & Techniques
 
@@ -172,11 +125,7 @@ YourModule.your_function()
 :fprof.analyse(dest: 'fprof_analysis.txt')
 ```
 
-**Output Analysis**:
-- Function call counts
-- Total time spent
-- Time per call
-- Hot paths
+**Output Analysis**: - Function call counts - Total time spent - Time per call - Hot paths
 
 ### 2. Memory Profiling
 
@@ -193,15 +142,12 @@ YourModule.your_function()
 :recon.info(pid, [:memory, :message_queue_len, :heap_size])
 ```
 
-**Checks**:
-- Memory leaks
-- Large process heaps
-- Message queue buildup
-- Binary memory usage
+**Checks**: - Memory leaks - Large process heaps - Message queue buildup - Binary memory usage
 
 ### 3. Database Query Profiling
 
 **Ecto Query Analysis**:
+
 ```elixir
 # Enable query logging
 config :my_app, MyApp.Repo,
@@ -218,11 +164,7 @@ query = from u in User,
 Repo.explain(:all, query)
 ```
 
-**Common Issues**:
-- N+1 queries
-- Missing indexes
-- Full table scans
-- Cartesian products
+**Common Issues**: - N+1 queries - Missing indexes - Full table scans - Cartesian products
 
 ### 4. Telemetry-Based Profiling
 
@@ -249,21 +191,18 @@ end
 ## Usage Examples
 
 ### Example 1: Storage Query Pipeline
+
 ```bash
 /perf-profile "storage-query-pipeline"
 ```
 
-**Baseline Metrics**:
-- Throughput: 1,200 queries/sec
-- P50 latency: 45ms
-- P95 latency: 180ms
-- P99 latency: 450ms
-- CPU usage: 75%
-- Memory: 2.1 GB
+**Baseline Metrics**: - Throughput: 1,200 queries/sec - P50 latency: 45ms - P95 latency: 180ms - P99
+latency: 450ms - CPU usage: 75% - Memory: 2.1 GB
 
 **Profiling Results**:
 
 **Bottleneck #1** (Critical):
+
 ```
 Function: PrismaticStorage.ETS.query/2
 Impact: 60% of total execution time
@@ -274,6 +213,7 @@ Root Cause: Full table scan with :ets.match
 ```
 
 **Flame Graph**:
+
 ```
 PrismaticStorage.ETS.query/2 ████████████████████████ 60%
 ├── :ets.match ██████████████████ 40%
@@ -282,6 +222,7 @@ PrismaticStorage.ETS.query/2 █████████████████
 ```
 
 **Optimization**:
+
 ```elixir
 # BEFORE: O(n) full table scan
 def query(table, filter) do
@@ -301,14 +242,13 @@ end
 :ets.new(:my_table, [:ordered_set, :named_table])
 ```
 
-**Expected Improvement**:
-- Latency: 45ms → 5ms (9x faster)
-- Throughput: 1,200 → 10,000 queries/sec (8x higher)
-- CPU usage: 75% → 20% (73% reduction)
+**Expected Improvement**: - Latency: 45ms → 5ms (9x faster) - Throughput: 1,200 → 10,000 queries/sec
+(8x higher) - CPU usage: 75% → 20% (73% reduction)
 
 ---
 
 **Bottleneck #2** (High):
+
 ```
 Function: DataProcessing.transform/1
 Impact: 25% of total execution time
@@ -318,6 +258,7 @@ Root Cause: Synchronous Enum operations on large lists
 ```
 
 **Optimization**:
+
 ```elixir
 # BEFORE: Sequential processing
 def transform(items) do
@@ -336,13 +277,12 @@ def transform(items) do
 end
 ```
 
-**Expected Improvement**:
-- Latency: 112ms → 15ms (7.5x faster)
-- Throughput: +600 items/sec
+**Expected Improvement**: - Latency: 112ms → 15ms (7.5x faster) - Throughput: +600 items/sec
 
 ---
 
 ### Example 2: LiveView Render Cycle
+
 ```bash
 /perf-profile "liveview-render-cycle"
 ```
@@ -352,6 +292,7 @@ end
 **Bottleneck**: Excessive re-renders
 
 **Before**:
+
 ```heex
 <%= for item <- @items do %>
   <div><%= render_item(item) %></div>
@@ -361,6 +302,7 @@ end
 Every update triggers full list re-render.
 
 **After** (Optimized with :for):
+
 ```heex
 <div :for={item <- @items} id={"item-#{item.id}"}>
   <%= render_item(item) %>
@@ -369,29 +311,26 @@ Every update triggers full list re-render.
 
 LiveView only updates changed items.
 
-**Improvement**:
-- Render time: 250ms → 15ms (16x faster)
-- DOM updates: 1000 nodes → 1 node (per change)
+**Improvement**: - Render time: 250ms → 15ms (16x faster) - DOM updates: 1000 nodes → 1 node (per
+change)
 
 ---
 
 ### Example 3: OSINT Enrichment Batch
+
 ```bash
 /perf-profile "osint-enrichment-batch"
 ```
 
-**Baseline**:
-- 27,000 sources in 15 minutes
-- Throughput: 30 sources/sec
-- CPU: 40% (underutilized)
+**Baseline**: - 27,000 sources in 15 minutes - Throughput: 30 sources/sec - CPU: 40% (underutilized)
 
 **Bottlenecks Identified**:
 
-1. **Sequential HTTP requests** (60% of time)
-2. **Single-stage processing** (limits parallelism)
-3. **No backpressure** (memory spikes)
+1. **Sequential HTTP requests** (60% of time) 2. **Single-stage processing** (limits parallelism) 3.
+**No backpressure** (memory spikes)
 
 **Optimization**:
+
 ```elixir
 # BEFORE: Sequential processing
 sources
@@ -420,10 +359,8 @@ Broadway.start_link(EnrichmentPipeline,
 )
 ```
 
-**Improvement**:
-- Time: 15 minutes → 90 seconds (10x faster)
-- Throughput: 30 → 300 sources/sec
-- CPU: 40% → 95% (better utilization)
+**Improvement**: - Time: 15 minutes → 90 seconds (10x faster) - Throughput: 30 → 300 sources/sec -
+CPU: 40% → 95% (better utilization)
 
 ---
 
@@ -431,21 +368,10 @@ Broadway.start_link(EnrichmentPipeline,
 
 ### Key Metrics Tracked
 
-1. **Throughput**: Operations per second
-2. **Latency**:
-   - P50 (median)
-   - P95 (95th percentile)
-   - P99 (99th percentile)
-   - P99.9 (tail latency)
-3. **Resource Utilization**:
-   - CPU usage
-   - Memory consumption
-   - I/O wait
-   - Network bandwidth
-4. **Concurrency**:
-   - Active processes
-   - Message queue lengths
-   - Scheduler utilization
+1. **Throughput**: Operations per second 2. **Latency**: - P50 (median) - P95 (95th percentile) -
+P99 (99th percentile) - P99.9 (tail latency) 3. **Resource Utilization**: - CPU usage - Memory
+consumption - I/O wait - Network bandwidth 4. **Concurrency**: - Active processes - Message queue
+lengths - Scheduler utilization
 
 ### Benchmarking
 
@@ -521,37 +447,25 @@ performance-profiling-[component]-[timestamp]/
 
 ## Performance Targets
 
-### Latency Targets
-- **Interactive operations**: < 100ms
-- **API requests**: < 200ms
-- **Batch operations**: < 5s per 1000 items
-- **Background jobs**: < 60s
+### Latency Targets - **Interactive operations**: < 100ms - **API requests**: < 200ms - **Batch
+operations**: < 5s per 1000 items - **Background jobs**: < 60s
 
-### Throughput Targets
-- **API endpoints**: > 1000 req/sec
-- **Database queries**: > 5000 queries/sec
-- **Message processing**: > 10000 msg/sec
+### Throughput Targets - **API endpoints**: > 1000 req/sec - **Database queries**: > 5000
+queries/sec - **Message processing**: > 10000 msg/sec
 
-### Resource Targets
-- **CPU usage**: < 80% under normal load
-- **Memory**: < 70% of available RAM
-- **Response time variability**: P99 < 3x P50
+### Resource Targets - **CPU usage**: < 80% under normal load - **Memory**: < 70% of available RAM -
+**Response time variability**: P99 < 3x P50
 
 ## Performance
 
-- **Baseline Measurement**: 5-10s
-- **Agent Discovery**: <500ms
-- **CPU Profiling**: 10-30s (depending on workload)
-- **Memory Profiling**: 5-15s
-- **Analysis**: 5-10s
-- **Total**: 25-65s
+- **Baseline Measurement**: 5-10s - **Agent Discovery**: <500ms - **CPU Profiling**: 10-30s
+(depending on workload) - **Memory Profiling**: 5-15s - **Analysis**: 5-10s - **Total**: 25-65s
 
 ## Related Commands
 
-- `/perf-profile` → `/refactor` (optimize bottlenecks)
-- `/perf-profile` → `/test` (add performance tests)
-- `/code` → `/perf-profile` (implement then profile)
-- `/fix` → `/perf-profile` (fix then validate performance)
+- `/perf-profile` → `/refactor` (optimize bottlenecks) - `/perf-profile` → `/test` (add performance
+tests) - `/code` → `/perf-profile` (implement then profile) - `/fix` → `/perf-profile` (fix then
+validate performance)
 
 ## Configuration
 
@@ -559,21 +473,18 @@ performance-profiling-[component]-[timestamp]/
 /perf-profile "component" --duration=60s --workload=production --depth=deep
 ```
 
-**Flags**:
-- `--duration=[10s|30s|60s|300s]` - Profiling duration
-- `--workload=[light|normal|heavy|production]` - Load simulation
-- `--depth=[quick|standard|deep]` - Profiling depth
-- `--output=[text|svg|html]` - Report format
+**Flags**: - `--duration=[10s|30s|60s|300s]` - Profiling duration -
+`--workload=[light|normal|heavy|production]` - Load simulation - `--depth=[quick|standard|deep]` -
+Profiling depth - `--output=[text|svg|html]` - Report format
 
 ## Tips for Best Results
 
-1. **Representative Load**: Profile with production-like workload
-2. **Duration**: Run profiling for 30-60 seconds minimum
-3. **Isolate**: Profile components in isolation when possible
-4. **Iterate**: Profile → Optimize → Profile again
-5. **Monitor**: Continuous profiling in production
+1. **Representative Load**: Profile with production-like workload 2. **Duration**: Run profiling for
+30-60 seconds minimum 3. **Isolate**: Profile components in isolation when possible 4. **Iterate**:
+Profile → Optimize → Profile again 5. **Monitor**: Continuous profiling in production
 
 **Good Examples**:
+
 ```bash
 /perf-profile "storage-query-pipeline --workload=production"
 /perf-profile "liveview-render-cycle --duration=60s"
@@ -582,15 +493,10 @@ performance-profiling-[component]-[timestamp]/
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
-
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/perf-profile.md
-- **Migrated**: 2025-11-13T20:34:40.049979Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/perf-profile.md - **Migrated**:
+2025-11-13T20:34:40.049979Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

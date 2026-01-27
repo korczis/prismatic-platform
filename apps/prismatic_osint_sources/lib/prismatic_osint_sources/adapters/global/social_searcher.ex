@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -147,6 +149,13 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
+    with_circuit_breaker(:social_searcher_http, fn ->
+      perform_http_request(url, state)
+    end)
+  end
+
+  @spec perform_http_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  defp perform_http_request(url, state) do
     headers = [
       {~c"Accept", ~c"application/json"},
       {~c"User-Agent", ~c"PrismaticOSINT/1.0"}

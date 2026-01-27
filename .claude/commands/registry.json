@@ -3,7 +3,10 @@
     "focus": {
       "description": "Strategic focus workflow for complex architectural challenges",
       "usage": "/focus [challenge-description]",
-      "agents": ["prismatic-guru", "consolidation-architect"],
+      "agents": [
+        "prismatic-guru",
+        "consolidation-architect"
+      ],
       "workflow": "strategic-analysis-workflow",
       "examples": [
         "/focus storage adapter architecture decision",
@@ -14,7 +17,10 @@
     "migrate": {
       "description": "Legacy system migration operations and orchestration",
       "usage": "/migrate [source-system] [target-system] [options]",
-      "agents": ["migration-orchestration-specialist", "legacy-integration-specialist"],
+      "agents": [
+        "migration-orchestration-specialist",
+        "legacy-integration-specialist"
+      ],
       "workflow": "migration-orchestration-workflow",
       "examples": [
         "/migrate prismatic-old prismatic-platform --safe-mode",
@@ -25,7 +31,10 @@
     "health": {
       "description": "System health monitoring and diagnostic analysis",
       "usage": "/health [system-component] [check-type]",
-      "agents": ["storage-architecture-expert", "backend-performance-engineer"],
+      "agents": [
+        "storage-architecture-expert",
+        "backend-performance-engineer"
+      ],
       "workflow": "health-monitoring-workflow",
       "examples": [
         "/health storage-adapters comprehensive",
@@ -36,7 +45,11 @@
     "review": {
       "description": "Comprehensive code review with multi-agent analysis",
       "usage": "/review [scope] [focus-area]",
-      "agents": ["qa-review-specialist", "elixir-core-specialist", "qa-testing-specialist"],
+      "agents": [
+        "qa-review-specialist",
+        "elixir-core-specialist",
+        "qa-testing-specialist"
+      ],
       "workflow": "comprehensive-review-workflow",
       "examples": [
         "/review storage-adapter security",
@@ -47,7 +60,10 @@
     "optimize": {
       "description": "Performance analysis and optimization recommendations",
       "usage": "/optimize [component] [optimization-type]",
-      "agents": ["backend-performance-engineer", "database-core-specialist"],
+      "agents": [
+        "backend-performance-engineer",
+        "database-core-specialist"
+      ],
       "workflow": "performance-optimization-workflow",
       "examples": [
         "/optimize database-queries latency",
@@ -58,7 +74,10 @@
     "analyze": {
       "description": "Deep system analysis with repository archaeology",
       "usage": "/analyze [repository-path] [analysis-type]",
-      "agents": ["repository-analysis-expert", "consolidation-architect"],
+      "agents": [
+        "repository-analysis-expert",
+        "consolidation-architect"
+      ],
       "workflow": "repository-analysis-workflow",
       "examples": [
         "/analyze ~/dev/prismatic-old architecture",
@@ -69,7 +88,10 @@
     "integrate": {
       "description": "Integration planning and execution for legacy systems",
       "usage": "/integrate [legacy-component] [integration-strategy]",
-      "agents": ["legacy-integration-specialist", "elixir-core-specialist"],
+      "agents": [
+        "legacy-integration-specialist",
+        "elixir-core-specialist"
+      ],
       "workflow": "integration-planning-workflow",
       "examples": [
         "/integrate cognitive-models anti-corruption-layer",
@@ -80,7 +102,10 @@
     "architect": {
       "description": "Strategic architecture decisions and design guidance",
       "usage": "/architect [architectural-challenge] [scope]",
-      "agents": ["prismatic-guru", "storage-architecture-expert"],
+      "agents": [
+        "prismatic-guru",
+        "storage-architecture-expert"
+      ],
       "workflow": "architectural-decision-workflow",
       "examples": [
         "/architect multi-tenant-isolation enterprise",
@@ -91,7 +116,10 @@
     "validate": {
       "description": "Validation and testing orchestration for complex changes",
       "usage": "/validate [component] [validation-type]",
-      "agents": ["qa-testing-specialist", "migration-orchestration-specialist"],
+      "agents": [
+        "qa-testing-specialist",
+        "migration-orchestration-specialist"
+      ],
       "workflow": "validation-orchestration-workflow",
       "examples": [
         "/validate migration-results data-integrity",
@@ -102,7 +130,10 @@
     "emergency": {
       "description": "Emergency response for critical system issues",
       "usage": "/emergency [crisis-type] [system-component]",
-      "agents": ["prismatic-supreme-commander", "migration-orchestration-specialist"],
+      "agents": [
+        "prismatic-supreme-commander",
+        "migration-orchestration-specialist"
+      ],
       "workflow": "emergency-response-workflow",
       "examples": [
         "/emergency data-loss storage-system",
@@ -271,7 +302,13 @@
       "usage": "/fofr [scope] [constraints]",
       "classification": "PRODUCTIVITY",
       "file": "fofr.md",
-      "agents": ["fofr-supreme", "fofr-commando", "fofr-scout", "fofr-executor", "fofr-validator"],
+      "agents": [
+        "fofr-supreme",
+        "fofr-commando",
+        "fofr-scout",
+        "fofr-executor",
+        "fofr-validator"
+      ],
       "workflow": "rapid-delivery-workflow",
       "philosophy": "80/20 rule - 20% effort for 80% value through rapid iteration",
       "velocity_targets": {
@@ -971,19 +1008,34 @@
   "global_options": {
     "safe_mode": {
       "description": "Execute with maximum safety checks and rollback readiness",
-      "affects": ["migrate", "integrate", "optimize"]
+      "affects": [
+        "migrate",
+        "integrate",
+        "optimize"
+      ]
     },
     "parallel": {
       "description": "Execute multiple agents in parallel for faster analysis",
-      "affects": ["review", "analyze", "validate"]
+      "affects": [
+        "review",
+        "analyze",
+        "validate"
+      ]
     },
     "detailed": {
       "description": "Provide detailed analysis with comprehensive evidence",
-      "affects": ["focus", "architect", "analyze"]
+      "affects": [
+        "focus",
+        "architect",
+        "analyze"
+      ]
     },
     "emergency": {
       "description": "Emergency mode with immediate response and supreme commander authority",
-      "affects": ["emergency", "migrate"]
+      "affects": [
+        "emergency",
+        "migrate"
+      ]
     }
   }
 }

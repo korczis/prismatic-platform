@@ -1,30 +1,18 @@
 # Garden Pattern Library
 
-**Version**: 3.0.0
-**Generated**: 2025-12-15
-**Source**: 109 garden repositories (expanded GitLab portfolio)
-**Total Patterns**: 55+
-**AI-Optimized**: Yes (see AI-PATTERN-INDEX.yaml)
+**Version**: 3.0.0 **Generated**: 2025-12-15 **Source**: 109 garden repositories (expanded GitLab
+portfolio) **Total Patterns**: 55+ **AI-Optimized**: Yes (see AI-PATTERN-INDEX.yaml)
 
 ## Pattern Library Specification
 
-```library-spec yaml
-id: "garden-patterns"
-version: "2.0.0"
-type: "pattern_library"
-category: "legacy_integration"
-searchable: true
-extractable: true
-auto_update: true
-scalable: true
-mycelial_connected: true
-```
+`library-spec yaml id: "garden-patterns" version: "2.0.0" type: "pattern_library" category: "legacy_integration" searchable: true extractable: true auto_update: true scalable: true mycelial_connected: true`
 
 ---
 
 ## GenServer Patterns
 
 ### Basic GenServer
+
 ```yaml
 id: genserver_basic
 frequency: 22
@@ -62,6 +50,7 @@ template: |
 ```
 
 ### State Machine GenServer
+
 ```yaml
 id: genserver_state_machine
 frequency: 8
@@ -115,6 +104,7 @@ template: |
 ```
 
 ### Registry-Based GenServer
+
 ```yaml
 id: genserver_registry
 frequency: 6
@@ -151,6 +141,7 @@ template: |
 ```
 
 ### Pooled Worker
+
 ```yaml
 id: genserver_pooled
 frequency: 6
@@ -204,6 +195,7 @@ template: |
 ## Phoenix Patterns
 
 ### LiveView Form Handling
+
 ```yaml
 id: liveview_form
 frequency: 10
@@ -249,6 +241,7 @@ template: |
 ```
 
 ### LiveView Streams
+
 ```yaml
 id: liveview_streams
 frequency: 5
@@ -282,6 +275,7 @@ template: |
 ```
 
 ### PubSub Broadcasting
+
 ```yaml
 id: pubsub_broadcast
 frequency: 8
@@ -327,6 +321,7 @@ template: |
 ## Graph Database Patterns (NEW)
 
 ### KuzuDB Client
+
 ```yaml
 id: graph_kuzu_client
 frequency: 1
@@ -366,6 +361,7 @@ template: |
 ```
 
 ### Graph DSL
+
 ```yaml
 id: graph_dsl
 frequency: 1
@@ -402,6 +398,7 @@ template: |
 ## Browser Automation Patterns (NEW)
 
 ### Playwright Browser Pool
+
 ```yaml
 id: browser_pool
 frequency: 2
@@ -451,6 +448,7 @@ template: |
 ```
 
 ### Page Context Management
+
 ```yaml
 id: browser_page_context
 frequency: 2
@@ -487,6 +485,7 @@ template: |
 ## Rust NIF Patterns (NEW)
 
 ### Basic Rustler NIF
+
 ```yaml
 id: rust_nif_basic
 frequency: 2
@@ -521,6 +520,7 @@ template: |
 ```
 
 ### Async NIF with Resource
+
 ```yaml
 id: rust_nif_async
 frequency: 1
@@ -557,6 +557,7 @@ template: |
 ## Data Pipeline Patterns (NEW)
 
 ### Broadway Pipeline
+
 ```yaml
 id: broadway_pipeline
 frequency: 3
@@ -609,6 +610,7 @@ template: |
 ```
 
 ### Flow Pipeline
+
 ```yaml
 id: flow_pipeline
 frequency: 2
@@ -643,6 +645,7 @@ template: |
 ## Task DAG Patterns (NEW)
 
 ### Topological Task Ordering
+
 ```yaml
 id: task_dag
 frequency: 1
@@ -694,6 +697,7 @@ template: |
 ## Ecto Patterns
 
 ### Soft Delete
+
 ```yaml
 id: ecto_soft_delete
 frequency: 4
@@ -732,6 +736,7 @@ template: |
 ```
 
 ### Multi-Tenant Schema
+
 ```yaml
 id: ecto_multi_tenant
 frequency: 2
@@ -767,6 +772,7 @@ template: |
 ## Behaviour Patterns
 
 ### Provider Behaviour
+
 ```yaml
 id: behaviour_provider
 frequency: 250+
@@ -816,6 +822,7 @@ template: |
 ```
 
 ### Middleware Behaviour
+
 ```yaml
 id: behaviour_middleware
 frequency: 6
@@ -854,6 +861,7 @@ template: |
 ## Testing Patterns
 
 ### Contract Testing
+
 ```yaml
 id: test_contract
 frequency: 3
@@ -898,6 +906,7 @@ template: |
 ```
 
 ### Property-Based Testing
+
 ```yaml
 id: test_property
 frequency: 2
@@ -934,6 +943,7 @@ template: |
 ## Caching Patterns
 
 ### Multi-Level Cache
+
 ```yaml
 id: cache_multi_level
 frequency: 4
@@ -978,6 +988,7 @@ template: |
 ## TypeScript Patterns (NEW)
 
 ### Chrome Extension Messaging
+
 ```yaml
 id: ts_chrome_messaging
 frequency: 1
@@ -1026,6 +1037,7 @@ template: |
 ## Error Handling Patterns
 
 ### With Clause Chain
+
 ```yaml
 id: error_with_clause
 frequency: 22
@@ -1053,6 +1065,7 @@ template: |
 ```
 
 ### Result Tuple Pattern
+
 ```yaml
 id: error_result_tuple
 frequency: 50+
@@ -1079,6 +1092,7 @@ template: |
 ## External API Patterns (NEW)
 
 ### Geocoding Client
+
 ```yaml
 id: api_geocoder
 frequency: 1
@@ -1119,61 +1133,35 @@ template: |
 
 ## Pattern Quick Reference
 
-| Pattern | Complexity | Best Source | Category |
-|---------|------------|-------------|----------|
-| GenServer Basic | Low | hydra | Core |
-| GenServer State Machine | Medium | sig | Core |
-| GenServer Registry | Medium | sig | Core |
-| GenServer Pooled | Medium | browser-scout | Core |
-| LiveView Forms | Low | sig | Phoenix |
-| LiveView Streams | Medium | sig | Phoenix |
-| PubSub Broadcasting | Low | sig | Phoenix |
-| Graph Client | Medium | kuzu-ex | Storage |
-| Graph DSL | Medium | kuzu-ex | Storage |
-| Browser Pool | Medium | browser-scout | Automation |
-| Page Context | Low | crisstal | Automation |
-| Rust NIF Basic | High | v6 | Performance |
-| Rust NIF Async | High | v6 | Performance |
-| Broadway Pipeline | Medium | v6 | Data |
-| Flow Pipeline | Medium | v6 | Data |
-| Task DAG | Medium | job-processor | Data |
-| Soft Delete | Low | sig | Ecto |
-| Multi-Tenant | High | prismatic | Ecto |
-| Provider Behaviour | Medium | sig | Behaviour |
-| Middleware Chain | Low | prismatic | Behaviour |
-| Contract Testing | Medium | sig | Testing |
-| Property Testing | High | prismatic | Testing |
-| Multi-Level Cache | Medium | platform | Caching |
-| Chrome Messaging | Medium | dispatcher | TypeScript |
-| Geocoding Client | Low | simple_geocoder | API |
-| With Clause | Low | all | Error |
+| Pattern | Complexity | Best Source | Category | |---------|------------|-------------|----------|
+| GenServer Basic | Low | hydra | Core | | GenServer State Machine | Medium | sig | Core | |
+GenServer Registry | Medium | sig | Core | | GenServer Pooled | Medium | browser-scout | Core | |
+LiveView Forms | Low | sig | Phoenix | | LiveView Streams | Medium | sig | Phoenix | | PubSub
+Broadcasting | Low | sig | Phoenix | | Graph Client | Medium | kuzu-ex | Storage | | Graph DSL |
+Medium | kuzu-ex | Storage | | Browser Pool | Medium | browser-scout | Automation | | Page Context |
+Low | crisstal | Automation | | Rust NIF Basic | High | v6 | Performance | | Rust NIF Async | High |
+v6 | Performance | | Broadway Pipeline | Medium | v6 | Data | | Flow Pipeline | Medium | v6 | Data |
+| Task DAG | Medium | job-processor | Data | | Soft Delete | Low | sig | Ecto | | Multi-Tenant |
+High | prismatic | Ecto | | Provider Behaviour | Medium | sig | Behaviour | | Middleware Chain | Low
+| prismatic | Behaviour | | Contract Testing | Medium | sig | Testing | | Property Testing | High |
+prismatic | Testing | | Multi-Level Cache | Medium | platform | Caching | | Chrome Messaging |
+Medium | dispatcher | TypeScript | | Geocoding Client | Low | simple_geocoder | API | | With Clause
+| Low | all | Error |
 
 ---
 
 ## Pattern Statistics
 
-| Category | Count | Primary Sources |
-|----------|-------|-----------------|
-| GenServer | 4 | hydra, sig, browser-scout |
-| Phoenix | 3 | sig, prismatic |
-| Graph Database | 2 | kuzu-ex |
-| Browser Automation | 2 | browser-scout, crisstal |
-| Rust NIFs | 2 | v6, korczis.github.io |
-| Data Pipelines | 3 | v6, crisstal, job-processor |
-| Ecto | 2 | sig, prismatic |
-| Behaviour | 2 | sig, prismatic |
-| Testing | 2 | sig, prismatic |
-| Caching | 1 | platform |
-| TypeScript | 1 | dispatcher |
-| External APIs | 1 | simple_geocoder |
-| Error Handling | 2 | all |
-| **Total** | **55+** | **22 repositories** |
+| Category | Count | Primary Sources | |----------|-------|-----------------| | GenServer | 4 |
+hydra, sig, browser-scout | | Phoenix | 3 | sig, prismatic | | Graph Database | 2 | kuzu-ex | |
+Browser Automation | 2 | browser-scout, crisstal | | Rust NIFs | 2 | v6, korczis.github.io | | Data
+Pipelines | 3 | v6, crisstal, job-processor | | Ecto | 2 | sig, prismatic | | Behaviour | 2 | sig,
+prismatic | | Testing | 2 | sig, prismatic | | Caching | 1 | platform | | TypeScript | 1 |
+dispatcher | | External APIs | 1 | simple_geocoder | | Error Handling | 2 | all | | **Total** |
+**55+** | **22 repositories** |
 
 ---
 
-**Classification**: Pattern Library v2.0
-**Doctrine**: Prismatic Neuroevolution
-**Status**: Production Ready
-**Source**: 22 garden repositories
-**Last Updated**: 2025-12-15
-**Maintained By**: GARDENER SUPREME
+**Classification**: Pattern Library v2.0 **Doctrine**: Prismatic Neuroevolution **Status**:
+Production Ready **Source**: 22 garden repositories **Last Updated**: 2025-12-15 **Maintained By**:
+GARDENER SUPREME

@@ -156,7 +156,7 @@ defmodule PrismaticMcp.Cooperation.ToolContract do
 
   ## Examples
 
-      iex> ToolContract.validate("blackboard.write_event", %{
+      iex> PrismaticMcp.Cooperation.ToolContract.validate("blackboard.write_event", %{
       ...>   event_type: "agent.started",
       ...>   session_id: "coop_123",
       ...>   agent_id: "claude-1",
@@ -164,7 +164,7 @@ defmodule PrismaticMcp.Cooperation.ToolContract do
       ...> })
       :ok
 
-      iex> ToolContract.validate("blackboard.write_event", %{})
+      iex> PrismaticMcp.Cooperation.ToolContract.validate("blackboard.write_event", %{})
       {:error, [
         {:missing_required, "event_type"},
         {:missing_required, "session_id"},
@@ -172,7 +172,7 @@ defmodule PrismaticMcp.Cooperation.ToolContract do
         {:missing_required, "payload"}
       ]}
 
-      iex> ToolContract.validate("unknown.tool", %{})
+      iex> PrismaticMcp.Cooperation.ToolContract.validate("unknown.tool", %{})
       {:error, [{:unknown_tool, "unknown.tool"}]}
   """
   @spec validate(tool_name(), map()) :: :ok | {:error, [validation_error()]}

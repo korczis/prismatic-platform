@@ -47,6 +47,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
 

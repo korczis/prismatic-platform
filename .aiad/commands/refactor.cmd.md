@@ -1,62 +1,26 @@
 # /refactor - Command Specification
 
-**Command**: `/refactor`
-**Agent**: `refactoring-coordinator`
-**Category**: intelligence
+**Command**: `/refactor` **Agent**: `refactoring-coordinator` **Category**: intelligence
 **Priority**: normal
 
 ## Description
 
-Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety guarantees
+Safe refactoring with multi-agent analysis, zero-downtime migration, and comprehensive safety
+guarantees
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "refactor"
-  name: "/refactor"
-  version: "1.0.0"
-  agent: "refactoring-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TARGET] [GOAL]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "intelligence"
-    priority: "normal"
-    source: ".claude/commands/refactor.md"
-    migrated_at: "2025-11-13T20:33:01.439608Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "refactor" name: "/refactor" version: "1.0.0" agent: "refactoring-coordinator" invocation: prefix: "/" argument_hint: "[TARGET] [GOAL]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "intelligence" priority: "normal" source: ".claude/commands/refactor.md" migrated_at: "2025-11-13T20:33:01.439608Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **refactoring-coordinator** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **refactoring-coordinator** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -64,30 +28,24 @@ This command invokes the **refactoring-coordinator** agent, which provides:
 /refactor "storage-adapter-interface simplify"
 ```
 
-
 ## Original Documentation
-
 
 # 🔄 /refactor - Safe Refactoring Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | CODE TRANSFORMATION & MIGRATION |
-| **Operational Authority** | Multi-Agent Refactoring + Safety Validation |
-| **Mission Type** | Safe Code Transformation |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | REFACTORED CODE + MIGRATION + TESTS |
+| Attribute | Value | |-----------|-------| | **Classification** | CODE TRANSFORMATION & MIGRATION |
+| **Operational Authority** | Multi-Agent Refactoring + Safety Validation | | **Mission Type** |
+Safe Code Transformation | | **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** |
+REFACTORED CODE + MIGRATION + TESTS |
 
-Multi-agent refactoring with comprehensive safety guarantees, zero-downtime migration, and rollback capabilities.
+Multi-agent refactoring with comprehensive safety guarantees, zero-downtime migration, and rollback
+capabilities.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Target** | $1 (module, component, or system to refactor) |
-| **Goal** | $2 (simplify, extract, performance, modernize, etc.) |
-| **Agent Discovery** | AUTOMATIC (architecture + QA + domain experts) |
-| **Safety Level** | MAXIMUM (comprehensive validation and rollback) |
+| Parameter | Value | |-----------|-------| | **Target** | $1 (module, component, or system to
+refactor) | | **Goal** | $2 (simplify, extract, performance, modernize, etc.) | | **Agent
+Discovery** | AUTOMATIC (architecture + QA + domain experts) | | **Safety Level** | MAXIMUM
+(comprehensive validation and rollback) |
 
 ## Command Workflow
 
@@ -145,24 +103,20 @@ PHASE 6: MIGRATION PREPARATION
 
 **Refactoring Team Selection** based on target and goal:
 
-1. **Architecture Expertise** (40%):
-   - Always include: Architecture coordinator for domain
-   - Pattern experts: Design pattern specialists
-   - Migration specialists: For large-scale refactorings
+1. **Architecture Expertise** (40%): - Always include: Architecture coordinator for domain - Pattern
+experts: Design pattern specialists - Migration specialists: For large-scale refactorings
 
-2. **Domain Matching** (35%):
-   - "storage" → storage-core-architect, database-core-specialist
-   - "LiveView" → phoenix-liveview-specialist, ui-consistency-coordinator
-   - "OSINT" → analytics-intelligence-commander, intel-osint-specialist
+2. **Domain Matching** (35%): - "storage" → storage-core-architect, database-core-specialist -
+"LiveView" → phoenix-liveview-specialist, ui-consistency-coordinator - "OSINT" →
+analytics-intelligence-commander, intel-osint-specialist
 
-3. **QA & Safety** (25%):
-   - Always include: qa-review-specialist (mandatory)
-   - Always include: qa-testing-specialist (mandatory)
-   - Performance: backend-performance-engineer
+3. **QA & Safety** (25%): - Always include: qa-review-specialist (mandatory) - Always include:
+qa-testing-specialist (mandatory) - Performance: backend-performance-engineer
 
 ## Refactoring Patterns Supported
 
 ### 1. Extract Component
+
 ```
 BEFORE:
   MonolithModule (1000 LOC, multiple responsibilities)
@@ -175,6 +129,7 @@ AFTER:
 ```
 
 ### 2. Simplify Interface
+
 ```
 BEFORE:
   def complex_function(arg1, arg2, arg3, arg4, opts \\ [])
@@ -185,6 +140,7 @@ AFTER:
 ```
 
 ### 3. Performance Optimization
+
 ```
 BEFORE:
   Enum.map(list, fn x -> ... end)
@@ -197,6 +153,7 @@ AFTER:
 ```
 
 ### 4. Modernize Code
+
 ```
 BEFORE:
   @behaviour OldBehaviour
@@ -209,26 +166,22 @@ AFTER:
 ## Usage Examples
 
 ### Example 1: Simplify Storage Interface
+
 ```bash
 /refactor "storage-adapter-interface simplify"
 ```
 
-**Impact Analysis**:
-- **Affected Modules**: 12 adapters, 45 calling modules
-- **Test Coverage**: 87% (needs improvement)
-- **Breaking Changes**: Medium risk
-- **Migration Effort**: 1-2 weeks
+**Impact Analysis**: - **Affected Modules**: 12 adapters, 45 calling modules - **Test Coverage**:
+87% (needs improvement) - **Breaking Changes**: Medium risk - **Migration Effort**: 1-2 weeks
 
 **Refactoring Plan**:
 
-**Strategy**: Strangler Fig Pattern
-1. Create new simplified interface alongside old one
-2. Migrate adapters one-by-one
-3. Migrate callers gradually
-4. Deprecate old interface
-5. Remove old interface (after 2 releases)
+**Strategy**: Strangler Fig Pattern 1. Create new simplified interface alongside old one 2. Migrate
+adapters one-by-one 3. Migrate callers gradually 4. Deprecate old interface 5. Remove old interface
+(after 2 releases)
 
 **Phase 1: New Interface** (Week 1)
+
 ```elixir
 # Old interface (keep for compatibility)
 defmodule PrismaticStorage.Adapter.Old do
@@ -248,6 +201,7 @@ end
 ```
 
 **Phase 2: Migration** (Week 1-2)
+
 ```elixir
 # Adapter implementation using new interface
 defmodule PrismaticStorageETS.Adapter do
@@ -269,19 +223,16 @@ defmodule PrismaticStorageETS.AdapterOld do
 end
 ```
 
-**Phase 3: Caller Migration**
-- Update callers module-by-module
-- Run tests after each module
-- Maintain old API as deprecated
+**Phase 3: Caller Migration** - Update callers module-by-module - Run tests after each module -
+Maintain old API as deprecated
 
-**Rollback Plan**:
-- Keep old interface for 2 releases
-- Monitor error rates
-- If errors spike > 1%, halt migration
+**Rollback Plan**: - Keep old interface for 2 releases - Monitor error rates - If errors spike > 1%,
+halt migration
 
 ---
 
 ### Example 2: Extract Shared Components
+
 ```bash
 /refactor "navigation-components extract-shared"
 ```
@@ -291,6 +242,7 @@ end
 **Refactoring Plan**:
 
 **Before**:
+
 ```elixir
 # Duplicated in multiple LiveView modules
 def render(assigns) do
@@ -305,6 +257,7 @@ end
 ```
 
 **After**:
+
 ```elixir
 # Extracted component
 defmodule PrismaticWeb.Components.Navigation do
@@ -327,14 +280,13 @@ def render(assigns) do
 end
 ```
 
-**Benefits**:
-- Reduced code duplication (450 LOC → 120 LOC shared)
-- Single source of truth for navigation
-- Easier to maintain and update
+**Benefits**: - Reduced code duplication (450 LOC → 120 LOC shared) - Single source of truth for
+navigation - Easier to maintain and update
 
 ---
 
 ### Example 3: Performance Refactoring
+
 ```bash
 /refactor "osint-pipeline performance"
 ```
@@ -342,6 +294,7 @@ end
 **Goal**: 10x performance improvement
 
 **Before**:
+
 ```elixir
 def enrich_sources(sources) do
   sources
@@ -353,6 +306,7 @@ end
 ```
 
 **After**:
+
 ```elixir
 def enrich_sources(sources) do
   sources
@@ -366,16 +320,15 @@ def enrich_sources(sources) do
 end
 ```
 
-**Performance Improvement**:
-- Before: 27,000 sources in 15 minutes
-- After: 27,000 sources in 90 seconds
-- **Improvement**: 10x faster
+**Performance Improvement**: - Before: 27,000 sources in 15 minutes - After: 27,000 sources in 90
+seconds - **Improvement**: 10x faster
 
 ---
 
 ## Safety Guarantees
 
 ### Pre-Refactoring Checklist
+
 ```
 ✓ Full test suite passing
 ✓ Git branch created
@@ -385,6 +338,7 @@ end
 ```
 
 ### During Refactoring
+
 ```
 ✓ Run tests after each phase
 ✓ Maintain backward compatibility
@@ -394,6 +348,7 @@ end
 ```
 
 ### Post-Refactoring Validation
+
 ```
 ✓ All tests passing
 ✓ Performance maintained/improved
@@ -472,41 +427,37 @@ refactoring-deliverable-[target]-[timestamp]/
 
 ## Performance
 
-- **Impact Analysis**: 2-5s (dependency scanning)
-- **Agent Discovery**: <500ms (architecture + QA experts)
-- **Refactoring Planning**: 5-15s (strategy generation)
-- **Code Transformation**: Varies (5 min to 2 weeks)
-- **Validation**: 10-30s (tests + performance)
+- **Impact Analysis**: 2-5s (dependency scanning) - **Agent Discovery**: <500ms (architecture + QA
+experts) - **Refactoring Planning**: 5-15s (strategy generation) - **Code Transformation**: Varies
+(5 min to 2 weeks) - **Validation**: 10-30s (tests + performance)
 
 ## Related Commands
 
-- `/refactor` → `/test` (ensure comprehensive test coverage)
-- `/refactor` → `/doc` (update documentation)
-- `/fix` → `/refactor` (fix then improve design)
-- `/code` → `/refactor` (implement then optimize)
+- `/refactor` → `/test` (ensure comprehensive test coverage) - `/refactor` → `/doc` (update
+documentation) - `/fix` → `/refactor` (fix then improve design) - `/code` → `/refactor` (implement
+then optimize)
 
 ## Configuration
 
 **Customize via flags**:
+
 ```bash
 /refactor "target goal" --strategy=strangler --phases=3 --safety=maximum
 ```
 
-**Flags**:
-- `--strategy=[bigbang|strangler|branch|toggle]` - Migration strategy
-- `--phases=N` - Number of migration phases
-- `--safety=[maximum|high|medium]` - Safety level
-- `--auto-test` - Run tests automatically after each phase
+**Flags**: - `--strategy=[bigbang|strangler|branch|toggle]` - Migration strategy - `--phases=N` -
+Number of migration phases - `--safety=[maximum|high|medium]` - Safety level - `--auto-test` - Run
+tests automatically after each phase
 
 ## Tips for Best Results
 
-1. **Small Steps**: Prefer multiple small refactorings over one large
-2. **Test First**: Ensure comprehensive test coverage before refactoring
-3. **Backward Compatibility**: Maintain compatibility during migration
-4. **Monitor**: Track error rates and performance during rollout
-5. **Rollback Ready**: Always have a rollback plan
+1. **Small Steps**: Prefer multiple small refactorings over one large 2. **Test First**: Ensure
+comprehensive test coverage before refactoring 3. **Backward Compatibility**: Maintain compatibility
+during migration 4. **Monitor**: Track error rates and performance during rollout 5. **Rollback
+Ready**: Always have a rollback plan
 
 **Good Examples**:
+
 ```bash
 /refactor "storage-adapter-interface simplify"
 /refactor "navigation-components extract-shared"
@@ -515,15 +466,10 @@ refactoring-deliverable-[target]-[timestamp]/
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
-
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/refactor.md
-- **Migrated**: 2025-11-13T20:33:01.440943Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/refactor.md - **Migrated**:
+2025-11-13T20:33:01.440943Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

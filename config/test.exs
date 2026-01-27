@@ -279,6 +279,14 @@ config :prismatic_web,
   # Use FakeStripeClient for deterministic testing without real API calls
   stripe_client: PrismaticWeb.Billing.FakeStripeClient
 
+# Sparkline Oban configuration for test environment
+# Using :manual testing mode - jobs can be tested explicitly
+# name: ensures unique Oban instance to avoid conflicts with other apps
+config :sparkline, Oban,
+  name: Sparkline.Oban,
+  repo: Sparkline.Repo,
+  testing: :manual
+
 # Sparkline.Repo configuration for umbrella test environment
 # (Sparkline is a path dependency at root level, not in apps/)
 config :sparkline, Sparkline.Repo,

@@ -26,6 +26,7 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -128,65 +129,75 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
 
   @spec lookup_domain_data(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp lookup_domain_data(domain, state) do
-    # Get TLD for RDAP endpoint
-    tld = get_tld(domain)
-    rdap_url = get_rdap_url(tld, domain)
+    with_circuit_breaker(
+      fn ->
+        # Get TLD for RDAP endpoint
+        tld = get_tld(domain)
+        rdap_url = get_rdap_url(tld, domain)
 
-    headers = [
-      {"Accept", "application/rdap+json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/rdap+json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(
-           :get,
-           {String.to_charlist(rdap_url), headers},
-           [timeout: state.timeout],
-           []
-         ) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
-        {:ok, normalize_rdap_domain(domain, data)}
+        case :httpc.request(
+               :get,
+               {String.to_charlist(rdap_url), headers},
+               [timeout: state.timeout],
+               []
+             ) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
+            {:ok, normalize_rdap_domain(domain, data)}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, status, _}, _, _}} ->
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, _}} ->
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec lookup_ip_data(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp lookup_ip_data(ip, state) do
-    # Use RDAP for IP lookup
-    rdap_url = "https://rdap.arin.net/registry/ip/#{ip}"
+    with_circuit_breaker(
+      fn ->
+        # Use RDAP for IP lookup
+        rdap_url = "https://rdap.arin.net/registry/ip/#{ip}"
 
-    headers = [
-      {"Accept", "application/rdap+json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/rdap+json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(
-           :get,
-           {String.to_charlist(rdap_url), headers},
-           [timeout: state.timeout],
-           []
-         ) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
-        {:ok, normalize_rdap_ip(ip, data)}
+        case :httpc.request(
+               :get,
+               {String.to_charlist(rdap_url), headers},
+               [timeout: state.timeout],
+               []
+             ) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
+            {:ok, normalize_rdap_ip(ip, data)}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, status, _}, _, _}} ->
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, _}} ->
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec get_tld(String.t()) :: String.t()

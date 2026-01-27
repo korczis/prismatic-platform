@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -608,40 +610,45 @@ defmodule PrismaticOsintSources.Adapters.Global.VirusTotal do
 
   @spec make_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp make_request(url, state) do
-    headers = [
-      {"x-apikey", state.api_key},
-      {"Accept", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"x-apikey", state.api_key},
+          {"Accept", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 401}} ->
+            {:error, :invalid_credentials}
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: 429}} ->
+            {:error, :rate_limited}
+
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, %Req.TransportError{reason: :timeout}} ->
+            {:error, :timeout}
+
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
         end
-
-      {:ok, %{status: 401}} ->
-        {:error, :invalid_credentials}
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: 429}} ->
-        {:error, :rate_limited}
-
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, %Req.TransportError{reason: :timeout}} ->
-        {:error, :timeout}
-
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec get_config(atom()) :: term()

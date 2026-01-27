@@ -25,6 +25,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Behaviours.Source
 
   require Logger
@@ -142,16 +144,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       receive_timeout: @timeout
     ]
 
-    case Req.get(url, options) do
-      {:ok, %Req.Response{status: 200, body: body}} ->
-        {:ok, body}
+    with_circuit_breaker(
+      fn ->
+        case Req.get(url, options) do
+          {:ok, %Req.Response{status: 200, body: body}} ->
+            {:ok, body}
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, {:http_error, status}}
+          {:ok, %Req.Response{status: status}} ->
+            {:error, {:http_error, status}}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   rescue
     e ->
       Logger.error("Error fetching rejstrik-firem page: #{inspect(e)}")
@@ -501,16 +508,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
       {"Accept", "text/html"}
     ]
 
-    case Req.get(@base_url, headers: headers, receive_timeout: 5_000, max_redirects: 3) do
-      {:ok, %Req.Response{status: status}} when status in [200, 301, 302] ->
-        :ok
+    with_circuit_breaker(
+      fn ->
+        case Req.get(@base_url, headers: headers, receive_timeout: 5_000, max_redirects: 3) do
+          {:ok, %Req.Response{status: status}} when status in [200, 301, 302] ->
+            :ok
 
-      {:ok, %Req.Response{status: status}} ->
-        {:error, {:http_status, status}}
+          {:ok, %Req.Response{status: status}} ->
+            {:error, {:http_status, status}}
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+          {:error, reason} ->
+            {:error, reason}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   rescue
     e -> {:error, {:health_check_error, e}}
   end

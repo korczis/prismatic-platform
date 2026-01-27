@@ -4,13 +4,7 @@ Case management - create, list, update, and manage presales cases.
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales-case"
-name: "/presales-case"
-version: "1.0.0"
-agent: "presales-coordinator"
-category: "presales"
-```
+`command-spec yaml id: "presales-case" name: "/presales-case" version: "1.0.0" agent: "presales-coordinator" category: "presales"`
 
 ## Usage
 
@@ -20,14 +14,9 @@ category: "presales"
 
 ## Actions
 
-| Action | Description |
-|--------|-------------|
-| `create` | Create new case structure |
-| `list` | List all cases |
-| `status` | Show case status |
-| `update` | Update case metadata |
-| `close` | Close case with outcome |
-| `archive` | Archive completed case |
+| Action | Description | |--------|-------------| | `create` | Create new case structure | | `list`
+| List all cases | | `status` | Show case status | | `update` | Update case metadata | | `close` |
+Close case with outcome | | `archive` | Archive completed case |
 
 ## Examples
 
@@ -71,6 +60,7 @@ cases/YYYY/QX/{case-slug}/
 ## Output
 
 For `status` action:
+
 ```markdown
 # Case Status: {Case Name}
 

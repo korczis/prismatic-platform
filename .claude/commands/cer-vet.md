@@ -1,6 +1,7 @@
 # CER Supplier Vetting
 
-Execute comprehensive supplier vetting for Czech Critical Entity Resilience (CER) compliance per Law 266/2025 Sb. Section 18.
+Execute comprehensive supplier vetting for Czech Critical Entity Resilience (CER) compliance per Law
+266/2025 Sb. Section 18.
 
 ## Arguments
 
@@ -11,9 +12,9 @@ Execute comprehensive supplier vetting for Czech Critical Entity Resilience (CER
 When executing this command:
 
 1. **Parse Arguments**: Extract ICO and optional parameters
-2. **Identify Registry Sources**: ARES, Commercial Register, ISIR, Court Cases
-3. **Execute Vetting**: Use `PrismaticCer.vet_supplier/2` or `mix cer.vet`
-4. **Generate Report**: Format results based on --output flag
+1. **Identify Registry Sources**: ARES, Commercial Register, ISIR, Court Cases
+1. **Execute Vetting**: Use `PrismaticCer.vet_supplier/2` or `mix cer.vet`
+1. **Generate Report**: Format results based on --output flag
 
 ## Usage Examples
 

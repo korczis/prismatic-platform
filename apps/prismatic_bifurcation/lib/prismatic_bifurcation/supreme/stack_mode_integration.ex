@@ -49,7 +49,6 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegration do
   require Logger
 
   alias PrismaticBifurcation.Supreme.UnifiedEngine
-  alias PrismaticBifurcation.Nabla.AxiomEnforcement
 
   # ============================================================================
   # Types
@@ -325,7 +324,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegration do
      }}
   end
 
-  defp evaluate_non_critical_decision(frame_id, result, context) do
+  defp evaluate_non_critical_decision(frame_id, result, _context) do
     cond do
       # Stack mode action requires checkpoint
       result.stack_mode_action == :checkpoint ->
@@ -484,7 +483,7 @@ defmodule PrismaticBifurcation.Supreme.StackModeIntegration do
     # Convert textual/decision data into analyzable time series or state
 
     decisions = Map.get(context, :decisions, [])
-    assumptions = Map.get(context, :assumptions, [])
+    _assumptions = Map.get(context, :assumptions, [])
 
     # Create synthetic time series from decision confidence
     decision_confidences =

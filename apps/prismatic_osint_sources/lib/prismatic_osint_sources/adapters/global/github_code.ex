@@ -26,6 +26,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -161,49 +162,54 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
 
   @spec get_request(String.t(), state()) :: {:ok, term()} | {:error, term()}
   defp get_request(endpoint, state) do
-    url = "#{state.base_url}/#{endpoint}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/#{endpoint}"
 
-    headers =
-      [
-        {"Accept", "application/vnd.github+json"},
-        {"User-Agent", "PrismaticOSINT/1.0"},
-        {"X-GitHub-Api-Version", "2022-11-28"}
-      ] ++
-        if state.token do
-          [{"Authorization", "Bearer #{state.token}"}]
-        else
-          []
+        headers =
+          [
+            {"Accept", "application/vnd.github+json"},
+            {"User-Agent", "PrismaticOSINT/1.0"},
+            {"X-GitHub-Api-Version", "2022-11-28"}
+          ] ++
+            if state.token do
+              [{"Authorization", "Bearer #{state.token}"}]
+            else
+              []
+            end
+
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
+
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
+
+          {:ok, {{_, 403, _}, response_headers, _}} ->
+            # Check for rate limiting
+            rate_remaining =
+              response_headers
+              |> Enum.find(fn {k, _v} -> String.downcase(to_string(k)) == "x-ratelimit-remaining" end)
+
+            case rate_remaining do
+              {_, "0"} -> {:error, :rate_limited}
+              _ -> {:error, :forbidden}
+            end
+
+          {:ok, {{_, 422, _}, _, _}} ->
+            {:error, :unprocessable_entity}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("GitHub API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("GitHub HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
-
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
-
-      {:ok, {{_, 403, _}, response_headers, _}} ->
-        # Check for rate limiting
-        rate_remaining =
-          response_headers
-          |> Enum.find(fn {k, _v} -> String.downcase(to_string(k)) == "x-ratelimit-remaining" end)
-
-        case rate_remaining do
-          {_, "0"} -> {:error, :rate_limited}
-          _ -> {:error, :forbidden}
-        end
-
-      {:ok, {{_, 422, _}, _, _}} ->
-        {:error, :unprocessable_entity}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("GitHub API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("GitHub HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

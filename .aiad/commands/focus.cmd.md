@@ -1,95 +1,46 @@
 # /focus - Command Specification
 
-**Command**: `/focus`
-**Agent**: `strategic-command`
-**Category**: strategic-planning
-**Priority**: normal
+**Command**: `/focus` **Agent**: `strategic-command` **Category**: strategic-planning **Priority**:
+normal
 
 ## Description
 
-Strategic focus workflow for complex architectural challenges with deep analysis and decision framework for mission-critical strategic decisions
+Strategic focus workflow for complex architectural challenges with deep analysis and decision
+framework for mission-critical strategic decisions
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "focus"
-  name: "/focus"
-  version: "1.0.0"
-  agent: "strategic-command"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[CHALLENGE-DESCRIPTION]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg450"
-      position: 450
-      required: false
-      type: "string"
-
-    - name: "arg500"
-      position: 500
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "strategic-planning"
-    priority: "normal"
-    source: ".claude/commands/focus.md"
-    migrated_at: "2025-11-13T20:11:28.007404Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "focus" name: "/focus" version: "1.0.0" agent: "strategic-command" invocation: prefix: "/" argument_hint: "[CHALLENGE-DESCRIPTION]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg450" position: 450 required: false type: "string" - name: "arg500" position: 500 required: false type: "string" metadata: category: "strategic-planning" priority: "normal" source: ".claude/commands/focus.md" migrated_at: "2025-11-13T20:11:28.007404Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **strategic-command** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **strategic-command** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$450** (arg450): (optional)
-- **$500** (arg500): (optional)
-
-
-
+- **$1** (arg1): (required) - **$450** (arg450): (optional) - **$500** (arg500): (optional)
 
 ## Original Documentation
 
-
 # 🎯 /focus - Strategic Focus Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | STRATEGIC FOCUS |
-| **Operational Authority** | Strategic Intelligence Authority |
-| **Mission Type** | Complex Challenge Resolution |
-| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY |
-| **Output** | STRATEGIC ANALYSIS + DECISION FRAMEWORK |
+| Attribute | Value | |-----------|-------| | **Classification** | STRATEGIC FOCUS | | **Operational
+Authority** | Strategic Intelligence Authority | | **Mission Type** | Complex Challenge Resolution |
+| **Auto-Routing** | INTELLIGENT EXPERT DISCOVERY | | **Output** | STRATEGIC ANALYSIS + DECISION
+FRAMEWORK |
 
-Strategic focus workflow for complex architectural and business challenges requiring deep analysis and strategic decision-making.
+Strategic focus workflow for complex architectural and business challenges requiring deep analysis
+and strategic decision-making.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Challenge Description** | $1 (complex problem requiring strategic focus) |
-| **Agent Discovery** | AUTOMATIC (strategic + domain experts) |
-| **Analysis Depth** | COMPREHENSIVE (multi-perspective analysis) |
-| **Decision Framework** | STRATEGIC (long-term impact consideration) |
-| **Output Format** | Strategic brief, options analysis, roadmap |
+| Parameter | Value | |-----------|-------| | **Challenge Description** | $1 (complex problem
+requiring strategic focus) | | **Agent Discovery** | AUTOMATIC (strategic + domain experts) | |
+**Analysis Depth** | COMPREHENSIVE (multi-perspective analysis) | | **Decision Framework** |
+STRATEGIC (long-term impact consideration) | | **Output Format** | Strategic brief, options
+analysis, roadmap |
 
 ## Command Workflow
 
@@ -143,23 +94,16 @@ PHASE 6: IMPLEMENTATION ROADMAP
 
 **Strategic Focus Team Selection**:
 
-1. **Strategic Expertise** (50%):
-   - Always include: prismatic-guru (strategic lead)
-   - Business strategy → strategic advisors
-   - Technical strategy → consolidation-architect
-   - Product strategy → product experts
+1. **Strategic Expertise** (50%): - Always include: prismatic-guru (strategic lead) - Business
+strategy → strategic advisors - Technical strategy → consolidation-architect - Product strategy →
+product experts
 
-2. **Domain Matching** (30%):
-   - "storage" → storage-architecture-expert, database-core-specialist
-   - "performance" → backend-performance-engineer
-   - "integration" → legacy-integration-specialist
-   - "security" → security specialists
+2. **Domain Matching** (30%): - "storage" → storage-architecture-expert, database-core-specialist -
+"performance" → backend-performance-engineer - "integration" → legacy-integration-specialist -
+"security" → security specialists
 
-3. **Cross-Functional Perspectives** (20%):
-   - Business impact → business analysts
-   - User experience → UX specialists
-   - Operational impact → devops experts
-   - Financial impact → cost analysis experts
+3. **Cross-Functional Perspectives** (20%): - Business impact → business analysts - User experience
+→ UX specialists - Operational impact → devops experts - Financial impact → cost analysis experts
 
 ## Strategic Focus Methodologies
 
@@ -286,18 +230,17 @@ end
 
 **Challenge Deconstruction**:
 
-**Core Issue**: Need to choose optimal storage architecture for multi-tenant platform with varying performance and isolation requirements.
+**Core Issue**: Need to choose optimal storage architecture for multi-tenant platform with varying
+performance and isolation requirements.
 
-**Stakeholders**:
-- Engineering team (implementation complexity)
-- Product team (feature flexibility)
-- Security team (data isolation)
-- Operations team (maintenance burden)
-- Business team (cost optimization)
+**Stakeholders**: - Engineering team (implementation complexity) - Product team (feature
+flexibility) - Security team (data isolation) - Operations team (maintenance burden) - Business team
+(cost optimization)
 
 **Strategic Options Generated**:
 
 **Option 1: Single Database with Row-Level Security**
+
 ```elixir
 # Strategic Analysis
 %{
@@ -330,6 +273,7 @@ end
 ```
 
 **Option 2: Schema-per-Tenant**
+
 ```elixir
 # Strategic Analysis
 %{
@@ -362,6 +306,7 @@ end
 ```
 
 **Option 3: Database-per-Tenant**
+
 ```elixir
 # Strategic Analysis
 %{
@@ -394,6 +339,7 @@ end
 ```
 
 **Decision Matrix**:
+
 ```
 Criteria              | Weight | RLS  | Schema | DB-per-Tenant
                      |        |      |        |
@@ -407,11 +353,9 @@ Scalability          |   10%  |  6   |   8    |      10
 Weighted Score       |        | 7.4  |  7.2   |      6.8
 ```
 
-**Strategic Recommendation**: **Schema-per-Tenant** approach
-- Balances security, performance, and complexity
-- Provides strong tenant isolation without extreme cost
-- Scalable architecture that can evolve
-- Good regulatory compliance positioning
+**Strategic Recommendation**: **Schema-per-Tenant** approach - Balances security, performance, and
+complexity - Provides strong tenant isolation without extreme cost - Scalable architecture that can
+evolve - Good regulatory compliance positioning
 
 ---
 
@@ -423,26 +367,19 @@ Weighted Score       |        | 7.4  |  7.2   |      6.8
 
 **Challenge Deconstruction**:
 
-**Core Issue**: 5 legacy systems need consolidation into unified platform, but business cannot afford extended downtime.
+**Core Issue**: 5 legacy systems need consolidation into unified platform, but business cannot
+afford extended downtime.
 
 **Strategic Options**:
 
-**Option 1: Big Bang Migration**
-- Migrate all systems simultaneously over weekend
-- High risk but fastest transition
-- Requires extensive testing and rollback plans
+**Option 1: Big Bang Migration** - Migrate all systems simultaneously over weekend - High risk but
+fastest transition - Requires extensive testing and rollback plans
 
-**Option 2: Strangler Fig Pattern**
-- Gradually replace legacy functionality
-- New features built in new system
-- Legacy systems slowly decommissioned
-- Lower risk but longer timeline
+**Option 2: Strangler Fig Pattern** - Gradually replace legacy functionality - New features built in
+new system - Legacy systems slowly decommissioned - Lower risk but longer timeline
 
-**Option 3: Anti-Corruption Layer Approach**
-- Build integration layer between old and new
-- Gradual data migration with dual-write
-- Allows feature-by-feature migration
-- Balanced risk and timeline
+**Option 3: Anti-Corruption Layer Approach** - Build integration layer between old and new - Gradual
+data migration with dual-write - Allows feature-by-feature migration - Balanced risk and timeline
 
 **Strategic Analysis Results**:
 
@@ -505,11 +442,13 @@ Phase 4 (Months 16-18): Completion
 /focus "performance optimization approach"
 ```
 
-**Challenge**: System experiencing 300% growth but performance degrading. Need strategic approach to optimization.
+**Challenge**: System experiencing 300% growth but performance degrading. Need strategic approach to
+optimization.
 
 **Strategic Options Analysis**:
 
 **Option 1: Horizontal Scaling (Scale Out)**
+
 ```elixir
 # Strategic Assessment
 %{
@@ -533,6 +472,7 @@ Phase 4 (Months 16-18): Completion
 ```
 
 **Option 2: Vertical Scaling + Optimization (Scale Up)**
+
 ```elixir
 # Strategic Assessment
 %{
@@ -556,6 +496,7 @@ Phase 4 (Months 16-18): Completion
 ```
 
 **Option 3: Hybrid Architecture (Scale Smart)**
+
 ```elixir
 # Strategic Assessment
 %{
@@ -726,19 +667,15 @@ strategic-focus-[challenge]-[timestamp]/
 
 ## Performance Metrics
 
-- **Challenge Analysis**: 5-15 minutes
-- **Agent Discovery**: <500ms
-- **Strategic Options Generation**: 10-30 minutes
-- **Option Evaluation**: 15-45 minutes
-- **Decision Framework Development**: 10-20 minutes
-- **Total**: 30-90 minutes
+- **Challenge Analysis**: 5-15 minutes - **Agent Discovery**: <500ms - **Strategic Options
+Generation**: 10-30 minutes - **Option Evaluation**: 15-45 minutes - **Decision Framework
+Development**: 10-20 minutes - **Total**: 30-90 minutes
 
 ## Related Commands
 
-- `/focus` → `/architect` (implement architectural decisions)
-- `/focus` → `/analyze` (deep dive into specific components)
-- `/focus` → `/brainstorm` (generate additional creative options)
-- `/focus` → `/orchestrate` (execute strategic implementation)
+- `/focus` → `/architect` (implement architectural decisions) - `/focus` → `/analyze` (deep dive
+into specific components) - `/focus` → `/brainstorm` (generate additional creative options) -
+`/focus` → `/orchestrate` (execute strategic implementation)
 
 ## Configuration
 
@@ -746,22 +683,16 @@ strategic-focus-[challenge]-[timestamp]/
 /focus "challenge" --analysis-depth=deep --stakeholder-input --cost-analysis
 ```
 
-**Flags**:
-- `--analysis-depth=[quick|standard|deep]` - Analysis thoroughness
-- `--stakeholder-input` - Include stakeholder interview process
-- `--cost-analysis` - Include detailed cost-benefit analysis
-- `--competitive-analysis` - Include competitive landscape analysis
+**Flags**: - `--analysis-depth=[quick|standard|deep]` - Analysis thoroughness -
+`--stakeholder-input` - Include stakeholder interview process - `--cost-analysis` - Include detailed
+cost-benefit analysis - `--competitive-analysis` - Include competitive landscape analysis
 
 ---
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Last Updated**: 2025-10-02
+**Command Status**: ✅ Active **Version**: 1.0.0 **Last Updated**: 2025-10-02
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/focus.md
-- **Migrated**: 2025-11-13T20:11:28.008635Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/focus.md - **Migrated**:
+2025-11-13T20:11:28.008635Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

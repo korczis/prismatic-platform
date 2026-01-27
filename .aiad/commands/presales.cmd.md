@@ -1,18 +1,13 @@
 # /presales Command
 
-Full presales analysis pipeline - orchestrates all presales agents for comprehensive opportunity evaluation.
+Full presales analysis pipeline - orchestrates all presales agents for comprehensive opportunity
+evaluation.
 
 **ENFORCED**: All data saved to `data/presales/` folder.
 
 ## Command Specification
 
-```command-spec yaml
-id: "presales"
-name: "/presales"
-version: "1.0.0"
-agent: "presales-intelligence-commander"
-category: "presales"
-```
+`command-spec yaml id: "presales" name: "/presales" version: "1.0.0" agent: "presales-intelligence-commander" category: "presales"`
 
 ## Usage
 
@@ -22,19 +17,16 @@ category: "presales"
 
 ## Parameters
 
-| Parameter | Description | Default |
-|-----------|-------------|---------|
-| `target` | Company name, domain, or opportunity identifier | Required |
-| `analysis-type` | `due-diligence`, `competitive`, `opportunity`, `pricing`, `full` | `due-diligence` |
+| Parameter | Description | Default | |-----------|-------------|---------| | `target` | Company
+name, domain, or opportunity identifier | Required | | `analysis-type` | `due-diligence`,
+`competitive`, `opportunity`, `pricing`, `full` | `due-diligence` |
 
 ## Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--depth` | Analysis depth: `comprehensive`, `standard`, `quick` | `standard` |
-| `--focus` | Focus area: `technical`, `competitive`, `pricing`, `all` | `all` |
-| `--format` | Output format: `markdown`, `json`, `yaml` | `markdown` |
-| `--case-dir` | Custom case directory | Auto-generated |
+| Option | Description | Default | |--------|-------------|---------| | `--depth` | Analysis depth:
+`comprehensive`, `standard`, `quick` | `standard` | | `--focus` | Focus area: `technical`,
+`competitive`, `pricing`, `all` | `all` | | `--format` | Output format: `markdown`, `json`, `yaml` |
+`markdown` | | `--case-dir` | Custom case directory | Auto-generated |
 
 ## Examples
 
@@ -57,51 +49,34 @@ category: "presales"
 
 ## Analysis Types
 
-### Due Diligence (`due-diligence`)
-- Company overview and structure
-- Financial analysis (revenue, ARR, valuation)
-- Technology assessment and fit scoring
-- Competitive landscape mapping
-- Risk assessment
-- Strategic recommendations
+### Due Diligence (`due-diligence`) - Company overview and structure - Financial analysis (revenue,
 
-### Competitive Analysis (`competitive`)
-- Market research and trends
-- Competitor profiling
-- Positioning analysis
-- Win theme development
-- Pricing intelligence
+ARR, valuation) - Technology assessment and fit scoring - Competitive landscape mapping - Risk
+assessment - Strategic recommendations
 
-### Opportunity Scoring (`opportunity`)
-- Technical fit score (30%)
-- Domain experience score (25%)
-- Revenue potential (20%)
-- Strategic value (15%)
-- Win probability (10%)
-- Recommendation: STRONG PURSUE / PURSUE / CONDITIONAL / PASS
+### Competitive Analysis (`competitive`) - Market research and trends - Competitor profiling -
 
-### Pricing Strategy (`pricing`)
-- Market positioning
-- Competitor pricing
-- Value proposition
-- Pricing models
-- Discount strategy
+Positioning analysis - Win theme development - Pricing intelligence
 
-### Full Analysis (`full`)
-- All analysis types combined
-- Complete presales package
+### Opportunity Scoring (`opportunity`) - Technical fit score (30%) - Domain experience score (25%)
+
+- Revenue potential (20%) - Strategic value (15%) - Win probability (10%) - Recommendation: STRONG
+  PURSUE / PURSUE / CONDITIONAL / PASS
+
+### Pricing Strategy (`pricing`) - Market positioning - Competitor pricing - Value proposition -
+
+Pricing models - Discount strategy
+
+### Full Analysis (`full`) - All analysis types combined - Complete presales package
 
 ## Workflow
 
-1. **Intake**: Parse target and analysis type
-2. **Case Creation**: Create structured case in `data/presales/cases/`
-3. **Initial Assessment**: Invoke opportunity-analyzer
-4. **Technical Assessment**: Invoke technical-assessor (parallel)
-5. **Competitive Research**: Invoke competitor-researcher (parallel)
-6. **Pricing Strategy**: Invoke pricing-strategist
-7. **Report Generation**: Generate comprehensive report
-8. **Save to Data Folder**: ENFORCED save to `data/presales/investigations/`
-9. **Summary**: Generate analysis summary
+1. **Intake**: Parse target and analysis type 2. **Case Creation**: Create structured case in
+  `data/presales/cases/` 3. **Initial Assessment**: Invoke opportunity-analyzer 4. **Technical
+  Assessment**: Invoke technical-assessor (parallel) 5. **Competitive Research**: Invoke
+  competitor-researcher (parallel) 6. **Pricing Strategy**: Invoke pricing-strategist 7. **Report
+  Generation**: Generate comprehensive report 8. **Save to Data Folder**: ENFORCED save to
+  `data/presales/investigations/` 9. **Summary**: Generate analysis summary
 
 ## Data Storage (ENFORCED)
 

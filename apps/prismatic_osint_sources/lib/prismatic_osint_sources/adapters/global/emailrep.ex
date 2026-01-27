@@ -25,6 +25,7 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -96,38 +97,43 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
   @spec report(String.t(), map(), state()) :: {:ok, map()} | {:error, term()}
   def report(email, report_data, state) do
     if state.api_key do
-      url = "#{state.base_url}/report"
+      with_circuit_breaker(
+        fn ->
+          url = "#{state.base_url}/report"
 
-      body =
-        Jason.encode!(%{
-          email: email,
-          tags: Map.get(report_data, :tags, []),
-          description: Map.get(report_data, :description, ""),
-          timestamp: DateTime.utc_now() |> DateTime.to_unix(),
-          expires: Map.get(report_data, :expires)
-        })
+          body =
+            Jason.encode!(%{
+              email: email,
+              tags: Map.get(report_data, :tags, []),
+              description: Map.get(report_data, :description, ""),
+              timestamp: DateTime.utc_now() |> DateTime.to_unix(),
+              expires: Map.get(report_data, :expires)
+            })
 
-      headers = [
-        {"Content-Type", "application/json"},
-        {"Key", state.api_key},
-        {"User-Agent", "PrismaticOSINT/1.0"}
-      ]
+          headers = [
+            {"Content-Type", "application/json"},
+            {"Key", state.api_key},
+            {"User-Agent", "PrismaticOSINT/1.0"}
+          ]
 
-      case :httpc.request(
-             :post,
-             {String.to_charlist(url), headers, ~c"application/json", body},
-             [timeout: state.timeout],
-             []
-           ) do
-        {:ok, {{_, 200, _}, _headers, resp_body}} ->
-          {:ok, Jason.decode!(List.to_string(resp_body))}
+          case :httpc.request(
+                 :post,
+                 {String.to_charlist(url), headers, ~c"application/json", body},
+                 [timeout: state.timeout],
+                 []
+               ) do
+            {:ok, {{_, 200, _}, _headers, resp_body}} ->
+              {:ok, Jason.decode!(List.to_string(resp_body))}
 
-        {:ok, {{_, status, _}, _, _}} ->
-          {:error, {:api_error, status}}
+            {:ok, {{_, status, _}, _, _}} ->
+              {:error, {:api_error, status}}
 
-        {:error, reason} ->
-          {:error, {:http_error, reason}}
-      end
+            {:error, reason} ->
+              {:error, {:http_error, reason}}
+          end
+        end,
+        fallback: fn -> {:error, :circuit_open} end
+      )
     else
       {:error, :api_key_required}
     end
@@ -139,37 +145,42 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
 
   @spec lookup_email(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp lookup_email(email, state) do
-    url = "#{state.base_url}/#{URI.encode(email)}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/#{URI.encode(email)}"
 
-    headers =
-      [
-        {"Accept", "application/json"},
-        {"User-Agent", "PrismaticOSINT/1.0"}
-      ] ++
-        if state.api_key do
-          [{"Key", state.api_key}]
-        else
-          []
+        headers =
+          [
+            {"Accept", "application/json"},
+            {"User-Agent", "PrismaticOSINT/1.0"}
+          ] ++
+            if state.api_key do
+              [{"Key", state.api_key}]
+            else
+              []
+            end
+
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
+
+          {:ok, {{_, 400, _}, _, _}} ->
+            {:error, :invalid_email}
+
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("EmailRep API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("EmailRep HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
-
-      {:ok, {{_, 400, _}, _, _}} ->
-        {:error, :invalid_email}
-
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("EmailRep API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("EmailRep HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

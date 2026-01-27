@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Sync.Consensus — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Sync.Consensus</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Raft-inspired distributed consensus for critical mycelial decisions.</p><p>Provides strong consistency guarantees for operations that require
+agreement across multiple nodes in the mycelial network.</p><h2 id="module-features" class="section-heading"><a href="#module-features" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Features</span></h2><ul><li><strong>Leader Election</strong>: Automatic leader selection with failover</li><li><strong>Log Replication</strong>: Consistent command log across nodes</li><li><strong>Quorum Voting</strong>: Configurable quorum thresholds</li><li><strong>Byzantine Tolerance</strong>: Optional BFT mode for hostile environments</li><li><strong>Lease Management</strong>: Time-bounded leadership</li></ul><h2 id="module-architecture" class="section-heading"><a href="#module-architecture" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Architecture</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span><span class="w">
+</span><span class="o">|</span><span class="w">                        </span><span class="nc">CONSENSUS</span><span class="w"> </span><span class="nc">LAYER</span><span class="w">                                         </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">LEADER</span><span class="w"> </span><span class="nc">ELECTION</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="nc">LOG</span><span class="w"> </span><span class="nc">REPLICATION</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">QUORUM</span><span class="w"> </span><span class="nc">VOTING</span><span class="w">       </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Term</span><span class="w"> </span><span class="nc">Numbers</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">Append</span><span class="w"> </span><span class="nc">Entries</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Majority</span><span class="w">          </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Vote</span><span class="w"> </span><span class="nc">Requests</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">Commit</span><span class="w"> </span><span class="nc">Index</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Supermajority</span><span class="w">     </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Heartbeats</span><span class="w">     </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nc">State</span><span class="w"> </span><span class="nc">Machine</span><span class="w">   </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Unanimous</span><span class="w">         </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="nc">STATE</span><span class="w"> </span><span class="nc">MACHINE</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">MEMBERSHIP</span><span class="w">         </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="nc">BYZANTINE</span><span class="w"> </span><span class="nc">FAULT</span><span class="w">     </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Apply</span><span class="w"> </span><span class="nc">Commands</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Node</span><span class="w"> </span><span class="nc">Join</span><span class="o">/</span><span class="nc">Leave</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Signature</span><span class="w"> </span><span class="nc">Verify</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Snapshots</span><span class="w">      </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Configuration</span><span class="w">    </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Commit</span><span class="w"> </span><span class="nc">Certificates</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Recovery</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">Health</span><span class="w"> </span><span class="nc">Tracking</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="o">|</span><span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="nc">View</span><span class="w"> </span><span class="nc">Change</span><span class="w">       </span><span class="o">|</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">  </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">-</span><span class="o">+</span><span class="w">    </span><span class="o">+</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">--</span><span class="o">+</span><span class="w">  </span><span class="o">|</span><span class="w">
+</span><span class="o">|</span><span class="w">                                                                                </span><span class="o">|</span><span class="w">
+</span><span class="o">+</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">===</span><span class="o">==</span><span class="o">+</span></code></pre><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create consensus group</span><span class="w">
+</span><span class="p" data-group-id="9108791200-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">consensus</span><span class="p" data-group-id="9108791200-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="9108791200-2">(</span><span class="w">
+  </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="ss">:mycelial_consensus</span><span class="p">,</span><span class="w">
+  </span><span class="ss">node_id</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w">
+  </span><span class="ss">cluster</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9108791200-3">[</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-2&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-3&quot;</span><span class="p" data-group-id="9108791200-3">]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">quorum</span><span class="p">:</span><span class="w"> </span><span class="ss">:majority</span><span class="w">
+</span><span class="p" data-group-id="9108791200-2">)</span><span class="w">
+
+</span><span class="c1"># Propose a command</span><span class="w">
+</span><span class="p" data-group-id="9108791200-4">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="9108791200-4">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">propose</span><span class="p" data-group-id="9108791200-5">(</span><span class="n">consensus</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="9108791200-6">{</span><span class="ss">:update_config</span><span class="p">,</span><span class="w"> </span><span class="n">new_config</span><span class="p" data-group-id="9108791200-6">}</span><span class="p" data-group-id="9108791200-5">)</span><span class="w">
+
+</span><span class="c1"># Read committed state</span><span class="w">
+</span><span class="p" data-group-id="9108791200-7">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p" data-group-id="9108791200-7">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">read</span><span class="p" data-group-id="9108791200-8">(</span><span class="n">consensus</span><span class="p" data-group-id="9108791200-8">)</span><span class="w">
+
+</span><span class="c1"># Check leadership</span><span class="w">
+</span><span class="nc">Consensus</span><span class="o">.</span><span class="n">is_leader?</span><span class="p" data-group-id="9108791200-9">(</span><span class="n">consensus</span><span class="p" data-group-id="9108791200-9">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre><h2 id="module-quorum-types" class="section-heading"><a href="#module-quorum-types" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Quorum Types</span></h2><table><thead><tr><th style="text-align: left;">Type</th><th style="text-align: left;">Threshold</th><th style="text-align: left;">Use Case</th></tr></thead><tbody><tr><td style="text-align: left;">:majority</td><td style="text-align: left;">&gt; 50%</td><td style="text-align: left;">Standard consensus</td></tr><tr><td style="text-align: left;">:supermajority</td><td style="text-align: left;">&gt;= 2/3</td><td style="text-align: left;">Critical decisions</td></tr><tr><td style="text-align: left;">:unanimous</td><td style="text-align: left;">100%</td><td style="text-align: left;">Configuration changes</td></tr><tr><td style="text-align: left;">:custom</td><td style="text-align: left;">n/m</td><td style="text-align: left;">Custom requirements</td></tr></tbody></table><h2 id="module-performance" class="section-heading"><a href="#module-performance" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Performance</span></h2><table><thead><tr><th style="text-align: left;">Operation</th><th style="text-align: left;">Latency (3 nodes)</th><th style="text-align: left;">Latency (5 nodes)</th></tr></thead><tbody><tr><td style="text-align: left;">propose</td><td style="text-align: left;">~5-10ms</td><td style="text-align: left;">~10-20ms</td></tr><tr><td style="text-align: left;">read (leader)</td><td style="text-align: left;">~0.1ms</td><td style="text-align: left;">~0.1ms</td></tr><tr><td style="text-align: left;">read (follower)</td><td style="text-align: left;">~2-5ms</td><td style="text-align: left;">~5-10ms</td></tr><tr><td style="text-align: left;">leader election</td><td style="text-align: left;">~100-500ms</td><td style="text-align: left;">~200-1000ms</td></tr></tbody></table>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:command/0" data-no-tooltip="" translate="no">command()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:log_entry/0" data-no-tooltip="" translate="no">log_entry()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:log_index/0" data-no-tooltip="" translate="no">log_index()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:node_id/0" data-no-tooltip="" translate="no">node_id()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:quorum_type/0" data-no-tooltip="" translate="no">quorum_type()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:role/0" data-no-tooltip="" translate="no">role()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:state/0" data-no-tooltip="" translate="no">state()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:term_number/0" data-no-tooltip="" translate="no">term_number()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#child_spec/1" data-no-tooltip="" translate="no">child_spec(init_arg)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns a specification to start this module under a supervisor.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_leader?/1" data-no-tooltip="" translate="no">is_leader?(consensus)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if this node is the current leader.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#leader/1" data-no-tooltip="" translate="no">leader(consensus)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the current leader ID.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#propose/3" data-no-tooltip="" translate="no">propose(consensus, command, timeout \\ 5000)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Proposes a command for consensus.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#read/2" data-no-tooltip="" translate="no">read(consensus, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reads the current committed state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#start_link/1" data-no-tooltip="" translate="no">start_link(opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Starts the consensus process.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stats/1" data-no-tooltip="" translate="no">stats(consensus)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns consensus statistics.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stop/1" data-no-tooltip="" translate="no">stop(consensus)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stops the consensus process.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trigger_election/1" data-no-tooltip="" translate="no">trigger_election(consensus)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Manually triggers an election.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:command/0">
+
+  <div class="detail-header">
+    <a href="#t:command/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">command()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L89" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> command() :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:log_entry/0">
+
+  <div class="detail-header">
+    <a href="#t:log_entry/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">log_entry()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L94" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> log_entry() :: %{
+  index: <a href="#t:log_index/0">log_index</a>(),
+  term: <a href="#t:term_number/0">term_number</a>(),
+  command: <a href="#t:command/0">command</a>(),
+  timestamp: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">integer</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:log_index/0">
+
+  <div class="detail-header">
+    <a href="#t:log_index/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">log_index()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L88" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> log_index() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:node_id/0">
+
+  <div class="detail-header">
+    <a href="#t:node_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">node_id()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L86" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> node_id() :: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:quorum_type/0">
+
+  <div class="detail-header">
+    <a href="#t:quorum_type/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">quorum_type()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L90" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> quorum_type() ::
+  :majority
+  | :supermajority
+  | :unanimous
+  | {:custom, <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>()}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:role/0">
+
+  <div class="detail-header">
+    <a href="#t:role/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">role()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L92" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> role() :: :leader | :follower | :candidate</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:state/0">
+
+  <div class="detail-header">
+    <a href="#t:state/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">state()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L101" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> state() :: %{
+  node_id: <a href="#t:node_id/0">node_id</a>(),
+  role: <a href="#t:role/0">role</a>(),
+  current_term: <a href="#t:term_number/0">term_number</a>(),
+  voted_for: <a href="#t:node_id/0">node_id</a>() | nil,
+  log: [<a href="#t:log_entry/0">log_entry</a>()],
+  commit_index: <a href="#t:log_index/0">log_index</a>(),
+  last_applied: <a href="#t:log_index/0">log_index</a>(),
+  leader_id: <a href="#t:node_id/0">node_id</a>() | nil,
+  cluster: [<a href="#t:node_id/0">node_id</a>()],
+  quorum_type: <a href="#t:quorum_type/0">quorum_type</a>(),
+  election_timeout: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  heartbeat_interval: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>(),
+  state_machine: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>(),
+  stats: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(),
+  vote_count: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>(),
+  pending_proposals: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:term_number/0">
+
+  <div class="detail-header">
+    <a href="#t:term_number/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">term_number()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L87" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> term_number() :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="child_spec/1">
+
+  <div class="detail-header">
+    <a href="#child_spec/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">child_spec(init_arg)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L79" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Returns a specification to start this module under a supervisor.</p><p>See <a href="https://hexdocs.pm/elixir/Supervisor.html"><code class="inline">Supervisor</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="is_leader?/1">
+
+  <div class="detail-header">
+    <a href="#is_leader?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_leader?(consensus)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L215" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> is_leader?(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if this node is the current leader.</p><h2 id="is_leader?/1-examples" class="section-heading"><a href="#is_leader?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">Consensus</span><span class="o">.</span><span class="n">is_leader?</span><span class="p" data-group-id="3742047538-1">(</span><span class="n">consensus</span><span class="p" data-group-id="3742047538-1">)</span><span class="w">
+</span><span class="c1"># =&gt; true</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="leader/1">
+
+  <div class="detail-header">
+    <a href="#leader/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">leader(consensus)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L228" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> leader(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="#t:node_id/0">node_id</a>() | nil</pre>
+
+      </div>
+
+<p>Returns the current leader ID.</p><h2 id="leader/1-examples" class="section-heading"><a href="#leader/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">Consensus</span><span class="o">.</span><span class="n">leader</span><span class="p" data-group-id="2430053498-1">(</span><span class="n">consensus</span><span class="p" data-group-id="2430053498-1">)</span><span class="w">
+</span><span class="c1"># =&gt; &quot;node-2&quot;</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="propose/3">
+
+    <span id="propose/2"></span>
+
+  <div class="detail-header">
+    <a href="#propose/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">propose(consensus, command, timeout \\ 5000)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L185" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> propose(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>(), <a href="#t:command/0">command</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">pos_integer</a>()) ::
+  {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Proposes a command for consensus.</p><p>The command will be replicated to all nodes and applied to the state
+machine once committed.</p><h2 id="propose/3-parameters" class="section-heading"><a href="#propose/3-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">consensus</code> - Consensus process</li><li><code class="inline">command</code> - Command to propose</li><li><code class="inline">timeout</code> - Timeout in ms (default: 5000)</li></ul><h2 id="propose/3-returns" class="section-heading"><a href="#propose/3-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><ul><li><code class="inline">{:ok, result}</code> - Command committed and applied</li><li><code class="inline">{:error, :not_leader}</code> - This node is not the leader</li><li><code class="inline">{:error, :timeout}</code> - Consensus not reached in time</li></ul><h2 id="propose/3-examples" class="section-heading"><a href="#propose/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="1192774266-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p" data-group-id="1192774266-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">propose</span><span class="p" data-group-id="1192774266-2">(</span><span class="n">consensus</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="1192774266-3">{</span><span class="ss">:set</span><span class="p">,</span><span class="w"> </span><span class="ss">:key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;value&quot;</span><span class="p" data-group-id="1192774266-3">}</span><span class="p" data-group-id="1192774266-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="read/2">
+
+    <span id="read/1"></span>
+
+  <div class="detail-header">
+    <a href="#read/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">read(consensus, opts \\ [])</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L201" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> read(
+  <a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>(),
+  <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()
+) :: {:ok, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Reads the current committed state.</p><h2 id="read/2-options" class="section-heading"><a href="#read/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:consistency</code> - :strong (wait for leader), :eventual (local read)</li></ul><h2 id="read/2-examples" class="section-heading"><a href="#read/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="7489185121-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p" data-group-id="7489185121-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">read</span><span class="p" data-group-id="7489185121-2">(</span><span class="n">consensus</span><span class="p" data-group-id="7489185121-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="start_link/1">
+
+  <div class="detail-header">
+    <a href="#start_link/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">start_link(opts)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L155" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> start_link(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>()) :: <a href="https://hexdocs.pm/elixir/GenServer.html#t:on_start/0">GenServer.on_start</a>()</pre>
+
+      </div>
+
+<p>Starts the consensus process.</p><h2 id="start_link/1-options" class="section-heading"><a href="#start_link/1-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:name</code> - Process name (optional)</li><li><code class="inline">:node_id</code> - This node's identifier (required)</li><li><code class="inline">:cluster</code> - List of all node IDs in the cluster (required)</li><li><code class="inline">:quorum</code> - Quorum type (default: :majority)</li><li><code class="inline">:election_timeout_min</code> - Min election timeout in ms</li><li><code class="inline">:election_timeout_max</code> - Max election timeout in ms</li><li><code class="inline">:heartbeat_interval</code> - Leader heartbeat interval in ms</li><li><code class="inline">:state_machine</code> - Initial state machine state</li></ul><h2 id="start_link/1-examples" class="section-heading"><a href="#start_link/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="9785492584-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p" data-group-id="9785492584-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">start_link</span><span class="p" data-group-id="9785492584-2">(</span><span class="w">
+  </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="ss">:mycelial_consensus</span><span class="p">,</span><span class="w">
+  </span><span class="ss">node_id</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w">
+  </span><span class="ss">cluster</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9785492584-3">[</span><span class="s">&quot;node-1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-2&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;node-3&quot;</span><span class="p" data-group-id="9785492584-3">]</span><span class="w">
+</span><span class="p" data-group-id="9785492584-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="stats/1">
+
+  <div class="detail-header">
+    <a href="#stats/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stats(consensus)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L240" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> stats(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Returns consensus statistics.</p><h2 id="stats/1-examples" class="section-heading"><a href="#stats/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">stats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">stats</span><span class="p" data-group-id="0377107332-1">(</span><span class="n">consensus</span><span class="p" data-group-id="0377107332-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="stop/1">
+
+  <div class="detail-header">
+    <a href="#stop/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stop(consensus)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L262" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> stop(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: :ok</pre>
+
+      </div>
+
+<p>Stops the consensus process.</p>
+  </section>
+</section>
+<section class="detail" id="trigger_election/1">
+
+  <div class="detail-header">
+    <a href="#trigger_election/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trigger_election(consensus)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/sync/consensus.ex#L254" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> trigger_election(<a href="https://hexdocs.pm/elixir/GenServer.html#t:server/0">GenServer.server</a>()) :: :ok</pre>
+
+      </div>
+
+<p>Manually triggers an election.</p><p>Used for testing or when leader is suspected to be faulty.</p><h2 id="trigger_election/1-examples" class="section-heading"><a href="#trigger_election/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="ss">:ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Consensus</span><span class="o">.</span><span class="n">trigger_election</span><span class="p" data-group-id="0692998674-1">(</span><span class="n">consensus</span><span class="p" data-group-id="0692998674-1">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

@@ -8,7 +8,10 @@ defmodule SparklineWeb.StagingDebugController do
 
   use SparklineWeb, :controller
 
-  alias Sparkline.{Repo, Billing, Accounts}
+  alias Sparkline.Repo
+  alias Sparkline.Billing
+  # Accounts module for future account debugging functionality
+  # alias Sparkline.Accounts
   alias Sparkline.Billing.Schemas.CreditTransaction
 
   import Ecto.Query

@@ -2,56 +2,29 @@
 
 **Individual conversation frame inspection and management**
 
-```command-spec yaml
-command:
-  name: frame
-  version: 1.0.0
-  description: Display and inspect specific conversation frames
-  category: stack-mode
-  priority: P0
-  authority: COSMIC_CLEARANCE
-  classification: MANDATORY
-
-  usage:
-    - "/frame N" - Display frame N details
-    - "/frame current" - Display current frame
-    - "/frame list" - List all frame IDs with brief summaries
-
-  enforcement:
-    doctrine: "no-mercy-no-doubts"
-    version: "2.0.0"
-    compliance: mandatory
-
-  integration:
-    aiad: true
-    stack_mode: true
-    universal: true
-```
+`command-spec yaml command: name: frame version: 1.0.0 description: Display and inspect specific conversation frames category: stack-mode priority: P0 authority: COSMIC_CLEARANCE classification: MANDATORY usage: - "/frame N" - Display frame N details - "/frame current" - Display current frame - "/frame list" - List all frame IDs with brief summaries enforcement: doctrine: "no-mercy-no-doubts" version: "2.0.0" compliance: mandatory integration: aiad: true stack_mode: true universal: true`
 
 ## Overview
 
-The `/frame` command provides detailed inspection of individual conversation frames within the Stack-Based Conversation Mode.
+The `/frame` command provides detailed inspection of individual conversation frames within the
+Stack-Based Conversation Mode.
 
-**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE
-**Authority**: Universal across all AI tools
-**Integration**: Core AIAD capability - MANDATORY
+**Classification**: P0 ABSOLUTE ENFORCEMENT - COSMIC CLEARANCE **Authority**: Universal across all
+AI tools **Integration**: Core AIAD capability - MANDATORY
 
 ## Core Functionality
 
-### Frame Inspection
-- **Detailed View**: Complete frame information
-- **Metadata Display**: Timestamps, dependencies, decisions
-- **Context Analysis**: Relationship to other frames
-- **Decision Audit**: Track all decisions made in frame
+### Frame Inspection - **Detailed View**: Complete frame information - **Metadata Display**:
+Timestamps, dependencies, decisions - **Context Analysis**: Relationship to other frames -
+**Decision Audit**: Track all decisions made in frame
 
-### Frame Operations
-- **Individual Frame Display**: Show complete frame details
-- **Current Frame**: Show active frame information
-- **Frame Listing**: Overview of all available frames
+### Frame Operations - **Individual Frame Display**: Show complete frame details - **Current
+Frame**: Show active frame information - **Frame Listing**: Overview of all available frames
 
 ## Implementation Requirements
 
 ### Frame Detail Structure
+
 ```yaml
 frame_detail:
   id: integer
@@ -75,32 +48,21 @@ frame_detail:
 
 ## Frame Operations
 
-### `/frame N` - Display Specific Frame
-Show complete details for frame N:
-- Full user input (if frame contains user input)
-- Complete assistant response (if frame contains response)
-- All key decisions made in that frame
-- Files modified during that frame
-- Dependencies on other frames
-- Frame integrity status
+### `/frame N` - Display Specific Frame Show complete details for frame N: - Full user input (if
+frame contains user input) - Complete assistant response (if frame contains response) - All key
+decisions made in that frame - Files modified during that frame - Dependencies on other frames -
+Frame integrity status
 
-### `/frame current` - Current Frame Details
-Show details for the currently active frame:
-- Current frame ID
-- Content summary
-- Active context scope
-- Available operations
+### `/frame current` - Current Frame Details Show details for the currently active frame: - Current
+frame ID - Content summary - Active context scope - Available operations
 
-### `/frame list` - Frame Overview
-Show all frames with brief summaries:
-- Frame ID and timestamp
-- Content type (user/assistant/system)
-- Key decision summary (1 line)
-- Frame size estimate
+### `/frame list` - Frame Overview Show all frames with brief summaries: - Frame ID and timestamp -
+Content type (user/assistant/system) - Key decision summary (1 line) - Frame size estimate
 
 ## Usage Examples
 
 ### Specific Frame Display
+
 ```
 User: /frame 2
 Assistant:
@@ -136,6 +98,7 @@ Assistant:
 ```
 
 ### Current Frame
+
 ```
 User: /frame current
 Assistant:
@@ -147,6 +110,7 @@ Dependencies: Frames 0, 1, 2
 ```
 
 ### Frame List
+
 ```
 User: /frame list
 Assistant:
@@ -163,6 +127,7 @@ Assistant:
 ## Error Handling
 
 ### Frame Not Found
+
 ```
 Frame 5 does not exist.
 Available frames: 0-3
@@ -170,12 +135,14 @@ Use /frame list to see all frames.
 ```
 
 ### Invalid Frame ID
+
 ```
 Invalid frame ID: "abc"
 Frame IDs must be integers. Use /frame list to see available frames.
 ```
 
 ### Frame Integrity Error
+
 ```
 CRITICAL: Frame 2 integrity violation detected.
 Hash mismatch: Expected abc123, Found def456
@@ -184,56 +151,38 @@ Action: Stack corruption detected - use /stack export for recovery.
 
 ## Advanced Operations
 
-### Frame Dependencies
-Track which frames depend on others:
-- Direct dependencies (frame builds on previous)
-- Indirect dependencies (frame references earlier decisions)
-- Circular dependency detection (should never occur)
+### Frame Dependencies Track which frames depend on others: - Direct dependencies (frame builds on
+previous) - Indirect dependencies (frame references earlier decisions) - Circular dependency
+detection (should never occur)
 
-### Frame Validation
-- Timestamp sequence validation
-- Content integrity verification
-- Dependency consistency checks
-- Frame size and structure validation
+### Frame Validation - Timestamp sequence validation - Content integrity verification - Dependency
+consistency checks - Frame size and structure validation
 
 ## Integration Points
 
-### Stack Mode Integration
-- **Frame Navigation**: Part of complete stack control
-- **Context Management**: Understanding frame relationships
-- **Audit Trail**: Complete decision tracking
+### Stack Mode Integration - **Frame Navigation**: Part of complete stack control - **Context
+Management**: Understanding frame relationships - **Audit Trail**: Complete decision tracking
 
-### AIAD Integration
-- **Agent Frame Awareness**: All agents understand frame context
-- **Command Processing**: Frame inspection processed immediately
-- **Quality Validation**: Frame integrity as quality gate
+### AIAD Integration - **Agent Frame Awareness**: All agents understand frame context - **Command
+Processing**: Frame inspection processed immediately - **Quality Validation**: Frame integrity as
+quality gate
 
 ## Quality Assurance
 
-### Performance Requirements
-- Frame display: <50ms for typical frame
-- Frame list: <100ms for 50 frames
-- Integrity check: <10ms per frame
+### Performance Requirements - Frame display: <50ms for typical frame - Frame list: <100ms for 50
+frames - Integrity check: <10ms per frame
 
-### Memory Management
-- Frame caching for frequently accessed frames
-- Lazy loading for large frame content
-- Automatic cleanup of corrupted frames
+### Memory Management - Frame caching for frequently accessed frames - Lazy loading for large frame
+content - Automatic cleanup of corrupted frames
 
 ## Compliance
 
-### Mandatory Requirements
-- ✅ P0 Absolute Enforcement
-- ✅ Universal AI tool support
-- ✅ Complete frame detail display
-- ✅ Integrity validation
-- ✅ Performance requirements met
+### Mandatory Requirements - ✅ P0 Absolute Enforcement - ✅ Universal AI tool support - ✅ Complete
+frame detail display - ✅ Integrity validation - ✅ Performance requirements met
 
-### Authority Level
-**COSMIC CLEARANCE** - Universal implementation across all AI tools and platforms.
+### Authority Level **COSMIC CLEARANCE** - Universal implementation across all AI tools and
+platforms.
 
 ---
 
-*Generated under ARCHER SUPREME authority*
-*Classification: P0 ABSOLUTE ENFORCEMENT*
-*Authority: COSMIC CLEARANCE - Universal Implementation*
+*Generated under ARCHER SUPREME authority* *Classification: P0 ABSOLUTE ENFORCEMENT* *Authority: COSMIC CLEARANCE - Universal Implementation*

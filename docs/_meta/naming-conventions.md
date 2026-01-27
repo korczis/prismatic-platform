@@ -5,16 +5,20 @@ This document establishes standardized naming patterns for the modular documenta
 ## File Naming Patterns
 
 ### Primary Files
+
 Use kebab-case with descriptive, action-oriented names:
+
 - `developer-experience.md` - Developer onboarding and workflow
-- `coding-standards.md` - Code style and conventions  
+- `coding-standards.md` - Code style and conventions 
 - `style-guide.md` - Visual and UI style guidelines
 - `deployment-procedures.md` - Step-by-step deployment process
 - `troubleshooting.md` - Problem diagnosis and solutions
 - `architecture-overview.md` - High-level system design
 
 ### Supporting Files
+
 Use descriptive prefixes for specialized content:
+
 - `api-[domain].md` - API documentation for specific domains
 - `guide-[task].md` - Task-specific how-to guides
 - `reference-[topic].md` - Reference materials and lookups
@@ -55,13 +59,17 @@ docs/
 ## Linking Conventions
 
 ### Relative Links
+
 Use relative paths with descriptive link text:
+
 ```markdown
 See [coding standards](../guides/coding-standards.md) for detailed conventions.
 ```
 
 ### Cross-References
+
 Include "Related" sections at the end of each file:
+
 ```markdown
 ## Related Documentation
 - [Architecture Overview](../core/architecture-overview.md)
@@ -70,7 +78,9 @@ Include "Related" sections at the end of each file:
 ```
 
 ### Fragment Links
+
 Link to specific sections within documents:
+
 ```markdown
 Review the [error handling patterns](../guides/coding-standards.md) section.
 ```
@@ -78,18 +88,24 @@ Review the [error handling patterns](../guides/coding-standards.md) section.
 ## Content Principles
 
 ### Single Responsibility
+
 Each file should have one clear purpose:
+
 - ✅ `troubleshooting.md` - Diagnostic procedures and solutions
 - ❌ `development-guide.md` - Too broad, multiple concerns
 
 ### Atomic Updates
+
 Files should be updatable independently:
+
 - Changes to deployment procedures don't affect coding standards
 - API documentation updates don't impact troubleshooting guides
 - Architecture decisions are isolated from operational procedures
 
 ### Discoverable Content
+
 Use descriptive titles and clear section headers:
+
 ```markdown
 # Troubleshooting Common Development Issues
 
@@ -101,11 +117,13 @@ Use descriptive titles and clear section headers:
 ## Version Control Strategy
 
 ### Granular Changes
+
 - One logical change per file modification
 - Separate commits for different documentation domains
 - Clear commit messages referencing affected documentation areas
 
 ### Collaborative Editing
+
 - Each file can be edited independently by different team members
 - Merge conflicts minimized by atomic file structure
 - Cross-references updated systematically after structural changes
@@ -113,16 +131,19 @@ Use descriptive titles and clear section headers:
 ## Maintenance Guidelines
 
 ### Regular Review
+
 - Monthly review of cross-references for accuracy
 - Quarterly assessment of content relevance
 - Annual restructuring evaluation
 
 ### Update Triggers
+
 - Code changes require related documentation updates
 - New features trigger guide creation
 - Architecture changes require ADR documentation
 - Operational changes update procedures and troubleshooting
 
 See also:
+
 - [Maintenance Process](maintenance-process.md)
 - [Cross-Reference Guide](cross-reference-guide.md)

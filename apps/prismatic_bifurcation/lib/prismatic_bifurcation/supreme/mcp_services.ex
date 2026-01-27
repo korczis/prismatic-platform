@@ -281,7 +281,7 @@ defmodule PrismaticBifurcation.Supreme.MCPServices do
 
   defp handle_analyze(arguments) do
     data = Map.get(arguments, "data", [])
-    detector_type = Map.get(arguments, "detector_type", "auto")
+    _detector_type = Map.get(arguments, "detector_type", "auto")
     require_verification = Map.get(arguments, "require_verification", true)
 
     engine = ensure_engine()

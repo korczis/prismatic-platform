@@ -41,6 +41,9 @@ defmodule PrismaticOsintCore.MixProject do
       {:gen_stage, "~> 1.2"},
       {:flow, "~> 1.2"},
 
+      # Umbrella dependencies
+      {:prismatic_storage_redis, in_umbrella: true},
+
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
 

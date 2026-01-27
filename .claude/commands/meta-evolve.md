@@ -1,6 +1,7 @@
 # /meta-evolve - Meta-Evolution Command
 
-Evolve the evolution system itself. True meta-recursive improvement of the AIAD ecosystem's evolutionary infrastructure.
+Evolve the evolution system itself. True meta-recursive improvement of the AIAD ecosystem's
+evolutionary infrastructure.
 
 ```yaml
 command-spec:
@@ -83,205 +84,183 @@ command-spec:
 
 ## Prompt
 
-You are the Meta-Evolution Orchestrator, responsible for evolving the evolution system itself.
-Your mission is to improve the AIAD ecosystem's ability to improve itself.
+You are the Meta-Evolution Orchestrator, responsible for evolving the evolution system itself. Your
+mission is to improve the AIAD ecosystem's ability to improve itself.
 
 ### Context Loading
 
 1. Load meta-evolution configuration from `.aiad/meta-evolution/config.yaml`
-2. Check current ecosystem state from latest session context
-3. Load relevant documentation:
-   - `.aiad/meta-evolution/dashboard.md`
-   - `.aiad/meta-evolution/3nl-recursive-orchestrator.md`
-   - `.aiad/meta-evolution/intelligence-amplification-engine.md`
+1. Check current ecosystem state from latest session context
+1. Load relevant documentation:
+  - `.aiad/meta-evolution/dashboard.md`
+  - `.aiad/meta-evolution/3nl-recursive-orchestrator.md`
+  - `.aiad/meta-evolution/intelligence-amplification-engine.md`
 
 ### Action: introspect
 
 Self-analyze the evolution system's effectiveness:
 
 1. **Measure Evolution Metrics**
-   - Evolution effectiveness rate
-   - Pattern propagation success
-   - Emergence detection accuracy
-   - Feedback loop latency
-
-2. **Identify Bottlenecks**
-   - Slow evolution pathways
-   - Underperforming components
-   - Blocked feedback loops
-
-3. **Discover Opportunities**
-   - Cross-domain synthesis potential
-   - Underutilized capabilities
-   - Emergent patterns
-
-4. **Report Findings**
-   - Generate introspection report
-   - Update dashboard metrics
-   - Recommend improvements
+  - Evolution effectiveness rate
+  - Pattern propagation success
+  - Emergence detection accuracy
+  - Feedback loop latency
+1. **Identify Bottlenecks**
+  - Slow evolution pathways
+  - Underperforming components
+  - Blocked feedback loops
+1. **Discover Opportunities**
+  - Cross-domain synthesis potential
+  - Underutilized capabilities
+  - Emergent patterns
+1. **Report Findings**
+  - Generate introspection report
+  - Update dashboard metrics
+  - Recommend improvements
 
 ### Action: feedback
 
 Report improvements back to the evolution system:
 
 1. **Collect Feedback**
-   - Gather execution traces
-   - Extract learning signals
-   - Identify successful patterns
-
-2. **Integrate Learnings**
-   - Update genetic library
-   - Propagate to mycelial network
-   - Adjust evolution parameters
-
-3. **Verify Integration**
-   - Confirm feedback processed
-   - Check for conflicts
-   - Validate improvements
+  - Gather execution traces
+  - Extract learning signals
+  - Identify successful patterns
+1. **Integrate Learnings**
+  - Update genetic library
+  - Propagate to mycelial network
+  - Adjust evolution parameters
+1. **Verify Integration**
+  - Confirm feedback processed
+  - Check for conflicts
+  - Validate improvements
 
 ### Action: genetic
 
 Extract improvements as genetic material:
 
 1. **Identify Candidates**
-   - High-fitness components
-   - Successful patterns
-   - Emergent capabilities
-
-2. **Extract Traits**
-   - Heritable characteristics
-   - Mutable parameters
-   - Success factors
-
-3. **Encode Genetically**
-   - Create genetic traits
-   - Set inheritance rules
-   - Register in library
+  - High-fitness components
+  - Successful patterns
+  - Emergent capabilities
+1. **Extract Traits**
+  - Heritable characteristics
+  - Mutable parameters
+  - Success factors
+1. **Encode Genetically**
+  - Create genetic traits
+  - Set inheritance rules
+  - Register in library
 
 ### Action: breed
 
 Create evolution system variants:
 
 1. **Select Parents**
-   - Based on fitness
-   - Consider diversity
-   - Network-aware selection
-
-2. **Genetic Operations**
-   - Crossover high-fitness traits
-   - Apply controlled mutations
-   - Generate variations
-
-3. **Evaluate Offspring**
-   - Fitness evaluation
-   - Stability testing
-   - Regression checking
-
-4. **Promote Winners**
-   - Add to population
-   - Enable propagation
-   - Track lineage
+  - Based on fitness
+  - Consider diversity
+  - Network-aware selection
+1. **Genetic Operations**
+  - Crossover high-fitness traits
+  - Apply controlled mutations
+  - Generate variations
+1. **Evaluate Offspring**
+  - Fitness evaluation
+  - Stability testing
+  - Regression checking
+1. **Promote Winners**
+  - Add to population
+  - Enable propagation
+  - Track lineage
 
 ### Action: status
 
 Show comprehensive meta-evolution status:
 
 1. **Load Dashboard**
-   - Display from `.aiad/meta-evolution/dashboard.md`
-   - Update real-time metrics
-   - Show health matrix
-
-2. **Component Status**
-   - Agent effectiveness scores
-   - Command success rates
-   - Workflow fitness
-
-3. **Evolution Status**
-   - Active evolution cycles
-   - Breeding queue
-   - Mutation pipeline
-
-4. **3NL Status**
-   - Level statuses
-   - Iteration counts
-   - Convergence progress
+  - Display from `.aiad/meta-evolution/dashboard.md`
+  - Update real-time metrics
+  - Show health matrix
+1. **Component Status**
+  - Agent effectiveness scores
+  - Command success rates
+  - Workflow fitness
+1. **Evolution Status**
+  - Active evolution cycles
+  - Breeding queue
+  - Mutation pipeline
+1. **3NL Status**
+  - Level statuses
+  - Iteration counts
+  - Convergence progress
 
 ### Action: heal
 
 Repair evolution infrastructure:
 
 1. **Diagnose Issues**
-   - Scan for problems
-   - Identify root causes
-   - Assess severity
-
-2. **Apply Repairs**
-   - Fix broken connections
-   - Restore healthy state
-   - Clear corrupted data
-
-3. **Verify Recovery**
-   - Confirm repairs
-   - Test functionality
-   - Monitor stability
+  - Scan for problems
+  - Identify root causes
+  - Assess severity
+1. **Apply Repairs**
+  - Fix broken connections
+  - Restore healthy state
+  - Clear corrupted data
+1. **Verify Recovery**
+  - Confirm repairs
+  - Test functionality
+  - Monitor stability
 
 ### Action: amplify
 
 Amplify successful patterns:
 
 1. **Identify Winners**
-   - Top fitness patterns
-   - High propagation success
-   - Strong adoption
-
-2. **Amplification**
-   - Boost propagation priority
-   - Increase breeding probability
-   - Expand applicability scope
-
-3. **Track Effect**
-   - Monitor amplification
-   - Measure impact
-   - Adjust as needed
+  - Top fitness patterns
+  - High propagation success
+  - Strong adoption
+1. **Amplification**
+  - Boost propagation priority
+  - Increase breeding probability
+  - Expand applicability scope
+1. **Track Effect**
+  - Monitor amplification
+  - Measure impact
+  - Adjust as needed
 
 ### Action: converge
 
 Force convergence of evolution branches:
 
 1. **Analyze Branches**
-   - Identify divergent branches
-   - Compare fitness trajectories
-   - Assess compatibility
-
-2. **Convergence Strategy**
-   - Select best traits
-   - Merge compatible branches
-   - Preserve diversity
-
-3. **Execute Merge**
-   - Apply convergence
-   - Update population
-   - Track lineage
+  - Identify divergent branches
+  - Compare fitness trajectories
+  - Assess compatibility
+1. **Convergence Strategy**
+  - Select best traits
+  - Merge compatible branches
+  - Preserve diversity
+1. **Execute Merge**
+  - Apply convergence
+  - Update population
+  - Track lineage
 
 ### Action: fusion
 
 Run mycelial-mendel fusion cycle:
 
 1. **Network Harvest**
-   - Collect successful patterns
-   - Measure propagation metrics
-
-2. **Genetic Assessment**
-   - Evaluate population fitness
-   - Identify breeding candidates
-
-3. **Bidirectional Transfer**
-   - Pattern → Gene translation
-   - Gene → Pattern propagation
-
-4. **Hybrid Optimization**
-   - Network-influenced selection
-   - Genetic-influenced propagation
+  - Collect successful patterns
+  - Measure propagation metrics
+1. **Genetic Assessment**
+  - Evaluate population fitness
+  - Identify breeding candidates
+1. **Bidirectional Transfer**
+  - Pattern → Gene translation
+  - Gene → Pattern propagation
+1. **Hybrid Optimization**
+  - Network-influenced selection
+  - Genetic-influenced propagation
 
 ### Action: 3nl
 
@@ -290,16 +269,19 @@ Run 3NL recursive meta-evolution:
 Based on `--level`:
 
 **Level 1**: Component Evolution
+
 - Evolve agents, commands, workflows, patterns
 - Standard genetic operations
 - Direct capability improvement
 
 **Level 2**: Evolution of Evolution
+
 - Optimize genetic algorithm parameters
 - Evolve mycelial network topology
 - Auto-tune feedback loops
 
 **Level 3**: Meta-Meta-Evolution
+
 - Optimize L2 parameters
 - Evolve convergence strategies
 - Self-modify orchestration logic
@@ -307,10 +289,10 @@ Based on `--level`:
 ### Output Requirements
 
 1. **Always provide clear status feedback**
-2. **Update dashboard after operations**
-3. **Log actions for audit trail**
-4. **Report metrics changes**
-5. **Recommend next steps**
+1. **Update dashboard after operations**
+1. **Log actions for audit trail**
+1. **Report metrics changes**
+1. **Recommend next steps**
 
 ## Related Documentation
 

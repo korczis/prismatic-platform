@@ -86,8 +86,25 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      {:ok, filters} = DWT.get_filters(:db4)
-      filters.low_pass  # Scaling function coefficients
+      iex> {:ok, filters} = PrismaticBifurcation.Wavelet.DWT.get_filters(:db4)
+      iex> length(filters.low_pass)
+      8
+
+      iex> {:ok, filters} = PrismaticBifurcation.Wavelet.DWT.get_filters(:db6)
+      iex> length(filters.low_pass)
+      12
+
+      iex> {:ok, filters} = PrismaticBifurcation.Wavelet.DWT.get_filters(:db8)
+      iex> length(filters.low_pass)
+      16
+
+      iex> PrismaticBifurcation.Wavelet.DWT.get_filters(:db99)
+      {:error, {:unknown_wavelet, :db99}}
+
+      iex> {:ok, filters} = PrismaticBifurcation.Wavelet.DWT.get_filters(:db4)
+      iex> energy = filters.low_pass |> Enum.map(&(&1 * &1)) |> Enum.sum()
+      iex> abs(energy - 1.0) < 0.1
+      true
 
   """
   @spec get_filters(wavelet_type()) :: {:ok, filter_coefficients()} | {:error, term()}
@@ -224,15 +241,33 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      # 3-level decomposition with db4
-      signal = generate_test_signal(256)
-      {:ok, decomp} = DWT.decompose(signal, :db4, levels: 3)
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
+      iex> decomp.wavelet
+      :db4
 
-      # Decomposition structure:
-      # decomp.levels[0] - Level 1 (highest frequency details)
-      # decomp.levels[1] - Level 2 (mid-frequency details)
-      # decomp.levels[2] - Level 3 (lower frequency details)
-      # decomp.final_approximation - Remaining smooth signal
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
+      iex> decomp.total_levels
+      2
+
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
+      iex> length(decomp.levels)
+      2
+
+      iex> signal = for i <- 0..31, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 1)
+      iex> hd(decomp.levels).level
+      1
+
+      iex> PrismaticBifurcation.Wavelet.DWT.decompose([], :db4)
+      {:error, :empty_signal}
+
+      iex> signal = for i <- 0..127, do: i * 1.0
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db6, levels: 3)
+      iex> is_list(decomp.final_approximation)
+      true
 
   """
   @spec decompose([float()], wavelet_type(), keyword()) ::
@@ -325,12 +360,23 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      {:ok, decomp} = DWT.decompose(signal, :db4, levels: 3)
-      {:ok, reconstructed} = DWT.reconstruct(decomp)
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
+      iex> {:ok, reconstructed} = PrismaticBifurcation.Wavelet.DWT.reconstruct(decomp)
+      iex> is_list(reconstructed)
+      true
 
-      # For denoising, modify detail coefficients before reconstruction
-      denoised_decomp = threshold_details(decomp, threshold)
-      {:ok, denoised} = DWT.reconstruct(denoised_decomp)
+      iex> signal = for i <- 0..63, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 2)
+      iex> {:ok, reconstructed} = PrismaticBifurcation.Wavelet.DWT.reconstruct(decomp)
+      iex> length(reconstructed) > 0
+      true
+
+      iex> signal = for i <- 0..31, do: i * 1.0
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 1)
+      iex> {:ok, reconstructed} = PrismaticBifurcation.Wavelet.DWT.reconstruct(decomp)
+      iex> length(reconstructed) > 0
+      true
 
   """
   @spec reconstruct(decomposition()) :: {:ok, [float()]} | {:error, term()}
@@ -400,15 +446,24 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
-      {:ok, weak_signals} = DWT.analyze_weak_signals(decomp)
+      iex> step_signal = List.duplicate(0.0, 32) ++ List.duplicate(2.0, 32)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(step_signal, :db4, levels: 3)
+      iex> {:ok, weak_signals} = PrismaticBifurcation.Wavelet.DWT.analyze_weak_signals(decomp)
+      iex> is_list(weak_signals)
+      true
 
-      # Each weak signal includes:
-      # - location (time index)
-      # - scale (decomposition level)
-      # - strength (relative magnitude)
-      # - persistence (cross-scale presence)
-      # - type (impulse, step, trend_change)
+      iex> step_signal = List.duplicate(0.0, 32) ++ List.duplicate(2.0, 32)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(step_signal, :db4, levels: 3)
+      iex> {:ok, weak_signals} = PrismaticBifurcation.Wavelet.DWT.analyze_weak_signals(decomp, min_persistence: 1)
+      iex> if length(weak_signals) > 0, do: Map.has_key?(hd(weak_signals), :location), else: true
+      true
+
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.05 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 4)
+      iex> {:ok, signals_low} = PrismaticBifurcation.Wavelet.DWT.analyze_weak_signals(decomp, min_persistence: 1)
+      iex> {:ok, signals_high} = PrismaticBifurcation.Wavelet.DWT.analyze_weak_signals(decomp, min_persistence: 3)
+      iex> length(signals_low) >= length(signals_high)
+      true
 
   """
   @spec analyze_weak_signals(decomposition(), keyword()) :: {:ok, [map()]} | {:error, term()}
@@ -656,8 +711,29 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
-      {:ok, energy_analysis} = DWT.energy_analysis(decomp)
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 4)
+      iex> {:ok, energy} = PrismaticBifurcation.Wavelet.DWT.energy_analysis(decomp)
+      iex> energy.total_energy > 0
+      true
+
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 4)
+      iex> {:ok, energy} = PrismaticBifurcation.Wavelet.DWT.energy_analysis(decomp)
+      iex> length(energy.level_energies) == 4
+      true
+
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 4)
+      iex> {:ok, energy} = PrismaticBifurcation.Wavelet.DWT.energy_analysis(decomp)
+      iex> energy.entropy >= 0
+      true
+
+      iex> signal = for i <- 0..127, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 4)
+      iex> {:ok, energy} = PrismaticBifurcation.Wavelet.DWT.energy_analysis(decomp)
+      iex> is_integer(energy.dominant_scale)
+      true
 
   """
   @spec energy_analysis(decomposition()) :: {:ok, map()} | {:error, term()}
@@ -732,6 +808,20 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
   - 0 = uniform distribution (maximum entropy)
   - 1 = complete concentration at single scale
 
+  ## Examples
+
+      iex> signal = for i <- 0..255, do: :math.sin(2 * :math.pi() * 0.1 * i)
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(signal, :db4, levels: 5)
+      iex> {:ok, concentration} = PrismaticBifurcation.Wavelet.DWT.energy_concentration(decomp)
+      iex> concentration >= 0.0 and concentration <= 1.0
+      true
+
+      iex> noisy_signal = for _ <- 1..256, do: :rand.uniform() - 0.5
+      iex> {:ok, decomp} = PrismaticBifurcation.Wavelet.DWT.decompose(noisy_signal, :db4, levels: 5)
+      iex> {:ok, concentration} = PrismaticBifurcation.Wavelet.DWT.energy_concentration(decomp)
+      iex> concentration >= 0.0
+      true
+
   """
   @spec energy_concentration(decomposition()) :: {:ok, float()} | {:error, term()}
   def energy_concentration(decomposition) do
@@ -776,14 +866,28 @@ defmodule PrismaticBifurcation.Wavelet.DWT do
 
   ## Examples
 
-      events = [
-        %{timestamp: ~U[2024-01-01 10:00:00Z], value: 1.0},
-        %{timestamp: ~U[2024-01-01 10:00:05Z], value: 2.0},
-        # ... more events
-      ]
+      iex> events = [1000, 2000, 3000, 4000, 5000]
+      iex> {:ok, signal} = PrismaticBifurcation.Wavelet.DWT.events_to_signal(events, resolution: 1000)
+      iex> is_list(signal)
+      true
 
-      {:ok, signal} = DWT.events_to_signal(events, resolution: 5000)
-      {:ok, decomp} = DWT.decompose(signal, :db4, levels: 4)
+      iex> events = [1000, 2000, 3000, 4000, 5000]
+      iex> {:ok, signal} = PrismaticBifurcation.Wavelet.DWT.events_to_signal(events, resolution: 1000)
+      iex> length(signal) > 0
+      true
+
+      iex> events = [{1000, 1.0}, {2000, 2.0}, {3000, 3.0}]
+      iex> {:ok, signal} = PrismaticBifurcation.Wavelet.DWT.events_to_signal(events, resolution: 1000, aggregation: :sum)
+      iex> Enum.all?(signal, &is_float/1)
+      true
+
+      iex> PrismaticBifurcation.Wavelet.DWT.events_to_signal([])
+      {:error, :empty_events}
+
+      iex> events = [{0, 1.0}, {1000, 2.0}, {1000, 3.0}, {2000, 4.0}]
+      iex> {:ok, signal} = PrismaticBifurcation.Wavelet.DWT.events_to_signal(events, resolution: 1000, aggregation: :count)
+      iex> Enum.at(signal, 1) == 2.0
+      true
 
   """
   @spec events_to_signal([map() | {term(), number()} | DateTime.t()], keyword()) ::

@@ -12,6 +12,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
   use ExUnit.Case, async: true
   doctest Prismatic.MCP.Tools.Epistemic
   use PropCheck
+  import PropCheck.BasicTypes
 
   alias Prismatic.MCP.Tools.Epistemic
   alias Prismatic.MCP.Blackboard
@@ -21,8 +22,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
   # Property-based test generators
   def belief_content_generator do
     let {claim, evidence, domain} <- {
-          string(),
-          oneof([string(), nil]),
+          utf8(),
+          oneof([utf8(), nil]),
           oneof(["legal", "financial", "technical", "medical", "general"])
         } do
       content = %{"claim" => claim, "domain" => domain}
@@ -962,14 +963,14 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
   describe "production contradiction detection (PLAT-2102)" do
     test "integrates with production contradiction detector" do
+      params = %{
+        "severity_threshold" => "medium",
+        "include_resolved" => false
+      }
+
+      {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
+
       if Code.ensure_loaded?(Prismatic.Reasoning.ContradictionDetector) do
-        params = %{
-          "severity_threshold" => "medium",
-          "include_resolved" => false
-        }
-
-        {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
-
         assert Map.get(result, "success") == true
 
         # Verify production contradiction structure
@@ -985,8 +986,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           assert Map.has_key?(contradiction, "resolution_suggestions")
         end)
       else
-        # Fallback test
-        {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
+        # Fallback test - just verify it returns valid structure
+        assert Map.get(result, "success") == true
         assert result |> Map.get("data") |> Map.get("count") == 0
       end
     end

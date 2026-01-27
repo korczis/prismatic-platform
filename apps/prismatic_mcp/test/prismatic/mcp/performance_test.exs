@@ -1,4 +1,4 @@
-defmodule Prismatic.MCP.PerformanceTest do
+defmodule Prismatic.MCP.DiscoveryCachePerformanceTest do
   use ExUnit.Case, async: false
 
   @moduletag :performance

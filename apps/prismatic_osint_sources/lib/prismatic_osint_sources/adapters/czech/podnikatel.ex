@@ -56,6 +56,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -497,34 +499,39 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       max_retries: 2
     ]
 
-    case Req.post(options) do
-      {:ok, %{status: 200, body: %{"ekonomickeSubjekty" => subjects}}} when is_list(subjects) ->
-        results = Enum.map(subjects, &parse_ares_subject/1)
-        {:ok, results}
-
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        # Response wasn't parsed as JSON - try to decode
-        case Jason.decode(body) do
-          {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
+    with_circuit_breaker(
+      fn ->
+        case Req.post(options) do
+          {:ok, %{status: 200, body: %{"ekonomickeSubjekty" => subjects}}} when is_list(subjects) ->
             results = Enum.map(subjects, &parse_ares_subject/1)
             {:ok, results}
 
-          _ ->
-            {:error, :ares_parse_failed}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            # Response wasn't parsed as JSON - try to decode
+            case Jason.decode(body) do
+              {:ok, %{"ekonomickeSubjekty" => subjects}} when is_list(subjects) ->
+                results = Enum.map(subjects, &parse_ares_subject/1)
+                {:ok, results}
+
+              _ ->
+                {:error, :ares_parse_failed}
+            end
+
+          {:ok, %{status: 200, body: _}} ->
+            # No results
+            {:ok, []}
+
+          {:ok, %{status: status}} ->
+            Logger.warning("ARES search API error: status=#{status}")
+            {:error, {:ares_error, status}}
+
+          {:error, reason} ->
+            Logger.warning("ARES search request failed: #{inspect(reason)}")
+            {:error, {:ares_request_failed, reason}}
         end
-
-      {:ok, %{status: 200, body: _}} ->
-        # No results
-        {:ok, []}
-
-      {:ok, %{status: status}} ->
-        Logger.warning("ARES search API error: status=#{status}")
-        {:error, {:ares_error, status}}
-
-      {:error, reason} ->
-        Logger.warning("ARES search request failed: #{inspect(reason)}")
-        {:error, {:ares_request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp parse_ares_subject(subject) do
@@ -673,32 +680,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       max_retries: 2
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        case Map.get(body, "obchodniJmeno") do
-          nil -> {:error, :ares_not_found}
-          name when is_binary(name) -> {:ok, name}
-          _ -> {:error, :ares_not_found}
+    with_circuit_breaker(
+      fn ->
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            case Map.get(body, "obchodniJmeno") do
+              nil -> {:error, :ares_not_found}
+              name when is_binary(name) -> {:ok, name}
+              _ -> {:error, :ares_not_found}
+            end
+
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            # Response wasn't parsed as JSON - try to decode
+            case Jason.decode(body) do
+              {:ok, %{"obchodniJmeno" => name}} when is_binary(name) -> {:ok, name}
+              _ -> {:error, :ares_not_found}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :ares_not_found}
+
+          {:ok, %{status: status}} ->
+            Logger.warning("ARES API error for IČO #{ico}: status=#{status}")
+            {:error, {:ares_error, status}}
+
+          {:error, reason} ->
+            Logger.warning("ARES request failed for IČO #{ico}: #{inspect(reason)}")
+            {:error, {:ares_request_failed, reason}}
         end
-
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        # Response wasn't parsed as JSON - try to decode
-        case Jason.decode(body) do
-          {:ok, %{"obchodniJmeno" => name}} when is_binary(name) -> {:ok, name}
-          _ -> {:error, :ares_not_found}
-        end
-
-      {:ok, %{status: 404}} ->
-        {:error, :ares_not_found}
-
-      {:ok, %{status: status}} ->
-        Logger.warning("ARES API error for IČO #{ico}: status=#{status}")
-        {:error, {:ares_error, status}}
-
-      {:error, reason} ->
-        Logger.warning("ARES request failed for IČO #{ico}: #{inspect(reason)}")
-        {:error, {:ares_request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @doc false
@@ -752,29 +764,34 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       max_retries: 3
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} ->
-        {:ok, body}
+    with_circuit_breaker(
+      fn ->
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} ->
+            {:ok, body}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
 
-      {:ok, %{status: 429}} ->
-        Logger.warning("Podnikatel.cz rate limit exceeded")
-        {:error, :rate_limited}
+          {:ok, %{status: 429}} ->
+            Logger.warning("Podnikatel.cz rate limit exceeded")
+            {:error, :rate_limited}
 
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("Podnikatel.cz API error: status=#{status}")
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("Podnikatel.cz API error: status=#{status}")
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, %{reason: reason}} ->
-        Logger.error("Podnikatel.cz request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
+          {:error, %{reason: reason}} ->
+            Logger.error("Podnikatel.cz request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
 
-      {:error, reason} ->
-        Logger.error("Podnikatel.cz unexpected error: #{inspect(reason)}")
-        {:error, {:unexpected_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("Podnikatel.cz unexpected error: #{inspect(reason)}")
+            {:error, {:unexpected_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   ## Private Functions - HTML Parsing

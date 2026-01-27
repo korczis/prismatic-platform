@@ -297,25 +297,25 @@ Cross-references to related content with consistent linking format.
 ### Directory Structure Rules
 
 1. **Primary Documentation**: Use `_index.md` for section landing pages
-2. **Technical Implementation**: Use `README.md` for technical documentation
-3. **Specific Topics**: Use descriptive kebab-case filenames (e.g., `crisis-intervention.md`)
+1. **Technical Implementation**: Use `README.md` for technical documentation
+1. **Specific Topics**: Use descriptive kebab-case filenames (e.g., `crisis-intervention.md`)
 
 ### File Naming Conventions
 
 1. **Directories**: `kebab-case` (e.g., `psychological-warfare`, `nabla-infinity`)
-2. **Files**: `kebab-case.md` (e.g., `crisis-intervention.md`, `clean-language.md`)
-3. **Index Files**: 
-   - `_index.md` for Zola section pages
-   - `README.md` for technical documentation
-4. **Multi-word Terms**: Use hyphens (e.g., `meta-model-questioning.md`)
+1. **Files**: `kebab-case.md` (e.g., `crisis-intervention.md`, `clean-language.md`)
+1. **Index Files**: 
+  - `_index.md` for Zola section pages
+  - `README.md` for technical documentation
+1. **Multi-word Terms**: Use hyphens (e.g., `meta-model-questioning.md`)
 
 ### Language Organization
 
 1. **Primary Language**: English (`language = ["english"]`)
-2. **Multilingual Content**: 
-   - Czech content: `language = ["czech"]` or `["english", "czech"]`
-   - Slovak content: `language = ["slovak"]` or `["english", "slovak"]`
-3. **Translation Files**: Use language suffixes when needed (e.g., `document.cs.md`, `document.sk.md`)
+1. **Multilingual Content**: 
+  - Czech content: `language = ["czech"]` or `["english", "czech"]`
+  - Slovak content: `language = ["slovak"]` or `["english", "slovak"]`
+1. **Translation Files**: Use language suffixes when needed (e.g., `document.cs.md`, `document.sk.md`)
 
 ## Cross-Reference Standards
 
@@ -328,6 +328,7 @@ Cross-references to related content with consistent linking format.
 ### Examples:
 
 #### Internal Documentation Links
+
 ```markdown
 - [Agent System](../agents/README.md) - Core agent architecture and implementation
 - [Crisis Intervention](../applications/crisis-intervention.md) - AI-powered crisis response system
@@ -335,12 +336,14 @@ Cross-references to related content with consistent linking format.
 ```
 
 #### Section References
+
 ```markdown
 - [Architecture Overview](../architecture/README.md) - System-wide architectural patterns
 - [Development Plan](../development-plan.md) - Overall project roadmap and phases
 ```
 
 #### External References
+
 ```markdown
 - [Elixir Documentation](https://hexdocs.pm/elixir/) - Official Elixir language documentation
 - [Phoenix Framework](https://phoenixframework.org/) - Web framework for Elixir
@@ -349,22 +352,23 @@ Cross-references to related content with consistent linking format.
 ### Link Text Conventions
 
 1. **Use descriptive titles**: Match the actual document title
-2. **No emoji in links**: Keep link text clean and accessible
-3. **Consistent descriptions**: Brief, informative descriptions after links
-4. **Relative paths**: Always use relative paths for internal links
+1. **No emoji in links**: Keep link text clean and accessible
+1. **Consistent descriptions**: Brief, informative descriptions after links
+1. **Relative paths**: Always use relative paths for internal links
 
 ## Taxonomy Standards
 
 ### Tags Guidelines
 
 1. **Keep specific**: Use specific, descriptive tags
-2. **Avoid duplicates**: Don't duplicate category information in tags
-3. **Use kebab-case**: Multi-word tags use hyphens
-4. **Limit quantity**: Maximum 6 tags per document
+1. **Avoid duplicates**: Don't duplicate category information in tags
+1. **Use kebab-case**: Multi-word tags use hyphens
+1. **Limit quantity**: Maximum 6 tags per document
 
 ### Categories
 
 Use categories from the established taxonomy:
+
 - `reference` - General reference material
 - `technical` - Technical implementation details
 - `applications` - Use cases and applications

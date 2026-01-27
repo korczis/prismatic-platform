@@ -34,6 +34,15 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Create an identity matrix of size n x n.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.identity(1)
+      [[1.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.identity(3)
+      [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+
   """
   @spec identity(pos_integer()) :: matrix()
   def identity(n) when n > 0 do
@@ -46,6 +55,15 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Create a zero matrix of size m x n.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.zeros(2, 3)
+      [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.zeros(1, 1)
+      [[0.0]]
+
   """
   @spec zeros(pos_integer(), pos_integer()) :: matrix()
   def zeros(m, n) when m > 0 and n > 0 do
@@ -54,6 +72,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Get the dimensions of a matrix.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.dimensions([])
+      {0, 0}
+
+      iex> PrismaticBifurcation.Numerical.Matrix.dimensions([[1, 2, 3], [4, 5, 6]])
+      {2, 3}
+
+      iex> PrismaticBifurcation.Numerical.Matrix.dimensions([[1.0]])
+      {1, 1}
+
   """
   @spec dimensions(matrix()) :: {non_neg_integer(), non_neg_integer()}
   def dimensions([]), do: {0, 0}
@@ -63,6 +93,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Transpose a matrix.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.transpose([])
+      []
+
+      iex> PrismaticBifurcation.Numerical.Matrix.transpose([[1, 2], [3, 4]])
+      [[1, 3], [2, 4]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.transpose([[1, 2, 3], [4, 5, 6]])
+      [[1, 4], [2, 5], [3, 6]]
+
   """
   @spec transpose(matrix()) :: matrix()
   def transpose([]), do: []
@@ -75,6 +117,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Matrix multiplication: A * B.
+
+  ## Examples
+
+      iex> a = [[1.0, 2.0], [3.0, 4.0]]
+      iex> b = [[5.0, 6.0], [7.0, 8.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Numerical.Matrix.multiply(a, b)
+      iex> result
+      [[19.0, 22.0], [43.0, 50.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.multiply([[1.0, 2.0]], [[1.0], [2.0], [3.0]])
+      {:error, :incompatible_dimensions}
+
   """
   @spec multiply(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
   def multiply(a, b) do
@@ -96,6 +150,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Matrix-vector multiplication: A * v.
+
+  ## Examples
+
+      iex> matrix = [[1.0, 2.0], [3.0, 4.0]]
+      iex> vector = [1.0, 2.0]
+      iex> {:ok, result} = PrismaticBifurcation.Numerical.Matrix.multiply_vector(matrix, vector)
+      iex> result
+      [5.0, 11.0]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.multiply_vector([[1.0, 2.0]], [1.0, 2.0, 3.0])
+      {:error, :incompatible_dimensions}
+
   """
   @spec multiply_vector(matrix(), vector()) :: {:ok, vector()} | {:error, :incompatible_dimensions}
   def multiply_vector(matrix, vector) do
@@ -111,6 +177,15 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Compute the dot product of two vectors.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.dot_product([1.0, 2.0, 3.0], [4.0, 5.0, 6.0])
+      32.0
+
+      iex> PrismaticBifurcation.Numerical.Matrix.dot_product([1.0, 0.0], [0.0, 1.0])
+      0.0
+
   """
   @spec dot_product(vector(), vector()) :: float()
   def dot_product(v1, v2) do
@@ -120,6 +195,15 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Compute the Euclidean norm of a vector.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.norm([3.0, 4.0])
+      5.0
+
+      iex> PrismaticBifurcation.Numerical.Matrix.norm([1.0, 0.0, 0.0])
+      1.0
+
   """
   @spec norm(vector()) :: float()
   def norm(vector) do
@@ -131,6 +215,16 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Normalize a vector to unit length.
+
+  ## Examples
+
+      iex> result = PrismaticBifurcation.Numerical.Matrix.normalize([3.0, 4.0])
+      iex> abs(PrismaticBifurcation.Numerical.Matrix.norm(result) - 1.0) < 0.001
+      true
+
+      iex> PrismaticBifurcation.Numerical.Matrix.normalize([0.0, 0.0, 0.0])
+      [0.0, 0.0, 0.0]
+
   """
   @spec normalize(vector()) :: vector()
   def normalize(vector) do
@@ -144,6 +238,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Add two matrices.
+
+  ## Examples
+
+      iex> a = [[1.0, 2.0], [3.0, 4.0]]
+      iex> b = [[5.0, 6.0], [7.0, 8.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Numerical.Matrix.add(a, b)
+      iex> result
+      [[6.0, 8.0], [10.0, 12.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.add([[1.0]], [[1.0, 2.0]])
+      {:error, :incompatible_dimensions}
+
   """
   @spec add(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
   def add(a, b) do
@@ -164,6 +270,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Subtract matrix B from matrix A.
+
+  ## Examples
+
+      iex> a = [[5.0, 6.0], [7.0, 8.0]]
+      iex> b = [[1.0, 2.0], [3.0, 4.0]]
+      iex> {:ok, result} = PrismaticBifurcation.Numerical.Matrix.subtract(a, b)
+      iex> result
+      [[4.0, 4.0], [4.0, 4.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.subtract([[1.0]], [[1.0, 2.0]])
+      {:error, :incompatible_dimensions}
+
   """
   @spec subtract(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
   def subtract(a, b) do
@@ -184,6 +302,16 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Scale a matrix by a scalar.
+
+  ## Examples
+
+      iex> matrix = [[1.0, 2.0], [3.0, 4.0]]
+      iex> PrismaticBifurcation.Numerical.Matrix.scale(matrix, 2.0)
+      [[2.0, 4.0], [6.0, 8.0]]
+
+      iex> PrismaticBifurcation.Numerical.Matrix.scale([[1.0, 2.0]], 0.0)
+      [[0.0, 0.0]]
+
   """
   @spec scale(matrix(), float()) :: matrix()
   def scale(matrix, scalar) do
@@ -451,6 +579,15 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
   QR decomposition using Gram-Schmidt orthogonalization.
 
   Returns {Q, R} where A = Q * R, Q is orthogonal, R is upper triangular.
+
+  ## Examples
+
+      iex> matrix = [[1.0, 0.0], [0.0, 1.0]]
+      iex> {q, _r} = PrismaticBifurcation.Numerical.Matrix.qr_decomposition(matrix)
+      iex> {m, n} = PrismaticBifurcation.Numerical.Matrix.dimensions(q)
+      iex> {m, n}
+      {2, 2}
+
   """
   @spec qr_decomposition(matrix()) :: {matrix(), matrix()}
   def qr_decomposition(matrix) do
@@ -528,6 +665,18 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Compute the trace (sum of diagonal elements) of a matrix.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Numerical.Matrix.trace([[1.0, 2.0], [3.0, 4.0]])
+      5.0
+
+      iex> PrismaticBifurcation.Numerical.Matrix.trace([[5.0]])
+      5.0
+
+      iex> PrismaticBifurcation.Numerical.Matrix.trace([[1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0]])
+      6.0
+
   """
   @spec trace(matrix()) :: float()
   def trace(matrix) do
@@ -540,6 +689,16 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
 
   @doc """
   Compute the Frobenius norm of a matrix.
+
+  ## Examples
+
+      iex> result = PrismaticBifurcation.Numerical.Matrix.frobenius_norm([[1.0, 2.0], [3.0, 4.0]])
+      iex> abs(result - :math.sqrt(30.0)) < 0.001
+      true
+
+      iex> PrismaticBifurcation.Numerical.Matrix.frobenius_norm([[3.0, 4.0]])
+      5.0
+
   """
   @spec frobenius_norm(matrix()) :: float()
   def frobenius_norm(matrix) do

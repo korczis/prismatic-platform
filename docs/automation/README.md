@@ -1,26 +1,17 @@
-+++
-title = "Automation & Background Tasks Documentation"
-description = "Autonomous agent operations through background tasks, web crawling, social media monitoring, and reactive workflows with consciousness-aware analysis"
-date = 2025-01-27
-weight = 10
++++ title = "Automation & Background Tasks Documentation" description = "Autonomous agent operations
+through background tasks, web crawling, social media monitoring, and reactive workflows with
+consciousness-aware analysis" date = 2025-01-27 weight = 10
 
-[taxonomies]
-tags = ["automation", "background-tasks", "web-crawling", "social-media", "workflows", "nabla-infinity"]
-categories = ["technical", "systems"]
-audience = ["developers", "operators"]
-difficulty = ["intermediate"]
-content_type = ["documentation", "reference"]
-language = ["english"]
+[taxonomies] tags = ["automation", "background-tasks", "web-crawling", "social-media", "workflows",
+"nabla-infinity"] categories = ["technical", "systems"] audience = ["developers", "operators"]
+difficulty = ["intermediate"] content_type = ["documentation", "reference"] language = ["english"]
 status = ["complete"]
 
-[extra]
-toc = true
-github_edit = true
-show_code_examples = true
-integration_points = ["nabla-infinity", "psychological-warfare", "societies"]
-+++
+[extra] toc = true github_edit = true show_code_examples = true integration_points =
+["nabla-infinity", "psychological-warfare", "societies"] +++
 
 # Automation & Background Tasks Documentation
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../README.md)** - Parent documentation
@@ -28,21 +19,29 @@ integration_points = ["nabla-infinity", "psychological-warfare", "societies"]
 - **[← Project Root](../../README.md)** - Project documentation
 - **[Architecture Guide](../../CLAUDE.md)** - System architecture
 
-
-
-The automation system enables Prismatic agents to operate autonomously through background tasks, web crawling, social media monitoring, and reactive workflows. Enhanced with **[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, automation now supports consciousness-aware analysis and emergent behavior detection in automated processes.
+The automation system enables Prismatic agents to operate autonomously through background tasks, web
+crawling, social media monitoring, and reactive workflows. Enhanced with **[Nabla-Infinity (∇∞)
+recursive introspection](../nabla-infinity/)**, automation now supports consciousness-aware analysis
+and emergent behavior detection in automated processes.
 
 ## 📋 Overview
 
 The automation system provides:
-- **Background Task Scheduling**: Cron-like periodic task execution with recursive introspection capabilities
+
+- **Background Task Scheduling**: Cron-like periodic task execution with recursive introspection
+  capabilities
 - **Web Crawling**: Automated website monitoring and data extraction with consciousness-aware analysis
-- **Social Media Integration**: Twitter, Facebook, LinkedIn monitoring and interaction with emergent behavior detection
+- **Social Media Integration**: Twitter, Facebook, LinkedIn monitoring and interaction with emergent
+  behavior detection
 - **Reactive Workflows**: Event-driven automation with agent analysis and recursive insights
-- **Multi-Modal Actions**: Email, social posts, script execution, API calls with consciousness-level decision making
-- **Content Analysis**: AI-powered content classification and fact-checking enhanced by recursive introspection
-- **[Psychological Warfare Integration](../psychological-warfare/)**: Automated detection and response to manipulation campaigns with recursive analysis
-- **[Nabla-Infinity Integration](../nabla-infinity/)**: Consciousness-aware automation and emergent behavior detection in all automated processes
+- **Multi-Modal Actions**: Email, social posts, script execution, API calls with consciousness-level
+  decision making
+- **Content Analysis**: AI-powered content classification and fact-checking enhanced by recursive
+  introspection
+- **[Psychological Warfare Integration](../psychological-warfare/)**: Automated detection and response
+  to manipulation campaigns with recursive analysis
+- **[Nabla-Infinity Integration](../nabla-infinity/)**: Consciousness-aware automation and emergent
+  behavior detection in all automated processes
 
 ## 🏗️ Architecture
 
@@ -150,73 +149,84 @@ end
 
 ### Example: Hacker News Monitoring
 
-```elixir
+```
+
 # Configure Hacker News crawler
-hn_crawler = %Prismatic.Automation.WebCrawler{
-  id: "hackernews_monitor",
-  name: "Hacker News Front Page Monitor",
-  target_url: "https://news.ycombinator.com/",
-  crawl_pattern: ".storylink",
-  schedule: "*/5 * * * *",  # Every 5 minutes
-  rate_limit: 12,           # 12 requests per minute
-  extraction_rules: %{
-    title: ".storylink",
-    url: ".storylink @href",
-    score: ".score",
-    comments: ".subtext a:last-child",
-    timestamp: ".age"
-  },
-  change_detection: :new_stories,
-  society_id: "tech_analysis_society",
-  psychological_warfare_config: %{
-    manipulation_detection: true,
-    fallacy_analysis: true,
-    coordinated_campaign_detection: true,
-    threat_escalation_threshold: 0.7
-  },
+
+hn_crawler = %Prismatic.Automation.WebCrawler{ id: "hackernews_monitor", name: "Hacker News Front
+Page Monitor", target_url: "[https://news.ycombinator.com/"](https://news.ycombinator.com/%22),
+crawl_pattern: ".storylink", schedule: "*/5 * * * *", # Every 5 minutes rate_limit: 12, # 12
+requests per minute extraction_rules: %{
+
+```
+title: ".storylink",
+url: ".storylink @href",
+score: ".score",
+comments: ".subtext a:last-child",
+timestamp: ".age"
+```
+
+ }, change_detection: :new_stories, society_id: "tech_analysis_society",
+psychological_warfare_config: %{
+
+```
+manipulation_detection: true,
+fallacy_analysis: true,
+coordinated_campaign_detection: true,
+threat_escalation_threshold: 0.7
+```
+
+ }, actions: [
+
+```
+%{
+  trigger: %{keywords: ["AI", "machine learning", "LLM"]},
   actions: [
-    %{
-      trigger: %{keywords: ["AI", "machine learning", "LLM"]},
-      actions: [
-        {:email, "tech-alerts@company.com", template: :tech_alert},
-        {:tweet, template: :interesting_tech},
-        {:slack, channel: "#tech-news", template: :tech_summary}
-      ]
-    },
-    %{
-      trigger: %{score: {:greater_than, 500}},
-      actions: [
-        {:analyze_deeply, society: "deep_tech_analysis"},
-        {:save_to_research, category: "trending_tech"}
-      ]
-    }
+    {:email, "tech-alerts@company.com", template: :tech_alert},
+    {:tweet, template: :interesting_tech},
+    {:slack, channel: "#tech-news", template: :tech_summary}
+  ]
+},
+%{
+  trigger: %{score: {:greater_than, 500}},
+  actions: [
+    {:analyze_deeply, society: "deep_tech_analysis"},
+    {:save_to_research, category: "trending_tech"}
   ]
 }
+```
+
+ ] }
 
 # Register the crawler
+
 Prismatic.Automation.register_crawler(hn_crawler)
+
 ```
 
 ## 📱 Social Media Monitoring
 
 ### Twitter Integration
 
-```elixir
-defmodule Prismatic.Automation.TwitterMonitor do
-  defstruct [
-    :id,
-    :name,
-    :monitor_type,      # :hashtag, :mention, :keyword, :user
-    :query,             # Search query or hashtag
-    :schedule,          # How often to check
-    :filters,           # Language, location, etc.
-    :analysis_society,  # Which society analyzes tweets
-    :reaction_rules,    # When and how to react
-    :rate_limits,       # API rate limiting
-    :credentials,
-    :psychological_warfare_config  # Bot detection, manipulation analysis
-  ]
-end
+```
+
+defmodule Prismatic.Automation.TwitterMonitor do defstruct [
+
+```
+:id,
+:name,
+:monitor_type,      # :hashtag, :mention, :keyword, :user
+:query,             # Search query or hashtag
+:schedule,          # How often to check
+:filters,           # Language, location, etc.
+:analysis_society,  # Which society analyzes tweets
+:reaction_rules,    # When and how to react
+:rate_limits,       # API rate limiting
+:credentials,
+:psychological_warfare_config  # Bot detection, manipulation analysis
+```
+
+ ] end
 
 ### Example: Crypto Trading Signals
 
@@ -697,19 +707,16 @@ Prismatic.Automation.deploy_workflow(automation_config)
   - [ ] Basic web crawler
   - [ ] Simple action system (email, webhooks)
   - [ ] Task persistence and monitoring
-
 - [ ] **Phase 5**: Social Media Integration
   - [ ] Twitter API integration
   - [ ] Facebook API integration
   - [ ] LinkedIn monitoring
   - [ ] Social media action system
-
 - [ ] **Phase 6**: Advanced Analysis
   - [ ] Content analysis societies
   - [ ] Fact-checking integration
   - [ ] Sentiment analysis
   - [ ] Trend detection algorithms
-
 - [ ] **Phase 7**: Reactive Workflows
   - [ ] Complex trigger systems
   - [ ] Multi-modal actions
@@ -733,5 +740,7 @@ Prismatic.Automation.deploy_workflow(automation_config)
 - [Scenarios](../scenarios/README.md) - Analysis scenario templates
 - [Dynamic Configuration](../dynamic-configuration/README.md) - Runtime configuration management
 - [Development Plan](../development-plan.md) - Overall project roadmap
-- [Psychological Warfare](../psychological-warfare/README.md) - Automated manipulation detection and countermeasures across all monitored channels
-- [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and consciousness-aware automation processes
+- [Psychological Warfare](../psychological-warfare/README.md) - Automated manipulation detection and
+  countermeasures across all monitored channels
+- [Nabla-Infinity Framework](../nabla-infinity/README.md) - Recursive introspection and
+  consciousness-aware automation processes

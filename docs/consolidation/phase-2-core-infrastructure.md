@@ -2,7 +2,9 @@
 
 ## Overview
 
-This document provides detailed implementation guidance for Phase 2 of the Enterprise Phoenix Umbrella Consolidation Strategy, focusing on core infrastructure migration, authentication unification, and monitoring setup.
+This document provides detailed implementation guidance for Phase 2 of the Enterprise Phoenix
+Umbrella Consolidation Strategy, focusing on core infrastructure migration, authentication
+unification, and monitoring setup.
 
 ## Timeline: Week 3-5
 
@@ -24,12 +26,14 @@ This document provides detailed implementation guidance for Phase 2 of the Enter
 ### 1.1 Create prismatic_core App
 
 **Generate the app:**
+
 ```bash
 cd apps
 mix new prismatic_core --app prismatic_core
 ```
 
 **App structure (DDD contexts):**
+
 ```
 apps/prismatic_core/
 ├── lib/
@@ -73,6 +77,7 @@ apps/prismatic_core/
 ```
 
 **Sample context module:**
+
 ```elixir
 # apps/prismatic_core/lib/prismatic_core/contexts/agents.ex
 defmodule PrismaticCore.Agents do
@@ -114,12 +119,14 @@ end
 ### 1.2 Create prismatic_auth App
 
 **Generate the app:**
+
 ```bash
 cd apps
 mix new prismatic_auth --app prismatic_auth
 ```
 
 **Authentication structure:**
+
 ```
 apps/prismatic_auth/
 ├── lib/
@@ -147,6 +154,7 @@ apps/prismatic_auth/
 ```
 
 **Guardian setup:**
+
 ```elixir
 # apps/prismatic_auth/lib/prismatic_auth/guardian.ex
 defmodule PrismaticAuth.Guardian do
@@ -177,12 +185,14 @@ end
 ### 1.3 Create prismatic_data App
 
 **Generate the app:**
+
 ```bash
 cd apps
 mix new prismatic_data --app prismatic_data
 ```
 
 **Data access structure:**
+
 ```
 apps/prismatic_data/
 ├── lib/
@@ -204,6 +214,7 @@ apps/prismatic_data/
 ```
 
 **Multi-tenant repository:**
+
 ```elixir
 # apps/prismatic_data/lib/prismatic_data/repo.ex
 defmodule PrismaticData.Repo do
@@ -240,12 +251,14 @@ end
 ### 1.4 Create prismatic_monitoring App
 
 **Generate the app:**
+
 ```bash
 cd apps
 mix new prismatic_monitoring --app prismatic_monitoring
 ```
 
 **Monitoring structure:**
+
 ```
 apps/prismatic_monitoring/
 ├── lib/
@@ -268,15 +281,17 @@ apps/prismatic_monitoring/
 
 ### 2.1 Agent Management Migration
 
-**From legacy applications to [`prismatic_core/contexts/agents`](apps/prismatic_core/lib/prismatic_core/contexts/agents.ex):**
+**From legacy applications to
+[`prismatic_core/contexts/agents`](apps/prismatic_core/lib/prismatic_core/contexts/agents.ex):**
 
 1. **Identify agent-related modules** in legacy apps
-2. **Extract business logic** (remove infrastructure concerns)
-3. **Create domain entities** following DDD patterns
-4. **Implement context API** for external access
-5. **Migrate tests** with proper isolation
+1. **Extract business logic** (remove infrastructure concerns)
+1. **Create domain entities** following DDD patterns
+1. **Implement context API** for external access
+1. **Migrate tests** with proper isolation
 
 **Migration checklist:**
+
 - [ ] Agent lifecycle management
 - [ ] Behavior protocol definitions
 - [ ] Agent configuration handling
@@ -288,6 +303,7 @@ apps/prismatic_monitoring/
 **Target:** [`prismatic_core/contexts/cognitive`](apps/prismatic_core/lib/prismatic_core/contexts/cognitive.ex)
 
 **Key components to migrate:**
+
 - Personality trait analysis
 - Fallacy detection algorithms
 - Manipulation vector analysis
@@ -299,6 +315,7 @@ apps/prismatic_monitoring/
 **Target:** [`prismatic_core/contexts/knowledge`](apps/prismatic_core/lib/prismatic_core/contexts/knowledge.ex)
 
 **Components:**
+
 - Knowledge source management
 - Blackboard coordination
 - Prolog rule engine integration
@@ -310,6 +327,7 @@ apps/prismatic_monitoring/
 **Target:** [`prismatic_core/contexts/speech`](apps/prismatic_core/lib/prismatic_core/contexts/speech.ex)
 
 **Components:**
+
 - Whisper integration
 - Audio segmentation
 - Speaker diarization
@@ -321,6 +339,7 @@ apps/prismatic_monitoring/
 **Target:** [`prismatic_core/contexts/llm`](apps/prismatic_core/lib/prismatic_core/contexts/llm.ex)
 
 **Components:**
+
 - Backend abstraction layer
 - Model orchestration
 - Conversation management
@@ -332,6 +351,7 @@ apps/prismatic_monitoring/
 ### 3.1 Guardian JWT Setup
 
 **Configuration in [`config/config.exs`](config/config.exs):**
+
 ```elixir
 config :prismatic_auth, PrismaticAuth.Guardian,
   issuer: "prismatic",
@@ -347,6 +367,7 @@ config :prismatic_auth, PrismaticAuth.Guardian,
 ### 3.2 RBAC Implementation
 
 **Role-based access control:**
+
 ```elixir
 # apps/prismatic_auth/lib/prismatic_auth/authorization.ex
 defmodule PrismaticAuth.Authorization do
@@ -369,6 +390,7 @@ end
 ### 3.3 Multi-Tenant Support
 
 **Tenant isolation strategies:**
+
 - Row-level security (RLS) in PostgreSQL
 - Schema-based separation
 - Application-level filtering
@@ -377,6 +399,7 @@ end
 ### 3.4 External Identity Providers
 
 **OAuth2 integration:**
+
 ```elixir
 # apps/prismatic_auth/lib/prismatic_auth/providers/oauth2.ex
 defmodule PrismaticAuth.Providers.OAuth2 do
@@ -395,8 +418,9 @@ end
 ### 4.1 Schema Design
 
 **Consolidated database schema addressing:**
+
 - Table naming conflicts
-- Column type mismatches  
+- Column type mismatches 
 - Foreign key relationship consolidation
 - Index optimization
 - Multi-tenant data isolation
@@ -404,6 +428,7 @@ end
 ### 4.2 Migration Strategy
 
 **Blue-green database migration:**
+
 ```elixir
 # apps/prismatic_data/lib/prismatic_data/migration/blue_green.ex
 defmodule PrismaticData.Migration.BlueGreen do
@@ -432,6 +457,7 @@ end
 ### 4.3 Repository Optimization
 
 **Connection pooling and performance:**
+
 ```elixir
 # config/config.exs
 config :prismatic_data, PrismaticData.Repo,
@@ -449,6 +475,7 @@ config :prismatic_data, PrismaticData.Repo,
 ### 5.1 Telemetry Setup
 
 **Comprehensive instrumentation:**
+
 ```elixir
 # apps/prismatic_monitoring/lib/prismatic_monitoring/telemetry.ex
 defmodule PrismaticMonitoring.Telemetry do
@@ -472,6 +499,7 @@ end
 ### 5.2 Prometheus Metrics
 
 **Business and system metrics:**
+
 ```elixir
 # apps/prismatic_monitoring/lib/prismatic_monitoring/metrics.ex
 defmodule PrismaticMonitoring.Metrics do
@@ -497,6 +525,7 @@ end
 ### 5.3 Distributed Tracing
 
 **OpenTelemetry integration:**
+
 ```elixir
 # apps/prismatic_monitoring/lib/prismatic_monitoring/tracing.ex
 defmodule PrismaticMonitoring.Tracing do
@@ -527,6 +556,7 @@ end
 ### 5.4 Health Checks
 
 **Comprehensive health monitoring:**
+
 ```elixir
 # apps/prismatic_monitoring/lib/prismatic_monitoring/health_check.ex
 defmodule PrismaticMonitoring.HealthCheck do

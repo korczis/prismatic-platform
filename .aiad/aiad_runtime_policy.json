@@ -16,7 +16,11 @@
       "mandatory_context_save": {
         "enabled": true,
         "frequency_minutes": 30,
-        "triggers": ["task_completion", "agent_switch", "session_end"],
+        "triggers": [
+          "task_completion",
+          "agent_switch",
+          "session_end"
+        ],
         "location": ".claude/session-context/",
         "format": "markdown",
         "violation_action": "BLOCK_OPERATION"
@@ -37,8 +41,15 @@
     "agent_usage": {
       "mandatory_agent_orchestration": {
         "enabled": true,
-        "required_for": ["complex_tasks", "multi_domain_operations"],
-        "preferred_coordinators": ["/orchestrate", "/archer-supreme", "/supreme-coordinator"],
+        "required_for": [
+          "complex_tasks",
+          "multi_domain_operations"
+        ],
+        "preferred_coordinators": [
+          "/orchestrate",
+          "/archer-supreme",
+          "/supreme-coordinator"
+        ],
         "violation_action": "REDIRECT_TO_ORCHESTRATOR"
       },
       "agent_ecosystem_compliance": {
@@ -77,7 +88,11 @@
     "code_quality": {
       "zero_warning_policy": {
         "enabled": true,
-        "compilation_environments": ["dev", "test", "prod"],
+        "compilation_environments": [
+          "dev",
+          "test",
+          "prod"
+        ],
         "warnings_as_errors": true,
         "violation_action": "BUILD_FAILURE"
       },
@@ -191,13 +206,23 @@
     "violation_logging": true,
     "compliance_metrics": true,
     "enforcement_dashboard": "/admin/aiad-compliance",
-    "alert_channels": ["mcp_blackboard", "telemetry", "audit_log"]
+    "alert_channels": [
+      "mcp_blackboard",
+      "telemetry",
+      "audit_log"
+    ]
   },
   "escalation": {
     "cosmic_clearance_required": true,
     "archer_supreme_authority": true,
     "zero_tolerance_mode": true,
-    "override_codes": ["HP4_OVERRIDE", "ARCHER_SUPREME_OVERRIDE"],
-    "emergency_protocols": ["nfe_mode", "absolute_enforcement"]
+    "override_codes": [
+      "HP4_OVERRIDE",
+      "ARCHER_SUPREME_OVERRIDE"
+    ],
+    "emergency_protocols": [
+      "nfe_mode",
+      "absolute_enforcement"
+    ]
   }
 }

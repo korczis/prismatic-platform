@@ -31,6 +31,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -409,16 +411,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   # ============================================================================
 
   defp http_get(url) do
-    api_key = get_api_key()
+    with_circuit_breaker(
+      fn ->
+        api_key = get_api_key()
 
-    headers = [
-      {"Authorization", "Token #{api_key}"},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "Prismatic-Platform/1.0"}
-    ]
+        headers = [
+          {"Authorization", "Token #{api_key}"},
+          {"Content-Type", "application/json"},
+          {"User-Agent", "Prismatic-Platform/1.0"}
+        ]
 
-    # Disable automatic redirects to avoid login page redirects
-    Req.get(url, headers: headers, receive_timeout: @timeout, redirect: false)
+        # Disable automatic redirects to avoid login page redirects
+        Req.get(url, headers: headers, receive_timeout: @timeout, redirect: false)
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   rescue
     e ->
       Logger.error("HlidacStatu HTTP request failed: #{inspect(e)}")

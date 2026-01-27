@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -165,6 +167,14 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
 
   @spec api_call(String.t(), map(), state()) :: {:ok, map()} | {:error, term()}
   defp api_call(endpoint, params, state) do
+    with_circuit_breaker(
+      fn -> execute_api_request(endpoint, params, state) end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
+  end
+
+  @spec execute_api_request(String.t(), map(), state()) :: {:ok, map()} | {:error, term()}
+  defp execute_api_request(endpoint, params, state) do
     query = Map.merge(params, %{apikey: state.api_key, output: "json"})
     query_string = URI.encode_query(query)
     url = "#{state.base_url}/#{endpoint}/?#{query_string}"

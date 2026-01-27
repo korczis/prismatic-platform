@@ -101,6 +101,38 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
 
   - `{:ok, proof}` - Detection is mathematically verified
   - `{:error, reason}` - Detection does not match formal proof conditions
+
+  ## Examples
+
+      # Saddle-node with single zero eigenvalue
+      iex> eigenvalues = [%{real: 0.0, imaginary: 0.0}, %{real: -1.0, imaginary: 0.0}]
+      iex> {:ok, proof} = PrismaticBifurcation.Lean4.VerificationBridge.verify_bifurcation_type(:saddle_node, eigenvalues)
+      iex> proof.theorem
+      :saddle_node_detection_correct
+      iex> proof.verified
+      true
+      iex> proof.codimension
+      1
+
+      # Hopf with conjugate imaginary pair
+      iex> eigenvalues = [%{real: 0.0, imaginary: 2.0}, %{real: 0.0, imaginary: -2.0}]
+      iex> {:ok, proof} = PrismaticBifurcation.Lean4.VerificationBridge.verify_bifurcation_type(:hopf, eigenvalues)
+      iex> proof.theorem
+      :hopf_detection_correct
+      iex> proof.verified
+      true
+
+      # Reject invalid saddle-node (no zero eigenvalue)
+      iex> eigenvalues = [%{real: -1.0, imaginary: 0.0}, %{real: -2.0, imaginary: 0.0}]
+      iex> PrismaticBifurcation.Lean4.VerificationBridge.verify_bifurcation_type(:saddle_node, eigenvalues)
+      {:error, {:condition_not_met, %{expected: "1 zero eigenvalue", actual: "0 zero eigenvalue(s)"}}}
+
+      # Unknown type is always valid (Axiom 5)
+      iex> {:ok, proof} = PrismaticBifurcation.Lean4.VerificationBridge.verify_bifurcation_type(:unknown, [])
+      iex> proof.theorem
+      :unknown_valid
+      iex> proof.verified
+      true
   """
   @spec verify_bifurcation_type(bifurcation_type(), [eigenvalue()]) :: proof_result()
   def verify_bifurcation_type(:saddle_node, eigenvalues) do
@@ -290,6 +322,32 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
 
   - `{:ok, %{valid: true, ...}}` - VETO decision is valid
   - `{:ok, %{valid: false, reason: ...}}` - VETO decision has issue
+
+  ## Examples
+
+      # Low confidence triggers VETO
+      iex> context = %{confidence: 0.3, signal_count: 5}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_veto_decision(context)
+      iex> result.should_veto
+      true
+      iex> result.theorem
+      :low_confidence_triggers_veto
+
+      # Signal plurality violation triggers VETO
+      iex> context = %{confidence: 0.9, signal_count: 1}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_veto_decision(context)
+      iex> result.should_veto
+      true
+      iex> result.theorem
+      :signal_plurality_enforced
+
+      # All conditions met - proceed
+      iex> context = %{confidence: 0.9, signal_count: 5, trinity_gate: :passed, halted: false}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_veto_decision(context)
+      iex> result.should_veto
+      false
+      iex> result.theorem
+      :veto_ensures_integrity
   """
   @spec verify_veto_decision(map()) :: {:ok, map()}
   def verify_veto_decision(context) do
@@ -369,6 +427,32 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
   ## Returns
 
   - `{:ok, %{optimal: true/false, ...}}` - HALT optimality assessment
+
+  ## Examples
+
+      # High uncertainty triggers HALT
+      iex> state = %{uncertainty: 0.9}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_halt_optimality(state)
+      iex> result.optimal
+      true
+      iex> result.theorem
+      :high_uncertainty_triggers_halt
+
+      # EV(HALT) > EV(ACTION) implies HALT optimal
+      iex> state = %{uncertainty: 0.5, ev_halt: -0.1, ev_action: -0.5}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_halt_optimality(state)
+      iex> result.optimal
+      true
+      iex> result.theorem
+      :halt_is_valid_decision
+
+      # Action preferred when EV higher
+      iex> state = %{uncertainty: 0.3, ev_halt: -0.1, ev_action: 0.5}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_halt_optimality(state)
+      iex> result.optimal
+      false
+      iex> result.theorem
+      :action_preferred
   """
   @spec verify_halt_optimality(map()) :: {:ok, map()}
   def verify_halt_optimality(state) do
@@ -429,6 +513,34 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
   ## Returns
 
   - `{:ok, %{passed: true/false, ...}}` - Gate validation result
+
+  ## Examples
+
+      # All layers passed
+      iex> context = %{
+      ...>   structural: :passed,
+      ...>   logical: :passed,
+      ...>   formal: :passed,
+      ...>   consciousness: :passed
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_trinity_gate(context)
+      iex> result.passed
+      true
+      iex> result.theorem
+      :trinity_gate_all_layers_required
+
+      # Single layer failure blocks gate
+      iex> context = %{
+      ...>   structural: :passed,
+      ...>   logical: :failed,
+      ...>   formal: :passed,
+      ...>   consciousness: :passed
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_trinity_gate(context)
+      iex> result.passed
+      false
+      iex> :logical in result.failed_layers
+      true
   """
   @spec verify_trinity_gate(map()) :: {:ok, map()}
   def verify_trinity_gate(context) do
@@ -487,6 +599,30 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
   ## Returns
 
   - `{:ok, %{compliant: true/false, ...}}` - Axiom compliance result
+
+  ## Examples
+
+      # All axioms compliant
+      iex> detection = %{
+      ...>   signals: [
+      ...>     %{timestamp: DateTime.utc_now(), source: "s1"},
+      ...>     %{timestamp: DateTime.utc_now(), source: "s2"}
+      ...>   ],
+      ...>   force_conclusion: false
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_axioms(detection)
+      iex> result.compliant
+      true
+      iex> result.axioms.signal_plurality
+      true
+
+      # Signal plurality violation
+      iex> detection = %{signals: [%{timestamp: DateTime.utc_now(), source: "s1"}]}
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_axioms(detection)
+      iex> result.compliant
+      false
+      iex> :signal_plurality in result.violations
+      true
   """
   @spec verify_axioms(map()) :: {:ok, map()}
   def verify_axioms(detection) do
@@ -533,6 +669,17 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
   Get the codimension of a bifurcation type.
 
   Verified by Lean4 codimension theorems.
+
+  ## Examples
+
+      iex> PrismaticBifurcation.Lean4.VerificationBridge.get_codimension(:saddle_node)
+      1
+
+      iex> PrismaticBifurcation.Lean4.VerificationBridge.get_codimension(:bogdanov_takens)
+      2
+
+      iex> PrismaticBifurcation.Lean4.VerificationBridge.get_codimension(:unknown)
+      0
   """
   @spec get_codimension(bifurcation_type()) :: non_neg_integer()
   def get_codimension(type) do
@@ -541,6 +688,16 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
 
   @doc """
   List all codimension-1 bifurcation types.
+
+  ## Examples
+
+      iex> types = PrismaticBifurcation.Lean4.VerificationBridge.codimension_1_types()
+      iex> :saddle_node in types
+      true
+      iex> :hopf in types
+      true
+      iex> :bogdanov_takens in types
+      false
   """
   @spec codimension_1_types() :: [bifurcation_type()]
   def codimension_1_types do
@@ -551,6 +708,16 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
 
   @doc """
   List all codimension-2 bifurcation types.
+
+  ## Examples
+
+      iex> types = PrismaticBifurcation.Lean4.VerificationBridge.codimension_2_types()
+      iex> :bogdanov_takens in types
+      true
+      iex> :double_hopf in types
+      true
+      iex> :saddle_node in types
+      false
   """
   @spec codimension_2_types() :: [bifurcation_type()]
   def codimension_2_types do
@@ -581,6 +748,36 @@ defmodule PrismaticBifurcation.Lean4.VerificationBridge do
   ## Returns
 
   - `{:ok, %{safe: true/false, ...}}` - Safety assessment
+
+  ## Examples
+
+      # All safety conditions met
+      iex> status = %{
+      ...>   type_detection_correct: true,
+      ...>   veto_authority_active: true,
+      ...>   halt_decision_optimal: true,
+      ...>   trinity_gate_passed: true,
+      ...>   axioms_satisfied: true
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_safety_status(status)
+      iex> result.safe
+      true
+      iex> result.failed_conditions
+      []
+
+      # Safety violation detected
+      iex> status = %{
+      ...>   type_detection_correct: true,
+      ...>   veto_authority_active: false,
+      ...>   halt_decision_optimal: true,
+      ...>   trinity_gate_passed: true,
+      ...>   axioms_satisfied: true
+      ...> }
+      iex> {:ok, result} = PrismaticBifurcation.Lean4.VerificationBridge.verify_safety_status(status)
+      iex> result.safe
+      false
+      iex> :veto_authority_active in result.failed_conditions
+      true
   """
   @spec verify_safety_status(map()) :: {:ok, map()}
   def verify_safety_status(status) do

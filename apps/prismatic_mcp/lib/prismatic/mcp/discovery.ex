@@ -50,7 +50,7 @@ defmodule Prismatic.MCP.Discovery do
 
   ## Examples
 
-      iex> Discovery.register_instance(%{
+      iex> Prismatic.MCP.Discovery.register_instance(%{
       ...>   id: "instance-1",
       ...>   url: "http://localhost:5000/mcp",
       ...>   capabilities: ["tools", "resources"]
@@ -67,7 +67,7 @@ defmodule Prismatic.MCP.Discovery do
 
   ## Examples
 
-      iex> Discovery.list_instances()
+      iex> Prismatic.MCP.Discovery.list_instances()
       [%{id: "instance-1", url: "http://localhost:5000/mcp", ...}]
   """
   @spec list_instances() :: list()

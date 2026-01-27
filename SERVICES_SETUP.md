@@ -37,6 +37,7 @@ docker-compose logs -f
 **Image**: `postgres:16-alpine` (dev) or `timescale/timescaledb:latest-pg17` (CI/test)
 
 **Environment Variables**:
+
 ```bash
 DATABASE_URL=postgres://prismatic:prismatic@localhost:5432/prismatic_dev
 POSTGRES_DB=prismatic_dev
@@ -45,6 +46,7 @@ POSTGRES_PASSWORD=prismatic
 ```
 
 **Health Check**:
+
 ```bash
 pg_isready -U prismatic -d prismatic_dev
 ```
@@ -54,11 +56,13 @@ pg_isready -U prismatic -d prismatic_dev
 **Image**: `redis:7-alpine`
 
 **Environment Variables**:
+
 ```bash
 REDIS_URL=redis://localhost:6379/0
 ```
 
 **Health Check**:
+
 ```bash
 redis-cli ping
 ```
@@ -68,6 +72,7 @@ redis-cli ping
 **Image**: `getmeili/meilisearch:v1.5`
 
 **Environment Variables**:
+
 ```bash
 MEILISEARCH_URL=http://localhost:7700
 MEILISEARCH_API_KEY=prismatic_search_key
@@ -76,6 +81,7 @@ MEILI_ENV=development
 ```
 
 **Health Check**:
+
 ```bash
 curl -f http://localhost:7700/health
 ```
@@ -232,25 +238,26 @@ Phoenix Application
 After starting services:
 
 1. **Create databases**:
-   ```bash
-   mix ecto.create
-   ```
-
-2. **Run migrations**:
-   ```bash
-   mix ecto.migrate
-   ```
-
-3. **Start Phoenix server**:
-   ```bash
-   mix phx.server
-   ```
-
-4. **Verify everything works**:
-   ```bash
-   ./scripts/verify-services.sh
-   curl http://localhost:4000/health
-   ```
+1.
+```bash
+mix ecto.create
+```
+1. **Run migrations**:
+1.
+```bash
+mix ecto.migrate
+```
+1. **Start Phoenix server**:
+1.
+```bash
+mix phx.server
+```
+1. **Verify everything works**:
+1.
+```bash
+./scripts/verify-services.sh
+curl http://localhost:4000/health
+```
 
 ## References
 

@@ -1,8 +1,14 @@
 defmodule PrismaticAudio.MixProject do
   use Mix.Project
 
+  # ARCHER SUPREME TACTICAL FIX: Skip NIF compilation until toolchain fixed
+  # Issue: Apple clang 17.0.0 produces ThinLTO summaries incompatible with Rust linker
+  # Error: "Invalid summary version 12. Version should be in the range [1-10]"
+  # To re-enable: Set PRISMATIC_AUDIO_NIF=1 environment variable
+  @skip_nif System.get_env("PRISMATIC_AUDIO_NIF") != "1"
+
   def project do
-    [
+    base_config = [
       app: :prismatic_audio,
       version: "0.1.0",
       build_path: "../../_build",
@@ -13,9 +19,15 @@ defmodule PrismaticAudio.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       description: description(),
-      deps: deps(),
-      rustler_crates: rustler_crates()
+      deps: deps()
     ]
+
+    # Only include rustler_crates when NIF compilation is enabled
+    if @skip_nif do
+      base_config
+    else
+      Keyword.put(base_config, :rustler_crates, rustler_crates())
+    end
   end
 
   # Run "mix help compile.app" to learn about applications.
@@ -40,12 +52,19 @@ defmodule PrismaticAudio.MixProject do
 
   # Run "mix help deps" to learn about dependencies.
   defp deps do
-    [
+    base_deps = [
       {:telemetry, "~> 1.2"},
       {:telemetry_poller, "~> 1.0"},
-      {:rustler, "~> 0.34 or ~> 0.35 or ~> 0.36 or ~> 0.37"},
-      {:req, "~> 0.5"}
+      {:req, "~> 0.5"},
+      {:stream_data, "~> 1.1", only: :test}
     ]
+
+    # Only include rustler when NIF compilation is enabled
+    if @skip_nif do
+      base_deps
+    else
+      base_deps ++ [{:rustler, "~> 0.34 or ~> 0.35 or ~> 0.36 or ~> 0.37"}]
+    end
   end
 
   defp rustler_crates do

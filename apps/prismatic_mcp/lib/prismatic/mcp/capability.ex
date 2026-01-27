@@ -46,7 +46,7 @@ defmodule Prismatic.MCP.Capability do
 
   ## Examples
 
-      iex> Capability.register("instance-1", %{
+      iex> Prismatic.MCP.Capability.register("instance-1", %{
       ...>   name: "tools",
       ...>   version: "1.0.0",
       ...>   features: ["execute", "list", "describe"],
@@ -64,7 +64,7 @@ defmodule Prismatic.MCP.Capability do
 
   ## Examples
 
-      iex> Capability.get_instance_capabilities("instance-1")
+      iex> Prismatic.MCP.Capability.get_instance_capabilities("instance-1")
       {:ok, [%{name: "tools", version: "1.0.0", ...}]}
   """
   @spec get_instance_capabilities(term()) :: {:ok, term()} | {:error, term()}
@@ -85,10 +85,10 @@ defmodule Prismatic.MCP.Capability do
 
   ## Examples
 
-      iex> Capability.find_instances("tools", version: "~> 1.0")
+      iex> Prismatic.MCP.Capability.find_instances("tools", version: "~> 1.0")
       ["instance-1", "instance-2"]
 
-      iex> Capability.find_instances("tools", features: ["execute", "list"])
+      iex> Prismatic.MCP.Capability.find_instances("tools", features: ["execute", "list"])
       ["instance-1"]
   """
   @spec find_instances(term(), term()) :: term() | nil
@@ -114,10 +114,10 @@ defmodule Prismatic.MCP.Capability do
 
   ## Examples
 
-      iex> Capability.check_compatibility("instance-1", "instance-2")
+      iex> Prismatic.MCP.Capability.check_compatibility("instance-1", "instance-2")
       {:ok, ["tools", "resources"]}
 
-      iex> Capability.check_compatibility("instance-1", "instance-3")
+      iex> Prismatic.MCP.Capability.check_compatibility("instance-1", "instance-3")
       {:error, ["tools:version_mismatch"]}
   """
   @spec check_compatibility(term(), term()) :: term()
@@ -130,7 +130,7 @@ defmodule Prismatic.MCP.Capability do
 
   ## Examples
 
-      iex> Capability.list_all()
+      iex> Prismatic.MCP.Capability.list_all()
       %{
         "instance-1" => [%{name: "tools", version: "1.0.0", ...}],
         "instance-2" => [%{name: "resources", version: "2.0.0", ...}]

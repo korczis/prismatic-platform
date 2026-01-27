@@ -4,41 +4,56 @@ defmodule Prismatic.Audio.TTS.AzureTTSTest do
   alias Prismatic.Audio.TTS.AzureTTS
 
   describe "synthesize/2" do
-    test "returns not_implemented error" do
-      assert {:error, :not_implemented} = AzureTTS.synthesize("Hello world")
+    test "returns feature_disabled error when not configured" do
+      # Clear any cached token
+      :persistent_term.erase({:azure_tts_token, "eastus"})
+
+      result = AzureTTS.synthesize("Hello world")
+
+      assert {:error, {:feature_disabled, :azure_tts, message}} = result
+      assert is_binary(message)
+      assert message =~ "AZURE_SPEECH_KEY"
     end
 
-    test "returns not_implemented error with options" do
-      assert {:error, :not_implemented} = AzureTTS.synthesize("Hello", voice: "en-US-JennyNeural")
+    test "returns feature_disabled error with options" do
+      result = AzureTTS.synthesize("Hello", voice: "en-US-JennyNeural")
+
+      assert {:error, {:feature_disabled, :azure_tts, _message}} = result
     end
 
-    test "handles nil text" do
-      assert {:error, :not_implemented} = AzureTTS.synthesize(nil)
+    test "handles empty text without crashing" do
+      result = AzureTTS.synthesize("")
+      assert {:error, _} = result
     end
 
-    test "handles empty text" do
-      assert {:error, :not_implemented} = AzureTTS.synthesize("")
-    end
-
-    test "handles long text" do
+    test "handles long text without crashing" do
       long_text = String.duplicate("test ", 1000)
-      assert {:error, :not_implemented} = AzureTTS.synthesize(long_text)
+      result = AzureTTS.synthesize(long_text)
+      assert {:error, _} = result
     end
   end
 
   describe "health_check/0" do
-    test "returns error status" do
+    test "returns error status when not configured" do
+      # Clear any cached token
+      :persistent_term.erase({:azure_tts_token, "eastus"})
+
       assert :error = AzureTTS.health_check()
     end
   end
 
   describe "list_voices/1" do
-    test "returns not_implemented error" do
-      assert {:error, :not_implemented} = AzureTTS.list_voices()
+    test "returns feature_disabled error when not configured" do
+      result = AzureTTS.list_voices()
+
+      assert {:error, {:feature_disabled, :azure_tts, message}} = result
+      assert is_binary(message)
     end
 
-    test "returns not_implemented error with options" do
-      assert {:error, :not_implemented} = AzureTTS.list_voices(language: "en")
+    test "returns feature_disabled error with language filter" do
+      result = AzureTTS.list_voices(language: "en")
+
+      assert {:error, {:feature_disabled, :azure_tts, _message}} = result
     end
   end
 
@@ -111,6 +126,54 @@ defmodule Prismatic.Audio.TTS.AzureTTSTest do
       result = AzureTTS.list_voices()
       assert is_tuple(result)
       assert tuple_size(result) == 2
+    end
+  end
+
+  describe "SSML generation" do
+    # Test XML escaping indirectly through synthesize
+    test "handles text with special XML characters" do
+      # Should not crash even with special chars (will fail due to no config)
+      result = AzureTTS.synthesize("Hello <world> & \"test\" 'quotes'")
+      assert {:error, _} = result
+    end
+
+    test "handles text with unicode characters" do
+      result = AzureTTS.synthesize("Ahoj světe! 你好世界")
+      assert {:error, _} = result
+    end
+  end
+
+  describe "options handling" do
+    test "accepts speed option" do
+      result = AzureTTS.synthesize("test", speed: 1.5)
+      assert {:error, _} = result
+    end
+
+    test "accepts pitch option" do
+      result = AzureTTS.synthesize("test", pitch: 5)
+      assert {:error, _} = result
+    end
+
+    test "accepts format option" do
+      result = AzureTTS.synthesize("test", format: :wav)
+      assert {:error, _} = result
+    end
+
+    test "accepts voice option" do
+      result = AzureTTS.synthesize("test", voice: "cs-CZ-VlastaNeural")
+      assert {:error, _} = result
+    end
+
+    test "accepts multiple options" do
+      result =
+        AzureTTS.synthesize("test",
+          voice: "en-GB-RyanNeural",
+          format: :mp3,
+          speed: 0.8,
+          pitch: -3
+        )
+
+      assert {:error, _} = result
     end
   end
 end

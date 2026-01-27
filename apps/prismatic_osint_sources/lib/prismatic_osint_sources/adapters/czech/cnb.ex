@@ -36,6 +36,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
 

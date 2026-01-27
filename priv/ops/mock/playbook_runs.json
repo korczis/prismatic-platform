@@ -10,7 +10,10 @@
       "violations_fixed": 45,
       "files_changed": 12
     },
-    "artifacts": ["reports/lint-sweep-001.html", "mr/lint-sweep-001.md"]
+    "artifacts": [
+      "reports/lint-sweep-001.html",
+      "mr/lint-sweep-001.md"
+    ]
   },
   {
     "id": "run-002",
@@ -23,7 +26,10 @@
       "functions_documented": 23,
       "modules_updated": 8
     },
-    "artifacts": ["reports/doc-sync-002.html", "mr/doc-sync-002.md"]
+    "artifacts": [
+      "reports/doc-sync-002.html",
+      "mr/doc-sync-002.md"
+    ]
   },
   {
     "id": "run-003",
@@ -33,6 +39,8 @@
     "completed_at": "2025-10-19T22:01:45Z",
     "duration_ms": 105000,
     "error": "Policy gate failed: new warnings detected",
-    "artifacts": ["reports/lint-sweep-003-failed.html"]
+    "artifacts": [
+      "reports/lint-sweep-003-failed.html"
+    ]
   }
 ]

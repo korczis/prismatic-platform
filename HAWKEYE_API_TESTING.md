@@ -2,20 +2,21 @@
 
 ## Overview
 
-This document provides comprehensive testing instructions for all Hawkeye backend endpoints using curl commands, Postman, and automated testing scripts. Everything is testable without UI access.
+This document provides comprehensive testing instructions for all Hawkeye backend endpoints using
+curl commands, Postman, and automated testing scripts. Everything is testable without UI access.
 
 ## Table of Contents
 
 1. [Setup](#setup)
-2. [Authentication](#authentication)
-3. [Beacon Ingestion Testing](#beacon-ingestion-testing)
-4. [IP Enrichment Testing](#ip-enrichment-testing)
-5. [Health Check Testing](#health-check-testing)
-6. [Rate Limiting Testing](#rate-limiting-testing)
-7. [Error Scenarios](#error-scenarios)
-8. [Load Testing](#load-testing)
-9. [Postman Collection](#postman-collection)
-10. [Automated Test Scripts](#automated-test-scripts)
+1. [Authentication](#authentication)
+1. [Beacon Ingestion Testing](#beacon-ingestion-testing)
+1. [IP Enrichment Testing](#ip-enrichment-testing)
+1. [Health Check Testing](#health-check-testing)
+1. [Rate Limiting Testing](#rate-limiting-testing)
+1. [Error Scenarios](#error-scenarios)
+1. [Load Testing](#load-testing)
+1. [Postman Collection](#postman-collection)
+1. [Automated Test Scripts](#automated-test-scripts)
 
 ## Setup
 
@@ -449,9 +450,9 @@ echo "Total requests sent: $REQUEST_COUNT"
 ### Import the OpenAPI Spec
 
 1. Open Postman
-2. Click "Import" → "File"
-3. Select `hawkeye-openapi.yaml`
-4. Postman will auto-generate all endpoints
+1. Click "Import" → "File"
+1. Select `hawkeye-openapi.yaml`
+1. Postman will auto-generate all endpoints
 
 ### Environment Setup in Postman
 
@@ -897,29 +898,26 @@ time {
 ### Common Issues and Solutions
 
 1. **401 Unauthorized on enrichment endpoints**
-   - Verify auth token is valid: `curl -H "Authorization: Bearer $HAWKEYE_AUTH_TOKEN" ...`
-   - Check token expiration
-
-2. **429 Rate Limit Exceeded**
-   - Implement exponential backoff
-   - Check rate limit headers in response
-
-3. **403 Forbidden - Usage Limit**
-   - Check usage with `/api/enrichment/usage`
-   - Verify subscription status
-   - Consider upgrading plan
-
-4. **CORS Issues**
-   - Verify OPTIONS request returns proper headers
-   - Check Origin header is being sent
-
-5. **Invalid Session ID**
-   - Ensure session_id is at least 10 characters
-   - Use consistent format: `sess_<identifier>`
+  - Verify auth token is valid: `curl -H "Authorization: Bearer $HAWKEYE_AUTH_TOKEN" ...`
+  - Check token expiration
+1. **429 Rate Limit Exceeded**
+  - Implement exponential backoff
+  - Check rate limit headers in response
+1. **403 Forbidden - Usage Limit**
+  - Check usage with `/api/enrichment/usage`
+  - Verify subscription status
+  - Consider upgrading plan
+1. **CORS Issues**
+  - Verify OPTIONS request returns proper headers
+  - Check Origin header is being sent
+1. **Invalid Session ID**
+  - Ensure session_id is at least 10 characters
+  - Use consistent format: `sess_<identifier>`
 
 ## Summary
 
-All Hawkeye backend functionality is fully exposed and testable through the OpenAPI specification. This documentation provides:
+All Hawkeye backend functionality is fully exposed and testable through the OpenAPI specification.
+This documentation provides:
 
 - ✅ Complete curl examples for all endpoints
 - ✅ Authentication and authorization testing
@@ -929,4 +927,5 @@ All Hawkeye backend functionality is fully exposed and testable through the Open
 - ✅ Postman collection setup
 - ✅ Continuous monitoring scripts
 
-Everything can be tested without UI access, making the backend fully verifiable through automated testing and CI/CD pipelines.
+Everything can be tested without UI access, making the backend fully verifiable through automated
+testing and CI/CD pipelines.

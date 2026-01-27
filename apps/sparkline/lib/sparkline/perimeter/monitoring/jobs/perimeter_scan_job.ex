@@ -170,7 +170,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     if Map.get(args, "recurring", true) do
       interval = Map.get(args, "interval_minutes", 60)
 
-      next_args = args
+      _next_args = args
       |> Map.put("perimeter_id", perimeter_id)
       |> Map.put("scan_type", "scheduled")
 
@@ -208,7 +208,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     {:ok, domains}
   end
 
-  defp scan_ip_ranges(perimeter_id) do
+  defp scan_ip_ranges(_perimeter_id) do
     # In production, would scan IP ranges, check open ports, services
     ips = [
       %{ip: "192.168.1.#{:rand.uniform(255)}", ports: [80, 443], status: :active},
@@ -239,7 +239,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     {:ok, resources}
   end
 
-  defp scan_vulnerabilities(perimeter_id, _priority \\ :all) do
+  defp scan_vulnerabilities(_perimeter_id, _priority \\ :all) do
     # In production, would use vulnerability scanners, CVE databases
     vulns = if :rand.uniform(10) > 7 do
       [
@@ -266,13 +266,13 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     scan_vulnerabilities(perimeter_id, :new)
   end
 
-  defp calculate_exposure(perimeter_id) do
+  defp calculate_exposure(_perimeter_id) do
     # Calculate overall exposure score
     score = :rand.uniform(100)
     {:ok, %{score: score, factors: ["public_assets", "open_ports", "vulnerabilities"]}}
   end
 
-  defp calculate_exposure_delta(perimeter_id) do
+  defp calculate_exposure_delta(_perimeter_id) do
     # Calculate change in exposure since last scan
     delta = :rand.uniform(20) - 10  # -10 to +10
     {:ok, %{delta: delta, direction: if(delta > 0, do: :increasing, else: :decreasing)}}

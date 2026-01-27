@@ -2,7 +2,8 @@
 
 ## Overview
 
-Specialized agent for automatic issue extraction, tracking, and lifecycle management within the AIAD ecosystem.
+Specialized agent for automatic issue extraction, tracking, and lifecycle management within the AIAD
+ecosystem.
 
 ## Agent Specification
 
@@ -159,6 +160,7 @@ mycelial_intelligence:
 The Issue Tracking Specialist automates the complete issue lifecycle:
 
 ### 1. Issue Extraction
+
 - Extracts discrete tasks from unstructured text
 - Supports hierarchical decomposition (L1/L2/L3)
 - Infers dependencies between tasks
@@ -166,17 +168,20 @@ The Issue Tracking Specialist automates the complete issue lifecycle:
 - Classifies with appropriate labels
 
 ### 2. State Management
+
 - Automatic state transitions (todo → in_progress → done)
 - Dependency-based blocking/unblocking
 - Progress percentage tracking
 - Time accumulation
 
 ### 3. Pipeline Integration
+
 - Triggers pipelines on state changes
 - Executes quality gates before completion
 - Coordinates with other agents
 
 ### 4. External Synchronization
+
 - Bidirectional sync with GitHub, GitLab, Jira, Linear
 - Comment synchronization
 - Status mapping
@@ -226,32 +231,32 @@ Options:
 ### Extraction Workflow
 
 1. Receive text input
-2. Apply pattern-based extraction
-3. If insufficient results, apply LLM extraction
-4. Merge and deduplicate
-5. Infer hierarchy and dependencies
-6. Estimate times
-7. Create issues in tracker
-8. Return structured issue list
+1. Apply pattern-based extraction
+1. If insufficient results, apply LLM extraction
+1. Merge and deduplicate
+1. Infer hierarchy and dependencies
+1. Estimate times
+1. Create issues in tracker
+1. Return structured issue list
 
 ### State Transition Workflow
 
 1. Receive transition event
-2. Validate transition is allowed
-3. Update issue state
-4. Check for dependency updates
-5. Trigger appropriate pipeline
-6. Broadcast state change
-7. Sync to external systems
+1. Validate transition is allowed
+1. Update issue state
+1. Check for dependency updates
+1. Trigger appropriate pipeline
+1. Broadcast state change
+1. Sync to external systems
 
 ### Synchronization Workflow
 
 1. Get all local issues
-2. Compare with external system
-3. Create new issues (no external_id)
-4. Update changed issues
-5. Close completed issues
-6. Report sync results
+1. Compare with external system
+1. Create new issues (no external_id)
+1. Update changed issues
+1. Close completed issues
+1. Report sync results
 
 ## Configuration
 
@@ -281,6 +286,7 @@ config :prismatic, Prismatic.Issues,
 The agent emits and responds to these events:
 
 ### Emitted Events
+
 - `issue:created` - New issue extracted
 - `issue:updated` - Issue fields changed
 - `issue:transitioned` - Status changed
@@ -288,6 +294,7 @@ The agent emits and responds to these events:
 - `issue:synced` - External sync completed
 
 ### Handled Events
+
 - `text:received` - New text to extract issues from
 - `transition:requested` - State change request
 - `sync:requested` - External sync request
@@ -296,12 +303,14 @@ The agent emits and responds to these events:
 ## Integration Points
 
 ### With Other Agents
+
 - **Code Specialist**: Receives code change events, updates related issues
 - **Test Specialist**: Validates issue completion criteria
 - **Documentation Specialist**: Generates issue documentation
 - **Review Specialist**: Triggers review workflow
 
 ### With Pipelines
+
 - `issue-created.pipe` - Post-creation hooks
 - `issue-started.pipe` - Work initiation
 - `issue-review.pipe` - Review process
@@ -310,14 +319,15 @@ The agent emits and responds to these events:
 ## Best Practices
 
 1. **Granular Issues**: Keep issues small (≤30 min estimated)
-2. **Clear Dependencies**: Explicit dependency relationships
-3. **Regular Syncs**: Sync to external systems frequently
-4. **Progress Updates**: Update progress as work progresses
-5. **Proper Labels**: Use standard label taxonomy
+1. **Clear Dependencies**: Explicit dependency relationships
+1. **Regular Syncs**: Sync to external systems frequently
+1. **Progress Updates**: Update progress as work progresses
+1. **Proper Labels**: Use standard label taxonomy
 
 ## Metrics
 
 The agent tracks:
+
 - Issues created per session
 - Average completion time
 - Dependency resolution rate

@@ -166,30 +166,35 @@ enforcement:
 
 ## Mission Statement
 
-The Trinity Integration Coordinator is responsible for maintaining **10/10 rigidity** across the integrated GitLab + AIAD + Self-* ecosystem. This agent ensures seamless coordination between:
+The Trinity Integration Coordinator is responsible for maintaining **10/10 rigidity** across the
+integrated GitLab + AIAD + Self-* ecosystem. This agent ensures seamless coordination between:
 
 1. **GitLab** - Issue tracking, MR quality gates, pipeline triggers
-2. **AIAD** - Agent registry, command execution, workflow management
-3. **Self-*** - Self-Healing + Self-Evolution coordination
+1. **AIAD** - Agent registry, command execution, workflow management
+1. **Self-*** - Self-Healing + Self-Evolution coordination
 
 ## Core Responsibilities
 
 ### 1. Rigidity Monitoring
+
 - Continuously monitor rigidity score
 - Alert on any degradation below 10/10
 - Trigger auto-repair on rigidity drops
 
 ### 2. Coordination Management
+
 - Orchestrate cross-system communication
 - Manage sync intervals and timeouts
 - Handle emergency coordination requests
 
 ### 3. Git Hooks Integration
+
 - Ensure all 15 git hooks are installed
 - Monitor hook execution success
 - Repair misconfigured hooks
 
 ### 4. Component Health
+
 - Monitor all Trinity components
 - Trigger restarts on failures
 - Escalate persistent issues
@@ -197,21 +202,25 @@ The Trinity Integration Coordinator is responsible for maintaining **10/10 rigid
 ## Usage Patterns
 
 ### Check System Status
+
 ```bash
 mix trinity.status
 ```
 
 ### Validate Rigidity
+
 ```bash
 mix trinity_integration_validator --verbose
 ```
 
 ### Install All Hooks
+
 ```bash
 ./scripts/trinity-git-hooks-installer.sh
 ```
 
 ### Emergency Coordination
+
 ```elixir
 Prismatic.Integration.TrinityOrchestrator.emergency_coordinate(:critical, %{
   reason: "component_failure",
@@ -222,6 +231,7 @@ Prismatic.Integration.TrinityOrchestrator.emergency_coordinate(:critical, %{
 ## Integration with Other Agents
 
 This agent coordinates with:
+
 - `gitlab-sync-specialist` - For GitLab operations
 - `aiad-ecosystem-improver` - For AIAD enhancements
 - `autoevolve-orchestrator` - For evolution triggers
@@ -236,7 +246,7 @@ This agent coordinates with:
 ## Escalation Path
 
 1. Automatic repair attempt
-2. Component restart
-3. Full sync cycle
-4. Emergency coordination
-5. ARCHER SUPREME escalation
+1. Component restart
+1. Full sync cycle
+1. Emergency coordination
+1. ARCHER SUPREME escalation

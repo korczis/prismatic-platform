@@ -139,10 +139,40 @@ defmodule Prismatic.MCP.Server do
             []
           end
 
+        # Claude Services Tools (claude.* namespace)
+        claude_services_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.ClaudeServices) do
+            Prismatic.MCP.Tools.ClaudeServices.list_tools()
+            |> Enum.map(fn tool ->
+              %{
+                "name" => tool.name,
+                "description" => tool.description,
+                "inputSchema" => tool.inputSchema
+              }
+            end)
+          else
+            []
+          end
+
         # 3NL Tools (Three-Layer Neural Learning)
         three_nl_tools =
           if Code.ensure_loaded?(Prismatic.MCP.Tools.ThreeNL) do
             Prismatic.MCP.Tools.ThreeNL.tool_definitions()
+          else
+            []
+          end
+
+        # Health Check Tools
+        health_tools =
+          if Code.ensure_loaded?(Prismatic.MCP.Tools.HealthCheck) do
+            Prismatic.MCP.Tools.HealthCheck.list_tools()
+            |> Enum.map(fn tool ->
+              %{
+                "name" => tool.name,
+                "description" => tool.description,
+                "inputSchema" => tool.inputSchema
+              }
+            end)
           else
             []
           end
@@ -164,11 +194,13 @@ defmodule Prismatic.MCP.Server do
           ] ++
             blackboard_tools ++
             claude_tools ++
+            claude_services_tools ++
             reload_tools ++
             pvm_tools ++
             ir_tools ++
             agent_tools ++
-            three_nl_tools
+            three_nl_tools ++
+            health_tools
 
         success_response(id, %{"tools" => all_tools})
 
@@ -231,12 +263,18 @@ defmodule Prismatic.MCP.Server do
         end
 
       String.starts_with?(tool_name, "claude.") ->
-        # Route to Claude self-check tools
-        if Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) and
-             function_exported?(Prismatic.MCP.ClaudeClient, :execute_tool, 2) do
-          Prismatic.MCP.ClaudeClient.execute_tool(tool_name, params)
-        else
-          {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Claude tools not available"}}
+        # Route to Claude Services tools (claude.agents.*, claude.commands.*, etc.)
+        # First try ClaudeServices (new platform integration), then fallback to ClaudeClient
+        cond do
+          Code.ensure_loaded?(Prismatic.MCP.Tools.ClaudeServices) ->
+            Prismatic.MCP.Tools.ClaudeServices.execute_tool(tool_name, params)
+
+          Code.ensure_loaded?(Prismatic.MCP.ClaudeClient) and
+              function_exported?(Prismatic.MCP.ClaudeClient, :execute_tool, 2) ->
+            Prismatic.MCP.ClaudeClient.execute_tool(tool_name, params)
+
+          true ->
+            {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "Claude tools not available"}}
         end
 
       String.starts_with?(tool_name, "reload.") ->
@@ -278,6 +316,15 @@ defmodule Prismatic.MCP.Server do
           Prismatic.MCP.Tools.ThreeNL.execute_tool(tool_name, params)
         else
           {:error, %{"code" => "MODULE_NOT_LOADED", "message" => "3NL tools not available"}}
+        end
+
+      String.starts_with?(tool_name, "health.") or String.starts_with?(tool_name, "validate.") ->
+        # Route to Health Check and Validation tools
+        if Code.ensure_loaded?(Prismatic.MCP.Tools.HealthCheck) do
+          Prismatic.MCP.Tools.HealthCheck.execute_tool(tool_name, params)
+        else
+          {:error,
+           %{"code" => "MODULE_NOT_LOADED", "message" => "Health check tools not available"}}
         end
 
       tool_name == "search_osint" ->

@@ -1,12 +1,14 @@
 Extract and adapt code components from garden legacy repositories into Prismatic Platform
 
 ## Parameters
+
 - $1: Component to extract (required)
 - $2: Source repository (optional, auto-detected)
 
 ## Available Components
 
 ### Tier 1 (Ready for Extraction)
+
 - **blackboard** - AI coordination via shared spaces (from sig)
 - **llm_middleware** - Pluggable LLM middleware chain (from prismatic)
 - **osint_providers** - 250+ registry providers (from sig)
@@ -14,6 +16,7 @@ Extract and adapt code components from garden legacy repositories into Prismatic
 - **multi_level_cache** - Nebulex distributed cache (from platform)
 
 ### Tier 2 (Requires Adaptation)
+
 - **hugging_face_client** - HuggingFace API client (from prismatic-legacy)
 - **nlp_framework** - Document processing (from prismatic-legacy)
 - **lsp_server** - Language Server Protocol (from code-weaver)
@@ -26,33 +29,28 @@ You are the Garden Extractor. Extract "$1" from garden repositories.
 ### Extraction Process
 
 1. **Locate Component**
-   - Search for component in garden repositories
-   - If $2 provided, use that repo; otherwise auto-detect
-   - Identify all related modules and files
-
-2. **Analyze Dependencies**
-   - Map internal dependencies
-   - List external deps needed
-   - Check for conflicts
-
-3. **Preview Extraction**
-   Show the user:
-   - Files to extract
-   - Namespace transformations
-   - Dependencies to add
-   - Tests to migrate
-
-4. **Execute Extraction** (on confirmation)
-   - Create target directory
-   - Copy and transform files
-   - Update namespaces: `Sig.` → `Prismatic.`, etc.
-   - Update internal references
-   - Migrate tests
-
-5. **Post-Extraction**
-   - Verify compilation
-   - Run tests
-   - Update knowledge base
+  - Search for component in garden repositories
+  - If $2 provided, use that repo; otherwise auto-detect
+  - Identify all related modules and files
+1. **Analyze Dependencies**
+  - Map internal dependencies
+  - List external deps needed
+  - Check for conflicts
+1. **Preview Extraction** Show the user:
+  - Files to extract
+  - Namespace transformations
+  - Dependencies to add
+  - Tests to migrate
+1. **Execute Extraction** (on confirmation)
+  - Create target directory
+  - Copy and transform files
+  - Update namespaces: `Sig.` → `Prismatic.`, etc.
+  - Update internal references
+  - Migrate tests
+1. **Post-Extraction**
+  - Verify compilation
+  - Run tests
+  - Update knowledge base
 
 ### Namespace Mappings
 
@@ -89,6 +87,7 @@ multi_level_cache:
 ```
 
 ### Safety Checks
+
 - [ ] Source files exist
 - [ ] No namespace conflicts
 - [ ] Dependencies available

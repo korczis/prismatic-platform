@@ -1,63 +1,21 @@
 # /rebrief - Retrospective Session Intelligence Command
 
-**Command**: `/rebrief`
-**Agent**: `session-context-synthesizer`
-**Category**: context_management
+**Command**: `/rebrief` **Agent**: `session-context-synthesizer` **Category**: context_management
 **Priority**: high
 
 ## Description
 
-Retrospective analysis of development activity across multiple sessions with trend analysis, aggregated metrics, and strategic insights.
+Retrospective analysis of development activity across multiple sessions with trend analysis,
+aggregated metrics, and strategic insights.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "rebrief"
-  name: "/rebrief"
-  version: "1.0.0"
-  agent: "session-context-synthesizer"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[TIME-RANGE or DATE-FROM]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Read, Bash, Grep, Glob]
-
-  parameters:
-    - name: "time_range"
-      position: 1
-      required: false
-      type: "string"
-      default: "7d"
-      description: "Time range for retrospective analysis"
-
-  options:
-    - name: "--format"
-      type: "string"
-      values: ["console", "markdown", "json"]
-      default: "markdown"
-      description: "Output format"
-
-    - name: "--save"
-      type: "boolean"
-      default: false
-      description: "Save retrospective report to file"
-
-  metadata:
-    category: "context_management"
-    priority: "high"
-    source: ".claude/commands/rebrief.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "rebrief" name: "/rebrief" version: "1.0.0" agent: "session-context-synthesizer" invocation: prefix: "/" argument_hint: "[TIME-RANGE or DATE-FROM]" model: "claude-sonnet-4-20250514" tools: [Read, Bash, Grep, Glob] parameters: - name: "time_range" position: 1 required: false type: "string" default: "7d" description: "Time range for retrospective analysis" options: - name: "--format" type: "string" values: ["console", "markdown", "json"] default: "markdown" description: "Output format" - name: "--save" type: "boolean" default: false description: "Save retrospective report to file" metadata: category: "context_management" priority: "high" source: ".claude/commands/rebrief.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **session-context-synthesizer** agent, which provides:
-- Multi-session aggregation
-- Trend analysis (quality, velocity)
-- Domain focus identification
-- Strategic insights
+This command invokes the **session-context-synthesizer** agent, which provides: - Multi-session
+aggregation - Trend analysis (quality, velocity) - Domain focus identification - Strategic insights
 - Forward-looking recommendations
 
 ## Parameters
@@ -66,12 +24,13 @@ This command invokes the **session-context-synthesizer** agent, which provides:
 
 ## Options
 
-- `--format=FORMAT`: console, markdown, json (default: markdown)
-- `--save`: Save retrospective report to file
+- `--format=FORMAT`: console, markdown, json (default: markdown) - `--save`: Save retrospective
+report to file
 
 ## Time Range Formats
 
 ### Relative
+
 ```
 7d, 7days     -> Last 7 days
 14d, 2w       -> Last 14 days
@@ -82,6 +41,7 @@ this-month    -> First of month to today
 ```
 
 ### Absolute
+
 ```
 2025-11-01    -> From Nov 1 to today
 2025-11-01..2025-11-07 -> Nov 1-7
@@ -142,16 +102,10 @@ this-month    -> First of month to today
 
 ## Comparison with /debrief
 
-| Feature | /debrief | /rebrief |
-|---------|----------|----------|
-| Scope | Single session | Multiple sessions |
-| Time Range | Latest only | Flexible |
-| Analysis | Current state | Historical trends |
-| Auto-Execute | Yes | No |
-| Visualizations | None | ASCII charts |
+| Feature | /debrief | /rebrief | |---------|----------|----------| | Scope | Single session |
+Multiple sessions | | Time Range | Latest only | Flexible | | Analysis | Current state | Historical
+trends | | Auto-Execute | Yes | No | | Visualizations | None | ASCII charts |
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/rebrief.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/rebrief.md - **AIAD Version**: 1.0.0

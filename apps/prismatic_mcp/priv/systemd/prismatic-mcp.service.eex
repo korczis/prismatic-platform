@@ -1,0 +1,49 @@
+[Unit]
+Description=<%= @description %>
+Documentation=https://github.com/korczis/prismatic-platform
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<%= @user %>
+Group=<%= @user %>
+WorkingDirectory=<%= @working_directory %>
+
+# Environment
+Environment="MIX_ENV=<%= @mix_env %>"
+Environment="HOME=<%= @home %>"
+Environment="PATH=<%= @path %>"
+Environment="LANG=en_US.UTF-8"
+<%= for {key, value} <- @extra_env do %>
+Environment="<%= key %>=<%= value %>"
+<% end %>
+
+# Command
+ExecStart=<%= @elixir_path %> -S mix mcp.daemon start
+ExecStop=<%= @elixir_path %> -S mix mcp.daemon stop
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart policy
+Restart=<%= @restart %>
+RestartSec=<%= @restart_sec %>
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=/tmp
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=<%= @service_name %>
+
+# Resource limits
+LimitNOFILE=65536
+TimeoutStartSec=30
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

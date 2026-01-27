@@ -1,18 +1,22 @@
 # ∇¹ — First-Order Belief Formation
 
-> **Part of:** [Nabla Infinity Academic Framework](academic-paper.md)
-> **Previous:** [∇⁰ — Raw Perception](02-nabla-0-raw-perception.md) | **Next:** [∇² — Recursive Belief Modeling](04-nabla-2-recursive-belief.md)
-> **Related:** [Implementation Guide](../implementation/) | [Applications](../applications/)
+> **Part of:** [Nabla Infinity Academic Framework](academic-paper.md) **Previous:** [∇⁰ — Raw
+> Perception](02-nabla-0-raw-perception.md) | **Next:** [∇² — Recursive Belief
+> Modeling](04-nabla-2-recursive-belief.md) **Related:** [Implementation Guide](../implementation/) | [Applications](../applications/)
 
 ## Abstract
 
-∇¹ represents the first level of cognitive processing where raw perceptual data from [∇⁰](02-nabla-0-raw-perception.md) is transformed into structured beliefs and basic cognitive representations. This level establishes the foundation for all higher-order reasoning and recursive introspection.
+∇¹ represents the first level of cognitive processing where raw perceptual data from
+[∇⁰](02-nabla-0-raw-perception.md) is transformed into structured beliefs and basic cognitive
+representations. This level establishes the foundation for all higher-order reasoning and recursive
+introspection.
 
 ## Theoretical Framework
 
 ### Belief Formation Mechanisms
 
-At the ∇¹ level, agents process subsymbolic input from ∇⁰ and construct their first symbolic representations of reality. This involves:
+At the ∇¹ level, agents process subsymbolic input from ∇⁰ and construct their first symbolic
+representations of reality. This involves:
 
 - **Pattern Recognition**: Identifying recurring structures in perceptual data
 - **Categorization**: Grouping similar perceptual elements into conceptual categories
@@ -28,6 +32,7 @@ B¹(t) = F(P⁰(t), M(t-1), C)
 ```
 
 Where:
+
 - `B¹(t)` = First-order beliefs at time t
 - `P⁰(t)` = Raw perceptual input from ∇⁰
 - `M(t-1)` = Previous memory state
@@ -96,9 +101,9 @@ end
 ∇¹ beliefs undergo continuous validation through:
 
 1. **Consistency Checking**: Ensuring new beliefs don't contradict existing ones
-2. **Coherence Assessment**: Evaluating how well beliefs fit together
-3. **Evidence Weighting**: Adjusting belief strength based on supporting evidence
-4. **Temporal Stability**: Maintaining beliefs across time periods
+1. **Coherence Assessment**: Evaluating how well beliefs fit together
+1. **Evidence Weighting**: Adjusting belief strength based on supporting evidence
+1. **Temporal Stability**: Maintaining beliefs across time periods
 
 ### Error Patterns
 
@@ -114,6 +119,7 @@ Common failure modes at the ∇¹ level include:
 ### Upward Influence
 
 ∇¹ beliefs serve as the foundation for:
+
 - [∇² Recursive Belief Modeling](04-nabla-2-recursive-belief.md) - Meta-beliefs about beliefs
 - [∇³ Emotional Modulation](05-nabla-3-emotional-modulation.md) - Affective coloring of beliefs
 - [∇⁴ Contradiction Detection](06-nabla-4-contradiction-detection.md) - Identifying belief conflicts
@@ -121,6 +127,7 @@ Common failure modes at the ∇¹ level include:
 ### Downward Influence
 
 Higher levels can influence ∇¹ through:
+
 - **Top-down Priming**: Expectations shaping belief formation
 - **Attention Modulation**: Directing focus to specific perceptual elements
 - **Belief Revision**: Updating beliefs based on higher-order reasoning
@@ -130,6 +137,7 @@ Higher levels can influence ∇¹ through:
 ### Crisis Intervention
 
 In crisis scenarios, ∇¹ belief formation is crucial for:
+
 - Rapid assessment of situational threats
 - Formation of trust/distrust beliefs about negotiators
 - Basic categorization of crisis severity
@@ -137,6 +145,7 @@ In crisis scenarios, ∇¹ belief formation is crucial for:
 ### Consciousness Detection
 
 ∇¹ analysis can reveal:
+
 - Quality of belief formation processes
 - Consistency of belief structures
 - Evidence of autonomous belief generation

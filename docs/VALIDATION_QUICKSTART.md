@@ -46,6 +46,7 @@ curl -X POST http://localhost:4000/api/validation \
 ```
 
 **Expected Response:**
+
 ```json
 {
   "session_id": "val-1696789012345-0",
@@ -62,6 +63,7 @@ curl http://localhost:4000/api/validation/val-1696789012345-0
 ```
 
 **Expected Response:**
+
 ```json
 {
   "session_id": "val-1696789012345-0",
@@ -275,6 +277,7 @@ curl http://localhost:4000/api/validation/health/status
 ```
 
 **Healthy Response:**
+
 ```json
 {
   "status": "healthy",
@@ -301,9 +304,9 @@ curl http://localhost:4000/api/validation/health/status
 ### Monitor with LiveView Dashboard
 
 1. Navigate to: http://localhost:4000/validation
-2. View real-time validation sessions
-3. Monitor adapter health
-4. Submit new validations via UI
+1. View real-time validation sessions
+1. Monitor adapter health
+1. Submit new validations via UI
 
 ## Troubleshooting
 
@@ -324,19 +327,20 @@ curl http://localhost:4000/api/validation/health/status
 **Cause**: Adapter failing repeatedly
 
 **Solution**:
+
 1. Check logs for adapter errors
-2. Fix underlying issue
-3. Wait for automatic recovery (circuit reopens after timeout)
+1. Fix underlying issue
+1. Wait for automatic recovery (circuit reopens after timeout)
 
 ## Next Steps
 
 1. **Read the full documentation**: [VALIDATION_ORCHESTRATOR.md](./VALIDATION_ORCHESTRATOR.md)
-2. **Explore adapter details**:
-   - [Prolog Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_prolog_adapter.ex)
-   - [Lean4 Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter.ex)
-   - [Nabla Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_nabla_adapter.ex)
-3. **Set up monitoring**: Add telemetry handlers for your metrics system
-4. **Tune performance**: Adjust timeouts and concurrency for your workload
+1. **Explore adapter details**:
+  - [Prolog Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_prolog_adapter.ex)
+  - [Lean4 Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter.ex)
+  - [Nabla Adapter](../apps/prismatic/lib/prismatic/validation/adapters/reference_nabla_adapter.ex)
+1. **Set up monitoring**: Add telemetry handlers for your metrics system
+1. **Tune performance**: Adjust timeouts and concurrency for your workload
 
 ## Example Projects
 
@@ -391,10 +395,10 @@ See the complete example in [examples/company_validator.exs](../examples/company
 ## Performance Tips
 
 1. **Use single-adapter validation** when only one type of validation is needed
-2. **Batch multiple validations** in parallel for better throughput
-3. **Monitor telemetry** to identify slow adapters
-4. **Set appropriate timeouts** based on complexity
-5. **Use circuit breakers** to prevent cascading failures
+1. **Batch multiple validations** in parallel for better throughput
+1. **Monitor telemetry** to identify slow adapters
+1. **Set appropriate timeouts** based on complexity
+1. **Use circuit breakers** to prevent cascading failures
 
 ## Support
 

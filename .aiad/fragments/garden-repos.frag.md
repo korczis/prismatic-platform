@@ -1,21 +1,13 @@
 # Garden Repository Reference Fragment
 
-**Version**: 2.0.0
-**Last Updated**: 2025-12-15
-**Total Repositories**: 22
+**Version**: 2.0.0 **Last Updated**: 2025-12-15 **Total Repositories**: 22
 
-Reusable reference fragment containing garden repository metadata for injection into prompts and agent contexts.
+Reusable reference fragment containing garden repository metadata for injection into prompts and
+agent contexts.
 
 ## Fragment Specification
 
-```fragment-spec yaml
-id: "garden-repos"
-version: "2.0.0"
-type: "reference"
-inject_into: ["agents", "commands", "prompts"]
-auto_update: true
-mycelial_connected: true
-```
+`fragment-spec yaml id: "garden-repos" version: "2.0.0" type: "reference" inject_into: ["agents", "commands", "prompts"] auto_update: true mycelial_connected: true`
 
 ## Repository Catalog (22 Repositories)
 
@@ -358,6 +350,7 @@ garden_repositories:
 ## Quick Reference by Category
 
 ### By Language
+
 ```yaml
 elixir: [sig, prismatic, code-weaver, crisstal, kuzu-ex, browser-scout, v6, korczis.github.io, grasp, the-con-one, simple_geocoder, job-processor, prismatic-legacy, platform, hydra, prismatic-scrapper]
 rust: [comtesse, v6, korczis.github.io]
@@ -366,6 +359,7 @@ markdown: [prism, psychonautic, GHT]
 ```
 
 ### By Framework
+
 ```yaml
 phoenix: [sig, prismatic, code-weaver, crisstal, v6, korczis.github.io, grasp, platform, hydra, prismatic-scrapper, prismatic-legacy]
 liveview: [sig, prismatic, code-weaver, crisstal]
@@ -376,6 +370,7 @@ plug: [job-processor]
 ```
 
 ### By Status
+
 ```yaml
 production: [sig, prismatic]
 beta: [code-weaver, crisstal, kuzu-ex, browser-scout, v6, korczis.github.io, grasp]
@@ -388,17 +383,20 @@ alpha: [comtesse, prismatic-scrapper]
 ## Usage in Prompts
 
 Include full catalog:
+
 ```
 {{include:garden-repos}}
 ```
 
 Include by tier:
+
 ```
 {{include:garden-repos#production}}
 {{include:garden-repos#beta}}
 ```
 
 Include by language:
+
 ```
 {{include:garden-repos#elixir}}
 {{include:garden-repos#rust}}
@@ -406,6 +404,4 @@ Include by language:
 
 ---
 
-**Fragment ID**: garden-repos
-**Version**: 2.0.0
-**Mycelial Status**: CONNECTED
+**Fragment ID**: garden-repos **Version**: 2.0.0 **Mycelial Status**: CONNECTED

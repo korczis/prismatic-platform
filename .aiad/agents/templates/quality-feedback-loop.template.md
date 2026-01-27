@@ -1,11 +1,13 @@
 # Quality Feedback Loop Agent Template
 
-This template defines agents that implement bidirectional quality feedback propagation across domains.
-Quality feedback loop agents collect metrics, propagate quality events, and enforce quality standards.
+This template defines agents that implement bidirectional quality feedback propagation across
+domains. Quality feedback loop agents collect metrics, propagate quality events, and enforce quality
+standards.
 
 ## Template Purpose
 
 Generate agents with full quality feedback loop capabilities:
+
 - Metric collection and aggregation
 - Quality event streaming
 - Cross-domain quality propagation
@@ -246,6 +248,7 @@ agent-spec:
 ## Domain Instantiation
 
 ### OSINT Domain
+
 ```yaml
 domain: "osint"
 domain_specific_metrics:
@@ -259,6 +262,7 @@ downstream_domains:
 ```
 
 ### Nabla Infinity Domain
+
 ```yaml
 domain: "nabla"
 domain_specific_metrics:
@@ -272,6 +276,7 @@ downstream_domains:
 ```
 
 ### CATCH Domain
+
 ```yaml
 domain: "catch"
 domain_specific_metrics:
@@ -284,6 +289,7 @@ downstream_domains:
 ```
 
 ### Societies Domain
+
 ```yaml
 domain: "societies"
 domain_specific_metrics:
@@ -322,6 +328,7 @@ downstream_domains:
 ## Propagation Patterns
 
 ### Quality Improvement Cascade
+
 ```
 Source Domain -> Quality Improvement Detected
     |
@@ -337,6 +344,7 @@ Cross-Domain Propagation
 ```
 
 ### Violation Remediation Loop
+
 ```
 Violation Detected -> Alert Generation
     |
@@ -356,6 +364,7 @@ Pattern Capture -> Propagate Prevention
 ## Quality Metrics Dashboard
 
 Each quality feedback agent exposes:
+
 - Real-time metric values
 - Historical trends
 - Violation history
@@ -365,6 +374,7 @@ Each quality feedback agent exposes:
 ## Expected Outcomes
 
 Deploying quality feedback loop agents achieves:
+
 - **30% ecosystem robustness improvement**
 - **Real-time quality visibility** across all domains
 - **Automatic violation detection** with remediation suggestions

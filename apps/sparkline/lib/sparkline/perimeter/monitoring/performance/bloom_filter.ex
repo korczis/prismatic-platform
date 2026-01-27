@@ -244,7 +244,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
 
     # Read current value, set bit, write back
     current = :atomics.get(bit_array, word_idx)
-    updated = Bitwise.bor(current, Bitwise.bsl(1, bit_idx))
+    updated = bor(current, bsl(1, bit_idx))
     :atomics.put(bit_array, word_idx, updated)
   end
 
@@ -253,7 +253,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
     bit_idx = rem(position, 64)
 
     current = :atomics.get(bit_array, word_idx)
-    Bitwise.band(current, Bitwise.bsl(1, bit_idx)) != 0
+    band(current, bsl(1, bit_idx)) != 0
   end
 
   defp merge_bit_arrays(array1, array2, _size) do
@@ -263,7 +263,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
     for i <- 1..array_size do
       val1 = :atomics.get(array1, i)
       val2 = :atomics.get(array2, i)
-      :atomics.put(merged, i, Bitwise.bor(val1, val2))
+      :atomics.put(merged, i, bor(val1, val2))
     end
 
     merged

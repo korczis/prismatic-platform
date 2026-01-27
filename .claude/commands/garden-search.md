@@ -1,6 +1,7 @@
 Fast pattern search across all garden reference repositories
 
 ## Parameters
+
 - $1: Search pattern (required)
 
 ## Task
@@ -20,6 +21,7 @@ rg "$1" garden/ -n --heading -C 2 --glob '!_build' --glob '!deps' --glob '!node_
 ```
 
 ### Repositories Searched
+
 - garden/platform (Elixir, TypeScript, Rust)
 - garden/prismatic (Elixir)
 - garden/prismatic-legacy (Elixir)
@@ -53,7 +55,9 @@ Found X matches in Y repositories
 ```
 
 ### Exclusions
+
 Automatically excludes:
+
 - _build/
 - deps/
 - node_modules/

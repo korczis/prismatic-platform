@@ -1,30 +1,11 @@
 # Garden Inspire Prompt Template
 
-**Prompt ID**: garden-inspire
-**Version**: 1.0.0
-**Category**: Development Research
-**Agent**: garden-explorer
+**Prompt ID**: garden-inspire **Version**: 1.0.0 **Category**: Development Research **Agent**:
+garden-explorer
 
 ## Prompt Specification
 
-```prompt-spec yaml
-id: "garden-inspire"
-version: "1.0.0"
-variables:
-  - name: "topic"
-    type: "string"
-    required: true
-    description: "Feature or pattern to explore"
-  - name: "depth"
-    type: "enum"
-    values: ["shallow", "medium", "deep"]
-    default: "medium"
-  - name: "format"
-    type: "enum"
-    values: ["summary", "detailed", "actionable"]
-    default: "actionable"
-output_format: "markdown"
-```
+`prompt-spec yaml id: "garden-inspire" version: "1.0.0" variables: - name: "topic" type: "string" required: true description: "Feature or pattern to explore" - name: "depth" type: "enum" values: ["shallow", "medium", "deep"] default: "medium" - name: "format" type: "enum" values: ["summary", "detailed", "actionable"] default: "actionable" output_format: "markdown"`
 
 ## Template
 
@@ -103,6 +84,7 @@ Generate output in {{format}} format:
 ## Usage Examples
 
 ### Basic Usage
+
 ```
 /garden-inspire "authentication"
 ```
@@ -110,6 +92,7 @@ Generate output in {{format}} format:
 Expands to search for authentication patterns across all garden repos.
 
 ### With Parameters
+
 ```
 /garden-inspire "file uploads" --depth=deep --format=actionable
 ```
@@ -117,6 +100,7 @@ Expands to search for authentication patterns across all garden repos.
 Comprehensive search with step-by-step implementation guidance.
 
 ### Feature Planning
+
 ```
 /garden-inspire "background job processing"
 ```
@@ -167,5 +151,4 @@ Compare Oban, Quantum, and other job processing approaches.
 
 ---
 
-**Classification**: Development Research
-**Last Updated**: 2025-12-15
+**Classification**: Development Research **Last Updated**: 2025-12-15

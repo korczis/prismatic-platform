@@ -28,43 +28,37 @@ lib/prismatic/
 ## Development Phases
 
 1. Core Implementation
-   - Basic browser functionality
-   - Backend behaviour definition
-   - Generic browser implementation
-
-2. Backend Implementation
-   - Individual backend development
-   - Capability detection
-   - Switching mechanism
-
-3. Distribution
-   - Horde integration
-   - Node clustering
-   - Process management
-
-4. Domain-Specific Development
-   - Website-specific browsers
-   - Content extraction
-   - Error handling
-
-5. Optimization
-   - Performance tuning
-   - Resource management
-   - Documentation
+  - Basic browser functionality
+  - Backend behaviour definition
+  - Generic browser implementation
+1. Backend Implementation
+  - Individual backend development
+  - Capability detection
+  - Switching mechanism
+1. Distribution
+  - Horde integration
+  - Node clustering
+  - Process management
+1. Domain-Specific Development
+  - Website-specific browsers
+  - Content extraction
+  - Error handling
+1. Optimization
+  - Performance tuning
+  - Resource management
+  - Documentation
 
 ## Testing Strategy
 
 1. Unit Tests
-   - Backend validations
-   - Core functionality
-   - Error handling
-
-2. Integration Tests
-   - Multi-backend scenarios
-   - Distribution testing
-   - Process management
-
-3. End-to-End Tests
-   - Real browser automation
-   - Multi-node operations
-   - Failure recovery
+  - Backend validations
+  - Core functionality
+  - Error handling
+1. Integration Tests
+  - Multi-backend scenarios
+  - Distribution testing
+  - Process management
+1. End-to-End Tests
+  - Real browser automation
+  - Multi-node operations
+  - Failure recovery

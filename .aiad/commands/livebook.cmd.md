@@ -1,78 +1,32 @@
 # /livebook - Livebook Development Environment Command
 
-**Command**: `/livebook`
-**Agent**: `livebook-coordinator`
-**Category**: development
-**Priority**: medium
+**Command**: `/livebook` **Agent**: `livebook-coordinator` **Category**: development **Priority**:
+medium
 
 ## Description
 
-Launch and manage Livebook development environment for interactive Elixir development and tactical operations.
+Launch and manage Livebook development environment for interactive Elixir development and tactical
+operations.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "livebook"
-  name: "/livebook"
-  version: "1.0.0"
-  agent: "livebook-coordinator"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ACTION] [LIVEBOOK-NAME]"
-    model: "claude-sonnet-4-20250514"
-    tools: [Bash, Read, Write, Edit]
-
-  parameters:
-    - name: "action"
-      position: 1
-      required: false
-      type: "string"
-      values: ["start", "stop", "open", "create", "list"]
-      default: "list"
-      description: "Livebook action to perform"
-
-    - name: "livebook_name"
-      position: 2
-      required: false
-      type: "string"
-      description: "Specific livebook name"
-
-  options:
-    - name: "--port"
-      type: "integer"
-      default: 8080
-      description: "Port for Livebook server"
-
-    - name: "--template"
-      type: "string"
-      description: "Template for new livebook"
-
-  metadata:
-    category: "development"
-    priority: "medium"
-    source: ".claude/commands/livebook.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "livebook" name: "/livebook" version: "1.0.0" agent: "livebook-coordinator" invocation: prefix: "/" argument_hint: "[ACTION] [LIVEBOOK-NAME]" model: "claude-sonnet-4-20250514" tools: [Bash, Read, Write, Edit] parameters: - name: "action" position: 1 required: false type: "string" values: ["start", "stop", "open", "create", "list"] default: "list" description: "Livebook action to perform" - name: "livebook_name" position: 2 required: false type: "string" description: "Specific livebook name" options: - name: "--port" type: "integer" default: 8080 description: "Port for Livebook server" - name: "--template" type: "string" description: "Template for new livebook" metadata: category: "development" priority: "medium" source: ".claude/commands/livebook.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **livebook-coordinator** agent, which provides:
-- Livebook server management
-- Interactive notebook creation
-- Template-based livebook generation
-- Connection to live Elixir systems
+This command invokes the **livebook-coordinator** agent, which provides: - Livebook server
+management - Interactive notebook creation - Template-based livebook generation - Connection to live
+Elixir systems
 
 ## Parameters
 
-- **$1** (action): start, stop, open, create, list (default: list)
-- **$2** (livebook_name): Specific livebook name
+- **$1** (action): start, stop, open, create, list (default: list) - **$2** (livebook_name):
+Specific livebook name
 
 ## Options
 
-- `--port=PORT`: Port for Livebook server (default: 8080)
-- `--template=TEMPLATE`: Template for new livebook
+- `--port=PORT`: Port for Livebook server (default: 8080) - `--template=TEMPLATE`: Template for new
+livebook
 
 ## Usage Examples
 
@@ -95,51 +49,37 @@ This command invokes the **livebook-coordinator** agent, which provides:
 
 ## Tactical Livebook Library
 
-| Livebook | Description |
-|----------|-------------|
-| ghost-recon-osint | OSINT intelligence operations |
-| prismatic-connect | Connect to live Elixir systems |
-| performance-siege | System performance testing |
-| migration-ops | Legacy system migration tools |
+| Livebook | Description | |----------|-------------| | ghost-recon-osint | OSINT intelligence
+operations | | prismatic-connect | Connect to live Elixir systems | | performance-siege | System
+performance testing | | migration-ops | Legacy system migration tools |
 
 ## Actions
 
-### start
-Start Livebook server with optional port configuration.
+### start Start Livebook server with optional port configuration.
 
 ```bash
 /livebook start
 # Starts at http://localhost:8080
 ```
 
-### stop
-Stop running Livebook server.
+### stop Stop running Livebook server.
 
-### open
-Open specific livebook or Livebook home interface.
+### open Open specific livebook or Livebook home interface.
 
-### create
-Create new livebook from template.
+### create Create new livebook from template.
 
-### list
-List available tactical livebooks.
+### list List available tactical livebooks.
 
 ## Livebook Templates
 
-- **osint**: OSINT investigation template
-- **performance**: Performance testing template
-- **migration**: Data migration template
-- **storage**: Storage adapter testing template
+- **osint**: OSINT investigation template - **performance**: Performance testing template -
+**migration**: Data migration template - **storage**: Storage adapter testing template
 
 ## Integration
 
-- Connects to running Prismatic nodes
-- Access to platform modules and data
-- Real-time experimentation
-- Interactive debugging
+- Connects to running Prismatic nodes - Access to platform modules and data - Real-time
+experimentation - Interactive debugging
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/livebook.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/livebook.md - **AIAD Version**: 1.0.0

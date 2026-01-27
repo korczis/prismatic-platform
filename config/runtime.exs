@@ -55,6 +55,26 @@ config :prismatic_web, :redis,
   # Database configuration - Optional for staging, required for production
   exit_on_disconnection: false
 
+# PrismaticStorageRedis adapter configuration for distributed storage
+config :prismatic_storage_redis, PrismaticStorageRedis,
+  host: System.get_env("REDIS_HOST") || "localhost",
+  port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
+  password: System.get_env("REDIS_PASSWORD"),
+  database: String.to_integer(System.get_env("REDIS_STORAGE_DATABASE") || "1"),
+  pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
+  timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
+  max_connections: 50,
+  ssl: System.get_env("REDIS_SSL") == "true",
+  reconnect_interval: 1_000
+
+# OSINT Core circuit breaker Redis configuration
+config :prismatic_osint_core, :circuit_breaker,
+  failure_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_FAILURE_THRESHOLD") || "5"),
+  recovery_timeout: String.to_integer(System.get_env("CIRCUIT_BREAKER_RECOVERY_TIMEOUT") || "30000"),
+  success_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_SUCCESS_THRESHOLD") || "3"),
+  redis_enabled: System.get_env("CIRCUIT_BREAKER_REDIS_ENABLED", "true") == "true",
+  ets_cache_ttl: String.to_integer(System.get_env("CIRCUIT_BREAKER_ETS_CACHE_TTL") || "5000")
+
 if is_prod do
   # ============================================================================
   # DATABASE CONFIGURATION (PRODUCTION)

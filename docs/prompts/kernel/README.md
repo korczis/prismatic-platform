@@ -1,4 +1,5 @@
 # Prismatic Kernel
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../../README.md)** - Parent documentation
@@ -6,11 +7,11 @@
 - **[← Project Root](../../../README.md)** - Project documentation
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
-
-
-The `kernel` module provides the foundational building blocks of the Prismatic Cognitive Operating System. All logic, memory, flows, simulation, and reasoning emerge from primitives defined here.
+The `kernel` module provides the foundational building blocks of the Prismatic Cognitive Operating
+System. All logic, memory, flows, simulation, and reasoning emerge from primitives defined here.
 
 ## Responsibilities
+
 - Define the `%Plan{}`, `%Flow{}`, `%Thought{}`, `%Context{}` structs
 - Establish composability, execution flow, and protocol-based abstraction
 - Support transformation via functional lenses and AST reflection
@@ -18,6 +19,7 @@ The `kernel` module provides the foundational building blocks of the Prismatic C
 - Enable interoperability across all higher-order modules
 
 ## Core Principles
+
 - Functional purity
 - Immutable state management
 - AST introspection and quoting
@@ -25,6 +27,7 @@ The `kernel` module provides the foundational building blocks of the Prismatic C
 - Lenses for deep structural access (`~>`, `~>>`)
 
 ## Features
+
 - Plan and thought orchestration engine
 - Dataflow and logic composition primitives
 - Native macro extensions for cognitive construction

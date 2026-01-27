@@ -1,1 +1,312 @@
-{"aiad":{"spec_url":"https://aiad.dev/spec/1.0.0","version":"1.0.0"},"entities":{"agents":[{"author":"AIAD Core Team","cache_key":"c0b4b760a64a92d7","capabilities":["statistical_analysis","natural_language_processing"],"entrypoint":"pipelines/estimation.pipe.md#main","id":"estimator.v1","inputs":["backlog/**/*.md","metrics/velocity.json","docs/requirements/**/*.md"],"metadata":{"created":"2025-11-11","updated":"2025-11-11"},"outputs":["reports/estimate/**/*.md","reports/estimate/summary.json"],"policies":["policies/quality.md"],"roles":["estimation","planning","analysis"],"source":{"file":".aiad/agents/estimator.agent.md","format":"markdown"},"tags":["estimation","project-management","analytics"],"type":"agent","version":"1.0.0"},{"author":"AIAD Core Team","cache_key":"aa6e33bfe298e35a","capabilities":["graph_analysis","optimization","scheduling"],"entrypoint":"pipelines/planning.pipe.md#main","id":"planner.v1","inputs":["reports/estimate/**/*.md","team/capacity.json","priorities/business-goals.md"],"metadata":{"created":"2025-11-11","updated":"2025-11-11"},"outputs":["plans/roadmap.md","plans/dependencies.mermaid","plans/sprint-plan.md"],"policies":["policies/quality.md"],"roles":["planning","scheduling","coordination"],"source":{"file":".aiad/agents/planner.agent.md","format":"markdown"},"tags":["planning","project-management","scheduling"],"type":"agent","version":"1.0.0"}],"commands":[{"- name":"format","agent":"estimator.v1","cache_key":"a51b562080090e87","default":"both","description":"Output format (markdown, json, both)","id":"estimate","metadata":{"created":"2025-11-11","updated":"2025-11-11"},"name":"/estimate","parameters":["name: \"backlog_path\""],"pipeline":"pipelines/estimation.pipe.md","policies":["policies/quality.md"],"required":false,"source":{"file":".aiad/commands/estimate.cmd.md","format":"markdown"},"type":"command","usage":"/estimate <backlog_path> [options]","version":"1.0.0"},{"- name":"graph","agent":"planner.v1","cache_key":"25b33accf27c8192","default":true,"description":"Generate dependency graph","id":"plan","metadata":{"created":"2025-11-11","updated":"2025-11-11"},"name":"/plan","parameters":["name: \"estimate_path\""],"pipeline":"pipelines/planning.pipe.md","policies":["policies/quality.md"],"required":false,"source":{"file":".aiad/commands/plan.cmd.md","format":"markdown"},"type":"command","usage":"/plan <estimate_path> [options]","version":"1.0.0"}],"pipelines":[{"- id":"validate_quality","action":"Run quality gates on generated reports","agent":"estimator.v1","author":"AIAD Core Team","cache_key":"d8ba75ce4b81ac07","condition":"generate_reports.success","description":"Comprehensive estimation workflow with quality gates","estimated_duration":"5-10 minutes","id":"estimation","inputs":["reports/estimate/**/*.md"],"metadata":{"created":"2025-11-11","updated":"2025-11-11"},"name":"Estimation Pipeline","outputs":["reports/estimate/quality-check.log"],"policies":["policies/quality.md"],"source":{"file":".aiad/pipelines/estimation.pipe.md","format":"markdown"},"steps":["id: \"parse_backlog\""],"tags":["estimation","automation"],"type":"pipeline","version":"1.0.0"}]},"index":{"by_capability":{"graph_analysis":["planner.v1"],"natural_language_processing":["estimator.v1"],"optimization":["planner.v1"],"scheduling":["planner.v1"],"statistical_analysis":["estimator.v1"]},"by_id":{"estimate":{"index":2,"type":"command"},"estimation":{"index":4,"type":"pipeline"},"estimator.v1":{"index":0,"type":"agent"},"plan":{"index":3,"type":"command"},"planner.v1":{"index":1,"type":"agent"}},"by_role":{"analysis":["estimator.v1"],"coordination":["planner.v1"],"estimation":["estimator.v1"],"planning":["estimator.v1","planner.v1"],"scheduling":["planner.v1"]}},"load_order":["estimator.v1","planner.v1","estimate","plan","estimation"],"metadata":{"base_path":".aiad","project_name":"Prismatic Platform","project_version":"1.0.0","autoload_enabled":true,"adapters_enabled":["claude","zed","aide"],"loaded_at":"2025-11-11T18:14:36.919614Z","exported_at":"2025-11-11T18:14:36.921900Z","exporter_version":"1.0.0"},"project":{"description":"Unified, trait-based storage abstraction with AI-assisted development orchestration","name":"Prismatic Platform","repository":"https://github.com/prismatic/prismatic-platform","version":"1.0.0"},"statistics":{"commands":{"count":2,"with_agents":2,"with_pipelines":2},"agents":{"count":2,"by_version":{"1.0.0":2},"by_role":{"analysis":1,"coordination":1,"estimation":1,"planning":2,"scheduling":1},"total_tags":5},"pipelines":{"count":1,"total_steps":1,"avg_steps":1.0},"total_entities":5,"registry_sizes":{"agents_entries":2,"commands_entries":2,"pipelines_entries":1}}}
+{
+  "aiad": {
+    "spec_url": "https://aiad.dev/spec/1.0.0",
+    "version": "1.0.0"
+  },
+  "entities": {
+    "agents": [
+      {
+        "author": "AIAD Core Team",
+        "cache_key": "c0b4b760a64a92d7",
+        "capabilities": [
+          "statistical_analysis",
+          "natural_language_processing"
+        ],
+        "entrypoint": "pipelines/estimation.pipe.md#main",
+        "id": "estimator.v1",
+        "inputs": [
+          "backlog/**/*.md",
+          "metrics/velocity.json",
+          "docs/requirements/**/*.md"
+        ],
+        "metadata": {
+          "created": "2025-11-11",
+          "updated": "2025-11-11"
+        },
+        "outputs": [
+          "reports/estimate/**/*.md",
+          "reports/estimate/summary.json"
+        ],
+        "policies": [
+          "policies/quality.md"
+        ],
+        "roles": [
+          "estimation",
+          "planning",
+          "analysis"
+        ],
+        "source": {
+          "file": ".aiad/agents/estimator.agent.md",
+          "format": "markdown"
+        },
+        "tags": [
+          "estimation",
+          "project-management",
+          "analytics"
+        ],
+        "type": "agent",
+        "version": "1.0.0"
+      },
+      {
+        "author": "AIAD Core Team",
+        "cache_key": "aa6e33bfe298e35a",
+        "capabilities": [
+          "graph_analysis",
+          "optimization",
+          "scheduling"
+        ],
+        "entrypoint": "pipelines/planning.pipe.md#main",
+        "id": "planner.v1",
+        "inputs": [
+          "reports/estimate/**/*.md",
+          "team/capacity.json",
+          "priorities/business-goals.md"
+        ],
+        "metadata": {
+          "created": "2025-11-11",
+          "updated": "2025-11-11"
+        },
+        "outputs": [
+          "plans/roadmap.md",
+          "plans/dependencies.mermaid",
+          "plans/sprint-plan.md"
+        ],
+        "policies": [
+          "policies/quality.md"
+        ],
+        "roles": [
+          "planning",
+          "scheduling",
+          "coordination"
+        ],
+        "source": {
+          "file": ".aiad/agents/planner.agent.md",
+          "format": "markdown"
+        },
+        "tags": [
+          "planning",
+          "project-management",
+          "scheduling"
+        ],
+        "type": "agent",
+        "version": "1.0.0"
+      }
+    ],
+    "commands": [
+      {
+        "- name": "format",
+        "agent": "estimator.v1",
+        "cache_key": "a51b562080090e87",
+        "default": "both",
+        "description": "Output format (markdown, json, both)",
+        "id": "estimate",
+        "metadata": {
+          "created": "2025-11-11",
+          "updated": "2025-11-11"
+        },
+        "name": "/estimate",
+        "parameters": [
+          "name: \"backlog_path\""
+        ],
+        "pipeline": "pipelines/estimation.pipe.md",
+        "policies": [
+          "policies/quality.md"
+        ],
+        "required": false,
+        "source": {
+          "file": ".aiad/commands/estimate.cmd.md",
+          "format": "markdown"
+        },
+        "type": "command",
+        "usage": "/estimate <backlog_path> [options]",
+        "version": "1.0.0"
+      },
+      {
+        "- name": "graph",
+        "agent": "planner.v1",
+        "cache_key": "25b33accf27c8192",
+        "default": true,
+        "description": "Generate dependency graph",
+        "id": "plan",
+        "metadata": {
+          "created": "2025-11-11",
+          "updated": "2025-11-11"
+        },
+        "name": "/plan",
+        "parameters": [
+          "name: \"estimate_path\""
+        ],
+        "pipeline": "pipelines/planning.pipe.md",
+        "policies": [
+          "policies/quality.md"
+        ],
+        "required": false,
+        "source": {
+          "file": ".aiad/commands/plan.cmd.md",
+          "format": "markdown"
+        },
+        "type": "command",
+        "usage": "/plan <estimate_path> [options]",
+        "version": "1.0.0"
+      }
+    ],
+    "pipelines": [
+      {
+        "- id": "validate_quality",
+        "action": "Run quality gates on generated reports",
+        "agent": "estimator.v1",
+        "author": "AIAD Core Team",
+        "cache_key": "d8ba75ce4b81ac07",
+        "condition": "generate_reports.success",
+        "description": "Comprehensive estimation workflow with quality gates",
+        "estimated_duration": "5-10 minutes",
+        "id": "estimation",
+        "inputs": [
+          "reports/estimate/**/*.md"
+        ],
+        "metadata": {
+          "created": "2025-11-11",
+          "updated": "2025-11-11"
+        },
+        "name": "Estimation Pipeline",
+        "outputs": [
+          "reports/estimate/quality-check.log"
+        ],
+        "policies": [
+          "policies/quality.md"
+        ],
+        "source": {
+          "file": ".aiad/pipelines/estimation.pipe.md",
+          "format": "markdown"
+        },
+        "steps": [
+          "id: \"parse_backlog\""
+        ],
+        "tags": [
+          "estimation",
+          "automation"
+        ],
+        "type": "pipeline",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "index": {
+    "by_capability": {
+      "graph_analysis": [
+        "planner.v1"
+      ],
+      "natural_language_processing": [
+        "estimator.v1"
+      ],
+      "optimization": [
+        "planner.v1"
+      ],
+      "scheduling": [
+        "planner.v1"
+      ],
+      "statistical_analysis": [
+        "estimator.v1"
+      ]
+    },
+    "by_id": {
+      "estimate": {
+        "index": 2,
+        "type": "command"
+      },
+      "estimation": {
+        "index": 4,
+        "type": "pipeline"
+      },
+      "estimator.v1": {
+        "index": 0,
+        "type": "agent"
+      },
+      "plan": {
+        "index": 3,
+        "type": "command"
+      },
+      "planner.v1": {
+        "index": 1,
+        "type": "agent"
+      }
+    },
+    "by_role": {
+      "analysis": [
+        "estimator.v1"
+      ],
+      "coordination": [
+        "planner.v1"
+      ],
+      "estimation": [
+        "estimator.v1"
+      ],
+      "planning": [
+        "estimator.v1",
+        "planner.v1"
+      ],
+      "scheduling": [
+        "planner.v1"
+      ]
+    }
+  },
+  "load_order": [
+    "estimator.v1",
+    "planner.v1",
+    "estimate",
+    "plan",
+    "estimation"
+  ],
+  "metadata": {
+    "base_path": ".aiad",
+    "project_name": "Prismatic Platform",
+    "project_version": "1.0.0",
+    "autoload_enabled": true,
+    "adapters_enabled": [
+      "claude",
+      "zed",
+      "aide"
+    ],
+    "loaded_at": "2025-11-11T18:14:36.919614Z",
+    "exported_at": "2025-11-11T18:14:36.921900Z",
+    "exporter_version": "1.0.0"
+  },
+  "project": {
+    "description": "Unified, trait-based storage abstraction with AI-assisted development orchestration",
+    "name": "Prismatic Platform",
+    "repository": "https://github.com/prismatic/prismatic-platform",
+    "version": "1.0.0"
+  },
+  "statistics": {
+    "commands": {
+      "count": 2,
+      "with_agents": 2,
+      "with_pipelines": 2
+    },
+    "agents": {
+      "count": 2,
+      "by_version": {
+        "1.0.0": 2
+      },
+      "by_role": {
+        "analysis": 1,
+        "coordination": 1,
+        "estimation": 1,
+        "planning": 2,
+        "scheduling": 1
+      },
+      "total_tags": 5
+    },
+    "pipelines": {
+      "count": 1,
+      "total_steps": 1,
+      "avg_steps": 1.0
+    },
+    "total_entities": 5,
+    "registry_sizes": {
+      "agents_entries": 2,
+      "commands_entries": 2,
+      "pipelines_entries": 1
+    }
+  }
+}

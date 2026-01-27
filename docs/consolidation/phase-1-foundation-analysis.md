@@ -2,7 +2,9 @@
 
 ## Overview
 
-This document provides detailed implementation guidance for Phase 1 of the Enterprise Phoenix Umbrella Consolidation Strategy, focusing on legacy codebase discovery, migration tooling, and development environment setup.
+This document provides detailed implementation guidance for Phase 1 of the Enterprise Phoenix
+Umbrella Consolidation Strategy, focusing on legacy codebase discovery, migration tooling, and
+development environment setup.
 
 ## Timeline: Week 1-2
 
@@ -44,6 +46,7 @@ end
 ```
 
 **Actions:**
+
 - [ ] Create the analyzer module with AST parsing capabilities
 - [ ] Implement module extraction and dependency analysis
 - [ ] Add schema detection for Ecto models
@@ -53,18 +56,21 @@ end
 ### 1.2 Analyze Legacy Applications
 
 **Prismatic-Legacy Analysis:**
+
 ```bash
 # Run analysis on legacy application
 mix consolidation.analyze --app ../prismatic-legacy --output analysis/legacy_report.json
 ```
 
 **Prismatic-Old Analysis:**
+
 ```bash
 # Run analysis on old application  
 mix consolidation.analyze --app ../prismatic-old --output analysis/old_report.json
 ```
 
 **Current Application Analysis:**
+
 ```bash
 # Run analysis on current umbrella
 mix consolidation.analyze --app . --output analysis/current_report.json
@@ -73,6 +79,7 @@ mix consolidation.analyze --app . --output analysis/current_report.json
 ### 1.3 Generate Dependency Conflict Matrix
 
 Create `analysis/dependency_conflicts.md` with:
+
 - Version conflicts across applications
 - Incompatible dependencies
 - Resolution strategies
@@ -81,6 +88,7 @@ Create `analysis/dependency_conflicts.md` with:
 ### 1.4 Document Database Schemas
 
 **Output:** `analysis/schema_analysis.md`
+
 - Table inventories from each application
 - Column conflicts and type mismatches
 - Foreign key relationships
@@ -90,6 +98,7 @@ Create `analysis/dependency_conflicts.md` with:
 ### 1.5 Create Feature Inventory
 
 **Output:** `analysis/feature_matrix.md`
+
 - Feature comparison across applications
 - Functionality gaps
 - Consolidation opportunities
@@ -187,6 +196,7 @@ end
 ### 3.1 Umbrella Structure Updates
 
 **Target Structure:**
+
 ```
 apps/
 ├── prismatic_core/          # Core business logic
@@ -200,6 +210,7 @@ apps/
 ### 3.2 Unified Dependency Management
 
 **Update root `mix.exs`:**
+
 ```elixir
 defp deps do
   [
@@ -221,6 +232,7 @@ end
 ### 3.3 Development Tooling Configuration
 
 **Enhanced `.credo.exs`:**
+
 ```elixir
 %{
   configs: [
@@ -248,6 +260,7 @@ end
 ### 3.4 Migration Documentation Templates
 
 **Create:** `docs/consolidation/templates/`
+
 - `migration_checklist.md`
 - `module_migration_template.md`
 - `testing_template.md`
@@ -273,10 +286,11 @@ end
 ## Next Steps
 
 Upon completion of Phase 1:
+
 1. Review analysis results with stakeholders
-2. Prioritize migration order based on dependency analysis
-3. Begin Phase 2: Core Infrastructure Migration
-4. Start parallel development using established tooling
+1. Prioritize migration order based on dependency analysis
+1. Begin Phase 2: Core Infrastructure Migration
+1. Start parallel development using established tooling
 
 ## Risk Mitigation
 

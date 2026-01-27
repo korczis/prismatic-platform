@@ -25,6 +25,7 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -125,33 +126,38 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
 
   @spec get_request(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_request(url, state) do
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+    with_circuit_breaker(
+      fn ->
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        body_str = List.to_string(body)
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            body_str = List.to_string(body)
 
-        # Robtex returns NDJSON (newline delimited JSON)
-        data = parse_ndjson(body_str)
-        {:ok, data}
+            # Robtex returns NDJSON (newline delimited JSON)
+            data = parse_ndjson(body_str)
+            {:ok, data}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("Robtex API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("Robtex API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("Robtex HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("Robtex HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec parse_ndjson(String.t()) :: map()

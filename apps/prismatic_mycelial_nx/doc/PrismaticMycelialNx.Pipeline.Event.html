@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.0">
+    <meta name="project" content="Prismatic Mycelial NX v0.1.0">
+
+
+    <title>PrismaticMycelialNx.Pipeline.Event — Prismatic Mycelial NX v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-PEPNOX6A.css" />
+
+    <script defer src="dist/sidebar_items-1117A065.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-E23W6NAF.js"></script>
+<style>
+  /* Custom Mycelial NX Documentation Styles */
+  .content-inner {
+    max-width: 900px;
+  }
+  .sidebar-projectVersion {
+    color: #7c3aed;
+    font-weight: bold;
+  }
+  code.inline {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .performance-table td:nth-child(2),
+  .performance-table td:nth-child(3) {
+    font-family: monospace;
+    text-align: right;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(() => {
+  // js/constants.js
+  var t = "ex_doc:settings", e = "dark";
+  var o = "dark", s = "light";
+
+  // js/sidebar/constants.js
+  var E = "sidebar_state", n = "closed";
+  var r = "sidebar_width";
+  var a = "sidebar-open";
+
+  // js/entry/inline_html.js
+  var i = new URLSearchParams(window.location.search), S = i.get("theme") || JSON.parse(localStorage.getItem(t) || "{}").theme;
+  (S === o || S !== s && window.matchMedia("(prefers-color-scheme: dark)").matches) && document.body.classList.add(e);
+  var d = sessionStorage.getItem(E), A = d !== n && !window.matchMedia(`screen and (max-width: ${768}px)`).matches;
+  document.body.classList.toggle(a, A);
+  var c = sessionStorage.getItem(r);
+  c && document.body.style.setProperty("--sidebarWidth", `${c}px`);
+  var p = /(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);
+  document.documentElement.classList.toggle("apple-os", p);
+})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+Prismatic Mycelial NX
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Prismatic Mycelial NX</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">PrismaticMycelialNx.Pipeline.Event</span> 
+      <small class="app-vsn" translate="no">(Prismatic Mycelial NX v0.1.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L1" title="View Source" class="icon-action" rel="help">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Event structure for the mycelial processing pipeline.</p><p>Events are the fundamental unit of processing in the pipeline,
+carrying data through producer-consumer stages with full
+traceability and metadata.</p><h2 id="module-event-structure" class="section-heading"><a href="#module-event-structure" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Event Structure</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="5556440831-1">%</span><span class="nc" data-group-id="5556440831-1">Event</span><span class="p" data-group-id="5556440831-1">{</span><span class="w">
+  </span><span class="ss">id</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;evt-abc123&quot;</span><span class="p">,</span><span class="w">
+  </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_result</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5556440831-2">%{</span><span class="ss">findings</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5556440831-3">[</span><span class="n">...</span><span class="p" data-group-id="5556440831-3">]</span><span class="p">,</span><span class="w"> </span><span class="ss">confidence</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="p" data-group-id="5556440831-2">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">metadata</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="5556440831-4">%{</span><span class="w">
+    </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;osint-agent&quot;</span><span class="p">,</span><span class="w">
+    </span><span class="ss">correlation_id</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inv-001&quot;</span><span class="p">,</span><span class="w">
+    </span><span class="ss">priority</span><span class="p">:</span><span class="w"> </span><span class="ss">:high</span><span class="w">
+  </span><span class="p" data-group-id="5556440831-4">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">timestamp</span><span class="p">:</span><span class="w"> </span><span class="ld">~U[2025-01-26 10:30:00Z]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">trace_id</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;trace-xyz&quot;</span><span class="w">
+</span><span class="p" data-group-id="5556440831-1">}</span></code></pre><h2 id="module-event-types" class="section-heading"><a href="#module-event-types" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Event Types</span></h2><ul><li><code class="inline">:graph_node</code> - Event from DAG node processing</li><li><code class="inline">:osint_result</code> - OSINT data collection result</li><li><code class="inline">:analysis_result</code> - Analysis/reasoning result</li><li><code class="inline">:signal</code> - Mycelial network signal</li><li><code class="inline">:batch</code> - Batched events for efficiency</li><li><code class="inline">:error</code> - Error event for DLQ</li><li><code class="inline">:custom</code> - User-defined event type</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="c1"># Create event</span><span class="w">
+</span><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="8450844169-1">(</span><span class="w">
+  </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_result</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8450844169-2">%{</span><span class="ss">findings</span><span class="p">:</span><span class="w"> </span><span class="n">findings</span><span class="p" data-group-id="8450844169-2">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">metadata</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="8450844169-3">%{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;agent-1&quot;</span><span class="p" data-group-id="8450844169-3">}</span><span class="w">
+</span><span class="p" data-group-id="8450844169-1">)</span><span class="w">
+
+</span><span class="c1"># Update event</span><span class="w">
+</span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">update_data</span><span class="p" data-group-id="8450844169-4">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="8450844169-5">fn</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+  </span><span class="nc">Map</span><span class="o">.</span><span class="n">put</span><span class="p" data-group-id="8450844169-6">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="ss">:processed</span><span class="p">,</span><span class="w"> </span><span class="no">true</span><span class="p" data-group-id="8450844169-6">)</span><span class="w">
+</span><span class="k" data-group-id="8450844169-5">end</span><span class="p" data-group-id="8450844169-4">)</span><span class="w">
+
+</span><span class="c1"># Add metadata</span><span class="w">
+</span><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">add_metadata</span><span class="p" data-group-id="8450844169-7">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:processed_at</span><span class="p">,</span><span class="w"> </span><span class="nc">DateTime</span><span class="o">.</span><span class="n">utc_now</span><span class="p" data-group-id="8450844169-8">(</span><span class="p" data-group-id="8450844169-8">)</span><span class="p" data-group-id="8450844169-7">)</span></code></pre><h2 id="module-protocols" class="section-heading"><a href="#module-protocols" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Protocols</span></h2><p>This module implements:</p><ul><li><a href="PrismaticMycelialNx.Core.Protocols.Cacheable.html"><code class="inline">PrismaticMycelialNx.Core.Protocols.Cacheable</code></a></li><li><a href="PrismaticMycelialNx.Core.Protocols.Graphable.html"><code class="inline">PrismaticMycelialNx.Core.Protocols.Graphable</code></a></li><li><a href="PrismaticMycelialNx.Core.Protocols.Hashable.html"><code class="inline">PrismaticMycelialNx.Core.Protocols.Hashable</code></a></li></ul>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h1>
+<div class="summary-types summary">
+  <h2>
+    <a href="#types">Types</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:event_type/0" data-no-tooltip="" translate="no">event_type()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:priority/0" data-no-tooltip="" translate="no">priority()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h2>
+    <a href="#functions">Functions</a>
+  </h2>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_metadata/3" data-no-tooltip="" translate="no">add_metadata(event, key, value)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adds or updates a metadata key.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#age_ms/1" data-no-tooltip="" translate="no">age_ms(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Returns the event age in milliseconds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#batch/1" data-no-tooltip="" translate="no">batch(events)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a batch event containing multiple events.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#content_hash/1" data-no-tooltip="" translate="no">content_hash(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Computes a content-based hash for the event.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#error/3" data-no-tooltip="" translate="no">error(original, error_type, message)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates an error event wrapping a failed event.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_map/1" data-no-tooltip="" translate="no">from_map(map)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates an event from a map.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_metadata/3" data-no-tooltip="" translate="no">get_metadata(event, key, default \\ nil)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Gets a metadata value with optional default.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_metadata?/2" data-no-tooltip="" translate="no">has_metadata?(event, key)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if event has a specific metadata key.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#high_priority?/1" data-no-tooltip="" translate="no">high_priority?(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if event is high priority (high or critical).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#merge_metadata/2" data-no-tooltip="" translate="no">merge_metadata(event, metadata)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merges multiple metadata entries.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#new/1" data-no-tooltip="" translate="no">new(attrs)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a new event with the given attributes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#set_correlation_id/2" data-no-tooltip="" translate="no">set_correlation_id(event, correlation_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Sets the correlation ID for request tracking.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#set_priority/2" data-no-tooltip="" translate="no">set_priority(event, priority)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Changes the event priority.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#set_trace_id/2" data-no-tooltip="" translate="no">set_trace_id(event, trace_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Sets the trace ID for distributed tracing.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#short_hash/1" data-no-tooltip="" translate="no">short_hash(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Computes a short hash for display purposes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_map/1" data-no-tooltip="" translate="no">to_map(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Converts event to a map suitable for JSON encoding.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#type?/2" data-no-tooltip="" translate="no">type?(event, expected_type)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks if event is of a specific type.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unbatch/1" data-no-tooltip="" translate="no">unbatch(event)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unbatches a batch event into individual events.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#update_data/2" data-no-tooltip="" translate="no">update_data(event, fun)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Updates the event data using the given function.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h1>
+
+    <div class="types-list">
+<section class="detail" id="t:event_type/0">
+
+  <div class="detail-header">
+    <a href="#t:event_type/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">event_type()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L63" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> event_type() ::
+  :graph_node
+  | :osint_result
+  | :analysis_result
+  | :signal
+  | :batch
+  | :error
+  | :custom</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:priority/0">
+
+  <div class="detail-header">
+    <a href="#t:priority/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">priority()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L72" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> priority() :: :low | :normal | :high | :critical</pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L74" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: %PrismaticMycelialNx.Pipeline.Event{
+  correlation_id: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>() | nil,
+  data: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>(),
+  id: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>(),
+  metadata: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>(),
+  priority: <a href="#t:priority/0">priority</a>(),
+  timestamp: <a href="https://hexdocs.pm/elixir/DateTime.html#t:t/0">DateTime.t</a>(),
+  trace_id: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>() | nil,
+  type: <a href="#t:event_type/0">event_type</a>(),
+  version: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h1 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h1>
+
+    <div class="functions-list">
+<section class="detail" id="add_metadata/3">
+
+  <div class="detail-header">
+    <a href="#add_metadata/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_metadata(event, key, value)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L193" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> add_metadata(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Adds or updates a metadata key.</p><h2 id="add_metadata/3-examples" class="section-heading"><a href="#add_metadata/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">add_metadata</span><span class="p" data-group-id="8053733478-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:processed_by</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;stage-1&quot;</span><span class="p" data-group-id="8053733478-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="age_ms/1">
+
+  <div class="detail-header">
+    <a href="#age_ms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">age_ms(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L258" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> age_ms(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">non_neg_integer</a>()</pre>
+
+      </div>
+
+<p>Returns the event age in milliseconds.</p><h2 id="age_ms/1-examples" class="section-heading"><a href="#age_ms/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">age_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">age_ms</span><span class="p" data-group-id="1585803474-1">(</span><span class="n">event</span><span class="p" data-group-id="1585803474-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="batch/1">
+
+  <div class="detail-header">
+    <a href="#batch/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">batch(events)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L412" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> batch([<a href="#t:t/0">t</a>()]) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Creates a batch event containing multiple events.</p><h2 id="batch/1-examples" class="section-heading"><a href="#batch/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">batch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">batch</span><span class="p" data-group-id="2583585851-1">(</span><span class="p" data-group-id="2583585851-2">[</span><span class="n">event1</span><span class="p">,</span><span class="w"> </span><span class="n">event2</span><span class="p">,</span><span class="w"> </span><span class="n">event3</span><span class="p" data-group-id="2583585851-2">]</span><span class="p" data-group-id="2583585851-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="content_hash/1">
+
+  <div class="detail-header">
+    <a href="#content_hash/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">content_hash(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L319" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> content_hash(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">binary</a>()</pre>
+
+      </div>
+
+<p>Computes a content-based hash for the event.</p><p>The hash is based on type, data, and stable metadata,
+making it suitable for caching and deduplication.</p><h2 id="content_hash/1-examples" class="section-heading"><a href="#content_hash/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">content_hash</span><span class="p" data-group-id="4713949518-1">(</span><span class="n">event</span><span class="p" data-group-id="4713949518-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="error/3">
+
+  <div class="detail-header">
+    <a href="#error/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">error(original, error_type, message)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L450" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> error(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Creates an error event wrapping a failed event.</p><h2 id="error/3-examples" class="section-heading"><a href="#error/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">error_event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">error</span><span class="p" data-group-id="9279076812-1">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="ss">:processing_failed</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Timeout exceeded&quot;</span><span class="p" data-group-id="9279076812-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="from_map/1">
+
+  <div class="detail-header">
+    <a href="#from_map/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_map(map)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L373" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> from_map(<a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: {:ok, <a href="#t:t/0">t</a>()} | {:error, <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Creates an event from a map.</p><h2 id="from_map/1-examples" class="section-heading"><a href="#from_map/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="p" data-group-id="4548319438-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p" data-group-id="4548319438-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">from_map</span><span class="p" data-group-id="4548319438-2">(</span><span class="n">map</span><span class="p" data-group-id="4548319438-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="get_metadata/3">
+
+    <span id="get_metadata/2"></span>
+
+  <div class="detail-header">
+    <a href="#get_metadata/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_metadata(event, key, default \\ nil)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L290" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> get_metadata(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>()</pre>
+
+      </div>
+
+<p>Gets a metadata value with optional default.</p><h2 id="get_metadata/3-examples" class="section-heading"><a href="#get_metadata/3-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">get_metadata</span><span class="p" data-group-id="1481981583-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:source</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;unknown&quot;</span><span class="p" data-group-id="1481981583-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="has_metadata?/2">
+
+  <div class="detail-header">
+    <a href="#has_metadata?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_metadata?(event, key)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L280" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> has_metadata?(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">atom</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if event has a specific metadata key.</p><h2 id="has_metadata?/2-examples" class="section-heading"><a href="#has_metadata?/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="no">true</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">has_metadata?</span><span class="p" data-group-id="5663065689-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:source</span><span class="p" data-group-id="5663065689-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="high_priority?/1">
+
+  <div class="detail-header">
+    <a href="#high_priority?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">high_priority?(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L302" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> high_priority?(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if event is high priority (high or critical).</p><h2 id="high_priority?/1-examples" class="section-heading"><a href="#high_priority?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="no">true</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">high_priority?</span><span class="p" data-group-id="4087620157-1">(</span><span class="n">event</span><span class="p" data-group-id="4087620157-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="merge_metadata/2">
+
+  <div class="detail-header">
+    <a href="#merge_metadata/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">merge_metadata(event, metadata)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L205" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> merge_metadata(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Merges multiple metadata entries.</p><h2 id="merge_metadata/2-examples" class="section-heading"><a href="#merge_metadata/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">merge_metadata</span><span class="p" data-group-id="8490206723-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="8490206723-2">%{</span><span class="ss">stage</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;L2&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">processor</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;enhanced&quot;</span><span class="p" data-group-id="8490206723-2">}</span><span class="p" data-group-id="8490206723-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="new/1">
+
+  <div class="detail-header">
+    <a href="#new/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">new(attrs)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L136" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> new(<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">keyword</a>() | <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Creates a new event with the given attributes.</p><h2 id="new/1-parameters" class="section-heading"><a href="#new/1-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">attrs</code> - Keyword list or map of attributes:<ul><li><code class="inline">:type</code> - Event type (required)</li><li><code class="inline">:data</code> - Event payload (required)</li><li><code class="inline">:id</code> - Event ID (auto-generated if not provided)</li><li><code class="inline">:metadata</code> - Event metadata (default: %{})</li><li><code class="inline">:priority</code> - Event priority (default: :normal)</li><li><code class="inline">:trace_id</code> - Distributed tracing ID</li><li><code class="inline">:correlation_id</code> - Request correlation ID</li></ul></li></ul><h2 id="new/1-returns" class="section-heading"><a href="#new/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p><code class="inline">%Event{}</code> struct</p><h2 id="new/1-examples" class="section-heading"><a href="#new/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="9584729233-1">(</span><span class="w">
+  </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:osint_result</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9584729233-2">%{</span><span class="ss">findings</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9584729233-3">[</span><span class="p" data-group-id="9584729233-3">]</span><span class="p" data-group-id="9584729233-2">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">metadata</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9584729233-4">%{</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;agent-1&quot;</span><span class="p" data-group-id="9584729233-4">}</span><span class="w">
+</span><span class="p" data-group-id="9584729233-1">)</span><span class="w">
+
+</span><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="9584729233-5">(</span><span class="p" data-group-id="9584729233-6">%{</span><span class="w">
+  </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="ss">:signal</span><span class="p">,</span><span class="w">
+  </span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="9584729233-7">%{</span><span class="ss">strength</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="p" data-group-id="9584729233-7">}</span><span class="p">,</span><span class="w">
+  </span><span class="ss">priority</span><span class="p">:</span><span class="w"> </span><span class="ss">:high</span><span class="w">
+</span><span class="p" data-group-id="9584729233-6">}</span><span class="p" data-group-id="9584729233-5">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="set_correlation_id/2">
+
+  <div class="detail-header">
+    <a href="#set_correlation_id/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">set_correlation_id(event, correlation_id)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L229" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> set_correlation_id(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Sets the correlation ID for request tracking.</p><h2 id="set_correlation_id/2-examples" class="section-heading"><a href="#set_correlation_id/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">set_correlation_id</span><span class="p" data-group-id="9515346945-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;req-xyz789&quot;</span><span class="p" data-group-id="9515346945-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="set_priority/2">
+
+  <div class="detail-header">
+    <a href="#set_priority/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">set_priority(event, priority)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L241" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> set_priority(<a href="#t:t/0">t</a>(), <a href="#t:priority/0">priority</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Changes the event priority.</p><h2 id="set_priority/2-examples" class="section-heading"><a href="#set_priority/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">set_priority</span><span class="p" data-group-id="9304840765-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:critical</span><span class="p" data-group-id="9304840765-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="set_trace_id/2">
+
+  <div class="detail-header">
+    <a href="#set_trace_id/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">set_trace_id(event, trace_id)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L217" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> set_trace_id(<a href="#t:t/0">t</a>(), <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Sets the trace ID for distributed tracing.</p><h2 id="set_trace_id/2-examples" class="section-heading"><a href="#set_trace_id/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">set_trace_id</span><span class="p" data-group-id="0212271604-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;trace-abc123&quot;</span><span class="p" data-group-id="0212271604-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="short_hash/1">
+
+  <div class="detail-header">
+    <a href="#short_hash/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">short_hash(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L331" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> short_hash(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/String.html#t:t/0">String.t</a>()</pre>
+
+      </div>
+
+<p>Computes a short hash for display purposes.</p><h2 id="short_hash/1-examples" class="section-heading"><a href="#short_hash/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="s">&quot;a1b2c3d4&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">short_hash</span><span class="p" data-group-id="7144570762-1">(</span><span class="n">event</span><span class="p" data-group-id="7144570762-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="to_map/1">
+
+  <div class="detail-header">
+    <a href="#to_map/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_map(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L351" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> to_map(<a href="#t:t/0">t</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>Converts event to a map suitable for JSON encoding.</p><h2 id="to_map/1-examples" class="section-heading"><a href="#to_map/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">to_map</span><span class="p" data-group-id="7598417730-1">(</span><span class="n">event</span><span class="p" data-group-id="7598417730-1">)</span><span class="w">
+</span><span class="n">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Jason</span><span class="o">.</span><span class="n">encode!</span><span class="p" data-group-id="7598417730-2">(</span><span class="n">map</span><span class="p" data-group-id="7598417730-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="type?/2">
+
+  <div class="detail-header">
+    <a href="#type?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type?(event, expected_type)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L270" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> type?(<a href="#t:t/0">t</a>(), <a href="#t:event_type/0">event_type</a>()) :: <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Checks if event is of a specific type.</p><h2 id="type?/2-examples" class="section-heading"><a href="#type?/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="no">true</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">type?</span><span class="p" data-group-id="4007947853-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="ss">:osint_result</span><span class="p" data-group-id="4007947853-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="unbatch/1">
+
+  <div class="detail-header">
+    <a href="#unbatch/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unbatch(event)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L435" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> unbatch(<a href="#t:t/0">t</a>()) :: [<a href="#t:t/0">t</a>()]</pre>
+
+      </div>
+
+<p>Unbatches a batch event into individual events.</p><h2 id="unbatch/1-examples" class="section-heading"><a href="#unbatch/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">unbatch</span><span class="p" data-group-id="1098928421-1">(</span><span class="n">batch_event</span><span class="p" data-group-id="1098928421-1">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="update_data/2">
+
+  <div class="detail-header">
+    <a href="#update_data/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">update_data(event, fun)</h1>
+
+
+        <a href="https://gitlab.com/korczis/prismatic-platform/blob/v0.1.0/lib/prismatic_mycelial_nx/pipeline/event.ex#L181" class="icon-action" rel="help" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> update_data(<a href="#t:t/0">t</a>(), (<a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>() -&gt; <a href="https://hexdocs.pm/elixir/typespecs.html#built-in-types">term</a>())) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Updates the event data using the given function.</p><h2 id="update_data/2-parameters" class="section-heading"><a href="#update_data/2-parameters" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Parameters</span></h2><ul><li><code class="inline">event</code> - Event to update</li><li><code class="inline">fun</code> - Transformation function (data -&gt; data)</li></ul><h2 id="update_data/2-returns" class="section-heading"><a href="#update_data/2-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h2><p>Updated event with incremented version.</p><h2 id="update_data/2-examples" class="section-heading"><a href="#update_data/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Event</span><span class="o">.</span><span class="n">update_data</span><span class="p" data-group-id="5917420994-1">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="k" data-group-id="5917420994-2">fn</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">-&gt;</span><span class="w">
+  </span><span class="nc">Map</span><span class="o">.</span><span class="n">put</span><span class="p" data-group-id="5917420994-3">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="ss">:processed</span><span class="p">,</span><span class="w"> </span><span class="no">true</span><span class="p" data-group-id="5917420994-3">)</span><span class="w">
+</span><span class="k" data-group-id="5917420994-2">end</span><span class="p" data-group-id="5917420994-1">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.0) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  // Add copy buttons to code blocks
+  document.querySelectorAll('pre code').forEach(function(codeBlock) {
+    var button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function() {
+      navigator.clipboard.writeText(codeBlock.textContent);
+      button.textContent = 'Copied!';
+      setTimeout(function() { button.textContent = 'Copy'; }, 2000);
+    });
+    codeBlock.parentNode.insertBefore(button, codeBlock);
+  });
+</script>
+
+  </body>
+</html>

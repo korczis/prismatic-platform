@@ -227,6 +227,23 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
 
+# ============================================================================
+# OSINT CORE CIRCUIT BREAKER CONFIGURATION
+# ============================================================================
+# Universal circuit breaker for OSINT adapters with Redis-backed distributed state.
+# Provides fault tolerance across nodes via Redis for distributed resilience.
+config :prismatic_osint_core, :circuit_breaker,
+  # Number of failures before opening circuit
+  failure_threshold: 5,
+  # Milliseconds before trying recovery
+  recovery_timeout: 30_000,
+  # Number of successes before closing circuit
+  success_threshold: 3,
+  # Use Redis for distributed state across nodes
+  redis_enabled: true,
+  # ETS cache TTL for local circuit state (ms)
+  ets_cache_ttl: 5_000
+
 # Configure Justice/ISIR client endpoints and settings
 config :prismatic, Prismatic.Registries.JusticeClient,
   # Czech Commercial Register URL
@@ -607,6 +624,22 @@ config :prismatic_storage_core, PrismaticStorageCore.Health,
   failure_threshold: 3,
   # Recovery check interval after marking unhealthy (1 minute)
   recovery_check_interval: to_timeout.(minute: 1)
+
+# ============================================================================
+# PRISMATIC STORAGE REDIS CONFIGURATION
+# ============================================================================
+# Redis adapter for distributed caching, pub/sub, and circuit breaker state
+config :prismatic_storage_redis, PrismaticStorageRedis,
+  host: "localhost",
+  port: 6379,
+  password: nil,
+  database: 0,
+  pool_size: 10,
+  timeout: 5_000,
+  max_connections: 50,
+  serializer: Jason,
+  ssl: false,
+  reconnect_interval: 1_000
 
 # Configure token cleanup background job
 config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,

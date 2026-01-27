@@ -1,6 +1,7 @@
 # /inject [TARGET-PATH] [OPTIONS]
 
-Export and adapt Prismatic Platform's AIAD/Claude infrastructure to external projects with intelligent multi-language detection and safe deployment.
+Export and adapt Prismatic Platform's AIAD/Claude infrastructure to external projects with
+intelligent multi-language detection and safe deployment.
 
 ## Usage
 
@@ -12,7 +13,8 @@ Export and adapt Prismatic Platform's AIAD/Claude infrastructure to external pro
 
 - **target_path** (required): Path to target project directory
 - **dry_run**: Preview changes without applying them (default: false)
-- **strategy**: Merge strategy - merge_sections, overwrite, preserve, interactive (default: merge_sections)
+- **strategy**: Merge strategy - merge_sections, overwrite, preserve, interactive (default:
+  merge_sections)
 - **components**: Components to inject - agents, commands, workflows, protocols, all (default: all)
 - **language**: Override language detection - elixir, python, nodejs, rust, go
 - **framework**: Override framework detection - phoenix, django, react, express
@@ -27,28 +29,30 @@ You are executing the `/inject` command as the **aiad-injection-coordinator** ag
 ### Phase 1: Project Analysis
 
 1. **Validate target path** - Ensure path exists and is accessible
-2. **Detect project language** by checking for:
-   - `mix.exs` → Elixir
-   - `package.json` → Node.js
-   - `Cargo.toml` → Rust
-   - `go.mod` → Go
-   - `requirements.txt` or `pyproject.toml` → Python
-   - `Gemfile` → Ruby
-   - `pom.xml` or `build.gradle` → Java
-3. **Detect framework** from dependencies
-4. **Check for existing AIAD** - Look for `.aiad/` or `.claude/` directories
+1. **Detect project language** by checking for:
+  - `mix.exs` → Elixir
+  - `package.json` → Node.js
+  - `Cargo.toml` → Rust
+  - `go.mod` → Go
+  - `requirements.txt` or `pyproject.toml` → Python
+  - `Gemfile` → Ruby
+  - `pom.xml` or `build.gradle` → Java
+1. **Detect framework** from dependencies
+1. **Check for existing AIAD** - Look for `.aiad/` or `.claude/` directories
 
 ### Phase 2: Component Selection
 
 Based on project analysis, select relevant components:
 
 **Core Components (always included)**:
+
 - CLAUDE.md (tailored to language/framework)
 - Session context management
 - Quality protocols
 - Basic agents (commit-coordinator, session-context-synthesizer)
 
 **Language-Specific Components**:
+
 - Elixir: phoenix agents, mix task templates, Credo integration
 - Node.js: express/react agents, npm scripts, ESLint integration
 - Python: django/fastapi agents, pytest integration
@@ -58,36 +62,36 @@ Based on project analysis, select relevant components:
 ### Phase 3: Template Adaptation
 
 1. **Generate CLAUDE.md** tailored to:
-   - Target language syntax examples
-   - Framework-specific conventions
-   - Project structure patterns
-   - Testing conventions
-
-2. **Adapt agent specifications** with:
-   - Language-appropriate code examples
-   - Framework-specific workflows
-   - Tool integrations
+  - Target language syntax examples
+  - Framework-specific conventions
+  - Project structure patterns
+  - Testing conventions
+1. **Adapt agent specifications** with:
+  - Language-appropriate code examples
+  - Framework-specific workflows
+  - Tool integrations
 
 ### Phase 4: Deployment
 
 1. **Create backup** (timestamped in `.aiad-backup-{timestamp}/`)
-2. **Apply merge strategy**:
-   - `merge_sections`: Intelligent markdown section merging
-   - `overwrite`: Complete replacement (creates backup)
-   - `preserve`: Only add new files
-   - `interactive`: Ask for each conflict
-3. **Deploy files** to target directory
+1. **Apply merge strategy**:
+  - `merge_sections`: Intelligent markdown section merging
+  - `overwrite`: Complete replacement (creates backup)
+  - `preserve`: Only add new files
+  - `interactive`: Ask for each conflict
+1. **Deploy files** to target directory
 
 ### Phase 5: Verification
 
 1. Run `./.aiad/bin/aiad index` if indexer deployed
-2. Validate CLAUDE.md structure
-3. Check agent specifications are valid
-4. Generate installation report
+1. Validate CLAUDE.md structure
+1. Check agent specifications are valid
+1. Generate installation report
 
 ### Phase 6: Report
 
 Generate detailed report including:
+
 - Project analysis results
 - Components installed
 - Files created/modified
@@ -146,4 +150,5 @@ target-project/
 
 ## IMPORTANT: Execute this command NOW
 
-Parse the user's arguments and execute all phases. Report progress at each phase. On completion, provide the installation report and next steps.
+Parse the user's arguments and execute all phases. Report progress at each phase. On completion,
+provide the installation report and next steps.

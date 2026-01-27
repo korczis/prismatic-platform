@@ -22,13 +22,27 @@
         "max_tool_calls": 20,
         "context_length": 200000,
         "tool_suite": [
-          "Bash", "Read", "Write", "Edit", "Grep", "Glob",
-          "Task", "TodoWrite", "AskUserQuestion", "EnterPlanMode",
-          "ExitPlanMode", "SlashCommand", "Skill"
+          "Bash",
+          "Read",
+          "Write",
+          "Edit",
+          "Grep",
+          "Glob",
+          "Task",
+          "TodoWrite",
+          "AskUserQuestion",
+          "EnterPlanMode",
+          "ExitPlanMode",
+          "SlashCommand",
+          "Skill"
         ],
         "specializations": [
-          "Code generation", "Architecture design", "Quality enforcement",
-          "Agent orchestration", "Complex reasoning", "Multi-domain coordination"
+          "Code generation",
+          "Architecture design",
+          "Quality enforcement",
+          "Agent orchestration",
+          "Complex reasoning",
+          "Multi-domain coordination"
         ]
       },
       "policy_enforcement": {
@@ -66,11 +80,16 @@
         "max_tool_calls": 10,
         "context_length": 2000000,
         "tool_suite": [
-          "code_execution", "python", "file_operations"
+          "code_execution",
+          "python",
+          "file_operations"
         ],
         "specializations": [
-          "Data analysis", "Python automation", "Large context processing",
-          "Mathematical computation", "Research synthesis"
+          "Data analysis",
+          "Python automation",
+          "Large context processing",
+          "Mathematical computation",
+          "Research synthesis"
         ]
       },
       "policy_enforcement": {
@@ -128,11 +147,17 @@
         "max_tool_calls": 15,
         "context_length": 128000,
         "tool_suite": [
-          "python", "browser", "dall-e", "file_operations"
+          "python",
+          "browser",
+          "dall-e",
+          "file_operations"
         ],
         "specializations": [
-          "Balanced reasoning", "Creative problem solving",
-          "API integrations", "Documentation", "General purpose"
+          "Balanced reasoning",
+          "Creative problem solving",
+          "API integrations",
+          "Documentation",
+          "General purpose"
         ]
       },
       "policy_enforcement": {
@@ -170,11 +195,15 @@
         "max_tool_calls": 5,
         "context_length": 131072,
         "tool_suite": [
-          "bash", "file_operations"
+          "bash",
+          "file_operations"
         ],
         "specializations": [
-          "Local inference", "Privacy-focused", "Code completion",
-          "Offline operation", "Resource constrained"
+          "Local inference",
+          "Privacy-focused",
+          "Code completion",
+          "Offline operation",
+          "Resource constrained"
         ]
       },
       "policy_enforcement": {
@@ -203,20 +232,50 @@
   },
   "orchestration_rules": {
     "primary_backend": "claude",
-    "fallback_sequence": ["claude", "gemini", "gpt", "ollama"],
+    "fallback_sequence": [
+      "claude",
+      "gemini",
+      "gpt",
+      "ollama"
+    ],
     "task_specialization": {
-      "architecture_design": ["claude"],
-      "code_generation": ["claude", "gemini"],
-      "data_analysis": ["gemini", "gpt"],
-      "quality_enforcement": ["claude"],
-      "research_synthesis": ["gemini", "claude"],
-      "documentation": ["gpt", "claude"],
-      "testing": ["claude", "gemini"],
-      "agent_coordination": ["claude"]
+      "architecture_design": [
+        "claude"
+      ],
+      "code_generation": [
+        "claude",
+        "gemini"
+      ],
+      "data_analysis": [
+        "gemini",
+        "gpt"
+      ],
+      "quality_enforcement": [
+        "claude"
+      ],
+      "research_synthesis": [
+        "gemini",
+        "claude"
+      ],
+      "documentation": [
+        "gpt",
+        "claude"
+      ],
+      "testing": [
+        "claude",
+        "gemini"
+      ],
+      "agent_coordination": [
+        "claude"
+      ]
     },
     "session_handoff": {
       "enabled": true,
-      "protocols": ["uwds", "mcp_blackboard", "session_sync"],
+      "protocols": [
+        "uwds",
+        "mcp_blackboard",
+        "session_sync"
+      ],
       "state_persistence": ".aiad/sync/",
       "coordination_file": "current-session.yaml",
       "handoff_triggers": [
@@ -228,7 +287,10 @@
     },
     "quality_gates": {
       "enforcement_backend": "claude",
-      "validation_backends": ["claude", "gemini"],
+      "validation_backends": [
+        "claude",
+        "gemini"
+      ],
       "cross_validation": true,
       "consensus_threshold": 0.8
     }
@@ -251,7 +313,10 @@
       "enforcement_backend": "claude",
       "violation_logging": true,
       "automatic_correction": true,
-      "escalation_procedures": ["archer_supreme", "cosmic_clearance"]
+      "escalation_procedures": [
+        "archer_supreme",
+        "cosmic_clearance"
+      ]
     },
     "session_corruption": {
       "state_recovery": true,

@@ -1,13 +1,12 @@
 # Epistemic Contract Architecture
 
-**Version**: 1.0.0
-**Created**: 2025-12-14
-**Status**: Production Ready
-**GitLab**: Epic #119, Issue #121
+**Version**: 1.0.0 **Created**: 2025-12-14 **Status**: Production Ready **GitLab**: Epic #119, Issue
+#121
 
 ## Overview
 
-The Epistemic Contract Architecture provides validation and integrity guarantees for the data pipeline that transforms raw OSINT artifacts into semantic assertions.
+The Epistemic Contract Architecture provides validation and integrity guarantees for the data
+pipeline that transforms raw OSINT artifacts into semantic assertions.
 
 ```
 Source → Request → [Artifact] → Extraction → [Assertion] → Triangulation
@@ -41,17 +40,12 @@ hash = ArtifactContract.compute_hash(binary_data)
 fingerprint = ArtifactContract.compute_request_fingerprint(:dns_resolver, entity_ref, opts)
 ```
 
-**Required Fields**:
-| Field | Type | Constraints |
-|-------|------|-------------|
-| id | String.t() | Pattern: `^artifact_`, max 255 chars |
-| source_id | atom() | Source identifier |
-| entity_ref | map() | Entity being investigated |
-| content_hash | String.t() | 64-char lowercase hex SHA-256 |
-| content_type | String.t() | MIME type, max 255 chars |
-| raw_data | binary() | Actual content |
-| fetched_at | DateTime.t() | When artifact was fetched |
-| request_fingerprint | String.t() | 16-64 char dedup fingerprint |
+**Required Fields**: | Field | Type | Constraints | |-------|------|-------------| | id | String.t()
+| Pattern: `^artifact_`, max 255 chars | | source_id | atom() | Source identifier | | entity_ref |
+map() | Entity being investigated | | content_hash | String.t() | 64-char lowercase hex SHA-256 | |
+content_type | String.t() | MIME type, max 255 chars | | raw_data | binary() | Actual content | |
+fetched_at | DateTime.t() | When artifact was fetched | | request_fingerprint | String.t() | 16-64
+char dedup fingerprint |
 
 **Optional Fields**: `url`, `metadata`, `ttl_seconds`
 
@@ -80,17 +74,11 @@ by_subject = AssertionContract.group_by_subject(assertions)
 true = AssertionContract.authoritative?(assertion)
 ```
 
-**Required Fields**:
-| Field | Type | Constraints |
-|-------|------|-------------|
-| id | String.t() | Pattern: `^assertion_`, max 255 chars |
-| claim | atom() | Claim type (see below) |
-| subject | map() | Entity the claim is about |
-| value | term() | Any value type |
-| source_id | atom() | Source identifier |
-| artifact_hash | String.t() | 64-char SHA-256 linking to evidence |
-| confidence | float() | 0.0 to 1.0 |
-| created_at | DateTime.t() | Creation timestamp |
+**Required Fields**: | Field | Type | Constraints | |-------|------|-------------| | id | String.t()
+| Pattern: `^assertion_`, max 255 chars | | claim | atom() | Claim type (see below) | | subject |
+map() | Entity the claim is about | | value | term() | Any value type | | source_id | atom() |
+Source identifier | | artifact_hash | String.t() | 64-char SHA-256 linking to evidence | |
+confidence | float() | 0.0 to 1.0 | | created_at | DateTime.t() | Creation timestamp |
 
 **Optional Fields**: `extraction_path`, `metadata`
 
@@ -114,11 +102,13 @@ true = AssertionContract.authoritative?(assertion)
 ## Confidence Calculation
 
 ### Single Source
+
 ```
 confidence = source_base_confidence × extraction_quality × recency_factor
 ```
 
 ### Corroborating Sources
+
 ```elixir
 # Formula: 1 - Π(1 - confidence_i)
 combined_confidence([%{confidence: 0.5}, %{confidence: 0.5}])
@@ -131,6 +121,7 @@ combined_confidence([%{confidence: 0.9}, %{confidence: 0.9}, %{confidence: 0.9}]
 ## Conflict Detection
 
 **Definition**: Two assertions conflict when they have:
+
 - Same `claim` type
 - Same `subject` entity
 - Different `value`
@@ -234,6 +225,7 @@ end
 - **Total**: 53 tests, 0 failures
 
 Run tests:
+
 ```bash
 mix test apps/prismatic_storage_core/test/prismatic_storage_core/contracts/
 ```
@@ -247,5 +239,7 @@ mix test apps/prismatic_storage_core/test/prismatic_storage_core/contracts/
 
 ## See Also
 
-- [ToolContract](../../apps/prismatic_mcp/lib/prismatic_mcp/cooperation/tool_contract.ex) - MCP tool validation pattern
-- [ContractTest](../../apps/prismatic_storage_core/lib/prismatic_storage_core/contract_test.ex) - Storage adapter contracts
+- [ToolContract](../../apps/prismatic_mcp/lib/prismatic_mcp/cooperation/tool_contract.ex) - MCP tool
+  validation pattern
+- [ContractTest](../../apps/prismatic_storage_core/lib/prismatic_storage_core/contract_test.ex) -
+  Storage adapter contracts

@@ -176,6 +176,24 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
   @doc """
   Resolve entity from behavioral patterns using pattern matching and OSINT correlation.
 
+  ## Parameters
+
+  - `behavioral_data` - Behavioral data map containing:
+    - `:pages_visited` - List of page paths visited
+    - `:session_duration` - Session duration in seconds
+    - `:technology_stack` - Detected technology indicators
+    - `:company_size_indicators` - Company size signals
+    - `:intent_signals` - Purchase/evaluation intent signals
+  - `opts` - Options:
+    - `:confidence_threshold` - Minimum confidence for entity resolution (default: 0.80)
+    - `:role_hypothesis` - Include role hypothesis in result (default: true)
+    - `:intent_analysis` - Include intent analysis in result (default: true)
+
+  ## Returns
+
+  - `{:ok, entity}` - Resolved entity with behavioral analysis
+  - `{:error, reason}` - Resolution failed
+
   ## Examples
 
       behavioral_data = %{
@@ -186,14 +204,422 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
       }
 
       {:ok, entity} = Bridge.resolve_entity_from_behavior(behavioral_data)
+      # => %{
+      #   type: :behavioral_entity,
+      #   role_hypothesis: %{role: :cto_vp_engineering, score: 0.78},
+      #   intent: %{score: 0.85, level: :high},
+      #   company_size: :enterprise,
+      #   confidence: 0.82,
+      #   nmnd_compliant: true
+      # }
   """
   @spec resolve_entity_from_behavior(map(), keyword()) ::
           {:ok, map()} | {:error, term()}
-  def resolve_entity_from_behavior(_behavioral_data, _opts \\ []) do
+  def resolve_entity_from_behavior(behavioral_data, opts \\ []) do
     Logger.info("Resolving entity from behavioral patterns")
 
-    # Implementation will be added in Phase 2
-    {:error, :not_implemented}
+    confidence_threshold = Keyword.get(opts, :confidence_threshold, @confidence_threshold_standard)
+    include_role = Keyword.get(opts, :role_hypothesis, true)
+    include_intent = Keyword.get(opts, :intent_analysis, true)
+
+    with {:ok, normalized_data} <- normalize_behavioral_data(behavioral_data),
+         {:ok, analysis} <- analyze_behavioral_patterns(normalized_data, opts),
+         {:ok, entity} <- build_behavioral_entity(analysis, include_role, include_intent),
+         :ok <- validate_confidence(entity, confidence_threshold) do
+      Logger.info("Behavioral entity resolved", %{
+        confidence: entity.confidence,
+        role: get_in(entity, [:role_hypothesis, :role]),
+        intent_level: get_in(entity, [:intent, :level])
+      })
+
+      {:ok, entity}
+    else
+      {:error, :insufficient_confidence} = error ->
+        Logger.warning("Entity resolution below confidence threshold", %{
+          threshold: confidence_threshold
+        })
+
+        error
+
+      {:error, reason} = error ->
+        Logger.warning("Behavioral entity resolution failed", %{reason: reason})
+        error
+    end
+  end
+
+  # Normalize behavioral data to consistent structure
+  defp normalize_behavioral_data(nil), do: {:error, :nil_behavioral_data}
+
+  defp normalize_behavioral_data(data) when is_map(data) do
+    normalized = %{
+      pages_visited: normalize_pages(Map.get(data, :pages_visited) || Map.get(data, "pages_visited", [])),
+      session_duration: normalize_duration(Map.get(data, :session_duration) || Map.get(data, "session_duration", 0)),
+      technology_stack: Map.get(data, :technology_stack) || Map.get(data, "technology_stack", []),
+      company_size_indicators: Map.get(data, :company_size_indicators) || Map.get(data, "company_size_indicators", []),
+      intent_signals: Map.get(data, :intent_signals) || Map.get(data, "intent_signals", [])
+    }
+
+    {:ok, normalized}
+  end
+
+  defp normalize_behavioral_data(_), do: {:error, :invalid_behavioral_data}
+
+  defp normalize_pages(pages) when is_list(pages) do
+    pages
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.downcase/1)
+    |> Enum.uniq()
+  end
+
+  defp normalize_pages(_), do: []
+
+  defp normalize_duration(duration) when is_integer(duration) and duration >= 0, do: duration
+  defp normalize_duration(duration) when is_float(duration) and duration >= 0, do: trunc(duration)
+  defp normalize_duration(_), do: 0
+
+  # Analyze behavioral patterns for entity resolution
+  defp analyze_behavioral_patterns(data, _opts) do
+    analysis = %{
+      role_signals: extract_role_signals(data),
+      intent_signals: extract_intent_signals_from_data(data),
+      company_size_signals: extract_company_size_signals(data),
+      engagement_level: calculate_engagement_level(data)
+    }
+
+    {:ok, analysis}
+  end
+
+  defp extract_role_signals(data) do
+    pages = data.pages_visited
+    tech_indicators = data.technology_stack
+
+    signals = %{
+      technical_depth: calculate_technical_depth(pages, tech_indicators),
+      executive_interest: calculate_executive_interest(pages),
+      evaluator_pattern: calculate_evaluator_pattern(pages),
+      decision_maker_signals: calculate_decision_maker_signals(pages, data.session_duration)
+    }
+
+    signals
+  end
+
+  defp calculate_technical_depth(pages, tech_indicators) do
+    technical_pages = ["/api", "/docs", "/documentation", "/developer", "/technical", "/sdk", "/integration"]
+
+    page_score =
+      pages
+      |> Enum.count(fn page ->
+        Enum.any?(technical_pages, &String.contains?(page, &1))
+      end)
+      |> min(5)
+      |> Kernel./(5)
+
+    tech_score = min(1.0, length(tech_indicators) / 3)
+
+    (page_score * 0.7 + tech_score * 0.3)
+    |> Float.round(3)
+  end
+
+  defp calculate_executive_interest(pages) do
+    executive_pages = ["/about", "/company", "/leadership", "/investors", "/vision", "/strategy"]
+
+    pages
+    |> Enum.count(fn page ->
+      Enum.any?(executive_pages, &String.contains?(page, &1))
+    end)
+    |> min(4)
+    |> Kernel./(4)
+    |> Float.round(3)
+  end
+
+  defp calculate_evaluator_pattern(pages) do
+    evaluator_pages = ["/pricing", "/plans", "/compare", "/features", "/demo", "/trial", "/contact"]
+
+    pages
+    |> Enum.count(fn page ->
+      Enum.any?(evaluator_pages, &String.contains?(page, &1))
+    end)
+    |> min(5)
+    |> Kernel./(5)
+    |> Float.round(3)
+  end
+
+  defp calculate_decision_maker_signals(pages, session_duration) do
+    # Decision makers spend time on pricing + have longer sessions
+    has_pricing = Enum.any?(pages, &String.contains?(&1, "pricing"))
+    has_enterprise = Enum.any?(pages, &String.contains?(&1, "enterprise"))
+    long_session = session_duration > 300 # > 5 minutes
+
+    score =
+      cond do
+        has_pricing and has_enterprise and long_session -> 0.9
+        has_pricing and (has_enterprise or long_session) -> 0.7
+        has_pricing or has_enterprise -> 0.5
+        long_session -> 0.3
+        true -> 0.1
+      end
+
+    Float.round(score, 3)
+  end
+
+  defp extract_intent_signals_from_data(data) do
+    pages = data.pages_visited
+    duration = data.session_duration
+    explicit_intent = data.intent_signals
+
+    %{
+      high_intent_page_count: count_high_intent_pages(pages),
+      session_engagement: calculate_session_engagement(duration, length(pages)),
+      explicit_intent_signals: length(explicit_intent),
+      conversion_path_progress: calculate_conversion_progress(pages)
+    }
+  end
+
+  defp count_high_intent_pages(pages) do
+    high_intent = ["pricing", "demo", "trial", "contact", "quote", "buy", "signup"]
+
+    Enum.count(pages, fn page ->
+      Enum.any?(high_intent, &String.contains?(page, &1))
+    end)
+  end
+
+  defp calculate_session_engagement(duration, page_count) do
+    # Engagement = duration + page depth
+    duration_score = min(1.0, duration / 600) # Max at 10 minutes
+    depth_score = min(1.0, page_count / 10) # Max at 10 pages
+
+    (duration_score * 0.6 + depth_score * 0.4)
+    |> Float.round(3)
+  end
+
+  defp calculate_conversion_progress(pages) do
+    # Track progression through typical conversion funnel
+    funnel_stages = [
+      {["features", "solutions", "product"], 0.2},
+      {["pricing", "plans"], 0.4},
+      {["demo", "trial"], 0.6},
+      {["contact", "quote"], 0.8},
+      {["signup", "buy", "checkout"], 1.0}
+    ]
+
+    pages
+    |> Enum.reduce(0.0, fn page, max_progress ->
+      stage_progress =
+        funnel_stages
+        |> Enum.find_value(0.0, fn {keywords, progress} ->
+          if Enum.any?(keywords, &String.contains?(page, &1)), do: progress, else: nil
+        end)
+
+      max(max_progress, stage_progress)
+    end)
+    |> Float.round(3)
+  end
+
+  defp extract_company_size_signals(data) do
+    pages = data.pages_visited
+    indicators = data.company_size_indicators
+
+    %{
+      enterprise_signals: count_enterprise_signals(pages, indicators),
+      smb_signals: count_smb_signals(pages, indicators),
+      startup_signals: count_startup_signals(pages, indicators)
+    }
+  end
+
+  defp count_enterprise_signals(pages, indicators) do
+    enterprise_pages = ["enterprise", "compliance", "security", "sso", "audit", "scale"]
+    enterprise_indicators = ["enterprise", "large", "scale", "compliance"]
+
+    page_count = Enum.count(pages, fn p -> Enum.any?(enterprise_pages, &String.contains?(p, &1)) end)
+    indicator_count = Enum.count(indicators, fn i -> Enum.any?(enterprise_indicators, &String.contains?(String.downcase(to_string(i)), &1)) end)
+
+    page_count + indicator_count
+  end
+
+  defp count_smb_signals(pages, indicators) do
+    smb_pages = ["small-business", "smb", "team", "starter", "basic"]
+    smb_indicators = ["small", "team", "medium"]
+
+    page_count = Enum.count(pages, fn p -> Enum.any?(smb_pages, &String.contains?(p, &1)) end)
+    indicator_count = Enum.count(indicators, fn i -> Enum.any?(smb_indicators, &String.contains?(String.downcase(to_string(i)), &1)) end)
+
+    page_count + indicator_count
+  end
+
+  defp count_startup_signals(pages, indicators) do
+    startup_pages = ["startup", "free", "trial", "developer"]
+    startup_indicators = ["startup", "early", "seed"]
+
+    page_count = Enum.count(pages, fn p -> Enum.any?(startup_pages, &String.contains?(p, &1)) end)
+    indicator_count = Enum.count(indicators, fn i -> Enum.any?(startup_indicators, &String.contains?(String.downcase(to_string(i)), &1)) end)
+
+    page_count + indicator_count
+  end
+
+  defp calculate_engagement_level(data) do
+    duration = data.session_duration
+    page_count = length(data.pages_visited)
+
+    cond do
+      duration > 600 and page_count > 8 -> :very_high
+      duration > 300 and page_count > 5 -> :high
+      duration > 120 and page_count > 3 -> :medium
+      duration > 30 and page_count > 1 -> :low
+      true -> :minimal
+    end
+  end
+
+  # Build behavioral entity from analysis
+  defp build_behavioral_entity(analysis, include_role, include_intent) do
+    entity = %{
+      type: :behavioral_entity,
+      resolved_at: DateTime.utc_now(),
+      engagement_level: analysis.engagement_level,
+      company_size: infer_company_size(analysis.company_size_signals),
+      nmnd_compliant: true
+    }
+
+    # Add role hypothesis if requested
+    entity =
+      if include_role do
+        role_hypothesis = build_role_hypothesis(analysis.role_signals)
+        Map.put(entity, :role_hypothesis, role_hypothesis)
+      else
+        entity
+      end
+
+    # Add intent analysis if requested
+    entity =
+      if include_intent do
+        intent = build_intent_analysis(analysis.intent_signals)
+        Map.put(entity, :intent, intent)
+      else
+        entity
+      end
+
+    # Calculate overall confidence
+    confidence = calculate_entity_confidence(analysis, entity)
+    entity = Map.put(entity, :confidence, confidence)
+
+    {:ok, entity}
+  end
+
+  defp infer_company_size(signals) do
+    cond do
+      signals.enterprise_signals >= 2 -> :enterprise
+      signals.smb_signals >= 2 -> :smb
+      signals.startup_signals >= 2 -> :startup
+      signals.enterprise_signals > signals.smb_signals -> :enterprise
+      signals.smb_signals > signals.startup_signals -> :smb
+      true -> :unknown
+    end
+  end
+
+  defp build_role_hypothesis(role_signals) do
+    # Determine most likely role based on signals
+    {role, score} =
+      cond do
+        role_signals.technical_depth > 0.7 and role_signals.decision_maker_signals > 0.5 ->
+          {:cto_vp_engineering, (role_signals.technical_depth + role_signals.decision_maker_signals) / 2}
+
+        role_signals.executive_interest > 0.6 and role_signals.decision_maker_signals > 0.6 ->
+          {:executive, (role_signals.executive_interest + role_signals.decision_maker_signals) / 2}
+
+        role_signals.evaluator_pattern > 0.6 ->
+          {:evaluator, role_signals.evaluator_pattern}
+
+        role_signals.technical_depth > 0.5 ->
+          {:technical_individual_contributor, role_signals.technical_depth}
+
+        role_signals.decision_maker_signals > 0.4 ->
+          {:decision_influencer, role_signals.decision_maker_signals}
+
+        true ->
+          {:unknown, 0.3}
+      end
+
+    %{
+      role: role,
+      score: Float.round(score, 3),
+      signals: role_signals,
+      epistemic_status: :hypothesis,
+      validation_required: true
+    }
+  end
+
+  defp build_intent_analysis(intent_signals) do
+    # Calculate intent score
+    high_intent_score = min(1.0, intent_signals.high_intent_page_count / 3)
+    engagement_score = intent_signals.session_engagement
+    conversion_score = intent_signals.conversion_path_progress
+
+    # Weighted intent calculation
+    raw_score = high_intent_score * 0.4 + engagement_score * 0.3 + conversion_score * 0.3
+    score = Float.round(raw_score, 3)
+
+    level =
+      cond do
+        score >= 0.8 -> :very_high
+        score >= 0.6 -> :high
+        score >= 0.4 -> :medium
+        score >= 0.2 -> :low
+        true -> :minimal
+      end
+
+    %{
+      score: score,
+      level: level,
+      signals: intent_signals,
+      recommended_action: recommend_action(level)
+    }
+  end
+
+  defp recommend_action(:very_high), do: "Immediate sales outreach"
+  defp recommend_action(:high), do: "Priority follow-up within 24h"
+  defp recommend_action(:medium), do: "Add to nurture campaign"
+  defp recommend_action(:low), do: "Continue monitoring"
+  defp recommend_action(_), do: "Awareness campaign"
+
+  defp calculate_entity_confidence(analysis, entity) do
+    # Base confidence from engagement level
+    engagement_base =
+      case analysis.engagement_level do
+        :very_high -> 0.85
+        :high -> 0.75
+        :medium -> 0.60
+        :low -> 0.45
+        :minimal -> 0.30
+      end
+
+    # Adjust based on signal strength
+    role_adjustment =
+      case get_in(entity, [:role_hypothesis, :score]) do
+        score when is_number(score) and score > 0.7 -> 0.1
+        score when is_number(score) and score > 0.5 -> 0.05
+        _ -> 0.0
+      end
+
+    intent_adjustment =
+      case get_in(entity, [:intent, :score]) do
+        score when is_number(score) and score > 0.7 -> 0.1
+        score when is_number(score) and score > 0.5 -> 0.05
+        _ -> 0.0
+      end
+
+    # Company size certainty bonus
+    size_adjustment =
+      if entity.company_size != :unknown, do: 0.05, else: 0.0
+
+    confidence = engagement_base + role_adjustment + intent_adjustment + size_adjustment
+    min(1.0, confidence) |> Float.round(3)
+  end
+
+  defp validate_confidence(entity, threshold) do
+    if entity.confidence >= threshold do
+      :ok
+    else
+      {:error, :insufficient_confidence}
+    end
   end
 
   @doc """

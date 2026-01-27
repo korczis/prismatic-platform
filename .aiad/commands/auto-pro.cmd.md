@@ -1,71 +1,22 @@
 # /auto-pro - Professional Autonomous Development Command
 
-**Command**: `/auto-pro`
-**Agent**: `autonomous-evolution-commander`
-**Category**: automation
+**Command**: `/auto-pro` **Agent**: `autonomous-evolution-commander` **Category**: automation
 **Priority**: critical
 
 ## Description
 
-Professional-grade autonomous development with enhanced MENDEL genetic evolution, mycelial pattern propagation, and comprehensive quality enforcement.
+Professional-grade autonomous development with enhanced MENDEL genetic evolution, mycelial pattern
+propagation, and comprehensive quality enforcement.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "auto-pro"
-  name: "/auto-pro"
-  version: "1.0.0"
-  agent: "autonomous-evolution-commander"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[MISSION] [OPTIONS]"
-    model: "claude-opus-4-5-20251101"
-    tools: [Task, Bash, Grep, Glob, Read, Edit, Write]
-
-  parameters:
-    - name: "mission"
-      position: 1
-      required: false
-      type: "string"
-      description: "Mission description for autonomous operation"
-
-  options:
-    - name: "--mendel"
-      type: "boolean"
-      default: true
-      description: "Enable MENDEL genetic evolution"
-
-    - name: "--mycelial"
-      type: "boolean"
-      default: true
-      description: "Enable mycelial pattern propagation"
-
-    - name: "--generations"
-      type: "integer"
-      default: 5
-      description: "Number of genetic generations"
-
-    - name: "--quality-floor"
-      type: "integer"
-      default: 100
-      description: "Minimum quality score to maintain"
-
-  metadata:
-    category: "automation"
-    priority: "critical"
-    source: ".claude/commands/auto-pro.cmd.md"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "auto-pro" name: "/auto-pro" version: "1.0.0" agent: "autonomous-evolution-commander" invocation: prefix: "/" argument_hint: "[MISSION] [OPTIONS]" model: "claude-opus-4-5-20251101" tools: [Task, Bash, Grep, Glob, Read, Edit, Write] parameters: - name: "mission" position: 1 required: false type: "string" description: "Mission description for autonomous operation" options: - name: "--mendel" type: "boolean" default: true description: "Enable MENDEL genetic evolution" - name: "--mycelial" type: "boolean" default: true description: "Enable mycelial pattern propagation" - name: "--generations" type: "integer" default: 5 description: "Number of genetic generations" - name: "--quality-floor" type: "integer" default: 100 description: "Minimum quality score to maintain" metadata: category: "automation" priority: "critical" source: ".claude/commands/auto-pro.cmd.md" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **autonomous-evolution-commander** agent with professional enhancements:
-- MENDEL genetic algorithm integration
-- Mycelial network pattern propagation
-- Multi-objective fitness optimization
-- Cross-domain intelligence synthesis
+This command invokes the **autonomous-evolution-commander** agent with professional enhancements: -
+MENDEL genetic algorithm integration - Mycelial network pattern propagation - Multi-objective
+fitness optimization - Cross-domain intelligence synthesis
 
 ## Parameters
 
@@ -73,10 +24,9 @@ This command invokes the **autonomous-evolution-commander** agent with professio
 
 ## Options
 
-- `--mendel=true`: Enable MENDEL genetic evolution (default: true)
-- `--mycelial=true`: Enable mycelial pattern propagation (default: true)
-- `--generations=N`: Number of genetic generations (default: 5)
-- `--quality-floor=N`: Minimum quality score (default: 100)
+- `--mendel=true`: Enable MENDEL genetic evolution (default: true) - `--mycelial=true`: Enable
+mycelial pattern propagation (default: true) - `--generations=N`: Number of genetic generations
+(default: 5) - `--quality-floor=N`: Minimum quality score (default: 100)
 
 ## Usage Examples
 
@@ -99,14 +49,9 @@ This command invokes the **autonomous-evolution-commander** agent with professio
 
 ## Enhanced Features vs /auto
 
-| Feature | /auto | /auto-pro |
-|---------|-------|-----------|
-| Evolution Cycles | 3 | 5+ |
-| MENDEL Genetics | No | Yes |
-| Mycelial Network | No | Yes |
-| Quality Floor | 95 | 100 |
-| Cross-Domain Intel | Limited | Full |
-| Fitness Optimization | Single | Multi-objective |
+| Feature | /auto | /auto-pro | |---------|-------|-----------| | Evolution Cycles | 3 | 5+ | |
+MENDEL Genetics | No | Yes | | Mycelial Network | No | Yes | | Quality Floor | 95 | 100 | |
+Cross-Domain Intel | Limited | Full | | Fitness Optimization | Single | Multi-objective |
 
 ## Workflow
 
@@ -147,6 +92,4 @@ PHASE 5: VALIDATION & REPORT
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/auto-pro.cmd.md
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/auto-pro.cmd.md - **AIAD Version**: 1.0.0

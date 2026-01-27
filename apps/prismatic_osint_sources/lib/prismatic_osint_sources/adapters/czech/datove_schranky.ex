@@ -78,6 +78,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -341,31 +343,36 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchranky do
       max_retries: 3
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+    with_circuit_breaker(
+      fn ->
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("Data mailbox API error: status=#{status}, body=#{inspect(body)}")
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, %{reason: reason}} ->
+            Logger.error("Data mailbox request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
+
+          {:error, reason} ->
+            Logger.error("Data mailbox unexpected error: #{inspect(reason)}")
+            {:error, {:unexpected_error, reason}}
         end
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("Data mailbox API error: status=#{status}, body=#{inspect(body)}")
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, %{reason: reason}} ->
-        Logger.error("Data mailbox request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-
-      {:error, reason} ->
-        Logger.error("Data mailbox unexpected error: #{inspect(reason)}")
-        {:error, {:unexpected_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   ## Private Functions - Caching

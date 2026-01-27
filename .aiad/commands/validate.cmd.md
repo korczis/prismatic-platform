@@ -1,62 +1,26 @@
 # /validate - Command Specification
 
-**Command**: `/validate`
-**Agent**: `quality-gate-enforcer`
-**Category**: deployment
-**Priority**: normal
+**Command**: `/validate` **Agent**: `quality-gate-enforcer` **Category**: deployment **Priority**:
+normal
 
 ## Description
 
-Validation and testing orchestration for complex changes with comprehensive quality assurance and data integrity verification
+Validation and testing orchestration for complex changes with comprehensive quality assurance and
+data integrity verification
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "validate"
-  name: "/validate"
-  version: "1.0.0"
-  agent: "quality-gates-specialist"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[COMPONENT] [VALIDATION-TYPE]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-      parameters:
-    - name: "arg1"
-      position: 1
-      required: true
-      type: "string"
-
-    - name: "arg2"
-      position: 2
-      required: false
-      type: "string"
-
-
-  metadata:
-    category: "deployment"
-    priority: "normal"
-    source: ".claude/commands/validate.md"
-    migrated_at: "2025-11-13T20:34:41.107476Z"
-    migration_tool: "strategic-command-migrator"
-    aiad_version: "1.0.0"
-```
+`command-spec yaml command-spec: id: "validate" name: "/validate" version: "1.0.0" agent: "quality-gates-specialist" invocation: prefix: "/" argument_hint: "[COMPONENT] [VALIDATION-TYPE]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "arg1" position: 1 required: true type: "string" - name: "arg2" position: 2 required: false type: "string" metadata: category: "deployment" priority: "normal" source: ".claude/commands/validate.md" migrated_at: "2025-11-13T20:34:41.107476Z" migration_tool: "strategic-command-migrator" aiad_version: "1.0.0"`
 
 ## Agent Association
 
-This command invokes the **quality-gates-specialist** agent, which provides:
-- Strategic execution capabilities
-- Expert domain knowledge
-- Coordinated multi-agent workflows
-- Quality-assured deliverables
+This command invokes the **quality-gates-specialist** agent, which provides: - Strategic execution
+capabilities - Expert domain knowledge - Coordinated multi-agent workflows - Quality-assured
+deliverables
 
 ## Parameters
 
-- **$1** (arg1): (required)
-- **$2** (arg2): (optional)
-
+- **$1** (arg1): (required) - **$2** (arg2): (optional)
 
 ## Usage Examples
 
@@ -64,31 +28,26 @@ This command invokes the **quality-gates-specialist** agent, which provides:
 /validate "user-data-migration" "data-integrity"
 ```
 
-
 ## Original Documentation
-
 
 # ✅ /validate - Comprehensive Validation Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | VALIDATION ORCHESTRATION |
-| **Operational Authority** | Multi-Agent Validation Council |
-| **Mission Type** | Comprehensive Validation & Testing |
-| **Auto-Routing** | INTELLIGENT VALIDATION EXPERT DISCOVERY |
-| **Output** | VALIDATION REPORT + TEST RESULTS + COMPLIANCE VERIFICATION |
+| Attribute | Value | |-----------|-------| | **Classification** | VALIDATION ORCHESTRATION | |
+**Operational Authority** | Multi-Agent Validation Council | | **Mission Type** | Comprehensive
+Validation & Testing | | **Auto-Routing** | INTELLIGENT VALIDATION EXPERT DISCOVERY | | **Output** |
+VALIDATION REPORT + TEST RESULTS + COMPLIANCE VERIFICATION |
 
-Comprehensive validation and testing orchestration for complex changes with data integrity verification and compliance assessment.
+Comprehensive validation and testing orchestration for complex changes with data integrity
+verification and compliance assessment.
 
 ## Mission Parameters
 
-| Parameter | Value |
-|-----------|-------|
-| **Component** | $1 (migration\|adapter\|system\|integration\|data) |
-| **Validation Type** | $2 (data-integrity\|contract-compliance\|end-to-end\|security\|performance) |
-| **Agent Discovery** | AUTOMATIC (QA + domain experts) |
-| **Validation Scope** | COMPREHENSIVE (functional, non-functional, compliance) |
-| **Output Format** | Reports, test results, compliance certificates, remediation plans |
+| Parameter | Value | |-----------|-------| | **Component** | $1
+(migration\|adapter\|system\|integration\|data) | | **Validation Type** | $2
+(data-integrity\|contract-compliance\|end-to-end\|security\|performance) | | **Agent Discovery** |
+AUTOMATIC (QA + domain experts) | | **Validation Scope** | COMPREHENSIVE (functional,
+non-functional, compliance) | | **Output Format** | Reports, test results, compliance certificates,
+remediation plans |
 
 ## Command Workflow
 
@@ -141,6 +100,7 @@ PHASE 6: RESULTS ANALYSIS & REMEDIATION PLANNING
 ## Validation Type Specifications
 
 ### Data Integrity Validation
+
 ```typescript
 interface DataIntegrityValidation {
   target: string;               // Database, migration, dataset
@@ -158,6 +118,7 @@ interface DataIntegrityValidation {
 ```
 
 ### Contract Compliance Validation
+
 ```typescript
 interface ContractComplianceValidation {
   target: string;               // API, adapter, interface
@@ -174,6 +135,7 @@ interface ContractComplianceValidation {
 ```
 
 ### End-to-End Validation
+
 ```typescript
 interface EndToEndValidation {
   target: string;               // System, workflow, integration
@@ -192,6 +154,7 @@ interface EndToEndValidation {
 ## Agent Discovery Algorithm
 
 ### Validation-Specific Agent Selection
+
 ```typescript
 interface ValidationAgentDiscovery {
   // Phase 1: Core Validation Team (Always Included)
@@ -248,6 +211,7 @@ interface ValidationAgentDiscovery {
 ## Multi-Agent Validation Process
 
 ### 1. Test Orchestration (qa-testing-specialist)
+
 ```elixir
 # Test orchestration and coordination
 test_orchestration = %{
@@ -263,6 +227,7 @@ test_orchestration = %{
 ```
 
 ### 2. Migration Validation (migration-orchestration-specialist)
+
 ```elixir
 # Migration-specific validation
 migration_validation = %{
@@ -278,6 +243,7 @@ migration_validation = %{
 ```
 
 ### 3. Data Integrity Assessment (database-core-specialist)
+
 ```elixir
 # Data integrity validation
 data_integrity_assessment = %{
@@ -293,6 +259,7 @@ data_integrity_assessment = %{
 ```
 
 ### 4. Security Validation (security-specialist)
+
 ```elixir
 # Security validation checks
 security_validation = %{
@@ -308,6 +275,7 @@ security_validation = %{
 ```
 
 ### 5. Performance Validation (backend-performance-engineer)
+
 ```elixir
 # Performance validation tests
 performance_validation = %{
@@ -325,6 +293,7 @@ performance_validation = %{
 ## Validation Output Format
 
 ### Comprehensive Validation Report
+
 ```markdown
 # ✅ Validation Report: [Component Name]
 
@@ -394,49 +363,40 @@ performance_validation = %{
 
 ### Functional Testing
 ```
-Test Suite: Migration Functional Tests
-Total Tests: 1,247
-Passed: 1,244 (99.8%)
-Failed: 3 (0.2%)
+
+Test Suite: Migration Functional Tests Total Tests: 1,247 Passed: 1,244 (99.8%) Failed: 3 (0.2%)
 Skipped: 0
 
-Failed Tests:
-1. test_legacy_data_format_conversion - Edge case handling
-2. test_concurrent_migration_handling - Race condition
-3. test_large_blob_migration - Memory optimization needed
+Failed Tests: 1. test_legacy_data_format_conversion - Edge case handling 2.
+test_concurrent_migration_handling - Race condition 3. test_large_blob_migration - Memory
+optimization needed
+
 ```
 
 ### Non-Functional Testing
 ```
-Performance Testing:
-- Load Test: ✅ PASSED (1000 concurrent users)
-- Stress Test: ⚠️ WARNING (degradation at 2000+ users)
-- Volume Test: ✅ PASSED (10M record processing)
-- Endurance Test: ✅ PASSED (72-hour continuous operation)
 
-Security Testing:
-- Vulnerability Scan: ✅ CLEAN
-- Penetration Test: ✅ PASSED
-- Access Control Test: ✅ PASSED
-- Data Encryption Test: ✅ PASSED
+Performance Testing: - Load Test: ✅ PASSED (1000 concurrent users) - Stress Test: ⚠️ WARNING
+(degradation at 2000+ users) - Volume Test: ✅ PASSED (10M record processing) - Endurance Test: ✅
+PASSED (72-hour continuous operation)
+
+Security Testing: - Vulnerability Scan: ✅ CLEAN - Penetration Test: ✅ PASSED - Access Control Test:
+✅ PASSED - Data Encryption Test: ✅ PASSED
+
 ```
 
 ### Data Integrity Verification
 ```
-Data Validation Results:
-Total Records Validated: 2,347,892
-Integrity Checks Passed: 2,347,880 (99.9995%)
-Issues Identified: 12 duplicate records
 
-Referential Integrity:
-- Foreign Key Constraints: ✅ 100% valid
-- Cross-Reference Validation: ✅ All references resolved
-- Orphaned Records: 0 found
+Data Validation Results: Total Records Validated: 2,347,892 Integrity Checks Passed: 2,347,880
+(99.9995%) Issues Identified: 12 duplicate records
 
-Business Rule Validation:
-- Constraint Checks: ✅ All passed
-- Data Format Validation: ✅ 99.97% compliant
-- Business Logic Validation: ✅ All rules enforced
+Referential Integrity: - Foreign Key Constraints: ✅ 100% valid - Cross-Reference Validation: ✅ All
+references resolved - Orphaned Records: 0 found
+
+Business Rule Validation: - Constraint Checks: ✅ All passed - Data Format Validation: ✅ 99.97%
+compliant - Business Logic Validation: ✅ All rules enforced
+
 ```
 
 ## Issues and Remediation
@@ -594,6 +554,7 @@ Business Rule Validation:
 ## Usage Examples
 
 ### Example 1: Migration Validation
+
 ```bash
 /validate "user-data-migration" "data-integrity"
 
@@ -613,6 +574,7 @@ Duration: Estimated 45-60 minutes
 ```
 
 ### Example 2: API Contract Validation
+
 ```bash
 /validate "storage-adapter-api" "contract-compliance"
 
@@ -632,6 +594,7 @@ Security: Authentication/authorization validated
 ```
 
 ### Example 3: End-to-End System Validation
+
 ```bash
 /validate "osint-investigation-workflow" "end-to-end"
 
@@ -653,6 +616,7 @@ Load Testing: ⏳ In progress
 ## Integration with Quality Assurance
 
 ### Automated Validation Pipeline
+
 ```yaml
 # .github/workflows/validation.yml
 name: Continuous Validation
@@ -669,6 +633,7 @@ jobs:
 ```
 
 ### Pre-Deployment Validation
+
 ```bash
 # deployment/pre-deploy-validation.sh
 #!/bin/bash
@@ -679,6 +644,7 @@ echo "Pre-deployment validation..."
 ```
 
 ### Quality Gate Integration
+
 ```
 DEPLOYMENT GATE 1: DATA VALIDATION
 ├── Data integrity verified
@@ -703,12 +669,12 @@ ALL GATES MUST PASS FOR DEPLOYMENT APPROVAL
 
 ---
 
-**SUPREME COMMAND NOTE**: This validation command provides comprehensive quality assurance through systematic multi-agent validation. All validations include mandatory data integrity verification and compliance assessment to ensure platform reliability and regulatory compliance.
+**SUPREME COMMAND NOTE**: This validation command provides comprehensive quality assurance through
+systematic multi-agent validation. All validations include mandatory data integrity verification and
+compliance assessment to ensure platform reliability and regulatory compliance.
 
 ---
 
-**Migration Information**:
-- **Source**: .claude/commands/validate.md
-- **Migrated**: 2025-11-13T20:34:41.109595Z
-- **Tool**: Strategic Command Migrator (Wave 1)
-- **AIAD Version**: 1.0.0
+**Migration Information**: - **Source**: .claude/commands/validate.md - **Migrated**:
+2025-11-13T20:34:41.109595Z - **Tool**: Strategic Command Migrator (Wave 1) - **AIAD Version**:
+1.0.0

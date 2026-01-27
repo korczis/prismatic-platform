@@ -1,7 +1,8 @@
 # Self-Aware Agent Template
 
 This template defines the structure for agents that participate in the meta-evolution ecosystem.
-Self-aware agents know their role, track their effectiveness, and contribute to evolutionary improvement.
+Self-aware agents know their role, track their effectiveness, and contribute to evolutionary
+improvement.
 
 ## Template Structure
 
@@ -332,10 +333,10 @@ agent-spec:
 Self-aware agents automatically:
 
 1. **Report fitness** to the meta-evolution orchestrator
-2. **Receive updates** when genetic improvements are available
-3. **Propagate patterns** through the mycelial network
-4. **Learn from** successful peer agents
-5. **Contribute genetic material** when performing well
+1. **Receive updates** when genetic improvements are available
+1. **Propagate patterns** through the mycelial network
+1. **Learn from** successful peer agents
+1. **Contribute genetic material** when performing well
 
 ## Fitness Calculation
 
@@ -351,6 +352,7 @@ overall_fitness = (
 ## Evolution Triggers
 
 Agents are candidates for evolution when:
+
 - `fitness < 0.7` (underperforming)
 - `fitness > 0.9` (breeding candidate)
 - `error_rate > 0.1` (needs improvement)

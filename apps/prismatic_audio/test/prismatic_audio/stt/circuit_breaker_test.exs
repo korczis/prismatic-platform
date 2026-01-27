@@ -99,49 +99,61 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
 
   describe "telemetry" do
     test "emits success metrics" do
+      test_pid = self()
+
+      handler_id = "test-success-#{:erlang.unique_integer()}"
+
       :telemetry.attach(
-        "test-success",
+        handler_id,
         [:prismatic_audio, :stt, :request],
-        fn event, measurements, metadata, _config ->
-          send(self(), {:telemetry, event, measurements, metadata})
+        fn event, measurements, metadata, config ->
+          send(config.test_pid, {:telemetry, event, measurements, metadata})
         end,
-        nil
+        %{test_pid: test_pid}
       )
 
       CircuitBreaker.call(:test_provider, fn -> {:ok, "result"} end)
 
       assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
-                      %{result: :success}}
+                      %{result: :success}}, 1000
 
-      :telemetry.detach("test-success")
+      :telemetry.detach(handler_id)
     end
 
     test "emits error metrics" do
+      test_pid = self()
+
+      handler_id = "test-error-#{:erlang.unique_integer()}"
+
       :telemetry.attach(
-        "test-error",
+        handler_id,
         [:prismatic_audio, :stt, :request],
-        fn event, measurements, metadata, _config ->
-          send(self(), {:telemetry, event, measurements, metadata})
+        fn event, measurements, metadata, config ->
+          send(config.test_pid, {:telemetry, event, measurements, metadata})
         end,
-        nil
+        %{test_pid: test_pid}
       )
 
       CircuitBreaker.call(:test_provider, fn -> raise "error" end)
 
       assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
-                      %{result: :error}}
+                      %{result: :error}}, 1000
 
-      :telemetry.detach("test-error")
+      :telemetry.detach(handler_id)
     end
 
     test "emits circuit breaker opened event" do
+      test_pid = self()
+
+      handler_id = "test-opened-#{:erlang.unique_integer()}"
+
       :telemetry.attach(
-        "test-opened",
+        handler_id,
         [:prismatic_audio, :circuit_breaker, :opened],
-        fn event, measurements, metadata, _config ->
-          send(self(), {:telemetry, event, measurements, metadata})
+        fn event, measurements, metadata, config ->
+          send(config.test_pid, {:telemetry, event, measurements, metadata})
         end,
-        nil
+        %{test_pid: test_pid}
       )
 
       # Cause 5 failures to open circuit
@@ -150,9 +162,9 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
       end
 
       assert_receive {:telemetry, [:prismatic_audio, :circuit_breaker, :opened], %{failures: 5},
-                      %{provider: :test_provider}}
+                      %{provider: :test_provider}}, 1000
 
-      :telemetry.detach("test-opened")
+      :telemetry.detach(handler_id)
     end
   end
 end

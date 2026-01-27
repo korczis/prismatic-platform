@@ -1,83 +1,31 @@
 # /dark-ops - Command Specification
 
-**Command**: `/dark-ops`
-**Agent**: `structural-analyst`
-**Category**: crisis-detection
+**Command**: `/dark-ops` **Agent**: `structural-analyst` **Category**: crisis-detection
 **Priority**: high
 
 ## Description
 
-Structural crisis detection and analysis for organizational/system singularities. Activates Dark Ops mode when detecting ∇∞ (nabla-infinity) states where conventional optimization fails. Maps structural contradictions, decision topology, and provides crisis intervention recommendations.
+Structural crisis detection and analysis for organizational/system singularities. Activates Dark Ops
+mode when detecting ∇∞ (nabla-infinity) states where conventional optimization fails. Maps
+structural contradictions, decision topology, and provides crisis intervention recommendations.
 
 ## Command Specification
 
-```command-spec yaml
-command-spec:
-  id: "dark-ops"
-  name: "/dark-ops"
-  version: "1.0.0"
-  agent: "structural-analyst"
-
-  invocation:
-    prefix: "/"
-    argument_hint: "[ANALYSIS-TYPE] [TARGET-DOMAIN] [--depth LEVEL]"
-    model: "claude-opus-4.5"
-    tools: [Task, Read, Write, Edit, Grep, Glob, Bash]
-    parameters:
-    - name: "analysis_type"
-      position: 1
-      required: true
-      type: "string"
-      enum: ["detect", "map", "intervene", "audit"]
-      description: "Type of Dark Ops analysis to perform"
-
-    - name: "target_domain"
-      position: 2
-      required: true
-      type: "string"
-      description: "Domain or system to analyze (organization, codebase, process)"
-
-    - name: "depth"
-      flag: "--depth"
-      required: false
-      type: "integer"
-      default: 7
-      description: "NABLA processing depth (0-14, default 7)"
-
-    - name: "output_format"
-      flag: "--format"
-      required: false
-      type: "string"
-      enum: ["brief", "full", "tactical"]
-      default: "tactical"
-      description: "Output format for analysis results"
-
-  metadata:
-    category: "crisis-detection"
-    priority: "high"
-    source: ".aiad/commands/dark-ops.cmd.md"
-    created_at: "2026-01-11"
-    aiad_version: "1.0.0"
-    documentation: "docs/architecture/prismatic-dark-ops-specification.md"
-```
+`command-spec yaml command-spec: id: "dark-ops" name: "/dark-ops" version: "1.0.0" agent: "structural-analyst" invocation: prefix: "/" argument_hint: "[ANALYSIS-TYPE] [TARGET-DOMAIN] [--depth LEVEL]" model: "claude-opus-4.5" tools: [Task, Read, Write, Edit, Grep, Glob, Bash] parameters: - name: "analysis_type" position: 1 required: true type: "string" enum: ["detect", "map", "intervene", "audit"] description: "Type of Dark Ops analysis to perform" - name: "target_domain" position: 2 required: true type: "string" description: "Domain or system to analyze (organization, codebase, process)" - name: "depth" flag: "--depth" required: false type: "integer" default: 7 description: "NABLA processing depth (0-14, default 7)" - name: "output_format" flag: "--format" required: false type: "string" enum: ["brief", "full", "tactical"] default: "tactical" description: "Output format for analysis results" metadata: category: "crisis-detection" priority: "high" source: ".aiad/commands/dark-ops.cmd.md" created_at: "2026-01-11" aiad_version: "1.0.0" documentation: "docs/architecture/prismatic-dark-ops-specification.md"`
 
 ## Agent Association
 
-This command invokes the **structural-analyst** agent, which provides:
-- Structural crisis detection capabilities
-- ∇∞ (nabla-infinity) state identification
-- Decision topology mapping
-- Contradiction evidence analysis
-- Crisis intervention recommendations
+This command invokes the **structural-analyst** agent, which provides: - Structural crisis detection
+capabilities - ∇∞ (nabla-infinity) state identification - Decision topology mapping - Contradiction
+evidence analysis - Crisis intervention recommendations
 
 ## Parameters
 
 | Parameter | Position/Flag | Required | Description |
-|-----------|---------------|----------|-------------|
-| **analysis_type** | $1 | Yes | detect, map, intervene, or audit |
-| **target_domain** | $2 | Yes | System/domain to analyze |
-| **--depth** | flag | No | NABLA processing depth (0-14) |
-| **--format** | flag | No | Output format (brief/full/tactical) |
+|-----------|---------------|----------|-------------| | **analysis_type** | $1 | Yes | detect, map,
+intervene, or audit | | **target_domain** | $2 | Yes | System/domain to analyze | | **--depth** |
+flag | No | NABLA processing depth (0-14) | | **--format** | flag | No | Output format
+(brief/full/tactical) |
 
 ## Analysis Types
 
@@ -131,32 +79,27 @@ Reviews historical Dark Ops analyses and intervention outcomes.
 
 # 🔮 /dark-ops - Structural Crisis Detection Command
 
-| Attribute | Value |
-|-----------|-------|
-| **Classification** | STRUCTURAL ANALYSIS |
-| **Operational Authority** | STRATEGIC COMMAND |
-| **Mission Type** | ∇∞ Detection & Crisis Intervention |
-| **Auto-Routing** | NABLA PIPELINE + DARK ETHICS |
-| **Output** | STRUCTURAL ASSESSMENT + INTERVENTION MATRIX |
+| Attribute | Value | |-----------|-------| | **Classification** | STRUCTURAL ANALYSIS | |
+**Operational Authority** | STRATEGIC COMMAND | | **Mission Type** | ∇∞ Detection & Crisis
+Intervention | | **Auto-Routing** | NABLA PIPELINE + DARK ETHICS | | **Output** | STRUCTURAL
+ASSESSMENT + INTERVENTION MATRIX |
 
-**🔴 CRITICAL: This command activates Dark Ops operational mode for structural crisis detection. Use for situations where conventional optimization has failed or is counterproductive.**
+**🔴 CRITICAL: This command activates Dark Ops operational mode for structural crisis detection. Use
+for situations where conventional optimization has failed or is counterproductive.**
 
 ## The ∇∞ Concept
 
 ### What is ∇∞ (Nabla-Infinity)?
 
-∇∞ represents a **structural singularity** - a state where:
-- Small changes cause disproportionate consequences
-- "Correct solutions" worsen the situation
-- Standard optimization approaches fail
-- The system has entered a non-linear regime
+∇∞ represents a **structural singularity** - a state where: - Small changes cause disproportionate
+consequences - "Correct solutions" worsen the situation - Standard optimization approaches fail -
+The system has entered a non-linear regime
 
 ### Two Operating Regimes
 
-| Regime | Symbol | Characteristics | Approach |
-|--------|--------|-----------------|----------|
-| **Optimizable** | ∇f | Local causes, predictable impact | Normal management |
-| **Singular** | ∇∞ | Structural causes, chaotic response | Dark Ops mode |
+| Regime | Symbol | Characteristics | Approach | |--------|--------|-----------------|----------| |
+**Optimizable** | ∇f | Local causes, predictable impact | Normal management | | **Singular** | ∇∞ |
+Structural causes, chaotic response | Dark Ops mode |
 
 ## Dark Ops Command Hierarchy
 
@@ -199,20 +142,14 @@ PHASE 5: DELIVERABLE
 
 **Dark Ops Response Team**:
 
-1. **Primary Analysis** (Immediate):
-   - structural-analyst (crisis structure)
-   - graph-analyst (topology mapping)
-   - contradiction-detector (paradox identification)
+1. **Primary Analysis** (Immediate): - structural-analyst (crisis structure) - graph-analyst
+(topology mapping) - contradiction-detector (paradox identification)
 
-2. **Deep Processing** (NABLA Pipeline):
-   - level-coordinator (pipeline orchestration)
-   - convergence-detector (∇∞ identification)
-   - philosophical-override (NI-12 processing)
+2. **Deep Processing** (NABLA Pipeline): - level-coordinator (pipeline orchestration) -
+convergence-detector (∇∞ identification) - philosophical-override (NI-12 processing)
 
-3. **Ethics & Safety** (Mandatory):
-   - ethics-validator (intervention safety)
-   - safety-guards (boundary enforcement)
-   - audit-agent (trail documentation)
+3. **Ethics & Safety** (Mandatory): - ethics-validator (intervention safety) - safety-guards
+(boundary enforcement) - audit-agent (trail documentation)
 
 ## Technical Integration
 
@@ -287,9 +224,11 @@ paradox_cycles = Enum.filter(cycles, &contains_contradiction?/1)
 /dark-ops detect "sales-engineering-conflict"
 ```
 
-**Scenario**: Sales promises features that engineering cannot deliver. Attempts to "fix communication" fail.
+**Scenario**: Sales promises features that engineering cannot deliver. Attempts to "fix
+communication" fail.
 
 **Analysis Output**:
+
 ```
 ATTRACTOR CLASS: :critical
 VARIANCE: 0.87 (HIGH)
@@ -320,6 +259,7 @@ CONTRAINDICATED ACTIONS:
 **Scenario**: Migration stalled, both architectures partially exist, each change breaks something.
 
 **Analysis Output**:
+
 ```
 ATTRACTOR CLASS: :chaotic
 VARIANCE: 0.92 (CRITICAL)
@@ -344,14 +284,11 @@ INTERVENTION PRIORITY:
 
 ## Output Formats
 
-### `--format brief`
-Compact summary for quick assessment.
+### `--format brief` Compact summary for quick assessment.
 
-### `--format full`
-Complete analysis with all evidence and reasoning chains.
+### `--format full` Complete analysis with all evidence and reasoning chains.
 
-### `--format tactical`
-Action-oriented output with intervention priorities.
+### `--format tactical` Action-oriented output with intervention priorities.
 
 ## Safety Constraints
 
@@ -359,10 +296,9 @@ Action-oriented output with intervention priorities.
 
 Dark Ops operates under strict ethical constraints:
 
-1. **Transparency**: All analyses are documented in audit trail
-2. **Non-manipulation**: Recommendations inform, do not deceive
-3. **Human authority**: Final decisions remain with humans
-4. **Harm prevention**: Interventions must pass ethical review
+1. **Transparency**: All analyses are documented in audit trail 2. **Non-manipulation**:
+Recommendations inform, do not deceive 3. **Human authority**: Final decisions remain with humans 4.
+**Harm prevention**: Interventions must pass ethical review
 
 ### Audit Trail
 
@@ -415,29 +351,27 @@ GATE 4: DOCUMENTATION
 
 ## Related Commands
 
-- `/dark-ops detect` → `/analyze` (deep structural analysis)
-- `/dark-ops map` → `/investigate` (evidence gathering)
-- `/dark-ops intervene` → `/emergency` (crisis execution)
-- `/emergency` → `/dark-ops audit` (post-incident review)
+- `/dark-ops detect` → `/analyze` (deep structural analysis) - `/dark-ops map` → `/investigate`
+(evidence gathering) - `/dark-ops intervene` → `/emergency` (crisis execution) - `/emergency` →
+`/dark-ops audit` (post-incident review)
 
 ## Related Documentation
 
-- **[Prismatic Dark Ops Specification](../docs/architecture/prismatic-dark-ops-specification.md)** - Complete technical specification
-- **[NABLA-Infinity Engine](../docs/architecture/nabla-infinity-epistemic-engine-specification.md)** - Epistemic processing pipeline
-- **[NO MERCY, NO DOUBTS Doctrine](../.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Execution principles
+- **[Prismatic Dark Ops Specification](../docs/architecture/prismatic-dark-ops-specification.md)** -
+Complete technical specification - **[NABLA-Infinity
+Engine](../docs/architecture/nabla-infinity-epistemic-engine-specification.md)** - Epistemic
+processing pipeline - **[NO MERCY, NO DOUBTS
+Doctrine](../.aiad/doctrine/no-mercy-no-doubts.doctrine.md)** - Execution principles
 
 ---
 
-**🔮 DARK OPS AUTHORITY: This command activates structural crisis detection mode. Use for situations where conventional optimization has failed. All operations are audited and subject to ethical review.**
+**🔮 DARK OPS AUTHORITY: This command activates structural crisis detection mode. Use for situations
+where conventional optimization has failed. All operations are audited and subject to ethical
+review.**
 
-**Command Status**: ✅ Active
-**Version**: 1.0.0
-**Created**: 2026-01-11
+**Command Status**: ✅ Active **Version**: 1.0.0 **Created**: 2026-01-11
 
 ---
 
-**AIAD Information**:
-- **Created**: 2026-01-11
-- **Standard**: AIAD v1.0.0
-- **Category**: crisis-detection
-- **Agent**: structural-analyst
+**AIAD Information**: - **Created**: 2026-01-11 - **Standard**: AIAD v1.0.0 - **Category**:
+crisis-detection - **Agent**: structural-analyst

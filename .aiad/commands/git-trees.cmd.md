@@ -2,73 +2,18 @@
 
 ## Command Specification
 
-```command-spec yaml
-id: "git-trees.v1"
-version: "1.0.0"
-name: "git-trees"
-description: "O(1) indexed codebase exploration using Git's internal tree structures"
-category: "development"
-priority: "high"
-authority_level: "core"
-
-parameters:
-  - name: "subcommand"
-    type: "string"
-    required: false
-    default: "stats"
-    enum: ["stats", "list", "find", "count", "size", "recent", "apps", "elixir", "docs", "tree", "help"]
-    description: "Operation to perform"
-  - name: "path"
-    type: "string"
-    required: false
-    default: "."
-    description: "Path to explore"
-  - name: "pattern"
-    type: "string"
-    required: false
-    description: "Regex pattern for find command"
-  - name: "json"
-    type: "boolean"
-    required: false
-    default: false
-    description: "Output in JSON format"
-  - name: "quiet"
-    type: "boolean"
-    required: false
-    default: false
-    description: "Minimal output"
-  - name: "limit"
-    type: "integer"
-    required: false
-    default: 30
-    description: "Maximum number of results"
-  - name: "depth"
-    type: "integer"
-    required: false
-    default: 3
-    description: "Tree display depth"
-
-execution:
-  type: "mix_task"
-  command: "git_trees"
-  timeout_ms: 10000
-
-output:
-  format: "text"
-  json_capable: true
-  streaming: false
-```
+`command-spec yaml id: "git-trees.v1" version: "1.0.0" name: "git-trees" description: "O(1) indexed codebase exploration using Git's internal tree structures" category: "development" priority: "high" authority_level: "core" parameters: - name: "subcommand" type: "string" required: false default: "stats" enum: ["stats", "list", "find", "count", "size", "recent", "apps", "elixir", "docs", "tree", "help"] description: "Operation to perform" - name: "path" type: "string" required: false default: "." description: "Path to explore" - name: "pattern" type: "string" required: false description: "Regex pattern for find command" - name: "json" type: "boolean" required: false default: false description: "Output in JSON format" - name: "quiet" type: "boolean" required: false default: false description: "Minimal output" - name: "limit" type: "integer" required: false default: 30 description: "Maximum number of results" - name: "depth" type: "integer" required: false default: 3 description: "Tree display depth" execution: type: "mix_task" command: "git_trees" timeout_ms: 10000 output: format: "text" json_capable: true streaming: false`
 
 ## Overview
 
-The `/git-trees` command provides high-performance codebase exploration using Git's internal tree structures. Using `git ls-tree` is **100x faster** than filesystem traversal for large codebases.
+The `/git-trees` command provides high-performance codebase exploration using Git's internal tree
+structures. Using `git ls-tree` is **100x faster** than filesystem traversal for large codebases.
 
 ## Performance
 
-| Method | Time (10K files) | Memory | Accuracy |
-|--------|------------------|--------|----------|
-| `git ls-tree` | ~5ms | O(1) | Tracked files only |
-| `find / ls -R` | ~500ms+ | O(n) | All files (noisy) |
+| Method | Time (10K files) | Memory | Accuracy | |--------|------------------|--------|----------|
+| `git ls-tree` | ~5ms | O(1) | Tracked files only | | `find / ls -R` | ~500ms+ | O(n) | All files
+(noisy) |
 
 ## Usage
 
@@ -148,18 +93,16 @@ just git-json stats         # JSON output
 
 ### Technical Advantages
 
-1. **O(1) Indexed Lookup** - Git maintains indexed data structures (tree objects)
-2. **Memory Efficient** - No full directory tree loaded into memory
-3. **Filtered by Default** - Only tracked files, ignores .gitignore patterns
-4. **Commit-Aware** - Can query any branch, tag, or commit
-5. **Production Tested** - Git's tree traversal is battle-hardened
+1. **O(1) Indexed Lookup** - Git maintains indexed data structures (tree objects) 2. **Memory
+Efficient** - No full directory tree loaded into memory 3. **Filtered by Default** - Only tracked
+files, ignores .gitignore patterns 4. **Commit-Aware** - Can query any branch, tag, or commit 5.
+**Production Tested** - Git's tree traversal is battle-hardened
 
 ### Use Cases
 
-- **AI Codebase Exploration** - Claude Code agents MUST use git-trees
-- **Large Codebases** - Essential for 10K+ file repositories
-- **CI/CD Integration** - JSON output for automation
-- **Performance Profiling** - Identify file distribution patterns
+- **AI Codebase Exploration** - Claude Code agents MUST use git-trees - **Large Codebases** -
+Essential for 10K+ file repositories - **CI/CD Integration** - JSON output for automation -
+**Performance Profiling** - Identify file distribution patterns
 
 ## Examples
 
@@ -208,27 +151,19 @@ just git-json stats         # JSON output
 
 ## Enforcement
 
-**MANDATORY**: All Claude Code agents MUST use `/git-trees` or `mix git_trees` instead of:
-- `Path.wildcard/1` for large directory scans
-- Recursive `ls` or `find` commands
-- `File.ls!/1` in loops
+**MANDATORY**: All Claude Code agents MUST use `/git-trees` or `mix git_trees` instead of: -
+`Path.wildcard/1` for large directory scans - Recursive `ls` or `find` commands - `File.ls!/1` in
+loops
 
 **Rationale**: O(1) vs O(n) performance difference is critical for platform efficiency.
 
 ## Related
 
-- **Mix Task**: `mix git_trees`
-- **Bash Script**: `./scripts/git-trees.sh`
-- **Justfile Recipes**: `just git-*`
-- **Documentation**: `CLAUDE.md` section 3.5
+- **Mix Task**: `mix git_trees` - **Bash Script**: `./scripts/git-trees.sh` - **Justfile Recipes**:
+`just git-*` - **Documentation**: `CLAUDE.md` section 3.5
 
 ## Changelog
 
-### v1.0.0 (2025-12-20)
-- Initial release
-- Full command suite (stats, list, find, count, size, recent, apps, elixir, docs, tree)
-- JSON output support
-- Justfile integration
-- Bash script for shell users
-- AIAD command specification
-- Claude protocol enforcement
+### v1.0.0 (2025-12-20) - Initial release - Full command suite (stats, list, find, count, size,
+recent, apps, elixir, docs, tree) - JSON output support - Justfile integration - Bash script for
+shell users - AIAD command specification - Claude protocol enforcement

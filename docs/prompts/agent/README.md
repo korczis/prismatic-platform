@@ -1,4 +1,5 @@
 # Prismatic Agent System
+
 ## 📑 Navigation
 
 - **[← Back to Documentation](../../README.md)** - Parent documentation
@@ -6,17 +7,18 @@
 - **[← Project Root](../../../README.md)** - Project documentation
 - **[Architecture Guide](../../../CLAUDE.md)** - System architecture
 
-
-
-This module wraps LLM clients in GenServer-based stateful agents, enabling persistent identity, memory, conversation context, and strategic reasoning.
+This module wraps LLM clients in GenServer-based stateful agents, enabling persistent identity,
+memory, conversation context, and strategic reasoning.
 
 ## Responsibilities
+
 - Represent persistent personas (traits, memory, prompts)
 - Manage conversation state across time
 - Store traits, scoring metrics, memory links, and blackboard refs
 - Provide lifecycle commands (`start_link`, `ask`, `reset`, `update_traits`, etc.)
 
 ## Architecture
+
 - Built using `GenServer`
 - Each agent includes:
   - ID and registry entry
@@ -27,6 +29,7 @@ This module wraps LLM clients in GenServer-based stateful agents, enabling persi
   - Blackboard link
 
 ## Features
+
 - Registry-based identification and orchestration
 - Live trait and scoring introspection
 - LLM-integrated responses and simulations
@@ -34,7 +37,9 @@ This module wraps LLM clients in GenServer-based stateful agents, enabling persi
 - Dynamic behavior updates
 
 ## Integration
+
 Agents connect with:
+
 - `blackboard/` for memory
 - `llm/` for text generation
 - `scoring/` for real-time evaluation

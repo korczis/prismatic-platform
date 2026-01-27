@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -146,25 +148,30 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
       {~c"User-Agent", ~c"PrismaticOSINT/1.0"}
     ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        parsed = Jason.decode!(List.to_string(body))
-        {:ok, parsed}
+    with_circuit_breaker(
+      fn ->
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            parsed = Jason.decode!(List.to_string(body))
+            {:ok, parsed}
 
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("CoinMarketCap API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("CoinMarketCap API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("CoinMarketCap HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("CoinMarketCap HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================
