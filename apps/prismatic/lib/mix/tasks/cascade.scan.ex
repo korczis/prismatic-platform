@@ -146,6 +146,7 @@ defmodule Mix.Tasks.Cascade.Scan do
     summary = Scanner.summary(results)
 
     critical_count = Map.get(summary.by_severity, :critical, 0)
+
     if summary.total_violations > 0 and critical_count > 0 do
       Mix.shell().error("\n⚠️  #{critical_count} critical violations found!")
     end

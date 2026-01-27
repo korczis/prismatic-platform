@@ -1,0 +1,13 @@
+{
+  "platform": "linkedin",
+  "post_a": {
+    "caption": "AI platform product launch",
+    "content": "🚀 Excited to announce our revolutionary AI platform that transforms social media engagement!",
+    "image_url": "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+    "metadata": {"campaign_id":"launch-2025-a","variant":"excitement"}
+  },
+  "post_b": {
+    "content": "💡 Introducing our game-changing AI solution that delivers measurable results for brands worldwide.",
+    "metadata": {"campaign_id":"launch-2025-b","variant":"direct"}
+  }
+}

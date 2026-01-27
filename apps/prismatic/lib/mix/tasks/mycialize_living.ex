@@ -420,10 +420,21 @@ defmodule Mix.Tasks.MycializeLiving do
     IO.puts("")
     IO.puts("  Consciousness State:")
     IO.puts("    Overall Level: #{format_percentage(result.consciousness_state.overall_level)}")
-    IO.puts("    Introspection: #{format_percentage(result.consciousness_state.introspection_quality)}")
-    IO.puts("    Evolution:     #{format_percentage(result.consciousness_state.evolution_fitness)}")
+
+    IO.puts(
+      "    Introspection: #{format_percentage(result.consciousness_state.introspection_quality)}"
+    )
+
+    IO.puts(
+      "    Evolution:     #{format_percentage(result.consciousness_state.evolution_fitness)}"
+    )
+
     IO.puts("    Swarm:         #{format_percentage(result.consciousness_state.swarm_coherence)}")
-    IO.puts("    Verification:  #{format_percentage(result.consciousness_state.verification_confidence)}")
+
+    IO.puts(
+      "    Verification:  #{format_percentage(result.consciousness_state.verification_confidence)}"
+    )
+
     IO.puts("")
     IO.puts("  Results Summary:")
     print_results_summary(result.results)

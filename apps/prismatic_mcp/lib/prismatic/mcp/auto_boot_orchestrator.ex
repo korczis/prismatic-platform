@@ -49,10 +49,19 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   alias Prismatic.MCP.{Daemon, ServerManager, HealthAggregator}
 
   @mcp_servers_config_path ".claude/mcp-servers.json"
-  @startup_timeout 120_000  # 2 minutes max startup
-  @health_check_interval 30_000  # 30 seconds between health checks
+  # 2 minutes max startup
+  @startup_timeout 120_000
+  # 30 seconds between health checks
+  @health_check_interval 30_000
 
-  @type phase :: :idle | :foundation | :priority_servers | :external_servers | :validation | :ready | :error
+  @type phase ::
+          :idle
+          | :foundation
+          | :priority_servers
+          | :external_servers
+          | :validation
+          | :ready
+          | :error
   @type server_status :: :starting | :running | :failed | :unknown
   @type server_tier :: :essential | :important | :optional
 
@@ -69,14 +78,14 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     ]
 
     @type t :: %__MODULE__{
-      phase: Prismatic.MCP.AutoBootOrchestrator.phase(),
-      servers: map(),
-      health_check_ref: reference() | nil,
-      startup_ref: reference() | nil,
-      config: map(),
-      started_at: DateTime.t() | nil,
-      errors: list()
-    }
+            phase: Prismatic.MCP.AutoBootOrchestrator.phase(),
+            servers: map(),
+            health_check_ref: reference() | nil,
+            startup_ref: reference() | nil,
+            config: map(),
+            started_at: DateTime.t() | nil,
+            errors: list()
+          }
   end
 
   # =============================================================================
@@ -188,7 +197,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           errors: []
         }
 
-        Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
+        Logger.info(
+          "[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers"
+        )
 
         # Schedule periodic health checks
         health_ref = schedule_health_check(health_check_interval)
@@ -206,11 +217,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     Logger.info("[MCP.AutoBootOrchestrator] Starting all servers...")
 
     # Start with foundation phase
-    updated_state = %{state |
-      phase: :foundation,
-      started_at: DateTime.utc_now(),
-      errors: []
-    }
+    updated_state = %{state | phase: :foundation, started_at: DateTime.utc_now(), errors: []}
 
     # Schedule startup phases
     startup_ref = Process.send_after(self(), :execute_foundation_phase, 100)
@@ -247,10 +254,11 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     # Stop all servers gracefully
     stop_result = stop_servers_gracefully(state)
 
-    updated_state = %{state |
-      phase: :idle,
-      servers: reset_server_states(state.servers),
-      started_at: nil
+    updated_state = %{
+      state
+      | phase: :idle,
+        servers: reset_server_states(state.servers),
+        started_at: nil
     }
 
     {:reply, stop_result, updated_state}
@@ -286,7 +294,10 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
         {:noreply, %{updated_state | startup_ref: startup_ref}}
 
       {:error, reason} ->
-        Logger.error("[MCP.AutoBootOrchestrator] Priority servers phase failed: #{inspect(reason)}")
+        Logger.error(
+          "[MCP.AutoBootOrchestrator] Priority servers phase failed: #{inspect(reason)}"
+        )
+
         error_state = %{state | phase: :error, errors: [reason | state.errors]}
         {:noreply, error_state}
     end
@@ -371,15 +382,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp initialize_server_states(config) do
     config["mcpServers"]
     |> Enum.map(fn {name, server_config} ->
-      {name, %{
-        name: name,
-        config: server_config,
-        status: :unknown,
-        tier: determine_server_tier(server_config),
-        priority: Map.get(server_config, "priority", 999),
-        last_health_check: nil,
-        errors: []
-      }}
+      {name,
+       %{
+         name: name,
+         config: server_config,
+         status: :unknown,
+         tier: determine_server_tier(server_config),
+         priority: Map.get(server_config, "priority", 999),
+         last_health_check: nil,
+         errors: []
+       }}
     end)
     |> Map.new()
   end
@@ -389,7 +401,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp determine_server_tier(_), do: :optional
 
   defp execute_foundation_phase(state) do
-    Logger.info("[MCP.AutoBootOrchestrator] Phase 1: Foundation - Starting MCP Daemon infrastructure")
+    Logger.info(
+      "[MCP.AutoBootOrchestrator] Phase 1: Foundation - Starting MCP Daemon infrastructure"
+    )
 
     # Check if daemon is already running
     case Daemon.running?() do
@@ -405,14 +419,19 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
             {:ok, %{state | phase: :foundation}}
 
           {:error, reason} ->
-            Logger.error("[MCP.AutoBootOrchestrator] Failed to start MCP Daemon: #{inspect(reason)}")
+            Logger.error(
+              "[MCP.AutoBootOrchestrator] Failed to start MCP Daemon: #{inspect(reason)}"
+            )
+
             {:error, {:daemon_start_failed, reason}}
         end
     end
   end
 
   defp execute_priority_servers_phase(state) do
-    Logger.info("[MCP.AutoBootOrchestrator] Phase 2: Priority Servers - Starting essential HTTP servers")
+    Logger.info(
+      "[MCP.AutoBootOrchestrator] Phase 2: Priority Servers - Starting essential HTTP servers"
+    )
 
     priority_servers = get_servers_by_priority_range(state.servers, 1, 5)
 
@@ -435,7 +454,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     start_servers_parallel(external_servers)
 
     # Update server states (some may have failed but that's OK for external servers)
-    updated_servers = update_server_states_after_external_start(state.servers, Map.keys(external_servers))
+    updated_servers =
+      update_server_states_after_external_start(state.servers, Map.keys(external_servers))
 
     {:ok, %{state | phase: :external_servers, servers: updated_servers}}
   end
@@ -483,8 +503,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     servers
     |> Enum.filter(fn {_name, config} ->
       priority = config.priority
+
       priority >= min_priority and priority <= max_priority and
-      Map.get(config.config, "enabled", true)
+        Map.get(config.config, "enabled", true)
     end)
     |> Map.new()
   end
@@ -496,11 +517,19 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       case start_individual_server(name) do
         :ok ->
           Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
-          receive do after 500 -> :ok end  # Brief delay between starts
+          # Brief delay between starts
+          receive do
+          after
+            500 -> :ok
+          end
+
           {:cont, :ok}
 
         {:error, reason} ->
-          Logger.error("[MCP.AutoBootOrchestrator] Failed to start server #{name}: #{inspect(reason)}")
+          Logger.error(
+            "[MCP.AutoBootOrchestrator] Failed to start server #{name}: #{inspect(reason)}"
+          )
+
           {:halt, {:error, {name, reason}}}
       end
     end)
@@ -518,7 +547,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
           Logger.info("[MCP.AutoBootOrchestrator] Started server: #{name}")
 
         {name, {:error, reason}} ->
-          Logger.warning("[MCP.AutoBootOrchestrator] Failed to start external server #{name}: #{inspect(reason)}")
+          Logger.warning(
+            "[MCP.AutoBootOrchestrator] Failed to start external server #{name}: #{inspect(reason)}"
+          )
       end
     end)
   end
@@ -527,7 +558,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     # Use ServerManager to start individual servers
     case ServerManager.start_server(name) do
       :ok -> :ok
-      {:error, :already_running} -> :ok  # Consider already running as success
+      # Consider already running as success
+      {:error, :already_running} -> :ok
       {:error, reason} -> {:error, reason}
     end
   rescue
@@ -537,7 +569,9 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp mark_servers_as_running(servers, server_names) do
     Enum.reduce(server_names, servers, fn name, acc ->
       case Map.get(acc, name) do
-        nil -> acc
+        nil ->
+          acc
+
         server_config ->
           Map.put(acc, name, %{server_config | status: :running})
       end
@@ -550,11 +584,14 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       case Map.get(acc, name) do
         nil ->
           acc
+
         server_config ->
-          status = case check_server_health(name) do
-            {:ok, _} -> :running
-            {:error, _} -> :failed
-          end
+          status =
+            case check_server_health(name) do
+              {:ok, _} -> :running
+              {:error, _} -> :failed
+            end
+
           Map.put(acc, name, %{server_config | status: status})
       end
     end)
@@ -610,16 +647,20 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp merge_health_results(servers, health_results) do
     Enum.reduce(health_results, servers, fn {name, health_result}, acc ->
       case Map.get(acc, name) do
-        nil -> acc
-        server_config ->
-          status = case health_result do
-            {:ok, _} -> :running
-            {:error, _} -> :failed
-          end
+        nil ->
+          acc
 
-          updated_config = %{server_config |
-            status: status,
-            last_health_check: DateTime.utc_now()
+        server_config ->
+          status =
+            case health_result do
+              {:ok, _} -> :running
+              {:error, _} -> :failed
+            end
+
+          updated_config = %{
+            server_config
+            | status: status,
+              last_health_check: DateTime.utc_now()
           }
 
           Map.put(acc, name, updated_config)
@@ -636,11 +677,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     important_healthy = count_healthy_servers_by_tier(state.servers, :important)
     optional_healthy = count_healthy_servers_by_tier(state.servers, :optional)
 
-    uptime = if state.started_at do
-      DateTime.diff(DateTime.utc_now(), state.started_at, :second)
-    else
-      0
-    end
+    uptime =
+      if state.started_at do
+        DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+      else
+        0
+      end
 
     %{
       phase: state.phase,
@@ -672,14 +714,15 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp build_server_details(servers) do
     servers
     |> Enum.map(fn {name, config} ->
-      {name, %{
-        tier: config.tier,
-        priority: config.priority,
-        status: config.status,
-        type: Map.get(config.config, "type", "unknown"),
-        enabled: Map.get(config.config, "enabled", true),
-        last_health_check: config.last_health_check
-      }}
+      {name,
+       %{
+         tier: config.tier,
+         priority: config.priority,
+         status: config.status,
+         type: Map.get(config.config, "type", "unknown"),
+         enabled: Map.get(config.config, "enabled", true),
+         last_health_check: config.last_health_check
+       }}
     end)
     |> Map.new()
   end
@@ -707,11 +750,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp aggregate_server_health(servers) do
     servers
     |> Enum.map(fn {name, config} ->
-      {name, %{
-        status: config.status,
-        tier: config.tier,
-        last_check: config.last_health_check
-      }}
+      {name,
+       %{
+         status: config.status,
+         tier: config.tier,
+         last_check: config.last_health_check
+       }}
     end)
     |> Map.new()
   end
@@ -745,10 +789,11 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Enum.map(fn {name, tier} ->
       Logger.info("[MCP.AutoBootOrchestrator] Attempting recovery for #{tier} server: #{name}")
 
-      result = case start_individual_server(name) do
-        :ok -> :recovered
-        {:error, reason} -> {:failed, reason}
-      end
+      result =
+        case start_individual_server(name) do
+          :ok -> :recovered
+          {:error, reason} -> {:failed, reason}
+        end
 
       {name, result}
     end)
@@ -758,12 +803,16 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   defp update_servers_after_recovery(servers, recovery_results) do
     Enum.reduce(recovery_results, servers, fn {name, result}, acc ->
       case Map.get(acc, name) do
-        nil -> acc
+        nil ->
+          acc
+
         server_config ->
-          status = case result do
-            :recovered -> :running
-            {:failed, _} -> :failed
-          end
+          status =
+            case result do
+              :recovered -> :running
+              {:failed, _} -> :failed
+            end
+
           Map.put(acc, name, %{server_config | status: status})
       end
     end)
@@ -777,10 +826,18 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Enum.sort_by(fn {_name, config} -> -config.priority end)
     |> Enum.each(fn {name, _config} ->
       case ServerManager.stop_server(name) do
-        :ok -> Logger.info("[MCP.AutoBootOrchestrator] Stopped server: #{name}")
-        {:error, reason} -> Logger.warning("[MCP.AutoBootOrchestrator] Error stopping #{name}: #{inspect(reason)}")
+        :ok ->
+          Logger.info("[MCP.AutoBootOrchestrator] Stopped server: #{name}")
+
+        {:error, reason} ->
+          Logger.warning("[MCP.AutoBootOrchestrator] Error stopping #{name}: #{inspect(reason)}")
       end
-      receive do after 200 -> :ok end  # Brief delay between stops
+
+      # Brief delay between stops
+      receive do
+      after
+        200 -> :ok
+      end
     end)
 
     :ok
@@ -799,15 +856,13 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     |> Enum.map(fn {name, config} ->
       health_result = check_server_health(name)
 
-      status = case health_result do
-        {:ok, _} -> :running
-        {:error, _} -> :failed
-      end
+      status =
+        case health_result do
+          {:ok, _} -> :running
+          {:error, _} -> :failed
+        end
 
-      updated_config = %{config |
-        status: status,
-        last_health_check: DateTime.utc_now()
-      }
+      updated_config = %{config | status: status, last_health_check: DateTime.utc_now()}
 
       {name, updated_config}
     end)
@@ -818,17 +873,20 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     # Check if any essential servers are failed and attempt automatic recovery
     essential_servers = get_essential_server_names(state.config)
 
-    failed_essential = Enum.filter(essential_servers, fn name ->
-      case Map.get(state.servers, name) do
-        %{status: :failed, tier: :essential} -> true
-        _ -> false
-      end
-    end)
+    failed_essential =
+      Enum.filter(essential_servers, fn name ->
+        case Map.get(state.servers, name) do
+          %{status: :failed, tier: :essential} -> true
+          _ -> false
+        end
+      end)
 
     if Enum.empty?(failed_essential) do
       state
     else
-      Logger.warning("[MCP.AutoBootOrchestrator] Essential servers failed, attempting auto-recovery: #{inspect(failed_essential)}")
+      Logger.warning(
+        "[MCP.AutoBootOrchestrator] Essential servers failed, attempting auto-recovery: #{inspect(failed_essential)}"
+      )
 
       {:ok, recovered_state} = attempt_recovery(state)
       recovered_state

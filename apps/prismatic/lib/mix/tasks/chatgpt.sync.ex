@@ -117,7 +117,8 @@ defmodule Mix.Tasks.Chatgpt.Sync do
     """)
 
     # Build script arguments
-    script_args = build_script_args(opts, archive, assistant_id, project_name, notify, dry_run, verbose)
+    script_args =
+      build_script_args(opts, archive, assistant_id, project_name, notify, dry_run, verbose)
 
     # Run the shell script
     script_path = Path.join([File.cwd!(), "scripts", "chatgpt-project-sync.sh"])

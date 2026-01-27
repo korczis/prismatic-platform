@@ -11,7 +11,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
     setup do
       # Create user and workspace with some credits
       user = insert(:user)
-      workspace = insert(:workspace, owner: user)
+      workspace = insert(:workspace, owner_id: user.id)
 
       # Add 10 credits to the workspace for testing
       {:ok, _} = LedgerIntegration.add_credits(workspace.id, 10, "Test credits")

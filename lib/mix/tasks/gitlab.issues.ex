@@ -50,6 +50,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     state: :string,
     labels: :string,
     milestone: :string,
+    milestone_id: :integer,
     title: :string,
     description: :string,
     body: :string,
@@ -135,6 +136,7 @@ defmodule Mix.Tasks.Gitlab.Issues do
     title = Keyword.get(opts, :title)
     description = Keyword.get(opts, :description, "")
     labels = Keyword.get(opts, :labels, "")
+    milestone_id = Keyword.get(opts, :milestone_id)
 
     unless title do
       Mix.shell().error("Error: --title is required")
@@ -146,6 +148,9 @@ defmodule Mix.Tasks.Gitlab.Issues do
       description: description,
       labels: labels
     }
+
+    # Add milestone_id if provided
+    body = if milestone_id, do: Map.put(body, :milestone_id, milestone_id), else: body
 
     case api_post("/issues", body) do
       {:ok, issue} ->

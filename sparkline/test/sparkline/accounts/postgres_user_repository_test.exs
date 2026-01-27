@@ -6,7 +6,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "get/1" do
     test "returns user when exists" do
-      user = insert(:user)
+      user = create_user()
       assert {:ok, fetched} = PostgresUserRepository.get(user.id)
       assert fetched.id == user.id
       assert fetched.email == user.email
@@ -17,7 +17,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
     end
 
     test "meets performance target (<5ms)" do
-      user = insert(:user)
+      user = create_user()
 
       {time, _result} =
         :timer.tc(fn ->
@@ -30,13 +30,13 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "get_by_email/1" do
     test "returns user when email exists" do
-      user = insert(:user, email: "test@example.com")
+      user = create_user(email: "test@example.com")
       assert {:ok, fetched} = PostgresUserRepository.get_by_email("test@example.com")
       assert fetched.id == user.id
     end
 
     test "is case-insensitive" do
-      user = insert(:user, email: "Test@Example.com")
+      user = create_user(email: "Test@Example.com")
       assert {:ok, fetched} = PostgresUserRepository.get_by_email("test@example.com")
       assert fetched.id == user.id
     end
@@ -82,7 +82,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "update/2" do
     test "updates user attributes" do
-      user = insert(:user, email: "old@example.com")
+      user = create_user( email: "old@example.com")
 
       assert {:ok, updated} = PostgresUserRepository.update(user.id, %{email: "new@example.com"})
       assert updated.email == "new@example.com"
@@ -96,7 +96,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "delete/1" do
     test "soft deletes user by setting locked_at" do
-      user = insert(:user)
+      user = create_user()
 
       assert {:ok, deleted} = PostgresUserRepository.delete(user.id)
       assert deleted.status == :suspended
@@ -109,7 +109,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "list/1" do
     setup do
-      users = for i <- 1..5, do: insert(:user, email: "user#{i}@example.com")
+      users = for i <- 1..5, do: create_user( email: "user#{i}@example.com")
       {:ok, users: users}
     end
 
@@ -134,8 +134,8 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
     end
 
     test "filters by status" do
-      active_user = insert(:user, confirmed_at: DateTime.utc_now())
-      _locked_user = insert(:user, locked_at: DateTime.utc_now())
+      active_user = create_user( confirmed_at: DateTime.utc_now())
+      _locked_user = create_user( locked_at: DateTime.utc_now())
 
       assert {:ok, active_users} = PostgresUserRepository.list(status: :active)
       assert Enum.any?(active_users, &(&1.id == active_user.id))
@@ -143,7 +143,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
     test "meets performance target (<10ms for 100 records)" do
       # Insert more users to test with ~100 records
-      for i <- 1..95, do: insert(:user, email: "bulk#{i}@example.com")
+      for i <- 1..95, do: create_user( email: "bulk#{i}@example.com")
 
       {time, _result} =
         :timer.tc(fn ->
@@ -155,7 +155,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
   end
 
   # Helper function to insert test users
-  defp insert(:user, attrs \\ %{}) do
+  defp create_user(attrs \\ %{}) do
     defaults = %{
       email: "user_#{System.unique_integer([:positive])}@example.com",
       hashed_password: Argon2.hash_pwd_salt("password123")

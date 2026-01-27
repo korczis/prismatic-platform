@@ -185,10 +185,15 @@ defmodule Prismatic.Mycelium.Living.LivingIntelligenceTest do
 
       # All values should be between 0 and 1
       assert consciousness.overall_level >= 0.0 and consciousness.overall_level <= 1.0
-      assert consciousness.introspection_quality >= 0.0 and consciousness.introspection_quality <= 1.0
+
+      assert consciousness.introspection_quality >= 0.0 and
+               consciousness.introspection_quality <= 1.0
+
       assert consciousness.evolution_fitness >= 0.0 and consciousness.evolution_fitness <= 1.0
       assert consciousness.swarm_coherence >= 0.0 and consciousness.swarm_coherence <= 1.0
-      assert consciousness.verification_confidence >= 0.0 and consciousness.verification_confidence <= 1.0
+
+      assert consciousness.verification_confidence >= 0.0 and
+               consciousness.verification_confidence <= 1.0
     end
   end
 end

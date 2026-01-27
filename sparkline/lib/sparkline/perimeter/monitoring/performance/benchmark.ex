@@ -35,23 +35,23 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     }
 
     # Test change detection
-    results = Map.put_in(results, [:tests, :change_detection],
+    results = put_in(results[:tests][:change_detection],
       benchmark_change_detection(opts))
 
     # Test cache performance
-    results = Map.put_in(results, [:tests, :cache_performance],
+    results = put_in(results[:tests][:cache_performance],
       benchmark_cache(opts))
 
     # Test memory usage
-    results = Map.put_in(results, [:tests, :memory_usage],
+    results = put_in(results[:tests][:memory_usage],
       benchmark_memory(opts))
 
     # Test concurrent operations
-    results = Map.put_in(results, [:tests, :concurrency],
+    results = put_in(results[:tests][:concurrency],
       benchmark_concurrency(opts))
 
     # Test incremental vs full scan
-    results = Map.put_in(results, [:tests, :scan_comparison],
+    results = put_in(results[:tests][:scan_comparison],
       benchmark_scan_types(opts))
 
     # Generate report

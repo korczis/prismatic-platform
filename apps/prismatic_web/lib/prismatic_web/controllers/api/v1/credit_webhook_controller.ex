@@ -21,8 +21,10 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
   """
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
+
   alias OpenApiSpex.Schema
   alias Sparkline.Billing.LedgerIntegration
+
   require Logger
   # Note: credit_purchase!/5 call signature needs updating to match LedgerIntegration API
   @compile {:no_warn_undefined, [{LedgerIntegration, :credit_purchase!, 5}]}

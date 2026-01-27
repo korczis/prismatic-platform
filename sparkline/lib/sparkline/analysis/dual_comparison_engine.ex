@@ -41,7 +41,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     # Generate insights using stable data
     strengths = generate_strengths_stable(metrics_a, metrics_b)
     tradeoffs = generate_tradeoffs_stable(metrics_a, metrics_b)
-    recommendation = generate_recommendation_structured(winner, primary_driver_metric)
+    recommendation = generate_recommendation_structured(winner, primary_driver_metric, confidence)
     summary = generate_summary_structured(comparison_metrics)
 
     # Ensure all counterfactual-related fields follow the contract
@@ -66,7 +66,8 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   defp extract_stable_metrics(analysis) do
     result_data = analysis.result_data || %{}
 
-    %{
+    # Extract core metrics plus add reach_score for LinkedIn
+    base_metrics = %{
       "analysis.score" => get_stable_metric(result_data, ["analysis", "score"], 0.0),
       "analysis.confidence" => get_stable_metric(result_data, ["analysis", "confidence"], 0.0),
       "analysis_traits.virality_scores.viral_potential" =>
@@ -76,6 +77,14 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       "analysis_traits.virality_scores.comment_score" =>
         get_stable_metric(result_data, ["analysis_traits", "virality_scores", "comment_score"], 0.0)
     }
+
+    # Add reach_score if it exists (LinkedIn-specific)
+    reach_score = get_stable_metric(result_data, ["analysis_traits", "virality_scores", "reach_score"], nil)
+    if reach_score do
+      Map.put(base_metrics, "analysis_traits.virality_scores.reach_score", reach_score)
+    else
+      base_metrics
+    end
   end
 
   # Safely get metric value using stable path traversal
@@ -107,7 +116,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   # Safe percentage difference calculation (handles zero division)
   # Signed difference - positive when a > b, negative when b > a
   defp safe_percentage_diff(a, b) when abs(b) < 0.0001 and abs(a) < 0.0001, do: 0.0
-  defp safe_percentage_diff(a, b) when abs(b) < 0.0001, do: 100.0
+  defp safe_percentage_diff(_a, b) when abs(b) < 0.0001, do: 100.0
   defp safe_percentage_diff(a, b), do: ((a - b) / abs(b)) * 100.0
 
   # Determine advantage for a specific metric comparison
@@ -123,7 +132,60 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     end
   end
 
-  # Determine winner using stable metrics with EXACT locked schema logic
+  # Feature flag check for comparison tie guard
+  defp comparison_tie_guard_enabled? do
+    Application.get_env(:sparkline, :comparison_tie_guard, false)
+  end
+
+  # Apply inconclusive guard for near-tie situations
+  # Returns {winner, adjusted_confidence}
+  defp apply_inconclusive_guard(
+    comparison_metrics,
+    post_a_wins,
+    post_b_wins,
+    confidence,
+    primary_driver_leader,
+    primary_driver_diff
+  ) do
+    # Get analysis.confidence metric difference if available
+    analysis_conf_diff = case Map.get(comparison_metrics, "analysis.confidence") do
+      %{difference: diff} -> abs(diff)
+      _ -> 1.0  # Default to high if not available (won't trigger guard)
+    end
+
+    # Check inconclusive triggers (ANY true = inconclusive)
+    is_inconclusive = cond do
+      # Trigger 1: Overall confidence below threshold
+      confidence < 0.65 -> true
+
+      # Trigger 2: Analysis confidence difference is tiny
+      analysis_conf_diff < 0.05 -> true
+
+      # Trigger 3: Primary driver metric difference is tiny
+      primary_driver_diff < 0.05 -> true
+
+      # Otherwise not inconclusive
+      true -> false
+    end
+
+    if is_inconclusive do
+      # Return inconclusive with original confidence
+      {"inconclusive", confidence}
+    else
+      # Not inconclusive, but may need softer messaging for low confidence
+      # Use original winner determination
+      winner = determine_winner_with_context(
+        post_a_wins,
+        post_b_wins,
+        confidence,
+        primary_driver_leader,
+        primary_driver_diff
+      )
+      {winner, confidence}
+    end
+  end
+
+  # Determine winner using stable metrics with ENHANCED confidence calculation
   defp determine_winner_stable(comparison_metrics) do
     # Count wins for each post (only count non-ties)
     post_a_wins =
@@ -159,34 +221,80 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
           |> elem(0)
       end
 
-    # Calculate confidence using the specified formula:
-    # consistency_score = max(post_a_wins, post_b_wins) / total
-    # magnitude_score = avg(abs(difference_percent)) for non-tie metrics, capped at 1
-    # confidence = 0.7 * consistency_score + 0.3 * magnitude_score
-    confidence = calculate_confidence_formula(comparison_metrics, post_a_wins, post_b_wins, total_metrics)
+    # Get primary driver data for enhanced logic
+    primary_driver_data = Map.get(comparison_metrics, primary_driver_metric)
+    primary_driver_diff = if primary_driver_data, do: abs(primary_driver_data.difference), else: 0.0
+    primary_driver_leader = if primary_driver_data, do: primary_driver_data.advantage, else: "tie"
 
-    # Determine winner based on majority wins and confidence threshold
-    confidence_threshold = 0.8
-    winner = cond do
-      confidence < confidence_threshold -> "inconclusive"
-      post_a_wins > post_b_wins -> "post_a"
-      post_b_wins > post_a_wins -> "post_b"
-      true -> "tie"
+    # Calculate ENHANCED confidence with multiple factors
+    confidence = calculate_enhanced_confidence(
+      comparison_metrics,
+      post_a_wins,
+      post_b_wins,
+      total_metrics,
+      primary_driver_metric,
+      primary_driver_diff,
+      primary_driver_leader
+    )
+
+    # Apply platform-specific dominant driver logic
+    platform_boost = apply_platform_specific_boost(primary_driver_metric, primary_driver_diff)
+    confidence_with_boost = min(1.0, confidence + platform_boost)
+
+    # MESSAGING SAFEGUARD: Check for near-tie conditions when feature flag enabled
+    # This prevents overconfident messaging in ambiguous cases
+    {winner, final_confidence} = if comparison_tie_guard_enabled?() do
+      apply_inconclusive_guard(
+        comparison_metrics,
+        post_a_wins,
+        post_b_wins,
+        confidence_with_boost,
+        primary_driver_leader,
+        primary_driver_diff
+      )
+    else
+      # Original winner determination logic
+      winner = determine_winner_with_context(
+        post_a_wins,
+        post_b_wins,
+        confidence_with_boost,
+        primary_driver_leader,
+        primary_driver_diff
+      )
+      {winner, confidence_with_boost}
     end
 
-    {winner, primary_driver_metric, confidence}
+    {winner, primary_driver_metric, final_confidence}
   end
 
-  # Calculate deterministic confidence using the specified formula
-  defp calculate_confidence_formula(comparison_metrics, post_a_wins, post_b_wins, total_metrics) do
-    # Consistency score: how dominant is the winning side
-    consistency_score = if total_metrics > 0 do
-      Kernel.max(post_a_wins, post_b_wins) / total_metrics
+  # Calculate ENHANCED confidence with multiple factors
+  defp calculate_enhanced_confidence(
+    comparison_metrics,
+    post_a_wins,
+    post_b_wins,
+    total_metrics,
+    _primary_driver_metric,
+    primary_driver_diff,
+    _primary_driver_leader
+  ) do
+    # 1. Directionality: how consistent are the wins
+    directionality = if total_metrics > 0 do
+      max(post_a_wins, post_b_wins) / total_metrics
     else
       0.0
     end
 
-    # Magnitude score: average absolute difference percentage for non-tie metrics
+    # 2. Driver strength: normalized strength of primary driver difference
+    # Use absolute difference, normalize to 0-1 range (0.1 = 10% diff = strong signal)
+    driver_strength = min(1.0, primary_driver_diff * 10)
+
+    # 3. Reliability: average trait confidence from both posts
+    # Extract trait confidences if available
+    trait_confidence_a = get_trait_confidence(comparison_metrics, "post_a")
+    trait_confidence_b = get_trait_confidence(comparison_metrics, "post_b")
+    reliability = (trait_confidence_a + trait_confidence_b) / 2
+
+    # 4. Magnitude score: average difference percentage for non-tie metrics
     non_tie_metrics =
       comparison_metrics
       |> Enum.reject(fn {_path, metric} -> metric.advantage == "tie" end)
@@ -198,24 +306,119 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
         |> Enum.sum()
         |> Kernel./(length(non_tie_metrics) * 100)
 
-      # Cap at 1.0
-      Kernel.min(1.0, avg_diff_percent)
+      min(1.0, avg_diff_percent)
     else
       0.0
     end
 
-    # Final confidence: weighted combination
-    confidence = 0.7 * consistency_score + 0.3 * magnitude_score
+    # Weighted combination with emphasis on directionality and driver strength
+    # When reliability is high and driver strength is meaningful, boost confidence
+    base_confidence = 0.35 * directionality + 0.25 * driver_strength + 0.2 * magnitude_score + 0.2 * reliability
+
+    # Apply boost when conditions are favorable
+    boosted_confidence = if reliability > 0.7 and driver_strength > 0.2 do
+      # High reliability + meaningful driver difference = confidence boost
+      min(1.0, base_confidence * 1.2)
+    else
+      base_confidence
+    end
 
     # Clamp between 0 and 1
-    confidence
-    |> Kernel.max(0.0)
-    |> Kernel.min(1.0)
+    boosted_confidence
+    |> max(0.0)
+    |> min(1.0)
   end
 
-  # Convert confidence to level
-  defp confidence_to_level(confidence) when confidence >= 0.8, do: "high"
-  defp confidence_to_level(confidence) when confidence >= 0.6, do: "medium"
+  # Extract trait confidence from metrics (helper for reliability calculation)
+  defp get_trait_confidence(comparison_metrics, post_key) do
+    # Use analysis.confidence as proxy for trait confidence
+    # The metrics map has structure: %{"metric_path" => %{post_a: val, post_b: val, ...}}
+    case Map.get(comparison_metrics, "analysis.confidence") do
+      %{^post_key => value} when is_number(value) -> value
+      metric_data when is_map(metric_data) ->
+        # Handle atom keys
+        Map.get(metric_data, String.to_atom(post_key), 0.5)
+      _ -> 0.5  # Default to medium confidence if not available
+    end
+  end
+
+  # Apply platform-specific dominant driver boost
+  defp apply_platform_specific_boost(primary_driver_metric, primary_driver_diff) do
+    cond do
+      # LinkedIn: share_score and reach_score are dominant
+      primary_driver_metric in [
+        "analysis_traits.virality_scores.share_score",
+        "analysis_traits.virality_scores.reach_score"
+      ] and primary_driver_diff >= 0.03 ->
+        0.1  # 10% confidence boost for dominant LinkedIn metrics
+
+      # X/Twitter: share_score (retweet potential) dominates
+      primary_driver_metric == "analysis_traits.virality_scores.share_score" and primary_driver_diff >= 0.04 ->
+        0.08  # 8% confidence boost for X dominant metric
+
+      # Facebook: comment_score can be dominant
+      primary_driver_metric == "analysis_traits.virality_scores.comment_score" and primary_driver_diff >= 0.05 ->
+        0.06  # 6% confidence boost for Facebook dominant metric
+
+      # Viral potential is universally important
+      primary_driver_metric == "analysis_traits.virality_scores.viral_potential" and primary_driver_diff >= 0.025 ->
+        0.05  # 5% confidence boost for viral potential
+
+      true ->
+        0.0  # No platform boost
+    end
+  end
+
+  # Determine winner with improved contextual logic
+  defp determine_winner_with_context(
+    post_a_wins,
+    post_b_wins,
+    confidence,
+    primary_driver_leader,
+    primary_driver_diff
+  ) do
+    cond do
+      # Low confidence always = inconclusive (but threshold lowered from 0.8)
+      confidence < 0.45 ->
+        "inconclusive"
+
+      # High confidence with clear winner
+      confidence >= 0.65 and post_a_wins > post_b_wins ->
+        "post_a"
+
+      confidence >= 0.65 and post_b_wins > post_a_wins ->
+        "post_b"
+
+      # Medium confidence but primary driver has meaningful lead
+      confidence >= 0.45 and primary_driver_diff >= 0.025 and primary_driver_leader != "tie" ->
+        # Primary driver determines winner at medium confidence
+        primary_driver_leader
+
+      # Equal wins but one has primary driver advantage
+      post_a_wins == post_b_wins and primary_driver_leader != "tie" and confidence >= 0.5 ->
+        primary_driver_leader
+
+      # Clear majority wins even at lower confidence
+      confidence >= 0.45 and post_a_wins >= post_b_wins * 2 ->
+        "post_a"
+
+      confidence >= 0.45 and post_b_wins >= post_a_wins * 2 ->
+        "post_b"
+
+      # True tie (very rare - only when exactly equal)
+      post_a_wins == post_b_wins and abs(primary_driver_diff) < 0.001 ->
+        "tie"
+
+      # Default to inconclusive for ambiguous cases
+      true ->
+        "inconclusive"
+    end
+  end
+
+
+  # Convert confidence to level with updated thresholds
+  defp confidence_to_level(confidence) when confidence >= 0.75, do: "high"
+  defp confidence_to_level(confidence) when confidence >= 0.45, do: "medium"
   defp confidence_to_level(_), do: "low"
 
   # Generate short reason (max 220 chars per locked schema)
@@ -228,20 +431,32 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
 
   defp generate_reason_short_stable("inconclusive", primary_driver, confidence) do
     metric_name = format_metric_name(primary_driver)
-    "Analysis inconclusive due to low confidence (#{Float.round(confidence * 100, 1)}%). Marginal differences observed in #{metric_name}."
+    # Updated messaging for inconclusive cases
+    "Too close to call. Differences in #{metric_name} are within noise margin (#{Float.round(confidence * 100, 1)}% confidence)."
   end
 
   defp generate_reason_short_stable(winner, primary_driver, confidence) do
     winner_label = if winner == "post_a", do: "Post A", else: "Post B"
     metric_name = format_metric_name(primary_driver)
 
-    case confidence do
-      c when c >= 0.8 ->
-        "#{winner_label} wins decisively with superior #{metric_name} performance (#{Float.round(c * 100, 1)}% confidence)."
-      c when c >= 0.6 ->
-        "#{winner_label} shows advantage in #{metric_name} with moderate confidence (#{Float.round(c * 100, 1)}%)."
-      _ ->
-        "#{winner_label} has slight edge in #{metric_name}, but low confidence (#{Float.round(confidence * 100, 1)}%)."
+    # MESSAGING SAFEGUARD: Softer language for low confidence with tie guard
+    if comparison_tie_guard_enabled?() and confidence < 0.75 do
+      # Much softer language when confidence is not high
+      "#{winner_label} has slight edge in #{metric_name} (low confidence: #{Float.round(confidence * 100, 1)}%)"
+    else
+      # Original confidence-based messaging
+      confidence_descriptor = get_confidence_descriptor(confidence)
+
+      case confidence do
+        c when c >= 0.75 ->
+          "#{winner_label} wins decisively with #{confidence_descriptor} #{metric_name} performance (#{Float.round(c * 100, 1)}% confidence)."
+        c when c >= 0.60 ->
+          "#{winner_label} shows #{confidence_descriptor} advantage in #{metric_name} (#{Float.round(c * 100, 1)}% confidence)."
+        c when c >= 0.45 ->
+          "#{winner_label} demonstrates #{confidence_descriptor} #{metric_name} performance (#{Float.round(c * 100, 1)}% confidence)."
+        _ ->
+          "#{winner_label} has #{confidence_descriptor} edge in #{metric_name} (#{Float.round(confidence * 100, 1)}% confidence)."
+      end
     end
   end
 
@@ -250,6 +465,17 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       c when c >= 0.8 -> "Minimal"
       c when c >= 0.6 -> "Moderate"
       _ -> "Significant"
+    end
+  end
+
+  # Get confidence descriptor for improved phrasing (based on new bins)
+  defp get_confidence_descriptor(confidence) do
+    cond do
+      confidence >= 0.75 -> "very strong"
+      confidence >= 0.60 -> "strong"
+      confidence >= 0.45 -> "baseline"
+      confidence >= 0.35 -> "limited"
+      true -> "weak"
     end
   end
 
@@ -347,37 +573,56 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Generate recommendation (LOCKED SCHEMA: object with headline + details array)
-  defp generate_recommendation_structured(winner, primary_driver) do
+  defp generate_recommendation_structured(winner, primary_driver, confidence) do
     case winner do
       "tie" ->
         %{
           headline: "Consider A/B testing both posts for optimal performance",
           details: [
             "Both posts show similar potential",
-            "Focus on optimizing #{primary_driver} for differentiation",
+            "Focus on optimizing #{format_metric_name(primary_driver)} for differentiation",
             "Test with different audience segments"
           ]
         }
 
       "inconclusive" ->
+        # MESSAGING SAFEGUARD: Much softer headline for inconclusive cases
         %{
-          headline: "Gather additional data for clearer comparison",
+          headline: "No clear winner — choose based on your goals and brand voice",
           details: [
-            "Current analysis shows insufficient differentiation",
-            "Consider providing more context for #{primary_driver}",
-            "Re-analyze with additional metadata"
+            "Performance differences are within margin of error",
+            "Both posts have comparable potential",
+            "Consider non-metric factors like brand alignment"
           ]
         }
 
       winner ->
         winner_label = if winner == "post_a", do: "Post A", else: "Post B"
-        %{
-          headline: "Deploy #{winner_label} for superior #{primary_driver}",
-          details: [
+
+        # MESSAGING SAFEGUARD: Adjust headline based on confidence when tie guard enabled
+        headline = if comparison_tie_guard_enabled?() and confidence && confidence < 0.75 do
+          "#{winner_label} shows slight edge — consider testing both"
+        else
+          "Deploy #{winner_label} for superior #{format_metric_name(primary_driver)}"
+        end
+
+        details = if comparison_tie_guard_enabled?() and confidence && confidence < 0.75 do
+          [
+            "Marginal performance advantage detected",
+            "#{winner_label} performs slightly better in #{format_metric_name(primary_driver)}",
+            "Consider A/B testing to validate results"
+          ]
+        else
+          [
             "Clear performance advantage identified",
-            "#{winner_label} shows stronger #{primary_driver}",
+            "#{winner_label} shows stronger #{format_metric_name(primary_driver)}",
             "Monitor performance and iterate based on results"
           ]
+        end
+
+        %{
+          headline: headline,
+          details: details
         }
     end
   end
@@ -402,7 +647,7 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
   end
 
   # Add comparison counterfactuals to extensions (contract-compliant)
-  defp add_comparison_counterfactuals(comparison, metrics_a, metrics_b) do
+  defp add_comparison_counterfactuals(comparison, _metrics_a, _metrics_b) do
     # For now, just return the base comparison
     # Future: Generate comparison-specific counterfactuals based on winner
     comparison

@@ -16,7 +16,6 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   require Logger
 
   alias Phoenix.PubSub
-  alias Sparkline.Perimeter.Monitoring.{ChangeDetector, AlertManager, Monitor}
 
   @refresh_interval 5_000  # 5 seconds for real-time updates
   @max_timeline_items 100  # Maximum items in change timeline
@@ -206,7 +205,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   end
 
   @impl true
-  def handle_event("add_monitor", params, socket) do
+  def handle_event("add_monitor", _params, socket) do
     # Handle adding new monitor
     socket =
       socket
@@ -216,7 +215,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   end
 
   @impl true
-  def handle_event("configure_alerts", params, socket) do
+  def handle_event("configure_alerts", _params, socket) do
     # Handle alert configuration
     socket =
       socket
@@ -310,9 +309,17 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
       ]
     end)
 
-    CSV.encode([headers | rows])
-    |> Enum.to_list()
-    |> Enum.join()
+    # TODO: Add CSV dependency and restore this functionality
+    # CSV.encode([headers | rows])
+    # |> Enum.to_list()
+    # |> Enum.join()
+
+    # For now, return a simple CSV string
+    [headers | rows]
+    |> Enum.map(fn row ->
+      Enum.join(row, ",")
+    end)
+    |> Enum.join("\n")
   end
 
   defp mime_type_for_format(:json), do: "application/json"

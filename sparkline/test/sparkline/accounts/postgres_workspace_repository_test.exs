@@ -8,7 +8,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "get/1" do
     test "returns workspace when exists" do
-      workspace = insert(:workspace)
+      workspace = create_record(:workspace)
       assert {:ok, fetched} = PostgresWorkspaceRepository.get(workspace.id)
       assert fetched.id == workspace.id
       assert fetched.name == workspace.name
@@ -19,7 +19,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     end
 
     test "meets performance target (<5ms)" do
-      workspace = insert(:workspace)
+      workspace = create_record(:workspace)
 
       {time, _result} =
         :timer.tc(fn ->
@@ -32,10 +32,10 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "get_by_owner/1" do
     test "returns workspaces owned by user" do
-      owner = insert(:user)
-      ws1 = insert(:workspace, owner_id: owner.id)
-      ws2 = insert(:workspace, owner_id: owner.id)
-      _other = insert(:workspace)
+      owner = create_record(:user)
+      ws1 = create_record(:workspace, owner_id: owner.id)
+      ws2 = create_record(:workspace, owner_id: owner.id)
+      _other = create_record(:workspace)
 
       assert {:ok, workspaces} = PostgresWorkspaceRepository.get_by_owner(owner.id)
       workspace_ids = Enum.map(workspaces, & &1.id)
@@ -46,9 +46,9 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     end
 
     test "excludes archived workspaces" do
-      owner = insert(:user)
-      active = insert(:workspace, owner_id: owner.id)
-      _archived = insert(:workspace, owner_id: owner.id, archived_at: DateTime.utc_now())
+      owner = create_record(:user)
+      active = create_record(:workspace, owner_id: owner.id)
+      _archived = create_record(:workspace, owner_id: owner.id, archived_at: DateTime.utc_now())
 
       assert {:ok, workspaces} = PostgresWorkspaceRepository.get_by_owner(owner.id)
       assert length(workspaces) == 1
@@ -58,9 +58,9 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "get_by_member/1" do
     test "returns workspaces where user is a member" do
-      user = insert(:user)
-      workspace = insert(:workspace)
-      insert(:membership, workspace_id: workspace.id, user_id: user.id)
+      user = create_record(:user)
+      workspace = create_record(:workspace)
+      create_record(:membership, workspace_id: workspace.id, user_id: user.id)
 
       assert {:ok, workspaces} = PostgresWorkspaceRepository.get_by_member(user.id)
       assert length(workspaces) == 1
@@ -68,13 +68,13 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     end
 
     test "excludes deactivated memberships" do
-      user = insert(:user)
-      active_ws = insert(:workspace)
-      inactive_ws = insert(:workspace)
+      user = create_record(:user)
+      active_ws = create_record(:workspace)
+      inactive_ws = create_record(:workspace)
 
-      insert(:membership, workspace_id: active_ws.id, user_id: user.id)
+      create_record(:membership, workspace_id: active_ws.id, user_id: user.id)
 
-      insert(:membership,
+      create_record(:membership,
         workspace_id: inactive_ws.id,
         user_id: user.id,
         deactivated_at: DateTime.utc_now()
@@ -88,7 +88,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "create/1" do
     test "creates workspace with owner membership" do
-      owner = insert(:user)
+      owner = create_record(:user)
 
       attrs = %{
         name: "Test Workspace",
@@ -102,7 +102,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     end
 
     test "generates unique slug" do
-      owner = insert(:user)
+      owner = create_record(:user)
       attrs = %{name: "My Company", owner_id: owner.id}
 
       assert {:ok, ws1} = PostgresWorkspaceRepository.create(attrs)
@@ -114,7 +114,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     end
 
     test "meets performance target (<15ms)" do
-      owner = insert(:user)
+      owner = create_record(:user)
 
       attrs = %{
         name: "Performance Test",
@@ -132,24 +132,24 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "add_member/2" do
     test "adds user as member to workspace" do
-      workspace = insert(:workspace)
-      user = insert(:user)
+      workspace = create_record(:workspace)
+      user = create_record(:user)
 
       assert {:ok, updated} = PostgresWorkspaceRepository.add_member(workspace.id, user.id)
       assert user.id in updated.member_ids
     end
 
     test "returns error if user already member" do
-      workspace = insert(:workspace)
-      user = insert(:user)
-      insert(:membership, workspace_id: workspace.id, user_id: user.id)
+      workspace = create_record(:workspace)
+      user = create_record(:user)
+      create_record(:membership, workspace_id: workspace.id, user_id: user.id)
 
       assert {:error, :already_member} =
                PostgresWorkspaceRepository.add_member(workspace.id, user.id)
     end
 
     test "returns error if workspace not found" do
-      user = insert(:user)
+      user = create_record(:user)
 
       assert {:error, :not_found} =
                PostgresWorkspaceRepository.add_member(Ecto.UUID.generate(), user.id)
@@ -158,25 +158,25 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
 
   describe "remove_member/2" do
     test "removes member from workspace" do
-      workspace = insert(:workspace)
-      user = insert(:user)
-      insert(:membership, workspace_id: workspace.id, user_id: user.id)
+      workspace = create_record(:workspace)
+      user = create_record(:user)
+      create_record(:membership, workspace_id: workspace.id, user_id: user.id)
 
       assert {:ok, updated} = PostgresWorkspaceRepository.remove_member(workspace.id, user.id)
       refute user.id in updated.member_ids
     end
 
     test "cannot remove workspace owner" do
-      owner = insert(:user)
-      workspace = insert(:workspace, owner_id: owner.id)
+      owner = create_record(:user)
+      workspace = create_record(:workspace, owner_id: owner.id)
 
       assert {:error, :cannot_remove_owner} =
                PostgresWorkspaceRepository.remove_member(workspace.id, owner.id)
     end
 
     test "returns error if user not a member" do
-      workspace = insert(:workspace)
-      user = insert(:user)
+      workspace = create_record(:workspace)
+      user = create_record(:user)
 
       assert {:error, :not_member} =
                PostgresWorkspaceRepository.remove_member(workspace.id, user.id)
@@ -184,9 +184,9 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
   end
 
   # Helper functions
-  defp insert(type, attrs \\ %{})
+  defp create_record(type, attrs \\ %{})
 
-  defp insert(:user, attrs) do
+  defp create_record(:user, attrs) do
     defaults = %{
       email: "user_#{System.unique_integer([:positive])}@example.com",
       hashed_password: Argon2.hash_pwd_salt("password123")
@@ -197,8 +197,8 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     |> Repo.insert!()
   end
 
-  defp insert(:workspace, attrs) do
-    owner = attrs[:owner_id] || insert(:user).id
+  defp create_record(:workspace, attrs) do
+    owner = attrs[:owner_id] || create_record(:user).id
 
     defaults = %{
       name: "Workspace #{System.unique_integer([:positive])}",
@@ -211,7 +211,7 @@ defmodule Sparkline.Accounts.PostgresWorkspaceRepositoryTest do
     |> Repo.insert!()
   end
 
-  defp insert(:membership, attrs) do
+  defp create_record(:membership, attrs) do
     defaults = %{
       role: "member",
       accepted_at: DateTime.utc_now()

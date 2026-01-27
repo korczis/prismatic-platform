@@ -78,7 +78,9 @@ RUN apk add --no-cache \
     ncurses-libs \
     libstdc++ \
     libgcc \
-    vips
+    vips \
+    ca-certificates \
+    ca-certificates-bundle
 
 # Create app user
 RUN addgroup -g 1000 sparkline && \

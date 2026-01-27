@@ -64,7 +64,8 @@ defmodule PrismaticStorageCoreTest do
       appendices: %{}
     }
 
-    put_result = PrismaticStorageCore.Adapters.OsintReports.put(adapter, :default, report.id, report)
+    put_result =
+      PrismaticStorageCore.Adapters.OsintReports.put(adapter, :default, report.id, report)
 
     assert put_result == :ok or put_result == {:ok, :ok} or match?({:ok, _}, put_result) or
              is_nil(put_result)
@@ -72,7 +73,8 @@ defmodule PrismaticStorageCoreTest do
     get_result = PrismaticStorageCore.Adapters.OsintReports.get(adapter, :default, report.id)
     assert match?({:ok, _}, get_result) or is_nil(get_result)
 
-    delete_result = PrismaticStorageCore.Adapters.OsintReports.delete(adapter, :default, report.id)
+    delete_result =
+      PrismaticStorageCore.Adapters.OsintReports.delete(adapter, :default, report.id)
 
     assert delete_result == :ok or delete_result == {:ok, :ok} or match?({:ok, _}, delete_result) or
              is_nil(delete_result)

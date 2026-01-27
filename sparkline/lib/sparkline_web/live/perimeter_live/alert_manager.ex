@@ -310,7 +310,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
         send(self(), {:webhook_test_result, webhook_id, :success})
       end)
 
-      socket = put_flash(socket, :info, "Testing webhook...")
+      put_flash(socket, :info, "Testing webhook...")
     else
       socket
     end
@@ -377,7 +377,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
   end
 
   @impl true
-  def handle_info({:webhook_test_result, webhook_id, result}, socket) do
+  def handle_info({:webhook_test_result, _webhook_id, result}, socket) do
     message = case result do
       :success -> "Webhook test successful"
       :failure -> "Webhook test failed"

@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Accounts do
   compilation warnings in callers. Once real implementation exists, replace this.
   """
   alias PrismaticWeb.Accounts.User
+
   require Logger
 
   # Suppress Dialyzer warnings for all callers - stub returns don't match expected types

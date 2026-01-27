@@ -4,7 +4,6 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   Implements bilingual support and NIS2 directive compliance reporting.
   """
 
-  alias Sparkline.Perimeter.Finding
 
   @zkb_requirements %{
     # §85: Incident detection and response

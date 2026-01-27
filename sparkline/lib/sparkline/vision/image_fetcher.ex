@@ -99,13 +99,22 @@ defmodule Sparkline.Vision.ImageFetcher do
     :ssl.start()
 
     request = {String.to_charlist(url), []}
+
+    # Get CA certificates with fallback
+    cacerts = get_cacerts()
+
     http_opts = [
       timeout: @fetch_timeout_ms,
       connect_timeout: 2000,
       ssl: [
         verify: :verify_peer,
-        cacerts: :public_key.cacerts_get(),
-        depth: 3
+        cacerts: cacerts,
+        depth: 3,
+        # Enable SNI for proper hostname verification
+        server_name_indication: String.to_charlist(extract_hostname(url)),
+        customize_hostname_check: [
+          match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+        ]
       ]
     ]
     opts = [body_format: :binary]
@@ -123,7 +132,16 @@ defmodule Sparkline.Vision.ImageFetcher do
       {:ok, {{_, status_code, _}, _, _}} ->
         {:error, {:http_error, status_code}}
 
+      {:error, {:failed_connect, [{:to_address, _}, {:inet, [:inet], {:tls_alert, {:handshake_failure, _}}}]}} ->
+        Logger.error("TLS handshake failure for #{url} - likely certificate issue")
+        {:error, :tls_handshake_failure}
+
+      {:error, {:failed_connect, [{:to_address, _}, {:inet, [:inet], {:options, {:cacerts, _}}}]}} ->
+        Logger.error("CA certificates issue for #{url} - missing or invalid CA bundle")
+        {:error, :cacerts_error}
+
       {:error, reason} ->
+        Logger.error("Image fetch error for #{url}: #{inspect(reason)}")
         {:error, reason}
     end
   rescue
@@ -154,5 +172,66 @@ defmodule Sparkline.Vision.ImageFetcher do
       "image/webp",
       "image/svg"
     ])
+  end
+
+  # Get CA certificates with fallback mechanisms
+  defp get_cacerts() do
+    try do
+      # First try to get certificates from public_key
+      cacerts = :public_key.cacerts_get()
+
+      if cacerts && cacerts != [] do
+        Logger.debug("Using cacerts from public_key (#{length(cacerts)} certs)")
+        cacerts
+      else
+        load_system_cacerts()
+      end
+    rescue
+      _e ->
+        # Fallback to loading from system
+        load_system_cacerts()
+    end
+  end
+
+  # Load CA certificates from system paths
+  defp load_system_cacerts() do
+    cert_paths = [
+      "/etc/ssl/certs/ca-certificates.crt",  # Alpine/Debian
+      "/etc/pki/tls/certs/ca-bundle.crt",     # RHEL/CentOS
+      "/etc/ssl/ca-bundle.pem",                # OpenSUSE
+      "/etc/ssl/cert.pem",                     # Alpine ca-certificates-bundle
+      "/usr/local/etc/openssl/cert.pem"       # macOS Homebrew
+    ]
+
+    cert_path = Enum.find(cert_paths, &File.exists?/1)
+
+    if cert_path do
+      Logger.info("Loading CA certificates from #{cert_path}")
+
+      case File.read(cert_path) do
+        {:ok, pem_data} ->
+          certs = :public_key.pem_decode(pem_data)
+          |> Enum.map(fn {:Certificate, cert, _} -> cert end)
+
+          Logger.debug("Loaded #{length(certs)} certificates from #{cert_path}")
+          certs
+
+        {:error, reason} ->
+          Logger.error("Failed to read CA certificates from #{cert_path}: #{inspect(reason)}")
+          # Return empty list to trigger cert verification errors rather than crash
+          []
+      end
+    else
+      Logger.error("No CA certificate bundle found in system paths: #{inspect(cert_paths)}")
+      []
+    end
+  end
+
+  # Extract hostname from URL for SNI
+  defp extract_hostname(url) do
+    case URI.parse(url) do
+      %URI{host: host} when not is_nil(host) -> host
+      _ -> ""
+    end
   end
 end

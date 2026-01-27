@@ -27,7 +27,12 @@ config :sparkline, SparklineWeb.Endpoint,
 # This ensures API keys are properly loaded in development mode
 config :sparkline,
   anthropic_api_key: System.get_env("ANTHROPIC_API_KEY"),
-  openai_api_key: System.get_env("OPENAI_API_KEY")
+  openai_api_key: System.get_env("OPENAI_API_KEY"),
+  # Comparison tie guard feature flag (v1.6.2)
+  # ENABLED BY DEFAULT IN PRODUCTION (epistemic caution preference)
+  # When enabled, prevents overconfident messaging in near-tie comparisons
+  comparison_tie_guard: System.get_env("COMPARISON_TIE_GUARD",
+    if(config_env() == :prod, do: "true", else: "false")) == "true"
 
 config :sparkline, Sparkline.Vision,
   enabled: System.get_env("VISION_ANALYSIS_ENABLED", "true") == "true",
