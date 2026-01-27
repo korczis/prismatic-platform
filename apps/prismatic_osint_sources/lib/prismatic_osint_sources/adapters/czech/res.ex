@@ -249,40 +249,45 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   end
 
   defp make_request(endpoint) do
-    url = @base_url <> endpoint
+    with_circuit_breaker(
+      fn ->
+        url = @base_url <> endpoint
 
-    options = [
-      url: url,
-      headers: [
-        {"Accept", "application/json"},
-        {"User-Agent", "Prismatic OSINT Platform/1.0"}
-      ],
-      receive_timeout: @timeout,
-      retry: :transient,
-      max_retries: 3
-    ]
+        options = [
+          url: url,
+          headers: [
+            {"Accept", "application/json"},
+            {"User-Agent", "Prismatic OSINT Platform/1.0"}
+          ],
+          receive_timeout: @timeout,
+          retry: :transient,
+          max_retries: 3
+        ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("RES API error: status=#{status}")
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, reason} ->
+            Logger.error("RES request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
         end
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("RES API error: status=#{status}")
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, reason} ->
-        Logger.error("RES request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp format_as_search_result(entity) do
