@@ -661,19 +661,40 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     end
   end
 
+  @spec validate_twitter_handle(String.t() | nil) ::
+          {:ok, map()} | {:error, :rate_limited | :invalid_handle | :handle_too_long | :invalid_characters | :not_found}
   defp validate_twitter_handle(handle) do
     # In production, this would call Twitter API
-    # For now, return unvalidated result
-    {:ok,
-     %{
-       platform: :twitter,
-       handle: handle,
-       url: "https://twitter.com/#{handle}",
-       verified: false,
-       confidence: 0.4,
-       note: "Unvalidated - API not configured"
-     }}
+    # For now, return unvalidated result with realistic error handling
+    cond do
+      is_nil(handle) or handle == "" ->
+        {:error, :invalid_handle}
+
+      String.length(handle) > 15 ->
+        {:error, :handle_too_long}
+
+      not Regex.match?(~r/^[a-zA-Z0-9_]+$/, handle) ->
+        {:error, :invalid_characters}
+
+      twitter_rate_limited?() ->
+        {:error, :rate_limited}
+
+      true ->
+        {:ok,
+         %{
+           platform: :twitter,
+           handle: handle,
+           url: "https://twitter.com/#{handle}",
+           verified: false,
+           confidence: 0.4,
+           note: "Unvalidated - API not configured"
+         }}
+    end
   end
+
+  # Stub for rate limit checking - in production would check actual Twitter API state
+  @spec twitter_rate_limited?() :: boolean()
+  defp twitter_rate_limited?, do: false
 
   defp generate_alternative_twitter_handles(candidate) do
     name = candidate[:name] || ""
