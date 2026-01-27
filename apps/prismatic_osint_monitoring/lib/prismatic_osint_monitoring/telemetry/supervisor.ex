@@ -42,32 +42,99 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
       # BEAM VM metrics
       :memory,
       :total_run_queue_lengths,
-      {:scheduler_usage, &scheduler_usage/0},
+      # Scheduler usage via MFA tuple (telemetry_poller 1.3.0 compatible)
+      {__MODULE__, :emit_scheduler_usage, []},
 
-      # OSINT-specific metrics
-      {:osint_operations, &osint_operations_count/0},
-      {:adapter_health, &adapter_health_status/0},
-      {:rate_limiter_status, &rate_limiter_status/0},
-      {:investigation_queue_depth, &investigation_queue_depth/0}
+      # OSINT-specific metrics via MFA tuples
+      {__MODULE__, :emit_osint_operations, []},
+      {__MODULE__, :emit_adapter_health, []},
+      {__MODULE__, :emit_rate_limiter_status, []},
+      {__MODULE__, :emit_investigation_queue_depth, []}
     ]
   end
 
-  defp scheduler_usage do
+  @doc """
+  Emits scheduler utilization metrics via telemetry.
+  Called by telemetry_poller as MFA tuple.
+  """
+  def emit_scheduler_usage do
     :erlang.system_flag(:scheduler_wall_time, true)
 
-    case :erlang.statistics(:scheduler_wall_time) do
-      scheduler_times when is_list(scheduler_times) ->
-        utilizations =
-          Enum.map(scheduler_times, fn {_id, active, total} ->
-            if total > 0, do: active / total * 100, else: 0.0
-          end)
+    utilization =
+      case :erlang.statistics(:scheduler_wall_time) do
+        scheduler_times when is_list(scheduler_times) ->
+          utilizations =
+            Enum.map(scheduler_times, fn {_id, active, total} ->
+              if total > 0, do: active / total * 100, else: 0.0
+            end)
 
-        avg_usage = Enum.sum(utilizations) / max(length(utilizations), 1)
-        %{scheduler_utilization: Float.round(avg_usage, 2)}
+          Enum.sum(utilizations) / max(length(utilizations), 1)
 
-      _ ->
-        %{scheduler_utilization: 0.0}
-    end
+        _ ->
+          0.0
+      end
+
+    :telemetry.execute(
+      [:prismatic, :osint, :vm, :scheduler],
+      %{utilization: Float.round(utilization, 2)},
+      %{}
+    )
+  end
+
+  @doc """
+  Emits OSINT operations count metrics via telemetry.
+  Called by telemetry_poller as MFA tuple.
+  """
+  def emit_osint_operations do
+    measurements = osint_operations_count()
+
+    :telemetry.execute(
+      [:prismatic, :osint, :investigations],
+      measurements,
+      %{}
+    )
+  end
+
+  @doc """
+  Emits adapter health status metrics via telemetry.
+  Called by telemetry_poller as MFA tuple.
+  """
+  def emit_adapter_health do
+    measurements = adapter_health_status()
+
+    :telemetry.execute(
+      [:prismatic, :osint, :adapters, :health],
+      measurements,
+      %{}
+    )
+  end
+
+  @doc """
+  Emits rate limiter status metrics via telemetry.
+  Called by telemetry_poller as MFA tuple.
+  """
+  def emit_rate_limiter_status do
+    measurements = rate_limiter_status()
+
+    :telemetry.execute(
+      [:prismatic, :osint, :rate_limiter],
+      measurements,
+      %{}
+    )
+  end
+
+  @doc """
+  Emits investigation queue depth metrics via telemetry.
+  Called by telemetry_poller as MFA tuple.
+  """
+  def emit_investigation_queue_depth do
+    measurements = investigation_queue_depth()
+
+    :telemetry.execute(
+      [:prismatic, :osint, :investigation_queue],
+      measurements,
+      %{}
+    )
   end
 
   defp osint_operations_count do
