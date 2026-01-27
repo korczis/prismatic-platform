@@ -159,10 +159,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
     check all context <- quality_context_gen() do
       result = QualityGateIntegration.check_gate(context.operation, context)
 
-      assert match?(
-               {:pass, _} | {:pass_with_conditions, _, _} | {:block, _, _},
-               result
-             )
+      assert match?({:pass, _}, result) or
+               match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
@@ -407,10 +406,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
     check all commit_ctx <- commit_context_gen() do
       result = QualityGateIntegration.pre_commit_check(commit_ctx)
 
-      assert match?(
-               {:pass, _} | {:pass_with_conditions, _, _} | {:block, _, _},
-               result
-             )
+      assert match?({:pass, _}, result) or
+               match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
@@ -505,10 +503,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
               pipeline_ctx <- pipeline_context_gen() do
       result = QualityGateIntegration.pipeline_gate_check(stage, pipeline_ctx)
 
-      assert match?(
-               {:pass, _} | {:pass_with_conditions, _, _} | {:block, _, _},
-               result
-             )
+      assert match?({:pass, _}, result) or
+               match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
@@ -541,10 +538,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
               pipeline_ctx <- pipeline_context_gen() do
       result = QualityGateIntegration.pipeline_gate_check(custom_stage, pipeline_ctx)
 
-      assert match?(
-               {:pass, _} | {:pass_with_conditions, _, _} | {:block, _, _},
-               result
-             )
+      assert match?({:pass, _}, result) or
+               match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
@@ -569,10 +565,9 @@ defmodule PrismaticBifurcation.Supreme.QualityGateIntegrationPropertyTest do
     check all mr_ctx <- merge_context_gen() do
       result = QualityGateIntegration.merge_gate_check(mr_ctx)
 
-      assert match?(
-               {:pass, _} | {:pass_with_conditions, _, _} | {:block, _, _},
-               result
-             )
+      assert match?({:pass, _}, result) or
+               match?({:pass_with_conditions, _, _}, result) or
+               match?({:block, _, _}, result)
     end
   end
 
