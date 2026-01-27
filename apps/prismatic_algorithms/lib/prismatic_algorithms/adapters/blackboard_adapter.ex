@@ -716,7 +716,7 @@ defmodule PrismaticAlgorithms.Adapters.BlackboardAdapter do
   defp query_blackboard(topic, filter, opts) do
     if Code.ensure_loaded?(PrismaticBlackboard) do
       try do
-        time_window = Keyword.get(opts, :time_window, 3600)
+        _time_window = Keyword.get(opts, :time_window, 3600)
 
         case PrismaticBlackboard.query(PrismaticBlackboard, %{topic: topic, filter: filter}, []) do
           {:ok, %{results: results}} -> {:ok, results}

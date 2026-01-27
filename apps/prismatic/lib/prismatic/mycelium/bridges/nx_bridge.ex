@@ -403,8 +403,10 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
 
             :median ->
               stacked = Nx.stack(tensor_list)
-              # Approximate median using percentile
-              Nx.percentile(stacked, 50, axis: 0)
+              # Approximate median using middle element after sorting
+              sorted = Nx.sort(stacked, axis: 0)
+              mid_idx = div(Nx.axis_size(stacked, 0), 2)
+              Nx.slice_along_axis(sorted, mid_idx, 1, axis: 0) |> Nx.squeeze(axes: [0])
 
             _ ->
               throw({:unknown_strategy, strategy})
@@ -570,16 +572,26 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
   def statistics(tensor) do
     if available?() do
       try do
+        # Flatten and sort for percentile calculations
+        flat = Nx.flatten(tensor)
+        sorted = Nx.sort(flat)
+        size = Nx.size(flat)
+
+        # Calculate percentile indices
+        q25_idx = div(size * 25, 100)
+        q50_idx = div(size * 50, 100)
+        q75_idx = div(size * 75, 100)
+
         stats = %{
           mean: Nx.mean(tensor) |> Nx.to_number(),
           std: Nx.standard_deviation(tensor) |> Nx.to_number(),
           min: Nx.reduce_min(tensor) |> Nx.to_number(),
           max: Nx.reduce_max(tensor) |> Nx.to_number(),
-          q25: Nx.percentile(tensor, 25) |> Nx.to_number(),
-          q50: Nx.percentile(tensor, 50) |> Nx.to_number(),
-          q75: Nx.percentile(tensor, 75) |> Nx.to_number(),
+          q25: Nx.slice_along_axis(sorted, q25_idx, 1) |> Nx.to_number(),
+          q50: Nx.slice_along_axis(sorted, q50_idx, 1) |> Nx.to_number(),
+          q75: Nx.slice_along_axis(sorted, q75_idx, 1) |> Nx.to_number(),
           shape: Nx.shape(tensor),
-          size: Nx.size(tensor),
+          size: size,
           backend: get_tensor_backend(tensor)
         }
 
@@ -631,10 +643,16 @@ defmodule Prismatic.Mycelium.Bridges.NxBridge do
   end
 
   defp get_tensor_backend(tensor) do
-    case Nx.backend(tensor) do
-      {EXLA.Backend, _} -> :exla
-      {Torchx.Backend, _} -> :torchx
-      _ -> :binary
+    case tensor do
+      %Nx.Tensor{data: %{__struct__: backend_module}} ->
+        cond do
+          backend_module == EXLA.Backend -> :exla
+          backend_module == Torchx.Backend -> :torchx
+          true -> :binary
+        end
+
+      _ ->
+        :binary
     end
   rescue
     _ -> :binary

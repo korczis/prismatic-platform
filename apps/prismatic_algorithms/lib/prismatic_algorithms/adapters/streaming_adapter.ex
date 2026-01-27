@@ -66,7 +66,6 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
   """
 
-  alias PrismaticAlgorithms.{Preprocessing, Reduction}
 
   @typedoc "Chunk processing options"
   @type chunk_opts :: [
@@ -444,7 +443,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
           batch_opts()
         ) :: {:ok, [term()]} | {:error, term()}
   def batch_process(datasets, processor, opts \\ []) do
-    parallelism = Keyword.get(opts, :parallelism, @default_parallelism)
+    _parallelism = Keyword.get(opts, :parallelism, @default_parallelism)
     timeout = Keyword.get(opts, :timeout, 30_000)
     on_error = Keyword.get(opts, :on_error, :skip)
     progress_callback = Keyword.get(opts, :progress_callback)
@@ -631,7 +630,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
   """
   @spec create_statistics_accumulator(keyword()) :: map()
-  def create_statistics_accumulator(opts \\ []) do
+  def create_statistics_accumulator(_opts \\ []) do
     {:ok, agent} = Agent.start_link(fn ->
       %{
         count: 0,
