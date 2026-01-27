@@ -53,6 +53,9 @@ claude --model qwen3-coder "Generate REST API endpoint"
 | **Complete Execution** | Finish completely or do not deliver |
 | **Quality First** | All quality gates must pass before any merge |
 | **No Excuses** | Fix immediately, never defer to "later" |
+| **100% Test Coverage** | ALL code must have comprehensive tests - unit, integration, property-based |
+| **Zero Stubs/Mocks** | NO stubs, mocks, placeholders, naive implementations, TODOs, FIXMEs |
+| **Production-Ready** | Every line of code written is production-ready from moment of creation |
 
 ### NO DOUBTS
 | Principle | Enforcement |
