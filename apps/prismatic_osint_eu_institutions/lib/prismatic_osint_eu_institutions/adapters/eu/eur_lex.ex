@@ -89,9 +89,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
 
   @source_name "eur_lex"
   @base_url "https://eur-lex.europa.eu"
-  @search_api "#{@base_url}/search.html"
   @document_api "#{@base_url}/legal-content"
-  @sparql_api "https://publications.europa.eu/webapi/rdf/sparql"
 
   # ETS cache configuration (legal documents are immutable)
   @cache_table :eur_lex_cache
@@ -102,14 +100,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   @circuit_breaker_threshold 5
   @circuit_breaker_timeout 120_000
 
-  # Rate limiting (500/hour = ~8/min = ~1/8s)
-  @rate_limit_interval 8_000
-
   # Supported languages (24 official EU languages)
   @eu_languages ~w(bg cs da de el en es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv)
-
-  # Document types
-  @doc_types [:regulation, :directive, :decision, :recommendation, :opinion, :case_law]
 
   # CELEX sector codes
   @celex_sectors %{

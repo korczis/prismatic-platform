@@ -351,12 +351,12 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
     :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
   end
 
-  defp update_smalltalk_state(state, execution, result) do
+  defp update_smalltalk_state(state, _execution, result) do
     case result do
       %{"operation" => "define_class", "class_name" => class_name, "definition" => definition} ->
         %{state | classes: Map.put(state.classes, class_name, definition)}
 
-      %{"operation" => "evaluate", "output" => output} when length(output) > 0 ->
+      %{"operation" => "evaluate", "output" => output} when output != [] ->
         %{state | transcript: output ++ Enum.take(state.transcript, 19)} # Keep last 20 entries
 
       _ ->

@@ -79,9 +79,6 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
 
   @source_name "ec_commission"
   @base_url "https://ec.europa.eu"
-  @search_api "#{@base_url}/info/search_en"
-  @press_api "#{@base_url}/commission/presscorner/api/documents"
-  @funding_api "#{@base_url}/info/funding-tenders/opportunities/api"
 
   # ETS cache configuration
   @cache_table :ec_commission_cache
@@ -92,14 +89,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   @circuit_breaker_threshold 5
   @circuit_breaker_timeout 120_000
 
-  # Rate limiting (1000/hour = ~16/min = ~1/4s)
-  @rate_limit_interval 4_000
-
   # Supported languages (24 official EU languages)
   @eu_languages ~w(bg cs da de el en es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv)
-
-  # Document types
-  @doc_types [:policy_proposal, :press_release, :impact_assessment, :report, :consultation, :funding]
 
   ## ============================================================================
   ## Initialization
@@ -258,8 +249,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
     limit = Keyword.get(opts, :limit, 20)
     date_from = Keyword.get(opts, :date_from, nil)
 
-    # Build search parameters
-    params = build_search_params(query, doc_type, language, date_from, limit)
+    # Build search parameters (for future API use)
+    _params = build_search_params(query, doc_type, language, date_from, limit)
 
     # Execute search (mocked for now)
     results = mock_search_results(query, doc_type, limit)

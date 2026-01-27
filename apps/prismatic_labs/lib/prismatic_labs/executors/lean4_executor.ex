@@ -290,7 +290,7 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
     end
   end
 
-  defp update_lean4_state(state, execution, result) do
+  defp update_lean4_state(state, _execution, result) do
     case result do
       %{"operation" => "import", "module" => module_name, "imported" => true} ->
         %{state | imports: [module_name | state.imports]}

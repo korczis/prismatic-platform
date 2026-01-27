@@ -180,7 +180,7 @@ defmodule PrismaticLabs.Telemetry do
   end
 
   defp handle_resource_warning(_event_name, measurements, metadata, _config) do
-    Logger.warn("Resource warning for PID #{inspect(metadata.pid)}: #{metadata.limit_type} at #{round(measurements.usage_percentage * 100)}%")
+    Logger.warning("Resource warning for PID #{inspect(metadata.pid)}: #{metadata.limit_type} at #{round(measurements.usage_percentage * 100)}%")
 
     send(__MODULE__, {:telemetry_event, :resource_warning, measurements, metadata})
   end
@@ -201,7 +201,7 @@ defmodule PrismaticLabs.Telemetry do
 
   # Metrics update functions
 
-  defp update_metrics_from_event(event_name, measurements, metadata, state) do
+  defp update_metrics_from_event(event_name, _measurements, _metadata, state) do
     case event_name do
       :session_created ->
         %{state | session_count: state.session_count + 1}
