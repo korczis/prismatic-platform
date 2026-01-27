@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -164,40 +166,45 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienVaultOTX do
   @spec fetch_section(atom(), String.t(), String.t(), state()) ::
           {:ok, map()} | {:error, term()}
   defp fetch_section(indicator_type, query, section, state) do
-    endpoint_type = get_endpoint_type(indicator_type)
-    indicator_name = Map.get(@indicator_types, indicator_type, "IPv4")
+    with_circuit_breaker(
+      fn ->
+        endpoint_type = get_endpoint_type(indicator_type)
+        indicator_name = Map.get(@indicator_types, indicator_type, "IPv4")
 
-    url =
-      case endpoint_type do
-        :file -> "#{state.base_url}/indicators/file/#{query}/#{section}"
-        :cve -> "#{state.base_url}/indicators/cve/#{query}/#{section}"
-        _ -> "#{state.base_url}/indicators/#{indicator_name}/#{query}/#{section}"
-      end
+        url =
+          case endpoint_type do
+            :file -> "#{state.base_url}/indicators/file/#{query}/#{section}"
+            :cve -> "#{state.base_url}/indicators/cve/#{query}/#{section}"
+            _ -> "#{state.base_url}/indicators/#{indicator_name}/#{query}/#{section}"
+          end
 
-    headers = [
-      {"X-OTX-API-KEY", state.api_key},
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"X-OTX-API-KEY", state.api_key},
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("AlienVault OTX API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("AlienVault OTX API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("AlienVault OTX HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("AlienVault OTX HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec get_endpoint_type(atom()) :: atom()

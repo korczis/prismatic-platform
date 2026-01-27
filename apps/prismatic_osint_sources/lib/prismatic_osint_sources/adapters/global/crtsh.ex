@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -119,40 +121,45 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
   @spec search_certificates(String.t(), state(), keyword()) :: {:ok, list()} | {:error, term()}
   defp search_certificates(domain, state, opts \\ []) do
-    include_expired = Keyword.get(opts, :include_expired, true)
+    with_circuit_breaker(
+      fn ->
+        include_expired = Keyword.get(opts, :include_expired, true)
 
-    # Use wildcard search to get all subdomains
-    query = "%25.#{domain}"
+        # Use wildcard search to get all subdomains
+        query = "%25.#{domain}"
 
-    exclude_param = if include_expired, do: "", else: "&exclude=expired"
-    url = "#{state.base_url}/?q=#{URI.encode(query)}#{exclude_param}&output=json"
+        exclude_param = if include_expired, do: "", else: "&exclude=expired"
+        url = "#{state.base_url}/?q=#{URI.encode(query)}#{exclude_param}&output=json"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        body_str = List.to_string(body)
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            body_str = List.to_string(body)
 
-        if body_str == "" or body_str == "null" do
-          {:ok, []}
-        else
-          {:ok, Jason.decode!(body_str)}
+            if body_str == "" or body_str == "null" do
+              {:ok, []}
+            else
+              {:ok, Jason.decode!(body_str)}
+            end
+
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("crt.sh API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("crt.sh HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("crt.sh API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("crt.sh HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

@@ -28,6 +28,8 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -197,37 +199,42 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
   @spec check_ip(String.t(), state(), keyword()) :: {:ok, map()} | {:error, term()}
   defp check_ip(ip, state, opts \\ []) do
-    max_age = Keyword.get(opts, :max_age_in_days, @default_max_age_in_days)
-    verbose = Keyword.get(opts, :verbose, true)
+    with_circuit_breaker(
+      fn ->
+        max_age = Keyword.get(opts, :max_age_in_days, @default_max_age_in_days)
+        verbose = Keyword.get(opts, :verbose, true)
 
-    url = "#{state.base_url}/check?ipAddress=#{ip}&maxAgeInDays=#{max_age}&verbose=#{verbose}"
+        url = "#{state.base_url}/check?ipAddress=#{ip}&maxAgeInDays=#{max_age}&verbose=#{verbose}"
 
-    headers = [
-      {"Key", state.api_key},
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Key", state.api_key},
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
-        {:ok, Map.get(data, "data", %{})}
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
+            {:ok, Map.get(data, "data", %{})}
 
-      {:ok, {{_, 422, _}, _, body}} ->
-        error = Jason.decode!(List.to_string(body))
-        {:error, {:validation_error, Map.get(error, "errors", [])}}
+          {:ok, {{_, 422, _}, _, body}} ->
+            error = Jason.decode!(List.to_string(body))
+            {:error, {:validation_error, Map.get(error, "errors", [])}}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("AbuseIPDB API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("AbuseIPDB API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("AbuseIPDB HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("AbuseIPDB HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

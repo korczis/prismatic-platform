@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -148,26 +150,31 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
 
   @spec submit_scan(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp submit_scan(url, state) do
-    api_url = "#{state.base_url}/scan/"
+    with_circuit_breaker(
+      fn ->
+        api_url = "#{state.base_url}/scan/"
 
-    headers = [
-      {"API-Key", state.api_key},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"API-Key", state.api_key},
+          {"Content-Type", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    body = Jason.encode!(%{url: url, visibility: "public"})
+        body = Jason.encode!(%{url: url, visibility: "public"})
 
-    case Req.post(api_url, headers: headers, body: body, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.post(api_url, headers: headers, body: body, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec poll_for_result(String.t(), state(), integer()) :: {:ok, map()} | {:error, term()}
@@ -209,26 +216,31 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
 
   @spec get_result_internal(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_result_internal(uuid, state) do
-    url = "#{state.base_url}/result/#{uuid}/"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/result/#{uuid}/"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_ready}
+          {:ok, %{status: 404}} ->
+            {:error, :not_ready}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec search_domain(String.t(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
@@ -238,31 +250,36 @@ defmodule PrismaticOsintSources.Adapters.Global.URLScan do
 
   @spec search_scans(String.t(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
   defp search_scans(query, state) do
-    url = "#{state.base_url}/search/?q=#{URI.encode(query)}&size=20"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/search/?q=#{URI.encode(query)}&size=20"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: %{"results" => results}}} when is_list(results) ->
-        findings =
-          results
-          |> Enum.take(15)
-          |> Enum.flat_map(&parse_search_result/1)
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: %{"results" => results}}} when is_list(results) ->
+            findings =
+              results
+              |> Enum.take(15)
+              |> Enum.flat_map(&parse_search_result/1)
 
-        {:ok, findings}
+            {:ok, findings}
 
-      {:ok, %{status: 200, body: _}} ->
-        {:ok, []}
+          {:ok, %{status: 200, body: _}} ->
+            {:ok, []}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec parse_scan_result(map(), String.t()) :: [Finding.t()]
