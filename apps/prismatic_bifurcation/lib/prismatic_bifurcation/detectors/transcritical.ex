@@ -347,7 +347,7 @@ defmodule PrismaticBifurcation.Detectors.Transcritical do
   end
 
   @spec detect_eigenvalue_crossing([float()], float()) :: {boolean(), integer() | nil}
-  defp detect_eigenvalue_crossing(eigenvalues, tolerance) when length(eigenvalues) < 2 do
+  defp detect_eigenvalue_crossing(eigenvalues, _tolerance) when length(eigenvalues) < 2 do
     {false, nil}
   end
 
@@ -374,7 +374,7 @@ defmodule PrismaticBifurcation.Detectors.Transcritical do
   end
 
   @spec detect_stability_exchange([float()], [float()], t()) :: {boolean(), float()}
-  defp detect_stability_exchange(fixed_points, eigenvalues, detector)
+  defp detect_stability_exchange(fixed_points, eigenvalues, _detector)
        when length(fixed_points) < 4 or length(eigenvalues) < 4 do
     {false, 0.0}
   end
