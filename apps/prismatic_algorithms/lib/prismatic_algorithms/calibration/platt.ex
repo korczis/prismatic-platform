@@ -165,20 +165,42 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
 
   defp initialize_parameters(scores, labels) do
     # Use logistic regression-style initialization
-    _mean_score = Enum.sum(scores) / length(scores)
+    mean_score = Enum.sum(scores) / length(scores)
     pos_rate = Enum.sum(labels) / length(labels)
 
-    # Initialize b to achieve the right base rate
-    initial_b = if pos_rate > 0 and pos_rate < 1 do
-      :math.log(pos_rate / (1 - pos_rate))
-    else
-      0.0
+    # Handle degenerate cases
+    cond do
+      pos_rate >= 1.0 - 1.0e-10 ->
+        # All positive labels: set parameters to output high probabilities
+        # b should be large and positive (after negation in sigmoid)
+        {-0.1, 5.0}
+
+      pos_rate <= 1.0e-10 ->
+        # All negative labels: set parameters to output low probabilities
+        {0.1, -5.0}
+
+      true ->
+        # Normal case: Initialize b to achieve the right base rate
+        initial_b = :math.log(pos_rate / (1 - pos_rate))
+        # Initialize a based on score spread
+        score_std = compute_std(scores, mean_score)
+        initial_a = if score_std > 1.0e-6, do: -1.0 / score_std, else: -1.0
+        {initial_a, initial_b}
     end
+  end
 
-    # Initialize a with a small positive value
-    initial_a = -1.0
+  defp compute_std(values, mean) do
+    if length(values) <= 1 do
+      0.0
+    else
+      variance =
+        values
+        |> Enum.map(fn x -> (x - mean) * (x - mean) end)
+        |> Enum.sum()
+        |> Kernel./(length(values) - 1)
 
-    {initial_a, initial_b}
+      :math.sqrt(variance)
+    end
   end
 
   defp optimize_parameters(scores, labels, init_a, init_b, max_iter, tolerance, reg, lr) do
@@ -272,14 +294,25 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     # Solve: H * step = gradient where H is the Hessian
     det = hess_aa * hess_bb - hess_ab * hess_ab
 
-    if abs(det) < 1.0e-12 do
-      # Fallback to gradient descent if Hessian is singular
-      {grad_a, grad_b}
+    {step_a, step_b} =
+      if abs(det) < 1.0e-12 do
+        # Fallback to gradient descent if Hessian is singular
+        {grad_a, grad_b}
+      else
+        # Newton step: step = H^(-1) * gradient
+        inv_det = 1.0 / det
+        {inv_det * (hess_bb * grad_a - hess_ab * grad_b),
+         inv_det * (hess_aa * grad_b - hess_ab * grad_a)}
+      end
+
+    # Limit step size to prevent divergence
+    max_step = 10.0
+    step_norm = :math.sqrt(step_a * step_a + step_b * step_b)
+
+    if step_norm > max_step do
+      scale = max_step / step_norm
+      {step_a * scale, step_b * scale}
     else
-      # Newton step: step = H^(-1) * gradient
-      inv_det = 1.0 / det
-      step_a = inv_det * (hess_bb * grad_a - hess_ab * grad_b)
-      step_b = inv_det * (hess_aa * grad_b - hess_ab * grad_a)
       {step_a, step_b}
     end
   end
@@ -290,11 +323,27 @@ defmodule PrismaticAlgorithms.Calibration.Platt do
     a_tensor = Nx.tensor(a, type: Nx.type(scores))
     b_tensor = Nx.tensor(b, type: Nx.type(scores))
     logits = Nx.add(Nx.multiply(scores, a_tensor), b_tensor)
-    Nx.sigmoid(Nx.negate(logits))
+
+    # Clamp logits to prevent overflow in exp
+    clamped_logits = Nx.clip(logits, -500.0, 500.0)
+    Nx.sigmoid(Nx.negate(clamped_logits))
   end
 
   defp sigmoid(x) do
-    1.0 / (1.0 + :math.exp(-x))
+    # Numerically stable sigmoid with clamping to prevent overflow
+    clamped_x = clamp(x, -500.0, 500.0)
+
+    if clamped_x >= 0 do
+      exp_neg_x = :math.exp(-clamped_x)
+      1.0 / (1.0 + exp_neg_x)
+    else
+      exp_x = :math.exp(clamped_x)
+      exp_x / (1.0 + exp_x)
+    end
+  end
+
+  defp clamp(value, min_val, max_val) do
+    value |> max(min_val) |> min(max_val)
   end
 
   defp log_one_plus_exp(x) do

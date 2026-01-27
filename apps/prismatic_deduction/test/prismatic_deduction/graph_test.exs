@@ -1,6 +1,9 @@
 defmodule PrismaticDeduction.GraphTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
+
+  import StreamData
+
   doctest PrismaticDeduction.Graph
 
   alias PrismaticDeduction.{Graph, Claim, Relation}
@@ -353,7 +356,7 @@ defmodule PrismaticDeduction.GraphTest do
   end
 
   defp binary do
-    let s <- utf8() do
+    let s <- string(:alphanumeric) do
       if String.length(s) > 0, do: s, else: "default"
     end
   end

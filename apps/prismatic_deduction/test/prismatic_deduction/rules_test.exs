@@ -2,6 +2,8 @@ defmodule PrismaticDeduction.RulesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  import StreamData
+
   alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
 
   setup do
