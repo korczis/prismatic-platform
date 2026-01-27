@@ -436,7 +436,8 @@ defmodule PrismaticDeduction.RulesTest do
 
   # Property-based tests for rule consistency
   property "findings are deterministic" do
-    forall {claim_count, relation_count} <- {choose(1, 10), choose(0, 5)} do
+    check all claim_count <- choose(1, 10),
+              relation_count <- choose(0, 5) do
       # Generate random but valid graph
       graph = generate_random_graph(claim_count, relation_count)
 
@@ -449,7 +450,7 @@ defmodule PrismaticDeduction.RulesTest do
   end
 
   property "higher confidence thresholds reduce findings" do
-    forall graph <- graph_generator() do
+    check all graph <- graph_generator() do
       findings_low = Rules.run(graph, min_confidence: 0.1)
       findings_high = Rules.run(graph, min_confidence: 0.9)
 
@@ -508,8 +509,10 @@ defmodule PrismaticDeduction.RulesTest do
   end
 
   defp graph_generator do
-    let {claim_count, relation_count} <- {choose(1, 5), choose(0, 3)} do
-      generate_random_graph(claim_count, relation_count)
-    end
+    bind(choose(1, 5), fn claim_count ->
+      bind(choose(0, 3), fn relation_count ->
+        constant(generate_random_graph(claim_count, relation_count))
+      end)
+    end)
   end
 end

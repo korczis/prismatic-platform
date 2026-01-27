@@ -302,7 +302,7 @@ defmodule PrismaticDeduction.GraphTest do
 
   # Property-based tests
   property "adding claims is idempotent" do
-    forall claim_attrs <- claim_attributes() do
+    check all claim_attrs <- claim_attributes() do
       case Claim.new(claim_attrs) do
         {:ok, claim} ->
           graph = Graph.new()
@@ -317,7 +317,7 @@ defmodule PrismaticDeduction.GraphTest do
   end
 
   property "claim count never decreases" do
-    forall claim_attrs_list <- list(claim_attributes()) do
+    check all claim_attrs_list <- list(claim_attributes()) do
       claims =
         claim_attrs_list
         |> Enum.map(&Claim.new/1)
@@ -331,7 +331,7 @@ defmodule PrismaticDeduction.GraphTest do
   end
 
   property "all added claims can be retrieved" do
-    forall claim_attrs_list <- list(claim_attributes()) do
+    check all claim_attrs_list <- list(claim_attributes()) do
       claims =
         claim_attrs_list
         |> Enum.map(&Claim.new/1)
@@ -350,15 +350,21 @@ defmodule PrismaticDeduction.GraphTest do
 
   # Helper generators
   defp claim_attributes do
-    let {id, subject, predicate, object} <- {binary(), atom(), atom(), term()} do
-      %{id: id, subject: subject, predicate: predicate, object: object}
-    end
+    bind(binary(), fn id ->
+      bind(atom(), fn subject ->
+        bind(atom(), fn predicate ->
+          bind(term(), fn object ->
+            constant(%{id: id, subject: subject, predicate: predicate, object: object})
+          end)
+        end)
+      end)
+    end)
   end
 
   defp binary do
-    let s <- string(:alphanumeric) do
-      if String.length(s) > 0, do: s, else: "default"
-    end
+    bind(string(:alphanumeric), fn s ->
+      constant(if String.length(s) > 0, do: s, else: "default")
+    end)
   end
 
   defp atom do

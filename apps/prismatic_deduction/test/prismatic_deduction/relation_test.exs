@@ -166,45 +166,48 @@ defmodule PrismaticDeduction.RelationTest do
 
   # Property-based tests
   property "relation creation is deterministic" do
-    forall {from_id, to_id, type, weight} <- {binary(), binary(), relation_type(), weight()} do
-      implies(from_id != to_id, fn ->
-        attrs1 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
-        attrs2 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
+    check all from_id <- binary(),
+              to_id <- binary(),
+              type <- relation_type(),
+              weight <- weight(),
+              from_id != to_id do
+      attrs1 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
+      attrs2 = %{from_id: from_id, to_id: to_id, type: type, weight: weight}
 
-        case {Relation.new(attrs1), Relation.new(attrs2)} do
-          {{:ok, rel1}, {:ok, rel2}} ->
-            rel1 == rel2
+      case {Relation.new(attrs1), Relation.new(attrs2)} do
+        {{:ok, rel1}, {:ok, rel2}} ->
+          rel1 == rel2
 
-          {{:error, reason1}, {:error, reason2}} ->
-            reason1 == reason2
+        {{:error, reason1}, {:error, reason2}} ->
+          reason1 == reason2
 
-          _ ->
-            false
-        end
-      end)
+        _ ->
+          false
+      end
     end
   end
 
   property "inverse of contradicts is symmetric" do
-    forall {from_id, to_id, weight} <- {binary(), binary(), weight()} do
-      implies(from_id != to_id, fn ->
-        relation = %Relation{
-          from_id: from_id,
-          to_id: to_id,
-          type: :contradicts,
-          weight: weight
-        }
+    check all from_id <- binary(),
+              to_id <- binary(),
+              weight <- weight(),
+              from_id != to_id do
+      relation = %Relation{
+        from_id: from_id,
+        to_id: to_id,
+        type: :contradicts,
+        weight: weight
+      }
 
-        inverse = Relation.inverse(relation)
-        double_inverse = Relation.inverse(inverse)
+      inverse = Relation.inverse(relation)
+      double_inverse = Relation.inverse(inverse)
 
-        relation == double_inverse
-      end)
+      relation == double_inverse
     end
   end
 
   property "weight validation is consistent" do
-    forall weight <- float() do
+    check all weight <- float() do
       valid = weight >= 0.0 and weight <= 1.0
 
       attrs = %{from_id: "c1", to_id: "c2", type: :implies, weight: weight}
@@ -238,7 +241,4 @@ defmodule PrismaticDeduction.RelationTest do
     ])
   end
 
-  defp implies(condition, property) do
-    if condition, do: property.(), else: true
-  end
 end
