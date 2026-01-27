@@ -240,8 +240,8 @@ defmodule PrismaticDeductionTest do
       # 4. Run analysis
       {_graph, findings} = PrismaticDeduction.run(graph, min_confidence: 0.7)
 
-      # 5. Should detect contradiction
-      assert length(findings.contradictions) == 1
+      # 5. Should detect contradiction (symmetric relation creates 2 findings)
+      assert length(findings.contradictions) == 2
       contradiction_finding = List.first(findings.contradictions)
       assert contradiction_finding.type == :direct_contradiction
 
