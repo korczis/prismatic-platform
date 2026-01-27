@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -72,12 +74,17 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
     start_time = System.monotonic_time()
 
     result =
-      with :ok <- RateLimiter.check_rate_limit("open_corporates"),
-           {:ok, query, opts} <- parse_subject(subject),
-           {:ok, data} <- search_companies(query, opts, state) do
-        findings = build_findings(query, data)
-        {:ok, findings}
-      end
+      with_circuit_breaker(
+        fn ->
+          with :ok <- RateLimiter.check_rate_limit("open_corporates"),
+               {:ok, query, opts} <- parse_subject(subject),
+               {:ok, data} <- search_companies(query, opts, state) do
+            findings = build_findings(query, data)
+            {:ok, findings}
+          end
+        end,
+        fallback: fn -> {:error, :circuit_open} end
+      )
 
     emit_telemetry(result, start_time)
     result

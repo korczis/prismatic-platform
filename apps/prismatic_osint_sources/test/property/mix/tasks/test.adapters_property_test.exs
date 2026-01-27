@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Test.adaptersPropertyTest() do
+defmodule Mix.Tasks.Test.AdaptersPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Test.adapters.
 

@@ -58,6 +58,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Behaviours.Source
 
   require Logger
@@ -331,34 +333,54 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   defp fetch_sdn_list do
-    Logger.info("OFAC SDN: Fetching SDN list from Treasury...")
+    with_circuit_breaker(
+      fn ->
+        try do
+          Logger.info("OFAC SDN: Fetching SDN list from Treasury...")
 
-    case Req.get(@sdn_xml_url, receive_timeout: @timeout) do
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case parse_sdn_xml(body) do
-          {:ok, entries} ->
-            # Cache the result
-            expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
-            :persistent_term.put({:ofac_sdn_cache, "ofac_sdn_list"}, {entries, expires_at})
-            Logger.info("OFAC SDN: Cached #{length(entries)} entries")
-            {:ok, entries}
+          case Req.get(@sdn_xml_url, receive_timeout: @timeout) do
+            {:ok, %{status: 200, body: body}} when is_binary(body) ->
+              case parse_sdn_xml(body) do
+                {:ok, entries} ->
+                  # Cache the result
+                  expires_at = DateTime.add(DateTime.utc_now(), div(@cache_ttl, 1000), :second)
+                  :persistent_term.put({:ofac_sdn_cache, "ofac_sdn_list"}, {entries, expires_at})
+                  Logger.info("OFAC SDN: Cached #{length(entries)} entries")
+                  {:ok, entries}
 
-          error ->
-            error
+                error ->
+                  error
+              end
+
+            {:ok, %{status: status}} ->
+              Logger.error("OFAC SDN: HTTP error #{status}")
+              {:error, {:http_error, status}}
+
+            {:error, reason} ->
+              Logger.error("OFAC SDN: Request failed: #{inspect(reason)}")
+              {:error, reason}
+          end
+        rescue
+          e ->
+            Logger.error("OFAC SDN: Exception: #{inspect(e)}")
+            {:error, :fetch_failed}
         end
+      end,
+      fallback: fn ->
+        # Graceful degradation: return cached data if circuit is open
+        cache_key = "ofac_sdn_list"
 
-      {:ok, %{status: status}} ->
-        Logger.error("OFAC SDN: HTTP error #{status}")
-        {:error, {:http_error, status}}
+        case :persistent_term.get({:ofac_sdn_cache, cache_key}, nil) do
+          {list, _expires_at} when is_list(list) ->
+            Logger.warning("OFAC SDN: Circuit breaker open, returning cached list")
+            {:ok, list}
 
-      {:error, reason} ->
-        Logger.error("OFAC SDN: Request failed: #{inspect(reason)}")
-        {:error, reason}
-    end
-  rescue
-    e ->
-      Logger.error("OFAC SDN: Exception: #{inspect(e)}")
-      {:error, :fetch_failed}
+          _ ->
+            Logger.error("OFAC SDN: Circuit breaker open and no cached data available")
+            {:error, :circuit_open}
+        end
+      end
+    )
   end
 
   defp parse_sdn_xml(xml_body) do
