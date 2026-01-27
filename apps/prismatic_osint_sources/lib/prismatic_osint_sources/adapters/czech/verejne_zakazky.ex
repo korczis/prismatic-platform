@@ -71,6 +71,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Source
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   require Logger
 
@@ -393,38 +394,43 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazky do
   ## Private Functions - HTTP Requests
 
   defp make_request(endpoint, _params \\ %{}) do
-    url = @base_url <> endpoint
+    with_circuit_breaker(
+      fn ->
+        url = @base_url <> endpoint
 
-    options = [
-      url: url,
-      headers: [
-        {"Accept", "text/html"},
-        {"User-Agent", "Prismatic OSINT Platform/1.0"}
-      ],
-      receive_timeout: 30_000,
-      retry: :transient,
-      max_retries: 3
-    ]
+        options = [
+          url: url,
+          headers: [
+            {"Accept", "text/html"},
+            {"User-Agent", "Prismatic OSINT Platform/1.0"}
+          ],
+          receive_timeout: 30_000,
+          retry: :transient,
+          max_retries: 3
+        ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200}} ->
-        {:ok, :accessible}
+        case Req.get(options) do
+          {:ok, %{status: 200}} ->
+            {:ok, :accessible}
 
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
 
-      {:ok, %{status: status}} ->
-        Logger.error("Věstník error: status=#{status}")
-        {:error, {:api_error, status}}
+          {:ok, %{status: status}} ->
+            Logger.error("Věstník error: status=#{status}")
+            {:error, {:api_error, status}}
 
-      {:error, %{reason: reason}} ->
-        Logger.error("Věstník request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
+          {:error, %{reason: reason}} ->
+            Logger.error("Věstník request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
 
-      {:error, reason} ->
-        Logger.error("Věstník unexpected error: #{inspect(reason)}")
-        {:error, {:unexpected_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("Věstník unexpected error: #{inspect(reason)}")
+            {:error, {:unexpected_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   ## Private Functions - Caching

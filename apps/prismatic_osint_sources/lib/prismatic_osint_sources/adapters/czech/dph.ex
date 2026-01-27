@@ -44,6 +44,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Source
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   require Logger
 
@@ -235,38 +236,43 @@ defmodule PrismaticOsintSources.Adapters.Czech.Dph do
   end
 
   defp make_request(url) do
-    options = [
-      url: url,
-      headers: [
-        {"Accept", "application/json"},
-        {"User-Agent", "Prismatic OSINT Platform/1.0"}
-      ],
-      receive_timeout: @timeout,
-      retry: :transient,
-      max_retries: 3
-    ]
+    with_circuit_breaker(
+      fn ->
+        options = [
+          url: url,
+          headers: [
+            {"Accept", "application/json"},
+            {"User-Agent", "Prismatic OSINT Platform/1.0"}
+          ],
+          receive_timeout: @timeout,
+          retry: :transient,
+          max_retries: 3
+        ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("DPH API error: status=#{status}")
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, reason} ->
+            Logger.error("DPH request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
         end
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("DPH API error: status=#{status}")
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, reason} ->
-        Logger.error("DPH request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp format_as_search_result(body, dic) do
