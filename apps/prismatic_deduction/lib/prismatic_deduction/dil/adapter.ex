@@ -242,7 +242,7 @@ defmodule PrismaticDeduction.DIL.Adapter do
           {:ok, relation} ->
             case Graph.put_relation(acc, relation) do
               {:ok, new_graph} -> {:cont, {:ok, new_graph}}
-              {:error, reason} -> {:cont, {:ok, acc}}
+              {:error, _reason} -> {:cont, {:ok, acc}}
             end
 
           {:error, _} ->
