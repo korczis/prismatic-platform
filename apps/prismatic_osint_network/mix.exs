@@ -36,7 +36,9 @@ defmodule PrismaticOsintNetwork.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:prismatic, in_umbrella: true},
+      {:prismatic_osint_core, in_umbrella: true},
+      {:prismatic_osint_sources, in_umbrella: true},
+      {:req, "~> 0.5"},
       {:jason, "~> 1.2"},
       {:httpoison, "~> 2.0"},
       {:floki, "~> 0.35"}

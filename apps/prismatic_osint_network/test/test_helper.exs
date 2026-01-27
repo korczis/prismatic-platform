@@ -1,1 +1,1 @@
-ExUnit.start(exclude: [:integration, :requires_tools])
+ExUnit.start(exclude: [:integration, :requires_tools, :requires_network])
