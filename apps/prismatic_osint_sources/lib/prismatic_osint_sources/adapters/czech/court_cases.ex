@@ -47,7 +47,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
-  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
@@ -610,5 +609,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       nil ->
         Process.put(@circuit_breaker_key, {1, System.monotonic_time(:millisecond)})
     end
+  end
+
+  defp reset_circuit_breaker do
+    Process.put(@circuit_breaker_key, {0, nil})
   end
 end
