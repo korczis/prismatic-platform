@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.Chainalysis do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -117,28 +119,33 @@ defmodule PrismaticOsintSources.Adapters.Global.Chainalysis do
       {"User-Agent", "PrismaticOSINT/1.0"}
     ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
+    with_circuit_breaker(
+      fn ->
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
 
-      {:ok, {{_, 404, _}, _, _}} ->
-        # Address not found - return empty result
-        {:ok, %{"risk" => "unknown", "cluster" => nil}}
+          {:ok, {{_, 404, _}, _, _}} ->
+            # Address not found - return empty result
+            {:ok, %{"risk" => "unknown", "cluster" => nil}}
 
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("Chainalysis API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("Chainalysis API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("Chainalysis HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("Chainalysis HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @doc """
@@ -156,21 +163,26 @@ defmodule PrismaticOsintSources.Adapters.Global.Chainalysis do
 
     body = Jason.encode!(Map.put(transfer, "asset", asset))
 
-    case :httpc.request(
-           :post,
-           {String.to_charlist(url), headers, ~c"application/json", body},
-           [timeout: state.timeout],
-           []
-         ) do
-      {:ok, {{_, 200, _}, _headers, resp_body}} ->
-        {:ok, Jason.decode!(List.to_string(resp_body))}
+    with_circuit_breaker(
+      fn ->
+        case :httpc.request(
+               :post,
+               {String.to_charlist(url), headers, ~c"application/json", body},
+               [timeout: state.timeout],
+               []
+             ) do
+          {:ok, {{_, 200, _}, _headers, resp_body}} ->
+            {:ok, Jason.decode!(List.to_string(resp_body))}
 
-      {:ok, {{_, status, _}, _, resp_body}} ->
-        {:error, {:api_error, status, resp_body}}
+          {:ok, {{_, status, _}, _, resp_body}} ->
+            {:error, {:api_error, status, resp_body}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

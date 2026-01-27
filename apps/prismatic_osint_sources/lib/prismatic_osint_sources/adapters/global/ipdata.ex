@@ -27,6 +27,7 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -101,32 +102,37 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
   """
   @spec bulk_lookup([String.t()], state()) :: {:ok, [map()]} | {:error, term()}
   def bulk_lookup(ips, state) when is_list(ips) do
-    url = "#{state.base_url}/bulk?api-key=#{state.api_key}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/bulk?api-key=#{state.api_key}"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"Content-Type", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    body = Jason.encode!(ips)
+        body = Jason.encode!(ips)
 
-    case :httpc.request(
-           :post,
-           {String.to_charlist(url), headers, ~c"application/json", body},
-           [timeout: state.timeout],
-           []
-         ) do
-      {:ok, {{_, 200, _}, _headers, response_body}} ->
-        {:ok, Jason.decode!(List.to_string(response_body))}
+        case :httpc.request(
+               :post,
+               {String.to_charlist(url), headers, ~c"application/json", body},
+               [timeout: state.timeout],
+               []
+             ) do
+          {:ok, {{_, 200, _}, _headers, response_body}} ->
+            {:ok, Jason.decode!(List.to_string(response_body))}
 
-      {:ok, {{_, status, _}, _, response_body}} ->
-        Logger.warning("IPData bulk API error: #{status} - #{response_body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, response_body}} ->
+            Logger.warning("IPData bulk API error: #{status} - #{response_body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @doc """
@@ -150,31 +156,36 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
 
   @spec lookup_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp lookup_ip(ip, state) do
-    url = "#{state.base_url}/#{ip}?api-key=#{state.api_key}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/#{ip}?api-key=#{state.api_key}"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        {:ok, Jason.decode!(List.to_string(body))}
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            {:ok, Jason.decode!(List.to_string(body))}
 
-      {:ok, {{_, 401, _}, _, _}} ->
-        {:error, :unauthorized}
+          {:ok, {{_, 401, _}, _, _}} ->
+            {:error, :unauthorized}
 
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
 
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("IPData API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("IPData API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
 
-      {:error, reason} ->
-        Logger.error("IPData HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+          {:error, reason} ->
+            Logger.error("IPData HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

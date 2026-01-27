@@ -1,14 +1,27 @@
 # Prismatic Bifurcation - Algorithm Reference
 
-**Version**: 1.0.0 | **Status**: Production-Ready | **Coverage**: 241 Property Tests
+**Version**: 2.1.0 | **Status**: Production-Ready | **Coverage**: 241+ Property Tests
 **Quality Matrix**: 10/10 (LEGENDARY)
+**Last Updated**: 2026-01-27
 
-A comprehensive reference for the mathematical algorithms implemented in the Prismatic Bifurcation Engine. This document covers the theoretical foundations, implementation details, API references, and practical applications for all 7 core numerical analysis modules.
+A comprehensive reference for the mathematical algorithms implemented in the Prismatic Bifurcation Engine. This document covers the theoretical foundations, implementation details, API references, and practical applications for all 12 numerical analysis modules and 6 bifurcation detectors.
+
+---
+
+## Navigation
+
+| Level | Document | Description |
+|-------|----------|-------------|
+| **Platform** | [CLAUDE.md](../../CLAUDE.md) | Platform documentation |
+| **App** | [README.md](./README.md) | App overview |
+| **Dev Guide** | [CLAUDE.md](./CLAUDE.md) | Development guide |
+| **Agents** | [AGENTS.md](./AGENTS.md) | Agent deployment |
 
 ---
 
 ## Table of Contents
 
+### Numerical Analysis
 1. [Statistics](#1-statistics)
 2. [Detrended Fluctuation Analysis (DFA)](#2-detrended-fluctuation-analysis-dfa)
 3. [Hurst Exponent](#3-hurst-exponent)
@@ -16,9 +29,24 @@ A comprehensive reference for the mathematical algorithms implemented in the Pri
 5. [Entropy Measures](#5-entropy-measures)
 6. [Recurrence Quantification Analysis (RQA)](#6-recurrence-quantification-analysis-rqa)
 7. [Correlation Dimension](#7-correlation-dimension)
-8. [Algorithm Selection Guide](#8-algorithm-selection-guide)
-9. [Performance Characteristics](#9-performance-characteristics)
-10. [Cross-References](#10-cross-references)
+8. [Poincaré Map Analysis](#8-poincaré-map-analysis) (NEW)
+9. [FFT Analysis](#9-fft-analysis)
+10. [Hilbert Transform](#10-hilbert-transform)
+11. [Lyapunov Exponents](#11-lyapunov-exponents)
+12. [Matrix Operations](#12-matrix-operations)
+
+### Bifurcation Detectors
+13. [Saddle-Node Detector](#13-saddle-node-detector)
+14. [Pitchfork Detector](#14-pitchfork-detector)
+15. [Hopf Detector](#15-hopf-detector)
+16. [Crisis Detector](#16-crisis-detector)
+17. [Codimension-2 Detector](#17-codimension-2-detector)
+18. [Period-Doubling Detector](#18-period-doubling-detector) (NEW)
+
+### Guides
+19. [Algorithm Selection Guide](#19-algorithm-selection-guide)
+20. [Performance Characteristics](#20-performance-characteristics)
+21. [Cross-References](#21-cross-references)
 
 ---
 
@@ -606,7 +634,455 @@ IO.puts("R-squared: #{result.r_squared}")
 
 ---
 
-## 8. Algorithm Selection Guide
+## 8. Poincaré Map Analysis (NEW)
+
+**Module**: `PrismaticBifurcation.Numerical.Poincare`
+
+### Mathematical Foundation
+
+A Poincaré map (or first return map) reduces the study of a continuous dynamical system to a discrete map by analyzing trajectory intersections with a lower-dimensional surface (Poincaré section).
+
+#### Poincaré Section
+
+Given a flow φ(t, x₀) in ℝⁿ, a Poincaré section Σ is an (n-1)-dimensional hypersurface transverse to the flow:
+
+```
+Σ = {x ∈ ℝⁿ : h(x) = 0, ∇h · f(x) ≠ 0}
+```
+
+#### First Return Map
+
+The Poincaré map P: Σ → Σ is defined as:
+
+```
+P(x) = φ(τ(x), x)
+```
+
+where τ(x) is the first return time.
+
+#### Fixed Points and Periodic Orbits
+
+- **Fixed point** of P ↔ **Periodic orbit** of flow
+- **Period-k point** ↔ **Period-k orbit**
+- Stability determined by eigenvalues of DP(x*)
+
+### API Reference
+
+```elixir
+# Section definition
+Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
+Poincare.define_section(:plane, %{normal: [1, 0, 0], point: [0, 0, 0]})
+Poincare.define_section(:custom, %{condition: fn x -> x[0] end})
+
+# Intersection finding
+Poincare.find_intersections(trajectory, section, opts)
+# Returns: {:ok, [%{point: [...], time: t, direction: :positive}]}
+
+# Return map construction
+Poincare.first_return_map(trajectory, section, opts)
+# Returns: {:ok, %{points: [...], return_times: [...]}}
+
+# Fixed point analysis
+Poincare.find_fixed_points(trajectory, section, opts)
+# Returns: {:ok, [%{point: [...], period: n, stability: :stable | :unstable}]}
+
+# Stability analysis
+Poincare.analyze_stability(trajectory, section, fixed_point, opts)
+# Returns: {:ok, %{eigenvalues: [...], eigenvectors: [...], type: :stable_node | ...}}
+
+# Bifurcation diagram
+Poincare.bifurcation_diagram(generator_fn, section, {r_min, r_max, steps}, opts)
+# Returns: {:ok, %{parameters: [...], points: [[...]]}}
+
+# Bifurcation detection
+Poincare.detect_bifurcations(diagram, opts)
+# Returns: {:ok, [%{parameter: r, type: :saddle_node | :period_doubling | ...}]}
+```
+
+### Bifurcation Detection via Poincaré Maps
+
+| Map Behavior | Bifurcation Type |
+|--------------|------------------|
+| Fixed point appears/disappears | Saddle-node |
+| Fixed point splits in two | Period-doubling |
+| Eigenvalue crosses unit circle | Neimark-Sacker |
+| Points fill a curve | Quasi-periodic |
+| Points fill an area | Chaotic |
+
+### Example Usage
+
+```elixir
+alias PrismaticBifurcation.Numerical.Poincare
+
+# Define a Poincaré section at x = 0
+section = Poincare.define_section(:coordinate, %{index: 0, value: 0.0})
+
+# Generate trajectory (e.g., from Lorenz system)
+trajectory = simulate_lorenz(10000)
+
+# Find section intersections
+{:ok, intersections} = Poincare.find_intersections(trajectory, section)
+
+# Build first return map
+{:ok, return_map} = Poincare.first_return_map(trajectory, section)
+
+# Find fixed points (periodic orbits)
+{:ok, fixed_points} = Poincare.find_fixed_points(trajectory, section)
+
+# Analyze stability of a fixed point
+{:ok, stability} = Poincare.analyze_stability(trajectory, section, hd(fixed_points))
+
+# Create bifurcation diagram
+{:ok, diagram} = Poincare.bifurcation_diagram(
+  fn r -> simulate_logistic_map(r, 1000) end,
+  section,
+  {2.5, 4.0, 200}
+)
+
+# Detect bifurcations in diagram
+{:ok, bifurcations} = Poincare.detect_bifurcations(diagram)
+```
+
+### References
+
+- Strogatz, S. H. (2014). *Nonlinear Dynamics and Chaos*. Chapter 8.
+- Ott, E. (2002). *Chaos in Dynamical Systems*. Cambridge.
+- Guckenheimer, J., & Holmes, P. (1983). *Nonlinear Oscillations*.
+
+---
+
+## 9. FFT Analysis
+
+**Module**: `PrismaticBifurcation.Numerical.FFT`
+
+### Mathematical Foundation
+
+The Discrete Fourier Transform (DFT) decomposes a signal into frequency components:
+
+```
+X[k] = Σ_{n=0}^{N-1} x[n] · e^{-2πi·k·n/N}
+```
+
+### API Reference
+
+```elixir
+FFT.fft(signal)                        # {:ok, complex_spectrum}
+FFT.power_spectrum(signal)             # {:ok, [power_values]}
+FFT.dominant_frequency(signal, opts)   # {:ok, frequency}
+FFT.windowed_fft(signal, :hanning)     # {:ok, spectrum}
+FFT.spectrogram(signal, opts)          # {:ok, time_freq_matrix}
+```
+
+---
+
+## 10. Hilbert Transform
+
+**Module**: `PrismaticBifurcation.Numerical.Hilbert`
+
+### Mathematical Foundation
+
+The Hilbert transform creates an analytic signal for instantaneous amplitude/phase extraction:
+
+```
+H{x(t)} = (1/π) · P.V. ∫ x(τ)/(t-τ) dτ
+```
+
+### API Reference
+
+```elixir
+Hilbert.transform(signal)              # {:ok, hilbert_signal}
+Hilbert.envelope(signal)               # {:ok, amplitude_envelope}
+Hilbert.instantaneous_phase(signal)    # {:ok, phase}
+Hilbert.instantaneous_frequency(signal) # {:ok, frequency}
+Hilbert.analytic_signal(signal)        # {:ok, complex_signal}
+```
+
+---
+
+## 11. Lyapunov Exponents
+
+**Module**: `PrismaticBifurcation.Numerical.Lyapunov`
+
+### Mathematical Foundation
+
+Lyapunov exponents quantify sensitivity to initial conditions:
+
+```
+λ = lim_{t→∞} (1/t) · ln(|δx(t)|/|δx(0)|)
+```
+
+| λ Value | System Behavior |
+|---------|-----------------|
+| λ < 0 | Stable (converging) |
+| λ = 0 | Neutral (periodic) |
+| λ > 0 | Chaotic (diverging) |
+
+### API Reference
+
+```elixir
+Lyapunov.largest_exponent(signal, opts)  # {:ok, lambda_max}
+Lyapunov.spectrum(signal, opts)          # {:ok, [lambda_1, lambda_2, ...]}
+Lyapunov.estimate(signal, opts)          # {:ok, %{largest: λ, spectrum: [...]}}
+```
+
+---
+
+## 12. Matrix Operations
+
+**Module**: `PrismaticBifurcation.Numerical.Matrix`
+
+### API Reference
+
+```elixir
+Matrix.multiply(a, b)         # {:ok, product}
+Matrix.transpose(m)           # {:ok, transposed}
+Matrix.inverse(m)             # {:ok, inverse}
+Matrix.determinant(m)         # {:ok, det}
+Matrix.eigenvalues(m)         # {:ok, [eigenvalues]}
+Matrix.eigenvectors(m)        # {:ok, {eigenvalues, eigenvectors}}
+Matrix.trace(m)               # {:ok, trace}
+Matrix.rank(m)                # {:ok, rank}
+```
+
+---
+
+## 13. Saddle-Node Detector
+
+**Module**: `PrismaticBifurcation.Detectors.SaddleNode`
+
+### Mathematical Basis
+
+Normal form: dx/dt = r + x²
+
+At bifurcation: eigenvalue λ crosses 0
+
+### Detection Method
+
+1. Estimate Jacobian from time series
+2. Compute eigenvalues
+3. Check for real eigenvalue near zero
+4. Verify critical slowing down
+
+### Indicators
+
+| Indicator | Threshold | Weight |
+|-----------|-----------|--------|
+| Eigenvalue magnitude | < 0.1 | 0.4 |
+| Variance increase | > 2σ | 0.3 |
+| Autocorrelation increase | > 1.5x | 0.3 |
+
+---
+
+## 14. Pitchfork Detector
+
+**Module**: `PrismaticBifurcation.Detectors.Pitchfork`
+
+### Mathematical Basis
+
+- Supercritical: dx/dt = rx - x³
+- Subcritical: dx/dt = rx + x³
+
+### Detection Method
+
+1. Check for symmetry in data
+2. Look for trimodal distribution emergence
+3. Analyze cubic coefficient in polynomial fit
+
+---
+
+## 15. Hopf Detector
+
+**Module**: `PrismaticBifurcation.Detectors.Hopf`
+
+### Mathematical Basis
+
+Complex eigenvalue pair crosses imaginary axis:
+dz/dt = (μ + iω)z - |z|²z
+
+### Detection Method
+
+1. FFT for emerging oscillation
+2. Check eigenvalue pair with |Re(λ)| < ε, Im(λ) ≠ 0
+3. Phase coherence analysis via Hilbert transform
+
+### Indicators
+
+| Indicator | Method | Weight |
+|-----------|--------|--------|
+| Oscillation emergence | FFT peak | 0.4 |
+| Complex eigenvalue pair | Jacobian | 0.3 |
+| Phase coherence | Hilbert | 0.3 |
+
+---
+
+## 16. Crisis Detector
+
+**Module**: `PrismaticBifurcation.Detectors.Crisis`
+
+### Types
+
+| Crisis Type | Signature |
+|-------------|-----------|
+| Boundary | Attractor touches basin boundary |
+| Interior | Sudden attractor expansion |
+| Merging | Multiple attractors merge |
+
+### Detection Method
+
+1. Track attractor boundaries over time
+2. Monitor for sudden size changes
+3. Check for intermittency bursts
+
+---
+
+## 17. Codimension-2 Detector
+
+**Module**: `PrismaticBifurcation.Detectors.Codimension2`
+
+### Types
+
+| Type | Eigenvalue Condition |
+|------|---------------------|
+| Bogdanov-Takens | Double zero eigenvalue |
+| Cusp | Two saddle-node curves meet |
+| Double Hopf | Two Hopf pairs simultaneously |
+| Hopf-Saddle-Node | Combined |
+
+### Detection Method
+
+1. Multi-parameter sensitivity analysis
+2. Higher-order normal form identification
+3. Unfolding parameter estimation
+
+---
+
+## 18. Period-Doubling Detector (NEW)
+
+**Module**: `PrismaticBifurcation.Detectors.PeriodDoubling`
+
+### Mathematical Basis
+
+Period-doubling occurs when a Floquet multiplier crosses -1:
+
+```
+μ = -1 (on unit circle, negative real axis)
+```
+
+### Feigenbaum Route to Chaos
+
+The period-doubling cascade follows universal scaling:
+
+```
+δ = lim_{n→∞} (r_n - r_{n-1}) / (r_{n+1} - r_n) ≈ 4.669201...
+```
+
+where r_n is the parameter value for period-2^n behavior.
+
+### Detection Method
+
+1. **Period Estimation**
+   - Autocorrelation peak detection
+   - FFT fundamental frequency
+   - Zero-crossing analysis
+
+2. **Floquet Multiplier Analysis**
+   - Linearize around periodic orbit
+   - Compute monodromy matrix
+   - Check eigenvalue near -1
+
+3. **Feigenbaum Cascade Detection**
+   - Track period changes over parameter
+   - Check for universal scaling
+   - Estimate cascade depth
+
+### API Reference
+
+```elixir
+# Create detector
+detector = PeriodDoubling.new(
+  eigenvalue_threshold: 0.1,    # Proximity to -1
+  period_tolerance: 0.15,       # Period detection tolerance
+  cascade_depth: 4,             # Max cascade depth to detect
+  feigenbaum_delta: 4.669201    # Universal constant
+)
+
+# Detection
+PeriodDoubling.detect(detector, time_series, opts)
+# Returns: {:ok, %{
+#   bifurcation_type: :period_doubling | :period_doubling_cascade | :none,
+#   confidence: float,
+#   estimated_period: float,
+#   period_ratio: float,
+#   cascade_depth: integer,
+#   floquet_multiplier: complex,
+#   evidence: map
+# }}
+
+# Period analysis
+PeriodDoubling.estimate_period(time_series, opts)
+# Returns: {:ok, period}
+
+# Cascade analysis
+PeriodDoubling.analyze_cascade(time_series_generator, parameter_range, opts)
+# Returns: {:ok, %{periods: [...], bifurcation_points: [...], feigenbaum_estimate: float}}
+```
+
+### Indicators
+
+| Indicator | Detection | Weight |
+|-----------|-----------|--------|
+| Period doubling ratio | FFT/autocorr | 0.35 |
+| Floquet multiplier ≈ -1 | Monodromy matrix | 0.35 |
+| Feigenbaum scaling | Parameter sweep | 0.30 |
+
+### Example Usage
+
+```elixir
+alias PrismaticBifurcation.Detectors.PeriodDoubling
+
+# Create detector
+detector = PeriodDoubling.new(
+  eigenvalue_threshold: 0.1,
+  period_tolerance: 0.15,
+  cascade_depth: 4
+)
+
+# Detect period-doubling in logistic map
+time_series = generate_logistic_map(r: 3.5, n: 1000)
+{:ok, result} = PeriodDoubling.detect(detector, time_series)
+
+case result.bifurcation_type do
+  :period_doubling ->
+    IO.puts("Period doubling detected!")
+    IO.puts("Estimated period: #{result.estimated_period}")
+
+  :period_doubling_cascade ->
+    IO.puts("Feigenbaum cascade detected!")
+    IO.puts("Cascade depth: #{result.cascade_depth}")
+    IO.puts("Approaching chaos...")
+
+  :none ->
+    IO.puts("No period-doubling detected")
+end
+
+# Analyze full cascade
+{:ok, cascade} = PeriodDoubling.analyze_cascade(
+  fn r -> generate_logistic_map(r: r, n: 500) end,
+  {2.8, 3.6, 100}
+)
+
+IO.puts("Feigenbaum δ estimate: #{cascade.feigenbaum_estimate}")
+```
+
+### References
+
+- Feigenbaum, M.J. (1978). "Quantitative universality for a class of nonlinear transformations." *Journal of Statistical Physics*.
+- May, R.M. (1976). "Simple mathematical models with very complicated dynamics." *Nature*.
+- Strogatz, S.H. (2014). *Nonlinear Dynamics and Chaos*. Chapter 10.
+
+---
+
+## 19. Algorithm Selection Guide
 
 ### By Analysis Goal
 
@@ -716,5 +1192,22 @@ These modules provide foundational operations used by the core algorithms:
 
 ---
 
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 2.1.0 | 2026-01-27 | Added Poincaré, Period-Doubling, all detectors, navigation |
+| 1.0.0 | 2026-01-25 | Initial comprehensive documentation |
+
+---
+
+**Footer Navigation**
+
+| Previous | Up | Next |
+|----------|-----|------|
+| [AGENTS.md](./AGENTS.md) | [README.md](./README.md) | [Platform CLAUDE.md](../../CLAUDE.md) |
+
+---
+
 *Part of [Prismatic Bifurcation Engine](README.md) - Mathematical Foundations for Dynamic Systems Analysis*
-*Quality Matrix: 10/10 LEGENDARY | Property Tests: 241 | Coverage: 100%*
+*Quality Matrix: 10/10 LEGENDARY | Property Tests: 241+ | Coverage: 100%*

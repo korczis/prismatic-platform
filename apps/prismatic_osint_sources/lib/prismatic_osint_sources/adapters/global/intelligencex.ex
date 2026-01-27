@@ -47,6 +47,7 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
   """
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
 
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -181,46 +182,51 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
 
   @spec start_search(String.t(), integer(), state()) :: {:ok, map()} | {:error, term()}
   defp start_search(term, search_type, state) do
-    url = "#{state.base_url}/intelligent/search"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/intelligent/search"
 
-    body =
-      Jason.encode!(%{
-        term: term,
-        buckets: [],
-        lookuplevel: 0,
-        maxresults: 100,
-        timeout: 0,
-        datefrom: "",
-        dateto: "",
-        sort: 4,
-        media: 0,
-        terminate: []
-      })
+        body =
+          Jason.encode!(%{
+            term: term,
+            buckets: [],
+            lookuplevel: 0,
+            maxresults: 100,
+            timeout: 0,
+            datefrom: "",
+            dateto: "",
+            sort: 4,
+            media: 0,
+            terminate: []
+          })
 
-    headers = [
-      {"x-key", state.api_key},
-      {"Content-Type", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"x-key", state.api_key},
+          {"Content-Type", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    # Add search type to query params if not all
-    url =
-      if search_type != @search_type_all do
-        "#{url}?buckets[]=#{search_type}"
-      else
-        url
-      end
+        # Add search type to query params if not all
+        url =
+          if search_type != @search_type_all do
+            "#{url}?buckets[]=#{search_type}"
+          else
+            url
+          end
 
-    case Req.post(url, headers: headers, body: body, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.post(url, headers: headers, body: body, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec poll_for_results(String.t(), state(), integer()) ::
@@ -256,24 +262,29 @@ defmodule PrismaticOsintSources.Adapters.Global.IntelligenceX do
 
   @spec get_results(String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp get_results(search_id, state) do
-    url = "#{state.base_url}/intelligent/search/result?id=#{search_id}&limit=100&offset=0"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/intelligent/search/result?id=#{search_id}&limit=100&offset=0"
 
-    headers = [
-      {"x-key", state.api_key},
-      {"Accept", "application/json"},
-      {"User-Agent", "Prismatic-OSINT/1.0"}
-    ]
+        headers = [
+          {"x-key", state.api_key},
+          {"Accept", "application/json"},
+          {"User-Agent", "Prismatic-OSINT/1.0"}
+        ]
 
-    case Req.get(url, headers: headers, receive_timeout: state.timeout) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+        case Req.get(url, headers: headers, receive_timeout: state.timeout) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:api_error, status, inspect(body)}}
+          {:ok, %{status: status, body: body}} ->
+            {:error, {:api_error, status, inspect(body)}}
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+          {:error, reason} ->
+            {:error, {:request_failed, reason}}
+        end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec parse_results([map()], String.t(), integer()) :: [Finding.t()]

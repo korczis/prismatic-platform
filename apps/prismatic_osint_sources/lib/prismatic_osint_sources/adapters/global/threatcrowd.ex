@@ -117,34 +117,39 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatCrowd do
 
   @spec search(atom(), String.t(), state()) :: {:ok, map()} | {:error, term()}
   defp search(query_type, query, state) do
-    url = "#{state.base_url}/#{query_type}/report/?#{query_type}=#{URI.encode(query)}"
+    with_circuit_breaker(
+      fn ->
+        url = "#{state.base_url}/#{query_type}/report/?#{query_type}=#{URI.encode(query)}"
 
-    headers = [
-      {"Accept", "application/json"},
-      {"User-Agent", "PrismaticOSINT/1.0"}
-    ]
+        headers = [
+          {"Accept", "application/json"},
+          {"User-Agent", "PrismaticOSINT/1.0"}
+        ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
 
-        case Map.get(data, "response_code") do
-          "1" -> {:ok, data}
-          "0" -> {:ok, %{"response_code" => "0"}}
-          _ -> {:error, {:api_error, Map.get(data, "response_code")}}
+            case Map.get(data, "response_code") do
+              "1" -> {:ok, data}
+              "0" -> {:ok, %{"response_code" => "0"}}
+              _ -> {:error, {:api_error, Map.get(data, "response_code")}}
+            end
+
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("ThreatCrowd API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("ThreatCrowd HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("ThreatCrowd API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("ThreatCrowd HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   # ============================================================================

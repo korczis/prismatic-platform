@@ -72,6 +72,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Behaviours.Source
 
   require Logger

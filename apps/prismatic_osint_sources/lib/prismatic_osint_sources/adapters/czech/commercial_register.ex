@@ -46,6 +46,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Infrastructure.RateLimiter
   require Logger
 

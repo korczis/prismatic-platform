@@ -27,6 +27,8 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
 
   @behaviour PrismaticOsintCore.Behaviours.Provider
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   alias PrismaticOsintCore.Schemas.Finding
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
@@ -183,30 +185,35 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
       {"User-Agent", "PrismaticOSINT/1.0"}
     ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
-      {:ok, {{_, 200, _}, _headers, body}} ->
-        data = Jason.decode!(List.to_string(body))
+    with_circuit_breaker(
+      fn ->
+        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+          {:ok, {{_, 200, _}, _headers, body}} ->
+            data = Jason.decode!(List.to_string(body))
 
-        case Map.get(data, "status") do
-          "ok" -> {:ok, Map.get(data, "data", %{})}
-          "error" -> {:error, Map.get(data, "status_message", "Unknown error")}
-          _ -> {:ok, data}
+            case Map.get(data, "status") do
+              "ok" -> {:ok, Map.get(data, "data", %{})}
+              "error" -> {:error, Map.get(data, "status_message", "Unknown error")}
+              _ -> {:ok, data}
+            end
+
+          {:ok, {{_, 404, _}, _, _}} ->
+            {:error, :not_found}
+
+          {:ok, {{_, 429, _}, _, _}} ->
+            {:error, :rate_limited}
+
+          {:ok, {{_, status, _}, _, body}} ->
+            Logger.warning("BGPView API error: #{status} - #{body}")
+            {:error, {:api_error, status}}
+
+          {:error, reason} ->
+            Logger.error("BGPView HTTP error: #{inspect(reason)}")
+            {:error, {:http_error, reason}}
         end
-
-      {:ok, {{_, 404, _}, _, _}} ->
-        {:error, :not_found}
-
-      {:ok, {{_, 429, _}, _, _}} ->
-        {:error, :rate_limited}
-
-      {:ok, {{_, status, _}, _, body}} ->
-        Logger.warning("BGPView API error: #{status} - #{body}")
-        {:error, {:api_error, status}}
-
-      {:error, reason} ->
-        Logger.error("BGPView HTTP error: #{inspect(reason)}")
-        {:error, {:http_error, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   @spec normalize_asn(integer() | String.t()) :: integer()

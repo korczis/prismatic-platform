@@ -47,6 +47,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isvs do
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   require Logger
 
   alias PrismaticOsintCore.Behaviours.Source
@@ -235,27 +237,32 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isvs do
       max_retries: 3
     ]
 
-    case Req.get(options) do
-      {:ok, %{status: 200, body: body}} when is_map(body) ->
-        {:ok, body}
+    with_circuit_breaker(
+      fn ->
+        case Req.get(options) do
+          {:ok, %{status: 200, body: body}} when is_map(body) ->
+            {:ok, body}
 
-      {:ok, %{status: 200, body: body}} when is_binary(body) ->
-        case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, _} -> {:error, :invalid_json}
+          {:ok, %{status: 200, body: body}} when is_binary(body) ->
+            case Jason.decode(body) do
+              {:ok, decoded} -> {:ok, decoded}
+              {:error, _} -> {:error, :invalid_json}
+            end
+
+          {:ok, %{status: 404}} ->
+            {:error, :not_found}
+
+          {:ok, %{status: status, body: body}} ->
+            Logger.error("ISVS API error: status=#{status}")
+            {:error, {:api_error, status, inspect(body)}}
+
+          {:error, reason} ->
+            Logger.error("ISVS request failed: #{inspect(reason)}")
+            {:error, {:request_failed, reason}}
         end
-
-      {:ok, %{status: 404}} ->
-        {:error, :not_found}
-
-      {:ok, %{status: status, body: body}} ->
-        Logger.error("ISVS API error: status=#{status}")
-        {:error, {:api_error, status, inspect(body)}}
-
-      {:error, reason} ->
-        Logger.error("ISVS request failed: #{inspect(reason)}")
-        {:error, {:request_failed, reason}}
-    end
+      end,
+      fallback: fn -> {:error, :circuit_open} end
+    )
   end
 
   defp format_as_search_result(entity) do

@@ -47,6 +47,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   @behaviour PrismaticOsintCore.Behaviours.Source
 
+  use PrismaticOsintCore.Infrastructure.CircuitBreakerMixin
+
   @source_name "email_intelligence"
   @rate_limiter_name :email_intelligence_universal_rate_limiter
 
