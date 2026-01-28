@@ -125,18 +125,38 @@ defmodule PrismaticLabs.TestHelpers do
 
   @doc """
   Captures telemetry events for testing.
+
+  Accepts a prefix like `[:prismatic_labs]` and attaches handlers for all
+  known event names under that prefix.
   """
   def capture_telemetry_events(event_prefix, fun) do
     test_pid = self()
-    events = []
 
-    handler_id = "test_telemetry_#{:erlang.unique_integer()}"
+    handler_id = "test_telemetry_#{:erlang.unique_integer([:positive])}"
 
-    :telemetry.attach(handler_id, event_prefix, fn name, measurements, metadata, _ ->
+    # Attach to all known prismatic_labs events
+    events_to_capture =
+      for suffix <- [
+            :session_created,
+            :session_terminated,
+            :execution_completed,
+            :resource_warning,
+            :resource_limit_exceeded,
+            :sandbox_created,
+            :sandbox_terminated,
+            :system_metrics
+          ] do
+        event_prefix ++ [suffix]
+      end
+
+    :telemetry.attach_many(handler_id, events_to_capture, fn name, measurements, metadata, _ ->
       send(test_pid, {:telemetry_event, name, measurements, metadata})
     end, nil)
 
     result = fun.()
+
+    # Small delay to allow async telemetry events to arrive
+    Process.sleep(50)
 
     :telemetry.detach(handler_id)
 
