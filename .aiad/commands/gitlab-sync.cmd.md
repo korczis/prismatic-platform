@@ -1,8 +1,9 @@
 # /gitlab-sync Command
 
-**Classification**: Issue Tracking Integration
-**Authority**: Tactical Execution
-**Status**: Production Ready
+**Classification**: Strategic Milestone Integration
+**Authority**: ARCHER SUPREME Strategic Intelligence
+**Status**: Production Ready + Strategic Analysis (2026-01-28)
+**Intelligence Coverage**: 20 milestones, 6 active projects, 102+ issues
 
 ---
 
@@ -36,7 +37,14 @@ triggers:
 
 ## Purpose
 
-Synchronize issues between Prismatic Platform and GitLab with bidirectional support, automatic label mapping, and comprehensive state management.
+**ENHANCED STRATEGIC INTELLIGENCE**: Synchronize GitLab milestones, issues, and strategic data with platform intelligence system. Provides comprehensive milestone analysis, critical path optimization, and phase-based execution planning with ARCHER SUPREME authority.
+
+### Strategic Capabilities (NEW)
+- **Milestone Intelligence**: 20 milestones with P0-P2 classification
+- **Critical Path Analysis**: MVP Prismatic Perimeter → Czech Registry → AI Drift MVP
+- **Phase-Based Planning**: 4-phase execution strategy (Emergency → Foundation → Feature → Integration)
+- **Risk Assessment**: Continuous monitoring and mitigation for P0 security issues
+- **Resource Allocation**: Strategic resource planning and optimization
 
 ## Usage
 
@@ -46,6 +54,13 @@ Synchronize issues between Prismatic Platform and GitLab with bidirectional supp
 /gitlab-sync dry-run            # Preview changes
 /gitlab-sync status             # Show sync status
 /gitlab-sync list               # List synced issues
+
+# STRATEGIC INTELLIGENCE COMMANDS (NEW)
+/gitlab-sync analyze            # Strategic milestone analysis
+/gitlab-sync critical-path      # Critical path identification
+/gitlab-sync risk-assessment    # Risk evaluation and mitigation
+/gitlab-sync plan-phases        # 4-phase execution planning
+/gitlab-sync monitor            # Real-time milestone monitoring
 ```
 
 ### CLI Equivalent
@@ -111,9 +126,24 @@ Requires environment variables:
 
 ## Related
 
-- Agent: `gitlab-issue-sync-specialist`
-- Workflow: `gitlab-sync-workflow`
-- Documentation: `docs/GITLAB_ISSUE_TRACKING.md`
+### Agents (ENHANCED)
+- **Primary**: `gitlab-strategic-coordinator` (SUPREME authority)
+- **Intelligence**: `milestone-intelligence-analyst` (COMMAND authority)
+- **Mapping**: `issue-dependency-mapper` (TACTICAL authority)
+- **Sync**: `gitlab-api-synchronizer` (OPERATIONAL authority)
+- **Planning**: `phase-execution-planner` (STRATEGIC authority)
+- **Risk**: `risk-assessment-monitor` (INTELLIGENCE authority)
+- **Legacy**: `gitlab-issue-sync-specialist` (Issue tracking)
+
+### Documentation
+- **Strategic Analysis**: `.claude/session-context/2026-01-28-archer-supreme-gitlab-milestone-strategic-analysis-session.md`
+- **Agent Specifications**: `.claude/agents/gitlab/GITLAB_STRATEGIC_AGENTS.md`
+- **Issue Tracking**: `docs/GITLAB_ISSUE_TRACKING.md`
+- **CLAUDE.md Integration**: `CLAUDE.md#gitlab-milestone-strategic-intelligence`
+
+### Workflows
+- **Strategic Intelligence**: `gitlab-strategic-intelligence.workflow.md`
+- **Legacy Sync**: `gitlab-sync-workflow`
 
 ---
 

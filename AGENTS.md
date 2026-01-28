@@ -81,7 +81,25 @@
 - **Capabilities**: Multi-step workflow execution, dependency management, failure recovery
 - **Integration**: 83 workflows across Claude and AIAD systems
 
-#### 8. 🌐 Social Network Intelligence (22 agents)
+#### 8. 🦉 GitLab Strategic Intelligence (6 agents) - NEW
+**Domain**: Milestone coordination, project management, strategic planning
+- **Elite**: gitlab-strategic-coordinator, milestone-intelligence-analyst
+- **Capabilities**: Milestone tracking, dependency analysis, critical path optimization
+- **Authority**: ARCHER SUPREME Strategic Analysis (20 milestones, 102+ issues)
+- **Integration**: GitLab API, automated synchronization, phase-based execution
+- **Coverage**: 6 active milestones, P0-P2 priority classification, 4-phase execution strategy
+
+**Key Agents**:
+| Agent | Specialty | Authority |
+|-------|-----------|-----------|
+| **gitlab-strategic-coordinator** | Multi-milestone orchestration | SUPREME |
+| **milestone-intelligence-analyst** | Critical path analysis | COMMAND |
+| **issue-dependency-mapper** | Dependency chain optimization | TACTICAL |
+| **gitlab-api-synchronizer** | Real-time data integration | OPERATIONAL |
+| **phase-execution-planner** | Resource allocation strategy | STRATEGIC |
+| **risk-assessment-monitor** | Continuous risk evaluation | INTELLIGENCE |
+
+#### 9. 🌐 Social Network Intelligence (22 agents)
 **Domain**: Network analysis, relationship mapping, social dynamics
 - **Elite**: social-network-supreme-analyst, relationship-intelligence-coordinator
 - **Capabilities**: Network topology analysis, influence mapping, community detection
