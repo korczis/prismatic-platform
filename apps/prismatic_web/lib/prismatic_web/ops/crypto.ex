@@ -320,18 +320,21 @@ defmodule PrismaticWeb.Ops.Crypto do
   """
   @spec get_approver_public_key(String.t() | integer()) :: {:ok, binary()} | {:error, term()}
   def get_approver_public_key(approver_id) do
-    # This integrates with the accounts system
-    # NOTE: Accounts.get_user_public_key is a stub that always returns nil
-    # When real implementation is added, restore full pattern matching
-    case PrismaticWeb.Accounts.get_user_public_key(approver_id) do
-      nil -> {:error, :approver_not_found}
-      {:ok, public_key} when is_binary(public_key) -> {:ok, public_key}
-      _ -> {:error, :public_key_not_configured}
+    # NOTE: Accounts.get_user_public_key is a stub that always returns nil.
+    # When PKI is implemented, replace this with real key lookup:
+    # result = PrismaticWeb.Accounts.get_user_public_key(approver_id)
+    # For now, generate a development mock key.
+    _ignored = PrismaticWeb.Accounts.get_user_public_key(approver_id)
+
+    if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
+      {:ok, pub, _priv} = generate_keypair()
+      {:ok, pub}
+    else
+      {:error, :approver_not_found}
     end
   rescue
     UndefinedFunctionError ->
       Logger.warning("Accounts.get_user_public_key/1 not implemented, using mock for approver #{approver_id}")
-      # Temporary fallback for development
       if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
         {:ok, pub, _priv} = generate_keypair()
         {:ok, pub}

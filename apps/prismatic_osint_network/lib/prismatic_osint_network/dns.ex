@@ -269,10 +269,7 @@ defmodule PrismaticOsintNetwork.DNS do
 
   defp run_discovery_technique(:ct_logs, domain, _opts) do
     # Use crt.sh certificate transparency
-    case fetch_ct_logs_subdomains(domain) do
-      {:ok, subdomains} -> {:ok, subdomains}
-      {:error, _} -> {:ok, []}
-    end
+    fetch_ct_logs_subdomains(domain)
   end
 
   defp run_discovery_technique(:brute_force, domain, opts) do
@@ -302,10 +299,7 @@ defmodule PrismaticOsintNetwork.DNS do
 
   defp run_discovery_technique(:api, domain, _opts) do
     # Use SecurityTrails or other API
-    case fetch_api_subdomains(domain) do
-      {:ok, subdomains} -> {:ok, subdomains}
-      {:error, _} -> {:ok, []}
-    end
+    fetch_api_subdomains(domain)
   end
 
   defp run_discovery_technique(_, _, _), do: {:ok, []}

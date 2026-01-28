@@ -401,32 +401,26 @@ defmodule PrismaticOsintNetwork do
   end
 
   defp fetch_from_source(source, {type, target}, _opts) do
-    module =
-      case source do
-        :shodan -> Shodan
-        :securitytrails -> SecurityTrails
-        :censys -> Censys
-        :viewdns -> ViewDNS
-        :virustotal -> VirusTotal
-        _ -> nil
+    case source do
+      :shodan -> invoke_source(Shodan, target, type)
+      :securitytrails -> invoke_source(SecurityTrails, target, type)
+      :censys -> invoke_source(Censys, target, type)
+      :viewdns -> invoke_source(ViewDNS, target, type)
+      :virustotal -> invoke_source(VirusTotal, target, type)
+      _ -> {:error, :unknown_source}
+    end
+  end
+
+  defp invoke_source(module, target, type) do
+    query =
+      case type do
+        :domain -> %{domain: target}
+        :ip -> %{ip: target}
       end
 
-    if module do
-      with {:ok, state} <- module.init([]),
-           {:ok, findings} <-
-             module.run(
-               case type do
-                 :domain -> %{domain: target}
-                 :ip -> %{ip: target}
-               end,
-               state
-             ) do
-        {:ok, findings}
-      else
-        error -> error
-      end
-    else
-      {:error, :unknown_source}
+    with {:ok, state} <- module.init([]),
+         {:ok, findings} <- module.run(query, state) do
+      {:ok, findings}
     end
   end
 

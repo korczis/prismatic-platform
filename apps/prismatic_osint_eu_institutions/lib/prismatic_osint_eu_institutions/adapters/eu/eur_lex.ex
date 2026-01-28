@@ -339,8 +339,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
     limit = Keyword.get(opts, :limit, 20)
     date_from = Keyword.get(opts, :date_from, nil)
 
-    # Build search parameters
-    params = build_search_params(query, doc_type, language, date_from, limit)
+    # Build search parameters (used when real API is connected)
+    _params = build_search_params(query, doc_type, language, date_from, limit)
 
     # Execute search (mocked for now - replace with actual EUR-Lex API call)
     results = mock_search_results(query, doc_type, limit)

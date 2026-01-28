@@ -3,7 +3,7 @@ defmodule PrismaticLabs.SessionLifecycleTest do
 
   alias PrismaticLabs
   alias PrismaticLabs.TestHelpers
-  alias PrismaticWebWeb.Contexts.LabsContext
+  alias PrismaticWeb.Contexts.LabsContext
 
   # Mock the web context for testing
   defmodule MockLabsContext do
@@ -65,8 +65,11 @@ defmodule PrismaticLabs.SessionLifecycleTest do
     # Replace the context module for testing
     Application.put_env(:prismatic_labs, :labs_context, MockLabsContext)
 
-    # Start the application
-    start_supervised!(PrismaticLabs.Application)
+    # Ensure the application is running (it may already be started in umbrella)
+    case Process.whereis(PrismaticLabs.Supervisor) do
+      nil -> start_supervised!(PrismaticLabs.Application)
+      _pid -> :already_running
+    end
 
     on_exit(fn ->
       Application.delete_env(:prismatic_labs, :labs_context)

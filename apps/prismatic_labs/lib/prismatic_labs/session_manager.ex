@@ -13,8 +13,11 @@ defmodule PrismaticLabs.SessionManager do
   require Logger
 
   alias PrismaticLabs.{SandboxManager, ResourceMonitor, Telemetry}
-  alias PrismaticWebWeb.Contexts.LabsContext
-  alias PrismaticWebWeb.Schemas.{LabSession, LabExecution}
+  alias PrismaticWeb.Schemas.{LabSession, LabExecution}
+
+  defp labs_context do
+    Application.get_env(:prismatic_labs, :labs_context, PrismaticWeb.Contexts.LabsContext)
+  end
 
   # Client API
 
@@ -87,7 +90,7 @@ defmodule PrismaticLabs.SessionManager do
 
   @impl true
   def handle_call({:create_session, attrs}, _from, state) do
-    case LabsContext.create_session(attrs) do
+    case labs_context().create_session(attrs) do
       {:ok, session} ->
         case create_and_setup_sandbox(session) do
           {:ok, sandbox_pid} ->
@@ -111,7 +114,7 @@ defmodule PrismaticLabs.SessionManager do
               session_timers: if(timer_ref, do: Map.put(state.session_timers, session.id, timer_ref), else: state.session_timers)
             }
 
-            Telemetry.emit(:session_created, %{
+            Telemetry.emit(:session_created, %{}, %{
               session_id: session.id,
               lab_type: session.lab_type,
               user_id: session.user_id
@@ -121,7 +124,7 @@ defmodule PrismaticLabs.SessionManager do
 
           {:error, reason} ->
             # Clean up database session if sandbox creation failed
-            LabsContext.terminate_session(session.id, "sandbox_creation_failed")
+            labs_context().terminate_session(session.id, "sandbox_creation_failed")
             {:reply, {:error, reason}, state}
         end
 
@@ -149,24 +152,25 @@ defmodule PrismaticLabs.SessionManager do
 
       %{session: session, sandbox_pid: sandbox_pid} ->
         # Create execution record
-        case LabsContext.create_execution(session.id, execution_data) do
+        case labs_context().create_execution(session.id, execution_data) do
           {:ok, execution} ->
             # Execute in sandbox
             case SandboxManager.execute(sandbox_pid, execution) do
               {:ok, result} ->
                 # Update execution with results
-                case LabsContext.complete_execution(execution.id, result) do
+                case labs_context().complete_execution(execution.id, result) do
                   {:ok, completed_execution} ->
                     # Update session activity timestamp
-                    LabsContext.update_session_state(session.id, %{
+                    labs_context().update_session_state(session.id, %{
                       last_activity_at: DateTime.utc_now()
                     })
 
                     Telemetry.emit(:execution_completed, %{
+                      duration_ms: result[:execution_time_ms]
+                    }, %{
                       session_id: session_id,
                       execution_id: execution.id,
-                      execution_type: execution.execution_type,
-                      duration_ms: result[:execution_time_ms]
+                      execution_type: execution.execution_type
                     })
 
                     {:reply, {:ok, completed_execution}, state}
@@ -177,7 +181,7 @@ defmodule PrismaticLabs.SessionManager do
 
               {:error, reason} ->
                 # Mark execution as failed
-                LabsContext.fail_execution(execution.id, %{error: reason})
+                labs_context().fail_execution(execution.id, %{error: reason})
                 {:reply, {:error, reason}, state}
             end
 
@@ -220,7 +224,7 @@ defmodule PrismaticLabs.SessionManager do
 
   @impl true
   def handle_call({:update_session_state, session_id, state_updates}, _from, state) do
-    case LabsContext.update_session_state(session_id, state_updates) do
+    case labs_context().update_session_state(session_id, state_updates) do
       {:ok, updated_session} ->
         # Update local cache if session is active
         new_state =
@@ -302,7 +306,7 @@ defmodule PrismaticLabs.SessionManager do
 
   defp get_resource_limits(user_id, lab_type) do
     # Get quota from database or use defaults
-    case LabsContext.get_user_quota(user_id, lab_type) do
+    case labs_context().get_user_quota(user_id, lab_type) do
       {:ok, quota} ->
         %{
           max_memory_mb: quota.max_memory_mb,
@@ -333,12 +337,13 @@ defmodule PrismaticLabs.SessionManager do
     end
 
     # Update database session status
-    LabsContext.terminate_session(session_id, reason)
+    labs_context().terminate_session(session_id, reason)
 
     Telemetry.emit(:session_terminated, %{
-      session_id: session_id,
-      reason: reason,
       duration_ms: DateTime.diff(DateTime.utc_now(), session_info.created_at, :millisecond)
+    }, %{
+      session_id: session_id,
+      reason: reason
     })
 
     %{

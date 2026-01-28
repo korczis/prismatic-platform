@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.PolicyTracker do
   to final adoption and implementation.
   """
 
-  alias PrismaticOsintEuInstitutions.Adapters.EU.{Commission, EurLex, Parliament}
+  alias PrismaticOsintEuInstitutions.Adapters.EU.{Commission, EurLex}
 
   @doc "Track policy proposal through all stages"
   @spec track_proposal(String.t()) :: {:ok, map()} | {:error, term()}
@@ -30,7 +30,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.PolicyTracker do
     Commission.search(topic, doc_type: :policy_proposal)
   end
 
-  defp build_timeline(proposal, legal_act) do
+  defp build_timeline(proposal, _legal_act) do
     {:ok, [
       %{stage: :proposal, date: proposal.published_date, actor: "Commission"},
       %{stage: :parliament_reading, date: nil, actor: "Parliament"},

@@ -215,11 +215,6 @@ defmodule PrismaticWeb.AuthController do
   # NOTE: Accounts.authenticate_user is a stub that returns {:error, :not_implemented}
   defp do_login(conn, email, password) do
     case Accounts.authenticate_user(email, password) do
-      {:error, :not_implemented} ->
-        conn
-        |> put_flash(:error, "Login is not yet implemented.")
-        |> redirect(to: ~p"/")
-
       {:error, :invalid_credentials} ->
         conn
         |> put_flash(:error, "Invalid email or password")

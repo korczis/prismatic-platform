@@ -13,7 +13,7 @@ defmodule PrismaticLabs.SandboxManager do
   require Logger
 
   alias PrismaticLabs.{ResourceMonitor, Telemetry}
-  alias PrismaticWebWeb.Schemas.{LabSession, LabExecution}
+  alias PrismaticWeb.Schemas.{LabSession, LabExecution}
 
   # Client API
 
@@ -30,7 +30,40 @@ defmodule PrismaticLabs.SandboxManager do
   """
   @spec execute(pid(), LabExecution.t()) :: {:ok, map()} | {:error, term()}
   def execute(sandbox_pid, execution) do
-    GenServer.call(sandbox_pid, {:execute, execution}, execution.execution_time_ms + 1000)
+    timeout = (execution.execution_time_ms || 30_000) + 1000
+    ref = make_ref()
+    caller = self()
+    # Sandbox processes are plain receive loops, not GenServers.
+    # Spawn a proxy to avoid intercepting GenServer messages in the caller.
+    proxy_pid = spawn(fn ->
+      execution_with_reply = Map.put(execution, :reply_to, self())
+      send(sandbox_pid, {:execute, execution_with_reply})
+
+      receive do
+        {:execution_result, result} ->
+          send(caller, {ref, result})
+      after
+        timeout ->
+          send(caller, {ref, {:error, :execution_timeout}})
+      end
+    end)
+
+    # Monitor proxy to detect crashes
+    proxy_ref = Process.monitor(proxy_pid)
+
+    receive do
+      {^ref, result} ->
+        Process.demonitor(proxy_ref, [:flush])
+        result
+
+      {:DOWN, ^proxy_ref, :process, ^proxy_pid, reason} ->
+        {:error, {:proxy_crashed, reason}}
+    after
+      timeout + 1000 ->
+        Process.demonitor(proxy_ref, [:flush])
+        Process.exit(proxy_pid, :kill)
+        {:error, :execution_timeout}
+    end
   end
 
   @doc """
@@ -188,14 +221,6 @@ defmodule PrismaticLabs.SandboxManager do
     end, spawn_opts)
 
     {:ok, pid}
-  end
-
-  defp get_memory_limit(user_id, lab_type) do
-    # This will integrate with quota system
-    case {user_id, lab_type} do
-      {_, "lean4"} -> 1024  # 1GB for Lean4
-      {_, _} -> 512         # 512MB default
-    end
   end
 
   defp cleanup_sandbox(pid, state, reason) do

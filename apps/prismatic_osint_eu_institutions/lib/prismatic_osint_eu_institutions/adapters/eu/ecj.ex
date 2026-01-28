@@ -13,7 +13,6 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
   @source_name "ecj"
   @base_url "https://curia.europa.eu"
   @cache_table :ecj_cache
-  @cache_ttl :timer.hours(24)
 
   @impl Source
   def search(query, opts \\ []) do

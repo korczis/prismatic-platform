@@ -36,7 +36,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.RiskAssessor do
 
   @doc "Calculate risk trend over time"
   @spec calculate_risk_trend(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  def calculate_risk_trend(vat_number, opts \\ []) do
+  def calculate_risk_trend(_vat_number, opts \\ []) do
     months = Keyword.get(opts, :months, 12)
 
     # Mock implementation - would track historical risk scores

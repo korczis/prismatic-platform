@@ -426,30 +426,6 @@ defmodule PrismaticWeb.Components.Navigation do
     """
   end
 
-  attr :href, :string, required: true
-  attr :current_page, :atom, default: nil
-  attr :page, :atom, required: true
-  slot :inner_block, required: true
-
-  defp nav_link(assigns) do
-    ~H"""
-    <.link
-      navigate={@href}
-      class={[
-        "flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200",
-        if(active_page?(@current_page, @page),
-          do:
-            "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-700 shadow-sm",
-          else:
-            "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800"
-        )
-      ]}
-    >
-      {render_slot(@inner_block)}
-    </.link>
-    """
-  end
-
   @doc """
   Renders a dropdown navigation menu with multiple items.
 

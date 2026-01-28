@@ -308,15 +308,16 @@ defmodule Prismatic.Audio.STT.WhisperLocal do
   defp perform_transcription(model_path, audio_data, config) do
     if nif_available?() do
       try do
-        # Use PrismaticAudio.Native for actual transcription
+        # Use PrismaticAudio.Native for actual transcription via runtime dispatch
+        # to avoid compile-time warning when the NIF module is not available
         result =
-          PrismaticAudio.Native.transcribe(
+          apply(PrismaticAudio.Native, :transcribe, [
             model_path,
             audio_data,
             config.language,
             config.n_threads,
             config.use_gpu
-          )
+          ])
 
         case result do
           {:ok, data} -> {:ok, data}
@@ -340,10 +341,15 @@ defmodule Prismatic.Audio.STT.WhisperLocal do
 
   @spec nif_available?() :: boolean()
   defp nif_available? do
-    try do
-      PrismaticAudio.Native.whisper_available()
-    rescue
-      _ -> false
+    if Code.ensure_loaded?(PrismaticAudio.Native) and
+         function_exported?(PrismaticAudio.Native, :whisper_available, 0) do
+      try do
+        apply(PrismaticAudio.Native, :whisper_available, [])
+      rescue
+        _ -> false
+      end
+    else
+      false
     end
   end
 

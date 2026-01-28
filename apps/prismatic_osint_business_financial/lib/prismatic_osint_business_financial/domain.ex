@@ -24,8 +24,6 @@ defmodule PrismaticOsintBusinessFinancial.Domain do
   alias PrismaticOsintBusinessFinancial.{
     OwnershipAnalyzer,
     SanctionsScreener,
-    FinancialAnalyzer,
-    NetworkBuilder,
     ProfileBuilder,
     RiskAssessor
   }

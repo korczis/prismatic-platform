@@ -42,6 +42,7 @@ defmodule PrismaticBlackboard.MixProject do
       # Core dependencies
       {:telemetry, "~> 1.0"},
       {:jason, "~> 1.4"},
+      {:phoenix_pubsub, "~> 2.1"},
 
       # Development and testing
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
@@ -82,7 +83,8 @@ defmodule PrismaticBlackboard.MixProject do
       "guides/overview.md",
       "guides/biological_memory.md",
       "guides/query_language.md",
-      "guides/production_deployment.md"
+      "guides/production_deployment.md",
+      "docs/query_tutorial.md"
     ]
   end
 
@@ -106,6 +108,11 @@ defmodule PrismaticBlackboard.MixProject do
         PrismaticBlackboard.Query.Builder,
         PrismaticBlackboard.Query.Optimizer,
         PrismaticBlackboard.Query.Executor
+      ],
+      "Distributed": [
+        PrismaticBlackboard.Distributed,
+        PrismaticBlackboard.Coordination,
+        PrismaticBlackboard.Persistence
       ],
       "Production Features": [
         PrismaticBlackboard.ProductionErrorHandling,

@@ -186,9 +186,6 @@ defmodule Mix.Tasks.MycelialNx.Test do
           exit({:shutdown, 1})
         end
 
-      {:error, reason} ->
-        Mix.shell().error("[MycelialNx.Test] Error: #{inspect(reason)}")
-        exit({:shutdown, 1})
     end
   end
 

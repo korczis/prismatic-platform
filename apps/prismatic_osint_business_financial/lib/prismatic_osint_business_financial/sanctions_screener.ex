@@ -5,7 +5,8 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   Provides comprehensive sanctions checks for AML/KYC compliance.
   """
 
-  alias PrismaticOsintSources.Adapters.Sanctions.{OfacSdn, EUSanctions, UNSanctions}
+  alias PrismaticOsintSources.Adapters.Sanctions.{OfacSdn, EUSanctions}
+  alias PrismaticOsintSources.Adapters.Sanctions.UNSanctions
 
   require Logger
 
@@ -112,7 +113,7 @@ defmodule PrismaticOsintBusinessFinancial.SanctionsScreener do
   end
 
   defp screen_un(name, _entity) do
-    case UnSanctions.search(name, limit: 10) do
+    case UNSanctions.search(name, limit: 10) do
       {:ok, results} when results != [] ->
         %{
           match: true,

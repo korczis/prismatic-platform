@@ -647,7 +647,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                   <div class="space-y-4">
                     <%= for change <- filter_changes(@recent_changes, @timeline_filter) do %>
                       <div
-                        class="border-l-4 pl-4 py-2 hover:bg-gray-50 cursor-pointer #{severity_border_color(change.severity)}"
+                        class={"border-l-4 pl-4 py-2 hover:bg-gray-50 cursor-pointer #{severity_border_color(change.severity)}"}
                         phx-click="view_change_details"
                         phx-value-id={change.id}
                       >

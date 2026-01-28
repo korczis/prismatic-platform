@@ -214,34 +214,37 @@ defmodule PrismaticOsintEuInstitutions.Domain do
   """
   @spec calculate_risk(String.t()) :: {:ok, risk_assessment()} | {:error, term()}
   def calculate_risk(vat_number) do
-    factors = []
-
     # Check ECJ cases
-    case ECJ.search(vat_number) do
-      {:ok, cases} when length(cases) > 0 ->
-        factors = factors ++ [%{type: :ecj_cases, count: length(cases), weight: 0.3}]
+    ecj_factor =
+      case ECJ.search(vat_number) do
+        {:ok, [_ | _] = cases} ->
+          [%{type: :ecj_cases, count: length(cases), weight: 0.3}]
 
-      _ ->
-        nil
-    end
+        _ ->
+          []
+      end
 
     # Check Court of Auditors
-    case CourtOfAuditors.search(vat_number) do
-      {:ok, reports} when length(reports) > 0 ->
-        factors = factors ++ [%{type: :audit_findings, count: length(reports), weight: 0.4}]
+    audit_factor =
+      case CourtOfAuditors.search(vat_number) do
+        {:ok, [_ | _] = reports} ->
+          [%{type: :audit_findings, count: length(reports), weight: 0.4}]
 
-      _ ->
-        nil
-    end
+        _ ->
+          []
+      end
 
     # Check EDPS violations
-    case EDPS.search(vat_number) do
-      {:ok, violations} when length(violations) > 0 ->
-        factors = factors ++ [%{type: :data_protection, count: length(violations), weight: 0.3}]
+    edps_factor =
+      case EDPS.search(vat_number) do
+        {:ok, [_ | _] = violations} ->
+          [%{type: :data_protection, count: length(violations), weight: 0.3}]
 
-      _ ->
-        nil
-    end
+        _ ->
+          []
+      end
+
+    factors = ecj_factor ++ audit_factor ++ edps_factor
 
     # Calculate total score
     score = Enum.reduce(factors, 0.0, fn factor, acc -> acc + factor.weight end)

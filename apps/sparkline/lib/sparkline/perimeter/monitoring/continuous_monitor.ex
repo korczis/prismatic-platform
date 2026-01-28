@@ -14,25 +14,12 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   use GenServer
   require Logger
 
-  alias Sparkline.Perimeter.Monitoring.{ChangeDetector, AlertingEngine}
+  alias Sparkline.Perimeter.Monitoring.ChangeDetector
   alias Sparkline.Perimeter.Evidence
 
   @default_check_interval :timer.minutes(5)
   @max_retries 3
   @retry_backoff :timer.seconds(30)
-
-  # SSRF Protection - Private IP ranges to block
-  @private_ip_ranges [
-    # IPv4 private ranges
-    {0, 0, 0, 0},           # 0.0.0.0/8
-    {10, 0, 0, 0},          # 10.0.0.0/8
-    {127, 0, 0, 0},         # 127.0.0.0/8 (loopback)
-    {169, 254, 0, 0},       # 169.254.0.0/16 (link-local)
-    {172, 16, 0, 0},        # 172.16.0.0/12
-    {192, 168, 0, 0},       # 192.168.0.0/16
-    {224, 0, 0, 0},         # 224.0.0.0/4 (multicast)
-    {255, 255, 255, 255}    # broadcast
-  ]
 
   # Allowed protocols for webhooks
   @allowed_protocols ["https"]
@@ -556,7 +543,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp generate_vulnerability_data(_perimeter_id) do
     vulns = []
 
-    if :rand.uniform(10) > 7 do
+    vulns = if :rand.uniform(10) > 7 do
       vulns ++ [
         %{
           severity: :critical,
@@ -566,9 +553,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
           description: "Remote code execution vulnerability"
         }
       ]
+    else
+      vulns
     end
 
-    if :rand.uniform(10) > 5 do
+    vulns = if :rand.uniform(10) > 5 do
       vulns ++ [
         %{
           severity: :high,
@@ -578,6 +567,8 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
           description: "Open database port exposed to internet"
         }
       ]
+    else
+      vulns
     end
 
     vulns

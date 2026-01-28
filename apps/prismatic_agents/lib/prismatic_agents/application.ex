@@ -26,7 +26,11 @@ defmodule PrismaticAgents.Application do
   ├── Coordination.Orchestrator
   ├── SupremeCoordination.TacticalCommand
   ├── Coordination.TaskRouter
-  └── McpCoordinator
+  ├── McpCoordinator
+  └── Integration.Supervisor (Consolidated Integration Layer)
+      ├── Integration.EventBus (Persistent event routing)
+      ├── Integration.UnifiedTelemetry (OTLP-ready metrics)
+      └── Integration.Gateway (Circuit-breaker API)
   ```
   """
 
@@ -87,7 +91,11 @@ defmodule PrismaticAgents.Application do
       PrismaticAgents.McpCoordinator,
 
       # Telemetry handlers setup (after MetricsCollector is running)
-      {Task, fn -> setup_telemetry() end}
+      {Task, fn -> setup_telemetry() end},
+
+      # Consolidated Integration Layer (Event Bus + Unified Telemetry + API Gateway)
+      # Uses rest_for_one internally; subsystems configurable via :integration app env
+      PrismaticAgents.Integration.Supervisor
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticAgents.Supervisor]

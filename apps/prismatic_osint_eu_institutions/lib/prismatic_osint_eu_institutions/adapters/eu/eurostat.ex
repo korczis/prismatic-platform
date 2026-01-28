@@ -38,7 +38,6 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Eurostat do
 
   @source_name "eurostat"
   @base_url "https://ec.europa.eu/eurostat"
-  @api_url "#{@base_url}/api/dissemination/statistics/1.0"
 
   @cache_table :eurostat_cache
   @cache_ttl :timer.hours(1)

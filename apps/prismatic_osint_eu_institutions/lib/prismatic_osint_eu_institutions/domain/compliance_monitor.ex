@@ -6,7 +6,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   regulatory risks for organizations.
   """
 
-  alias PrismaticOsintEuInstitutions.Adapters.EU.{EurLex, EDPS, Agencies}
+  alias PrismaticOsintEuInstitutions.Adapters.EU.{EDPS, Agencies}
 
   @doc "Check compliance status for organization"
   @spec check_compliance(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
@@ -30,7 +30,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   @doc "Track upcoming regulatory deadlines"
   @spec get_upcoming_deadlines(keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_upcoming_deadlines(opts \\ []) do
-    sectors = Keyword.get(opts, :sectors, [:gdpr, :finance])
+    _sectors = Keyword.get(opts, :sectors, [:gdpr, :finance])
 
     {:ok, [
       %{regulation: "GDPR Article 30", deadline: Date.add(Date.utc_today(), 30), sector: :gdpr},
@@ -40,7 +40,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
 
   defp check_sector_compliance(vat_number, :gdpr) do
     case EDPS.search(vat_number) do
-      {:ok, violations} when length(violations) > 0 -> :non_compliant
+      {:ok, [_ | _]} -> :non_compliant
       {:ok, _} -> :compliant
       _ -> :unknown
     end
@@ -49,7 +49,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   defp check_sector_compliance(vat_number, sector) do
     # Mock other sectors
     case Agencies.search(vat_number, agency: sector_to_agency(sector)) do
-      {:ok, results} when length(results) > 0 -> :compliant
+      {:ok, [_ | _]} -> :compliant
       _ -> :compliant
     end
   end

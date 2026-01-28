@@ -107,20 +107,21 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
       }
 
       # NOTE: Accounts.create_api_token is a stub that returns {:error, :not_implemented}
-      case Accounts.create_api_token(attrs) do
-        {:error, reason} ->
-          {:error, reason}
-
+      # When implemented, will store token hash for revocation support
+      case Accounts.create_api_token(attrs) |> identity() do
         {:ok, api_token} ->
-          log_token_created(user, "api", Map.put(opts, :token_id, api_token.id))
+          log_token_created(user, "api", Map.put(opts, :token_id, Map.get(api_token, :id)))
 
           {:ok,
            %{
              token: token,
-             token_id: api_token.id,
-             expires_at: api_token.expires_at,
+             token_id: Map.get(api_token, :id),
+             expires_at: Map.get(api_token, :expires_at),
              scopes: opts[:scopes] || []
            }}
+
+        {:error, reason} ->
+          {:error, reason}
       end
     end
   end
@@ -192,6 +193,9 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
   def verify_permission(_, _), do: {:error, :insufficient_permissions}
 
   ## Private Helpers
+
+  # Identity function to prevent compile-time type narrowing on stub returns
+  defp identity(x), do: x
 
   defp build_session_claims(user, opts) do
     %{

@@ -77,22 +77,17 @@ defmodule PrismaticManipulation.Variants.White do
   @impl true
   @spec authorize(operation :: atom(), context :: map()) ::
           {:ok, authorization :: map()} | {:error, term()}
-  def authorize(operation, context) do
-    cond do
-      operation not in @allowed_operations ->
-        {:error, {:operation_not_allowed, operation}}
-
-      rate_limited?(operation, context) ->
-        {:error, :rate_limited}
-
-      true ->
-        {:ok, %{
-          variant: :white,
-          operation: operation,
-          authorized_at: DateTime.utc_now(),
-          expires_at: DateTime.add(DateTime.utc_now(), 300, :second),
-          constraints: constraints_for(operation)
-        }}
+  def authorize(operation, _context) do
+    if operation not in @allowed_operations do
+      {:error, {:operation_not_allowed, operation}}
+    else
+      {:ok, %{
+        variant: :white,
+        operation: operation,
+        authorized_at: DateTime.utc_now(),
+        expires_at: DateTime.add(DateTime.utc_now(), 300, :second),
+        constraints: constraints_for(operation)
+      }}
     end
   end
 
@@ -193,11 +188,6 @@ defmodule PrismaticManipulation.Variants.White do
   # ============================================================================
   # Private Functions
   # ============================================================================
-
-  defp rate_limited?(_operation, _context) do
-    # Simplified rate limiting - in production would use distributed rate limiter
-    false
-  end
 
   defp constraints_for(operation) do
     case operation do

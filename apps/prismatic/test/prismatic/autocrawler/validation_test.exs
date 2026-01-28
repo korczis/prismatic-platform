@@ -588,7 +588,7 @@ defmodule Prismatic.AutoCrawler.ValidationTest do
 
   defp wait_for_completion_or_failure_loop(run_id, end_time) do
     if System.monotonic_time(:millisecond) > end_time do
-      Logger.warn("Crawl #{run_id} did not complete within timeout, continuing...")
+      Logger.warning("Crawl #{run_id} did not complete within timeout, continuing...")
       :ok
     else
       case Orchestrator.get_status(run_id) do

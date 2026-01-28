@@ -136,10 +136,8 @@ defmodule PrismaticManipulation.Detection.Engine do
     stream
     |> Stream.chunk_every(chunk_size)
     |> Stream.flat_map(fn chunk ->
-      case detect_batch(chunk, opts) do
-        {:ok, results} -> results
-        {:error, _} -> []
-      end
+      {:ok, results} = detect_batch(chunk, opts)
+      results
     end)
   end
 

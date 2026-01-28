@@ -41,6 +41,10 @@ defmodule Sparkline.AIAD.Facade do
     Sparkline.Core.Shared
   ]
 
+  @aiad_namespaces [
+    Sparkline.AIAD
+  ]
+
   @doc """
   List all Perimeter product modules.
   """
@@ -232,8 +236,14 @@ defmodule Sparkline.AIAD.Facade do
     Enum.any?(@shared_namespaces, &String.starts_with?(module_name, inspect(&1)))
   end
 
+  defp aiad_module?(module) do
+    module_name = inspect(module)
+    Enum.any?(@aiad_namespaces, &String.starts_with?(module_name, inspect(&1)))
+  end
+
   defp get_module_domain(module) do
     cond do
+      aiad_module?(module) -> :aiad
       perimeter_module?(module) -> :perimeter
       shared_module?(module) -> :shared
       platform_module?(module) -> :platform

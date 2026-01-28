@@ -1,6 +1,9 @@
 defmodule PrismaticWeb.Contexts.LabsContext do
   @moduledoc """
-  Core business logic for Labs Framework
+  Core business logic for Labs Framework.
+
+  Provides both a user-facing API (with authorization) and an internal/service API
+  (ID-based, used by SessionManager) for managing lab sessions, executions, and quotas.
   """
 
   import Ecto.Query
@@ -13,28 +16,48 @@ defmodule PrismaticWeb.Contexts.LabsContext do
 
   require Logger
 
+  # ---------------------------------------------------------------------------
+  # Session Creation
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Create a new lab session with proper authorization and resource checking
+  Create a new lab session.
+
+  Supports two calling conventions:
+
+    * `create_session(attrs)` - Internal/service API. Creates a session directly
+      from an attributes map (used by SessionManager).
+    * `create_session(user, params)` - User-facing API with authorization,
+      validation, audit trail, and PubSub broadcast.
   """
+  @spec create_session(map()) :: {:ok, term()} | {:error, term()}
   @spec create_session(term(), term()) :: {:ok, term()} | {:error, term()}
+  def create_session(attrs) when is_map(attrs) and not is_map_key(attrs, :id) do
+    %LabSession{}
+    |> LabSession.create_changeset(attrs)
+    |> Repo.insert()
+  end
+
   def create_session(user, params) do
     with :ok <- validate_session_params(params),
          {:ok, session} <- do_create_session(user, params) do
-      # Log audit trail
       log_audit_event(session, user, "session_created", %{
         lab_type: params["lab_type"],
         classification_level: params["classification_level"]
       })
 
-      # Broadcast session created event
       Phoenix.PubSub.broadcast(Prismatic.PubSub, "labs:sessions", {:session_created, session})
 
       {:ok, session}
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # Session Retrieval
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Get a lab session by ID with proper authorization
+  Get a lab session by ID with proper authorization.
   """
   @spec get_session(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_session(user, session_id) do
@@ -52,7 +75,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Get a lab session with preloaded associations
+  Get a lab session with preloaded associations.
   """
   @spec get_session_with_executions(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_session_with_executions(user, session_id) do
@@ -69,7 +92,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  List user's lab sessions with optional filtering
+  List user's lab sessions with optional filtering.
   """
   @spec list_user_sessions(term(), term()) :: list()
   def list_user_sessions(user, filters \\ %{}) do
@@ -80,11 +103,27 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     |> Repo.all()
   end
 
+  # ---------------------------------------------------------------------------
+  # Session State Updates
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Update session state and activity timestamp
+  Update session state and activity timestamp.
+
+  Supports two calling conventions:
+
+    * `update_session_state(session_id, state_updates)` - Internal API, fetches by ID.
+    * `update_session_state(session_struct, state_updates)` - Direct struct update.
   """
-  @spec update_session_state(term(), term()) :: {:ok, term()} | {:error, term()}
-  def update_session_state(session, state_updates) do
+  @spec update_session_state(binary() | LabSession.t(), map()) :: {:ok, term()} | {:error, term()}
+  def update_session_state(session_id, state_updates) when is_binary(session_id) do
+    case Repo.get(LabSession, session_id) do
+      nil -> {:error, :not_found}
+      session -> update_session_state(session, state_updates)
+    end
+  end
+
+  def update_session_state(%LabSession{} = session, state_updates) do
     session
     |> LabSession.update_changeset(%{
       state: Map.merge(session.state || %{}, state_updates),
@@ -93,20 +132,36 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     |> Repo.update()
   end
 
+  # ---------------------------------------------------------------------------
+  # Session Termination
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Terminate a lab session
+  Terminate a lab session.
+
+  Supports two calling conventions:
+
+    * `terminate_session(session_id, reason)` - Internal/service API (ID-based).
+    * `terminate_session(user, session_id, reason)` - User-facing API with
+      authorization, audit trail, and PubSub broadcast.
   """
+  @spec terminate_session(binary(), binary()) :: {:ok, term()} | {:error, term()}
   @spec terminate_session(term(), term(), term()) :: term()
+  def terminate_session(session_id, reason) when is_binary(session_id) and is_binary(reason) do
+    case Repo.get(LabSession, session_id) do
+      nil -> {:error, :not_found}
+      session -> do_terminate_session(session, reason)
+    end
+  end
+
   def terminate_session(user, session_id, reason \\ "user_terminated") do
     with {:ok, session} <- get_session(user, session_id),
          {:ok, updated_session} <- do_terminate_session(session, reason) do
-      # Log audit trail
       log_audit_event(updated_session, user, "session_terminated", %{
         reason: reason,
         duration_seconds: calculate_session_duration(updated_session)
       })
 
-      # Broadcast session terminated event
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "labs:session:#{session_id}",
@@ -120,18 +175,33 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # Execution Management
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Create a new execution record
+  Create a new execution record.
+
+  Supports two calling conventions:
+
+    * `create_execution(session_id, params)` - Internal API (string ID).
+    * `create_execution(session_struct, params)` - Direct struct usage.
   """
-  @spec create_execution(term(), term()) :: {:ok, term()} | {:error, term()}
-  def create_execution(session, params) do
+  @spec create_execution(binary() | LabSession.t(), map()) :: {:ok, term()} | {:error, term()}
+  def create_execution(session_id, params) when is_binary(session_id) do
+    %LabExecution{}
+    |> LabExecution.create_changeset(Map.put(params, "session_id", session_id))
+    |> Repo.insert()
+  end
+
+  def create_execution(%LabSession{} = session, params) do
     %LabExecution{}
     |> LabExecution.create_changeset(Map.put(params, "session_id", session.id))
     |> Repo.insert()
   end
 
   @doc """
-  Update execution status
+  Update execution status.
   """
   @spec update_execution_status(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_execution_status(execution, status) do
@@ -141,27 +211,53 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Complete an execution with results
+  Complete an execution with results.
+
+  Supports two calling conventions:
+
+    * `complete_execution(execution_id, output_data)` - Internal API (string ID).
+    * `complete_execution(execution_struct, output_data, execution_time_ms)` - Direct struct.
   """
-  @spec complete_execution(term(), term(), term()) :: term()
-  def complete_execution(execution, output_data, execution_time_ms \\ nil) do
+  @spec complete_execution(binary(), term()) :: {:ok, term()} | {:error, term()}
+  @spec complete_execution(LabExecution.t(), term(), term()) :: term()
+  def complete_execution(execution_id, output_data) when is_binary(execution_id) do
+    case Repo.get(LabExecution, execution_id) do
+      nil -> {:error, :not_found}
+      execution -> complete_execution(execution, output_data, nil)
+    end
+  end
+
+  def complete_execution(%LabExecution{} = execution, output_data, execution_time_ms \\ nil) do
     execution
     |> LabExecution.complete_changeset(output_data, execution_time_ms)
     |> Repo.update()
   end
 
   @doc """
-  Fail an execution with error message
+  Fail an execution with error message.
+
+  Supports two calling conventions:
+
+    * `fail_execution(execution_id, error_data)` - Internal API (string ID).
+    * `fail_execution(execution_struct, error_message, execution_time_ms)` - Direct struct.
   """
-  @spec fail_execution(term(), term(), term()) :: term()
-  def fail_execution(execution, error_message, execution_time_ms \\ nil) do
+  @spec fail_execution(binary(), term()) :: {:ok, term()} | {:error, term()}
+  @spec fail_execution(LabExecution.t(), term(), term()) :: term()
+  def fail_execution(execution_id, error_data) when is_binary(execution_id) do
+    case Repo.get(LabExecution, execution_id) do
+      nil -> {:error, :not_found}
+      execution -> fail_execution(execution, error_data, nil)
+    end
+  end
+
+  def fail_execution(%LabExecution{} = execution, error_message, execution_time_ms \\ nil) do
     execution
     |> LabExecution.fail_changeset(error_message, execution_time_ms)
     |> Repo.update()
   end
 
   @doc """
-  Timeout an execution
+  Timeout an execution.
   """
   @spec timeout_execution(term()) :: term()
   def timeout_execution(execution) do
@@ -170,15 +266,17 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     |> Repo.update()
   end
 
+  # ---------------------------------------------------------------------------
+  # Quota Management
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Get user's quota for a specific lab type
+  Get user's quota for a specific lab type.
   """
   @spec get_user_quota(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_quota(user_id, lab_type) do
-    # First try to find user-specific quota
     case Repo.get_by(LabQuota, user_id: user_id, lab_type: lab_type) do
       nil ->
-        # Fall back to role-based quota (would need role information)
         get_default_quota(lab_type)
 
       quota ->
@@ -187,7 +285,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Create a user-specific quota
+  Create a user-specific quota.
   """
   @spec create_user_quota(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_user_quota(user_id, lab_type, limits) do
@@ -202,7 +300,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Create a role-based quota
+  Create a role-based quota.
   """
   @spec create_role_quota(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_role_quota(role_name, lab_type, limits) do
@@ -216,8 +314,12 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     |> Repo.insert()
   end
 
+  # ---------------------------------------------------------------------------
+  # Statistics & Counting
+  # ---------------------------------------------------------------------------
+
   @doc """
-  Count user's executions for today
+  Count user's executions for today.
   """
   @spec count_user_executions_today(term(), term()) :: non_neg_integer()
   def count_user_executions_today(user_id, date \\ nil) do
@@ -237,7 +339,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Count user's active sessions
+  Count user's active sessions.
   """
   @spec count_user_active_sessions(term(), term()) :: non_neg_integer()
   def count_user_active_sessions(user_id, lab_type \\ nil) do
@@ -258,7 +360,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   @doc """
-  Get session statistics for a user
+  Get session statistics for a user.
   """
   @spec get_user_session_stats(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_session_stats(user_id, timeframe \\ :last_30_days) do
@@ -278,7 +380,9 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     }
   end
 
-  # Private helper functions
+  # ---------------------------------------------------------------------------
+  # Private Helper Functions
+  # ---------------------------------------------------------------------------
 
   defp validate_session_params(params) do
     required_fields = ["lab_type", "classification_level"]
@@ -338,7 +442,6 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   defp get_default_quota(lab_type) do
-    # Default quotas based on lab type
     default_limits =
       case lab_type do
         "cognitive_modeling" -> %{max_daily_executions: 100, max_concurrent_sessions: 5}

@@ -387,30 +387,21 @@ defmodule Mix.Tasks.Manipulation.Status do
     Mix.shell().info("=====================================")
     Mix.shell().info("")
 
-    case PrismaticManipulation.health() do
-      {:ok, health} ->
-        Mix.shell().info("Status: #{health.status}")
-        Mix.shell().info("Detection Engine: #{inspect(health.detection_engine)}")
-        Mix.shell().info("Safety Gates: #{inspect(health.safety_gates)}")
-        Mix.shell().info("Timestamp: #{health.timestamp}")
-        Mix.shell().info("")
-
-      {:error, reason} ->
-        Mix.shell().error("Health check failed: #{inspect(reason)}")
-    end
+    # health/0 always returns {:ok, _}
+    {:ok, health} = PrismaticManipulation.health()
+    Mix.shell().info("Status: #{health.status}")
+    Mix.shell().info("Detection Engine: #{inspect(health.detection_engine)}")
+    Mix.shell().info("Safety Gates: #{inspect(health.safety_gates)}")
+    Mix.shell().info("Timestamp: #{health.timestamp}")
+    Mix.shell().info("")
 
     if opts[:verbose] do
       Mix.shell().info("Statistics:")
-      case PrismaticManipulation.stats() do
-        {:ok, stats} ->
-          Mix.shell().info("  Total detections: #{stats.total_detections}")
-          Mix.shell().info("  Detection rate/min: #{Float.round(stats.detection_rate, 2)}")
-          Mix.shell().info("  Techniques loaded: #{stats.techniques_loaded}")
-          Mix.shell().info("  Uptime: #{stats.uptime}s")
-
-        {:error, reason} ->
-          Mix.shell().error("  Stats error: #{inspect(reason)}")
-      end
+      {:ok, stats} = PrismaticManipulation.stats()
+      Mix.shell().info("  Total detections: #{stats.total_detections}")
+      Mix.shell().info("  Detection rate/min: #{Float.round(stats.detection_rate, 2)}")
+      Mix.shell().info("  Techniques loaded: #{stats.techniques_loaded}")
+      Mix.shell().info("  Uptime: #{stats.uptime}s")
 
       Mix.shell().info("")
       Mix.shell().info("Variants:")

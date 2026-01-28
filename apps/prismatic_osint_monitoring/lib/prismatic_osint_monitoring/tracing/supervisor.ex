@@ -17,12 +17,11 @@ defmodule PrismaticOsintMonitoring.Tracing.Supervisor do
 
   require Logger
 
-  @impl true
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @impl true
+  @impl Supervisor
   def init(_opts) do
     Logger.info("Starting Tracing Supervisor")
 

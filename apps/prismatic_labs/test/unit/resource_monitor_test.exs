@@ -5,8 +5,12 @@ defmodule PrismaticLabs.ResourceMonitorTest do
   alias PrismaticLabs.TestHelpers
 
   setup do
-    # Start ResourceMonitor for testing
-    start_supervised!(ResourceMonitor)
+    # Ensure ResourceMonitor is running (may already be started in umbrella)
+    case Process.whereis(ResourceMonitor) do
+      nil -> start_supervised!(ResourceMonitor)
+      _pid -> :already_running
+    end
+
     :ok
   end
 

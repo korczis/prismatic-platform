@@ -2,7 +2,7 @@ defmodule PrismaticLogicProlog.Term do
   @moduledoc """
   Prolog term representation and manipulation.
 
-  Supports atoms, variables, numbers, compound terms, and lists.
+  Supports atoms, variables, numbers, compound terms, lists, and the cut operator.
 
   ## Term Types
 
@@ -11,6 +11,7 @@ defmodule PrismaticLogicProlog.Term do
   - **Numbers**: Integers and floats like `42`, `3.14`
   - **Compounds**: Function-like structures like `{:parent, [:tom, :bob]}`
   - **Lists**: Elixir lists `[1, 2, 3]` or cons cells `[{:var, "H"} | {:var, "T"}]`
+  - **Cut**: The cut operator `{:cut}` or `:cut` for pruning the search space
 
   ## Examples
 
@@ -56,8 +57,16 @@ defmodule PrismaticLogicProlog.Term do
   @type number_term :: {:number, number()}
   @type compound :: {:compound, atom(), [t()]}
   @type list_term :: [t()]
+  @type cut_term :: {:cut}
   @type t ::
-          atom_term() | variable() | number_term() | compound() | list_term() | atom() | number()
+          atom_term()
+          | variable()
+          | number_term()
+          | compound()
+          | list_term()
+          | cut_term()
+          | atom()
+          | number()
 
   @doc """
   Creates an atom term.
@@ -132,6 +141,39 @@ defmodule PrismaticLogicProlog.Term do
   def list(elements) when is_list(elements), do: elements
 
   @doc """
+  Creates a cut term.
+
+  The cut operator (!) prunes the search space during SLD resolution,
+  preventing backtracking past the clause that contains the cut.
+
+  ## Examples
+
+      iex> PrismaticLogicProlog.Term.cut()
+      {:cut}
+  """
+  @spec cut() :: cut_term()
+  def cut, do: {:cut}
+
+  @doc """
+  Checks if a term is the cut operator.
+
+  ## Examples
+
+      iex> PrismaticLogicProlog.Term.is_cut?({:cut})
+      true
+
+      iex> PrismaticLogicProlog.Term.is_cut?({:atom, :tom})
+      false
+
+      iex> PrismaticLogicProlog.Term.is_cut?(:cut)
+      true
+  """
+  @spec is_cut?(t()) :: boolean()
+  def is_cut?({:cut}), do: true
+  def is_cut?(:cut), do: true
+  def is_cut?(_term), do: false
+
+  @doc """
   Checks if a term is a variable.
 
   ## Examples
@@ -170,6 +212,7 @@ defmodule PrismaticLogicProlog.Term do
   def is_ground?({:var, _}), do: false
   def is_ground?({:atom, _}), do: true
   def is_ground?({:number, _}), do: true
+  def is_ground?({:cut}), do: true
   def is_ground?({:compound, _, args}), do: Enum.all?(args, &is_ground?/1)
   def is_ground?(list) when is_list(list), do: Enum.all?(list, &is_ground?/1)
   def is_ground?(atom) when is_atom(atom), do: true
@@ -203,6 +246,7 @@ defmodule PrismaticLogicProlog.Term do
   defp collect_variables({:var, name}), do: [name]
   defp collect_variables({:atom, _}), do: []
   defp collect_variables({:number, _}), do: []
+  defp collect_variables({:cut}), do: []
   defp collect_variables({:compound, _, args}), do: Enum.flat_map(args, &collect_variables/1)
   defp collect_variables(list) when is_list(list), do: Enum.flat_map(list, &collect_variables/1)
   defp collect_variables(atom) when is_atom(atom), do: []
@@ -225,6 +269,7 @@ defmodule PrismaticLogicProlog.Term do
       {:var, "X"}
   """
   @spec normalize(t()) :: t()
+  def normalize({:cut} = term), do: term
   def normalize({:atom, _} = term), do: term
   def normalize({:var, _} = term), do: term
   def normalize({:number, _} = term), do: term
@@ -240,6 +285,7 @@ defmodule PrismaticLogicProlog.Term do
 
   # Handle proper lists with standard Enum.map
   def normalize(list) when is_list(list), do: Enum.map(list, &normalize/1)
+  def normalize(:cut), do: {:cut}
   def normalize(atom) when is_atom(atom), do: {:atom, atom}
   def normalize(num) when is_number(num), do: {:number, num}
 

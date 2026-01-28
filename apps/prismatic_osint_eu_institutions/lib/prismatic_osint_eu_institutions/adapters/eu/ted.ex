@@ -38,8 +38,6 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.TED do
 
   @source_name "ted_procurement"
   @base_url "https://ted.europa.eu"
-  @api_url "#{@base_url}/api/v3"
-
   @cache_table :ted_cache
   @cache_ttl :timer.hours(1)
 

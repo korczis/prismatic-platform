@@ -34,8 +34,10 @@ defmodule PrismaticOsintMonitoring.Tracing.Instrumentation do
     Logger.info("Attaching tracing instrumentation handlers")
 
     # Attach OpenTelemetry handlers to telemetry events if available
-    if Code.ensure_loaded?(:opentelemetry_telemetry) do
-      :opentelemetry_telemetry.setup(
+    otel_mod = :opentelemetry_telemetry
+
+    if Code.ensure_loaded?(otel_mod) do
+      apply(otel_mod, :setup, [
         @events,
         %{
           # Configure span attributes
@@ -44,7 +46,7 @@ defmodule PrismaticOsintMonitoring.Tracing.Instrumentation do
             "service.version" => "1.0.0"
           }
         }
-      )
+      ])
 
       Logger.info("Tracing instrumentation active for #{length(@events)} events")
     else

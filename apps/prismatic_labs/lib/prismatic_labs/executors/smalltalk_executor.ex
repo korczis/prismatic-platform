@@ -109,19 +109,15 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
     object_ref = Map.get(input_data, "object")
     detail_level = Map.get(input_data, "detail_level", "basic")
 
-    case inspect_object(object_ref, detail_level) do
-      {:ok, inspection} ->
-        {:ok, %{
-          "operation" => "inspect",
-          "object" => object_ref,
-          "inspection" => inspection,
-          "detail_level" => detail_level,
-          "timestamp" => DateTime.utc_now()
-        }}
+    {:ok, inspection} = inspect_object(object_ref, detail_level)
 
-      {:error, reason} ->
-        {:error, "Inspection failed: #{reason}"}
-    end
+    {:ok, %{
+      "operation" => "inspect",
+      "object" => object_ref,
+      "inspection" => inspection,
+      "detail_level" => detail_level,
+      "timestamp" => DateTime.utc_now()
+    }}
   end
 
   defp execute_define_class(input_data) do

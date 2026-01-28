@@ -26,7 +26,7 @@ defmodule PrismaticPropertyIntelligence.MixProject do
   def application do
     [
       mod: {PrismaticPropertyIntelligence.Application, []},
-      extra_applications: [:logger, :runtime_tools, :ssl, :crypto, :exla]
+      extra_applications: [:logger, :runtime_tools, :ssl, :crypto]
     ]
   end
 

@@ -39,6 +39,46 @@ defmodule Sparkline.Billing.LedgerIntegration do
   end
 
   @doc """
+  Adds credits to a workspace balance.
+
+  Used by mix tasks and admin operations for manual credit additions.
+
+  ## Parameters
+
+  - `workspace_id` - The workspace UUID
+  - `amount` - Number of credits to add
+  - `metadata` - Map with description, reason, and other context
+
+  ## Returns
+
+  - `{:ok, new_balance}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec add_credits(String.t(), integer(), map()) :: {:ok, Decimal.t()} | {:error, term()}
+  def add_credits(workspace_id, amount, metadata \\ %{}) when is_binary(workspace_id) and is_integer(amount) do
+    description = Map.get(metadata, :description, "Manual credit addition")
+    reason = Map.get(metadata, :reason, "manual_addition")
+
+    opts = %{
+      reference_type: reason,
+      idempotency_key: "manual_add_#{workspace_id}_#{System.system_time(:microsecond)}",
+      metadata: metadata
+    }
+
+    case CreditLedgerRepository.add_credit(workspace_id, Decimal.new(amount), description, opts) do
+      {:ok, _entry} ->
+        get_balance(workspace_id)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e ->
+      Logger.error("[LedgerIntegration] Failed to add credits: #{inspect(e)}")
+      {:error, {:add_credits_failed, Exception.message(e)}}
+  end
+
+  @doc """
   Atomically consumes credits for an analysis operation.
 
   This is the primary function used by analysis endpoints to enforce

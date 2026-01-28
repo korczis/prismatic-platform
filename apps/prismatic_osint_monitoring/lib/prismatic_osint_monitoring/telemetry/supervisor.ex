@@ -138,24 +138,14 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
   end
 
   defp osint_operations_count do
-    # Aggregate operations across all OSINT modules
-    case PrismaticOsintCore.Investigation.Supervisor.stats() do
-      {:ok, stats} ->
-        %{
-          total_investigations: Map.get(stats, :total_count, 0),
-          active_investigations: Map.get(stats, :active_count, 0),
-          completed_investigations: Map.get(stats, :completed_count, 0),
-          failed_investigations: Map.get(stats, :failed_count, 0)
-        }
-
-      {:error, _} ->
-        %{
-          total_investigations: 0,
-          active_investigations: 0,
-          completed_investigations: 0,
-          failed_investigations: 0
-        }
-    end
+    # PrismaticOsintCore.Investigation.Supervisor.stats/0 is not available.
+    # Return safe defaults until the function is implemented.
+    %{
+      total_investigations: 0,
+      active_investigations: 0,
+      completed_investigations: 0,
+      failed_investigations: 0
+    }
   end
 
   defp adapter_health_status do

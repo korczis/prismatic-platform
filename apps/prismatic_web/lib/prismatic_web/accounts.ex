@@ -523,39 +523,25 @@ defmodule PrismaticWeb.Accounts do
   @doc """
   Creates an API token.
 
+  When given a `%User{}` struct, generates a new token and stores it.
+  When given a map with `:user_id` and `:token_hash`, creates an enterprise
+  API token (stub - not yet implemented).
+
   ## Examples
 
       iex> create_api_token(user)
       {:ok, %{token: "...", user_id: "..."}}
+
+      iex> create_api_token(%{user_id: "123", token_hash: "abc", name: "My Token"})
+      {:error, :not_implemented}
   """
-  @spec create_api_token(User.t()) :: {:ok, map()} | {:error, term()}
+  @spec create_api_token(User.t() | map()) :: {:ok, map()} | {:error, term()}
   def create_api_token(%User{} = user) do
     {token, user_token} = UserToken.build_email_token(user, "api")
     Repo.insert!(user_token)
     {:ok, %{token: token, user_id: user.id, context: "api"}}
   end
 
-  @doc """
-  Creates an API token from attributes map.
-
-  Used by EnterpriseGuardian for enterprise API token creation with hash storage.
-  Note: Full API token table not yet implemented - returns stub response.
-
-  ## Attributes
-
-    * `:user_id` - Required. The user ID who owns the token.
-    * `:token_hash` - Required. Hash of the token for revocation.
-    * `:name` - Token name (default: "API Token").
-    * `:type` - Token type (default: :service).
-    * `:scopes` - List of scopes (default: []).
-    * `:expires_at` - Token expiration datetime.
-
-  ## Examples
-
-      iex> create_api_token(%{user_id: "123", token_hash: "abc", name: "My Token"})
-      {:error, :not_implemented}
-  """
-  @spec create_api_token(map()) :: {:ok, map()} | {:error, term()}
   def create_api_token(%{user_id: _user_id, token_hash: _token_hash} = _attrs) do
     # NOTE: Full API token table with revocation support not yet implemented.
     # This stub allows EnterpriseGuardian to compile while the feature is pending.

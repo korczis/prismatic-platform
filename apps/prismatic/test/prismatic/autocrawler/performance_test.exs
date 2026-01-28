@@ -801,12 +801,12 @@ defmodule Prismatic.AutoCrawler.PerformanceTest do
     case event do
       [:autocrawler, :fetch, :complete] ->
         if measurements.duration > 5000 do
-          Logger.warn("Slow fetch: #{measurements.duration}ms for #{metadata.url}")
+          Logger.warning("Slow fetch: #{measurements.duration}ms for #{metadata.url}")
         end
 
       [:autocrawler, :memory, :sample] ->
         if measurements.memory_mb > 1000 do
-          Logger.warn("High memory usage: #{Float.round(measurements.memory_mb, 1)} MB")
+          Logger.warning("High memory usage: #{Float.round(measurements.memory_mb, 1)} MB")
         end
 
       _ ->

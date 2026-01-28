@@ -974,13 +974,13 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   defp determine_tooling_needs(technical_gaps) do
     tools = []
 
-    if Map.has_key?(technical_gaps, :vulnerability) do
+    tools = if Map.has_key?(technical_gaps, :vulnerability) do
       tools ++ ["Vulnerability Scanner", "Patch Management System"]
     else
       tools
     end
 
-    if Map.has_key?(technical_gaps, :misconfiguration) do
+    tools = if Map.has_key?(technical_gaps, :misconfiguration) do
       tools ++ ["Configuration Management Database", "Compliance Scanner"]
     else
       tools

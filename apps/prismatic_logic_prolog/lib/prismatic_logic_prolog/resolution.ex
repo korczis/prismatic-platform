@@ -3,7 +3,18 @@ defmodule PrismaticLogicProlog.Resolution do
   SLD resolution with backtracking as streams.
 
   Implements selective linear definite (SLD) resolution for goal solving
-  with lazy backtracking using Elixir streams.
+  with lazy backtracking using Elixir streams. Supports the cut operator (!)
+  for pruning the search space.
+
+  ## Cut Semantics
+
+  The cut operator (`{:cut}`) prevents backtracking past the clause that
+  contains the cut. When cut is encountered:
+
+  1. All remaining choice points for the current predicate are discarded
+  2. The current clause becomes the only one tried for the predicate
+  3. Goals after the cut in the same clause body are still subject to
+     normal backtracking among themselves
 
   ## Examples
 
@@ -31,6 +42,13 @@ defmodule PrismaticLogicProlog.Resolution do
   @default_max_depth 1_000
   @default_timeout 5_000
   @default_max_solutions :infinity
+
+  # Stack entry types:
+  # - {:goals, goals, sub, depth, cut_barrier} - Standard goal frame
+  # - {:cut_barrier, ref} - Barrier marker for cut pruning
+  #
+  # When cut is encountered, all entries above the matching cut_barrier
+  # are removed from the stack.
 
   @doc """
   Resolves a list of goals using SLD resolution.
@@ -62,7 +80,7 @@ defmodule PrismaticLogicProlog.Resolution do
     start_time = System.monotonic_time(:millisecond)
 
     Stream.resource(
-      fn -> {[{goals, substitution, 0}], 0, start_time} end,
+      fn -> {[{goals, substitution, 0, nil}], 0, start_time} end,
       fn {stack, solution_count, start_time} ->
         cond do
           # Check solution limit
@@ -75,56 +93,136 @@ defmodule PrismaticLogicProlog.Resolution do
 
           # Process stack
           true ->
-            case stack do
-              [] ->
-                {:halt, {stack, solution_count, start_time}}
-
-              [{[], sub, _depth} | rest] ->
-                # Success - all goals satisfied
-                # Normalize substitution to resolve variable chains
-                normalized_sub = normalize_substitution(sub)
-                {[normalized_sub], {rest, solution_count + 1, start_time}}
-
-              [{[goal | remaining_goals], sub, depth} | rest] ->
-                if depth >= max_depth do
-                  # Max depth exceeded, backtrack
-                  {[], {rest, solution_count, start_time}}
-                else
-                  # Apply current substitution to goal
-                  resolved_goal = Unification.apply_substitution(sub, goal)
-
-                  # Get matching clauses
-                  {functor, arity} = extract_functor_arity(resolved_goal)
-                  clauses = KnowledgeBase.get_clauses(kb, functor, arity)
-
-                  # Create choice points for each matching clause
-                  new_stack =
-                    process_matching_clauses(
-                      clauses,
-                      rest,
-                      resolved_goal,
-                      remaining_goals,
-                      sub,
-                      depth
-                    )
-
-                  {[], {new_stack, solution_count, start_time}}
-                end
-            end
+            process_stack(stack, solution_count, start_time, kb, max_depth)
         end
       end,
       fn _acc -> :ok end
     )
   end
 
+  # Process the next entry on the resolution stack
+  defp process_stack([], solution_count, start_time, _kb, _max_depth) do
+    {:halt, {[], solution_count, start_time}}
+  end
+
+  # Skip cut barrier markers on the stack (they are only used for cut pruning)
+  defp process_stack([{:cut_barrier, _ref} | rest], solution_count, start_time, kb, max_depth) do
+    process_stack(rest, solution_count, start_time, kb, max_depth)
+  end
+
+  # Success - all goals satisfied
+  defp process_stack([{[], sub, _depth, _barrier} | rest], solution_count, start_time, _kb, _max_depth) do
+    normalized_sub = normalize_substitution(sub)
+    {[normalized_sub], {rest, solution_count + 1, start_time}}
+  end
+
+  # Process the next goal
+  defp process_stack([{[goal | remaining_goals], sub, depth, cut_barrier} | rest], solution_count, start_time, kb, max_depth) do
+    if depth >= max_depth do
+      # Max depth exceeded, backtrack
+      {[], {rest, solution_count, start_time}}
+    else
+      # Check if the goal is a cut
+      case goal do
+        {:cut} ->
+          # Cut: prune all choice points back to the cut barrier
+          pruned_stack = prune_to_barrier(rest, cut_barrier)
+          # Continue with remaining goals after cut, but with no barrier
+          # (the cut has been consumed)
+          new_entry = {remaining_goals, sub, depth, nil}
+          {[], {[new_entry | pruned_stack], solution_count, start_time}}
+
+        :cut ->
+          # Handle bare :cut atom as well
+          pruned_stack = prune_to_barrier(rest, cut_barrier)
+          new_entry = {remaining_goals, sub, depth, nil}
+          {[], {[new_entry | pruned_stack], solution_count, start_time}}
+
+        _ ->
+          # Normal goal resolution
+          resolved_goal = Unification.apply_substitution(sub, goal)
+          {functor, arity} = extract_functor_arity(resolved_goal)
+          clauses = KnowledgeBase.get_clauses(kb, functor, arity)
+
+          # Create a cut barrier reference for this predicate call
+          barrier_ref = make_ref()
+
+          new_stack =
+            process_matching_clauses(
+              clauses,
+              rest,
+              resolved_goal,
+              remaining_goals,
+              sub,
+              depth,
+              barrier_ref
+            )
+
+          # Insert a cut barrier marker just above the rest of the stack
+          # so cut can find where to prune to
+          new_stack_with_barrier = insert_cut_barrier(new_stack, rest, barrier_ref)
+
+          {[], {new_stack_with_barrier, solution_count, start_time}}
+      end
+    end
+  end
+
+  # Insert a cut barrier marker into the stack.
+  # The barrier is placed between the new choice points and the existing stack.
+  defp insert_cut_barrier(new_stack, rest, barrier_ref) do
+    # Find where the new entries end and rest begins
+    # new_stack = new_entries ++ rest
+    # We insert {:cut_barrier, barrier_ref} between them
+    new_entries_count = length(new_stack) - length(rest)
+
+    if new_entries_count > 0 do
+      {new_entries, old_rest} = Enum.split(new_stack, new_entries_count)
+      new_entries ++ [{:cut_barrier, barrier_ref} | old_rest]
+    else
+      new_stack
+    end
+  end
+
+  # Prune the stack up to and including the matching cut barrier
+  defp prune_to_barrier(stack, nil) do
+    # No barrier - prune the entire stack (top-level cut)
+    # This matches Prolog behavior where cut at top level
+    # commits to the current choice
+    prune_to_nearest_barrier(stack)
+  end
+
+  defp prune_to_barrier(stack, barrier_ref) do
+    # Find and remove everything up to the matching barrier
+    Enum.drop_while(stack, fn
+      {:cut_barrier, ref} -> ref != barrier_ref
+      _ -> true
+    end)
+    |> case do
+      [{:cut_barrier, ^barrier_ref} | rest] -> rest
+      other -> other
+    end
+  end
+
+  # Prune to the nearest cut barrier (for nil barrier case)
+  defp prune_to_nearest_barrier(stack) do
+    Enum.drop_while(stack, fn
+      {:cut_barrier, _} -> false
+      _ -> true
+    end)
+    |> case do
+      [{:cut_barrier, _} | rest] -> rest
+      other -> other
+    end
+  end
+
   # Process matching clauses and create choice points
-  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth) do
+  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth, barrier_ref) do
     clauses
     |> Enum.reverse()
     |> Enum.reduce(rest, fn clause, acc ->
-      case try_clause(clause, resolved_goal, remaining_goals, sub, depth) do
-        {:ok, new_goals, new_sub} ->
-          [{new_goals, new_sub, depth + 1} | acc]
+      case try_clause(clause, resolved_goal, remaining_goals, sub, depth, barrier_ref) do
+        {:ok, new_goals, new_sub, new_barrier} ->
+          [{new_goals, new_sub, depth + 1, new_barrier} | acc]
 
         :fail ->
           acc
@@ -133,7 +231,7 @@ defmodule PrismaticLogicProlog.Resolution do
   end
 
   # Try to match a clause with a goal
-  defp try_clause({:fact, fact}, goal, remaining_goals, sub, _depth) do
+  defp try_clause({:fact, fact}, goal, remaining_goals, sub, _depth, _barrier_ref) do
     # Rename variables in fact to avoid conflicts
     renamed_fact = rename_variables(fact, sub)
 
@@ -141,14 +239,14 @@ defmodule PrismaticLogicProlog.Resolution do
       {:ok, unifier} ->
         # Compose substitutions
         new_sub = Unification.compose_substitutions(sub, unifier)
-        {:ok, remaining_goals, new_sub}
+        {:ok, remaining_goals, new_sub, nil}
 
       {:error, _} ->
         :fail
     end
   end
 
-  defp try_clause({:rule, head, body}, goal, remaining_goals, sub, _depth) do
+  defp try_clause({:rule, head, body}, goal, remaining_goals, sub, _depth, barrier_ref) do
     # Rename variables in rule to avoid conflicts with goal and substitution
     # CRITICAL: Use the SAME make_ref() for the entire clause to ensure
     # consistent variable renaming across head and body
@@ -162,10 +260,10 @@ defmodule PrismaticLogicProlog.Resolution do
     # Rename all body goals with the same ref and accumulated renames
     # to ensure variable consistency across the clause
     {renamed_body, _final_renames} =
-      Enum.map_reduce(body, %{}, fn goal, renames ->
-        renamed_goal = rename_variables_impl(goal, all_existing_vars, renames, clause_ref)
+      Enum.map_reduce(body, %{}, fn body_goal, renames ->
+        renamed_goal = rename_variables_impl(body_goal, all_existing_vars, renames, clause_ref)
         # Extract new renames from this goal
-        new_renames = extract_renames(goal, renamed_goal, renames)
+        new_renames = extract_renames(body_goal, renamed_goal, renames)
         {renamed_goal, new_renames}
       end)
 
@@ -175,7 +273,13 @@ defmodule PrismaticLogicProlog.Resolution do
         new_sub = Unification.compose_substitutions(sub, unifier)
         # Add body goals before remaining goals
         new_goals = renamed_body ++ remaining_goals
-        {:ok, new_goals, new_sub}
+
+        # If the body contains a cut, propagate the barrier reference
+        # so the cut knows which choice points to prune
+        body_has_cut = Enum.any?(body, &Term.is_cut?/1)
+        effective_barrier = if body_has_cut, do: barrier_ref, else: nil
+
+        {:ok, new_goals, new_sub, effective_barrier}
 
       {:error, _} ->
         :fail
@@ -213,6 +317,8 @@ defmodule PrismaticLogicProlog.Resolution do
     existing_vars = Map.keys(sub)
     rename_variables_impl(term, existing_vars, %{}, make_ref())
   end
+
+  defp rename_variables_impl({:cut}, _existing_vars, _renames, _ref), do: {:cut}
 
   defp rename_variables_impl({:var, name}, existing_vars, renames, ref) do
     case Map.get(renames, name) do

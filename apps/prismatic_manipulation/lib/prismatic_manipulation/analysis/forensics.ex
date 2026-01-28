@@ -52,7 +52,7 @@ defmodule PrismaticManipulation.Analysis.Forensics do
   """
   @spec analyze_attribution(incident :: map(), evidence :: map()) ::
           {:ok, attribution :: map()} | {:error, term()}
-  def analyze_attribution(incident, evidence) do
+  def analyze_attribution(incident, _evidence) do
     # Placeholder for attribution analysis
     {:ok, %{
       incident_id: incident[:id],

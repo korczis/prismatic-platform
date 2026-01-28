@@ -176,7 +176,7 @@ defmodule PrismaticOsintNetwork.NetworkGraph do
     {nodes, edges}
   end
 
-  defp traverse_graph(node, depth, _visited, nodes, edges, _include, max_nodes)
+  defp traverse_graph(node, _depth, _visited, nodes, edges, _include, max_nodes)
        when length(nodes) >= max_nodes do
     {[node | nodes], edges}
   end

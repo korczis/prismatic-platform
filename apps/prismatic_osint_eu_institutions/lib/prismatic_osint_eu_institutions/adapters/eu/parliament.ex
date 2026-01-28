@@ -43,7 +43,6 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Parliament do
 
   @cache_table :eu_parliament_cache
   @cache_ttl :timer.hours(12)
-  @circuit_breaker_key :eu_parliament_breaker
 
   ## Source Behaviour Implementation
 

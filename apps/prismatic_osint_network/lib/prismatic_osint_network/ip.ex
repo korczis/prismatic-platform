@@ -277,10 +277,7 @@ defmodule PrismaticOsintNetwork.IP do
 
   defp maybe_lookup_whois(ip, opts) do
     if Keyword.get(opts, :include_whois, true) do
-      case lookup_whois(ip) do
-        {:ok, whois} -> {:ok, whois}
-        {:error, _} -> {:ok, nil}
-      end
+      lookup_whois(ip)
     else
       {:ok, nil}
     end

@@ -29,7 +29,7 @@ defmodule PrismaticOsintEuInstitutions.Domain.VotingAnalyzer do
 
   @doc "Find MEPs with similar voting patterns"
   @spec find_similar_voters(integer()) :: {:ok, [map()]} | {:error, term()}
-  def find_similar_voters(mep_id) do
+  def find_similar_voters(_mep_id) do
     # Mock implementation - would compare voting vectors
     {:ok, []}
   end

@@ -109,6 +109,25 @@ defmodule PrismaticOsintNetwork.Tools.Whois do
   ]
 
   @doc """
+  Get whois tool status.
+  """
+  @impl true
+  def status do
+    path = path()
+    # version/0 always returns {:ok, _} since it handles errors internally
+    {:ok, version_info} = version()
+
+    %{
+      available: available?(),
+      version: version_info,
+      path: path,
+      install_method: :apt,
+      category: :registration_lookup,
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+  end
+
+  @doc """
   Get whois version.
   """
   @impl true

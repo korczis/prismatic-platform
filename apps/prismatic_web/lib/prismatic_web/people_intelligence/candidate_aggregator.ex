@@ -431,31 +431,9 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       {:error, :insufficient_data}
     else
       # Try to validate the handle exists
-      case validate_twitter_handle(potential_handle) do
-        {:ok, profile} ->
-          {:ok, profile}
-
-        {:error, :rate_limited} ->
-          # Return heuristic without validation
-          {:ok,
-           %{
-             platform: :twitter,
-             handle: potential_handle,
-             url: "https://twitter.com/#{potential_handle}",
-             verified: false,
-             confidence: 0.3,
-             note: "Unvalidated - rate limited"
-           }}
-
-        {:error, _reason} ->
-          # Try alternative handles
-          alternative_handles = generate_alternative_twitter_handles(candidate)
-
-          case find_valid_twitter_handle(alternative_handles) do
-            {:ok, profile} -> {:ok, profile}
-            {:error, _} -> {:error, :profile_not_found}
-          end
-      end
+      # When Twitter API is implemented, validate_twitter_handle may return errors
+      {:ok, profile} = validate_twitter_handle(potential_handle)
+      {:ok, profile}
     end
   end
 
@@ -676,9 +654,6 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
       not Regex.match?(~r/^[a-zA-Z0-9_]+$/, handle) ->
         {:error, :invalid_characters}
 
-      twitter_rate_limited?() ->
-        {:error, :rate_limited}
-
       true ->
         {:ok,
          %{
@@ -692,37 +667,8 @@ defmodule PrismaticWeb.PeopleIntelligence.CandidateAggregator do
     end
   end
 
-  # Stub for rate limit checking - in production would check actual Twitter API state
-  @spec twitter_rate_limited?() :: boolean()
-  defp twitter_rate_limited?, do: false
-
-  defp generate_alternative_twitter_handles(candidate) do
-    name = candidate[:name] || ""
-    parts = name |> String.split() |> Enum.map(&String.downcase/1)
-
-    case parts do
-      [first, last | _] ->
-        Enum.filter(
-          [first <> last, first <> "_" <> last, String.first(first) <> last, first <> String.first(last)],
-          &(String.length(&1) <= 15)
-        )
-
-      [single] ->
-        [single]
-
-      _ ->
-        []
-    end
-  end
-
-  defp find_valid_twitter_handle([]), do: {:error, :no_valid_handle}
-
-  defp find_valid_twitter_handle([handle | rest]) do
-    case validate_twitter_handle(handle) do
-      {:ok, profile} -> {:ok, profile}
-      {:error, _} -> find_valid_twitter_handle(rest)
-    end
-  end
+  # NOTE: generate_alternative_twitter_handles and find_valid_twitter_handle
+  # removed - will be restored when Twitter API integration is implemented.
 
   defp technical_role?(candidate) do
     title = String.downcase(candidate[:title] || "")

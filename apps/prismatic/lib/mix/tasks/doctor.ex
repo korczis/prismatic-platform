@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Doctor do
+defmodule Mix.Tasks.Prismatic.Doctor do
   @moduledoc """
   Comprehensive platform diagnostics and health check.
 
