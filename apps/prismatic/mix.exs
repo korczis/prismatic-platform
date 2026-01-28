@@ -131,6 +131,9 @@ defmodule Prismatic.MixProject do
       {:nx, "~> 0.7"},
       {:axon, "~> 0.6"},
 
+      # PDF generation (optional - ChromicPDF for high-quality PDF export)
+      {:chromic_pdf, "~> 1.17", optional: true},
+
       # MaxMind GeoIP2 / GeoLite2 for IP geolocation (HAWKEYE enrichment)
       {:geolix, "~> 2.0"},
       {:geolix_adapter_mmdb2, "~> 0.6.0"},

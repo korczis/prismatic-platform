@@ -13,12 +13,8 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticStorageRedis.Observable
-
-  # Generator helpers
+  # Generator helpers - used by register/unregister_observer property tests
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "observe/4 satisfies properties" do
@@ -65,10 +61,10 @@ defmodule PrismaticStorageRedis.ObservablePropertyTest do
   property "observe_pattern/4 satisfies properties" do
     check all adapter <- StreamData.term(),
             pattern <- StreamData.term(),
-            _callback <- StreamData.term(),
+            callback <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageRedis.Observable.observe_pattern(adapter, pattern, _callback, opts)
+      result = PrismaticStorageRedis.Observable.observe_pattern(adapter, pattern, callback, opts)
       assert result != nil or is_nil(result)
 
     end

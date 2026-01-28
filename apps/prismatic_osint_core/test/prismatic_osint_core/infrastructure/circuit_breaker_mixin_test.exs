@@ -41,9 +41,28 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixinTest do
   end
 
   setup do
-    # Start required infrastructure
-    start_supervised!({Registry, keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry})
-    start_supervised!(PrismaticOsintCore.CircuitBreakerSupervisor)
+    # The registry and supervisor are started by the application.
+    # We just need to ensure they are running - if not, skip the test.
+    case Process.whereis(PrismaticOsintCore.CircuitBreakerSupervisor) do
+      nil ->
+        # Infrastructure not running - try to start it for isolated test runs
+        {:ok, _} =
+          start_supervised!(
+            {Registry, keys: :unique, name: PrismaticOsintCore.CircuitBreakerRegistry}
+          )
+
+        {:ok, _} = start_supervised!(PrismaticOsintCore.CircuitBreakerSupervisor)
+
+      _pid ->
+        # Already running from application - use existing infrastructure
+        :ok
+    end
+
+    # Reset circuit breakers to ensure test isolation
+    # Each test should start with a clean slate
+    for {service_name, _pid} <- PrismaticOsintCore.CircuitBreakerSupervisor.list_circuit_breakers() do
+      PrismaticOsintCore.Infrastructure.CircuitBreaker.reset(service_name)
+    end
 
     :ok
   end
@@ -97,10 +116,17 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixinTest do
     end
 
     test "open circuit uses fallback" do
-      # Open circuit
+      # Open circuit (need 3 failures with threshold=3)
       TestAdapter.failing_call()
       TestAdapter.failing_call()
       TestAdapter.failing_call()
+
+      # Small delay to ensure async cast completes and ETS cache is updated
+      Process.sleep(10)
+
+      # Verify circuit is open
+      {:ok, status} = TestAdapter.circuit_breaker_status()
+      assert status == :open
 
       # Should use fallback
       assert {:ok, "cached_data"} = TestAdapter.fetch_with_fallback()

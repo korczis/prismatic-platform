@@ -87,10 +87,17 @@ defmodule Prismatic.Investigations.ReportExporter do
     {:ok, to_html(report, opts)}
   end
 
-  def export(%EpistemicReport{} = _report, :pdf, _opts) do
-    {:error,
-     {:feature_disabled, :pdf_export,
-      "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
+  def export(%EpistemicReport{} = report, :pdf, opts) do
+    alias Prismatic.Investigations.PDFExporter
+
+    # Try PDF generation if available, otherwise return feature disabled error
+    if PDFExporter.pdf_available?() do
+      PDFExporter.generate_pdf(report, opts)
+    else
+      {:error,
+       {:feature_disabled, :pdf_export,
+        "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
+    end
   end
 
   def export(nil, _format, _opts) do
@@ -309,10 +316,16 @@ defmodule Prismatic.Investigations.ReportExporter do
   """
   @spec to_pdf(EpistemicReport.t(), export_opts()) ::
           {:ok, binary()} | {:error, {:feature_disabled, atom(), String.t()}}
-  def to_pdf(_report, _opts \\ []) do
-    {:error,
-     {:feature_disabled, :pdf_export,
-      "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
+  def to_pdf(report, opts \\ []) do
+    alias Prismatic.Investigations.PDFExporter
+
+    if PDFExporter.pdf_available?() do
+      PDFExporter.generate_pdf(report, opts)
+    else
+      {:error,
+       {:feature_disabled, :pdf_export,
+        "PDF export requires ChromicPDF or wkhtmltopdf installation. See docs/reports/pdf-setup.md"}}
+    end
   end
 
   @doc """

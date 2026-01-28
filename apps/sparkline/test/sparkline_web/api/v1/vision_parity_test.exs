@@ -1,4 +1,4 @@
-defmodule SparklineWeb.Api.V1.AnalysisControllerVisionTest do
+defmodule SparklineWeb.Api.V1.AnalysisControllerVisionParityTest do
   @moduledoc """
   Test suite specifically for vision parity between single and dual endpoints.
   This test confirms that image_url handling works identically in both endpoints.

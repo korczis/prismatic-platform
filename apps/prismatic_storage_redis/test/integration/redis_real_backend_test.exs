@@ -235,10 +235,9 @@ end
   end
 
   describe "Redis Observable trait (Pub/Sub)" do
-    test "pub/sub messaging with real Redis channels", %{adapter: adapter, pool: pool} do
+    test "pub/sub messaging with real Redis channels", %{adapter: adapter, pool: _pool} do
       # Test Redis pub/sub functionality
       channel = "test_notifications"
-      messages_received = []
 
       # Subscribe to channel
       {:ok, pubsub} = Redix.PubSub.start_link(host: "localhost", port: 6379)
@@ -265,8 +264,8 @@ end  # Small delay for message delivery
 
       assert length(messages_received) == length(test_events)
 
-      # Verify message content
-      Enum.each(test_events, fn expected_event ->
+      # Verify message content - check that messages were received matching expected pattern
+      Enum.each(test_events, fn _expected_event ->
         assert Enum.any?(messages_received, fn received ->
           match?({:message, ^ref, ^channel, _message}, received)
         end)
@@ -323,7 +322,7 @@ end  # Small delay for message delivery
       assert match?({:error, _}, result2)
     end
 
-    test "handles Redis command errors appropriately", %{adapter: adapter, pool: pool} do
+    test "handles Redis command errors appropriately", %{adapter: adapter, pool: _pool} do
       # Test invalid Redis operations
       # Redis might reject certain operations or data
 
@@ -461,7 +460,7 @@ end  # Small delay for message delivery
 
   defp collect_pubsub_messages(messages, remaining, timeout) do
     receive do
-      {:message, ref, channel, message} = msg ->
+      {:message, _ref, _channel, _message} = msg ->
         collect_pubsub_messages([msg | messages], remaining - 1, timeout)
     after
       timeout ->

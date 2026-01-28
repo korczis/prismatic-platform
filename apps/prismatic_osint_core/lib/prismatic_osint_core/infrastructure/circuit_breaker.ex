@@ -70,6 +70,25 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   use GenServer
   require Logger
 
+  @doc """
+  Returns a specification to start this module under a supervisor.
+
+  This function handles the argument format from DynamicSupervisor.start_child/2.
+  """
+  @spec child_spec([atom() | keyword()]) :: Supervisor.child_spec()
+  def child_spec([service_name, opts]) when is_atom(service_name) and is_list(opts) do
+    %{
+      id: {__MODULE__, service_name},
+      start: {__MODULE__, :start_link, [service_name, opts]},
+      restart: :transient,
+      type: :worker
+    }
+  end
+
+  def child_spec([service_name]) when is_atom(service_name) do
+    child_spec([service_name, []])
+  end
+
   @type service_name :: atom()
   @type circuit_state :: :closed | :open | :half_open
   @type call_result :: {:ok, term()} | {:error, term()}
@@ -317,13 +336,21 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   # Private Functions
 
   defp check_circuit_status(service_name) do
+    # Ensure ETS table exists before lookup
+    ensure_ets_table()
+
     # Try ETS cache first (O(1) fast path)
     case :ets.lookup(@ets_table, service_name) do
       [{^service_name, cached_status, cached_at}] ->
         # Check if cache is fresh
         now = System.monotonic_time(:millisecond)
 
-        if now - cached_at < 5_000 do
+        # Use shorter cache TTL for :reject (open circuit) to allow recovery checks
+        # Closed circuit can cache for 5 seconds, but open circuit should check more frequently
+        # to allow recovery timing to be respected
+        cache_ttl = if cached_status == :reject, do: 100, else: 5_000
+
+        if now - cached_at < cache_ttl do
           # Cache hit - return immediately
           cached_status
         else
@@ -466,6 +493,10 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
   defp handle_failure(state, error) do
     Logger.warning("[CircuitBreaker:#{state.service_name}] Failure recorded: #{inspect(error)}")
 
+    # Use microsecond precision internally to avoid timing edge cases
+    # DateTime.truncate(:second) can lose up to 999ms which causes flaky recovery tests
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
     case state.status do
       :closed ->
         new_failure_count = state.failure_count + 1
@@ -476,7 +507,7 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
             state
             | status: :open,
               failure_count: new_failure_count,
-              last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
+              last_failure_time: now
           }
 
           persist_and_cache(new_state)
@@ -500,7 +531,7 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
           | status: :open,
             failure_count: state.failure_count + 1,
             success_count: 0,
-            last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
+            last_failure_time: now
         }
 
         persist_and_cache(new_state)
@@ -514,7 +545,7 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
 
       :open ->
         # Update failure time
-        new_state = %{state | last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)}
+        new_state = %{state | last_failure_time: now}
         persist_and_cache(new_state)
         new_state
     end
@@ -526,9 +557,14 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreaker do
         false
 
       last_failure ->
+        # Use microsecond precision for accurate elapsed time calculation
+        # This avoids timing edge cases caused by DateTime.truncate(:second)
+        # which can lose up to 999ms and cause flaky recovery tests
+        now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
         elapsed =
           DateTime.diff(
-            DateTime.utc_now() |> DateTime.truncate(:second),
+            now,
             last_failure,
             :millisecond
           )

@@ -169,9 +169,9 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
 
       assert {:ok, :open} = CircuitBreaker.status(@service_name)
 
-      # Wait for recovery timeout (1000ms) with extra buffer for DateTime truncation
-      # DateTime.truncate(:second) can lose up to 999ms, so we need > 1999ms to be safe
-      Process.sleep(2_100)
+      # Wait for recovery timeout (1000ms) with small buffer
+      # Now using microsecond precision internally, no need for 2000ms buffer
+      Process.sleep(1_200)
 
       # Next call should transition to half-open and execute successfully
       result = CircuitBreaker.call(@service_name, fn -> {:ok, :success} end)
@@ -195,8 +195,8 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
       # Allow state propagation
       Process.sleep(150)
 
-      # Wait for recovery (need > 2000ms due to DateTime.truncate(:second))
-      Process.sleep(2_100)
+      # Wait for recovery (microsecond precision, no 2000ms buffer needed)
+      Process.sleep(1_200)
 
       # Successful calls to close circuit (threshold = 2)
       CircuitBreaker.call(@service_name, fn -> {:ok, :success} end)
@@ -218,8 +218,8 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
       # Allow state propagation
       Process.sleep(150)
 
-      # Wait for recovery (need > 2000ms due to DateTime.truncate(:second))
-      Process.sleep(2_100)
+      # Wait for recovery (microsecond precision, no 2000ms buffer needed)
+      Process.sleep(1_200)
 
       # Trigger recovery attempt
       CircuitBreaker.call(@service_name, fn -> {:ok, :success} end)

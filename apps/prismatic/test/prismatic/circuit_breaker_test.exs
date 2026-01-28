@@ -3,8 +3,25 @@ defmodule Prismatic.CircuitBreakerTest do
   alias Prismatic.CircuitBreaker
 
   setup do
-    # Start registry for circuit breakers
-    start_supervised!({Registry, keys: :unique, name: Prismatic.CircuitBreakerRegistry})
+    # Ensure registry for circuit breakers exists
+    # (may already be started by application)
+    case Registry.start_link(keys: :unique, name: Prismatic.CircuitBreakerRegistry) do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+    end
+
+    # Stop any existing test circuit breaker
+    try do
+      case Registry.lookup(Prismatic.CircuitBreakerRegistry, :test_service) do
+        [{pid, _}] -> GenServer.stop(pid, :normal, 1000)
+        [] -> :ok
+      end
+    catch
+      _, _ -> :ok
+    end
+
+    # Small delay to ensure cleanup
+    Process.sleep(50)
 
     # Start a test circuit breaker
     {:ok, _pid} =
@@ -13,6 +30,18 @@ defmodule Prismatic.CircuitBreakerTest do
         recovery_timeout: 100,
         success_threshold: 2
       )
+
+    on_exit(fn ->
+      # Clean up test circuit breaker
+      try do
+        case Registry.lookup(Prismatic.CircuitBreakerRegistry, :test_service) do
+          [{pid, _}] -> GenServer.stop(pid, :normal, 1000)
+          [] -> :ok
+        end
+      catch
+        _, _ -> :ok
+      end
+    end)
 
     :ok
   end
@@ -50,7 +79,9 @@ defmodule Prismatic.CircuitBreakerTest do
 
       assert CircuitBreaker.status(:test_service) == :open
 
-      # Wait for recovery timeout
+      # Wait for recovery timeout (100ms configured in setup) + small buffer
+      Process.sleep(150)
+
       # First call should transition to half-open
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       assert CircuitBreaker.status(:test_service) == :half_open
@@ -62,7 +93,9 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(:test_service, fn -> {:error, :test_failure} end)
       end
 
-      # Wait for recovery
+      # Wait for recovery timeout (100ms configured in setup) + small buffer
+      Process.sleep(150)
+
       # Succeed twice to close circuit
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
@@ -76,7 +109,9 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(:test_service, fn -> {:error, :test_failure} end)
       end
 
-      # Wait for recovery
+      # Wait for recovery timeout (100ms configured in setup) + small buffer
+      Process.sleep(150)
+
       # Transition to half-open
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       assert CircuitBreaker.status(:test_service) == :half_open
@@ -122,6 +157,8 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(
           :test_service,
           fn ->
+            # Sleep longer than the timeout to trigger a timeout error
+            Process.sleep(200)
             {:ok, :late_response}
           end,
           timeout: 50
@@ -136,6 +173,8 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(
           :test_service,
           fn ->
+            # Sleep longer than the timeout to trigger a timeout error
+            Process.sleep(100)
             {:ok, :late}
           end,
           timeout: 10

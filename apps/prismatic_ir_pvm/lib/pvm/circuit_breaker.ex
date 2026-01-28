@@ -372,7 +372,9 @@ defmodule PVM.CircuitBreaker do
   defp can_execute?(%{state: @state_half_open}), do: true
   defp can_execute?(%{state: @state_open, next_attempt_time: nil}), do: false
   defp can_execute?(%{state: @state_open, next_attempt_time: next_time}) do
-    DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), next_time) != :lt
+    # Use microsecond precision to avoid timing edge cases
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    DateTime.compare(now, next_time) != :lt
   end
 
   defp execute_call(fun, state) do
@@ -405,7 +407,8 @@ defmodule PVM.CircuitBreaker do
   end
 
   defp record_success(state) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    # Use microsecond precision for accurate timing calculations
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
     new_stats = %{state.stats |
       total_calls: state.stats.total_calls + 1,
@@ -422,7 +425,8 @@ defmodule PVM.CircuitBreaker do
   end
 
   defp record_failure(state) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    # Use microsecond precision for accurate timing calculations
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
     new_stats = %{state.stats |
       total_calls: state.stats.total_calls + 1,
@@ -484,8 +488,9 @@ defmodule PVM.CircuitBreaker do
     end
 
     # Calculate exponential backoff delay
+    # Use microsecond precision for accurate timing calculations
     delay = calculate_recovery_delay(state.failure_count, state.config.recovery_timeout, state.config.max_retry_delay)
-    next_attempt_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), delay, :millisecond)
+    next_attempt_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:microsecond), delay, :millisecond)
 
     new_stats = %{state.stats | state_changes: state.stats.state_changes + 1}
 
@@ -552,8 +557,10 @@ defmodule PVM.CircuitBreaker do
   defp maybe_attempt_recovery(state) do
     case state.state do
       @state_open ->
+        # Use microsecond precision for accurate timing calculations
+        now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
         if state.next_attempt_time &&
-           DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), state.next_attempt_time) != :lt do
+           DateTime.compare(now, state.next_attempt_time) != :lt do
           transition_to_half_open(state)
         else
           state

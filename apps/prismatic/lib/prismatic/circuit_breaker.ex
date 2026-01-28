@@ -334,6 +334,10 @@ defmodule Prismatic.CircuitBreaker do
   defp handle_failure(state, error) do
     Logger.warning("[CircuitBreaker:#{state.service_name}] Failure recorded: #{inspect(error)}")
 
+    # Use microsecond precision internally to avoid timing edge cases
+    # DateTime.truncate(:second) can lose up to 999ms which causes flaky recovery tests
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
     case state.status do
       :closed ->
         new_failure_count = state.failure_count + 1
@@ -344,7 +348,7 @@ defmodule Prismatic.CircuitBreaker do
             state
             | status: :open,
               failure_count: new_failure_count,
-              last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
+              last_failure_time: now
           }
 
           emit_state_change(state, new_state, :threshold_exceeded)
@@ -365,7 +369,7 @@ defmodule Prismatic.CircuitBreaker do
           | status: :open,
             failure_count: state.failure_count + 1,
             success_count: 0,
-            last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
+            last_failure_time: now
         }
 
         emit_state_change(state, new_state, :recovery_failed)
@@ -378,7 +382,7 @@ defmodule Prismatic.CircuitBreaker do
 
       :open ->
         # Update failure time
-        %{state | last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)}
+        %{state | last_failure_time: now}
     end
   end
 
@@ -388,9 +392,13 @@ defmodule Prismatic.CircuitBreaker do
         false
 
       last_failure ->
+        # Use microsecond precision for accurate elapsed time calculation
+        # This avoids timing edge cases caused by DateTime.truncate(:second)
+        now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+
         elapsed =
           DateTime.diff(
-            DateTime.utc_now() |> DateTime.truncate(:second),
+            now,
             last_failure,
             :millisecond
           )

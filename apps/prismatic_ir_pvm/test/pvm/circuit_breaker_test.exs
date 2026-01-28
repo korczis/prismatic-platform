@@ -189,11 +189,13 @@ defmodule PVM.CircuitBreakerTest do
 
       assert CircuitBreaker.get_state(breaker) == :open
 
-      # Wait for recovery timeout
+      # Wait for recovery timeout with exponential backoff
+      # With 2 failures and base_timeout=50, delay = 50 * 2^1 = 100ms + up to 10ms jitter
+      # So we need to wait at least 120ms to be safe
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
-        100 -> :ok
+        150 -> :ok
       end
 
       # Trigger health check
@@ -214,10 +216,11 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
+      # With 2 failures and base_timeout=50, delay = 50 * 2^1 = 100ms + up to 10ms jitter
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
-        100 -> :ok
+        150 -> :ok
       end
       send(breaker, :health_check_timer)
       receive do
@@ -248,10 +251,11 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
+      # With 2 failures and base_timeout=50, delay = 50 * 2^1 = 100ms + up to 10ms jitter
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
-        100 -> :ok
+        150 -> :ok
       end
       send(breaker, :health_check_timer)
       receive do
@@ -319,6 +323,7 @@ defmodule PVM.CircuitBreakerTest do
       {:ok, breaker} = CircuitBreaker.start_link(
         name: :test_breaker_health,
         failure_threshold: 2,
+        recovery_timeout: 50,  # Short timeout for testing
         health_check_interval: 50
       )
 
@@ -353,10 +358,11 @@ defmodule PVM.CircuitBreakerTest do
       end)
 
       # Transition to half-open
+      # With 2 failures and base_timeout=50, delay = 50 * 2^1 = 100ms + up to 10ms jitter
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
-        100 -> :ok
+        150 -> :ok
       end
       send(breaker, :health_check_timer)
       receive do
@@ -451,10 +457,11 @@ defmodule PVM.CircuitBreakerTest do
       assert CircuitBreaker.get_state(breaker) == :open
 
       # Wait for recovery and transition to half-open
+      # With 3 failures and base_timeout=100 (from complex setup), delay = 100 * 2^2 = 400ms + jitter
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
-        150 -> :ok
+        500 -> :ok
       end
       send(breaker, :health_check_timer)
       receive do

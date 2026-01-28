@@ -729,16 +729,22 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
     |> String.replace(~r/[vв]/i, "v")
   end
 
-  defp calculate_similarity(str1, str2) when is_binary(str1) and is_binary(str2) do
-    jaro = String.jaro_distance(str1, str2)
+  defp calculate_similarity(str1, str2)
+       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
+    # Validate strings are valid UTF-8 before computing Jaro distance
+    if String.valid?(str1) and String.valid?(str2) do
+      jaro = String.jaro_distance(str1, str2)
 
-    containment_boost =
-      cond do
-        String.contains?(str1, str2) or String.contains?(str2, str1) -> 0.1
-        true -> 0.0
-      end
+      containment_boost =
+        cond do
+          String.contains?(str1, str2) or String.contains?(str2, str1) -> 0.1
+          true -> 0.0
+        end
 
-    min(jaro + containment_boost, 1.0)
+      min(jaro + containment_boost, 1.0)
+    else
+      0.0
+    end
   end
 
   defp calculate_similarity(_, _), do: 0.0

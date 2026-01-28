@@ -631,7 +631,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
       has_address =
         Enum.any?(match.addresses, fn addr ->
           addr_str = "#{addr.address} #{addr.city}" |> normalize_name()
-          String.jaro_distance(normalized_addr, addr_str) > 0.7
+          safe_jaro_distance(normalized_addr, addr_str) > 0.7
         end)
 
       if has_address do
@@ -713,18 +713,36 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
     |> String.replace(~r/[zž]/i, "z")
   end
 
-  defp calculate_similarity(str1, str2) when is_binary(str1) and is_binary(str2) do
-    jaro = String.jaro_distance(str1, str2)
+  defp calculate_similarity(str1, str2)
+       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
+    # Validate strings are valid UTF-8 before computing Jaro distance
+    if String.valid?(str1) and String.valid?(str2) do
+      jaro = String.jaro_distance(str1, str2)
 
-    # Boost if one contains the other
-    containment_boost =
-      cond do
-        String.contains?(str1, str2) or String.contains?(str2, str1) -> 0.1
-        true -> 0.0
-      end
+      # Boost if one contains the other
+      containment_boost =
+        cond do
+          String.contains?(str1, str2) or String.contains?(str2, str1) -> 0.1
+          true -> 0.0
+        end
 
-    min(jaro + containment_boost, 1.0)
+      min(jaro + containment_boost, 1.0)
+    else
+      0.0
+    end
   end
 
   defp calculate_similarity(_, _), do: 0.0
+
+  # Safe wrapper for String.jaro_distance that handles empty and invalid UTF-8 strings
+  defp safe_jaro_distance(str1, str2)
+       when is_binary(str1) and is_binary(str2) and byte_size(str1) > 0 and byte_size(str2) > 0 do
+    if String.valid?(str1) and String.valid?(str2) do
+      String.jaro_distance(str1, str2)
+    else
+      0.0
+    end
+  end
+
+  defp safe_jaro_distance(_, _), do: 0.0
 end

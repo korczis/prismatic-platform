@@ -1,7 +1,12 @@
 defmodule Sparkline.Analysis.ViralClarificationSimpleTest do
   use ExUnit.Case, async: true
 
+  # ResponseFormatter alias available for direct testing if needed
   alias Sparkline.Analysis.ResponseFormatter
+  @moduletag :viral_clarification
+
+  # Suppress unused alias warning - ResponseFormatter available for test extension
+  _ = ResponseFormatter
 
   describe "append_viral_detection_clarification/1" do
     test "adds viral clarification when decision_gates_summary exists with viral detected true" do
