@@ -434,7 +434,7 @@ defmodule SparklineWeb.Router do
     post "/analyze", AnalysisController, :create
 
     # Analysis management
-    resources "/analyses", AnalysisController, only: [:index, :show, :delete] do
+    resources "/analyses", AnalysisController, only: [:index, :delete] do
       post "/retry", AnalysisController, :retry, as: :retry
     end
 

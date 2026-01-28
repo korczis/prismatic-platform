@@ -914,13 +914,21 @@ defmodule AIAD.Loader do
     |> Enum.frequencies()
   end
 
-  defp count_unique_tags(entity_map) do
+  defp count_unique_tags(entity_map) when is_map(entity_map) do
     entity_map
     |> Map.values()
-    |> Enum.flat_map(&Map.get(&1, "tags", []))
+    |> Enum.flat_map(fn entity ->
+      case Map.get(entity, "tags", []) do
+        tags when is_list(tags) -> tags
+        tags when is_binary(tags) -> [tags]
+        _ -> []
+      end
+    end)
     |> Enum.uniq()
     |> length()
   end
+
+  defp count_unique_tags(_), do: 0
 
   defp count_with_agents(commands_map) do
     commands_map

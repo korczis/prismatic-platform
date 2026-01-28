@@ -75,8 +75,8 @@ else
     exit 1
 fi
 
-echo -n "  🔨 Compilation verification... "
-if mix compile --warnings-as-errors >/dev/null 2>&1; then
+echo -n "  🔨 Compilation verification (--warnings-as-errors --force)... "
+if mix compile --warnings-as-errors --force >/dev/null 2>&1; then
     echo -e "${GREEN}✅${NC}"
 else
     echo -e "${RED}❌${NC}"

@@ -389,11 +389,12 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.EmailExtractor do
       end
 
     # Penalize domains that are all numbers
-    if Regex.match?(~r/^\d+$/, domain_without_tld) do
-      score - 0.3
-    else
-      score
-    end
+    score =
+      if Regex.match?(~r/^\d+$/, domain_without_tld) do
+        score - 0.3
+      else
+        score
+      end
 
     # Bonus for common business patterns
     business_patterns = [

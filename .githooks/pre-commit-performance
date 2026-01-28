@@ -14,8 +14,15 @@ echo ""
 echo "📊 Measuring compilation performance..."
 COMPILE_START=$(perl -MTime::HiRes=time -e 'printf "%.0f\n", time * 1000')
 
-# Compile with timing
-mix compile --force 2>&1 | tee /tmp/compile_check.log > /dev/null
+# Compile with timing and zero-warning enforcement
+mix compile --warnings-as-errors --force 2>&1 | tee /tmp/compile_check.log > /dev/null
+COMPILE_RESULT=$?
+if [ $COMPILE_RESULT -ne 0 ]; then
+    echo ""
+    echo "COMPILATION WARNINGS DETECTED - Zero tolerance enforced"
+    echo "Run: mix compile --warnings-as-errors --force"
+    exit 1
+fi
 
 COMPILE_END=$(perl -MTime::HiRes=time -e 'printf "%.0f\n", time * 1000')
 COMPILE_MS=$((COMPILE_END - COMPILE_START))
@@ -66,7 +73,7 @@ if [ "$WARNING_COUNT" -gt "$BASELINE_WARNINGS" ]; then
   echo ""
   echo "🔧 Action Required:"
   echo "   1. Fix all new warnings before committing"
-  echo "   2. Run 'mix compile --warnings-as-errors' to see details"
+  echo "   2. Run 'mix compile --warnings-as-errors --force' to see details"
   echo "   3. Follow zero-warning policy (MANDATORY)"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 

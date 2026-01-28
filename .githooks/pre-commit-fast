@@ -7,7 +7,7 @@
 # OPTIMIZED FOR SPEED - Full checks run in pre-push
 #
 # This hook enforces fast checks only:
-# 1. Compilation (incremental, no --force)
+# 1. Compilation (--force --warnings-as-errors) - ZERO WARNINGS ENFORCED
 # 2. Credo (with timeout)
 # 3. Basic sanity checks (grep-based, instant)
 #
@@ -75,22 +75,27 @@ check_result() {
 }
 
 # =============================================================================
-# PHASE 1: COMPILATION (Fast - incremental, no --force)
+# PHASE 1: COMPILATION (ZERO WARNINGS - ABSOLUTE ENFORCEMENT)
 # =============================================================================
-echo -e "\n${YELLOW}🔨 PHASE 1: COMPILATION${NC}"
+echo -e "\n${YELLOW}🔨 PHASE 1: COMPILATION (--warnings-as-errors --force)${NC}"
 echo "────────────────────────────────────────────────"
 
-echo "Running incremental compilation..."
-if timeout 90s mix compile --warnings-as-errors 2>&1 | tail -5; then
-    check_result "Compilation" "PASS" "Zero warnings"
+echo "Running forced compilation with zero-warning enforcement..."
+COMPILE_OUTPUT=$(mktemp)
+if timeout 120s mix compile --warnings-as-errors --force 2>&1 | tee "$COMPILE_OUTPUT" | tail -10; then
+    check_result "Compilation" "PASS" "Zero warnings (--force)"
 else
     EXIT_CODE=$?
     if [ $EXIT_CODE -eq 124 ]; then
-        check_result "Compilation" "WARN" "Timed out (90s) - continue anyway"
+        check_result "Compilation" "WARN" "Timed out (120s) - continue anyway"
     else
-        check_result "Compilation" "FAIL" "Warnings or errors detected"
+        WARNING_COUNT=$(grep -c "warning:" "$COMPILE_OUTPUT" 2>/dev/null || echo "0")
+        check_result "Compilation" "FAIL" "BLOCKED: ${WARNING_COUNT} warning(s) detected. Zero tolerance enforced."
+        echo -e "${RED}    Fix ALL warnings before committing. Run:${NC}"
+        echo -e "${RED}      mix compile --warnings-as-errors --force${NC}"
     fi
 fi
+rm -f "$COMPILE_OUTPUT"
 
 # =============================================================================
 # PHASE 2: CREDO (Fast - with timeout)

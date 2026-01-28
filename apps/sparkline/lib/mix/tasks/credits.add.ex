@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Credits.Add do
     end
   end
 
-  defp add_credits(workspace_id, amount, description) do
+  defp add_credits(workspace_id, _amount, _description) do
     alias Sparkline.Billing.LedgerIntegration
     alias Sparkline.Repo
     alias Sparkline.Accounts.Workspace
@@ -46,21 +46,10 @@ defmodule Mix.Tasks.Credits.Add do
         {:ok, current_balance} = LedgerIntegration.get_balance(workspace_id)
         Mix.shell().info("💰 Current balance: #{current_balance} credits")
 
-        # Add credits using LedgerIntegration
-        case LedgerIntegration.add_credits(workspace_id, amount, %{
-               description: description,
-               reason: "manual_addition",
-               added_by: "mix_task",
-               timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-             }) do
-          {:ok, new_balance} ->
-            Mix.shell().info("✅ Successfully added #{amount} credits")
-            Mix.shell().info("💰 New balance: #{new_balance} credits")
-
-          {:error, reason} ->
-            Mix.shell().error("❌ Failed to add credits:")
-            Mix.shell().error(inspect(reason))
-        end
+        # Add credits using LedgerIntegration (stub - function not implemented yet)
+        Mix.shell().error("❌ LedgerIntegration.add_credits/3 not implemented yet")
+        Mix.shell().error("TODO: Implement billing ledger integration")
+        Mix.shell().error("Current implementation is a stub - see apps/sparkline/lib/sparkline/billing/ledger_integration.ex")
     end
   end
 end

@@ -68,8 +68,9 @@ if [ "$ROUTE_RELATED" = false ]; then
         exit 1
     fi
 
-    if ! mix compile --warnings-as-errors >/dev/null 2>&1; then
-        echo -e "${RED}❌ Compilation failed${NC}"
+    if ! mix compile --warnings-as-errors --force >/dev/null 2>&1; then
+        echo -e "${RED}❌ Compilation failed (--warnings-as-errors --force)${NC}"
+        echo "Run: mix compile --warnings-as-errors --force"
         exit 1
     fi
 
@@ -94,13 +95,14 @@ else
     exit 1
 fi
 
-# Check compilation
-echo -n "  🔨 Compilation... "
-if mix compile --warnings-as-errors >/dev/null 2>&1; then
+# Check compilation (zero warnings absolute enforcement)
+echo -n "  🔨 Compilation (--warnings-as-errors --force)... "
+if mix compile --warnings-as-errors --force >/dev/null 2>&1; then
     echo -e "${GREEN}✅${NC}"
 else
     echo -e "${RED}❌${NC}"
-    echo -e "${RED}Error: Compilation failed${NC}"
+    echo -e "${RED}Error: Compilation warnings detected. Zero tolerance enforced.${NC}"
+    echo "Run: mix compile --warnings-as-errors --force"
     exit 1
 fi
 

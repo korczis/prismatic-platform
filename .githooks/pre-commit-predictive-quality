@@ -163,24 +163,12 @@ fi
 print_phase "PHASE 3" "Compilation Safety"
 
 TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
-if mix compile --warnings-as-errors 2>&1 | grep -q "Compiling\|Generated\|==>" 2>/dev/null; then
-    COMPILE_RESULT=$(mix compile --warnings-as-errors 2>&1)
-    if echo "$COMPILE_RESULT" | grep -qE "error:|warning:"; then
-        print_error "Compilation warnings or errors detected"
-        CRITICAL_ISSUES=$((CRITICAL_ISSUES + 1))
-    else
-        print_success "Compilation: Zero warnings"
-        PASSED_CHECKS=$((PASSED_CHECKS + 1))
-    fi
+if mix compile --warnings-as-errors --force > /dev/null 2>&1; then
+    print_success "Compilation: Zero warnings (--warnings-as-errors --force)"
+    PASSED_CHECKS=$((PASSED_CHECKS + 1))
 else
-    # Simplified check if verbose output not available
-    if mix compile --warnings-as-errors > /dev/null 2>&1; then
-        print_success "Compilation: Zero warnings"
-        PASSED_CHECKS=$((PASSED_CHECKS + 1))
-    else
-        print_error "Compilation failed or has warnings"
-        CRITICAL_ISSUES=$((CRITICAL_ISSUES + 1))
-    fi
+    print_error "Compilation failed or has warnings (--warnings-as-errors --force)"
+    CRITICAL_ISSUES=$((CRITICAL_ISSUES + 1))
 fi
 
 # PHASE 4: Quality Ceiling Enforcement

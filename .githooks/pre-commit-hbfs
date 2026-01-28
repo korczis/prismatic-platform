@@ -170,9 +170,13 @@ CREDO_SCORE=100
 FORMAT_PID=$!
 
 {
-    # Quick compile check (cached if possible)
-    WARNINGS=$(mix compile 2>&1 | grep -c "warning:" || echo "0")
-    echo "$WARNINGS" > "$HBFS_STATE_DIR/.compile_warnings"
+    # Quick compile check with --warnings-as-errors --force (zero tolerance)
+    if mix compile --warnings-as-errors --force 2>&1 | tail -5; then
+        echo "0" > "$HBFS_STATE_DIR/.compile_warnings"
+    else
+        WARNINGS=$(mix compile --warnings-as-errors --force 2>&1 | grep -c "warning:" || echo "1")
+        echo "$WARNINGS" > "$HBFS_STATE_DIR/.compile_warnings"
+    fi
 } &
 COMPILE_PID=$!
 

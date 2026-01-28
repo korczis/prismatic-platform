@@ -40,6 +40,28 @@ if [ ! -f "mix.exs" ]; then
 fi
 
 # =============================================================================
+# PHASE 0: ZERO WARNINGS COMPILATION ENFORCEMENT
+# =============================================================================
+echo -e "${YELLOW}[0/3] Zero Warnings Compilation Check${NC}"
+echo "────────────────────────────────────────────────────"
+
+echo "Running: mix compile --warnings-as-errors --force"
+if timeout 120s mix compile --warnings-as-errors --force 2>&1 | tail -10; then
+    echo -e "${GREEN}  Compilation passed: zero warnings${NC}"
+else
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -eq 124 ]; then
+        echo -e "${YELLOW}  Compilation timed out (120s) - continuing${NC}"
+        WARNINGS=$((WARNINGS + 1))
+    else
+        echo -e "${RED}  Compilation warnings detected - PUSH BLOCKED${NC}"
+        echo -e "${RED}  Run: mix compile --warnings-as-errors --force${NC}"
+        VIOLATIONS=$((VIOLATIONS + 1))
+    fi
+fi
+echo ""
+
+# =============================================================================
 # PHASE 1: SOBELOW FULL SCAN
 # =============================================================================
 echo -e "${YELLOW}[1/3] Sobelow Security Scan${NC}"

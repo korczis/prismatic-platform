@@ -1503,7 +1503,7 @@ defmodule AIAD.EnterpriseHealer do
             reason: reason
           })
 
-          Logger.warn("Fix failed: #{fix.type} on #{fix.file} - #{reason}")
+          Logger.warning("Fix failed: #{fix.type} on #{fix.file} - #{reason}")
           failed_fix = Map.put(fix, :failure_reason, reason)
           {fixed, [failed_fix | failed], [failed_log | log]}
       end
@@ -1854,7 +1854,7 @@ defmodule AIAD.EnterpriseHealer do
     }
 
     if length(failed_verifications) > 0 do
-      Logger.warn("#{length(failed_verifications)} fixes failed verification")
+      Logger.warning("#{length(failed_verifications)} fixes failed verification")
     end
 
     updated_healer

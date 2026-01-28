@@ -451,6 +451,25 @@ main() {
     echo -e "${GREEN}No bypass attempts detected.${NC}"
     echo ""
 
+    # Step 1.5: ZERO WARNINGS ENFORCEMENT (--warnings-as-errors --force)
+    echo -e "${CYAN}Step 1.5: Zero Warnings Enforcement${NC}"
+    echo -e "${BLUE}Running: mix compile --warnings-as-errors --force${NC}"
+    if ! mix compile --warnings-as-errors --force 2>&1 | tail -10; then
+        echo ""
+        echo -e "${RED}============================================================================${NC}"
+        echo -e "${RED}PUSH BLOCKED - Compilation Warnings Detected${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        echo ""
+        echo -e "${YELLOW}Zero warnings policy enforced. Fix ALL warnings before pushing.${NC}"
+        echo -e "${CYAN}Run: mix compile --warnings-as-errors --force${NC}"
+        echo ""
+        echo -e "${RED}NO MERCY, NO DOUBTS - Zero warnings = zero tolerance${NC}"
+        echo -e "${RED}============================================================================${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}Compilation passed: zero warnings${NC}"
+    echo ""
+
     # Step 2: Verify contract integrity
     echo -e "${CYAN}Step 2: Contract Integrity${NC}"
     if ! verify_contract_integrity; then

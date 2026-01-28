@@ -189,7 +189,7 @@ fi
 # Check compilation in all environments
 echo -e "   ${CYAN}Verifying multi-environment compilation...${NC}"
 for ENV in dev test prod; do
-    if ! MIX_ENV=$ENV mix compile --warnings-as-errors >/dev/null 2>&1; then
+    if ! MIX_ENV=$ENV mix compile --warnings-as-errors --force >/dev/null 2>&1; then
         echo -e "   ${RED}✗ $ENV compilation has warnings${NC}"
         # Don't block for now, just warn
     else

@@ -155,7 +155,8 @@ defmodule PrismaticLogicProlog.Resolution do
               remaining_goals,
               sub,
               depth,
-              barrier_ref
+              barrier_ref,
+              cut_barrier
             )
 
           # Insert a cut barrier marker just above the rest of the stack
@@ -216,13 +217,23 @@ defmodule PrismaticLogicProlog.Resolution do
   end
 
   # Process matching clauses and create choice points
-  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth, barrier_ref) do
+  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth, barrier_ref, parent_cut_barrier) do
     clauses
     |> Enum.reverse()
     |> Enum.reduce(rest, fn clause, acc ->
       case try_clause(clause, resolved_goal, remaining_goals, sub, depth, barrier_ref) do
         {:ok, new_goals, new_sub, new_barrier} ->
-          [{new_goals, new_sub, depth + 1, new_barrier} | acc]
+          # If the new entry's barrier is nil but the remaining goals contain
+          # a cut from the parent clause, propagate the parent's cut barrier
+          effective_barrier =
+            if is_nil(new_barrier) and not is_nil(parent_cut_barrier) and
+                 Enum.any?(remaining_goals, &Term.is_cut?/1) do
+              parent_cut_barrier
+            else
+              new_barrier
+            end
+
+          [{new_goals, new_sub, depth + 1, effective_barrier} | acc]
 
         :fail ->
           acc

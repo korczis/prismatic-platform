@@ -70,10 +70,11 @@ run_quick_scan() {
 
     echo "  Scanning $(echo "$STAGED_FILES" | wc -l | tr -d ' ') Elixir file(s)..."
 
-    # Quick compilation check
-    echo -e "${BLUE}[AIAD] Checking compilation...${NC}"
-    if ! mix compile --warnings-as-errors 2>&1 | head -20; then
-        echo -e "${RED}[AIAD] Compilation issues detected${NC}"
+    # Quick compilation check - ZERO WARNINGS ABSOLUTE ENFORCEMENT
+    echo -e "${BLUE}[AIAD] Checking compilation (--warnings-as-errors --force)...${NC}"
+    if ! mix compile --warnings-as-errors --force 2>&1 | head -20; then
+        echo -e "${RED}[AIAD] Compilation warnings/errors detected. Zero tolerance enforced.${NC}"
+        echo -e "${RED}[AIAD] Run: mix compile --warnings-as-errors --force${NC}"
         return 1
     fi
 

@@ -44,7 +44,7 @@ defmodule AIAD.IndexerEnhanced do
         {:ok, compliance} ->
           Logger.info("Pre-indexing compliance: #{compliance.overall_score}%")
         {:error, reason} ->
-          Logger.warn("Pre-indexing compliance check failed: #{inspect(reason)}")
+          Logger.warning("Pre-indexing compliance check failed: #{inspect(reason)}")
       end
     end
 
@@ -61,7 +61,7 @@ defmodule AIAD.IndexerEnhanced do
         {:ok, compliance} ->
           Logger.info("Post-indexing compliance: #{compliance.overall_score}%")
         {:error, reason} ->
-          Logger.warn("Post-indexing compliance check failed: #{inspect(reason)}")
+          Logger.warning("Post-indexing compliance check failed: #{inspect(reason)}")
       end
     end
 
@@ -153,7 +153,7 @@ defmodule AIAD.IndexerEnhanced do
         {:ok, :compliant} ->
           Logger.debug("Timestamp compliant: #{Path.basename(file_path)}")
         {:error, :non_compliant, file_type} ->
-          Logger.warn("Non-compliant timestamp: #{Path.basename(file_path)} (type: #{file_type})")
+          Logger.warning("Non-compliant timestamp: #{Path.basename(file_path)} (type: #{file_type})")
       end
     end
 
@@ -173,7 +173,7 @@ defmodule AIAD.IndexerEnhanced do
         {:error, {file_path, reason}}
 
       :not_found ->
-        Logger.warn("Spec not found in #{file_path}")
+        Logger.warning("Spec not found in #{file_path}")
         {:error, {file_path, :spec_not_found}}
     end
   end
@@ -217,12 +217,12 @@ defmodule AIAD.IndexerEnhanced do
     end)
 
     if length(non_compliant) > 0 do
-      Logger.warn("Found #{length(non_compliant)} non-compliant #{type} files")
+      Logger.warning("Found #{length(non_compliant)} non-compliant #{type} files")
 
       # Optionally fix timestamps automatically
       # For now, just log the non-compliant files
       Enum.each(non_compliant, fn file ->
-        Logger.warn("  Non-compliant: #{Path.basename(file)}")
+        Logger.warning("  Non-compliant: #{Path.basename(file)}")
       end)
 
       Logger.info("Run: ./.aiad/tools/timestamp-enforcer.exs retroactive")
@@ -302,7 +302,7 @@ defmodule AIAD.IndexerEnhanced do
       {:ok, session_path} ->
         Logger.info("Indexing session context created: #{session_path}")
       {:error, reason} ->
-        Logger.warn("Failed to create session context: #{inspect(reason)}")
+        Logger.warning("Failed to create session context: #{inspect(reason)}")
     end
   end
 

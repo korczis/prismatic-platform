@@ -129,7 +129,7 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
     ~r/bot/i,
     ~r/crawler/i,
     ~r/spider/i,
-    ~r/scraper/i,
+    ~r/scrap/i,
     ~r/headless/i,
     ~r/phantom/i,
     ~r/selenium/i,

@@ -20,32 +20,36 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}🔍 Checking compilation warnings across all environments...${NC}"
 
-# Function to check warnings in specific environment
+# Function to check warnings in specific environment using --warnings-as-errors --force
 check_env_warnings() {
     local env=$1
-    echo -e "${BLUE}Checking $env environment...${NC}"
+    echo -e "${BLUE}Checking $env environment (--warnings-as-errors --force)...${NC}"
+
+    local compile_output
+    compile_output=$(mktemp)
 
     if [ "$env" = "dev" ]; then
-        warnings=$(mix compile --force 2>&1 | grep -c "warning:" 2>/dev/null || echo "0")
-        warnings=$(echo "$warnings" | head -1 | tr -d '\n')
+        mix compile --warnings-as-errors --force 2>&1 | tee "$compile_output" > /dev/null
+        local exit_code=${PIPESTATUS[0]}
     else
-        warnings=$(MIX_ENV=$env mix compile --force 2>&1 | grep -c "warning:" 2>/dev/null || echo "0")
-        warnings=$(echo "$warnings" | head -1 | tr -d '\n')
+        MIX_ENV=$env mix compile --warnings-as-errors --force 2>&1 | tee "$compile_output" > /dev/null
+        local exit_code=${PIPESTATUS[0]}
     fi
 
-    if [ "$warnings" -eq 0 ]; then
-        echo -e "${GREEN}✅ $env: ZERO WARNINGS${NC}"
+    if [ "$exit_code" -eq 0 ]; then
+        echo -e "${GREEN}[OK] $env: ZERO WARNINGS (--warnings-as-errors passed)${NC}"
+        rm -f "$compile_output"
         return 0
     else
-        echo -e "${RED}❌ $env: $warnings warnings detected${NC}"
+        local warnings
+        warnings=$(grep -c "warning:" "$compile_output" 2>/dev/null || echo "0")
+        warnings=$(echo "$warnings" | head -1 | tr -d '\n')
+        echo -e "${RED}[FAIL] $env: $warnings warning(s) detected (--warnings-as-errors FAILED)${NC}"
 
         # Show actual warnings for debugging
         echo -e "${YELLOW}Warnings found:${NC}"
-        if [ "$env" = "dev" ]; then
-            mix compile --force 2>&1 | grep "warning:" | head -10
-        else
-            MIX_ENV=$env mix compile --force 2>&1 | grep "warning:" | head -10
-        fi
+        grep "warning:" "$compile_output" | head -10
+        rm -f "$compile_output"
         return 1
     fi
 }
@@ -62,27 +66,13 @@ if ! check_env_warnings "dev"; then
     failed_envs+=("dev")
 fi
 
-# Test environment (allow external dependency warnings)
-echo -e "${BLUE}Checking test environment (our code only)...${NC}"
-test_warnings=$(MIX_ENV=test mix compile --force 2>&1 | grep "warning:" | grep -v "^     " | grep -v "CORS origins" | grep -v "using single-quoted strings" | grep -v "struct for.*is expected" | grep -v "List.zip/1 is deprecated" | grep -v "Testcontainers\." | grep -v "defining a Gettext backend" | wc -l 2>/dev/null || echo "0")
-test_warnings=$(echo "$test_warnings" | head -1 | tr -d '\n')
-
-if [ "$test_warnings" -eq 0 ]; then
-    echo -e "${GREEN}✅ test: ZERO OUR WARNINGS${NC}"
-else
-    echo -e "${RED}❌ test: $test_warnings our warnings detected${NC}"
+# Test environment - ZERO WARNINGS via --warnings-as-errors --force
+if ! check_env_warnings "test"; then
     failed_envs+=("test")
 fi
 
-# Production environment (allow external dependency warnings)
-echo -e "${BLUE}Checking prod environment (our code only)...${NC}"
-prod_warnings=$(MIX_ENV=prod mix compile --force 2>&1 | grep "warning:" | grep -v "^     " | grep -v "CORS origins" | grep -v "using single-quoted strings" | grep -v "struct for.*is expected" | grep -v "List.zip/1 is deprecated" | grep -v "Testcontainers\." | grep -v "defining a Gettext backend" | wc -l 2>/dev/null || echo "0")
-prod_warnings=$(echo "$prod_warnings" | head -1 | tr -d '\n')
-
-if [ "$prod_warnings" -eq 0 ]; then
-    echo -e "${GREEN}✅ prod: ZERO OUR WARNINGS${NC}"
-else
-    echo -e "${RED}❌ prod: $prod_warnings our warnings detected${NC}"
+# Production environment - ZERO WARNINGS via --warnings-as-errors --force
+if ! check_env_warnings "prod"; then
     failed_envs+=("prod")
 fi
 
@@ -97,10 +87,10 @@ else
     echo -e "${RED}🚨 ARCHER SUPREME ENFORCEMENT: WARNINGS DETECTED${NC}"
     echo -e "${RED}Failed environments: ${failed_envs[*]}${NC}"
     echo ""
-    echo -e "${YELLOW}💡 Fix all warnings before committing. Use these commands:${NC}"
-    echo "   mix compile --force  # Check dev warnings"
-    echo "   MIX_ENV=test mix compile --force  # Check test warnings"
-    echo "   MIX_ENV=prod mix compile --force  # Check prod warnings"
+    echo -e "${YELLOW}Fix all warnings before committing. Use these commands:${NC}"
+    echo "   mix compile --warnings-as-errors --force  # Check dev warnings"
+    echo "   MIX_ENV=test mix compile --warnings-as-errors --force  # Check test warnings"
+    echo "   MIX_ENV=prod mix compile --warnings-as-errors --force  # Check prod warnings"
     echo ""
     echo -e "${RED}🔒 COMMIT BLOCKED - Zero warnings required${NC}"
     exit 1

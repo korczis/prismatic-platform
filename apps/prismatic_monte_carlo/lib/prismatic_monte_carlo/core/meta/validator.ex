@@ -113,14 +113,10 @@ defmodule PrismaticMonteCarlo.Core.Meta.Validator do
   """
   @spec validate_finite(term()) :: validation_result()
   def validate_finite(x) when is_float(x) do
-    # Check for infinity and NaN
-    if x != :math.pow(2, 1024) and x == x do
-      :ok
-    else
-      {:error, :must_be_finite}
-    end
-  rescue
-    _ -> {:error, :must_be_finite}
+    # BEAM floats are always finite - IEEE 754 special values (Inf, NaN)
+    # are not representable as Erlang/Elixir floats. The atoms :infinity
+    # and :neg_infinity are handled by separate clauses below.
+    :ok
   end
 
   def validate_finite(x) when is_integer(x), do: :ok

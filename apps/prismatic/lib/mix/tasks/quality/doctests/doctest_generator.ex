@@ -72,6 +72,9 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
       {nil, nil, _} ->
         "Executes #{humanize(func.name)}."
 
+      {nil, noun, args} ->
+        "Processes #{noun} #{args}."
+
       {verb, nil, ""} ->
         "#{String.capitalize(verb)}."
 
@@ -80,9 +83,6 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
 
       {verb, noun, args} ->
         "#{String.capitalize(verb)} #{noun} #{args}."
-
-      {nil, noun, args} ->
-        "Processes #{noun} #{args}."
     end
   end
 

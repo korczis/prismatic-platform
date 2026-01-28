@@ -101,9 +101,9 @@ case "$HOOK_NAME" in
         if command -v mix >/dev/null 2>&1; then
             cd "$PROJECT_ROOT"
 
-            # Compilation check
-            mix compile --warnings-as-errors || {
-                trinity_log "BLOCKED: Compilation errors detected"
+            # Compilation check - ZERO WARNINGS ABSOLUTE ENFORCEMENT
+            mix compile --warnings-as-errors --force || {
+                trinity_log "BLOCKED: Compilation warnings/errors detected (--warnings-as-errors --force)"
                 exit 1
             }
 

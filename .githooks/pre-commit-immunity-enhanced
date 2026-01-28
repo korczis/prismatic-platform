@@ -178,8 +178,8 @@ print_phase "PHASE 2" "Compilation Safety (Zero Tolerance)"
 
 TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
 
-# Run compilation with warnings as errors
-COMPILE_OUTPUT=$(mix compile --warnings-as-errors 2>&1 || true)
+# Run compilation with warnings as errors + force (zero tolerance)
+COMPILE_OUTPUT=$(mix compile --warnings-as-errors --force 2>&1 || true)
 COMPILE_EXIT_CODE=$?
 
 if echo "$COMPILE_OUTPUT" | grep -qE "error:"; then

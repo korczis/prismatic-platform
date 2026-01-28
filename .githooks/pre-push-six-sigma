@@ -88,6 +88,34 @@ fi
 # Evidence Check - Run Two-Phase Compliance
 # ============================================================================
 
+# ============================================================================
+# Zero Warnings Enforcement (MUST pass before any other checks)
+# ============================================================================
+
+echo -e "${CYAN}Running zero-warning compilation enforcement...${NC}"
+echo -e "${BLUE}Executing: mix compile --warnings-as-errors --force${NC}"
+echo ""
+
+if ! mix compile --warnings-as-errors --force 2>&1 | tail -10; then
+    echo ""
+    echo -e "${RED}============================================================================${NC}"
+    echo -e "${RED}PUSH BLOCKED - Compilation Warnings Detected${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    echo ""
+    echo -e "${YELLOW}Zero warnings policy enforced (--warnings-as-errors --force).${NC}"
+    echo -e "${YELLOW}Run: mix compile --warnings-as-errors --force${NC}"
+    echo ""
+    echo -e "${RED}NO MERCY, NO DOUBTS - Zero warnings = zero tolerance${NC}"
+    echo -e "${RED}============================================================================${NC}"
+    exit 1
+fi
+echo -e "${GREEN}Compilation passed: zero warnings${NC}"
+echo ""
+
+# ============================================================================
+# Evidence Check - Run Two-Phase Compliance
+# ============================================================================
+
 EVIDENCE_FILE=".aiad/evidence/six_sigma_evidence.json"
 
 # Create reports directory

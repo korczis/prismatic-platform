@@ -93,11 +93,11 @@ if [ -n "$STAGED_MIGRATIONS" ]; then
         fi
     done
 
-    # Try to compile migrations
-    if mix compile --force 2>&1 | grep -q "error"; then
+    # Try to compile migrations with zero-warning enforcement
+    if mix compile --warnings-as-errors --force 2>&1 | grep -q "error"; then
         log_error "Migration compilation failed - fix before commit"
     else
-        log_success "Migration syntax validated"
+        log_success "Migration syntax validated (--warnings-as-errors --force)"
     fi
 else
     log_success "No staged migrations (skipping migration validation)"

@@ -817,6 +817,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   defp status_color(:paused), do: "bg-yellow-100 text-yellow-800"
   defp status_color(_), do: "bg-gray-100 text-gray-800"
 
+  # Used by monitoring dashboard templates for alert border styling
   defp severity_border_color(:high), do: "border-red-500"
   defp severity_border_color(:medium), do: "border-yellow-500"
   defp severity_border_color(:low), do: "border-blue-500"

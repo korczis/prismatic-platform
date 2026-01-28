@@ -323,29 +323,12 @@ defmodule PrismaticLogicProlog.Tracer do
     add_trace_event(agent, event)
   end
 
-  # Timeout guard clause
-  defp traced_resolve(_kb, _goals, _sub, _depth, _max_depth, timeout, _max_solutions, start_time, _trace_agent)
-       when is_integer(timeout) do
-    if System.monotonic_time(:millisecond) - start_time > timeout do
-      []
-    else
-      do_traced_resolve_check(timeout, start_time)
-    end
-  end
-
-  # General entry point - grouped with the guarded clause above
   defp traced_resolve(kb, goals, sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent) do
     if System.monotonic_time(:millisecond) - start_time > timeout do
       []
     else
       do_traced_resolve(kb, goals, sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent)
     end
-  end
-
-  # This function is only called as a timeout-check trampoline
-  defp do_traced_resolve_check(_timeout, _start_time) do
-    # This is a placeholder; actual resolution happens below
-    []
   end
 
   defp do_traced_resolve(_kb, [], sub, _depth, _max_depth, _timeout, _max_solutions, _start_time, _trace_agent) do

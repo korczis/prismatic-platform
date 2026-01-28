@@ -104,7 +104,7 @@ auto_fix_qdp() {
 
     # 4. Re-check compilation
     echo -e "${CYAN}Verifying fixes...${NC}"
-    if mix compile --warnings-as-errors 2>/dev/null; then
+    if mix compile --warnings-as-errors --force 2>/dev/null; then
         echo -e "${GREEN}Compilation passed after fixes${NC}"
         return 0
     else
@@ -184,7 +184,7 @@ main() {
 
         echo -e "${YELLOW}Suggested actions:${NC}"
         echo -e "  1. Run: mix run scripts/safe_map_access_fixer.exs --no-dry-run"
-        echo -e "  2. Run: mix compile --warnings-as-errors"
+        echo -e "  2. Run: mix compile --warnings-as-errors --force"
         echo -e "  3. Run: mix credo --strict"
         echo -e "  4. Run: mix format"
 
