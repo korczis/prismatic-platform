@@ -399,6 +399,9 @@ defmodule PrismaticWeb.Router do
 
     # External Attack Surface Management (EASM) Dashboard - Enterprise security monitoring
     # Competes with BitSight, Black Kite, SecurityScorecard
+    live "/perimeter", Perimeter.DashboardLive, :index
+    live "/perimeter/assets", Perimeter.AssetsLive, :index
+    live "/perimeter/compliance", Perimeter.ComplianceLive, :index
     live "/perimeter/easm", Perimeter.EasmDashboardLive, :index
 
     # Keep old landing pages for reference

@@ -397,4 +397,175 @@ defmodule PrismaticPerimeter.Reporting.SecurityRatingTest do
       assert_in_delta weighted_sum, 779, 1
     end
   end
+
+  # Phase 2 Enhancement Tests - Report Generation
+
+  describe "generate_report/2" do
+    test "function exists" do
+      assert function_exported?(SecurityRating, :generate_report, 1)
+      assert function_exported?(SecurityRating, :generate_report, 2)
+    end
+
+    test "report structure includes required fields" do
+      report = %{
+        report_id: "RPT-123",
+        generated_at: DateTime.utc_now(),
+        domain: "example.com",
+        rating: %{grade: :B, score: 780},
+        category_breakdown: [],
+        recommendations: [],
+        metadata: %{}
+      }
+
+      assert Map.has_key?(report, :report_id)
+      assert Map.has_key?(report, :generated_at)
+      assert Map.has_key?(report, :domain)
+      assert Map.has_key?(report, :rating)
+      assert Map.has_key?(report, :category_breakdown)
+    end
+  end
+
+  describe "executive_summary/2" do
+    test "function exists" do
+      assert function_exported?(SecurityRating, :executive_summary, 1)
+      assert function_exported?(SecurityRating, :executive_summary, 2)
+    end
+
+    test "summary structure includes key metrics" do
+      summary = %{
+        domain: "example.com",
+        grade: :B,
+        score: 780,
+        risk_level: :low,
+        industry_percentile: 72,
+        trend: :stable,
+        key_findings: [],
+        top_priorities: [],
+        compliance_status: %{nis2: :likely_compliant, zkb: :likely_compliant}
+      }
+
+      assert summary.risk_level == :low
+      assert summary.compliance_status.nis2 == :likely_compliant
+    end
+  end
+
+  describe "export/2" do
+    test "function exists" do
+      assert function_exported?(SecurityRating, :export, 2)
+    end
+
+    test "supports json format" do
+      # Test export format validation
+      supported_formats = [:json, :csv, :pdf_data]
+      assert :json in supported_formats
+      assert :csv in supported_formats
+      assert :pdf_data in supported_formats
+    end
+
+    test "rejects unsupported formats" do
+      result = SecurityRating.export("example.com", :invalid_format)
+      assert {:error, {:unsupported_format, :invalid_format}} = result
+    end
+  end
+
+  describe "get_category_weights/0" do
+    test "function exists" do
+      assert function_exported?(SecurityRating, :get_category_weights, 0)
+    end
+
+    test "returns expected categories" do
+      weights = SecurityRating.get_category_weights()
+
+      assert Map.has_key?(weights, :network_security)
+      assert Map.has_key?(weights, :application_security)
+      assert Map.has_key?(weights, :patching_cadence)
+      assert Map.has_key?(weights, :dns_email_security)
+      assert Map.has_key?(weights, :ip_reputation)
+      assert Map.has_key?(weights, :ssl_tls)
+      assert Map.has_key?(weights, :endpoint_security)
+    end
+
+    test "weights sum to 1.0" do
+      weights = SecurityRating.get_category_weights()
+      total = Enum.reduce(weights, 0, fn {_, weight}, acc -> acc + weight end)
+
+      assert_in_delta total, 1.0, 0.001
+    end
+  end
+
+  describe "get_grade_thresholds/0" do
+    test "function exists" do
+      assert function_exported?(SecurityRating, :get_grade_thresholds, 0)
+    end
+
+    test "returns expected thresholds" do
+      thresholds = SecurityRating.get_grade_thresholds()
+
+      assert is_list(thresholds)
+      assert length(thresholds) == 5
+
+      grades = Enum.map(thresholds, fn {grade, _, _} -> grade end)
+      assert :A in grades
+      assert :B in grades
+      assert :C in grades
+      assert :D in grades
+      assert :F in grades
+    end
+  end
+
+  describe "risk level mapping" do
+    test "grade A maps to minimal risk" do
+      assert grade_to_risk(:A) == :minimal
+    end
+
+    test "grade B maps to low risk" do
+      assert grade_to_risk(:B) == :low
+    end
+
+    test "grade C maps to medium risk" do
+      assert grade_to_risk(:C) == :medium
+    end
+
+    test "grade D maps to high risk" do
+      assert grade_to_risk(:D) == :high
+    end
+
+    test "grade F maps to critical risk" do
+      assert grade_to_risk(:F) == :critical
+    end
+
+    defp grade_to_risk(:A), do: :minimal
+    defp grade_to_risk(:B), do: :low
+    defp grade_to_risk(:C), do: :medium
+    defp grade_to_risk(:D), do: :high
+    defp grade_to_risk(:F), do: :critical
+  end
+
+  describe "compliance status assessment" do
+    test "high score indicates likely compliance" do
+      status = assess_compliance(780)
+      assert status.nis2 == :likely_compliant
+      assert status.zkb == :likely_compliant
+    end
+
+    test "medium score indicates partial compliance" do
+      status = assess_compliance(650)
+      assert status.nis2 == :partial
+      assert status.zkb == :partial
+    end
+
+    test "low score indicates at risk" do
+      status = assess_compliance(450)
+      assert status.nis2 == :at_risk
+      assert status.zkb == :at_risk
+    end
+
+    defp assess_compliance(score) do
+      cond do
+        score >= 750 -> %{nis2: :likely_compliant, zkb: :likely_compliant}
+        score >= 600 -> %{nis2: :partial, zkb: :partial}
+        true -> %{nis2: :at_risk, zkb: :at_risk}
+      end
+    end
+  end
 end

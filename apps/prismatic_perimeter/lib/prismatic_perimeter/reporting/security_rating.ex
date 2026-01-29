@@ -462,4 +462,242 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
         factors
     end
   end
+
+  # ============================================================================
+  # Report Generation API
+  # ============================================================================
+
+  @doc """
+  Generates a comprehensive security rating report.
+
+  ## Options
+
+  - `:format` - Output format: :full, :summary, :executive. Default: :full
+  - `:include_recommendations` - Include remediation recommendations. Default: true
+
+  ## Examples
+
+      {:ok, report} = SecurityRating.generate_report("example.com")
+      {:ok, report} = SecurityRating.generate_report("example.com", format: :executive)
+  """
+  @spec generate_report(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def generate_report(domain, opts \\ []) do
+    format = Keyword.get(opts, :format, :full)
+    include_recommendations = Keyword.get(opts, :include_recommendations, true)
+
+    with {:ok, rating} <- calculate(domain, opts) do
+      report = %{
+        report_id: generate_report_id(),
+        generated_at: DateTime.utc_now(),
+        domain: domain,
+        rating: rating,
+        format: format,
+        category_breakdown: build_category_breakdown(rating.categories),
+        risk_factors: rating.factors,
+        recommendations: if(include_recommendations, do: build_report_recommendations(rating), else: []),
+        metadata: %{
+          report_version: "2.0.0",
+          methodology: "EASM Security Rating v2",
+          data_sources: ["attack_surface", "threat_intel", "cve_database"]
+        }
+      }
+
+      {:ok, format_report(report, format)}
+    end
+  end
+
+  @doc """
+  Generates an executive summary of the security rating.
+  """
+  @spec executive_summary(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def executive_summary(domain, opts \\ []) do
+    with {:ok, rating} <- calculate(domain, opts) do
+      summary = %{
+        domain: domain,
+        grade: rating.grade,
+        score: rating.score,
+        risk_level: grade_to_risk_level(rating.grade),
+        industry_percentile: rating.industry_percentile,
+        trend: rating.trend,
+        key_findings: extract_key_findings(rating),
+        top_priorities: extract_top_priorities(rating),
+        compliance_status: assess_compliance_status(rating),
+        generated_at: DateTime.utc_now()
+      }
+
+      {:ok, summary}
+    end
+  end
+
+  @doc """
+  Exports the security rating in various formats.
+
+  ## Supported Formats
+
+  - `:json` - JSON format
+  - `:csv` - CSV format for spreadsheet import
+  - `:pdf_data` - Data structure ready for PDF generation
+  """
+  @spec export(String.t(), atom()) :: {:ok, String.t() | map()} | {:error, term()}
+  def export(domain, format) when format in [:json, :csv, :pdf_data] do
+    with {:ok, report} <- generate_report(domain) do
+      case format do
+        :json -> {:ok, Jason.encode!(report)}
+        :csv -> {:ok, to_csv(report)}
+        :pdf_data -> {:ok, to_pdf_data(report)}
+      end
+    end
+  end
+
+  def export(_domain, format), do: {:error, {:unsupported_format, format}}
+
+  @doc """
+  Returns the category weights used in scoring.
+  """
+  @spec get_category_weights() :: map()
+  def get_category_weights, do: @category_weights
+
+  @doc """
+  Returns the grade thresholds.
+  """
+  @spec get_grade_thresholds() :: list()
+  def get_grade_thresholds, do: @grade_thresholds
+
+  # Report Building Helpers
+
+  defp generate_report_id do
+    "RPT-#{:erlang.unique_integer([:positive])}-#{Date.utc_today() |> Date.to_iso8601()}"
+  end
+
+  defp build_category_breakdown(categories) do
+    category_names = %{
+      network_security: "Network Security",
+      application_security: "Application Security",
+      patching_cadence: "Patching Cadence",
+      dns_email_security: "DNS & Email Security",
+      ip_reputation: "IP Reputation",
+      ssl_tls: "SSL/TLS Configuration",
+      endpoint_security: "Endpoint Security"
+    }
+
+    categories
+    |> Enum.map(fn {key, score} ->
+      %{
+        category: key,
+        name: Map.get(category_names, key, to_string(key)),
+        score: score,
+        weight: Map.get(@category_weights, key, 0.0),
+        grade: score_to_grade(score),
+        status: score_to_status(score),
+        contribution: round(score * Map.get(@category_weights, key, 0.0))
+      }
+    end)
+    |> Enum.sort_by(& &1.contribution, :desc)
+  end
+
+  defp build_report_recommendations(rating) do
+    rating.categories
+    |> Enum.filter(fn {_cat, score} -> score < 750 end)
+    |> Enum.sort_by(fn {_cat, score} -> score end)
+    |> Enum.take(5)
+    |> Enum.map(fn {category, score} ->
+      %{
+        category: category,
+        current_score: score,
+        target_score: min(score + 100, 850),
+        priority: if(score < 600, do: :high, else: :medium),
+        action: recommendation_for_category(category)
+      }
+    end)
+  end
+
+  defp recommendation_for_category(:network_security), do: "Review and restrict exposed services and ports"
+  defp recommendation_for_category(:application_security), do: "Address web application vulnerabilities"
+  defp recommendation_for_category(:patching_cadence), do: "Accelerate CVE remediation timeline"
+  defp recommendation_for_category(:dns_email_security), do: "Implement SPF, DKIM, DMARC records"
+  defp recommendation_for_category(:ip_reputation), do: "Investigate and remediate blocklist entries"
+  defp recommendation_for_category(:ssl_tls), do: "Update SSL/TLS configuration and certificates"
+  defp recommendation_for_category(:endpoint_security), do: "Enhance endpoint security controls"
+  defp recommendation_for_category(_), do: "Review security configuration"
+
+  defp format_report(report, :full), do: report
+
+  defp format_report(report, :summary) do
+    Map.take(report, [:report_id, :domain, :rating, :category_breakdown, :generated_at])
+  end
+
+  defp format_report(report, :executive) do
+    %{
+      report_id: report.report_id,
+      domain: report.domain,
+      grade: report.rating.grade,
+      score: report.rating.score,
+      industry_percentile: report.rating.industry_percentile,
+      top_recommendations: Enum.take(report.recommendations, 3),
+      generated_at: report.generated_at
+    }
+  end
+
+  defp grade_to_risk_level(:A), do: :minimal
+  defp grade_to_risk_level(:B), do: :low
+  defp grade_to_risk_level(:C), do: :medium
+  defp grade_to_risk_level(:D), do: :high
+  defp grade_to_risk_level(:F), do: :critical
+
+  defp extract_key_findings(rating) do
+    rating.factors
+    |> Enum.filter(&(&1.impact == :negative))
+    |> Enum.take(3)
+    |> Enum.map(& &1.factor)
+  end
+
+  defp extract_top_priorities(rating) do
+    rating.categories
+    |> Enum.filter(fn {_cat, score} -> score < 700 end)
+    |> Enum.sort_by(fn {_cat, score} -> score end)
+    |> Enum.take(3)
+    |> Enum.map(fn {cat, score} -> %{category: cat, score: score, action_required: true} end)
+  end
+
+  defp assess_compliance_status(rating) do
+    cond do
+      rating.score >= 750 -> %{nis2: :likely_compliant, zkb: :likely_compliant}
+      rating.score >= 600 -> %{nis2: :partial, zkb: :partial}
+      true -> %{nis2: :at_risk, zkb: :at_risk}
+    end
+  end
+
+  defp score_to_status(score) when score >= 800, do: :excellent
+  defp score_to_status(score) when score >= 700, do: :good
+  defp score_to_status(score) when score >= 600, do: :adequate
+  defp score_to_status(score) when score >= 500, do: :needs_improvement
+  defp score_to_status(_score), do: :critical
+
+  defp to_csv(report) do
+    headers = "Category,Score,Weight,Grade,Status\n"
+
+    rows =
+      report.category_breakdown
+      |> Enum.map(fn cat ->
+        "#{cat.name},#{cat.score},#{cat.weight},#{cat.grade},#{cat.status}"
+      end)
+      |> Enum.join("\n")
+
+    headers <> rows
+  end
+
+  defp to_pdf_data(report) do
+    %{
+      title: "Security Rating Report - #{report.domain}",
+      date: DateTime.to_iso8601(report.generated_at),
+      sections: [
+        %{type: :header, content: "Executive Summary"},
+        %{type: :score_card, grade: report.rating.grade, score: report.rating.score},
+        %{type: :header, content: "Category Breakdown"},
+        %{type: :table, data: report.category_breakdown},
+        %{type: :header, content: "Recommendations"},
+        %{type: :list, items: Enum.map(report.recommendations, & &1.action)}
+      ]
+    }
+  end
 end
