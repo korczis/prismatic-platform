@@ -378,6 +378,54 @@ if is_prod do
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
 
   # ============================================================================
+  # SPARKLINE REPO CONFIGURATION
+  # ============================================================================
+  # Sparkline uses dedicated database for content analysis platform
+  sparkline_db_config =
+    if db_host do
+      [
+        hostname: db_host,
+        port: String.to_integer(db_port || "5432"),
+        username: db_user || "postgres",
+        password: db_pass,
+        database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
+        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
+        socket_options: [:inet6]
+      ]
+    else
+      sparkline_url =
+        System.get_env("SPARKLINE_DATABASE_URL") ||
+          if database_url do
+            String.replace(database_url, ~r/\/[^\/]*$/, "/sparkline_prod")
+          else
+            "ecto://postgres:postgres@localhost/sparkline_prod"
+          end
+
+      [
+        url: sparkline_url,
+        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
+      ]
+    end
+
+  config :sparkline, Sparkline.Repo, sparkline_db_config
+
+  # Sparkline Web Endpoint Configuration
+  sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
+  sparkline_host = System.get_env("SPARKLINE_HOST") || host
+
+  config :sparkline, SparklineWeb.Endpoint,
+    url: [host: sparkline_host, port: 443, scheme: "https"],
+    http: [
+      ip: {0, 0, 0, 0},
+      port: sparkline_port
+    ],
+    server: server,
+    secret_key_base:
+      System.get_env("SPARKLINE_SECRET_KEY_BASE") ||
+        System.get_env("SECRET_KEY_BASE") ||
+        "sparkline-secret-key-base-change-in-production-must-be-64-chars-minimum"
+
+  # ============================================================================
   # OSINT SOURCES API KEYS CONFIGURATION
   # ============================================================================
   # Hlídač státu (Czech State Watchdog) - Public contracts and transparency data

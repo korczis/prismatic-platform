@@ -22,18 +22,120 @@ defmodule Sparkline.Services.HealthCheck do
 
   # Client API
 
+  @doc """
+  Starts the health check GenServer.
+
+  Initializes the health monitoring service which periodically checks
+  the health of various system components (database, Redis, disk space,
+  memory, PubSub).
+
+  ## Options
+
+  Currently accepts an empty keyword list. Reserved for future configuration.
+
+  ## Examples
+
+      iex> {:ok, pid} = Sparkline.Services.HealthCheck.start_link()
+      iex> is_pid(pid)
+      true
+
+  ## Returns
+
+  - `{:ok, pid}` - Successfully started the health check service
+  - `{:error, reason}` - Failed to start (e.g., already running)
+
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @doc """
+  Returns the current health status of the system.
+
+  Provides a comprehensive snapshot of all health checks including:
+  - Current overall status (`:healthy`, `:unhealthy`, or `:initializing`)
+  - Timestamp of last health check
+  - Individual check results
+  - Any failures detected
+  - System uptime in seconds
+
+  ## Examples
+
+      iex> status = Sparkline.Services.HealthCheck.status()
+      iex> status.status in [:healthy, :unhealthy, :initializing]
+      true
+
+  ## Returns
+
+  A map containing:
+  - `:status` - Overall health status atom
+  - `:last_check` - DateTime of last check (or nil if not yet run)
+  - `:checks` - Map of individual check results
+  - `:failures` - Map of failed checks with reasons
+  - `:uptime` - System uptime in seconds
+
+  """
+  @spec status() :: %{
+          status: :healthy | :unhealthy | :initializing,
+          last_check: DateTime.t() | nil,
+          checks: map(),
+          failures: map(),
+          uptime: non_neg_integer()
+        }
   def status do
     GenServer.call(__MODULE__, :status)
   end
 
+  @doc """
+  Performs an immediate health check and returns the result.
+
+  Unlike the periodic background checks, this function triggers
+  an immediate health check of all system components and waits
+  for the result. Useful for on-demand health verification.
+
+  ## Examples
+
+      iex> result = Sparkline.Services.HealthCheck.check_health()
+      iex> result in [:healthy, :unhealthy]
+      true
+
+  ## Returns
+
+  - `:healthy` - All health checks passed
+  - `:unhealthy` - One or more health checks failed
+
+  ## Timeout
+
+  This operation has a timeout of 10 seconds (2x the individual check timeout).
+
+  """
+  @spec check_health() :: :healthy | :unhealthy
   def check_health do
     GenServer.call(__MODULE__, :check_health, @timeout * 2)
   end
 
+  @doc """
+  Checks if the system is ready to handle requests.
+
+  A convenience function that returns a simple boolean indicating
+  whether the system is in a healthy state and ready to serve requests.
+
+  ## Examples
+
+      iex> if Sparkline.Services.HealthCheck.ready?() do
+      ...>   # System is healthy, proceed
+      ...> else
+      ...>   # System unhealthy, handle gracefully
+      ...> end
+
+  ## Returns
+
+  - `true` - System is healthy and ready
+  - `false` - System is unhealthy or still initializing
+
+  """
+  @spec ready?() :: boolean()
   def ready? do
     case status() do
       %{status: :healthy} -> true

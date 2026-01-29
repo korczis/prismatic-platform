@@ -497,9 +497,17 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     Logger.info("Cache synced to disk - Hot: #{length(hot_items)}, Warm: #{length(warm_items)}")
   end
 
+  # Known DETS filenames to avoid unbounded String.to_atom
+  @dets_filenames %{
+    "hot_backup.dets" => :hot_backup_dets,
+    "warm_backup.dets" => :warm_backup_dets
+  }
+
   defp persist_items(storage_path, filename, items) do
     file_path = Path.join(storage_path, filename)
-    {:ok, table} = :dets.open_file(String.to_atom(filename), [
+    # Use pre-defined atom for known filenames
+    table_name = Map.get(@dets_filenames, filename) || String.to_existing_atom(filename)
+    {:ok, table} = :dets.open_file(table_name, [
       file: String.to_charlist(file_path),
       type: :set
     ])

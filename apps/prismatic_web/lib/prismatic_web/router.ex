@@ -899,6 +899,12 @@ defmodule PrismaticWeb.Router do
     live "/osint/investigations/new", Osint.InvestigationLive, :new
     live "/osint/investigations/:id", Osint.InvestigationLive, :show
 
+    # OSINT Settings - Configuration management for sources and orchestration (WAVE 2)
+    live "/osint/settings", Osint.SettingsLive, :index
+
+    # OSINT Source Health - Real-time monitoring dashboard for OSINT sources (WAVE 2)
+    live "/osint/health", Osint.SourceHealthLive, :index
+
     # Czech Registry Direct Access - Tab-based registry search interface
     live "/czech-registries", CzechRegistriesLive, :index
     live "/czech-registries/:registry", CzechRegistriesLive, :show

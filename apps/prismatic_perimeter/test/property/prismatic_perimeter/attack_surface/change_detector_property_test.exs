@@ -15,55 +15,60 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetectorPropertyTest do
 
   alias PrismaticPerimeter.AttackSurface.ChangeDetector
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator helpers for surface maps
+  defp surface_generator do
+    StreamData.one_of([
+      StreamData.constant(nil),
+      StreamData.constant(%{}),
+      StreamData.fixed_map(%{
+        assets: StreamData.fixed_map(%{
+          domains: StreamData.list_of(StreamData.string(:alphanumeric, min_length: 1)),
+          subdomains: StreamData.list_of(StreamData.string(:alphanumeric, min_length: 1)),
+          ips: StreamData.list_of(StreamData.string(:alphanumeric, min_length: 1))
+        })
+      })
+    ])
+  end
+
+  defp change_generator do
+    StreamData.fixed_map(%{
+      type: StreamData.member_of([:new_domain, :removed_domain, :new_ip, :new_service]),
+      severity: StreamData.member_of([:minimal, :low, :medium, :high, :critical]),
+      asset: StreamData.string(:alphanumeric, min_length: 1),
+      details: StreamData.constant(%{}),
+      detected_at: StreamData.constant(DateTime.utc_now())
+    })
+  end
 
   @tag :property
-  property "detect/2 with term arguments satisfies properties" do
-    check all old_surface <- StreamData.term(),
-            new_surface <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.AttackSurface.ChangeDetector.detect(old_surface, new_surface)
-      assert result != nil or is_nil(result)
-
+  property "detect/2 returns list for valid map inputs" do
+    check all old_surface <- surface_generator(),
+              new_surface <- surface_generator() do
+      result = ChangeDetector.detect(old_surface, new_surface)
+      assert is_list(result)
     end
   end
 
-
   @tag :property
-  property "detect/2 with atom first argument satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            _new_surface <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.AttackSurface.ChangeDetector.detect(arg, _new_surface)
-      assert result != nil or is_nil(result)
-
+  property "detect/2 returns empty list for nil inputs" do
+    check all surface <- surface_generator() do
+      assert ChangeDetector.detect(nil, surface) == []
+      assert ChangeDetector.detect(surface, nil) == []
     end
   end
 
-
   @tag :property
-  property "detect/2 with atom second argument satisfies properties" do
-    check all _old_surface <- StreamData.term(),
-            arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.AttackSurface.ChangeDetector.detect(_old_surface, arg)
-      assert result != nil or is_nil(result)
+  property "summarize/1 returns valid summary structure" do
+    check all changes <- StreamData.list_of(change_generator()) do
+      result = ChangeDetector.summarize(changes)
 
+      assert is_map(result)
+      assert Map.has_key?(result, :total)
+      assert Map.has_key?(result, :by_severity)
+      assert Map.has_key?(result, :by_type)
+      assert Map.has_key?(result, :critical_count)
+      assert Map.has_key?(result, :high_count)
+      assert result.total == length(changes)
     end
   end
-
-
-  @tag :property
-  property "summarize/1 satisfies properties" do
-    check all changes <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.AttackSurface.ChangeDetector.summarize(changes)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 end

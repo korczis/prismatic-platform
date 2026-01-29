@@ -22,23 +22,126 @@ External Attack Surface Management for competitive parity with BitSight, Black K
 
 ## Architecture
 
+### Supervision Tree
+
+The application implements a hierarchical fault-tolerant supervision tree with domain isolation:
+
+```
+PrismaticPerimeter.Application
+└── PrismaticPerimeter.Supervisor (:rest_for_one)
+    ├── PrismaticPerimeter.Telemetry
+    ├── Registry (TenantRegistry)
+    │
+    ├── PrismaticPerimeter.Core.Supervisor (:rest_for_one)
+    │   ├── AttackSurface.MonitorSupervisor (DynamicSupervisor)
+    │   ├── Exposure.Analyzer
+    │   └── CVE.Inference
+    │
+    ├── PrismaticPerimeter.Intelligence.Supervisor (:one_for_one)
+    │   ├── ThreatIntelligence.Aggregator
+    │   └── Breach.Detector
+    │
+    ├── PrismaticPerimeter.Risk.Supervisor (:one_for_one)
+    │   ├── Risk.UnifiedScorer
+    │   └── Compliance.Assessor
+    │
+    └── PrismaticPerimeter.Operations.Supervisor (:one_for_one)
+        ├── Remediation.Recommender
+        └── Audit.Exporter
+```
+
+### Fault Isolation Domains
+
+| Domain | Strategy | Services | Rationale |
+|--------|----------|----------|-----------|
+| Core | `:rest_for_one` | Monitors, Exposure, CVE | Data flows downstream |
+| Intelligence | `:one_for_one` | Threat Intel, Breach | Independent sources |
+| Risk | `:one_for_one` | Risk Scorer, Compliance | Independent calculators |
+| Operations | `:one_for_one` | Remediation, Audit | Independent outputs |
+
+### Restart Configuration
+
+- **Main Supervisor**: 5 restarts per 60 seconds
+- **Domain Supervisors**: 5 restarts per 60 seconds each
+- **DynamicSupervisor (Monitors)**: 10 restarts per 60 seconds
+
+### Directory Structure
+
 ```
 lib/prismatic_perimeter/
-├── application.ex           # OTP Application
-├── telemetry.ex            # Event emission
-├── attack_surface/
-│   ├── monitor.ex          # Continuous monitoring GenServer
-│   └── change_detector.ex  # Asset change detection
-├── threat_intelligence/
-│   └── aggregator.ex       # Multi-source TI aggregation
+├── application.ex           # OTP Application entry point
+├── supervisor.ex            # Main hierarchical supervisor
+├── telemetry.ex             # Event emission
+├── core/
+│   └── supervisor.ex        # Core domain supervisor
+├── intelligence/
+│   └── supervisor.ex        # Intelligence domain supervisor
 ├── risk/
-│   └── unified_scorer.ex   # Evidence-based risk scoring
+│   └── supervisor.ex        # Risk domain supervisor
+├── operations/
+│   └── supervisor.ex        # Operations domain supervisor
+├── attack_surface/
+│   ├── monitor.ex           # Continuous monitoring GenServer
+│   └── change_detector.ex   # Asset change detection
+├── threat_intelligence/
+│   └── aggregator.ex        # Multi-source TI aggregation
+├── risk/
+│   └── unified_scorer.ex    # Evidence-based risk scoring
 ├── compliance/
-│   └── assessor.ex         # NIS2/ZKB compliance assessment
+│   └── assessor.ex          # NIS2/ZKB compliance assessment
+├── exposure/
+│   └── analyzer.ex          # SSL/TLS and header analysis
+├── cve/
+│   └── inference.ex         # Passive CVE detection
+├── breach/
+│   └── detector.ex          # GDPR-compliant breach detection
+├── remediation/
+│   └── recommender.ex       # Deterministic remediation guidance
+├── audit/
+│   └── exporter.ex          # Audit trail and export
 ├── reporting/
-│   └── security_rating.ex  # A-F security ratings
+│   └── security_rating.ex   # A-F security ratings
 └── tenant/
-    └── context.ex          # Multi-tenant isolation
+    └── context.ex           # Multi-tenant isolation
+```
+
+## Health Monitoring API
+
+The supervision tree provides comprehensive health monitoring:
+
+```elixir
+# Comprehensive health check
+{:ok, health} = PrismaticPerimeter.Application.health_check()
+# => %{
+#   status: :healthy,
+#   supervisors: %{
+#     core: %{status: :healthy, children: [...]},
+#     intelligence: %{status: :healthy, children: [...]},
+#     risk: %{status: :healthy, children: [...]},
+#     operations: %{status: :healthy, children: [...]}
+#   },
+#   metrics: %{
+#     total_processes: 12,
+#     memory_usage_bytes: 1048576,
+#     uptime_seconds: 3600
+#   },
+#   timestamp: ~U[2025-01-28 17:26:00Z]
+# }
+
+# Quick health check (legacy format)
+{:ok, health} = PrismaticPerimeter.Application.quick_health_check()
+
+# Domain-specific health
+{:ok, core_status} = PrismaticPerimeter.Application.domain_status(:core)
+
+# Restart a domain (use with caution)
+:ok = PrismaticPerimeter.Application.restart_domain(:operations)
+
+# List active monitors
+monitors = PrismaticPerimeter.Application.list_monitors()
+
+# Process counts
+%{monitors: 5, total_registry: 12} = PrismaticPerimeter.Application.process_counts()
 ```
 
 ## Quick Start
@@ -225,4 +328,5 @@ config :prismatic_perimeter,
 **Built for external attack surface management. Production ready.**
 
 *M46 MVP - Prismatic Perimeter*
-*Last Updated: 2025-12-27*
+*Last Updated: 2025-01-28*
+*Supervision Tree: TIER 1B Architecture (Issue #1300)*

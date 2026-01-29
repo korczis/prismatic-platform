@@ -115,17 +115,29 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
 
   # Private Functions - Alert Building
 
+  # Known alert types and severities to avoid unbounded String.to_atom
+  @known_alert_types ~w(security performance availability compliance threshold anomaly)a
+  @known_severities ~w(critical high medium low info)a
+
   defp build_alert_from_args(args) do
     %{
       id: Map.fetch!(args, "alert_id"),
-      type: String.to_atom(Map.fetch!(args, "type")),
-      severity: String.to_atom(Map.fetch!(args, "severity")),
+      type: safe_to_existing_atom(Map.fetch!(args, "type"), @known_alert_types, :unknown),
+      severity: safe_to_existing_atom(Map.fetch!(args, "severity"), @known_severities, :unknown),
       message: Map.fetch!(args, "message"),
       details: Map.get(args, "details", %{}),
       timestamp: parse_timestamp(Map.get(args, "timestamp")),
       perimeter_id: Map.get(args, "perimeter_id"),
       context: Map.get(args, "context", %{})
     }
+  end
+
+  # Safe conversion to existing atom with fallback
+  defp safe_to_existing_atom(string, allowed_atoms, default) when is_binary(string) do
+    atom = String.to_existing_atom(string)
+    if atom in allowed_atoms, do: atom, else: default
+  rescue
+    ArgumentError -> default
   end
 
   defp parse_timestamp(nil), do: DateTime.utc_now()

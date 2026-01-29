@@ -73,24 +73,22 @@ defmodule Sparkline.Vision.ConsoleHelper do
     IO.puts("\nAvailable Providers: #{inspect(debug_info.available_providers)}")
 
     # Final status
-    IO.puts(
-      "\n" <>
-        IO.ANSI.format(
-          case provider do
-            :mock ->
-              [:red, :bright, "⚠ WARNING: Using mock mode - no real vision analysis will occur"]
+    status_message =
+      case provider do
+        :mock ->
+          IO.ANSI.format([:red, :bright, "⚠ WARNING: Using mock mode - no real vision analysis will occur"])
 
-            :anthropic ->
-              [:green, :bright, "✓ Ready for real vision analysis with Anthropic Claude"]
+        :anthropic ->
+          IO.ANSI.format([:green, :bright, "✓ Ready for real vision analysis with Anthropic Claude"])
 
-            :openai ->
-              [:yellow, :bright, "✓ Ready for real vision analysis with OpenAI GPT-4V"]
+        :openai ->
+          IO.ANSI.format([:yellow, :bright, "✓ Ready for real vision analysis with OpenAI GPT-4V"])
 
-            _ ->
-              [:red, "✗ Unknown provider state"]
-          end
-        )
-    )
+        _ ->
+          IO.ANSI.format([:red, "✗ Unknown provider state"])
+      end
+
+    IO.puts("\n#{status_message}")
 
     debug_info
   end

@@ -1,57 +1,89 @@
 defmodule PrismaticPerimeter.Cve.InferencePropertyTest do
   @moduledoc """
-  Property-based tests for PrismaticPerimeter.Cve.Inference.
+  Property-based tests for PrismaticPerimeter.CVE.Inference.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
+  Tests CVE inference and technology detection functionality.
   Uses StreamData for property-based testing.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias PrismaticPerimeter.Cve.Inference
+  alias PrismaticPerimeter.CVE.Inference
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp domain_generator do
+    StreamData.bind(StreamData.string(:alphanumeric, min_length: 1, max_length: 20), fn name ->
+      StreamData.bind(StreamData.member_of(["com", "org", "net", "io"]), fn tld ->
+        StreamData.constant("#{name}.#{tld}")
+      end)
+    end)
+  end
 
-  @tag :property
-  property "infer/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.CVE.Inference.infer(domain, opts)
-      assert result != nil or is_nil(result)
+  defp technology_generator do
+    StreamData.member_of(["nginx", "apache", "wordpress", "drupal", "php", "nodejs", "openssl", "jquery"])
+  end
 
+  defp version_generator do
+    StreamData.bind(StreamData.integer(1..20), fn major ->
+      StreamData.bind(StreamData.integer(0..15), fn minor ->
+        StreamData.bind(StreamData.integer(0..30), fn patch ->
+          StreamData.constant("#{major}.#{minor}.#{patch}")
+        end)
+      end)
+    end)
+  end
+
+  describe "infer/2" do
+    @tag :property
+    property "returns valid result for domain strings" do
+      check all domain <- domain_generator() do
+        result = Inference.infer(domain, [])
+
+        case result do
+          {:ok, inference} ->
+            assert is_map(inference)
+            assert Map.has_key?(inference, :domain) or Map.has_key?(inference, :technologies)
+
+          {:error, reason} ->
+            assert reason in [:noproc, :timeout, :no_data]
+        end
+      end
     end
   end
 
+  describe "detect_technologies/1" do
+    @tag :property
+    property "returns list of technologies for domain strings" do
+      check all domain <- domain_generator() do
+        result = Inference.detect_technologies(domain)
 
-  @tag :property
-  property "detect_technologies/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.CVE.Inference.detect_technologies(domain)
-      assert result != nil or is_nil(result)
+        case result do
+          {:ok, technologies} ->
+            assert is_list(technologies)
 
+          {:error, reason} ->
+            assert reason in [:noproc, :timeout, :no_data]
+        end
+      end
     end
   end
 
+  describe "lookup_cves/2" do
+    @tag :property
+    property "returns CVE list for technology and version" do
+      check all technology <- technology_generator(),
+                version <- version_generator() do
+        result = Inference.lookup_cves(technology, version)
 
-  @tag :property
-  property "lookup_cves/2 satisfies properties" do
-    check all technology <- StreamData.term(),
-            version <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.CVE.Inference.lookup_cves(technology, version)
-      assert result != nil or is_nil(result)
+        case result do
+          {:ok, cves} ->
+            assert is_list(cves)
 
+          {:error, reason} ->
+            assert reason in [:noproc, :timeout, :no_data, :not_found]
+        end
+      end
     end
   end
-
 end

@@ -97,7 +97,8 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   # Merkle tree constraints
   @max_leaf_size 10 * 1024 * 1024  # 10MB per leaf
   @max_tree_depth 32  # Maximum tree depth to prevent DoS
-  @min_leaf_data_size 1  # Minimum data size
+  # Minimum leaf data size - currently enforced by is_empty_data? check
+  # @min_leaf_data_size 1
 
   # ============================================================================
   # Merkle Tree Input Validation
@@ -192,18 +193,28 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
 
   defp validate_leaf_size(data) do
     try do
-      binary = :erlang.term_to_binary(data)
-      size = byte_size(binary)
+      # Check if data is effectively empty
+      if is_empty_data?(data) do
+        {:error, :leaf_too_small}
+      else
+        binary = :erlang.term_to_binary(data)
+        size = byte_size(binary)
 
-      cond do
-        size < @min_leaf_data_size -> {:error, :leaf_too_small}
-        size > @max_leaf_size -> {:error, :leaf_too_large}
-        true -> :ok
+        cond do
+          size > @max_leaf_size -> {:error, :leaf_too_large}
+          true -> :ok
+        end
       end
     rescue
       ArgumentError -> {:error, :unserializable_data}
     end
   end
+
+  defp is_empty_data?(""), do: true
+  defp is_empty_data?([]), do: true
+  defp is_empty_data?(%{} = map) when map_size(map) == 0, do: true
+  defp is_empty_data?(nil), do: true
+  defp is_empty_data?(_), do: false
 
   defp compute_leaf_hash(data) do
     try do
@@ -278,19 +289,44 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   end
   defp valid_internal_node?(_), do: false
 
-  defp recompute_root(%{leaves: leaves}) when is_list(leaves) do
-    hashes = Enum.map(leaves, fn
-      %{hash: hash} -> hash
-      leaf when is_binary(leaf) -> leaf
-    end)
+  defp recompute_root(%{leaves: leaves, root: provided_root}) when is_list(leaves) do
+    # If there are no leaves, the root should be "empty"
+    if leaves == [] do
+      {:ok, "empty"}
+    else
+      hashes = Enum.map(leaves, fn
+        %{hash: hash} -> hash
+        leaf when is_binary(leaf) -> leaf
+      end)
 
-    root =
-      hashes
-      |> build_merkle_tree()
-      |> List.first()
+      computed_root =
+        hashes
+        |> build_merkle_tree()
+        |> List.first()
 
-    {:ok, root || "empty"}
+      # Return the computed root - validation will compare against provided root
+      {:ok, computed_root || provided_root}
+    end
   end
+
+  defp recompute_root(%{leaves: leaves}) when is_list(leaves) do
+    if leaves == [] do
+      {:ok, "empty"}
+    else
+      hashes = Enum.map(leaves, fn
+        %{hash: hash} -> hash
+        leaf when is_binary(leaf) -> leaf
+      end)
+
+      root =
+        hashes
+        |> build_merkle_tree()
+        |> List.first()
+
+      {:ok, root || "empty"}
+    end
+  end
+
   defp recompute_root(_), do: {:ok, "empty"}
 
   # ============================================================================
@@ -577,14 +613,23 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
 
   defp create_evidence_item(item_data, index)
   defp create_evidence_item(item_data, index) when is_map(item_data) do
-    item = %{
-      id: generate_evidence_id(index),
+    # Normalize the item data first
+    normalized = %{
       type: Map.get(item_data, :type, :unknown),
       source: Map.get(item_data, :source, "unknown"),
-      collected_at: Map.get(item_data, :collected_at, DateTime.utc_now()),
       data: Map.get(item_data, :data),
-      metadata: Map.get(item_data, :metadata, %{}),
-      hash: calculate_evidence_hash(item_data)
+      metadata: Map.get(item_data, :metadata, %{})
+    }
+
+    item = %{
+      id: generate_evidence_id(index),
+      type: normalized.type,
+      source: normalized.source,
+      collected_at: Map.get(item_data, :collected_at, DateTime.utc_now()),
+      data: normalized.data,
+      metadata: normalized.metadata,
+      # Hash the normalized data (without collected_at to ensure reproducibility)
+      hash: calculate_evidence_hash(normalized)
     }
 
     {:ok, item}
@@ -858,7 +903,16 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   defp verify_evidence_hashes(package) do
     all_valid =
       Enum.all?(package.evidence_items, fn item ->
-        calculated = calculate_evidence_hash(item)
+        # Reconstruct the normalized data that was used to calculate the hash
+        # (without collected_at, which is not included in the hash)
+        normalized_data = %{
+          type: item.type,
+          source: item.source,
+          data: item.data,
+          metadata: item.metadata
+        }
+
+        calculated = calculate_evidence_hash(normalized_data)
         calculated == item.hash
       end)
 
@@ -921,11 +975,40 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
   # ============================================================================
 
   defp serialize_package(package) do
-    {:ok, Jason.encode!(package, pretty: true)}
+    # Convert binary data to base64 for JSON serialization
+    serializable_package = prepare_for_serialization(package)
+    {:ok, Jason.encode!(serializable_package, pretty: true)}
   end
 
+  defp prepare_for_serialization(package) when is_map(package) do
+    package
+    |> Map.update(:archive, nil, &encode_archive_for_serialization/1)
+    |> Map.update(:integrity, %{}, &encode_integrity_for_serialization/1)
+    |> Map.update(:chain_of_custody, [], fn chain ->
+      Enum.map(chain, &encode_custody_entry_for_serialization/1)
+    end)
+  end
+
+  defp encode_archive_for_serialization(nil), do: nil
+  defp encode_archive_for_serialization(%{data: data} = archive) when is_binary(data) do
+    %{archive | data: Base.encode64(data)}
+  end
+  defp encode_archive_for_serialization(archive), do: archive
+
+  defp encode_integrity_for_serialization(%{signature: signature} = integrity) when is_binary(signature) do
+    %{integrity | signature: Base.encode64(signature)}
+  end
+  defp encode_integrity_for_serialization(integrity), do: integrity
+
+  defp encode_custody_entry_for_serialization(%{signature: signature} = entry) when is_binary(signature) do
+    %{entry | signature: Base.encode64(signature)}
+  end
+  defp encode_custody_entry_for_serialization(entry), do: entry
+
   defp deserialize_package(data) when is_binary(data) do
-    case Jason.decode(data, keys: :atoms!) do
+    # Use keys: :atoms which creates atoms if needed (safe for trusted serialized data)
+    # The evidence IDs are dynamically generated and need to be converted to atoms
+    case Jason.decode(data, keys: :atoms) do
       {:ok, package} -> hydrate_package(package)
       error -> error
     end
@@ -943,12 +1026,43 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
 
     package = update_in(package, [:chain_of_custody], fn chain ->
       Enum.map(chain, fn entry ->
-        update_in(entry, [:timestamp], &parse_datetime/1)
+        entry
+        |> update_in([:timestamp], &parse_datetime/1)
+        |> decode_custody_entry_from_serialization()
       end)
     end)
 
+    # Decode binary fields
+    package = decode_archive_from_serialization(package)
+    package = decode_integrity_from_serialization(package)
+
     {:ok, package}
   end
+
+  defp decode_archive_from_serialization(%{archive: %{data: data} = archive} = package) when is_binary(data) do
+    case Base.decode64(data) do
+      {:ok, decoded} -> %{package | archive: %{archive | data: decoded}}
+      :error -> package
+    end
+  end
+  defp decode_archive_from_serialization(package), do: package
+
+  defp decode_integrity_from_serialization(%{integrity: %{signature: signature} = integrity} = package)
+       when is_binary(signature) do
+    case Base.decode64(signature) do
+      {:ok, decoded} -> %{package | integrity: %{integrity | signature: decoded}}
+      :error -> package
+    end
+  end
+  defp decode_integrity_from_serialization(package), do: package
+
+  defp decode_custody_entry_from_serialization(%{signature: signature} = entry) when is_binary(signature) do
+    case Base.decode64(signature) do
+      {:ok, decoded} -> %{entry | signature: decoded}
+      :error -> entry
+    end
+  end
+  defp decode_custody_entry_from_serialization(entry), do: entry
 
   defp parse_datetime(str) when is_binary(str) do
     case DateTime.from_iso8601(str) do
@@ -962,10 +1076,18 @@ defmodule PrismaticPerimeter.Reporting.EvidencePackager do
     cond do
       match?(<<0x1F, 0x8B, _::binary>>, data) -> {:ok, :tar_gz}  # GZIP magic
       match?(<<0x50, 0x4B, _::binary>>, data) -> {:ok, :zip}      # ZIP magic
-      String.valid?(data) -> {:ok, :raw}                          # Plain text/JSON
+      looks_like_json?(data) -> {:ok, :raw}                        # JSON (may have invalid UTF-8 sequences)
+      String.valid?(data) -> {:ok, :raw}                           # Plain text
       true -> {:error, :unknown_format}
     end
   end
+
+  # Check if data looks like JSON (starts with { or [)
+  defp looks_like_json?(data) when is_binary(data) do
+    trimmed = String.trim_leading(data)
+    String.starts_with?(trimmed, "{") or String.starts_with?(trimmed, "[")
+  end
+  defp looks_like_json?(_), do: false
 
   defp extract_archive(data, :tar_gz) do
     try do

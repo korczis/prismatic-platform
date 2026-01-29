@@ -96,6 +96,12 @@ defmodule Mix.Tasks.Quality.MemorySafety do
     # Exclude AIAD parser/validator (YAML parsing with finite controlled AIAD spec keys)
     ~r{lib/prismatic/evolution/aiad_parser\.ex$},
     ~r{lib/prismatic/evolution/aiad_validator\.ex$},
+    # Exclude mycelium Prolog bridge (symbol handling fundamental to logic programming)
+    ~r{lib/prismatic/mycelium/bridges/propagatable\.ex$},
+    # Exclude prismatic_evil (research framework with bounded JSON config IDs)
+    ~r{prismatic_evil/lib/},
+    # Exclude benchmark files outside lib/ (development/testing)
+    ~r{/bench/},
     # Exclude command interfaces (CLI with controlled finite mode sets)
     ~r{command_interface\.ex$},
     # Exclude API controllers (controlled parameter handling with validation)

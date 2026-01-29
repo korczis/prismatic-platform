@@ -397,7 +397,7 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
       end)
 
     # Determine if hit
-    hit = length(all_matches) > 0
+    hit = all_matches != []
 
     # Calculate cross-list correlation
     correlation = calculate_cross_list_correlation(all_matches)
@@ -557,7 +557,7 @@ defmodule PrismaticOsintSources.Domains.Sanctions do
   end
 
   defp calculate_risk_score(matches, correlation, confidence) do
-    if length(matches) == 0 do
+    if matches == [] do
       0.0
     else
       # Base score from confidence

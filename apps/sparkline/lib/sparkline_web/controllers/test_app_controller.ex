@@ -1,123 +1,120 @@
 defmodule SparklineWeb.TestAppController do
   @moduledoc """
-  Test controller for development - bypasses authentication
-  THIS SHOULD ONLY BE USED IN DEVELOPMENT MODE
+  Test controller for development - bypasses authentication.
+
+  **SECURITY**: This controller is protected by compile-time guards.
+  In production builds, all functions return 404 Not Found.
+
+  THIS SHOULD ONLY BE USED IN DEVELOPMENT MODE.
   """
   use SparklineWeb, :controller
 
-  def index(conn, _params) do
-    # Render a simple test page that mimics the app UI
-    html_content = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Test Analysis App</title>
-      <meta name="csrf-token" content="#{get_csrf_token()}">
-      <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-        .result { background: #f0f0f0; padding: 20px; margin: 20px 0; border-radius: 5px; }
-        .form-group { margin: 15px 0; }
-        label { display: block; margin-bottom: 5px; }
-        input, textarea, select { width: 100%; padding: 8px; }
-        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
-        button:hover { background: #0056b3; }
-        .success { color: green; }
-        .error { color: red; }
-      </style>
-    </head>
-    <body>
-      <h1>Test Analysis App</h1>
-
-      #{if analysis_result = get_session(conn, :analysis_result) do
-      """
-      <div class="result">
-        <h2>Analysis Result</h2>
-        <p><strong>Verdict:</strong> #{Map.get(analysis_result, "verdict", "N/A")}</p>
-        <p><strong>Explanation:</strong> #{Map.get(analysis_result, "explanation", "N/A")}</p>
-        <p><strong>Confidence:</strong> #{Float.round(Map.get(analysis_result, "confidence", 0) * 100, 0)}%</p>
-        <p><strong>Viral Potential:</strong> #{Float.round(Map.get(analysis_result, "viral_potential", 0) * 100, 0)}%</p>
-        #{if recs = Map.get(analysis_result, "recommendations", []), do: "<p><strong>Recommendations:</strong><ul>#{Enum.map(recs, fn r -> "<li>#{r}</li>" end) |> Enum.join()}</ul></p>", else: ""}
-        <form action="/test/clear" method="post">
+  # SECURITY: Compile-time guard - only compile actual implementations in dev/test environments
+  if Application.compile_env(:sparkline, :dev_routes) do
+    def index(conn, _params) do
+      html_content = """
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Test Analysis App</title>
+        <meta name="csrf-token" content="#{get_csrf_token()}">
+        <style>
+          body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+          .result { background: #f0f0f0; padding: 20px; margin: 20px 0; border-radius: 5px; }
+          .form-group { margin: 15px 0; }
+          label { display: block; margin-bottom: 5px; }
+          input, textarea, select { width: 100%; padding: 8px; }
+          button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        </style>
+      </head>
+      <body>
+        <h1>Test Analysis App</h1>
+        #{if analysis_result = get_session(conn, :analysis_result) do
+        """
+        <div class="result">
+          <h2>Analysis Result</h2>
+          <p><strong>Verdict:</strong> #{Map.get(analysis_result, "verdict", "N/A")}</p>
+          <p><strong>Confidence:</strong> #{Float.round(Map.get(analysis_result, "confidence", 0) * 100, 0)}%</p>
+          <form action="/test/clear" method="post">
+            <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
+            <button type="submit">Clear Result</button>
+          </form>
+        </div>
+        """
+      else
+        ""
+      end}
+        <form action="/test/analyze" method="post">
           <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
-          <button type="submit">Clear Result</button>
+          <div class="form-group">
+            <label for="content">Content Text *</label>
+            <textarea name="content" id="content" rows="5" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="platform">Platform</label>
+            <select name="platform" id="platform">
+              <option value="x">X (Twitter)</option>
+              <option value="linkedin">LinkedIn</option>
+            </select>
+          </div>
+          <button type="submit">Analyze Content</button>
         </form>
-      </div>
+      </body>
+      </html>
       """
-    else
-      ""
-    end}
 
-      <form action="/test/analyze" method="post">
-        <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
+      conn
+      |> put_resp_content_type("text/html")
+      |> send_resp(200, html_content)
+    end
 
-        <div class="form-group">
-          <label for="content">Content Text *</label>
-          <textarea name="content" id="content" rows="5" required placeholder="Enter your content here..."></textarea>
-        </div>
+    def analyze(conn, params) do
+      content = Map.get(params, "content", "")
+      platform = Map.get(params, "platform", "x")
+      result = SparklineWeb.AppAnalyzeController.process_text_only(content, platform)
 
-        <div class="form-group">
-          <label for="platform">Platform</label>
-          <select name="platform" id="platform">
-            <option value="x">X (Twitter)</option>
-            <option value="linkedin">LinkedIn</option>
-            <option value="instagram">Instagram</option>
-            <option value="tiktok">TikTok</option>
-            <option value="facebook">Facebook</option>
-          </select>
-        </div>
+      case result do
+        {:ok, analysis_result} ->
+          conn
+          |> put_session(:analysis_result, SparklineWeb.AppAnalyzeController.format_result(analysis_result))
+          |> put_flash(:info, "Analysis completed successfully")
+          |> redirect(to: "/test")
 
-        <div class="form-group">
-          <label for="image_url">Image URL (optional)</label>
-          <input type="url" name="image_url" id="image_url" placeholder="https://example.com/image.jpg" />
-        </div>
+        {:error, reason} ->
+          conn
+          |> delete_session(:analysis_result)
+          |> put_flash(:error, SparklineWeb.AppAnalyzeController.format_error(reason))
+          |> redirect(to: "/test")
+      end
+    end
 
-        <button type="submit">Analyze Content</button>
-      </form>
-    </body>
-    </html>
-    """
+    def clear(conn, _params) do
+      conn
+      |> delete_session(:analysis_result)
+      |> redirect(to: "/test")
+    end
 
-    conn
-    |> put_resp_content_type("text/html")
-    |> send_resp(200, html_content)
-  end
+    defdelegate process_text_only(content, platform), to: SparklineWeb.AppAnalyzeController
+    defdelegate format_result(analysis_result), to: SparklineWeb.AppAnalyzeController
+    defdelegate format_error(reason), to: SparklineWeb.AppAnalyzeController
+  else
+    # Production build - all endpoints return 404
+    require Logger
 
-  def analyze(conn, params) do
-    # Use the same logic as AppAnalyzeController but for test route
-    content = Map.get(params, "content", "")
-    platform = Map.get(params, "platform", "x")
-    # TODO: Add image support
-    _image_url = Map.get(params, "image_url", "")
+    def index(conn, _params), do: not_available(conn)
+    def analyze(conn, _params), do: not_available(conn)
+    def clear(conn, _params), do: not_available(conn)
 
-    # Simple text-only analysis for testing
-    result = SparklineWeb.AppAnalyzeController.process_text_only(content, platform)
+    defp not_available(conn) do
+      Logger.warning("[SECURITY] Production access attempt to TestAppController",
+        path: conn.request_path,
+        remote_ip: to_string(:inet.ntoa(conn.remote_ip))
+      )
 
-    case result do
-      {:ok, analysis_result} ->
-        conn
-        |> put_session(
-          :analysis_result,
-          SparklineWeb.AppAnalyzeController.format_result(analysis_result)
-        )
-        |> put_flash(:info, "Analysis completed successfully")
-        |> redirect(to: "/test")
-
-      {:error, reason} ->
-        conn
-        |> delete_session(:analysis_result)
-        |> put_flash(:error, SparklineWeb.AppAnalyzeController.format_error(reason))
-        |> redirect(to: "/test")
+      conn
+      |> put_status(:not_found)
+      |> text("Not available")
+      |> halt()
     end
   end
-
-  def clear(conn, _params) do
-    conn
-    |> delete_session(:analysis_result)
-    |> redirect(to: "/test")
-  end
-
-  # Make functions public for test controller
-  defdelegate process_text_only(content, platform), to: SparklineWeb.AppAnalyzeController
-  defdelegate format_result(analysis_result), to: SparklineWeb.AppAnalyzeController
-  defdelegate format_error(reason), to: SparklineWeb.AppAnalyzeController
 end

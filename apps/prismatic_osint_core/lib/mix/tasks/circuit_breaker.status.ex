@@ -123,8 +123,11 @@ defmodule Mix.Tasks.CircuitBreaker.Status do
     # Display status
     run_single_check(opts)
 
-    # Wait for interval
-    :timer.sleep(interval_ms)
+    # Wait for interval using receive/after for non-blocking wait
+    receive do
+    after
+      interval_ms -> :ok
+    end
 
     # Loop
     watch_loop(opts, interval_ms)

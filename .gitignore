@@ -100,13 +100,34 @@ bundle-report.html
 # ENVIRONMENT & CONFIGURATION
 # ------------------------------------------------------------------------------
 
-# Environment files
+# Environment files - COMPREHENSIVE SECURITY BLOCK
+# ALL .env files with secrets MUST be excluded
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 .envrc.local
+
+# CRITICAL: Production and sensitive environment files
+.env.production
+.env.gitlab
+.env.mcp
+.env.m3.production
+.env.blue-green
+.env.vault
+.env.maxmind
+.env.secret
+.env.secrets
+
+# Allow only template/example files (no real credentials)
+!.env.example
+!.env.*.example
+!.env.*.template
+!.env.local.example
+!.env.production.template
+!.env.mcp.template
+!.envrc.example
 
 # Private configuration files (may contain secrets)
 config/dev.secret.exs

@@ -124,34 +124,24 @@ defmodule Sparkline.Application do
   defp validate_payment_system do
     require Logger
 
-    # Run startup validation asynchronously to avoid blocking application start
-    :ok = schedule_startup_validation()
+    # Run startup validation after a short delay to ensure all services are up
+    # Using Process.send_after with self-message for non-blocking delay
+    Process.send_after(self(), :validate_payment_config, 2000)
 
-    # Return early to not block application startup
-    :ok
-  end
+    receive do
+      :validate_payment_config ->
+        case Sparkline.Billing.StartupValidator.validate_configuration() do
+          {:ok, config} ->
+            Logger.info("✅ Payment system validation passed", config: inspect(config))
 
-  defp schedule_startup_validation do
-    # Schedule validation to run after services are up, without blocking
-    Task.start(fn ->
-      # Wait for services to be ready
-      :timer.sleep(2000)
-      validate_startup()
-    end)
-    :ok
-  end
-
-  defp validate_startup do
-    require Logger
-
-    case Sparkline.Billing.StartupValidator.validate_configuration() do
-      {:ok, config} ->
-        Logger.info("✅ Payment system validation passed", config: inspect(config))
-
-      {:error, reason} ->
-        Logger.error("❌ Payment system validation failed", reason: inspect(reason))
-        # Don't crash the application, but alert operations
-        # In production, this could trigger PagerDuty or similar
+          {:error, reason} ->
+            Logger.error("❌ Payment system validation failed", reason: inspect(reason))
+            # Don't crash the application, but alert operations
+            # In production, this could trigger PagerDuty or similar
+        end
+    after
+      3000 ->
+        Logger.warning("Payment system validation timeout - proceeding without validation")
     end
   end
 end

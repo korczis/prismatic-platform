@@ -2,55 +2,76 @@ defmodule PrismaticPerimeter.Breach.DetectorPropertyTest do
   @moduledoc """
   Property-based tests for PrismaticPerimeter.Breach.Detector.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
+  Tests breach detection functionality with valid domain strings.
   Uses StreamData for property-based testing.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticPerimeter.Breach.Detector
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  # Generator for valid domain strings
+  defp domain_generator do
+    StreamData.bind(StreamData.string(:alphanumeric, min_length: 1, max_length: 20), fn name ->
+      StreamData.bind(StreamData.member_of(["com", "org", "net", "io", "cz"]), fn tld ->
+        StreamData.constant("#{name}.#{tld}")
+      end)
+    end)
+  end
 
-  @tag :property
-  property "detect/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Breach.Detector.detect(domain, opts)
-      assert result != nil or is_nil(result)
+  describe "detect/2" do
+    @tag :property
+    property "returns {:ok, map} or {:error, term} for valid domain strings" do
+      check all domain <- domain_generator() do
+        result = Detector.detect(domain, [])
 
+        case result do
+          {:ok, detection} ->
+            assert is_map(detection)
+            assert Map.has_key?(detection, :domain)
+            assert Map.has_key?(detection, :timestamp)
+            assert Map.has_key?(detection, :breach_summary)
+            assert detection.domain == domain
+
+          {:error, _reason} ->
+            assert true
+        end
+      end
+    end
+
+    @tag :property
+    property "returns error for invalid domain types" do
+      check all invalid <- StreamData.one_of([
+                   StreamData.integer(),
+                   StreamData.atom(:alphanumeric),
+                   StreamData.list_of(StreamData.integer())
+                 ]) do
+        result = Detector.detect(invalid, [])
+
+        assert match?({:error, {:invalid_domain, _}}, result)
+      end
     end
   end
 
-
-  @tag :property
-  property "has_breaches?/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Breach.Detector.has_breaches?(domain)
-      assert result != nil or is_nil(result)
-
+  describe "has_breaches?/1" do
+    @tag :property
+    property "returns boolean for valid domains" do
+      check all domain <- domain_generator() do
+        result = Detector.has_breaches?(domain)
+        assert is_boolean(result)
+      end
     end
   end
 
-
-  @tag :property
-  property "breach_count/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Breach.Detector.breach_count(domain)
-      assert result != nil or is_nil(result)
-
+  describe "breach_count/1" do
+    @tag :property
+    property "returns non-negative integer for valid domains" do
+      check all domain <- domain_generator() do
+        result = Detector.breach_count(domain)
+        assert is_integer(result)
+        assert result >= 0
+      end
     end
   end
-
 end

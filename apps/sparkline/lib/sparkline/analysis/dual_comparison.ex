@@ -172,12 +172,19 @@ defmodule Sparkline.Analysis.DualComparison do
 
   defp get_primary_advantage(metrics, primary_driver, direction) do
     diff_key = "#{primary_driver}_diff_percent"
-    # Try both string and atom keys
-    advantage = Map.get(metrics, String.to_atom(diff_key)) || Map.get(metrics, diff_key, 0.0)
+    # Try both string and atom keys using safe_to_atom helper
+    advantage = Map.get(metrics, safe_to_atom(diff_key)) || Map.get(metrics, diff_key, 0.0)
 
     case direction do
       :positive -> max(0.0, advantage)
       :negative -> max(0.0, -advantage)
     end
+  end
+
+  # Safe atom conversion - tries existing atom first, falls back to string key
+  defp safe_to_atom(key) when is_binary(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> key
   end
 end

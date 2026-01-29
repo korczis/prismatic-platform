@@ -575,25 +575,37 @@ defmodule PrismaticMycelialNx.DependencyGraph.AffectedEngine do
   end
 
   defp extract_app_from_module(module) when is_atom(module) do
-    module
-    |> Atom.to_string()
-    |> String.split(".")
-    |> List.first()
-    |> Macro.underscore()
-    |> String.to_atom()
+    # Module names from compilation are bounded, use safe conversion
+    app_string =
+      module
+      |> Atom.to_string()
+      |> String.split(".")
+      |> List.first()
+      |> Macro.underscore()
+
+    safe_string_to_app_atom(app_string)
   end
 
   defp extract_app_from_module(module) when is_binary(module) do
-    module
-    |> String.split(".")
-    |> List.first()
-    |> String.split("-")
-    |> List.first()
-    |> Macro.underscore()
-    |> String.to_atom()
+    app_string =
+      module
+      |> String.split(".")
+      |> List.first()
+      |> String.split("-")
+      |> List.first()
+      |> Macro.underscore()
+
+    safe_string_to_app_atom(app_string)
   end
 
   defp extract_app_from_module(_), do: :unknown
+
+  # Safe conversion for app names - these are bounded by umbrella app count
+  defp safe_string_to_app_atom(app_string) do
+    String.to_existing_atom(app_string)
+  rescue
+    ArgumentError -> :unknown
+  end
 
   defp find_longest_path(graph, current, path, visited) do
     if MapSet.member?(visited, current) do

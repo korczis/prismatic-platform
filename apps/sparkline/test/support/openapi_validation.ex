@@ -240,12 +240,12 @@ defmodule SparklineWeb.OpenApiValidation do
   end
 
   defp validate_type!(nil, :nullable, _field), do: :ok
-  defp validate_type!(value, :string, field) when is_binary(value), do: :ok
-  defp validate_type!(value, :integer, field) when is_integer(value), do: :ok
-  defp validate_type!(value, :number, field) when is_number(value), do: :ok
-  defp validate_type!(value, :boolean, field) when is_boolean(value), do: :ok
-  defp validate_type!(value, :array, field) when is_list(value), do: :ok
-  defp validate_type!(value, :object, field) when is_map(value), do: :ok
+  defp validate_type!(value, :string, _field) when is_binary(value), do: :ok
+  defp validate_type!(value, :integer, _field) when is_integer(value), do: :ok
+  defp validate_type!(value, :number, _field) when is_number(value), do: :ok
+  defp validate_type!(value, :boolean, _field) when is_boolean(value), do: :ok
+  defp validate_type!(value, :array, _field) when is_list(value), do: :ok
+  defp validate_type!(value, :object, _field) when is_map(value), do: :ok
 
   defp validate_type!(value, expected_type, field) do
     actual_type =

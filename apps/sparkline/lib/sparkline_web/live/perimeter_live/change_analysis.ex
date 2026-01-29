@@ -74,11 +74,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
     domain = socket.assigns.domain
 
     if domain do
-      Task.start(fn ->
-        # Simulate async loading
-        Process.sleep(500)
-        send(self(), {:changes_loaded, generate_mock_changes(domain)})
-      end)
+      # Non-blocking async loading using Process.send_after (replaces Process.sleep)
+      # Generate mock changes immediately and send after delay
+      changes = generate_mock_changes(domain)
+      Process.send_after(self(), {:changes_loaded, changes}, 500)
 
       socket
     else
@@ -151,12 +150,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
     change = Enum.find(socket.assigns.changes, & &1.id == change_id)
 
     socket = if change do
-      # Trigger impact analysis
-      Task.start(fn ->
-        # Simulate impact analysis
-        Process.sleep(1000)
-        send(self(), {:impact_analysis_complete, change_id, generate_impact_analysis()})
-      end)
+      # Non-blocking impact analysis using Process.send_after (replaces Process.sleep)
+      # Generate analysis immediately and send after delay
+      impact_analysis = generate_impact_analysis()
+      Process.send_after(self(), {:impact_analysis_complete, change_id, impact_analysis}, 1000)
 
       socket
       |> put_flash(:info, "Analyzing impact...")

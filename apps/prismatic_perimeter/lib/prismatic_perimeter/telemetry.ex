@@ -14,6 +14,15 @@ defmodule PrismaticPerimeter.Telemetry do
   - `[:prismatic_perimeter, :discovery, :stop]` - Discovery completed
   - `[:prismatic_perimeter, :discovery, :exception]` - Discovery failed
 
+  ### Network Pipeline Events
+
+  - `[:prismatic_perimeter, :network_pipeline, :discovery, :start]` - Network discovery started
+  - `[:prismatic_perimeter, :network_pipeline, :discovery, :stop]` - Network discovery completed
+  - `[:prismatic_perimeter, :network_pipeline, :port_scan, :start]` - Port scan started
+  - `[:prismatic_perimeter, :network_pipeline, :port_scan, :stop]` - Port scan completed
+  - `[:prismatic_perimeter, :network_pipeline, :fingerprint, :start]` - Service fingerprint started
+  - `[:prismatic_perimeter, :network_pipeline, :fingerprint, :stop]` - Service fingerprint completed
+
   ### Monitoring Events
 
   - `[:prismatic_perimeter, :monitor, :check, :start]` - Monitor check started
@@ -61,8 +70,19 @@ defmodule PrismaticPerimeter.Telemetry do
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
   def init(_opts) do
-    attach_handlers()
+    attach()
     {:ok, %{}}
+  end
+
+  @doc """
+  Attaches telemetry event handlers.
+
+  This function is idempotent - it can be called multiple times safely.
+  """
+  @spec attach() :: :ok
+  def attach do
+    attach_handlers()
+    :ok
   end
 
   @doc """
@@ -140,61 +160,6 @@ defmodule PrismaticPerimeter.Telemetry do
   # ============================================================================
 
   @doc """
-  Starts a telemetry span for an operation.
-  """
-  @spec start(atom(), map()) :: integer()
-  def start(event, metadata \\ %{}) do
-    start_time = System.monotonic_time()
-
-    :telemetry.execute(
-      [:prismatic_perimeter, event, :start],
-      %{monotonic_time: start_time},
-      metadata
-    )
-
-    start_time
-  end
-
-  @doc """
-  Stops a telemetry span for an operation.
-  """
-  @spec stop(atom(), map(), integer() | nil) :: :ok
-  def stop(event, metadata \\ %{}, start_time \\ nil) do
-    stop_time = System.monotonic_time()
-
-    measurements = if start_time do
-      %{
-        monotonic_time: stop_time,
-        duration: stop_time - start_time
-      }
-    else
-      %{monotonic_time: stop_time}
-    end
-
-    :telemetry.execute(
-      [:prismatic_perimeter, event, :stop],
-      measurements,
-      metadata
-    )
-
-    :ok
-  end
-
-  @doc """
-  Emits a telemetry event.
-  """
-  @spec emit(atom(), map(), map()) :: :ok
-  def emit(event, measurements \\ %{count: 1}, metadata \\ %{}) do
-    :telemetry.execute(
-      [:prismatic_perimeter, event],
-      measurements,
-      metadata
-    )
-
-    :ok
-  end
-
-  @doc """
   Emits a discovery start event.
   """
   @spec emit_discovery_start(String.t(), keyword()) :: :ok
@@ -257,42 +222,6 @@ defmodule PrismaticPerimeter.Telemetry do
     )
   end
 
-  @doc """
-  Emits a certificate discovery start event.
-  """
-  @spec emit_certificate_discovery_start(String.t(), keyword()) :: :ok
-  def emit_certificate_discovery_start(domain, opts) do
-    :telemetry.execute(
-      [:prismatic_perimeter, :certificate, :discovery, :start],
-      %{system_time: System.system_time()},
-      %{domain: domain, depth: Keyword.get(opts, :depth, :standard)}
-    )
-  end
-
-  @doc """
-  Emits a certificate discovery stop event.
-  """
-  @spec emit_certificate_discovery_stop(String.t(), non_neg_integer(), non_neg_integer()) :: :ok
-  def emit_certificate_discovery_stop(domain, duration_ms, certificate_count) do
-    :telemetry.execute(
-      [:prismatic_perimeter, :certificate, :discovery, :stop],
-      %{duration: duration_ms, certificate_count: certificate_count},
-      %{domain: domain}
-    )
-  end
-
-  @doc """
-  Emits a certificate expiry warning event.
-  """
-  @spec emit_certificate_expiry_warning(String.t(), String.t(), integer()) :: :ok
-  def emit_certificate_expiry_warning(domain, fingerprint, days_until_expiry) do
-    :telemetry.execute(
-      [:prismatic_perimeter, :certificate, :expiry, :warning],
-      %{days_until_expiry: days_until_expiry},
-      %{domain: domain, fingerprint: fingerprint}
-    )
-  end
-
   # ============================================================================
   # Handler Attachment
   # ============================================================================
@@ -313,9 +242,15 @@ defmodule PrismaticPerimeter.Telemetry do
       [:prismatic_perimeter, :compliance, :finding],
       [:prismatic_perimeter, :risk, :score, :start],
       [:prismatic_perimeter, :risk, :score, :stop],
-      [:prismatic_perimeter, :certificate, :discovery, :start],
-      [:prismatic_perimeter, :certificate, :discovery, :stop],
-      [:prismatic_perimeter, :certificate, :expiry, :warning]
+      # Health monitoring events
+      [:prismatic_perimeter, :monitor, :health],
+      # Network pipeline events
+      [:prismatic_perimeter, :network_pipeline, :discovery, :start],
+      [:prismatic_perimeter, :network_pipeline, :discovery, :stop],
+      [:prismatic_perimeter, :network_pipeline, :port_scan, :start],
+      [:prismatic_perimeter, :network_pipeline, :port_scan, :stop],
+      [:prismatic_perimeter, :network_pipeline, :fingerprint, :start],
+      [:prismatic_perimeter, :network_pipeline, :fingerprint, :stop]
     ]
 
     :telemetry.attach_many(
@@ -349,8 +284,137 @@ defmodule PrismaticPerimeter.Telemetry do
           "[Perimeter] Compliance finding for #{metadata.domain}: #{metadata.category}"
         )
 
+      [:prismatic_perimeter, :monitor, :health] ->
+        case metadata.status do
+          :critical ->
+            Logger.error(
+              "[Perimeter] Monitor health CRITICAL for #{metadata.domain} (#{metadata.monitor_id}): #{metadata.consecutive_failures} consecutive failures"
+            )
+
+          :degraded ->
+            Logger.warning(
+              "[Perimeter] Monitor health DEGRADED for #{metadata.domain} (#{metadata.monitor_id})"
+            )
+
+          :stopped ->
+            Logger.info(
+              "[Perimeter] Monitor stopped for #{metadata.domain} (#{metadata.monitor_id})"
+            )
+
+          _ ->
+            :ok
+        end
+
+      [:prismatic_perimeter, :network_pipeline, :discovery, :stop] ->
+        Logger.info(
+          "[Perimeter] Network discovery completed for #{metadata.domain} in #{measurements.duration}ms - " <>
+            "#{measurements.services_found} services, #{measurements.risk_indicators} risks"
+        )
+
+      [:prismatic_perimeter, :network_pipeline, :port_scan, :stop] ->
+        Logger.debug(
+          "[Perimeter] Port scan completed for #{metadata.target} - #{measurements.open_ports} open ports"
+        )
+
+      [:prismatic_perimeter, :network_pipeline, :fingerprint, :stop] ->
+        Logger.debug(
+          "[Perimeter] Fingerprinting completed for #{metadata.target} - #{measurements.services_identified} services"
+        )
+
       _ ->
         :ok
     end
+  end
+
+  @doc """
+  Emits monitor health status event.
+  """
+  @spec emit_monitor_health(String.t(), String.t(), atom(), map()) :: :ok
+  def emit_monitor_health(monitor_id, domain, status, details) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :monitor, :health],
+      %{timestamp: System.system_time()},
+      Map.merge(%{monitor_id: monitor_id, domain: domain, status: status}, details)
+    )
+  end
+
+  # ============================================================================
+  # Network Pipeline Event Emission Helpers
+  # ============================================================================
+
+  @doc """
+  Emits a network pipeline discovery start event.
+  """
+  @spec emit_network_discovery_start(String.t(), keyword()) :: :ok
+  def emit_network_discovery_start(domain, opts) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :discovery, :start],
+      %{system_time: System.system_time()},
+      %{domain: domain, depth: Keyword.get(opts, :depth, :standard)}
+    )
+  end
+
+  @doc """
+  Emits a network pipeline discovery complete event.
+  """
+  @spec emit_network_discovery_complete(String.t(), non_neg_integer(), map()) :: :ok
+  def emit_network_discovery_complete(domain, duration_ms, results) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :discovery, :stop],
+      %{
+        duration: duration_ms,
+        services_found: Map.get(results, :services_count, 0),
+        risk_indicators: Map.get(results, :risk_count, 0)
+      },
+      %{domain: domain, status: :success}
+    )
+  end
+
+  @doc """
+  Emits a port scan start event.
+  """
+  @spec emit_port_scan_start(String.t(), [non_neg_integer()]) :: :ok
+  def emit_port_scan_start(target, ports) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :port_scan, :start],
+      %{system_time: System.system_time(), port_count: length(ports)},
+      %{target: target}
+    )
+  end
+
+  @doc """
+  Emits a port scan complete event.
+  """
+  @spec emit_port_scan_complete(String.t(), non_neg_integer(), non_neg_integer()) :: :ok
+  def emit_port_scan_complete(target, duration_ms, open_ports) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :port_scan, :stop],
+      %{duration: duration_ms, open_ports: open_ports},
+      %{target: target, status: :success}
+    )
+  end
+
+  @doc """
+  Emits a service fingerprint start event.
+  """
+  @spec emit_fingerprint_start(String.t(), [non_neg_integer()]) :: :ok
+  def emit_fingerprint_start(target, ports) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :fingerprint, :start],
+      %{system_time: System.system_time(), port_count: length(ports)},
+      %{target: target}
+    )
+  end
+
+  @doc """
+  Emits a service fingerprint complete event.
+  """
+  @spec emit_fingerprint_complete(String.t(), non_neg_integer(), non_neg_integer()) :: :ok
+  def emit_fingerprint_complete(target, duration_ms, services_identified) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :network_pipeline, :fingerprint, :stop],
+      %{duration: duration_ms, services_identified: services_identified},
+      %{target: target, status: :success}
+    )
   end
 end

@@ -9,6 +9,7 @@ defmodule Mix.Tasks.TestBehavioralV16 do
 
   @shortdoc "Test v1.6.0 behavioral fixes"
 
+  @impl Mix.Task
   def run(_) do
     Mix.Task.run("app.start")
 

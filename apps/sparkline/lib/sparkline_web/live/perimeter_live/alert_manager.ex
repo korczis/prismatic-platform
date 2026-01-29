@@ -69,10 +69,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
   end
 
   defp load_alert_data(socket) do
-    Task.start(fn ->
-      Process.sleep(500)
-      send(self(), :load_complete)
-    end)
+    # Non-blocking async load using Process.send_after (replaces Process.sleep)
+    Process.send_after(self(), :load_complete, 500)
 
     socket
     |> assign(:loading, false)
@@ -304,11 +302,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
     webhook = Enum.find(socket.assigns.webhooks, & &1.id == webhook_id)
 
     if webhook do
-      # Simulate webhook test
-      Task.start(fn ->
-        Process.sleep(1000)
-        send(self(), {:webhook_test_result, webhook_id, :success})
-      end)
+      # Non-blocking webhook test using Process.send_after (replaces Process.sleep)
+      Process.send_after(self(), {:webhook_test_result, webhook_id, :success}, 1000)
 
       put_flash(socket, :info, "Testing webhook...")
     else

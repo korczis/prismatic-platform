@@ -78,10 +78,20 @@ defmodule Sparkline.Utils.StringSanitizer do
   end
 
   def sanitize_data(atom) when is_atom(atom) and atom not in [nil, true, false] do
-    atom
-    |> Atom.to_string()
-    |> sanitize_utf8()
-    |> String.to_atom()
+    # Convert to string, sanitize, then try to get existing atom or keep as sanitized string
+    sanitized_string =
+      atom
+      |> Atom.to_string()
+      |> sanitize_utf8()
+
+    # Try to convert back to existing atom, fall back to original atom if sanitized matches
+    try do
+      String.to_existing_atom(sanitized_string)
+    rescue
+      ArgumentError ->
+        # If sanitized string equals original, return original atom
+        if Atom.to_string(atom) == sanitized_string, do: atom, else: sanitized_string
+    end
   end
 
   def sanitize_data(value), do: value

@@ -315,7 +315,7 @@ defmodule PrismaticTooling.Docs.Validator do
     missing = find_missing_sections(content, file_name)
 
     issues =
-      if length(missing) > 0 do
+      if missing != [] do
         [
           %{
             type: :missing_sections,
@@ -332,7 +332,7 @@ defmodule PrismaticTooling.Docs.Validator do
     empty = find_empty_sections(content)
 
     issues =
-      if length(empty) > 0 do
+      if empty != [] do
         [
           %{
             type: :empty_sections,
@@ -364,7 +364,7 @@ defmodule PrismaticTooling.Docs.Validator do
     broken = check_internal_links(content, file_name)
 
     issues =
-      if length(broken) > 0 do
+      if broken != [] do
         links = Enum.map(broken, & &1.link) |> Enum.join(", ")
 
         [

@@ -46,9 +46,10 @@ defmodule Mix.Tasks.MycelialNx.Test do
 
   use Mix.Task
 
-  alias PrismaticMycelialNx.Testing.MasterRunner
-
   @shortdoc "Runs Mycelial NX test suites"
+
+  # Available test suites
+  @available_suites [:unit, :property, :benchmark, :integration]
 
   @switches [
     suite: :string,
@@ -66,6 +67,16 @@ defmodule Mix.Tasks.MycelialNx.Test do
 
     # Start required applications
     Mix.Task.run("app.start")
+
+    # Ensure we're in test environment
+    unless Mix.env() == :test do
+      Mix.shell().error("""
+      This task requires test environment.
+      Please run: MIX_ENV=test mix mycelial_nx.test
+      """)
+
+      exit({:shutdown, 1})
+    end
 
     cond do
       opts[:stats] ->
@@ -86,7 +97,7 @@ defmodule Mix.Tasks.MycelialNx.Test do
   end
 
   defp run_stats do
-    stats = MasterRunner.stats()
+    stats = compute_stats()
 
     Mix.shell().info("""
 
@@ -96,7 +107,7 @@ defmodule Mix.Tasks.MycelialNx.Test do
 
       Source Files:           #{stats.source_files}
       Test Files:             #{stats.test_files}
-        - Unit Tests:         #{stats.integration_test_files}
+        - Unit Tests:         #{stats.unit_test_files}
         - Property Tests:     #{stats.property_test_files}
         - Benchmark Tests:    #{stats.benchmark_test_files}
 
@@ -107,21 +118,62 @@ defmodule Mix.Tasks.MycelialNx.Test do
     """)
   end
 
+  defp compute_stats do
+    app_path = Path.join([File.cwd!(), "apps", "prismatic_mycelial_nx"])
+    lib_path = Path.join(app_path, "lib")
+    test_path = Path.join(app_path, "test")
+
+    source_files = count_files(lib_path, "*.ex")
+    test_files = count_files(test_path, "*_test.exs")
+    unit_files = count_files(Path.join(test_path, "unit"), "*_test.exs")
+    property_files = count_files(Path.join(test_path, "property"), "*_test.exs")
+    benchmark_files = count_files(Path.join(test_path, "benchmarks"), "*.exs")
+
+    ratio = if source_files > 0, do: Float.round(test_files / source_files, 2), else: 0.0
+
+    %{
+      source_files: source_files,
+      test_files: test_files,
+      unit_test_files: unit_files,
+      property_test_files: property_files,
+      benchmark_test_files: benchmark_files,
+      test_to_source_ratio: ratio,
+      estimated_coverage: estimate_coverage(test_files, source_files)
+    }
+  end
+
+  defp count_files(path, pattern) do
+    if File.dir?(path) do
+      Path.wildcard(Path.join([path, "**", pattern])) |> length()
+    else
+      0
+    end
+  end
+
+  defp estimate_coverage(test_files, source_files) do
+    if source_files > 0 do
+      min(100, round(test_files / source_files * 100))
+    else
+      0
+    end
+  end
+
   defp run_coverage(opts) do
     Mix.shell().info("[MycelialNx.Test] Generating coverage report...")
 
-    case MasterRunner.coverage_report(opts) do
-      {:ok, stats} ->
+    # Run tests with coverage
+    args = ["--cover"] ++ build_test_args(opts)
+
+    case Mix.Task.run("test", args) do
+      :ok ->
         Mix.shell().info("""
 
         Coverage Report:
-          Line Coverage:     #{stats.line_coverage}%
-          Function Coverage: #{stats.function_coverage}%
-          Module Coverage:   #{stats.module_coverage}%
+          Run 'mix test --cover' to see detailed coverage
         """)
 
-      {:error, reason} ->
-        Mix.shell().error("Coverage report failed: #{inspect(reason)}")
+      _ ->
+        Mix.shell().error("Coverage report failed")
         exit({:shutdown, 1})
     end
   end
@@ -129,73 +181,75 @@ defmodule Mix.Tasks.MycelialNx.Test do
   defp run_ci(opts) do
     Mix.shell().info("[MycelialNx.Test] Running CI/CD test suite...")
 
-    case MasterRunner.run_ci(opts) do
+    args = build_test_args(opts)
+
+    case Mix.Task.run("test", args) do
       :ok ->
         Mix.shell().info("[CI] All quality gates passed")
 
-      {:error, failures} ->
-        Mix.shell().error("[CI] Quality gates failed:")
-
-        Enum.each(failures, fn {gate, reason} ->
-          Mix.shell().error("  - #{gate}: #{inspect(reason)}")
-        end)
-
+      _ ->
+        Mix.shell().error("[CI] Quality gates failed")
         exit({:shutdown, 1})
     end
   end
 
   defp run_suite(suite_name, opts) do
-    suite = String.to_existing_atom(suite_name)
+    suite =
+      try do
+        String.to_existing_atom(suite_name)
+      rescue
+        ArgumentError -> nil
+      end
 
-    unless suite in MasterRunner.suites() do
+    unless suite in @available_suites do
       Mix.shell().error("Unknown suite: #{suite_name}")
-      Mix.shell().info("Available suites: #{inspect(MasterRunner.suites())}")
+      Mix.shell().info("Available suites: #{inspect(@available_suites)}")
       exit({:shutdown, 1})
     end
 
     Mix.shell().info("[MycelialNx.Test] Running #{suite} suite...")
 
-    result = MasterRunner.run(suite, build_opts(opts))
+    test_path =
+      case suite do
+        :unit -> "test/unit"
+        :property -> "test/property"
+        :benchmark -> "test/benchmarks"
+        :integration -> "test/integration"
+      end
 
-    if result.status == :passed do
-      Mix.shell().info("[#{suite}] PASSED - #{result.tests} tests in #{result.duration_ms}ms")
-    else
-      Mix.shell().error("[#{suite}] FAILED - #{result.failures}/#{result.tests} failures")
-      exit({:shutdown, 1})
+    args = [test_path] ++ build_test_args(opts)
+
+    case Mix.Task.run("test", args) do
+      :ok ->
+        Mix.shell().info("[#{suite}] PASSED")
+
+      _ ->
+        Mix.shell().error("[#{suite}] FAILED")
+        exit({:shutdown, 1})
     end
   end
 
   defp run_all(opts) do
     Mix.shell().info("[MycelialNx.Test] Running all test suites...")
 
-    case MasterRunner.run_all(build_opts(opts)) do
-      {:ok, results} ->
-        failed_suites =
-          results
-          |> Enum.filter(fn
-            {:total_duration_ms, _} -> false
-            {_suite, %{status: :failed}} -> true
-            _ -> false
-          end)
-          |> Enum.map(&elem(&1, 0))
+    args = build_test_args(opts)
 
-        if Enum.empty?(failed_suites) do
-          Mix.shell().info("[MycelialNx.Test] All suites passed")
-        else
-          Mix.shell().error("[MycelialNx.Test] Failed suites: #{inspect(failed_suites)}")
-          exit({:shutdown, 1})
-        end
+    case Mix.Task.run("test", args) do
+      :ok ->
+        Mix.shell().info("[MycelialNx.Test] All suites passed")
 
+      _ ->
+        Mix.shell().error("[MycelialNx.Test] Some tests failed")
+        exit({:shutdown, 1})
     end
   end
 
-  defp build_opts(opts) do
+  defp build_test_args(opts) do
     []
-    |> maybe_add(:verbose, opts[:verbose])
-    |> maybe_add(:seed, opts[:seed])
-    |> maybe_add(:max_failures, opts[:max_failures])
+    |> maybe_add_arg("--seed", opts[:seed])
+    |> maybe_add_arg("--max-failures", opts[:max_failures])
   end
 
-  defp maybe_add(list, _key, nil), do: list
-  defp maybe_add(list, key, value), do: Keyword.put(list, key, value)
+  defp maybe_add_arg(args, _flag, nil), do: args
+  defp maybe_add_arg(args, flag, value), do: args ++ [flag, to_string(value)]
 end

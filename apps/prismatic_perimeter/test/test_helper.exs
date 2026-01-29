@@ -17,3 +17,6 @@ ExUnit.start()
 # Configure Mox for testing
 Mox.defmock(PrismaticPerimeter.MockAttackSurface, for: PrismaticPerimeter.AttackSurface.MonitorBehaviour)
 Mox.defmock(PrismaticPerimeter.MockThreatIntel, for: PrismaticPerimeter.ThreatIntelligence.AggregatorBehaviour)
+
+# Load test support modules
+Code.require_file("support/property_generators.ex", __DIR__)

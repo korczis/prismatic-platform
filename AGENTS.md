@@ -1,7 +1,7 @@
 # AGENTS.md - Prismatic Platform Agent Ecosystem
 
 **Agent System Statistics** (Auto-Updated from Registry):
-- **Total Agents**: 393 agents across 14 specialized domains
+- **Total Agents**: 396 agents across 16 specialized domains
 - **Generation**: 18 (Full Autonomy + Mathematical Safety Proofs)
 - **Apex Fitness**: 0.999 (highest evolutionary achievement)
 - **AIAD Compliance**: 100% (complete vendor-neutral standard)
@@ -16,8 +16,8 @@
 ### Platform Documentation
 - **[← Platform Overview](CLAUDE.md)** - Complete platform documentation
 - **[← Repository Setup](README.md)** - Development environment and quick start
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 393 agents with detailed specifications
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 202 slash commands
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 396 agents with detailed specifications
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 207 slash commands
 - **[Latest Operations](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 
 ### Quick Access
@@ -37,7 +37,7 @@
 | **Platform Command** | Prismatic Supreme Commander | SUPREME | Multi-domain coordination, strategic planning |
 | **Multi-Domain Ops** | Strategic Command | COMMAND | Cross-domain workflows, complex integration |
 
-### 14 Specialized Domains
+### 16 Specialized Domains
 
 #### 1. 🔍 Intelligence Operations (27 agents)
 **Domain**: OSINT, reconnaissance, analysis, investigation
@@ -81,61 +81,59 @@
 - **Capabilities**: Multi-step workflow execution, dependency management, failure recovery
 - **Integration**: 83 workflows across Claude and AIAD systems
 
-#### 8. 🦉 GitLab Strategic Intelligence (6 agents) - NEW
-**Domain**: Milestone coordination, project management, strategic planning
-- **Elite**: gitlab-strategic-coordinator, milestone-intelligence-analyst
-- **Capabilities**: Milestone tracking, dependency analysis, critical path optimization
+#### 8. 🦉 GitLab Strategic Intelligence (1 agent)
+**Domain**: Strategic milestone analysis and coordination
+- **Elite**: gitlab-strategic-coordinator
+- **Capabilities**: Milestone analysis, strategic intelligence synthesis, critical path identification
 - **Authority**: ARCHER SUPREME Strategic Analysis (20 milestones, 102+ issues)
-- **Integration**: GitLab API, automated synchronization, phase-based execution
-- **Coverage**: 6 active milestones, P0-P2 priority classification, 4-phase execution strategy
+- **Integration**: GitLab API analysis, milestone decomposition, strategic coordination
+- **Coverage**: Multi-milestone orchestration with P0-P2 priority analysis
 
-**Key Agents**:
-| Agent | Specialty | Authority |
-|-------|-----------|-----------|
-| **gitlab-strategic-coordinator** | Multi-milestone orchestration | SUPREME |
-| **milestone-intelligence-analyst** | Critical path analysis | COMMAND |
-| **issue-dependency-mapper** | Dependency chain optimization | TACTICAL |
-| **gitlab-api-synchronizer** | Real-time data integration | OPERATIONAL |
-| **phase-execution-planner** | Resource allocation strategy | STRATEGIC |
-| **risk-assessment-monitor** | Continuous risk evaluation | INTELLIGENCE |
+#### 9. 💼 Presales & Business Development (8 agents)
+**Domain**: Pre-sales coordination, proposal generation, competitive analysis
+- **Elite**: presales-coordinator, proposal-writer
+- **Specialists**: opportunity-analyzer, pricing-strategist, technical-assessor
+- **Support**: competitor-researcher, knowledge-evolution, session-manager
+- **Capabilities**: RFP response generation, competitive positioning, pricing strategy
+- **Scope**: Proposal development, technical assessment, competitive intelligence
 
-#### 9. 🌐 Social Network Intelligence (22 agents)
+#### 10. 🌐 Social Network Intelligence (22 agents)
 **Domain**: Network analysis, relationship mapping, social dynamics
 - **Elite**: social-network-supreme-analyst, relationship-intelligence-coordinator
 - **Capabilities**: Network topology analysis, influence mapping, community detection
 - **Ethics**: Privacy-compliant analysis, authorized research only
 
-#### 9. ⚖️ Czech Legal Intelligence (19 agents)
+#### 11. ⚖️ Czech Legal Intelligence (19 agents)
 **Domain**: Legal compliance, regulatory analysis, jurisprudence
 - **Elite**: czech-legal-supreme-coordinator, regulatory-compliance-specialist
 - **Capabilities**: Legal research, compliance validation, regulatory tracking
 - **Jurisdiction**: Czech Republic, EU regulations, international standards
 
-#### 10. 📈 Market Penetration (16 agents)
+#### 12. 📈 Market Penetration (16 agents)
 **Domain**: Business development, market analysis, competitive intelligence
 - **Elite**: market-penetration-supreme-commander, competitive-analysis-specialist
 - **Capabilities**: Market research, competitive analysis, business strategy
 - **Focus**: Go-to-market strategies, competitive positioning, market opportunities
 
-#### 11. 🖥️ Operations & Infrastructure (31 agents)
+#### 13. 🖥️ Operations & Infrastructure (31 agents)
 **Domain**: Deployment, monitoring, infrastructure management
 - **Elite**: infrastructure-supreme-coordinator, deployment-automation-specialist
 - **Capabilities**: CI/CD management, performance monitoring, infrastructure as code
 - **Platforms**: Fly.io, GitLab CI/CD, multi-environment deployment
 
-#### 12. 🎯 Meta-Coordination (28 agents)
+#### 14. 🎯 Meta-Coordination (28 agents)
 **Domain**: Agent coordination, collaboration, system integration
 - **Elite**: meta-coordination-supreme, agent-collaboration-specialist
 - **Capabilities**: Multi-agent coordination, resource allocation, conflict resolution
 - **Integration**: Mycelial network management, consciousness propagation
 
-#### 13. 🎖️ Specialized Tactics (41 agents)
+#### 15. 🎖️ Specialized Tactics (41 agents)
 **Domain**: Domain-specific capabilities, tactical execution
 - **Structure**: 3-tier hierarchy (tier-1: elite, tier-2: standard, tier-3: tactical)
 - **Elite**: Archer-level specialists with supreme authority in specific domains
 - **Capabilities**: Crisis response, emergency protocols, specialized execution
 
-#### 14. 🤖 AI & LLM Integration (38 agents)
+#### 16. 🤖 AI & LLM Integration (38 agents)
 **Domain**: AI model coordination, prompt engineering, cognitive architectures
 - **Elite**: llm-supreme-coordinator, consciousness-integration-specialist
 - **Capabilities**: Multi-model orchestration, prompt optimization, reasoning chains
@@ -170,6 +168,7 @@
 /ma-analyze "company or deal"            # M&A analysis and due diligence
 /osint-investigate "target"              # Open source intelligence gathering
 /market-research "topic or industry"     # Market analysis and research
+/presales "RFP or opportunity"           # Pre-sales coordination and proposal generation
 ```
 
 #### Specialized Operations
@@ -325,13 +324,14 @@ mix ecto.reset         # Reset database and re-run migrations
 
 ### Platform Architecture (Brief)
 
-**Prismatic Platform** is an Elixir umbrella application with 65 apps implementing:
+**Prismatic Platform** is an Elixir umbrella application with 79 apps implementing:
 - **Event-sourced orchestration** with multi-backend storage abstraction
-- **393 AI agents** across 14 specialized domains
+- **396 AI agents** across 16 specialized domains
 - **Real-time LiveView dashboards** with TailwindCSS/Flowbite components
 - **Multi-LLM integration** (Claude, GPT, Gemini, local Ollama)
 - **Quality gates enforcement** with 100/100 quality score achievement
 - **GARDEN legacy integration** with 116 repositories of 20+ years of code
+- **Mycelial Phase 1 Infrastructure** with cross-domain signal routing and coordination
 
 For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 
@@ -340,13 +340,13 @@ For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 ## 🔗 Cross-References and Related Documentation
 
 ### Agent System Documentation
-- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 393 agents
+- **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 396 agents
 - **[Agent System Architecture](docs/architecture/agent-system-architecture.md)** - Technical implementation details
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral AI-assisted development standard
 
 ### Platform Integration
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
-- **[Command System](.claude/COMMAND_REGISTRY.md)** - 202 slash commands with agent integration
+- **[Command System](.claude/COMMAND_REGISTRY.md)** - 207 slash commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 83 workflows leveraging agent coordination
 
 ### Operational Documentation
@@ -369,7 +369,7 @@ For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 - **Latest Operations**: `.claude/session-context/LATEST_SESSION.md`
 
 **Statistics Source**: `.claude/AGENT_REGISTRY.md` (auto-synced)
-**Last Updated**: 2026-01-21T19:48:04Z (CASCADE AUTO-SYNC)
+**Last Updated**: 2026-01-28T16:20:00Z (CASCADE AUTO-SYNC)
 **Documentation Standard**: AIAD 2.0 + CASCADE Integration
 
 ---

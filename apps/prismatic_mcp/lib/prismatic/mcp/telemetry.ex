@@ -120,6 +120,30 @@ defmodule Prismatic.MCP.Telemetry do
     )
   end
 
+  @doc """
+  Handles MCP client telemetry events for both start and stop phases.
+
+  - **Start events**: Logs debug information when a client operation begins
+  - **Stop events**: Logs debug information with duration, caches result status,
+    and tracks duration metrics for monitoring
+
+  ## Event Types
+
+  - `[:mcp, :client, :execute_tool, :start | :stop]` - Tool execution events
+  - `[:mcp, :client, :list_tools, :start | :stop]` - Tool listing events
+  - `[:mcp, :client, :describe, :start | :stop]` - Server description events
+
+  ## Parameters
+
+  - `event_name` - The telemetry event name
+  - `measurements` - Contains `:duration` (stop events) in native time units
+  - `metadata` - Event metadata including `:result` and `:cached` status
+  - `config` - Handler configuration (unused)
+
+  """
+  @spec handle_client_event(list(), map(), map(), map()) :: :ok
+  def handle_client_event(event_name, measurements, metadata, config)
+
   def handle_client_event([:mcp, :client, operation, :start], _measurements, metadata, _config) do
     Logger.debug("MCP Client #{operation} started", metadata: metadata)
   end
@@ -159,6 +183,32 @@ defmodule Prismatic.MCP.Telemetry do
       %{}
     )
   end
+
+  @doc """
+  Handles MCP worker telemetry events for HTTP requests and circuit breaker state.
+
+  ## Event Types
+
+  - `[:mcp, :worker, :request, :start]` - HTTP request started
+  - `[:mcp, :worker, :request, :stop]` - HTTP request completed
+  - `[:mcp, :worker, :circuit_breaker, :success | :failure | :open]` - Circuit breaker state changes
+
+  ## Parameters
+
+  - `event_name` - The telemetry event name
+  - `measurements` - Contains `:duration` for stop events (native time units)
+  - `metadata` - Contains `:method`, `:url`, `:result`, `:fuse` depending on event
+  - `config` - Handler configuration (unused)
+
+  ## Circuit Breaker States
+
+  - `:success` - Request succeeded, circuit remains closed
+  - `:failure` - Request failed, failure count incremented
+  - `:open` - Circuit opened due to failure threshold, requests will fail-fast
+
+  """
+  @spec handle_worker_event(list(), map(), map(), map()) :: :ok
+  def handle_worker_event(event_name, measurements, metadata, config)
 
   def handle_worker_event([:mcp, :worker, :request, :start], _measurements, metadata, _config) do
     Logger.debug("MCP Worker request started",
@@ -211,6 +261,25 @@ defmodule Prismatic.MCP.Telemetry do
     )
   end
 
+  @doc """
+  Handles MCP discovery telemetry events for instance registration and health checks.
+
+  ## Event Types
+
+  - `[:mcp, :discovery, :instance, :registered]` - New instance registered
+  - `[:mcp, :discovery, :health_check, :success | :failure]` - Health check results
+
+  ## Parameters
+
+  - `event_name` - The telemetry event name
+  - `measurements` - Contains `:total_instances` for registration events
+  - `metadata` - Contains `:instance_id`, `:url`, and `:status`
+  - `config` - Handler configuration (unused)
+
+  """
+  @spec handle_discovery_event(list(), map(), map(), map()) :: :ok
+  def handle_discovery_event(event_name, measurements, metadata, config)
+
   def handle_discovery_event(
         [:mcp, :discovery, :instance, :registered],
         measurements,
@@ -259,6 +328,31 @@ defmodule Prismatic.MCP.Telemetry do
       %{}
     )
   end
+
+  @doc """
+  Handles cache telemetry events for hit, miss, put, invalidate, and clear operations.
+
+  Logs appropriate debug or info messages and updates metrics counters
+  for cache monitoring and analysis.
+
+  ## Event Types
+
+  - `[:mcp, :cache, :hit]` - Cache lookup succeeded, logs debug with `:type`
+  - `[:mcp, :cache, :miss]` - Cache lookup failed, logs debug with `:type` and `:reason`
+  - `[:mcp, :cache, :put]` - Item stored in cache, logs debug with `:type` and `:ttl`
+  - `[:mcp, :cache, :invalidate]` - Cache entries invalidated, logs info with `:instance_id` and `:entries_removed`
+  - `[:mcp, :cache, :clear]` - Entire cache cleared, logs info with `:entries_cleared`
+
+  ## Parameters
+
+  - `event_name` - Telemetry event name list
+  - `measurements` - Event measurements (varies by event type)
+  - `metadata` - Event metadata (varies by event type)
+  - `config` - Handler configuration (unused)
+
+  """
+  @spec handle_cache_event(list(), map(), map(), map()) :: :ok
+  def handle_cache_event(event_name, measurements, metadata, config)
 
   def handle_cache_event([:mcp, :cache, :hit], _measurements, metadata, _config) do
     Logger.debug("Cache hit", type: Map.get(metadata, :type))

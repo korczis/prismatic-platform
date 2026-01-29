@@ -15,6 +15,7 @@ defmodule Mix.Tasks.SeedStaging do
 
   @shortdoc "Seeds staging database with test data"
 
+  @impl Mix.Task
   def run(_args) do
     Mix.Task.run("app.start")
 

@@ -515,12 +515,19 @@ defmodule PrismaticMycelialNx.DependencyGraph.FlowIntegration do
   end
 
   defp extract_app_from_module(module) when is_atom(module) do
-    module
-    |> Atom.to_string()
-    |> String.split(".")
-    |> List.first()
-    |> Macro.underscore()
-    |> String.to_atom()
+    # Module names from compilation are bounded, use safe conversion
+    app_string =
+      module
+      |> Atom.to_string()
+      |> String.split(".")
+      |> List.first()
+      |> Macro.underscore()
+
+    try do
+      String.to_existing_atom(app_string)
+    rescue
+      ArgumentError -> :unknown
+    end
   end
 
   defp extract_app_from_module(_), do: :unknown

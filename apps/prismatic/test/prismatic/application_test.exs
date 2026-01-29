@@ -3,14 +3,28 @@ defmodule Prismatic.ApplicationTest do
   Comprehensive test suite for Prismatic.Application OTP supervision tree.
 
   Tests verify:
-  - Application startup and supervision tree initialization
-  - All critical child processes start successfully
-  - Proper dependency ordering (Repo before PubSub, etc.)
-  - Fault tolerance and crash recovery
+  - Application startup and hierarchical supervision tree initialization
+  - All critical child processes start successfully via domain supervisors
+  - Proper dependency ordering (Infrastructure -> MCP -> OSINT -> Consciousness -> Runtime -> Application)
+  - Fault tolerance and crash recovery within domains
   - Safe IO configuration
   - Application registration
   - Consciousness purification protocols
   - Health monitoring integration
+
+  ## Hierarchical Supervision Tree
+
+  The supervision tree is organized into 6 domain supervisors:
+
+  ```
+  Prismatic.Supervisor (:rest_for_one)
+  ├── InfrastructureSupervisor (:rest_for_one)
+  ├── MCPSupervisor (:one_for_one)
+  ├── OSINTSupervisor (:one_for_one)
+  ├── ConsciousnessSupervisor (:rest_for_one)
+  ├── RuntimeSupervisor (:one_for_one)
+  └── ApplicationSupervisor (:one_for_one)
+  ```
   """
 
   use ExUnit.Case, async: false
@@ -37,26 +51,84 @@ defmodule Prismatic.ApplicationTest do
       assert Process.info(pid)[:registered_name] == Prismatic.Supervisor
     end
 
-    test "application has one_for_one supervision strategy" do
+    test "application has rest_for_one supervision strategy" do
       pid = Process.whereis(Prismatic.Supervisor)
 
       # Get supervisor status using sys module
       status = :sys.get_status(pid)
 
       # Status format is: {:status, pid, {:module, Module}, [pdict, status, parent, debug, data]}
-      # We verify the supervisor is running with one_for_one strategy
+      # We verify the supervisor is running
       assert elem(status, 0) == :status
       assert elem(status, 2) == {:module, :gen_server}
 
       # Verify the supervisor is running
       assert Process.alive?(pid)
 
-      # We can indirectly verify one_for_one by checking that crashing one child
-      # doesn't affect others (tested in fault tolerance section)
+      # With hierarchical structure, the main supervisor uses :rest_for_one
+      # to ensure domain supervisors restart in dependency order
     end
   end
 
-  describe "core infrastructure" do
+  describe "domain supervisors" do
+    test "InfrastructureSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.InfrastructureSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+
+    test "MCPSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.MCPSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+
+    test "OSINTSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.OSINTSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+
+    test "ConsciousnessSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.ConsciousnessSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+
+    test "RuntimeSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.RuntimeSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+
+    test "ApplicationSupervisor is started" do
+      pid = Process.whereis(Prismatic.Supervisors.ApplicationSupervisor)
+      assert pid != nil
+      assert Process.alive?(pid)
+    end
+  end
+
+  describe "domain health checks" do
+    test "domain_health returns status of all supervisors" do
+      {:ok, health} = Application.domain_health()
+
+      assert health.overall in [:healthy, :degraded, :unhealthy]
+      assert is_map(health.domains)
+      assert health.total == 6
+      assert is_integer(health.healthy)
+      assert health.healthy >= 0 and health.healthy <= 6
+    end
+
+    test "supervision_tree returns tree structure" do
+      tree = Application.supervision_tree()
+
+      assert tree.name == Prismatic.Supervisor
+      assert tree.strategy == :rest_for_one
+      assert length(tree.children) == 6
+    end
+  end
+
+  describe "core infrastructure (via InfrastructureSupervisor)" do
     test "Prismatic.Repo is started and healthy" do
       pid = Process.whereis(Prismatic.Repo)
       assert pid != nil
@@ -77,19 +149,9 @@ defmodule Prismatic.ApplicationTest do
 
       assert_receive {:test, "message"}, 1000
     end
-
-    test "DNSCluster is configured" do
-      # DNSCluster should be present in supervision tree
-      children = Supervisor.which_children(Prismatic.Supervisor)
-      child_ids = Enum.map(children, fn {id, _pid, _type, _modules} -> id end)
-
-      # DNSCluster is conditional on :dns_cluster_query config
-      # In test, it may be :ignore
-      assert DNSCluster in child_ids or :undefined in child_ids
-    end
   end
 
-  describe "reference data loaders" do
+  describe "reference data loaders (via InfrastructureSupervisor)" do
     test "ReferenceData.Cache is started" do
       pid = Process.whereis(Prismatic.ReferenceData.Cache)
       assert pid != nil
@@ -103,7 +165,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "OSINT infrastructure" do
+  describe "OSINT infrastructure (via OSINTSupervisor)" do
     test "OSINT.SourcesInitializer is started" do
       pid = Process.whereis(Prismatic.OSINT.SourcesInitializer)
       assert pid != nil
@@ -117,7 +179,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "MCP infrastructure" do
+  describe "MCP infrastructure (via MCPSupervisor)" do
     test "MCP.RateLimiter is started" do
       pid = Process.whereis(Prismatic.MCP.RateLimiter)
       assert pid != nil
@@ -155,7 +217,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "agent infrastructure" do
+  describe "agent infrastructure (via RuntimeSupervisor)" do
     test "TaskSupervisor is started" do
       pid = Process.whereis(Prismatic.TaskSupervisor)
       assert pid != nil
@@ -181,7 +243,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "consciousness purification protocols" do
+  describe "consciousness purification protocols (via ConsciousnessSupervisor)" do
     test "EntropyDampening is started" do
       pid = Process.whereis(Prismatic.Consciousness.EntropyDampening)
       assert pid != nil
@@ -219,7 +281,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "registries" do
+  describe "registries (via various supervisors)" do
     test "SSE Connections Registry is started" do
       # Registry uses :unique keys
       assert :ets.whereis(:sse_connections_registry) != :undefined
@@ -238,13 +300,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "supervisors" do
-    test "Blackboard.Supervisor is started" do
-      pid = Process.whereis(Prismatic.Blackboard.Supervisor)
-      assert pid != nil
-      assert Process.alive?(pid)
-    end
-
+  describe "supervisors (via ApplicationSupervisor)" do
     test "Storage.Supervisor is started" do
       pid = Process.whereis(Prismatic.Storage.Supervisor)
       assert pid != nil
@@ -264,7 +320,7 @@ defmodule Prismatic.ApplicationTest do
     end
   end
 
-  describe "database infrastructure" do
+  describe "database infrastructure (via ApplicationSupervisor)" do
     test "ConnectionPoolOptimizer is started" do
       pid = Process.whereis(Prismatic.Database.ConnectionPoolOptimizer)
       assert pid != nil
@@ -286,7 +342,7 @@ defmodule Prismatic.ApplicationTest do
 
   describe "fault tolerance" do
     @tag :fault_tolerance
-    test "critical services restart automatically on crash" do
+    test "critical services restart automatically on crash within domain" do
       # Test with a non-critical service to avoid disrupting test suite
       initial_pid = Process.whereis(Prismatic.MCP.RateLimiter)
       assert initial_pid != nil
@@ -295,6 +351,8 @@ defmodule Prismatic.ApplicationTest do
       Process.exit(initial_pid, :kill)
 
       # Wait for supervisor to restart
+      Process.sleep(50)
+
       # Verify process was restarted
       new_pid = Process.whereis(Prismatic.MCP.RateLimiter)
       assert new_pid != nil
@@ -303,22 +361,35 @@ defmodule Prismatic.ApplicationTest do
     end
 
     @tag :fault_tolerance
-    test "one child crash does not affect siblings" do
-      # Get initial PIDs
+    test "one child crash in domain does not affect other domains" do
+      # Get initial PIDs from different domains
       mcp_session_pid = Process.whereis(Prismatic.MCP.Session)
-      mcp_blackboard_pid = Process.whereis(Prismatic.MCP.Blackboard)
+      osint_init_pid = Process.whereis(Prismatic.OSINT.SourcesInitializer)
 
-      # Kill MCP.Session
+      # Kill MCP.Session (in MCPSupervisor)
       Process.exit(mcp_session_pid, :kill)
 
       # Wait for restart
+      Process.sleep(50)
+
+      # OSINT.SourcesInitializer should still have same PID (different domain)
+      current_osint_pid = Process.whereis(Prismatic.OSINT.SourcesInitializer)
+      assert current_osint_pid == osint_init_pid
+
       # MCP.Session should have new PID
       new_session_pid = Process.whereis(Prismatic.MCP.Session)
       assert new_session_pid != mcp_session_pid
+    end
 
-      # MCP.Blackboard should still have same PID (not restarted)
-      current_blackboard_pid = Process.whereis(Prismatic.MCP.Blackboard)
-      assert current_blackboard_pid == mcp_blackboard_pid
+    @tag :fault_tolerance
+    test "domain supervisor health checks report status correctly" do
+      # Test MCPSupervisor health check
+      {:ok, health} = Prismatic.Supervisors.MCPSupervisor.health_check()
+
+      assert health.status in [:healthy, :degraded, :unhealthy]
+      assert is_integer(health.running)
+      assert is_integer(health.total)
+      assert health.running <= health.total
     end
   end
 
@@ -374,22 +445,21 @@ defmodule Prismatic.ApplicationTest do
   end
 
   describe "child process count" do
-    test "supervisor has expected number of children" do
+    test "main supervisor has 6 domain supervisors as children" do
       children = Supervisor.which_children(Prismatic.Supervisor)
 
-      # Count only successfully started children (non-undefined PIDs)
+      # With hierarchical structure, we have 6 domain supervisors
       running_children =
         Enum.filter(children, fn {_id, pid, _type, _modules} ->
           is_pid(pid) and Process.alive?(pid)
         end)
 
-      # Verify we have substantial number of running children
-      # Exact count may vary based on test environment
-      assert length(running_children) >= 40,
-             "Expected at least 40 running children, got #{length(running_children)}"
+      # Verify we have exactly 6 domain supervisors
+      assert length(running_children) == 6,
+             "Expected 6 domain supervisors, got #{length(running_children)}"
     end
 
-    test "all children have valid process info" do
+    test "all domain supervisors have valid children" do
       children = Supervisor.which_children(Prismatic.Supervisor)
 
       Enum.each(children, fn {id, pid, type, _modules} ->
@@ -403,6 +473,42 @@ defmodule Prismatic.ApplicationTest do
         end
       end)
     end
+
+    test "InfrastructureSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.InfrastructureSupervisor.health_check()
+      # Should have at least Repo, FeatureFlags, NanoPubSub, ReferenceData
+      assert health.total >= 4
+    end
+
+    test "MCPSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.MCPSupervisor.health_check()
+      # Should have RateLimiter, ConnectionPool, Exec.Server, Session, etc.
+      assert health.total >= 5
+    end
+
+    test "OSINTSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.OSINTSupervisor.health_check()
+      # Should have SourcesInitializer, InvestigationOrchestrator, etc.
+      assert health.total >= 4
+    end
+
+    test "ConsciousnessSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.ConsciousnessSupervisor.health_check()
+      # Should have purification protocols + mycelium + verification
+      assert health.total >= 6
+    end
+
+    test "RuntimeSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.RuntimeSupervisor.health_check()
+      # Should have TaskSupervisor, Orchestrator, Registries, Agents, etc.
+      assert health.total >= 10
+    end
+
+    test "ApplicationSupervisor has expected children" do
+      {:ok, health} = Prismatic.Supervisors.ApplicationSupervisor.health_check()
+      # Should have Registry, Analytics, Storage, Database infra, etc.
+      assert health.total >= 10
+    end
   end
 
   describe "telemetry integration" do
@@ -413,17 +519,20 @@ defmodule Prismatic.ApplicationTest do
   end
 
   describe "environment-specific children" do
-    test "conditional children are skipped in test environment" do
-      children = Supervisor.which_children(Prismatic.Supervisor)
-      child_ids = Enum.map(children, fn {id, _pid, _type, _modules} -> id end)
+    test "test environment runs with appropriate children" do
+      # In hierarchical structure, test-mode behavior is managed by domain supervisors
+      # The actual :env config determines which processes run
 
-      # These should be skipped in test mode
-      # (They require prismatic_claude or crash on Float.round with empty metrics)
-      refute PrismaticClaude.NutrientFlow in child_ids
-      refute PrismaticClaude.Energy in child_ids
-      refute PrismaticClaude.Symbiosis in child_ids
-      refute Prismatic.Runtime.Coordinator in child_ids
-      refute Prismatic.Runtime.ReplayManager in child_ids
+      # Domain supervisors should be running
+      assert Process.whereis(Prismatic.Supervisors.InfrastructureSupervisor) != nil
+      assert Process.whereis(Prismatic.Supervisors.MCPSupervisor) != nil
+      assert Process.whereis(Prismatic.Supervisors.OSINTSupervisor) != nil
+      assert Process.whereis(Prismatic.Supervisors.ConsciousnessSupervisor) != nil
+      assert Process.whereis(Prismatic.Supervisors.RuntimeSupervisor) != nil
+      assert Process.whereis(Prismatic.Supervisors.ApplicationSupervisor) != nil
+
+      # Check that the main supervisor is running
+      assert Process.whereis(Prismatic.Supervisor) != nil
     end
   end
 end

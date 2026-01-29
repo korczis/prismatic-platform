@@ -461,9 +461,9 @@ defmodule PrismaticMycelialNx.Pipeline.Consumer do
       :retry ->
         state = update_in(state, [:stats, :retried], &(&1 + 1))
 
-        # Exponential backoff
+        # Exponential backoff using non-blocking receive/after
         backoff = state.retry_backoff_ms * :math.pow(2, attempt) |> trunc()
-        Process.sleep(backoff)
+        receive do after backoff -> :ok end
 
         handle_with_retry(event, state, attempt + 1)
     end

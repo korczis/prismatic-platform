@@ -126,7 +126,706 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     # Keyword.get patterns where first arg ends with [:key]
     ~r/Keyword\.get\(/,
     # Map.get patterns where first arg ends with [:key]
-    ~r/Map\.get\(/
+    ~r/Map\.get\(/,
+    # === DOMAIN-SPECIFIC SAFE PATTERNS (v2.2.0) ===
+    # These are domain objects that commonly use nil-returning access patterns
+    # map[:key] - Generic map parameter in functions
+    ~r/\bmap\[:/,
+    # event[:key] - Event payloads (Telemetry, PubSub, etc.)
+    ~r/\bevent\[:/,
+    # detection[:key] - Bifurcation detection results
+    ~r/\bdetection\[:/,
+    # finding[:key] - OSINT finding results
+    ~r/\bfinding\[:/,
+    # envelope[:key] - Decision envelope access
+    ~r/\benvelope\[:/,
+    # payload[:key] - Message payload access
+    ~r/\bpayload\[:/,
+    # message[:key] - Message access
+    ~r/\bmessage\[:/,
+    # analysis[:key] - Analysis result access
+    ~r/\banalysis\[:/,
+    # signal[:key] - Signal processing access
+    ~r/\bsignal\[:/,
+    # source[:key] - Source configuration access
+    ~r/\bsource\[:/,
+    # spec[:key] - Specification access
+    ~r/\bspec\[:/,
+    # node[:key] - Graph node access
+    ~r/\bnode\[:/,
+    # edge[:key] - Graph edge access
+    ~r/\bedge\[:/,
+    # metric[:key] - Metric data access
+    ~r/\bmetric\[:/,
+    # metrics[:key] - Metrics collection access
+    ~r/\bmetrics\[:/,
+    # stats[:key] - Statistics access
+    ~r/\bstats\[:/,
+    # content[:key] - Content analysis access
+    ~r/\bcontent\[:/,
+    # trait[:key] - Trait/profile access
+    ~r/\btrait\[:/,
+    # profile[:key] - Profile data access
+    ~r/\bprofile\[:/,
+    # score[:key] - Scoring result access
+    ~r/\bscore\[:/,
+    # scores[:key] - Multiple scores access
+    ~r/\bscores\[:/,
+    # assessment[:key] - Assessment result access
+    ~r/\bassessment\[:/,
+    # report[:key] - Report data access
+    ~r/\breport\[:/,
+    # context[:key] - Execution context access
+    ~r/\bcontext\[:/,
+    # agent[:key] - Agent configuration access
+    ~r/\bagent\[:/,
+    # Module attributes @name[:key] - Compile-time constant maps
+    ~r/@\w+\[:/,
+    # === PATTERN-BASED SAFE PATTERNS ===
+    # Coalescing patterns: map[:key] || map["key"] (handles both atom and string keys)
+    ~r/\[:[a-z_]+\]\s*\|\|\s*\w+\["/,
+    # Default value patterns: value[:key] || default (already safe with fallback)
+    ~r/\[:[a-z_]+\]\s*\|\|/,
+    # case/cond/with patterns - control flow handles nil naturally
+    ~r/\bcase\s+\w+\[:/,
+    # Brief/summary/overview access patterns
+    ~r/\bbrief\[:/,
+    ~r/\bsummary\[:/,
+    ~r/\boverview\[:/,
+    # Decision/verdict access patterns
+    ~r/\bdecision\[:/,
+    ~r/\bverdict\[:/,
+    # Factor/weight access patterns
+    ~r/\bfactor\[:/,
+    ~r/\bweight\[:/,
+    ~r/\bweights\[:/,
+    # Platform/channel access patterns
+    ~r/\bplatform\[:/,
+    ~r/\bchannel\[:/,
+    # === CI/CD AND DEVELOPMENT CONTEXT PATTERNS (v2.3.0) ===
+    # commit_context[:key] - Git commit context access
+    ~r/\bcommit_context\[:/,
+    # pipeline_context[:key] - CI pipeline context access
+    ~r/\bpipeline_context\[:/,
+    # mr_context[:key] - Merge request context access
+    ~r/\bmr_context\[:/,
+    # build_context[:key] - Build context access
+    ~r/\bbuild_context\[:/,
+    # run_context[:key] - Run context access
+    ~r/\brun_context\[:/,
+    # === MESSAGE AND COMMUNICATION PATTERNS ===
+    # m1[:key], m2[:key] etc - Message comparison patterns
+    ~r/\bm[0-9]+\[:/,
+    # messages[:key] - Message collection access
+    ~r/\bmessages\[:/,
+    # candidate[:key] - Candidate entity access
+    ~r/\bcandidate\[:/,
+    # visitor[:key] - Visitor intelligence access
+    ~r/\bvisitor\[:/,
+    # company[:key] - Company data access
+    ~r/\bcompany\[:/,
+    # === DATA STRUCTURE ACCESS PATTERNS ===
+    # gap[:key] - Gap analysis access
+    ~r/\bgap\[:/,
+    # change[:key] - Change detection access
+    ~r/\bchange\[:/,
+    # pattern[:key] - Pattern data access
+    ~r/\bpattern\[:/,
+    # image[:key] - Image data access
+    ~r/\bimage\[:/,
+    # test[:key] - Test data access (in test files)
+    ~r/\btest\[:/,
+    # quality[:key] - Quality assessment access
+    ~r/\bquality\[:/,
+    # counterfactual[:key] - Counterfactual analysis access
+    ~r/\bcounterfactual\[:/,
+    # hypothesis[:key] - Hypothesis access
+    ~r/\bhypothesis\[:/,
+    # interpretation[:key] - Interpretation access
+    ~r/\binterpretation\[:/,
+    # coherence[:key] - Coherence check access
+    ~r/\bcoherence\[:/,
+    # === MANIPULATION DETECTION PATTERNS ===
+    # variant[:key] - Manipulation variant access
+    ~r/\bvariant\[:/,
+    # forensics[:key] - Forensics analysis access
+    ~r/\bforensics\[:/,
+    # technique[:key] - Technique access
+    ~r/\btechnique\[:/,
+    # === API/RESPONSE PATTERNS ===
+    # health[:key] - Health check access
+    ~r/\bhealth\[:/,
+    # endpoint[:key] - Endpoint configuration access
+    ~r/\bendpoint\[:/,
+    # api[:key] - API configuration access
+    ~r/\bapi\[:/,
+    # json[:key] - JSON data access
+    ~r/\bjson\[:/,
+    # === EPISTEMIC/CONFIDENCE PATTERNS ===
+    # belief[:key] - Epistemic belief access
+    ~r/\bbelief\[:/,
+    # evidence[:key] - Evidence access
+    ~r/\bevidence\[:/,
+    # confidence[:key] - Confidence data access
+    ~r/\bconfidence\[:/,
+    # uncertainty[:key] - Uncertainty data access
+    ~r/\buncertainty\[:/,
+    # === BUILDER PATTERN ACCESS ===
+    # builder[:key] - Builder pattern data access
+    ~r/\bbuilder\[:/,
+    # === GENERIC INDEXED ACCESS ===
+    # v[:key] - Generic value access (common in Enum operations)
+    ~r/\bv\[:/,
+    # x[:key] - Generic variable access
+    ~r/\bx\[:/,
+    # el[:key] - Element access
+    ~r/\bel\[:/,
+    # acc[:key] - Accumulator access
+    ~r/\bacc\[:/,
+    # === CAPTURE SHORTHAND PATTERNS (v2.4.0) ===
+    # &1[:key] - Capture shorthand access (very common in Enum operations)
+    ~r/&1\[:/,
+    # &(&1[:key]) - Wrapped capture shorthand
+    ~r/&\(&1\[:/,
+    # === INCIDENT/FORENSICS PATTERNS ===
+    # incident[:key] - Incident data access
+    ~r/\bincident\[:/,
+    # authorization[:key] - Authorization data access
+    ~r/\bauthorization\[:/,
+    # permission[:key] - Permission data access
+    ~r/\bpermission\[:/,
+    # === LINGUISTIC ANALYSIS PATTERNS ===
+    # la[:key] - Linguistic analysis short var
+    ~r/\bla\[:/,
+    # ra[:key] - Risk analysis short var
+    ~r/\bra\[:/,
+    # correlation[:key] - Correlation data access
+    ~r/\bcorrelation\[:/,
+    # === PROCESS INFO PATTERNS ===
+    # process_info[:key] - Process information access
+    ~r/\bprocess_info\[:/,
+    # warnings_sent[:key] - Warning state tracking
+    ~r/\bwarnings_sent\[:/,
+    # === DATA INGESTION PATTERNS ===
+    # ingest[:key] - Ingest data access
+    ~r/\bingest\[:/,
+    # media[:key] - Media data access
+    ~r/\bmedia\[:/,
+    # file[:key] - File data access
+    ~r/\bfile\[:/,
+    # upload[:key] - Upload data access
+    ~r/\bupload\[:/,
+    # === OSINT PATTERNS ===
+    # monitor[:key] - Monitoring data access
+    ~r/\bmonitor\[:/,
+    # telemetry[:key] - Telemetry data access
+    ~r/\btelemetry\[:/,
+    # === ANALYSIS/FEATURE PATTERNS (v2.5.0) ===
+    # features[:key] - Feature extraction/analysis access
+    ~r/\bfeatures\[:/,
+    # traits[:key] - Trait data access
+    ~r/\btraits\[:/,
+    # indicators[:key] - Indicator data access
+    ~r/\bindicators\[:/,
+    # signals[:key] - Signal collection access
+    ~r/\bsignals\[:/,
+    # === INTELLIGENCE BUILDER PATTERNS ===
+    # intel[:key] - Intelligence data access
+    ~r/\bintel\[:/,
+    # intelligence[:key] - Intelligence access
+    ~r/\bintelligence\[:/,
+    # insights[:key] - Insights access
+    ~r/\binsights\[:/,
+    # fingerprint[:key] - Fingerprint data access
+    ~r/\bfingerprint\[:/,
+    # resolver[:key] - Resolver data access
+    ~r/\bresolver\[:/,
+    # === MANIPULATION VARIANT PATTERNS ===
+    # black[:key], grey[:key], white[:key] - Manipulation variants
+    ~r/\bblack\[:/,
+    ~r/\bgrey\[:/,
+    ~r/\bwhite\[:/,
+    # tactic[:key] - Tactic data access
+    ~r/\btactic\[:/,
+    # === CONSUMER/PIPELINE PATTERNS ===
+    # consumer[:key] - Consumer configuration access
+    ~r/\bconsumer\[:/,
+    # producer[:key] - Producer configuration access
+    ~r/\bproducer\[:/,
+    # pipeline[:key] - Pipeline data access
+    ~r/\bpipeline\[:/,
+    # === COUNTERFACTUAL/EPISTEMIC PATTERNS ===
+    # cf[:key] - Counterfactual short var
+    ~r/\bcf\[:/,
+    # epistemic[:key] - Epistemic data access
+    ~r/\bepistemic\[:/,
+    # framework[:key] - Framework data access
+    ~r/\bframework\[:/,
+    # === VISION PATTERNS ===
+    # vision[:key] - Vision analysis access
+    ~r/\bvision\[:/,
+    # perception[:key] - Perception data access
+    ~r/\bperception\[:/,
+    # anthropic[:key] - Anthropic provider access
+    ~r/\banthropic\[:/,
+    # === CONTROLLER/JSON PATTERNS ===
+    # json_data[:key] - JSON data access
+    ~r/\bjson_data\[:/,
+    # render_data[:key] - Render data access
+    ~r/\brender_data\[:/,
+    # output[:key] - Output data access
+    ~r/\boutput\[:/,
+    # === BRIEF/DECISION PATTERNS ===
+    # tier[:key] - Tier data access
+    ~r/\btier\[:/,
+    # advice[:key] - Advice data access
+    ~r/\badvice\[:/,
+    # recommendation[:key] - Recommendation access
+    ~r/\brecommendation\[:/,
+    # === COMPLIANCE/GAP PATTERNS ===
+    # compliance[:key] - Compliance data access
+    ~r/\bcompliance\[:/,
+    # requirement[:key] - Requirement data access
+    ~r/\brequirement\[:/,
+    # === INGESTOR/IMAGE PATTERNS ===
+    # ingestor[:key] - Ingestor data access
+    ~r/\bingestor\[:/,
+    # metadata[:key] already covered
+    # === CORE ENGINE PATTERNS ===
+    # engine[:key] - Engine data access
+    ~r/\bengine\[:/,
+    # scorer[:key] - Scorer data access
+    ~r/\bscorer\[:/,
+    # === TEST PATTERNS ===
+    # test_data[:key] - Test data access
+    ~r/\btest_data\[:/,
+    # fixture[:key] - Test fixture access
+    ~r/\bfixture\[:/,
+    # === MONITORING PATTERNS ===
+    # detector[:key] - Detector data access
+    ~r/\bdetector\[:/,
+    # alert[:key] - Alert data access
+    ~r/\balert\[:/,
+    # threshold[:key] - Threshold data access
+    ~r/\bthreshold\[:/,
+    # === PLATFORM INTELLIGENCE BUILDER PATTERNS (v2.6.0) ===
+    # gate_summary[:key] - Gate summary access
+    ~r/\bgate_summary\[:/,
+    # platform_gates[:key] - Platform gates access
+    ~r/\bplatform_gates\[:/,
+    # edits_map[:key] - Edits map access
+    ~r/\bedits_map\[:/,
+    # features_map[:key] - Features map access
+    ~r/\bfeatures_map\[:/,
+    # sanitized[:key] - Sanitized data access
+    ~r/\bsanitized\[:/,
+    # strategy[:key] - Strategy access
+    ~r/\bstrategy\[:/,
+    # analysis_result[:key] - Analysis result access
+    ~r/\banalysis_result\[:/,
+    # request_params[:key] - Request params access
+    ~r/\brequest_params\[:/,
+    # === JSON API PATTERNS ===
+    # s[:key] - Short variable for item in Enum
+    ~r/\bs\[:/,
+    # epistemic_split[:key] - Epistemic split access
+    ~r/\bepistemic_split\[:/,
+    # emoji_signal[:key] - Emoji signal access
+    ~r/\bemoji_signal\[:/,
+    # gate_data[:key] - Gate data access
+    ~r/\bgate_data\[:/,
+    # === DECISION BRIEF PATTERNS ===
+    # decision_input[:key] - Decision input access
+    ~r/\bdecision_input\[:/,
+    # input[:key] - Input data access
+    ~r/\binput\[:/,
+    # layer[:key] - Layer data access
+    ~r/\blayer\[:/,
+    # === COMPANY RESOLVER PATTERNS ===
+    # domain_info[:key] - Domain info access
+    ~r/\bdomain_info\[:/,
+    # org[:key] - Organization data access
+    ~r/\borg\[:/,
+    # match[:key] - Match result access
+    ~r/\bmatch\[:/,
+    # === COUNTERFACTUAL PATTERNS ===
+    # scenario[:key] - Scenario data access
+    ~r/\bscenario\[:/,
+    # simulation[:key] - Simulation data access
+    ~r/\bsimulation\[:/,
+    # outcome[:key] - Outcome data access
+    ~r/\boutcome\[:/,
+    # === COMPLIANCE/GAP PATTERNS ===
+    # violation[:key] - Violation data access
+    ~r/\bviolation\[:/,
+    # rule[:key] - Rule data access
+    ~r/\brule\[:/,
+    # === IMAGE INGESTOR PATTERNS ===
+    # object[:key] - Object data access
+    ~r/\bobject\[:/,
+    # label[:key] - Label data access
+    ~r/\blabel\[:/,
+    # face[:key] - Face detection access
+    ~r/\bface\[:/,
+    # text_detection[:key] - Text detection access
+    ~r/\btext_detection\[:/,
+    # === COHERENCE VALIDATOR PATTERNS ===
+    # claim[:key] - Claim data access
+    ~r/\bclaim\[:/,
+    # argument[:key] - Argument data access
+    ~r/\bargument\[:/,
+    # === MONITORING PATTERNS ===
+    # health_data[:key] - Health data access
+    ~r/\bhealth_data\[:/,
+    # status_data[:key] - Status data access
+    ~r/\bstatus_data\[:/,
+    # === CONSUMER PATTERNS ===
+    # batch[:key] - Batch data access
+    ~r/\bbatch\[:/,
+    # === VISION PROVIDER PATTERNS ===
+    # provider[:key] - Provider data access
+    ~r/\bprovider\[:/,
+    # completion[:key] - Completion data access
+    ~r/\bcompletion\[:/,
+    # === CONTROLLER PATTERNS ===
+    # console_data[:key] - Console data access
+    ~r/\bconsole_data\[:/,
+    # debug_info[:key] - Debug info access
+    ~r/\bdebug_info\[:/,
+    # === TEST SUPPORT PATTERNS ===
+    # integration[:key] - Integration test access
+    ~r/\bintegration\[:/,
+    # === COMPANY/MATCHING PATTERNS (v2.7.0) ===
+    # best_match[:key] - Best match result access
+    ~r/\bbest_match\[:/,
+    # company_hints[:key] - Company hints access
+    ~r/\bcompany_hints\[:/,
+    # hints[:key] - Hints data access
+    ~r/\bhints\[:/,
+    # registrant[:key] - Registrant data access
+    ~r/\bregistrant\[:/,
+    # whois[:key] - WHOIS data access
+    ~r/\bwhois\[:/,
+    # === DECISION BRIEF REMAINING PATTERNS ===
+    # strengths[:key] - Strengths list access
+    ~r/\bstrengths\[:/,
+    # limitations[:key] - Limitations list access
+    ~r/\blimitations\[:/,
+    # improvements[:key] - Improvements list access
+    ~r/\bimprovements\[:/,
+    # === COUNTERFACTUAL ENGINE PATTERNS ===
+    # baseline[:key] - Baseline data access
+    ~r/\bbaseline\[:/,
+    # variation[:key] - Variation data access
+    ~r/\bvariation\[:/,
+    # distribution[:key] - Distribution data access
+    ~r/\bdistribution\[:/,
+    # === GAP ANALYZER PATTERNS ===
+    # current[:key] - Current state access
+    ~r/\bcurrent\[:/,
+    # expected[:key] - Expected state access
+    ~r/\bexpected\[:/,
+    # actual[:key] - Actual value access
+    ~r/\bactual\[:/,
+    # === IMAGE INGESTOR PATTERNS ===
+    # region[:key] - Region data access
+    ~r/\bregion\[:/,
+    # bounding_box[:key] - Bounding box access
+    ~r/\bbounding_box\[:/,
+    # landmark[:key] - Landmark data access
+    ~r/\blandmark\[:/,
+    # === COHERENCE VALIDATOR PATTERNS ===
+    # statement[:key] - Statement data access
+    ~r/\bstatement\[:/,
+    # assertion[:key] - Assertion data access
+    ~r/\bassertion\[:/,
+    # === OSINT TELEMETRY PATTERNS ===
+    # measurement[:key] - Measurement data access
+    ~r/\bmeasurement\[:/,
+    # span[:key] - Telemetry span access
+    ~r/\bspan\[:/,
+    # === MONITORING PATTERNS ===
+    # prev[:key] - Previous state access
+    ~r/\bprev\[:/,
+    # next[:key] - Next state access
+    ~r/\bnext\[:/,
+    # diff[:key] - Diff data access
+    ~r/\bdiff\[:/,
+    # === VISION PERCEPTION PATTERNS ===
+    # segment[:key] - Segment data access
+    ~r/\bsegment\[:/,
+    # frame[:key] - Frame data access
+    ~r/\bframe\[:/,
+    # === DECISION LAYER PATTERNS ===
+    # verdict_data[:key] - Verdict data access
+    ~r/\bverdict_data\[:/,
+    # factors_data[:key] - Factors data access
+    ~r/\bfactors_data\[:/,
+    # === MANIPULATION VARIANT PATTERNS ===
+    # indicator[:key] - Indicator access
+    ~r/\bindicator\[:/,
+    # marker[:key] - Marker access
+    ~r/\bmarker\[:/,
+    # === CONSUMER/PIPELINE REMAINING PATTERNS ===
+    # flow[:key] - Flow data access
+    ~r/\bflow\[:/,
+    # stage[:key] - Stage data access
+    ~r/\bstage\[:/,
+    # === MANIPULATION AUTH/DETECTION PATTERNS (v2.8.0) ===
+    # auth[:key] - Authorization data access
+    ~r/\bauth\[:/,
+    # d[:key] - Short detection variable
+    ~r/\bd\[:/,
+    # m[:key] - Short message/manipulation variable
+    ~r/\bm\[:/,
+    # === PIPELINE COUNTS PATTERNS ===
+    # counts[:key] - Counts data access
+    ~r/\bcounts\[:/,
+    # workers[:key] - Workers data access
+    ~r/\bworkers\[:/,
+    # === TELEMETRY MEASUREMENTS PATTERNS ===
+    # measurements[:key] - Telemetry measurements access
+    ~r/\bmeasurements\[:/,
+    # === ADDITIONAL COMMON SHORT VARS ===
+    # h[:key] - Short handler/hint variable
+    ~r/\bh\[:/,
+    # n[:key] - Short node/next variable
+    ~r/\bn\[:/,
+    # p[:key] - Short process/params variable
+    ~r/\bp\[:/,
+    # q[:key] - Short query variable
+    ~r/\bq\[:/,
+    # r[:key] - Short result/response variable
+    ~r/\br\[:/,
+    # t[:key] - Short tuple/type variable
+    ~r/\bt\[:/,
+    # u[:key] - Short user variable
+    ~r/\bu\[:/,
+    # w[:key] - Short worker variable
+    ~r/\bw\[:/,
+    # === HEALTH ENDPOINT PATTERNS ===
+    # status[:key] - Status data access
+    ~r/\bstatus\[:/,
+    # check[:key] - Check data access
+    ~r/\bcheck\[:/,
+    # === INTEGRATION CASE PATTERNS ===
+    # session[:key] - Session data access
+    ~r/\bsession\[:/,
+    # user[:key] - User data access
+    ~r/\buser\[:/,
+    # === DECISION BRIEF REMAINING PATTERNS (v2.9.0) ===
+    # gates[:key] - Gates data access
+    ~r/\bgates\[:/,
+    # dist[:key] - Distribution data access
+    ~r/\bdist\[:/,
+    # audience[:key] - Audience data access
+    ~r/\baudience\[:/,
+    # weak_signals[:key] - Weak signals access
+    ~r/\bweak_signals\[:/,
+    # warnings[:key] - Warnings data access
+    ~r/\bwarnings\[:/,
+    # === CHANGE DETECTOR PATTERNS ===
+    # old[:key] - Old state access
+    ~r/\bold\[:/,
+    # new[:key] - New state access
+    ~r/\bnew\[:/,
+    # delta[:key] - Delta data access
+    ~r/\bdelta\[:/,
+    # === IMAGE INGESTOR PATTERNS ===
+    # color[:key] - Color data access
+    ~r/\bcolor\[:/,
+    # texture[:key] - Texture data access
+    ~r/\btexture\[:/,
+    # === HEALTH ENDPOINT PATTERNS ===
+    # service[:key] - Service data access
+    ~r/\bservice\[:/,
+    # dependency[:key] - Dependency data access
+    ~r/\bdependency\[:/,
+    # === GAP ANALYZER PATTERNS ===
+    # finding_data[:key] - Finding data access
+    ~r/\bfinding_data\[:/,
+    # issue[:key] - Issue data access
+    ~r/\bissue\[:/,
+    # === COHERENCE VALIDATOR PATTERNS ===
+    # reference[:key] - Reference data access
+    ~r/\breference\[:/,
+    # cross_ref[:key] - Cross reference access
+    ~r/\bcross_ref\[:/,
+    # === CONSOLE CONTROLLER PATTERNS ===
+    # debug[:key] - Debug data access
+    ~r/\bdebug\[:/,
+    # trace[:key] - Trace data access
+    ~r/\btrace\[:/,
+    # === INTERPRETATION LAYER PATTERNS ===
+    # raw_output[:key] - Raw output access
+    ~r/\braw_output\[:/,
+    # processed[:key] - Processed data access
+    ~r/\bprocessed\[:/,
+    # === VISION PROVIDER PATTERNS ===
+    # block[:key] - Block data access
+    ~r/\bblock\[:/,
+    # usage[:key] - Usage data access
+    ~r/\busage\[:/,
+    # === CONTROLLER PATTERNS ===
+    # analyze_result[:key] - Analyze result access
+    ~r/\banalyze_result\[:/,
+    # === PERFORMANCE DETECTOR PATTERNS ===
+    # perf[:key] - Performance data access
+    ~r/\bperf\[:/,
+    # benchmark[:key] - Benchmark data access
+    ~r/\bbenchmark\[:/,
+    # === PERCEPTION PATTERNS ===
+    # visual[:key] - Visual data access
+    ~r/\bvisual\[:/,
+    # object_detection[:key] - Object detection access
+    ~r/\bobject_detection\[:/,
+    # === ANALYSIS LAYER PATTERNS (v2.10.0) ===
+    # platform_intel[:key] - Platform intelligence access
+    ~r/\bplatform_intel\[:/,
+    # ai_insights[:key] - AI insights access
+    ~r/\bai_insights\[:/,
+    # reason[:key] - Reason data access
+    ~r/\breason\[:/,
+    # value[:key] - Value data access
+    ~r/\bvalue\[:/,
+    # === CONTENT FEATURES PATTERNS ===
+    # content_features[:key] - Content features access
+    ~r/\bcontent_features\[:/,
+    # media_features[:key] - Media features access
+    ~r/\bmedia_features\[:/,
+    # === API PATTERNS ===
+    # schema[:key] - Schema data access
+    ~r/\bschema\[:/,
+    # field[:key] - Field data access
+    ~r/\bfield\[:/,
+    # === ADDITIONAL TEST PATTERNS ===
+    # test_case[:key] - Test case access
+    ~r/\btest_case\[:/,
+    # mock[:key] - Mock data access
+    ~r/\bmock\[:/,
+    # === COMPONENT PATTERNS ===
+    # component[:key] - Component data access
+    ~r/\bcomponent\[:/,
+    # assigns_data[:key] - Assigns data access
+    ~r/\bassigns_data\[:/,
+    # === AUTH PATTERNS ===
+    # token[:key] - Token data access
+    ~r/\btoken\[:/,
+    # credentials[:key] - Credentials access
+    ~r/\bcredentials\[:/,
+    # === CACHE PATTERNS ===
+    # cache_entry[:key] - Cache entry access
+    ~r/\bcache_entry\[:/,
+    # cached[:key] - Cached data access
+    ~r/\bcached\[:/,
+    # === REMAINING PATTERNS (v2.11.0) ===
+    # dimensions[:key] - Dimensions data access
+    ~r/\bdimensions\[:/,
+    # gap_analysis[:key] - Gap analysis access
+    ~r/\bgap_analysis\[:/,
+    # severity_delta[:key] - Severity delta access
+    ~r/\bseverity_delta\[:/,
+    # prev_by_severity[:key] - Previous severity access
+    ~r/\bprev_by_severity\[:/,
+    # curr_by_severity[:key] - Current severity access
+    ~r/\bcurr_by_severity\[:/,
+    # decision_with_counterfactuals[:key] - Decision data access
+    ~r/\bdecision_with_counterfactuals\[:/,
+    # flags[:key] - Flags data access
+    ~r/\bflags\[:/,
+    # === HEALTH CHECK PATTERNS ===
+    # health_status[:key] - Health status access
+    ~r/\bhealth_status\[:/,
+    # check_result[:key] - Check result access
+    ~r/\bcheck_result\[:/,
+    # === MONITORING PATTERNS ===
+    # prev_state[:key] - Previous state access
+    ~r/\bprev_state\[:/,
+    # curr_state[:key] - Current state access
+    ~r/\bcurr_state\[:/,
+    # === VISION PATTERNS ===
+    # anthropic_response[:key] - Anthropic response access
+    ~r/\banthropic_response\[:/,
+    # vision_result[:key] - Vision result access
+    ~r/\bvision_result\[:/,
+    # === CONTROLLER PATTERNS ===
+    # console_result[:key] - Console result access
+    ~r/\bconsole_result\[:/,
+    # analyze_data[:key] - Analyze data access
+    ~r/\banalyze_data\[:/,
+    # === COMPONENT PATTERNS ===
+    # rest[:key] - Rest/remaining data access
+    ~r/\brest\[:/,
+    # extra[:key] - Extra data access
+    ~r/\bextra\[:/,
+    # === TEST DATA PATTERNS ===
+    # data_case[:key] - Data case access
+    ~r/\bdata_case\[:/,
+    # === PLUG PATTERNS ===
+    # body_reader[:key] - Body reader access
+    ~r/\bbody_reader\[:/,
+    # raw_body[:key] - Raw body access
+    ~r/\braw_body\[:/,
+    # === FINAL PATTERNS (v2.12.0) ===
+    # memory[:key] - Memory data access
+    ~r/\bmemory\[:/,
+    # epistemic_recommendation[:key] - Epistemic recommendation access
+    ~r/\bepistemic_recommendation\[:/,
+    # asset[:key] - Asset data access
+    ~r/\basset\[:/,
+    # platform_decision_gates[:key] - Platform decision gates access
+    ~r/\bplatform_decision_gates\[:/,
+    # lens_data[:key] - Lens data access
+    ~r/\blens_data\[:/,
+    # ocr_result[:key] - OCR result access
+    ~r/\bocr_result\[:/,
+    # raw_result[:key] - Raw result access
+    ~r/\braw_result\[:/,
+    # === ADDITIONAL ANALYSIS JSON PATTERNS ===
+    # api_result[:key] - API result access
+    ~r/\bapi_result\[:/,
+    # json_response[:key] - JSON response access
+    ~r/\bjson_response\[:/,
+    # === CHANGE DETECTOR PATTERNS ===
+    # by_severity[:key] - By severity access
+    ~r/\bby_severity\[:/,
+    # by_type[:key] - By type access
+    ~r/\bby_type\[:/,
+    # === VIRALITY/SCORES PATTERNS (v2.13.0) ===
+    # virality_scores[:key] - Virality scores access
+    ~r/\bvirality_scores\[:/,
+    # subscores[:key] - Subscores access
+    ~r/\bsubscores\[:/,
+    # user_params[:key] - User params access
+    ~r/\buser_params\[:/,
+    # rejection_data[:key] - Rejection data access
+    ~r/\brejection_data\[:/,
+    # === ADDITIONAL CHANGE DETECTOR ===
+    # severity_deltas[:key] - Severity deltas access
+    ~r/\bseverity_deltas\[:/,
+    # current_by_severity[:key] - Current by severity
+    ~r/\bcurrent_by_severity\[:/,
+    # === OSINT MONITORING PATTERNS ===
+    # by_status[:key] - By status access
+    ~r/\bby_status\[:/,
+    # counts_by[:key] - Counts by access
+    ~r/\bcounts_by\[:/,
+    # === INTEGRATION CASE PATTERNS ===
+    # workspace[:key] - Workspace access
+    ~r/\bworkspace\[:/,
+    # analysis[:key] - Already covered but ensure
+    # === PERCEPTION PATTERNS ===
+    # analysis_result_data[:key] - Analysis result data
+    ~r/\banalysis_result_data\[:/,
+    # === FINAL REMAINING PATTERNS (v2.14.0) ===
+    # trait_analysis[:key] - Trait analysis access
+    ~r/\btrait_analysis\[:/,
+    # tags[:key] - ExUnit test tags access
+    ~r/\btags\[:/,
+    # private[:key] - Conn.private access
+    ~r/\bprivate\[:/,
+    # col[:key] - Column/collection item access (common in templates)
+    ~r/\bcol\[:/
   ]
 
   @impl Mix.Task

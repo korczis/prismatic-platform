@@ -8,6 +8,10 @@ defmodule PrismaticPerimeter.ApplicationPropertyTest do
   - L3 (Linguistic): Readable test descriptions
 
   Uses StreamData for property-based testing.
+
+  Note: start/2 and stop/1 are OTP callbacks that cannot be directly tested
+  with random inputs because they require proper OTP supervision context.
+  These tests validate application module properties without starting/stopping.
   """
 
   use ExUnit.Case, async: true
@@ -15,31 +19,27 @@ defmodule PrismaticPerimeter.ApplicationPropertyTest do
 
   alias PrismaticPerimeter.Application
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  setup_all do
+    # Ensure the Application module is loaded before tests
+    Code.ensure_loaded!(PrismaticPerimeter.Application)
+    :ok
+  end
 
   @tag :property
-  property "start/2 satisfies properties" do
-    check all _type <- StreamData.term(),
-            _args <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Application.start(_type, _args)
-      assert result != nil or is_nil(result)
-
+  property "Application module exports expected callbacks" do
+    check all _ <- StreamData.constant(:ok) do
+      # Verify OTP Application behavior callbacks exist
+      assert function_exported?(PrismaticPerimeter.Application, :start, 2)
+      assert function_exported?(PrismaticPerimeter.Application, :stop, 1)
     end
   end
 
-
   @tag :property
-  property "stop/1 satisfies properties" do
-    check all _state <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Application.stop(_state)
-      assert result != nil or is_nil(result)
-
+  property "stop/1 always returns :ok for any state" do
+    check all state <- StreamData.term() do
+      # stop/1 callback should always return :ok regardless of state
+      result = Application.stop(state)
+      assert result == :ok
     end
   end
-
 end

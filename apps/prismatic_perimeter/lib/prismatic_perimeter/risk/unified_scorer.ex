@@ -45,6 +45,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   alias PrismaticPerimeter.AttackSurface
   alias PrismaticPerimeter.ThreatIntelligence
   alias PrismaticPerimeter.Compliance
+  alias PrismaticPerimeter.Risk.EvidenceChain
 
   @type score :: float()
   @type risk_level :: :minimal | :low | :medium | :high | :critical
@@ -171,10 +172,54 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   @doc """
   Gets historical risk trend for a domain.
+
+  ## Options
+
+  - `:limit` - Maximum number of historical entries. Default: 10
+  - `:period` - Time period for trend calculation. Default: :all
+
+  ## Examples
+
+      {:ok, trend} = UnifiedScorer.get_trend("example.com")
+      {:ok, trend} = UnifiedScorer.get_trend("example.com", limit: 5)
   """
-  @spec get_trend(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @spec get_trend(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get_trend(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:get_trend, domain, opts})
+  end
+
+  @doc """
+  Calculates unified risk score for a domain.
+
+  This is the primary API for risk calculation, providing a simplified
+  interface that returns score, grade, and level with full evidence chain.
+
+  ## Options
+
+  - `:frameworks` - Compliance frameworks to include. Default: `[:nis2, :zkb]`
+  - `:include_evidence` - Include full evidence chain. Default: true
+  - `:include_recommendations` - Include recommendations. Default: true
+
+  ## Returns
+
+  Returns a map with:
+  - `:score` - Normalized risk score (0.0 to 1.0, higher = more risk)
+  - `:grade` - Letter grade (A-F)
+  - `:level` - Risk level atom
+  - `:factors` - Individual factor scores
+  - `:evidence_chain` - Full evidence chain (if requested)
+  - `:trend` - Trend compared to historical data
+
+  ## Examples
+
+      {:ok, result} = UnifiedScorer.calculate_risk("example.com")
+      # => %{score: 0.35, grade: :C, level: :medium, ...}
+
+      {:ok, result} = UnifiedScorer.calculate_risk("example.com", include_evidence: false)
+  """
+  @spec calculate_risk(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def calculate_risk(domain, opts \\ []) do
+    GenServer.call(__MODULE__, {:calculate_risk, domain, opts}, 60_000)
   end
 
   @doc """
@@ -226,9 +271,65 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     end
   end
 
-  def handle_call({:get_trend, domain, _opts}, _from, state) do
-    trend = Map.get(state.history, domain, [])
-    {:reply, {:ok, trend}, state}
+  def handle_call({:get_trend, domain, opts}, _from, state) do
+    limit = Keyword.get(opts, :limit, 10)
+    history = Map.get(state.history, domain, [])
+
+    trend_data = Enum.take(history, limit)
+    trend_direction = determine_trend(trend_data)
+
+    result = %{
+      domain: domain,
+      trend: trend_direction,
+      data_points: trend_data,
+      data_count: length(trend_data),
+      period_start: List.last(trend_data)[:timestamp],
+      period_end: List.first(trend_data)[:timestamp],
+      analysis: analyze_trend(trend_data)
+    }
+
+    {:reply, {:ok, result}, state}
+  end
+
+  @impl true
+  def handle_call({:calculate_risk, domain, opts}, _from, state) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :risk, :calculate, :start],
+      %{system_time: System.system_time()},
+      %{domain: domain}
+    )
+
+    start_time = System.monotonic_time(:millisecond)
+
+    case do_calculate_risk(domain, opts, state) do
+      {:ok, result} ->
+        duration = System.monotonic_time(:millisecond) - start_time
+
+        :telemetry.execute(
+          [:prismatic_perimeter, :risk, :calculate, :stop],
+          %{duration: duration, score: result.score, grade: result.grade},
+          %{domain: domain}
+        )
+
+        # Store in history
+        history_entry = %{
+          score: result.score,
+          grade: result.grade,
+          level: result.level,
+          timestamp: DateTime.utc_now()
+        }
+
+        new_history = update_history(state.history, domain, %{
+          score: result.score,
+          grade: result.grade,
+          assessed_at: DateTime.utc_now()
+        })
+
+        {:reply, {:ok, Map.put(result, :history_entry, history_entry)}, %{state | history: new_history}}
+
+      error ->
+        {:reply, error, state}
+    end
   end
 
   def handle_call({:compare, domains, opts}, _from, state) do
@@ -242,6 +343,381 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       end)
 
     {:reply, {:ok, results}, state}
+  end
+
+  # ============================================================================
+  # Risk Calculation Logic
+  # ============================================================================
+
+  @spec do_calculate_risk(String.t(), keyword(), map()) :: {:ok, map()} | {:error, term()}
+  defp do_calculate_risk(domain, opts, state) do
+    include_evidence = Keyword.get(opts, :include_evidence, true)
+    include_recommendations = Keyword.get(opts, :include_recommendations, true)
+    frameworks = Keyword.get(opts, :frameworks, [:nis2, :zkb])
+
+    with {:ok, surface} <- get_attack_surface(domain),
+         {:ok, threat_intel} <- get_threat_intel(domain),
+         {:ok, compliance_gaps} <- get_compliance_gaps(domain, frameworks) do
+      # Build evidence chain
+      evidence_chain = build_evidence_chain(domain, surface, threat_intel, compliance_gaps)
+
+      # Calculate factors with evidence
+      factors = calculate_factors_with_evidence(surface, threat_intel, compliance_gaps, evidence_chain)
+
+      # Calculate total score
+      total_score = calculate_total_score(factors)
+      {grade, numeric_grade} = score_to_grade(total_score)
+      level = score_to_level(total_score)
+
+      # Get trend from history
+      trend_data = calculate_trend(state.history, domain)
+      trend = determine_trend(trend_data)
+
+      # Generate recommendations if requested
+      recommendations =
+        if include_recommendations do
+          generate_recommendations(factors, compliance_gaps)
+        else
+          []
+        end
+
+      result = %{
+        domain: domain,
+        assessed_at: DateTime.utc_now(),
+        score: total_score,
+        grade: grade,
+        numeric_grade: numeric_grade,
+        level: level,
+        factors:
+          Enum.map(factors, fn f ->
+            %{
+              name: f.name,
+              score: Float.round(f.score, 3),
+              weight: f.weight,
+              weighted_score: Float.round(f.weighted_score, 3),
+              confidence: Float.round(f.confidence, 3),
+              finding_count: length(f.findings)
+            }
+          end),
+        trend: trend,
+        trend_data: trend_data,
+        recommendations: recommendations,
+        next_review: calculate_next_review(level)
+      }
+
+      # Add evidence chain if requested
+      result =
+        if include_evidence do
+          {:ok, chain_explanation} = EvidenceChain.explain_all(evidence_chain)
+          {:ok, chain_stats} = EvidenceChain.stats(evidence_chain)
+
+          Map.merge(result, %{
+            evidence_chain: EvidenceChain.to_map(evidence_chain),
+            evidence_summary: chain_stats,
+            factor_explanations: chain_explanation
+          })
+        else
+          result
+        end
+
+      {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @spec build_evidence_chain(String.t(), map(), map(), map()) :: EvidenceChain.chain()
+  defp build_evidence_chain(domain, surface, threat_intel, compliance_gaps) do
+    chain = EvidenceChain.new(domain)
+
+    # Add network security evidence
+    chain = add_network_evidence_to_chain(chain, surface)
+
+    # Add application security evidence
+    chain = add_app_security_evidence_to_chain(chain, surface)
+
+    # Add patching evidence
+    chain = add_patching_evidence_to_chain(chain, surface)
+
+    # Add DNS/email evidence
+    chain = add_dns_email_evidence_to_chain(chain, surface)
+
+    # Add threat intelligence evidence
+    chain = add_threat_intel_evidence_to_chain(chain, threat_intel)
+
+    # Add compliance evidence
+    chain = add_compliance_evidence_to_chain(chain, compliance_gaps)
+
+    # Add cloud security evidence
+    chain = add_cloud_evidence_to_chain(chain, surface)
+
+    EvidenceChain.calculate_hash(chain)
+  end
+
+  @spec add_network_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_network_evidence_to_chain(chain, %{services: services}) when is_list(services) do
+    evidence_items =
+      services
+      |> Enum.flat_map(&service_to_evidence/1)
+
+    EvidenceChain.add_evidence_batch(chain, :network_security, evidence_items)
+  end
+
+  defp add_network_evidence_to_chain(chain, _), do: chain
+
+  @spec service_to_evidence(map()) :: [map()]
+  defp service_to_evidence(%{port: port} = service) do
+    high_risk_ports = [22, 23, 3389, 445, 135, 139, 21, 5432, 3306, 27017, 6379]
+    critical_ports = [23, 135, 139]
+
+    cond do
+      port in critical_ports ->
+        [
+          %{
+            source: :service_scan,
+            description: "Critical port #{port} exposed (#{Map.get(service, :protocol, "tcp")})",
+            severity: :critical,
+            confidence: 0.95,
+            raw_data: service
+          }
+        ]
+
+      port in high_risk_ports ->
+        [
+          %{
+            source: :service_scan,
+            description: "High-risk port #{port} exposed (#{Map.get(service, :protocol, "tcp")})",
+            severity: :high,
+            confidence: 0.90,
+            raw_data: service
+          }
+        ]
+
+      true ->
+        []
+    end
+  end
+
+  defp service_to_evidence(_), do: []
+
+  @spec add_app_security_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_app_security_evidence_to_chain(chain, %{vulnerabilities: vulns}) when is_list(vulns) do
+    evidence_items =
+      vulns
+      |> Enum.map(fn vuln ->
+        %{
+          source: :vulnerability_scan,
+          description: Map.get(vuln, :description, "Application vulnerability detected"),
+          severity: Map.get(vuln, :severity, :medium),
+          confidence: 0.85,
+          raw_data: vuln
+        }
+      end)
+
+    EvidenceChain.add_evidence_batch(chain, :application_security, evidence_items)
+  end
+
+  defp add_app_security_evidence_to_chain(chain, _), do: chain
+
+  @spec add_patching_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_patching_evidence_to_chain(chain, %{vulnerabilities: vulns}) when is_list(vulns) do
+    evidence_items =
+      vulns
+      |> Enum.filter(fn v -> Map.get(v, :patch_available, false) end)
+      |> Enum.map(fn vuln ->
+        %{
+          source: :patch_analysis,
+          description: "Unpatched vulnerability: #{Map.get(vuln, :cve, "Unknown CVE")}",
+          severity: Map.get(vuln, :severity, :medium),
+          confidence: 0.90,
+          raw_data: vuln
+        }
+      end)
+
+    EvidenceChain.add_evidence_batch(chain, :patching_cadence, evidence_items)
+  end
+
+  defp add_patching_evidence_to_chain(chain, _), do: chain
+
+  @spec add_dns_email_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_dns_email_evidence_to_chain(chain, %{dns: dns_data, risk_indicators: risk_indicators})
+       when is_map(dns_data) do
+    evidence_items =
+      case risk_indicators do
+        indicators when is_list(indicators) ->
+          Enum.map(indicators, fn indicator ->
+            %{
+              source: :dns_analysis,
+              description: Map.get(indicator, :description, "DNS configuration issue"),
+              severity: Map.get(indicator, :severity, :medium),
+              confidence: 0.85,
+              raw_data: indicator
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    # Add DNSSEC check
+    evidence_items =
+      if not Map.get(dns_data, :dnssec_enabled, false) do
+        [
+          %{
+            source: :dns_analysis,
+            description: "DNSSEC is not enabled for domain",
+            severity: :medium,
+            confidence: 0.95,
+            raw_data: %{dnssec_enabled: false}
+          }
+          | evidence_items
+        ]
+      else
+        evidence_items
+      end
+
+    EvidenceChain.add_evidence_batch(chain, :dns_email_security, evidence_items)
+  end
+
+  defp add_dns_email_evidence_to_chain(chain, _), do: chain
+
+  @spec add_threat_intel_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_threat_intel_evidence_to_chain(chain, %{iocs: iocs}) when is_list(iocs) do
+    evidence_items =
+      Enum.map(iocs, fn ioc ->
+        %{
+          source: :threat_intelligence,
+          description: "IOC match: #{ioc.type} - #{ioc.value}",
+          severity: ioc.severity,
+          confidence: ioc.confidence,
+          corroborating_sources: ioc.sources,
+          raw_data: ioc
+        }
+      end)
+
+    EvidenceChain.add_evidence_batch(chain, :threat_intelligence, evidence_items)
+  end
+
+  defp add_threat_intel_evidence_to_chain(chain, _), do: chain
+
+  @spec add_compliance_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_compliance_evidence_to_chain(chain, %{gaps: gaps}) when is_list(gaps) do
+    evidence_items =
+      Enum.map(gaps, fn gap ->
+        %{
+          source: :compliance_assessment,
+          description: Map.get(gap, :description, "Compliance gap identified"),
+          severity: Map.get(gap, :severity, :medium),
+          confidence: 0.90,
+          raw_data: gap
+        }
+      end)
+
+    EvidenceChain.add_evidence_batch(chain, :compliance, evidence_items)
+  end
+
+  defp add_compliance_evidence_to_chain(chain, _), do: chain
+
+  @spec add_cloud_evidence_to_chain(EvidenceChain.chain(), map()) :: EvidenceChain.chain()
+  defp add_cloud_evidence_to_chain(chain, %{assets: %{cloud_resources: resources}})
+       when is_list(resources) do
+    evidence_items =
+      resources
+      |> Enum.filter(&is_misconfigured?/1)
+      |> Enum.map(fn resource ->
+        %{
+          source: :cloud_security_scan,
+          description: "Cloud misconfiguration: #{resource.provider}/#{resource.service}",
+          severity: :high,
+          confidence: 0.85,
+          raw_data: resource
+        }
+      end)
+
+    EvidenceChain.add_evidence_batch(chain, :cloud_security, evidence_items)
+  end
+
+  defp add_cloud_evidence_to_chain(chain, _), do: chain
+
+  @spec calculate_factors_with_evidence(map(), map(), map(), EvidenceChain.chain()) :: [factor()]
+  defp calculate_factors_with_evidence(surface, threat_intel, compliance_gaps, evidence_chain) do
+    [
+      calculate_factor_with_evidence(:network_security, surface, evidence_chain),
+      calculate_factor_with_evidence(:application_security, surface, evidence_chain),
+      calculate_factor_with_evidence(:patching_cadence, surface, evidence_chain),
+      calculate_factor_with_evidence(:dns_email_security, surface, evidence_chain),
+      calculate_factor_with_evidence(:threat_intelligence, threat_intel, evidence_chain),
+      calculate_factor_with_evidence(:compliance, compliance_gaps, evidence_chain),
+      calculate_factor_with_evidence(:cloud_security, surface, evidence_chain)
+    ]
+  end
+
+  @spec calculate_factor_with_evidence(atom(), map(), EvidenceChain.chain()) :: factor()
+  defp calculate_factor_with_evidence(factor_name, _data, evidence_chain) do
+    weight = Map.get(@factor_weights, factor_name, 0.1)
+
+    {:ok, evidence_items} = EvidenceChain.get_factor_evidence(evidence_chain, factor_name)
+
+    findings =
+      Enum.map(evidence_items, fn item ->
+        %{
+          type: item.source,
+          severity: item.severity,
+          description: item.description,
+          confidence: item.confidence
+        }
+      end)
+
+    score = calculate_factor_score(findings)
+    confidence = calculate_confidence(findings)
+
+    %{
+      name: factor_name,
+      score: score,
+      weight: weight,
+      weighted_score: score * weight,
+      findings: findings,
+      confidence: confidence
+    }
+  end
+
+  @spec analyze_trend([map()]) :: map()
+  defp analyze_trend([]), do: %{direction: :unknown, change: 0.0, confidence: 0.0}
+
+  defp analyze_trend([_single]) do
+    %{direction: :stable, change: 0.0, confidence: 0.3}
+  end
+
+  defp analyze_trend(trend_data) when length(trend_data) >= 2 do
+    scores = Enum.map(trend_data, & &1.score)
+    [latest | rest] = scores
+
+    oldest =
+      case rest do
+        [] -> latest
+        list -> List.last(list)
+      end
+
+    change = latest - oldest
+
+    direction =
+      cond do
+        change < -0.05 -> :improving
+        change > 0.05 -> :degrading
+        true -> :stable
+      end
+
+    # Higher confidence with more data points
+    confidence = min(1.0, length(trend_data) * 0.15)
+
+    %{
+      direction: direction,
+      change: Float.round(change, 3),
+      confidence: Float.round(confidence, 2),
+      latest_score: latest,
+      oldest_score: oldest,
+      data_points: length(trend_data)
+    }
   end
 
   # ============================================================================
@@ -536,8 +1012,64 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   defp extract_patching_findings(_), do: []
 
-  defp extract_dns_email_findings(%{assets: %{domains: domains}}) when is_list(domains) do
-    # Check for SPF, DKIM, DMARC, DNSSEC
+  defp extract_dns_email_findings(%{dns: dns_data, risk_indicators: risk_indicators})
+       when is_map(dns_data) do
+    findings = []
+
+    # Use risk indicators from DNS discovery
+    findings =
+      case risk_indicators do
+        indicators when is_list(indicators) ->
+          Enum.map(indicators, fn indicator ->
+            %{
+              type: Map.get(indicator, :type, :dns_issue),
+              severity: Map.get(indicator, :severity, :medium),
+              description: Map.get(indicator, :description, "DNS configuration issue"),
+              recommendation: Map.get(indicator, :recommendation)
+            }
+          end)
+
+        _ ->
+          findings
+      end
+
+    # Additional DNSSEC check if not in risk_indicators
+    findings =
+      if not Map.get(dns_data, :dnssec_enabled, false) and
+           not Enum.any?(findings, fn f -> f.type == :dnssec_not_enabled end) do
+        [
+          %{
+            type: :dnssec_disabled,
+            severity: :medium,
+            description: "DNSSEC is not enabled for domain"
+          }
+          | findings
+        ]
+      else
+        findings
+      end
+
+    # Zone transfer vulnerability
+    findings =
+      if Map.get(dns_data, :zone_transfer_vulnerable, false) and
+           not Enum.any?(findings, fn f -> f.type == :zone_transfer_vulnerable end) do
+        [
+          %{
+            type: :zone_transfer_enabled,
+            severity: :critical,
+            description: "Zone transfer (AXFR) is enabled"
+          }
+          | findings
+        ]
+      else
+        findings
+      end
+
+    findings
+  end
+
+  defp extract_dns_email_findings(%{assets: %{domains: _domains}}) do
+    # Legacy format without dns data - return empty
     []
   end
 

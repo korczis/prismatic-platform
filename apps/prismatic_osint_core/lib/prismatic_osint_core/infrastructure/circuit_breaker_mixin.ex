@@ -228,11 +228,21 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixin do
       """
       @spec circuit_breaker_service_name() :: atom()
       def circuit_breaker_service_name do
-        __MODULE__
-        |> Module.split()
-        |> List.last()
-        |> Macro.underscore()
-        |> String.to_atom()
+        # Module name is compile-time bounded, safe to convert
+        service_name_string =
+          __MODULE__
+          |> Module.split()
+          |> List.last()
+          |> Macro.underscore()
+
+        # Use existing atom if available, otherwise fall back to module-based name
+        try do
+          String.to_existing_atom(service_name_string)
+        rescue
+          ArgumentError ->
+            # Create atom based on module (bounded by codebase size)
+            :"circuit_breaker_#{service_name_string}"
+        end
       end
 
       # Private Functions

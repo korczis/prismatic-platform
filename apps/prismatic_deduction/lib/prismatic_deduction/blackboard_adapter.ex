@@ -63,7 +63,15 @@ defmodule PrismaticDeduction.BlackboardAdapter do
         }
 
   # Configuration
+  # Bounded topics as atoms to avoid String.to_atom at runtime
   @blackboard_topics [
+    :deduction_findings,
+    :deduction_contradictions,
+    :deduction_gaps,
+    :deduction_graphs
+  ]
+  # String versions for subscription
+  @blackboard_topics_strings [
     "deduction_findings",
     "deduction_contradictions",
     "deduction_gaps",
@@ -641,9 +649,10 @@ defmodule PrismaticDeduction.BlackboardAdapter do
          function_exported?(PrismaticBlackboard, :subscribe, 2) do
       try do
         subscriptions =
-          Enum.map(@blackboard_topics, fn topic ->
-            :ok = apply(PrismaticBlackboard, :subscribe, [topic, self()])
-            Map.fetch!(@topic_atoms, topic)
+          Enum.zip(@blackboard_topics_strings, @blackboard_topics)
+          |> Enum.map(fn {topic_string, topic_atom} ->
+            :ok = apply(PrismaticBlackboard, :subscribe, [topic_string, self()])
+            topic_atom
           end)
 
         {:ok, subscriptions}

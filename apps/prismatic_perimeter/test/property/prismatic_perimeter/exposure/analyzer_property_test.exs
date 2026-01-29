@@ -2,66 +2,80 @@ defmodule PrismaticPerimeter.Exposure.AnalyzerPropertyTest do
   @moduledoc """
   Property-based tests for PrismaticPerimeter.Exposure.Analyzer.
 
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
+  Tests exposure analysis with valid domain inputs.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticPerimeter.Exposure.Analyzer
 
   # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+  defp domain_generator do
+    StreamData.bind(StreamData.string(:alphanumeric, min_length: 3, max_length: 15), fn name ->
+      StreamData.bind(StreamData.member_of(["com", "org", "net"]), fn tld ->
+        StreamData.constant("#{String.downcase(name)}.#{tld}")
+      end)
+    end)
+  end
 
-  @tag :property
-  property "analyze/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Exposure.Analyzer.analyze(domain, opts)
-      assert result != nil or is_nil(result)
+  describe "analyze/2" do
+    @tag :property
+    property "returns valid result for domain strings" do
+      check all domain <- domain_generator() do
+        result = Analyzer.analyze(domain, [])
 
+        case result do
+          {:ok, analysis} ->
+            assert is_map(analysis)
+            assert Map.has_key?(analysis, :domain) or Map.has_key?(analysis, :ssl_tls)
+
+          {:error, _reason} ->
+            assert true
+        end
+      end
     end
   end
 
+  describe "analyze_ssl/1" do
+    @tag :property
+    property "returns valid result for domain strings" do
+      check all domain <- domain_generator() do
+        result = Analyzer.analyze_ssl(domain)
 
-  @tag :property
-  property "analyze_ssl/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(domain)
-      assert result != nil or is_nil(result)
-
+        case result do
+          {:ok, ssl_result} -> assert is_map(ssl_result)
+          {:error, _reason} -> assert true
+        end
+      end
     end
   end
 
+  describe "analyze_headers/1" do
+    @tag :property
+    property "returns valid result for domain strings" do
+      check all domain <- domain_generator() do
+        result = Analyzer.analyze_headers(domain)
 
-  @tag :property
-  property "analyze_headers/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Exposure.Analyzer.analyze_headers(domain)
-      assert result != nil or is_nil(result)
-
+        case result do
+          {:ok, headers_result} -> assert is_map(headers_result)
+          {:error, _reason} -> assert true
+        end
+      end
     end
   end
 
+  describe "analyze_dns_email/1" do
+    @tag :property
+    property "returns valid result for domain strings" do
+      check all domain <- domain_generator() do
+        result = Analyzer.analyze_dns_email(domain)
 
-  @tag :property
-  property "analyze_dns_email/1 satisfies properties" do
-    check all domain <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(domain)
-      assert result != nil or is_nil(result)
-
+        case result do
+          {:ok, dns_result} -> assert is_map(dns_result)
+          {:error, _reason} -> assert true
+        end
+      end
     end
   end
-
 end

@@ -1129,8 +1129,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp extract_trait_category_filtered(trait_data, trait_names) do
     trait_names
     |> Enum.reduce(%{}, fn trait_name, acc ->
-      # Try both string and atom keys
-      value = trait_data[trait_name] || trait_data[String.to_atom(trait_name)]
+      # Try both string and atom keys using safe conversion
+      atom_key = safe_trait_to_atom(trait_name)
+      value = trait_data[trait_name] || (atom_key && trait_data[atom_key])
 
       if value && is_number(value) do
         # Map Big Five names to neutral content-focused names
@@ -1180,6 +1181,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       end)
 
     if Enum.any?(all_traits), do: all_traits, else: nil
+  end
+
+  # Safe conversion of trait name to atom - returns nil if atom doesn't exist
+  defp safe_trait_to_atom(trait_name) when is_binary(trait_name) do
+    String.to_existing_atom(trait_name)
+  rescue
+    ArgumentError -> nil
   end
 
   defp categorize_trait_name(trait_name) when is_binary(trait_name) do

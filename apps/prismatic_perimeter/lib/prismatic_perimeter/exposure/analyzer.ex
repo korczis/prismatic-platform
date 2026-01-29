@@ -154,7 +154,7 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
 
   # Private Functions
 
-  defp perform_full_analysis(domain) do
+  defp perform_full_analysis(domain) when is_binary(domain) do
     Logger.info("[ExposureAnalyzer] Analyzing #{domain}")
 
     ssl = perform_ssl_analysis(domain)
@@ -176,6 +176,12 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
     }
 
     {:ok, result}
+  end
+
+  defp perform_full_analysis(domain) do
+    # Handle non-string domain inputs gracefully
+    Logger.warning("[ExposureAnalyzer] Invalid domain type: #{inspect(domain)}")
+    {:error, {:invalid_domain, "Domain must be a string"}}
   end
 
   defp perform_ssl_analysis(_domain) do

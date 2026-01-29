@@ -276,6 +276,7 @@ config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
 
 # Enable dev routes in test mode for LiveView testing
 config :prismatic_web, dev_routes: true
+config :sparkline, dev_routes: true
 
 config :prismatic_web,
   stripe_api_key: "sk_test_fake_test_key",

@@ -211,6 +211,72 @@ defmodule Sparkline.Factory do
     struct!(default, Enum.into(attrs_clean, []))
   end
 
+  def build(:subscription, attrs) do
+    attrs = Enum.into(attrs, %{})
+
+    workspace_id =
+      case attrs do
+        %{workspace_id: id} when not is_nil(id) -> id
+        %{workspace: %{id: id}} when not is_nil(id) -> id
+        _ -> Ecto.UUID.generate()
+      end
+
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.put(:workspace_id, workspace_id)
+
+    default = %Sparkline.Billing.Subscription{
+      id: Ecto.UUID.generate(),
+      workspace_id: workspace_id,
+      external_id: "sub_" <> Base.encode64(:crypto.strong_rand_bytes(8)),
+      status: "active",
+      plan_id: "plan_basic",
+      current_period_start: DateTime.utc_now() |> DateTime.add(-15, :day),
+      current_period_end: DateTime.utc_now() |> DateTime.add(15, :day),
+      cancel_at_period_end: false,
+      metadata: %{}
+    }
+
+    struct!(default, Enum.into(attrs_clean, []))
+  end
+
+  def build(:invoice, attrs) do
+    attrs = Enum.into(attrs, %{})
+
+    workspace_id =
+      case attrs do
+        %{workspace_id: id} when not is_nil(id) -> id
+        %{workspace: %{id: id}} when not is_nil(id) -> id
+        _ -> Ecto.UUID.generate()
+      end
+
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.put(:workspace_id, workspace_id)
+
+    default = %Sparkline.Billing.Invoice{
+      id: Ecto.UUID.generate(),
+      workspace_id: workspace_id,
+      external_id: "inv_" <> Base.encode64(:crypto.strong_rand_bytes(8)),
+      invoice_number: "INV-" <> Integer.to_string(:rand.uniform(999_999)),
+      status: "paid",
+      amount_due: Decimal.new("29.99"),
+      amount_paid: Decimal.new("29.99"),
+      amount_remaining: Decimal.new("0.00"),
+      currency: "USD",
+      period_start: DateTime.utc_now() |> DateTime.add(-30, :day),
+      period_end: DateTime.utc_now(),
+      line_items: [],
+      tax_amounts: [],
+      discounts: [],
+      metadata: %{}
+    }
+
+    struct!(default, Enum.into(attrs_clean, []))
+  end
+
   # Vision Test Factories
   def vision_analysis_result_factory(attrs \\ %{}) do
     Map.merge(
@@ -338,72 +404,6 @@ defmodule Sparkline.Factory do
         content_credibility: 0.55
       }
     })
-  end
-
-  def build(:subscription, attrs) do
-    attrs = Enum.into(attrs, %{})
-
-    workspace_id =
-      case attrs do
-        %{workspace_id: id} when not is_nil(id) -> id
-        %{workspace: %{id: id}} when not is_nil(id) -> id
-        _ -> Ecto.UUID.generate()
-      end
-
-    attrs_clean =
-      attrs
-      |> Map.delete(:workspace)
-      |> Map.put(:workspace_id, workspace_id)
-
-    default = %Sparkline.Billing.Subscription{
-      id: Ecto.UUID.generate(),
-      workspace_id: workspace_id,
-      external_id: "sub_" <> Base.encode64(:crypto.strong_rand_bytes(8)),
-      status: "active",
-      plan_id: "plan_basic",
-      current_period_start: DateTime.utc_now() |> DateTime.add(-15, :day),
-      current_period_end: DateTime.utc_now() |> DateTime.add(15, :day),
-      cancel_at_period_end: false,
-      metadata: %{}
-    }
-
-    struct!(default, Enum.into(attrs_clean, []))
-  end
-
-  def build(:invoice, attrs) do
-    attrs = Enum.into(attrs, %{})
-
-    workspace_id =
-      case attrs do
-        %{workspace_id: id} when not is_nil(id) -> id
-        %{workspace: %{id: id}} when not is_nil(id) -> id
-        _ -> Ecto.UUID.generate()
-      end
-
-    attrs_clean =
-      attrs
-      |> Map.delete(:workspace)
-      |> Map.put(:workspace_id, workspace_id)
-
-    default = %Sparkline.Billing.Invoice{
-      id: Ecto.UUID.generate(),
-      workspace_id: workspace_id,
-      external_id: "inv_" <> Base.encode64(:crypto.strong_rand_bytes(8)),
-      invoice_number: "INV-" <> Integer.to_string(:rand.uniform(999_999)),
-      status: "paid",
-      amount_due: Decimal.new("29.99"),
-      amount_paid: Decimal.new("29.99"),
-      amount_remaining: Decimal.new("0.00"),
-      currency: "USD",
-      period_start: DateTime.utc_now() |> DateTime.add(-30, :day),
-      period_end: DateTime.utc_now(),
-      line_items: [],
-      tax_amounts: [],
-      discounts: [],
-      metadata: %{}
-    }
-
-    struct!(default, Enum.into(attrs_clean, []))
   end
 
   # Helper functions

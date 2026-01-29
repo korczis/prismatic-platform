@@ -38,7 +38,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
   @moduletag :real_backend
   @moduletag :search
   @moduletag :requires_docker
-  @moduletag :skip  # Skip until testcontainers dependency is added
+  # @moduletag :skip  # Enabled - real Meilisearch integration via Docker/Testcontainers
   @moduletag timeout: 120_000  # Meilisearch indexing may be slower
 
   # Module-level setup for Meilisearch container

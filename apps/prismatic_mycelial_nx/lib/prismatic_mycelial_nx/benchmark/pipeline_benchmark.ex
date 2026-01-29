@@ -234,14 +234,17 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
       "processor_l1_passthrough" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l1_prod, [event])
+        receive do after 1 -> :ok end
       end,
       "processor_l2_passthrough" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l2_prod, [event])
+        receive do after 1 -> :ok end
       end,
       "processor_l3_with_scoring" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l3_prod, [event])
+        receive do after 1 -> :ok end
       end,
       "processor_stats" => fn ->
         Processor.stats(l1_proc)
@@ -268,10 +271,12 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
       "consumer_single_event" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(producer, [event])
+        receive do after 2 -> :ok end
       end,
       "consumer_batch_10" => fn ->
         events = for i <- 1..10, do: Event.new(type: :bench, data: %{i: i})
         Producer.inject(producer, events)
+        receive do after 5 -> :ok end
       end,
       "consumer_stats" => fn ->
         Consumer.stats(consumer)
@@ -442,7 +447,7 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
         :timeout
 
       true ->
-        :timer.sleep(10)
+        receive do after 10 -> :ok end
         wait_loop(consumer, expected, deadline)
     end
   end
@@ -471,10 +476,12 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
     @moduledoc false
     use GenStage
 
+    @impl true
     def init(opts) do
       {:consumer, %{}, opts}
     end
 
+    @impl true
     def handle_events(_events, _from, state) do
       {:noreply, [], state}
     end

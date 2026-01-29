@@ -299,16 +299,17 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
       comparison_metrics
       |> Enum.reject(fn {_path, metric} -> metric.advantage == "tie" end)
 
-    magnitude_score = if length(non_tie_metrics) > 0 do
-      avg_diff_percent =
-        non_tie_metrics
-        |> Enum.map(fn {_path, metric} -> abs(metric.difference_percent) end)
-        |> Enum.sum()
-        |> Kernel./(length(non_tie_metrics) * 100)
+    magnitude_score = case non_tie_metrics do
+      [] ->
+        0.0
+      _ ->
+        avg_diff_percent =
+          non_tie_metrics
+          |> Enum.map(fn {_path, metric} -> abs(metric.difference_percent) end)
+          |> Enum.sum()
+          |> Kernel./(length(non_tie_metrics) * 100)
 
-      min(1.0, avg_diff_percent)
-    else
-      0.0
+        min(1.0, avg_diff_percent)
     end
 
     # Weighted combination with emphasis on directionality and driver strength
@@ -336,8 +337,9 @@ defmodule Sparkline.Analysis.DualComparisonEngine do
     case Map.get(comparison_metrics, "analysis.confidence") do
       %{^post_key => value} when is_number(value) -> value
       metric_data when is_map(metric_data) ->
-        # Handle atom keys
-        Map.get(metric_data, String.to_atom(post_key), 0.5)
+        # Handle atom keys using safe conversion (post_key is bounded: "post_a" or "post_b")
+        atom_key = String.to_existing_atom(post_key)
+        Map.get(metric_data, atom_key, 0.5)
       _ -> 0.5  # Default to medium confidence if not available
     end
   end
