@@ -33,10 +33,10 @@ defmodule PrismaticPerimeter.Dashboard.ExecutiveDashboard do
   """
   @spec executive_summary(String.t()) :: {:ok, map()} | {:error, term()}
   def executive_summary(organization) do
-    with {:ok, rating} <- SecurityRating.calculate_rating(organization),
-         {:ok, risk} <- UnifiedScorer.calculate_unified_score(organization),
-         {:ok, compliance} <- Assessor.assess_compliance(organization, [:nis2, :zkb_264_2025]),
-         {:ok, surface} <- Monitor.get_attack_surface(organization) do
+    with {:ok, rating} <- SecurityRating.calculate(organization),
+         {:ok, risk} <- UnifiedScorer.assess(organization),
+         {:ok, compliance} <- Assessor.assess(organization, [:nis2, :zkb_264_2025]),
+         {:ok, surface} <- Monitor.get_current(organization) do
 
       summary = %{
         security_rating: format_rating(rating),
@@ -58,7 +58,7 @@ defmodule PrismaticPerimeter.Dashboard.ExecutiveDashboard do
   """
   @spec risk_overview(String.t()) :: {:ok, map()} | {:error, term()}
   def risk_overview(organization) do
-    with {:ok, current_risk} <- UnifiedScorer.calculate_unified_score(organization),
+    with {:ok, current_risk} <- UnifiedScorer.assess(organization),
          {:ok, historical} <- get_historical_risk(organization),
          {:ok, categories} <- get_risk_categories(organization) do
 
@@ -83,7 +83,7 @@ defmodule PrismaticPerimeter.Dashboard.ExecutiveDashboard do
   def compliance_dashboard(organization) do
     frameworks = [:nis2, :zkb_264_2025]
 
-    with {:ok, assessment} <- Assessor.assess_compliance(organization, frameworks) do
+    with {:ok, assessment} <- Assessor.assess(organization, frameworks) do
       dashboard = %{
         overall_compliance: calculate_overall_compliance(assessment),
         framework_status: format_framework_status(assessment),
@@ -210,7 +210,7 @@ defmodule PrismaticPerimeter.Dashboard.ExecutiveDashboard do
   defp compliance_status(score) when score >= 70, do: :partial
   defp compliance_status(_), do: :non_compliant
 
-  defp get_critical_findings(organization) do
+  defp get_critical_findings(_organization) do
     # Mock implementation - would fetch from database
     [
       %{

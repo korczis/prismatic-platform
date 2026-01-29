@@ -25,8 +25,9 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
 
   use GenServer
   require Logger
-  alias PrismaticOsintSources.Client
 
+  # Note: PrismaticOsintSources.Client is a planned integration module
+  # For now, using internal query mechanism
   @refresh_interval :timer.minutes(30)
   @correlation_threshold 0.7
 
@@ -209,12 +210,12 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
     ]
   end
 
-  defp select_sources(indicator, :deep) do
+  defp select_sources(_indicator, :deep) do
     # Use all available sources for deep analysis
     initialize_sources()
   end
 
-  defp select_sources(indicator, :standard) do
+  defp select_sources(_indicator, :standard) do
     # Use high-priority sources for standard analysis
     initialize_sources()
     |> Enum.filter(fn s -> s.priority in [:high, :medium] end)
@@ -228,13 +229,18 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
 
   defp query_source(source, indicator, _state) do
     try do
-      case Client.search(source.adapter, indicator) do
-        {:ok, result} -> %{source: source.name, data: result, status: :success}
-        {:error, reason} -> %{source: source.name, error: reason, status: :failed}
-      end
+      # Note: PrismaticOsintSources.Client integration is planned
+      # For now, simulate the query with mock data
+      {:ok, result} = mock_source_query(source.adapter, indicator)
+      %{source: source.name, data: result, status: :success}
     rescue
       e -> %{source: source.name, error: Exception.message(e), status: :error}
     end
+  end
+
+  defp mock_source_query(_adapter, _indicator) do
+    # Placeholder for actual OSINT source integration
+    {:ok, %{verdict: :unknown, score: 0, details: %{}}}
   end
 
   defp aggregate_results(results) do
@@ -286,7 +292,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
     |> elem(0)
   end
 
-  defp search_by_type(organization, type, _state) do
+  defp search_by_type(_organization, type, _state) do
     # Mock implementation - would query actual sources
     case type do
       :ip -> [%{type: :ip, value: "192.168.1.1", severity: :medium}]
@@ -342,7 +348,7 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   defp aggregate_actors(actors) do
     actors
     |> Enum.group_by(&(&1.name))
-    |> Enum.map(fn {name, group} ->
+    |> Enum.map(fn {_name, group} ->
       Enum.reduce(group, fn actor, acc ->
         Map.merge(acc, actor, fn
           :aliases, v1, v2 -> Enum.uniq(v1 ++ v2)

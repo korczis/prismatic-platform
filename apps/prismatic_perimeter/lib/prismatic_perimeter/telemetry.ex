@@ -417,4 +417,72 @@ defmodule PrismaticPerimeter.Telemetry do
       %{target: target, status: :success}
     )
   end
+
+  # ============================================================================
+  # Certificate Discovery Event Emission Helpers
+  # ============================================================================
+
+  @doc """
+  Emits a certificate discovery start event.
+  """
+  @spec emit_certificate_discovery_start(String.t(), keyword()) :: :ok
+  def emit_certificate_discovery_start(domain, opts) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :certificate, :discovery, :start],
+      %{system_time: System.system_time()},
+      %{domain: domain, depth: Keyword.get(opts, :depth, :standard)}
+    )
+  end
+
+  @doc """
+  Emits a certificate discovery stop event with duration and results.
+  """
+  @spec emit_certificate_discovery_stop(String.t(), non_neg_integer(), non_neg_integer()) :: :ok
+  def emit_certificate_discovery_stop(domain, duration_ms, certificate_count) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :certificate, :discovery, :stop],
+      %{duration: duration_ms, certificate_count: certificate_count},
+      %{domain: domain, status: :success}
+    )
+  end
+
+  # ============================================================================
+  # Generic Telemetry Event Helpers
+  # ============================================================================
+
+  @doc """
+  Generic start event emitter for any operation type.
+  """
+  @spec start(atom(), map()) :: :ok
+  def start(operation, metadata) when is_atom(operation) and is_map(metadata) do
+    :telemetry.execute(
+      [:prismatic_perimeter, operation, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+  end
+
+  @doc """
+  Generic stop event emitter for any operation type.
+  """
+  @spec stop(atom(), map()) :: :ok
+  def stop(operation, metadata) when is_atom(operation) and is_map(metadata) do
+    :telemetry.execute(
+      [:prismatic_perimeter, operation, :stop],
+      %{system_time: System.system_time()},
+      metadata
+    )
+  end
+
+  @doc """
+  Generic event emitter for any event type.
+  """
+  @spec emit(atom(), map()) :: :ok
+  def emit(event_type, data) when is_atom(event_type) and is_map(data) do
+    :telemetry.execute(
+      [:prismatic_perimeter, event_type],
+      %{timestamp: System.system_time()},
+      data
+    )
+  end
 end

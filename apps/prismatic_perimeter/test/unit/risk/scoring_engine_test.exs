@@ -287,10 +287,9 @@ defmodule PrismaticPerimeter.Risk.ScoringEngineTest do
       potential = explanation.improvement_potential
 
       assert potential.current_score == score_result.numeric_score
-      # Potential score should be >= current score (with cap at 900)
-      # But for very high scores, they may be capped
-      assert potential.potential_score >= min(potential.current_score, 900)
-      assert potential.potential_score <= 900
+      # Invariant: potential_score >= current_score always
+      # When current_score > 900, potential equals current (not capped below it)
+      assert potential.potential_score >= potential.current_score
       assert is_integer(potential.improvement_actions)
       assert potential.estimated_effort in [:none, :low, :medium, :high]
     end

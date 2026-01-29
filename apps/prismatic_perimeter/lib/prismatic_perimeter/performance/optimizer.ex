@@ -191,7 +191,7 @@ defmodule PrismaticPerimeter.Performance.Optimizer do
 
   defp perform_discovery(domain, opts) do
     # Delegate to actual discovery module
-    case PrismaticPerimeter.Discovery.DNSDiscovery.discover(domain, opts) do
+    case PrismaticPerimeter.Discovery.DNSDiscovery.discover_domain(domain, opts) do
       {:ok, _} = success -> success
       error -> error
     end
