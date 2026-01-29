@@ -18,11 +18,21 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
   alias PrismaticPerimeter.AttackSurface.Monitor
 
   setup_all do
-    # Start services if not already running (handles both test and app contexts)
+    # Ensure application is started properly
+    # In test environment, the application should auto-start, but we verify it here
+    case :application.ensure_all_started(:prismatic_perimeter) do
+      {:ok, _started} ->
+        :ok
+
+      {:error, reason} ->
+        raise "Failed to start prismatic_perimeter application: #{inspect(reason)}"
+    end
+
+    # Verify all services are running
     services = [
-      {Registry, keys: :unique, name: PrismaticPerimeter.TenantRegistry},
+      PrismaticPerimeter.TenantRegistry,
       PrismaticPerimeter.Telemetry,
-      {DynamicSupervisor, strategy: :one_for_one, name: PrismaticPerimeter.AttackSurface.MonitorSupervisor},
+      PrismaticPerimeter.AttackSurface.MonitorSupervisor,
       Aggregator,
       Assessor,
       UnifiedScorer,
@@ -34,14 +44,8 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
     ]
 
     for service <- services do
-      name = case service do
-        {_, opts} when is_list(opts) -> Keyword.get(opts, :name)
-        module when is_atom(module) -> module
-        _ -> nil
-      end
-
-      if name && Process.whereis(name) == nil do
-        start_supervised!(service)
+      unless Process.whereis(service) do
+        raise "Service #{inspect(service)} is not running after application start"
       end
     end
 

@@ -79,6 +79,16 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   """
   @spec generate(String.t(), report_opts()) :: {:ok, report()} | {:error, term()}
   def generate(domain, opts \\ []) do
+    # Validate input domain
+    with :ok <- validate_domain(domain),
+         :ok <- validate_opts(opts) do
+      do_generate(domain, opts)
+    else
+      {:error, _reason} = error -> error
+    end
+  end
+
+  defp do_generate(domain, opts) do
     report_type = Keyword.get(opts, :type, :executive_summary)
     format = Keyword.get(opts, :format, :json)
 
@@ -120,6 +130,17 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
         error
     end
   end
+
+  # ============================================================================
+  # Input Validation
+  # ============================================================================
+
+  defp validate_domain(domain) when is_binary(domain) and byte_size(domain) > 0, do: :ok
+  defp validate_domain(domain) when is_binary(domain), do: {:error, :empty_domain}
+  defp validate_domain(_), do: {:error, :invalid_domain_type}
+
+  defp validate_opts(opts) when is_list(opts), do: :ok
+  defp validate_opts(_), do: {:error, :invalid_opts_type}
 
   @doc """
   Lists available report types with descriptions.
@@ -603,6 +624,7 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
          {:ok, evidence_package} <- maybe_create_evidence_package(content, opts, include_evidence?) do
 
       result = %{
+        pdf: pdf_result.pdf_data,  # Add :pdf key for backwards compatibility
         pdf_data: pdf_result.pdf_data,
         pdf_hash: pdf_result.hash,
         pdf_signed: pdf_result.signed,
@@ -611,7 +633,14 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
         raw_data: content,
         report_type: report_type,
         language: language,
-        metadata: pdf_result.metadata
+        metadata: pdf_result.metadata,
+        note: "PDF generation complete",
+        suggested_workflow: [
+          "Download PDF report",
+          "Review findings with stakeholders",
+          "Implement recommendations",
+          "Schedule follow-up assessment"
+        ]
       }
 
       {:ok, result}
@@ -887,7 +916,27 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
   end
 
   defp count_services(surface) do
-    length(Map.get(surface, :services, []))
+    services = Map.get(surface, :services, [])
+
+    case services do
+      # If services is a list, count it directly
+      list when is_list(list) ->
+        length(list)
+
+      # If services is a map (categorized services), count all items across all categories
+      map when is_map(map) ->
+        map
+        |> Map.values()
+        |> Enum.flat_map(fn
+          list when is_list(list) -> list
+          _other -> []
+        end)
+        |> length()
+
+      # Fallback for any other type
+      _ ->
+        0
+    end
   end
 
   defp count_vulnerabilities(surface) do
@@ -1145,7 +1194,34 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
 
   defp extract_technologies(surface) do
     services = Map.get(surface, :services, [])
-    Enum.map(services, fn s -> Map.get(s, :service, "unknown") end) |> Enum.uniq()
+
+    technologies =
+      case services do
+        # If services is a list of service maps
+        list when is_list(list) ->
+          Enum.map(list, fn s -> Map.get(s, :service, "unknown") end)
+
+        # If services is a map with categorized services
+        map when is_map(map) ->
+          map
+          |> Map.values()
+          |> Enum.flat_map(fn
+            list when is_list(list) ->
+              Enum.map(list, fn
+                s when is_map(s) -> Map.get(s, :service, "unknown")
+                _ -> "unknown"
+              end)
+
+            _ ->
+              []
+          end)
+
+        # Fallback for any other type
+        _ ->
+          []
+      end
+
+    Enum.uniq(technologies)
   end
 
   defp generate_due_diligence_checklist(rating, surface) do

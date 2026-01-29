@@ -46,6 +46,23 @@ defmodule PrismaticPerimeter.Application do
       # Registry for tenant contexts
       {Registry, keys: :unique, name: PrismaticPerimeter.TenantRegistry},
 
+      # PRODUCTION SECURITY INFRASTRUCTURE (P0 #1315)
+      # Authentication and authorization
+      PrismaticPerimeter.Security.Authentication,
+
+      # Rate limiting for DDoS protection
+      PrismaticPerimeter.Security.RateLimiter,
+
+      # PRODUCTION MONITORING INFRASTRUCTURE (P0 #1316)
+      # Metrics collection for Prometheus
+      PrismaticPerimeter.Monitoring.MetricsCollector,
+
+      # Health check endpoints
+      PrismaticPerimeter.Monitoring.HealthCheck,
+
+      # PDF Generation Service (required for reports) - start early
+      {ChromicPDF, []},
+
       # Attack Surface Monitoring
       {DynamicSupervisor,
        strategy: :one_for_one, name: PrismaticPerimeter.AttackSurface.MonitorSupervisor},
@@ -103,6 +120,15 @@ defmodule PrismaticPerimeter.Application do
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
     checks = %{
+      # Security Infrastructure (P0 #1315)
+      authentication: check_genserver(PrismaticPerimeter.Security.Authentication),
+      rate_limiter: check_genserver(PrismaticPerimeter.Security.RateLimiter),
+
+      # Monitoring Infrastructure (P0 #1316)
+      metrics_collector: check_genserver(PrismaticPerimeter.Monitoring.MetricsCollector),
+      health_check: check_genserver(PrismaticPerimeter.Monitoring.HealthCheck),
+
+      # Core Services
       monitor_supervisor: check_supervisor(PrismaticPerimeter.AttackSurface.MonitorSupervisor),
       threat_intelligence: check_genserver(PrismaticPerimeter.ThreatIntelligence.Aggregator),
       compliance: check_genserver(PrismaticPerimeter.Compliance.Assessor),

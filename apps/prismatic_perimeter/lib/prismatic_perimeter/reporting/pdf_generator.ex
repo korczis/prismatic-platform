@@ -146,6 +146,11 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
   end
 
   defp sanitize_value(value) when is_binary(value), do: sanitize_string(value)
+  # Handle structs (like DateTime) - convert to string
+  defp sanitize_value(%{__struct__: _} = value) do
+    to_string(value)
+  end
+  # Handle regular maps
   defp sanitize_value(value) when is_map(value) do
     Map.new(value, fn {k, v} -> {k, sanitize_value(v)} end)
   end

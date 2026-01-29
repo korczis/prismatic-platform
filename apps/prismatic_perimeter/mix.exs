@@ -57,6 +57,9 @@ defmodule PrismaticPerimeter.MixProject do
       # Archive/compression
       {:zstream, "~> 0.6"},
 
+      # Authentication/Security
+      {:joken, "~> 2.6"},
+
       # Testing
       {:stream_data, "~> 1.0", only: [:test, :dev]},
       {:mox, "~> 1.0", only: :test},

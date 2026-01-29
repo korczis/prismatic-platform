@@ -14,6 +14,14 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorerTest do
   @assess_timeout 5_000
 
   setup do
+    # Ensure application is started (needed for TenantRegistry)
+    :ok =
+      case :application.ensure_all_started(:prismatic_perimeter) do
+        {:ok, _} -> :ok
+        {:error, {:already_started, :prismatic_perimeter}} -> :ok
+        {:error, reason} -> raise "Failed to start application: #{inspect(reason)}"
+      end
+
     # Trap exits so GenServer crashes don't kill the test process.
     # The GenServer will crash when calling external services (AttackSurface.Monitor etc.)
     # that aren't available in the test environment.
