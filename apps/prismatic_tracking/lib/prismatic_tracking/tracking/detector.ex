@@ -52,12 +52,23 @@ defmodule PrismaticTracking.Tracking.Detector do
     Logger.debug("[Tracking.Detector] Scanning #{url} for trackers (session: #{session_id})")
 
     # Validate inputs
-    if is_nil(url) or url == "" do
-      {:error, :invalid_url}
-    else
-      # Stub implementation - returns mock detection results
-      scan_for_trackers_impl(session_id, url)
+    cond do
+      is_nil(url) or url == "" ->
+        {:error, :invalid_url}
+
+      not valid_url?(url) ->
+        {:error, :malformed_url}
+
+      true ->
+        # Stub implementation - returns mock detection results
+        scan_for_trackers_impl(session_id, url)
     end
+  end
+
+  @spec valid_url?(String.t()) :: boolean()
+  defp valid_url?(url) do
+    uri = URI.parse(url)
+    uri.scheme in ["http", "https"] and not is_nil(uri.host)
   end
 
   defp scan_for_trackers_impl(session_id, url) do
@@ -66,6 +77,7 @@ defmodule PrismaticTracking.Tracking.Detector do
       url: url,
       scanned_at: DateTime.utc_now() |> DateTime.truncate(:second),
       detected_trackers: [],
+      blocked_trackers: [],
       tracker_categories: %{
         advertising: [],
         analytics: [],
@@ -74,6 +86,7 @@ defmodule PrismaticTracking.Tracking.Detector do
         other: []
       },
       privacy_impact: :low,
+      privacy_impact_score: 0.0,
       recommendations: [
         "Enable tracker blocking in browser settings",
         "Consider using a privacy-focused browser extension"

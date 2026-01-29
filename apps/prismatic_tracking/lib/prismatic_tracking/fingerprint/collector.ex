@@ -177,7 +177,7 @@ defmodule PrismaticTracking.Fingerprint.Collector do
 
   """
   @spec calculate_uniqueness_score(map()) :: float()
-  def calculate_uniqueness_score(vectors) do
+  def calculate_uniqueness_score(vectors) when is_map(vectors) do
     # Calculate entropy for each vector
     vector_entropies =
       vectors
@@ -187,11 +187,14 @@ defmodule PrismaticTracking.Fingerprint.Collector do
 
     # Combine entropies using weighted average
     total_entropy = Enum.sum(vector_entropies)
-    max_possible_entropy = length(vector_entropies) * 10.0  # Normalized to max 10 bits per vector
+    max_possible_entropy = max(length(vector_entropies), 1) * 10.0  # Normalized to max 10 bits per vector
 
     # Convert to 0.0-1.0 uniqueness score
     min(total_entropy / max_possible_entropy, 1.0)
   end
+
+  # Handle non-map inputs gracefully
+  def calculate_uniqueness_score(_vectors), do: 0.0
 
   @doc """
   Estimate anonymity set size based on fingerprint uniqueness.
@@ -208,7 +211,7 @@ defmodule PrismaticTracking.Fingerprint.Collector do
 
   """
   @spec estimate_anonymity_set_size(map()) :: integer()
-  def estimate_anonymity_set_size(vectors) do
+  def estimate_anonymity_set_size(vectors) when is_map(vectors) do
     # Base population estimate (browsers per day)
     base_population = 100_000
 
@@ -221,6 +224,9 @@ defmodule PrismaticTracking.Fingerprint.Collector do
     # Minimum anonymity set of 1
     max(round(base_population * reduction_factor), 1)
   end
+
+  # Handle non-map inputs gracefully
+  def estimate_anonymity_set_size(_vectors), do: 100_000
 
   ## Private Functions
 

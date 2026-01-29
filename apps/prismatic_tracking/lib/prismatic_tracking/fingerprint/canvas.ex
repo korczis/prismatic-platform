@@ -78,7 +78,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   - `{:error, reason}` - Collection error
   """
   @spec collect(session_id(), map()) :: {:ok, canvas_data()} | {:error, term()}
-  def collect(session_id, browser_data) do
+  def collect(session_id, browser_data) when is_binary(session_id) and is_map(browser_data) do
     Logger.debug("[Canvas] Starting canvas fingerprint collection for session: #{session_id}")
 
     # Note: In a real implementation, this would use JavaScript to interact with Canvas API
@@ -107,6 +107,9 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
     end
   end
 
+  # Handle invalid inputs gracefully
+  def collect(_session_id, _browser_data), do: {:error, :invalid_input}
+
   @doc """
   Generate comprehensive canvas fingerprint hash.
 
@@ -122,9 +125,10 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   """
   @spec generate_canvas_hash(keyword()) :: String.t()
-  def generate_canvas_hash(test_results) do
+  def generate_canvas_hash(test_results) when is_list(test_results) do
     combined_data =
       test_results
+      |> Enum.filter(fn item -> is_tuple(item) and tuple_size(item) == 2 end)
       |> Enum.map(fn {_type, data} -> inspect(data) end)
       |> Enum.join("|")
 
@@ -132,6 +136,13 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
     |> Base.encode16(case: :lower)
     |> String.slice(0, 32)  # Take first 32 chars for readability
   end
+
+  # Handle non-list inputs
+  def generate_canvas_hash(test_results) when is_map(test_results) do
+    generate_canvas_hash(Map.to_list(test_results))
+  end
+
+  def generate_canvas_hash(_test_results), do: "00000000000000000000000000000000"
 
   @doc """
   Detect canvas fingerprint spoofing attempts.
@@ -153,7 +164,7 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
 
   """
   @spec detect_spoofing(String.t(), map()) :: boolean()
-  def detect_spoofing(canvas_hash, additional_data) do
+  def detect_spoofing(canvas_hash, additional_data) when is_binary(canvas_hash) do
     known_fake_hashes = [
       "0000000000000000000000000000000000000000000000000000000000000000",
       "ffffffffffffffffffffffffffffffff",
@@ -166,8 +177,13 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
       canvas_hash in known_fake_hashes ->
         true
 
-      # Check for suspiciously repeated patterns
-      String.length(String.replace(canvas_hash, String.first(canvas_hash), "")) < 4 ->
+      # Empty hash is suspicious
+      canvas_hash == "" ->
+        true
+
+      # Check for suspiciously repeated patterns (needs at least 1 char)
+      String.length(canvas_hash) > 0 and
+        String.length(String.replace(canvas_hash, String.first(canvas_hash), "")) < 4 ->
         true
 
       # Check for mathematical impossibilities in additional data
@@ -179,6 +195,9 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
         false
     end
   end
+
+  # Handle non-string canvas_hash - likely spoofed or invalid
+  def detect_spoofing(_canvas_hash, _additional_data), do: true
 
   ## Private Functions
 
@@ -341,8 +360,9 @@ defmodule PrismaticTracking.Fingerprint.Canvas do
   @spec detect_webgl_support(map()) :: boolean()
   defp detect_webgl_support(browser_data) do
     # Most modern browsers support WebGL
-    ua = Map.get(browser_data, :user_agent, "")
-    not String.contains?(String.downcase(ua), ["bot", "crawler", "spider"])
+    ua = Map.get(browser_data, :user_agent) || ""
+    ua_string = if is_binary(ua), do: ua, else: ""
+    not String.contains?(String.downcase(ua_string), ["bot", "crawler", "spider"])
   end
 
   # Detect OS from user agent
