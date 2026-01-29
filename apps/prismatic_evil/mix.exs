@@ -32,6 +32,17 @@ defmodule PrismaticEvil.MixProject do
     ]
   end
 
+  def cli do
+    [
+      preferred_envs: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test
+      ]
+    ]
+  end
+
   defp description do
     """
     Dark Epistemic Research Framework - Experimental/Educational
