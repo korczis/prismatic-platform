@@ -137,7 +137,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
     Telemetry.start(:dns_security_analysis, %{domain: domain})
 
     case analyze_security(domain) do
-      {:ok, analysis} = success ->
+      {:ok, _analysis} = success ->
         Telemetry.stop(:dns_security_analysis, %{domain: domain, status: :success})
         {:reply, success, state}
 
@@ -221,7 +221,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
 
   # Private Functions
 
-  defp perform_discovery(domain, opts, config) do
+  defp perform_discovery(domain, opts, _config) do
     depth = Keyword.get(opts, :depth, :standard)
 
     with {:ok, base_records} <- query_dns_records(domain),
@@ -396,7 +396,7 @@ defmodule PrismaticPerimeter.Discovery.DNSDiscovery do
     _ -> {:ok, %{vulnerable: false, nameservers: []}}
   end
 
-  defp identify_vulnerabilities(records, security, zone_info) do
+  defp identify_vulnerabilities(_records, security, zone_info) do
     vulns = []
 
     # Check for missing SPF

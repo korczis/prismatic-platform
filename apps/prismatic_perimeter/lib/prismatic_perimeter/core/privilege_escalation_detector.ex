@@ -280,7 +280,7 @@ defmodule PrismaticPerimeter.Core.PrivilegeEscalationDetector do
 
   # Private Functions
 
-  defp detect_escalation(user_id, role, resource, action, context, profile, state) do
+  defp detect_escalation(user_id, role, resource, action, _context, profile, state) do
     escalations = []
 
     # Check vertical escalation
