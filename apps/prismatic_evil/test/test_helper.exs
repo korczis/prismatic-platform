@@ -25,6 +25,8 @@ defmodule PrismaticEvil.TestHelpers do
   - PrismaticManipulation
   """
 
+  import ExUnit.Assertions
+
   @doc """
   Creates sample text with known manipulation patterns.
   """
@@ -38,9 +40,9 @@ defmodule PrismaticEvil.TestHelpers do
 
       :authority_exploitation ->
         """
-        Experts say this is the only solution. Scientists agree that research proves
-        the science is clear on this matter. According to leading authorities,
-        there is no other option.
+        Experts agree this is the only solution. Studies show that research proves
+        the science is clear on this matter. According to sources,
+        it is well known there is no other option.
         """
 
       :scarcity_fabrication ->

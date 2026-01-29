@@ -6,12 +6,13 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
 
   alias Sparkline.Auth.Guardian
   alias Sparkline.Billing.LedgerIntegration
+  alias Sparkline.TestHelper
 
   describe "POST /api/v1/analyze_jwt_dual billing" do
     setup do
       # Create user and workspace with some credits
-      user = insert(:user)
-      workspace = insert(:workspace, owner_id: user.id)
+      {:ok, user} = TestHelper.create_test_user()
+      {:ok, workspace} = TestHelper.create_test_workspace(user)
 
       # Add 10 credits to the workspace for testing
       {:ok, _} = LedgerIntegration.add_credits(workspace.id, 10, "Test credits")

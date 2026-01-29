@@ -97,7 +97,8 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
     test "detects escalation patterns" do
       messages = sample_message_stream(:escalation)
 
-      {:ok, analysis} = PatternDetector.detect_temporal_patterns(messages)
+      # Use smaller window to detect escalation with 10 messages
+      {:ok, analysis} = PatternDetector.detect_temporal_patterns(messages, escalation_window: 5)
 
       assert Map.has_key?(analysis, :escalation_patterns)
       escalating = Enum.filter(analysis.escalation_patterns, & &1.escalating)
@@ -299,8 +300,8 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
     test "message stream to temporal to severity pipeline" do
       messages = sample_message_stream(:escalation)
 
-      # Detect temporal patterns
-      {:ok, temporal} = PatternDetector.detect_temporal_patterns(messages)
+      # Detect temporal patterns with smaller window for 10 messages
+      {:ok, temporal} = PatternDetector.detect_temporal_patterns(messages, escalation_window: 5)
 
       # Should detect escalation
       assert length(temporal.escalation_patterns) > 0

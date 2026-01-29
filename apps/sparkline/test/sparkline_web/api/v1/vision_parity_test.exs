@@ -5,7 +5,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionParityTest do
   """
 
   use SparklineWeb.ConnCase, async: false
-  import SparklineWeb.AuthTestHelpers
+  alias Sparkline.TestHelper
 
   alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Repo
@@ -14,8 +14,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerVisionParityTest do
   @cloudinary_test_image "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
 
   setup %{conn: conn} do
-    {:ok, user} = create_test_user()
-    {:ok, workspace} = create_test_workspace(user)
+    {:ok, user} = TestHelper.create_test_user()
+    {:ok, workspace} = TestHelper.create_test_workspace(user)
 
     # Grant credits for testing
     LedgerIntegration.grant_credits(workspace.id, 100)
