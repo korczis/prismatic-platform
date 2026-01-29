@@ -3,7 +3,8 @@ defmodule Sparkline.TestHelper do
   Helper functions for tests requiring user/workspace setup.
   """
 
-  alias Sparkline.{Repo, Auth, Workspace}
+  alias Sparkline.Auth
+  alias Sparkline.Workspace
 
   @doc """
   Creates a test user with email and password.

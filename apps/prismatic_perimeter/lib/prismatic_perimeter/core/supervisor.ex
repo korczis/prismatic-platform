@@ -73,6 +73,10 @@ defmodule PrismaticPerimeter.Core.Supervisor do
        max_restarts: 10,
        max_seconds: 60},
 
+      # Asset Discovery Service (MVP Phase 1)
+      # Integrates Shodan, ViewDNS, crt.sh for external asset discovery
+      PrismaticPerimeter.Discovery.AssetDiscovery,
+
       # Network Discovery Pipeline
       # Port scanning, service fingerprinting, topology mapping
       PrismaticPerimeter.Discovery.NetworkPipeline,

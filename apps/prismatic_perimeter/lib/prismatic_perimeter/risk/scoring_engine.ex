@@ -110,14 +110,6 @@ defmodule PrismaticPerimeter.Risk.ScoringEngine do
     {0, :F, :critical}
   ]
 
-  # CVSS severity mapping
-  @cvss_severity %{
-    critical: {9.0, 10.0},
-    high: {7.0, 8.9},
-    medium: {4.0, 6.9},
-    low: {0.1, 3.9}
-  }
-
   # High-risk ports
   @critical_ports [22, 23, 3389, 445, 135, 139]
   @high_risk_ports [21, 5432, 3306, 27017, 6379, 11211, 9200]

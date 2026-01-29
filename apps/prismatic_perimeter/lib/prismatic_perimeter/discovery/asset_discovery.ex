@@ -836,12 +836,4 @@ defmodule PrismaticPerimeter.Discovery.AssetDiscovery do
     )
   end
 
-  @spec emit_discovery_error(String.t(), non_neg_integer(), term()) :: :ok
-  defp emit_discovery_error(domain, duration_ms, reason) do
-    :telemetry.execute(
-      [:prismatic_perimeter, :asset_discovery, :stop],
-      %{duration: duration_ms, asset_count: 0, sources_succeeded: 0},
-      %{domain: domain, status: :error, error: reason}
-    )
-  end
 end

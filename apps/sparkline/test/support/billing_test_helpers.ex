@@ -10,8 +10,6 @@ defmodule SparklineWeb.BillingTestHelpers do
   """
 
   import ExUnit.Assertions
-  alias Sparkline.Auth
-  alias Sparkline.Workspace
 
   @doc """
   Generate a valid JWT token for testing billing endpoints.

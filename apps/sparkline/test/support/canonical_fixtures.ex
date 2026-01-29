@@ -11,7 +11,6 @@ defmodule Sparkline.CanonicalFixtures do
   """
 
   import Sparkline.Factory
-  alias Sparkline.Repo
 
   @doc """
   Creates a complete user setup with workspace and API key.
