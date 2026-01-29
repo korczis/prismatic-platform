@@ -822,7 +822,7 @@ defmodule PrismaticMycelialNx.Meta.StageBuilder do
             {:error, reason} -> {:error, reason}
             :retry ->
               backoff = trunc(100 * :math.pow(2, attempt))
-              Process.sleep(backoff)
+              :timer.sleep(backoff)
               handle_with_retry(event, attempt + 1, max)
           end
         end

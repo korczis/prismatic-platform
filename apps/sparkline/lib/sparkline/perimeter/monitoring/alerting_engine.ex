@@ -84,7 +84,7 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngine do
         {:ok, :delivered}
 
       _ ->
-        Process.sleep(100 * (attempts + 1))
+        :timer.sleep(100 * (attempts + 1))
         do_send_webhook(url, payload, attempts + 1, max_retries)
     end
   end

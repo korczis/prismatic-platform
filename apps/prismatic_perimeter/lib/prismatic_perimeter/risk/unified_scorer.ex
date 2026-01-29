@@ -109,6 +109,36 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
             scoring_config: @factor_weights
 
   # ============================================================================
+  # Input Validation
+  # ============================================================================
+
+  @doc false
+  # Validates domain input to prevent injection attacks and malformed data.
+  #
+  # Ensures domain:
+  # - Is a string
+  # - Has valid domain format
+  # - Is not excessively long (DoS protection)
+  # - Contains only valid domain characters
+  @spec validate_domain(term()) :: {:ok, String.t()} | {:error, :invalid_domain}
+  defp validate_domain(domain) when is_binary(domain) do
+    # Basic length check - domains max 253 chars per RFC
+    if String.length(domain) > 253 do
+      {:error, :invalid_domain}
+    else
+      # Basic domain format validation
+      if String.match?(domain, ~r/^[a-zA-Z0-9][a-zA-Z0-9\-\.]*[a-zA-Z0-9]$/) and
+         not String.contains?(domain, "..") do
+        {:ok, String.downcase(String.trim(domain))}
+      else
+        {:error, :invalid_domain}
+      end
+    end
+  end
+
+  defp validate_domain(_), do: {:error, :invalid_domain}
+
+  # ============================================================================
   # Client API
   # ============================================================================
 
@@ -222,9 +252,10 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
     include_trends = Keyword.get(opts, :include_trends, true)
     frameworks = Keyword.get(opts, :frameworks, [:nis2, :zkb])
 
-    with {:ok, surface} <- get_attack_surface(domain),
-         {:ok, threat_intel} <- get_threat_intel(domain),
-         {:ok, compliance_gaps} <- get_compliance_gaps(domain, frameworks) do
+    with {:ok, validated_domain} <- validate_domain(domain),
+         {:ok, surface} <- get_attack_surface(validated_domain),
+         {:ok, threat_intel} <- get_threat_intel(validated_domain),
+         {:ok, compliance_gaps} <- get_compliance_gaps(validated_domain, frameworks) do
       factors = calculate_factors(surface, threat_intel, compliance_gaps)
       evidence = collect_evidence(surface, threat_intel, compliance_gaps)
 
@@ -234,7 +265,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
       trend_data =
         if include_trends do
-          calculate_trend(state.history, domain)
+          calculate_trend(state.history, validated_domain)
         else
           []
         end
@@ -243,7 +274,7 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       recommendations = generate_recommendations(factors, compliance_gaps)
 
       assessment = %{
-        domain: domain,
+        domain: validated_domain,
         assessed_at: DateTime.utc_now(),
         score: total_score,
         level: level,

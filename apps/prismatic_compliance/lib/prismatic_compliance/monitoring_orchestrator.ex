@@ -794,19 +794,27 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
   defp execute_action(%WorkflowAction{type: :send_webhook, params: params}, health_status, workflow) do
     try do
-      # Simulate webhook sending (would use HTTP client in production)
-      webhook_data = %{
-        workflow_id: workflow.id,
-        workflow_name: workflow.name,
-        timestamp: DateTime.utc_now(),
-        health_summary: health_status.summary,
-        webhook_url: Map.get(params, :url),
-        payload: Map.get(params, :payload, %{})
-      }
+      # Validate webhook URL for security (prevent SSRF)
+      case validate_webhook_url(Map.get(params, :url)) do
+        {:ok, validated_url} ->
+          # Simulate webhook sending (would use HTTP client in production)
+          webhook_data = %{
+            workflow_id: workflow.id,
+            workflow_name: workflow.name,
+            timestamp: DateTime.utc_now(),
+            health_summary: health_status.summary,
+            webhook_url: validated_url,
+            payload: Map.get(params, :payload, %{})
+          }
 
-      Logger.info("Would send webhook for workflow #{workflow.id} to #{params[:url]}")
+          Logger.info("Would send webhook for workflow #{workflow.id} to #{validated_url}")
 
-      %{success: true, type: :send_webhook, result: webhook_data}
+          %{success: true, type: :send_webhook, result: webhook_data}
+
+        {:error, reason} ->
+          Logger.warning("Webhook URL validation failed for workflow #{workflow.id}: #{reason}")
+          %{success: false, type: :send_webhook, error: "Invalid webhook URL: #{reason}"}
+      end
     rescue
       error ->
         %{success: false, type: :send_webhook, error: Exception.message(error)}
@@ -816,6 +824,80 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   defp execute_action(action, _health_status, workflow) do
     Logger.warning("Unknown action type in workflow #{workflow.id}: #{action.type}")
     %{success: false, type: action.type, error: "Unknown action type"}
+  end
+
+  @doc false
+  # Validates webhook URLs to prevent SSRF attacks.
+  #
+  # Only allows HTTPS URLs to trusted domains. Blocks:
+  # - Non-HTTPS schemes
+  # - Local/private IP addresses
+  # - Domain names resolving to local IPs
+  defp validate_webhook_url(url) when is_binary(url) do
+    with {:ok, parsed_uri} <- parse_uri(url),
+         :ok <- validate_scheme(parsed_uri),
+         :ok <- validate_host(parsed_uri.host) do
+      {:ok, url}
+    else
+      error -> error
+    end
+  end
+
+  defp validate_webhook_url(_), do: {:error, "URL must be a string"}
+
+  defp parse_uri(url) do
+    case URI.parse(url) do
+      %URI{scheme: nil} -> {:error, "URL must include scheme"}
+      %URI{host: nil} -> {:error, "URL must include host"}
+      %URI{} = uri -> {:ok, uri}
+    end
+  end
+
+  defp validate_scheme(%URI{scheme: "https"}), do: :ok
+  defp validate_scheme(%URI{scheme: scheme}), do: {:error, "Only HTTPS scheme allowed, got: #{scheme}"}
+
+  defp validate_host(host) when is_binary(host) do
+    # Block localhost and private networks
+    case host do
+      "localhost" -> {:error, "localhost not allowed"}
+      "127.0.0.1" -> {:error, "localhost IP not allowed"}
+      "::1" -> {:error, "localhost IPv6 not allowed"}
+      _ ->
+        # Check for private IP ranges more precisely
+        cond do
+          String.starts_with?(host, "192.168.") -> {:error, "private IP ranges not allowed"}
+          String.starts_with?(host, "10.") and is_private_10_network?(host) -> {:error, "private IP ranges not allowed"}
+          is_private_172_network?(host) -> {:error, "private IP ranges not allowed"}
+          true -> :ok
+        end
+    end
+  end
+
+  defp validate_host(_), do: {:error, "host must be a string"}
+
+  # Helper to check if it's actually a 10.x.x.x IP (not just a domain starting with "10")
+  defp is_private_10_network?(host) do
+    case String.split(host, ".") do
+      ["10", _b, _c, _d] ->
+        # Ensure all parts are numeric
+        String.match?(host, ~r/^10\.\d+\.\d+\.\d+$/)
+      _ ->
+        false
+    end
+  end
+
+  # Helper to check if it's in the 172.16-31.x.x range
+  defp is_private_172_network?(host) do
+    case String.split(host, ".") do
+      ["172", b, _c, _d] ->
+        # Check if second octet is between 16-31
+        case Integer.parse(b) do
+          {octet, ""} when octet >= 16 and octet <= 31 -> true
+          _ -> false
+        end
+      _ ->
+        false
+    end
   end
 
   defp extract_trigger_context(workflow, health_status) do

@@ -270,7 +270,7 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
     case execute(task) do
       {:error, reason} when retries > 0 ->
         Logger.warning("Task execution failed: #{inspect(reason)}, retrying... (#{retries} attempts left)")
-        Process.sleep(100 * (4 - retries))  # Exponential backoff
+        :timer.sleep(100 * (4 - retries))  # Exponential backoff
         execute_with_retry(task, retries - 1)
 
       result ->

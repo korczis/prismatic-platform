@@ -307,7 +307,7 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
             [{:compound, :has_value, [{:atom, key_atom}, v]}]
 
           v when is_binary(v) ->
-            [{:compound, :has_string, [{:atom, key_atom}, {:atom, String.to_atom(v)}]}]
+            [{:compound, :has_string, [{:atom, key_atom}, {:string, v}]}]
 
           v when is_atom(v) ->
             [{:compound, :has_atom, [{:atom, key_atom}, {:atom, v}]}]
@@ -422,12 +422,20 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
   defp extract_numeric_values(_), do: []
 
   defp to_prolog_atom(key) when is_atom(key), do: key
-  defp to_prolog_atom(key) when is_binary(key), do: String.to_atom(key)
-  defp to_prolog_atom(key), do: :"key_#{inspect(key)}"
+  defp to_prolog_atom(key) when is_binary(key) do
+    # Safe atom conversion - use existing atom if available, otherwise return string
+    case String.to_existing_atom(key) do
+      atom when is_atom(atom) -> atom
+      _ -> :prolog_key  # Fallback to prevent atom table exhaustion
+    end
+  rescue
+    ArgumentError -> :prolog_key
+  end
+  defp to_prolog_atom(_key), do: :prolog_key
 
   defp to_prolog_value(v) when is_number(v), do: v
   defp to_prolog_value(v) when is_atom(v), do: {:atom, v}
-  defp to_prolog_value(v) when is_binary(v), do: {:atom, String.to_atom(v)}
+  defp to_prolog_value(v) when is_binary(v), do: {:string, v}
   defp to_prolog_value(_), do: {:atom, :unknown}
 
   defp generate_hypotheses(data) do
@@ -614,6 +622,6 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: List do
 
   defp to_prolog_value(v) when is_number(v), do: v
   defp to_prolog_value(v) when is_atom(v), do: {:atom, v}
-  defp to_prolog_value(v) when is_binary(v), do: {:atom, String.to_atom(v)}
+  defp to_prolog_value(v) when is_binary(v), do: {:string, v}
   defp to_prolog_value(_), do: {:atom, :unknown}
 end

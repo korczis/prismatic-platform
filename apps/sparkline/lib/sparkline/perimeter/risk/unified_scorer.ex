@@ -297,8 +297,10 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
 
   defp fetch_evidence(domain, factor) do
     # Simulate evidence fetching with realistic processing time
-    # In production, this would call actual data sources
-    Process.sleep(Enum.random(10..50))
+    # Add configurable latency simulation only in development
+    if Application.get_env(:sparkline, :simulate_network_latency, false) do
+      :timer.sleep(Enum.random(10..50))
+    end
 
     case factor do
       :ssl_certificate -> check_ssl_certificate(domain)

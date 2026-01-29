@@ -371,7 +371,7 @@ defmodule SparklineWeb.Router do
     post "/analyze_jwt", AnalysisController, :create_jwt
     post "/analyze_jwt_dual", AnalysisController, :create_jwt_dual
     get "/analyze_jwt_dual/history", AnalysisController, :dual_history
-    get "/analyses/:id", AnalysisController, :show_jwt
+    get "/jwt_analyses/:id", AnalysisController, :show_jwt
   end
 
   # Authenticated endpoints with JWT + Workspace context

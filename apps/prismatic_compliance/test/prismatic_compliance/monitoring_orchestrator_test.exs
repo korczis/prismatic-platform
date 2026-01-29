@@ -760,4 +760,460 @@ defmodule PrismaticCompliance.MonitoringOrchestratorTest do
       assert !Enum.empty?(workflows)  # 3 default + 10 test workflows
     end
   end
+
+  describe "Webhook URL validation (SSRF prevention)" do
+    test "accepts valid HTTPS webhook URLs", %{orchestrator: orch} do
+      valid_webhook_workflow = %MonitoringWorkflow{
+        id: "valid-webhook-test",
+        name: "Valid Webhook Test",
+        description: "Test valid webhook URL",
+        triggers: [
+          %WorkflowTrigger{
+            type: :overall_status,
+            condition: :equals,
+            threshold: :unhealthy
+          }
+        ],
+        actions: [
+          %WorkflowAction{
+            type: :send_webhook,
+            params: %{
+              url: "https://example.com/webhook",
+              payload: %{test: "data"}
+            }
+          }
+        ],
+        cooldown_minutes: 0,
+        enabled: true
+      }
+
+      :ok = MonitoringOrchestrator.register_workflow(orch, valid_webhook_workflow)
+
+      mock_health = %{
+        timestamp: DateTime.utc_now(),
+        overall_status: :unhealthy,
+        adapters: %{},
+        summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+      }
+
+      :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+      {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+      webhook_executions = Enum.filter(history, &(&1.workflow_id == "valid-webhook-test"))
+
+      assert !Enum.empty?(webhook_executions)
+      execution = List.first(webhook_executions)
+      assert execution.triggered == true
+      assert execution.success == true
+      assert execution.errors == 0
+
+      # Check action results
+      webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+      assert webhook_action.success == true
+      assert webhook_action.result.webhook_url == "https://example.com/webhook"
+    end
+
+    test "rejects HTTP URLs (only HTTPS allowed)", %{orchestrator: orch} do
+      http_webhook_workflow = %MonitoringWorkflow{
+        id: "http-webhook-test",
+        name: "HTTP Webhook Test",
+        description: "Test HTTP webhook URL rejection",
+        triggers: [
+          %WorkflowTrigger{
+            type: :overall_status,
+            condition: :equals,
+            threshold: :unhealthy
+          }
+        ],
+        actions: [
+          %WorkflowAction{
+            type: :send_webhook,
+            params: %{
+              url: "http://example.com/webhook",
+              payload: %{test: "data"}
+            }
+          }
+        ],
+        cooldown_minutes: 0,
+        enabled: true
+      }
+
+      :ok = MonitoringOrchestrator.register_workflow(orch, http_webhook_workflow)
+
+      mock_health = %{
+        timestamp: DateTime.utc_now(),
+        overall_status: :unhealthy,
+        adapters: %{},
+        summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+      }
+
+      :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+      {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+      webhook_executions = Enum.filter(history, &(&1.workflow_id == "http-webhook-test"))
+
+      assert !Enum.empty?(webhook_executions)
+      execution = List.first(webhook_executions)
+      assert execution.triggered == true
+      assert execution.success == false  # Should fail due to HTTP
+      assert execution.errors == 1
+
+      # Check action results
+      webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+      assert webhook_action.success == false
+      assert webhook_action.error =~ "Only HTTPS scheme allowed"
+    end
+
+    test "rejects localhost URLs (localhost, 127.0.0.1, ::1)", %{orchestrator: orch} do
+      localhost_variants = [
+        {"localhost", "localhost-test", "https://localhost/webhook"},
+        {"127.0.0.1", "127-test", "https://127.0.0.1/webhook"},
+        {"::1", "ipv6-localhost-test", "https://[::1]/webhook"}
+      ]
+
+      Enum.each(localhost_variants, fn {variant_name, workflow_id, url} ->
+        localhost_workflow = %MonitoringWorkflow{
+          id: workflow_id,
+          name: "Localhost #{variant_name} Test",
+          description: "Test localhost URL rejection",
+          triggers: [
+            %WorkflowTrigger{
+              type: :overall_status,
+              condition: :equals,
+              threshold: :unhealthy
+            }
+          ],
+          actions: [
+            %WorkflowAction{
+              type: :send_webhook,
+              params: %{
+                url: url,
+                payload: %{test: "data"}
+              }
+            }
+          ],
+          cooldown_minutes: 0,
+          enabled: true
+        }
+
+        :ok = MonitoringOrchestrator.register_workflow(orch, localhost_workflow)
+
+        mock_health = %{
+          timestamp: DateTime.utc_now(),
+          overall_status: :unhealthy,
+          adapters: %{},
+          summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+        }
+
+        :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+        {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+        webhook_executions = Enum.filter(history, &(&1.workflow_id == workflow_id))
+
+        assert !Enum.empty?(webhook_executions), "Expected execution for #{variant_name}"
+        execution = List.first(webhook_executions)
+        assert execution.triggered == true
+        assert execution.success == false, "#{variant_name} should fail"
+        assert execution.errors == 1
+
+        # Check action results
+        webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+        assert webhook_action.success == false
+        assert webhook_action.error =~ "not allowed"
+      end)
+    end
+
+    test "rejects private IP ranges (192.168.x.x, 10.x.x.x, 172.16-31.x.x)", %{orchestrator: orch} do
+      private_ips = [
+        {"192.168.1.1", "private-192-test"},
+        {"10.0.0.1", "private-10-test"},
+        {"172.16.0.1", "private-172-test"}
+      ]
+
+      Enum.each(private_ips, fn {ip, workflow_id} ->
+        private_ip_workflow = %MonitoringWorkflow{
+          id: workflow_id,
+          name: "Private IP #{ip} Test",
+          description: "Test private IP rejection",
+          triggers: [
+            %WorkflowTrigger{
+              type: :overall_status,
+              condition: :equals,
+              threshold: :unhealthy
+            }
+          ],
+          actions: [
+            %WorkflowAction{
+              type: :send_webhook,
+              params: %{
+                url: "https://#{ip}/webhook",
+                payload: %{test: "data"}
+              }
+            }
+          ],
+          cooldown_minutes: 0,
+          enabled: true
+        }
+
+        :ok = MonitoringOrchestrator.register_workflow(orch, private_ip_workflow)
+
+        mock_health = %{
+          timestamp: DateTime.utc_now(),
+          overall_status: :unhealthy,
+          adapters: %{},
+          summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+        }
+
+        :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+        {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+        webhook_executions = Enum.filter(history, &(&1.workflow_id == workflow_id))
+
+        assert !Enum.empty?(webhook_executions), "Expected execution for #{ip}"
+        execution = List.first(webhook_executions)
+        assert execution.triggered == true
+        assert execution.success == false, "Private IP #{ip} should fail"
+        assert execution.errors == 1
+
+        # Check action results
+        webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+        assert webhook_action.success == false
+        assert webhook_action.error =~ "private IP ranges not allowed"
+      end)
+    end
+
+    test "rejects URLs without scheme", %{orchestrator: orch} do
+      no_scheme_workflow = %MonitoringWorkflow{
+        id: "no-scheme-test",
+        name: "No Scheme Test",
+        description: "Test URL without scheme rejection",
+        triggers: [
+          %WorkflowTrigger{
+            type: :overall_status,
+            condition: :equals,
+            threshold: :unhealthy
+          }
+        ],
+        actions: [
+          %WorkflowAction{
+            type: :send_webhook,
+            params: %{
+              url: "example.com/webhook",
+              payload: %{test: "data"}
+            }
+          }
+        ],
+        cooldown_minutes: 0,
+        enabled: true
+      }
+
+      :ok = MonitoringOrchestrator.register_workflow(orch, no_scheme_workflow)
+
+      mock_health = %{
+        timestamp: DateTime.utc_now(),
+        overall_status: :unhealthy,
+        adapters: %{},
+        summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+      }
+
+      :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+      {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+      webhook_executions = Enum.filter(history, &(&1.workflow_id == "no-scheme-test"))
+
+      assert !Enum.empty?(webhook_executions)
+      execution = List.first(webhook_executions)
+      assert execution.triggered == true
+      assert execution.success == false
+      assert execution.errors == 1
+
+      # Check action results
+      webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+      assert webhook_action.success == false
+      assert webhook_action.error =~ "URL must include scheme"
+    end
+
+    test "rejects non-string URLs (nil, integers)", %{orchestrator: orch} do
+      invalid_url_values = [
+        {nil, "nil-url-test"},
+        {12345, "integer-url-test"},
+        {[], "list-url-test"},
+        {%{}, "map-url-test"}
+      ]
+
+      Enum.each(invalid_url_values, fn {invalid_url, workflow_id} ->
+        invalid_url_workflow = %MonitoringWorkflow{
+          id: workflow_id,
+          name: "Invalid URL Type Test #{inspect(invalid_url)}",
+          description: "Test non-string URL rejection",
+          triggers: [
+            %WorkflowTrigger{
+              type: :overall_status,
+              condition: :equals,
+              threshold: :unhealthy
+            }
+          ],
+          actions: [
+            %WorkflowAction{
+              type: :send_webhook,
+              params: %{
+                url: invalid_url,
+                payload: %{test: "data"}
+              }
+            }
+          ],
+          cooldown_minutes: 0,
+          enabled: true
+        }
+
+        :ok = MonitoringOrchestrator.register_workflow(orch, invalid_url_workflow)
+
+        mock_health = %{
+          timestamp: DateTime.utc_now(),
+          overall_status: :unhealthy,
+          adapters: %{},
+          summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+        }
+
+        :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+        {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+        webhook_executions = Enum.filter(history, &(&1.workflow_id == workflow_id))
+
+        assert !Enum.empty?(webhook_executions), "Expected execution for #{inspect(invalid_url)}"
+        execution = List.first(webhook_executions)
+        assert execution.triggered == true
+        assert execution.success == false, "Invalid URL type #{inspect(invalid_url)} should fail"
+        assert execution.errors == 1
+
+        # Check action results
+        webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+        assert webhook_action.success == false
+        assert webhook_action.error =~ "URL must be a string"
+      end)
+    end
+
+    test "accepts various valid external HTTPS URLs", %{orchestrator: orch} do
+      valid_urls = [
+        "https://api.slack.com/webhook/123",
+        "https://hooks.zapier.com/hooks/catch/123/456",
+        "https://webhook.site/unique-id",
+        "https://api.example.org:8443/webhook"
+      ]
+
+      Enum.each(valid_urls, fn url ->
+        workflow_id = "valid-url-#{:erlang.phash2(url)}"
+
+        valid_url_workflow = %MonitoringWorkflow{
+          id: workflow_id,
+          name: "Valid URL Test",
+          description: "Test valid external URL: #{url}",
+          triggers: [
+            %WorkflowTrigger{
+              type: :overall_status,
+              condition: :equals,
+              threshold: :unhealthy
+            }
+          ],
+          actions: [
+            %WorkflowAction{
+              type: :send_webhook,
+              params: %{
+                url: url,
+                payload: %{test: "data"}
+              }
+            }
+          ],
+          cooldown_minutes: 0,
+          enabled: true
+        }
+
+        :ok = MonitoringOrchestrator.register_workflow(orch, valid_url_workflow)
+
+        mock_health = %{
+          timestamp: DateTime.utc_now(),
+          overall_status: :unhealthy,
+          adapters: %{},
+          summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+        }
+
+        :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+        {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+        webhook_executions = Enum.filter(history, &(&1.workflow_id == workflow_id))
+
+        assert !Enum.empty?(webhook_executions), "Expected execution for #{url}"
+        execution = List.first(webhook_executions)
+        assert execution.triggered == true
+        assert execution.success == true, "Valid URL #{url} should succeed"
+        assert execution.errors == 0
+
+        # Check action results
+        webhook_action = Enum.find(execution.action_results, &(&1.type == :send_webhook))
+        assert webhook_action.success == true
+        assert webhook_action.result.webhook_url == url
+      end)
+    end
+
+    test "handles edge cases in private IP detection", %{orchestrator: orch} do
+      # Edge cases that should NOT be blocked (not actually private IPs)
+      edge_case_urls = [
+        {"https://172.217.16.142/webhook", "edge-172-217", true},  # Google IP (172.217 not in private range)
+        {"https://192.0.2.1/webhook", "edge-192-0", true},         # TEST-NET-1 (not 192.168)
+        {"https://10example.com/webhook", "edge-10example", true}   # Domain starting with "10"
+      ]
+
+      Enum.each(edge_case_urls, fn {url, workflow_id, should_succeed} ->
+        edge_case_workflow = %MonitoringWorkflow{
+          id: workflow_id,
+          name: "Edge Case Test",
+          description: "Test edge case URL: #{url}",
+          triggers: [
+            %WorkflowTrigger{
+              type: :overall_status,
+              condition: :equals,
+              threshold: :unhealthy
+            }
+          ],
+          actions: [
+            %WorkflowAction{
+              type: :send_webhook,
+              params: %{
+                url: url,
+                payload: %{test: "data"}
+              }
+            }
+          ],
+          cooldown_minutes: 0,
+          enabled: true
+        }
+
+        :ok = MonitoringOrchestrator.register_workflow(orch, edge_case_workflow)
+
+        mock_health = %{
+          timestamp: DateTime.utc_now(),
+          overall_status: :unhealthy,
+          adapters: %{},
+          summary: %{healthy_count: 0, degraded_count: 0, unhealthy_count: 1, total_adapters: 1}
+        }
+
+        :ok = MonitoringOrchestrator.evaluate_workflows(orch, mock_health)
+
+        {:ok, history} = MonitoringOrchestrator.get_execution_history(orch, hours: 1)
+        webhook_executions = Enum.filter(history, &(&1.workflow_id == workflow_id))
+
+        assert !Enum.empty?(webhook_executions), "Expected execution for #{url}"
+        execution = List.first(webhook_executions)
+        assert execution.triggered == true
+
+        if should_succeed do
+          assert execution.success == true, "URL #{url} should succeed"
+          assert execution.errors == 0
+        else
+          assert execution.success == false, "URL #{url} should fail"
+          assert execution.errors == 1
+        end
+      end)
+    end
+  end
 end

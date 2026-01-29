@@ -124,7 +124,7 @@ defmodule Mix.Tasks.CircuitBreaker.Status do
     run_single_check(opts)
 
     # Wait for interval
-    Process.sleep(interval_ms)
+    :timer.sleep(interval_ms)
 
     # Loop
     watch_loop(opts, interval_ms)

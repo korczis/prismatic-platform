@@ -76,9 +76,18 @@ defmodule PrismaticWeb.Plugs.CerApiAuth do
   end
 
   defp skip_auth? do
-    env = Application.get_env(:prismatic_web, :env, :prod)
+    # SECURITY: Never skip auth in production, regardless of config
+    env = Mix.env()
     dev_skip = Application.get_env(:prismatic_cer, :skip_api_auth, false)
-    env in [:dev, :test] and dev_skip
+
+    # Only allow skipping in development AND when explicitly configured
+    # AND never if Mix.env() is :prod (double-check for safety)
+    case env do
+      :prod -> false  # Always enforce auth in production
+      :dev -> dev_skip  # Allow skipping only if explicitly configured in dev
+      :test -> dev_skip  # Allow skipping only in test environment with config
+      _ -> false  # Default to requiring auth for unknown environments
+    end
   end
 
   defp assign_dev_user(conn) do

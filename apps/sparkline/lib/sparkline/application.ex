@@ -124,8 +124,25 @@ defmodule Sparkline.Application do
   defp validate_payment_system do
     require Logger
 
-    # Run startup validation after a short delay to ensure all services are up
-    Process.sleep(2000)
+    # Run startup validation asynchronously to avoid blocking application start
+    :ok = schedule_startup_validation()
+
+    # Return early to not block application startup
+    :ok
+  end
+
+  defp schedule_startup_validation do
+    # Schedule validation to run after services are up, without blocking
+    Task.start(fn ->
+      # Wait for services to be ready
+      :timer.sleep(2000)
+      validate_startup()
+    end)
+    :ok
+  end
+
+  defp validate_startup do
+    require Logger
 
     case Sparkline.Billing.StartupValidator.validate_configuration() do
       {:ok, config} ->

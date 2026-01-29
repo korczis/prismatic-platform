@@ -234,17 +234,14 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
       "processor_l1_passthrough" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l1_prod, [event])
-        Process.sleep(1)
       end,
       "processor_l2_passthrough" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l2_prod, [event])
-        Process.sleep(1)
       end,
       "processor_l3_with_scoring" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(l3_prod, [event])
-        Process.sleep(1)
       end,
       "processor_stats" => fn ->
         Processor.stats(l1_proc)
@@ -271,12 +268,10 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
       "consumer_single_event" => fn ->
         event = Event.new(type: :bench, data: %{x: 1})
         Producer.inject(producer, [event])
-        Process.sleep(2)
       end,
       "consumer_batch_10" => fn ->
         events = for i <- 1..10, do: Event.new(type: :bench, data: %{i: i})
         Producer.inject(producer, events)
-        Process.sleep(5)
       end,
       "consumer_stats" => fn ->
         Consumer.stats(consumer)
@@ -447,7 +442,7 @@ defmodule PrismaticMycelialNx.Benchmark.PipelineBenchmark do
         :timeout
 
       true ->
-        Process.sleep(10)
+        :timer.sleep(10)
         wait_loop(consumer, expected, deadline)
     end
   end

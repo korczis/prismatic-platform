@@ -100,13 +100,13 @@ defmodule BifurcationBench.DataGenerators do
 
     variables =
       Enum.map(1..num_vars, fn i ->
-        {String.to_atom("x#{i}"), :rand.uniform() * 2 - 1}
+        {"x#{i}", :rand.uniform() * 2 - 1}
       end)
       |> Map.new()
 
     parameters =
       Enum.map(1..num_params, fn i ->
-        {String.to_atom("mu#{i}"), :rand.uniform() * 0.5}
+        {"mu#{i}", :rand.uniform() * 0.5}
       end)
       |> Map.new()
 
@@ -627,8 +627,8 @@ Benchee.run(
       )
     end,
     "State.new/1 (10 vars, 5 params)" => fn ->
-      vars = Enum.map(1..10, fn i -> {String.to_atom("x#{i}"), :rand.uniform()} end) |> Map.new()
-      params = Enum.map(1..5, fn i -> {String.to_atom("mu#{i}"), :rand.uniform() * 0.5} end) |> Map.new()
+      vars = Enum.map(1..10, fn i -> {"x#{i}", :rand.uniform()} end) |> Map.new()
+      params = Enum.map(1..5, fn i -> {"mu#{i}", :rand.uniform() * 0.5} end) |> Map.new()
       State.new(variables: vars, parameters: params)
     end,
     "State.new/1 (with metadata)" => fn ->

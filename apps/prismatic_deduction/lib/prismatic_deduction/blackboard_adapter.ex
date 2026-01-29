@@ -70,6 +70,14 @@ defmodule PrismaticDeduction.BlackboardAdapter do
     "deduction_graphs"
   ]
 
+  # Pre-computed topic atoms for safe conversion
+  @topic_atoms %{
+    "deduction_findings" => :deduction_findings,
+    "deduction_contradictions" => :deduction_contradictions,
+    "deduction_gaps" => :deduction_gaps,
+    "deduction_graphs" => :deduction_graphs
+  }
+
   @severity_mapping %{
     implication_contradiction: :warning,
     direct_contradiction: :critical,
@@ -635,7 +643,7 @@ defmodule PrismaticDeduction.BlackboardAdapter do
         subscriptions =
           Enum.map(@blackboard_topics, fn topic ->
             :ok = apply(PrismaticBlackboard, :subscribe, [topic, self()])
-            String.to_atom(topic)
+            Map.fetch!(@topic_atoms, topic)
           end)
 
         {:ok, subscriptions}

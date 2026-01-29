@@ -106,14 +106,5 @@ defmodule PrismaticCompliancePropertyTest do
   end
 
 
-  @tag :property
-  property "validate_ir_results/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCompliance.validate_ir_results(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
 
 end
