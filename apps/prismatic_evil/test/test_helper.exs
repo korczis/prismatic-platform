@@ -101,17 +101,20 @@ defmodule PrismaticEvil.TestHelpers do
         end)
 
       :escalation ->
+        # Escalation pattern with increasing intensity - more messages for better trend detection
         escalation_content = [
-          "This is concerning.",
-          "This is really concerning!",
-          "This is OUTRAGEOUS!",
-          "THIS IS ABSOLUTELY UNBELIEVABLE!!!",
-          "I CAN'T BELIEVE THIS SHOCKING SCANDAL!!!",
-          "OUTRAGEOUS SHOCKING DEVASTATING NEWS!!!",
-          "CRITICAL URGENT DANGEROUS THREATENING!!!",
-          "THE MOST INCREDIBLE SHOCKING THING EVER!!!",
-          "ABSOLUTELY UNPRECEDENTED CATASTROPHIC!!!",
-          "TOTAL DISASTER EMERGENCY CRISIS NOW!!!"
+          "This is a normal message.",
+          "This is somewhat urgent!",
+          "This is URGENT and CRITICAL!",
+          "THIS IS OUTRAGEOUS AND SHOCKING!",
+          "CRITICAL URGENT DANGEROUS SHOCKING!!!",
+          "OUTRAGEOUS SHOCKING TERRIBLE DEVASTATING!!!",
+          "CRITICAL URGENT DANGEROUS THREATENING TERRIBLE!!!",
+          "THE SHOCKING OUTRAGEOUS TERRIBLE INCREDIBLE NEWS!!!",
+          "ABSOLUTELY UNPRECEDENTED CATASTROPHIC CRITICAL URGENT!!!",
+          "TOTAL SHOCKING OUTRAGEOUS TERRIBLE AMAZING CRISIS!!!",
+          "CRITICAL SHOCKING TERRIBLE URGENT DANGEROUS THREAT!!!",
+          "ABSOLUTELY DEVASTATING OUTRAGEOUS CRITICAL SHOCKING!!!"
         ]
 
         Enum.with_index(escalation_content)
