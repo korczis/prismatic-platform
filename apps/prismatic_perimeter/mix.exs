@@ -59,7 +59,11 @@ defmodule PrismaticPerimeter.MixProject do
 
       # Testing
       {:stream_data, "~> 1.0", only: [:test, :dev]},
-      {:mox, "~> 1.0", only: :test}
+      {:mox, "~> 1.0", only: :test},
+
+      # Benchmarking
+      {:benchee, "~> 1.0", only: [:dev, :test]},
+      {:benchee_html, "~> 1.0", only: [:dev, :test]}
     ]
   end
 

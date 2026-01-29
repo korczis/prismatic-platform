@@ -21,7 +21,7 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetectorPropertyTest do
   defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
-  property "detect/2 satisfies properties" do
+  property "detect/2 with term arguments satisfies properties" do
     check all old_surface <- StreamData.term(),
             new_surface <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -33,7 +33,7 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetectorPropertyTest do
 
 
   @tag :property
-  property "detect/2 satisfies properties" do
+  property "detect/2 with atom first argument satisfies properties" do
     check all arg <- StreamData.atom(:alphanumeric),
             _new_surface <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -45,7 +45,7 @@ defmodule PrismaticPerimeter.AttackSurface.ChangeDetectorPropertyTest do
 
 
   @tag :property
-  property "detect/2 satisfies properties" do
+  property "detect/2 with atom second argument satisfies properties" do
     check all _old_surface <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing

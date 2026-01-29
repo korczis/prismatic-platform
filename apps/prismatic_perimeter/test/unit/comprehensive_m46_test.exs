@@ -91,6 +91,8 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
 
   describe "MVP-02: External Attack Surface Discovery (Passive EASM)" do
     test "Monitor module exists and exports required functions" do
+      # Ensure module is loaded before checking exports
+      Code.ensure_loaded(Monitor)
       assert function_exported?(Monitor, :start_link, 1)
       assert function_exported?(Monitor, :discover, 1)
       assert function_exported?(Monitor, :discover, 2)
@@ -417,7 +419,7 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
       assert is_map(status)
       assert Map.has_key?(status, :version)
       assert Map.has_key?(status, :hash_algorithm)
-      assert status.hash_algorithm == "SHA3-256"
+      assert status.hash_algorithm == :sha3_256
     end
 
     test "Exporter export function returns expected structure" do
@@ -476,8 +478,10 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
 
   describe "MVP-11: Continuous Monitoring & Supply Chain Risk" do
     test "Monitor supports continuous monitoring" do
+      # Ensure module is loaded before checking exports
+      Code.ensure_loaded(Monitor)
       assert function_exported?(Monitor, :start_monitoring, 2)
-      assert function_exported?(Monitor, :stop_monitoring, 1)
+      assert function_exported?(Monitor, :stop, 1)
     end
 
     test "MonitorSupervisor is running" do

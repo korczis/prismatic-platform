@@ -107,13 +107,26 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   end
 
   @doc """
+  Starts monitoring for a domain (public API).
+  """
+  @spec start_monitoring(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  def start_monitoring(domain, opts \\ []) do
+    start(domain, opts)
+  end
+
+  @doc """
   Starts the monitor GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  def start_link(opts) do
+  def start_link(opts) when is_list(opts) do
     domain = Keyword.fetch!(opts, :domain)
     name = via_tuple(domain)
     GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @spec start_link(map()) :: GenServer.on_start()
+  def start_link(%{domain: _} = opts) do
+    start_link(Map.to_list(opts))
   end
 
   @doc """

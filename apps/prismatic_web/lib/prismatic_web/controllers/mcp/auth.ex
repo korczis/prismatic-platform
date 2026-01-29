@@ -32,7 +32,6 @@ defmodule PrismaticWeb.MCP.Auth do
   import Plug.Conn
 
   alias Prismatic.MCP.Audit
-  alias Prismatic.MCP.Auth, as: AuthService
   alias PrismaticCore.Auth.RateLimiterHelpers
 
   require Logger
@@ -165,7 +164,7 @@ defmodule PrismaticWeb.MCP.Auth do
     require_auth = get_config_value(mcp_auth_config, :require_auth)
 
     if require_auth do
-      case AuthService.authenticate(conn) do
+      case Prismatic.MCP.Auth.authenticate(conn) do
         {:ok, user_info} ->
           assign(conn, :mcp_user, user_info)
 
@@ -201,7 +200,7 @@ defmodule PrismaticWeb.MCP.Auth do
     require_auth = get_config_value(mcp_exec_config, :require_auth)
 
     if require_auth do
-      case AuthService.authorize_exec(Map.get(conn.assigns, :mcp_user)) do
+      case Prismatic.MCP.Auth.authorize_exec(Map.get(conn.assigns, :mcp_user)) do
         :ok ->
           conn
 

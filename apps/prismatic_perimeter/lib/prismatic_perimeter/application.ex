@@ -110,7 +110,7 @@ defmodule PrismaticPerimeter.Application do
       exposure_analyzer: check_genserver(PrismaticPerimeter.Exposure.Analyzer),
       cve_inference: check_genserver(PrismaticPerimeter.CVE.Inference),
       breach_detector: check_genserver(PrismaticPerimeter.Breach.Detector),
-      remediation_recommender: check_genserver(PrismaticPerimeter.Remediation.Recommender),
+      remediation: check_genserver(PrismaticPerimeter.Remediation.Recommender),
       audit_exporter: check_genserver(PrismaticPerimeter.Audit.Exporter)
     }
 

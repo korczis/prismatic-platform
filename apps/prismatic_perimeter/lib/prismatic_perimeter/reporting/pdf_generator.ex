@@ -542,7 +542,7 @@ defmodule PrismaticPerimeter.Reporting.PDFGenerator do
 
     [
       print_to_pdf: print_opts,
-      no_sandbox: true,
+      no_sandbox: false,
       disable_gpu: true
     ]
   end

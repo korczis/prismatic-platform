@@ -338,10 +338,25 @@ defmodule PrismaticPerimeter do
     iex> PrismaticPerimeter.create_tenant(%{})
     {:ok, struct}
   """
-  @spec create_tenant(list()) :: {:ok, term()} | {:error, term()}
+  @spec create_tenant(map()) :: {:ok, map()} | {:error, term()}
   def create_tenant(attrs) do
-    # TODO: Implement Tenant.Context module
-    {:ok, Map.get(attrs, :id, "tenant-#{:erlang.unique_integer([:positive])}")}
+    # Simplified single-tenant implementation for MVP
+    # In production, this would integrate with full tenant management
+    tenant_id = Map.get(attrs, :id, "tenant-#{:erlang.unique_integer([:positive])}")
+
+    tenant = %{
+      id: tenant_id,
+      name: Map.get(attrs, :name, "Default Tenant"),
+      created_at: DateTime.utc_now(),
+      settings: Map.get(attrs, :settings, %{}),
+      active: true
+    }
+
+    # Store tenant in process state for MVP
+    # Production would use proper storage
+    Process.put({:tenant, tenant_id}, tenant)
+
+    {:ok, tenant}
   end
 
   @doc """
@@ -356,10 +371,65 @@ defmodule PrismaticPerimeter do
     iex> PrismaticPerimeter.list_organizations("id_3")
     [...]
   """
-  @spec list_organizations(String.t() | integer()) :: list()
-  def list_organizations(_tenant_id) do
-    # TODO: Implement Tenant.Context.list_organizations module
-    {:ok, []}
+  @spec list_organizations(String.t() | integer()) :: {:ok, list()} | {:error, term()}
+  def list_organizations(tenant_id) do
+    # Simplified implementation for MVP
+    # In production, this would query from proper storage
+
+    # Check if tenant exists
+    case Process.get({:tenant, tenant_id}) do
+      nil ->
+        {:error, :tenant_not_found}
+
+      _tenant ->
+        # Return organizations for tenant
+        # MVP: Use process state, production would use database
+        organizations = Process.get({:organizations, tenant_id}, [])
+        {:ok, organizations}
+    end
+  end
+
+  @doc """
+  Adds an organization to a tenant.
+
+  ## Examples
+
+      iex> PrismaticPerimeter.add_organization("tenant-123", %{domain: "example.com"})
+      {:ok, organization}
+  """
+  @spec add_organization(String.t(), map()) :: {:ok, map()} | {:error, term()}
+  def add_organization(tenant_id, attrs) do
+    # Check if tenant exists
+    case Process.get({:tenant, tenant_id}) do
+      nil ->
+        {:error, :tenant_not_found}
+
+      _tenant ->
+        # Create organization
+        org = %{
+          id: "org-#{:erlang.unique_integer([:positive])}",
+          tenant_id: tenant_id,
+          domain: Map.get(attrs, :domain),
+          name: Map.get(attrs, :name, attrs[:domain]),
+          created_at: DateTime.utc_now(),
+          monitoring_active: false,
+          security_score: 0,
+          risk_score: 0.0,
+          nis2_compliant: false,
+          zkb_compliant: false,
+          critical_findings_count: 0
+        }
+
+        # Store organization
+        existing = Process.get({:organizations, tenant_id}, [])
+        Process.put({:organizations, tenant_id}, [org | existing])
+
+        # Also store in tenant_domains for metrics
+        domains = Process.get({:tenant_domains, tenant_id}, [])
+        Process.put({:tenant_domains, tenant_id}, [org | domains])
+
+        {:ok, org}
+    end
   end
 
   # ============================================================================

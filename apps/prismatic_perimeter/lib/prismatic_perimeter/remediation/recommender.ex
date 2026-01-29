@@ -234,6 +234,11 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
     GenServer.call(__MODULE__, {:recommend, domain, opts}, :timer.minutes(2))
   end
 
+  @spec recommend(domain(), map(), recommendation_opts()) :: {:ok, remediation_result()} | {:error, term()}
+  def recommend(domain, _assessment, opts) do
+    recommend(domain, opts)
+  end
+
   @spec get_recommendations(domain()) :: {:ok, [recommendation()]} | {:error, term()}
   def get_recommendations(domain) do
     GenServer.call(__MODULE__, {:get_recommendations, domain}, :timer.seconds(30))
@@ -302,6 +307,7 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
     status = %{
       workspace_id: state.workspace_id,
       template_count: map_size(@recommendation_templates),
+      rules_count: map_size(@recommendation_templates),
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
     }
 
