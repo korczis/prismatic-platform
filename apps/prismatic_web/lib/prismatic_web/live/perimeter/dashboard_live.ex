@@ -73,7 +73,15 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
 
   @impl true
   def handle_event("start_discovery", %{"domain" => domain}, socket) do
-    case PrismaticPerimeter.discover(domain) do
+    # Use apply to avoid compile-time dependency on PrismaticPerimeter
+    result =
+      try do
+        apply(PrismaticPerimeter, :discover, [domain])
+      rescue
+        UndefinedFunctionError -> {:error, :module_not_available}
+      end
+
+    case result do
       {:ok, _surface} ->
         socket =
           socket
@@ -128,7 +136,15 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   end
 
   defp fetch_dashboard_metrics(tenant_id) do
-    case PrismaticPerimeter.dashboard_metrics(tenant_id) do
+    # Use apply to avoid compile-time dependency on PrismaticPerimeter
+    result =
+      try do
+        apply(PrismaticPerimeter, :dashboard_metrics, [tenant_id])
+      rescue
+        UndefinedFunctionError -> {:error, :module_not_available}
+      end
+
+    case result do
       {:ok, metrics} ->
         metrics
 

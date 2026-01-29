@@ -12,18 +12,19 @@
 
 **Access Points**: [AGENTS.md](AGENTS.md) | [Agent Registry](.claude/AGENT_REGISTRY.md) | [Commands](.claude/COMMAND_REGISTRY.md) | [Latest Session](.claude/session-context/LATEST_SESSION.md)
 **Standards**: [AIAD](.aiad/README.md) | [NM/ND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Knowledge Index](.claude/KNOWLEDGE_INDEX.md) | [Workflows](.claude/workflows/) | [GARDEN Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md) | [Code Names](.claude/PROJECT_CODE_NAMES.md)
-**Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence
+**Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence | [PERIMETER](apps/prismatic_perimeter/) - External Attack Surface Management
 **Core**: [App Guides](apps/*/CLAUDE.md) | [Protocols](.claude/protocols/) | [Architecture](docs/architecture/)
 
 ---
 
-## Platform Achievements (December 2025)
+## Platform Achievements (January 2026)
 
 **Consciousness**: 11 traits (0.998 fitness), 7 axioms, Trinity Gate (4-layer), 16-level epistemic pipeline (L0-L13 + Meta + Consciousness)
 **Evolution**: Gen 1→18, 0.999 apex fitness, 393 agents with consciousness, 99.8% mycelial success
 **Quality**: 100/100 score, 13/13 perfect domains, 905 QDP eliminated, CASCADE patterns (Type Mismatch, Dead Code, Empty Check, Timer Replacement, Nuclear Cache)
 **Performance**: O(1) pattern detection (90-250x speedup), Git tree optimization (~100x faster), AST-indexed semantic search
 **Infrastructure**: NO MERCY MODE (100% coverage, 9-phase gates), AIAD RC1, 3NL framework, QEVE (Lean4 + NABLA + Monte Carlo)
+**Prismatic Perimeter MVP**: M46 Complete - EASM with Security Ratings (A-F), NIS2/ZKB Compliance, LiveView Dashboard
 
 ---
 
@@ -354,11 +355,49 @@ apps/
 
 ---
 
+## Prismatic Perimeter - EASM MVP (M46)
+
+**Status**: MVP Complete | **Milestone**: M46 | **Route**: `/perimeter`
+
+External Attack Surface Management competing with BitSight, Black Kite, SecurityScorecard:
+
+| Feature | Description |
+|---------|-------------|
+| **Security Ratings** | A-F grades with numeric scores (300-900) |
+| **Asset Discovery** | Domains, IPs, certificates, cloud resources, services |
+| **Compliance** | NIS2 Directive (EU 2022/2555), ZKB 264/2025 Sb. (Czech) |
+| **Risk Scoring** | Evidence-based scoring with confidence levels |
+| **Dashboard** | LiveView real-time monitoring at `/perimeter` |
+
+**Routes**:
+- `/perimeter` - Main dashboard with overview metrics
+- `/perimeter/assets` - Asset inventory with filtering
+- `/perimeter/compliance` - Detailed compliance assessment
+- `/perimeter/easm` - Advanced EASM dashboard
+
+**Usage**:
+```elixir
+# Discover attack surface
+{:ok, surface} = PrismaticPerimeter.discover("example.com")
+
+# Get security rating
+{:ok, rating} = PrismaticPerimeter.security_rating("example.com")
+# => %{grade: :B, score: 780, industry_percentile: 72}
+
+# Assess compliance
+{:ok, assessment} = PrismaticPerimeter.assess_compliance("example.com", [:nis2, :zkb])
+```
+
+**Docs**: [Perimeter CLAUDE.md](apps/prismatic_perimeter/CLAUDE.md)
+
+---
+
 ## Key Commands
 
 **Development**: `/orchestrate`, `/code`, `/fix`, `/test`, `/refactor`, `/optimize`, `/svihadlo`, `/lean`
 **Evolution (HARDCODED)**: `/autoheal.baseline`, `/autoheal.cycle`, `/autoevolve.status`, `/autoevolve.mega`, `/quality.gates.check`
 **Intelligence**: `/investigate`, `/email-osint`, `/google-hacking`, `/ghost-recon`, `/delta-force`, `/navy-seal`
+**Perimeter**: `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, `/perimeter/easm`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
 
