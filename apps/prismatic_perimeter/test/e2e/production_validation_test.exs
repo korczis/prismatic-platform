@@ -87,16 +87,19 @@ defmodule PrismaticPerimeter.E2E.ProductionValidationTest do
     test "rate limiter protects against abuse" do
       key = "test_ip_#{:rand.uniform(10000)}"
 
-      # Should allow initial requests
-      assert :ok = RateLimiter.check(key, 5, 2)
-      assert :ok = RateLimiter.check(key, 5, 2)
-      assert :ok = RateLimiter.check(key, 5, 2)
-      assert :ok = RateLimiter.check(key, 5, 2)
-      assert :ok = RateLimiter.check(key, 5, 2)
+      # Should allow initial requests up to the limit (5) plus burst (default 10)
+      # Total allowed = 5 + 10 = 15 tokens initially
+      # But for immediate sequential requests, we'll exceed the limit quickly
+      # Let's use a very small limit and no burst
+      assert :ok = RateLimiter.check(key, 5, 0)
+      assert :ok = RateLimiter.check(key, 5, 0)
+      assert :ok = RateLimiter.check(key, 5, 0)
+      assert :ok = RateLimiter.check(key, 5, 0)
+      assert :ok = RateLimiter.check(key, 5, 0)
 
-      # Should rate limit after limit exceeded
-      assert {:error, :rate_limited} = RateLimiter.check(key, 5, 2)
-      assert {:error, :rate_limited} = RateLimiter.check(key, 5, 2)
+      # Should rate limit after limit exceeded (6th request)
+      assert {:error, :rate_limited} = RateLimiter.check(key, 5, 0)
+      assert {:error, :rate_limited} = RateLimiter.check(key, 5, 0)
     end
 
     test "input validator prevents injection attacks" do
@@ -217,6 +220,11 @@ defmodule PrismaticPerimeter.E2E.ProductionValidationTest do
 
   describe "Core Functionality Validation" do
     test "attack surface monitoring is operational" do
+      # Start the supervisor if not already running
+      unless Process.whereis(PrismaticPerimeter.AttackSurface.MonitorSupervisor) do
+        start_supervised!({DynamicSupervisor, name: PrismaticPerimeter.AttackSurface.MonitorSupervisor, strategy: :one_for_one})
+      end
+
       # This tests the integration of attack surface monitoring
       assert {:ok, _pid} = Monitor.start_monitoring("example.com",
         check_interval: 3600,
@@ -237,30 +245,25 @@ defmodule PrismaticPerimeter.E2E.ProductionValidationTest do
     end
 
     test "risk scoring engine produces valid scores" do
-      evidence = %{
-        vulnerabilities: [%{severity: "high"}],
-        exposed_services: 5,
-        compliance_gaps: 2
-      }
+      # Start the UnifiedScorer if not already running
+      unless Process.whereis(UnifiedScorer) do
+        {:ok, _pid} = start_supervised(UnifiedScorer)
+      end
 
-      risk_score = UnifiedScorer.score(evidence)
+      # Use the correct API: assess/2 with a domain
+      {:ok, assessment} = UnifiedScorer.assess("example.com", depth: :quick)
 
-      assert is_float(risk_score)
-      assert risk_score >= 0.0 and risk_score <= 1.0
+      assert is_map(assessment)
+      assert is_float(assessment.score)
+      assert assessment.score >= 0.0 and assessment.score <= 1.0
+      assert assessment.level in [:minimal, :low, :medium, :high, :critical]
+      assert assessment.grade in [:A, :B, :C, :D, :F]
     end
 
     test "security rating calculation" do
-      assessment = %{
-        network_security: 0.85,
-        application_security: 0.75,
-        patching_cadence: 0.90,
-        dns_health: 0.95,
-        ip_reputation: 0.80,
-        ssl_health: 0.88,
-        endpoint_security: 0.70
-      }
-
-      {:ok, rating} = SecurityRating.calculate(assessment)
+      # SecurityRating.calculate expects a domain string, not an assessment map
+      # Testing with a valid domain
+      {:ok, rating} = SecurityRating.calculate("example.com")
 
       assert Map.has_key?(rating, :grade)
       assert Map.has_key?(rating, :score)

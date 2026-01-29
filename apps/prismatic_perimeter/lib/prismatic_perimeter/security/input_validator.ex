@@ -127,7 +127,9 @@ defmodule PrismaticPerimeter.Security.InputValidator do
 
     with :ok <- check_length(input, max_length),
          :ok <- check_sql_injection(input),
-         :ok <- check_xss(input) do
+         :ok <- check_xss(input),
+         :ok <- check_path_traversal(input),
+         :ok <- check_command_injection(input) do
       sanitized = sanitize_text(input)
       :telemetry.execute([:prismatic_perimeter, :input_validation, :success], %{count: 1}, %{type: :text})
       {:ok, sanitized}

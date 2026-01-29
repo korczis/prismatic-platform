@@ -69,6 +69,11 @@ config :prismatic, Prismatic.Repo,
   # Disable prepared statements for better connection sharing
   prepare: :unnamed
 
+# Configure ChromicPDF for test environment (disable or use test-friendly config)
+config :chromic_pdf,
+  on_demand: true,
+  discard: true
+
 config :prismatic, :chaos,
   # Enabled for automated testing
   enabled?: true,
@@ -306,6 +311,12 @@ config :stripity_stripe,
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
+
+# ============================================================================
+# JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
+# ============================================================================
+# Configure Joken for JWT token generation and validation
+config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 # Wallaby browser automation configuration for E2E tests
 config :wallaby,

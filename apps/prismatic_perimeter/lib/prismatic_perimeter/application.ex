@@ -39,7 +39,7 @@ defmodule PrismaticPerimeter.Application do
   @impl true
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
-    children = [
+    base_children = [
       # Telemetry
       PrismaticPerimeter.Telemetry,
 
@@ -59,9 +59,6 @@ defmodule PrismaticPerimeter.Application do
 
       # Health check endpoints
       PrismaticPerimeter.Monitoring.HealthCheck,
-
-      # PDF Generation Service (required for reports) - start early
-      {ChromicPDF, []},
 
       # Attack Surface Monitoring
       {DynamicSupervisor,
@@ -91,6 +88,16 @@ defmodule PrismaticPerimeter.Application do
       # MVP-10: Audit Export & Deterministic Replay
       PrismaticPerimeter.Audit.Exporter
     ]
+
+    # Add ChromicPDF only in non-test environments
+    children =
+      if Mix.env() != :test do
+        # Insert ChromicPDF after health check, before attack surface monitor
+        base_children
+        |> List.insert_at(7, {ChromicPDF, []})
+      else
+        base_children
+      end
 
     opts = [strategy: :rest_for_one, name: PrismaticPerimeter.Supervisor]
 

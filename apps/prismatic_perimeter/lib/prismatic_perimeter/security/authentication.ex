@@ -16,7 +16,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   use GenServer
   require Logger
 
-  alias PrismaticPerimeter.Security.{RateLimiter, InputValidator}
+  alias PrismaticPerimeter.Security.{RateLimiter, InputValidator, Token}
 
   @type auth_method :: :jwt | :api_key | :basic_auth
   @type permission :: :read | :write | :admin | :monitor
@@ -31,9 +31,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
     metadata: map()
   }
 
-  # JWT configuration
-  @jwt_secret System.get_env("JWT_SECRET", "development-secret-change-in-production")
-  @jwt_algorithm "HS256"
+  # JWT configuration (now handled by Token module)
   @jwt_expiry 3600  # 1 hour
 
   # API key prefix for identification
@@ -93,10 +91,8 @@ defmodule PrismaticPerimeter.Security.Authentication do
   @spec generate_token(map()) :: {:ok, String.t()} | {:error, atom()}
   def generate_token(claims) do
     with {:ok, validated_claims} <- validate_claims(claims) do
-      token = Joken.generate_and_sign!(
-        validated_claims,
-        Joken.Signer.create(@jwt_algorithm, @jwt_secret)
-      )
+      # Use the Token module with default signer from config
+      {:ok, token, _claims} = Token.generate_and_sign(validated_claims)
       {:ok, token}
     end
   end
@@ -187,10 +183,8 @@ defmodule PrismaticPerimeter.Security.Authentication do
   end
 
   defp validate_credentials(token, :jwt, _opts) do
-    case Joken.verify_and_validate(
-      token,
-      Joken.Signer.create(@jwt_algorithm, @jwt_secret)
-    ) do
+    # Use the Token module for verification
+    case Token.verify_and_validate(token) do
       {:ok, claims} ->
         if token_revoked?(token) do
           {:error, :token_revoked}

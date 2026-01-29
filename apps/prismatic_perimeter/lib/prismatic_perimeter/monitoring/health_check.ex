@@ -408,7 +408,7 @@ defmodule PrismaticPerimeter.Monitoring.HealthCheck do
     end)
   end
 
-  defp determine_overall_health(components, failure_counts) do
+  defp determine_overall_health(_components, failure_counts) do
     unhealthy_components = failure_counts
     |> Enum.filter(fn {_, count} -> count >= @unhealthy_threshold end)
     |> Enum.map(fn {component, _} -> component end)
