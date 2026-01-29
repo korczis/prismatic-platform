@@ -140,6 +140,61 @@ defmodule PrismaticPerimeter.Telemetry do
   # ============================================================================
 
   @doc """
+  Starts a telemetry span for an operation.
+  """
+  @spec start(atom(), map()) :: integer()
+  def start(event, metadata \\ %{}) do
+    start_time = System.monotonic_time()
+
+    :telemetry.execute(
+      [:prismatic_perimeter, event, :start],
+      %{monotonic_time: start_time},
+      metadata
+    )
+
+    start_time
+  end
+
+  @doc """
+  Stops a telemetry span for an operation.
+  """
+  @spec stop(atom(), map(), integer() | nil) :: :ok
+  def stop(event, metadata \\ %{}, start_time \\ nil) do
+    stop_time = System.monotonic_time()
+
+    measurements = if start_time do
+      %{
+        monotonic_time: stop_time,
+        duration: stop_time - start_time
+      }
+    else
+      %{monotonic_time: stop_time}
+    end
+
+    :telemetry.execute(
+      [:prismatic_perimeter, event, :stop],
+      measurements,
+      metadata
+    )
+
+    :ok
+  end
+
+  @doc """
+  Emits a telemetry event.
+  """
+  @spec emit(atom(), map(), map()) :: :ok
+  def emit(event, measurements \\ %{count: 1}, metadata \\ %{}) do
+    :telemetry.execute(
+      [:prismatic_perimeter, event],
+      measurements,
+      metadata
+    )
+
+    :ok
+  end
+
+  @doc """
   Emits a discovery start event.
   """
   @spec emit_discovery_start(String.t(), keyword()) :: :ok
@@ -202,6 +257,42 @@ defmodule PrismaticPerimeter.Telemetry do
     )
   end
 
+  @doc """
+  Emits a certificate discovery start event.
+  """
+  @spec emit_certificate_discovery_start(String.t(), keyword()) :: :ok
+  def emit_certificate_discovery_start(domain, opts) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :certificate, :discovery, :start],
+      %{system_time: System.system_time()},
+      %{domain: domain, depth: Keyword.get(opts, :depth, :standard)}
+    )
+  end
+
+  @doc """
+  Emits a certificate discovery stop event.
+  """
+  @spec emit_certificate_discovery_stop(String.t(), non_neg_integer(), non_neg_integer()) :: :ok
+  def emit_certificate_discovery_stop(domain, duration_ms, certificate_count) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :certificate, :discovery, :stop],
+      %{duration: duration_ms, certificate_count: certificate_count},
+      %{domain: domain}
+    )
+  end
+
+  @doc """
+  Emits a certificate expiry warning event.
+  """
+  @spec emit_certificate_expiry_warning(String.t(), String.t(), integer()) :: :ok
+  def emit_certificate_expiry_warning(domain, fingerprint, days_until_expiry) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :certificate, :expiry, :warning],
+      %{days_until_expiry: days_until_expiry},
+      %{domain: domain, fingerprint: fingerprint}
+    )
+  end
+
   # ============================================================================
   # Handler Attachment
   # ============================================================================
@@ -221,7 +312,10 @@ defmodule PrismaticPerimeter.Telemetry do
       [:prismatic_perimeter, :compliance, :assess, :stop],
       [:prismatic_perimeter, :compliance, :finding],
       [:prismatic_perimeter, :risk, :score, :start],
-      [:prismatic_perimeter, :risk, :score, :stop]
+      [:prismatic_perimeter, :risk, :score, :stop],
+      [:prismatic_perimeter, :certificate, :discovery, :start],
+      [:prismatic_perimeter, :certificate, :discovery, :stop],
+      [:prismatic_perimeter, :certificate, :expiry, :warning]
     ]
 
     :telemetry.attach_many(

@@ -258,12 +258,32 @@ defmodule PrismaticPerimeter.AttackSurface.RealScanner do
   defp collect_certificate_intelligence(domain) do
     Logger.debug("[RealScanner] Collecting certificate intelligence for #{domain}")
 
-    # Basic SSL certificate check (production would integrate with CT logs)
-    %{
-      certificates: [],
-      ct_logs_checked: false,
-      note: "Certificate transparency integration pending"
-    }
+    # Use new Certificate Discovery module with CT log integration
+    case PrismaticPerimeter.AttackSurface.CertificateDiscovery.discover_certificates(domain,
+           depth: :standard,
+           include_expired: false,
+           include_subdomains: true,
+           max_age_days: 365) do
+      {:ok, certificates} ->
+        # Also discover subdomains from certificates
+        {:ok, cert_subdomains} =
+          PrismaticPerimeter.AttackSurface.CertificateDiscovery.discover_subdomains_from_certificates(domain)
+
+        %{
+          certificates: certificates,
+          ct_logs_checked: true,
+          discovered_subdomains: cert_subdomains,
+          certificate_count: length(certificates)
+        }
+
+      {:error, reason} ->
+        Logger.warning("[RealScanner] Certificate discovery failed: #{inspect(reason)}")
+        %{
+          certificates: [],
+          ct_logs_checked: false,
+          note: "Certificate discovery failed"
+        }
+    end
   end
 
   @spec collect_service_intelligence(String.t()) :: map()

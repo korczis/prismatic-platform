@@ -104,6 +104,76 @@ defmodule PrismaticPerimeter do
   end
 
   # ============================================================================
+  # Certificate Discovery API
+  # ============================================================================
+
+  @doc """
+  Discovers certificates for a domain using Certificate Transparency logs.
+
+  ## Options
+
+  - `:depth` - Discovery depth (`:basic`, `:standard`, `:deep`)
+  - `:include_expired` - Include expired certificates (default: false)
+  - `:include_subdomains` - Include subdomain certificates (default: true)
+  - `:max_age_days` - Maximum certificate age in days (default: 365)
+
+  ## Examples
+
+      {:ok, certificates} = PrismaticPerimeter.discover_certificates("example.com")
+      {:ok, certificates} = PrismaticPerimeter.discover_certificates("example.com", depth: :deep)
+  """
+  @spec discover_certificates(domain(), keyword()) :: {:ok, list(map())} | {:error, term()}
+  def discover_certificates(domain, opts \\ []) do
+    AttackSurface.CertificateDiscovery.discover_certificates(domain, opts)
+  end
+
+  @doc """
+  Analyzes a certificate for security and compliance issues.
+
+  ## Returns
+
+  Analysis including:
+  - Validation status (expiry, chain, trust)
+  - Security assessment (key strength, algorithms)
+  - Compliance mapping (NIS2, ZKB)
+  - Risk score and recommendations
+
+  ## Examples
+
+      {:ok, analysis} = PrismaticPerimeter.analyze_certificate(certificate)
+  """
+  @spec analyze_certificate(map()) :: {:ok, map()} | {:error, term()}
+  def analyze_certificate(certificate) do
+    AttackSurface.CertificateDiscovery.analyze_certificate(certificate)
+  end
+
+  @doc """
+  Builds a timeline of certificate changes for a domain.
+
+  Useful for detecting certificate rotation patterns and anomalies.
+
+  ## Examples
+
+      {:ok, timeline} = PrismaticPerimeter.certificate_timeline("example.com")
+  """
+  @spec certificate_timeline(domain(), keyword()) :: {:ok, list(map())} | {:error, term()}
+  def certificate_timeline(domain, opts \\ []) do
+    AttackSurface.CertificateDiscovery.certificate_timeline(domain, opts)
+  end
+
+  @doc """
+  Discovers subdomains from certificate Subject Alternative Names.
+
+  ## Examples
+
+      {:ok, subdomains} = PrismaticPerimeter.discover_certificate_subdomains("example.com")
+  """
+  @spec discover_certificate_subdomains(domain(), keyword()) :: {:ok, list(String.t())} | {:error, term()}
+  def discover_certificate_subdomains(domain, opts \\ []) do
+    AttackSurface.CertificateDiscovery.discover_subdomains_from_certificates(domain, opts)
+  end
+
+  # ============================================================================
   # Monitoring API
   # ============================================================================
 

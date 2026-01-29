@@ -16,6 +16,8 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
   alias PrismaticPerimeter.ThreatIntelligence.Aggregator
   alias PrismaticPerimeter.Compliance.Assessor
   alias PrismaticPerimeter.AttackSurface.Monitor
+  alias PrismaticPerimeter.AttackSurface.CertificateDiscovery
+  alias PrismaticPerimeter.AttackSurface.CTLogClient
 
   setup_all do
     # Ensure application is started properly
@@ -635,6 +637,78 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
         assert Map.has_key?(health.services, service),
                "Health check should include #{service}"
       end
+    end
+  end
+
+  # ===========================================================================
+  # P1: Certificate Discovery Tests
+  # ===========================================================================
+
+  describe "P1: Certificate Discovery with CT Logs (Issue #1308)" do
+    test "CertificateDiscovery module exists and exports functions" do
+      Code.ensure_loaded(CertificateDiscovery)
+      assert function_exported?(CertificateDiscovery, :discover_certificates, 2)
+      assert function_exported?(CertificateDiscovery, :analyze_certificate, 1)
+      assert function_exported?(CertificateDiscovery, :certificate_timeline, 2)
+      assert function_exported?(CertificateDiscovery, :discover_subdomains_from_certificates, 2)
+    end
+
+    test "CTLogClient module exists and provides CT log configurations" do
+      Code.ensure_loaded(CTLogClient)
+      assert function_exported?(CTLogClient, :crtsh_config, 0)
+      assert function_exported?(CTLogClient, :google_ct_config, 0)
+      assert function_exported?(CTLogClient, :cloudflare_ct_config, 0)
+      assert function_exported?(CTLogClient, :query, 3)
+    end
+
+    test "Certificate discovery integrates with main PrismaticPerimeter API" do
+      assert function_exported?(PrismaticPerimeter, :discover_certificates, 2)
+      assert function_exported?(PrismaticPerimeter, :analyze_certificate, 1)
+      assert function_exported?(PrismaticPerimeter, :certificate_timeline, 2)
+      assert function_exported?(PrismaticPerimeter, :discover_certificate_subdomains, 2)
+    end
+
+    test "Certificate analysis includes security and compliance assessment" do
+      mock_cert = %{
+        fingerprint: "abc123",
+        common_name: "test.example.com",
+        subject_alt_names: ["example.com"],
+        issuer: "Test CA",
+        not_before: DateTime.utc_now() |> DateTime.add(-30 * 24 * 60 * 60, :second),
+        not_after: DateTime.utc_now() |> DateTime.add(60 * 24 * 60 * 60, :second),
+        key_algorithm: "RSA",
+        key_size: 2048,
+        signature_algorithm: "SHA256withRSA",
+        serial_number: "12345",
+        ct_log_id: "test"
+      }
+
+      {:ok, analysis} = CertificateDiscovery.analyze_certificate(mock_cert)
+
+      assert Map.has_key?(analysis, :validation)
+      assert Map.has_key?(analysis, :security)
+      assert Map.has_key?(analysis, :compliance)
+      assert Map.has_key?(analysis, :risk_score)
+      assert Map.has_key?(analysis, :recommendations)
+
+      # Check compliance mapping
+      assert Map.has_key?(analysis.compliance, :nis2)
+      assert Map.has_key?(analysis.compliance, :zkb_264_2025)
+    end
+
+    test "CT log configurations are properly defined" do
+      crtsh = CTLogClient.crtsh_config()
+      assert crtsh.id == "crtsh"
+      assert crtsh.type == :crtsh
+      assert crtsh.base_url == "https://crt.sh"
+
+      google = CTLogClient.google_ct_config()
+      assert google.id == "google_argon"
+      assert google.type == :google
+
+      cloudflare = CTLogClient.cloudflare_ct_config()
+      assert cloudflare.id == "cloudflare_nimbus"
+      assert cloudflare.type == :cloudflare
     end
   end
 end
