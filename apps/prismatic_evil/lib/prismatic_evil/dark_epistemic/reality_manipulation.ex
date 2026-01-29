@@ -24,38 +24,23 @@ defmodule PrismaticEvil.DarkEpistemic.RealityManipulation do
   @doc """
   Analyzes communications for reality manipulation patterns.
   """
-  @spec analyze(communications :: term(), opts :: keyword()) :: {:ok, map()}
-  def analyze(communications, opts \\ [])
+  @spec analyze(communications :: term(), depth_or_opts :: atom() | keyword()) :: {:ok, map()}
+  def analyze(communications, depth_or_opts \\ :standard)
 
-  def analyze(communications, opts) when is_list(communications) do
-    depth = Keyword.get(opts, :depth, :standard)
-
-    {:ok,
-     %{
-       patterns: [],
-       severity: :low,
-       confidence: base_confidence(depth),
-       reality_coherence_score: 0.9,
-       distortion_vectors: [],
-       message_count: length(communications)
-     }}
+  # Handle when depth is passed as atom (from DarkEpistemic parent module)
+  def analyze(communications, depth) when is_atom(depth) do
+    analyze_impl(communications, depth)
   end
 
-  def analyze(_content, opts) do
+  # Handle when opts is passed as keyword list
+  def analyze(communications, opts) when is_list(opts) do
     depth = Keyword.get(opts, :depth, :standard)
-
-    {:ok,
-     %{
-       patterns: [],
-       severity: :low,
-       confidence: base_confidence(depth),
-       reality_coherence_score: 0.9,
-       distortion_vectors: []
-     }}
+    analyze_impl(communications, depth)
   end
 
-  defp base_confidence(:deep), do: 0.85
-  defp base_confidence(:standard), do: 0.7
-  defp base_confidence(:surface), do: 0.5
-  defp base_confidence(_), do: 0.5
+  defp analyze_impl(_communications, _depth) do
+    # Returns list of patterns (empty for minimal implementation)
+    # Parent module (DarkEpistemic) expects {:ok, [pattern, ...]}
+    {:ok, []}
+  end
 end
