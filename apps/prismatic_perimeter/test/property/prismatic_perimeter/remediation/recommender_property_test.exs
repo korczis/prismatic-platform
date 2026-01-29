@@ -59,7 +59,7 @@ defmodule PrismaticPerimeter.Remediation.RecommenderPropertyTest do
     check all rule_id <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticPerimeter.Remediation.Recommender.get_rule(rule_id)
-      assert result != nil or is_nil(result)
+      assert match?({:ok, _}, result) or match?({:error, :not_found}, result)
 
     end
   end

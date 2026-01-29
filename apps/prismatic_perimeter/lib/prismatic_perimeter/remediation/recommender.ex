@@ -85,6 +85,139 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
       category: :incident_response,
       effort: :medium,
       compliance_refs: ["NIS2 Art.23", "ZKB §11(1)"]
+    },
+    firewall_config: %{
+      title: "Configure Firewall Rules",
+      description: "Implement proper firewall configurations",
+      category: :network_security,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(d)", "ZKB §8(2)"]
+    },
+    backup_strategy: %{
+      title: "Implement Backup Strategy",
+      description: "Configure automated backup and recovery procedures",
+      category: :business_continuity,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.21(2)(g)", "ZKB §10(1)"]
+    },
+    access_control: %{
+      title: "Strengthen Access Controls",
+      description: "Implement least privilege access controls",
+      category: :identity_management,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(c)", "ZKB §7(1)"]
+    },
+    monitoring_setup: %{
+      title: "Deploy Security Monitoring",
+      description: "Implement continuous security monitoring",
+      category: :monitoring,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.21(2)(f)", "ZKB §16(2)"]
+    },
+    incident_plan: %{
+      title: "Create Incident Response Plan",
+      description: "Develop and test incident response procedures",
+      category: :incident_response,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.23", "ZKB §11(2)"]
+    },
+    vendor_security: %{
+      title: "Assess Vendor Security",
+      description: "Evaluate third-party security practices",
+      category: :supply_chain,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(h)", "ZKB §9(2)"]
+    },
+    encryption_upgrade: %{
+      title: "Upgrade Encryption Standards",
+      description: "Implement modern encryption protocols",
+      category: :data_protection,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §8(1)(e)"]
+    },
+    log_retention: %{
+      title: "Configure Log Retention",
+      description: "Implement proper log management and retention",
+      category: :monitoring,
+      effort: :low,
+      compliance_refs: ["NIS2 Art.21(2)(f)", "ZKB §16(3)"]
+    },
+    user_training: %{
+      title: "Security Awareness Training",
+      description: "Conduct regular security training for users",
+      category: :human_factors,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(b)", "ZKB §7(2)"]
+    },
+    password_policy: %{
+      title: "Enforce Strong Password Policy",
+      description: "Implement and enforce strong password requirements",
+      category: :identity_management,
+      effort: :low,
+      compliance_refs: ["NIS2 Art.21(2)(c)", "ZKB §7(1)(a)"]
+    },
+    network_segmentation: %{
+      title: "Implement Network Segmentation",
+      description: "Segment network to limit breach impact",
+      category: :network_security,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.21(2)(d)", "ZKB §8(2)(b)"]
+    },
+    asset_inventory: %{
+      title: "Maintain Asset Inventory",
+      description: "Keep updated inventory of all assets",
+      category: :asset_management,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(a)", "ZKB §7(1)(b)"]
+    },
+    mobile_device_mgmt: %{
+      title: "Mobile Device Management",
+      description: "Implement mobile device security controls",
+      category: :endpoint_security,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(d)", "ZKB §8(1)(f)"]
+    },
+    data_classification: %{
+      title: "Implement Data Classification",
+      description: "Classify and protect data based on sensitivity",
+      category: :data_protection,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §8(3)"]
+    },
+    penetration_testing: %{
+      title: "Conduct Penetration Testing",
+      description: "Regular penetration testing and vulnerability assessment",
+      category: :vulnerability_management,
+      effort: :high,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §16(4)"]
+    },
+    cloud_security: %{
+      title: "Secure Cloud Configuration",
+      description: "Implement cloud security best practices",
+      category: :cloud_security,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(d)", "ZKB §8(4)"]
+    },
+    email_security: %{
+      title: "Enhance Email Security",
+      description: "Implement email security controls and filtering",
+      category: :application_security,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §8(1)(g)"]
+    },
+    database_security: %{
+      title: "Secure Database Configuration",
+      description: "Implement database security hardening",
+      category: :data_protection,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §8(1)(h)"]
+    },
+    api_security: %{
+      title: "Secure API Configuration",
+      description: "Implement API security controls and authentication",
+      category: :application_security,
+      effort: :medium,
+      compliance_refs: ["NIS2 Art.21(2)(e)", "ZKB §8(1)(i)"]
     }
   }
 
@@ -116,12 +249,10 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
     GenServer.call(__MODULE__, :status)
   end
 
-  @spec list_rules() :: [map()]
+  @spec list_rules() :: [atom()]
   def list_rules do
     @recommendation_templates
-    |> Enum.map(fn {key, template} ->
-      Map.put(template, :id, key)
-    end)
+    |> Map.keys()
   end
 
   @spec get_rule(atom()) :: {:ok, map()} | {:error, :not_found}

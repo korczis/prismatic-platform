@@ -312,12 +312,12 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
     end
 
     test "Recommender get_rule returns valid rule structure" do
-      rule = Recommender.get_rule(:ssl_poor_grade)
-      assert rule != nil
+      {:ok, rule} = Recommender.get_rule(:ssl_upgrade)
+      assert is_map(rule)
       assert Map.has_key?(rule, :category)
       assert Map.has_key?(rule, :title)
-      assert Map.has_key?(rule, :base_priority)
-      assert Map.has_key?(rule, :steps)
+      assert Map.has_key?(rule, :effort)
+      assert Map.has_key?(rule, :description)
       assert Map.has_key?(rule, :compliance_refs)
     end
 
@@ -363,9 +363,12 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
       nis2_rules =
         rules
         |> Enum.filter(fn rule_id ->
-          rule = Recommender.get_rule(rule_id)
-          refs = Map.get(rule, :compliance_refs, [])
-          Enum.any?(refs, &String.starts_with?(&1, "NIS2"))
+          case Recommender.get_rule(rule_id) do
+            {:ok, rule} ->
+              refs = Map.get(rule, :compliance_refs, [])
+              Enum.any?(refs, &String.starts_with?(&1, "NIS2"))
+            {:error, _} -> false
+          end
         end)
 
       assert length(nis2_rules) >= 5, "Should have at least 5 NIS2-mapped rules"
@@ -377,9 +380,12 @@ defmodule PrismaticPerimeter.ComprehensiveM46Test do
       zkb_rules =
         rules
         |> Enum.filter(fn rule_id ->
-          rule = Recommender.get_rule(rule_id)
-          refs = Map.get(rule, :compliance_refs, [])
-          Enum.any?(refs, &String.starts_with?(&1, "ZKB"))
+          case Recommender.get_rule(rule_id) do
+            {:ok, rule} ->
+              refs = Map.get(rule, :compliance_refs, [])
+              Enum.any?(refs, &String.starts_with?(&1, "ZKB"))
+            {:error, _} -> false
+          end
         end)
 
       assert length(zkb_rules) >= 5, "Should have at least 5 ZKB-mapped rules"

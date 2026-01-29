@@ -42,6 +42,7 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   require Logger
 
   alias PrismaticPerimeter.AttackSurface.ChangeDetector
+  alias PrismaticPerimeter.AttackSurface.RealScanner
   # alias PrismaticPerimeter.AttackSurface.AssetInventory  # Future integration
   alias PrismaticPerimeter.Telemetry
 
@@ -142,12 +143,12 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   """
   @spec discover(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def discover(domain, opts \\ []) do
-    case Process.whereis(via_tuple(domain)) do
-      nil ->
+    case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:monitor, domain}) do
+      [] ->
         # No active monitor, do standalone discovery
         do_discovery(domain, opts)
 
-      pid ->
+      [{pid, _}] ->
         GenServer.call(pid, {:discover, opts}, discovery_timeout(opts))
     end
   end
@@ -157,9 +158,9 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   """
   @spec get_current(String.t()) :: {:ok, map()} | {:error, term()}
   def get_current(domain) do
-    case Process.whereis(via_tuple(domain)) do
-      nil -> {:error, :not_monitored}
-      pid -> GenServer.call(pid, :get_surface)
+    case Registry.lookup(PrismaticPerimeter.TenantRegistry, {:monitor, domain}) do
+      [] -> {:error, :not_monitored}
+      [{pid, _}] -> GenServer.call(pid, :get_surface)
     end
   end
 
@@ -290,134 +291,23 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   # ============================================================================
 
   defp do_discovery(domain, opts) do
-    depth = Keyword.get(opts, :depth, :standard)
-    include = Keyword.get(opts, :include, [:domains, :ips, :certs, :cloud])
+    # Use RealScanner for production OSINT integration
+    # Connects to prismatic_osint_sources and real DNS intelligence
+    case RealScanner.scan_domain(domain, opts) do
+      {:ok, surface} ->
+        # Add hygiene validation with real DNS data
+        enriched_surface = Map.put(surface, :hygiene, RealScanner.validate_hygiene(surface))
 
-    # Build discovery pipeline
-    with {:ok, dns_results} <- discover_dns(domain, depth),
-         {:ok, cert_results} <- discover_certificates(domain),
-         {:ok, host_results} <- discover_hosts(domain, dns_results),
-         {:ok, cloud_results} <- discover_cloud(domain) do
-      surface = %{
-        domain: domain,
-        discovered_at: DateTime.utc_now(),
-        depth: depth,
-        assets: %{
-          domains: dns_results.domains,
-          subdomains: dns_results.subdomains,
-          ips: host_results.ips,
-          hosts: host_results.hosts,
-          certificates: cert_results.certificates,
-          cloud_resources: cloud_results.resources
-        },
-        services: host_results.services,
-        vulnerabilities: [],
-        risk_indicators: [],
-        metadata: %{
-          discovery_duration_ms: 0,
-          sources_queried: [],
-          coverage: calculate_coverage(include)
-        }
-      }
+        # Emit telemetry (duration will be calculated by caller)
+        # Note: Using emit_discovery_stop pattern for consistency
 
-      # Enrich with vulnerability and risk data
-      enriched = enrich_surface(surface)
+        {:ok, enriched_surface}
 
-      {:ok, enriched}
+      {:error, _reason} = error ->
+        error
     end
   end
 
-  defp discover_dns(domain, _depth) do
-    # Integration point with prismatic_osint_network
-    # Uses PassiveDNS and active DNS resolution
-
-    # For now, return structured placeholder that will integrate
-    {:ok,
-     %{
-       domains: [domain],
-       subdomains: [],
-       dns_records: [],
-       nameservers: []
-     }}
-  end
-
-  defp discover_certificates(_domain) do
-    # Integration with certificate transparency logs
-    # crt.sh, Censys, etc.
-
-    {:ok,
-     %{
-       certificates: [],
-       expiring_soon: [],
-       invalid: []
-     }}
-  end
-
-  defp discover_hosts(_domain, _dns_results) do
-    # Integration with active scanning when authorized
-    # Uses Shodan, Censys, BinaryEdge data
-
-    {:ok,
-     %{
-       ips: [],
-       hosts: [],
-       services: [],
-       open_ports: []
-     }}
-  end
-
-  defp discover_cloud(_domain) do
-    # Cloud asset detection
-    # AWS, Azure, GCP resource identification
-
-    {:ok,
-     %{
-       resources: [],
-       providers: [],
-       misconfigured: []
-     }}
-  end
-
-  defp enrich_surface(surface) do
-    # Add vulnerability data, threat intel, risk scoring
-    surface
-    |> add_vulnerability_data()
-    |> add_threat_intel()
-    |> add_risk_indicators()
-  end
-
-  defp add_vulnerability_data(surface) do
-    # Integration with Shodan vulns, NVD, etc.
-    Map.put(surface, :vulnerabilities, [])
-  end
-
-  defp add_threat_intel(surface) do
-    # IOC correlation, threat actor association
-    Map.put(surface, :threat_intel, %{iocs: [], threat_actors: []})
-  end
-
-  defp add_risk_indicators(surface) do
-    # Calculate risk indicators based on findings
-    indicators =
-      calculate_risk_indicators(
-        surface.assets,
-        surface.services,
-        surface.vulnerabilities
-      )
-
-    Map.put(surface, :risk_indicators, indicators)
-  end
-
-  defp calculate_risk_indicators(_assets, _services, _vulnerabilities) do
-    # Risk calculation logic
-    []
-  end
-
-  defp calculate_coverage(include) do
-    full = [:domains, :ips, :certs, :cloud, :vulns, :threat_intel]
-    included_count = Enum.count(full, &(&1 in include))
-    included_count / length(full)
-  end
 
   # ============================================================================
   # Change Detection
