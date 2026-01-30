@@ -36,8 +36,6 @@ defmodule PrismaticSuppression.Detector do
   require Logger
 
   alias PrismaticSuppression.DetectionCache
-  # Ethics module available but not directly used in this module
-  @_ethics PrismaticSuppression.Ethics
 
   @type system :: map()
   @type detection_opts :: keyword()
