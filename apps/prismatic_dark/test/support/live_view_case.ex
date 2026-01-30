@@ -98,7 +98,7 @@ defmodule PrismaticDarkWeb.LiveViewCase do
   call macros from within function definitions. Callers should use the live/2
   macro directly from their test cases.
   """
-  def mount_live_with_educational_context(conn, path) do
+  def mount_live_with_educational_context(_conn, _path) do
     # This is a helper that validates educational markers after mounting.
     # The actual mounting should be done by the caller using the live/2 macro.
     # This function exists for compatibility but callers are encouraged to use
