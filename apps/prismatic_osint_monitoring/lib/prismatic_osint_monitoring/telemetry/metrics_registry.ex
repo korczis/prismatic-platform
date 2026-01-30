@@ -16,7 +16,8 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
 
   alias Telemetry.Metrics
 
-  @type metric :: Metrics.Counter.t() | Metrics.Sum.t() | Metrics.Summary.t() | Metrics.LastValue.t()
+  @type metric ::
+          Metrics.Counter.t() | Metrics.Sum.t() | Metrics.Summary.t() | Metrics.LastValue.t()
 
   ## Client API
 

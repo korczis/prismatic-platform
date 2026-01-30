@@ -31,7 +31,8 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Aggregator do
   end
 
   @spec update_adapter_status(adapter_id(), health_status()) :: :ok
-  def update_adapter_status(adapter_id, status) when status in [:healthy, :degraded, :unhealthy, :unknown] do
+  def update_adapter_status(adapter_id, status)
+      when status in [:healthy, :degraded, :unhealthy, :unknown] do
     GenServer.cast(__MODULE__, {:update_status, adapter_id, status})
   end
 

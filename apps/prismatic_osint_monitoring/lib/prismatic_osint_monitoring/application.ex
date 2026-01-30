@@ -62,7 +62,11 @@ defmodule PrismaticOsintMonitoring.Application do
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
         Logger.info("PrismaticOsintMonitoring started successfully")
-        Logger.info("Prometheus metrics available at http://localhost:#{prometheus_port()}/metrics")
+
+        Logger.info(
+          "Prometheus metrics available at http://localhost:#{prometheus_port()}/metrics"
+        )
+
         {:ok, pid}
 
       {:error, reason} = error ->

@@ -29,7 +29,8 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Scheduler do
   def init(_opts) do
     Logger.info("Starting HealthCheck Scheduler")
 
-    interval = Application.get_env(:prismatic_osint_monitoring, :health_check_interval, @default_interval)
+    interval =
+      Application.get_env(:prismatic_osint_monitoring, :health_check_interval, @default_interval)
 
     # Schedule first check
     Process.send_after(self(), :run_checks, interval)
@@ -77,7 +78,8 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Scheduler do
       )
       |> Enum.to_list()
 
-    duration_ms = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+    duration_ms =
+      System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
     Logger.info("Completed health checks in #{duration_ms}ms",
       total: length(adapters),

@@ -33,7 +33,8 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Supervisor do
       PrismaticOsintMonitoring.HealthCheck.Scheduler,
 
       # Individual adapter health monitors (dynamic)
-      {DynamicSupervisor, strategy: :one_for_one, name: PrismaticOsintMonitoring.HealthCheck.MonitorSupervisor}
+      {DynamicSupervisor,
+       strategy: :one_for_one, name: PrismaticOsintMonitoring.HealthCheck.MonitorSupervisor}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

@@ -188,7 +188,8 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
             acc + Map.get(status, :current_tokens, 0)
           end)
 
-        utilization = if total_capacity > 0, do: (1 - current_tokens / total_capacity) * 100, else: 0.0
+        utilization =
+          if total_capacity > 0, do: (1 - current_tokens / total_capacity) * 100, else: 0.0
 
         %{
           rate_limiter_utilization: Float.round(utilization, 2),

@@ -66,7 +66,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
   ## Event Handlers
 
   @spec handle_event([atom()], map(), map(), any()) :: :ok
-  def handle_event([:prismatic, :osint, :investigation, :start] = event, _measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :investigation, :start] = event,
+        _measurements,
+        metadata,
+        _config
+      ) do
     Logger.debug("Investigation started",
       source: metadata[:source],
       type: metadata[:type],
@@ -76,7 +81,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :investigation, :stop] = event, measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :investigation, :stop] = event,
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.info("Investigation completed",
@@ -103,7 +113,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :investigation, :exception] = event, _measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :investigation, :exception] = event,
+        _measurements,
+        metadata,
+        _config
+      ) do
     Logger.error("Investigation failed",
       source: metadata[:source],
       type: metadata[:type],
@@ -127,7 +142,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :provider, :stop] = event, measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :provider, :stop] = event,
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     Logger.debug("Provider request completed",
@@ -140,7 +160,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :rate_limit, :hit] = event, _measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :rate_limit, :hit] = event,
+        _measurements,
+        metadata,
+        _config
+      ) do
     Logger.warning("Rate limit hit",
       source: metadata[:source],
       event: event
@@ -149,7 +174,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :rate_limit, :wait] = event, measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :rate_limit, :wait] = event,
+        measurements,
+        metadata,
+        _config
+      ) do
     wait_ms = measurements[:wait_duration] || 0
 
     Logger.info("Rate limit wait",
@@ -161,7 +191,12 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     :ok
   end
 
-  def handle_event([:prismatic, :osint, :adapter, :health_check, :stop] = event, measurements, metadata, _config) do
+  def handle_event(
+        [:prismatic, :osint, :adapter, :health_check, :stop] = event,
+        measurements,
+        metadata,
+        _config
+      ) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
     status = metadata[:status]
 

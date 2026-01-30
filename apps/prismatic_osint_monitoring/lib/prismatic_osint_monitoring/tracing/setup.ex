@@ -26,8 +26,16 @@ defmodule PrismaticOsintMonitoring.Tracing.Setup do
 
   defp configure_opentelemetry do
     # Get configuration
-    otlp_endpoint = Application.get_env(:prismatic_osint_monitoring, :opentelemetry_endpoint, "http://localhost:4318")
-    service_name = Application.get_env(:prismatic_osint_monitoring, :service_name, "prismatic-osint")
+    otlp_endpoint =
+      Application.get_env(
+        :prismatic_osint_monitoring,
+        :opentelemetry_endpoint,
+        "http://localhost:4318"
+      )
+
+    service_name =
+      Application.get_env(:prismatic_osint_monitoring, :service_name, "prismatic-osint")
+
     sample_rate = Application.get_env(:prismatic_osint_monitoring, :trace_sample_rate, 1.0)
 
     Logger.info("OpenTelemetry configuration",
