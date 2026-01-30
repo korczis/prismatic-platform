@@ -83,7 +83,7 @@ defmodule AiDriftWeb.MixProject do
       # Testing and quality
       {:floki, ">= 0.36.0"},
       # {:phoenix_test, "~> 0.2", only: :test}, # DISABLED: incompatible with Phoenix 1.8.3 + Elixir 1.19
-      {:wallaby, "~> 0.30", only: :test},
+      {:wallaby, "~> 0.30", only: :test, runtime: false},
       {:excoveralls, "~> 0.14", only: :test}
     ]
   end

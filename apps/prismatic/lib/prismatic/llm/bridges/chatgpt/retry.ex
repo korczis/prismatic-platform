@@ -420,8 +420,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
     # Emit telemetry
     emit_retry_telemetry(attempt, error_type, delay, error)
 
-    # Sleep and retry
-    Process.sleep(delay)
+    # Use receive-based timeout instead of Process.sleep for OTP compliance
+    receive do
+    after
+      delay -> :ok
+    end
+
     execute_with_retry(fun, config, attempt + 1)
   end
 

@@ -97,7 +97,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
   @impl Source
   @spec search(String.t(), keyword()) ::
           {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
-  def search(query, opts \\ []) do
+  def search(query, opts \\ [])
+
+  def search(query, opts) do
     limit = Keyword.get(opts, :limit, 50)
 
     with :ok <- RateLimiter.check_rate_limit(@source_name),
@@ -116,7 +118,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Cedr do
   @impl Source
   @spec get_details(String.t(), keyword()) ::
           {:ok, Source.details()} | {:error, Source.error_reason()}
-  def get_details(source_id, _opts \\ []) do
+  def get_details(source_id, opts \\ [])
+
+  def get_details(source_id, _opts) do
     # source_id is subsidy ID (e.g., "CEDR-12345-2024")
     with :ok <- RateLimiter.check_rate_limit(@source_name),
          {:ok, subsidy_data} <- get_subsidy_details(source_id) do

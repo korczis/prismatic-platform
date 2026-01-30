@@ -579,13 +579,40 @@ defmodule PrismaticPerimeter.ThreatIntelligence.Aggregator do
     }
   end
 
-  defp normalize_ioc_type("ip_address"), do: :ip
-  defp normalize_ioc_type("domain"), do: :domain
-  defp normalize_ioc_type("url"), do: :url
-  defp normalize_ioc_type("md5_hash"), do: :hash
-  defp normalize_ioc_type("sha256_hash"), do: :hash
-  defp normalize_ioc_type("email_address"), do: :email
-  defp normalize_ioc_type(type) when is_binary(type), do: String.to_atom(type)
+  # Memory Safety: Bounded allowlist for IOC types prevents atom table exhaustion.
+  # All known IOC type strings are mapped to atoms explicitly.
+  # Unknown types default to :unknown instead of unbounded String.to_atom/1.
+  @ioc_type_allowlist %{
+    "ip_address" => :ip,
+    "ip" => :ip,
+    "ipv4" => :ip,
+    "ipv6" => :ip,
+    "domain" => :domain,
+    "hostname" => :domain,
+    "fqdn" => :domain,
+    "url" => :url,
+    "uri" => :url,
+    "md5_hash" => :hash,
+    "sha1_hash" => :hash,
+    "sha256_hash" => :hash,
+    "hash" => :hash,
+    "email_address" => :email,
+    "email" => :email,
+    "file" => :file,
+    "filename" => :file,
+    "certificate" => :certificate,
+    "cidr" => :cidr,
+    "asn" => :asn,
+    "registry_key" => :registry_key,
+    "mutex" => :mutex,
+    "user_agent" => :user_agent,
+    "cve" => :cve
+  }
+
+  defp normalize_ioc_type(type) when is_binary(type) do
+    Map.get(@ioc_type_allowlist, String.downcase(type), :unknown)
+  end
+
   defp normalize_ioc_type(type) when is_atom(type), do: type
   defp normalize_ioc_type(_), do: :unknown
 

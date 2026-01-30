@@ -377,14 +377,17 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
       |> Enum.map(fn {id, _info} -> id end)
 
     new_state =
-      if length(stale_ops) > 0 do
-        Logger.warning("[ResourceMonitor] Found #{length(stale_ops)} stale operations")
-        AuditLogger.log_resource_check(:execution_time, {:error, :stale_operations})
-        active = Map.drop(new_state.active_operations, stale_ops)
-        timeouts = new_state.timeout_operations + length(stale_ops)
-        %{new_state | active_operations: active, timeout_operations: timeouts}
-      else
-        new_state
+      case stale_ops do
+        [_ | _] ->
+          stale_count = length(stale_ops)
+          Logger.warning("[ResourceMonitor] Found #{stale_count} stale operations")
+          AuditLogger.log_resource_check(:execution_time, {:error, :stale_operations})
+          active = Map.drop(new_state.active_operations, stale_ops)
+          timeouts = new_state.timeout_operations + stale_count
+          %{new_state | active_operations: active, timeout_operations: timeouts}
+
+        _ ->
+          new_state
       end
 
     # Schedule next check

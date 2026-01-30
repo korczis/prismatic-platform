@@ -189,7 +189,7 @@ defmodule PrismaticEvil.ConfigTest do
       patterns = Config.all_linguistic_patterns()
 
       for {key, values} <- patterns do
-        assert is_atom(key)
+        assert is_binary(key), "pattern key must be a string, got: #{inspect(key)}"
         assert is_list(values)
       end
     end

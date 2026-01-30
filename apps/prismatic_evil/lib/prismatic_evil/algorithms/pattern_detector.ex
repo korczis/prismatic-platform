@@ -41,7 +41,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
   alias PrismaticEvil.Config
 
   @type detection_result :: %{
-          pattern_id: atom(),
+          pattern_id: String.t(),
           confidence: float(),
           evidence: [evidence_item()],
           severity: severity_level(),
@@ -204,7 +204,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
       base_severity =
         detections
         |> Enum.map(fn d ->
-          weight = Map.get(severity_weights, d.pattern_id, 0.5)
+          weight = Map.get(severity_weights, to_string(d.pattern_id), 0.5)
           d.confidence * weight
         end)
         |> Enum.sum()
@@ -723,14 +723,14 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
 
   defp vulnerability_matches_pattern?(vulnerability, pattern_id) do
     vulnerability_pattern_map = %{
-      confirmation_bias: [:confirmation_bias, :belief_bias],
-      authority_bias: [:authority_impersonation, :authority_bias],
-      social_anxiety: [:social_proof_manufacturing, :bandwagon_effect],
-      decision_anxiety: [:foot_in_door, :lowballing, :scarcity_fabrication]
+      confirmation_bias: ["confirmation_bias", "belief_bias"],
+      authority_bias: ["authority_impersonation", "authority_bias"],
+      social_anxiety: ["social_proof_manufacturing", "bandwagon_effect"],
+      decision_anxiety: ["foot_in_door", "lowballing", "scarcity_fabrication"]
     }
 
     patterns = Map.get(vulnerability_pattern_map, vulnerability, [])
-    pattern_id in patterns
+    to_string(pattern_id) in patterns
   end
 
   defp score_to_level(score) when score >= 0.85, do: :critical
@@ -743,26 +743,28 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
 
   defp affects_decision_making?(%{pattern_id: pattern_id}) do
     decision_affecting_patterns = [
-      :confirmation_bias,
-      :anchoring_bias,
-      :framing_effect,
-      :scarcity_fabrication,
-      :authority_impersonation,
-      :social_proof_manufacturing,
-      :foot_in_door,
-      :door_in_face,
-      :lowballing
+      "confirmation_bias",
+      "anchoring_bias",
+      "framing_effect",
+      "scarcity_fabrication",
+      "authority_impersonation",
+      "social_proof_manufacturing",
+      "foot_in_door",
+      "door_in_face",
+      "lowballing"
     ]
 
-    pattern_id in decision_affecting_patterns
+    to_string(pattern_id) in decision_affecting_patterns
   end
 
   defp categorize_decision_impact(%{pattern_id: pattern_id}) do
-    case pattern_id do
-      p when p in [:confirmation_bias, :anchoring_bias, :framing_effect] -> :judgment
-      p when p in [:scarcity_fabrication, :lowballing] -> :urgency
-      p when p in [:authority_impersonation, :social_proof_manufacturing] -> :trust
-      p when p in [:foot_in_door, :door_in_face] -> :commitment
+    id = to_string(pattern_id)
+
+    case id do
+      p when p in ["confirmation_bias", "anchoring_bias", "framing_effect"] -> :judgment
+      p when p in ["scarcity_fabrication", "lowballing"] -> :urgency
+      p when p in ["authority_impersonation", "social_proof_manufacturing"] -> :trust
+      p when p in ["foot_in_door", "door_in_face"] -> :commitment
       _ -> :general
     end
   end

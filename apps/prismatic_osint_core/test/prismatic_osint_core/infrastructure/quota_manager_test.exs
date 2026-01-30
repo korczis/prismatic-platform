@@ -36,6 +36,14 @@ defmodule PrismaticOsintCore.Infrastructure.QuotaManagerTest do
     :ets.insert(@ets_table, {{"test_source", :per_minute}, 0, now})
     :ets.insert(@ets_table, {{"test_source", :per_hour}, 0, now})
 
+    on_exit(fn ->
+      # Clean up test data to avoid leaking into other tests
+      case :ets.whereis(@ets_table) do
+        :undefined -> :ok
+        _ref -> :ets.delete_all_objects(@ets_table)
+      end
+    end)
+
     :ok
   end
 

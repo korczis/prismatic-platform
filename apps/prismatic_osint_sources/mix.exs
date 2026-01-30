@@ -37,6 +37,9 @@ defmodule PrismaticOsintSources.MixProject do
       # Blackboard integration
       {:prismatic_blackboard, in_umbrella: true},
 
+      # Safety infrastructure (AtomSafety for bounded atom conversion)
+      {:prismatic_safety, in_umbrella: true},
+
       # Storage dependencies
       {:prismatic_storage_kuzudb, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},

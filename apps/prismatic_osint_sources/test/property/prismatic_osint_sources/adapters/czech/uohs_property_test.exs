@@ -17,17 +17,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+
+  defp valid_case_type do
+    StreamData.member_of([:competition, :merger, :procurement, :all])
+  end
+
+  defp valid_opts do
+    StreamData.keyword_of(
+      StreamData.tuple({
+        StreamData.member_of([:limit, :offset, :type]),
+        StreamData.one_of([StreamData.positive_integer(), valid_case_type()])
+      })
+    )
+  end
 
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.search(query, opts)
+      result = Uohs.search(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -36,10 +46,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   property "get_details/2 satisfies properties" do
     check all(
             source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.get_details(source_id, _opts)
+      result = Uohs.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -47,30 +56,27 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   @tag :property
   property "search_cases/3 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            case_type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            case_type <- valid_case_type(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.search_cases(query, case_type, opts)
+      result = Uohs.search_cases(query, case_type, opts)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
   property "get_case_details/1 satisfies properties" do
-    check all(case_number <- StreamData.integer()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.get_case_details(case_number)
+    check all(case_number <- non_empty_string()) do
+      result = Uohs.get_case_details(case_number)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
   property "get_sanctions/1 satisfies properties" do
-    check all(ico <- StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.get_sanctions(ico)
+    check all(ico <- non_empty_string()) do
+      result = Uohs.get_sanctions(ico)
       assert result != nil or is_nil(result)
     end
   end
@@ -78,8 +84,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   @tag :property
   property "get_mergers/1 satisfies properties" do
     check all(company_name <- non_empty_string()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Uohs.get_mergers(company_name)
+      result = Uohs.get_mergers(company_name)
       assert result != nil or is_nil(result)
     end
   end

@@ -220,9 +220,13 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       {:ok, %{status: 429, headers: headers}} ->
         # Rate limit - check retry-after header
         retry_after = get_retry_after(headers)
-        # Intentional delay for HTTP retry with exponential backoff
-        # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-        Process.sleep(retry_after || @retry_delay * (4 - retries_left))
+        delay = retry_after || @retry_delay * (4 - retries_left)
+
+        receive do
+        after
+          delay -> :ok
+        end
+
         make_request(body, api_key, retries_left - 1)
 
       {:ok, %{status: status, body: error_body}} ->
@@ -233,9 +237,11 @@ defmodule Sparkline.Vision.Providers.Anthropic do
         Logger.error("HTTP request failed: #{inspect(reason)}")
 
         if retries_left > 1 do
-          # Intentional delay for HTTP retry
-          # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-          Process.sleep(@retry_delay)
+          receive do
+          after
+            @retry_delay -> :ok
+          end
+
           make_request(body, api_key, retries_left - 1)
         else
           {:error, {:http_error, reason}}

@@ -83,10 +83,11 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
   def handle_event("select_metric", %{"metric" => metric_name}, socket) do
     socket =
       socket
-      |> assign(:selected_metric, String.to_atom(metric_name))
+      # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+      |> assign(:selected_metric, PrismaticSafety.AtomSafety.safe_to_atom!(metric_name, :metric_names, :unknown_metric))
       |> assign(:loading, true)
 
-    send(self(), {:analyze_metric, String.to_atom(metric_name)})
+    send(self(), {:analyze_metric, PrismaticSafety.AtomSafety.safe_to_atom!(metric_name, :metric_names, :unknown_metric)})
 
     {:noreply, socket}
   end

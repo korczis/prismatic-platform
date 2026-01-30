@@ -73,6 +73,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_nabla, in_umbrella: true},
       {:prismatic_hawkeye, in_umbrella: true},
       {:prismatic_manipulation, in_umbrella: true},
+      {:prismatic_safety, in_umbrella: true},
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},

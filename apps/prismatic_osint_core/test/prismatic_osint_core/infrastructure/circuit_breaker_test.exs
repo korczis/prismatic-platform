@@ -333,16 +333,22 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
   describe "telemetry" do
     test "emits state change event on circuit open" do
       test_pid = self()
+      handler_id = "circuit-breaker-test-#{System.unique_integer([:positive])}"
 
-      # Attach telemetry handler
+      # Attach telemetry handler with unique ID to avoid conflicts
       :telemetry.attach(
-        "circuit-breaker-test",
+        handler_id,
         [:prismatic_osint_core, :circuit_breaker, :state_change],
         fn _event_name, _measurements, metadata, _config ->
           send(test_pid, {:state_change, metadata})
         end,
         nil
       )
+
+      # Ensure cleanup even if test fails
+      on_exit(fn ->
+        :telemetry.detach(handler_id)
+      end)
 
       # Open circuit
       CircuitBreaker.call(@service_name, fn -> {:error, :failure} end)
@@ -356,8 +362,6 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerTest do
       assert_receive {:state_change, metadata}, 1000
       assert metadata.service == @service_name
       assert metadata.new_status == :open
-
-      :telemetry.detach("circuit-breaker-test")
     end
   end
 

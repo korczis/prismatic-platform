@@ -419,10 +419,9 @@ defmodule PrismaticPerimeter.AttackSurface.CertificateAnalyzer do
   def validate_chain(certificates) when is_list(certificates) do
     # Simplified chain validation
     # Full implementation would verify signatures up to trusted root
-    if length(certificates) > 0 do
-      {:ok, :valid}
-    else
-      {:error, :invalid_chain}
+    case certificates do
+      [_ | _] -> {:ok, :valid}
+      _ -> {:error, :invalid_chain}
     end
   end
 

@@ -592,7 +592,8 @@ defmodule PrismaticWeb.EvoStatsLive do
       mutation_rate: String.to_float(params["mutation_rate"]),
       crossover_rate: String.to_float(params["crossover_rate"]),
       mc_iterations: String.to_integer(params["mc_iterations"]),
-      evaluator_type: String.to_atom(params["evaluator_type"]),
+      # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+      evaluator_type: PrismaticSafety.AtomSafety.safe_to_atom!(params["evaluator_type"], :evaluator_types, :performance),
       bayesian_mode: Map.has_key?(params, "bayesian_mode")
     }
 

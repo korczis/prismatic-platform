@@ -38,13 +38,15 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
 
   @impl true
   def handle_event("filter", %{"type" => type}, socket) do
-    filter = String.to_atom(type)
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    filter = PrismaticSafety.AtomSafety.safe_to_atom!(type, :asset_types, :all)
     {:noreply, socket |> assign(:filter, filter) |> load_assets()}
   end
 
   @impl true
   def handle_event("sort", %{"field" => field}, socket) do
-    field_atom = String.to_atom(field)
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    field_atom = PrismaticSafety.AtomSafety.safe_to_atom!(field, :sort_fields, :name)
     new_dir = if socket.assigns.sort_by == field_atom && socket.assigns.sort_dir == :asc, do: :desc, else: :asc
 
     socket =

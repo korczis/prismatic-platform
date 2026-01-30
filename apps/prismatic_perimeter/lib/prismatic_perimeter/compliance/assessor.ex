@@ -495,8 +495,20 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
     |> Enum.reduce(map, fn key, acc ->
       case acc do
         %{} = m ->
-          atom_key = String.to_atom(key)
-          Map.get(m, key) || Map.get(m, atom_key)
+          # Memory Safety: Use String.to_existing_atom/1 instead of String.to_atom/1
+          # to prevent unbounded atom creation from external field paths.
+          # Falls back to string key lookup if atom does not exist.
+          atom_result =
+            try do
+              String.to_existing_atom(key)
+            rescue
+              ArgumentError -> nil
+            end
+
+          case atom_result do
+            nil -> Map.get(m, key)
+            atom_key -> Map.get(m, key) || Map.get(m, atom_key)
+          end
 
         _ ->
           nil

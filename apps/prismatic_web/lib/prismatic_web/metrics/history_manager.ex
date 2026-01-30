@@ -665,7 +665,11 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
   # Helper functions
 
   defp normalize_metric_name(name) when is_atom(name), do: name
-  defp normalize_metric_name(name) when is_binary(name), do: String.to_atom(name)
+
+  defp normalize_metric_name(name) when is_binary(name) do
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    PrismaticSafety.AtomSafety.safe_to_atom!(name, :metric_names, :unknown_metric)
+  end
 
   defp update_metric_summary(metrics, metric_name, value) do
     Map.update(metrics, metric_name, %{count: 1, sum: value}, fn summary ->

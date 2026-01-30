@@ -263,16 +263,22 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   @impl true
   def init(_opts) do
-    # Create ETS table for rate limit state (idempotent - check existence first)
+    # Create ETS table for rate limit state (idempotent - check existence first).
+    # Use try/rescue to handle TOCTOU race between whereis and new.
     case :ets.whereis(@table_name) do
       :undefined ->
-        :ets.new(@table_name, [
-          :named_table,
-          :set,
-          :public,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
+        try do
+          :ets.new(@table_name, [
+            :named_table,
+            :set,
+            :public,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        rescue
+          # Table was created by another process between check and create
+          ArgumentError -> :ok
+        end
 
       _existing_tid ->
         # Table already exists (e.g., from previous GenServer start in tests)

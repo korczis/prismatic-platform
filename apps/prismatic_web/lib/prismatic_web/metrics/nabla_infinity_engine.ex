@@ -952,7 +952,11 @@ defmodule PrismaticWeb.Metrics.NablaInfinityEngine do
   ## Helpers
 
   defp normalize_name(name) when is_atom(name), do: name
-  defp normalize_name(name) when is_binary(name), do: String.to_atom(name)
+
+  defp normalize_name(name) when is_binary(name) do
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    PrismaticSafety.AtomSafety.safe_to_atom!(name, :metric_names, :unknown_metric)
+  end
 
   defp linear_regression(values) when length(values) < 2, do: {0.0, 0.0}
 

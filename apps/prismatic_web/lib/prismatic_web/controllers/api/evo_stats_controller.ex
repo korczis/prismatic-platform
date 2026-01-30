@@ -393,8 +393,10 @@ defmodule PrismaticWeb.API.EvoStatsController do
   end
 
   defp parse_parameters(parameters_map) when is_map(parameters_map) do
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
     Map.new(parameters_map, fn {name, config} ->
-      {String.to_atom(name), parse_parameter_config(config)}
+      atom_name = PrismaticSafety.AtomSafety.safe_to_atom!(name, :evo_parameter_names, :unknown_parameter)
+      {atom_name, parse_parameter_config(config)}
     end)
   end
 
@@ -428,8 +430,10 @@ defmodule PrismaticWeb.API.EvoStatsController do
   end
 
   defp parse_distributions(distributions_map) when is_map(distributions_map) do
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
     Map.new(distributions_map, fn {name, config} ->
-      {String.to_atom(name), parse_distribution_config(config)}
+      atom_name = PrismaticSafety.AtomSafety.safe_to_atom!(name, :evo_parameter_names, :unknown_parameter)
+      {atom_name, parse_distribution_config(config)}
     end)
   end
 

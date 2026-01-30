@@ -464,28 +464,31 @@ defmodule PrismaticPerimeter.AttackSurface.MockScanner do
       days_until_expiry < 30
     end)
 
-    if length(expiring) > 0 do
-      [%{
-        type: "certificate_expiry",
-        severity: "medium",
-        description: "Certificates expiring soon",
-        affected: Enum.map(expiring, & &1.domain)
-      }]
-    else
-      []
+    case expiring do
+      [_ | _] ->
+        [%{
+          type: "certificate_expiry",
+          severity: "medium",
+          description: "Certificates expiring soon",
+          affected: Enum.map(expiring, & &1.domain)
+        }]
+
+      _ ->
+        []
     end
   end
 
   defp calculate_tls_grade(issues) do
     critical_count = Enum.count(issues, & &1.severity == "critical")
     high_count = Enum.count(issues, & &1.severity == "high")
+    issue_count = length(issues)
 
     cond do
       critical_count > 0 -> "F"
       high_count > 1 -> "D"
       high_count == 1 -> "C"
-      length(issues) > 2 -> "B"
-      length(issues) > 0 -> "B+"
+      issue_count > 2 -> "B"
+      issue_count > 0 -> "B+"
       true -> "A"
     end
   end

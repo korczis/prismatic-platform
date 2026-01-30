@@ -192,7 +192,12 @@ defmodule PrismaticOverride.MoralDrift do
   defp normalize_state(_), do: {:error, :invalid_state_format}
 
   defp normalize_key(key) when is_atom(key), do: key
-  defp normalize_key(key) when is_binary(key), do: String.to_atom(key)
+
+  defp normalize_key(key) when is_binary(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> key
+  end
 
   defp normalize_value(value) when is_boolean(value), do: if(value, do: 1.0, else: 0.0)
   defp normalize_value(value) when is_number(value), do: value / 1.0

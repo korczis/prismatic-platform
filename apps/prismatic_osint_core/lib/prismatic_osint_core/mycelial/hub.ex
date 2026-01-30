@@ -341,12 +341,21 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   @impl true
   @spec init(keyword()) :: {:ok, hub_state()}
   def init(opts) do
-    # Create ETS table for fast cross-process lookups
-    # Handle table already existing (e.g., in tests or restarts)
-    if :ets.whereis(@ets_table) != :undefined do
-      :ets.delete_all_objects(@ets_table)
-    else
-      :ets.new(@ets_table, [:named_table, :set, :public, read_concurrency: true])
+    # Create ETS table for fast cross-process lookups.
+    # Handle table already existing (e.g., in tests or restarts).
+    # Use try/rescue to handle TOCTOU race between whereis and new/delete.
+    case :ets.whereis(@ets_table) do
+      :undefined ->
+        try do
+          :ets.new(@ets_table, [:named_table, :set, :public, read_concurrency: true])
+        rescue
+          ArgumentError ->
+            # Table was created by another process between check and create
+            :ets.delete_all_objects(@ets_table)
+        end
+
+      _ref ->
+        :ets.delete_all_objects(@ets_table)
     end
 
     initial_domains =

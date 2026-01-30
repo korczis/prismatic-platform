@@ -522,13 +522,18 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
   defp ensure_security_ets do
     case :ets.whereis(:osint_security_audit) do
       :undefined ->
-        :ets.new(:osint_security_audit, [
-          :set,
-          :public,
-          :named_table,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
+        try do
+          :ets.new(:osint_security_audit, [
+            :set,
+            :public,
+            :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        rescue
+          # Handle TOCTOU race: another process created the table concurrently
+          ArgumentError -> :ok
+        end
 
       _ref ->
         :ok

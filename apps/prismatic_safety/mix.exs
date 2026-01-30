@@ -28,6 +28,7 @@ defmodule PrismaticSafety.MixProject do
     [
       {:jason, "~> 1.4"},
       {:phoenix_pubsub, "~> 2.1"},
+      {:telemetry, "~> 1.0"},
       {:prismatic_core, in_umbrella: true}
     ]
   end

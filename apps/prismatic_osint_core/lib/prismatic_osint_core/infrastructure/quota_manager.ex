@@ -429,13 +429,18 @@ defmodule PrismaticOsintCore.Infrastructure.QuotaManager do
   defp ensure_ets_table do
     case :ets.whereis(@ets_table) do
       :undefined ->
-        :ets.new(@ets_table, [
-          :set,
-          :public,
-          :named_table,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
+        try do
+          :ets.new(@ets_table, [
+            :set,
+            :public,
+            :named_table,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+        rescue
+          # Handle TOCTOU race: another process created the table concurrently
+          ArgumentError -> :ok
+        end
 
       _ref ->
         :ok

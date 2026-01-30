@@ -539,7 +539,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPTBridge do
         if retry_count < @max_retries do
           delay = calculate_retry_delay(retry_count)
           Logger.warning("Server error #{status}, retrying in #{delay}ms")
-          Process.sleep(delay)
+
+          receive do
+          after
+            delay -> :ok
+          end
+
           make_request(api_key, request_body, retry_count + 1)
         else
           {:error, {:server_error, status, body}}
@@ -552,7 +557,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPTBridge do
         if retry_count < @max_retries do
           delay = calculate_retry_delay(retry_count)
           Logger.warning("Network error: #{inspect(reason)}, retrying in #{delay}ms")
-          Process.sleep(delay)
+
+          receive do
+          after
+            delay -> :ok
+          end
+
           make_request(api_key, request_body, retry_count + 1)
         else
           {:error, {:network_error, reason}}
@@ -571,7 +581,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPTBridge do
         end
 
       Logger.warning("Rate limited, retrying in #{retry_after}ms")
-      Process.sleep(retry_after)
+
+      receive do
+      after
+        retry_after -> :ok
+      end
+
       make_request(api_key, request_body, retry_count + 1)
     else
       {:error, :rate_limit_exceeded}

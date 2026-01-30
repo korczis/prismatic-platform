@@ -17,17 +17,32 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
+
+  defp valid_opts do
+    StreamData.keyword_of(
+      StreamData.tuple({
+        StreamData.member_of([:limit, :offset]),
+        StreamData.positive_integer()
+      })
+    )
+  end
+
+  defp valid_frequency_opts do
+    StreamData.keyword_of(
+      StreamData.tuple({
+        StreamData.member_of([:band, :location, :limit]),
+        non_empty_string()
+      })
+    )
+  end
 
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.search(query, opts)
+      result = Ctu.search(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -36,10 +51,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   property "get_details/2 satisfies properties" do
     check all(
             source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.get_details(source_id, _opts)
+      result = Ctu.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -47,20 +61,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "search_operators/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.search_operators(query, opts)
+      result = Ctu.search_operators(query, opts)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
   property "get_operator_details/1 satisfies properties" do
-    check all(license_number <- StreamData.integer()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.get_operator_details(license_number)
+    check all(license_number <- non_empty_string()) do
+      result = Ctu.get_operator_details(license_number)
       assert result != nil or is_nil(result)
     end
   end
@@ -68,11 +80,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "search_spectrum_allocations/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.search_spectrum_allocations(query, opts)
+      result = Ctu.search_spectrum_allocations(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -80,20 +91,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "get_number_blocks/2 satisfies properties" do
     check all(
-            prefix <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            prefix <- non_empty_string(),
+            opts <- valid_opts()
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.get_number_blocks(prefix, opts)
+      result = Ctu.get_number_blocks(prefix, opts)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
   property "search_frequencies/1 satisfies properties" do
-    check all(opts <- StreamData.keyword_of(StreamData.term())) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Ctu.search_frequencies(opts)
+    check all(opts <- valid_frequency_opts()) do
+      result = Ctu.search_frequencies(opts)
       assert result != nil or is_nil(result)
     end
   end

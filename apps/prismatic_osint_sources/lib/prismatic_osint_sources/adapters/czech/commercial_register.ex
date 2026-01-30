@@ -132,7 +132,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   end
 
   # ARCHER SUPREME v6: Helper to resolve ICO to subjektId
-  defp resolve_ico_to_subjekt_id(company_id) do
+  # Made public for testing
+  @doc false
+  @spec resolve_ico_to_subjekt_id(String.t()) :: String.t()
+  def resolve_ico_to_subjekt_id(company_id) do
     # Check if company_id looks like an ICO (8 digits)
     case String.match?(company_id, ~r/^\d{8}$/) do
       true ->
@@ -279,16 +282,24 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   ## Private Implementation
 
   def init do
-    # Create ETS cache table
-    :ets.new(@cache_table, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS cache table (idempotent -- safe to call multiple times)
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ets.new(@cache_table, [
+          :set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
 
-    Logger.info("Commercial Register client initialized with ETS caching")
+        Logger.info("Commercial Register client initialized with ETS caching")
+
+      _tid ->
+        Logger.debug("Commercial Register ETS cache already initialized")
+    end
+
+    :ok
   end
 
   # Made public for testing
@@ -359,7 +370,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     query
     |> String.trim()
     |> String.replace(~r/[^\p{L}\p{N}\s\-\.]/u, "")
-    |> String.slice(0..100)
+    |> String.slice(0, 100)
   end
 
   defp fetch_and_cache_details(company_id, cache_key) do
@@ -1380,7 +1391,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # 1. v4.0 didn't properly extract from detail page table structure
   # 2. Handle empty "Ostatní skutečnosti" sections gracefully
   # 3. Search multiple sections for court-related information
-  defp extract_other_facts(document) do
+  # Made public for testing
+  @doc false
+  @spec extract_other_facts(term()) :: String.t()
+  def extract_other_facts(document) do
     # Strategy 1: Extract from specific "Ostatní skutečnosti" section structure
     ostatni_facts = extract_ostatni_skutecnosti_section(document)
 

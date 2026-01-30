@@ -485,7 +485,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       # Should truncate long queries
       long_query = String.duplicate("a", 150)
       sanitized = CommercialRegister.sanitize_query(long_query)
-      assert String.length(sanitized) <= 101
+      assert String.length(sanitized) <= 100
     end
   end
 

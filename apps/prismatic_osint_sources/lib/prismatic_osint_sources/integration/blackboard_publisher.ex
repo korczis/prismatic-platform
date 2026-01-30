@@ -418,11 +418,15 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
   end
 
   defp adapter_name(adapter) when is_atom(adapter) do
-    adapter
-    |> Module.split()
-    |> List.last()
-    |> Macro.underscore()
-    |> String.to_atom()
+    name_string =
+      adapter
+      |> Module.split()
+      |> List.last()
+      |> Macro.underscore()
+
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    # Falls back to the string representation to prevent atom table exhaustion
+    PrismaticSafety.AtomSafety.safe_to_atom!(name_string, :osint_adapter_names, :unknown_adapter)
   end
 
   defp run_parallel_searches(adapters, query, timeout, investigation_id, opts) do

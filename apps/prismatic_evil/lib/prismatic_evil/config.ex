@@ -147,22 +147,28 @@ defmodule PrismaticEvil.Config do
   @doc """
   Returns all linguistic patterns for detection.
   Aggregates patterns from all data sources.
+
+  Uses string-keyed maps to avoid unbounded atom creation from JSON IDs.
+  Pattern IDs from JSON data are preserved as strings since they originate
+  from external files and the set is not bounded at compile time.
   """
-  @spec all_linguistic_patterns() :: %{atom() => [String.t()]}
+  @spec all_linguistic_patterns() :: %{String.t() => [String.t()]}
   def all_linguistic_patterns do
     bias_patterns =
       cognitive_biases()
       |> Enum.flat_map(fn bias ->
+        id = to_string(bias[:id] || bias.id)
         patterns = bias[:linguistic_patterns] || []
-        Enum.map(patterns, &{String.to_atom(bias.id), &1})
+        Enum.map(patterns, &{id, &1})
       end)
       |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
 
     technique_patterns =
       manipulation_techniques()
       |> Enum.flat_map(fn tech ->
+        id = to_string(tech[:id] || tech.id)
         patterns = tech[:linguistic_patterns] || []
-        Enum.map(patterns, &{String.to_atom(tech.id), &1})
+        Enum.map(patterns, &{id, &1})
       end)
       |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
 
@@ -252,39 +258,46 @@ defmodule PrismaticEvil.Config do
 
   @doc """
   Returns severity weight configuration for pattern types.
+
+  Uses string keys for pattern IDs to match `all_linguistic_patterns/0` and
+  `detection_difficulties/0`, since pattern IDs originate from external JSON
+  data and flow through the system as strings.
   """
-  @spec severity_weights() :: %{atom() => float()}
+  @spec severity_weights() :: %{String.t() => float()}
   def severity_weights do
     %{
-      fabrication: 0.95,
-      gaslighting_systematic: 0.95,
-      authority_impersonation: 0.85,
-      confirmation_bias: 0.85,
-      social_proof_manufacturing: 0.80,
-      affect_heuristic: 0.80,
-      scarcity_fabrication: 0.75,
-      anchoring_bias: 0.75,
-      foot_in_door: 0.70,
-      door_in_face: 0.70,
-      framing_effect: 0.80,
-      paltering: 0.85,
-      omission: 0.80,
-      exaggeration: 0.60,
-      minimization: 0.60
+      "fabrication" => 0.95,
+      "gaslighting_systematic" => 0.95,
+      "authority_impersonation" => 0.85,
+      "confirmation_bias" => 0.85,
+      "social_proof_manufacturing" => 0.80,
+      "affect_heuristic" => 0.80,
+      "scarcity_fabrication" => 0.75,
+      "anchoring_bias" => 0.75,
+      "foot_in_door" => 0.70,
+      "door_in_face" => 0.70,
+      "framing_effect" => 0.80,
+      "paltering" => 0.85,
+      "omission" => 0.80,
+      "exaggeration" => 0.60,
+      "minimization" => 0.60
     }
   end
 
   @doc """
   Returns detection difficulty configuration.
+
+  Uses string keys for pattern IDs since they originate from external JSON data
+  and the set is not bounded at compile time. This prevents unbounded atom creation.
   """
-  @spec detection_difficulties() :: %{atom() => float()}
+  @spec detection_difficulties() :: %{String.t() => float()}
   def detection_difficulties do
     cognitive_biases()
-    |> Enum.map(&{String.to_atom(&1.id), &1.detection_difficulty})
+    |> Enum.map(&{to_string(&1[:id] || &1.id), &1.detection_difficulty})
     |> Map.new()
     |> Map.merge(
       manipulation_techniques()
-      |> Enum.map(&{String.to_atom(&1.id), &1[:detection_difficulty] || 0.5})
+      |> Enum.map(&{to_string(&1[:id] || &1.id), &1[:detection_difficulty] || 0.5})
       |> Map.new()
     )
   end
@@ -307,13 +320,11 @@ defmodule PrismaticEvil.Config do
     end
   end
 
+  # Memory Safety: Use bounded allowlist from PrismaticSafety.AtomSafety
+  # instead of unbounded String.to_atom/1 on JSON keys.
+  # Keys not in the allowlist are preserved as strings.
   defp atomize_keys(map) when is_map(map) do
-    map
-    |> Enum.map(fn
-      {k, v} when is_binary(k) -> {String.to_atom(k), atomize_keys(v)}
-      {k, v} -> {k, atomize_keys(v)}
-    end)
-    |> Map.new()
+    PrismaticSafety.AtomSafety.safe_atomize_keys(map, :evil_json_keys)
   end
 
   defp atomize_keys(list) when is_list(list) do

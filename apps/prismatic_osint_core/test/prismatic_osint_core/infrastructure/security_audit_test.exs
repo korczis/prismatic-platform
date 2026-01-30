@@ -3,7 +3,7 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
   Tests for SecurityAudit production hardening module.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias PrismaticOsintCore.Infrastructure.SecurityAudit
 

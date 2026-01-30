@@ -392,10 +392,9 @@ defmodule PrismaticPerimeter.Dashboard.MVPDashboard do
       compliance[:zkb_264_2025][:score] || 0
     ]
 
-    if length(scores) > 0 do
-      Enum.sum(scores) / length(scores)
-    else
-      0.0
+    case scores do
+      [_ | _] -> Enum.sum(scores) / length(scores)
+      _ -> 0.0
     end
   end
 
@@ -442,18 +441,24 @@ defmodule PrismaticPerimeter.Dashboard.MVPDashboard do
     end
 
     # Add active threats
-    items = if length(threats) > 0 do
-      items ++ [{:threat, "#{length(threats)} active threats detected"}]
-    else
-      items
-    end
+    threat_count = length(threats)
+
+    items =
+      if threat_count > 0 do
+        items ++ [{:threat, "#{threat_count} active threats detected"}]
+      else
+        items
+      end
 
     # Add recent alerts
-    items = if length(alerts) > 10 do
-      items ++ [{:alert, "High alert volume: #{length(alerts)} in 24h"}]
-    else
-      items
-    end
+    alert_count = length(alerts)
+
+    items =
+      if alert_count > 10 do
+        items ++ [{:alert, "High alert volume: #{alert_count} in 24h"}]
+      else
+        items
+      end
 
     items
   end
@@ -543,13 +548,15 @@ defmodule PrismaticPerimeter.Dashboard.MVPDashboard do
         DateTime.diff(cert.expires, DateTime.utc_now(), :day) < 30
       end)
 
-    recs = if length(expiring_certs) > 0 do
+    cert_count = length(expiring_certs)
+
+    recs = if cert_count > 0 do
       recs ++ [
         %{
           priority: :medium,
           category: :operational,
           title: "Certificate Renewal Required",
-          description: "#{length(expiring_certs)} certificates expiring within 30 days.",
+          description: "#{cert_count} certificates expiring within 30 days.",
           impact: "Service availability",
           effort: :low
         }

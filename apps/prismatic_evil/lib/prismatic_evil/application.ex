@@ -7,6 +7,7 @@ defmodule PrismaticEvil.Application do
   - Research simulation coordinators
   - Countermeasure systems
   - Audit and monitoring
+  - Epistemic annihilation technique taxonomy (150 techniques from Garden)
 
   ## Supervision Tree
 
@@ -14,7 +15,8 @@ defmodule PrismaticEvil.Application do
       ├── Registry (PatternRegistry)
       ├── Task.Supervisor (AnalysisSupervisor)
       ├── PrismaticEvil.PatternCache (ETS-based cache)
-      └── PrismaticEvil.ResearchCoordinator (GenServer)
+      ├── PrismaticEvil.ResearchCoordinator (GenServer)
+      └── PrismaticEvil.Compendium.Taxonomy (GenServer)
 
   """
 
@@ -35,7 +37,10 @@ defmodule PrismaticEvil.Application do
       PrismaticEvil.PatternCache,
 
       # Research Coordinator
-      PrismaticEvil.ResearchCoordinator
+      PrismaticEvil.ResearchCoordinator,
+
+      # Epistemic Annihilation Technique Taxonomy (150 techniques from Garden sources)
+      PrismaticEvil.Compendium.Taxonomy
     ]
 
     Logger.info("[PrismaticEvil] Starting dark epistemic research framework")

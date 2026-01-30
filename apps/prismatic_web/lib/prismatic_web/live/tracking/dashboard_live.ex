@@ -72,7 +72,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    view_mode = params |> Map.get("view", "overview") |> String.to_atom()
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    view_mode = params |> Map.get("view", "overview") |> then(&PrismaticSafety.AtomSafety.safe_to_atom!(&1, :dashboard_tabs, :overview))
     session_id = Map.get(params, "session")
 
     socket =

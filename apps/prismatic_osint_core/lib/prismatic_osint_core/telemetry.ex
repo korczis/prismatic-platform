@@ -80,6 +80,10 @@ defmodule PrismaticOsintCore.Telemetry do
   """
   @spec attach_handlers() :: :ok
   def attach_handlers do
+    # Detach first to make attach_handlers idempotent.
+    # Prevents :already_exists errors on repeated calls or GenServer restarts.
+    detach_handlers()
+
     attach_source_handlers()
     attach_orchestrator_handlers()
     attach_circuit_breaker_handlers()
@@ -91,13 +95,20 @@ defmodule PrismaticOsintCore.Telemetry do
 
   @doc """
   Detach all OSINT telemetry handlers.
+
+  Safe to call even if handlers are not attached.
   """
   @spec detach_handlers() :: :ok
   def detach_handlers do
-    :telemetry.detach("prismatic-osint-source")
-    :telemetry.detach("prismatic-osint-orchestrator")
-    :telemetry.detach("prismatic-osint-circuit-breaker")
-    :telemetry.detach("prismatic-osint-rate-limiter")
+    for handler_id <- [
+          "prismatic-osint-source",
+          "prismatic-osint-orchestrator",
+          "prismatic-osint-circuit-breaker",
+          "prismatic-osint-rate-limiter"
+        ] do
+      :telemetry.detach(handler_id)
+    end
+
     :ok
   end
 
@@ -479,8 +490,18 @@ defmodule PrismaticOsintCore.Telemetry do
   """
   @spec init_metrics() :: :ok
   def init_metrics do
-    if :ets.whereis(@metrics_table) == :undefined do
-      :ets.new(@metrics_table, [:named_table, :public, :set, write_concurrency: true])
+    case :ets.whereis(@metrics_table) do
+      :undefined ->
+        try do
+          :ets.new(@metrics_table, [:named_table, :public, :set, write_concurrency: true])
+        rescue
+          # Handle TOCTOU race: another process created the table between
+          # whereis and new. This is safe -- the table exists.
+          ArgumentError -> :ok
+        end
+
+      _ref ->
+        :ok
     end
 
     :ok

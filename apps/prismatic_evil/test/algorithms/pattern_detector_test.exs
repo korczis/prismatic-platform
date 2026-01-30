@@ -15,7 +15,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
 
       # Should detect confirmation bias markers
       pattern_ids = Enum.map(detections, & &1.pattern_id)
-      assert :confirmation_bias in pattern_ids or length(detections) > 0
+      assert "confirmation_bias" in pattern_ids or length(detections) > 0
     end
 
     test "detects authority exploitation patterns" do
@@ -75,12 +75,12 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
     test "can filter to specific patterns" do
       text = sample_manipulation_text(:mixed)
 
-      {:ok, all} = PatternDetector.detect_linguistic_patterns(text, patterns: :all)
-      {:ok, specific} = PatternDetector.detect_linguistic_patterns(text, patterns: [:confirmation_bias])
+      {:ok, _all} = PatternDetector.detect_linguistic_patterns(text, patterns: :all)
+      {:ok, specific} = PatternDetector.detect_linguistic_patterns(text, patterns: ["confirmation_bias"])
 
       # Specific pattern search should return subset
       specific_ids = Enum.map(specific, & &1.pattern_id) |> Enum.uniq()
-      assert Enum.all?(specific_ids, &(&1 == :confirmation_bias)) or Enum.empty?(specific)
+      assert Enum.all?(specific_ids, &(&1 == "confirmation_bias")) or Enum.empty?(specific)
     end
   end
 
@@ -179,9 +179,9 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
   describe "calculate_severity/2" do
     test "calculates severity for multiple detections" do
       detections = [
-        %{pattern_id: :confirmation_bias, confidence: 0.8, severity: :high},
-        %{pattern_id: :authority_bias, confidence: 0.7, severity: :medium},
-        %{pattern_id: :anchoring_bias, confidence: 0.6, severity: :medium}
+        %{pattern_id: "confirmation_bias", confidence: 0.8, severity: :high},
+        %{pattern_id: "authority_bias", confidence: 0.7, severity: :medium},
+        %{pattern_id: "anchoring_bias", confidence: 0.6, severity: :medium}
       ]
 
       {:ok, severity} = PatternDetector.calculate_severity(detections)
@@ -202,7 +202,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
 
     test "applies vulnerability factor with target profile" do
       detections = [
-        %{pattern_id: :confirmation_bias, confidence: 0.8, severity: :high}
+        %{pattern_id: "confirmation_bias", confidence: 0.8, severity: :high}
       ]
 
       low_vuln = sample_target_profile(:low)
@@ -217,16 +217,16 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
 
     test "co-occurrence increases severity" do
       single_detection = [
-        %{pattern_id: :confirmation_bias, confidence: 0.8, severity: :high}
+        %{pattern_id: "confirmation_bias", confidence: 0.8, severity: :high}
       ]
 
       multiple_detections = [
-        %{pattern_id: :confirmation_bias, confidence: 0.8, severity: :high},
-        %{pattern_id: :authority_bias, confidence: 0.7, severity: :medium},
-        %{pattern_id: :scarcity_fabrication, confidence: 0.6, severity: :medium}
+        %{pattern_id: "confirmation_bias", confidence: 0.8, severity: :high},
+        %{pattern_id: "authority_bias", confidence: 0.7, severity: :medium},
+        %{pattern_id: "scarcity_fabrication", confidence: 0.6, severity: :medium}
       ]
 
-      {:ok, single} = PatternDetector.calculate_severity(single_detection)
+      {:ok, _single} = PatternDetector.calculate_severity(single_detection)
       {:ok, multiple} = PatternDetector.calculate_severity(multiple_detections)
 
       assert multiple.factors.co_occurrence_factor > 1.0
@@ -237,8 +237,8 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
   describe "analyze_decision_impact/2" do
     test "analyzes decision-affecting patterns" do
       detections = [
-        %{pattern_id: :confirmation_bias, confidence: 0.8, severity: :high},
-        %{pattern_id: :anchoring_bias, confidence: 0.7, severity: :medium}
+        %{pattern_id: "confirmation_bias", confidence: 0.8, severity: :high},
+        %{pattern_id: "anchoring_bias", confidence: 0.7, severity: :medium}
       ]
 
       {:ok, impact} = PatternDetector.analyze_decision_impact(detections)
@@ -251,7 +251,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
 
     test "generates appropriate safeguards" do
       detections = [
-        %{pattern_id: :scarcity_fabrication, confidence: 0.8, severity: :high}
+        %{pattern_id: "scarcity_fabrication", confidence: 0.8, severity: :high}
       ]
 
       {:ok, impact} = PatternDetector.analyze_decision_impact(detections)
@@ -262,11 +262,11 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
 
     test "categorizes decision impact" do
       judgment_detections = [
-        %{pattern_id: :framing_effect, confidence: 0.8, severity: :high}
+        %{pattern_id: "framing_effect", confidence: 0.8, severity: :high}
       ]
 
       trust_detections = [
-        %{pattern_id: :authority_impersonation, confidence: 0.8, severity: :critical}
+        %{pattern_id: "authority_impersonation", confidence: 0.8, severity: :critical}
       ]
 
       {:ok, judgment_impact} = PatternDetector.analyze_decision_impact(judgment_detections)
@@ -312,7 +312,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetectorTest do
         |> Enum.filter(& &1.escalating)
         |> Enum.map(fn e ->
           %{
-            pattern_id: :escalation,
+            pattern_id: "escalation",
             confidence: min(1.0, e.trend),
             severity: if(e.trend > 0.5, do: :high, else: :medium)
           }

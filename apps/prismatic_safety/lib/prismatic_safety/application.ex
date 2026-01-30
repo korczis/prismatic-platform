@@ -22,6 +22,9 @@ defmodule PrismaticSafety.Application do
     Logger.info("[PrismaticSafety] Initializing Generation 16 Safety Infrastructure...")
 
     children = [
+      # Task Supervisor for async operations (required by QualityFloorGuardian)
+      {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+
       # Generation 16 Core Safety Systems
       # These are started in dependency order for proper initialization
 
@@ -46,7 +49,14 @@ defmodule PrismaticSafety.Application do
 
     Logger.info("[PrismaticSafety] Starting #{length(children)} safety systems...")
 
-    opts = [strategy: :one_for_one, name: PrismaticSafety.Supervisor]
+    # Use :rest_for_one because children have L1->L6 dependency ordering:
+    # If an earlier component crashes, all later dependents must restart
+    opts = [
+      strategy: :rest_for_one,
+      name: PrismaticSafety.Supervisor,
+      max_restarts: 5,
+      max_seconds: 60
+    ]
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
@@ -63,12 +73,35 @@ defmodule PrismaticSafety.Application do
           "[PrismaticSafety] Full supervision tree failed, starting minimal safety: #{inspect(reason)}"
         )
 
-        # Fallback to minimal safety supervision
-        minimal_children = [
-          {Prismatic.Safety.QualityFloorGuardian, []}
+        # Fallback to maximal-available safety supervision
+        # Try to start as many safety systems as possible
+        fallback_children = [
+          {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+          {Prismatic.Safety.QualityFloorGuardian, []},
+          {Prismatic.Safety.NMNDCoordinator, []},
+          {Prismatic.Safety.MycelialSafetyBrake, []}
         ]
 
-        Supervisor.start_link(minimal_children, opts)
+        fallback_opts = [
+          strategy: :one_for_one,
+          name: PrismaticSafety.Supervisor,
+          max_restarts: 10,
+          max_seconds: 60
+        ]
+
+        case Supervisor.start_link(fallback_children, fallback_opts) do
+          {:ok, pid} ->
+            Logger.warning("[PrismaticSafety] Running in degraded mode with #{length(fallback_children)} safety systems")
+            {:ok, pid}
+
+          {:error, _} ->
+            # Last resort: just the Quality Floor Guardian
+            minimal = [
+              {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+              {Prismatic.Safety.QualityFloorGuardian, []}
+            ]
+            Supervisor.start_link(minimal, [strategy: :one_for_one, name: PrismaticSafety.Supervisor])
+        end
     end
   end
 end

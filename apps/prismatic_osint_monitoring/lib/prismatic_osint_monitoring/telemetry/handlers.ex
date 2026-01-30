@@ -39,8 +39,14 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
     Logger.info("Attaching telemetry handlers for OSINT events")
 
     Enum.each(@events, fn event ->
+      handler_id = telemetry_handler_id(event)
+
+      # Detach any existing handler first to prevent :already_exists errors
+      # on GenServer restart (e.g., after crash or during tests).
+      :telemetry.detach(handler_id)
+
       :telemetry.attach(
-        telemetry_handler_id(event),
+        handler_id,
         event,
         &__MODULE__.handle_event/4,
         nil

@@ -103,7 +103,8 @@ defmodule AiDrift.Risk.RiskScorer do
     overall_score = aggregate_risk_scores(components)
 
     # Determine severity
-    severity = determine_severity(overall_score, state.thresholds[system_id] || state.thresholds[:default])
+    thresholds = Map.get(state.thresholds, system_id) || Map.get(state.thresholds, :default)
+    severity = determine_severity(overall_score, thresholds)
 
     # Generate recommendations
     recommendations = generate_recommendations(components, severity)

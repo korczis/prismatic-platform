@@ -258,7 +258,14 @@ defmodule PrismaticTestVersioning.TestCase do
   defp get_in_path(data, []), do: data
 
   defp get_in_path(data, [key | rest]) when is_map(data) do
-    case Map.get(data, key) || Map.get(data, String.to_atom(key)) do
+    atom_key =
+      try do
+        String.to_existing_atom(key)
+      rescue
+        ArgumentError -> nil
+      end
+
+    case Map.get(data, key) || (atom_key && Map.get(data, atom_key)) do
       nil -> nil
       value -> get_in_path(value, rest)
     end
@@ -271,7 +278,14 @@ defmodule PrismaticTestVersioning.TestCase do
 
   defp do_validate_output(actual, expected, errors) when is_map(actual) and is_map(expected) do
     Enum.reduce(expected, errors, fn {key, expected_value}, acc ->
-      actual_value = Map.get(actual, key) || Map.get(actual, String.to_atom(key))
+      atom_key =
+        try do
+          String.to_existing_atom(key)
+        rescue
+          ArgumentError -> nil
+        end
+
+      actual_value = Map.get(actual, key) || (atom_key && Map.get(actual, atom_key))
       do_validate_field(key, actual_value, expected_value, acc)
     end)
   end

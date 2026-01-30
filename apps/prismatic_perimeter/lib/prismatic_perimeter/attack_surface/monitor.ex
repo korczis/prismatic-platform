@@ -456,10 +456,9 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
 
     # Add source indicators based on what was discovered
     sources =
-      if length(dns_results.subdomains) > 0 do
-        sources ++ [:crt_sh, :brute_force, :securitytrails]
-      else
-        sources
+      case dns_results.subdomains do
+        [_ | _] -> sources ++ [:crt_sh, :brute_force, :securitytrails]
+        _ -> sources
       end
 
     sources

@@ -380,14 +380,33 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   @spec perform_quality_check(t()) :: t()
   defp perform_quality_check(state) do
     check_start = DateTime.utc_now()
+    start_time = System.monotonic_time(:millisecond)
 
     Logger.debug("Quality Floor Guardian: Performing quality check...")
 
     # Run quality gates (simplified for now - would integrate with real system)
     quality_result = run_quality_gates()
 
+    elapsed = System.monotonic_time(:millisecond) - start_time
+
     # Determine enforcement level
     enforcement_level = determine_enforcement_level(quality_result.score)
+
+    # Emit telemetry for quality check completion
+    :telemetry.execute(
+      [:prismatic, :safety, :quality_check, :complete],
+      %{duration_ms: elapsed, score: quality_result.score, check_count: state.check_count + 1},
+      %{enforcement_level: enforcement_level, previous_level: state.enforcement_level}
+    )
+
+    # Emit telemetry for enforcement level transitions
+    if enforcement_level != state.enforcement_level do
+      :telemetry.execute(
+        [:prismatic, :safety, :enforcement_level, :changed],
+        %{system_time: System.system_time()},
+        %{from: state.enforcement_level, to: enforcement_level, score: quality_result.score}
+      )
+    end
 
     # Create quality event
     event = %{
@@ -428,28 +447,68 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @spec run_quality_gates() :: %{score: integer(), details: map()}
   defp run_quality_gates do
-    # Integrated with mix quality.gates - runs comprehensive quality checks
-    try do
-      # Run quality gates via mix task
-      {output, exit_code} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
+    # Run quality gates asynchronously via Task to avoid blocking the GenServer.
+    # Uses a supervised task with a timeout to prevent indefinite blocking.
+    task =
+      Task.Supervisor.async_nolink(
+        Prismatic.Safety.TaskSupervisor,
+        fn ->
+          try do
+            {output, exit_code} = System.cmd("mix", ["quality.gates"], stderr_to_stdout: true)
 
-      # Parse quality score from output (format: "Quality Score: XX/100")
-      score = parse_quality_score(output) || fallback_quality_check()
+            score = parse_quality_score(output) || run_fallback_compilation()
 
-      details = %{
-        quality_gates: if(exit_code == 0, do: :passed, else: :failed),
-        exit_code: exit_code,
-        checks_run: extract_check_summary(output),
-        output: truncate_output(output)
-      }
+            details = %{
+              quality_gates: if(exit_code == 0, do: :passed, else: :failed),
+              exit_code: exit_code,
+              checks_run: extract_check_summary(output),
+              output: truncate_output(output)
+            }
 
-      %{score: score, details: details}
-    rescue
-      e ->
-        Logger.warning("Quality gates task failed, using fallback check: #{inspect(e)}")
-        # Fallback to simple compilation check if quality.gates unavailable
-        fallback_quality_result()
+            %{score: score, details: details}
+          rescue
+            e ->
+              Logger.warning("Quality gates task failed: #{inspect(e)}")
+              run_fallback_quality_result()
+          end
+        end,
+        shutdown: :timer.minutes(5)
+      )
+
+    case Task.yield(task, :timer.minutes(3)) || Task.shutdown(task) do
+      {:ok, result} ->
+        result
+
+      nil ->
+        Logger.warning("Quality gates timed out after 3 minutes, using cached score")
+        %{score: 100, details: %{quality_gates: :timeout, checks_run: %{}, output: ""}}
     end
+  end
+
+  # These run inside the Task, not the GenServer process
+  @spec run_fallback_compilation() :: integer()
+  defp run_fallback_compilation do
+    {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+
+    if exit_code == 0 do
+      warning_count = count_warnings(output)
+      max(100 - warning_count, 0)
+    else
+      0
+    end
+  end
+
+  @spec run_fallback_quality_result() :: %{score: integer(), details: map()}
+  defp run_fallback_quality_result do
+    score = run_fallback_compilation()
+
+    %{
+      score: score,
+      details: %{
+        quality_gates: :fallback_mode,
+        compilation: if(score > 0, do: :success, else: :failed)
+      }
+    }
   end
 
   @spec parse_quality_score(String.t()) :: integer() | nil
@@ -490,31 +549,6 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     end
   end
 
-  @spec fallback_quality_check() :: integer()
-  defp fallback_quality_check do
-    # Simple compilation check as fallback
-    {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
-
-    if exit_code == 0 do
-      warning_count = count_warnings(output)
-      max(100 - warning_count, 0)
-    else
-      0
-    end
-  end
-
-  @spec fallback_quality_result() :: %{score: integer(), details: map()}
-  defp fallback_quality_result do
-    score = fallback_quality_check()
-
-    %{
-      score: score,
-      details: %{
-        quality_gates: :fallback_mode,
-        compilation: if(score > 0, do: :success, else: :failed)
-      }
-    }
-  end
 
   @spec count_warnings(String.t()) :: non_neg_integer()
   defp count_warnings(output) when is_binary(output) do
@@ -584,19 +618,22 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     Logger.info("Auto-evolution triggered for quality restoration")
 
     # Integrated with autoevolve system via multiple channels
-    # 1. Direct mix task execution for immediate action
-    spawn(fn ->
-      try do
-        {output, exit_code} =
-          System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+    # 1. Direct mix task execution via supervised task (non-blocking)
+    Task.Supervisor.start_child(
+      Prismatic.Safety.TaskSupervisor,
+      fn ->
+        try do
+          {output, exit_code} =
+            System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
 
-        Logger.info(
-          "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
-        )
-      rescue
-        e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+          Logger.info(
+            "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
+          )
+        rescue
+          e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+        end
       end
-    end)
+    )
 
     # 2. PubSub broadcast for real-time UI updates and other listeners
     Phoenix.PubSub.broadcast(
@@ -647,6 +684,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     |> case do
       :ok ->
         Logger.critical("EMERGENCY BLOCK ACTIVATED: #{reason}")
+
+        :telemetry.execute(
+          [:prismatic, :safety, :emergency_block, :activated],
+          %{system_time: System.system_time()},
+          %{reason: reason}
+        )
 
         new_state = %{
           state

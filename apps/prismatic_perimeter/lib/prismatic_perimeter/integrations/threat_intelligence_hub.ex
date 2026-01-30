@@ -410,14 +410,18 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
   end
 
   defp calculate_correlation_confidence(related) do
-    if length(related) > 0 do
-      related
-      |> Enum.map(&(&1.confidence))
-      |> Enum.sum()
-      |> Kernel./(length(related))
-      |> Float.round(2)
-    else
-      0.0
+    case related do
+      [_ | _] ->
+        count = length(related)
+
+        related
+        |> Enum.map(&(&1.confidence))
+        |> Enum.sum()
+        |> Kernel./(count)
+        |> Float.round(2)
+
+      _ ->
+        0.0
     end
   end
 

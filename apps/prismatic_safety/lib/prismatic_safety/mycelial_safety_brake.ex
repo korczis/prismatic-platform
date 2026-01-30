@@ -465,6 +465,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
         "Emergency brake activated: #{brake_id} for operation #{operation_id}, reason: #{reason}"
       )
 
+      :telemetry.execute(
+        [:prismatic, :safety, :brake, :activated],
+        %{system_time: System.system_time(), active_brakes: map_size(updated_active_brakes)},
+        %{brake_id: brake_id, operation_id: operation_id, reason: reason}
+      )
+
       {:reply, {:brake_activated, brake_id}, updated_state}
     rescue
       error ->
@@ -516,6 +522,12 @@ defmodule Prismatic.Safety.MycelialSafetyBrake do
           }
 
           Logger.info("Brake released: #{brake_id} by reviewer #{reviewer_id}")
+
+          :telemetry.execute(
+            [:prismatic, :safety, :brake, :released],
+            %{system_time: System.system_time(), active_brakes: map_size(updated_active_brakes)},
+            %{brake_id: brake_id, reviewer_id: reviewer_id, reason: approval_reason}
+          )
 
           {:reply, {:brake_released, brake_context.operation_id}, updated_state}
         rescue

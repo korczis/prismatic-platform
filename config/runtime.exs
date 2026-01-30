@@ -34,7 +34,17 @@ config :prismatic, Prismatic.Cache.Redis,
   exit_on_disconnection: false
 
 # Environment configuration (replaces Mix.env() for production compatibility)
-config :prismatic, :env, "MIX_ENV" |> System.get_env("prod") |> String.to_atom()
+# Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+env_value =
+  case System.get_env("MIX_ENV", "prod") do
+    "prod" -> :prod
+    "dev" -> :dev
+    "test" -> :test
+    "staging" -> :staging
+    _other -> :prod
+  end
+
+config :prismatic, env: env_value
 
 # OSINT Core circuit breaker Redis configuration
 config :prismatic_osint_core, :circuit_breaker,

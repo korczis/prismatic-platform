@@ -825,7 +825,70 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     # private[:key] - Conn.private access
     ~r/\bprivate\[:/,
     # col[:key] - Column/collection item access (common in templates)
-    ~r/\bcol\[:/
+    ~r/\bcol\[:/,
+    # === COMPOUND DATA PATTERNS (v2.15.0 - Hit-and-Run Strike) ===
+    # plugins_data[:key] - Plugin fingerprint data access
+    ~r/\bplugins_data\[:/,
+    # audio_data[:key] - Audio fingerprint data access
+    ~r/\baudio_data\[:/,
+    # fonts_data[:key] - Font fingerprint data access
+    ~r/\bfonts_data\[:/,
+    # network_data[:key] - Network fingerprint data access
+    ~r/\bnetwork_data\[:/,
+    # memory_info[:key] - Erlang memory info access
+    ~r/\bmemory_info\[:/,
+    # network_status[:key] - Network status access
+    ~r/\bnetwork_status\[:/,
+    # all_stats[:key] - Aggregated statistics access
+    ~r/\ball_stats\[:/,
+    # === RAW DATA PATTERNS ===
+    # raw[:key] - Raw data access (common in parsers/builders)
+    ~r/\braw\[:/,
+    # === MAIL/EMAIL PATTERNS ===
+    # mail[:key] - Mail configuration/data access
+    ~r/\bmail\[:/,
+    # === CONSTRAINT PATTERNS ===
+    # constraints[:key] - Constraint data access
+    ~r/\bconstraints\[:/,
+    # === PERSON/IDENTITY PATTERNS ===
+    # person[:key] - Person data access
+    ~r/\bperson\[:/,
+    # === FIXTURE/TEST PATTERNS ===
+    # fixtures[:key] - Fixture data access
+    ~r/\bfixtures\[:/,
+    # === COLLECTION PATTERNS ===
+    # collected[:key] - Collected data access
+    ~r/\bcollected\[:/,
+    # collected_data[:key] - Collected data access
+    ~r/\bcollected_data\[:/,
+    # === DNS/DOMAIN PATTERNS ===
+    # dns_info[:key] - DNS information access
+    ~r/\bdns_info\[:/,
+    # domain_info[:key] - Domain information access
+    ~r/\bdomain_info\[:/,
+    # domain_data[:key] - Domain data access
+    ~r/\bdomain_data\[:/,
+    # dns_records[:key] - DNS records access
+    ~r/\bdns_records\[:/,
+    # txt_records[:key] - TXT record access
+    ~r/\btxt_records\[:/,
+    # === STRUCTURE PATTERNS ===
+    # structure[:key] - Structure data access
+    ~r/\bstructure\[:/,
+    # === SURFACE/ATTACK PATTERNS ===
+    # surface[:key] - Attack surface data access
+    ~r/\bsurface\[:/,
+    # === RATING/SCORING PATTERNS ===
+    # rating[:key] - Rating data access
+    ~r/\brating\[:/,
+    # === INTELLIGENCE PATTERNS ===
+    # intel[:key] already covered
+    # === MONITORING PATTERNS ===
+    # monitoring[:key] - Monitoring data access
+    ~r/\bmonitoring\[:/,
+    # === CASE META PATTERNS ===
+    # case_meta[:key] - Case metadata access (used in string key pattern)
+    ~r/\bcase_meta\[:/
   ]
 
   @impl Mix.Task

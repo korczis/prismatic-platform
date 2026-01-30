@@ -3,10 +3,14 @@ ExUnit.start()
 # Support files in test/support/ are auto-compiled via elixirc_paths(:test)
 # No need to manually load them with Code.require_file
 
-# Ensure required applications for OSINT operations
-Application.ensure_all_started(:httpoison)
-Application.ensure_all_started(:telemetry)
-Application.ensure_all_started(:phoenix_pubsub)
+# Ensure required applications for OSINT operations.
+# Guard against missing optional dependencies gracefully.
+for app <- [:httpoison, :telemetry, :phoenix_pubsub] do
+  case Application.ensure_all_started(app) do
+    {:ok, _} -> :ok
+    {:error, _} -> :ok
+  end
+end
 
 defmodule PrismaticOsintCoreASTHelper do
   @moduledoc """

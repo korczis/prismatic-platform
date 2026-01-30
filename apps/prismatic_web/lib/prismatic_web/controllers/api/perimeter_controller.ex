@@ -550,7 +550,8 @@ defmodule PrismaticWeb.API.PerimeterController do
          not_found: {"Domain not found", "application/json", ErrorResponse}
        ]
   def audit_export(conn, %{"domain" => domain} = params) do
-    format = String.to_atom(params["format"] || "json")
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    format = PrismaticSafety.AtomSafety.safe_to_atom!(params["format"] || "json", :export_formats, :json)
 
     opts =
       [format: format]
@@ -673,7 +674,8 @@ defmodule PrismaticWeb.API.PerimeterController do
   defp parse_frameworks(nil), do: [:nis2, :zkb]
 
   defp parse_frameworks(frameworks) when is_list(frameworks) do
-    Enum.map(frameworks, &String.to_atom/1)
+    # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+    PrismaticSafety.AtomSafety.safe_to_atoms(frameworks, :compliance_frameworks)
   end
 
   defp parse_frameworks(_), do: [:nis2, :zkb]

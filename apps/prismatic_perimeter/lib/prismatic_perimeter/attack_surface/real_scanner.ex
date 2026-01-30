@@ -462,7 +462,7 @@ defmodule PrismaticPerimeter.AttackSurface.RealScanner do
       spf: extract_spf_from_txt(txt_records),
       dkim: false,  # DKIM detection requires subdomain checks
       dmarc: extract_dmarc_from_txt(txt_records),
-      starttls: length(mx_records) > 0  # Assume STARTTLS if MX exists
+      starttls: mx_records != []  # Assume STARTTLS if MX exists
     }
   end
   defp extract_mail_info(_), do: %{}
@@ -497,11 +497,14 @@ defmodule PrismaticPerimeter.AttackSurface.RealScanner do
   defp validate_tls_real(surface) do
     certs = get_in(surface, [:assets, :certificates]) || []
 
+    cert_count = length(certs)
+    has_certs = cert_count > 0
+
     %{
-      certificates_found: length(certs),
-      grade: if(length(certs) > 0, do: "B", else: "F"),
-      issues: if(length(certs) == 0, do: [%{type: "no_ssl", severity: "high"}], else: []),
-      recommendations: if(length(certs) == 0, do: ["Implement SSL/TLS certificates"], else: [])
+      certificates_found: cert_count,
+      grade: if(has_certs, do: "B", else: "F"),
+      issues: if(has_certs, do: [], else: [%{type: "no_ssl", severity: "high"}]),
+      recommendations: if(has_certs, do: [], else: ["Implement SSL/TLS certificates"])
     }
   end
 

@@ -1,15 +1,42 @@
 defmodule PrismaticOsintMonitoring.AlertManagerTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias PrismaticOsintMonitoring.AlertManager
 
   setup do
+    # Save original config for restoration
+    original_api_key = Application.get_env(:prismatic_osint_monitoring, :pagerduty_api_key)
+    original_integration_key = Application.get_env(:prismatic_osint_monitoring, :pagerduty_integration_key)
+    original_cooldown = Application.get_env(:prismatic_osint_monitoring, :alert_cooldown_seconds)
+
     # Start with no PagerDuty credentials to test logging mode
     Application.put_env(:prismatic_osint_monitoring, :pagerduty_api_key, nil)
     Application.put_env(:prismatic_osint_monitoring, :pagerduty_integration_key, nil)
     Application.put_env(:prismatic_osint_monitoring, :alert_cooldown_seconds, 1)
 
     {:ok, pid} = start_supervised(AlertManager)
+
+    on_exit(fn ->
+      # Restore original config to avoid leaking into other tests
+      if original_api_key do
+        Application.put_env(:prismatic_osint_monitoring, :pagerduty_api_key, original_api_key)
+      else
+        Application.delete_env(:prismatic_osint_monitoring, :pagerduty_api_key)
+      end
+
+      if original_integration_key do
+        Application.put_env(:prismatic_osint_monitoring, :pagerduty_integration_key, original_integration_key)
+      else
+        Application.delete_env(:prismatic_osint_monitoring, :pagerduty_integration_key)
+      end
+
+      if original_cooldown do
+        Application.put_env(:prismatic_osint_monitoring, :alert_cooldown_seconds, original_cooldown)
+      else
+        Application.delete_env(:prismatic_osint_monitoring, :alert_cooldown_seconds)
+      end
+    end)
+
     {:ok, manager: pid}
   end
 

@@ -62,6 +62,7 @@ defmodule PrismaticEvil.MixProject do
     [
       # Core Prismatic Dependencies - Full Integration
       {:prismatic_core, in_umbrella: true},
+      {:prismatic_safety, in_umbrella: true},
       {:prismatic_blackboard, in_umbrella: true},
       {:prismatic_bifurcation, in_umbrella: true},
       # TODO: Re-enable when apps are available
