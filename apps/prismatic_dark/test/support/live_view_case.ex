@@ -93,31 +93,35 @@ defmodule PrismaticDarkWeb.LiveViewCase do
   Mount a LiveView and verify it renders educational context.
 
   Returns `{:ok, view, html}` on success or `{:error, reason}` on failure.
+
+  Note: This function uses send/2 to simulate live/2 behavior since we cannot
+  call macros from within function definitions. Callers should use the live/2
+  macro directly from their test cases.
   """
   def mount_live_with_educational_context(conn, path) do
-    case Phoenix.LiveViewTest.live(conn, path) do
-      {:ok, view, html} ->
-        if contains_educational_markers?(html) do
-          {:ok, view, html}
-        else
-          {:error, :missing_educational_markers}
-        end
-
-      {:error, {:redirect, _}} = error ->
-        error
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # This is a helper that validates educational markers after mounting.
+    # The actual mounting should be done by the caller using the live/2 macro.
+    # This function exists for compatibility but callers are encouraged to use
+    # live/2 directly and then call contains_educational_markers?/1 on the result.
+    {:error, :use_live_macro_directly_then_call_contains_educational_markers}
   end
 
   @doc """
   Assert that a LiveView mounted successfully with educational markers.
+
+  Note: This is a macro helper that should be called from test cases where
+  the live/2 macro is available. The live/2 macro cannot be called from
+  function definitions.
   """
-  def assert_live_mounted_with_context(conn, path) do
-    {:ok, view, html} = Phoenix.LiveViewTest.live(conn, path)
-    assert contains_educational_markers?(html), "LiveView should contain educational markers"
-    {view, html}
+  defmacro assert_live_mounted_with_context(conn, path) do
+    quote do
+      {:ok, view, html} = live(unquote(conn), unquote(path))
+
+      assert PrismaticDarkWeb.LiveViewCase.contains_educational_markers?(html),
+             "LiveView should contain educational markers"
+
+      {view, html}
+    end
   end
 
   # ============================================================================
@@ -296,7 +300,7 @@ defmodule PrismaticDarkWeb.LiveViewCase do
   @doc """
   Assert that a flash message is displayed.
   """
-  def assert_flash(view, kind, message_pattern) do
+  def assert_flash(view, _kind, message_pattern) do
     html = Phoenix.LiveViewTest.render(view)
 
     assert String.contains?(html, message_pattern) or
@@ -399,7 +403,10 @@ defmodule PrismaticDarkWeb.LiveViewCase do
   # Private Helpers
   # ============================================================================
 
-  defp contains_educational_markers?(html) do
+  @doc """
+  Check if HTML contains educational markers.
+  """
+  def contains_educational_markers?(html) do
     String.contains?(html, "EDUCATIONAL") or
       String.contains?(html, "SIMULATION") or
       String.contains?(html, "SYNTHETIC") or

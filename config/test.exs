@@ -189,7 +189,7 @@ config :prismatic_core, :rate_limiter,
 # Disable PrismaticDark endpoint server in test environment
 config :prismatic_dark, PrismaticDarkWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4003],
-  secret_key_base: "test-secret-key-base-for-prismatic-dark-educational-system-only",
+  secret_key_base: "test_secret_key_base_for_prismatic_dark_educational_system_only_must_be_at_least_64_bytes_long",
   server: false
 
 # ============================================================================

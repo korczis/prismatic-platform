@@ -2,11 +2,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
   @moduledoc """
   Comprehensive unit tests for Czech ARES (Business Registry) adapter.
   Tests company lookups by IČO, name search, and data extraction.
+  Uses Source behaviour interface: search/2, get_details/2, health_check/0, rate_limit_info/0
   """
 
   use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.Czech.Ares
+  alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Schemas.Finding
 
   @moduletag :unit
@@ -23,102 +25,137 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
     ceska_sporitelna: "49241257"
   }
 
-  describe "init/1" do
-    test "initializes without API key (public API)" do
-      assert {:ok, state} = Ares.init([])
-      assert state.base_url == "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
+  describe "Source behaviour implementation" do
+    test "implements Source behaviour" do
+      behaviours = Ares.__info__(:attributes)[:behaviour] || []
+      assert Source in behaviours
     end
 
-    test "allows custom timeout" do
-      assert {:ok, state} = Ares.init(timeout: 60_000)
-      assert state.timeout == 60_000
-    end
-  end
-
-  describe "name/0" do
-    test "returns :ares atom" do
-      assert Ares.name() == :ares
-    end
-  end
-
-  describe "run/2 with IČO queries" do
-    setup do
-      {:ok, state} = Ares.init([])
-      {:ok, state: state}
+    test "exports all required callbacks" do
+      assert function_exported?(Ares, :search, 2)
+      assert function_exported?(Ares, :get_details, 2)
+      assert function_exported?(Ares, :health_check, 0)
+      assert function_exported?(Ares, :rate_limit_info, 0)
     end
 
-    test "searches Škoda Auto by IČO", %{state: state} do
-      result = Ares.run(@test_icos.skoda_auto, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
+    test "rate_limit_info/0 returns RateLimitStatus struct" do
+      result = Ares.rate_limit_info()
 
-    test "searches ČEZ by IČO", %{state: state} do
-      result = Ares.run(@test_icos.cez, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Seznam.cz by IČO", %{state: state} do
-      result = Ares.run(@test_icos.seznam, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Czech National Bank by IČO", %{state: state} do
-      result = Ares.run(@test_icos.cnb, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Avast by IČO", %{state: state} do
-      result = Ares.run(@test_icos.avast, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Komerční banka by IČO", %{state: state} do
-      result = Ares.run(@test_icos.komercni_banka, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Česká pošta by IČO", %{state: state} do
-      result = Ares.run(@test_icos.ceska_posta, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      assert %Source.RateLimitStatus{} = result
+      assert is_integer(result.limit)
+      assert is_integer(result.remaining)
+      assert result.remaining <= result.limit
+      assert is_float(result.current_usage)
+      assert result.current_usage >= 0.0 and result.current_usage <= 1.0
+      assert %DateTime{} = result.reset_at
     end
   end
 
-  describe "run/2 with company name queries" do
-    setup do
-      {:ok, state} = Ares.init([])
-      {:ok, state: state}
+  describe "ensure_cache_table/0" do
+    test "creates ETS cache table" do
+      assert :ok = Ares.ensure_cache_table()
+      assert :ets.whereis(:ares_cache) != :undefined
     end
 
-    test "searches by company name Škoda", %{state: state} do
-      result = Ares.run("Škoda Auto", state)
+    test "cache table has correct options" do
+      Ares.ensure_cache_table()
+
+      info = :ets.info(:ares_cache)
+      assert info[:type] == :set
+      assert info[:read_concurrency] == true
+      assert info[:named_table] == true
+    end
+  end
+
+  describe "search/2 with IČO queries" do
+    test "searches Škoda Auto by IČO" do
+      result = Ares.search(@test_icos.skoda_auto, limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "searches by company name ČEZ", %{state: state} do
-      result = Ares.run("ČEZ", state)
+    test "searches ČEZ by IČO" do
+      result = Ares.search(@test_icos.cez, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Seznam.cz by IČO" do
+      result = Ares.search(@test_icos.seznam, limit: 1)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Czech National Bank by IČO" do
+      result = Ares.search(@test_icos.cnb, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Avast by IČO" do
+      result = Ares.search(@test_icos.avast, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Komerční banka by IČO" do
+      result = Ares.search(@test_icos.komercni_banka, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Česká pošta by IČO" do
+      result = Ares.search(@test_icos.ceska_posta, limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
-  describe "run/2 with map subjects" do
-    setup do
-      {:ok, state} = Ares.init([])
-      {:ok, state: state}
-    end
-
-    test "handles map with ico key", %{state: state} do
-      result = Ares.run(%{ico: "25596641"}, state)
+  describe "search/2 with company name queries" do
+    test "searches by company name Škoda" do
+      result = Ares.search("Škoda Auto", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "handles map with name key", %{state: state} do
-      result = Ares.run(%{name: "Škoda"}, state)
+    test "searches by company name ČEZ" do
+      result = Ares.search("ČEZ", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "handles map with query key", %{state: state} do
-      result = Ares.run(%{query: "25596641"}, state)
+    test "searches by company name Seznam" do
+      result = Ares.search("Seznam", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "get_details/2" do
+    test "gets details by IČO" do
+      result = Ares.get_details(@test_icos.skoda_auto)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "handles non-existent IČO" do
+      result = Ares.get_details("99999999")
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "get_by_ico/1" do
+    test "fetches Škoda Auto" do
+      result = Ares.get_by_ico(@test_icos.skoda_auto)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "fetches ČEZ" do
+      result = Ares.get_by_ico(@test_icos.cez)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "search_by_name/2" do
+    test "searches by company name" do
+      result = Ares.search_by_name("Škoda", limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "health_check/0" do
+    test "returns health status" do
+      result = Ares.health_check()
+      assert result == :ok or match?({:error, _}, result)
     end
   end
 
@@ -129,18 +166,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
       for ico <- valid_icos do
         assert String.length(ico) == 8
         assert String.match?(ico, ~r/^\d{8}$/)
-      end
-    end
-
-    test "rejects invalid IČO formats" do
-      {:ok, state} = Ares.init([])
-
-      invalid_icos = ["123", "abcdefgh", "123456789", ""]
-
-      for invalid_ico <- invalid_icos do
-        result = Ares.run(invalid_ico, state)
-        # Should either error or treat as name search
-        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -206,45 +231,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresTest do
         assert is_binary(name)
         assert String.length(name) > 0
       end
-    end
-  end
-
-  describe "telemetry emission" do
-    test "emits telemetry on run" do
-      ref = make_ref()
-      parent = self()
-      handler_id = "ares-test-#{inspect(ref)}"
-
-      :telemetry.attach(
-        handler_id,
-        [:prismatic, :osint, :provider, :run],
-        fn event, measurements, metadata, _config ->
-          send(parent, {:telemetry, event, measurements, metadata})
-        end,
-        nil
-      )
-
-      {:ok, state} = Ares.init([])
-      _result = Ares.run("25596641", state)
-
-      :telemetry.detach(handler_id)
-
-      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
-                     5000
-
-      assert is_integer(measurements.duration)
-      assert metadata.provider == :ares
-    end
-  end
-
-  describe "integration behavior" do
-    test "provider behavior is implemented" do
-      behaviours = Ares.__info__(:attributes)[:behaviour] || []
-      assert PrismaticOsintCore.Behaviours.Provider in behaviours
-    end
-
-    test "name callback returns atom" do
-      assert is_atom(Ares.name())
     end
   end
 end

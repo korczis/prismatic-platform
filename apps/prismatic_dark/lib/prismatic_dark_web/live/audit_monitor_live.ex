@@ -150,13 +150,16 @@ defmodule PrismaticDarkWeb.AuditMonitorLive do
   end
 
   defp get_system_metrics do
+    {{:input, io_in}, {:output, io_out}} = :erlang.statistics(:io)
+    {reductions, _} = :erlang.statistics(:reductions)
+
     %{
       memory_usage: :erlang.memory(:total),
       process_count: :erlang.system_info(:process_count),
       run_queue: :erlang.statistics(:run_queue),
-      io_input: elem(:erlang.statistics(:io), 0),
-      io_output: elem(:erlang.statistics(:io), 1),
-      reductions: elem(:erlang.statistics(:reductions), 0)
+      io_input: io_in,
+      io_output: io_out,
+      reductions: reductions
     }
   end
 

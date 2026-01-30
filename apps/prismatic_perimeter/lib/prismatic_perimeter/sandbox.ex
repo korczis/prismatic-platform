@@ -158,7 +158,22 @@ defmodule PrismaticPerimeter.Sandbox do
     with :ok <- validate_not_internal(domain),
          :ok <- validate_depth_allowed(depth),
          :ok <- ResourceMonitor.check_limits() do
+      :telemetry.execute(
+        [:prismatic_perimeter, :sandbox, :discovery, :allowed],
+        %{system_time: System.system_time()},
+        %{domain: domain, depth: depth}
+      )
+
       :ok
+    else
+      {:error, reason} = error ->
+        :telemetry.execute(
+          [:prismatic_perimeter, :sandbox, :discovery, :blocked],
+          %{system_time: System.system_time()},
+          %{domain: domain, reason: reason, depth: depth}
+        )
+
+        error
     end
   end
 

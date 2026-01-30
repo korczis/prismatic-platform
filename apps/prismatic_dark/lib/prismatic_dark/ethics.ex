@@ -537,6 +537,79 @@ defmodule PrismaticDark.Ethics do
 
   # Private helper functions
 
+  # Validates a constraint with telemetry instrumentation and PubSub broadcast
+  @spec validate_constraint_with_telemetry(atom(), (-> :ok | {:error, String.t()})) ::
+          :ok | {:error, String.t()}
+  defp validate_constraint_with_telemetry(constraint_name, validation_fn) do
+    start_time = System.monotonic_time(:microsecond)
+
+    result =
+      try do
+        validation_fn.()
+      rescue
+        error -> {:error, Exception.message(error)}
+      end
+
+    duration = System.monotonic_time(:microsecond) - start_time
+
+    # Emit telemetry event
+    :telemetry.execute(
+      [:prismatic_dark, :ethics, :constraint_validated],
+      %{duration: duration},
+      %{
+        constraint: constraint_name,
+        result: if(result == :ok, do: :ok, else: :error),
+        details: %{duration_us: duration}
+      }
+    )
+
+    # Broadcast via PubSub
+    broadcast_ethics_event({:constraint_validated, constraint_name, result, %{duration_us: duration}})
+
+    # Structured logging with metadata
+    case result do
+      :ok ->
+        Logger.info("Constraint validated",
+          constraint: constraint_name,
+          result: :ok,
+          duration_us: duration
+        )
+
+      {:error, reason} ->
+        Logger.warning("Constraint validation failed",
+          constraint: constraint_name,
+          result: :error,
+          reason: reason,
+          duration_us: duration
+        )
+
+        # Broadcast violation event
+        broadcast_ethics_event({:violation_detected, constraint_name, %{reason: reason}})
+    end
+
+    result
+  end
+
+  # Broadcasts ethics events via PubSub for real-time monitoring
+  @spec broadcast_ethics_event(tuple()) :: :ok
+  defp broadcast_ethics_event(event) do
+    # Attempt broadcast, gracefully handle if PubSub is not available
+    case Process.whereis(PrismaticDark.PubSub) do
+      nil ->
+        :ok
+
+      _pid ->
+        Phoenix.PubSub.broadcast(
+          PrismaticDark.PubSub,
+          @pubsub_topic,
+          event
+        )
+    end
+  rescue
+    # Handle case where Phoenix.PubSub is not available
+    _error -> :ok
+  end
+
   defp validate_system_purpose do
     # Verify system purpose is correctly set
     if @system_purpose == "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]" do

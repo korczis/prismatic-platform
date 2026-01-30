@@ -102,6 +102,14 @@ defmodule PrismaticPerimeter.Application do
         base_children
       end
 
+    # Add Sandbox.Supervisor conditionally based on configuration
+    children =
+      if Application.get_env(:prismatic_perimeter, :sandbox_enabled, true) do
+        children ++ [{PrismaticPerimeter.Sandbox.Supervisor, sandbox_opts()}]
+      else
+        children
+      end
+
     opts = [strategy: :rest_for_one, name: PrismaticPerimeter.Supervisor]
 
     Logger.info("[PrismaticPerimeter] Starting application...")
@@ -173,5 +181,9 @@ defmodule PrismaticPerimeter.Application do
       nil -> :down
       pid when is_pid(pid) -> :healthy
     end
+  end
+
+  defp sandbox_opts do
+    Application.get_env(:prismatic_perimeter, :sandbox, [])
   end
 end

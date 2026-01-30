@@ -29,6 +29,8 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
   use GenServer
   require Logger
 
+  alias PrismaticPerimeter.Sandbox.AuditLogger
+
   @ct_log_whitelist [
     "crt.sh",
     "ct.googleapis.com",
@@ -189,12 +191,14 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
     Process.send_after(self(), :cleanup_counters, rate_window)
 
     Logger.info("[NetworkIsolation] Started with mode: #{mode}")
+    AuditLogger.log_isolation_event(:initialization, %{mode: mode, rate_limit: rate_limit})
     {:ok, state}
   end
 
   @impl true
   def handle_call({:reinitialize, opts}, _from, state) do
     mode = Keyword.get(opts, :isolation_level, state.mode)
+    AuditLogger.log_isolation_event(:reinitialization, %{from_mode: state.mode, to_mode: mode})
     new_state = %{state | mode: mode, lockdown: false, request_counts: %{}}
     {:reply, :ok, new_state}
   end
@@ -202,41 +206,62 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
   @impl true
   def handle_call({:is_allowed, host}, _from, state) do
     result = not state.lockdown and host_in_any_whitelist?(host, state)
+    category = determine_category(host, state)
+
+    # Log to audit trail
+    AuditLogger.log_network_access(host, result, %{
+      category: category,
+      mode: state.mode,
+      lockdown: state.lockdown
+    })
+
+    :telemetry.execute(
+      [:prismatic_perimeter, :sandbox, :network, :host_check],
+      %{system_time: System.system_time()},
+      %{host: host, allowed: result}
+    )
+
     {:reply, result, state}
   end
 
   @impl true
   def handle_call({:is_ct_log_allowed, host}, _from, state) do
     result = not state.lockdown and host_matches_list?(host, state.ct_log_whitelist)
+    AuditLogger.log_network_access(host, result, %{category: :ct_log, mode: state.mode})
     {:reply, result, state}
   end
 
   @impl true
   def handle_call({:is_osint_api_allowed, host}, _from, state) do
     result = not state.lockdown and host_matches_list?(host, state.osint_api_whitelist)
+    AuditLogger.log_network_access(host, result, %{category: :osint_api, mode: state.mode})
     {:reply, result, state}
   end
 
   @impl true
   def handle_call({:add_to_whitelist, :ct_log, host}, _from, state) do
+    AuditLogger.log_isolation_event(:whitelist_update, %{category: :ct_log, host: host, action: :add})
     new_state = %{state | ct_log_whitelist: [host | state.ct_log_whitelist]}
     {:reply, :ok, new_state}
   end
 
   @impl true
   def handle_call({:add_to_whitelist, :osint_api, host}, _from, state) do
+    AuditLogger.log_isolation_event(:whitelist_update, %{category: :osint_api, host: host, action: :add})
     new_state = %{state | osint_api_whitelist: [host | state.osint_api_whitelist]}
     {:reply, :ok, new_state}
   end
 
   @impl true
   def handle_call({:add_to_whitelist, :dns, host}, _from, state) do
+    AuditLogger.log_isolation_event(:whitelist_update, %{category: :dns, host: host, action: :add})
     new_state = %{state | dns_whitelist: [host | state.dns_whitelist]}
     {:reply, :ok, new_state}
   end
 
   @impl true
   def handle_call({:add_to_whitelist, :custom, host}, _from, state) do
+    AuditLogger.log_isolation_event(:whitelist_update, %{category: :custom, host: host, action: :add})
     new_state = %{state | custom_whitelist: [host | state.custom_whitelist]}
     {:reply, :ok, new_state}
   end
@@ -249,12 +274,20 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
   @impl true
   def handle_call({:record_request, host}, _from, state) do
     if state.lockdown do
+      AuditLogger.log_network_access(host, false, %{reason: :lockdown, category: :rate_limit})
       {:reply, {:error, :lockdown}, state}
     else
       count = Map.get(state.request_counts, host, 0) + 1
 
+      :telemetry.execute(
+        [:prismatic_perimeter, :sandbox, :network, :rate_limit],
+        %{system_time: System.system_time()},
+        %{host: host, count: count, limit: state.rate_limit}
+      )
+
       if count > state.rate_limit do
         Logger.warning("[NetworkIsolation] Rate limit exceeded for host: #{host}")
+        AuditLogger.log_isolation_event(:rate_limit_hit, %{host: host, count: count, limit: state.rate_limit})
         {:reply, {:error, :rate_limited}, state}
       else
         new_counts = Map.put(state.request_counts, host, count)
@@ -266,12 +299,21 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
   @impl true
   def handle_call({:set_mode, mode}, _from, state) do
     Logger.info("[NetworkIsolation] Mode changed to: #{mode}")
+    AuditLogger.log_isolation_event(:mode_change, %{from: state.mode, to: mode})
     {:reply, :ok, %{state | mode: mode}}
   end
 
   @impl true
   def handle_call(:lockdown, _from, state) do
     Logger.error("[NetworkIsolation] LOCKDOWN activated")
+    AuditLogger.log_lockdown(:network_manual_trigger)
+
+    :telemetry.execute(
+      [:prismatic_perimeter, :sandbox, :network, :lockdown],
+      %{system_time: System.system_time()},
+      %{reason: :manual_trigger}
+    )
+
     {:reply, :ok, %{state | lockdown: true}}
   end
 
@@ -322,5 +364,16 @@ defmodule PrismaticPerimeter.Sandbox.NetworkIsolation do
     |> String.trim()
     |> String.replace(~r/^(https?:\/\/)/, "")
     |> String.replace(~r/[\/:].*$/, "")
+  end
+
+  defp determine_category(host, state) do
+    cond do
+      host_matches_list?(host, state.ct_log_whitelist) -> :ct_log
+      host_matches_list?(host, state.osint_api_whitelist) -> :osint_api
+      host_matches_list?(host, state.dns_whitelist) -> :dns
+      host_matches_list?(host, state.custom_whitelist) -> :custom
+      host in ["localhost", "127.0.0.1", "::1"] -> :localhost
+      true -> :unknown
+    end
   end
 end

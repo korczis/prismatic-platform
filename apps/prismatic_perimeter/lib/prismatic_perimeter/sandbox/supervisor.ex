@@ -3,11 +3,13 @@ defmodule PrismaticPerimeter.Sandbox.Supervisor do
   Supervisor for sandbox isolation components.
 
   Manages the lifecycle of:
+  - AuditLogger GenServer (must start first for audit logging)
   - NetworkIsolation GenServer
   - ResourceMonitor GenServer
 
-  Uses :one_for_one strategy - if one component crashes,
-  only that component is restarted.
+  Uses :rest_for_one strategy - AuditLogger must be available
+  before NetworkIsolation and ResourceMonitor start, as they
+  depend on it for audit logging.
   """
 
   use Supervisor
@@ -21,10 +23,12 @@ defmodule PrismaticPerimeter.Sandbox.Supervisor do
   @impl true
   def init(opts) do
     children = [
+      # AuditLogger must start first - other components depend on it
+      {PrismaticPerimeter.Sandbox.AuditLogger, opts},
       {PrismaticPerimeter.Sandbox.NetworkIsolation, opts},
       {PrismaticPerimeter.Sandbox.ResourceMonitor, opts}
     ]
 
-    Supervisor.init(children, strategy: :one_for_one)
+    Supervisor.init(children, strategy: :rest_for_one)
   end
 end

@@ -932,6 +932,21 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
 
+# ============================================================================
+# PRISMATIC PERIMETER CONFIGURATION
+# ============================================================================
+# External Attack Surface Management (EASM) configuration
+config :prismatic_perimeter,
+  sandbox_enabled: true,
+  sandbox: [
+    isolation_level: :standard,
+    rate_limit: 100,
+    rate_window_ms: 60_000,
+    memory_limit_mb: 512,
+    cpu_limit_percent: 80,
+    max_operations: 1000
+  ]
+
 import_config "reference_data.exs"
 import_config "ops.exs"
 

@@ -32,6 +32,8 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   use GenServer
   require Logger
 
+  alias PrismaticPerimeter.Sandbox.AuditLogger
+
   @default_memory_limit_mb 512
   @default_cpu_limit_percent 80
   @default_max_operations 1000
@@ -163,6 +165,11 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
     Process.send_after(self(), :check_resources, 5_000)
 
     Logger.info("[ResourceMonitor] Started with limits: memory=#{state.memory_limit_mb}MB, cpu=#{state.cpu_limit_percent}%")
+    AuditLogger.log_isolation_event(:resource_monitor_init, %{
+      memory_limit_mb: state.memory_limit_mb,
+      cpu_limit_percent: state.cpu_limit_percent,
+      max_operations: state.max_operations
+    })
     {:ok, state}
   end
 
@@ -176,27 +183,54 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
         lockdown: false
     }
 
+    AuditLogger.log_isolation_event(:resource_monitor_reinit, %{
+      memory_limit_mb: new_state.memory_limit_mb,
+      cpu_limit_percent: new_state.cpu_limit_percent,
+      max_operations: new_state.max_operations
+    })
     {:reply, :ok, new_state}
   end
 
   @impl true
   def handle_call(:check_limits, _from, state) do
-    cond do
-      state.lockdown ->
-        {:reply, {:error, :lockdown}, state}
+    result =
+      cond do
+        state.lockdown ->
+          {:error, :lockdown}
 
-      map_size(state.active_operations) >= state.max_operations ->
+        map_size(state.active_operations) >= state.max_operations ->
+          {:error, :max_operations_exceeded}
+
+        true ->
+          :ok
+      end
+
+    passed = result == :ok
+
+    # Log all limit checks to audit trail
+    AuditLogger.log_resource_check(:limits, result)
+
+    :telemetry.execute(
+      [:prismatic_perimeter, :sandbox, :resource, :limit_check],
+      %{system_time: System.system_time()},
+      %{passed: passed, active_operations: map_size(state.active_operations), max_operations: state.max_operations}
+    )
+
+    case result do
+      {:error, :max_operations_exceeded} ->
         new_state = %{state | limit_breaches: state.limit_breaches + 1}
-        {:reply, {:error, :max_operations_exceeded}, new_state}
+        {:reply, result, new_state}
 
-      true ->
-        {:reply, :ok, state}
+      _ ->
+        {:reply, result, state}
     end
   end
 
   @impl true
   def handle_call({:track_operation, operation_id, :started}, _from, state) do
     if state.lockdown do
+      emit_operation_telemetry(operation_id, :started, :blocked)
+      AuditLogger.log_resource_check(:operation_start, {:error, :lockdown})
       {:reply, {:error, :lockdown}, state}
     else
       active = Map.put(state.active_operations, operation_id, %{
@@ -204,6 +238,8 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
         status: :running
       })
 
+      emit_operation_telemetry(operation_id, :started, :ok)
+      AuditLogger.log_resource_check(:operation_start, :ok)
       {:reply, :ok, %{state | active_operations: active}}
     end
   end
@@ -212,6 +248,8 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   def handle_call({:track_operation, operation_id, :completed}, _from, state) do
     active = Map.delete(state.active_operations, operation_id)
     completed = state.completed_operations + 1
+    emit_operation_telemetry(operation_id, :completed, :ok)
+    AuditLogger.log_resource_check(:operation_complete, :ok)
     {:reply, :ok, %{state | active_operations: active, completed_operations: completed}}
   end
 
@@ -219,6 +257,8 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   def handle_call({:track_operation, operation_id, :error}, _from, state) do
     active = Map.delete(state.active_operations, operation_id)
     errors = state.error_operations + 1
+    emit_operation_telemetry(operation_id, :error, :error)
+    AuditLogger.log_resource_check(:operation_error, {:error, :operation_failed})
     {:reply, :ok, %{state | active_operations: active, error_operations: errors}}
   end
 
@@ -226,6 +266,8 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   def handle_call({:track_operation, operation_id, :timeout}, _from, state) do
     active = Map.delete(state.active_operations, operation_id)
     timeouts = state.timeout_operations + 1
+    emit_operation_telemetry(operation_id, :timeout, :timeout)
+    AuditLogger.log_resource_check(:operation_timeout, {:error, :timeout})
     {:reply, :ok, %{state | active_operations: active, timeout_operations: timeouts}}
   end
 
@@ -246,6 +288,12 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
       lockdown: state.lockdown,
       uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
     }
+
+    :telemetry.execute(
+      [:prismatic_perimeter, :sandbox, :resource, :metrics],
+      %{system_time: System.system_time()},
+      metrics
+    )
 
     {:reply, metrics, state}
   end
@@ -272,6 +320,12 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
         max_execution_time_ms: Keyword.get(limits, :max_execution_time_ms, state.max_execution_time_ms)
     }
 
+    AuditLogger.log_isolation_event(:limits_update, %{
+      memory_limit_mb: new_state.memory_limit_mb,
+      cpu_limit_percent: new_state.cpu_limit_percent,
+      max_operations: new_state.max_operations,
+      max_execution_time_ms: new_state.max_execution_time_ms
+    })
     Logger.info("[ResourceMonitor] Limits updated")
     {:reply, :ok, new_state}
   end
@@ -279,6 +333,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
   @impl true
   def handle_call(:lockdown, _from, state) do
     Logger.error("[ResourceMonitor] LOCKDOWN activated")
+    AuditLogger.log_lockdown(:resource_manual_trigger)
     {:reply, :ok, %{state | lockdown: true}}
   end
 
@@ -305,6 +360,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
     new_state =
       if total_memory_mb > state.memory_limit_mb do
         Logger.warning("[ResourceMonitor] Memory limit exceeded: #{total_memory_mb}MB > #{state.memory_limit_mb}MB")
+        AuditLogger.log_resource_check(:memory, {:error, :memory_exceeded})
         %{state | limit_breaches: state.limit_breaches + 1}
       else
         state
@@ -323,6 +379,7 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
     new_state =
       if length(stale_ops) > 0 do
         Logger.warning("[ResourceMonitor] Found #{length(stale_ops)} stale operations")
+        AuditLogger.log_resource_check(:execution_time, {:error, :stale_operations})
         active = Map.drop(new_state.active_operations, stale_ops)
         timeouts = new_state.timeout_operations + length(stale_ops)
         %{new_state | active_operations: active, timeout_operations: timeouts}
@@ -334,5 +391,13 @@ defmodule PrismaticPerimeter.Sandbox.ResourceMonitor do
     Process.send_after(self(), :check_resources, 5_000)
 
     {:noreply, new_state}
+  end
+
+  defp emit_operation_telemetry(operation_id, operation, status) do
+    :telemetry.execute(
+      [:prismatic_perimeter, :sandbox, :resource, :operation],
+      %{system_time: System.system_time()},
+      %{operation_id: operation_id, operation: operation, status: status}
+    )
   end
 end
