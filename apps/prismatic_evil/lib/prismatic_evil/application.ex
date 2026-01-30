@@ -7,6 +7,15 @@ defmodule PrismaticEvil.Application do
   - Research simulation coordinators
   - Countermeasure systems
   - Audit and monitoring
+
+  ## Supervision Tree
+
+      PrismaticEvil.Supervisor (one_for_one)
+      ├── Registry (PatternRegistry)
+      ├── Task.Supervisor (AnalysisSupervisor)
+      ├── PrismaticEvil.PatternCache (ETS-based cache)
+      └── PrismaticEvil.ResearchCoordinator (GenServer)
+
   """
 
   use Application
@@ -15,17 +24,21 @@ defmodule PrismaticEvil.Application do
 
   @impl true
   def start(_type, _args) do
-    # Start with minimal children - only modules that exist
-    # TODO: Implement missing modules (Research.Coordinator, PatternCache, Audit, BlackboardBridge)
     children = [
       # Pattern Detection Registry
       {Registry, keys: :unique, name: PrismaticEvil.PatternRegistry},
 
       # Pattern Analysis Pool
-      {Task.Supervisor, name: PrismaticEvil.AnalysisSupervisor}
+      {Task.Supervisor, name: PrismaticEvil.AnalysisSupervisor},
+
+      # Pattern Cache with TTL
+      PrismaticEvil.PatternCache,
+
+      # Research Coordinator
+      PrismaticEvil.ResearchCoordinator
     ]
 
-    Logger.warning("[PrismaticEvil] Starting with minimal supervision tree - some modules not yet implemented")
+    Logger.info("[PrismaticEvil] Starting dark epistemic research framework")
 
     opts = [strategy: :one_for_one, name: PrismaticEvil.Supervisor]
     Supervisor.start_link(children, opts)

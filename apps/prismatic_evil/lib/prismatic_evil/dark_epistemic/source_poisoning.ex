@@ -48,7 +48,8 @@ defmodule PrismaticEvil.DarkEpistemic.SourcePoisoning do
   - Supply chain integrity assessment
   """
 
-  alias PrismaticEvil.Config
+  # Note: Config available for data-driven pattern loading
+  # alias PrismaticEvil.Config
 
   @poisoning_types [
     :credential_fabrication,

@@ -137,7 +137,8 @@ defmodule PrismaticEvil.CognitiveWarfare do
       types
       |> Task.async_stream(&detect_attack_type(&1, content, depth), timeout: 10_000)
       |> Enum.flat_map(fn
-        {:ok, {:ok, attacks}} -> attacks
+        {:ok, {:ok, %{patterns: patterns}}} when is_list(patterns) -> patterns
+        {:ok, {:ok, patterns}} when is_list(patterns) -> patterns
         _ -> []
       end)
 
@@ -570,7 +571,8 @@ defmodule PrismaticEvil.CognitiveWarfare do
     else
       affected_functions =
         attacks
-        |> Enum.map(& &1.target_function)
+        |> Enum.map(&Map.get(&1, :target_function, Map.get(&1, :subtype, :unknown)))
+        |> Enum.reject(&is_nil/1)
         |> Enum.uniq()
 
       severity_score =
@@ -731,7 +733,7 @@ defmodule PrismaticEvil.CognitiveWarfare do
 
   defp most_targeted_function(attacks) do
     attacks
-    |> Enum.group_by(& &1.target_function)
+    |> Enum.group_by(&Map.get(&1, :target_function, Map.get(&1, :subtype, :unknown)))
     |> Enum.max_by(fn {_k, v} -> length(v) end, fn -> {:unknown, []} end)
     |> elem(0)
   end

@@ -505,7 +505,7 @@ defmodule PrismaticEvil.DarkEpistemic.FalseConsensus do
     |> Enum.map(&%{indicator: &1, weight: 0.7, location: :text})
   end
 
-  defp extract_sock_puppet_evidence(metadata) do
+  defp extract_sock_puppet_evidence(_metadata) do
     [
       %{
         indicator: "Account coordination indicators present",
