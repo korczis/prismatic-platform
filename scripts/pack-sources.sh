@@ -462,10 +462,10 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --compress)
-      if [[ -z "${2:-}" ]] || ! [[ "$2" =~ ^[0-9]$ ]]; then
-        log_error "--compress requires a value 0-9"
-        exit 1
+      if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
+        die "--compress requires a value 0-9" 1
       fi
+      validate_numeric "compress" "$2" 0 9
       COMPRESSION_LEVEL="$2"
       shift 2
       ;;
@@ -490,20 +490,28 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --focus)
-      if [[ -z "${2:-}" ]]; then
-        log_error "--focus requires a mode: source, docs, agents, osint, architecture"
-        exit 1
+      if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
+        die "--focus requires a mode: source, docs, agents, osint, architecture" 1
       fi
-      FOCUS_MODE="$2"
+      case "$2" in
+        source|docs|agents|osint|architecture)
+          FOCUS_MODE="$2"
+          ;;
+        *)
+          die "--focus mode must be one of: source, docs, agents, osint, architecture" 1
+          ;;
+      esac
       shift 2
       ;;
     -h|--help)
       show_help
       ;;
+    --version)
+      echo "pack-sources.sh version $PACK_SOURCES_VERSION"
+      exit 0
+      ;;
     *)
-      log_error "Unknown option: $1"
-      echo "Use --help for usage information"
-      exit 1
+      die "Unknown option: $1. Use --help for usage information." 1
       ;;
   esac
 done

@@ -93,7 +93,7 @@ defmodule PrismaticTestVersioning.TestCase do
         assert fixture["input"]["ico"] == "12345678"
       end
   """
-  defmacro fixture_test(fixture_id, description, opts \\ [], do: block) do
+  defmacro fixture_test(fixture_id, description, _opts \\ [], do: block) do
     quote do
       @tag fixture: unquote(fixture_id)
       test unquote(description), context do
