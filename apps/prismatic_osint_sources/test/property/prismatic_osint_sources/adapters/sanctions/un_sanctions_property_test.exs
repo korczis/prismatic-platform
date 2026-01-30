@@ -1,6 +1,6 @@
 defmodule PrismaticOsintSources.Adapters.Sanctions.UnSanctionsPropertyTest do
   @moduledoc """
-  Property-based tests for PrismaticOsintSources.Adapters.Sanctions.UnSanctions.
+  Property-based tests for PrismaticOsintSources.Adapters.Sanctions.UNSanctions.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -10,79 +10,120 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UnSanctionsPropertyTest do
   Uses StreamData for property-based testing.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias PrismaticOsintSources.Adapters.Sanctions.UnSanctions
+  @moduletag :property
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
-  @tag :property
+  setup do
+    # Initialize circuit breaker ETS table
+    unless :ets.whereis(:circuit_breaker_cache) != :undefined do
+      :ets.new(:circuit_breaker_cache, [:named_table, :public, read_concurrency: true])
+    end
+
+    # Clear any cached data before each test
+    try do
+      :persistent_term.erase({:un_sanctions_cache, "un_sanctions_list"})
+    rescue
+      _ -> :ok
+    end
+
+    # Pre-populate cache with test data to avoid HTTP calls
+    entries = [
+      %{
+        un_id: "UN-001",
+        name: "Test Entity",
+        type: :entity,
+        committee: "UN Security Council",
+        similarity_score: 0.0,
+        aliases: [],
+        nationalities: [],
+        addresses: [],
+        dates_of_birth: [],
+        places_of_birth: [],
+        documents: [],
+        listing_date: nil,
+        comments: nil,
+        name_normalized: "test entity"
+      }
+    ]
+
+    expires_at = DateTime.add(DateTime.utc_now(), 3600, :second)
+    :persistent_term.put({:un_sanctions_cache, "un_sanctions_list"}, {entries, expires_at})
+
+    :ok
+  end
+
   property "search/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            limit <- StreamData.integer(1..100)
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.search(query, opts)
-      assert result != nil or is_nil(result)
+      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.search(query, limit: limit)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 
-  @tag :property
   property "get_details/2 satisfies properties" do
-    check all(
-            source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_details(source_id, _opts)
-      assert result != nil or is_nil(result)
+    check all(source_id <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_details(source_id)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 
-  @tag :property
   property "screen_individual/2 satisfies properties" do
-    check all(
-            name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_individual(name, opts)
-      assert result != nil or is_nil(result)
+    check all(name <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_individual(name)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
+
+      case result do
+        {:ok, screening} ->
+          assert is_boolean(screening.match)
+          assert screening.confidence in [:high, :medium, :low, :none]
+          assert is_list(screening.matches)
+
+        {:error, _} ->
+          :ok
+      end
     end
   end
 
-  @tag :property
   property "screen_entity/2 satisfies properties" do
-    check all(
-            name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_entity(name, opts)
-      assert result != nil or is_nil(result)
+    check all(name <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_entity(name)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
+
+      case result do
+        {:ok, screening} ->
+          assert is_boolean(screening.match)
+          assert screening.confidence in [:high, :medium, :low, :none]
+          assert is_list(screening.matches)
+
+        {:error, _} ->
+          :ok
+      end
     end
   end
 
-  @tag :property
   property "get_full_list/1 satisfies properties" do
-    check all(opts <- StreamData.keyword_of(StreamData.term())) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_full_list(opts)
-      assert result != nil or is_nil(result)
+    check all(_ <- StreamData.constant(nil)) do
+      result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_full_list()
+      assert match?({:ok, list} when is_list(list), result)
     end
   end
 
-  @tag :property
   property "get_sanctions_entry/1 satisfies properties" do
     check all(un_id <- non_empty_string()) do
-      # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_sanctions_entry(un_id)
-      assert result != nil or is_nil(result)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 end

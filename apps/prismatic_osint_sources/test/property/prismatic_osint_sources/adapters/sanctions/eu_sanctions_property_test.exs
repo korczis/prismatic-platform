@@ -10,81 +10,121 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.EuSanctionsPropertyTest do
   Uses StreamData for property-based testing.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias PrismaticOsintSources.Adapters.Sanctions.EuSanctions
+  @moduletag :property
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
-  @tag :property
+  setup do
+    # Initialize circuit breaker ETS table
+    unless :ets.whereis(:circuit_breaker_cache) != :undefined do
+      :ets.new(:circuit_breaker_cache, [:named_table, :public, read_concurrency: true])
+    end
+
+    # Clear any cached data before each test
+    try do
+      :persistent_term.erase({:eu_sanctions_cache, "eu_sanctions_list"})
+    rescue
+      _ -> :ok
+    end
+
+    # Pre-populate cache with test data to avoid HTTP calls
+    entries = [
+      %{
+        eu_reference: "EU.1.1",
+        name: "Test Entity",
+        type: :entity,
+        regime: "EU Sanctions",
+        similarity_score: 0.0,
+        aliases: [],
+        addresses: [],
+        identifications: [],
+        birth_info: nil,
+        citizenship: [],
+        listing_date: nil,
+        legal_basis: nil,
+        name_normalized: "test entity"
+      }
+    ]
+
+    expires_at = DateTime.add(DateTime.utc_now(), 3600, :second)
+    :persistent_term.put({:eu_sanctions_cache, "eu_sanctions_list"}, {entries, expires_at})
+
+    :ok
+  end
+
   property "search/2 satisfies properties" do
     check all(
-            query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term())
+            query <- non_empty_string(),
+            limit <- StreamData.integer(1..100)
           ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.search(query, opts)
-      assert result != nil or is_nil(result)
+      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.search(query, limit: limit)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 
-  @tag :property
   property "get_details/2 satisfies properties" do
-    check all(
-            source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.get_details(source_id, _opts)
-      assert result != nil or is_nil(result)
+    check all(source_id <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.get_details(source_id)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 
-  @tag :property
   property "screen_individual/2 satisfies properties" do
-    check all(
-            name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.screen_individual(name, opts)
-      assert result != nil or is_nil(result)
+    check all(name <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.screen_individual(name)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
+
+      case result do
+        {:ok, screening} ->
+          assert is_boolean(screening.match)
+          assert screening.confidence in [:high, :medium, :low, :none]
+          assert is_list(screening.matches)
+
+        {:error, _} ->
+          :ok
+      end
     end
   end
 
-  @tag :property
   property "screen_entity/2 satisfies properties" do
-    check all(
-            name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term())
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.screen_entity(name, opts)
-      assert result != nil or is_nil(result)
+    check all(name <- non_empty_string()) do
+      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.screen_entity(name)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
+
+      case result do
+        {:ok, screening} ->
+          assert is_boolean(screening.match)
+          assert screening.confidence in [:high, :medium, :low, :none]
+          assert is_list(screening.matches)
+
+        {:error, _} ->
+          :ok
+      end
     end
   end
 
-  @tag :property
   property "get_full_list/1 satisfies properties" do
-    check all(opts <- StreamData.keyword_of(StreamData.term())) do
-      # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.get_full_list(opts)
-      assert result != nil or is_nil(result)
+    check all(_ <- StreamData.constant(nil)) do
+      result = PrismaticOsintSources.Adapters.Sanctions.EUSanctions.get_full_list()
+      assert match?({:ok, list} when is_list(list), result)
     end
   end
 
-  @tag :property
   property "get_sanctions_entry/1 satisfies properties" do
-    check all(eu_reference <- StreamData.term()) do
-      # Type preservation: function returns without crashing
+    check all(eu_reference <- non_empty_string()) do
       result =
         PrismaticOsintSources.Adapters.Sanctions.EUSanctions.get_sanctions_entry(eu_reference)
 
-      assert result != nil or is_nil(result)
+      assert is_tuple(result)
+      assert elem(result, 0) in [:ok, :error]
     end
   end
 end

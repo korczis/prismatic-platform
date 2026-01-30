@@ -334,9 +334,31 @@ defmodule PrismaticDark.Ethics do
 
   Records simulation activities with full parameter tracking
   for educational assessment and ethical compliance.
+
+  Supports two calling conventions:
+  - `log_simulation(scenario, parameters, results)` - Original format for completed simulations
+  - `log_simulation(status, scenario, metadata)` - For simulation lifecycle events
   """
-  @spec log_simulation(atom(), keyword(), map()) :: :ok
-  def log_simulation(scenario, parameters, results) do
+  @spec log_simulation(atom(), atom() | keyword(), map()) :: :ok
+  def log_simulation(status_or_scenario, scenario_or_params, results_or_metadata)
+
+  # Handle status-based logging (e.g., :started, :completed)
+  def log_simulation(status, scenario, metadata)
+      when status in [:started, :completed, :failed, :stopped] and is_atom(scenario) do
+    simulation_metadata = %{
+      status: status,
+      scenario: scenario,
+      metadata: metadata,
+      synthetic_data_confirmed: true,
+      educational_markers_present: true,
+      timestamp: DateTime.utc_now()
+    }
+
+    log_educational_activity(:"simulation_#{status}", simulation_metadata)
+  end
+
+  # Handle traditional logging (scenario, parameters, results)
+  def log_simulation(scenario, parameters, results) when is_atom(scenario) do
     simulation_metadata = %{
       scenario: scenario,
       parameters: parameters,
@@ -400,6 +422,65 @@ defmodule PrismaticDark.Ethics do
     }
   end
 
+  @doc """
+  Gets the current ethical constraints configuration.
+
+  Returns a map containing all active ethical constraints and their current state.
+  This is used for monitoring and compliance reporting.
+
+  ## Examples
+
+      iex> PrismaticDark.Ethics.get_current_constraints()
+      %PrismaticDark.Ethics.Constraints{
+        synthetic_data_only: true,
+        no_external_connections: true,
+        educational_purpose_only: true,
+        ...
+      }
+  """
+  @spec get_current_constraints() :: map()
+  def get_current_constraints do
+    base_constraints = Constraints.default()
+
+    # Extend with additional runtime constraints
+    Map.from_struct(base_constraints)
+    |> Map.merge(%{
+      ethical_review_required: true,
+      real_data_prohibited: true,
+      privacy_protection_enabled: true,
+      data_minimization_required: true,
+      consent_simulation_only: true
+    })
+  end
+
+  @doc """
+  Logs a simulation event with its status, scenario type, and metadata.
+
+  Used for tracking simulation lifecycle events (started, completed, failed).
+
+  ## Parameters
+
+  - `status` - The simulation status (:started, :completed, :failed)
+  - `scenario` - The scenario type being simulated
+  - `metadata` - Additional context about the simulation
+
+  ## Examples
+
+      PrismaticDark.Ethics.log_simulation(:started, :osint_investigation, %{duration: 30})
+  """
+  @spec log_simulation(atom(), atom(), map()) :: :ok
+  def log_simulation(status, scenario, metadata) when is_atom(status) and is_atom(scenario) do
+    simulation_metadata = %{
+      status: status,
+      scenario: scenario,
+      metadata: metadata,
+      synthetic_data_confirmed: true,
+      educational_markers_present: true,
+      timestamp: DateTime.utc_now()
+    }
+
+    log_educational_activity(:"simulation_#{status}", simulation_metadata)
+  end
 
   # Private helper functions
 
