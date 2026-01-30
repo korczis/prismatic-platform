@@ -95,9 +95,18 @@ FOCUS_MODE=""
 
 log() { echo -e "${CYAN}▸${NC} $1"; }
 log_success() { echo -e "${GREEN}✓${NC} $1"; }
-log_warn() { echo -e "${YELLOW}⚠${NC} $1"; }
-log_error() { echo -e "${RED}✗${NC} $1"; }
+log_warn() { echo -e "${YELLOW}⚠${NC} $1" >&2; }
+log_error() { echo -e "${RED}✗${NC} $1" >&2; }
 log_header() { echo -e "\n${BOLD}${BLUE}═══ $1 ═══${NC}\n"; }
+log_debug() { [[ "${DEBUG:-}" == "1" ]] && echo -e "${CYAN}[DEBUG]${NC} $1" >&2 || true; }
+
+# Die with error message and exit code
+die() {
+  local msg="${1:-Unknown error}"
+  local code="${2:-1}"
+  log_error "$msg"
+  exit "$code"
+}
 
 show_help() {
   cat << 'EOF'
@@ -200,15 +209,52 @@ human_size() {
 # Check required commands
 check_dependencies() {
   local missing=()
-  for cmd in zip unzip git bc curl; do
+  local optional_missing=()
+
+  # Required commands
+  for cmd in zip unzip git bc; do
     if ! command -v "$cmd" &>/dev/null; then
       missing+=("$cmd")
     fi
   done
-  if [ ${#missing[@]} -gt 0 ]; then
-    log_error "Missing required commands: ${missing[*]}"
-    echo "Install with: brew install ${missing[*]}"
-    exit 1
+
+  # Optional commands (warn only)
+  for cmd in curl pigz pzstd; do
+    if ! command -v "$cmd" &>/dev/null; then
+      optional_missing+=("$cmd")
+    fi
+  done
+
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    die "Missing required commands: ${missing[*]}. Install with: brew install ${missing[*]}" 1
+  fi
+
+  if [[ ${#optional_missing[@]} -gt 0 ]] && [[ "$VERBOSE" == "true" ]]; then
+    log_warn "Optional commands not found (for better performance): ${optional_missing[*]}"
+  fi
+}
+
+# Validate numeric argument
+validate_numeric() {
+  local name="$1"
+  local value="$2"
+  local min="${3:-0}"
+  local max="${4:-999999}"
+
+  if [[ ! "$value" =~ ^[0-9]+$ ]]; then
+    die "--$name must be a positive integer, got: $value" 1
+  fi
+
+  if [[ "$value" -lt "$min" ]] || [[ "$value" -gt "$max" ]]; then
+    die "--$name must be between $min and $max, got: $value" 1
+  fi
+}
+
+# Validate directory exists or can be created
+validate_directory() {
+  local dir="$1"
+  if [[ -e "$dir" ]] && [[ ! -d "$dir" ]]; then
+    die "Path exists but is not a directory: $dir" 1
   fi
 }
 
@@ -356,13 +402,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --depth)
       if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
-        log_error "--depth requires a numeric argument"
-        exit 1
+        die "--depth requires a numeric argument" 1
       fi
-      if ! [[ "$2" =~ ^[0-9]+$ ]]; then
-        log_error "--depth must be a positive integer, got: $2"
-        exit 1
-      fi
+      validate_numeric "depth" "$2" 1 100000
       GIT_DEPTH="$2"
       shift 2
       ;;
@@ -384,17 +426,17 @@ while [[ $# -gt 0 ]]; do
       ;;
     --output-dir)
       if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
-        log_error "--output-dir requires a directory path"
-        exit 1
+        die "--output-dir requires a directory path" 1
       fi
+      validate_directory "$2"
       OUTPUT_DIR="$2"
       shift 2
       ;;
     --parallel)
-      if [[ -z "${2:-}" ]] || ! [[ "$2" =~ ^[0-9]+$ ]]; then
-        log_error "--parallel requires a positive integer"
-        exit 1
+      if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
+        die "--parallel requires a positive integer" 1
       fi
+      validate_numeric "parallel" "$2" 1 64
       PARALLEL_JOBS="$2"
       shift 2
       ;;
@@ -407,10 +449,10 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --split-size)
-      if [[ -z "${2:-}" ]] || ! [[ "$2" =~ ^[0-9]+$ ]]; then
-        log_error "--split-size requires a positive integer (MB)"
-        exit 1
+      if [[ -z "${2:-}" ]] || [[ "$2" =~ ^- ]]; then
+        die "--split-size requires a positive integer (MB)" 1
       fi
+      validate_numeric "split-size" "$2" 10 10000
       SPLIT_SIZE_MB="$2"
       SPLIT_ARCHIVE=true
       shift 2

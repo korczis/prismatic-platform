@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prismatic.io/schemas/test-fixtures/scenario.json",
+  "title": "Test Scenario Fixture",
+  "description": "Schema for versioned test scenario fixtures (multi-step integration tests)",
+  "type": "object",
+  "required": ["id", "name", "steps"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique identifier for the scenario"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Human-readable name for the scenario"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the scenario workflow"
+    },
+    "preconditions": {
+      "type": "array",
+      "description": "Conditions that must be met before running the scenario",
+      "items": {
+        "type": "object",
+        "required": ["description", "check"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the precondition"
+          },
+          "check": {
+            "type": "string",
+            "description": "Check type or function name"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Endpoint to check (for health checks)"
+          },
+          "service": {
+            "type": "string",
+            "description": "Service name to check"
+          },
+          "services": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Multiple services to check"
+          },
+          "max_age_hours": {
+            "type": "integer",
+            "description": "Maximum age in hours (for freshness checks)"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered list of test steps",
+      "items": {
+        "type": "object",
+        "required": ["action", "expected"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Action to execute"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the step"
+          },
+          "input": {
+            "type": "object",
+            "description": "Input data for the step. Can reference saved outputs using string values.",
+            "additionalProperties": true
+          },
+          "expected": {
+            "type": "object",
+            "description": "Expected output from the step",
+            "additionalProperties": true
+          },
+          "save_as": {
+            "type": "string",
+            "pattern": "^[a-z_][a-z0-9_]*$",
+            "description": "Variable name to save output for use in subsequent steps"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300000,
+            "description": "Step-specific timeout"
+          },
+          "allow_failure": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, step failure won't stop scenario execution"
+          }
+        }
+      }
+    },
+    "postconditions": {
+      "type": "array",
+      "description": "Conditions to verify after scenario completion",
+      "items": {
+        "type": "object",
+        "required": ["description", "check"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Human-readable description"
+          },
+          "check": {
+            "type": "string",
+            "description": "Check type or function name"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "Tags for categorization"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "default": "medium",
+      "description": "Scenario priority"
+    },
+    "total_timeout_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600000,
+      "description": "Total timeout for the entire scenario"
+    }
+  },
+  "examples": [
+    {
+      "id": "scenario-due-diligence-001",
+      "name": "Company due diligence workflow",
+      "description": "End-to-end company due diligence investigation",
+      "preconditions": [
+        {
+          "description": "ARES API available",
+          "check": "api_health_check",
+          "endpoint": "ares"
+        }
+      ],
+      "steps": [
+        {
+          "action": "lookup_company",
+          "description": "Retrieve company from ARES",
+          "input": {
+            "ico": "12345678"
+          },
+          "expected": {
+            "status": "success",
+            "has_data": true
+          },
+          "save_as": "company_data",
+          "timeout_ms": 5000
+        },
+        {
+          "action": "sanctions_check",
+          "description": "Screen against sanctions lists",
+          "input": {
+            "company": "company_data"
+          },
+          "expected": {
+            "status": "success"
+          },
+          "timeout_ms": 30000
+        }
+      ],
+      "postconditions": [
+        {
+          "description": "Audit trail recorded",
+          "check": "audit_log_exists"
+        }
+      ],
+      "tags": ["integration", "due-diligence"],
+      "priority": "critical",
+      "total_timeout_ms": 120000
+    }
+  ]
+}
