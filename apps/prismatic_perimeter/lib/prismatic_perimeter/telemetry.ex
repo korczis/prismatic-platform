@@ -253,14 +253,19 @@ defmodule PrismaticPerimeter.Telemetry do
       [:prismatic_perimeter, :network_pipeline, :fingerprint, :stop]
     ]
 
+    # Detach existing handler to prevent duplicate attachment errors on restart
+    _ = :telemetry.detach("prismatic-perimeter-telemetry")
+
+    # Use function capture - telemetry 1.3.0 requires actual function, not MFA tuple
     :telemetry.attach_many(
       "prismatic-perimeter-telemetry",
       events,
-      {__MODULE__, :handle_event, []},
+      &handle_event/4,
       nil
     )
   end
 
+  @doc false
   def handle_event(event, measurements, metadata, _config) do
     # Log significant events
     case event do

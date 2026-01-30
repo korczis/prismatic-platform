@@ -71,18 +71,22 @@ defmodule PrismaticNarrative.Telemetry do
       [:prismatic, :narrative, :safety, :violation]
     ]
 
+    # Detach existing handler to prevent duplicate attachment errors on restart
+    _ = :telemetry.detach("prismatic-narrative-default-handler")
+
+    # Use function capture - telemetry 1.3.0 requires actual function, not MFA tuple
     :telemetry.attach_many(
       "prismatic-narrative-default-handler",
       events,
-      {__MODULE__, :handle_event, []},
+      &handle_event/4,
       nil
     )
 
     :ok
   end
 
-  # Private handlers
-
+  # Event handlers - public to allow function capture
+  @doc false
   def handle_event([:prismatic, :narrative, :composition, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
