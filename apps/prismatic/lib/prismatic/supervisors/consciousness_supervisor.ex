@@ -83,7 +83,9 @@ defmodule Prismatic.Supervisors.ConsciousnessSupervisor do
 
     children = build_children(env, opts)
 
-    Logger.info("[ConsciousnessSupervisor] Initializing #{length(children)} consciousness processes")
+    Logger.info(
+      "[ConsciousnessSupervisor] Initializing #{length(children)} consciousness processes"
+    )
 
     # :rest_for_one - Consciousness components have dependencies
     Supervisor.init(children,

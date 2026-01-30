@@ -419,11 +419,15 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     end
 
     test "recorded improvements appear in generation report", %{name: name} do
-      GenServer.call(name, {:record_improvement, :bifurcation, %{
-        description: "Added Neimark-Sacker detector",
-        category: :feature,
-        impact: 0.2
-      }})
+      GenServer.call(
+        name,
+        {:record_improvement, :bifurcation,
+         %{
+           description: "Added Neimark-Sacker detector",
+           category: :feature,
+           impact: 0.2
+         }}
+      )
 
       {:ok, report} = GenServer.call(name, :generation_report, 30_000)
 
@@ -481,11 +485,15 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
 
     test "report reflects recorded improvements", %{name: name} do
       for i <- 1..3 do
-        GenServer.call(name, {:record_improvement, :algorithms, %{
-          description: "Improvement #{i}",
-          category: :enhancement,
-          impact: 0.1
-        }})
+        GenServer.call(
+          name,
+          {:record_improvement, :algorithms,
+           %{
+             description: "Improvement #{i}",
+             category: :enhancement,
+             impact: 0.1
+           }}
+        )
       end
 
       {:ok, report} = GenServer.call(name, :generation_report, 30_000)
@@ -540,10 +548,14 @@ defmodule Prismatic.Evolution.PlatformEvolutionTest do
     test "improvement queue is capped at 500 entries", %{name: name} do
       # Verify improvement recording works for multiple entries
       for i <- 1..10 do
-        GenServer.call(name, {:record_improvement, :algorithms, %{
-          description: "Improvement #{i}",
-          impact: 0.01 * i
-        }})
+        GenServer.call(
+          name,
+          {:record_improvement, :algorithms,
+           %{
+             description: "Improvement #{i}",
+             impact: 0.01 * i
+           }}
+        )
       end
 
       {:ok, report} = GenServer.call(name, :generation_report, 30_000)

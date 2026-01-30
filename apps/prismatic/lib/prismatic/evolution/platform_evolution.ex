@@ -659,13 +659,17 @@ defmodule Prismatic.Evolution.PlatformEvolution do
       scores = []
 
       # Check for benchmark files
-      bench_count = count_files(app_path, ".", "*bench*.exs") +
-        count_files(app_path, ".", "*benchmark*.exs")
+      bench_count =
+        count_files(app_path, ".", "*bench*.exs") +
+          count_files(app_path, ".", "*benchmark*.exs")
+
       scores = [if(bench_count > 0, do: 1.0, else: 0.4) | scores]
 
       # Check for performance-related modules
-      perf_count = count_files(app_path, "lib", "*performance*.ex") +
-        count_files(app_path, "lib", "*optim*.ex")
+      perf_count =
+        count_files(app_path, "lib", "*performance*.ex") +
+          count_files(app_path, "lib", "*optim*.ex")
+
       scores = [if(perf_count > 0, do: 1.0, else: 0.5) | scores]
 
       # Check for telemetry integration
@@ -775,8 +779,7 @@ defmodule Prismatic.Evolution.PlatformEvolution do
             priority: priority_for_score(score.doc_coverage),
             component: component,
             category: :documentation,
-            description:
-              "Documentation gaps (#{format_pct(score.doc_coverage)}) in #{component}",
+            description: "Documentation gaps (#{format_pct(score.doc_coverage)}) in #{component}",
             action: "Add @moduledoc to undocumented modules in #{component}",
             estimated_impact: (0.8 - score.doc_coverage) * @fitness_weights.doc_coverage
           }
@@ -813,8 +816,7 @@ defmodule Prismatic.Evolution.PlatformEvolution do
             category: :mycelial,
             description:
               "Weak mycelial connectivity (#{format_pct(score.mycelial_score)}) for #{component}",
-            action:
-              "Add mycelial integration module to #{component} for signal propagation",
+            action: "Add mycelial integration module to #{component} for signal propagation",
             estimated_impact: (0.7 - score.mycelial_score) * @fitness_weights.mycelial_score
           }
           | recommendations
@@ -830,12 +832,9 @@ defmodule Prismatic.Evolution.PlatformEvolution do
             priority: :medium,
             component: component,
             category: :performance,
-            description:
-              "Missing performance infrastructure for #{component}",
-            action:
-              "Add benchmarks and telemetry to #{component}",
-            estimated_impact:
-              (0.7 - score.performance_score) * @fitness_weights.performance_score
+            description: "Missing performance infrastructure for #{component}",
+            action: "Add benchmarks and telemetry to #{component}",
+            estimated_impact: (0.7 - score.performance_score) * @fitness_weights.performance_score
           }
           | recommendations
         ]
@@ -946,10 +945,8 @@ defmodule Prismatic.Evolution.PlatformEvolution do
             priority: :high,
             component: :platform,
             category: :integration,
-            description:
-              "Cross-component integration is weak (#{format_pct(avg_integration)})",
-            action:
-              "Add integration tests and adapter modules between core components",
+            description: "Cross-component integration is weak (#{format_pct(avg_integration)})",
+            action: "Add integration tests and adapter modules between core components",
             estimated_impact: (0.7 - avg_integration) * 0.2
           }
           | recs

@@ -264,7 +264,11 @@ defmodule Prismatic.Supervisors.ApplicationSupervisor do
 
     # Trinity Integration (conditional)
     trinity_enabled =
-      Keyword.get(opts, :trinity_enabled, Application.get_env(:prismatic, :trinity_enabled, env != :test))
+      Keyword.get(
+        opts,
+        :trinity_enabled,
+        Application.get_env(:prismatic, :trinity_enabled, env != :test)
+      )
 
     children =
       if trinity_enabled do

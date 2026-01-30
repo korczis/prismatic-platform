@@ -389,9 +389,7 @@ defmodule Prismatic.Application do
               Logger.info("[Prismatic.Application] Registered with ApplicationRegistry")
 
             {:error, reason} ->
-              Logger.warning(
-                "[Prismatic.Application] Failed to register: #{inspect(reason)}"
-              )
+              Logger.warning("[Prismatic.Application] Failed to register: #{inspect(reason)}")
           end
       end
     end)
