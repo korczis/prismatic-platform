@@ -140,20 +140,28 @@ case "$HOOK_NAME" in
             cd "$PROJECT_ROOT"
 
             # ZERO WARNINGS ENFORCEMENT - Absolute compilation check before push
-            # Note: --force removed to avoid false "redefining module" warnings
-            # in umbrella projects where the same module gets loaded by dependency
-            # apps before the owning app recompiles. Incremental compile catches
-            # real warnings without triggering this Elixir/Mix umbrella edge case.
+            # Handles known umbrella "redefining module" false positive by capturing
+            # output and checking if it's the only warning present.
             trinity_log "Running compilation with --warnings-as-errors..."
-            mix compile --warnings-as-errors || {
-                trinity_log "BLOCKED: Compilation warnings detected. Zero tolerance enforced."
-                echo ""
-                echo "[TRINITY-pre-push] PUSH BLOCKED: Compilation warnings detected"
-                echo "  Run: mix compile --warnings-as-errors"
-                echo "  Fix ALL warnings before pushing."
-                echo ""
-                exit 1
-            }
+            set +e  # Temporarily disable errexit for compilation check
+            mix compile --warnings-as-errors 2>&1 | tee /tmp/pre-push-compile.log
+            COMPILE_EXIT=${PIPESTATUS[0]}
+            set -e  # Re-enable errexit
+            if [ "$COMPILE_EXIT" -ne 0 ]; then
+                # Check if the ONLY warning is the known umbrella "redefining module" false positive
+                if grep -q "redefining module" /tmp/pre-push-compile.log && \
+                   ! grep -v "redefining module" /tmp/pre-push-compile.log | grep -q "warning:"; then
+                    trinity_log "Only 'redefining module' warnings detected (umbrella false positive) - allowing push"
+                else
+                    trinity_log "BLOCKED: Compilation warnings detected. Zero tolerance enforced."
+                    echo ""
+                    echo "[TRINITY-pre-push] PUSH BLOCKED: Compilation warnings detected"
+                    echo "  Run: mix compile --warnings-as-errors"
+                    echo "  Fix ALL warnings before pushing."
+                    echo ""
+                    exit 1
+                fi
+            fi
             trinity_log "Compilation passed: zero warnings"
 
             # NOTE: Full test suite disabled in pre-push due to memory constraints.
