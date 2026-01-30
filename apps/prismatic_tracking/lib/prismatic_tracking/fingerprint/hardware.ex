@@ -90,18 +90,23 @@ defmodule PrismaticTracking.Fingerprint.Hardware do
   """
   @spec detect_spoofing(map()) :: boolean()
   def detect_spoofing(hardware_data) do
+    cpu_cores = Map.get(hardware_data, :cpu_cores)
+    memory_gb = Map.get(hardware_data, :memory_gb)
+    screen_width = Map.get(hardware_data, :screen_width)
+    screen_height = Map.get(hardware_data, :screen_height)
+
     cond do
       # Impossible CPU core count
-      is_integer(hardware_data[:cpu_cores]) and hardware_data[:cpu_cores] > 128 -> true
-      is_integer(hardware_data[:cpu_cores]) and hardware_data[:cpu_cores] < 1 -> true
+      is_integer(cpu_cores) and cpu_cores > 128 -> true
+      is_integer(cpu_cores) and cpu_cores < 1 -> true
 
       # Impossible memory values
-      is_number(hardware_data[:memory_gb]) and hardware_data[:memory_gb] > 512 -> true
-      is_number(hardware_data[:memory_gb]) and hardware_data[:memory_gb] < 0.5 -> true
+      is_number(memory_gb) and memory_gb > 512 -> true
+      is_number(memory_gb) and memory_gb < 0.5 -> true
 
       # Impossible screen dimensions
-      is_integer(hardware_data[:screen_width]) and hardware_data[:screen_width] > 15360 -> true
-      is_integer(hardware_data[:screen_height]) and hardware_data[:screen_height] > 8640 -> true
+      is_integer(screen_width) and screen_width > 15360 -> true
+      is_integer(screen_height) and screen_height > 8640 -> true
 
       true -> false
     end

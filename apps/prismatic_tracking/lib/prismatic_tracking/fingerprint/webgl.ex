@@ -115,18 +115,22 @@ defmodule PrismaticTracking.Fingerprint.WebGL do
   """
   @spec detect_spoofing(map()) :: boolean()
   def detect_spoofing(webgl_data) do
+    vendor = Map.get(webgl_data, :vendor)
+    renderer = Map.get(webgl_data, :renderer)
+    max_texture_size = Map.get(webgl_data, :max_texture_size)
+
     cond do
       # Missing vendor/renderer combination is suspicious
-      is_nil(webgl_data[:vendor]) and not is_nil(webgl_data[:renderer]) -> true
-      not is_nil(webgl_data[:vendor]) and is_nil(webgl_data[:renderer]) -> true
+      is_nil(vendor) and not is_nil(renderer) -> true
+      not is_nil(vendor) and is_nil(renderer) -> true
 
       # Known fake values
-      webgl_data[:vendor] == "Spoofed" -> true
-      webgl_data[:renderer] == "Spoofed" -> true
+      vendor == "Spoofed" -> true
+      renderer == "Spoofed" -> true
 
       # Impossible capability combinations
-      is_integer(webgl_data[:max_texture_size]) and webgl_data[:max_texture_size] > 65536 -> true
-      is_integer(webgl_data[:max_texture_size]) and webgl_data[:max_texture_size] < 64 -> true
+      is_integer(max_texture_size) and max_texture_size > 65536 -> true
+      is_integer(max_texture_size) and max_texture_size < 64 -> true
 
       true -> false
     end

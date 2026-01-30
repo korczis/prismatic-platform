@@ -149,20 +149,25 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   """
   @spec detect_spoofing(map()) :: boolean()
   def detect_spoofing(behavioral_data) do
+    typing_patterns = Map.get(behavioral_data, :typing_patterns, %{})
+    mouse_patterns = Map.get(behavioral_data, :mouse_patterns)
+    rhythm_variance = Map.get(typing_patterns, :rhythm_variance)
+    typing_speed_wpm = Map.get(typing_patterns, :typing_speed_wpm)
+
     cond do
       # Perfect timing intervals suggest automation
-      behavioral_data[:typing_patterns][:rhythm_variance] == 0 and
-        is_list(behavioral_data[:mouse_patterns]) and
-        length(behavioral_data[:mouse_patterns]) > 5 -> true
+      rhythm_variance == 0 and
+        is_list(mouse_patterns) and
+        length(mouse_patterns) > 5 -> true
 
       # Impossibly fast typing
-      is_number(behavioral_data[:typing_patterns][:typing_speed_wpm]) and
-        behavioral_data[:typing_patterns][:typing_speed_wpm] > 300 -> true
+      is_number(typing_speed_wpm) and typing_speed_wpm > 300 -> true
 
       # Impossibly high mouse velocity
-      is_list(behavioral_data[:mouse_patterns]) and
-        Enum.any?(behavioral_data[:mouse_patterns], fn p ->
-          is_number(p[:velocity]) and p[:velocity] > 10000
+      is_list(mouse_patterns) and
+        Enum.any?(mouse_patterns, fn p ->
+          velocity = Map.get(p, :velocity)
+          is_number(velocity) and velocity > 10000
         end) -> true
 
       true -> false
@@ -356,7 +361,8 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
   @spec calculate_interaction_score([map()], map()) :: float()
   defp calculate_interaction_score(mouse_patterns, typing_patterns) do
     mouse_score = length(mouse_patterns) * 0.1
-    typing_score = if typing_patterns[:typing_speed_wpm] && typing_patterns[:typing_speed_wpm] > 0, do: 0.5, else: 0.0
+    typing_speed_wpm = Map.get(typing_patterns, :typing_speed_wpm)
+    typing_score = if typing_speed_wpm && typing_speed_wpm > 0, do: 0.5, else: 0.0
 
     min(mouse_score + typing_score, 1.0)
   end
@@ -367,7 +373,8 @@ defmodule PrismaticTracking.Fingerprint.Behavioral do
     mouse_entropy = min(length(mouse_patterns) * 0.3, 2.0)
 
     # Typing rhythm provides additional entropy
-    typing_entropy = if typing_patterns[:rhythm_variance] && typing_patterns[:rhythm_variance] > 0, do: 1.0, else: 0.0
+    rhythm_variance = Map.get(typing_patterns, :rhythm_variance)
+    typing_entropy = if rhythm_variance && rhythm_variance > 0, do: 1.0, else: 0.0
 
     mouse_entropy + typing_entropy
   end
