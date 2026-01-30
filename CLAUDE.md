@@ -57,6 +57,7 @@ claude --model qwen3-coder "Generate REST API endpoint"
 | **100% Test Coverage** | ALL code must have comprehensive tests - unit, integration, property-based |
 | **Zero Stubs/Mocks** | NO stubs, mocks, placeholders, naive implementations, TODOs, FIXMEs |
 | **Production-Ready** | Every line of code written is production-ready from moment of creation |
+| **⚠️ MANDATORY REGRESSION TESTS** | EVERY bug fix MUST include regression tests - NO BYPASS, NO EXCEPTIONS |
 
 ### NO DOUBTS
 | Principle | Enforcement |
@@ -86,6 +87,42 @@ enforcement:
 | **L4** | Doubt-compromised | Rejection + Supreme Review |
 
 **No exceptions.** Docs: [Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Policy](.aiad/policies/no-mercy-no-doubts-enforcement.policy.md)
+
+---
+
+## ⚠️ MANDATORY REGRESSION TEST PROTOCOL (P0 - ABSOLUTE)
+
+**ENFORCEMENT LEVEL**: NON-BYPASSABLE | ALWAYS ACTIVE | NO EXCEPTIONS
+
+### Protocol Requirements
+Every bug fix operation MUST:
+1. **BEFORE fixing**: Identify the bug's root cause and failure mode
+2. **CREATE regression test(s)** that would have caught this bug
+3. **VERIFY test fails** with unfixed code (proves test validity)
+4. **APPLY the fix** to the codebase
+5. **VERIFY test passes** with fixed code (proves fix works)
+6. **REPORT completion** to user with brief summary
+
+### Mandatory Report Format
+After every bug fix, output:
+```
+🔧 REGRESSION TEST REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━
+Bug Fixed: [brief description]
+Root Cause: [what caused the bug]
+Test Added: [test file path and test name]
+Validation: ✅ Test fails before fix, passes after fix
+Coverage: [what scenarios the test covers]
+```
+
+### Enforcement
+| Violation | Consequence |
+|-----------|-------------|
+| Bug fix without regression test | ❌ BLOCKED - Commit rejected |
+| Missing test validation | ❌ BLOCKED - Fix incomplete |
+| Missing report to user | ⚠️ WARNING - Report required |
+
+**Authority**: ABSOLUTE SUPREME | **Bypass**: NONE | **Exceptions**: NONE
 
 ---
 

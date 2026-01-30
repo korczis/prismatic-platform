@@ -11,6 +11,27 @@
 
 ---
 
+## ⚠️ MANDATORY AGENT PROTOCOL: REGRESSION TEST ENFORCEMENT
+
+**NON-BYPASSABLE | ALWAYS ACTIVE | ALL AGENTS MUST COMPLY**
+
+Every agent fixing bugs MUST automatically:
+1. Create regression test(s) preventing recurrence
+2. Validate test fails before fix, passes after
+3. Report completion to user with brief summary
+
+```
+🔧 REGRESSION TEST REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━
+Bug Fixed: [description]
+Test Added: [file:test_name]
+Validation: ✅ Verified
+```
+
+**Bypass**: NONE | **Authority**: ABSOLUTE SUPREME
+
+---
+
 ## 🎯 Quick Navigation
 
 ### Platform Documentation
