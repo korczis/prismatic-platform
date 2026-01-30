@@ -32,7 +32,7 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
 
   @tag :property
-  property "run/1 satisfies properties" do
+  property "run/1 satisfies properties (variant 2)" do
     check all event <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Prismatic.Runtime.Topics.run(event)
@@ -54,7 +54,7 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
 
   @tag :property
-  property "step/1 satisfies properties" do
+  property "step/1 satisfies properties (variant 2)" do
     check all event <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Prismatic.Runtime.Topics.step(event)
@@ -76,10 +76,10 @@ defmodule Prismatic.Runtime.TopicsPropertyTest do
 
 
   @tag :property
-  property "valid_topic?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "valid_topic?/1 satisfies properties (variant 2)" do
+    check all _ignored_3_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = Prismatic.Runtime.Topics.valid_topic?(_)
+      result = Prismatic.Runtime.Topics.valid_topic?(_ignored_3_0)
       assert result != nil or is_nil(result)
 
     end

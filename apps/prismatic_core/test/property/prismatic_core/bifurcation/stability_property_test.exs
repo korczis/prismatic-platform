@@ -43,7 +43,7 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
 
 
   @tag :property
-  property "compute_eigenvalues/1 satisfies properties" do
+  property "compute_eigenvalues/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.list_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Bifurcation.Stability.compute_eigenvalues(arg)
@@ -54,7 +54,7 @@ defmodule PrismaticCore.Bifurcation.StabilityPropertyTest do
 
 
   @tag :property
-  property "compute_eigenvalues/1 satisfies properties" do
+  property "compute_eigenvalues/1 satisfies properties (variant 3)" do
     check all matrix <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Bifurcation.Stability.compute_eigenvalues(matrix)

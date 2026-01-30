@@ -32,7 +32,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "new/1 satisfies properties" do
+  property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.new(_attrs)
@@ -54,7 +54,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "now/1 satisfies properties" do
+  property "now/1 satisfies properties (variant 2)" do
     check all stage <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.now(stage)
@@ -65,7 +65,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "now/1 satisfies properties" do
+  property "now/1 satisfies properties (variant 3)" do
     check all _stage <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.now(_stage)
@@ -87,7 +87,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "timeline_valid?/1 satisfies properties" do
+  property "timeline_valid?/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.list_of(StreamData.term()) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.timeline_valid?(arg)
@@ -98,7 +98,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "timeline_valid?/1 satisfies properties" do
+  property "timeline_valid?/1 satisfies properties (variant 3)" do
     check all events <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.timeline_valid?(events)
@@ -109,10 +109,10 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "timeline_valid?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "timeline_valid?/1 satisfies properties (variant 4)" do
+    check all _ignored_6_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = EpEvent.V1.timeline_valid?(_)
+      result = EpEvent.V1.timeline_valid?(_ignored_6_0)
       assert result != nil or is_nil(result)
 
     end
@@ -177,7 +177,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
+  property "valid_transitions/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.valid_transitions(arg)
@@ -188,7 +188,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
+  property "valid_transitions/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.valid_transitions(arg)
@@ -199,7 +199,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
+  property "valid_transitions/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.valid_transitions(arg)
@@ -210,7 +210,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
+  property "valid_transitions/1 satisfies properties (variant 5)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.valid_transitions(arg)
@@ -221,7 +221,7 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
+  property "valid_transitions/1 satisfies properties (variant 6)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpEvent.V1.valid_transitions(arg)
@@ -232,10 +232,10 @@ defmodule EpRun.EventPropertyTest do
 
 
   @tag :property
-  property "valid_transitions/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "valid_transitions/1 satisfies properties (variant 7)" do
+    check all _ignored_12_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = EpEvent.V1.valid_transitions(_)
+      result = EpEvent.V1.valid_transitions(_ignored_12_0)
       assert result != nil or is_nil(result)
 
     end

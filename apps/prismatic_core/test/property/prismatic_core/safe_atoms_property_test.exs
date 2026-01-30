@@ -144,7 +144,7 @@ defmodule PrismaticCore.SafeAtomsPropertyTest do
 
 
   @tag :property
-  property "safe_agent_atom_with_registry/1 satisfies properties" do
+  property "safe_agent_atom_with_registry/1 satisfies properties (variant 2)" do
     check all agent_name <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.SafeAtoms.safe_agent_atom_with_registry(agent_name)

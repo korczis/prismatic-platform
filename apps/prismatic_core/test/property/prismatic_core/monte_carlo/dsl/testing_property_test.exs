@@ -171,7 +171,7 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
 
   @tag :property
-  property "correct_multiple/2 satisfies properties" do
+  property "correct_multiple/2 satisfies properties (variant 2)" do
     check all p_values <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
@@ -183,7 +183,7 @@ defmodule PrismaticCore.MonteCarlo.Dsl.TestingPropertyTest do
 
 
   @tag :property
-  property "correct_multiple/2 satisfies properties" do
+  property "correct_multiple/2 satisfies properties (variant 3)" do
     check all p_values <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing

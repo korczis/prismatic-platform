@@ -33,7 +33,7 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric),
             map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -45,11 +45,11 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric),
-            _ <- StreamData.term() do
+            extra_arg <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, _)
+      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, extra_arg)
       assert result != nil or is_nil(result)
 
     end
@@ -57,19 +57,7 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, map)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric),
             map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -81,19 +69,7 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric),
-            _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, _)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 5)" do
     check all arg <- StreamData.atom(:alphanumeric),
             map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -105,7 +81,19 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 6)" do
+    check all arg <- StreamData.atom(:alphanumeric),
+            extra_arg2 <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, extra_arg2)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "build/2 satisfies properties (variant 7)" do
     check all arg <- StreamData.atom(:alphanumeric),
             map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -117,11 +105,11 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 8)" do
     check all arg <- StreamData.atom(:alphanumeric),
-            _ <- StreamData.term() do
+            map <- StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, _)
+      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, map)
       assert result != nil or is_nil(result)
 
     end
@@ -129,7 +117,19 @@ defmodule PrismaticCore.ArcherSupreme.ReportTypesPropertyTest do
 
 
   @tag :property
-  property "build/2 satisfies properties" do
+  property "build/2 satisfies properties (variant 9)" do
+    check all arg <- StreamData.atom(:alphanumeric),
+            extra_arg3 <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticCore.ArcherSupreme.ReportTypes.build(arg, extra_arg3)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "build/2 satisfies properties (variant 10)" do
     check all _type <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing

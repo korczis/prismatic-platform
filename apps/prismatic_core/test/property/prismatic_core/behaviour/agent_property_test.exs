@@ -32,7 +32,7 @@ defmodule PrismaticCore.Behaviour.AgentPropertyTest do
 
 
   @tag :property
-  property "validate_task/1 satisfies properties" do
+  property "validate_task/1 satisfies properties (variant 2)" do
     check all _task <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Behaviour.Agent.validate_task(_task)

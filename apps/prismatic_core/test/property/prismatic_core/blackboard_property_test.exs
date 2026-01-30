@@ -161,7 +161,7 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
 
   @tag :property
-  property "post_frame/1 satisfies properties" do
+  property "post_frame/1 satisfies properties (variant 2)" do
     check all _invalid_frame <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = Prismatic.Blackboard.post_frame(_invalid_frame)
@@ -183,7 +183,7 @@ defmodule PrismaticCore.BlackboardPropertyTest do
 
 
   @tag :property
-  property "get_frame/1 satisfies properties" do
+  property "get_frame/1 satisfies properties (variant 2)" do
     check all _invalid_frame_id <- non_empty_string() do
       # Type preservation: function returns without crashing
       result = Prismatic.Blackboard.get_frame(_invalid_frame_id)

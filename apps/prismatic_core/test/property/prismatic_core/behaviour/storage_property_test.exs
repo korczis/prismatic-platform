@@ -1,13 +1,6 @@
 defmodule PrismaticCore.Behaviour.StoragePropertyTest do
   @moduledoc """
   Property-based tests for PrismaticCore.Behaviour.Storage.
-
-  Generated using 3NL methodology:
-  - L1 (Logic): Type-based generator selection
-  - L2 (Neural): Pattern recognition for properties
-  - L3 (Linguistic): Readable test descriptions
-
-  Uses StreamData for property-based testing.
   """
 
   use ExUnit.Case, async: true
@@ -15,148 +8,73 @@ defmodule PrismaticCore.Behaviour.StoragePropertyTest do
 
   alias PrismaticCore.Behaviour.Storage
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
-
   @tag :property
-  property "normalize_batch_items/1 satisfies properties" do
+  property "normalize_batch_items/1 is idempotent" do
     check all items <- StreamData.list_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.normalize_batch_items(items)
+      result = Storage.normalize_batch_items(items)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticCore.Behaviour.Storage.normalize_batch_items(items)
-      result2 = PrismaticCore.Behaviour.Storage.normalize_batch_items(result1)
+      result1 = Storage.normalize_batch_items(items)
+      result2 = Storage.normalize_batch_items(result1)
       assert result1 == result2
+    end
+  end
 
-      # Identity: empty input handling
-      empty_result = PrismaticCore.Behaviour.Storage.normalize_batch_items([])
+  @tag :property
+  property "normalize_batch_items/1 handles empty input" do
+    check all _ <- StreamData.constant(nil) do
+      empty_result = Storage.normalize_batch_items([])
       assert empty_result == [] or is_tuple(empty_result)
-
     end
   end
 
-
   @tag :property
-  property "normalize_batch_items/1 satisfies properties" do
-    check all items <- StreamData.list_of(StreamData.term()) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.normalize_batch_items(items)
+  property "validate_key/1 handles atom keys" do
+    check all key <- StreamData.atom(:alphanumeric) do
+      result = Storage.validate_key(key)
       assert result != nil or is_nil(result)
-
-      # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticCore.Behaviour.Storage.normalize_batch_items(items)
-      result2 = PrismaticCore.Behaviour.Storage.normalize_batch_items(result1)
-      assert result1 == result2
-
-      # Identity: empty input handling
-      empty_result = PrismaticCore.Behaviour.Storage.normalize_batch_items([])
-      assert empty_result == [] or is_tuple(empty_result)
-
     end
   end
 
-
   @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(arg)
+  property "validate_key/1 handles string keys" do
+    check all key <- StreamData.string(:alphanumeric) do
+      result = Storage.validate_key(key)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "validate_key/1 satisfies properties" do
+  property "validate_key/1 handles arbitrary terms" do
     check all key <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(key)
+      result = Storage.validate_key(key)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all key <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(key)
+  property "validate_value/1 handles atom values" do
+    check all value <- StreamData.atom(:alphanumeric) do
+      result = Storage.validate_value(value)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all key <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(key)
+  property "validate_value/1 handles arbitrary terms" do
+    check all value <- StreamData.term() do
+      result = Storage.validate_value(value)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
-  property "validate_key/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_key(_)
+  property "time_operation/2 measures function execution" do
+    check all _ <- StreamData.constant(nil) do
+      fun = fn -> :ok end
+      result = Storage.time_operation(fun, :test_op)
       assert result != nil or is_nil(result)
-
     end
   end
-
-
-  @tag :property
-  property "validate_value/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_value(arg)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "validate_value/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.validate_value(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
-  property "time_operation/2 satisfies properties" do
-    check all fun <- StreamData.term(),
-            operation <- StreamData.float(min: 0.0, max: 1.0) do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Behaviour.Storage.time_operation(fun, operation)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
 end

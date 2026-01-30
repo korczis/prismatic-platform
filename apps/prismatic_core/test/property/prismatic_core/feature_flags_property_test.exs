@@ -67,7 +67,7 @@ defmodule PrismaticCore.FeatureFlagsPropertyTest do
 
 
   @tag :property
-  property "set_rollout/2 satisfies properties" do
+  property "set_rollout/2 satisfies properties (variant 2)" do
     check all _feature <- StreamData.term(),
             _percentage <- StreamData.float(min: 0.0, max: 100.0) do
       # Type preservation: function returns without crashing

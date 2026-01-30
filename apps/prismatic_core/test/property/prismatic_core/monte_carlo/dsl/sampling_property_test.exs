@@ -143,7 +143,7 @@ defmodule PrismaticCore.MonteCarlo.Dsl.SamplingPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 2)" do
     check all dist <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing

@@ -56,7 +56,7 @@ defmodule EpRun.ErrorPropertyTest do
 
 
   @tag :property
-  property "format/1 satisfies properties" do
+  property "format/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpRun.Error.format(arg)
@@ -67,7 +67,7 @@ defmodule EpRun.ErrorPropertyTest do
 
 
   @tag :property
-  property "format/1 satisfies properties" do
+  property "format/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpRun.Error.format(arg)
@@ -78,7 +78,7 @@ defmodule EpRun.ErrorPropertyTest do
 
 
   @tag :property
-  property "format/1 satisfies properties" do
+  property "format/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = EpRun.Error.format(arg)
@@ -89,7 +89,7 @@ defmodule EpRun.ErrorPropertyTest do
 
 
   @tag :property
-  property "format/1 satisfies properties" do
+  property "format/1 satisfies properties (variant 5)" do
     check all arg <- StreamData.tuple({StreamData.term(), StreamData.term(), StreamData.term()}) do
       # Type preservation: function returns without crashing
       result = EpRun.Error.format(arg)

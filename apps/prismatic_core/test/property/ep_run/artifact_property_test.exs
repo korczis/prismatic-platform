@@ -32,7 +32,7 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "new/1 satisfies properties" do
+  property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Artifact.V1.new(_attrs)
@@ -90,7 +90,7 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "size/1 satisfies properties" do
+  property "size/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Artifact.V1.size(arg)
@@ -101,7 +101,7 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "size/1 satisfies properties" do
+  property "size/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Artifact.V1.size(arg)
@@ -123,7 +123,7 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "serializable?/1 satisfies properties" do
+  property "serializable?/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Artifact.V1.serializable?(arg)
@@ -134,7 +134,7 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "serializable?/1 satisfies properties" do
+  property "serializable?/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Artifact.V1.serializable?(arg)
@@ -145,10 +145,10 @@ defmodule EpRun.ArtifactPropertyTest do
 
 
   @tag :property
-  property "serializable?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "serializable?/1 satisfies properties (variant 4)" do
+    check all _ignored_6_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = Artifact.V1.serializable?(_)
+      result = Artifact.V1.serializable?(_ignored_6_0)
       assert result != nil or is_nil(result)
 
     end

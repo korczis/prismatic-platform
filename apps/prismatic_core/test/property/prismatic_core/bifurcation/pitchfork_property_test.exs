@@ -33,7 +33,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "equilibria/2 satisfies properties" do
+  property "equilibria/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
@@ -45,7 +45,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "equilibria/2 satisfies properties" do
+  property "equilibria/2 satisfies properties (variant 3)" do
     check all mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
@@ -57,11 +57,11 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "equilibria/2 satisfies properties" do
-    check all _ <- StreamData.term(),
-            _ <- StreamData.term() do
+  property "equilibria/2 satisfies properties (variant 4)" do
+    check all _ignored_3_0 <- StreamData.term(),
+            _ignored_3_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PrismaticCore.Bifurcation.Pitchfork.equilibria(_, _)
+      result = PrismaticCore.Bifurcation.Pitchfork.equilibria(_ignored_3_0, _ignored_3_0)
       assert result != nil or is_nil(result)
 
     end
@@ -82,7 +82,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "stability/3 satisfies properties" do
+  property "stability/3 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
             mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
@@ -95,7 +95,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "stability/3 satisfies properties" do
+  property "stability/3 satisfies properties (variant 3)" do
     check all x <- StreamData.term(),
             mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
@@ -120,7 +120,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "analyze/2 satisfies properties" do
+  property "analyze/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
             type <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -145,7 +145,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "vector_field/3 satisfies properties" do
+  property "vector_field/3 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
             mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
@@ -158,7 +158,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "vector_field/3 satisfies properties" do
+  property "vector_field/3 satisfies properties (variant 3)" do
     check all x <- StreamData.term(),
             mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
@@ -183,7 +183,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "polarization_index/2 satisfies properties" do
+  property "polarization_index/2 satisfies properties (variant 2)" do
     check all mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
@@ -195,7 +195,7 @@ defmodule PrismaticCore.Bifurcation.PitchforkPropertyTest do
 
 
   @tag :property
-  property "polarization_index/2 satisfies properties" do
+  property "polarization_index/2 satisfies properties (variant 3)" do
     check all mu <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing

@@ -98,7 +98,7 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
 
   @tag :property
-  property "duration_ms/1 satisfies properties" do
+  property "duration_ms/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.Agent.Execution.duration_ms(arg)
@@ -109,7 +109,7 @@ defmodule PrismaticCore.Schema.Agent.ExecutionPropertyTest do
 
 
   @tag :property
-  property "duration_ms/1 satisfies properties" do
+  property "duration_ms/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.Agent.Execution.duration_ms(arg)

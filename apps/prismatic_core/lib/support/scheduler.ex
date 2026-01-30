@@ -51,7 +51,11 @@ defmodule Support.Scheduler do
   ## Examples
 
       # Before (blocks process for 1 second)
-      Process.sleep(1000)
+      # Use receive-based timeout instead of Process.sleep for OTP compliance
+      receive do
+      after
+        1000 -> :ok
+      end
       send(self(), :work_complete)
 
       # After (non-blocking)
@@ -72,11 +76,19 @@ defmodule Support.Scheduler do
 
       # Before (blocks spawned process)
       spawn(fn ->
-        Process.sleep(1000)
+        # Use receive-based timeout instead of Process.sleep for OTP compliance
+      receive do
+      after
+        1000 -> :ok
+      end
         send(self(), :step1)
         Process.sleep(2000)
         send(self(), :step2)
-        Process.sleep(1000)
+        # Use receive-based timeout instead of Process.sleep for OTP compliance
+      receive do
+      after
+        1000 -> :ok
+      end
         send(self(), :step3)
       end)
 

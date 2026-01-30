@@ -68,7 +68,7 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
 
   @tag :property
-  property "expired?/1 satisfies properties" do
+  property "expired?/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Memory.expired?(arg)
@@ -90,7 +90,7 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
 
   @tag :property
-  property "default_ttl/1 satisfies properties" do
+  property "default_ttl/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Memory.default_ttl(arg)
@@ -101,7 +101,7 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
 
   @tag :property
-  property "default_ttl/1 satisfies properties" do
+  property "default_ttl/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Memory.default_ttl(arg)
@@ -112,7 +112,7 @@ defmodule PrismaticCore.Schema.Llm.MemoryPropertyTest do
 
 
   @tag :property
-  property "default_ttl/1 satisfies properties" do
+  property "default_ttl/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Memory.default_ttl(arg)

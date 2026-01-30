@@ -32,7 +32,7 @@ defmodule EpRun.ClaimPropertyTest do
 
 
   @tag :property
-  property "new/1 satisfies properties" do
+  property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Claim.V1.new(_attrs)
@@ -55,7 +55,7 @@ defmodule EpRun.ClaimPropertyTest do
 
 
   @tag :property
-  property "with_confidence/2 satisfies properties" do
+  property "with_confidence/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
             _new_confidence <- non_empty_string() do
       # Type preservation: function returns without crashing
@@ -80,7 +80,7 @@ defmodule EpRun.ClaimPropertyTest do
 
 
   @tag :property
-  property "add_source/2 satisfies properties" do
+  property "add_source/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
             source <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -93,7 +93,7 @@ defmodule EpRun.ClaimPropertyTest do
 
 
   @tag :property
-  property "add_source/2 satisfies properties" do
+  property "add_source/2 satisfies properties (variant 3)" do
     check all arg <- StreamData.term(),
             _source <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -122,7 +122,7 @@ defmodule EpRun.ClaimPropertyTest do
 
 
   @tag :property
-  property "unique_ids?/1 satisfies properties" do
+  property "unique_ids?/1 satisfies properties (variant 2)" do
     check all _claims <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = Claim.V1.unique_ids?(_claims)

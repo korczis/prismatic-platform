@@ -32,7 +32,7 @@ defmodule EpRun.NablaScorePropertyTest do
 
 
   @tag :property
-  property "new/1 satisfies properties" do
+  property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = NablaScore.V1.new(_attrs)
@@ -55,7 +55,7 @@ defmodule EpRun.NablaScorePropertyTest do
 
 
   @tag :property
-  property "with_confidence/2 satisfies properties" do
+  property "with_confidence/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
             _new_confidence <- non_empty_string() do
       # Type preservation: function returns without crashing
@@ -78,10 +78,10 @@ defmodule EpRun.NablaScorePropertyTest do
 
 
   @tag :property
-  property "valid_confidence?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "valid_confidence?/1 satisfies properties (variant 2)" do
+    check all _ignored_3_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = NablaScore.V1.valid_confidence?(_)
+      result = NablaScore.V1.valid_confidence?(_ignored_3_0)
       assert result != nil or is_nil(result)
 
     end

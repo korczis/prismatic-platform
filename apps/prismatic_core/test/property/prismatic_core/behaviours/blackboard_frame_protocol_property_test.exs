@@ -103,7 +103,7 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocolPropertyTest do
 
 
   @tag :property
-  property "aggregate_stats/1 satisfies properties" do
+  property "aggregate_stats/1 satisfies properties (variant 2)" do
     check all frames <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Behaviours.BlackboardFrameProtocol.aggregate_stats(frames)

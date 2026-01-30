@@ -32,10 +32,10 @@ defmodule PrismaticCore.Bifurcation.TranscriticalPropertyTest do
 
 
   @tag :property
-  property "equilibria/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+  property "equilibria/1 satisfies properties (variant 2)" do
+    check all _ignored_1_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = PrismaticCore.Bifurcation.Transcritical.equilibria(_)
+      result = PrismaticCore.Bifurcation.Transcritical.equilibria(_ignored_1_0)
       assert result != nil or is_nil(result)
 
     end

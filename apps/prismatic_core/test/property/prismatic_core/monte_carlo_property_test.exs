@@ -33,7 +33,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -45,7 +45,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -57,7 +57,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -69,7 +69,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 5)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -81,7 +81,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 6)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -93,7 +93,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 7)" do
     check all arg <- StreamData.atom(:alphanumeric),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing
@@ -105,7 +105,7 @@ defmodule PrismaticCore.MonteCarloPropertyTest do
 
 
   @tag :property
-  property "sample/2 satisfies properties" do
+  property "sample/2 satisfies properties (variant 8)" do
     check all arg <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do
       # Type preservation: function returns without crashing

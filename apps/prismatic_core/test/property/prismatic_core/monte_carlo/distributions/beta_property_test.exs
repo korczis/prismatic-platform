@@ -56,7 +56,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (variant 2)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -80,7 +80,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "log_pdf/2 satisfies properties" do
+  property "log_pdf/2 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -92,7 +92,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "log_pdf/2 satisfies properties" do
+  property "log_pdf/2 satisfies properties (variant 3)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -116,7 +116,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (variant 2)" do
     check all x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -128,7 +128,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (variant 3)" do
     check all x <- StreamData.term(),
             params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -152,7 +152,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (variant 2)" do
     check all p <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -164,7 +164,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.BetaPropertyTest do
 
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (variant 3)" do
     check all p <- StreamData.term(),
             params <- StreamData.term() do
       # Type preservation: function returns without crashing

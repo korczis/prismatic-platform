@@ -43,7 +43,7 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
 
   @tag :property
-  property "standard_normal_quantile/1 satisfies properties" do
+  property "standard_normal_quantile/1 satisfies properties (variant 2)" do
     check all p <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(p)
@@ -54,7 +54,7 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
 
   @tag :property
-  property "standard_normal_quantile/1 satisfies properties" do
+  property "standard_normal_quantile/1 satisfies properties (variant 3)" do
     check all p <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(p)
@@ -76,7 +76,7 @@ defmodule PrismaticCore.MonteCarlo.DistributionPropertyTest do
 
 
   @tag :property
-  property "gamma/1 satisfies properties" do
+  property "gamma/1 satisfies properties (variant 2)" do
     check all x <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.MonteCarlo.Distribution.gamma(x)

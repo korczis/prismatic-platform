@@ -62,7 +62,7 @@ defmodule PrismaticCore.Bifurcation.BifurcationPropertyTest do
 
 
   @tag :property
-  property "linspace/3 satisfies properties" do
+  property "linspace/3 satisfies properties (variant 2)" do
     check all start <- StreamData.term(),
             _stop <- StreamData.term(),
             arg <- StreamData.integer() do

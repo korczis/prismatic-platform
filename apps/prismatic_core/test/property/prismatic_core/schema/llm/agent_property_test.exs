@@ -55,7 +55,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_memory_policy/1 satisfies properties" do
+  property "default_memory_policy/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_memory_policy(arg)
@@ -66,7 +66,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_memory_policy/1 satisfies properties" do
+  property "default_memory_policy/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_memory_policy(arg)
@@ -77,7 +77,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_memory_policy/1 satisfies properties" do
+  property "default_memory_policy/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_memory_policy(arg)
@@ -99,7 +99,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_provider_config/1 satisfies properties" do
+  property "default_provider_config/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_provider_config(arg)
@@ -110,7 +110,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_provider_config/1 satisfies properties" do
+  property "default_provider_config/1 satisfies properties (variant 3)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_provider_config(arg)
@@ -121,7 +121,7 @@ defmodule PrismaticCore.Schema.Llm.AgentPropertyTest do
 
 
   @tag :property
-  property "default_provider_config/1 satisfies properties" do
+  property "default_provider_config/1 satisfies properties (variant 4)" do
     check all arg <- StreamData.atom(:alphanumeric) do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Schema.LLM.Agent.default_provider_config(arg)

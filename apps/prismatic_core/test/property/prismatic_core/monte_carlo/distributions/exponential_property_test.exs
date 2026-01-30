@@ -56,7 +56,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.ExponentialPropertyTest do
 
 
   @tag :property
-  property "pdf/2 satisfies properties" do
+  property "pdf/2 satisfies properties (variant 2)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -80,7 +80,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.ExponentialPropertyTest do
 
 
   @tag :property
-  property "log_pdf/2 satisfies properties" do
+  property "log_pdf/2 satisfies properties (variant 2)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -104,7 +104,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.ExponentialPropertyTest do
 
 
   @tag :property
-  property "cdf/2 satisfies properties" do
+  property "cdf/2 satisfies properties (variant 2)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -128,7 +128,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.ExponentialPropertyTest do
 
 
   @tag :property
-  property "quantile/2 satisfies properties" do
+  property "quantile/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -262,7 +262,7 @@ defmodule PrismaticCore.MonteCarlo.Distributions.ExponentialPropertyTest do
 
 
   @tag :property
-  property "survival/2 satisfies properties" do
+  property "survival/2 satisfies properties (variant 2)" do
     check all _x <- StreamData.term(),
             _params <- StreamData.term() do
       # Type preservation: function returns without crashing

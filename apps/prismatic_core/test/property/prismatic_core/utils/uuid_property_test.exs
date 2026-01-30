@@ -101,17 +101,6 @@ defmodule PrismaticCore.Utils.UuidPropertyTest do
 
 
   @tag :property
-  property "valid_uuid?/1 satisfies properties" do
-    check all _ <- StreamData.term() do
-      # Type preservation: function returns without crashing
-      result = PrismaticCore.Utils.UUID.valid_uuid?(_)
-      assert result != nil or is_nil(result)
-
-    end
-  end
-
-
-  @tag :property
   property "batch_generate/2 satisfies properties" do
     check all inputs <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()) do

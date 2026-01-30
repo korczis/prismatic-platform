@@ -33,7 +33,7 @@ defmodule PrismaticCore.Mcp.Tools.BlackboardPropertyTest do
 
 
   @tag :property
-  property "execute_tool/2 satisfies properties" do
+  property "execute_tool/2 satisfies properties (variant 2)" do
     check all tool_name <- non_empty_string(),
             params <- StreamData.term() do
       # Type preservation: function returns without crashing

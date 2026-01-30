@@ -74,7 +74,7 @@ defmodule PrismaticCore.Behaviour.LlmPropertyTest do
 
 
   @tag :property
-  property "extract_usage/1 satisfies properties" do
+  property "extract_usage/1 satisfies properties (variant 2)" do
     check all response <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = PrismaticCore.Behaviour.LLM.extract_usage(response)

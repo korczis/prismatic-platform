@@ -32,7 +32,7 @@ defmodule EpRun.EpRunPropertyTest do
 
 
   @tag :property
-  property "new/1 satisfies properties" do
+  property "new/1 satisfies properties (variant 2)" do
     check all _attrs <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpRun.V1.new(_attrs)
@@ -56,7 +56,7 @@ defmodule EpRun.EpRunPropertyTest do
 
 
   @tag :property
-  property "add_artifact/2 satisfies properties" do
+  property "add_artifact/2 satisfies properties (variant 2)" do
     check all arg <- StreamData.term(),
             _artifact <- StreamData.term() do
       # Type preservation: function returns without crashing
@@ -80,7 +80,7 @@ defmodule EpRun.EpRunPropertyTest do
 
 
   @tag :property
-  property "current_stage/1 satisfies properties" do
+  property "current_stage/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpRun.V1.current_stage(arg)
@@ -102,7 +102,7 @@ defmodule EpRun.EpRunPropertyTest do
 
 
   @tag :property
-  property "total_duration_ms/1 satisfies properties" do
+  property "total_duration_ms/1 satisfies properties (variant 2)" do
     check all arg <- StreamData.term() do
       # Type preservation: function returns without crashing
       result = EpRun.V1.total_duration_ms(arg)
@@ -125,11 +125,11 @@ defmodule EpRun.EpRunPropertyTest do
 
 
   @tag :property
-  property "meets_quality_criteria?/2 satisfies properties" do
-    check all _ <- StreamData.term(),
-            _ <- StreamData.term() do
+  property "meets_quality_criteria?/2 satisfies properties (variant 2)" do
+    check all _ignored_5_0 <- StreamData.term(),
+            _ignored_5_0 <- StreamData.term() do
       # Type preservation: function returns without crashing
-      result = EpRun.V1.meets_quality_criteria?(_, _)
+      result = EpRun.V1.meets_quality_criteria?(_ignored_5_0, _ignored_5_0)
       assert result != nil or is_nil(result)
 
     end
