@@ -1,0 +1,183 @@
+# OSINT Query Test Fixtures
+# Version: 1.0.0
+# Purpose: Test input queries for OSINT operations
+# Format: Machine-readable YAML with human-readable comments
+
+version: "1.0.0"
+description: "OSINT query test fixtures for company lookups, email analysis, and domain research"
+created: "2026-01-30"
+author: "Claude Opus 4.5"
+
+fixtures:
+  # ===========================================================================
+  # Czech Business Registry (ARES) Queries
+  # ===========================================================================
+
+  - id: "osint-ares-001"
+    name: "Basic ARES company lookup by ICO"
+    description: |
+      Tests basic company lookup in Czech ARES registry using valid ICO.
+      Expected to return company details including name, address, and legal form.
+    input:
+      query_type: "company"
+      registry: "ares"
+      ico: "12345678"
+      include_details: true
+    expected_output:
+      status: "success"
+      has_data: true
+      required_fields:
+        - "company_name"
+        - "ico"
+        - "address"
+        - "legal_form"
+    tags: ["osint", "ares", "company", "czech", "registry"]
+    priority: "high"
+    timeout_ms: 5000
+
+  - id: "osint-ares-002"
+    name: "ARES lookup with invalid ICO"
+    description: |
+      Tests error handling for invalid ICO format.
+      ICO must be exactly 8 digits. This test uses invalid format.
+    input:
+      query_type: "company"
+      registry: "ares"
+      ico: "123"
+      include_details: true
+    expected_output:
+      status: "error"
+      error_type: "validation_error"
+      error_message_contains: "invalid ICO format"
+    tags: ["osint", "ares", "error-handling", "validation"]
+    priority: "medium"
+    timeout_ms: 2000
+
+  - id: "osint-ares-003"
+    name: "ARES lookup for non-existent company"
+    description: |
+      Tests behavior when ICO is valid format but company does not exist.
+      Should return not_found status with appropriate message.
+    input:
+      query_type: "company"
+      registry: "ares"
+      ico: "99999999"
+      include_details: true
+    expected_output:
+      status: "not_found"
+      has_data: false
+      message_contains: "not found"
+    tags: ["osint", "ares", "not-found"]
+    priority: "medium"
+    timeout_ms: 5000
+
+  # ===========================================================================
+  # Email Intelligence Queries
+  # ===========================================================================
+
+  - id: "osint-email-001"
+    name: "Email breach check"
+    description: |
+      Tests email address against breach databases.
+      Uses test email that is known to appear in public breach datasets.
+    input:
+      query_type: "email"
+      operation: "breach_check"
+      email: "test@example.com"
+      include_breach_details: true
+    expected_output:
+      status: "success"
+      has_breaches: true
+      breach_count_min: 1
+      required_fields:
+        - "email"
+        - "breaches"
+        - "first_breach_date"
+    tags: ["osint", "email", "breach", "hibp"]
+    priority: "high"
+    timeout_ms: 10000
+
+  - id: "osint-email-002"
+    name: "Email domain verification"
+    description: |
+      Tests email domain MX record lookup and verification.
+      Validates that domain exists and can receive email.
+    input:
+      query_type: "email"
+      operation: "domain_verify"
+      email: "info@google.com"
+      check_mx: true
+      check_spf: true
+    expected_output:
+      status: "success"
+      domain_valid: true
+      has_mx_records: true
+    tags: ["osint", "email", "domain", "dns"]
+    priority: "medium"
+    timeout_ms: 5000
+
+  - id: "osint-email-003"
+    name: "Invalid email format"
+    description: |
+      Tests validation for malformed email address.
+      Should reject before any external lookups.
+    input:
+      query_type: "email"
+      operation: "breach_check"
+      email: "not-an-email"
+    expected_output:
+      status: "error"
+      error_type: "validation_error"
+      error_message_contains: "invalid email"
+    tags: ["osint", "email", "validation", "error-handling"]
+    priority: "low"
+    timeout_ms: 1000
+
+  # ===========================================================================
+  # Domain Intelligence Queries
+  # ===========================================================================
+
+  - id: "osint-domain-001"
+    name: "Domain WHOIS lookup"
+    description: |
+      Tests WHOIS lookup for domain registration information.
+      Returns registrar, creation date, expiry, and nameservers.
+    input:
+      query_type: "domain"
+      operation: "whois"
+      domain: "example.com"
+      include_history: false
+    expected_output:
+      status: "success"
+      has_data: true
+      required_fields:
+        - "domain"
+        - "registrar"
+        - "created_date"
+        - "nameservers"
+    tags: ["osint", "domain", "whois", "registration"]
+    priority: "high"
+    timeout_ms: 10000
+
+  - id: "osint-domain-002"
+    name: "Domain DNS enumeration"
+    description: |
+      Tests DNS record enumeration for a domain.
+      Retrieves A, AAAA, MX, TXT, and NS records.
+    input:
+      query_type: "domain"
+      operation: "dns_enum"
+      domain: "google.com"
+      record_types:
+        - "A"
+        - "AAAA"
+        - "MX"
+        - "TXT"
+        - "NS"
+    expected_output:
+      status: "success"
+      has_records: true
+      record_types_found_min: 3
+    tags: ["osint", "domain", "dns", "enumeration"]
+    priority: "medium"
+    timeout_ms: 15000

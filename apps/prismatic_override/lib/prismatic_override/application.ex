@@ -35,14 +35,8 @@ defmodule PrismaticOverride.Application do
     Logger.info("[PrismaticOverride] MODE: DETECTION ONLY - No rationalization generation")
 
     # Validate ethical constraints before starting
-    case PrismaticOverride.Ethics.validate_startup_constraints() do
-      :ok ->
-        start_supervised_children()
-
-      {:error, reason} ->
-        Logger.error("[PrismaticOverride] Ethical constraint violation: #{inspect(reason)}")
-        {:error, {:ethical_violation, reason}}
-    end
+    :ok = PrismaticOverride.Ethics.validate_startup_constraints()
+    start_supervised_children()
   end
 
   defp start_supervised_children do
