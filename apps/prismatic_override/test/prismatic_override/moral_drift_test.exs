@@ -1,5 +1,5 @@
 defmodule PrismaticOverride.MoralDriftTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias PrismaticOverride.MoralDrift
 
@@ -9,12 +9,10 @@ defmodule PrismaticOverride.MoralDriftTest do
   end
 
   defp ensure_ethics_tables do
-    if :ets.whereis(:prismatic_override_ethics_audit) == :undefined do
-      :ets.new(:prismatic_override_ethics_audit, [:named_table, :public, :set])
-    end
-
-    if :ets.whereis(:prismatic_override_ethics_constraints) == :undefined do
-      :ets.new(:prismatic_override_ethics_constraints, [:named_table, :public, :set])
+    for table <- [:prismatic_override_ethics_audit, :prismatic_override_ethics_constraints] do
+      if :ets.whereis(table) == :undefined do
+        :ets.new(table, [:named_table, :public, :set])
+      end
     end
 
     :ets.insert(:prismatic_override_ethics_constraints, {:override_enabled, false})

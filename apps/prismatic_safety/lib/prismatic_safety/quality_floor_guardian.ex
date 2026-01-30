@@ -584,12 +584,23 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     Logger.warning("Quality score in WARNING range: #{quality_result.score}/100")
     Logger.warning("Consider running `/autoevolve` to address quality degradation")
 
+    audit_log(:warning, :quality_warning, "Quality score in warning range: #{quality_result.score}/100", %{
+      score: quality_result.score,
+      details: quality_result.details
+    })
+
     state
   end
 
   defp take_enforcement_action(state, :critical, quality_result) do
     Logger.error("Quality score CRITICAL: #{quality_result.score}/100")
     Logger.error("Triggering auto-evolution to restore quality...")
+
+    audit_log(:critical, :quality_critical, "Quality score critical: #{quality_result.score}/100 - auto-evolution triggered", %{
+      score: quality_result.score,
+      auto_evolution_count: state.auto_evolution_count + 1,
+      details: quality_result.details
+    })
 
     # Trigger auto-evolution (would integrate with real autoevolve system)
     trigger_auto_evolution(state, quality_result)
@@ -599,6 +610,11 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   defp take_enforcement_action(state, :emergency, quality_result) do
     Logger.critical("Quality score EMERGENCY: #{quality_result.score}/100 - BLOCKING COMMITS")
+
+    audit_log(:emergency, :quality_emergency, "Quality score emergency: #{quality_result.score}/100 - blocking commits", %{
+      score: quality_result.score,
+      details: quality_result.details
+    })
 
     case activate_emergency_block(
            state,
@@ -690,6 +706,10 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
           %{system_time: System.system_time()},
           %{reason: reason}
         )
+
+        audit_log(:emergency, :emergency_block_activated, "Emergency block activated: #{reason}", %{
+          reason: reason
+        })
 
         new_state = %{
           state
@@ -965,5 +985,43 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
     # Keep only last 10 alerts
     Enum.take(alerts, 10)
+  end
+
+  # ---------------------------------------------------------------------------
+  # Audit Log Integration
+  # ---------------------------------------------------------------------------
+
+  @spec audit_log(atom(), atom(), String.t(), map()) :: :ok
+  defp audit_log(severity, category, message, metadata) do
+    try do
+      Prismatic.Safety.SafetyAuditLog.log(
+        severity,
+        category,
+        __MODULE__,
+        message,
+        metadata
+      )
+    rescue
+      _ -> :ok
+    catch
+      :exit, _ -> :ok
+    end
+  end
+
+  @spec audit_log(atom(), atom(), String.t(), map()) :: :ok
+  defp audit_log(level, event_type, message, metadata) do
+    Logger.info("[QualityFloorGuardian] audit: #{message}",
+      level: level,
+      event_type: event_type,
+      metadata: metadata
+    )
+
+    :telemetry.execute(
+      [:prismatic, :safety, :quality_audit],
+      %{system_time: System.system_time()},
+      %{level: level, event_type: event_type, message: message, metadata: metadata}
+    )
+
+    :ok
   end
 end

@@ -36,10 +36,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchrankyPropertyTest do
   property "get_details/2 satisfies properties" do
     check all(
             source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_details(source_id, _opts)
+      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -76,14 +76,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchrankyPropertyTest do
   property "search_by_ico/2 satisfies properties" do
     check all(
             ico <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_ico(ico, _opts)
+      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_ico(ico, opts)
       assert result != nil or is_nil(result)
 
       # Ordering: result is sorted
-      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_ico(ico, _opts)
+      result = PrismaticOsintSources.Adapters.Czech.DatoveSchranky.search_by_ico(ico, opts)
 
       if is_list(result) and length(result) > 1 do
         assert result == Enum.sort(result) or result == Enum.sort(result, :desc)

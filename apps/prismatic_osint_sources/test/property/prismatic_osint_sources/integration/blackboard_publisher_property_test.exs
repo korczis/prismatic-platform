@@ -23,13 +23,13 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisherPropertyTest do
   @tag :property
   property "get_investigation_frames/2 satisfies properties" do
     check all(
-            _blackboard <- StreamData.term(),
+            blackboard <- StreamData.term(),
             investigation_id <- non_empty_string()
           ) do
       # Type preservation: function returns without crashing
       result =
         PrismaticOsintSources.Integration.BlackboardPublisher.get_investigation_frames(
-          _blackboard,
+          blackboard,
           investigation_id
         )
 

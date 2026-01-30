@@ -233,8 +233,8 @@ defmodule Prismatic.SEADF.AutonomousReporter do
 
   @impl true
   def handle_call({:generate_report, params}, _from, state) do
-    report_type = params[:report_type] || params["report_type"] || :executive
-    scope = params[:scope] || params["scope"] || :full
+    report_type = Map.get(params, :report_type) || Map.get(params, "report_type") || :executive
+    scope = Map.get(params, :scope) || Map.get(params, "scope") || :full
 
     result =
       case report_type do

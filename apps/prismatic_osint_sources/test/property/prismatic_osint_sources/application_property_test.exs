@@ -23,11 +23,11 @@ defmodule PrismaticOsintSources.ApplicationPropertyTest do
   @tag :property
   property "start/2 satisfies properties" do
     check all(
-            _type <- StreamData.term(),
-            _args <- StreamData.term()
+            type <- StreamData.term(),
+            args <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Application.start(_type, _args)
+      result = PrismaticOsintSources.Application.start(type, args)
       assert result != nil or is_nil(result)
     end
   end

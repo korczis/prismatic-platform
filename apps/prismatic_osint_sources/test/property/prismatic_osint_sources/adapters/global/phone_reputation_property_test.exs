@@ -36,10 +36,10 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputationPropertyTest do
   property "analyze_phone/2 satisfies properties" do
     check all(
             phone <- StreamData.term(),
-            _state <- StreamData.term()
+            state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(phone, _state)
+      result = PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(phone, state)
       assert result != nil or is_nil(result)
     end
   end

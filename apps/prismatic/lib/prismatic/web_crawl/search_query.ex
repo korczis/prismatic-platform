@@ -542,11 +542,11 @@ defmodule Prismatic.WebCrawl.SearchQuery do
     {:ok,
      %{
        "hits" => [],
-       "query" => params["q"],
+       "query" => Map.get(params, "q"),
        "estimatedTotalHits" => 0,
        "processingTimeMs" => 0,
-       "limit" => params["limit"],
-       "offset" => params["offset"]
+       "limit" => Map.get(params, "limit"),
+       "offset" => Map.get(params, "offset")
      }}
   end
 

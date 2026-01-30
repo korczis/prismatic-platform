@@ -36,10 +36,10 @@ defmodule PrismaticOsintSources.Adapters.Uk.CompaniesHousePropertyTest do
   property "get_details/2 satisfies properties" do
     check all(
             source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_details(source_id, _opts)
+      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_details(source_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -48,11 +48,11 @@ defmodule PrismaticOsintSources.Adapters.Uk.CompaniesHousePropertyTest do
   property "get_officers/2 satisfies properties" do
     check all(
             company_number <- StreamData.integer(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(company_number, _opts)
+        PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(company_number, opts)
 
       assert result != nil or is_nil(result)
     end
@@ -62,10 +62,10 @@ defmodule PrismaticOsintSources.Adapters.Uk.CompaniesHousePropertyTest do
   property "get_psc/2 satisfies properties" do
     check all(
             company_number <- StreamData.integer(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(company_number, _opts)
+      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(company_number, opts)
       assert result != nil or is_nil(result)
     end
   end

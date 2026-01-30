@@ -24,10 +24,10 @@ defmodule PrismaticOsintSources.StoragePropertyTest do
   property "batch_insert/2 satisfies properties" do
     check all(
             data_items <- StreamData.list_of(StreamData.term()),
-            _adapter <- StreamData.term()
+            adapter <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Storage.batch_insert(data_items, _adapter)
+      result = PrismaticOsintSources.Storage.batch_insert(data_items, adapter)
       assert result != nil or is_nil(result)
     end
   end

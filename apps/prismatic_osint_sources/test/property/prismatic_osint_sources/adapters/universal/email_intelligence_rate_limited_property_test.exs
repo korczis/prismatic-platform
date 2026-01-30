@@ -93,12 +93,12 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedP
   @tag :property
   property "email_flow/2 satisfies properties" do
     check all(
-            _emails <-
+            emails <-
               StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = SimpleRateLimiter.email_flow(_emails, _opts)
+      result = SimpleRateLimiter.email_flow(emails, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -113,7 +113,7 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedP
   end
 
   @tag :property
-  property "process/1 satisfies properties" do
+  property "process/1 satisfies properties (with item term)" do
     check all(item <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = SimpleRateLimiter.process(item)

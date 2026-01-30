@@ -700,7 +700,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
       # Create a compliance event using SharedTypes
       {:ok, event} = SharedTypes.create_timestamped_event(
         Map.get(params, :type, :monitoring_alert),
-        params[:description] || "Monitoring workflow triggered: #{workflow.name}",
+        Map.get(params, :description) || "Monitoring workflow triggered: #{workflow.name}",
         %{
           severity: Map.get(params, :severity, :medium),
           metadata: Map.merge(Map.get(params, :metadata, %{}), %{
@@ -725,8 +725,8 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
     try do
       # Create incident using IncidentContext
       incident_attrs = %{
-        title: params[:title] || "Monitoring alert: #{workflow.name}",
-        description: params[:description] || "Automatically created from monitoring workflow #{workflow.name}",
+        title: Map.get(params, :title) || "Monitoring alert: #{workflow.name}",
+        description: Map.get(params, :description) || "Automatically created from monitoring workflow #{workflow.name}",
         severity: Map.get(params, :severity, :medium),
         source: "monitoring_orchestrator",
         source_data: %{
@@ -781,7 +781,7 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   defp execute_action(%WorkflowAction{type: :log_alert, params: params}, _health_status, workflow) do
     try do
       level = Map.get(params, :level, :info)
-      message = params[:message] || "Monitoring workflow triggered: #{workflow.name}"
+      message = Map.get(params, :message) || "Monitoring workflow triggered: #{workflow.name}"
 
       Logger.log(level, "[MonitoringOrchestrator] #{message} (workflow: #{workflow.id})")
 

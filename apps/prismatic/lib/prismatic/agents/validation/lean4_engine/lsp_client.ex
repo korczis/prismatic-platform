@@ -790,7 +790,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   defp handle_lsp_message(message, state) do
     case message do
       %{"method" => "textDocument/publishDiagnostics", "params" => params} ->
-        send(self(), {:diagnostics, params["diagnostics"]})
+        send(self(), {:diagnostics, Map.get(params, "diagnostics")})
         state
 
       %{"id" => id, "result" => result} ->

@@ -24,10 +24,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.DphPropertyTest do
   property "search/2 satisfies properties" do
     check all(
             query <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Dph.search(query, _opts)
+      result = PrismaticOsintSources.Adapters.Czech.Dph.search(query, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -72,10 +72,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.DphPropertyTest do
   end
 
   @tag :property
-  property "valid_dic?/1 satisfies properties" do
-    check all(_ <- StreamData.term()) do
+  property "valid_dic?/1 satisfies properties (with generated term)" do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Dph.valid_dic?(_)
+      result = PrismaticOsintSources.Adapters.Czech.Dph.valid_dic?(input)
       assert result != nil or is_nil(result)
     end
   end

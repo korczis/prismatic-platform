@@ -30,7 +30,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_czech_date/1 satisfies properties" do
+  property "parse_czech_date/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_czech_date(arg)
@@ -39,7 +39,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_czech_date/1 satisfies properties" do
+  property "parse_czech_date/1 satisfies properties (with date_string string)" do
     check all(date_string <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_czech_date(date_string)
@@ -57,7 +57,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_monetary_value/1 satisfies properties" do
+  property "parse_monetary_value/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_value(arg)
@@ -66,7 +66,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_monetary_value/1 satisfies properties" do
+  property "parse_monetary_value/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_value(text)
@@ -84,7 +84,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_monetary_decimal/1 satisfies properties" do
+  property "parse_monetary_decimal/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(arg)
@@ -93,7 +93,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_monetary_decimal/1 satisfies properties" do
+  property "parse_monetary_decimal/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(text)
@@ -111,7 +111,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_ico/1 satisfies properties" do
+  property "extract_ico/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_ico(arg)
@@ -120,7 +120,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_ico/1 satisfies properties" do
+  property "extract_ico/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_ico(text)
@@ -147,7 +147,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_dic/1 satisfies properties" do
+  property "extract_dic/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(arg)
@@ -156,7 +156,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_dic/1 satisfies properties" do
+  property "extract_dic/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(text)
@@ -177,7 +177,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_text/2 satisfies properties" do
+  property "extract_text/2 satisfies properties (with document term, with selectors term)" do
     check all(
             document <- StreamData.term(),
             selectors <- StreamData.term()
@@ -198,7 +198,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "extract_text_from_element/1 satisfies properties" do
+  property "extract_text_from_element/1 satisfies properties (with element term)" do
     check all(element <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(element)
@@ -225,7 +225,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_legal_form/1 satisfies properties" do
+  property "detect_legal_form/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_legal_form(arg)
@@ -234,7 +234,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_legal_form/1 satisfies properties" do
+  property "detect_legal_form/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_legal_form(text)
@@ -252,7 +252,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_court/1 satisfies properties" do
+  property "detect_court/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(arg)
@@ -261,7 +261,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_court/1 satisfies properties" do
+  property "detect_court/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(text)
@@ -279,7 +279,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_percentage/1 satisfies properties" do
+  property "parse_percentage/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_percentage(arg)
@@ -288,7 +288,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_percentage/1 satisfies properties" do
+  property "parse_percentage/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_percentage(text)
@@ -306,7 +306,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_share_count/1 satisfies properties" do
+  property "parse_share_count/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_share_count(arg)
@@ -315,7 +315,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "parse_share_count/1 satisfies properties" do
+  property "parse_share_count/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_share_count(text)
@@ -338,7 +338,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "clean_name/1 satisfies properties" do
+  property "clean_name/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(arg)
@@ -352,7 +352,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "clean_name/1 satisfies properties" do
+  property "clean_name/1 satisfies properties (with name non_empty_string)" do
     check all(name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(name)
@@ -375,7 +375,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_status/1 satisfies properties" do
+  property "detect_status/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(arg)
@@ -384,7 +384,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
   end
 
   @tag :property
-  property "detect_status/1 satisfies properties" do
+  property "detect_status/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(text)

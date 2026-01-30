@@ -78,10 +78,10 @@ defmodule PrismaticOsintSources.Benchmark.RunnerPropertyTest do
   end
 
   @tag :property
-  property "analyze_percentiles/1 satisfies properties" do
-    check all(_ <- StreamData.term()) do
+  property "analyze_percentiles/1 satisfies properties (with generated term)" do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(_)
+      result = PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(input)
       assert result != nil or is_nil(result)
     end
   end

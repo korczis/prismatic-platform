@@ -54,10 +54,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.ResPropertyTest do
   end
 
   @tag :property
-  property "valid_ico?/1 satisfies properties" do
-    check all(_ <- StreamData.term()) do
+  property "valid_ico?/1 satisfies properties (with generated term)" do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Res.valid_ico?(_)
+      result = PrismaticOsintSources.Adapters.Czech.Res.valid_ico?(input)
       assert result != nil or is_nil(result)
     end
   end

@@ -445,7 +445,7 @@ defmodule Prismatic.Healing.WarningSystemStressTest do
 
     test "handles sustained load for 30 seconds" do
       Process.flag(:trap_exit, true)
-      supervisor_pid = restart_supervisor([])
+      _supervisor_pid = restart_supervisor([])
       Process.sleep(200)
 
       duration_ms = 30_000

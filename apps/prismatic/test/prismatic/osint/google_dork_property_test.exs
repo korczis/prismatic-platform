@@ -365,7 +365,7 @@ defmodule Prismatic.OSINT.GoogleDorkPropertyTest do
         # Ensure we have same number of variables and values
         var_count = min(length(variables), length(values))
         vars = Enum.take(variables, var_count) |> Enum.uniq()
-        vals = Enum.take(values, length(vars))
+        _vals = Enum.take(values, length(vars))
 
         if vars != [] and length(template_parts) > length(vars) do
           # Create template by interleaving template parts with variables

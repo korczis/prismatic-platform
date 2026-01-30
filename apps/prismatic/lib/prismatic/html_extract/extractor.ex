@@ -150,8 +150,9 @@ defmodule Prismatic.HtmlExtract.Extractor do
   Faster operation for scenarios where only clean text is needed.
 
   ## Examples
-      iex> Extractor.extract_text(html)
-      {:ok, "Main article content without navigation and ads."}
+
+      Extractor.extract_text(html)
+      #=> {:ok, "Main article content without navigation and ads."}
   """
   @spec extract_text(String.t(), extraction_options()) :: {:ok, String.t()} | {:error, term()}
   def extract_text(html, opts \\ []) do
@@ -167,8 +168,9 @@ defmodule Prismatic.HtmlExtract.Extractor do
   Focuses on meta tags, JSON-LD, Open Graph, and other structured data.
 
   ## Examples
-      iex> Extractor.extract_metadata(html)
-      {:ok, %{
+
+      Extractor.extract_metadata(html)
+      #=> {:ok, %{
         title: "Page Title",
         description: "Page description",
         author: "Author Name",

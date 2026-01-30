@@ -25,6 +25,9 @@ defmodule PrismaticSafety.Application do
       # Task Supervisor for async operations (required by QualityFloorGuardian)
       {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
 
+      # Persistent audit log for safety incidents (DETS-backed)
+      {Prismatic.Safety.SafetyAuditLog, []},
+
       # Generation 16 Core Safety Systems
       # These are started in dependency order for proper initialization
 
@@ -77,6 +80,7 @@ defmodule PrismaticSafety.Application do
         # Try to start as many safety systems as possible
         fallback_children = [
           {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+          {Prismatic.Safety.SafetyAuditLog, []},
           {Prismatic.Safety.QualityFloorGuardian, []},
           {Prismatic.Safety.NMNDCoordinator, []},
           {Prismatic.Safety.MycelialSafetyBrake, []}
@@ -98,6 +102,7 @@ defmodule PrismaticSafety.Application do
             # Last resort: just the Quality Floor Guardian
             minimal = [
               {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
+              {Prismatic.Safety.SafetyAuditLog, []},
               {Prismatic.Safety.QualityFloorGuardian, []}
             ]
             Supervisor.start_link(minimal, [strategy: :one_for_one, name: PrismaticSafety.Supervisor])

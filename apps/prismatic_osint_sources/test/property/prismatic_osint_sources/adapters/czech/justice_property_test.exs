@@ -72,10 +72,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   property "get_ml_insights/2 satisfies properties" do
     check all(
             company_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term())
+            opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights(company_id, _opts)
+      result = PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights(company_id, opts)
       assert result != nil or is_nil(result)
     end
   end
@@ -131,14 +131,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "determine_search_type/2 satisfies properties" do
+  property "determine_search_type/2 satisfies properties (with query term, with search_type term)" do
     check all(
-            _query <- StreamData.term(),
+            query <- StreamData.term(),
             search_type <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(_query, search_type)
+        PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(query, search_type)
 
       assert result != nil or is_nil(result)
     end
@@ -163,7 +163,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_cookie/1 satisfies properties" do
+  property "parse_cookie/1 satisfies properties (with cookie_list list)" do
     check all(cookie_list <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(cookie_list)
@@ -184,7 +184,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "build_search_params/2 satisfies properties" do
+  property "build_search_params/2 satisfies properties (with query term, with arg atom)" do
     check all(
             query <- StreamData.term(),
             arg <- StreamData.atom(:alphanumeric)
@@ -223,7 +223,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "extract_company_id_from_link/1 satisfies properties" do
+  property "extract_company_id_from_link/1 satisfies properties (with link term)" do
     check all(link <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(link)
@@ -307,7 +307,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_czech_date/1 satisfies properties" do
+  property "parse_czech_date/1 satisfies properties (with arg string)" do
     check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(arg)
@@ -316,7 +316,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_czech_date/1 satisfies properties" do
+  property "parse_czech_date/1 satisfies properties (with date_string string)" do
     check all(date_string <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(date_string)
@@ -334,7 +334,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_share_capital_amount/1 satisfies properties" do
+  property "parse_share_capital_amount/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(text)
@@ -352,7 +352,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_share_count/1 satisfies properties" do
+  property "parse_share_count/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(text)
@@ -370,7 +370,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_monetary_value/1 satisfies properties" do
+  property "parse_monetary_value/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(text)
@@ -388,7 +388,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "parse_percentage/1 satisfies properties" do
+  property "parse_percentage/1 satisfies properties (with text string)" do
     check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(text)
@@ -423,13 +423,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   property "calculate_ownership_percentages/2 satisfies properties" do
     check all(
             owners <- StreamData.term(),
-            _share_capital <- StreamData.term()
+            share_capital <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
       result =
         PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(
           owners,
-          _share_capital
+          share_capital
         )
 
       assert result != nil or is_nil(result)
@@ -437,14 +437,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
   end
 
   @tag :property
-  property "calculate_ownership_percentages/2 satisfies properties" do
+  property "calculate_ownership_percentages/2 satisfies properties (with generated inputs)" do
     check all(
             owners <- StreamData.term(),
-            _ <- StreamData.term()
+            share_capital <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(owners, _)
+        PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(owners, share_capital)
 
       assert result != nil or is_nil(result)
     end

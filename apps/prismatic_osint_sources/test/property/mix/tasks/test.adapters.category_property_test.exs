@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Test.adapters().categoryPropertyTest do
   end
 
   @tag :property
-  property "run/1 satisfies properties" do
+  property "run/1 satisfies properties (with arg list)" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Test.Adapters.Category.run(arg)

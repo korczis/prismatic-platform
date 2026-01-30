@@ -116,7 +116,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
       assert length(nodes) == 4
     end
 
-    test "filters nodes by type", %{nodes: nodes} do
+    test "filters nodes by type", %{nodes: _nodes} do
       {:ok, beliefs} = MemoryStore.list_nodes(%{type: :belief})
       assert length(beliefs) == 2
       assert Enum.all?(beliefs, fn n -> n.type == :belief end)
@@ -126,7 +126,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
       assert Enum.all?(observations, fn n -> n.type == :observation end)
     end
 
-    test "filters nodes by source", %{nodes: nodes} do
+    test "filters nodes by source", %{nodes: _nodes} do
       {:ok, agent_nodes} = MemoryStore.list_nodes(%{source: :agent})
       assert length(agent_nodes) == 1
       assert hd(agent_nodes).source == :agent

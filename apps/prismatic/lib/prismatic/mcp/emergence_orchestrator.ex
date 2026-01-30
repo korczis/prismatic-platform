@@ -1614,7 +1614,7 @@ defmodule Prismatic.MCP.EmergenceOrchestrator do
 
     diversities =
       Enum.map(param_keys, fn key ->
-        values = Enum.map(population, fn ind -> ind.params[key] end)
+        values = Enum.map(population, fn ind -> Map.get(ind.params, key) end)
 
         if is_number(hd(values)) do
           mean = Enum.sum(values) / length(values)

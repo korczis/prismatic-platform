@@ -123,7 +123,7 @@ defmodule PrismaticOsintSources.Domains.CzechLegalPropertyTest do
   end
 
   @tag :property
-  property "clear_cache/1 satisfies properties" do
+  property "clear_cache/1 satisfies properties (with ico term)" do
     check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Domains.CzechLegal.clear_cache(ico)
