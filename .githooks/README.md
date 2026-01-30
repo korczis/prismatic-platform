@@ -50,6 +50,7 @@ Git hooks enforce **AIAD SIX SIGMA QUALITY** through a three-tier enforcement sy
 |-------|-----------|-------------|
 | Syntax validation | YES | Staged .ex/.exs files must parse |
 | Compilation | YES | Code must compile without errors |
+| ShellCheck | WARNING | Shell scripts pass linting |
 | Secret detection | YES | No API keys, passwords, private keys |
 | Debug statements | WARNING | IO.inspect, IEx.pry, dbg() |
 | QDP summary | INFO | Shows current quality debt |
@@ -110,6 +111,7 @@ git push --no-verify
 | Hook | Purpose | Enforcement Level |
 |------|---------|-------------------|
 | `pre-commit` | Fast quality checks on staged files | Blocks on errors |
+| `pre-commit-shellcheck` | Shell script linting | Blocks on errors |
 | `pre-push` | Full quality gates before push | Blocks on any failure |
 | `commit-msg` | Validates commit message format | Blocks on bad format |
 
@@ -202,6 +204,11 @@ mix compile --warnings-as-errors --force
 
 # Credo analysis
 mix credo --strict
+
+# Shell script linting
+./scripts/shellcheck-lint.sh           # Full lint
+./scripts/shellcheck-lint.sh --quick   # Changed files only
+./scripts/shellcheck-lint.sh --fix     # Show fix suggestions
 
 # Run tests
 mix test

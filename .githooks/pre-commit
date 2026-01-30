@@ -116,9 +116,48 @@ else
 fi
 
 # =============================================================================
-# PHASE 3: FAST SANITY CHECKS (grep-based, instant)
+# PHASE 3: SHELLCHECK (Shell Script Quality)
 # =============================================================================
-echo -e "\n${YELLOW}🔍 PHASE 3: FAST SANITY CHECKS${NC}"
+echo -e "\n${YELLOW}🐚 PHASE 3: SHELLCHECK${NC}"
+echo "────────────────────────────────────────────────"
+
+if [ -x "$SCRIPT_DIR/pre-commit-shellcheck" ]; then
+    if "$SCRIPT_DIR/pre-commit-shellcheck" 2>&1 | tail -10; then
+        check_result "ShellCheck" "PASS" "Shell scripts valid"
+    else
+        EXIT_CODE=$?
+        if [ $EXIT_CODE -eq 1 ]; then
+            check_result "ShellCheck" "FAIL" "Shell script issues detected"
+        else
+            check_result "ShellCheck" "WARN" "ShellCheck check had warnings"
+        fi
+    fi
+else
+    # Fallback: Quick shellcheck on staged scripts
+    STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(sh)$' || true)
+    if [ -n "$STAGED_SH" ] && command -v shellcheck &>/dev/null; then
+        SC_FAILED=0
+        for script in $STAGED_SH; do
+            if [ -f "$script" ]; then
+                if ! shellcheck --severity=warning "$script" >/dev/null 2>&1; then
+                    SC_FAILED=$((SC_FAILED + 1))
+                fi
+            fi
+        done
+        if [ $SC_FAILED -eq 0 ]; then
+            check_result "ShellCheck" "PASS" "All staged scripts pass"
+        else
+            check_result "ShellCheck" "WARN" "$SC_FAILED script(s) have issues"
+        fi
+    else
+        check_result "ShellCheck" "PASS" "No shell scripts staged or shellcheck not installed"
+    fi
+fi
+
+# =============================================================================
+# PHASE 4: FAST SANITY CHECKS (grep-based, instant)
+# =============================================================================
+echo -e "\n${YELLOW}🔍 PHASE 4: FAST SANITY CHECKS${NC}"
 echo "────────────────────────────────────────────────"
 
 # Check for debug statements left in code
@@ -138,9 +177,9 @@ else
 fi
 
 # =============================================================================
-# PHASE 4: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# PHASE 5: SECURITY QUICK CHECK (Critical vulnerabilities only)
 # =============================================================================
-echo -e "\n${YELLOW}🔒 PHASE 4: SECURITY CHECK${NC}"
+echo -e "\n${YELLOW}🔒 PHASE 5: SECURITY CHECK${NC}"
 echo "────────────────────────────────────────────────"
 
 # Run security pre-commit hook if available
