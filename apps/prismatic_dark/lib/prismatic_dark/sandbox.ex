@@ -57,6 +57,14 @@ defmodule PrismaticDark.Sandbox do
   @isolation_levels [:strict, :moderate, :educational]
   @default_isolation_level :strict
 
+  @telemetry_events [
+    [:prismatic_dark, :sandbox, :isolation_check],
+    [:prismatic_dark, :sandbox, :violation],
+    [:prismatic_dark, :sandbox, :initialized],
+    [:prismatic_dark, :sandbox, :lockdown],
+    [:prismatic_dark, :sandbox, :boundary_test]
+  ]
+
   defmodule SandboxViolationError do
     @moduledoc "Raised when sandbox isolation is violated"
     defexception [:message, :violation_type, :details]
@@ -137,6 +145,8 @@ defmodule PrismaticDark.Sandbox do
   end
 
   defp do_initialize(opts, isolation_level) do
+    start_time = System.monotonic_time()
+
     try do
       # Initialize each isolation layer
       with {:ok, _} <- NetworkIsolation.initialize(opts),
@@ -153,6 +163,15 @@ defmodule PrismaticDark.Sandbox do
           last_check: DateTime.utc_now(),
           active: true
         }
+
+        # Emit telemetry for successful initialization
+        duration = System.monotonic_time() - start_time
+
+        :telemetry.execute(
+          [:prismatic_dark, :sandbox, :initialized],
+          %{duration: duration},
+          %{isolation_level: isolation_level}
+        )
 
         # Log sandbox initialization
         PrismaticDark.Ethics.log_educational_activity(
@@ -176,6 +195,45 @@ defmodule PrismaticDark.Sandbox do
   end
 
   @doc """
+  Returns the list of all telemetry events emitted by this module.
+
+  ## Telemetry Events
+
+  - `[:prismatic_dark, :sandbox, :isolation_check]` - Emitted when an isolation layer is checked
+    - Measurements: `%{duration: integer}` - Duration in native time units
+    - Metadata: `%{layer: atom, result: atom}` - Layer name and check result
+
+  - `[:prismatic_dark, :sandbox, :violation]` - Emitted when a sandbox violation is detected
+    - Measurements: `%{count: 1}`
+    - Metadata: `%{type: atom, details: map}` - Violation type and details
+
+  - `[:prismatic_dark, :sandbox, :initialized]` - Emitted when sandbox is initialized
+    - Measurements: `%{duration: integer}`
+    - Metadata: `%{isolation_level: atom}`
+
+  - `[:prismatic_dark, :sandbox, :lockdown]` - Emitted when emergency lockdown is triggered
+    - Measurements: `%{count: 1}`
+    - Metadata: `%{reason: atom}`
+
+  - `[:prismatic_dark, :sandbox, :boundary_test]` - Emitted when boundary tests complete
+    - Measurements: `%{duration: integer, passed_count: integer, failed_count: integer}`
+    - Metadata: `%{all_passed: boolean}`
+
+  ## Examples
+
+      iex> PrismaticDark.Sandbox.get_telemetry_events()
+      [
+        [:prismatic_dark, :sandbox, :isolation_check],
+        [:prismatic_dark, :sandbox, :violation],
+        [:prismatic_dark, :sandbox, :initialized],
+        [:prismatic_dark, :sandbox, :lockdown],
+        [:prismatic_dark, :sandbox, :boundary_test]
+      ]
+  """
+  @spec get_telemetry_events() :: [list(atom())]
+  def get_telemetry_events, do: @telemetry_events
+
+  @doc """
   Verifies all sandbox isolation layers are functioning correctly.
 
   Performs comprehensive testing of isolation boundaries to ensure
@@ -191,25 +249,59 @@ defmodule PrismaticDark.Sandbox do
     Logger.debug("Verifying sandbox isolation...")
 
     isolation_checks = [
-      {:network_violation, NetworkIsolation.test_isolation(), :isolated},
-      {:filesystem_violation, FilesystemIsolation.test_isolation(), :isolated},
-      {:process_violation, ProcessIsolation.test_isolation(), :isolated},
-      {:resource_violation, ResourceMonitor.test_monitoring(), :monitoring}
+      {:network, :network_violation, NetworkIsolation.test_isolation(), :isolated},
+      {:filesystem, :filesystem_violation, FilesystemIsolation.test_isolation(), :isolated},
+      {:process, :process_violation, ProcessIsolation.test_isolation(), :isolated},
+      {:resource, :resource_violation, ResourceMonitor.test_monitoring(), :monitoring}
     ]
 
-    violations = collect_violations(isolation_checks)
+    violations = collect_violations_with_telemetry(isolation_checks)
     handle_verification_result(violations)
   end
 
-  defp collect_violations(checks) do
-    Enum.reduce(checks, [], fn {violation_type, result, expected}, acc ->
-      case result do
-        ^expected -> acc
-        {:violation, details} -> [{violation_type, details} | acc]
-        _ -> acc
-      end
+  defp collect_violations_with_telemetry(checks) do
+    Enum.reduce(checks, [], fn {layer_name, violation_type, result, expected}, acc ->
+      start_time = System.monotonic_time()
+
+      {check_result, new_acc} =
+        case result do
+          ^expected ->
+            {:ok, acc}
+
+          {:violation, details} ->
+            emit_violation_telemetry(violation_type, details)
+            {{:violation, details}, [{violation_type, details} | acc]}
+
+          _ ->
+            {:ok, acc}
+        end
+
+      duration = System.monotonic_time() - start_time
+      emit_isolation_check_telemetry(layer_name, check_result, duration)
+
+      new_acc
     end)
   end
+
+  defp emit_isolation_check_telemetry(layer_name, result, duration) do
+    :telemetry.execute(
+      [:prismatic_dark, :sandbox, :isolation_check],
+      %{duration: duration},
+      %{layer: layer_name, result: normalize_result(result)}
+    )
+  end
+
+  defp emit_violation_telemetry(violation_type, details) do
+    :telemetry.execute(
+      [:prismatic_dark, :sandbox, :violation],
+      %{count: 1},
+      %{type: violation_type, details: details}
+    )
+  end
+
+  defp normalize_result(:ok), do: :passed
+  defp normalize_result({:violation, _}), do: :failed
+  defp normalize_result(other), do: other
 
   defp handle_verification_result([]) do
     Logger.debug("Sandbox isolation verified")
@@ -279,6 +371,7 @@ defmodule PrismaticDark.Sandbox do
   """
   @spec test_isolation_boundaries() :: {:ok, map()} | {:error, String.t()}
   def test_isolation_boundaries do
+    start_time = System.monotonic_time()
     Logger.info("🧪 Testing sandbox isolation boundaries...")
 
     test_results = %{
@@ -290,6 +383,14 @@ defmodule PrismaticDark.Sandbox do
 
     # Count passed and failed tests
     test_summary = analyze_test_results(test_results)
+    duration = System.monotonic_time() - start_time
+
+    # Emit telemetry for boundary tests
+    :telemetry.execute(
+      [:prismatic_dark, :sandbox, :boundary_test],
+      %{duration: duration, passed_count: test_summary.passed_count, failed_count: test_summary.failed_count},
+      %{all_passed: test_summary.all_passed}
+    )
 
     if test_summary.all_passed do
       Logger.info("✅ All isolation boundary tests passed")
@@ -364,6 +465,13 @@ defmodule PrismaticDark.Sandbox do
   @spec emergency_lockdown() :: :ok
   def emergency_lockdown do
     Logger.error("EMERGENCY LOCKDOWN INITIATED")
+
+    # Emit telemetry for lockdown event
+    :telemetry.execute(
+      [:prismatic_dark, :sandbox, :lockdown],
+      %{count: 1},
+      %{reason: :manual_trigger}
+    )
 
     PrismaticDark.Ethics.log_educational_activity(
       :emergency_lockdown,

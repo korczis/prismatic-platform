@@ -94,7 +94,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.AresComprehensiveTest do
           assert is_list(results)
 
         {:error, reason} ->
-          assert reason in [:rate_limited, :service_unavailable, :circuit_open, {:request_failed, _}] or
+          assert reason in [:rate_limited, :service_unavailable, :circuit_open] or
                    is_tuple(reason)
       end
     end

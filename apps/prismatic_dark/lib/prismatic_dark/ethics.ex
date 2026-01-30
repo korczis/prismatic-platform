@@ -9,7 +9,7 @@ defmodule PrismaticDark.Ethics do
   1. **Compile-time constraints** - System won't compile with violations
   2. **Runtime validation** - Continuous monitoring for constraint violations
   3. **Data integrity checks** - Ensure all data remains synthetic
-  4. **Audit logging** - Complete activity tracking
+  4. **Audit logging** - Complete activity tracking with telemetry and PubSub
   5. **Harm prevention** - Technical controls preventing real-world application
 
   ## Core Ethical Principles
@@ -30,6 +30,31 @@ defmodule PrismaticDark.Ethics do
   Level 5: Audit Constraints (complete logging requirement)
   ```
 
+  ## Telemetry Events
+
+  The following telemetry events are emitted for monitoring and observability:
+
+  - `[:prismatic_dark, :ethics, :constraint_validated]` - Emitted when a constraint is validated
+    - Measurements: `%{duration: integer}` (microseconds)
+    - Metadata: `%{constraint: atom, result: :ok | :error, details: map}`
+
+  - `[:prismatic_dark, :ethics, :activity_logged]` - Emitted when educational activity is logged
+    - Measurements: `%{count: 1}`
+    - Metadata: `%{activity: atom, educational_context: boolean}`
+
+  - `[:prismatic_dark, :ethics, :audit_report_generated]` - Emitted when audit report is generated
+    - Measurements: `%{duration: integer, entries_count: integer}`
+    - Metadata: `%{format: atom, time_range: atom}`
+
+  ## PubSub Topics
+
+  Subscribe to real-time ethics events via Phoenix.PubSub:
+
+  - `"prismatic_dark:ethics:events"` - All ethics-related events
+    - `{:constraint_validated, constraint_name, result, metadata}`
+    - `{:activity_logged, activity_type, metadata}`
+    - `{:violation_detected, constraint_name, details}`
+
   ## Usage
 
       # Validate all constraints
@@ -43,12 +68,16 @@ defmodule PrismaticDark.Ethics do
 
       # Generate audit report
       PrismaticDark.Ethics.generate_audit_report()
+
+      # Subscribe to ethics events (in a LiveView or GenServer)
+      Phoenix.PubSub.subscribe(PrismaticDark.PubSub, "prismatic_dark:ethics:events")
   """
 
   require Logger
 
   @system_purpose "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]"
   @ethical_version "1.0.0"
+  @pubsub_topic "prismatic_dark:ethics:events"
 
   # Compile-time constraint validation
   @compile {:no_warn_undefined, [ExternalAPI, RealDataSource, LiveSystem]}
@@ -232,12 +261,14 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_synthetic_data_only() :: :ok | {:error, String.t()}
   def validate_synthetic_data_only do
-    # Check ETS tables for real data patterns
-    :ok = scan_ets_tables_for_real_data()
-    # Check for proper synthetic data watermarks
-    :ok = validate_data_watermarks()
-    Logger.debug("✅ Synthetic data validation passed")
-    :ok
+    validate_constraint_with_telemetry(:synthetic_data_only, fn ->
+      # Check ETS tables for real data patterns
+      :ok = scan_ets_tables_for_real_data()
+      # Check for proper synthetic data watermarks
+      :ok = validate_data_watermarks()
+      Logger.debug("Synthetic data validation passed")
+      :ok
+    end)
   end
 
   @doc """
@@ -248,10 +279,12 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_no_external_connections() :: :ok | {:error, String.t()}
   def validate_no_external_connections do
-    # Check for active network connections
-    :isolated = check_network_isolation()
-    Logger.debug("✅ Network isolation validated")
-    :ok
+    validate_constraint_with_telemetry(:no_external_connections, fn ->
+      # Check for active network connections
+      :isolated = check_network_isolation()
+      Logger.debug("Network isolation validated")
+      :ok
+    end)
   end
 
   @doc """
@@ -262,10 +295,12 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_educational_purpose() :: :ok | {:error, String.t()}
   def validate_educational_purpose do
-    # Check for educational markers and context
-    :ok = verify_educational_context()
-    Logger.debug("✅ Educational purpose validated")
-    :ok
+    validate_constraint_with_telemetry(:educational_purpose, fn ->
+      # Check for educational markers and context
+      :ok = verify_educational_context()
+      Logger.debug("Educational purpose validated")
+      :ok
+    end)
   end
 
   @doc """
@@ -276,9 +311,11 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_audit_logging() :: :ok | {:error, String.t()}
   def validate_audit_logging do
-    :ok = test_audit_system()
-    Logger.debug("✅ Audit logging validated")
-    :ok
+    validate_constraint_with_telemetry(:audit_logging, fn ->
+      :ok = test_audit_system()
+      Logger.debug("Audit logging validated")
+      :ok
+    end)
   end
 
   @doc """
@@ -289,9 +326,11 @@ defmodule PrismaticDark.Ethics do
   """
   @spec validate_harm_prevention() :: :ok | {:error, String.t()}
   def validate_harm_prevention do
-    :active = check_harm_prevention_systems()
-    Logger.debug("✅ Harm prevention validated")
-    :ok
+    validate_constraint_with_telemetry(:harm_prevention, fn ->
+      :active = check_harm_prevention_systems()
+      Logger.debug("Harm prevention validated")
+      :ok
+    end)
   end
 
   @doc """
@@ -319,10 +358,12 @@ defmodule PrismaticDark.Ethics do
   """
   @spec log_educational_activity(atom(), map(), keyword()) :: :ok
   def log_educational_activity(activity, metadata \\ %{}, opts \\ []) do
+    timestamp = DateTime.utc_now()
+
     audit_entry = %{
       activity: activity,
       metadata: metadata,
-      timestamp: DateTime.utc_now(),
+      timestamp: timestamp,
       system_purpose: @system_purpose,
       ethical_version: @ethical_version,
       constraints_validated: true,
@@ -331,7 +372,23 @@ defmodule PrismaticDark.Ethics do
 
     # Log to audit system
     :ok = write_audit_log(audit_entry, opts)
-    Logger.info("Educational activity logged: #{activity}")
+
+    # Emit telemetry event
+    :telemetry.execute(
+      [:prismatic_dark, :ethics, :activity_logged],
+      %{count: 1},
+      %{activity: activity, educational_context: true, timestamp: timestamp}
+    )
+
+    # Broadcast via PubSub for real-time monitoring
+    broadcast_ethics_event({:activity_logged, activity, metadata})
+
+    Logger.info("Educational activity logged",
+      activity: activity,
+      ethical_version: @ethical_version,
+      timestamp: DateTime.to_iso8601(timestamp)
+    )
+
     :ok
   end
 
@@ -390,12 +447,31 @@ defmodule PrismaticDark.Ethics do
   """
   @spec generate_audit_report(keyword()) :: {:ok, map()} | {:error, String.t()}
   def generate_audit_report(opts \\ []) do
+    start_time = System.monotonic_time(:microsecond)
     time_range = Keyword.get(opts, :time_range, :last_24_hours)
     format = Keyword.get(opts, :format, :detailed)
     include_synthetic_stats = Keyword.get(opts, :include_synthetic_data_stats, true)
 
     {:ok, audit_data} = collect_audit_data(time_range)
     report = format_audit_report(audit_data, format, include_synthetic_stats)
+
+    duration = System.monotonic_time(:microsecond) - start_time
+    entries_count = Map.get(audit_data, :entries_count, 0)
+
+    # Emit telemetry for audit report generation
+    :telemetry.execute(
+      [:prismatic_dark, :ethics, :audit_report_generated],
+      %{duration: duration, entries_count: entries_count},
+      %{format: format, time_range: time_range}
+    )
+
+    Logger.info("Audit report generated",
+      format: format,
+      time_range: time_range,
+      duration_us: duration,
+      entries_count: entries_count
+    )
+
     {:ok, report}
   end
 
