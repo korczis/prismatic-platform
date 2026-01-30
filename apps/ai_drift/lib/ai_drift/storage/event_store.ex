@@ -1,4 +1,4 @@
-defmodule AIDrift.Storage.EventStore do
+defmodule AiDrift.Storage.EventStore do
   @moduledoc """
   PostgreSQL event storage with automatic TTL enforcement and partitioning.
 
@@ -12,8 +12,8 @@ defmodule AIDrift.Storage.EventStore do
   """
 
   require Logger
-  # Note: AIDrift.Repo pending implementation - using placeholder functions
-  alias AIDrift.Core.Event
+  # Note: AiDrift.Repo pending implementation - using placeholder functions
+  alias AiDrift.Core.Event
 
   # Kept for future use when Repo is implemented
   # @raw_event_ttl_days 90

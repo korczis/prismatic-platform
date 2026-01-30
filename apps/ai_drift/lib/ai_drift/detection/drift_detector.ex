@@ -257,28 +257,8 @@ defmodule AiDrift.Detection.Algorithms do
   defp psi_severity(_), do: :significant
 end
 
-defmodule AiDrift.Detection.BaselineManager do
-  @moduledoc """
-  Manages baseline computation and storage.
-  """
-
-  def compute_baseline(data) do
-    # Compute statistical baseline from data
-    baseline = %{
-      mean: calculate_mean(data),
-      std: calculate_std(data),
-      distribution: estimate_distribution(data),
-      computed_at: DateTime.utc_now(),
-      sample_size: length(data)
-    }
-
-    {:ok, baseline}
-  end
-
-  defp calculate_mean(_data), do: 0.5
-  defp calculate_std(_data), do: 0.1
-  defp estimate_distribution(_data), do: :normal
-end
+# Note: BaselineManager is in apps/ai_drift/lib/ai_drift/detection/baseline_manager.ex
+# Note: WindowManager functionality is included inline for now
 
 defmodule AiDrift.Detection.WindowManager do
   @moduledoc """

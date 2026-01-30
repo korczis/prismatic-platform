@@ -1,7 +1,7 @@
-defmodule AIDrift.Core.EventTest do
+defmodule AiDrift.Core.EventTest do
   use ExUnit.Case, async: true
 
-  alias AIDrift.Core.Event
+  alias AiDrift.Core.Event
 
   describe "changeset/2" do
     test "creates valid changeset with all required fields" do

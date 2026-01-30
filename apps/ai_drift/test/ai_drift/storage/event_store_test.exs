@@ -1,7 +1,7 @@
-defmodule AIDrift.Storage.EventStoreTest do
+defmodule AiDrift.Storage.EventStoreTest do
   use ExUnit.Case, async: true
 
-  alias AIDrift.Storage.EventStore
+  alias AiDrift.Storage.EventStore
 
   describe "setup_storage/0" do
     test "calls setup functions without error" do

@@ -1,8 +1,8 @@
-defmodule AIDrift.Core.Event do
+defmodule AiDrift.Core.Event do
   @moduledoc """
   Ecto schema for AI decision audit events stored in the events table.
 
-  Used by `AIDrift.Storage.EventStore` for persisting decision audit trail
+  Used by `AiDrift.Storage.EventStore` for persisting decision audit trail
   events with automatic TTL management and partitioning support.
   """
 

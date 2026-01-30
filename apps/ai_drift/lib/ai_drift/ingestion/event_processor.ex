@@ -1,4 +1,4 @@
-defmodule AIDrift.Ingestion.EventProcessor do
+defmodule AiDrift.Ingestion.EventProcessor do
   @moduledoc """
   High-performance event processing pipeline for AI Drift detection.
 
@@ -16,8 +16,8 @@ defmodule AIDrift.Ingestion.EventProcessor do
 
   alias AiDrift.Core.EventSchema
   # Note: The following modules are pending implementation
-  # alias AIDrift.Security.MultiTenant
-  alias AIDrift.Storage.EventStore
+  # alias AiDrift.Security.MultiTenant
+  alias AiDrift.Storage.EventStore
   alias AiDrift.Features.Extractor
 
   @max_batch_size 1000
@@ -246,7 +246,7 @@ defmodule AIDrift.Ingestion.EventProcessor do
 
   defp broadcast_to_detection(events) do
     Phoenix.PubSub.broadcast(
-      AIDrift.PubSub,
+      AiDrift.PubSub,
       "drift:detection",
       {:new_events, events}
     )

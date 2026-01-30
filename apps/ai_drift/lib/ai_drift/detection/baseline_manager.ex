@@ -1,4 +1,4 @@
-defmodule AIDrift.Detection.BaselineManager do
+defmodule AiDrift.Detection.BaselineManager do
   @moduledoc """
   Manages baseline computation and storage for drift detection.
 
@@ -17,7 +17,7 @@ defmodule AIDrift.Detection.BaselineManager do
   use GenServer
   require Logger
 
-  alias AIDrift.Storage.EventStore
+  alias AiDrift.Storage.EventStore
   # Note: BaselineStore pending implementation - using in-memory storage
 
   @initial_baseline_days 30
@@ -56,6 +56,35 @@ defmodule AIDrift.Detection.BaselineManager do
   """
   def detect_seasonal_patterns(tenant_id) do
     GenServer.call(__MODULE__, {:detect_seasonal, tenant_id}, 120_000)
+  end
+
+  @doc """
+  Computes a baseline from raw data.
+
+  This is a synchronous function that computes statistical baseline
+  directly from data without requiring the GenServer.
+  """
+  @spec compute_baseline(list()) :: {:ok, map()} | {:error, term()}
+  def compute_baseline(data) when is_list(data) do
+    baseline = %{
+      mean: do_calculate_mean(data),
+      std: do_calculate_std(data),
+      distribution: :normal,
+      computed_at: DateTime.utc_now(),
+      sample_size: length(data)
+    }
+
+    {:ok, baseline}
+  end
+
+  defp do_calculate_mean([]), do: 0.0
+  defp do_calculate_mean(data) when is_list(data), do: Enum.sum(data) / length(data)
+
+  defp do_calculate_std([]), do: 0.0
+  defp do_calculate_std(data) when is_list(data) do
+    mean = do_calculate_mean(data)
+    variance = Enum.map(data, fn x -> :math.pow(x - mean, 2) end) |> Enum.sum() |> Kernel./(length(data))
+    :math.sqrt(variance)
   end
 
   # Server Callbacks
