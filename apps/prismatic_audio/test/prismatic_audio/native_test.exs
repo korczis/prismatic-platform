@@ -87,7 +87,8 @@ defmodule PrismaticAudio.NativeTest do
       audio = [0.1, -0.2, 0.15, -0.1]
       result = Native.normalize_audio(audio)
 
-      max_input = 0.2  # absolute maximum
+      # absolute maximum
+      max_input = 0.2
       expected_scale = 0.95 / max_input
 
       assert length(result) == 4
@@ -263,11 +264,16 @@ defmodule PrismaticAudio.NativeTest do
     test "pcm16_to_float32 with various inputs" do
       # Edge case values
       test_cases = [
-        [-32768],  # Minimum value
-        [32767],   # Maximum value
-        [0],       # Zero
-        [-1, 1],   # Small values
-        Enum.to_list(-100..100)  # Range
+        # Minimum value
+        [-32768],
+        # Maximum value
+        [32767],
+        # Zero
+        [0],
+        # Small values
+        [-1, 1],
+        # Range
+        Enum.to_list(-100..100)
       ]
 
       for input <- test_cases do
@@ -285,12 +291,18 @@ defmodule PrismaticAudio.NativeTest do
 
     test "normalize_audio with edge cases" do
       test_cases = [
-        [0.0],           # Zero
-        [0.00001],       # Very small positive
-        [-0.00001],      # Very small negative
-        [1.0, -1.0],     # Already at bounds
-        [10.0, -5.0],    # Large values
-        [0.1] ++ List.duplicate(0.0, 100)  # Mostly silent
+        # Zero
+        [0.0],
+        # Very small positive
+        [0.00001],
+        # Very small negative
+        [-0.00001],
+        # Already at bounds
+        [1.0, -1.0],
+        # Large values
+        [10.0, -5.0],
+        # Mostly silent
+        [0.1] ++ List.duplicate(0.0, 100)
       ]
 
       for audio <- test_cases do

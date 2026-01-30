@@ -29,9 +29,10 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
     end
 
     test "has correct behaviour attribution" do
-      behaviours = WhisperLocal.__info__(:attributes)
-                  |> Enum.filter(fn {key, _} -> key == :behaviour end)
-                  |> Enum.map(fn {_, [behaviour]} -> behaviour end)
+      behaviours =
+        WhisperLocal.__info__(:attributes)
+        |> Enum.filter(fn {key, _} -> key == :behaviour end)
+        |> Enum.map(fn {_, [behaviour]} -> behaviour end)
 
       assert PrismaticAudio.STT.Behaviour in behaviours
     end
@@ -172,6 +173,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
       case result do
         {:ok, path} ->
           assert File.exists?(path)
+
         {:error, :model_not_found} ->
           # Expected if no models installed
           :ok
@@ -227,10 +229,13 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
         {:error, {:not_available, details}} ->
           assert details.provider == :whisper_local
           assert is_binary(details.help)
+
         {:error, :nif_not_loaded} ->
           :ok
+
         {:error, :model_not_found} ->
           :ok
+
         {:ok, _} ->
           # NIF working properly
           :ok
@@ -352,8 +357,19 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
 
     test "model filename patterns coverage" do
       # Test all model size patterns
-      model_sizes = [:tiny, :"tiny.en", :base, :"base.en", :small, :"small.en",
-                     :medium, :"medium.en", :large, :"large-v2", :"large-v3"]
+      model_sizes = [
+        :tiny,
+        :"tiny.en",
+        :base,
+        :"base.en",
+        :small,
+        :"small.en",
+        :medium,
+        :"medium.en",
+        :large,
+        :"large-v2",
+        :"large-v3"
+      ]
 
       for model_size <- model_sizes do
         config = %{model_size: model_size}
@@ -367,12 +383,18 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
       # Test various error scenarios to cover error handling branches
 
       # Model not found path
-      result1 = WhisperLocal.transcribe(@test_audio_pcm16,
-        %{model_path: "/definitely/nonexistent.bin", format: :pcm16}, [])
+      result1 =
+        WhisperLocal.transcribe(
+          @test_audio_pcm16,
+          %{model_path: "/definitely/nonexistent.bin", format: :pcm16},
+          []
+        )
+
       assert {:error, :model_not_found} = result1
 
       # Environment variable testing
       original_path = System.get_env("WHISPER_MODEL_PATH")
+
       try do
         System.put_env("WHISPER_MODEL_PATH", "/nonexistent/env/path.bin")
         result = WhisperLocal.get_model_path(%{})
@@ -387,7 +409,8 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
 
       # Audio preparation error path (invalid binary size)
       result2 = WhisperLocal.transcribe(<<1>>, %{format: :pcm16, sample_rate: 16_000}, [])
-      assert is_valid_result(result2)  # Should handle gracefully
+      # Should handle gracefully
+      assert is_valid_result(result2)
     end
 
     test "performance transcription variations" do
@@ -468,7 +491,8 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
             language <- member_of(["en", "cs", "de", "fr"]),
             max_runs: 20
           ) do
-      audio_data = :crypto.strong_rand_bytes(audio_size * 2) # PCM16 = 2 bytes per sample
+      # PCM16 = 2 bytes per sample
+      audio_data = :crypto.strong_rand_bytes(audio_size * 2)
       config = %{sample_rate: sample_rate, format: :pcm16, language: language}
 
       result = WhisperLocal.transcribe(audio_data, config, [])
@@ -546,7 +570,13 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalTest do
   end
 
   defp is_valid_result({:error, {type, details}}) do
-    assert type in [:not_available, :transcription_failed, :audio_preparation_failed, :nif_error, :unexpected_error]
+    assert type in [
+             :not_available,
+             :transcription_failed,
+             :audio_preparation_failed,
+             :nif_error,
+             :unexpected_error
+           ]
 
     case type do
       :not_available ->

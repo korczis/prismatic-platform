@@ -115,7 +115,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
       CircuitBreaker.call(:test_provider, fn -> {:ok, "result"} end)
 
       assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
-                      %{result: :success}}, 1000
+                      %{result: :success}},
+                     1000
 
       :telemetry.detach(handler_id)
     end
@@ -137,7 +138,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
       CircuitBreaker.call(:test_provider, fn -> raise "error" end)
 
       assert_receive {:telemetry, [:prismatic_audio, :stt, :request], %{latency_ms: _},
-                      %{result: :error}}, 1000
+                      %{result: :error}},
+                     1000
 
       :telemetry.detach(handler_id)
     end
@@ -162,7 +164,8 @@ defmodule PrismaticAudio.STT.CircuitBreakerTest do
       end
 
       assert_receive {:telemetry, [:prismatic_audio, :circuit_breaker, :opened], %{failures: 5},
-                      %{provider: :test_provider}}, 1000
+                      %{provider: :test_provider}},
+                     1000
 
       :telemetry.detach(handler_id)
     end

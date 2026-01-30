@@ -33,7 +33,8 @@ defmodule PrismaticAudio.SessionPropertyTest do
   end
 
   @tag :property
-  @tag :skip  # get_stats requires a running session, not suitable for random property testing
+  # get_stats requires a running session, not suitable for random property testing
+  @tag :skip
   property "get_stats/1 satisfies properties" do
     # Skipped: Session.get_stats requires a running session
     check all(value <- StreamData.integer()) do
@@ -42,7 +43,8 @@ defmodule PrismaticAudio.SessionPropertyTest do
   end
 
   @tag :property
-  @tag :skip  # stop requires a running session, not suitable for random property testing
+  # stop requires a running session, not suitable for random property testing
+  @tag :skip
   property "stop/1 satisfies properties" do
     # Skipped: Session.stop requires a running session
     check all(value <- StreamData.integer()) do

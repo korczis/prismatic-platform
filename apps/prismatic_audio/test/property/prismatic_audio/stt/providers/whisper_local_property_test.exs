@@ -86,7 +86,8 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
 
         {:error, reason} ->
           assert reason in [:model_not_found, :nif_not_loaded] or
-                   (is_tuple(reason) and elem(reason, 0) in [:not_available, :audio_preparation_failed])
+                   (is_tuple(reason) and
+                      elem(reason, 0) in [:not_available, :audio_preparation_failed])
       end
     end
   end
@@ -113,7 +114,8 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
             config <- valid_config(),
             max_runs: 20
           ) do
-      audio_data = for _ <- 1..sample_count, do: :rand.uniform() * 2 - 1  # -1.0 to 1.0
+      # -1.0 to 1.0
+      audio_data = for _ <- 1..sample_count, do: :rand.uniform() * 2 - 1
 
       result = WhisperLocal.transcribe(audio_data, config, [])
       assert match?({:ok, _}, result) or match?({:error, _}, result)
@@ -239,11 +241,12 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
     alias PrismaticAudio.Native
 
     check all(
-            audio_samples <- StreamData.list_of(
-              StreamData.integer(-32768..32767),
-              min_length: 0,
-              max_length: 1000
-            ),
+            audio_samples <-
+              StreamData.list_of(
+                StreamData.integer(-32768..32767),
+                min_length: 0,
+                max_length: 1000
+              ),
             max_runs: 20
           ) do
       float_samples = Native.pcm16_to_float32(audio_samples)
@@ -259,11 +262,12 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
     alias PrismaticAudio.Native
 
     check all(
-            audio_samples <- StreamData.list_of(
-              StreamData.integer(-32768..32767),
-              min_length: 1,
-              max_length: 100
-            ),
+            audio_samples <-
+              StreamData.list_of(
+                StreamData.integer(-32768..32767),
+                min_length: 1,
+                max_length: 100
+              ),
             max_runs: 20
           ) do
       float_samples = Native.pcm16_to_float32(audio_samples)
@@ -281,11 +285,12 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
     alias PrismaticAudio.Native
 
     check all(
-            audio <- StreamData.list_of(
-              StreamData.float(min: -2.0, max: 2.0),
-              min_length: 2,
-              max_length: 100
-            ),
+            audio <-
+              StreamData.list_of(
+                StreamData.float(min: -2.0, max: 2.0),
+                min_length: 2,
+                max_length: 100
+              ),
             max_runs: 20
           ) do
       normalized = Native.normalize_audio(audio)
@@ -298,7 +303,8 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocalPropertyTest do
 
       if max_input > 0.001 do
         max_output = normalized |> Enum.map(&abs/1) |> Enum.max(fn -> 0.0 end)
-        assert max_output > 0.9  # Should be close to 0.95
+        # Should be close to 0.95
+        assert max_output > 0.9
         assert max_output <= 0.95
       end
     end

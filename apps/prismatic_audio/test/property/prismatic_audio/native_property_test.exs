@@ -44,18 +44,20 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "add handles edge cases" do
     check all(
-            a <- StreamData.one_of([
-              StreamData.constant(0),
-              StreamData.constant(1),
-              StreamData.constant(-1),
-              StreamData.integer(-1000..1000)
-            ]),
-            b <- StreamData.one_of([
-              StreamData.constant(0),
-              StreamData.constant(1),
-              StreamData.constant(-1),
-              StreamData.integer(-1000..1000)
-            ]),
+            a <-
+              StreamData.one_of([
+                StreamData.constant(0),
+                StreamData.constant(1),
+                StreamData.constant(-1),
+                StreamData.integer(-1000..1000)
+              ]),
+            b <-
+              StreamData.one_of([
+                StreamData.constant(0),
+                StreamData.constant(1),
+                StreamData.constant(-1),
+                StreamData.integer(-1000..1000)
+              ]),
             max_runs: 50
           ) do
       result = Native.add(a, b)
@@ -68,11 +70,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "pcm16_to_float32 preserves sample count and range" do
     check all(
-            pcm_samples <- StreamData.list_of(
-              StreamData.integer(-32768..32767),
-              min_length: 0,
-              max_length: 1000
-            ),
+            pcm_samples <-
+              StreamData.list_of(
+                StreamData.integer(-32768..32767),
+                min_length: 0,
+                max_length: 1000
+              ),
             max_runs: 50
           ) do
       float_samples = Native.pcm16_to_float32(pcm_samples)
@@ -106,11 +109,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "pcm16_to_float32 is monotonic for positive inputs" do
     check all(
-            samples <- StreamData.list_of(
-              StreamData.integer(0..32767),
-              min_length: 2,
-              max_length: 100
-            ),
+            samples <-
+              StreamData.list_of(
+                StreamData.integer(0..32767),
+                min_length: 2,
+                max_length: 100
+              ),
             max_runs: 20
           ) do
       float_samples = Native.pcm16_to_float32(samples)
@@ -143,11 +147,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "normalize_audio preserves length and handles edge cases" do
     check all(
-            audio <- StreamData.list_of(
-              StreamData.float(min: -5.0, max: 5.0),
-              min_length: 0,
-              max_length: 500
-            ),
+            audio <-
+              StreamData.list_of(
+                StreamData.float(min: -5.0, max: 5.0),
+                min_length: 0,
+                max_length: 500
+              ),
             max_runs: 50
           ) do
       normalized = Native.normalize_audio(audio)
@@ -188,11 +193,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   property "normalize_audio maintains relative relationships" do
     check all(
             base_amplitude <- StreamData.float(min: 0.1, max: 2.0),
-            ratios <- StreamData.list_of(
-              StreamData.float(min: -2.0, max: 2.0),
-              min_length: 3,
-              max_length: 20
-            ),
+            ratios <-
+              StreamData.list_of(
+                StreamData.float(min: -2.0, max: 2.0),
+                min_length: 3,
+                max_length: 20
+              ),
             max_runs: 20
           ) do
       # Create audio with known relative relationships
@@ -228,11 +234,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "normalize_audio is idempotent for properly scaled audio" do
     check all(
-            audio <- StreamData.list_of(
-              StreamData.float(min: -0.95, max: 0.95),
-              min_length: 1,
-              max_length: 100
-            ),
+            audio <-
+              StreamData.list_of(
+                StreamData.float(min: -0.95, max: 0.95),
+                min_length: 1,
+                max_length: 100
+              ),
             max_runs: 20
           ) do
       # If audio is already properly scaled, normalization should be minimal
@@ -300,11 +307,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   property "transcribe functions always return error in stub mode" do
     check all(
             model_path <- StreamData.string(:alphanumeric, min_length: 1),
-            audio_data <- StreamData.list_of(
-              StreamData.float(min: -1.0, max: 1.0),
-              min_length: 0,
-              max_length: 100
-            ),
+            audio_data <-
+              StreamData.list_of(
+                StreamData.float(min: -1.0, max: 1.0),
+                min_length: 0,
+                max_length: 100
+              ),
             language <- StreamData.member_of(["en", "cs", "de", "fr"]),
             n_threads <- StreamData.integer(1..8),
             use_gpu <- StreamData.boolean(),
@@ -331,11 +339,12 @@ defmodule PrismaticAudio.NativePropertyTest do
   @tag :property
   property "pcm16_to_float32 + normalize_audio composition is stable" do
     check all(
-            pcm_samples <- StreamData.list_of(
-              StreamData.integer(-32768..32767),
-              min_length: 0,
-              max_length: 200
-            ),
+            pcm_samples <-
+              StreamData.list_of(
+                StreamData.integer(-32768..32767),
+                min_length: 0,
+                max_length: 200
+              ),
             max_runs: 30
           ) do
       # Convert and normalize in one pass
