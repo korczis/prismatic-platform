@@ -256,12 +256,12 @@ defmodule PrismaticPerimeter.Telemetry do
     :telemetry.attach_many(
       "prismatic-perimeter-telemetry",
       events,
-      &handle_event/4,
+      {__MODULE__, :handle_event, []},
       nil
     )
   end
 
-  defp handle_event(event, measurements, metadata, _config) do
+  def handle_event(event, measurements, metadata, _config) do
     # Log significant events
     case event do
       [:prismatic_perimeter, :discovery, :stop] ->

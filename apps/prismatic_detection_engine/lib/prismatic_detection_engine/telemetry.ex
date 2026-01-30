@@ -79,7 +79,7 @@ defmodule PrismaticDetectionEngine.Telemetry do
           [:prismatic_detection_engine, :competitive, :stop],
           [:prismatic_detection_engine, :unified, :stop]
         ],
-        &PrismaticDetectionEngine.Telemetry.handle_event/4,
+        {PrismaticDetectionEngine.Telemetry, :handle_event, []},
         %{}
       )
 

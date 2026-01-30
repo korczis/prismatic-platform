@@ -74,7 +74,7 @@ defmodule PrismaticNarrative.Telemetry do
     :telemetry.attach_many(
       "prismatic-narrative-default-handler",
       events,
-      &handle_event/4,
+      {__MODULE__, :handle_event, []},
       nil
     )
 
@@ -83,7 +83,7 @@ defmodule PrismaticNarrative.Telemetry do
 
   # Private handlers
 
-  defp handle_event([:prismatic, :narrative, :composition, :stop], measurements, metadata, _config) do
+  def handle_event([:prismatic, :narrative, :composition, :stop], measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
     Logger.debug(
@@ -92,12 +92,12 @@ defmodule PrismaticNarrative.Telemetry do
     )
   end
 
-  defp handle_event([:prismatic, :narrative, :safety, :violation], _measurements, metadata, _config) do
+  def handle_event([:prismatic, :narrative, :safety, :violation], _measurements, metadata, _config) do
     Logger.warning(
       "[Narrative] Safety violation detected: #{inspect(metadata[:reason])}",
       violation_type: metadata[:type]
     )
   end
 
-  defp handle_event(_event, _measurements, _metadata, _config), do: :ok
+  def handle_event(_event, _measurements, _metadata, _config), do: :ok
 end

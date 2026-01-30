@@ -64,7 +64,7 @@ defmodule PrismaticTracking.Telemetry do
     :telemetry.attach_many(
       "prismatic-tracking-handler",
       events,
-      &handle_event/4,
+      {__MODULE__, :handle_event, []},
       nil
     )
 

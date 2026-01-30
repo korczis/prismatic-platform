@@ -15,6 +15,7 @@ defmodule PrismaticOverride.Application do
       ├── Task.Supervisor (AnalysisSupervisor)
       ├── PrismaticOverride.PatternCache (ETS-based cache)
       ├── PrismaticOverride.DriftMonitor (GenServer)
+      ├── PrismaticOverride.Ethics (GenServer)
       └── PrismaticOverride.EthicsEnforcer (GenServer)
 
   ## Ethical Enforcement
@@ -52,6 +53,9 @@ defmodule PrismaticOverride.Application do
 
       # Drift Monitor
       PrismaticOverride.DriftMonitor,
+
+      # Ethics Module - ethics validation and audit logging
+      PrismaticOverride.Ethics,
 
       # Ethics Enforcer - ensures detection-only mode
       PrismaticOverride.EthicsEnforcer

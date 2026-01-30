@@ -41,10 +41,4 @@ defmodule PerimeterWeb.Endpoint do
   plug Plug.Session, @session_options
   plug PerimeterWeb.Router
 
-  @doc """
-  Callback invoked for dynamically configuring the endpoint.
-  """
-  def init(_key, config) do
-    {:ok, config}
-  end
 end
