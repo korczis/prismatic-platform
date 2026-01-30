@@ -144,9 +144,11 @@ defmodule PrismaticDeduction.StreamExtendedTest do
       {:ok, c4} = Claim.new(%{id: "c4", subject: :d, predicate: :p, object: 4})
 
       {:ok, ctx, _} = Stream.add_claim(ctx, c1)
-      {:ok, ctx, _} = Stream.add_claim(ctx, c2)  # Triggers batch 1
+      # Triggers batch 1
+      {:ok, ctx, _} = Stream.add_claim(ctx, c2)
       {:ok, ctx, _} = Stream.add_claim(ctx, c3)
-      {:ok, ctx, _} = Stream.add_claim(ctx, c4)  # Triggers batch 2
+      # Triggers batch 2
+      {:ok, ctx, _} = Stream.add_claim(ctx, c4)
 
       assert ctx.stats.batches_processed == 2
       assert Graph.claim_count(ctx.graph) == 4
@@ -183,6 +185,7 @@ defmodule PrismaticDeduction.StreamExtendedTest do
 
       # Create a test process to act as another subscriber
       parent = self()
+
       spawn(fn ->
         receive do
           {:deduction_finding, _} -> send(parent, :notified)
@@ -209,7 +212,8 @@ defmodule PrismaticDeduction.StreamExtendedTest do
 
       # Create a process that will die
       dead_pid = spawn(fn -> :ok end)
-      Process.sleep(10)  # Let it die
+      # Let it die
+      Process.sleep(10)
 
       {:ok, ctx} = Stream.subscribe(ctx, dead_pid)
       {:ok, ctx} = Stream.subscribe(ctx, self())

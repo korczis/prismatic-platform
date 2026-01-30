@@ -2,7 +2,6 @@ defmodule PrismaticDeduction.RulesTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-
   alias PrismaticDeduction.{Graph, Claim, Relation, Rules, Findings}
 
   setup do
@@ -264,7 +263,14 @@ defmodule PrismaticDeduction.RulesTest do
         })
 
       # Add the missing claim as a phantom to test the missing requirement detection
-      {:ok, phantom_claim} = Claim.new(%{id: "missing_claim", subject: :phantom, predicate: :placeholder, object: :missing})
+      {:ok, phantom_claim} =
+        Claim.new(%{
+          id: "missing_claim",
+          subject: :phantom,
+          predicate: :placeholder,
+          object: :missing
+        })
+
       graph = Graph.put_claim(graph, phantom_claim)
       {:ok, %Graph{} = graph} = Graph.put_relation(graph, missing_requires)
       # Now remove the phantom claim to simulate missing
@@ -293,7 +299,14 @@ defmodule PrismaticDeduction.RulesTest do
         })
 
       # Add phantom claim temporarily, then remove to test missing requirement with weak weight
-      {:ok, phantom_claim} = Claim.new(%{id: "missing_weak", subject: :phantom, predicate: :placeholder, object: :missing})
+      {:ok, phantom_claim} =
+        Claim.new(%{
+          id: "missing_weak",
+          subject: :phantom,
+          predicate: :placeholder,
+          object: :missing
+        })
+
       graph = Graph.put_claim(graph, phantom_claim)
       {:ok, %Graph{} = graph} = Graph.put_relation(graph, weak_requires)
       # Remove phantom to simulate missing
@@ -321,7 +334,9 @@ defmodule PrismaticDeduction.RulesTest do
         })
 
       # Add phantom claim, add relation, then remove to test implied missing
-      {:ok, phantom_claim} = Claim.new(%{id: "c4", subject: :phantom, predicate: :placeholder, object: :missing})
+      {:ok, phantom_claim} =
+        Claim.new(%{id: "c4", subject: :phantom, predicate: :placeholder, object: :missing})
+
       graph = Graph.put_claim(graph, phantom_claim)
       {:ok, %Graph{} = graph} = Graph.put_relation(graph, implies_missing)
       # Remove phantom to simulate missing implied claim
@@ -486,8 +501,11 @@ defmodule PrismaticDeduction.RulesTest do
   end
 
   test "higher confidence thresholds reduce findings" do
-    {:ok, claim1} = Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25, confidence: 0.5})
-    {:ok, claim2} = Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30, confidence: 0.9})
+    {:ok, claim1} =
+      Claim.new(%{id: "c1", subject: :alice, predicate: :age, object: 25, confidence: 0.5})
+
+    {:ok, claim2} =
+      Claim.new(%{id: "c2", subject: :bob, predicate: :age, object: 30, confidence: 0.9})
 
     graph = Graph.new()
     graph = Graph.put_claim(graph, claim1)
@@ -499,5 +517,4 @@ defmodule PrismaticDeduction.RulesTest do
     # Higher threshold should never increase findings count
     assert Findings.total_count(findings_high) <= Findings.total_count(findings_low)
   end
-
 end

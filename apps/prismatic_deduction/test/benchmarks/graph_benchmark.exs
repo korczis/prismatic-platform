@@ -23,19 +23,27 @@ defmodule PrismaticDeduction.Benchmarks.GraphBenchmark do
     Benchee.run(
       %{
         "put_claim (empty graph)" => fn ->
-          {:ok, claim} = Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+          {:ok, claim} =
+            Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+
           Graph.new() |> Graph.put_claim(claim)
         end,
         "put_claim (100 claims)" => fn ->
-          {:ok, claim} = Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+          {:ok, claim} =
+            Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+
           Graph.put_claim(small_graph, claim)
         end,
         "put_claim (1K claims)" => fn ->
-          {:ok, claim} = Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+          {:ok, claim} =
+            Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+
           Graph.put_claim(medium_graph, claim)
         end,
         "put_claim (10K claims)" => fn ->
-          {:ok, claim} = Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+          {:ok, claim} =
+            Claim.new(%{id: "new_claim", subject: :test, predicate: :value, object: 1})
+
           Graph.put_claim(large_graph, claim)
         end
       },

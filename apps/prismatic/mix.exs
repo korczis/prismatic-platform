@@ -117,6 +117,9 @@ defmodule Prismatic.MixProject do
       {:openai, "~> 0.6.2"},
       {:anthropix, "~> 0.6.2"},
 
+      # Date/Time handling
+      {:timex, "~> 3.7"},
+
       # Authentication
       {:bcrypt_elixir, "~> 3.0"},
 

@@ -167,7 +167,8 @@ defmodule PrismaticDeduction.DIL.AdapterTest do
     end
 
     test "returns error for invalid constraint" do
-      assert {:error, :invalid_constraint_format} = Adapter.constraint_to_relation(%{invalid: true})
+      assert {:error, :invalid_constraint_format} =
+               Adapter.constraint_to_relation(%{invalid: true})
     end
   end
 

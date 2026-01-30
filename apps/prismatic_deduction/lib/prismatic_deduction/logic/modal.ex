@@ -29,7 +29,8 @@ defmodule PrismaticDeduction.Logic.Modal do
 
   alias PrismaticDeduction.Claim
 
-  @type modality_type :: :necessity | :possibility | :knowledge | :belief | :obligation | :permission
+  @type modality_type ::
+          :necessity | :possibility | :knowledge | :belief | :obligation | :permission
 
   @type modal_claim :: %{
           base_claim: Claim.t(),
@@ -461,7 +462,13 @@ defmodule PrismaticDeduction.Logic.Modal do
       :necessity
   """
   @spec to_claim(modal_claim()) :: {:ok, Claim.t()} | {:error, term()}
-  def to_claim(%{base_claim: claim, modality_type: type, agent: agent, world: world, strength: strength}) do
+  def to_claim(%{
+        base_claim: claim,
+        modality_type: type,
+        agent: agent,
+        world: world,
+        strength: strength
+      }) do
     modal_meta = %{
       modal_type: type,
       modal_agent: agent,

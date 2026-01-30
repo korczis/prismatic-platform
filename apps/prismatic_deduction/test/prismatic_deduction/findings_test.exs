@@ -2,7 +2,6 @@ defmodule PrismaticDeduction.FindingsTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-
   doctest PrismaticDeduction.Findings
 
   alias PrismaticDeduction.Findings

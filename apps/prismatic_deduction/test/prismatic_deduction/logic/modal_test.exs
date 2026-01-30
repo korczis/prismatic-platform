@@ -368,7 +368,8 @@ defmodule PrismaticDeduction.Logic.ModalTest do
         |> Modal.add_accessibility(:w3, :w3)
         |> Modal.add_accessibility(:w1, :w2)
         |> Modal.add_accessibility(:w2, :w3)
-        # Missing w1 -> w3 breaks transitivity
+
+      # Missing w1 -> w3 breaks transitivity
 
       assert Modal.classify_frame(frame) == :T
     end

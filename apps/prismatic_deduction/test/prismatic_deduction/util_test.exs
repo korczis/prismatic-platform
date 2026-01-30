@@ -96,7 +96,11 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "handles complex scope tuples" do
-      assert Util.compatible_scope?({:scenario, %{id: 1, name: "test"}}, {:scenario, %{id: 1, name: "test"}})
+      assert Util.compatible_scope?(
+               {:scenario, %{id: 1, name: "test"}},
+               {:scenario, %{id: 1, name: "test"}}
+             )
+
       refute Util.compatible_scope?({:scenario, %{id: 1}}, {:scenario, %{id: 2}})
     end
 
@@ -128,14 +132,18 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "does not apply boost when confidence1 is below threshold" do
-      result = Util.calculate_severity(0.7, 0.9, 0.8, boost_factor: 1.5, confidence_threshold: 0.8)
+      result =
+        Util.calculate_severity(0.7, 0.9, 0.8, boost_factor: 1.5, confidence_threshold: 0.8)
+
       # Should not be boosted since 0.7 < 0.8
       expected = 2 * 0.7 * 0.9 / (0.7 + 0.9) * 0.8
       assert_in_delta result, expected, 0.001
     end
 
     test "does not apply boost when confidence2 is below threshold" do
-      result = Util.calculate_severity(0.9, 0.7, 0.8, boost_factor: 1.5, confidence_threshold: 0.8)
+      result =
+        Util.calculate_severity(0.9, 0.7, 0.8, boost_factor: 1.5, confidence_threshold: 0.8)
+
       # Should not be boosted since 0.7 < 0.8
       expected = 2 * 0.9 * 0.7 / (0.9 + 0.7) * 0.8
       assert_in_delta result, expected, 0.001
@@ -444,7 +452,10 @@ defmodule PrismaticDeduction.UtilTest do
 
     test "uses default session_id when not provided" do
       id1 = Util.generate_finding_id(:contradiction, "c1", "c2", timestamp: 0)
-      id2 = Util.generate_finding_id(:contradiction, "c1", "c2", session_id: "default", timestamp: 0)
+
+      id2 =
+        Util.generate_finding_id(:contradiction, "c1", "c2", session_id: "default", timestamp: 0)
+
       assert id1 == id2
     end
 
@@ -462,20 +473,22 @@ defmodule PrismaticDeduction.UtilTest do
 
   describe "extract_evolution_metadata/1" do
     test "extracts evolution pattern from meta" do
-      finding = build_finding(%{
-        severity: 0.8,
-        meta: %{evolution_pattern: :cascade_resolution}
-      })
+      finding =
+        build_finding(%{
+          severity: 0.8,
+          meta: %{evolution_pattern: :cascade_resolution}
+        })
 
       result = Util.extract_evolution_metadata(finding)
       assert result.evolution_pattern == :cascade_resolution
     end
 
     test "extracts dil_integration from meta" do
-      finding = build_finding(%{
-        severity: 0.5,
-        meta: %{dil_integration_hook: true}
-      })
+      finding =
+        build_finding(%{
+          severity: 0.5,
+          meta: %{dil_integration_hook: true}
+        })
 
       result = Util.extract_evolution_metadata(finding)
       assert result.dil_integration == true
@@ -488,10 +501,11 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "extracts lean_proof_required from meta" do
-      finding = build_finding(%{
-        severity: 0.5,
-        meta: %{lean_proof_hook: true}
-      })
+      finding =
+        build_finding(%{
+          severity: 0.5,
+          meta: %{lean_proof_hook: true}
+        })
 
       result = Util.extract_evolution_metadata(finding)
       assert result.lean_proof_required == true
@@ -504,10 +518,11 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "extracts mycelial_growth from meta" do
-      finding = build_finding(%{
-        severity: 0.5,
-        meta: %{mycelial_growth_hint: true}
-      })
+      finding =
+        build_finding(%{
+          severity: 0.5,
+          meta: %{mycelial_growth_hint: true}
+        })
 
       result = Util.extract_evolution_metadata(finding)
       assert result.mycelial_growth == true
@@ -563,54 +578,58 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "combines all boosts" do
-      finding = build_finding(%{
-        severity: 0.3,
-        meta: %{
-          evolution_pattern: :test,
-          dil_integration_hook: true,
-          mycelial_growth_hint: true,
-          lean_proof_hook: true
-        }
-      })
+      finding =
+        build_finding(%{
+          severity: 0.3,
+          meta: %{
+            evolution_pattern: :test,
+            dil_integration_hook: true,
+            mycelial_growth_hint: true,
+            lean_proof_hook: true
+          }
+        })
 
       # 0.3 + 0.2 + 0.15 + 0.25 + 0.1 = 1.0
       assert Util.calculate_adaptability_score(finding) == 1.0
     end
 
     test "caps score at 1.0" do
-      finding = build_finding(%{
-        severity: 0.8,
-        meta: %{
-          evolution_pattern: :test,
-          dil_integration_hook: true,
-          mycelial_growth_hint: true,
-          lean_proof_hook: true
-        }
-      })
+      finding =
+        build_finding(%{
+          severity: 0.8,
+          meta: %{
+            evolution_pattern: :test,
+            dil_integration_hook: true,
+            mycelial_growth_hint: true,
+            lean_proof_hook: true
+          }
+        })
 
       # Would be 0.8 + 0.7 = 1.5, but capped at 1.0
       assert Util.calculate_adaptability_score(finding) == 1.0
     end
 
     test "handles nil values in meta gracefully" do
-      finding = build_finding(%{
-        severity: 0.5,
-        meta: %{evolution_pattern: nil, dil_integration_hook: nil}
-      })
+      finding =
+        build_finding(%{
+          severity: 0.5,
+          meta: %{evolution_pattern: nil, dil_integration_hook: nil}
+        })
 
       # nil is falsy, so no boosts applied
       assert Util.calculate_adaptability_score(finding) == 0.5
     end
 
     test "handles false values in meta" do
-      finding = build_finding(%{
-        severity: 0.5,
-        meta: %{
-          dil_integration_hook: false,
-          mycelial_growth_hint: false,
-          lean_proof_hook: false
-        }
-      })
+      finding =
+        build_finding(%{
+          severity: 0.5,
+          meta: %{
+            dil_integration_hook: false,
+            mycelial_growth_hint: false,
+            lean_proof_hook: false
+          }
+        })
 
       assert Util.calculate_adaptability_score(finding) == 0.5
     end
@@ -622,12 +641,13 @@ defmodule PrismaticDeduction.UtilTest do
 
   describe "format_finding/1" do
     test "formats implication_contradiction type" do
-      finding = build_finding(%{
-        type: :implication_contradiction,
-        rule: "R1",
-        severity: 0.75,
-        reason: "Claims conflict"
-      })
+      finding =
+        build_finding(%{
+          type: :implication_contradiction,
+          rule: "R1",
+          severity: 0.75,
+          reason: "Claims conflict"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "Implication Contradiction"
@@ -637,12 +657,13 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "formats direct_contradiction type" do
-      finding = build_finding(%{
-        type: :direct_contradiction,
-        rule: "R2",
-        severity: 0.50,
-        reason: "Direct conflict"
-      })
+      finding =
+        build_finding(%{
+          type: :direct_contradiction,
+          rule: "R2",
+          severity: 0.50,
+          reason: "Direct conflict"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "Direct Contradiction"
@@ -650,60 +671,65 @@ defmodule PrismaticDeduction.UtilTest do
     end
 
     test "formats missing_requirement type" do
-      finding = build_finding(%{
-        type: :missing_requirement,
-        rule: "R3",
-        severity: 0.60,
-        reason: "Missing prerequisite"
-      })
+      finding =
+        build_finding(%{
+          type: :missing_requirement,
+          rule: "R3",
+          severity: 0.60,
+          reason: "Missing prerequisite"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "Missing Requirement"
     end
 
     test "formats implied_missing type" do
-      finding = build_finding(%{
-        type: :implied_missing,
-        rule: "R4",
-        severity: 0.40,
-        reason: "Implied claim missing"
-      })
+      finding =
+        build_finding(%{
+          type: :implied_missing,
+          rule: "R4",
+          severity: 0.40,
+          reason: "Implied claim missing"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "Implied Missing"
     end
 
     test "formats unknown types by capitalizing" do
-      finding = build_finding(%{
-        type: :custom_type,
-        rule: "R5",
-        severity: 0.55,
-        reason: "Custom reason"
-      })
+      finding =
+        build_finding(%{
+          type: :custom_type,
+          rule: "R5",
+          severity: 0.55,
+          reason: "Custom reason"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "Custom_type"
     end
 
     test "includes severity with two decimal places" do
-      finding = build_finding(%{
-        type: :direct_contradiction,
-        rule: "R1",
-        severity: 0.123456,
-        reason: "Test"
-      })
+      finding =
+        build_finding(%{
+          type: :direct_contradiction,
+          rule: "R1",
+          severity: 0.123456,
+          reason: "Test"
+        })
 
       result = Util.format_finding(finding)
       assert result =~ "0.12"
     end
 
     test "formats complete output string correctly" do
-      finding = build_finding(%{
-        type: :direct_contradiction,
-        rule: "R1",
-        severity: 0.80,
-        reason: "Contradiction detected"
-      })
+      finding =
+        build_finding(%{
+          type: :direct_contradiction,
+          rule: "R1",
+          severity: 0.80,
+          reason: "Contradiction detected"
+        })
 
       result = Util.format_finding(finding)
       assert result == "Direct Contradiction (R1, severity: 0.80): Contradiction detected"
@@ -880,7 +906,9 @@ defmodule PrismaticDeduction.UtilTest do
       assert severity > 0.5
 
       # Step 3: Generate finding ID
-      finding_id = Util.generate_finding_id(:contradiction, claim1.id, claim2.id, session_id: "test")
+      finding_id =
+        Util.generate_finding_id(:contradiction, claim1.id, claim2.id, session_id: "test")
+
       assert String.length(finding_id) == 16
     end
 

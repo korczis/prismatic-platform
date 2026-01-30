@@ -667,10 +667,14 @@ defmodule PrismaticDeduction.Server do
       end
 
       # Send completion notification
-      send(pid, {:deduction_complete, graph_id, %{
-        total_findings: Findings.total_count(findings),
-        max_severity: Findings.max_severity(findings)
-      }})
+      send(
+        pid,
+        {:deduction_complete, graph_id,
+         %{
+           total_findings: Findings.total_count(findings),
+           max_severity: Findings.max_severity(findings)
+         }}
+      )
     end
 
     :ok
@@ -685,7 +689,9 @@ defmodule PrismaticDeduction.Server do
   defp persist_all_graphs(graphs) do
     for {graph_id, entry} <- graphs do
       case Storage.save_graph(graph_id, entry.graph) do
-        :ok -> :ok
+        :ok ->
+          :ok
+
         {:error, reason} ->
           Logger.warning("[DeductionServer] Failed to persist #{graph_id}: #{inspect(reason)}")
       end

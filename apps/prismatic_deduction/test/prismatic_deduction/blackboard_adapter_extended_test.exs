@@ -926,7 +926,9 @@ defmodule PrismaticDeduction.BlackboardAdapterExtendedTest do
       }
 
       # Call buffer_findings directly (since blackboard not available, this is what gets called)
-      result = GenServer.call(pid, {:buffer_findings, findings, [session_id: "s1", graph_id: "g1"]})
+      result =
+        GenServer.call(pid, {:buffer_findings, findings, [session_id: "s1", graph_id: "g1"]})
+
       assert result == :ok
     end
 

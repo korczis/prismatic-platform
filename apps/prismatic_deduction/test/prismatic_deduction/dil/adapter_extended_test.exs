@@ -493,12 +493,13 @@ defmodule PrismaticDeduction.DIL.AdapterExtendedTest do
     test "respects all options" do
       findings = Findings.empty()
 
-      dil = Adapter.to_dil_format(findings,
-        namespace: "custom_ns",
-        severity_threshold: 0.0,
-        include_metadata: true,
-        include_audit_trail: true
-      )
+      dil =
+        Adapter.to_dil_format(findings,
+          namespace: "custom_ns",
+          severity_threshold: 0.0,
+          include_metadata: true,
+          include_audit_trail: true
+        )
 
       assert dil.namespace == "custom_ns"
       assert Map.has_key?(dil, :metadata)

@@ -403,7 +403,9 @@ defmodule PrismaticDeduction.Prolog.Exporter do
   defp prolog_term(value) when is_atom(value), do: prolog_atom(value)
   defp prolog_term(value) when is_binary(value), do: "'#{escape_prolog_string(value)}'"
   defp prolog_term(value) when is_number(value), do: to_string(value)
-  defp prolog_term(value) when is_list(value), do: "[#{Enum.map_join(value, ", ", &prolog_term/1)}]"
+
+  defp prolog_term(value) when is_list(value),
+    do: "[#{Enum.map_join(value, ", ", &prolog_term/1)}]"
 
   defp prolog_term({tag, content}) when is_atom(tag) do
     "#{prolog_atom(tag)}(#{prolog_term(content)})"

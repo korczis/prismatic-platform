@@ -232,7 +232,8 @@ defmodule PrismaticDeduction.Bridges.Lean4BridgeExtendedTest do
         meta: %{}
       }
 
-      assert {:ok, result} = Lean4Bridge.verify_as_component("TestComponentWithFindings", findings)
+      assert {:ok, result} =
+               Lean4Bridge.verify_as_component("TestComponentWithFindings", findings)
 
       assert result.deduction_findings.contradiction_count == 1
       assert result.deduction_findings.missing_count == 1

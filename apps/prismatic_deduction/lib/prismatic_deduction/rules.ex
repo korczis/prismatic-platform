@@ -334,7 +334,8 @@ defmodule PrismaticDeduction.Rules do
          subject: s,
          predicate: p,
          object: o
-       }), do: true
+       }),
+       do: true
 
   defp same_content?(_, _), do: false
 

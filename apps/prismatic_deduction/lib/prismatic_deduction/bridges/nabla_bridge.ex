@@ -345,12 +345,13 @@ defmodule PrismaticDeduction.Bridges.NablaBridge do
           build_fallback_pipeline_result(nabla_result)
         end
 
-      {:ok, %{
-        input_summary: nabla_result.summary,
-        pipeline_result: pipeline_result,
-        integration_level: :l4,
-        processed_at: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         input_summary: nabla_result.summary,
+         pipeline_result: pipeline_result,
+         integration_level: :l4,
+         processed_at: DateTime.utc_now()
+       }}
     end
   end
 
@@ -437,7 +438,10 @@ defmodule PrismaticDeduction.Bridges.NablaBridge do
   # Private: Trinity Gate Validation Layers
   # ===========================================================================
 
-  @spec validate_structural_consistency(Findings.t(), map()) :: %{passed: boolean(), details: map()}
+  @spec validate_structural_consistency(Findings.t(), map()) :: %{
+          passed: boolean(),
+          details: map()
+        }
   defp validate_structural_consistency(%Findings{} = findings, context) do
     graph = Map.get(context, :graph)
 
@@ -565,8 +569,12 @@ defmodule PrismaticDeduction.Bridges.NablaBridge do
       |> Enum.reject(&is_nil/1)
       |> Enum.uniq()
 
-    length(sources) == length(Enum.flat_map(contradictions, fn c -> [c.source_a, c.source_b] end) |> Enum.reject(&is_nil/1))
-    or length(contradictions) <= 1
+    length(sources) ==
+      length(
+        Enum.flat_map(contradictions, fn c -> [c.source_a, c.source_b] end)
+        |> Enum.reject(&is_nil/1)
+      ) or
+      length(contradictions) <= 1
   end
 
   @spec check_provenance_complete([nabla_contradiction()]) :: boolean()
@@ -666,6 +674,7 @@ defmodule PrismaticDeduction.Bridges.NablaBridge do
 
   @spec max_severity([nabla_contradiction()]) :: float()
   defp max_severity([]), do: 0.0
+
   defp max_severity(contradictions) do
     contradictions
     |> Enum.map(& &1.severity)

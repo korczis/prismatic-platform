@@ -197,7 +197,13 @@ defmodule PrismaticDeduction.Integration.CrossModuleTest do
     test "DIL import creates valid graph" do
       dil_data = %{
         events: [
-          %{event_id: "e1", subject: :alice, predicate: :status, object: :active, confidence: 0.9},
+          %{
+            event_id: "e1",
+            subject: :alice,
+            predicate: :status,
+            object: :active,
+            confidence: 0.9
+          },
           %{event_id: "e2", subject: :bob, predicate: :status, object: :inactive, confidence: 0.8}
         ],
         constraints: []
@@ -343,7 +349,13 @@ defmodule PrismaticDeduction.Integration.CrossModuleTest do
       claims = [
         %{id: "fact1", subject: :earth, predicate: :shape, object: :spheroid, confidence: 0.99},
         %{id: "fact2", subject: :earth, predicate: :orbits, object: :sun, confidence: 0.99},
-        %{id: "theory1", subject: :gravity, predicate: :explains, object: :orbits, confidence: 0.95}
+        %{
+          id: "theory1",
+          subject: :gravity,
+          predicate: :explains,
+          object: :orbits,
+          confidence: 0.95
+        }
       ]
 
       # 2. Build graph
@@ -362,7 +374,9 @@ defmodule PrismaticDeduction.Integration.CrossModuleTest do
         end)
 
       # 3. Add relations
-      {:ok, rel} = Relation.new(%{from_id: "theory1", to_id: "fact2", type: :supports, weight: 0.9})
+      {:ok, rel} =
+        Relation.new(%{from_id: "theory1", to_id: "fact2", type: :supports, weight: 0.9})
+
       {:ok, graph} = Graph.put_relation(graph, rel)
 
       # 4. Run deduction

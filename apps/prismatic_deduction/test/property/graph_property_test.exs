@@ -27,7 +27,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
 
   describe "Graph.put_claim/2 properties" do
     property "adding a claim increases count by 1" do
-      check all claims <- claims_list_gen(1, 20) do
+      check all(claims <- claims_list_gen(1, 20)) do
         graph = Graph.new()
         initial_count = Graph.claim_count(graph)
 
@@ -43,7 +43,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "put_claim is idempotent for same claim" do
-      check all claim <- claim_gen() do
+      check all(claim <- claim_gen()) do
         graph = Graph.new()
 
         graph1 = Graph.put_claim(graph, claim)
@@ -54,7 +54,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "added claim can be retrieved" do
-      check all claims <- claims_list_gen(1, 10) do
+      check all(claims <- claims_list_gen(1, 10)) do
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
         for claim <- claims do
@@ -65,7 +65,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "has_claim? returns true for added claims" do
-      check all claims <- claims_list_gen(1, 10) do
+      check all(claims <- claims_list_gen(1, 10)) do
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
         for claim <- claims do
@@ -77,7 +77,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
 
   describe "Graph.all_claims/1 properties" do
     property "all_claims returns all added claims" do
-      check all claims <- claims_list_gen(1, 20) do
+      check all(claims <- claims_list_gen(1, 20)) do
         unique_claims = Enum.uniq_by(claims, & &1.id)
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
@@ -94,7 +94,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
 
   describe "Graph.filter_claims/2 properties" do
     property "filter with always-true returns all claims" do
-      check all claims <- claims_list_gen(1, 10) do
+      check all(claims <- claims_list_gen(1, 10)) do
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
         filtered = Graph.filter_claims(graph, fn _ -> true end)
@@ -104,7 +104,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "filter with always-false returns empty list" do
-      check all claims <- claims_list_gen(1, 10) do
+      check all(claims <- claims_list_gen(1, 10)) do
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
         filtered = Graph.filter_claims(graph, fn _ -> false end)
@@ -114,7 +114,7 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "filter result is subset of all claims" do
-      check all claims <- claims_list_gen(1, 10) do
+      check all(claims <- claims_list_gen(1, 10)) do
         graph = Enum.reduce(claims, Graph.new(), &Graph.put_claim(&2, &1))
 
         # Filter by confidence > 0.5 (random filter)
@@ -130,8 +130,10 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
 
   describe "Graph.put_relation/2 properties" do
     property "adding relation requires both claims to exist" do
-      check all claim1 <- claim_gen(),
-                claim2 <- claim_gen() do
+      check all(
+              claim1 <- claim_gen(),
+              claim2 <- claim_gen()
+            ) do
         # Ensure different IDs
         claim2 = %{claim2 | id: "other_#{claim2.id}"}
 
@@ -154,8 +156,10 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "relation count increases when adding valid relations" do
-      check all claim1 <- claim_gen(),
-                claim2 <- claim_gen() do
+      check all(
+              claim1 <- claim_gen(),
+              claim2 <- claim_gen()
+            ) do
         claim2 = %{claim2 | id: "other_#{claim2.id}"}
 
         graph =
@@ -181,8 +185,10 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
 
   describe "Graph neighbor operations properties" do
     property "outbound neighbors contain relations from the claim" do
-      check all claim1 <- claim_gen(),
-                claim2 <- claim_gen() do
+      check all(
+              claim1 <- claim_gen(),
+              claim2 <- claim_gen()
+            ) do
         claim2 = %{claim2 | id: "other_#{claim2.id}"}
 
         graph =
@@ -206,8 +212,10 @@ defmodule PrismaticDeduction.Property.GraphPropertyTest do
     end
 
     property "inbound neighbors contain relations to the claim" do
-      check all claim1 <- claim_gen(),
-                claim2 <- claim_gen() do
+      check all(
+              claim1 <- claim_gen(),
+              claim2 <- claim_gen()
+            ) do
         claim2 = %{claim2 | id: "other_#{claim2.id}"}
 
         graph =

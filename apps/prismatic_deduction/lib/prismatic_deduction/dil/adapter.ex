@@ -163,7 +163,9 @@ defmodule PrismaticDeduction.DIL.Adapter do
       :requires
   """
   @spec constraint_to_relation(map()) :: {:ok, Relation.t()} | {:error, term()}
-  def constraint_to_relation(%{constraint_type: type, source_id: from, target_id: to} = constraint) do
+  def constraint_to_relation(
+        %{constraint_type: type, source_id: from, target_id: to} = constraint
+      ) do
     relation_type = constraint_type_to_relation_type(type)
     weight = Map.get(constraint, :weight, 1.0)
     meta = Map.get(constraint, :metadata, %{})
@@ -303,8 +305,7 @@ defmodule PrismaticDeduction.DIL.Adapter do
       metadata: %{
         source: "prismatic_deduction",
         version: "1.0.0",
-        lean_proofs_available:
-          Enum.any?(findings.contradictions, & &1.meta[:lean_proof_hook])
+        lean_proofs_available: Enum.any?(findings.contradictions, & &1.meta[:lean_proof_hook])
       }
     }
   end

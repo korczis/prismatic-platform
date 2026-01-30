@@ -314,7 +314,9 @@ defmodule PrismaticDeduction.BlackboardAdapter do
     # Schedule periodic cleanup
     schedule_cleanup()
 
-    Logger.info("[BlackboardAdapter] Initialized, blackboard_available=#{state.blackboard_available}")
+    Logger.info(
+      "[BlackboardAdapter] Initialized, blackboard_available=#{state.blackboard_available}"
+    )
 
     {:ok, state}
   end

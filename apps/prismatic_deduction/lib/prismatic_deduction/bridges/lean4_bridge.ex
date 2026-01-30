@@ -167,9 +167,14 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
         # Handle both theorem-based and statement-based obligations
         theorem =
           case obligation do
-            %{theorem: t} -> t
-            %{statement: stmt} -> %{name: "missing_req_#{:erlang.phash2(stmt, 10000)}", statement: stmt}
-            _ -> %{name: "unknown", statement: "True"}
+            %{theorem: t} ->
+              t
+
+            %{statement: stmt} ->
+              %{name: "missing_req_#{:erlang.phash2(stmt, 10000)}", statement: stmt}
+
+            _ ->
+              %{name: "unknown", statement: "True"}
           end
 
         %{
@@ -281,7 +286,9 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
         trinity_bridge_compatible: true
       }
 
-      Logger.info("[Lean4Bridge] Pipeline completed: #{pipeline_result.obligations_summary.verified}/#{pipeline_result.obligations_summary.total} verified")
+      Logger.info(
+        "[Lean4Bridge] Pipeline completed: #{pipeline_result.obligations_summary.verified}/#{pipeline_result.obligations_summary.total} verified"
+      )
 
       {:ok, pipeline_result}
     end
@@ -335,14 +342,15 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
       # Use PrismaticLean4.Verification
       case apply(PrismaticLean4.Verification, :verify_component, [component_name]) do
         {:ok, verification} ->
-          enhanced = Map.merge(verification, %{
-            deduction_findings: %{
-              contradiction_count: length(findings.contradictions),
-              missing_count:
-                length(findings.missing_requirements) + length(findings.implied_missing)
-            },
-            generated_lean4_code: lean4_code
-          })
+          enhanced =
+            Map.merge(verification, %{
+              deduction_findings: %{
+                contradiction_count: length(findings.contradictions),
+                missing_count:
+                  length(findings.missing_requirements) + length(findings.implied_missing)
+              },
+              generated_lean4_code: lean4_code
+            })
 
           {:ok, enhanced}
 
@@ -652,8 +660,7 @@ defmodule PrismaticDeduction.Bridges.Lean4Bridge do
       trinity_bridge_compatible: true,
       deduction_findings: %{
         contradiction_count: length(findings.contradictions),
-        missing_count:
-          length(findings.missing_requirements) + length(findings.implied_missing)
+        missing_count: length(findings.missing_requirements) + length(findings.implied_missing)
       }
     }
   end

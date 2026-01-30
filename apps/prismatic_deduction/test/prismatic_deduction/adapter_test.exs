@@ -600,7 +600,13 @@ defmodule PrismaticDeduction.AdapterTest do
       # Items that generate relations to non-existent claims
       items = [
         %{id: "item1", subject: :a, predicate: :p, object: 1, invalid_relations: ["nonexistent"]},
-        %{id: "item2", subject: :b, predicate: :q, object: 2, invalid_relations: ["also_nonexistent"]}
+        %{
+          id: "item2",
+          subject: :b,
+          predicate: :q,
+          object: 2,
+          invalid_relations: ["also_nonexistent"]
+        }
       ]
 
       {:ok, {updated_graph, relations}} = InvalidRelationAdapter.batch_convert(items, graph)
@@ -698,7 +704,13 @@ defmodule PrismaticDeduction.AdapterTest do
         %{id: "root", subject: :root, predicate: :level, object: 0, implies: []},
         %{id: "child1", subject: :child1, predicate: :level, object: 1, implies: ["root"]},
         %{id: "child2", subject: :child2, predicate: :level, object: 1, implies: ["root"]},
-        %{id: "grandchild", subject: :grandchild, predicate: :level, object: 2, implies: ["child1", "child2"]}
+        %{
+          id: "grandchild",
+          subject: :grandchild,
+          predicate: :level,
+          object: 2,
+          implies: ["child1", "child2"]
+        }
       ]
 
       {:ok, {final_graph, relations}} = RelationGeneratingAdapter.batch_convert(items, graph)

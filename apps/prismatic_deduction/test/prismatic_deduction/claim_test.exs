@@ -2,7 +2,6 @@ defmodule PrismaticDeduction.ClaimTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-
   doctest PrismaticDeduction.Claim
 
   alias PrismaticDeduction.Claim
@@ -179,6 +178,4 @@ defmodule PrismaticDeduction.ClaimTest do
 
     assert claim == double_negated
   end
-
-
 end

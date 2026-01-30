@@ -79,7 +79,11 @@ defmodule PrismaticDeduction.StorageExtendedTest do
     test "handles deserialization error gracefully" do
       # Save corrupted data directly to ETS
       Storage.init()
-      :ets.insert(:prismatic_deduction_graphs, {"test_ext_corrupt", "invalid_binary", DateTime.utc_now()})
+
+      :ets.insert(
+        :prismatic_deduction_graphs,
+        {"test_ext_corrupt", "invalid_binary", DateTime.utc_now()}
+      )
 
       # Try to load - should fail gracefully
       assert {:error, {:deserialization_failed, _}} =
@@ -414,7 +418,18 @@ defmodule PrismaticDeduction.StorageExtendedTest do
   describe "custom adapter module" do
     defmodule MockAdapter do
       def put(key, _serialized, _opts), do: {:ok, key}
-      def get(_key, _opts), do: {:ok, :erlang.term_to_binary(%{claims: [], edges_out: %{}, edges_in: %{}, index: %{}, version: "1.0.0"})}
+
+      def get(_key, _opts),
+        do:
+          {:ok,
+           :erlang.term_to_binary(%{
+             claims: [],
+             edges_out: %{},
+             edges_in: %{},
+             index: %{},
+             version: "1.0.0"
+           })}
+
       def delete(_key, _opts), do: :ok
       def list_keys(_opts), do: {:ok, ["mock_graph_1", "mock_graph_2"]}
       def exists?(_key, _opts), do: true
@@ -445,11 +460,16 @@ defmodule PrismaticDeduction.StorageExtendedTest do
 
   describe "file backend edge cases" do
     test "list_graphs with non-existent directory" do
-      assert {:ok, []} = Storage.list_graphs(adapter: :file, namespace: "non_existent_namespace_xyz")
+      assert {:ok, []} =
+               Storage.list_graphs(adapter: :file, namespace: "non_existent_namespace_xyz")
     end
 
     test "delete_from_file for non-existent file returns ok" do
-      assert :ok = Storage.delete_graph("non_existent_file_graph", adapter: :file, namespace: "test_ns")
+      assert :ok =
+               Storage.delete_graph("non_existent_file_graph",
+                 adapter: :file,
+                 namespace: "test_ns"
+               )
     end
 
     test "graph_file_path sanitizes special characters" do
@@ -477,7 +497,9 @@ defmodule PrismaticDeduction.StorageExtendedTest do
 
       Storage.save_graph(graph_id, graph, adapter: :file, namespace: "test_exists")
       assert Storage.graph_exists?(graph_id, adapter: :file, namespace: "test_exists") == true
-      assert Storage.graph_exists?("non_existent", adapter: :file, namespace: "test_exists") == false
+
+      assert Storage.graph_exists?("non_existent", adapter: :file, namespace: "test_exists") ==
+               false
 
       Storage.delete_graph(graph_id, adapter: :file, namespace: "test_exists")
     end

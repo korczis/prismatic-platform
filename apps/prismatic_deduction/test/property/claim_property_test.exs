@@ -60,7 +60,7 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
 
   describe "Claim.new/1 properties" do
     property "always succeeds with valid attributes" do
-      check all attrs <- valid_claim_attrs_gen() do
+      check all(attrs <- valid_claim_attrs_gen()) do
         assert {:ok, claim} = Claim.new(attrs)
         assert claim.id == attrs.id
         assert claim.subject == attrs.subject
@@ -69,7 +69,7 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "preserves all provided fields" do
-      check all attrs <- valid_claim_attrs_gen() do
+      check all(attrs <- valid_claim_attrs_gen()) do
         {:ok, claim} = Claim.new(attrs)
 
         assert claim.confidence == attrs.confidence
@@ -79,10 +79,12 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "defaults polarity to :pos when not provided" do
-      check all id <- claim_id_gen(),
-                subject <- subject_gen(),
-                predicate <- predicate_gen(),
-                object <- object_gen() do
+      check all(
+              id <- claim_id_gen(),
+              subject <- subject_gen(),
+              predicate <- predicate_gen(),
+              object <- object_gen()
+            ) do
         attrs = %{id: id, subject: subject, predicate: predicate, object: object}
         {:ok, claim} = Claim.new(attrs)
 
@@ -91,10 +93,12 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "defaults confidence to 1.0 when not provided" do
-      check all id <- claim_id_gen(),
-                subject <- subject_gen(),
-                predicate <- predicate_gen(),
-                object <- object_gen() do
+      check all(
+              id <- claim_id_gen(),
+              subject <- subject_gen(),
+              predicate <- predicate_gen(),
+              object <- object_gen()
+            ) do
         attrs = %{id: id, subject: subject, predicate: predicate, object: object}
         {:ok, claim} = Claim.new(attrs)
 
@@ -103,14 +107,17 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "rejects invalid confidence values" do
-      check all id <- claim_id_gen(),
-                subject <- subject_gen(),
-                predicate <- predicate_gen(),
-                object <- object_gen(),
-                bad_confidence <- StreamData.one_of([
+      check all(
+              id <- claim_id_gen(),
+              subject <- subject_gen(),
+              predicate <- predicate_gen(),
+              object <- object_gen(),
+              bad_confidence <-
+                StreamData.one_of([
                   StreamData.float(min: 1.001, max: 100.0),
                   StreamData.float(min: -100.0, max: -0.001)
-                ]) do
+                ])
+            ) do
         attrs = %{
           id: id,
           subject: subject,
@@ -126,7 +133,7 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
 
   describe "Claim.negate/1 properties" do
     property "negation is involutive (double negation returns original polarity)" do
-      check all attrs <- valid_claim_attrs_gen() do
+      check all(attrs <- valid_claim_attrs_gen()) do
         {:ok, claim} = Claim.new(attrs)
         original_polarity = claim.polarity
 
@@ -138,7 +145,7 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "negation flips polarity" do
-      check all attrs <- valid_claim_attrs_gen() do
+      check all(attrs <- valid_claim_attrs_gen()) do
         {:ok, claim} = Claim.new(attrs)
         negated = Claim.negate(claim)
 
@@ -150,7 +157,7 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "negation preserves other fields" do
-      check all attrs <- valid_claim_attrs_gen() do
+      check all(attrs <- valid_claim_attrs_gen()) do
         {:ok, claim} = Claim.new(attrs)
         negated = Claim.negate(claim)
 
@@ -165,8 +172,10 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
 
   describe "Claim.compatible_scope?/2 properties" do
     property "global scope is compatible with any scope" do
-      check all attrs1 <- valid_claim_attrs_gen(),
-                attrs2 <- valid_claim_attrs_gen() do
+      check all(
+              attrs1 <- valid_claim_attrs_gen(),
+              attrs2 <- valid_claim_attrs_gen()
+            ) do
         {:ok, global_claim} = Claim.new(Map.put(attrs1, :scope, :global))
         {:ok, any_claim} = Claim.new(attrs2)
 
@@ -176,9 +185,11 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "same scope is always compatible" do
-      check all attrs1 <- valid_claim_attrs_gen(),
-                attrs2 <- valid_claim_attrs_gen(),
-                scope <- StreamData.atom(:alphanumeric) do
+      check all(
+              attrs1 <- valid_claim_attrs_gen(),
+              attrs2 <- valid_claim_attrs_gen(),
+              scope <- StreamData.atom(:alphanumeric)
+            ) do
         {:ok, claim1} = Claim.new(Map.put(attrs1, :scope, scope))
         {:ok, claim2} = Claim.new(Map.put(attrs2, :scope, scope))
 
@@ -187,8 +198,10 @@ defmodule PrismaticDeduction.Property.ClaimPropertyTest do
     end
 
     property "compatibility is symmetric for same scopes" do
-      check all attrs1 <- valid_claim_attrs_gen(),
-                attrs2 <- valid_claim_attrs_gen() do
+      check all(
+              attrs1 <- valid_claim_attrs_gen(),
+              attrs2 <- valid_claim_attrs_gen()
+            ) do
         {:ok, claim1} = Claim.new(attrs1)
         {:ok, claim2} = Claim.new(Map.put(attrs2, :scope, attrs1[:scope] || :global))
 

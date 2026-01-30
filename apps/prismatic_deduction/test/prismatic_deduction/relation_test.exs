@@ -2,7 +2,6 @@ defmodule PrismaticDeduction.RelationTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-
   doctest PrismaticDeduction.Relation
 
   alias PrismaticDeduction.Relation
@@ -201,5 +200,4 @@ defmodule PrismaticDeduction.RelationTest do
     attrs_negative = %{from_id: "c1", to_id: "c2", type: :implies, weight: -0.1}
     assert {:error, :invalid_weight} = Relation.new(attrs_negative)
   end
-
 end
