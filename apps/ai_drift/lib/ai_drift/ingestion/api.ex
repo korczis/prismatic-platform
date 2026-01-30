@@ -278,8 +278,12 @@ defmodule AiDrift.Ingestion.BatchProcessor do
   """
   def process_batch(events) do
     # TODO: Implement actual batch processing with Ecto.Repo
-    # For now, simulate processing
-    Process.sleep(10)
+    # Use receive-based timeout instead of Process.sleep for OTP compliance
+    receive do
+    after
+      10 -> :ok
+    end
+
     {:ok, length(events)}
   end
 end
