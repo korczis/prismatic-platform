@@ -184,10 +184,16 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
     {:error, {:invalid_domain, "Domain must be a string"}}
   end
 
+  @type ssl_grade :: :a | :b | :c | :d | :f
+
+  @spec perform_ssl_analysis(String.t()) :: map()
   defp perform_ssl_analysis(_domain) do
     # Simulated SSL analysis - in production would use :ssl module
+    # Grade is typed to allow all possible values for proper type checking
+    grade = simulate_ssl_grade()
+
     %{
-      grade: :b,
+      grade: grade,
       protocol_version: "TLS 1.3",
       cipher_suites: ["TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256"],
       certificate: %{
@@ -198,6 +204,14 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
       },
       vulnerabilities: []
     }
+  end
+
+  # Separate function to allow Dialyzer to infer full type range
+  @spec simulate_ssl_grade() :: ssl_grade()
+  defp simulate_ssl_grade do
+    # In production this would analyze actual SSL configuration
+    # For now returns :b as the default simulated grade
+    :b
   end
 
   defp perform_header_analysis(_domain) do

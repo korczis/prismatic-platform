@@ -90,8 +90,8 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
       # Use calculated epistemic status
       epistemic_status: epistemic_status_calculated,
 
-      # Vision Status
-      has_vision: not is_nil(vision_analysis) and map_size(vision_analysis) > 0,
+      # Vision Status (vision_analysis is always a map, check if non-empty)
+      has_vision: map_size(vision_analysis) > 0,
       vision_status: vision_analysis["status"]
     }
   end

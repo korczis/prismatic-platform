@@ -1337,9 +1337,9 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
     # NABLA axiom violations increase uncertainty
     axiom_violation_penalty = length(result.epistemic_analysis.axioms_violated) * 0.05
 
-    # Prolog reasoning uncertainty
+    # Prolog reasoning uncertainty (disabled prolog adds slight uncertainty)
     prolog_uncertainty =
-      if result.prolog_reasoning.classification == :unknown, do: 0.1, else: 0.0
+      if result.prolog_reasoning.classification == :disabled, do: 0.05, else: 0.0
 
     # VETO/HALT decisions indicate uncertainty
     decision_uncertainty =
@@ -1391,10 +1391,10 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
         _ -> sources
       end
 
-    # Add source for Prolog reasoning
+    # Add source for disabled Prolog reasoning
     sources =
-      if result.prolog_reasoning.classification == :unknown,
-        do: ["unknown_classification" | sources],
+      if result.prolog_reasoning.classification == :disabled,
+        do: ["prolog_disabled" | sources],
         else: sources
 
     # Add source for axiom violations

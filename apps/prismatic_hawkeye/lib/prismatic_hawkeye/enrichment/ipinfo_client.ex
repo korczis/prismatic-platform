@@ -12,7 +12,9 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
 
   @cache_table :hawkeye_ipinfo_cache
   @cache_ttl :timer.hours(24)
-  @api_token System.get_env("IPINFO_TOKEN")
+
+  # Get API token at runtime to avoid compile-time nil
+  defp api_token, do: System.get_env("IPINFO_TOKEN")
 
   @doc """
   Initialize the cache table.
@@ -165,8 +167,9 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   end
 
   defp fetch_company_data(domain) do
-    # Check if we have an API token
-    if @api_token && @api_token != "" do
+    # Check if we have an API token at runtime
+    token = api_token()
+    if is_binary(token) and token != "" do
       # Production: Make actual API call
       fetch_company_data_from_api(domain)
     else
@@ -177,8 +180,9 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   end
 
   defp fetch_ip_data(ip_address) do
-    # Check if we have an API token
-    if @api_token && @api_token != "" do
+    # Check if we have an API token at runtime
+    token = api_token()
+    if is_binary(token) and token != "" do
       # Production: Make actual API call
       fetch_ip_data_from_api(ip_address)
     else

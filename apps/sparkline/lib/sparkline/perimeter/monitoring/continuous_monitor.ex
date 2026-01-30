@@ -644,7 +644,8 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp handle_check_result(perimeter_id, result, state) do
     state = update_stats(state, :total_checks, 1)
 
-    if result.changes != %{} and result.changes != [] do
+    # Check if changes map has any entries (using map_size for type safety)
+    if is_map(result.changes) and map_size(result.changes) > 0 do
       state = update_stats(state, :changes_detected, 1)
 
       # Generate alerts based on changes (AlertingEngine not implemented yet)
