@@ -138,7 +138,12 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
               []
             end
 
-        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+        case :httpc.request(
+               :get,
+               {String.to_charlist(url), headers},
+               [timeout: state.timeout],
+               []
+             ) do
           {:ok, {{_, 200, _}, _headers, body}} ->
             {:ok, Jason.decode!(List.to_string(body))}
 

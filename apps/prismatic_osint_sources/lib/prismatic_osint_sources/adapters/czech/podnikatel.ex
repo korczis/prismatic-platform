@@ -502,7 +502,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
     with_circuit_breaker(
       fn ->
         case Req.post(options) do
-          {:ok, %{status: 200, body: %{"ekonomickeSubjekty" => subjects}}} when is_list(subjects) ->
+          {:ok, %{status: 200, body: %{"ekonomickeSubjekty" => subjects}}}
+          when is_list(subjects) ->
             results = Enum.map(subjects, &parse_ares_subject/1)
             {:ok, results}
 

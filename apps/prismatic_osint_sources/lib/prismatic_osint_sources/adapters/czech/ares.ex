@@ -150,8 +150,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   def health_check do
     # Check circuit breaker health first
     case circuit_breaker_status() do
-      {:ok, :open} -> {:error, :circuit_open}
-      {:ok, :half_open} -> {:error, :circuit_testing}
+      {:ok, :open} ->
+        {:error, :circuit_open}
+
+      {:ok, :half_open} ->
+        {:error, :circuit_testing}
+
       {:ok, :closed} ->
         # Circuit healthy - test actual API
         with_circuit_breaker(fn ->
@@ -160,7 +164,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
             {:error, reason} -> {:error, reason}
           end
         end)
-      _ -> {:error, :circuit_unavailable}
+
+      _ ->
+        {:error, :circuit_unavailable}
     end
   end
 

@@ -136,7 +136,12 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
           {"User-Agent", "PrismaticOSINT/1.0"}
         ]
 
-        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+        case :httpc.request(
+               :get,
+               {String.to_charlist(url), headers},
+               [timeout: state.timeout],
+               []
+             ) do
           {:ok, {{_, 200, _}, _headers, body}} ->
             body_str = List.to_string(body)
 

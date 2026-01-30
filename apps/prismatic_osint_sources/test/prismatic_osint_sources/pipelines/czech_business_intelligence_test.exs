@@ -166,8 +166,11 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligenceTest do
     end
 
     test "includes persons when requested" do
-      {:ok, with_persons} = CzechBusinessIntelligence.map_relationships(@valid_ico, include_persons: true)
-      {:ok, without_persons} = CzechBusinessIntelligence.map_relationships(@valid_ico, include_persons: false)
+      {:ok, with_persons} =
+        CzechBusinessIntelligence.map_relationships(@valid_ico, include_persons: true)
+
+      {:ok, without_persons} =
+        CzechBusinessIntelligence.map_relationships(@valid_ico, include_persons: false)
 
       person_nodes_with = Enum.count(with_persons.nodes, &(&1.type == :person))
       person_nodes_without = Enum.count(without_persons.nodes, &(&1.type == :person))
@@ -221,9 +224,21 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligenceTest do
       health = CzechBusinessIntelligence.health_check()
 
       expected_sources = [
-        :ares, :res, :isir, :commercial_register, :justice,
-        :court_cases, :executors, :cnb, :hlidac_statu, :rejstrik_firem,
-        :cedr, :registr_smluv, :verejne_zakazky, :nespolehlivy_platce, :dph
+        :ares,
+        :res,
+        :isir,
+        :commercial_register,
+        :justice,
+        :court_cases,
+        :executors,
+        :cnb,
+        :hlidac_statu,
+        :rejstrik_firem,
+        :cedr,
+        :registr_smluv,
+        :verejne_zakazky,
+        :nespolehlivy_platce,
+        :dph
       ]
 
       Enum.each(expected_sources, fn source ->
@@ -323,7 +338,7 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligenceTest do
     end
 
     test "handles integer ICO" do
-      result = CzechBusinessIntelligence.gather_intelligence(21893641)
+      result = CzechBusinessIntelligence.gather_intelligence(21_893_641)
 
       assert {:error, :invalid_ico_type} = result
     end

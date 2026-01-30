@@ -178,7 +178,12 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
               []
             end
 
-        case :httpc.request(:get, {String.to_charlist(url), headers}, [timeout: state.timeout], []) do
+        case :httpc.request(
+               :get,
+               {String.to_charlist(url), headers},
+               [timeout: state.timeout],
+               []
+             ) do
           {:ok, {{_, 200, _}, _headers, body}} ->
             {:ok, Jason.decode!(List.to_string(body))}
 
@@ -189,7 +194,9 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
             # Check for rate limiting
             rate_remaining =
               response_headers
-              |> Enum.find(fn {k, _v} -> String.downcase(to_string(k)) == "x-ratelimit-remaining" end)
+              |> Enum.find(fn {k, _v} ->
+                String.downcase(to_string(k)) == "x-ratelimit-remaining"
+              end)
 
             case rate_remaining do
               {_, "0"} -> {:error, :rate_limited}

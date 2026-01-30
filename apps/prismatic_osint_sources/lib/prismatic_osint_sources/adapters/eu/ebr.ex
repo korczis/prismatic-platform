@@ -372,7 +372,13 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
         request_opts =
           case method do
             :get ->
-              [method: :get, url: url, headers: headers, params: params, receive_timeout: @timeout]
+              [
+                method: :get,
+                url: url,
+                headers: headers,
+                params: params,
+                receive_timeout: @timeout
+              ]
 
             :post ->
               [method: :post, url: url, headers: headers, json: params, receive_timeout: @timeout]

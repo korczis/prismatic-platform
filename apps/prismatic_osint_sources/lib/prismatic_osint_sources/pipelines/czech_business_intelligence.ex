@@ -208,7 +208,10 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
           {:ok, cached}
 
         :miss ->
-          Logger.info("[CzechBusinessIntelligence] Gathering intelligence for IČO: #{normalized_ico}")
+          Logger.info(
+            "[CzechBusinessIntelligence] Gathering intelligence for IČO: #{normalized_ico}"
+          )
+
           intel = do_gather_intelligence(normalized_ico, opts)
           put_in_cache(cache_key, intel)
           {:ok, intel}
@@ -241,7 +244,9 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     focus_areas = Keyword.get(opts, :focus, [:full])
 
     with {:ok, normalized_ico} <- validate_ico(ico) do
-      Logger.info("[CzechBusinessIntelligence] Investigation started for: #{normalized_ico}, focus: #{inspect(focus_areas)}")
+      Logger.info(
+        "[CzechBusinessIntelligence] Investigation started for: #{normalized_ico}, focus: #{inspect(focus_areas)}"
+      )
 
       report = run_focused_investigation(normalized_ico, focus_areas, opts)
       {:ok, report}
@@ -279,13 +284,14 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     successful = Enum.filter(results, fn {status, _, _} -> status == :ok end)
     failed = Enum.filter(results, fn {status, _, _} -> status == :error end)
 
-    {:ok, %{
-      total: length(icos),
-      successful: length(successful),
-      failed: length(failed),
-      results: Enum.map(successful, fn {:ok, ico, intel} -> {ico, intel} end) |> Enum.into(%{}),
-      errors: Enum.map(failed, fn {:error, ico, reason} -> {ico, reason} end) |> Enum.into(%{})
-    }}
+    {:ok,
+     %{
+       total: length(icos),
+       successful: length(successful),
+       failed: length(failed),
+       results: Enum.map(successful, fn {:ok, ico, intel} -> {ico, intel} end) |> Enum.into(%{}),
+       errors: Enum.map(failed, fn {:error, ico, reason} -> {ico, reason} end) |> Enum.into(%{})
+     }}
   end
 
   @doc """
@@ -300,7 +306,9 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     include_persons = Keyword.get(opts, :include_persons, true)
 
     with {:ok, normalized_ico} <- validate_ico(ico) do
-      Logger.info("[CzechBusinessIntelligence] Mapping relationships for: #{normalized_ico}, depth: #{depth}")
+      Logger.info(
+        "[CzechBusinessIntelligence] Mapping relationships for: #{normalized_ico}, depth: #{depth}"
+      )
 
       network = build_relationship_network(normalized_ico, depth, include_persons)
       {:ok, network}
@@ -422,7 +430,9 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       Task.async(fn -> {:ares, safe_query(Ares, :get_by_ico, [ico])} end),
       Task.async(fn -> {:res, safe_query(Res, :get_details, [ico])} end),
       Task.async(fn -> {:isir, safe_query(Isir, :search_by_ico, [ico])} end),
-      Task.async(fn -> {:commercial_register, safe_query(CommercialRegister, :get_details, [ico])} end),
+      Task.async(fn ->
+        {:commercial_register, safe_query(CommercialRegister, :get_details, [ico])}
+      end),
       Task.async(fn -> {:justice, safe_query(Justice, :get_details, [ico])} end),
       Task.async(fn -> {:court_cases, safe_query(CourtCases, :search, [ico])} end),
       Task.async(fn -> {:executors, safe_query(Executors, :search, [ico])} end),
@@ -444,10 +454,13 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       :exit, _ ->
         # Timeout or other exit - return partial results
         Logger.warning("[CzechBusinessIntelligence] Query timeout, returning partial results")
+
         tasks
         |> Enum.map(fn task ->
           case Task.yield(task, 0) do
-            {:ok, result} -> result
+            {:ok, result} ->
+              result
+
             _ ->
               Task.shutdown(task, :brutal_kill)
               {:unknown, {:error, :timeout}}
@@ -490,12 +503,14 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     res_data = get_source_result(source_data, :res)
 
     %{
-      name: get_field(ares_data, :name) || get_field(or_data, :name) || get_field(res_data, :name),
+      name:
+        get_field(ares_data, :name) || get_field(or_data, :name) || get_field(res_data, :name),
       ico: get_field(ares_data, :ico) || get_field(or_data, :ico),
       dic: get_field(ares_data, :dic) || get_field(or_data, :dic),
       legal_form: get_field(ares_data, :legal_form) || get_field(or_data, :legal_form),
       address: get_field(ares_data, :address) || get_field(or_data, :address),
-      registration_date: get_field(ares_data, :registration_date) || get_field(or_data, :registration_date),
+      registration_date:
+        get_field(ares_data, :registration_date) || get_field(or_data, :registration_date),
       status: determine_status(ares_data, or_data),
       share_capital: get_field(or_data, :share_capital),
       business_activities: get_field(ares_data, :business_activities, []),
@@ -509,19 +524,25 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
 
     # Extract shareholders, handling various formats
     or_shareholders = extract_list_field(or_data, [:shareholders, :owners, :structured_owners])
-    justice_shareholders = extract_list_field(justice_data, [:shareholders, :owners, :structured_owners])
 
-    all_shareholders = (or_shareholders ++ justice_shareholders)
-    |> Enum.filter(&is_map/1)
-    |> Enum.uniq_by(&safe_normalize_shareholder/1)
+    justice_shareholders =
+      extract_list_field(justice_data, [:shareholders, :owners, :structured_owners])
+
+    all_shareholders =
+      (or_shareholders ++ justice_shareholders)
+      |> Enum.filter(&is_map/1)
+      |> Enum.uniq_by(&safe_normalize_shareholder/1)
 
     # Extract statutory bodies
     or_statutory = extract_list_field(or_data, [:statutory_bodies, :statutory_body, :executives])
-    justice_statutory = extract_list_field(justice_data, [:statutory_bodies, :statutory_body, :executives])
 
-    all_statutory = (or_statutory ++ justice_statutory)
-    |> Enum.filter(&is_map/1)
-    |> Enum.uniq_by(&safe_normalize_person/1)
+    justice_statutory =
+      extract_list_field(justice_data, [:statutory_bodies, :statutory_body, :executives])
+
+    all_statutory =
+      (or_statutory ++ justice_statutory)
+      |> Enum.filter(&is_map/1)
+      |> Enum.uniq_by(&safe_normalize_person/1)
 
     %{
       shareholders: all_shareholders,
@@ -561,7 +582,9 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     court_data = get_source_result(source_data, :court_cases)
     exec_data = get_source_result(source_data, :executors)
 
-    insolvency = if is_list(isir_data), do: isir_data, else: get_field(isir_data, :proceedings, [])
+    insolvency =
+      if is_list(isir_data), do: isir_data, else: get_field(isir_data, :proceedings, [])
+
     court_cases = if is_list(court_data), do: court_data, else: get_field(court_data, :cases, [])
     executions = if is_list(exec_data), do: exec_data, else: get_field(exec_data, :executions, [])
 
@@ -595,9 +618,10 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     registry = if is_list(rs_data), do: rs_data, else: get_field(rs_data, :contracts, [])
     tenders = if is_list(vz_data), do: vz_data, else: get_field(vz_data, :tenders, [])
 
-    total_value = (contracts ++ registry)
-    |> Enum.map(&get_contract_value/1)
-    |> Enum.sum()
+    total_value =
+      (contracts ++ registry)
+      |> Enum.map(&get_contract_value/1)
+      |> Enum.sum()
 
     %{
       government_contracts: contracts,
@@ -615,7 +639,8 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
 
     %{
       cnb_registration: cnb_data,
-      subsidies: if(is_list(cedr_data), do: cedr_data, else: get_field(cedr_data, :subsidies, [])),
+      subsidies:
+        if(is_list(cedr_data), do: cedr_data, else: get_field(cedr_data, :subsidies, [])),
       regulated_entity: is_map(cnb_data) && map_size(cnb_data) > 0
     }
   end
@@ -627,7 +652,8 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     %{
       vat_status: %{
         registered: get_field(dph_data, :registered, false),
-        unreliable_payer: get_field(np_data, :is_unreliable, false) || get_field(np_data, :unreliable, false),
+        unreliable_payer:
+          get_field(np_data, :is_unreliable, false) || get_field(np_data, :unreliable, false),
         unreliable_since: get_field(np_data, :unreliable_since)
       }
     }
@@ -645,9 +671,11 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     {score, factors} =
       if legal.insolvency.count > 0 do
         if length(legal.insolvency.active) > 0 do
-          {score + @risk_weights.active_insolvency, [{:active_insolvency, @risk_weights.active_insolvency} | factors]}
+          {score + @risk_weights.active_insolvency,
+           [{:active_insolvency, @risk_weights.active_insolvency} | factors]}
         else
-          {score + @risk_weights.past_insolvency, [{:past_insolvency, @risk_weights.past_insolvency} | factors]}
+          {score + @risk_weights.past_insolvency,
+           [{:past_insolvency, @risk_weights.past_insolvency} | factors]}
         end
       else
         {score, factors}
@@ -657,9 +685,11 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     {score, factors} =
       if legal.executions.count > 0 do
         if length(legal.executions.active) > 0 do
-          {score + @risk_weights.active_execution, [{:active_execution, @risk_weights.active_execution} | factors]}
+          {score + @risk_weights.active_execution,
+           [{:active_execution, @risk_weights.active_execution} | factors]}
         else
-          {score + @risk_weights.past_execution, [{:past_execution, @risk_weights.past_execution} | factors]}
+          {score + @risk_weights.past_execution,
+           [{:past_execution, @risk_weights.past_execution} | factors]}
         end
       else
         {score, factors}
@@ -677,7 +707,8 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     # Unreliable VAT payer risk
     {score, factors} =
       if regulatory.vat_status.unreliable_payer do
-        {score + @risk_weights.unreliable_vat_payer, [{:unreliable_vat_payer, @risk_weights.unreliable_vat_payer} | factors]}
+        {score + @risk_weights.unreliable_vat_payer,
+         [{:unreliable_vat_payer, @risk_weights.unreliable_vat_payer} | factors]}
       else
         {score, factors}
       end
@@ -686,7 +717,9 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     {score, factors} =
       case company.status do
         :liquidation ->
-          {score + @risk_weights.company_liquidation, [{:company_liquidation, @risk_weights.company_liquidation} | factors]}
+          {score + @risk_weights.company_liquidation,
+           [{:company_liquidation, @risk_weights.company_liquidation} | factors]}
+
         _ ->
           {score, factors}
       end
@@ -717,32 +750,47 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
 
     # Registration event
     company = extract_company_info(source_data)
-    events = if company.registration_date do
-      [%{date: company.registration_date, type: :registration, description: "Company founded", source: :ares} | events]
-    else
-      events
-    end
+
+    events =
+      if company.registration_date do
+        [
+          %{
+            date: company.registration_date,
+            type: :registration,
+            description: "Company founded",
+            source: :ares
+          }
+          | events
+        ]
+      else
+        events
+      end
 
     # Legal proceedings events
     legal = extract_legal_proceedings(source_data)
 
-    events = Enum.reduce(legal.insolvency.active ++ legal.insolvency.historical, events, fn proceeding, acc ->
-      if Map.get(proceeding, :filing_date) || Map.get(proceeding, :date) do
-        [%{
-          date: Map.get(proceeding, :filing_date) || Map.get(proceeding, :date),
-          type: :insolvency,
-          description: "Insolvency proceeding: #{Map.get(proceeding, :case_number, "N/A")}",
-          source: :isir
-        } | acc]
-      else
-        acc
-      end
-    end)
+    events =
+      Enum.reduce(legal.insolvency.active ++ legal.insolvency.historical, events, fn proceeding,
+                                                                                     acc ->
+        if Map.get(proceeding, :filing_date) || Map.get(proceeding, :date) do
+          [
+            %{
+              date: Map.get(proceeding, :filing_date) || Map.get(proceeding, :date),
+              type: :insolvency,
+              description: "Insolvency proceeding: #{Map.get(proceeding, :case_number, "N/A")}",
+              source: :isir
+            }
+            | acc
+          ]
+        else
+          acc
+        end
+      end)
 
     # Sort by date
     events
     |> Enum.filter(&(&1.date != nil))
-    |> Enum.sort_by(&(&1.date), {:desc, Date})
+    |> Enum.sort_by(& &1.date, {:desc, Date})
   end
 
   defp fetch_documents(_ico, _source_data) do
@@ -753,11 +801,12 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
   defp build_source_summary(source_data) do
     source_data
     |> Enum.map(fn {source, result} ->
-      {source, %{
-        status: if(match?({:ok, _}, result), do: :success, else: :failed),
-        reliability: Map.get(@source_reliability, source, 0.5),
-        priority: Map.get(@source_priorities, source, 99)
-      }}
+      {source,
+       %{
+         status: if(match?({:ok, _}, result), do: :success, else: :failed),
+         reliability: Map.get(@source_reliability, source, 0.5),
+         priority: Map.get(@source_priorities, source, 99)
+       }}
     end)
     |> Enum.into(%{})
   end
@@ -791,11 +840,16 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
       %{
         ico: ico,
         focus_areas: focus_areas,
-        ownership: if(:ownership in focus_areas, do: extract_ownership_info(source_data), else: nil),
-        risk_assessment: if(:risk in focus_areas, do: compute_risk_assessment(source_data), else: nil),
-        contracts: if(:contracts in focus_areas, do: extract_contract_data(source_data), else: nil),
-        legal_proceedings: if(:legal in focus_areas, do: extract_legal_proceedings(source_data), else: nil),
-        financial: if(:financial in focus_areas, do: extract_financial_data(source_data), else: nil),
+        ownership:
+          if(:ownership in focus_areas, do: extract_ownership_info(source_data), else: nil),
+        risk_assessment:
+          if(:risk in focus_areas, do: compute_risk_assessment(source_data), else: nil),
+        contracts:
+          if(:contracts in focus_areas, do: extract_contract_data(source_data), else: nil),
+        legal_proceedings:
+          if(:legal in focus_areas, do: extract_legal_proceedings(source_data), else: nil),
+        financial:
+          if(:financial in focus_areas, do: extract_financial_data(source_data), else: nil),
         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
       |> Enum.reject(fn {_, v} -> is_nil(v) end)
@@ -804,14 +858,16 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
   end
 
   defp query_focused_sources(ico, focus_areas, timeout) do
-    sources_needed = focus_areas
-    |> Enum.flat_map(&sources_for_focus/1)
-    |> Enum.uniq()
+    sources_needed =
+      focus_areas
+      |> Enum.flat_map(&sources_for_focus/1)
+      |> Enum.uniq()
 
-    tasks = sources_needed
-    |> Enum.map(fn {source, module, func, args_fn} ->
-      Task.async(fn -> {source, safe_query(module, func, args_fn.(ico))} end)
-    end)
+    tasks =
+      sources_needed
+      |> Enum.map(fn {source, module, func, args_fn} ->
+        Task.async(fn -> {source, safe_query(module, func, args_fn.(ico))} end)
+      end)
 
     tasks
     |> Task.await_many(timeout)
@@ -863,17 +919,21 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
   defp build_relationship_network(ico, depth, include_persons) do
     # Start with the root company
     visited = MapSet.new([ico])
-    root_intel = case gather_intelligence(ico, timeout: 30_000) do
-      {:ok, intel} -> intel
-      _ -> %{}
-    end
 
-    nodes = [%{
-      id: ico,
-      type: :company,
-      name: get_in(root_intel, [:company, :name]),
-      ico: ico
-    }]
+    root_intel =
+      case gather_intelligence(ico, timeout: 30_000) do
+        {:ok, intel} -> intel
+        _ -> %{}
+      end
+
+    nodes = [
+      %{
+        id: ico,
+        type: :company,
+        name: get_in(root_intel, [:company, :name]),
+        ico: ico
+      }
+    ]
 
     edges = []
 
@@ -962,7 +1022,8 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     end)
   end
 
-  defp expand_company_network(nodes, edges, visited, shareholders, remaining_depth) when remaining_depth > 0 do
+  defp expand_company_network(nodes, edges, visited, shareholders, remaining_depth)
+       when remaining_depth > 0 do
     company_shareholders =
       shareholders
       |> Enum.filter(&(Map.get(&1, :ico) != nil))
@@ -994,7 +1055,14 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
             # Recurse if depth remains
             if remaining_depth > 1 do
               sub_shareholders = get_in(intel, [:ownership, :shareholders]) || []
-              expand_company_network([node | n], [edge | e], new_visited, sub_shareholders, remaining_depth - 1)
+
+              expand_company_network(
+                [node | n],
+                [edge | e],
+                new_visited,
+                sub_shareholders,
+                remaining_depth - 1
+              )
             else
               {[node | n], [edge | e], new_visited}
             end
@@ -1033,23 +1101,26 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
     exec_result = get_source_result(risk_data, :executors)
     np_result = get_source_result(risk_data, :nespolehlivy_platce)
 
-    has_active_insolvency = case isir_result do
-      data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
-      %{proceedings: procs} when is_list(procs) -> Enum.any?(procs, &is_active_proceeding?/1)
-      _ -> false
-    end
+    has_active_insolvency =
+      case isir_result do
+        data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
+        %{proceedings: procs} when is_list(procs) -> Enum.any?(procs, &is_active_proceeding?/1)
+        _ -> false
+      end
 
-    has_active_execution = case exec_result do
-      data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
-      %{executions: execs} when is_list(execs) -> Enum.any?(execs, &is_active_proceeding?/1)
-      _ -> false
-    end
+    has_active_execution =
+      case exec_result do
+        data when is_list(data) -> Enum.any?(data, &is_active_proceeding?/1)
+        %{executions: execs} when is_list(execs) -> Enum.any?(execs, &is_active_proceeding?/1)
+        _ -> false
+      end
 
-    is_unreliable_payer = case np_result do
-      %{is_unreliable: true} -> true
-      %{unreliable: true} -> true
-      _ -> false
-    end
+    is_unreliable_payer =
+      case np_result do
+        %{is_unreliable: true} -> true
+        %{unreliable: true} -> true
+        _ -> false
+      end
 
     has_active_insolvency || has_active_execution || is_unreliable_payer
   end
@@ -1117,16 +1188,21 @@ defmodule PrismaticOsintSources.Pipelines.CzechBusinessIntelligence do
   end
 
   defp get_contract_value(contract) do
-    value = Map.get(contract, :value) || Map.get(contract, "value") || Map.get(contract, :amount) || 0
+    value =
+      Map.get(contract, :value) || Map.get(contract, "value") || Map.get(contract, :amount) || 0
 
     case value do
-      v when is_number(v) -> v
+      v when is_number(v) ->
+        v
+
       v when is_binary(v) ->
         case Float.parse(String.replace(v, ~r/[^\d.]/, "")) do
           {num, _} -> num
           :error -> 0
         end
-      _ -> 0
+
+      _ ->
+        0
     end
   end
 

@@ -12,7 +12,8 @@ defmodule PrismaticOsintSources.Domains.SanctionsPropertyTest do
             nationality <- member_of(["US", "RU", "IR", "CN", nil]),
             threshold <- float(min: 0.0, max: 1.0)
           ) do
-      {:ok, result} = Sanctions.screen_individual(name, nationality: nationality, threshold: threshold)
+      {:ok, result} =
+        Sanctions.screen_individual(name, nationality: nationality, threshold: threshold)
 
       # Validate structure
       assert is_boolean(result.hit)
