@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporatesPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.OpenCorporates
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -69,7 +65,7 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporatesPropertyTest do
   @tag :property
   property "search_officers/3 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term()),
             state <- StreamData.term()
           ) do

@@ -15,8 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Sukl
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   defp valid_opts do
     StreamData.keyword_of(
@@ -30,7 +28,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Sukl.search(query, opts)
@@ -41,7 +39,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Sukl.get_details(source_id, opts)
@@ -52,7 +50,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
   @tag :property
   property "search_medications/2 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Sukl.search_medications(name, opts)
@@ -62,7 +60,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
 
   @tag :property
   property "get_drug_details/1 satisfies properties" do
-    check all(reg_number <- non_empty_string()) do
+    check all(reg_number <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Sukl.get_drug_details(reg_number)
       assert result != nil or is_nil(result)
     end
@@ -71,7 +69,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
   @tag :property
   property "search_pharmacies/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Sukl.search_pharmacies(query, opts)
@@ -82,7 +80,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
   @tag :property
   property "search_clinical_trials/2 satisfies properties" do
     check all(
-            keyword <- non_empty_string(),
+            keyword <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Sukl.search_clinical_trials(keyword, opts)

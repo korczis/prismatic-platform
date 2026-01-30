@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullcontactPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Fullcontact
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Global.FullcontactPropertyTest do
   @tag :property
   property "enrich_person/2 satisfies properties" do
     check all(
-            identifiers <- non_empty_string(),
+            identifiers <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

@@ -15,8 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
 
   @moduletag :property
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   setup do
     # Initialize circuit breaker ETS table
@@ -56,7 +54,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
 
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             limit <- StreamData.integer(1..100)
           ) do
       result = PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(query, limit: limit)
@@ -66,7 +64,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
   end
 
   property "get_details/2 satisfies properties" do
-    check all(source_id <- non_empty_string()) do
+    check all(source_id <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details(source_id)
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]
@@ -74,7 +72,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
   end
 
   property "screen_individual/2 satisfies properties" do
-    check all(name <- non_empty_string()) do
+    check all(name <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual(name)
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]
@@ -92,7 +90,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
   end
 
   property "screen_entity/2 satisfies properties" do
-    check all(name <- non_empty_string()) do
+    check all(name <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity(name)
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]
@@ -117,7 +115,7 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
   end
 
   property "get_sdn_entry/1 satisfies properties" do
-    check all(sdn_id <- non_empty_string()) do
+    check all(sdn_id <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry(sdn_id)
       assert is_tuple(result)
       assert elem(result, 0) in [:ok, :error]

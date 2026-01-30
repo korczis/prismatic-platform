@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecordsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.CourtRecords
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecordsPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -47,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecordsPropertyTest do
   @tag :property
   property "search_by_party/2 satisfies properties" do
     check all(
-            party_name <- non_empty_string(),
+            party_name <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -128,7 +124,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecordsPropertyTest do
   @tag :property
   property "get_legal_history/2 satisfies properties" do
     check all(
-            entity_identifier <- non_empty_string(),
+            entity_identifier <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing

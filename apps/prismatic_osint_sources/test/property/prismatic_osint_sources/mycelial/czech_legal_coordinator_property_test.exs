@@ -15,14 +15,10 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorPropertyTest do
 
   alias PrismaticOsintSources.Mycelial.CzechLegalCoordinator
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "get_adapter_status/1 satisfies properties" do
-    check all(adapter_id <- non_empty_string()) do
+    check all(adapter_id <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status(adapter_id)
       assert result != nil or is_nil(result)
@@ -31,7 +27,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorPropertyTest do
 
   @tag :property
   property "get_similar_adapters/1 satisfies properties" do
-    check all(adapter_id <- non_empty_string()) do
+    check all(adapter_id <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result =
         PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters(adapter_id)
@@ -62,7 +58,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorPropertyTest do
   @tag :property
   property "record_drift/3 satisfies properties" do
     check all(
-            adapter_id <- non_empty_string(),
+            adapter_id <- StreamData.string(:alphanumeric, min_length: 1),
             drift_type <- StreamData.term(),
             details <- StreamData.term()
           ) do
@@ -81,7 +77,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorPropertyTest do
   @tag :property
   property "apply_learned_pattern/2 satisfies properties" do
     check all(
-            adapter_id <- non_empty_string(),
+            adapter_id <- StreamData.string(:alphanumeric, min_length: 1),
             pattern <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

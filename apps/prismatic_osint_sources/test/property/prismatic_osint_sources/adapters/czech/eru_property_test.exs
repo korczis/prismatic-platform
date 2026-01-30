@@ -15,14 +15,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Eru
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   defp valid_opts do
     StreamData.keyword_of(
       StreamData.tuple({
         StreamData.member_of([:limit, :offset, :type]),
-        StreamData.one_of([StreamData.positive_integer(), non_empty_string()])
+        StreamData.one_of([StreamData.positive_integer(), StreamData.string(:alphanumeric, min_length: 1)])
       })
     )
   end
@@ -30,7 +28,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Eru.search(query, opts)
@@ -41,7 +39,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Eru.get_details(source_id, opts)
@@ -52,7 +50,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
   @tag :property
   property "search_license_holders/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Eru.search_license_holders(query, opts)
@@ -62,7 +60,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
 
   @tag :property
   property "get_license_details/1 satisfies properties" do
-    check all(license_number <- non_empty_string()) do
+    check all(license_number <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Eru.get_license_details(license_number)
       assert result != nil or is_nil(result)
     end
@@ -71,7 +69,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
   @tag :property
   property "search_electricity_traders/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Eru.search_electricity_traders(query, opts)
@@ -82,7 +80,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
   @tag :property
   property "search_gas_traders/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Eru.search_gas_traders(query, opts)

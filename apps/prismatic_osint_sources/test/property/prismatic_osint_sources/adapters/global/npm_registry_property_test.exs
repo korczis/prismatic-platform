@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.NpmRegistry
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
   @tag :property
   property "get_package/2 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -47,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
   @tag :property
   property "get_version/3 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             version <- StreamData.term(),
             state <- StreamData.term()
           ) do
@@ -73,7 +69,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
   @tag :property
   property "get_analysis/2 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -85,7 +81,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
   @tag :property
   property "get_downloads/3 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             period <- StreamData.term(),
             state <- StreamData.term()
           ) do

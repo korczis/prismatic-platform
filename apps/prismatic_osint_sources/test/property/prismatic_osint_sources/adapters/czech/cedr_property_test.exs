@@ -15,8 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Cedr
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   defp valid_opts do
     StreamData.keyword_of(
@@ -30,7 +28,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Cedr.search(query, opts)
@@ -41,7 +39,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Cedr.get_details(source_id, opts)
@@ -52,7 +50,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
   @tag :property
   property "search_subsidies/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Cedr.search_subsidies(query, opts)
@@ -62,7 +60,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   @tag :property
   property "search_by_ico/1 satisfies properties" do
-    check all(ico <- non_empty_string()) do
+    check all(ico <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Cedr.search_by_ico(ico)
       assert result != nil or is_nil(result)
 
@@ -78,7 +76,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   @tag :property
   property "get_subsidy_details/1 satisfies properties" do
-    check all(subsidy_id <- non_empty_string()) do
+    check all(subsidy_id <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Cedr.get_subsidy_details(subsidy_id)
       assert result != nil or is_nil(result)
     end
@@ -86,7 +84,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   @tag :property
   property "search_by_provider/1 satisfies properties" do
-    check all(provider_name <- non_empty_string()) do
+    check all(provider_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Cedr.search_by_provider(provider_name)
       assert result != nil or is_nil(result)
 
@@ -102,7 +100,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   @tag :property
   property "search_by_program/1 satisfies properties" do
-    check all(program_name <- non_empty_string()) do
+    check all(program_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Cedr.search_by_program(program_name)
       assert result != nil or is_nil(result)
 
@@ -118,7 +116,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   @tag :property
   property "get_company_summary/1 satisfies properties" do
-    check all(ico <- non_empty_string()) do
+    check all(ico <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Cedr.get_company_summary(ico)
       assert result != nil or is_nil(result)
     end

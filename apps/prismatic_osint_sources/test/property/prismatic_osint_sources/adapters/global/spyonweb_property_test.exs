@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyonwebPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Spyonweb
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -47,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyonwebPropertyTest do
   @tag :property
   property "lookup_analytics/2 satisfies properties" do
     check all(
-            analytics_id <- non_empty_string(),
+            analytics_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -61,7 +57,7 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyonwebPropertyTest do
   @tag :property
   property "lookup_adsense/2 satisfies properties" do
     check all(
-            adsense_id <- non_empty_string(),
+            adsense_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

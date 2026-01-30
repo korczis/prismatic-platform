@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatcePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatcePropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -48,7 +44,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatcePropertyTest do
 
   @tag :property
   property "search_by_ico_or_dic/1 satisfies properties" do
-    check all(identifier <- non_empty_string()) do
+    check all(identifier <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result =
         PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce.search_by_ico_or_dic(identifier)

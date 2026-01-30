@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Eu.Ebr
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -47,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "get_by_id/2 satisfies properties" do
     check all(
-            id <- non_empty_string(),
+            id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -66,8 +62,8 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "get_ownership_structure/3 satisfies properties" do
     check all(
-            company_id <- non_empty_string(),
-            country_code <- non_neg_integer(),
+            company_id <- StreamData.string(:alphanumeric, min_length: 1),
+            country_code <- StreamData.non_negative_integer(),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -85,7 +81,7 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "search_by_name/2 satisfies properties" do
     check all(
-            name <- non_empty_string(),
+            name <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -104,8 +100,8 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "get_cross_border_links/2 satisfies properties" do
     check all(
-            company_id <- non_empty_string(),
-            country_code <- non_neg_integer()
+            company_id <- StreamData.string(:alphanumeric, min_length: 1),
+            country_code <- StreamData.non_negative_integer()
           ) do
       # Type preservation: function returns without crashing
       result =
@@ -118,8 +114,8 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
   @tag :property
   property "get_company_details/2 satisfies properties" do
     check all(
-            company_id <- non_empty_string(),
-            country_code <- non_neg_integer()
+            company_id <- StreamData.string(:alphanumeric, min_length: 1),
+            country_code <- StreamData.non_negative_integer()
           ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.EU.EBR.get_company_details(company_id, country_code)

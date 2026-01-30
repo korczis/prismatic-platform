@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
 
   alias PrismaticOsintSources.Mycelial.CzechParsingUtils
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "parse_czech_date/1 satisfies properties" do
@@ -353,7 +349,7 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
 
   @tag :property
   property "clean_name/1 satisfies properties (with name non_empty_string)" do
-    check all(name <- non_empty_string()) do
+    check all(name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(name)
       assert result != nil or is_nil(result)

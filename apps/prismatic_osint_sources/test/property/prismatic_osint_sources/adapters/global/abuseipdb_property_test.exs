@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseipdbPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Abuseipdb
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -48,7 +44,7 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseipdbPropertyTest do
   @tag :property
   property "check_cidr/3 satisfies properties" do
     check all(
-            cidr <- non_empty_string(),
+            cidr <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do

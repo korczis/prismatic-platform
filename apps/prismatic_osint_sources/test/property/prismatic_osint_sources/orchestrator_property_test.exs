@@ -15,15 +15,11 @@ defmodule PrismaticOsintSources.OrchestratorPropertyTest do
 
   alias PrismaticOsintSources.Orchestrator
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/3 satisfies properties" do
     check all(
-            provider <- non_empty_string(),
+            provider <- StreamData.string(:alphanumeric, min_length: 1),
             subject <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
@@ -37,7 +33,7 @@ defmodule PrismaticOsintSources.OrchestratorPropertyTest do
   property "run_all/3 satisfies properties" do
     check all(
             subject <- StreamData.term(),
-            providers <- non_empty_string(),
+            providers <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -60,7 +56,7 @@ defmodule PrismaticOsintSources.OrchestratorPropertyTest do
 
   @tag :property
   property "get_provider_module/1 satisfies properties" do
-    check all(provider <- non_empty_string()) do
+    check all(provider <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Orchestrator.get_provider_module(provider)
       assert result != nil or is_nil(result)
@@ -69,7 +65,7 @@ defmodule PrismaticOsintSources.OrchestratorPropertyTest do
 
   @tag :property
   property "provider_available?/1 satisfies properties" do
-    check all(provider <- non_empty_string()) do
+    check all(provider <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Orchestrator.provider_available?(provider)
       assert result != nil or is_nil(result)

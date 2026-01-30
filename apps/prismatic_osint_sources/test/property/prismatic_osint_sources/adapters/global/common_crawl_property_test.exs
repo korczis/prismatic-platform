@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawlPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.CommonCrawl
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -45,7 +41,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawlPropertyTest do
   property "search_index/3 satisfies properties" do
     check all(
             url <- StreamData.constant("https://example.com"),
-            index <- non_neg_integer(),
+            index <- StreamData.non_negative_integer(),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

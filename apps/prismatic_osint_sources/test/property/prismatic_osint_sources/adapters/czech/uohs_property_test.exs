@@ -15,8 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Uohs
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   defp valid_case_type do
     StreamData.member_of([:competition, :merger, :procurement, :all])
@@ -34,7 +32,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Uohs.search(query, opts)
@@ -45,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Uohs.get_details(source_id, opts)
@@ -56,7 +54,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
   @tag :property
   property "search_cases/3 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             case_type <- valid_case_type(),
             opts <- valid_opts()
           ) do
@@ -67,7 +65,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   @tag :property
   property "get_case_details/1 satisfies properties" do
-    check all(case_number <- non_empty_string()) do
+    check all(case_number <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Uohs.get_case_details(case_number)
       assert result != nil or is_nil(result)
     end
@@ -75,7 +73,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   @tag :property
   property "get_sanctions/1 satisfies properties" do
-    check all(ico <- non_empty_string()) do
+    check all(ico <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Uohs.get_sanctions(ico)
       assert result != nil or is_nil(result)
     end
@@ -83,7 +81,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   @tag :property
   property "get_mergers/1 satisfies properties" do
-    check all(company_name <- non_empty_string()) do
+    check all(company_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Uohs.get_mergers(company_name)
       assert result != nil or is_nil(result)
     end

@@ -15,16 +15,12 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisherPropertyTest do
 
   alias PrismaticOsintSources.Integration.BlackboardPublisher
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "get_investigation_frames/2 satisfies properties" do
     check all(
             blackboard <- StreamData.term(),
-            investigation_id <- non_empty_string()
+            investigation_id <- StreamData.string(:alphanumeric, min_length: 1)
           ) do
       # Type preservation: function returns without crashing
       result =

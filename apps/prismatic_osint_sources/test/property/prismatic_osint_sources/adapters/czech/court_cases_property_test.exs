@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.CourtCases
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -46,7 +42,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
 
   @tag :property
   property "search_civil/1 satisfies properties" do
-    check all(party_name <- non_empty_string()) do
+    check all(party_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil(party_name)
       assert result != nil or is_nil(result)
@@ -55,7 +51,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
 
   @tag :property
   property "search_criminal/1 satisfies properties" do
-    check all(defendant_name <- non_empty_string()) do
+    check all(defendant_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal(defendant_name)
       assert result != nil or is_nil(result)
@@ -64,7 +60,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
 
   @tag :property
   property "search_administrative/1 satisfies properties" do
-    check all(party_name <- non_empty_string()) do
+    check all(party_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative(party_name)
       assert result != nil or is_nil(result)

@@ -15,8 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Ctu
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
 
   defp valid_opts do
     StreamData.keyword_of(
@@ -31,7 +29,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
     StreamData.keyword_of(
       StreamData.tuple({
         StreamData.member_of([:band, :location, :limit]),
-        non_empty_string()
+        StreamData.string(:alphanumeric, min_length: 1)
       })
     )
   end
@@ -39,7 +37,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "search/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Ctu.search(query, opts)
@@ -50,7 +48,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Ctu.get_details(source_id, opts)
@@ -61,7 +59,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "search_operators/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Ctu.search_operators(query, opts)
@@ -71,7 +69,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
 
   @tag :property
   property "get_operator_details/1 satisfies properties" do
-    check all(license_number <- non_empty_string()) do
+    check all(license_number <- StreamData.string(:alphanumeric, min_length: 1)) do
       result = Ctu.get_operator_details(license_number)
       assert result != nil or is_nil(result)
     end
@@ -80,7 +78,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "search_spectrum_allocations/2 satisfies properties" do
     check all(
-            query <- non_empty_string(),
+            query <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Ctu.search_spectrum_allocations(query, opts)
@@ -91,7 +89,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
   @tag :property
   property "get_number_blocks/2 satisfies properties" do
     check all(
-            prefix <- non_empty_string(),
+            prefix <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- valid_opts()
           ) do
       result = Ctu.get_number_blocks(prefix, opts)

@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Pulsedive
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -47,7 +43,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
   @tag :property
   property "get_indicator_by_id/2 satisfies properties" do
     check all(
-            indicator_id <- non_empty_string(),
+            indicator_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -69,7 +65,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
   @tag :property
   property "get_threat/2 satisfies properties" do
     check all(
-            threat_id <- non_empty_string(),
+            threat_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -94,7 +90,7 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
   @tag :property
   property "get_feed/2 satisfies properties" do
     check all(
-            feed_id <- non_empty_string(),
+            feed_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

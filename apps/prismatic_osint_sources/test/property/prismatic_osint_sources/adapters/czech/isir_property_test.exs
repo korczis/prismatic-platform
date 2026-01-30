@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Isir
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "search/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
   @tag :property
   property "get_details/2 satisfies properties" do
     check all(
-            source_id <- non_empty_string(),
+            source_id <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term())
           ) do
       # Type preservation: function returns without crashing
@@ -46,7 +42,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsirPropertyTest do
 
   @tag :property
   property "search_by_name/1 satisfies properties" do
-    check all(debtor_name <- non_empty_string()) do
+    check all(debtor_name <- StreamData.string(:alphanumeric, min_length: 1)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.ISIR.search_by_name(debtor_name)
       assert result != nil or is_nil(result)

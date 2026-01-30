@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoingeckoPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Coingecko
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CoingeckoPropertyTest do
   @tag :property
   property "get_coin/2 satisfies properties" do
     check all(
-            coin_id <- non_empty_string(),
+            coin_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -68,7 +64,7 @@ defmodule PrismaticOsintSources.Adapters.Global.CoingeckoPropertyTest do
   @tag :property
   property "get_market_chart/3 satisfies properties" do
     check all(
-            coin_id <- non_empty_string(),
+            coin_id <- StreamData.string(:alphanumeric, min_length: 1),
             days <- StreamData.term(),
             state <- StreamData.term()
           ) do

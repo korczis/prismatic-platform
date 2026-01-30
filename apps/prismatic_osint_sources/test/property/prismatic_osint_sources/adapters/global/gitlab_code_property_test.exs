@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitlabCodePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.GitlabCode
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -72,7 +68,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GitlabCodePropertyTest do
   @tag :property
   property "get_user/2 satisfies properties" do
     check all(
-            username <- non_empty_string(),
+            username <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -84,7 +80,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GitlabCodePropertyTest do
   @tag :property
   property "get_user_projects/2 satisfies properties" do
     check all(
-            user_id <- non_empty_string(),
+            user_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -96,7 +92,7 @@ defmodule PrismaticOsintSources.Adapters.Global.GitlabCodePropertyTest do
   @tag :property
   property "get_project/2 satisfies properties" do
     check all(
-            project_id <- non_empty_string(),
+            project_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing

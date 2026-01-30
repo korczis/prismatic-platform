@@ -15,10 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NvdPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Nvd
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
 
   @tag :property
   property "run/2 satisfies properties" do
@@ -35,7 +31,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NvdPropertyTest do
   @tag :property
   property "get_cve/2 satisfies properties" do
     check all(
-            cve_id <- non_empty_string(),
+            cve_id <- StreamData.string(:alphanumeric, min_length: 1),
             state <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
@@ -60,7 +56,7 @@ defmodule PrismaticOsintSources.Adapters.Global.NvdPropertyTest do
   @tag :property
   property "search_cpe/3 satisfies properties" do
     check all(
-            cpe_name <- non_empty_string(),
+            cpe_name <- StreamData.string(:alphanumeric, min_length: 1),
             opts <- StreamData.keyword_of(StreamData.term()),
             state <- StreamData.term()
           ) do
