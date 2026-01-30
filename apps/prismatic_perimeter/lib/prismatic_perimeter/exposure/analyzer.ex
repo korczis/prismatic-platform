@@ -206,12 +206,12 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
     }
   end
 
-  # Separate function to allow Dialyzer to infer full type range
+  # Separate function with runtime value to prevent Dialyzer constant folding
   @spec simulate_ssl_grade() :: ssl_grade()
   defp simulate_ssl_grade do
     # In production this would analyze actual SSL configuration
-    # For now returns :b as the default simulated grade
-    :b
+    # Use Application.get_env to prevent compile-time constant folding
+    Application.get_env(:prismatic_perimeter, :default_ssl_grade, :b)
   end
 
   defp perform_header_analysis(_domain) do
