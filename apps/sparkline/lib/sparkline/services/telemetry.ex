@@ -117,7 +117,9 @@ defmodule Sparkline.Services.Telemetry do
     "sparkline_telemetry_handler_" <> Enum.join(event, "_")
   end
 
-  defp handle_event(event, measurements, metadata, _config) do
+  # Public to avoid telemetry performance warnings when using function capture
+  @doc false
+  def handle_event(event, measurements, metadata, _config) do
     # Log the event for now, can be extended to send to external services
     Logger.debug("Telemetry event: #{inspect(event)}",
       measurements: measurements,

@@ -185,9 +185,16 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
     {:noreply, new_state}
   end
 
+  @impl true
+  def terminate(_reason, _state) do
+    # Detach all telemetry handlers on shutdown
+    detach_handlers()
+    :ok
+  end
+
   # Private functions
 
-  defp attach_handlers do
+  defp detach_handlers do
     events = [
       @webhook_counter,
       @webhook_error,
@@ -200,18 +207,41 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetrics do
 
     Enum.each(events, fn event ->
       handler_id = "#{__MODULE__}-#{inspect(event)}"
-
-      :telemetry.attach(
-        handler_id,
-        event,
-        &handle_event/4,
-        nil
-      )
+      _ = :telemetry.detach(handler_id)
     end)
   end
 
-  defp handle_event(event_name, measurements, metadata, _config) do
-    send(self(), {:telemetry_event, event_name, measurements, metadata})
+  defp attach_handlers do
+    events = [
+      @webhook_counter,
+      @webhook_error,
+      @credit_applied,
+      @credit_failed,
+      @payment_intent_created,
+      @payment_intent_credited,
+      @payment_intent_failed
+    ]
+
+    # Capture GenServer pid to send messages to correct process
+    genserver_pid = self()
+
+    Enum.each(events, fn event ->
+      handler_id = "#{__MODULE__}-#{inspect(event)}"
+
+      # Detach existing handler to avoid duplicate attachment errors on restart
+      _ = :telemetry.detach(handler_id)
+
+      # Attach with anonymous function that captures the GenServer pid
+      # This is necessary because telemetry handlers run in the calling process context
+      :telemetry.attach(
+        handler_id,
+        event,
+        fn event_name, measurements, metadata, _config ->
+          send(genserver_pid, {:telemetry_event, event_name, measurements, metadata})
+        end,
+        nil
+      )
+    end)
   end
 
   defp update_state(state, @webhook_counter, _measurements, _metadata) do

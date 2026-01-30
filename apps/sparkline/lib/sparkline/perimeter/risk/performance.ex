@@ -372,7 +372,9 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     )
   end
 
-  defp handle_telemetry_event(_event_name, measurements, metadata, _config) do
+  # Public to avoid telemetry performance warnings when using function capture
+  @doc false
+  def handle_telemetry_event(_event_name, measurements, metadata, _config) do
     # Log telemetry events for debugging
     if metadata[:debug] do
       Logger.debug("Telemetry event: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
