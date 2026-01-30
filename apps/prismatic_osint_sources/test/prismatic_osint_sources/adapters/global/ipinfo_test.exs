@@ -23,17 +23,17 @@ defmodule PrismaticOsintSources.Adapters.Global.IPInfoTest do
 
   describe "init/1" do
     test "initializes with API token" do
-      assert {:ok, state} = IPInfo.init(api_key: "test-token")
-      assert state.api_key == "test-token"
+      assert {:ok, state} = IPInfo.init(token: "test-token")
+      assert state.token == "test-token"
     end
 
     test "initializes without token (free tier)" do
       result = IPInfo.init([])
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      assert match?({:ok, _}, result)
     end
 
     test "allows custom timeout" do
-      assert {:ok, state} = IPInfo.init(api_key: "test", timeout: 45_000)
+      assert {:ok, state} = IPInfo.init(token: "test", timeout: 45_000)
       assert state.timeout == 45_000
     end
   end
@@ -46,7 +46,7 @@ defmodule PrismaticOsintSources.Adapters.Global.IPInfoTest do
 
   describe "run/2 with IP queries" do
     setup do
-      {:ok, state} = IPInfo.init(api_key: "test-key")
+      {:ok, state} = IPInfo.init(token: "test-key")
       {:ok, state: state}
     end
 

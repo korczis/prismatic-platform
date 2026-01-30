@@ -2,11 +2,13 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
   @moduledoc """
   Comprehensive unit tests for UK Companies House OSINT adapter.
   Tests company lookups, director searches, and filing history.
+  Uses Source behaviour interface: search/2, get_details/2, health_check/0, rate_limit_info/0
   """
 
   use ExUnit.Case, async: true
 
   alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
+  alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Schemas.Finding
 
   @moduletag :unit
@@ -22,116 +24,123 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
     barclays: "00048839"
   }
 
-  describe "init/1" do
-    test "initializes with valid API key" do
-      assert {:ok, state} = CompaniesHouse.init(api_key: "test-api-key")
-      assert state.api_key == "test-api-key"
+  describe "Source behaviour implementation" do
+    test "implements Source behaviour" do
+      behaviours = CompaniesHouse.__info__(:attributes)[:behaviour] || []
+      assert Source in behaviours
     end
 
-    test "returns error when API key is missing" do
-      assert {:error, :missing_api_key} = CompaniesHouse.init([])
+    test "exports all required callbacks" do
+      assert function_exported?(CompaniesHouse, :search, 2)
+      assert function_exported?(CompaniesHouse, :get_details, 2)
+      assert function_exported?(CompaniesHouse, :health_check, 0)
+      assert function_exported?(CompaniesHouse, :rate_limit_info, 0)
     end
 
-    test "returns error when API key is empty" do
-      assert {:error, :missing_api_key} = CompaniesHouse.init(api_key: "")
-    end
+    test "rate_limit_info/0 returns RateLimitStatus struct" do
+      result = CompaniesHouse.rate_limit_info()
 
-    test "allows custom timeout" do
-      assert {:ok, state} = CompaniesHouse.init(api_key: "test", timeout: 45_000)
-      assert state.timeout == 45_000
-    end
-  end
-
-  describe "name/0" do
-    test "returns :companies_house atom" do
-      assert CompaniesHouse.name() == :companies_house
-    end
-  end
-
-  describe "run/2 with company number queries" do
-    setup do
-      {:ok, state} = CompaniesHouse.init(api_key: "test-key")
-      {:ok, state: state}
-    end
-
-    test "searches Tesco by company number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.tesco, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Vodafone by company number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.vodafone, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches RBS (Scottish company) by number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.rbs, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches BP by company number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.bp, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches HSBC by company number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.hsbc, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Lloyds (Scottish) by number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.lloyds, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
-    end
-
-    test "searches Barclays by company number", %{state: state} do
-      result = CompaniesHouse.run(@test_companies.barclays, state)
-      assert match?({:ok, _}, result) or match?({:error, _}, result)
+      assert %Source.RateLimitStatus{} = result
+      assert is_integer(result.limit)
+      assert is_integer(result.remaining)
+      assert result.remaining <= result.limit
+      assert is_float(result.current_usage)
+      assert result.current_usage >= 0.0 and result.current_usage <= 1.0
+      assert %DateTime{} = result.reset_at
     end
   end
 
-  describe "run/2 with company name queries" do
-    setup do
-      {:ok, state} = CompaniesHouse.init(api_key: "test-key")
-      {:ok, state: state}
+  describe "ensure_cache_table/0" do
+    test "creates ETS cache table" do
+      assert :ok = CompaniesHouse.ensure_cache_table()
     end
+  end
 
-    test "searches by name Tesco", %{state: state} do
-      result = CompaniesHouse.run("Tesco", state)
+  describe "search/2 with company number queries" do
+    test "searches Tesco by company number" do
+      result = CompaniesHouse.search(@test_companies.tesco, limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "searches by name British Petroleum", %{state: state} do
-      result = CompaniesHouse.run("British Petroleum", state)
+    test "searches Vodafone by company number" do
+      result = CompaniesHouse.search(@test_companies.vodafone, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches RBS (Scottish company) by number" do
+      result = CompaniesHouse.search(@test_companies.rbs, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches BP by company number" do
+      result = CompaniesHouse.search(@test_companies.bp, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches HSBC by company number" do
+      result = CompaniesHouse.search(@test_companies.hsbc, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Lloyds (Scottish) by number" do
+      result = CompaniesHouse.search(@test_companies.lloyds, limit: 5)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+
+    test "searches Barclays by company number" do
+      result = CompaniesHouse.search(@test_companies.barclays, limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
-  describe "run/2 with map subjects" do
-    setup do
-      {:ok, state} = CompaniesHouse.init(api_key: "test-key")
-      {:ok, state: state}
-    end
-
-    test "handles map with company_number key", %{state: state} do
-      result = CompaniesHouse.run(%{company_number: "00445790"}, state)
+  describe "search/2 with company name queries" do
+    test "searches by name Tesco" do
+      result = CompaniesHouse.search("Tesco", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "handles map with name key", %{state: state} do
-      result = CompaniesHouse.run(%{name: "Tesco"}, state)
+    test "searches by name British Petroleum" do
+      result = CompaniesHouse.search("British Petroleum", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
-    test "handles map with officer_id key", %{state: state} do
-      result = CompaniesHouse.run(%{officer_id: "abc123"}, state)
+    test "searches by name HSBC" do
+      result = CompaniesHouse.search("HSBC", limit: 5)
       assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "get_details/2" do
+    test "gets details by company number" do
+      result = CompaniesHouse.get_details(@test_companies.tesco)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "get_officers/2" do
+    test "fetches officers for Tesco" do
+      result = CompaniesHouse.get_officers(@test_companies.tesco)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "get_psc/2" do
+    test "fetches PSCs for Vodafone" do
+      result = CompaniesHouse.get_psc(@test_companies.vodafone)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
+    end
+  end
+
+  describe "health_check/0" do
+    test "returns health status" do
+      result = CompaniesHouse.health_check()
+      assert result == :ok or match?({:error, _}, result)
     end
   end
 
   describe "company number validation" do
-    test "validates English/Welsh company numbers" do
-      valid_numbers = ["00445790", "02294862", "00102498", "00014259"]
+    test "validates standard 8-digit company number" do
+      valid_numbers = ["00445790", "02294862", "00102498"]
 
       for number <- valid_numbers do
         assert String.length(number) == 8
@@ -140,18 +149,10 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
     end
 
     test "validates Scottish company numbers" do
-      valid_sc_numbers = ["SC286832", "SC000395"]
+      scottish_numbers = ["SC286832", "SC000395"]
 
-      for number <- valid_sc_numbers do
+      for number <- scottish_numbers do
         assert String.match?(number, ~r/^SC\d{6}$/)
-      end
-    end
-
-    test "validates Northern Ireland company numbers" do
-      valid_ni_numbers = ["NI123456"]
-
-      for number <- valid_ni_numbers do
-        assert String.match?(number, ~r/^NI\d{6}$/)
       end
     end
   end
@@ -161,7 +162,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
       finding =
         Finding.new(
           title: "Companies House: Tesco PLC (00445790)",
-          snippet: "Active company registered in England & Wales",
+          snippet: "Active company registered in England and Wales",
           category: :legal,
           risk_level: :low,
           confidence: 0.95,
@@ -170,9 +171,9 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
           metadata: %{
             provider: "companies_house",
             company_number: "00445790",
-            company_name: "Tesco PLC",
-            company_status: "active",
-            jurisdiction: "england-wales"
+            name: "Tesco PLC",
+            jurisdiction: "england-wales",
+            status: "active"
           }
         )
 
@@ -180,11 +181,11 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
       assert Finding.valid?(finding)
     end
 
-    test "creates Finding for director information" do
+    test "creates Finding for company officers" do
       finding =
         Finding.new(
-          title: "Companies House: Director Information",
-          snippet: "5 current directors, 12 resigned",
+          title: "Companies House: Company Officers",
+          snippet: "12 directors and 3 secretaries found",
           category: :legal,
           risk_level: :low,
           confidence: 0.90,
@@ -192,8 +193,7 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
           source_ref: "https://find-and-update.company-information.service.gov.uk",
           metadata: %{
             provider: "companies_house",
-            current_directors: 5,
-            resigned_directors: 12
+            officer_count: 15
           }
         )
 
@@ -201,60 +201,19 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
     end
   end
 
-  describe "company status mapping" do
-    test "maps company statuses correctly" do
-      statuses = [
-        "active",
-        "dissolved",
-        "liquidation",
-        "receivership",
-        "administration",
-        "voluntary-arrangement",
-        "converted-closed"
+  describe "jurisdiction mapping" do
+    test "maps UK jurisdictions correctly" do
+      jurisdictions = [
+        {"england-wales", "England and Wales"},
+        {"scotland", "Scotland"},
+        {"northern-ireland", "Northern Ireland"}
       ]
 
-      for status <- statuses do
-        assert is_binary(status)
+      for {code, name} <- jurisdictions do
+        assert is_binary(code)
+        assert is_binary(name)
+        assert String.length(code) > 0
       end
-    end
-  end
-
-  describe "telemetry emission" do
-    test "emits telemetry on run" do
-      ref = make_ref()
-      parent = self()
-      handler_id = "companies-house-test-#{inspect(ref)}"
-
-      :telemetry.attach(
-        handler_id,
-        [:prismatic, :osint, :provider, :run],
-        fn event, measurements, metadata, _config ->
-          send(parent, {:telemetry, event, measurements, metadata})
-        end,
-        nil
-      )
-
-      {:ok, state} = CompaniesHouse.init(api_key: "test-key")
-      _result = CompaniesHouse.run("00445790", state)
-
-      :telemetry.detach(handler_id)
-
-      assert_receive {:telemetry, [:prismatic, :osint, :provider, :run], measurements, metadata},
-                     5000
-
-      assert is_integer(measurements.duration)
-      assert metadata.provider == :companies_house
-    end
-  end
-
-  describe "integration behavior" do
-    test "provider behavior is implemented" do
-      behaviours = CompaniesHouse.__info__(:attributes)[:behaviour] || []
-      assert PrismaticOsintCore.Behaviours.Provider in behaviours
-    end
-
-    test "name callback returns atom" do
-      assert is_atom(CompaniesHouse.name())
     end
   end
 end
