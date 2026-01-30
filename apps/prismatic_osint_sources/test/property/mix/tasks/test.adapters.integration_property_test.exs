@@ -1,6 +1,6 @@
-defmodule Mix.Tasks.Test.adapters().integrationPropertyTest do
+defmodule Mix.Tasks.Test.Adapters.IntegrationPropertyTest do
   @moduledoc """
-  Property-based tests for Mix.Tasks.Test.adapters.integration.
+  Property-based tests for Mix.Tasks.Test.Adapters.Integration.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -13,14 +13,13 @@ defmodule Mix.Tasks.Test.adapters().integrationPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Test.adapters().integration
-
+  alias Mix.Tasks.Test.Adapters.Integration
 
   @tag :property
   property "run/1 satisfies properties" do
     check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = Mix.Tasks.Test.Adapters.Integration.run(args)
+      result = Integration.run(args)
       assert result != nil or is_nil(result)
     end
   end

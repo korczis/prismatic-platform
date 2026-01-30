@@ -1,6 +1,6 @@
-defmodule Mix.Tasks.Benchmark.osintPropertyTest() do
+defmodule Mix.Tasks.Benchmark.OsintPropertyTest do
   @moduledoc """
-  Property-based tests for Mix.Tasks.Benchmark.osint.
+  Property-based tests for Mix.Tasks.Benchmark.Osint.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -13,14 +13,13 @@ defmodule Mix.Tasks.Benchmark.osintPropertyTest() do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Benchmark.osint()
-
+  alias Mix.Tasks.Benchmark.Osint
 
   @tag :property
   property "run/1 satisfies properties" do
     check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = Mix.Tasks.Benchmark.Osint.run(args)
+      result = Osint.run(args)
       assert result != nil or is_nil(result)
     end
   end

@@ -1,6 +1,6 @@
-defmodule Mix.Tasks.Test.adapters().categoryPropertyTest do
+defmodule Mix.Tasks.Test.Adapters.CategoryPropertyTest do
   @moduledoc """
-  Property-based tests for Mix.Tasks.Test.adapters.category.
+  Property-based tests for Mix.Tasks.Test.Adapters.Category.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -13,23 +13,22 @@ defmodule Mix.Tasks.Test.adapters().categoryPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Test.adapters().category
-
+  alias Mix.Tasks.Test.Adapters.Category
 
   @tag :property
   property "run/1 satisfies properties" do
     check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = Mix.Tasks.Test.Adapters.Category.run(arg)
+      result = Category.run(arg)
       assert result != nil or is_nil(result)
     end
   end
 
   @tag :property
-  property "run/1 satisfies properties (with arg list)" do
+  property "run/1 satisfies properties with list args" do
     check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
-      result = Mix.Tasks.Test.Adapters.Category.run(arg)
+      result = Category.run(arg)
       assert result != nil or is_nil(result)
     end
   end
