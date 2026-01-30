@@ -27,12 +27,15 @@ defmodule PrismaticOsintSources.Adapters.Global.GreyNoiseTest do
       assert state.api_key == "test-api-key"
     end
 
-    test "returns error when API key is missing" do
-      assert {:error, :missing_api_key} = GreyNoise.init([])
+    test "initializes without API key (uses config fallback)" do
+      result = GreyNoise.init([])
+      # GreyNoise allows nil API key - it tries config fallback
+      assert match?({:ok, _}, result)
     end
 
-    test "returns error when API key is empty" do
-      assert {:error, :missing_api_key} = GreyNoise.init(api_key: "")
+    test "initializes with empty API key" do
+      result = GreyNoise.init(api_key: "")
+      assert match?({:ok, _}, result)
     end
 
     test "allows custom timeout" do

@@ -624,7 +624,10 @@ defmodule PrismaticSuppression.Detector do
   # Stub implementations for additional analysis functions
 
   defp extract_alternatives(system), do: {:ok, Map.get(system, :alternatives, [])}
-  defp compute_visibility_map(alternatives), do: {:ok, Map.new(alternatives, fn a -> {a[:id], 0.5} end)}
+
+  defp compute_visibility_map(alternatives) do
+    {:ok, Map.new(alternatives, fn a -> {Map.get(a, :id), 0.5} end)}
+  end
 
   defp identify_hidden(alternatives, visibility_map, opts) do
     threshold = Keyword.get(opts, :visibility_threshold, 0.3)
@@ -632,7 +635,8 @@ defmodule PrismaticSuppression.Detector do
     hidden =
       alternatives
       |> Enum.filter(fn alt ->
-        visibility = Map.get(visibility_map, alt[:id], 0.5)
+        alt_id = Map.get(alt, :id)
+        visibility = Map.get(visibility_map, alt_id, 0.5)
         visibility < threshold
       end)
 
@@ -640,7 +644,8 @@ defmodule PrismaticSuppression.Detector do
   end
 
   defp calculate_hiding_severity(alt, visibility_map) do
-    visibility = Map.get(visibility_map, alt[:id], 0.5)
+    alt_id = Map.get(alt, :id)
+    visibility = Map.get(visibility_map, alt_id, 0.5)
 
     cond do
       visibility < 0.1 -> :critical
@@ -651,13 +656,15 @@ defmodule PrismaticSuppression.Detector do
   end
 
   defp build_hiding_indicators(alt, visibility_map) do
+    alt_id = Map.get(alt, :id)
+
     [
       %{
         signal: "low_visibility",
         weight: 0.8,
         context: %{
-          alternative_id: alt[:id],
-          visibility: Map.get(visibility_map, alt[:id], 0.0)
+          alternative_id: alt_id,
+          visibility: Map.get(visibility_map, alt_id, 0.0)
         }
       }
     ]
@@ -673,11 +680,11 @@ defmodule PrismaticSuppression.Detector do
   defp extract_actual_bifurcations(system), do: {:ok, system.bifurcations}
 
   defp find_missing(expected, actual) do
-    actual_ids = MapSet.new(actual, & &1[:id])
+    actual_ids = MapSet.new(actual, fn item -> Map.get(item, :id) end)
 
     missing =
       expected
-      |> Enum.reject(fn e -> MapSet.member?(actual_ids, e[:id]) end)
+      |> Enum.reject(fn e -> MapSet.member?(actual_ids, Map.get(e, :id)) end)
 
     {:ok, missing}
   end
@@ -692,7 +699,7 @@ defmodule PrismaticSuppression.Detector do
       %{
         signal: "missing_bifurcation",
         weight: 0.9,
-        context: %{bifurcation_id: bifurcation[:id]}
+        context: %{bifurcation_id: Map.get(bifurcation, :id)}
       }
     ]
   end
@@ -700,14 +707,14 @@ defmodule PrismaticSuppression.Detector do
   defp extract_interpretations(system), do: {:ok, Map.get(system, :interpretations, [])}
 
   defp compute_visibility_scores(interpretations) do
-    scores = Map.new(interpretations, fn i -> {i[:id], Map.get(i, :visibility, 0.5)} end)
+    scores = Map.new(interpretations, fn i -> {Map.get(i, :id), Map.get(i, :visibility, 0.5)} end)
     {:ok, scores}
   end
 
   defp compute_expected_distribution(interpretations) do
     count = length(interpretations)
     equal_share = if count > 0, do: 1.0 / count, else: 0.0
-    expected = Map.new(interpretations, fn i -> {i[:id], equal_share} end)
+    expected = Map.new(interpretations, fn i -> {Map.get(i, :id), equal_share} end)
     {:ok, expected}
   end
 
@@ -786,7 +793,7 @@ defmodule PrismaticSuppression.Detector do
       narratives
       |> Enum.map(fn n ->
         strength = Map.get(n, :strength, 1.0)
-        {n[:id], %{narrative: n, dominance: strength / max(total, 1.0)}}
+        {Map.get(n, :id), %{narrative: n, dominance: strength / max(total, 1.0)}}
       end)
       |> Map.new()
 

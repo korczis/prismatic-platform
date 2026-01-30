@@ -73,7 +73,10 @@ defmodule PrismaticDark.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
 
       # Property-based testing
-      {:stream_data, "~> 1.0", only: :test}
+      {:stream_data, "~> 1.0", only: :test},
+
+      # LiveView testing requirement
+      {:lazy_html, ">= 0.1.0", only: :test}
     ]
   end
 
