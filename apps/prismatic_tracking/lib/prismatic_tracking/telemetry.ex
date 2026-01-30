@@ -61,10 +61,14 @@ defmodule PrismaticTracking.Telemetry do
       [:prismatic, :tracking, :detection_engine, :comprehensive_analysis_completed]
     ]
 
+    # Detach existing handler first to avoid duplicate attachment errors on restart
+    _ = :telemetry.detach("prismatic-tracking-handler")
+
+    # Use function capture - telemetry 1.3.0 requires actual function, not MFA tuple
     :telemetry.attach_many(
       "prismatic-tracking-handler",
       events,
-      {__MODULE__, :handle_event, []},
+      &handle_event/4,
       nil
     )
 

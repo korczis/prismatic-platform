@@ -597,6 +597,7 @@ config :sparkline, Sparkline.Repo,
 # SPARKLINE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
 # ============================================================================
 config :sparkline, SparklineWeb.Endpoint,
+  adapter: Bandit.PhoenixAdapter,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   check_origin: false,
   code_reloader: false,

@@ -543,6 +543,7 @@ if is_prod do
   config :sparkline, Sparkline.Repo, sparkline_db_config
 
   config :sparkline, SparklineWeb.Endpoint,
+    adapter: Bandit.PhoenixAdapter,
     url: [host: sparkline_host, port: 443, scheme: "https"],
     http: [
       ip: {0, 0, 0, 0},
