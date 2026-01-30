@@ -82,7 +82,13 @@ defmodule PrismaticDark.Ethics do
     Violations result in immediate system shutdown.
     """
 
-    @enforce_keys [:synthetic_data_only, :no_external_connections, :educational_purpose_only, :full_audit_logging, :harm_prevention_active]
+    @enforce_keys [
+      :synthetic_data_only,
+      :no_external_connections,
+      :educational_purpose_only,
+      :full_audit_logging,
+      :harm_prevention_active
+    ]
     defstruct [
       :synthetic_data_only,
       :no_external_connections,
@@ -582,5 +588,3 @@ defmodule PrismaticDark.Ethics do
     0
   end
 end
-
-

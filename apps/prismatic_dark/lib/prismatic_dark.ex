@@ -57,7 +57,7 @@ defmodule PrismaticDark do
   @system_purpose "[EDUCATIONAL SIMULATION ONLY - NOT FOR REAL SURVEILLANCE]"
   @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
 
-  alias PrismaticDark.{Ethics, Sandbox, Synthetic, Ingest, Model}
+  alias PrismaticDark.{Ethics, Ingest, Model, Sandbox, Synthetic}
 
   @typedoc "Educational simulation scenarios"
   @type scenario ::

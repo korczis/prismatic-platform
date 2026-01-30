@@ -123,7 +123,8 @@ defmodule PrismaticDark.Ethics.AuditLogger do
           %{
             type: Map.get(activity, :activity, :unknown),
             details: Map.get(activity, :category, "") |> to_string(),
-            timestamp: Map.get(activity, :timestamp, DateTime.utc_now())
+            timestamp: Map.get(activity, :timestamp, DateTime.utc_now()),
+            educational_purpose: true
           }
         end)
 

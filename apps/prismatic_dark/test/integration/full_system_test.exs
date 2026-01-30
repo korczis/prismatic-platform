@@ -17,7 +17,7 @@ defmodule PrismaticDark.FullSystemTest do
 
   import Phoenix.LiveViewTest
 
-  alias PrismaticDark.{Ethics, Synthetic, Sandbox}
+  alias PrismaticDark.{Ethics, Sandbox, Synthetic}
   alias PrismaticDark.TestUtils
 
   @moduletag :integration

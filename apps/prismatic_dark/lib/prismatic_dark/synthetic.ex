@@ -143,7 +143,7 @@ defmodule PrismaticDark.Synthetic do
             {:error, "Dataset generation failed: #{reason}"}
         end
 
-      {:error, :ethical_violation, reason} ->
+      {:error, reason} ->
         {:error, "Cannot generate dataset: #{reason}"}
     end
   end
@@ -173,7 +173,7 @@ defmodule PrismaticDark.Synthetic do
 
         {:ok, persons_with_networks}
 
-      {:error, :ethical_violation, reason} ->
+      {:error, reason} ->
         {:error, "Cannot generate persons: #{reason}"}
     end
   end
@@ -236,7 +236,7 @@ defmodule PrismaticDark.Synthetic do
           failures -> {:error, "Data integrity validation failed: #{inspect(failures)}"}
         end
 
-      {:error, :ethical_violation, reason} ->
+      {:error, reason} ->
         {:error, "Cannot validate data integrity: #{reason}"}
     end
   end

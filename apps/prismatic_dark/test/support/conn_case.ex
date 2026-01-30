@@ -46,7 +46,7 @@ defmodule PrismaticDarkWeb.ConnCase do
       :ok ->
         :ok
 
-      {:error, :ethical_violation, reason} ->
+      {:error, reason} ->
         raise "Test cannot proceed - ethical violation: #{reason}"
     end
 

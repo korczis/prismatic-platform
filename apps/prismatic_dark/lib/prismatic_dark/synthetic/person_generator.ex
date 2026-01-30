@@ -228,16 +228,23 @@ defmodule PrismaticDark.Synthetic.PersonGenerator do
             educational_focus: :workplace_surveillance
           )
 
+          # Add employment information using Map.put since :employment may not exist
+          employment_info = %{
+            organization: "#{org_name} (Synthetic Educational Corp)",
+            position: determine_position(index, employee_count),
+            employee_id: "EMP-EDU-#{String.pad_leading(to_string(index), 4, "0")}"
+          }
+
           person
-          |> put_in([:employment, :organization], "#{org_name} (Synthetic Educational Corp)")
-          |> put_in([:employment, :position], determine_position(index, employee_count))
-          |> put_in([:employment, :employee_id], "EMP-EDU-#{String.pad_leading(to_string(index), 4, "0")}")
-          |> put_in([:employee_index], index)
+          |> Map.put(:employment, employment_info)
+          |> Map.put(:employee_index, index)
+          |> Map.put(:educational_purpose, true)
         end)
 
         organization = %{
           synthetic_marker: @synthetic_marker,
           educational_context: @educational_context,
+          educational_purpose: true,
           name: "#{org_name} (Synthetic Educational Corp)",
           type: "Educational Simulation Company",
           employees: employees,
@@ -261,7 +268,7 @@ defmodule PrismaticDark.Synthetic.PersonGenerator do
 
         {:ok, organization}
 
-      {:error, :ethical_violation, reason} ->
+      {:error, reason} ->
         {:error, "Cannot generate organization: #{reason}"}
     end
   end

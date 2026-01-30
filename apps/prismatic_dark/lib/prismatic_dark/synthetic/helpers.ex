@@ -158,20 +158,43 @@ defmodule PrismaticDark.Synthetic.Helpers do
   def add_cross_person_relationships(persons) do
     # Add educational relationships between persons for network analysis
     Enum.map(persons, fn person ->
-      relationships = Enum.take_random(persons, 2)
-      |> Enum.reject(&(&1 == person))
-      |> Enum.map(fn related_person ->
-        %{
-          name: related_person.identity.full_name,
-          relationship: Enum.random(["colleague", "friend", "acquaintance"]),
-          connection_strength: Enum.random([:weak, :medium, :strong]),
-          privacy_implications: ["Social network analysis", "Relationship mapping"],
-          educational_note: "Synthetic relationship for network analysis education"
-        }
-      end)
+      other_persons = Enum.reject(persons, &(&1 == person))
+
+      relationships =
+        other_persons
+        |> Enum.take_random(min(2, length(other_persons)))
+        |> Enum.map(fn related_person ->
+          # Safely get the name, handling different person structures
+          name = get_person_name(related_person)
+
+          %{
+            name: name,
+            relationship: Enum.random(["colleague", "friend", "acquaintance"]),
+            connection_strength: Enum.random([:weak, :medium, :strong]),
+            privacy_implications: ["Social network analysis", "Relationship mapping"],
+            educational_note: "Synthetic relationship for network analysis education"
+          }
+        end)
 
       Map.put(person, :cross_relationships, relationships)
     end)
+  end
+
+  # Helper to safely extract name from different person structures
+  defp get_person_name(person) do
+    cond do
+      is_map(person) and is_map(person[:identity]) and person[:identity][:full_name] ->
+        person[:identity][:full_name]
+
+      is_map(person) and person[:name] ->
+        person[:name]
+
+      is_map(person) and is_map(person[:identity]) and person[:identity][:first_name] ->
+        "#{person[:identity][:first_name]} #{person[:identity][:last_name] || ""}"
+
+      true ->
+        "Synthetic Person #{:rand.uniform(1000)}"
+    end
   end
 
   def calculate_dataset_statistics(components_data) do
