@@ -2,7 +2,7 @@
 # Prismatic Platform - Service Management Script
 # Comprehensive rock-solid service deployment and management
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

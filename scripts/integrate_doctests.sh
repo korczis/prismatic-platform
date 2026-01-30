@@ -3,7 +3,7 @@
 # Script to automatically integrate doctests into test files
 # Usage: ./scripts/integrate_doctests.sh [app_name]
 
-set -u
+set -Eeuo pipefail
 
 APP_FILTER="${1:-}"
 STATS_SCANNED=0

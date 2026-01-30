@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 echo "🚨 MANDATORY SUCCESS VERIFICATION PROTOCOL"
 echo "=========================================="

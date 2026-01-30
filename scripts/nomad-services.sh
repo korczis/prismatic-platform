@@ -2,7 +2,7 @@
 # Nomad Services Management Script for Prismatic Platform
 # Replaces launchctl services with Nomad-managed services
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

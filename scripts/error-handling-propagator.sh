@@ -2,7 +2,7 @@
 # ARCHER SUPREME - Error Handling Propagation Engine
 # Phase 1: Propagate error handling patterns to 13 scripts (P0 CRITICAL)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "⚡ ERROR HANDLING PROPAGATION ENGINE v1.0.0"
 echo "==========================================="
@@ -64,7 +64,7 @@ for script in "${TARGET_SCRIPTS[@]}"; do
         {
             echo "$FIRST_LINE"
             echo ""
-            echo "set -euo pipefail"
+            echo "set -Eeuo pipefail"
             echo ""
             tail -n +2 "$script"
         } > "$script.tmp" && mv "$script.tmp" "$script"
@@ -72,14 +72,14 @@ for script in "${TARGET_SCRIPTS[@]}"; do
         # Insert error handling at beginning
         echo "  🔧 Inserting error handling at beginning"
         {
-            echo "set -euo pipefail"
+            echo "set -Eeuo pipefail"
             echo ""
             cat "$script"
         } > "$script.tmp" && mv "$script.tmp" "$script"
     fi
 
     # Verify the change
-    if grep -q "set -euo pipefail" "$script"; then
+    if grep -q "set -Eeuo pipefail" "$script"; then
         echo "  ✅ SUCCESS: Error handling propagated"
         ((PROPAGATED_COUNT++))
     else
@@ -103,7 +103,7 @@ echo ""
 if [ $PROPAGATED_COUNT -gt 0 ]; then
     echo "🧬 MYCELIAL PROPAGATION SUCCESS"
     echo "==============================="
-    echo "Pattern: 'set -euo pipefail'"
+    echo "Pattern: 'set -Eeuo pipefail'"
     echo "Coverage Improvement: +$PROPAGATED_COUNT scripts"
     echo "New Coverage: $(find scripts -name "*.sh" | xargs grep -l "set -e" | wc -l | tr -d ' ')/150"
     echo "Safety Impact: MASSIVE - Production script failures eliminated"
@@ -116,7 +116,7 @@ echo "Verifying propagated scripts..."
 
 VERIFICATION_FAILED=0
 for script in "${TARGET_SCRIPTS[@]}"; do
-    if [ -f "$script" ] && grep -q "set -euo pipefail" "$script"; then
+    if [ -f "$script" ] && grep -q "set -Eeuo pipefail" "$script"; then
         echo "✅ $script - Error handling verified"
     elif [ -f "$script" ]; then
         echo "❌ $script - Verification failed"

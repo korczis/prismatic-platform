@@ -13,7 +13,7 @@
 #   sync      - Update priority milestone statuses
 #   report    - Generate priority milestone report
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 PROJECT_ID="korczis%2Fprismatic-platform"

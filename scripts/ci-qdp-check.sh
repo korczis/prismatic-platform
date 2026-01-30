@@ -15,7 +15,7 @@
 #   1: QDP requirements not satisfied
 #   2: Script error
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

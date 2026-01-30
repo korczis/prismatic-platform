@@ -2,7 +2,7 @@
 # Intelligence Navigation Fix Script
 # This script fixes crashing Intelligence dropdown navigation items
 
-set -e  # Exit on error
+set -Eeuo pipefail
 
 echo "🏹 ARCHER SUPREME - Intelligence Navigation Fix"
 echo "=============================================="

@@ -4,7 +4,7 @@
 # Authority: SUPREME EVOLUTIONARY COMMAND
 # Purpose: Automated process lifecycle management for development workflow optimization
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Evolution Configuration
 SCRIPT_NAME="EVOLVE Process Manager"

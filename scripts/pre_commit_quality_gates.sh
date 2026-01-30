@@ -4,7 +4,7 @@
 # This script runs comprehensive quality checks before allowing commits
 # to prevent functional regressions like the VET case detail issue
 
-set -e
+set -Eeuo pipefail
 
 echo "🚨 ARCHER SUPREME DEPLOYMENT QUALITY GATES 🚨"
 echo "============================================="

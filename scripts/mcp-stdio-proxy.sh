@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -Euo pipefail
+set -Eeuo pipefail
 
 # MCP stdio proxy - Bridges stdio to HTTP JSON-RPC endpoint
 # Usage: Called by Claude Desktop/Kilocode as MCP server

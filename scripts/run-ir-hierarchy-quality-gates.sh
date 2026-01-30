@@ -6,7 +6,7 @@
 # Usage: ./scripts/run-ir-hierarchy-quality-gates.sh
 #
 
-set -e  # Exit on any error
+set -Eeuo pipefail
 
 echo "=================================="
 echo "IR Hierarchy Quality Gates"

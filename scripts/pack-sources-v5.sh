@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 ###############################################################################
 # pack-sources v5.1 - DX + CI wrapper

@@ -4,7 +4,7 @@
 # Purpose: Start Hawkeye server on port 4001 with correct environment
 # No destructive actions - just starts the server
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

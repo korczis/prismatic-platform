@@ -2,7 +2,7 @@
 # Quick quality checks for development (< 5 seconds)
 # Full Credo analysis runs only in CI/pre-commit
 
-set -e
+set -Eeuo pipefail
 
 echo "⚡ QUICK QUALITY CHECK (Development Mode)"
 echo "=========================================="

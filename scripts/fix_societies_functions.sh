@@ -2,7 +2,7 @@
 # Automated fix for Societies module function calls
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 echo "======================================"
 echo "Fixing Societies Function Calls"

@@ -2,7 +2,7 @@
 # Fast agent registry browser
 # Usage: ./scripts/agents-list.sh [OPTIONS]
 
-set -euo pipefail
+set -Eeuo pipefail
 
 AGENTS_DIR=".claude/agents"
 COORDINATORS_DIR=".claude/agents/coordinators"

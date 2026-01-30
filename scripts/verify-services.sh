@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify all required services are running for Prismatic Platform
 
-set -e
+set -Eeuo pipefail
 
 echo "🔍 Verifying Prismatic Platform services..."
 echo ""

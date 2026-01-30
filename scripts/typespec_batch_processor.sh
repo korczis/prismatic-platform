@@ -3,7 +3,7 @@
 # Batch Typespec Addition Script
 # Systematically adds typespecs to all Elixir files in the codebase
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 APPS_DIR="apps"

@@ -2,7 +2,7 @@
 # Full quality analysis (pre-commit / CI)
 # Expected duration: 50-60 seconds
 
-set -e
+set -Eeuo pipefail
 
 echo "🔍 FULL QUALITY ANALYSIS"
 echo "=========================================="

@@ -3,7 +3,7 @@
 # Workaround for TTY/raw mode issues in interactive mode
 # Usage: claude-print "your prompt here"
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

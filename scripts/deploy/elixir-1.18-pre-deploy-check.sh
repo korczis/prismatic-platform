@@ -5,7 +5,7 @@
 # Usage: ./scripts/deploy/elixir-1.18-pre-deploy-check.sh
 # Exit codes: 0 = ready, 1 = not ready
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

@@ -3,7 +3,7 @@
 # Test script for DuckDB Knowledge API
 # Validates all endpoints with sample queries
 
-set -e
+set -Eeuo pipefail
 
 BASE_URL="http://localhost:4000/api/knowledge"
 BOLD='\033[1m'

@@ -2,7 +2,7 @@
 # Prismatic OSINT Platform Deployment Script for Fly.io
 # ARCHER Command Center Strategic Deployment Automation
 
-set -e
+set -Eeuo pipefail
 
 echo "🏛️ ARCHER COMMAND CENTER - PRISMATIC OSINT DEPLOYMENT"
 echo "=========================================================="

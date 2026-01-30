@@ -17,7 +17,7 @@
 #   destroy  - Remove Ollama app and volumes (DESTRUCTIVE)
 # =============================================================================
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

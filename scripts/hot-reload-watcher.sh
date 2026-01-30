@@ -2,7 +2,7 @@
 # Prismatic Platform - Hot Reload File Watcher
 # Cross-platform file watching with intelligent reload
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

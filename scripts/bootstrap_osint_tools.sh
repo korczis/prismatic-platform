@@ -14,7 +14,7 @@
 # This script is IDEMPOTENT - safe to run multiple times.
 # ============================================================================
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

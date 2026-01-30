@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # BETON LANDING Guardian Script
 # Fail fast if landing page regressions are detected

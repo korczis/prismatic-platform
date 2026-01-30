@@ -9,7 +9,7 @@
 #   ./scripts/dev/launch-multi-claude.sh 3         # Launch 3 instances
 #   ./scripts/dev/launch-multi-claude.sh 7         # Launch 7 instances
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # ============================================================================
 # Configuration

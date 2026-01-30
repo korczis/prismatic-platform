@@ -2,7 +2,7 @@
 # Automated fix for missing module aliases
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 echo "======================================"
 echo "Fixing Missing Module Aliases"

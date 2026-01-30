@@ -2,7 +2,7 @@
 # Report remaining compilation warnings by category
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 echo "======================================"
 echo "Compilation Warnings Report"

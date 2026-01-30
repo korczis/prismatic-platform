@@ -4,7 +4,7 @@
 # Purpose: Run isolation verification and optionally smoke tests
 # Checks if server is running on port 4001 and runs smoke tests if available
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

@@ -4,7 +4,7 @@
 # Fast, dependency-free, blocks on violations
 #
 
-set -e
+set -Eeuo pipefail
 
 STRICT_MODE="${1:-}"
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"

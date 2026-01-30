@@ -21,7 +21,7 @@
 #
 # =============================================================================
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 STAGING_APP="prismatic-staging"

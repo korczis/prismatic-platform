@@ -2,7 +2,7 @@
 # Tooling Status - Quick overview of all available tooling
 # Usage: ./scripts/tooling-status.sh [category]
 
-set -e
+set -Eeuo pipefail
 
 show_category() {
     local category="$1"

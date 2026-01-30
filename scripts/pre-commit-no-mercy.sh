@@ -12,7 +12,7 @@
 #
 # ABSOLUTE ENFORCEMENT - No bypass flags, no mercy
 
-set -e
+set -Eeuo pipefail
 
 echo "🔥 ARCHER SUPREME NO MERCY MODE: PRE-COMMIT ENFORCEMENT"
 echo "=" * 80

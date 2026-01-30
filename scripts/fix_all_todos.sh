@@ -3,7 +3,7 @@
 # Adds ticket references, priorities, and categories to all TODO comments
 # Usage: ./scripts/fix_all_todos.sh
 
-set -e
+set -Eeuo pipefail
 
 echo "🔧 TODO Format Violation Fix Script"
 echo "===================================="

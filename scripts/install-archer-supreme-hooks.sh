@@ -2,7 +2,7 @@
 # Install ARCHER SUPREME Pre-Commit Prevention System
 # Based on 100+ session analysis for proactive issue prevention
 
-set -e
+set -Eeuo pipefail
 
 # Color codes for output
 RED='\033[0;31m'

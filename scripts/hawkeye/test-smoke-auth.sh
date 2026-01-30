@@ -3,7 +3,7 @@
 # Test script to demonstrate authenticated smoke testing
 # This script seeds a test user and tests login flow
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🧪 HAWKEYE Authenticated Smoke Test Demo"
 echo "========================================="

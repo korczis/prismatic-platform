@@ -5,7 +5,7 @@
 # Classification: ARCHER SUPREME - ENTERPRISE INTEGRATION
 # Date: 2025-12-11
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -82,7 +82,7 @@ cat > .githooks/gitlab-issue-enforcer.sh << 'HOOK_EOF'
 # Automatic GitLab sync on commit
 # Classification: ARCHER SUPREME - ENTERPRISE INTEGRATION
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

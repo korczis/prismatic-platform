@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # ================================================================
 # PRISMATIC PLATFORM - ENVIRONMENT VARIABLE VALIDATION

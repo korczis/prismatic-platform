@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 echo "=== ARCHER COMMAND CENTER ROUTE INTELLIGENCE ==="
 echo "Mission: Complete route analysis for demo readiness"

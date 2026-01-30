@@ -14,7 +14,7 @@
 # Auto-install:
 #   ./scripts/setup-qdp-enforcement.sh
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

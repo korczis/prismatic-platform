@@ -3,7 +3,7 @@
 # Mission: Deploy Vault to Fly.io with complete initialization
 # Classification: SECRET - Handle with care
 
-set -e
+set -Eeuo pipefail
 
 echo "================================================"
 echo "TACTICAL COMMAND: VAULT DEPLOYMENT MISSION"

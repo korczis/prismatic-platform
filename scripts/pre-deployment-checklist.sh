@@ -11,7 +11,7 @@
 # Priority: P0 - Deployment Critical
 # Estimated Time: 8-10 minutes execution
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

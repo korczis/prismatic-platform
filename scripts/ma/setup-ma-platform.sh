@@ -2,7 +2,7 @@
 # M&A Platform Setup Script
 # ECHO SQUAD DEPLOYMENT - 2025-12-13
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🚀 M&A PLATFORM SETUP"
 echo ""

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fast Credo analysis - only changed files vs main branch
 
-set -e
+set -Eeuo pipefail
 
 # Get changed files
 CHANGED_FILES=$(git diff --name-only HEAD origin/main 2>/dev/null | grep -E '\.(ex|exs)$' || echo "")

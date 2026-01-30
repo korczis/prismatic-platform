@@ -4,7 +4,7 @@
 # Version: 1.0.0 (ARCHER SUPREME Extra Mile)
 # Authority: COSMIC CLEARANCE | Classification: DEMONSTRATION
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

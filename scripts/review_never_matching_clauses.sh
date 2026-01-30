@@ -2,7 +2,7 @@
 # Helper script to review never-matching case clauses
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 echo "========================================"
 echo "Never-Matching Clause Review Tool"

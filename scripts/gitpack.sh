@@ -3,7 +3,7 @@
 # Location: <project_root>/scripts/gitpack.sh
 # Runs from ANY directory; all paths resolved relative to this script.
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # ---------- Colors ----------
 if [ -t 1 ]; then

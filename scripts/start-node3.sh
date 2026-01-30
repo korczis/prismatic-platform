@@ -11,7 +11,7 @@
 # The node will automatically discover and connect to other nodes
 # in the cluster.
 
-set -e
+set -Eeuo pipefail
 
 echo "==================================================================================="
 echo " Starting Prismatic Platform - Node 3"

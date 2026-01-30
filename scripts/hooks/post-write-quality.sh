@@ -4,7 +4,7 @@
 # Called after Write/Edit tool use
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Get the file that was written from environment
 MODIFIED_FILE="${CLAUDE_TOOL_FILE_PATH:-}"

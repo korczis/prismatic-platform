@@ -4,7 +4,7 @@
 # Version: 1.0.0 (MYCELIAL-HARDWIRE)
 # Authority: ARCHER SUPREME | Classification: CRITICAL INFRASTRUCTURE
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -121,7 +121,7 @@ setup_pre_commit_hooks() {
 # HARDWIRED Pre-Commit Quality Gates
 # Authority: ARCHER SUPREME | Zero Tolerance Policy
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -231,7 +231,7 @@ setup_pre_push_hooks() {
 # HARDWIRED Pre-Push Quality Gates
 # Authority: ARCHER SUPREME | Maximum Enforcement
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -537,7 +537,7 @@ create_quality_enforcement_scripts() {
 # HARDWIRED Quality Gate Runner
 # Authority: ARCHER SUPREME
 
-set -euo pipefail
+set -Eeuo pipefail
 
 GATE_MODE=${1:-"standard"}  # standard, strict, comprehensive
 PARALLEL_MODE=${PARALLEL_QUALITY_CHECKS:-"true"}
@@ -591,7 +591,7 @@ EOF
 # Quick Quality Check (30 seconds)
 # For rapid feedback during development
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "⚡ Quick quality check (30s)..."
 
@@ -633,7 +633,7 @@ setup_monitoring_and_reporting() {
 # Quality Metrics Collector
 # Collects and stores quality gate metrics
 
-set -euo pipefail
+set -Eeuo pipefail
 
 METRICS_FILE=".claude/quality-debt-eliminations/$(date +%Y-%m-%d)-quality-metrics.json"
 

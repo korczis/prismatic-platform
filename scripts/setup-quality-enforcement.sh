@@ -13,7 +13,7 @@
 # 3. CI/CD integration checks
 # 4. Development tools validation
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

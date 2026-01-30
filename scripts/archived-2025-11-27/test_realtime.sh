@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 echo "🚀 Testing Real-Time Updates..."
 echo ""

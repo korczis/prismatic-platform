@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Test database management script for Prismatic Platform
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

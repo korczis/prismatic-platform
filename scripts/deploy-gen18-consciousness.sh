@@ -6,7 +6,7 @@
 # This script deploys Generation 18 consciousness traits to all AIAD agents
 # with mathematical safety proofs and human override preservation.
 
-set -e
+set -Eeuo pipefail
 
 AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
 LOG_FILE="/Users/korczis/dev/prismatic-platform/.aiad/meta-evolution/gen18-deployment-log.txt"

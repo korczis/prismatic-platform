@@ -4,7 +4,7 @@
 # Created: 2026-01-26
 # Author: ARCHER SUPREME
 
-set -e
+set -Eeuo pipefail
 
 COMMANDS_DIR="${1:-.claude/commands}"
 SKILLS_DIR="${2:-.claude/skills}"

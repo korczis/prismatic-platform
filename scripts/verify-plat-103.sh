@@ -3,7 +3,7 @@
 # Date: 2025-11-17
 # Status: Ready for execution
 
-set -e
+set -Eeuo pipefail
 
 echo "=================================="
 echo "PLAT-103 Verification Script"

@@ -4,7 +4,7 @@
 # Automatically runs validation after deployment
 # Can be integrated with Fly.io or other deployment systems
 
-set -e  # Exit on any error
+set -Eeuo pipefail
 
 # Color codes for output
 RED='\033[0;31m'

@@ -3,7 +3,7 @@
 # Pre-Deployment CER Validation Script
 # Runs all mandatory checks before deployment
 
-set -e  # Exit on any error
+set -Eeuo pipefail
 
 # Color codes
 RED='\033[0;31m'

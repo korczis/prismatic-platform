@@ -2,7 +2,7 @@
 # Master script to run all quick-win warning fixes
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

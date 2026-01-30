@@ -3,7 +3,7 @@
 # ARCHER SUPREME NO MERCY MODE: Git hooks installation
 # Installs the revolutionary pre-commit enforcement system
 
-set -e
+set -Eeuo pipefail
 
 echo "🔥 ARCHER SUPREME: Installing NO MERCY MODE Git Hooks"
 echo "=" * 60

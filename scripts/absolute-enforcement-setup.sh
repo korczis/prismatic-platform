@@ -3,7 +3,7 @@
 # "tohle se jiz nesmi nikdy stat" - This MUST NEVER happen again
 # Authority: ARCHER SUPREME - Unlimited Prevention
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🏆 ARCHER SUPREME: Deploying ABSOLUTE ENFORCEMENT v6.0"
 echo "🚨 ZERO TOLERANCE for quality regressions"
@@ -18,7 +18,7 @@ cat > .githooks/pre-commit << 'HOOK_EOF'
 # ARCHER SUPREME Pre-Commit Hook - ZERO TOLERANCE
 # Prevents ALL categories of quality regression
 
-set -euo pipefail
+set -Eeuo pipefail
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

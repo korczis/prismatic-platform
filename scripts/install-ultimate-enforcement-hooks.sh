@@ -6,7 +6,7 @@
 # Installs and configures ultimate self-evolution enforcement hooks
 # for git operations with supreme authority protocols.
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

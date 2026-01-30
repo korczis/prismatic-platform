@@ -3,7 +3,7 @@
 # Handles: Disk space, Health checks, Meilisearch
 # Usage: ./scripts/maintenance-monitor.sh [check|cleanup|meilisearch|all]
 
-set -e
+set -Eeuo pipefail
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

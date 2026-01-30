@@ -3,7 +3,7 @@
 # Setup Deployment Quality Gates
 # This script installs comprehensive quality gates to prevent functional regressions
 
-set -e
+set -Eeuo pipefail
 
 echo "🚀 Setting up Deployment Quality Gates"
 echo "======================================"

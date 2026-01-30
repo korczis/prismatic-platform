@@ -16,7 +16,7 @@
 #
 # =============================================================================
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 GITLAB_API="https://gitlab.com/api/v4"

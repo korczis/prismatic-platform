@@ -4,7 +4,7 @@
 #
 # Usage: ./scripts/cleanup-backups.sh [--dry-run]
 
-set -e
+set -Eeuo pipefail
 
 CLAUDE_DIR=".claude"
 ARCHIVE_DIR="${CLAUDE_DIR}/archives/backups-$(date +%Y-%m-%d)"

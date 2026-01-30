@@ -4,7 +4,7 @@
 # Comprehensive setup for pre-commit hooks and CI/CD integration
 #
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

@@ -2,7 +2,7 @@
 # Prismatic Platform - Ultimate Development Workflow
 # Rock-solid development environment with maximum productivity boost
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

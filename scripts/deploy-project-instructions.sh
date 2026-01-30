@@ -5,7 +5,7 @@
 # Authority: ARCHER SUPREME
 # Doctrine: NO MERCY, NO DOUBTS
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

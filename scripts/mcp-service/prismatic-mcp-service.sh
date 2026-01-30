@@ -17,7 +17,7 @@
 #   health    - Check MCP server health
 #   info      - Show service configuration info
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

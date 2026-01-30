@@ -24,7 +24,7 @@
 # Author: AIAD SIX SIGMA Enforcement System
 # =============================================================================
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # -----------------------------------------------------------------------------
 # Configuration

@@ -4,7 +4,7 @@
 # Purpose: Test HAWKEYE endpoints
 # Target: <= 30 lines
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HAWKEYE_RESULT=""

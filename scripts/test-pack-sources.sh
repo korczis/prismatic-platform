@@ -6,7 +6,7 @@
 # ARCHER SUPREME MANDATE: 100% test coverage for critical infrastructure
 #
 
-set -uo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

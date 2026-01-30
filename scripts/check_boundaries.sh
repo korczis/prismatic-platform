@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # Boundary Checker for Perimeter Separation
 # Enforces strict boundaries between Perimeter and Platform code

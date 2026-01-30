@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "================================================================"
 echo "  PRISMATIC PLATFORM - STAGING SECRETS GENERATOR"

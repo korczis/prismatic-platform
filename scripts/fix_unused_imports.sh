@@ -2,7 +2,7 @@
 # Automated fix for unused imports
 # Generated: 2025-10-29
 
-set -e
+set -Eeuo pipefail
 
 echo "======================================"
 echo "Fixing Unused Imports"

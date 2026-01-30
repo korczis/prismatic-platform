@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # Bulk Credo Fix Script
 # Automatically fixes common Credo issues across the codebase

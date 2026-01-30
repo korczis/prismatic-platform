@@ -19,7 +19,7 @@
 #   ALERT_THRESHOLD       - Number of failures before alerting (default: 3)
 # =============================================================================
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # =============================================================================
 # Configuration

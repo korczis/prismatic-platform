@@ -4,7 +4,7 @@
 # Version: 1.0.0
 # Authority: SUPREME COMMAND
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 AGENTS_DIR=".aiad/agents"

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 # ==============================================================================
 # BRAVO SQUAD - CER End-to-End Testing Script

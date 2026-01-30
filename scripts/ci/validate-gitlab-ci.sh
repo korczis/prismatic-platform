@@ -3,7 +3,7 @@
 # GitLab CI configuration validation script
 # Usage: ./scripts/ci/validate-gitlab-ci.sh
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🔍 Validating GitLab CI Configuration..."
 echo ""

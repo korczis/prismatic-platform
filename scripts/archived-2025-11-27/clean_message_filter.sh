@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # ARCHER SUPREME Message Filter - Clean ASCII escape sequences
 # This script removes ANSI escape sequences from commit messages

@@ -17,7 +17,7 @@
 # Created: 2025-12-14 (ARCHER SUPREME Deployment Optimization)
 # =============================================================================
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 APP="${1:-prismatic-prod}"

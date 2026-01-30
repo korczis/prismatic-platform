@@ -16,7 +16,7 @@
 #   3. Initializes session tracking
 #   4. Validates enforcement setup
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -70,7 +70,7 @@ if [ ! -f "scripts/calculate-qdp.sh" ]; then
 # Calculates current Quality Debt Points
 #
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 BLUE='\033[0;34m'

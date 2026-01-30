@@ -3,7 +3,7 @@
 # Script to fix camelCase module names in test files to PascalCase
 # This fixes the systematic issue with generated test files
 
-set -e
+set -Eeuo pipefail
 
 TEST_DIR="apps/prismatic_web/test/prismatic_web/live"
 BACKUP_DIR=".test_fixes_backup"

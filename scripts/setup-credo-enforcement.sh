@@ -11,7 +11,7 @@
 # 3. Validates Credo configuration
 # 4. Runs initial Credo check
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

@@ -3,7 +3,7 @@
 # Classification: SUPREME TACTICAL COORDINATION
 # Purpose: Enable legendary parallel development with MCP
 
-set -euo pipefail
+set -Eeuo pipefail
 
 MCP_ENDPOINT="${MCP_ENDPOINT:-http://localhost:4000/api/mcp}"
 INSTANCE_ID="${INSTANCE_ID:-archer-supreme-$(date +%s)}"

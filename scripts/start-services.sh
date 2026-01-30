@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start all required services for Prismatic Platform development
 
-set -e
+set -Eeuo pipefail
 
 echo "🚀 Starting Prismatic Platform services..."
 

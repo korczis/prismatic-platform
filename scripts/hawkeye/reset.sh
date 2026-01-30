@@ -5,7 +5,7 @@
 # Uses PrismaticHawkeye.Repo for proper isolation
 # Optionally starts the server after reset
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

@@ -3,7 +3,7 @@
 # ARCHER SUPREME - Real Intelligence Deployment Script
 # Deploys real frame production system with confidence
 
-set -e
+set -Eeuo pipefail
 
 echo "========================================"
 echo "🏹 ARCHER SUPREME DEPLOYMENT"

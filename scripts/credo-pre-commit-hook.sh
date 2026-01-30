@@ -9,7 +9,7 @@
 # Or use the setup script:
 #   ./scripts/setup-credo-enforcement.sh
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

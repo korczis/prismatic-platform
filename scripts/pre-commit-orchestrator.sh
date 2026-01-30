@@ -17,7 +17,7 @@
 #   5. Contract tests (all contracts satisfied)
 #   6. Performance benchmarks (regression detection)
 
-set -e
+set -Eeuo pipefail
 
 # Color output
 RED='\033[0;31m'

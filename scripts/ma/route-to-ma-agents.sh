@@ -2,7 +2,7 @@
 # M&A Agent Routing Script
 # ECHO SQUAD DEPLOYMENT - 2025-12-13
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Automatic M&A agent routing
 

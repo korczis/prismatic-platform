@@ -14,7 +14,7 @@
 #   5 - Coverage below threshold
 #   6 - Performance regression
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

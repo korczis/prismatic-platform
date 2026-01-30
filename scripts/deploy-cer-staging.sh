@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 # ==============================================================================
 # ALPHA SQUAD - CER Staging Deployment Script

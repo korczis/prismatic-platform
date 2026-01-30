@@ -3,7 +3,7 @@
 # ARCHER SUPREME Atomic Issues GitLab Sync Script
 # Synchronizes all atomic gap analysis issues to GitLab with proper labels and metadata
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

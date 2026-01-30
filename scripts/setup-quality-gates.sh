@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 echo "🔧 Setting up Quality Gates for Prismatic Platform"
 echo ""

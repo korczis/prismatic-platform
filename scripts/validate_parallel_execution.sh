@@ -3,7 +3,7 @@
 # Author: Tomas Korcak (korczis)
 # Purpose: Ensure analytics and orchestration instances don't interfere
 
-set -e
+set -Eeuo pipefail
 
 echo "🔍 ARCHER SUPREME - PARALLEL EXECUTION VALIDATION"
 echo "================================================="

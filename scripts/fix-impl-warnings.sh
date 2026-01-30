@@ -2,7 +2,7 @@
 # Script to remove redundant @impl true annotations from trait files
 # These cause "redefining @impl attribute" warnings
 
-set -e
+set -Eeuo pipefail
 
 TRAITS_DIR="apps/prismatic_traits/lib/prismatic_traits"
 FIXED_COUNT=0

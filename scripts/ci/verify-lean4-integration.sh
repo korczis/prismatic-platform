@@ -11,7 +11,7 @@
 #   2 - Critical failure (typespec coverage, tests)
 #
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output (disable in CI if TERM not set)
 if [ -t 1 ] && [ -n "$TERM" ]; then

@@ -6,7 +6,7 @@
 # Default duration: 60 minutes (1 hour)
 # Exit codes: 0 = healthy, 1 = issues detected
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 MONITOR_DURATION_MINUTES=${1:-60}

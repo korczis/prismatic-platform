@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -Eeuo pipefail
 
 # Vault initialization script
 # Runs inside the container

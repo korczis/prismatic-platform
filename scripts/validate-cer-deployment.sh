@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 # ==============================================================================
 # CHARLIE/DELTA SQUAD - CER Deployment Validation Script

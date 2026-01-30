@@ -2,7 +2,7 @@
 # Enhanced QDP Discovery Script v4.0
 # Implements comprehensive quality debt tracking including typespec/dialyzer
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🔍 Enhanced QDP Discovery v4.0"
 echo "==============================="

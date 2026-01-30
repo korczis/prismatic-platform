@@ -21,7 +21,7 @@
 #   ./quality-v2.sh brutal       # Maximum parallelism, all checks
 #
 # ═══════════════════════════════════════════════════════════════════════════════
-set -Euo pipefail
+set -Eeuo pipefail
 
 readonly VERSION="2.0.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

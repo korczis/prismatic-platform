@@ -6,7 +6,7 @@
 # Environments: dev, staging, production (default: dev)
 # Exit codes: 0 = success, 1 = failure
 
-set -e
+set -Eeuo pipefail
 
 # Configuration
 ENVIRONMENT="${1:-dev}"

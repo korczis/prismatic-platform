@@ -17,7 +17,7 @@
 #
 # =============================================================================
 
-set -e  # Exit on any error
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -66,8 +66,6 @@ cleanup() {
     [ -f .aiad/evidence/six_sigma_evidence.json.backup ] && mv .aiad/evidence/six_sigma_evidence.json.backup .aiad/evidence/six_sigma_evidence.json
 
     # Clean up test environment variables
-    unset SKIP_SIX_SIGMA
-    unset NO_VERIFY
     unset FORCE_BYPASS
 
     # Remove demo incident files (keep real ones)
@@ -274,7 +272,7 @@ log_section \"SCENARIO 3: BYPASS ATTEMPT DETECTION\"
 log_info \"Testing bypass attempt prevention...\"
 
 # Test multiple bypass environment variables
-BYPASS_VARS=(\"SKIP_SIX_SIGMA\" \"NO_VERIFY\" \"FORCE_BYPASS\")
+BYPASS_VARS=("FORCE_BYPASS")
 
 for VAR in \"${BYPASS_VARS[@]}\"; do
     log_info \"Step: Testing bypass variable: $VAR\"

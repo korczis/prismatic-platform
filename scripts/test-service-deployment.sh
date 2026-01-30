@@ -2,7 +2,7 @@
 # Prismatic Platform - Service Deployment Validation Script
 # Comprehensive testing of all service components and deployment options
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

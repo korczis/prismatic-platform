@@ -16,7 +16,7 @@
 #   - GITLAB_TOKEN environment variable (for GitLab API)
 # =============================================================================
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

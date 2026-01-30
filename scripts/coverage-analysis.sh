@@ -2,7 +2,7 @@
 # Comprehensive Test Coverage Analysis for MVP Readiness
 # Target: 90%+ coverage on critical paths (mycelium, billing, cache)
 
-set -e
+set -Eeuo pipefail
 
 echo "=================================================="
 echo "🎯 MVP Readiness - Test Coverage Analysis"

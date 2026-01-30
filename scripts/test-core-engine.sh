@@ -13,7 +13,7 @@
 #   ./scripts/test-core-engine.sh determinism  # Run property-based tests
 #   ./scripts/test-core-engine.sh full         # Run everything with verbose output
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

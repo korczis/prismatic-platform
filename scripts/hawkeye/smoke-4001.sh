@@ -5,7 +5,7 @@
 # Optional: SEED=1 enables authenticated testing with seeded user
 # Target: <= 100 lines (slightly expanded for auth testing)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 BASE_URL="${BASE_URL:-http://127.0.0.1:4001}"
 RETRIES=20

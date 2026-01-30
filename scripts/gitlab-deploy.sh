@@ -14,7 +14,7 @@
 #   GITLAB_PROJECT_ID  - GitLab project ID (numeric)
 #   GITLAB_API_URL     - GitLab API URL (default: https://gitlab.com/api/v4)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 ENVIRONMENT="${1:-staging}"

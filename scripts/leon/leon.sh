@@ -8,7 +8,7 @@
 # Usage: leon.sh [MODE] [TARGET] [OPTIONS]
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 LEON_VERSION="1.0.0"

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # ARCHER SUPREME Git Message Cleaner
 # Strips ASCII escape sequences and color codes from commit messages

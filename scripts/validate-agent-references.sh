@@ -5,7 +5,7 @@
 # Version: 1.0.0
 # Date: 2025-11-26
 
-set -e
+set -Eeuo pipefail
 
 echo "🔍 Agent Reference Validation"
 echo "=============================="

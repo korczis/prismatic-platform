@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # Route Testing Script for ARCHER Command Center Strategic Analysis
 echo "=== ARCHER COMMAND CENTER ROUTE INTELLIGENCE ==="

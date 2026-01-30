@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 echo "=== Testing Kernel ==="
 cd /Users/korczis/dev/prismatic-platform

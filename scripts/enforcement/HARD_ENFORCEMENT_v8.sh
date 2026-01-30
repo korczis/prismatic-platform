@@ -17,7 +17,7 @@
 # Date: 2025-12-07
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # ============================================================================
 # CONFIGURATION - ADJUST THESE BASED ON CRISIS LEVEL

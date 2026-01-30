@@ -3,7 +3,7 @@
 # Version: 1.0.0 - Revolutionary Living Evolution System
 # Authority: SUPREME | Classification: EVOLUTIONARY
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Evolution Configuration
 EVOLUTION_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

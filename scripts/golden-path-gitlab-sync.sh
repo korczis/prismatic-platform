@@ -4,7 +4,7 @@
 # Date: 2025-12-14
 # Authority: COSMIC CLEARANCE
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 GITLAB_PROJECT_ID="${GITLAB_PROJECT_ID:-korczis/prismatic-platform}"

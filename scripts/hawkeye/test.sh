@@ -4,7 +4,7 @@
 # Purpose: Run only Hawkeye-related tests (fast)
 # Focuses on Hawkeye-specific test files for quick feedback
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

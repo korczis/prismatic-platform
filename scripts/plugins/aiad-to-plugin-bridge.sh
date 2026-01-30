@@ -5,7 +5,7 @@
 #
 # Usage: ./aiad-to-plugin-bridge.sh [--sync|--convert|--validate]
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"

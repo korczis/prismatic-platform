@@ -14,7 +14,7 @@
 #     --min-qdp 10
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

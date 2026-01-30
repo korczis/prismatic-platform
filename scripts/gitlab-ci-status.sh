@@ -2,7 +2,7 @@
 # GitLab CI Pipeline Status Checker
 # Uses GitLab API to check pipeline status and ensure CI passes
 
-set -e
+set -Eeuo pipefail
 
 export GL_PAT="***REMOVED***m286MQp1Omo5MXYK.01.101g1wfz7"
 

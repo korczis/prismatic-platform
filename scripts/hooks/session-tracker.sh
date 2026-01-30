@@ -4,7 +4,7 @@
 # Called on UserPromptSubmit event
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # This hook runs on every prompt - keep it fast
 # Just track activity count

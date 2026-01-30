@@ -3,7 +3,7 @@
 # Generated: 2025-12-23
 # Purpose: Add NO MERCY, NO DOUBTS enforcement block to all AIAD agents
 
-set -euo pipefail
+set -Eeuo pipefail
 
 AGENTS_DIR=".aiad/agents"
 DRY_RUN="${DRY_RUN:-false}"

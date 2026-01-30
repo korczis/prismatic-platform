@@ -11,7 +11,7 @@
 # The node will automatically discover and connect to other nodes running
 # with compatible long names (node2@localhost, node3@localhost, etc.)
 
-set -e
+set -Eeuo pipefail
 
 echo "==================================================================================="
 echo " Starting Prismatic Platform - Node 1"

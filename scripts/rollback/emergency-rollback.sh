@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 #
 # Emergency Rollback Script - Sub-10-Minute Recovery

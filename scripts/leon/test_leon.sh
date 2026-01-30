@@ -8,7 +8,7 @@
 # 3. Recovery drill - delete, restore, verify hash
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LEON="$SCRIPT_DIR/leon.sh"

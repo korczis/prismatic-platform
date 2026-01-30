@@ -3,7 +3,7 @@
 # GOLF SQUAD - Code-Level Infrastructure Validation
 # Validates mycelial intelligence deployment readiness without database
 #
-set -e
+set -Eeuo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"

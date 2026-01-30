@@ -2,7 +2,7 @@
 # ChatGPT Preparation Script
 # Packs sources and prepares context for ChatGPT consultation
 
-set -e
+set -Eeuo pipefail
 
 OUTPUT_DIR="${PACK_SOURCES_OUTPUT_DIR:-/tmp/chatgpt-prep}"
 mkdir -p "$OUTPUT_DIR"

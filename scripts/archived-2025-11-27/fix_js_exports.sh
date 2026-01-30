@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # Fix duplicate ChartUtils export in hooks.js
 cd /Users/korczis/dev/prismatic-platform/apps/prismatic_web/assets/js

@@ -2,7 +2,7 @@
 # Pre-Commit Hook Supreme v2.0
 # Comprehensive prevention system for top 10 session violations
 
-set -e
+set -Eeuo pipefail
 
 # Color codes for output
 RED='\033[0;31m'

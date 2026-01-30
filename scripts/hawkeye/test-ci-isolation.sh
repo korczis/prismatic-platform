@@ -3,7 +3,7 @@
 # HAWKEYE CI Isolation Test Script
 # This script simulates the CI job locally for testing purposes
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "=========================================="
 echo "HAWKEYE CI ISOLATION VERIFICATION (LOCAL)"

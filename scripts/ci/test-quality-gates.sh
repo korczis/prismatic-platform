@@ -3,7 +3,7 @@
 # Local testing script for quality gates (simulates CI environment)
 # Usage: ./scripts/ci/test-quality-gates.sh
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🔍 Testing Quality Gates Locally (CI Simulation)..."
 echo ""

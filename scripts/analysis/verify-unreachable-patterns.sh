@@ -2,7 +2,7 @@
 # Verification script for unreachable clause pattern analysis
 # ARCHER SUPREME Pattern Warfare
 
-set -euo pipefail
+set -Eeuo pipefail
 
 REPORT_DIR=".claude/reports/pattern-warfare"
 TIMESTAMP=$(date +%Y-%m-%d-%H%M%S)

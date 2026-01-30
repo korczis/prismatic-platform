@@ -113,6 +113,7 @@ CHECKS BY MODE:
   │ format      │   ✓   │  ✓   │     ✓      │ ✓  │
   │ compile     │   ✓   │  ✓   │     ✓      │ ✓  │
   │ hygiene     │   ✓   │  ✓   │     ✓      │ ✓  │
+  │ shellcheck  │   -   │  ✓   │     ✓      │ ✓  │
   │ credo       │   -   │  ✓   │     ✓      │ ✓  │
   │ tests       │   -   │  ✓   │     -      │ ✓  │
   │ dialyzer    │   -   │  ✓   │     -      │ ✓  │
@@ -229,6 +230,15 @@ check_deps_audit() {
   fi
 }
 
+check_shellcheck() {
+  if command -v shellcheck &>/dev/null; then
+    "$SCRIPT_DIR/shellcheck-lint.sh" --severity=warning --quick
+  else
+    echo "shellcheck not installed, skipping"
+    echo "Install with: brew install shellcheck (macOS) or apt-get install shellcheck (Linux)"
+  fi
+}
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Output
 # ─────────────────────────────────────────────────────────────────────────────
@@ -327,6 +337,10 @@ run_full() {
   run_check "hygiene" "Static hygiene scan" check_hygiene
 
   echo ""
+  echo -e "  ${BOLD}Shell Scripts:${NC}"
+  run_check "shellcheck" "Shell script linting" check_shellcheck
+
+  echo ""
   echo -e "  ${BOLD}Analysis:${NC}"
   run_check "credo" "Credo strict mode" check_credo
   run_check "dialyzer" "Dialyzer type checking" check_dialyzer
@@ -345,6 +359,7 @@ run_precommit() {
   run_check "format" "Code formatting" check_format
   run_check "compile" "Compilation (zero warnings)" check_compile
   run_check "hygiene" "Static hygiene scan" check_hygiene
+  run_check "shellcheck" "Shell script linting" check_shellcheck
   run_check "credo" "Credo strict mode" check_credo
 }
 
@@ -353,6 +368,7 @@ run_ci() {
   run_check "format" "Code formatting" check_format
   run_check "compile" "Compilation (zero warnings)" check_compile
   run_check "hygiene" "Static hygiene scan" check_hygiene
+  run_check "shellcheck" "Shell script linting" check_shellcheck
   run_check "credo" "Credo strict mode" check_credo
   run_check "dialyzer" "Dialyzer type checking" check_dialyzer
   run_check "sobelow" "Security scan" check_sobelow

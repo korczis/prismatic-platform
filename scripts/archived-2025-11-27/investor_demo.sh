@@ -1,4 +1,5 @@
 #!/bin/bash
+set -Eeuo pipefail
 
 # 🏆 PRISMATIC PLATFORM - INVESTOR DEMO SCRIPT
 # "From Entity to Intelligence in 3-5 Minutes"

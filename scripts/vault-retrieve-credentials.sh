@@ -3,7 +3,7 @@
 # Mission: Securely retrieve and store Vault credentials
 # Classification: TOP SECRET - Handle with extreme care
 
-set -e
+set -Eeuo pipefail
 
 echo "================================================"
 echo "TACTICAL COMMAND: CREDENTIAL RETRIEVAL MISSION"

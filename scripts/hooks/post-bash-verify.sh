@@ -4,7 +4,7 @@
 # Called after Bash tool use
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # This hook can inspect bash command results
 # Currently a no-op placeholder for future enhancements

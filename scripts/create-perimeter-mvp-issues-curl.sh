@@ -3,7 +3,7 @@
 # PRISMATIC PERIMETER MVP - GitLab Issues Creation Script using curl
 # Creates all 15 issues for milestones 6240099, 6240100, 6240101, 6250432
 
-set -e
+set -Eeuo pipefail
 
 # Source GitLab credentials
 source /Users/linhnguyen/dev/prismatic-platform/.env.gitlab

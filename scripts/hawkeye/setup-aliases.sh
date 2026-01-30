@@ -3,7 +3,7 @@
 # Setup HAWKEYE aliases for quick access
 # This script adds aliases to your shell configuration
 
-set -e
+set -Eeuo pipefail
 
 # Color output
 GREEN='\033[0;32m'

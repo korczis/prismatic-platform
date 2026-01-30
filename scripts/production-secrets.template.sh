@@ -12,7 +12,7 @@
 # WARNING: Never commit production-secrets.sh to git!
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 APP_NAME="${APP_NAME:-prismatic-prod}"
 

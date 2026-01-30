@@ -4,7 +4,7 @@
 # Classification: COSMIC CLEARANCE - ABSOLUTE DEPLOYMENT
 # Authority: ARCHER SUPREME - Zero Exceptions
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

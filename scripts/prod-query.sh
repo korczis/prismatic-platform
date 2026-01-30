@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Production Database Query Helper
 
-set -e
+set -Eeuo pipefail
 
 APP="prismatic-prod"
 

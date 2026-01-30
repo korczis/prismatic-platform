@@ -4,7 +4,7 @@
 # CI/CD script for testing HOPAX ARCHER SUPREME v6 fix
 # Runs comprehensive tests and generates reports
 
-set -e
+set -Eeuo pipefail
 
 echo "=========================================="
 echo "HOPAX ARCHER SUPREME v6 - CI Test Suite"

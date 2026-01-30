@@ -3,7 +3,7 @@
 # ARCHER SUPREME - Coverage Enforcement Pre-commit Hook Installation
 # Real implementation with zero simulation
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -50,7 +50,7 @@ cat > "$PRE_COMMIT_HOOK" << 'EOF'
 # ARCHER SUPREME - Coverage Enforcement Pre-commit Hook
 # REAL IMPLEMENTATION - Zero tolerance for coverage degradation
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'

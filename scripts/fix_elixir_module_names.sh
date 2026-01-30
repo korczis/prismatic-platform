@@ -4,7 +4,7 @@
 # Purpose: Fix invalid Elixir module names containing hyphens, special characters
 # Classification: Source Code Quality Enhancement
 
-set -euo pipefail
+set -Eeuo pipefail
 
 BASE_PATH=".claude/knowledge/06-osint/27k-sources"
 BACKUP_DIR=".claude/backups/osint-module-name-fixes-$(date +%Y%m%d_%H%M%S)"

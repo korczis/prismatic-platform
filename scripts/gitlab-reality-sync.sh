@@ -13,7 +13,7 @@
 #   sync      - Execute synchronization (requires GITLAB_TOKEN)
 #   report    - Generate sync report
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Configuration
 PROJECT_ID="korczis%2Fprismatic-platform"

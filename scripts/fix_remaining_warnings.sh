@@ -3,7 +3,7 @@
 # Generated: 2025-10-04
 # Total warnings to fix: ~140
 
-set -e
+set -Eeuo pipefail
 
 echo "🔧 Fixing remaining compilation warnings..."
 echo ""

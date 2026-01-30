@@ -8,7 +8,7 @@
 # This script installs the CORE_LOCK enforcement pre-commit hook
 #
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -105,7 +105,7 @@ EOF
 #!/usr/bin/env bash
 # Pre-commit hook with CORE_LOCK enforcement
 
-set -e
+set -Eeuo pipefail
 
 # === CORE_LOCK ENFORCEMENT ===
 if [ -f "$(git rev-parse --show-toplevel)/.githooks/pre-commit-core-lock" ]; then

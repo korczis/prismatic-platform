@@ -3,7 +3,7 @@
 # Hit-and-Run Specialist: Automated Unused Function Removal
 # Generates removal commands based on compilation warnings
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "=== Lightning Strike: Unused Function Elimination ==="
 echo ""

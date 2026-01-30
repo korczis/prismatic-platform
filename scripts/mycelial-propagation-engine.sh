@@ -2,7 +2,7 @@
 # ARCHER SUPREME - Mycelial Pattern Propagation Engine
 # Propagates quality patterns across the scripts ecosystem
 
-set -euo pipefail
+set -Eeuo pipefail
 
 echo "🧬 MYCELIAL PATTERN PROPAGATION ENGINE v1.0.0"
 echo "=============================================="
@@ -97,7 +97,7 @@ echo "HIGH IMPACT PATTERNS IDENTIFIED:"
 echo ""
 
 echo "1. ERROR HANDLING CASCADE (P0 CRITICAL)"
-echo "   Pattern: 'set -euo pipefail' propagation"
+echo "   Pattern: 'set -Eeuo pipefail' propagation"
 echo "   Current: $COVERAGE_PERCENTAGE% coverage"
 echo "   Impact: Eliminate production script failures"
 echo "   Effort: LOW (automated pattern insertion)"

@@ -4,7 +4,7 @@
 # Purpose: Display usage information for all Hawkeye scripts
 # Provides examples and common workflows
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -109,7 +109,7 @@ echo ""
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${YELLOW}💡 Tips:${NC}"
-echo "  • All scripts use bash with 'set -euo pipefail' for safety"
+echo "  • All scripts use bash with 'set -Eeuo pipefail' for safety"
 echo "  • Scripts are relative-path aware (can run from any directory)"
 echo "  • Use --force flags where available to skip confirmations"
 echo "  • Check port 4001: lsof -i :4001"

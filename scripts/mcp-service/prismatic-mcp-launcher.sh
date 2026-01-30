@@ -8,7 +8,7 @@
 # 3. Disables code reloading for stable operation
 # 4. Starts the Phoenix server with proper error handling
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"

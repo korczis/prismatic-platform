@@ -19,7 +19,7 @@
 #
 # ============================================================================
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -104,7 +104,7 @@ install_hooks() {
 # Master Pre-Commit Hook
 # Chains HBFS quality enforcement with other checks
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -124,7 +124,7 @@ EOF
 # Master Pre-Push Hook
 # Chains HBFS quality enforcement with other checks
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

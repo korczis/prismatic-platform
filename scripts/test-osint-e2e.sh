@@ -2,7 +2,7 @@
 # OSINT Domain E2E Test Runner
 # CHARLIE SQUAD - Comprehensive OSINT Testing Infrastructure
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0,31m'

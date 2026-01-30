@@ -2,7 +2,7 @@
 # MCP Coordinator Helper Script
 # Provides CLI commands for MCP coordination tasks
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # ============================================================================
 # Configuration

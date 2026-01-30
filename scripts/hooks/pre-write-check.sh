@@ -4,7 +4,7 @@
 # Called before Write/Edit tool use
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Get the file that will be written
 TARGET_FILE="${CLAUDE_TOOL_FILE_PATH:-}"

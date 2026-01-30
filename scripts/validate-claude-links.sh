@@ -4,7 +4,7 @@
 #
 # Usage: ./scripts/validate-claude-links.sh [--fix]
 
-set -e
+set -Eeuo pipefail
 
 CLAUDE_DIR=".claude"
 FIX_MODE=false

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # Commit Scope Verification Script
 # Validates commit scope matches changed files and enforces trailer requirements

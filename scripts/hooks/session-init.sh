@@ -4,7 +4,7 @@
 # Called on SessionStart event
 #
 
-set -euo pipefail
+set -Eeuo pipefail
 
 SESSION_DIR="${PRISMATIC_ROOT:-.}/.claude/session-context"
 TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)

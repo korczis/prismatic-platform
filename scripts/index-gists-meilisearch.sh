@@ -14,7 +14,7 @@
 # ID Format: sha256_base64url(gist_id:filename)[:32]
 # Example: "a1b2c3d4:config.nix" -> "Xk9mP2qR..."
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

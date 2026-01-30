@@ -4,7 +4,7 @@
 # Calculates current Quality Debt Points
 #
 
-set -e
+set -Eeuo pipefail
 
 # Colors
 BLUE='\033[0;34m'

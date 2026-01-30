@@ -4,7 +4,7 @@
 # Enforces feature freeze during productionization
 # Exit codes: 0 = compliant, 1 = violation detected
 
-set -e
+set -Eeuo pipefail
 
 echo "================================================"
 echo "HAWKEYE SCOPE COMPLIANCE CHECK"

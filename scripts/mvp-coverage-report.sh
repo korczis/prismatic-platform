@@ -2,7 +2,7 @@
 # MVP Readiness - Detailed Test Coverage Analysis
 # Focuses on critical paths: Mycelium, Billing, Cache, PVM
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Colors
 GREEN='\033[0;32m'

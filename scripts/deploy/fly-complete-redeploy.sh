@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
 # =============================================================================
 # ARCHER SUPREME: Complete Fly.io Redeployment Script

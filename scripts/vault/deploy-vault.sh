@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
 echo "🔐 HashiCorp Vault Deployment to Fly.io"
 echo "========================================"

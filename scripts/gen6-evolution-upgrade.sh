@@ -3,7 +3,7 @@
 # ARCHER SUPREME Mission: Upgrade all 369 agents to Generation 6
 # Authority: SUPREME | Doctrine: NO MERCY, NO DOUBTS
 
-set -e
+set -Eeuo pipefail
 
 AGENTS_DIR="/Users/korczis/dev/prismatic-platform/.aiad/agents"
 REPORT_DIR="/Users/korczis/dev/prismatic-platform/.claude/reports/evolution"

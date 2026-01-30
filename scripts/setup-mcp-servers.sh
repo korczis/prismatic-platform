@@ -2,7 +2,7 @@
 # Prismatic Platform - MCP Server Setup Script
 # Automatically configures all MCP servers for optimal Developer Experience
 
-set -e
+set -Eeuo pipefail
 
 # Colors for output
 RED='\033[0;31m'

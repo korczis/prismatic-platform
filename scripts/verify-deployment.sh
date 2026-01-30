@@ -9,7 +9,7 @@
 #   ./scripts/verify-deployment.sh --fast       # Skip performance tests
 #   ./scripts/verify-deployment.sh --production # Test against production
 
-set -e
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
