@@ -23,11 +23,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisIntegrationTest do
     # Get JWT token
     {:ok, access_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user)
 
-    {:ok,
-     user: user,
-     workspace: workspace,
-     token: access_token,
-     workspace_id: workspace.id}
+    {:ok, user: user, workspace: workspace, token: access_token, workspace_id: workspace.id}
   end
 
   describe "POST /api/v1/analyze_jwt_dual" do
@@ -189,8 +185,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisIntegrationTest do
           # Empty content - validation failure
           "post_a" => %{"content" => ""},
           "post_b" => %{
-            "content" =>
-              "Test B content with sufficient length to pass validation checks"
+            "content" => "Test B content with sufficient length to pass validation checks"
           }
         })
 
@@ -311,8 +306,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisIntegrationTest do
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/analyze_jwt_dual", %{
           "post_a" => %{
-            "content" =>
-              "Post A #{i} with detailed information about revolutionary AI technology"
+            "content" => "Post A #{i} with detailed information about revolutionary AI technology"
           },
           "post_b" => %{
             "content" => "Post B #{i} explaining comprehensive product features and benefits"

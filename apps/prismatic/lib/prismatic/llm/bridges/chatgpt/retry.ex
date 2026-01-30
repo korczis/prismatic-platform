@@ -435,14 +435,30 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
 
   defp parse_http_date(date_string) do
     # Try to parse as HTTP-date format: "Wed, 21 Oct 2025 07:28:00 GMT"
-    case Timex.parse(date_string, "{WDshort}, {D} {Mshort} {YYYY} {h24}:{m}:{s} {Zabbr}") do
-      {:ok, datetime} ->
-        now = DateTime.utc_now()
-        diff_seconds = DateTime.diff(datetime, now, :second)
-        delay_ms = max(0, diff_seconds * 1000)
-        {:ok, delay_ms}
+    # Using simple regex-based parsing to avoid Timex dependency
+    month_map = %{
+      "Jan" => 1, "Feb" => 2, "Mar" => 3, "Apr" => 4, "May" => 5, "Jun" => 6,
+      "Jul" => 7, "Aug" => 8, "Sep" => 9, "Oct" => 10, "Nov" => 11, "Dec" => 12
+    }
 
-      {:error, _} ->
+    regex = ~r/^\w{3}, (\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/
+
+    case Regex.run(regex, date_string) do
+      [_, day, month_abbr, year, hour, minute, second] ->
+        with month when is_integer(month) <- Map.get(month_map, month_abbr),
+             {:ok, datetime} <- DateTime.new(
+               Date.new!(String.to_integer(year), month, String.to_integer(day)),
+               Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second))
+             ) do
+          now = DateTime.utc_now()
+          diff_seconds = DateTime.diff(datetime, now, :second)
+          delay_ms = max(0, diff_seconds * 1000)
+          {:ok, delay_ms}
+        else
+          _ -> {:error, :invalid_format}
+        end
+
+      _ ->
         {:error, :invalid_format}
     end
   rescue

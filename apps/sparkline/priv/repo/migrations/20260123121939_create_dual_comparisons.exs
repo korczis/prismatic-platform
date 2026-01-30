@@ -9,23 +9,32 @@ defmodule Sparkline.Repo.Migrations.CreateDualComparisons do
       add :analysis_b_id, :binary_id, null: false
 
       # Comparison results (from DualComparisonEngine.compare/2)
-      add :winner, :string, null: false  # "post_a" | "post_b" | "tie" | "inconclusive"
-      add :confidence, :float, null: false  # 0.0-1.0
-      add :confidence_level, :string, null: false  # "low" | "medium" | "high"
+      # "post_a" | "post_b" | "tie" | "inconclusive"
+      add :winner, :string, null: false
+      # 0.0-1.0
+      add :confidence, :float, null: false
+      # "low" | "medium" | "high"
+      add :confidence_level, :string, null: false
       add :primary_driver_metric, :string, null: false
-      add :reason_short, :text, null: false  # max 280 chars
+      # max 280 chars
+      add :reason_short, :text, null: false
 
       # Summary data for history endpoint (avoid full JSON storage)
-      add :post_a_preview, :text, null: false  # truncated to 120 chars
-      add :post_b_preview, :text, null: false  # truncated to 120 chars
-      add :key_metrics, :map, null: false  # minimal subset for history display
+      # truncated to 120 chars
+      add :post_a_preview, :text, null: false
+      # truncated to 120 chars
+      add :post_b_preview, :text, null: false
+      # minimal subset for history display
+      add :key_metrics, :map, null: false
 
       # Full comparison data (for complete API responses)
-      add :comparison_data, :map, null: false  # full DualComparisonEngine result
+      # full DualComparisonEngine result
+      add :comparison_data, :map, null: false
 
       # Metadata
       add :credits_consumed, :integer, default: 2, null: false
-      add :request_id, :string, null: false  # for billing traceability
+      # for billing traceability
+      add :request_id, :string, null: false
 
       timestamps(type: :utc_datetime)
     end
@@ -39,10 +48,15 @@ defmodule Sparkline.Repo.Migrations.CreateDualComparisons do
 
     # Foreign key constraints
     create constraint(:dual_comparisons, :winner_values,
-           check: "winner IN ('post_a', 'post_b', 'tie', 'inconclusive')")
+             check: "winner IN ('post_a', 'post_b', 'tie', 'inconclusive')"
+           )
+
     create constraint(:dual_comparisons, :confidence_level_values,
-           check: "confidence_level IN ('low', 'medium', 'high')")
+             check: "confidence_level IN ('low', 'medium', 'high')"
+           )
+
     create constraint(:dual_comparisons, :confidence_range,
-           check: "confidence >= 0.0 AND confidence <= 1.0")
+             check: "confidence >= 0.0 AND confidence <= 1.0"
+           )
   end
 end

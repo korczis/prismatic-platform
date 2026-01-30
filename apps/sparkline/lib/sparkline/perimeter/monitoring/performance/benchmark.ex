@@ -35,24 +35,39 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     }
 
     # Test change detection
-    results = put_in(results[:tests][:change_detection],
-      benchmark_change_detection(opts))
+    results =
+      put_in(
+        results[:tests][:change_detection],
+        benchmark_change_detection(opts)
+      )
 
     # Test cache performance
-    results = put_in(results[:tests][:cache_performance],
-      benchmark_cache(opts))
+    results =
+      put_in(
+        results[:tests][:cache_performance],
+        benchmark_cache(opts)
+      )
 
     # Test memory usage
-    results = put_in(results[:tests][:memory_usage],
-      benchmark_memory(opts))
+    results =
+      put_in(
+        results[:tests][:memory_usage],
+        benchmark_memory(opts)
+      )
 
     # Test concurrent operations
-    results = put_in(results[:tests][:concurrency],
-      benchmark_concurrency(opts))
+    results =
+      put_in(
+        results[:tests][:concurrency],
+        benchmark_concurrency(opts)
+      )
 
     # Test incremental vs full scan
-    results = put_in(results[:tests][:scan_comparison],
-      benchmark_scan_types(opts))
+    results =
+      put_in(
+        results[:tests][:scan_comparison],
+        benchmark_scan_types(opts)
+      )
 
     # Generate report
     report = generate_report(results)
@@ -84,41 +99,46 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
       {:enterprise, @enterprise_dataset_size}
     ]
 
-    results = Enum.map(sizes, fn {label, size} ->
-      Logger.info("Testing #{label} dataset (#{size} assets)...")
+    results =
+      Enum.map(sizes, fn {label, size} ->
+        Logger.info("Testing #{label} dataset (#{size} assets)...")
 
-      old_data = generate_perimeter_data(size)
-      new_data = mutate_perimeter_data(old_data, 0.1)  # 10% changes
+        old_data = generate_perimeter_data(size)
+        # 10% changes
+        new_data = mutate_perimeter_data(old_data, 0.1)
 
-      # Warm up
-      ChangeDetector.full_scan(Enum.take(old_data, 10))
+        # Warm up
+        ChangeDetector.full_scan(Enum.take(old_data, 10))
 
-      # Benchmark full scan
-      {full_time, {:ok, full_result}} = :timer.tc(fn ->
-        ChangeDetector.full_scan(new_data)
+        # Benchmark full scan
+        {full_time, {:ok, full_result}} =
+          :timer.tc(fn ->
+            ChangeDetector.full_scan(new_data)
+          end)
+
+        # Benchmark incremental scan
+        {inc_time, {:ok, _inc_result}} =
+          :timer.tc(fn ->
+            ChangeDetector.incremental_scan(new_data)
+          end)
+
+        # Benchmark diff computation
+        {diff_time, {:ok, _diff_result}} =
+          :timer.tc(fn ->
+            ChangeDetector.detect_changes(old_data, new_data)
+          end)
+
+        %{
+          label: label,
+          size: size,
+          full_scan_ms: div(full_time, 1000),
+          incremental_scan_ms: div(inc_time, 1000),
+          diff_ms: div(diff_time, 1000),
+          changes_detected: full_result.changes_detected,
+          memory_mb: full_result.memory_usage_mb,
+          meets_target: validate_performance_target(label, full_time, inc_time)
+        }
       end)
-
-      # Benchmark incremental scan
-      {inc_time, {:ok, _inc_result}} = :timer.tc(fn ->
-        ChangeDetector.incremental_scan(new_data)
-      end)
-
-      # Benchmark diff computation
-      {diff_time, {:ok, _diff_result}} = :timer.tc(fn ->
-        ChangeDetector.detect_changes(old_data, new_data)
-      end)
-
-      %{
-        label: label,
-        size: size,
-        full_scan_ms: div(full_time, 1000),
-        incremental_scan_ms: div(inc_time, 1000),
-        diff_ms: div(diff_time, 1000),
-        changes_detected: full_result.changes_detected,
-        memory_mb: full_result.memory_usage_mb,
-        meets_target: validate_performance_target(label, full_time, inc_time)
-      }
-    end)
 
     %{
       algorithm_comparison: results,
@@ -135,48 +155,56 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     {:ok, _pid} = ChangeCache.start_link()
 
     test_sizes = [100, 500, 1000, 5000]
-    results = Enum.map(test_sizes, fn size ->
-      data = generate_cache_data(size)
 
-      # Benchmark single puts
-      {put_time, _} = :timer.tc(fn ->
-        Enum.each(data, fn {key, value} ->
-          ChangeCache.put(key, value)
-        end)
+    results =
+      Enum.map(test_sizes, fn size ->
+        data = generate_cache_data(size)
+
+        # Benchmark single puts
+        {put_time, _} =
+          :timer.tc(fn ->
+            Enum.each(data, fn {key, value} ->
+              ChangeCache.put(key, value)
+            end)
+          end)
+
+        # Benchmark batch puts
+        batch_data = Enum.map(data, fn {k, v} -> {k, v, %{}} end)
+
+        {batch_put_time, _} =
+          :timer.tc(fn ->
+            ChangeCache.put_batch(batch_data)
+          end)
+
+        # Benchmark gets (should be cache hits)
+        keys = Enum.map(data, &elem(&1, 0))
+
+        {get_time, _} =
+          :timer.tc(fn ->
+            Enum.each(keys, &ChangeCache.get/1)
+          end)
+
+        # Benchmark batch gets
+        {batch_get_time, _} =
+          :timer.tc(fn ->
+            ChangeCache.get_batch(keys)
+          end)
+
+        # Get cache stats
+        stats = ChangeCache.stats()
+
+        %{
+          size: size,
+          put_time_ms: div(put_time, 1000),
+          batch_put_time_ms: div(batch_put_time, 1000),
+          get_time_ms: div(get_time, 1000),
+          batch_get_time_ms: div(batch_get_time, 1000),
+          avg_put_ms: put_time / size / 1000,
+          avg_get_ms: get_time / size / 1000,
+          hit_rate: stats.performance.hit_rate,
+          memory_mb: stats.memory.total_mb
+        }
       end)
-
-      # Benchmark batch puts
-      batch_data = Enum.map(data, fn {k, v} -> {k, v, %{}} end)
-      {batch_put_time, _} = :timer.tc(fn ->
-        ChangeCache.put_batch(batch_data)
-      end)
-
-      # Benchmark gets (should be cache hits)
-      keys = Enum.map(data, &elem(&1, 0))
-      {get_time, _} = :timer.tc(fn ->
-        Enum.each(keys, &ChangeCache.get/1)
-      end)
-
-      # Benchmark batch gets
-      {batch_get_time, _} = :timer.tc(fn ->
-        ChangeCache.get_batch(keys)
-      end)
-
-      # Get cache stats
-      stats = ChangeCache.stats()
-
-      %{
-        size: size,
-        put_time_ms: div(put_time, 1000),
-        batch_put_time_ms: div(batch_put_time, 1000),
-        get_time_ms: div(get_time, 1000),
-        batch_get_time_ms: div(batch_get_time, 1000),
-        avg_put_ms: put_time / size / 1000,
-        avg_get_ms: get_time / size / 1000,
-        hit_rate: stats.performance.hit_rate,
-        memory_mb: stats.memory.total_mb
-      }
-    end)
 
     ChangeCache.clear()
 
@@ -197,25 +225,26 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     {:ok, _pid} = ChangeDetector.start_link()
 
     # Test with increasing dataset sizes
-    memory_results = Enum.map([100, 500, 1000, 2000, 5000], fn size ->
-      data = generate_perimeter_data(size)
+    memory_results =
+      Enum.map([100, 500, 1000, 2000, 5000], fn size ->
+        data = generate_perimeter_data(size)
 
-      # Perform operations
-      {:ok, _} = ChangeDetector.full_scan(data)
+        # Perform operations
+        {:ok, _} = ChangeDetector.full_scan(data)
 
-      # Force garbage collection
-      :erlang.garbage_collect()
+        # Force garbage collection
+        :erlang.garbage_collect()
 
-      current_memory = :erlang.memory(:total)
-      memory_used = current_memory - initial_memory
+        current_memory = :erlang.memory(:total)
+        memory_used = current_memory - initial_memory
 
-      %{
-        dataset_size: size,
-        memory_used_mb: memory_used / 1_048_576,
-        memory_per_asset_kb: memory_used / size / 1024,
-        meets_target: memory_used / 1_048_576 < 500
-      }
-    end)
+        %{
+          dataset_size: size,
+          memory_used_mb: memory_used / 1_048_576,
+          memory_per_asset_kb: memory_used / size / 1024,
+          meets_target: memory_used / 1_048_576 < 500
+        }
+      end)
 
     %{
       memory_usage: memory_results,
@@ -233,43 +262,47 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
     domain_counts = [10, 50, 100, 200]
 
-    results = Enum.map(domain_counts, fn count ->
-      # Generate data for multiple domains
-      domains_data = for i <- 1..count do
-        {
-          "domain_#{i}.com",
-          generate_perimeter_data(div(@large_dataset_size, count))
+    results =
+      Enum.map(domain_counts, fn count ->
+        # Generate data for multiple domains
+        domains_data =
+          for i <- 1..count do
+            {
+              "domain_#{i}.com",
+              generate_perimeter_data(div(@large_dataset_size, count))
+            }
+          end
+
+        # Benchmark concurrent scanning
+        {concurrent_time, _} =
+          :timer.tc(fn ->
+            domains_data
+            |> Task.async_stream(
+              fn {_domain, data} ->
+                ChangeDetector.incremental_scan(data)
+              end,
+              max_concurrency: System.schedulers_online() * 2,
+              timeout: :timer.minutes(5)
+            )
+            |> Enum.to_list()
+          end)
+
+        # Benchmark sequential scanning for comparison
+        {sequential_time, _} =
+          :timer.tc(fn ->
+            Enum.each(domains_data, fn {_domain, data} ->
+              ChangeDetector.incremental_scan(data)
+            end)
+          end)
+
+        %{
+          domain_count: count,
+          concurrent_time_ms: div(concurrent_time, 1000),
+          sequential_time_ms: div(sequential_time, 1000),
+          speedup: Float.round(sequential_time / concurrent_time, 2),
+          meets_target: count >= 100 and div(concurrent_time, 1000) < 5000
         }
-      end
-
-      # Benchmark concurrent scanning
-      {concurrent_time, _} = :timer.tc(fn ->
-        domains_data
-        |> Task.async_stream(
-          fn {_domain, data} ->
-            ChangeDetector.incremental_scan(data)
-          end,
-          max_concurrency: System.schedulers_online() * 2,
-          timeout: :timer.minutes(5)
-        )
-        |> Enum.to_list()
       end)
-
-      # Benchmark sequential scanning for comparison
-      {sequential_time, _} = :timer.tc(fn ->
-        Enum.each(domains_data, fn {_domain, data} ->
-          ChangeDetector.incremental_scan(data)
-        end)
-      end)
-
-      %{
-        domain_count: count,
-        concurrent_time_ms: div(concurrent_time, 1000),
-        sequential_time_ms: div(sequential_time, 1000),
-        speedup: Float.round(sequential_time / concurrent_time, 2),
-        meets_target: count >= 100 and div(concurrent_time, 1000) < 5000
-      }
-    end)
 
     %{
       concurrency_tests: results,
@@ -293,29 +326,32 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
     change_percentages = [0.01, 0.05, 0.1, 0.2, 0.5]
 
-    results = Enum.map(change_percentages, fn change_pct ->
-      modified_data = mutate_perimeter_data(base_data, change_pct)
+    results =
+      Enum.map(change_percentages, fn change_pct ->
+        modified_data = mutate_perimeter_data(base_data, change_pct)
 
-      # Benchmark full scan
-      {full_time, {:ok, full_result}} = :timer.tc(fn ->
-        ChangeDetector.full_scan(modified_data)
+        # Benchmark full scan
+        {full_time, {:ok, full_result}} =
+          :timer.tc(fn ->
+            ChangeDetector.full_scan(modified_data)
+          end)
+
+        # Benchmark incremental scan
+        {inc_time, {:ok, inc_result}} =
+          :timer.tc(fn ->
+            ChangeDetector.incremental_scan(modified_data)
+          end)
+
+        %{
+          change_percentage: change_pct * 100,
+          expected_changes: round(data_size * change_pct),
+          full_scan_ms: div(full_time, 1000),
+          incremental_scan_ms: div(inc_time, 1000),
+          speedup: Float.round(full_time / inc_time, 2),
+          full_changes: full_result.changes_detected,
+          inc_changes: inc_result.changes_detected
+        }
       end)
-
-      # Benchmark incremental scan
-      {inc_time, {:ok, inc_result}} = :timer.tc(fn ->
-        ChangeDetector.incremental_scan(modified_data)
-      end)
-
-      %{
-        change_percentage: change_pct * 100,
-        expected_changes: round(data_size * change_pct),
-        full_scan_ms: div(full_time, 1000),
-        incremental_scan_ms: div(inc_time, 1000),
-        speedup: Float.round(full_time / inc_time, 2),
-        full_changes: full_result.changes_detected,
-        inc_changes: inc_result.changes_detected
-      }
-    end)
 
     %{
       scan_comparison: results,
@@ -398,11 +434,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   defp generate_cache_data(size) do
     for i <- 1..size do
       key = "cache_key_#{i}"
+
       value = %{
-        data: :crypto.strong_rand_bytes(1024),  # 1KB of data
+        # 1KB of data
+        data: :crypto.strong_rand_bytes(1024),
         timestamp: DateTime.utc_now(),
         index: i
       }
+
       {key, value}
     end
   end
@@ -421,6 +460,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
   defp generate_vulnerabilities do
     count = :rand.uniform(5) - 1
+
     for _ <- 1..count do
       %{
         cve: "CVE-2024-#{:rand.uniform(9999)}",
@@ -524,9 +564,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
   defp analyze_concurrency(results) do
     best_speedup = Enum.max_by(results, & &1.speedup)
-    meets_100_domains = Enum.any?(results, fn r ->
-      r.domain_count >= 100 and r.meets_target
-    end)
+
+    meets_100_domains =
+      Enum.any?(results, fn r ->
+        r.domain_count >= 100 and r.meets_target
+      end)
 
     %{
       best_speedup: best_speedup.speedup,
@@ -549,9 +591,10 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
 
   defp recommend_scan_strategy(results) do
     # Find the change threshold where incremental becomes significantly faster
-    threshold = Enum.find(results, fn r ->
-      r.speedup > 2.0
-    end)
+    threshold =
+      Enum.find(results, fn r ->
+        r.speedup > 2.0
+      end)
 
     if threshold do
       %{
@@ -572,26 +615,30 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     bottlenecks = []
 
     # Check for memory bottlenecks
-    memory_issue = Enum.find(results, fn r ->
-      r.memory_mb > 400
-    end)
+    memory_issue =
+      Enum.find(results, fn r ->
+        r.memory_mb > 400
+      end)
 
-    bottlenecks = if memory_issue do
-      ["Memory usage approaching limit at #{memory_issue.size} assets" | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if memory_issue do
+        ["Memory usage approaching limit at #{memory_issue.size} assets" | bottlenecks]
+      else
+        bottlenecks
+      end
 
     # Check for time bottlenecks
-    time_issue = Enum.find(results, fn r ->
-      r.label == :large and r.full_scan_ms > 300_000
-    end)
+    time_issue =
+      Enum.find(results, fn r ->
+        r.label == :large and r.full_scan_ms > 300_000
+      end)
 
-    bottlenecks = if time_issue do
-      ["Full scan time exceeds target for large datasets" | bottlenecks]
-    else
-      bottlenecks
-    end
+    bottlenecks =
+      if time_issue do
+        ["Full scan time exceeds target for large datasets" | bottlenecks]
+      else
+        bottlenecks
+      end
 
     bottlenecks
   end
@@ -606,9 +653,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     data = generate_perimeter_data(current_size)
 
     try do
-      {time, {:ok, result}} = :timer.tc(fn ->
-        ChangeDetector.full_scan(data)
-      end, :timer.seconds(30))
+      {time, {:ok, result}} =
+        :timer.tc(
+          fn ->
+            ChangeDetector.full_scan(data)
+          end,
+          :timer.seconds(30)
+        )
 
       test_result = %{
         size: current_size,
@@ -654,7 +705,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
     safe_capacity = round(max_result.size * 0.8)
 
     "Safe operating capacity: #{safe_capacity} assets. " <>
-    "Maximum tested: #{max_result.size} assets in #{max_result.time_ms}ms"
+      "Maximum tested: #{max_result.size} assets in #{max_result.time_ms}ms"
   end
 
   defp generate_report(results) do
@@ -700,12 +751,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp format_detection_results(detection) do
-    rows = Enum.map(detection.algorithm_comparison, fn r ->
-      target = if r.meets_target, do: "✓", else: "✗"
-      "#{String.pad_trailing(to_string(r.label), 12)} | #{String.pad_leading(to_string(r.size), 6)} | " <>
-      "#{String.pad_leading(to_string(r.full_scan_ms), 10)} | #{String.pad_leading(to_string(r.incremental_scan_ms), 12)} | " <>
-      "#{String.pad_leading(to_string(r.changes_detected), 8)} | #{target}"
-    end)
+    rows =
+      Enum.map(detection.algorithm_comparison, fn r ->
+        target = if r.meets_target, do: "✓", else: "✗"
+
+        "#{String.pad_trailing(to_string(r.label), 12)} | #{String.pad_leading(to_string(r.size), 6)} | " <>
+          "#{String.pad_leading(to_string(r.full_scan_ms), 10)} | #{String.pad_leading(to_string(r.incremental_scan_ms), 12)} | " <>
+          "#{String.pad_leading(to_string(r.changes_detected), 8)} | #{target}"
+      end)
 
     """
     Dataset      | Size   | Full Scan  | Incremental  | Changes | Target Met
@@ -719,14 +772,15 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp format_cache_results(cache) do
-    rows = Enum.map(cache.cache_benchmarks, fn r ->
-      "#{String.pad_leading(to_string(r.size), 6)} | " <>
-      "#{String.pad_leading(to_string(r.put_time_ms), 8)} | " <>
-      "#{String.pad_leading(to_string(r.get_time_ms), 8)} | " <>
-      "#{String.pad_leading(to_string(Float.round(r.avg_put_ms, 2)), 10)} | " <>
-      "#{String.pad_leading(to_string(Float.round(r.avg_get_ms, 2)), 10)} | " <>
-      "#{String.pad_leading(to_string(r.hit_rate), 8)}%"
-    end)
+    rows =
+      Enum.map(cache.cache_benchmarks, fn r ->
+        "#{String.pad_leading(to_string(r.size), 6)} | " <>
+          "#{String.pad_leading(to_string(r.put_time_ms), 8)} | " <>
+          "#{String.pad_leading(to_string(r.get_time_ms), 8)} | " <>
+          "#{String.pad_leading(to_string(Float.round(r.avg_put_ms, 2)), 10)} | " <>
+          "#{String.pad_leading(to_string(Float.round(r.avg_get_ms, 2)), 10)} | " <>
+          "#{String.pad_leading(to_string(r.hit_rate), 8)}%"
+      end)
 
     """
     Size   | Put (ms) | Get (ms) | Avg Put   | Avg Get   | Hit Rate
@@ -740,12 +794,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp format_memory_results(memory) do
-    rows = Enum.map(memory.memory_usage, fn r ->
-      target = if r.meets_target, do: "✓", else: "✗"
-      "#{String.pad_leading(to_string(r.dataset_size), 8)} | " <>
-      "#{String.pad_leading(to_string(Float.round(r.memory_used_mb, 2)), 12)} | " <>
-      "#{String.pad_leading(to_string(Float.round(r.memory_per_asset_kb, 2)), 15)} | #{target}"
-    end)
+    rows =
+      Enum.map(memory.memory_usage, fn r ->
+        target = if r.meets_target, do: "✓", else: "✗"
+
+        "#{String.pad_leading(to_string(r.dataset_size), 8)} | " <>
+          "#{String.pad_leading(to_string(Float.round(r.memory_used_mb, 2)), 12)} | " <>
+          "#{String.pad_leading(to_string(Float.round(r.memory_per_asset_kb, 2)), 15)} | #{target}"
+      end)
 
     """
     Size     | Memory (MB)  | Per Asset (KB)  | <500MB
@@ -759,13 +815,15 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp format_concurrency_results(concurrency) do
-    rows = Enum.map(concurrency.concurrency_tests, fn r ->
-      target = if r.meets_target, do: "✓", else: "✗"
-      "#{String.pad_leading(to_string(r.domain_count), 8)} | " <>
-      "#{String.pad_leading(to_string(r.concurrent_time_ms), 12)} | " <>
-      "#{String.pad_leading(to_string(r.sequential_time_ms), 12)} | " <>
-      "#{String.pad_leading(to_string(r.speedup), 8)}x | #{target}"
-    end)
+    rows =
+      Enum.map(concurrency.concurrency_tests, fn r ->
+        target = if r.meets_target, do: "✓", else: "✗"
+
+        "#{String.pad_leading(to_string(r.domain_count), 8)} | " <>
+          "#{String.pad_leading(to_string(r.concurrent_time_ms), 12)} | " <>
+          "#{String.pad_leading(to_string(r.sequential_time_ms), 12)} | " <>
+          "#{String.pad_leading(to_string(r.speedup), 8)}x | #{target}"
+      end)
 
     """
     Domains  | Concurrent   | Sequential   | Speedup | Target
@@ -779,12 +837,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp format_scan_comparison(scan_comp) do
-    rows = Enum.map(scan_comp.scan_comparison, fn r ->
-      "#{String.pad_leading(to_string(r.change_percentage), 6)}% | " <>
-      "#{String.pad_leading(to_string(r.full_scan_ms), 10)} | " <>
-      "#{String.pad_leading(to_string(r.incremental_scan_ms), 12)} | " <>
-      "#{String.pad_leading(to_string(r.speedup), 8)}x"
-    end)
+    rows =
+      Enum.map(scan_comp.scan_comparison, fn r ->
+        "#{String.pad_leading(to_string(r.change_percentage), 6)}% | " <>
+          "#{String.pad_leading(to_string(r.full_scan_ms), 10)} | " <>
+          "#{String.pad_leading(to_string(r.incremental_scan_ms), 12)} | " <>
+          "#{String.pad_leading(to_string(r.speedup), 8)}x"
+      end)
 
     """
     Changes | Full (ms)  | Incremental  | Speedup
@@ -796,8 +855,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   end
 
   defp generate_overall_assessment(results) do
-    all_targets_met = get_in(results, [:tests, :change_detection, :performance_summary, :all_targets_met]) &&
-                      get_in(results, [:tests, :memory_usage, :analysis, :within_target])
+    all_targets_met =
+      get_in(results, [:tests, :change_detection, :performance_summary, :all_targets_met]) &&
+        get_in(results, [:tests, :memory_usage, :analysis, :within_target])
 
     if all_targets_met do
       """
@@ -810,7 +870,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
       - Concurrent monitoring: 100+ domains ✓
       """
     else
-      bottlenecks = get_in(results, [:tests, :change_detection, :performance_summary, :bottlenecks]) || []
+      bottlenecks =
+        get_in(results, [:tests, :change_detection, :performance_summary, :bottlenecks]) || []
 
       """
       ⚠️  PERFORMANCE OPTIMIZATION NEEDED

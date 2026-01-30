@@ -194,56 +194,62 @@ defmodule PrismaticDark do
         educational_mode: true
       )
   """
-  @spec simulate_surveillance_scenario(scenario(), keyword()) :: {:ok, map()} | {:error, String.t()}
+  @valid_scenarios [
+    :osint_investigation,
+    :entity_resolution,
+    :communication_analysis,
+    :financial_tracking,
+    :social_network_analysis,
+    :geospatial_analysis
+  ]
+
+  @spec simulate_surveillance_scenario(scenario(), keyword()) ::
+          {:ok, map()} | {:error, String.t()}
   def simulate_surveillance_scenario(scenario, opts \\ [])
 
-  def simulate_surveillance_scenario(scenario, opts) when scenario in [:osint_investigation, :entity_resolution, :communication_analysis, :financial_tracking, :social_network_analysis, :geospatial_analysis] do
-    # Validate ethical constraints
+  def simulate_surveillance_scenario(scenario, opts) when scenario in @valid_scenarios do
     case validate_ethics() do
-      {:ok, _} ->
-        educational_mode = Keyword.get(opts, :educational_mode, true)
-
-        {:ok, simulation_result} = case scenario do
-          :osint_investigation ->
-            Ingest.simulate_osint_investigation(opts)
-
-          :entity_resolution ->
-            Model.simulate_entity_resolution(opts)
-
-          :communication_analysis ->
-            Model.simulate_communication_analysis(opts)
-
-          :financial_tracking ->
-            Model.simulate_financial_tracking(opts)
-
-          :social_network_analysis ->
-            Model.simulate_social_network_analysis(opts)
-
-          :geospatial_analysis ->
-            Model.simulate_geospatial_analysis(opts)
-        end
-
-        # Add educational context
-        educational_result = if educational_mode do
-          Map.put(simulation_result, :educational_context,
-            get_educational_context(scenario))
-        else
-          simulation_result
-        end
-
-        # Log for audit
-        Ethics.log_simulation(scenario, opts, educational_result)
-
-        {:ok, educational_result}
-
-      {:error, :ethical_violation, reason} ->
-        {:error, "Cannot run simulation: #{reason}"}
+      {:ok, _} -> execute_simulation(scenario, opts)
+      {:error, :ethical_violation, reason} -> {:error, "Cannot run simulation: #{reason}"}
     end
   end
 
   def simulate_surveillance_scenario(invalid_scenario, _opts) do
     {:error, "Unknown scenario: #{inspect(invalid_scenario)}"}
   end
+
+  defp execute_simulation(scenario, opts) do
+    {:ok, simulation_result} = run_scenario_simulation(scenario, opts)
+    educational_mode = Keyword.get(opts, :educational_mode, true)
+
+    educational_result =
+      if educational_mode do
+        Map.put(simulation_result, :educational_context, get_educational_context(scenario))
+      else
+        simulation_result
+      end
+
+    Ethics.log_simulation(scenario, opts, educational_result)
+    {:ok, educational_result}
+  end
+
+  defp run_scenario_simulation(:osint_investigation, opts),
+    do: Ingest.simulate_osint_investigation(opts)
+
+  defp run_scenario_simulation(:entity_resolution, opts),
+    do: Model.simulate_entity_resolution(opts)
+
+  defp run_scenario_simulation(:communication_analysis, opts),
+    do: Model.simulate_communication_analysis(opts)
+
+  defp run_scenario_simulation(:financial_tracking, opts),
+    do: Model.simulate_financial_tracking(opts)
+
+  defp run_scenario_simulation(:social_network_analysis, opts),
+    do: Model.simulate_social_network_analysis(opts)
+
+  defp run_scenario_simulation(:geospatial_analysis, opts),
+    do: Model.simulate_geospatial_analysis(opts)
 
   @doc """
   Starts the educational web interface.

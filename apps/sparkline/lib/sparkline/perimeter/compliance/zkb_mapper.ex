@@ -4,7 +4,6 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   Implements bilingual support and NIS2 directive compliance reporting.
   """
 
-
   @zkb_requirements %{
     # §85: Incident detection and response
     "85" => %{
@@ -208,13 +207,14 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
     language = Keyword.get(options, :language, :cs)
     include_nis2 = Keyword.get(options, :include_nis2, true)
 
-    compliance_map = Enum.reduce(findings, %{}, fn finding, acc ->
-      assessment = map_finding_to_zkb(finding)
+    compliance_map =
+      Enum.reduce(findings, %{}, fn finding, acc ->
+        assessment = map_finding_to_zkb(finding)
 
-      Enum.reduce(assessment.applicable_paragraphs, acc, fn {paragraph, _}, inner_acc ->
-        Map.update(inner_acc, paragraph, [finding], &(&1 ++ [finding]))
+        Enum.reduce(assessment.applicable_paragraphs, acc, fn {paragraph, _}, inner_acc ->
+          Map.update(inner_acc, paragraph, [finding], &(&1 ++ [finding]))
+        end)
       end)
-    end)
 
     report = %{
       metadata: %{
@@ -242,52 +242,63 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   Performs gap analysis against ZKB requirements.
   """
   def perform_gap_analysis(findings) do
-    compliance_map = Enum.reduce(findings, %{}, fn finding, acc ->
-      assessment = map_finding_to_zkb(finding)
+    compliance_map =
+      Enum.reduce(findings, %{}, fn finding, acc ->
+        assessment = map_finding_to_zkb(finding)
 
-      Enum.reduce(assessment.applicable_paragraphs, acc, fn {paragraph, requirement}, inner_acc ->
-        Map.update(inner_acc, paragraph, %{
-          findings: [finding],
-          requirements: [requirement]
-        }, fn existing ->
-          %{existing |
-            findings: existing.findings ++ [finding],
-            requirements: Enum.uniq(existing.requirements ++ [requirement])
-          }
+        Enum.reduce(assessment.applicable_paragraphs, acc, fn {paragraph, requirement},
+                                                              inner_acc ->
+          Map.update(
+            inner_acc,
+            paragraph,
+            %{
+              findings: [finding],
+              requirements: [requirement]
+            },
+            fn existing ->
+              %{
+                existing
+                | findings: existing.findings ++ [finding],
+                  requirements: Enum.uniq(existing.requirements ++ [requirement])
+              }
+            end
+          )
         end)
       end)
-    end)
 
-    gaps = Enum.map(@zkb_requirements, fn {paragraph, section} ->
-      found_requirements = Map.get(compliance_map, paragraph, %{requirements: []})
-      |> Map.get(:requirements, [])
-      |> Enum.map(& &1.id)
+    gaps =
+      Enum.map(@zkb_requirements, fn {paragraph, section} ->
+        found_requirements =
+          Map.get(compliance_map, paragraph, %{requirements: []})
+          |> Map.get(:requirements, [])
+          |> Enum.map(& &1.id)
 
-      all_requirement_ids = Enum.map(section.requirements, & &1.id)
-      missing_requirements = all_requirement_ids -- found_requirements
+        all_requirement_ids = Enum.map(section.requirements, & &1.id)
+        missing_requirements = all_requirement_ids -- found_requirements
 
-      coverage_percentage = if length(all_requirement_ids) > 0 do
-        (length(found_requirements) / length(all_requirement_ids)) * 100
-      else
-        100.0
-      end
+        coverage_percentage =
+          if length(all_requirement_ids) > 0 do
+            length(found_requirements) / length(all_requirement_ids) * 100
+          else
+            100.0
+          end
 
-      %{
-        paragraph: paragraph,
-        title_cs: section.title_cs,
-        title_en: section.title_en,
-        total_requirements: length(all_requirement_ids),
-        covered_requirements: length(found_requirements),
-        missing_requirements: missing_requirements,
-        coverage_percentage: Float.round(coverage_percentage, 2),
-        compliance_status: determine_compliance_status(coverage_percentage)
-      }
-    end)
+        %{
+          paragraph: paragraph,
+          title_cs: section.title_cs,
+          title_en: section.title_en,
+          total_requirements: length(all_requirement_ids),
+          covered_requirements: length(found_requirements),
+          missing_requirements: missing_requirements,
+          coverage_percentage: Float.round(coverage_percentage, 2),
+          compliance_status: determine_compliance_status(coverage_percentage)
+        }
+      end)
 
     %{
       overall_compliance: calculate_overall_compliance(gaps),
       paragraph_gaps: gaps,
-      critical_gaps: Enum.filter(gaps, & &1.compliance_status == :non_compliant),
+      critical_gaps: Enum.filter(gaps, &(&1.compliance_status == :non_compliant)),
       recommendations: generate_gap_recommendations(gaps)
     }
   end
@@ -297,17 +308,23 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   """
   def map_to_nis2(compliance_map) do
     nis2_mapping = %{
-      "Article 20" => ["85", "92"],  # Incident handling and reporting
-      "Article 21" => ["86", "89", "90"],  # Risk management and technical measures
-      "Article 22" => ["88"],  # Supply chain security
-      "Article 23" => ["91"],  # Business continuity
-      "Article 24" => ["87"]   # Risk assessment
+      # Incident handling and reporting
+      "Article 20" => ["85", "92"],
+      # Risk management and technical measures
+      "Article 21" => ["86", "89", "90"],
+      # Supply chain security
+      "Article 22" => ["88"],
+      # Business continuity
+      "Article 23" => ["91"],
+      # Risk assessment
+      "Article 24" => ["87"]
     }
 
     Enum.map(nis2_mapping, fn {article, zkb_paragraphs} ->
-      findings = Enum.flat_map(zkb_paragraphs, fn paragraph ->
-        Map.get(compliance_map, paragraph, [])
-      end)
+      findings =
+        Enum.flat_map(zkb_paragraphs, fn paragraph ->
+          Map.get(compliance_map, paragraph, [])
+        end)
 
       %{
         article: article,
@@ -321,10 +338,11 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   # Private functions
 
   defp finding_matches_requirement?(finding, requirement) do
-    severity_matches = severity_meets_threshold?(
-      finding.severity,
-      requirement.severity_threshold
-    )
+    severity_matches =
+      severity_meets_threshold?(
+        finding.severity,
+        requirement.severity_threshold
+      )
 
     type_matches = finding.type in requirement.finding_types
 
@@ -367,28 +385,42 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
       "Implement compensating controls if immediate fix not possible"
     ]
 
-    severity_actions = case finding.severity do
-      :critical -> [
-        "Immediate escalation to management",
-        "Emergency response team activation",
-        "Consider NÚKIB notification"
-      ]
-      :high -> [
-        "Prioritize for immediate remediation",
-        "Management notification within 24 hours"
-      ]
-      :medium -> [
-        "Schedule remediation within 30 days",
-        "Include in monthly compliance report"
-      ]
-      _ -> []
-    end
+    severity_actions =
+      case finding.severity do
+        :critical ->
+          [
+            "Immediate escalation to management",
+            "Emergency response team activation",
+            "Consider NÚKIB notification"
+          ]
+
+        :high ->
+          [
+            "Prioritize for immediate remediation",
+            "Management notification within 24 hours"
+          ]
+
+        :medium ->
+          [
+            "Schedule remediation within 30 days",
+            "Include in monthly compliance report"
+          ]
+
+        _ ->
+          []
+      end
 
     base_actions ++ severity_actions
   end
 
   defp requires_nukib_reporting?(finding) do
-    reportable_types = [:data_breach, :ransomware, :apt_activity, :critical_infrastructure_compromise]
+    reportable_types = [
+      :data_breach,
+      :ransomware,
+      :apt_activity,
+      :critical_infrastructure_compromise
+    ]
+
     finding.type in reportable_types and finding.severity in [:critical, :high]
   end
 
@@ -406,28 +438,29 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
     total_paragraphs = map_size(@zkb_requirements)
     covered_paragraphs = map_size(compliance_map)
 
-    summary = if language == :cs do
-      """
-      Shrnutí souladu s požadavky ZKB:
-      - Pokryto #{covered_paragraphs} z #{total_paragraphs} paragrafů
-      - Celkové hodnocení: #{overall_rating(compliance_map)}
-      - Kritické nálezy vyžadující okamžitou pozornost: #{count_critical_findings(compliance_map)}
-      """
-    else
-      """
-      ZKB Compliance Summary:
-      - Covered #{covered_paragraphs} of #{total_paragraphs} paragraphs
-      - Overall rating: #{overall_rating(compliance_map)}
-      - Critical findings requiring immediate attention: #{count_critical_findings(compliance_map)}
-      """
-    end
+    summary =
+      if language == :cs do
+        """
+        Shrnutí souladu s požadavky ZKB:
+        - Pokryto #{covered_paragraphs} z #{total_paragraphs} paragrafů
+        - Celkové hodnocení: #{overall_rating(compliance_map)}
+        - Kritické nálezy vyžadující okamžitou pozornost: #{count_critical_findings(compliance_map)}
+        """
+      else
+        """
+        ZKB Compliance Summary:
+        - Covered #{covered_paragraphs} of #{total_paragraphs} paragraphs
+        - Overall rating: #{overall_rating(compliance_map)}
+        - Critical findings requiring immediate attention: #{count_critical_findings(compliance_map)}
+        """
+      end
 
     %{
       text: summary,
       metrics: %{
         total_paragraphs: total_paragraphs,
         covered_paragraphs: covered_paragraphs,
-        coverage_percentage: (covered_paragraphs / total_paragraphs) * 100
+        coverage_percentage: covered_paragraphs / total_paragraphs * 100
       }
     }
   end
@@ -461,10 +494,11 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   end
 
   defp build_risk_matrix(findings) do
-    matrix = Enum.reduce(findings, %{}, fn finding, acc ->
-      key = {finding.likelihood, finding.impact}
-      Map.update(acc, key, [finding], &(&1 ++ [finding]))
-    end)
+    matrix =
+      Enum.reduce(findings, %{}, fn finding, acc ->
+        key = {finding.likelihood, finding.impact}
+        Map.update(acc, key, [finding], &(&1 ++ [finding]))
+      end)
 
     %{
       matrix: matrix,
@@ -494,7 +528,7 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
     compliance_map
     |> Map.values()
     |> List.flatten()
-    |> Enum.count(& &1.severity == :critical)
+    |> Enum.count(&(&1.severity == :critical))
   end
 
   defp calculate_severity_distribution(findings) do
@@ -505,9 +539,9 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
 
   defp determine_paragraph_compliance(findings) do
     cond do
-      Enum.any?(findings, & &1.severity == :critical) -> :non_compliant
-      Enum.any?(findings, & &1.severity == :high) -> :partial_compliance
-      Enum.any?(findings, & &1.severity == :medium) -> :minor_issues
+      Enum.any?(findings, &(&1.severity == :critical)) -> :non_compliant
+      Enum.any?(findings, &(&1.severity == :high)) -> :partial_compliance
+      Enum.any?(findings, &(&1.severity == :medium)) -> :minor_issues
       true -> :compliant
     end
   end
@@ -522,11 +556,11 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
   end
 
   defp calculate_overall_compliance(gaps) do
-    total_requirements = Enum.reduce(gaps, 0, & &1.total_requirements + &2)
-    covered_requirements = Enum.reduce(gaps, 0, & &1.covered_requirements + &2)
+    total_requirements = Enum.reduce(gaps, 0, &(&1.total_requirements + &2))
+    covered_requirements = Enum.reduce(gaps, 0, &(&1.covered_requirements + &2))
 
     if total_requirements > 0 do
-      Float.round((covered_requirements / total_requirements) * 100, 2)
+      Float.round(covered_requirements / total_requirements * 100, 2)
     else
       100.0
     end
@@ -534,7 +568,7 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
 
   defp generate_gap_recommendations(gaps) do
     gaps
-    |> Enum.filter(& &1.coverage_percentage < 100)
+    |> Enum.filter(&(&1.coverage_percentage < 100))
     |> Enum.map(fn gap ->
       %{
         paragraph: gap.paragraph,
@@ -561,32 +595,37 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
     ]
 
     if gap.coverage_percentage < 50 do
-      base_recommendations ++ [
-        "Immediate management review required",
-        "Consider external security assessment",
-        "Develop remediation project plan"
-      ]
+      base_recommendations ++
+        [
+          "Immediate management review required",
+          "Consider external security assessment",
+          "Develop remediation project plan"
+        ]
     else
       base_recommendations
     end
   end
 
   defp estimate_total_effort(findings) do
-    hours = Enum.reduce(findings, 0, fn finding, acc ->
-      effort = case finding.severity do
-        :critical -> 40
-        :high -> 20
-        :medium -> 10
-        :low -> 5
-        _ -> 2
-      end
-      acc + effort
-    end)
+    hours =
+      Enum.reduce(findings, 0, fn finding, acc ->
+        effort =
+          case finding.severity do
+            :critical -> 40
+            :high -> 20
+            :medium -> 10
+            :low -> 5
+            _ -> 2
+          end
+
+        acc + effort
+      end)
 
     %{
       total_hours: hours,
       team_weeks: Float.round(hours / 40, 1),
-      estimated_cost: hours * 150  # Assuming €150/hour
+      # Assuming €150/hour
+      estimated_cost: hours * 150
     }
   end
 
@@ -595,7 +634,8 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
       security_engineers: ceil(length(findings) / 20),
       compliance_officers: 1,
       project_manager: if(length(findings) > 50, do: 1, else: 0),
-      external_consultants: if(Enum.any?(findings, & &1.severity == :critical), do: true, else: false)
+      external_consultants:
+        if(Enum.any?(findings, &(&1.severity == :critical)), do: true, else: false)
     }
   end
 
@@ -603,7 +643,7 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
     matrix
     |> Enum.filter(fn {{likelihood, impact}, _} ->
       (likelihood == :high and impact in [:high, :critical]) or
-      (likelihood in [:high, :critical] and impact == :high)
+        (likelihood in [:high, :critical] and impact == :high)
     end)
     |> Enum.reduce(0, fn {_, findings}, acc -> acc + length(findings) end)
   end
@@ -617,6 +657,7 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
 
   defp calculate_risk_level(likelihood, impact) do
     score = likelihood_score(likelihood) * impact_score(impact)
+
     cond do
       score >= 16 -> :critical
       score >= 9 -> :high

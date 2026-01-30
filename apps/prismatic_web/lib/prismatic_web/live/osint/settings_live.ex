@@ -16,6 +16,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
+
   require Logger
 
   # Default configuration values
@@ -314,27 +315,24 @@ defmodule PrismaticWeb.Osint.SettingsLive do
   defp load_source_configs do
     # Load per-source configurations
     # Returns a map of source_id => config
-    @source_categories
-    |> Enum.map(fn {id, _name, _desc} ->
-      {Atom.to_string(id), %{
-        enabled: true,
-        rate_limit: 20,
-        timeout_ms: 30_000,
-        retry_enabled: true,
-        priority: 5
-      }}
+    Map.new(@source_categories, fn {id, _name, _desc} ->
+      {Atom.to_string(id),
+       %{
+         enabled: true,
+         rate_limit: 20,
+         timeout_ms: 30_000,
+         retry_enabled: true,
+         priority: 5
+       }}
     end)
-    |> Map.new()
   end
 
   defp load_circuit_breaker_status do
     # Load current circuit breaker status for all sources
     # Returns a map of source_id => status
-    @source_categories
-    |> Enum.map(fn {id, _name, _desc} ->
+    Map.new(@source_categories, fn {id, _name, _desc} ->
       {Atom.to_string(id), :closed}
     end)
-    |> Map.new()
   end
 
   defp save_all_configs(assigns) do
@@ -346,11 +344,16 @@ defmodule PrismaticWeb.Osint.SettingsLive do
     )
 
     # Broadcast config update
-    PubSub.broadcast(Prismatic.PubSub, "osint_config", {:config_updated, %{
-      orchestration: assigns.orchestration_config,
-      circuit_breaker: assigns.circuit_breaker_config,
-      rate_limits: assigns.rate_limit_config
-    }})
+    PubSub.broadcast(
+      Prismatic.PubSub,
+      "osint_config",
+      {:config_updated,
+       %{
+         orchestration: assigns.orchestration_config,
+         circuit_breaker: assigns.circuit_breaker_config,
+         rate_limits: assigns.rate_limit_config
+       }}
+    )
 
     # Simulate occasional save failure
     if :rand.uniform(20) == 1 do
@@ -384,7 +387,10 @@ defmodule PrismaticWeb.Osint.SettingsLive do
 
   defp circuit_breaker_badge_class(:closed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
   defp circuit_breaker_badge_class(:open), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp circuit_breaker_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+  defp circuit_breaker_badge_class(:half_open),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp circuit_breaker_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp circuit_breaker_label(:closed), do: "Closed (Healthy)"
@@ -436,7 +442,12 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                   <span class="flex items-center">
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
                     </svg>
                     Saving...
                   </span>
@@ -448,8 +459,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
@@ -460,7 +471,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 "py-4 px-1 border-b-2 font-medium text-sm",
                 if(@current_tab == :orchestration,
                   do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -473,7 +485,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 "py-4 px-1 border-b-2 font-medium text-sm",
                 if(@current_tab == :circuit_breaker,
                   do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -486,7 +499,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 "py-4 px-1 border-b-2 font-medium text-sm",
                 if(@current_tab == :rate_limits,
                   do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -499,7 +513,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
                 "py-4 px-1 border-b-2 font-medium text-sm",
                 if(@current_tab == :sources,
                   do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -508,8 +523,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @current_tab do %>
           <% :orchestration -> %>
@@ -703,8 +718,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
           </div>
         </form>
       </div>
-
-      <!-- Status Overview -->
+      
+    <!-- Status Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 class="text-lg font-medium text-gray-900 dark:text-white">
@@ -832,8 +847,8 @@ defmodule PrismaticWeb.Osint.SettingsLive do
             </p>
           </div>
         </div>
-
-        <!-- Rate Limit Visualization -->
+        
+    <!-- Rate Limit Visualization -->
         <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
           <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
             Effective Limits

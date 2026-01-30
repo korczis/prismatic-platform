@@ -254,7 +254,12 @@ defmodule Sparkline.Perimeter.RiskMetric do
   def prune_old(workspace_id, days_to_keep \\ 180) do
     cutoff = days_ago(days_to_keep)
 
-    Repo.delete_all(from(rm in __MODULE__, where: rm.workspace_id == ^workspace_id, where: rm.timestamp < ^cutoff))
+    Repo.delete_all(
+      from(rm in __MODULE__,
+        where: rm.workspace_id == ^workspace_id,
+        where: rm.timestamp < ^cutoff
+      )
+    )
   end
 
   # ============================================================================

@@ -7,19 +7,19 @@ defmodule Sparkline.Vision.RejectionReason do
   """
 
   @type t ::
-    :provider_unavailable |
-    :api_key_missing |
-    :timeout |
-    :rate_limit |
-    :invalid_image |
-    :fetch_failed |
-    :resize_failed |
-    :resize_timeout |
-    :invalid_format |
-    :internal_error |
-    :provider_config_error |
-    :service_unavailable |
-    :unknown
+          :provider_unavailable
+          | :api_key_missing
+          | :timeout
+          | :rate_limit
+          | :invalid_image
+          | :fetch_failed
+          | :resize_failed
+          | :resize_timeout
+          | :invalid_format
+          | :internal_error
+          | :provider_config_error
+          | :service_unavailable
+          | :unknown
 
   @doc """
   Converts an error message string to a standardized rejection reason atom.
@@ -169,15 +169,12 @@ defmodule Sparkline.Vision.RejectionReason do
     case reason do
       :api_key_missing -> :critical
       :provider_config_error -> :critical
-
       :internal_error -> :high
       :service_unavailable -> :high
       :provider_unavailable -> :high
-
       :timeout -> :medium
       :rate_limit -> :medium
       :resize_timeout -> :medium
-
       :invalid_image -> :low
       :invalid_format -> :low
       :fetch_failed -> :low

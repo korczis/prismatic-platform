@@ -111,13 +111,25 @@ defmodule PrismaticLogicProlog.Resolution do
   end
 
   # Success - all goals satisfied
-  defp process_stack([{[], sub, _depth, _barrier} | rest], solution_count, start_time, _kb, _max_depth) do
+  defp process_stack(
+         [{[], sub, _depth, _barrier} | rest],
+         solution_count,
+         start_time,
+         _kb,
+         _max_depth
+       ) do
     normalized_sub = normalize_substitution(sub)
     {[normalized_sub], {rest, solution_count + 1, start_time}}
   end
 
   # Process the next goal
-  defp process_stack([{[goal | remaining_goals], sub, depth, cut_barrier} | rest], solution_count, start_time, kb, max_depth) do
+  defp process_stack(
+         [{[goal | remaining_goals], sub, depth, cut_barrier} | rest],
+         solution_count,
+         start_time,
+         kb,
+         max_depth
+       ) do
     if depth >= max_depth do
       # Max depth exceeded, backtrack
       {[], {rest, solution_count, start_time}}
@@ -217,7 +229,16 @@ defmodule PrismaticLogicProlog.Resolution do
   end
 
   # Process matching clauses and create choice points
-  defp process_matching_clauses(clauses, rest, resolved_goal, remaining_goals, sub, depth, barrier_ref, parent_cut_barrier) do
+  defp process_matching_clauses(
+         clauses,
+         rest,
+         resolved_goal,
+         remaining_goals,
+         sub,
+         depth,
+         barrier_ref,
+         parent_cut_barrier
+       ) do
     clauses
     |> Enum.reverse()
     |> Enum.reduce(rest, fn clause, acc ->

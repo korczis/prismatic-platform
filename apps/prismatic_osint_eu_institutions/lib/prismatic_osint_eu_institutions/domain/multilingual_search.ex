@@ -1,7 +1,7 @@
 defmodule PrismaticOsintEuInstitutions.Domain.MultilingualSearch do
   @moduledoc """
   Multilingual search capabilities across 24 official EU languages.
-  
+
   Handles language detection, translation routing, and result normalization
   across all EU institutional sources.
   """
@@ -19,17 +19,23 @@ defmodule PrismaticOsintEuInstitutions.Domain.MultilingualSearch do
   @spec search_multilingual(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def search_multilingual(query, opts \\ []) do
     target_languages = Keyword.get(opts, :languages, ["en"])
-    
-    tasks = Enum.map(target_languages, fn lang ->
-      Task.async(fn ->
-        translated_query = translate_query(query, lang)
-        {lang, PrismaticOsintEuInstitutions.Domain.search_all(translated_query, language: lang)}
+
+    tasks =
+      Enum.map(target_languages, fn lang ->
+        Task.async(fn ->
+          translated_query = translate_query(query, lang)
+          {lang, PrismaticOsintEuInstitutions.Domain.search_all(translated_query, language: lang)}
+        end)
       end)
-    end)
 
     results = Task.await_many(tasks, 30_000)
-    
-    combined = Enum.flat_map(results, fn {_lang, {:ok, res}} -> res; _ -> [] end)
+
+    combined =
+      Enum.flat_map(results, fn
+        {_lang, {:ok, res}} -> res
+        _ -> []
+      end)
+
     {:ok, deduplicate_results(combined)}
   end
 

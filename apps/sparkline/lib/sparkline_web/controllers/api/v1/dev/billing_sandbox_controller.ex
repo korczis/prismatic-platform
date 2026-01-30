@@ -80,18 +80,66 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     def test_cards(conn, _params) do
       json(conn, %{
         cards: [
-          %{number: "4242424242424242", brand: "Visa", description: "Success - Payment will be approved", cvc: "123", exp_month: 12, exp_year: 2028},
-          %{number: "4000000000000002", brand: "Visa", description: "Decline - Card will be declined", cvc: "123", exp_month: 12, exp_year: 2028},
-          %{number: "4000002500003155", brand: "Visa", description: "Requires Authentication - 3D Secure required", cvc: "123", exp_month: 12, exp_year: 2028},
-          %{number: "4000000000009995", brand: "Visa", description: "Insufficient Funds - Payment will fail", cvc: "123", exp_month: 12, exp_year: 2028},
-          %{number: "5555555555554444", brand: "Mastercard", description: "Success - Mastercard payment approved", cvc: "123", exp_month: 12, exp_year: 2028},
-          %{number: "378282246310005", brand: "American Express", description: "Success - Amex payment approved", cvc: "1234", exp_month: 12, exp_year: 2028}
+          %{
+            number: "4242424242424242",
+            brand: "Visa",
+            description: "Success - Payment will be approved",
+            cvc: "123",
+            exp_month: 12,
+            exp_year: 2028
+          },
+          %{
+            number: "4000000000000002",
+            brand: "Visa",
+            description: "Decline - Card will be declined",
+            cvc: "123",
+            exp_month: 12,
+            exp_year: 2028
+          },
+          %{
+            number: "4000002500003155",
+            brand: "Visa",
+            description: "Requires Authentication - 3D Secure required",
+            cvc: "123",
+            exp_month: 12,
+            exp_year: 2028
+          },
+          %{
+            number: "4000000000009995",
+            brand: "Visa",
+            description: "Insufficient Funds - Payment will fail",
+            cvc: "123",
+            exp_month: 12,
+            exp_year: 2028
+          },
+          %{
+            number: "5555555555554444",
+            brand: "Mastercard",
+            description: "Success - Mastercard payment approved",
+            cvc: "123",
+            exp_month: 12,
+            exp_year: 2028
+          },
+          %{
+            number: "378282246310005",
+            brand: "American Express",
+            description: "Success - Amex payment approved",
+            cvc: "1234",
+            exp_month: 12,
+            exp_year: 2028
+          }
         ],
-        instructions: "To test payment flows: 1. Use POST /api/v1/billing/payment_methods with a test card 2. Create a checkout session 3. Simulate payment completion 4. Check subscription status"
+        instructions:
+          "To test payment flows: 1. Use POST /api/v1/billing/payment_methods with a test card 2. Create a checkout session 3. Simulate payment completion 4. Check subscription status"
       })
     end
 
-    operation(:simulate_payment, summary: "Simulate payment completion", description: "Simulates payment completion for testing.", tags: ["Billing Sandbox"], security: [%{"BearerAuth" => []}])
+    operation(:simulate_payment,
+      summary: "Simulate payment completion",
+      description: "Simulates payment completion for testing.",
+      tags: ["Billing Sandbox"],
+      security: [%{"BearerAuth" => []}]
+    )
 
     @doc "Simulates payment completion for testing."
     def simulate_payment(conn, %{"session_id" => session_id} = params) do
@@ -99,17 +147,42 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
       case payment_status do
         "succeeded" ->
-          json(conn, %{message: "Payment simulation successful", subscription: %{id: "sub_sandbox_#{Ecto.UUID.generate()}", status: "active", plan_id: "professional", current_period_end: DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.to_iso8601()}})
+          json(conn, %{
+            message: "Payment simulation successful",
+            subscription: %{
+              id: "sub_sandbox_#{Ecto.UUID.generate()}",
+              status: "active",
+              plan_id: "professional",
+              current_period_end:
+                DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.to_iso8601()
+            }
+          })
 
         "failed" ->
-          conn |> put_status(:payment_required) |> json(%{error: %{code: "payment_failed", message: "Simulated payment failure", decline_code: "insufficient_funds"}})
+          conn
+          |> put_status(:payment_required)
+          |> json(%{
+            error: %{
+              code: "payment_failed",
+              message: "Simulated payment failure",
+              decline_code: "insufficient_funds"
+            }
+          })
 
         "requires_action" ->
-          json(conn, %{message: "Additional authentication required", action_url: "https://sandbox.stripe.com/auth/#{session_id}"})
+          json(conn, %{
+            message: "Additional authentication required",
+            action_url: "https://sandbox.stripe.com/auth/#{session_id}"
+          })
       end
     end
 
-    operation(:generate_invoice, summary: "Generate test invoice", description: "Generates a test invoice with sample data.", tags: ["Billing Sandbox"], security: [%{"BearerAuth" => []}])
+    operation(:generate_invoice,
+      summary: "Generate test invoice",
+      description: "Generates a test invoice with sample data.",
+      tags: ["Billing Sandbox"],
+      security: [%{"BearerAuth" => []}]
+    )
 
     @doc "Generates a test invoice."
     def generate_invoice(conn, params) do
@@ -118,7 +191,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
       json(conn, %{
         id: "inv_sandbox_#{Ecto.UUID.generate()}",
-        number: "INV-#{Date.utc_today().year}-#{:rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")}",
+        number:
+          "INV-#{Date.utc_today().year}-#{:rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")}",
         amount_due: amount,
         amount_paid: amount,
         status: "paid",
@@ -128,28 +202,56 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
       })
     end
 
-    operation(:simulate_usage, summary: "Simulate usage data", description: "Generates simulated usage data.", tags: ["Billing Sandbox"], security: [%{"BearerAuth" => []}])
+    operation(:simulate_usage,
+      summary: "Simulate usage data",
+      description: "Generates simulated usage data.",
+      tags: ["Billing Sandbox"],
+      security: [%{"BearerAuth" => []}]
+    )
 
     @doc "Simulates usage events for testing."
     def simulate_usage(conn, params) do
       event_type = params["event_type"] || "analysis"
       quantity = params["quantity"] || 1
-      limit = case event_type do
-        "analysis" -> 1000
-        "api_calls" -> 10000
-        "storage" -> 5000
-        "uploads" -> 500
-        _ -> 100
-      end
 
-      json(conn, %{message: "Usage simulated successfully", usage: %{event_type: event_type, quantity: quantity, limit: limit, remaining: limit - quantity}})
+      limit =
+        case event_type do
+          "analysis" -> 1000
+          "api_calls" -> 10000
+          "storage" -> 5000
+          "uploads" -> 500
+          _ -> 100
+        end
+
+      json(conn, %{
+        message: "Usage simulated successfully",
+        usage: %{
+          event_type: event_type,
+          quantity: quantity,
+          limit: limit,
+          remaining: limit - quantity
+        }
+      })
     end
 
-    operation(:reset_subscription, summary: "Reset subscription to initial state", description: "Resets subscription for testing.", tags: ["Billing Sandbox"], security: [%{"BearerAuth" => []}])
+    operation(:reset_subscription,
+      summary: "Reset subscription to initial state",
+      description: "Resets subscription for testing.",
+      tags: ["Billing Sandbox"],
+      security: [%{"BearerAuth" => []}]
+    )
 
     @doc "Resets subscription for testing."
     def reset_subscription(conn, _params) do
-      json(conn, %{message: "Subscription reset to free plan", subscription: %{id: nil, status: "trialing", plan_id: "free", trial_end: DateTime.utc_now() |> DateTime.add(14, :day) |> DateTime.to_iso8601()}})
+      json(conn, %{
+        message: "Subscription reset to free plan",
+        subscription: %{
+          id: nil,
+          status: "trialing",
+          plan_id: "free",
+          trial_end: DateTime.utc_now() |> DateTime.add(14, :day) |> DateTime.to_iso8601()
+        }
+      })
     end
   else
     # Production build - all endpoints return 404

@@ -37,7 +37,13 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
 
       # All sources should report some status
       for {source, status} <- health do
-        assert status in [:ok, :error, :circuit_open, :missing_credentials, {:error, :missing_api_key}],
+        assert status in [
+                 :ok,
+                 :error,
+                 :circuit_open,
+                 :missing_credentials,
+                 {:error, :missing_api_key}
+               ],
                "Source #{source} returned unexpected status: #{inspect(status)}"
       end
     end
@@ -220,7 +226,12 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
       assert :company_status in factor_types
       assert Enum.any?(factor_types, &(&1 in [:sanctions_match, :no_sanctions_match]))
       assert Enum.any?(factor_types, &(&1 in [:no_filings, :limited_filings, :adequate_filings]))
-      assert Enum.any?(factor_types, &(&1 in [:no_ownership_transparency, :complex_ownership, :normal_ownership]))
+
+      assert Enum.any?(
+               factor_types,
+               &(&1 in [:no_ownership_transparency, :complex_ownership, :normal_ownership])
+             )
+
       assert Enum.any?(factor_types, &(&1 in [:high_risk_jurisdiction, :normal_jurisdiction]))
 
       # Dissolved + no filings + no PSC + Cayman Islands = high risk
@@ -239,7 +250,12 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
 
       # Company data with nil values
       assert {:ok, profile2} =
-               ProfileBuilder.build_company_profile(%{company: nil, officers: nil, psc: nil, filings: nil})
+               ProfileBuilder.build_company_profile(%{
+                 company: nil,
+                 officers: nil,
+                 psc: nil,
+                 filings: nil
+               })
 
       assert is_nil(profile2.company_number)
     end
@@ -263,6 +279,7 @@ defmodule PrismaticOsintBusinessFinancial.Level2.IntegrationTest do
 
     test "Domain.search_officer validates jurisdiction" do
       assert {:ok, []} = Domain.search_officer("John Smith", jurisdiction: :uk)
+
       assert {:error, :jurisdiction_not_supported} =
                Domain.search_officer("John Smith", jurisdiction: :jp)
     end

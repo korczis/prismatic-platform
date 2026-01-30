@@ -87,7 +87,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerRefundTest do
         |> put_req_header("x-workspace-id", workspace.id)
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/analyze_jwt?wait=true&timeout=1", %{
-          "content" => String.duplicate("x", 10)  # Very short content that might fail validation
+          # Very short content that might fail validation
+          "content" => String.duplicate("x", 10)
         })
 
       # The request might return various status codes depending on the failure point
@@ -100,14 +101,16 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerRefundTest do
       all_events = :ets.tab2list(events_captured)
 
       # We should see charge attempt events at minimum
-      charge_attempts = Enum.filter(all_events, fn {event, _, _} ->
-        event == [:billing, :credits, :charge_attempt]
-      end)
+      charge_attempts =
+        Enum.filter(all_events, fn {event, _, _} ->
+          event == [:billing, :credits, :charge_attempt]
+        end)
 
       # If there was a post-charge failure, we should see refund events
-      refund_attempts = Enum.filter(all_events, fn {event, _, _} ->
-        event == [:billing, :credits, :refund_attempt]
-      end)
+      refund_attempts =
+        Enum.filter(all_events, fn {event, _, _} ->
+          event == [:billing, :credits, :refund_attempt]
+        end)
 
       # Cleanup
       Enum.each(handlers, fn {_, id} -> :telemetry.detach(id) end)

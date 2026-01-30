@@ -110,12 +110,7 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
   def handle_info(:reset_to_half_open, state) do
     Logger.info("Circuit breaker #{state.name} transitioning to half-open")
 
-    {:noreply, %{state |
-      state: :half_open,
-      failure_count: 0,
-      success_count: 0,
-      reset_timer: nil
-    }}
+    {:noreply, %{state | state: :half_open, failure_count: 0, success_count: 0, reset_timer: nil}}
   end
 
   # Private functions
@@ -125,18 +120,21 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
 
     case state.state do
       :closed when new_failure_count >= state.failure_threshold ->
-        Logger.warning("Circuit breaker #{state.name} opening due to #{new_failure_count} failures")
+        Logger.warning(
+          "Circuit breaker #{state.name} opening due to #{new_failure_count} failures"
+        )
+
         open_circuit(state, new_failure_count)
 
       :half_open ->
-        Logger.warning("Circuit breaker #{state.name} reopening due to failure in half-open state")
+        Logger.warning(
+          "Circuit breaker #{state.name} reopening due to failure in half-open state"
+        )
+
         open_circuit(state, new_failure_count)
 
       _ ->
-        %{state |
-          failure_count: new_failure_count,
-          last_failure_time: DateTime.utc_now()
-        }
+        %{state | failure_count: new_failure_count, last_failure_time: DateTime.utc_now()}
     end
   end
 
@@ -147,11 +145,7 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
       :half_open when new_success_count >= state.success_threshold ->
         Logger.info("Circuit breaker #{state.name} closing after #{new_success_count} successes")
 
-        %{state |
-          state: :closed,
-          failure_count: 0,
-          success_count: 0
-        }
+        %{state | state: :closed, failure_count: 0, success_count: 0}
 
       _ ->
         %{state | success_count: new_success_count}
@@ -167,12 +161,13 @@ defmodule Sparkline.Perimeter.Risk.CircuitBreaker do
     # Schedule reset to half-open
     timer = Process.send_after(self(), :reset_to_half_open, state.timeout)
 
-    %{state |
-      state: :open,
-      failure_count: failure_count,
-      success_count: 0,
-      last_failure_time: DateTime.utc_now(),
-      reset_timer: timer
+    %{
+      state
+      | state: :open,
+        failure_count: failure_count,
+        success_count: 0,
+        last_failure_time: DateTime.utc_now(),
+        reset_timer: timer
     }
   end
 end

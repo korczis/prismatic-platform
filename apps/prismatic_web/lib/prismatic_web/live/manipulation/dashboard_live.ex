@@ -99,9 +99,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
   end
 
   def handle_info({:new_alert, alert}, socket) do
-    alerts =
-      [alert | socket.assigns.recent_alerts]
-      |> Enum.take(@max_alerts)
+    alerts = Enum.take([alert | socket.assigns.recent_alerts], @max_alerts)
 
     {:noreply, assign(socket, :recent_alerts, alerts)}
   end
@@ -127,8 +125,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                 </p>
               </div>
             </div>
-
-            <!-- Status Indicators -->
+            
+    <!-- Status Indicators -->
             <div class="flex items-center space-x-4">
               <div class="flex items-center">
                 <div class={[
@@ -160,8 +158,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -191,8 +189,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% :overview -> %>
@@ -242,8 +240,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           color="green"
         />
       </div>
-
-      <!-- Quick Detection Tool -->
+      
+    <!-- Quick Detection Tool -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
           Quick Detection
@@ -260,8 +258,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               type="submit"
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              <.icon name="hero-magnifying-glass" class="h-5 w-5 mr-2" />
-              Analyze Content
+              <.icon name="hero-magnifying-glass" class="h-5 w-5 mr-2" /> Analyze Content
             </button>
           </div>
         </form>
@@ -292,8 +289,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Recent Alerts Preview -->
+      
+    <!-- Recent Alerts Preview -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
           <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
@@ -401,8 +398,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Technique Details -->
+      
+    <!-- Technique Details -->
       <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= if @selected_technique do %>
           <div class="space-y-6">
@@ -484,8 +481,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Performance Metrics -->
+      
+    <!-- Performance Metrics -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -535,7 +532,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               </p>
             </div>
             <div class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-blue-600 transition-colors duration-200 ease-in-out">
-              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5">
+              </span>
             </div>
           </div>
 
@@ -549,7 +547,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               </p>
             </div>
             <div class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-blue-600 transition-colors duration-200 ease-in-out">
-              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5">
+              </span>
             </div>
           </div>
         </div>
@@ -718,47 +717,37 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
   end
 
   defp get_techniques do
-    try do
-      PrismaticManipulation.list_techniques()
-    rescue
-      _ -> []
-    end
+    PrismaticManipulation.list_techniques()
+  rescue
+    _ -> []
   end
 
   defp get_countermeasures(technique) do
-    try do
-      PrismaticManipulation.countermeasures(technique)
-    rescue
-      _ -> []
-    end
+    PrismaticManipulation.countermeasures(technique)
+  rescue
+    _ -> []
   end
 
   defp get_detection_stats do
-    try do
-      {:ok, stats} = PrismaticManipulation.stats()
-      stats
-    rescue
-      _ ->
-        %{total: 0, detection_rate: 0.0, avg_latency_ms: 0.0}
-    end
+    {:ok, stats} = PrismaticManipulation.stats()
+    stats
+  rescue
+    _ ->
+      %{total: 0, detection_rate: 0.0, avg_latency_ms: 0.0}
   end
 
   defp get_system_health do
-    try do
-      {:ok, health} = PrismaticManipulation.health()
-      health
-    rescue
-      _ ->
-        %{status: :unknown, uptime_seconds: 0}
-    end
+    {:ok, health} = PrismaticManipulation.health()
+    health
+  rescue
+    _ ->
+      %{status: :unknown, uptime_seconds: 0}
   end
 
   defp detect_manipulation(content) do
-    try do
-      PrismaticManipulation.detect(content)
-    rescue
-      e -> {:error, Exception.message(e)}
-    end
+    PrismaticManipulation.detect(content)
+  rescue
+    e -> {:error, Exception.message(e)}
   end
 
   defp initial_category_stats do
@@ -787,6 +776,6 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
 
   defp format_uptime(seconds) when seconds < 60, do: "#{seconds}s"
   defp format_uptime(seconds) when seconds < 3600, do: "#{div(seconds, 60)}m"
-  defp format_uptime(seconds) when seconds < 86400, do: "#{div(seconds, 3600)}h"
-  defp format_uptime(seconds), do: "#{div(seconds, 86400)}d"
+  defp format_uptime(seconds) when seconds < 86_400, do: "#{div(seconds, 3600)}h"
+  defp format_uptime(seconds), do: "#{div(seconds, 86_400)}d"
 end

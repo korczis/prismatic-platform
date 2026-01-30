@@ -37,7 +37,8 @@ defmodule SparklineWeb.OpenApiValidationTest do
     end
 
     test "DualAnalysisResponse schema has valid nested references", %{schemas: schemas} do
-      dual_response = Map.get(schemas, "DualAnalysisResponse") || Map.get(schemas, DualAnalysisResponse)
+      dual_response =
+        Map.get(schemas, "DualAnalysisResponse") || Map.get(schemas, DualAnalysisResponse)
 
       if dual_response do
         invalid_refs = find_invalid_references(%{"DualAnalysisResponse" => dual_response})
@@ -51,7 +52,8 @@ defmodule SparklineWeb.OpenApiValidationTest do
     end
 
     test "ComparisonResult schema has valid nested references", %{schemas: schemas} do
-      comparison_result = Map.get(schemas, "ComparisonResult") || Map.get(schemas, ComparisonResult)
+      comparison_result =
+        Map.get(schemas, "ComparisonResult") || Map.get(schemas, ComparisonResult)
 
       if comparison_result do
         invalid_refs = find_invalid_references(%{"ComparisonResult" => comparison_result})
@@ -113,9 +115,10 @@ defmodule SparklineWeb.OpenApiValidationTest do
       invalid_responses =
         paths
         |> Enum.flat_map(fn {path, path_item} ->
-          operations = [:get, :post, :put, :patch, :delete]
-          |> Enum.map(fn method -> {method, Map.get(path_item, method)} end)
-          |> Enum.reject(fn {_, op} -> is_nil(op) end)
+          operations =
+            [:get, :post, :put, :patch, :delete]
+            |> Enum.map(fn method -> {method, Map.get(path_item, method)} end)
+            |> Enum.reject(fn {_, op} -> is_nil(op) end)
 
           Enum.flat_map(operations, fn {method, operation} ->
             check_operation_responses(path, method, operation)
@@ -224,14 +227,19 @@ defmodule SparklineWeb.OpenApiValidationTest do
     Enum.flat_map(responses, fn {status, response} ->
       case response do
         # Tuple format from controller specs
-        {_desc, _content_type, _schema} -> []
+        {_desc, _content_type, _schema} ->
+          []
 
         # Map format should have content
-        %{content: content} when is_map(content) -> []
+        %{content: content} when is_map(content) ->
+          []
 
         # Empty or nil is sometimes OK
-        nil -> []
-        %{} -> []
+        nil ->
+          []
+
+        %{} ->
+          []
 
         # Unknown format
         other ->

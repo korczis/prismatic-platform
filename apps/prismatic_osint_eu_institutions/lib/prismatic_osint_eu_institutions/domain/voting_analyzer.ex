@@ -1,7 +1,7 @@
 defmodule PrismaticOsintEuInstitutions.Domain.VotingAnalyzer do
   @moduledoc """
   Analyze MEP voting patterns and political alignment.
-  
+
   Provides insights into voting behavior, coalition formation, and political trends.
   """
 

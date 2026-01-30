@@ -31,7 +31,8 @@ defmodule Sparkline.Utils.StringSanitizerTest do
       # The exact output depends on how the invalid byte is handled
       # Unicode module may stop at first invalid byte
       assert String.contains?(result, "valid")
-      assert String.valid?(result)  # Result should be valid UTF-8
+      # Result should be valid UTF-8
+      assert String.valid?(result)
     end
 
     test "handles nil and non-string values" do
@@ -67,8 +68,8 @@ defmodule Sparkline.Utils.StringSanitizerTest do
 
       # All strings in result should be valid UTF-8
       assert Enum.all?(result, fn item ->
-        is_binary(item) && String.valid?(item) || !is_binary(item)
-      end)
+               (is_binary(item) && String.valid?(item)) || !is_binary(item)
+             end)
     end
 
     test "handles complex nested structures" do
@@ -94,6 +95,7 @@ defmodule Sparkline.Utils.StringSanitizerTest do
 
     test "preserves structs and special types" do
       datetime = DateTime.utc_now()
+
       data = %{
         timestamp: datetime,
         decimal: Decimal.new("10.50"),

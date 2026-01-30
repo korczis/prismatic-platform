@@ -241,7 +241,9 @@ defmodule PrismaticOsintBusinessFinancial.Level2.ApiContractTest do
   describe "FinancialAnalyzer contract" do
     test "analyze_financial_health/1 returns complete health report" do
       profile = %{
-        basic_info: %{accounts: %{last_accounts: ~D[2025-06-30], next_due: ~D[2026-03-31], overdue: false}},
+        basic_info: %{
+          accounts: %{last_accounts: ~D[2025-06-30], next_due: ~D[2026-03-31], overdue: false}
+        },
         filings: [%{}, %{}, %{}]
       }
 

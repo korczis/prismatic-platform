@@ -77,8 +77,11 @@ defmodule Sparkline.Contracts.SchemaValidatorTest do
 
     # BILL-005: Valid UUID
     test "BILL-005 passes for valid UUID" do
-      assert :ok = SchemaValidator.check_invariant("550e8400-e29b-41d4-a716-446655440000", "BILL-005")
-      assert :ok = SchemaValidator.check_invariant("550E8400-E29B-41D4-A716-446655440000", "BILL-005")
+      assert :ok =
+               SchemaValidator.check_invariant("550e8400-e29b-41d4-a716-446655440000", "BILL-005")
+
+      assert :ok =
+               SchemaValidator.check_invariant("550E8400-E29B-41D4-A716-446655440000", "BILL-005")
     end
 
     test "BILL-005 fails for invalid UUID" do
@@ -145,7 +148,11 @@ defmodule Sparkline.Contracts.SchemaValidatorTest do
         }
       }
 
-      case SchemaValidator.validate_billing_response(response, "GET /api/v1/billing/subscription", 200) do
+      case SchemaValidator.validate_billing_response(
+             response,
+             "GET /api/v1/billing/subscription",
+             200
+           ) do
         {:ok, validated} ->
           # Should add validation metadata
           assert Map.has_key?(validated, "__contract_validated") or validated == response

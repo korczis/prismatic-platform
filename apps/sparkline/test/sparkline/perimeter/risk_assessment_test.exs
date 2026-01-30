@@ -93,6 +93,7 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
           grade: "C",
           numeric_grade: 600
         }
+
         changeset = RiskAssessment.changeset(%RiskAssessment{}, attrs)
         assert changeset.valid?, "Expected #{domain} to be valid"
       end
@@ -104,25 +105,27 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
       domain = "example.com"
 
       # Create multiple assessments
-      {:ok, _old} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        score: 0.4,
-        level: "medium",
-        grade: "C",
-        numeric_grade: 600
-      })
+      {:ok, _old} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+          score: 0.4,
+          level: "medium",
+          grade: "C",
+          numeric_grade: 600
+        })
 
-      {:ok, latest} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.utc_now(),
-        score: 0.3,
-        level: "low",
-        grade: "B",
-        numeric_grade: 750
-      })
+      {:ok, latest} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.utc_now(),
+          score: 0.3,
+          level: "low",
+          grade: "B",
+          numeric_grade: 750
+        })
 
       {:ok, result} = RiskAssessment.get_latest(workspace.id, domain)
       assert result.id == latest.id
@@ -139,24 +142,28 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
       domain = "example.com"
 
       # Create assessments
-      assessments = for i <- 1..5 do
-        {:ok, assessment} = RiskAssessment.create(%{
-          workspace_id: workspace.id,
-          domain: domain,
-          assessed_at: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
-          score: 0.3 + i * 0.1,
-          level: "medium",
-          grade: "C",
-          numeric_grade: 600
-        })
-        assessment
-      end
+      assessments =
+        for i <- 1..5 do
+          {:ok, assessment} =
+            RiskAssessment.create(%{
+              workspace_id: workspace.id,
+              domain: domain,
+              assessed_at: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+              score: 0.3 + i * 0.1,
+              level: "medium",
+              grade: "C",
+              numeric_grade: 600
+            })
+
+          assessment
+        end
 
       history = RiskAssessment.get_history(workspace.id, domain)
 
       assert length(history) == 5
       # Should be in descending order by assessed_at
-      assert hd(history).score == 0.4  # Most recent (i=1)
+      # Most recent (i=1)
+      assert hd(history).score == 0.4
     end
 
     test "respects limit option", %{workspace: workspace} do
@@ -184,26 +191,28 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
       cutoff = DateTime.add(DateTime.utc_now(), -2 * 3600, :second)
 
       # Create old assessment
-      {:ok, _old} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.add(DateTime.utc_now(), -3 * 3600, :second),
-        score: 0.5,
-        level: "medium",
-        grade: "C",
-        numeric_grade: 600
-      })
+      {:ok, _old} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.add(DateTime.utc_now(), -3 * 3600, :second),
+          score: 0.5,
+          level: "medium",
+          grade: "C",
+          numeric_grade: 600
+        })
 
       # Create recent assessment
-      {:ok, recent} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.add(DateTime.utc_now(), -1 * 3600, :second),
-        score: 0.3,
-        level: "low",
-        grade: "B",
-        numeric_grade: 750
-      })
+      {:ok, recent} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.add(DateTime.utc_now(), -1 * 3600, :second),
+          score: 0.3,
+          level: "low",
+          grade: "B",
+          numeric_grade: 750
+        })
 
       history = RiskAssessment.get_history(workspace.id, domain, since: cutoff)
       assert length(history) == 1
@@ -215,16 +224,18 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
     test "returns cached assessment when not expired", %{workspace: workspace} do
       domain = "example.com"
 
-      {:ok, assessment} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.utc_now(),
-        score: 0.3,
-        level: "low",
-        grade: "B",
-        numeric_grade: 750,
-        cached_until: DateTime.add(DateTime.utc_now(), 900, :second)  # 15 minutes
-      })
+      {:ok, assessment} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.utc_now(),
+          score: 0.3,
+          level: "low",
+          grade: "B",
+          numeric_grade: 750,
+          # 15 minutes
+          cached_until: DateTime.add(DateTime.utc_now(), 900, :second)
+        })
 
       {:ok, result} = RiskAssessment.get_cached(workspace.id, domain)
       assert result.id == assessment.id
@@ -233,16 +244,18 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
     test "returns error when cache expired", %{workspace: workspace} do
       domain = "example.com"
 
-      {:ok, _assessment} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.utc_now(),
-        score: 0.3,
-        level: "low",
-        grade: "B",
-        numeric_grade: 750,
-        cached_until: DateTime.add(DateTime.utc_now(), -1, :second)  # Expired
-      })
+      {:ok, _assessment} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.utc_now(),
+          score: 0.3,
+          level: "low",
+          grade: "B",
+          numeric_grade: 750,
+          # Expired
+          cached_until: DateTime.add(DateTime.utc_now(), -1, :second)
+        })
 
       assert {:error, :not_found} = RiskAssessment.get_cached(workspace.id, domain)
     end
@@ -293,26 +306,28 @@ defmodule Sparkline.Perimeter.RiskAssessmentTest do
       domain = "example.com"
 
       # Create old assessment (100 days ago)
-      {:ok, old} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.add(DateTime.utc_now(), -100 * 24 * 60 * 60, :second),
-        score: 0.5,
-        level: "medium",
-        grade: "C",
-        numeric_grade: 600
-      })
+      {:ok, old} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.add(DateTime.utc_now(), -100 * 24 * 60 * 60, :second),
+          score: 0.5,
+          level: "medium",
+          grade: "C",
+          numeric_grade: 600
+        })
 
       # Create recent assessment (10 days ago)
-      {:ok, recent} = RiskAssessment.create(%{
-        workspace_id: workspace.id,
-        domain: domain,
-        assessed_at: DateTime.add(DateTime.utc_now(), -10 * 24 * 60 * 60, :second),
-        score: 0.3,
-        level: "low",
-        grade: "B",
-        numeric_grade: 750
-      })
+      {:ok, recent} =
+        RiskAssessment.create(%{
+          workspace_id: workspace.id,
+          domain: domain,
+          assessed_at: DateTime.add(DateTime.utc_now(), -10 * 24 * 60 * 60, :second),
+          score: 0.3,
+          level: "low",
+          grade: "B",
+          numeric_grade: 750
+        })
 
       # Prune assessments older than 90 days
       {deleted_count, _} = RiskAssessment.prune_old(workspace.id, 90)

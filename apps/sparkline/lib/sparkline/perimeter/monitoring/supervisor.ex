@@ -23,7 +23,8 @@ defmodule Sparkline.Perimeter.Monitoring.Supervisor do
       {Task.Supervisor, name: Sparkline.Perimeter.Monitoring.TaskSupervisor},
 
       # Dynamic supervisor for per-perimeter monitors if needed
-      {DynamicSupervisor, name: Sparkline.Perimeter.Monitoring.DynamicSupervisor, strategy: :one_for_one}
+      {DynamicSupervisor,
+       name: Sparkline.Perimeter.Monitoring.DynamicSupervisor, strategy: :one_for_one}
     ]
 
     # Restart strategy: if a child crashes, only restart that child
@@ -36,10 +37,14 @@ defmodule Sparkline.Perimeter.Monitoring.Supervisor do
   def start_perimeter_monitor(perimeter_id, config \\ %{}) do
     spec = %{
       id: {:monitor, perimeter_id},
-      start: {Sparkline.Perimeter.Monitoring.ContinuousMonitor, :start_link, [[
-        name: via_tuple(perimeter_id),
-        config: Map.put(config, :perimeter_id, perimeter_id)
-      ]]},
+      start:
+        {Sparkline.Perimeter.Monitoring.ContinuousMonitor, :start_link,
+         [
+           [
+             name: via_tuple(perimeter_id),
+             config: Map.put(config, :perimeter_id, perimeter_id)
+           ]
+         ]},
       restart: :permanent
     }
 
@@ -53,6 +58,7 @@ defmodule Sparkline.Perimeter.Monitoring.Supervisor do
     case Registry.lookup(Sparkline.Perimeter.Monitoring.Registry, perimeter_id) do
       [{pid, _}] ->
         DynamicSupervisor.terminate_child(Sparkline.Perimeter.Monitoring.DynamicSupervisor, pid)
+
       [] ->
         {:error, :not_found}
     end

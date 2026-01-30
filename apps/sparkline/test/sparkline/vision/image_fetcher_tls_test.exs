@@ -39,7 +39,8 @@ defmodule Sparkline.Vision.ImageFetcherTLSTest do
     test "successfully validates popular CDN certificates" do
       test_urls = [
         {"Cloudinary", "https://res.cloudinary.com/demo/image/upload/w_50,h_50/sample.jpg"},
-        {"GitHub", "https://raw.githubusercontent.com/github/explore/main/topics/elixir/elixir.png"},
+        {"GitHub",
+         "https://raw.githubusercontent.com/github/explore/main/topics/elixir/elixir.png"},
         {"Placeholder", "https://via.placeholder.com/50"}
       ]
 

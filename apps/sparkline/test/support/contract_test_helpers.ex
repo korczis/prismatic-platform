@@ -130,7 +130,10 @@ defmodule SparklineWeb.ContractTestHelpers do
 
       {:error, message} ->
         path_str = if value_path, do: " at #{Enum.join(value_path, ".")}", else: ""
-        flunk("Invariant #{invariant_id} violated#{path_str}: #{message}\nValue: #{inspect(value)}")
+
+        flunk(
+          "Invariant #{invariant_id} violated#{path_str}: #{message}\nValue: #{inspect(value)}"
+        )
     end
   end
 
@@ -190,7 +193,8 @@ defmodule SparklineWeb.ContractTestHelpers do
 
   Validates BILL-002
   """
-  def assert_valid_timestamps!(conn_or_response, timestamp_fields) when is_list(timestamp_fields) do
+  def assert_valid_timestamps!(conn_or_response, timestamp_fields)
+      when is_list(timestamp_fields) do
     response = normalize_response(conn_or_response)
 
     Enum.each(timestamp_fields, fn field_path when is_list(field_path) ->
@@ -230,11 +234,13 @@ defmodule SparklineWeb.ContractTestHelpers do
     cond do
       Map.has_key?(response, "metadata") ->
         metadata = response["metadata"]
+
         assert Map.has_key?(metadata, "page") or Map.has_key?(metadata, "total"),
                "Pagination metadata should include page/total information"
 
       Map.has_key?(response, "pagination") ->
         pagination = response["pagination"]
+
         assert Map.has_key?(pagination, "has_more") or Map.has_key?(pagination, "total"),
                "Pagination should include has_more or total"
 
@@ -273,7 +279,8 @@ defmodule SparklineWeb.ContractTestHelpers do
   @doc """
   Asserts that enum fields contain valid values.
   """
-  def assert_enum_valid!(conn_or_response, field_path, allowed_values) when is_list(allowed_values) do
+  def assert_enum_valid!(conn_or_response, field_path, allowed_values)
+      when is_list(allowed_values) do
     response = normalize_response(conn_or_response)
     value = get_in(response, field_path)
 

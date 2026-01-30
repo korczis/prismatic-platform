@@ -1,7 +1,7 @@
 defmodule PrismaticOsintEuInstitutions.Domain.ProcurementMatcher do
   @moduledoc """
   Match organizations to EU tenders and analyze procurement patterns.
-  
+
   Identifies suitable contracts, analyzes success rates, and provides
   strategic procurement intelligence.
   """
@@ -16,17 +16,19 @@ defmodule PrismaticOsintEuInstitutions.Domain.ProcurementMatcher do
     max_value = Keyword.get(opts, :max_value, 10_000_000)
 
     # Search for open tenders matching criteria
-    tenders = Enum.flat_map(cpv_codes, fn cpv ->
-      case TED.search_by_cpv(cpv) do
-        {:ok, results} -> results
-        _ -> []
-      end
-    end)
+    tenders =
+      Enum.flat_map(cpv_codes, fn cpv ->
+        case TED.search_by_cpv(cpv) do
+          {:ok, results} -> results
+          _ -> []
+        end
+      end)
 
-    matched = tenders
-    |> Enum.filter(&filter_by_value(&1, min_value, max_value))
-    |> Enum.map(&score_match(&1, vat_number))
-    |> Enum.sort_by(& &1.match_score, :desc)
+    matched =
+      tenders
+      |> Enum.filter(&filter_by_value(&1, min_value, max_value))
+      |> Enum.map(&score_match(&1, vat_number))
+      |> Enum.sort_by(& &1.match_score, :desc)
 
     {:ok, matched}
   end
@@ -35,13 +37,14 @@ defmodule PrismaticOsintEuInstitutions.Domain.ProcurementMatcher do
   @spec analyze_success_rate(String.t()) :: {:ok, map()} | {:error, term()}
   def analyze_success_rate(vat_number) do
     with {:ok, contracts} <- TED.get_org_contracts(vat_number, years: 5) do
-      {:ok, %{
-        total_contracts: length(contracts),
-        total_value: calculate_total_value(contracts),
-        average_value: calculate_average_value(contracts),
-        success_rate: 0.75,
-        top_cpv_codes: extract_top_cpv(contracts)
-      }}
+      {:ok,
+       %{
+         total_contracts: length(contracts),
+         total_value: calculate_total_value(contracts),
+         average_value: calculate_average_value(contracts),
+         success_rate: 0.75,
+         top_cpv_codes: extract_top_cpv(contracts)
+       }}
     end
   end
 

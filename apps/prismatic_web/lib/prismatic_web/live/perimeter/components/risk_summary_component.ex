@@ -29,8 +29,8 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponent do
     ~H"""
     <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700 h-full">
       <h3 class="text-lg font-semibold text-white mb-6">Risk Analysis</h3>
-
-      <!-- Risk Level Overview -->
+      
+    <!-- Risk Level Overview -->
       <div class="grid grid-cols-2 gap-4 mb-6">
         <div class="bg-gray-700/50 rounded-lg p-4">
           <p class="text-gray-400 text-sm mb-1">Average Risk Score</p>
@@ -43,8 +43,8 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponent do
           <p class="text-2xl font-bold text-orange-400">{@metrics.risk_metrics.high_risk_domains}</p>
         </div>
       </div>
-
-      <!-- Risk Trend Visualization -->
+      
+    <!-- Risk Trend Visualization -->
       <div class="mb-6">
         <h4 class="text-sm font-medium text-gray-400 mb-3">7-Day Risk Trend</h4>
         <div class="flex items-end justify-between h-24 space-x-2">
@@ -60,8 +60,8 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponent do
           <% end %>
         </div>
       </div>
-
-      <!-- Threat Intelligence Summary -->
+      
+    <!-- Threat Intelligence Summary -->
       <div>
         <h4 class="text-sm font-medium text-gray-400 mb-3">Threat Intelligence</h4>
         <div class="space-y-3">
@@ -79,8 +79,8 @@ defmodule PrismaticWeb.Perimeter.Components.RiskSummaryComponent do
           </div>
         </div>
       </div>
-
-      <!-- Risk Level Indicator -->
+      
+    <!-- Risk Level Indicator -->
       <div class="mt-6 pt-4 border-t border-gray-700">
         <div class="flex items-center justify-between">
           <span class="text-gray-400 text-sm">Overall Risk Level</span>

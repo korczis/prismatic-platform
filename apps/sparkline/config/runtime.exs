@@ -31,8 +31,11 @@ config :sparkline,
   # Comparison tie guard feature flag (v1.6.2)
   # ENABLED BY DEFAULT IN PRODUCTION (epistemic caution preference)
   # When enabled, prevents overconfident messaging in near-tie comparisons
-  comparison_tie_guard: System.get_env("COMPARISON_TIE_GUARD",
-    if(config_env() == :prod, do: "true", else: "false")) == "true"
+  comparison_tie_guard:
+    System.get_env(
+      "COMPARISON_TIE_GUARD",
+      if(config_env() == :prod, do: "true", else: "false")
+    ) == "true"
 
 config :sparkline, Sparkline.Vision,
   enabled: System.get_env("VISION_ANALYSIS_ENABLED", "true") == "true",

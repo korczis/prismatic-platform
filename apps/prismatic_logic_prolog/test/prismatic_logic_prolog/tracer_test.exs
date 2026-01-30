@@ -106,10 +106,34 @@ defmodule PrismaticLogicProlog.TracerTest do
   describe "format_trace/1" do
     test "formats trace events into readable string" do
       events = [
-        %{type: :call, goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}, depth: 0, detail: nil, timestamp: 0},
-        %{type: :unify_attempt, goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}, depth: 0, detail: "fact", timestamp: 1},
-        %{type: :unify_success, goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}, depth: 0, detail: "unifier", timestamp: 2},
-        %{type: :exit, goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]}, depth: 0, detail: nil, timestamp: 3}
+        %{
+          type: :call,
+          goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]},
+          depth: 0,
+          detail: nil,
+          timestamp: 0
+        },
+        %{
+          type: :unify_attempt,
+          goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]},
+          depth: 0,
+          detail: "fact",
+          timestamp: 1
+        },
+        %{
+          type: :unify_success,
+          goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]},
+          depth: 0,
+          detail: "unifier",
+          timestamp: 2
+        },
+        %{
+          type: :exit,
+          goal: {:compound, :parent, [{:atom, :tom}, {:var, "X"}]},
+          depth: 0,
+          detail: nil,
+          timestamp: 3
+        }
       ]
 
       output = Tracer.format_trace(events)
@@ -414,8 +438,20 @@ defmodule PrismaticLogicProlog.TracerTest do
     test "formats a successful trace result" do
       result = %{
         steps: [
-          %{type: :call, goal: {:compound, :test, [{:atom, :a}]}, depth: 0, detail: nil, timestamp: 0},
-          %{type: :exit, goal: {:compound, :test, [{:atom, :a}]}, depth: 0, detail: nil, timestamp: 1}
+          %{
+            type: :call,
+            goal: {:compound, :test, [{:atom, :a}]},
+            depth: 0,
+            detail: nil,
+            timestamp: 0
+          },
+          %{
+            type: :exit,
+            goal: {:compound, :test, [{:atom, :a}]},
+            depth: 0,
+            detail: nil,
+            timestamp: 1
+          }
         ],
         total_inferences: 1,
         result: :success,
@@ -437,7 +473,13 @@ defmodule PrismaticLogicProlog.TracerTest do
       result = %{
         steps: [
           %{type: :call, goal: {:atom, :missing}, depth: 0, detail: nil, timestamp: 0},
-          %{type: :fail, goal: {:atom, :missing}, depth: 0, detail: "no matching clauses", timestamp: 1}
+          %{
+            type: :fail,
+            goal: {:atom, :missing},
+            depth: 0,
+            detail: "no matching clauses",
+            timestamp: 1
+          }
         ],
         total_inferences: 1,
         result: :failure,

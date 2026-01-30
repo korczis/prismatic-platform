@@ -21,8 +21,13 @@ defmodule Sparkline.Analysis.DualComparison do
     field :analysis_b_id, :binary_id
 
     # Associations
-    belongs_to :analysis_a, Sparkline.Analysis.Analysis, foreign_key: :analysis_a_id, define_field: false
-    belongs_to :analysis_b, Sparkline.Analysis.Analysis, foreign_key: :analysis_b_id, define_field: false
+    belongs_to :analysis_a, Sparkline.Analysis.Analysis,
+      foreign_key: :analysis_a_id,
+      define_field: false
+
+    belongs_to :analysis_b, Sparkline.Analysis.Analysis,
+      foreign_key: :analysis_b_id,
+      define_field: false
 
     # Core comparison results
     field :winner, :string
@@ -113,13 +118,19 @@ defmodule Sparkline.Analysis.DualComparison do
     # Handle both string keys and atom keys for comparison data
     winner = Map.get(comparison, :winner) || Map.get(comparison, "winner")
     confidence = Map.get(comparison, :confidence) || Map.get(comparison, "confidence")
-    confidence_level = Map.get(comparison, :confidence_level) || Map.get(comparison, "confidence_level")
-    primary_driver_metric = Map.get(comparison, :primary_driver_metric) || Map.get(comparison, "primary_driver_metric")
+
+    confidence_level =
+      Map.get(comparison, :confidence_level) || Map.get(comparison, "confidence_level")
+
+    primary_driver_metric =
+      Map.get(comparison, :primary_driver_metric) || Map.get(comparison, "primary_driver_metric")
+
     reason_short = Map.get(comparison, :reason_short) || Map.get(comparison, "reason_short")
 
     # Handle meta credits_consumed
-    credits_consumed = get_in(dual_result, [:meta, :credits_consumed]) ||
-                      get_in(dual_result, ["meta", "credits_consumed"]) || 2
+    credits_consumed =
+      get_in(dual_result, [:meta, :credits_consumed]) ||
+        get_in(dual_result, ["meta", "credits_consumed"]) || 2
 
     %{
       workspace_id: workspace_id,
@@ -141,9 +152,10 @@ defmodule Sparkline.Analysis.DualComparison do
 
   # Extract content preview (truncate to max_chars)
   defp extract_content_preview(analysis, max_chars) do
-    content = get_in(analysis.result_data, ["input", "content"]) ||
-              analysis.input_content ||
-              "No content available"
+    content =
+      get_in(analysis.result_data, ["input", "content"]) ||
+        analysis.input_content ||
+        "No content available"
 
     if String.length(content) > max_chars do
       String.slice(content, 0, max_chars - 3) <> "..."
@@ -161,7 +173,9 @@ defmodule Sparkline.Analysis.DualComparison do
   defp calculate_winner_advantage(comparison) do
     winner = Map.get(comparison, :winner) || Map.get(comparison, "winner")
     metrics = Map.get(comparison, :metrics) || Map.get(comparison, "metrics") || %{}
-    primary_driver = Map.get(comparison, :primary_driver_metric) || Map.get(comparison, "primary_driver_metric")
+
+    primary_driver =
+      Map.get(comparison, :primary_driver_metric) || Map.get(comparison, "primary_driver_metric")
 
     case winner do
       "post_a" -> get_primary_advantage(metrics, primary_driver, :positive)

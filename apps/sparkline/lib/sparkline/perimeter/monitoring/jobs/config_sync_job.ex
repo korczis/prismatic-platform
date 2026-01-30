@@ -45,7 +45,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     with {:ok, configs} <- fetch_all_configurations(),
          {:ok, validated} <- validate_configurations(configs),
          {:ok, _} <- apply_configurations(validated) do
-
       Logger.info("Successfully synced #{length(validated)} configurations")
 
       # Schedule next sync
@@ -63,7 +62,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     with {:ok, config} <- fetch_perimeter_configuration(perimeter_id),
          {:ok, validated} <- validate_configuration(config),
          {:ok, _} <- apply_perimeter_configuration(perimeter_id, validated) do
-
       Logger.info("Successfully synced configuration for perimeter: #{perimeter_id}")
       :ok
     end
@@ -76,10 +74,11 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
       {:ok, configs} ->
         results = Enum.map(configs, &validate_monitor_config/1)
 
-        invalid = Enum.filter(results, fn
-          {:error, _} -> true
-          _ -> false
-        end)
+        invalid =
+          Enum.filter(results, fn
+            {:error, _} -> true
+            _ -> false
+          end)
 
         if length(invalid) > 0 do
           Logger.error("Found #{length(invalid)} invalid configurations")
@@ -99,7 +98,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     with {:ok, monitors} <- get_active_monitors(),
          {:ok, schedules} <- calculate_optimal_schedules(monitors),
          {:ok, _} <- apply_schedule_updates(schedules) do
-
       Logger.info("Updated schedules for #{length(monitors)} monitors")
       :ok
     end
@@ -110,7 +108,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
     with {:ok, stale} <- identify_stale_monitors(),
          {:ok, _} <- remove_stale_monitors(stale) do
-
       if length(stale) > 0 do
         Logger.info("Cleaned up #{length(stale)} stale monitors")
       end
@@ -128,7 +125,8 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
         perimeter_id: "prod-main",
         name: "Production Main Perimeter",
         enabled: true,
-        scan_interval: 300,  # 5 minutes
+        # 5 minutes
+        scan_interval: 300,
         alert_thresholds: %{
           critical: %{new_vulnerabilities: 1},
           high: %{new_vulnerabilities: 3}
@@ -145,7 +143,8 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
         perimeter_id: "staging",
         name: "Staging Environment",
         enabled: true,
-        scan_interval: 900,  # 15 minutes
+        # 15 minutes
+        scan_interval: 900,
         alert_thresholds: %{
           high: %{new_vulnerabilities: 5}
         },
@@ -195,13 +194,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
   # Private Functions - Validation
 
   defp validate_configurations(configs) do
-    validated = configs
-    |> Enum.map(&validate_configuration/1)
-    |> Enum.filter(fn
-      {:ok, _} -> true
-      _ -> false
-    end)
-    |> Enum.map(fn {:ok, config} -> config end)
+    validated =
+      configs
+      |> Enum.map(&validate_configuration/1)
+      |> Enum.filter(fn
+        {:ok, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn {:ok, config} -> config end)
 
     {:ok, validated}
   end
@@ -226,9 +226,10 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
   defp validate_required_fields(config) do
     required = [:perimeter_id, :enabled, :scan_interval]
 
-    missing = Enum.filter(required, fn field ->
-      not Map.has_key?(config, field)
-    end)
+    missing =
+      Enum.filter(required, fn field ->
+        not Map.has_key?(config, field)
+      end)
 
     if length(missing) > 0 do
       {:error, {:missing_fields, missing}}
@@ -244,18 +245,22 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
       true -> :ok
     end
   end
+
   defp validate_scan_interval(_), do: {:error, :invalid_scan_interval}
 
   defp validate_alert_thresholds(%{alert_thresholds: thresholds}) when is_map(thresholds) do
     :ok
   end
+
   defp validate_alert_thresholds(%{alert_thresholds: _}), do: {:error, :invalid_alert_thresholds}
   defp validate_alert_thresholds(_), do: :ok
 
-  defp validate_notification_channels(%{notification_channels: channels}) when is_list(channels) do
-    invalid = Enum.filter(channels, fn channel ->
-      not valid_channel?(channel)
-    end)
+  defp validate_notification_channels(%{notification_channels: channels})
+       when is_list(channels) do
+    invalid =
+      Enum.filter(channels, fn channel ->
+        not valid_channel?(channel)
+      end)
 
     if length(invalid) > 0 do
       {:error, {:invalid_channels, invalid}}
@@ -263,22 +268,26 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
       :ok
     end
   end
+
   defp validate_notification_channels(_), do: :ok
 
   defp valid_channel?(%{type: type, url: url}) when type == :webhook do
     String.starts_with?(url, "http")
   end
+
   defp valid_channel?(%{type: type}) when type in [:email, :slack, :sms] do
     true
   end
+
   defp valid_channel?(_), do: false
 
   # Private Functions - Configuration Application
 
   defp apply_configurations(configs) do
-    results = Enum.map(configs, fn config ->
-      apply_single_configuration(config)
-    end)
+    results =
+      Enum.map(configs, fn config ->
+        apply_single_configuration(config)
+      end)
 
     successful = Enum.count(results, &match?({:ok, _}, &1))
 
@@ -320,19 +329,20 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
     # Distribute scans to avoid resource spikes
     total_monitors = length(monitors)
 
-    schedules = monitors
-    |> Enum.with_index()
-    |> Enum.map(fn {monitor, index} ->
-      interval = monitor.config.scan_interval
-      offset = div(interval * index, max(total_monitors, 1))
+    schedules =
+      monitors
+      |> Enum.with_index()
+      |> Enum.map(fn {monitor, index} ->
+        interval = monitor.config.scan_interval
+        offset = div(interval * index, max(total_monitors, 1))
 
-      %{
-        perimeter_id: monitor.perimeter_id,
-        interval: interval,
-        offset: offset,
-        next_scan: calculate_next_scan_time(interval, offset)
-      }
-    end)
+        %{
+          perimeter_id: monitor.perimeter_id,
+          interval: interval,
+          offset: offset,
+          next_scan: calculate_next_scan_time(interval, offset)
+        }
+      end)
 
     {:ok, schedules}
   end
@@ -352,7 +362,8 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
       recurring: true,
       interval_minutes: div(config.scan_interval, 60)
     }
-    |> PerimeterScanJob.new(schedule_in: 10)  # Start in 10 seconds
+    # Start in 10 seconds
+    |> PerimeterScanJob.new(schedule_in: 10)
     |> Oban.insert()
 
     Logger.info("Scheduled initial scan for perimeter: #{perimeter_id}")

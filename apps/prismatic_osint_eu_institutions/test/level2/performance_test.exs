@@ -9,6 +9,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
   use ExUnit.Case, async: false
 
   alias PrismaticOsintEuInstitutions.Domain
+
   alias PrismaticOsintEuInstitutions.Domain.{
     RiskAssessor,
     VotingAnalyzer,
@@ -33,6 +34,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
       {time_us, health} = :timer.tc(fn -> Domain.health_check() end)
 
       assert is_map(health)
+
       assert time_us < 10_000_000,
              "health_check took #{div(time_us, 1_000)}ms, expected < 10,000ms"
     end
@@ -41,6 +43,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
       {time_us, status} = :timer.tc(fn -> Domain.rate_limit_status() end)
 
       assert is_map(status)
+
       assert time_us < 5_000_000,
              "rate_limit_status took #{div(time_us, 1_000)}ms, expected < 5,000ms"
     end
@@ -49,6 +52,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
       {time_us, {:ok, risk}} = :timer.tc(fn -> Domain.calculate_risk("EU123456789") end)
 
       assert is_float(risk.score)
+
       assert time_us < 15_000_000,
              "calculate_risk took #{div(time_us, 1_000)}ms, expected < 15,000ms"
     end
@@ -66,6 +70,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
         :timer.tc(fn -> Domain.get_organization_profile(vat_number: "EU123456789") end)
 
       assert is_map(profile)
+
       assert time_us < 30_000_000,
              "get_organization_profile took #{div(time_us, 1_000)}ms, expected < 30,000ms"
     end
@@ -75,6 +80,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
         :timer.tc(fn -> MultilingualSearch.detect_language("This is English text") end)
 
       assert is_binary(lang)
+
       assert time_us < 100_000,
              "detect_language took #{time_us}us, expected < 100,000us"
     end
@@ -84,6 +90,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
         :timer.tc(fn -> VotingAnalyzer.analyze_voting_patterns(mep_id: 12345) end)
 
       assert is_integer(analysis.total_votes)
+
       assert time_us < 10_000_000,
              "analyze_voting_patterns took #{div(time_us, 1_000)}ms, expected < 10,000ms"
     end
@@ -156,9 +163,10 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
     test "parallel risk assessments complete correctly" do
       vat_numbers = Enum.map(1..5, fn i -> "EUPERF#{i}" end)
 
-      tasks = Enum.map(vat_numbers, fn vat ->
-        Task.async(fn -> Domain.calculate_risk(vat) end)
-      end)
+      tasks =
+        Enum.map(vat_numbers, fn vat ->
+          Task.async(fn -> Domain.calculate_risk(vat) end)
+        end)
 
       results = Task.await_many(tasks, 30_000)
 
@@ -180,9 +188,10 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
         [name: "Test Org 2"]
       ]
 
-      tasks = Enum.map(identifiers, fn opts ->
-        Task.async(fn -> Domain.get_organization_profile(opts) end)
-      end)
+      tasks =
+        Enum.map(identifiers, fn opts ->
+          Task.async(fn -> Domain.get_organization_profile(opts) end)
+        end)
 
       results = Task.await_many(tasks, 60_000)
 
@@ -193,9 +202,10 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
     test "parallel compliance checks do not interfere" do
       vat_numbers = Enum.map(1..5, fn i -> "EUCOMP#{i}" end)
 
-      tasks = Enum.map(vat_numbers, fn vat ->
-        Task.async(fn -> ComplianceMonitor.check_compliance(vat, sectors: [:gdpr]) end)
-      end)
+      tasks =
+        Enum.map(vat_numbers, fn vat ->
+          Task.async(fn -> ComplianceMonitor.check_compliance(vat, sectors: [:gdpr]) end)
+        end)
 
       results = Task.await_many(tasks, 30_000)
 
@@ -243,6 +253,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
 
       assert is_list(trend)
       assert length(trend) == 12
+
       assert time_us < 5_000_000,
              "Risk trend calculation took #{div(time_us, 1_000)}ms, expected < 5,000ms"
     end
@@ -252,6 +263,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.PerformanceTest do
         :timer.tc(fn -> RiskAssessor.calculate_risk_trend("EU123456789", months: 24) end)
 
       assert length(trend) == 24
+
       assert time_us < 10_000_000,
              "24-month trend took #{div(time_us, 1_000)}ms, expected < 10,000ms"
     end

@@ -82,12 +82,13 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
       # Simple template rendering (in production, use proper template engine)
       rendered = render_template(template, variables)
 
-      {:ok, %{
-        "type" => "template_render",
-        "rendered" => rendered,
-        "template" => template,
-        "variables_used" => Map.keys(variables)
-      }}
+      {:ok,
+       %{
+         "type" => "template_render",
+         "rendered" => rendered,
+         "template" => template,
+         "variables_used" => Map.keys(variables)
+       }}
     rescue
       error ->
         {:error, "Template rendering failed: #{inspect(error)}"}
@@ -118,12 +119,13 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
       # Safe evaluation (in production, use proper sandboxed evaluation)
       result = evaluate_expression(expression, context)
 
-      {:ok, %{
-        "type" => "evaluate",
-        "expression" => expression,
-        "result" => result,
-        "context" => context
-      }}
+      {:ok,
+       %{
+         "type" => "evaluate",
+         "expression" => expression,
+         "result" => result,
+         "context" => context
+       }}
     rescue
       error ->
         {:error, "Evaluation failed: #{inspect(error)}"}
@@ -140,44 +142,48 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
   defp check_elixir_code(code) do
     case Code.string_to_quoted(code) do
       {:ok, ast} ->
-        {:ok, %{
-          "type" => "code_check",
-          "language" => "elixir",
-          "valid" => true,
-          "ast_nodes" => count_ast_nodes(ast),
-          "code" => code
-        }}
+        {:ok,
+         %{
+           "type" => "code_check",
+           "language" => "elixir",
+           "valid" => true,
+           "ast_nodes" => count_ast_nodes(ast),
+           "code" => code
+         }}
 
       {:error, reason} ->
-        {:ok, %{
-          "type" => "code_check",
-          "language" => "elixir",
-          "valid" => false,
-          "error" => inspect(reason),
-          "code" => code
-        }}
+        {:ok,
+         %{
+           "type" => "code_check",
+           "language" => "elixir",
+           "valid" => false,
+           "error" => inspect(reason),
+           "code" => code
+         }}
     end
   end
 
   defp check_json_code(code) do
     case Jason.decode(code) do
       {:ok, decoded} ->
-        {:ok, %{
-          "type" => "code_check",
-          "language" => "json",
-          "valid" => true,
-          "object_keys" => get_json_keys(decoded),
-          "code" => code
-        }}
+        {:ok,
+         %{
+           "type" => "code_check",
+           "language" => "json",
+           "valid" => true,
+           "object_keys" => get_json_keys(decoded),
+           "code" => code
+         }}
 
       {:error, reason} ->
-        {:ok, %{
-          "type" => "code_check",
-          "language" => "json",
-          "valid" => false,
-          "error" => inspect(reason),
-          "code" => code
-        }}
+        {:ok,
+         %{
+           "type" => "code_check",
+           "language" => "json",
+           "valid" => false,
+           "error" => inspect(reason),
+           "code" => code
+         }}
     end
   end
 
@@ -185,8 +191,12 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
     # Very basic expression evaluation for demo purposes
     # In production, use a proper expression evaluator with sandboxing
     case expression do
-      "1 + 1" -> 2
-      "hello world" -> "hello world"
+      "1 + 1" ->
+        2
+
+      "hello world" ->
+        "hello world"
+
       _ ->
         # Return expression with context for demo
         %{expression: expression, context: context}
@@ -215,9 +225,9 @@ defmodule PrismaticLabs.Executors.PlaybookExecutor do
     }
 
     %{
-      state |
-      current_step: state.current_step + 1,
-      history: [history_entry | state.history]
+      state
+      | current_step: state.current_step + 1,
+        history: [history_entry | state.history]
     }
   end
 end

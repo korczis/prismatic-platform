@@ -88,21 +88,23 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     cond do
       key ->
         # Read specific key
-        {:ok, %{
-          "operation" => "read",
-          "key" => key,
-          "value" => get_blackboard_value(key),
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "read",
+           "key" => key,
+           "value" => get_blackboard_value(key),
+           "timestamp" => DateTime.utc_now()
+         }}
 
       pattern ->
         # Read by pattern
-        {:ok, %{
-          "operation" => "read",
-          "pattern" => pattern,
-          "matches" => find_blackboard_matches(pattern),
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "read",
+           "pattern" => pattern,
+           "matches" => find_blackboard_matches(pattern),
+           "timestamp" => DateTime.utc_now()
+         }}
 
       true ->
         {:error, "Read operation requires either 'key' or 'pattern'"}
@@ -115,14 +117,15 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     metadata = Map.get(input_data, "metadata", %{})
 
     if key do
-      {:ok, %{
-        "operation" => "write",
-        "key" => key,
-        "value" => value,
-        "metadata" => metadata,
-        "timestamp" => DateTime.utc_now(),
-        "success" => true
-      }}
+      {:ok,
+       %{
+         "operation" => "write",
+         "key" => key,
+         "value" => value,
+         "metadata" => metadata,
+         "timestamp" => DateTime.utc_now(),
+         "success" => true
+       }}
     else
       {:error, "Write operation requires 'key'"}
     end
@@ -133,13 +136,14 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     agent_id = Map.get(input_data, "agent_id")
 
     if pattern and agent_id do
-      {:ok, %{
-        "operation" => "subscribe",
-        "pattern" => pattern,
-        "agent_id" => agent_id,
-        "timestamp" => DateTime.utc_now(),
-        "subscription_id" => generate_subscription_id()
-      }}
+      {:ok,
+       %{
+         "operation" => "subscribe",
+         "pattern" => pattern,
+         "agent_id" => agent_id,
+         "timestamp" => DateTime.utc_now(),
+         "subscription_id" => generate_subscription_id()
+       }}
     else
       {:error, "Subscribe operation requires 'pattern' and 'agent_id'"}
     end
@@ -151,14 +155,15 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     targets = Map.get(input_data, "targets", "all")
 
     if event_type do
-      {:ok, %{
-        "operation" => "notify",
-        "event_type" => event_type,
-        "data" => data,
-        "targets" => targets,
-        "timestamp" => DateTime.utc_now(),
-        "event_id" => generate_event_id()
-      }}
+      {:ok,
+       %{
+         "operation" => "notify",
+         "event_type" => event_type,
+         "data" => data,
+         "targets" => targets,
+         "timestamp" => DateTime.utc_now(),
+         "event_id" => generate_event_id()
+       }}
     else
       {:error, "Notify operation requires 'event_type'"}
     end
@@ -187,9 +192,10 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
         }
 
         %{
-          state |
-          blackboard: new_blackboard,
-          events: [event | Enum.take(state.events, 99)] # Keep last 100 events
+          state
+          | blackboard: new_blackboard,
+            # Keep last 100 events
+            events: [event | Enum.take(state.events, 99)]
         }
 
       %{"operation" => "subscribe", "pattern" => pattern, "agent_id" => agent_id} ->
@@ -199,8 +205,8 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
         updated_agent = %{agent_info | subscriptions: new_subscriptions}
 
         %{
-          state |
-          agents: Map.put(state.agents, agent_id, updated_agent)
+          state
+          | agents: Map.put(state.agents, agent_id, updated_agent)
         }
 
       %{"operation" => "notify", "event_type" => event_type, "data" => data} ->
@@ -214,8 +220,8 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
         }
 
         %{
-          state |
-          events: [event | Enum.take(state.events, 99)]
+          state
+          | events: [event | Enum.take(state.events, 99)]
         }
 
       _ ->
@@ -237,8 +243,8 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     }
 
     %{
-      state |
-      events: [event_entry | Enum.take(state.events, 99)]
+      state
+      | events: [event_entry | Enum.take(state.events, 99)]
     }
   end
 

@@ -184,9 +184,11 @@ defmodule Sparkline.Perimeter.Monitoring.SSRFProtectionTest do
     test "filters out invalid URLs" do
       urls = [
         "https://valid1.com/webhook",
-        "http://invalid-protocol.com/webhook",  # Invalid
+        # Invalid
+        "http://invalid-protocol.com/webhook",
         "https://valid2.com/webhook",
-        "https://192.168.1.1/webhook"  # Private IP - Invalid
+        # Private IP - Invalid
+        "https://192.168.1.1/webhook"
       ]
 
       {:ok, valid_urls} = ContinuousMonitor.validate_webhook_urls(urls)
@@ -230,7 +232,10 @@ defmodule Sparkline.Perimeter.Monitoring.SSRFProtectionTest do
     @tag :external_network
     test "handles DNS timeout gracefully" do
       # Non-existent domain should timeout or return host not found
-      result = ContinuousMonitor.validate_webhook_url("https://nonexistent-domain-#{:rand.uniform(999999)}.invalid/webhook")
+      result =
+        ContinuousMonitor.validate_webhook_url(
+          "https://nonexistent-domain-#{:rand.uniform(999_999)}.invalid/webhook"
+        )
 
       assert {:error, reason} = result
       assert reason in [:host_not_found, :dns_timeout, :dns_resolution_failed]

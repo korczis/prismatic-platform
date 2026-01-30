@@ -371,9 +371,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
     # Schedule periodic cross-domain checks
     schedule_cross_domain_check()
 
-    Logger.info(
-      "[Mycelial.Hub] Initialized with #{map_size(initial_domains)} domains"
-    )
+    Logger.info("[Mycelial.Hub] Initialized with #{map_size(initial_domains)} domains")
 
     {:ok, state}
   end
@@ -503,18 +501,21 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     # Record the fix propagation as a signal
-    fix_signal = build_signal(:fix_propagated, %{
-      origin_domain: origin,
-      fix_type: fix_type,
-      targets: applicable_domains,
-      successful: successful,
-      failed: failed
-    })
+    fix_signal =
+      build_signal(:fix_propagated, %{
+        origin_domain: origin,
+        fix_type: fix_type,
+        targets: applicable_domains,
+        successful: successful,
+        failed: failed
+      })
 
     new_signals = [fix_signal | Enum.take(state.signals, @signal_history_limit - 1)]
     new_state = %{state | signals: new_signals}
 
-    result = {:ok, %{fix_type: fix_type, successful: successful, failed: failed, results: results}}
+    result =
+      {:ok, %{fix_type: fix_type, successful: successful, failed: failed, results: results}}
+
     {:reply, result, new_state}
   end
 
@@ -534,9 +535,8 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   def handle_call({:learn_pattern, domain_id, pattern}, _from, state) do
     case Map.has_key?(state.domains, domain_id) do
       true ->
-        timestamped_pattern = Map.put(pattern, :learned_at,
-          DateTime.utc_now() |> DateTime.truncate(:second)
-        )
+        timestamped_pattern =
+          Map.put(pattern, :learned_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
         existing = Map.get(state.learned_patterns, domain_id, [])
 
@@ -590,9 +590,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
 
     new_state =
       if drifts != [] do
-        Logger.warning(
-          "[Mycelial.Hub] Cross-domain drift detected: #{length(drifts)} patterns"
-        )
+        Logger.warning("[Mycelial.Hub] Cross-domain drift detected: #{length(drifts)} patterns")
 
         new_drifts =
           (drifts ++ state.cross_domain_drifts)
@@ -665,9 +663,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
-        Logger.debug(
-          "[Mycelial.Hub] Signal delivered to #{domain_id}: #{signal.type}"
-        )
+        Logger.debug("[Mycelial.Hub] Signal delivered to #{domain_id}: #{signal.type}")
 
         :ok
     end
@@ -720,7 +716,8 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
           count: length(clustered_signals),
           severity: if(length(clustered_signals) >= 5, do: :critical, else: :warning),
           detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          description: "Rapid cascade of #{signal_type} signals across #{length(affected_domains)} domains"
+          description:
+            "Rapid cascade of #{signal_type} signals across #{length(affected_domains)} domains"
         }
       end)
 
@@ -747,9 +744,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
         # If the domain has a coordinator module, delegate to it
         case domain_config.module do
           nil ->
-            Logger.debug(
-              "[Mycelial.Hub] No module for #{domain_id}, recording fix intent"
-            )
+            Logger.debug("[Mycelial.Hub] No module for #{domain_id}, recording fix intent")
 
             :ok
 
@@ -906,13 +901,17 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
   end
 
   defp update_ets_state(state) do
-    :ets.insert(@ets_table, {:hub_state, %{
-      domain_count: map_size(state.domains),
-      domains: Map.keys(state.domains),
-      signal_count: length(state.signals),
-      generation: state.generation,
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }})
+    :ets.insert(
+      @ets_table,
+      {:hub_state,
+       %{
+         domain_count: map_size(state.domains),
+         domains: Map.keys(state.domains),
+         signal_count: length(state.signals),
+         generation: state.generation,
+         updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
+    )
   end
 
   defp schedule_cross_domain_check do

@@ -131,10 +131,15 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
 
   describe "mutate_strategy/2" do
     test "returns mutation results", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:mutate_strategy, :network, %{
-        mutation_rate: 1.0,
-        dimensions: [:rate_limit, :source_priority, :threshold]
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:mutate_strategy, :network,
+           %{
+             mutation_rate: 1.0,
+             dimensions: [:rate_limit, :source_priority, :threshold]
+           }}
+        )
 
       assert result.domain == :network
       assert is_list(result.mutations)
@@ -143,10 +148,15 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "high mutation rate produces mutations", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:mutate_strategy, :network, %{
-        mutation_rate: 1.0,
-        dimensions: [:rate_limit, :source_priority, :threshold]
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:mutate_strategy, :network,
+           %{
+             mutation_rate: 1.0,
+             dimensions: [:rate_limit, :source_priority, :threshold]
+           }}
+        )
 
       assert result.mutation_count == 3
 
@@ -159,20 +169,30 @@ defmodule PrismaticOsintCore.Mycelial.EvolutionEngineTest do
     end
 
     test "zero mutation rate produces no mutations", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:mutate_strategy, :network, %{
-        mutation_rate: 0.0,
-        dimensions: [:rate_limit]
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:mutate_strategy, :network,
+           %{
+             mutation_rate: 0.0,
+             dimensions: [:rate_limit]
+           }}
+        )
 
       assert result.mutation_count == 0
       assert result.mutations == []
     end
 
     test "mutations have correct change types", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:mutate_strategy, :czech_legal, %{
-        mutation_rate: 1.0,
-        dimensions: [:rate_limit, :source_priority, :threshold]
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:mutate_strategy, :czech_legal,
+           %{
+             mutation_rate: 1.0,
+             dimensions: [:rate_limit, :source_priority, :threshold]
+           }}
+        )
 
       change_types = Enum.map(result.mutations, & &1.change.type)
       assert :rate_limit_factor in change_types

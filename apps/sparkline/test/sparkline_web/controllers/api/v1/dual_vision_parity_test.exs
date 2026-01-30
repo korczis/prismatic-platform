@@ -56,15 +56,15 @@ defmodule SparklineWeb.Api.V1.DualVisionParityTest do
 
       # Verify input_type is correctly set
       assert analysis.input_type == "combined",
-        "Single endpoint should set input_type to 'combined' when both content and image_url present"
+             "Single endpoint should set input_type to 'combined' when both content and image_url present"
 
       # Verify image_url is in metadata
       assert analysis.input_metadata["image_url"] == @cloudinary_test_image,
-        "Single endpoint should store image_url in input_metadata"
+             "Single endpoint should store image_url in input_metadata"
 
       # Verify has_vision flag
       assert analysis.input_metadata["has_vision"] == true,
-        "Single endpoint should set has_vision flag when image_url present"
+             "Single endpoint should set has_vision flag when image_url present"
     end
 
     test "dual endpoint should process post_a image_url identically to single", %{conn: conn} do
@@ -78,7 +78,8 @@ defmodule SparklineWeb.Api.V1.DualVisionParityTest do
           "metadata" => %{"campaign_id" => "launch-2025-a", "variant" => "excitement"}
         },
         "post_b" => %{
-          "content" => "💡 Introducing our game-changing AI solution that revolutionizes workflows",
+          "content" =>
+            "💡 Introducing our game-changing AI solution that revolutionizes workflows",
           "metadata" => %{"campaign_id" => "launch-2025-b", "variant" => "direct"}
         }
       }
@@ -97,13 +98,13 @@ defmodule SparklineWeb.Api.V1.DualVisionParityTest do
 
       # CRITICAL ASSERTIONS - These should pass with our fix
       assert analysis_a.input_type == "combined",
-        "Dual endpoint post_a should set input_type to 'combined' when both content and image_url present. Got: #{analysis_a.input_type}"
+             "Dual endpoint post_a should set input_type to 'combined' when both content and image_url present. Got: #{analysis_a.input_type}"
 
       assert analysis_a.input_metadata["image_url"] == @cloudinary_test_image,
-        "Dual endpoint post_a should store image_url in input_metadata. Got: #{inspect(analysis_a.input_metadata)}"
+             "Dual endpoint post_a should store image_url in input_metadata. Got: #{inspect(analysis_a.input_metadata)}"
 
       assert analysis_a.input_metadata["has_vision"] == true,
-        "Dual endpoint post_a should set has_vision flag when image_url present"
+             "Dual endpoint post_a should set has_vision flag when image_url present"
     end
 
     test "dual endpoint with only image_url (no content) should work", %{conn: conn} do
@@ -128,7 +129,7 @@ defmodule SparklineWeb.Api.V1.DualVisionParityTest do
 
       # Should be "image" type when only image_url present
       assert analysis_a.input_type == "image",
-        "Post with only image_url should have input_type='image'. Got: #{analysis_a.input_type}"
+             "Post with only image_url should have input_type='image'. Got: #{analysis_a.input_type}"
 
       assert analysis_a.input_metadata["image_url"] == @cloudinary_test_image
     end

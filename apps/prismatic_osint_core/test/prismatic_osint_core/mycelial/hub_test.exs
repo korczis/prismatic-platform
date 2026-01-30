@@ -51,11 +51,16 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
   describe "register_domain/2" do
     test "registers a new domain coordinator", %{name: name} do
-      result = GenServer.call(name, {:register_domain, :czech_legal, %{
-        priority: :high,
-        sources: 9,
-        module: nil
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:register_domain, :czech_legal,
+           %{
+             priority: :high,
+             sources: 9,
+             module: nil
+           }}
+        )
 
       assert result == :ok
 
@@ -96,11 +101,15 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
     test "propagates signal to all domains except origin", %{name: name} do
       {:ok, result} =
-        GenServer.call(name, {:propagate_signal, :source_degraded, %{
-          origin_domain: :czech_legal,
-          source_id: :ares,
-          severity: :warning
-        }})
+        GenServer.call(
+          name,
+          {:propagate_signal, :source_degraded,
+           %{
+             origin_domain: :czech_legal,
+             source_id: :ares,
+             severity: :warning
+           }}
+        )
 
       assert result.signal_id =~ "sig_"
       assert :network in result.propagated_to
@@ -110,10 +119,14 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "records signal in history", %{name: name} do
-      GenServer.call(name, {:propagate_signal, :drift_detected, %{
-        origin_domain: :network,
-        drift_type: :html_structure_change
-      }})
+      GenServer.call(
+        name,
+        {:propagate_signal, :drift_detected,
+         %{
+           origin_domain: :network,
+           drift_type: :html_structure_change
+         }}
+      )
 
       {:ok, health} = GenServer.call(name, :get_network_health)
       assert health.total_signals_processed >= 1
@@ -131,10 +144,14 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
       for signal_type <- signal_types do
         {:ok, result} =
-          GenServer.call(name, {:propagate_signal, signal_type, %{
-            origin_domain: :czech_legal,
-            details: %{test: true}
-          }})
+          GenServer.call(
+            name,
+            {:propagate_signal, signal_type,
+             %{
+               origin_domain: :czech_legal,
+               details: %{test: true}
+             }}
+          )
 
         assert result.signal_id =~ "sig_"
         assert result.total_targets == 2
@@ -168,11 +185,15 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
 
     test "propagates fix to applicable domains", %{name: name} do
       {:ok, result} =
-        GenServer.call(name, {:apply_cross_domain_fix, :rate_limit_adjustment, %{
-          origin_domain: :czech_legal,
-          strategy: :exponential_backoff,
-          parameters: %{base_delay_ms: 1000}
-        }})
+        GenServer.call(
+          name,
+          {:apply_cross_domain_fix, :rate_limit_adjustment,
+           %{
+             origin_domain: :czech_legal,
+             strategy: :exponential_backoff,
+             parameters: %{base_delay_ms: 1000}
+           }}
+        )
 
       assert result.fix_type == :rate_limit_adjustment
       assert is_integer(result.successful)
@@ -206,10 +227,14 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     test "includes learned patterns count", %{name: name} do
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
 
-      GenServer.call(name, {:learn_pattern, :network, %{
-        type: :test_pattern,
-        effectiveness: 0.9
-      }})
+      GenServer.call(
+        name,
+        {:learn_pattern, :network,
+         %{
+           type: :test_pattern,
+           effectiveness: 0.9
+         }}
+      )
 
       {:ok, health} = GenServer.call(name, :get_network_health)
       assert health.learned_patterns[:network] == 1
@@ -251,10 +276,14 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
       GenServer.call(name, {:register_domain, :czech_legal, %{priority: :high, sources: 9}})
       GenServer.call(name, {:register_domain, :network, %{priority: :medium, sources: 7}})
 
-      GenServer.call(name, {:propagate_signal, :source_degraded, %{
-        origin_domain: :czech_legal,
-        source_id: :ares
-      }})
+      GenServer.call(
+        name,
+        {:propagate_signal, :source_degraded,
+         %{
+           origin_domain: :czech_legal,
+           source_id: :ares
+         }}
+      )
 
       {:ok, topology} = GenServer.call(name, :get_topology)
 
@@ -281,11 +310,16 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "stores learned pattern for registered domain", %{name: name} do
-      result = GenServer.call(name, {:learn_pattern, :network, %{
-        type: :scan_optimization,
-        strategy: :parallel_port_scan,
-        effectiveness: 0.92
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:learn_pattern, :network,
+           %{
+             type: :scan_optimization,
+             strategy: :parallel_port_scan,
+             effectiveness: 0.92
+           }}
+        )
 
       assert result == :ok
 
@@ -295,10 +329,15 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "rejects pattern for unregistered domain", %{name: name} do
-      result = GenServer.call(name, {:learn_pattern, :unknown_domain, %{
-        type: :test,
-        effectiveness: 0.5
-      }})
+      result =
+        GenServer.call(
+          name,
+          {:learn_pattern, :unknown_domain,
+           %{
+             type: :test,
+             effectiveness: 0.5
+           }}
+        )
 
       assert result == {:error, :domain_not_registered}
     end
@@ -362,31 +401,51 @@ defmodule PrismaticOsintCore.Mycelial.HubTest do
     end
 
     test "signals have unique IDs", %{name: name} do
-      {:ok, r1} = GenServer.call(name, {:propagate_signal, :source_degraded, %{
-        origin_domain: :czech_legal
-      }})
+      {:ok, r1} =
+        GenServer.call(
+          name,
+          {:propagate_signal, :source_degraded,
+           %{
+             origin_domain: :czech_legal
+           }}
+        )
 
-      {:ok, r2} = GenServer.call(name, {:propagate_signal, :source_degraded, %{
-        origin_domain: :czech_legal
-      }})
+      {:ok, r2} =
+        GenServer.call(
+          name,
+          {:propagate_signal, :source_degraded,
+           %{
+             origin_domain: :czech_legal
+           }}
+        )
 
       assert r1.signal_id != r2.signal_id
     end
 
     test "signals never propagate back to origin", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:propagate_signal, :drift_detected, %{
-        origin_domain: :network,
-        drift_type: :response_change
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:propagate_signal, :drift_detected,
+           %{
+             origin_domain: :network,
+             drift_type: :response_change
+           }}
+        )
 
       refute :network in result.propagated_to
     end
 
     test "signal propagation count equals target count minus failures", %{name: name} do
-      {:ok, result} = GenServer.call(name, {:propagate_signal, :threat_detected, %{
-        origin_domain: :czech_legal,
-        threat_level: :high
-      }})
+      {:ok, result} =
+        GenServer.call(
+          name,
+          {:propagate_signal, :threat_detected,
+           %{
+             origin_domain: :czech_legal,
+             threat_level: :high
+           }}
+        )
 
       assert length(result.propagated_to) + length(result.failed) == result.total_targets
     end

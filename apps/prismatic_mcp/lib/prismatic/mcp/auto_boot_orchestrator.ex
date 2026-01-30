@@ -216,9 +216,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
       errors: if(init_warning, do: [init_warning], else: [])
     }
 
-    Logger.info(
-      "[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers"
-    )
+    Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
 
     # Schedule periodic health checks
     health_ref = schedule_health_check(health_check_interval)

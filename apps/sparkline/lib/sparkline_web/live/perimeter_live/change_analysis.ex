@@ -17,8 +17,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
 
   alias Phoenix.PubSub
 
-  @refresh_interval 10_000  # 10 seconds
-  @max_changes 500          # Maximum changes to display
+  # 10 seconds
+  @refresh_interval 10_000
+  # Maximum changes to display
+  @max_changes 500
 
   @impl true
   def mount(%{"domain" => domain}, _session, socket) do
@@ -60,11 +62,16 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
     |> assign(:changes, [])
     |> assign(:change_stats, %{})
     |> assign(:selected_change, nil)
-    |> assign(:view_mode, :timeline)  # :timeline, :grid, :comparison
-    |> assign(:time_range, :week)  # :day, :week, :month, :quarter
-    |> assign(:filter_type, :all)  # :all, :endpoint, :ssl, :dns, :content, :ports
-    |> assign(:filter_severity, :all)  # :all, :critical, :high, :medium, :low
-    |> assign(:group_by, :time)  # :time, :type, :severity, :domain
+    # :timeline, :grid, :comparison
+    |> assign(:view_mode, :timeline)
+    # :day, :week, :month, :quarter
+    |> assign(:time_range, :week)
+    # :all, :endpoint, :ssl, :dns, :content, :ports
+    |> assign(:filter_type, :all)
+    # :all, :critical, :high, :medium, :low
+    |> assign(:filter_severity, :all)
+    # :time, :type, :severity, :domain
+    |> assign(:group_by, :time)
     |> assign(:show_diff, false)
     |> assign(:correlation_data, [])
     |> assign(:chart_data, %{})
@@ -95,6 +102,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   @impl true
   def handle_event("change_time_range", %{"range" => range}, socket) do
     range_atom = String.to_existing_atom(range)
+
     socket =
       socket
       |> assign(:time_range, range_atom)
@@ -126,7 +134,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
 
   @impl true
   def handle_event("select_change", %{"id" => change_id}, socket) do
-    change = Enum.find(socket.assigns.changes, & &1.id == change_id)
+    change = Enum.find(socket.assigns.changes, &(&1.id == change_id))
+
     socket =
       socket
       |> assign(:selected_change, change)
@@ -147,19 +156,20 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
 
   @impl true
   def handle_event("analyze_impact", %{"id" => change_id}, socket) do
-    change = Enum.find(socket.assigns.changes, & &1.id == change_id)
+    change = Enum.find(socket.assigns.changes, &(&1.id == change_id))
 
-    socket = if change do
-      # Non-blocking impact analysis using Process.send_after (replaces Process.sleep)
-      # Generate analysis immediately and send after delay
-      impact_analysis = generate_impact_analysis()
-      Process.send_after(self(), {:impact_analysis_complete, change_id, impact_analysis}, 1000)
+    socket =
+      if change do
+        # Non-blocking impact analysis using Process.send_after (replaces Process.sleep)
+        # Generate analysis immediately and send after delay
+        impact_analysis = generate_impact_analysis()
+        Process.send_after(self(), {:impact_analysis_complete, change_id, impact_analysis}, 1000)
 
-      socket
-      |> put_flash(:info, "Analyzing impact...")
-    else
-      socket
-    end
+        socket
+        |> put_flash(:info, "Analyzing impact...")
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -254,9 +264,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
     by_type = Enum.frequencies_by(changes, & &1.type)
     by_severity = Enum.frequencies_by(changes, & &1.severity)
 
-    recent_24h = Enum.count(changes, fn c ->
-      DateTime.diff(DateTime.utc_now(), c.detected_at, :hour) < 24
-    end)
+    recent_24h =
+      Enum.count(changes, fn c ->
+        DateTime.diff(DateTime.utc_now(), c.detected_at, :hour) < 24
+      end)
 
     %{
       total: total,
@@ -268,12 +279,13 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   end
 
   defp prepare_chart_data(changes, time_range) do
-    days = case time_range do
-      :day -> 1
-      :week -> 7
-      :month -> 30
-      :quarter -> 90
-    end
+    days =
+      case time_range do
+        :day -> 1
+        :week -> 7
+        :month -> 30
+        :quarter -> 90
+      end
 
     # Group changes by day
     changes_by_day =
@@ -303,7 +315,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
         changes
         |> Enum.filter(fn c ->
           c.id != change.id &&
-          abs(DateTime.diff(c.detected_at, change.detected_at, :minute)) < 5
+            abs(DateTime.diff(c.detected_at, change.detected_at, :minute)) < 5
         end)
         |> Enum.map(fn c ->
           %{
@@ -332,30 +344,43 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   end
 
   defp prepare_analysis_export(assigns, :json) do
-    Jason.encode!(%{
-      domain: assigns.domain,
-      time_range: assigns.time_range,
-      stats: assigns.change_stats,
-      changes: assigns.changes,
-      correlations: assigns.correlation_data
-    }, pretty: true)
+    Jason.encode!(
+      %{
+        domain: assigns.domain,
+        time_range: assigns.time_range,
+        stats: assigns.change_stats,
+        changes: assigns.changes,
+        correlations: assigns.correlation_data
+      },
+      pretty: true
+    )
   end
 
   defp prepare_analysis_export(assigns, :csv) do
-    headers = ["ID", "Type", "Severity", "Domain", "Description", "Detected At", "Before", "After"]
+    headers = [
+      "ID",
+      "Type",
+      "Severity",
+      "Domain",
+      "Description",
+      "Detected At",
+      "Before",
+      "After"
+    ]
 
-    rows = Enum.map(assigns.changes, fn change ->
-      [
-        change.id,
-        change.type,
-        change.severity,
-        change.domain,
-        change.description,
-        change.detected_at,
-        inspect(change.before_value),
-        inspect(change.after_value)
-      ]
-    end)
+    rows =
+      Enum.map(assigns.changes, fn change ->
+        [
+          change.id,
+          change.type,
+          change.severity,
+          change.domain,
+          change.description,
+          change.detected_at,
+          inspect(change.before_value),
+          inspect(change.after_value)
+        ]
+      end)
 
     # TODO: Add CSV dependency or implement simple CSV encoding
     [headers | rows]
@@ -399,16 +424,21 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
         detected_at: DateTime.add(now, -:rand.uniform(30 * 24 * 3600), :second),
         before_value: generate_before_value(type),
         after_value: generate_after_value(type),
-        confidence: :rand.uniform() * 0.4 + 0.6,  # 0.6 to 1.0
-        false_positive: :rand.uniform() < 0.1,  # 10% chance
-        verified: :rand.uniform() < 0.7,  # 70% verified
+        # 0.6 to 1.0
+        confidence: :rand.uniform() * 0.4 + 0.6,
+        # 10% chance
+        false_positive: :rand.uniform() < 0.1,
+        # 70% verified
+        verified: :rand.uniform() < 0.7,
         tags: generate_tags(type, severity)
       }
     end)
     |> Enum.sort_by(& &1.detected_at, {:desc, DateTime})
   end
 
-  defp generate_change_description(:endpoint, :critical), do: "New unauthenticated admin endpoint exposed"
+  defp generate_change_description(:endpoint, :critical),
+    do: "New unauthenticated admin endpoint exposed"
+
   defp generate_change_description(:endpoint, _), do: "API endpoint modification detected"
   defp generate_change_description(:ssl, _), do: "SSL certificate configuration changed"
   defp generate_change_description(:dns, _), do: "DNS record modification"
@@ -425,7 +455,9 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   defp generate_before_value(:ports), do: [80, 443]
   defp generate_before_value(_), do: %{value: "previous configuration"}
 
-  defp generate_after_value(:endpoint), do: %{path: "/api/v1/users", methods: ["GET", "POST", "DELETE"]}
+  defp generate_after_value(:endpoint),
+    do: %{path: "/api/v1/users", methods: ["GET", "POST", "DELETE"]}
+
   defp generate_after_value(:ssl), do: %{issuer: "Let's Encrypt", expires: "2025-04-01"}
   defp generate_after_value(:dns), do: ["1.2.3.4", "5.6.7.8", "9.10.11.12"]
   defp generate_after_value(:ports), do: [80, 443, 8080]
@@ -448,7 +480,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
               <h1 class="text-2xl font-bold text-gray-900">Change Analysis</h1>
               <p class="mt-1 text-sm text-gray-500">
                 <%= if @domain do %>
-                  Analyzing changes for <span class="font-medium"><%= @domain %></span>
+                  Analyzing changes for <span class="font-medium">{@domain}</span>
                 <% else %>
                   Select a domain to analyze changes
                 <% end %>
@@ -489,7 +521,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
           <!-- Error State -->
           <div class="px-4 sm:px-6 lg:px-8 py-8">
             <div class="bg-red-50 rounded-lg p-4">
-              <p class="text-red-800"><%= @error %></p>
+              <p class="text-red-800">{@error}</p>
             </div>
           </div>
         <% else %>
@@ -523,8 +555,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                   </button>
                 </div>
               </div>
-
-              <!-- Filters -->
+              
+    <!-- Filters -->
               <div class="flex items-center gap-4">
                 <select
                   phx-change="change_time_range"
@@ -565,46 +597,48 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                 >
                   <option value="time" selected={@group_by == :time}>Group by Time</option>
                   <option value="type" selected={@group_by == :type}>Group by Type</option>
-                  <option value="severity" selected={@group_by == :severity}>Group by Severity</option>
+                  <option value="severity" selected={@group_by == :severity}>
+                    Group by Severity
+                  </option>
                   <option value="domain" selected={@group_by == :domain}>Group by Domain</option>
                 </select>
               </div>
             </div>
           </div>
-
-          <!-- Statistics Bar -->
+          
+    <!-- Statistics Bar -->
           <div class="px-4 sm:px-6 lg:px-8 py-6">
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
               <div class="bg-white rounded-lg shadow px-4 py-3">
                 <p class="text-xs font-medium text-gray-500">Total Changes</p>
-                <p class="mt-1 text-2xl font-bold text-gray-900"><%= @change_stats[:total] || 0 %></p>
+                <p class="mt-1 text-2xl font-bold text-gray-900">{@change_stats[:total] || 0}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-4 py-3">
                 <p class="text-xs font-medium text-gray-500">Last 24 Hours</p>
-                <p class="mt-1 text-2xl font-bold text-blue-600"><%= @change_stats[:recent_24h] || 0 %></p>
+                <p class="mt-1 text-2xl font-bold text-blue-600">{@change_stats[:recent_24h] || 0}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-4 py-3">
                 <p class="text-xs font-medium text-gray-500">Critical</p>
                 <p class="mt-1 text-2xl font-bold text-red-600">
-                  <%= Map.get(@change_stats[:by_severity] || %{}, :critical, 0) %>
+                  {Map.get(@change_stats[:by_severity] || %{}, :critical, 0)}
                 </p>
               </div>
               <div class="bg-white rounded-lg shadow px-4 py-3">
                 <p class="text-xs font-medium text-gray-500">High Priority</p>
                 <p class="mt-1 text-2xl font-bold text-orange-600">
-                  <%= Map.get(@change_stats[:by_severity] || %{}, :high, 0) %>
+                  {Map.get(@change_stats[:by_severity] || %{}, :high, 0)}
                 </p>
               </div>
               <div class="bg-white rounded-lg shadow px-4 py-3">
                 <p class="text-xs font-medium text-gray-500">Avg per Day</p>
                 <p class="mt-1 text-2xl font-bold text-gray-900">
-                  <%= @change_stats[:average_per_day] || 0 %>
+                  {@change_stats[:average_per_day] || 0}
                 </p>
               </div>
             </div>
           </div>
-
-          <!-- Main Content Area -->
+          
+    <!-- Main Content Area -->
           <div class="px-4 sm:px-6 lg:px-8 pb-8">
             <%= case @view_mode do %>
               <% :timeline -> %>
@@ -624,10 +658,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                           <div class="flex-1">
                             <div class="flex items-center gap-3">
                               <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(change.severity)}"}>
-                                <%= change.severity %>
+                                {change.severity}
                               </span>
                               <span class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">
-                                <%= change.type %>
+                                {change.type}
                               </span>
                               <%= if change.verified do %>
                                 <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
@@ -641,21 +675,21 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                               <% end %>
                             </div>
                             <p class="mt-2 text-sm text-gray-900">
-                              <%= change.description %>
+                              {change.description}
                             </p>
                             <div class="mt-2 flex items-center gap-4 text-xs text-gray-500">
-                              <span><%= change.domain %></span>
+                              <span>{change.domain}</span>
                               <%= if change.subdomain do %>
-                                <span>Subdomain: <%= change.subdomain %></span>
+                                <span>Subdomain: {change.subdomain}</span>
                               <% end %>
-                              <span>Confidence: <%= Float.round(change.confidence * 100, 1) %>%</span>
-                              <span><%= format_datetime(change.detected_at) %></span>
+                              <span>Confidence: {Float.round(change.confidence * 100, 1)}%</span>
+                              <span>{format_datetime(change.detected_at)}</span>
                             </div>
                             <%= if change.tags && change.tags != [] do %>
                               <div class="mt-2 flex flex-wrap gap-1">
                                 <%= for tag <- change.tags do %>
                                   <span class="px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded">
-                                    <%= tag %>
+                                    {tag}
                                   </span>
                                 <% end %>
                               </div>
@@ -673,7 +707,6 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     <% end %>
                   </div>
                 </div>
-
               <% :grid -> %>
                 <!-- Grid View -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -686,25 +719,24 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                       <div class="p-4">
                         <div class="flex items-center justify-between mb-2">
                           <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(change.severity)}"}>
-                            <%= change.severity %>
+                            {change.severity}
                           </span>
                           <span class="text-xs text-gray-500">
-                            <%= format_relative_time(change.detected_at) %>
+                            {format_relative_time(change.detected_at)}
                           </span>
                         </div>
                         <p class="text-sm font-medium text-gray-900 mb-2">
-                          <%= change.description %>
+                          {change.description}
                         </p>
                         <div class="text-xs text-gray-500 space-y-1">
-                          <p>Type: <%= change.type %></p>
-                          <p>Domain: <%= change.domain %></p>
-                          <p>Confidence: <%= Float.round(change.confidence * 100, 1) %>%</p>
+                          <p>Type: {change.type}</p>
+                          <p>Domain: {change.domain}</p>
+                          <p>Confidence: {Float.round(change.confidence * 100, 1)}%</p>
                         </div>
                       </div>
                     </div>
                   <% end %>
                 </div>
-
               <% :comparison -> %>
                 <!-- Comparison View -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -715,8 +747,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     <div class="p-6">
                       <%= for {type, count} <- Map.get(@change_stats, :by_type, %{}) do %>
                         <div class="flex items-center justify-between py-2">
-                          <span class="text-sm text-gray-700"><%= type %></span>
-                          <span class="text-sm font-medium text-gray-900"><%= count %></span>
+                          <span class="text-sm text-gray-700">{type}</span>
+                          <span class="text-sm font-medium text-gray-900">{count}</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">
                           <div
@@ -736,8 +768,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     <div class="p-6">
                       <%= for {severity, count} <- Map.get(@change_stats, :by_severity, %{}) do %>
                         <div class="flex items-center justify-between py-2">
-                          <span class="text-sm text-gray-700"><%= severity %></span>
-                          <span class="text-sm font-medium text-gray-900"><%= count %></span>
+                          <span class="text-sm text-gray-700">{severity}</span>
+                          <span class="text-sm font-medium text-gray-900">{count}</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
                           <div
@@ -750,8 +782,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     </div>
                   </div>
                 </div>
-
-                <!-- Trend Chart -->
+                
+    <!-- Trend Chart -->
                 <div class="mt-6 bg-white rounded-lg shadow">
                   <div class="px-6 py-4 border-b border-gray-200">
                     <h3 class="text-lg font-semibold text-gray-900">Change Trend</h3>
@@ -767,14 +799,14 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                 </div>
             <% end %>
           </div>
-
-          <!-- Correlation Results -->
+          
+    <!-- Correlation Results -->
           <%= if @correlation_data != [] do %>
             <div class="px-4 sm:px-6 lg:px-8 pb-8">
               <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                   <h3 class="text-lg font-semibold text-gray-900">
-                    Change Correlations (<%= length(@correlation_data) %> found)
+                    Change Correlations ({length(@correlation_data)} found)
                   </h3>
                 </div>
                 <div class="divide-y divide-gray-200 max-h-64 overflow-y-auto">
@@ -782,16 +814,15 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     <div class="px-6 py-3">
                       <div class="flex items-center justify-between">
                         <div class="text-sm">
-                          <span class="font-medium">Change <%= correlation.change_id %></span>
-                          ↔
-                          <span class="font-medium">Change <%= correlation.correlated_id %></span>
+                          <span class="font-medium">Change {correlation.change_id}</span>
+                          ↔ <span class="font-medium">Change {correlation.correlated_id}</span>
                         </div>
                         <div class="flex items-center gap-2">
                           <span class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded">
-                            <%= correlation.correlation_type %>
+                            {correlation.correlation_type}
                           </span>
                           <span class="text-xs text-gray-500">
-                            <%= abs(correlation.time_diff) %>s apart
+                            {abs(correlation.time_diff)}s apart
                           </span>
                         </div>
                       </div>
@@ -803,8 +834,8 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
           <% end %>
         <% end %>
       <% end %>
-
-      <!-- Diff Modal -->
+      
+    <!-- Diff Modal -->
       <%= if @show_diff && @selected_change do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
@@ -820,7 +851,7 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                       Change Details - Diff View
                     </h3>
                     <p class="mt-1 text-sm text-gray-500">
-                      <%= @selected_change.description %>
+                      {@selected_change.description}
                     </p>
                   </div>
                   <button
@@ -828,7 +859,12 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                     class="text-gray-400 hover:text-gray-500"
                   >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -856,30 +892,30 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
                   <dl class="grid grid-cols-3 gap-4">
                     <div>
                       <dt class="text-xs text-gray-500">Type</dt>
-                      <dd class="mt-1 text-sm text-gray-900"><%= @selected_change.type %></dd>
+                      <dd class="mt-1 text-sm text-gray-900">{@selected_change.type}</dd>
                     </div>
                     <div>
                       <dt class="text-xs text-gray-500">Severity</dt>
                       <dd class="mt-1">
                         <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(@selected_change.severity)}"}>
-                          <%= @selected_change.severity %>
+                          {@selected_change.severity}
                         </span>
                       </dd>
                     </div>
                     <div>
                       <dt class="text-xs text-gray-500">Confidence</dt>
                       <dd class="mt-1 text-sm text-gray-900">
-                        <%= Float.round(@selected_change.confidence * 100, 1) %>%
+                        {Float.round(@selected_change.confidence * 100, 1)}%
                       </dd>
                     </div>
                     <div>
                       <dt class="text-xs text-gray-500">Domain</dt>
-                      <dd class="mt-1 text-sm text-gray-900"><%= @selected_change.domain %></dd>
+                      <dd class="mt-1 text-sm text-gray-900">{@selected_change.domain}</dd>
                     </div>
                     <div>
                       <dt class="text-xs text-gray-500">Detected</dt>
                       <dd class="mt-1 text-sm text-gray-900">
-                        <%= format_datetime(@selected_change.detected_at) %>
+                        {format_datetime(@selected_change.detected_at)}
                       </dd>
                     </div>
                     <div>
@@ -915,10 +951,10 @@ defmodule SparklineWeb.PerimeterLive.ChangeAnalysis do
   end
 
   defp filter_by_type(changes, :all), do: changes
-  defp filter_by_type(changes, type), do: Enum.filter(changes, & &1.type == type)
+  defp filter_by_type(changes, type), do: Enum.filter(changes, &(&1.type == type))
 
   defp filter_by_severity(changes, :all), do: changes
-  defp filter_by_severity(changes, severity), do: Enum.filter(changes, & &1.severity == severity)
+  defp filter_by_severity(changes, severity), do: Enum.filter(changes, &(&1.severity == severity))
 
   defp severity_color(:critical), do: "bg-red-100 text-red-800"
   defp severity_color(:high), do: "bg-orange-100 text-orange-800"

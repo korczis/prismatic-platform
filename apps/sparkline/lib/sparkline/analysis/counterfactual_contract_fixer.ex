@@ -38,11 +38,12 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     extensions_cf = get_in(response, ["extensions", "counterfactuals"])
 
     # Determine the canonical counterfactuals data
-    canonical_cf = determine_canonical_counterfactuals(
-      top_level_cf,
-      top_level_cf_all,
-      extensions_cf
-    )
+    canonical_cf =
+      determine_canonical_counterfactuals(
+        top_level_cf,
+        top_level_cf_all,
+        extensions_cf
+      )
 
     # Build the canonical structure in extensions
     response
@@ -71,28 +72,39 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
 
   defp is_proper_extensions_structure?(extensions) when is_map(extensions) do
     Map.has_key?(extensions, "version") ||
-    Map.has_key?(extensions, "items") ||
-    Map.has_key?(extensions, "stratified")
+      Map.has_key?(extensions, "items") ||
+      Map.has_key?(extensions, "stratified")
   end
+
   defp is_proper_extensions_structure?(_), do: false
 
   defp build_canonical_from_legacy(items, items_all) do
     # Use items_all if available and longer, otherwise items
-    all_items = case {items, items_all} do
-      {nil, nil} -> []
-      {nil, all} when is_list(all) -> all
-      {some, nil} when is_list(some) -> some
-      {some, all} when is_list(some) and is_list(all) ->
-        if length(all) >= length(some), do: all, else: some
-      _ -> []
-    end
+    all_items =
+      case {items, items_all} do
+        {nil, nil} ->
+          []
+
+        {nil, all} when is_list(all) ->
+          all
+
+        {some, nil} when is_list(some) ->
+          some
+
+        {some, all} when is_list(some) and is_list(all) ->
+          if length(all) >= length(some), do: all, else: some
+
+        _ ->
+          []
+      end
 
     # Take top N items (5-7 typical)
-    top_items = if is_list(items) && items != all_items do
-      items
-    else
-      Enum.take(all_items, 5)
-    end
+    top_items =
+      if is_list(items) && items != all_items do
+        items
+      else
+        Enum.take(all_items, 5)
+      end
 
     %{
       "version" => "1.0.0",
@@ -120,6 +132,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     |> ensure_required_fields()
     |> ensure_numeric_fields()
   end
+
   defp fix_counterfactual_item(item), do: item
 
   # Replace empty strings with null + status fields
@@ -180,14 +193,20 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
 
   defp ensure_numeric_field(item, field, default) do
     case Map.get(item, field) do
-      nil -> Map.put(item, field, default)
-      value when is_number(value) -> item
+      nil ->
+        Map.put(item, field, default)
+
+      value when is_number(value) ->
+        item
+
       value when is_binary(value) ->
         case Float.parse(value) do
           {num, _} -> Map.put(item, field, num)
           _ -> Map.put(item, field, default)
         end
-      _ -> Map.put(item, field, default)
+
+      _ ->
+        Map.put(item, field, default)
     end
   end
 
@@ -202,6 +221,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     end)
     |> Map.update("stratified", %{}, &fix_stratified_items/1)
   end
+
   defp fix_counterfactual_items(cf_data), do: cf_data
 
   defp fix_stratified_items(stratified) when is_map(stratified) do
@@ -219,6 +239,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       Enum.map(items, &fix_counterfactual_item/1)
     end)
   end
+
   defp fix_stratified_items(stratified), do: stratified
 
   # Populate items and items_all from stratified data
@@ -238,11 +259,12 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       items = flatten_and_sort_tiers(tier_1, tier_2, tier_3)
 
       # Use stratified.all for items_all, or flatten all tiers if not present
-      items_all = if length(all_stratified) > 0 do
-        all_stratified
-      else
-        items
-      end
+      items_all =
+        if length(all_stratified) > 0 do
+          all_stratified
+        else
+          items
+        end
 
       cf_data
       |> Map.put("items", items)
@@ -255,6 +277,7 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       |> Map.update("items_all", [], & &1)
     end
   end
+
   defp populate_flattened_fields(cf_data), do: cf_data
 
   # Helper to flatten and sort tiers
@@ -262,20 +285,21 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     # Combine all tiers with tier metadata
     all_items =
       Enum.map(tier_1, &Map.put(&1, "__tier", 1)) ++
-      Enum.map(tier_2, &Map.put(&1, "__tier", 2)) ++
-      Enum.map(tier_3, &Map.put(&1, "__tier", 3))
+        Enum.map(tier_2, &Map.put(&1, "__tier", 2)) ++
+        Enum.map(tier_3, &Map.put(&1, "__tier", 3))
 
     # Sort by: ui_priority -> tier -> impact -> confidence -> content
-    sorted = Enum.sort_by(all_items, fn item ->
-      ui_priority = Map.get(item, "ui_priority", 999)
-      tier = Map.get(item, "__tier", 3)
-      # Negative for descending sort
-      impact = -normalize_numeric(Map.get(item, "impact", 0))
-      confidence = -normalize_numeric(Map.get(item, "confidence", 0))
-      content = Map.get(item, "content", "")
+    sorted =
+      Enum.sort_by(all_items, fn item ->
+        ui_priority = Map.get(item, "ui_priority", 999)
+        tier = Map.get(item, "__tier", 3)
+        # Negative for descending sort
+        impact = -normalize_numeric(Map.get(item, "impact", 0))
+        confidence = -normalize_numeric(Map.get(item, "confidence", 0))
+        content = Map.get(item, "content", "")
 
-      {ui_priority, tier, impact, confidence, content}
-    end)
+        {ui_priority, tier, impact, confidence, content}
+      end)
 
     # Remove the temporary __tier field
     Enum.map(sorted, &Map.delete(&1, "__tier"))
@@ -304,7 +328,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     canonical_time = determine_processing_time(top_level_time, meta_time, result_time)
 
     response
-    |> Map.delete("processing_time_ms")  # Remove top-level
+    # Remove top-level
+    |> Map.delete("processing_time_ms")
     |> ensure_meta_map()
     |> put_in(["meta", "processing_time_ms"], canonical_time)
     |> cleanup_result_processing_time()
@@ -323,11 +348,15 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
 
   defp cleanup_result_processing_time(response) do
     case get_in(response, ["result"]) do
-      nil -> response
+      nil ->
+        response
+
       result when is_map(result) ->
         cleaned_result = Map.delete(result, "processing_time_ms")
         put_in(response, ["result"], cleaned_result)
-      _ -> response
+
+      _ ->
+        response
     end
   end
 
@@ -350,16 +379,14 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     extensions = Map.get(response, "extensions", %{})
 
     # Ensure counterfactuals structure
-    updated_extensions = Map.update(extensions, "counterfactuals",
-      build_empty_canonical_structure(),
-      fn cf ->
+    updated_extensions =
+      Map.update(extensions, "counterfactuals", build_empty_canonical_structure(), fn cf ->
         if is_proper_extensions_structure?(cf) do
           cf
         else
           build_empty_canonical_structure()
         end
-      end
-    )
+      end)
 
     Map.put(response, "extensions", updated_extensions)
   end
@@ -399,13 +426,13 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
       # Use stratified.all if available and non-empty (canonical UI-ready list)
       is_map(extensions_cf) &&
         is_list(get_in(extensions_cf, ["stratified", "all"])) &&
-        length(get_in(extensions_cf, ["stratified", "all"])) > 0 ->
+          length(get_in(extensions_cf, ["stratified", "all"])) > 0 ->
         length(get_in(extensions_cf, ["stratified", "all"]))
 
       # Fallback to items_all if non-empty
       is_map(extensions_cf) &&
         is_list(extensions_cf["items_all"]) &&
-        length(extensions_cf["items_all"]) > 0 ->
+          length(extensions_cf["items_all"]) > 0 ->
         length(extensions_cf["items_all"])
 
       # Fallback to items

@@ -389,8 +389,9 @@ defmodule Sparkline.Test.ContractSchemaValidator do
   defp check_money_cents(%{"amount_due" => amount}) when is_integer(amount), do: :pass
   defp check_money_cents(_), do: :pass
 
-  defp check_non_negative_balance(%{"balance" => balance}) when is_integer(balance) and balance >= 0,
-    do: :pass
+  defp check_non_negative_balance(%{"balance" => balance})
+       when is_integer(balance) and balance >= 0,
+       do: :pass
 
   defp check_non_negative_balance(%{"balance" => _}), do: :fail
   defp check_non_negative_balance(_), do: :pass

@@ -55,7 +55,6 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
          {:ok, vuln_changes} <- analyze_vulnerability_changes(previous_state, current_state),
          {:ok, exposure_changes} <- analyze_exposure_changes(previous_state, current_state),
          {:ok, network_changes} <- analyze_network_changes(previous_state, current_state) do
-
       all_changes = %{
         timestamp: DateTime.utc_now(),
         assets: asset_changes,
@@ -152,22 +151,26 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
     prev_map = Map.new(prev_assets, fn a -> {asset_key(a), a} end)
     curr_map = Map.new(curr_assets, fn a -> {asset_key(a), a} end)
 
-    common_keys = MapSet.intersection(
-      MapSet.new(Map.keys(prev_map)),
-      MapSet.new(Map.keys(curr_map))
-    )
+    common_keys =
+      MapSet.intersection(
+        MapSet.new(Map.keys(prev_map)),
+        MapSet.new(Map.keys(curr_map))
+      )
 
     Enum.reduce(common_keys, [], fn key, acc ->
       prev = prev_map[key]
       curr = curr_map[key]
 
       if asset_modified?(prev, curr) do
-        [%{
-          asset: key,
-          previous: prev,
-          current: curr,
-          changes: detect_asset_modifications(prev, curr)
-        } | acc]
+        [
+          %{
+            asset: key,
+            previous: prev,
+            current: curr,
+            changes: detect_asset_modifications(prev, curr)
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -286,7 +289,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
     curr_score = Map.get(current, :exposure_score, 0)
 
     delta = curr_score - prev_score
-    percent_change = if prev_score > 0, do: (delta / prev_score) * 100, else: 100
+    percent_change = if prev_score > 0, do: delta / prev_score * 100, else: 100
 
     changes = %{
       previous_score: prev_score,
@@ -338,12 +341,27 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   end
 
   defp identify_high_risk_ports(port_set) do
-    high_risk = MapSet.new([
-      1433, 3306, 5432, 6379, 9200, 27017,  # Databases
-      3389, 5900, 5901,                      # Remote access
-      135, 139, 445,                         # SMB
-      23, 2323                               # Telnet
-    ])
+    high_risk =
+      MapSet.new([
+        # Databases
+        1433,
+        3306,
+        5432,
+        6379,
+        9200,
+        27017,
+        # Remote access
+        3389,
+        5900,
+        5901,
+        # SMB
+        135,
+        139,
+        445,
+        # Telnet
+        23,
+        2323
+      ])
 
     MapSet.intersection(port_set, high_risk) |> MapSet.to_list()
   end
@@ -452,30 +470,34 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
     findings = []
 
     # Check for critical vulnerabilities
-    findings = if length(changes.vulnerabilities.new) > 0 do
-      critical = Enum.filter(changes.vulnerabilities.new, &(&1.severity == :critical))
-      if length(critical) > 0 do
-        ["#{length(critical)} critical vulnerabilities discovered" | findings]
+    findings =
+      if length(changes.vulnerabilities.new) > 0 do
+        critical = Enum.filter(changes.vulnerabilities.new, &(&1.severity == :critical))
+
+        if length(critical) > 0 do
+          ["#{length(critical)} critical vulnerabilities discovered" | findings]
+        else
+          findings
+        end
       else
         findings
       end
-    else
-      findings
-    end
 
     # Check for significant exposure increase
-    findings = if changes.exposure.delta > 20 do
-      ["Significant exposure increase detected (#{changes.exposure.delta} points)" | findings]
-    else
-      findings
-    end
+    findings =
+      if changes.exposure.delta > 20 do
+        ["Significant exposure increase detected (#{changes.exposure.delta} points)" | findings]
+      else
+        findings
+      end
 
     # Check for high-risk ports
-    findings = if length(changes.network.high_risk_ports) > 0 do
-      ["High-risk ports exposed: #{inspect(changes.network.high_risk_ports)}" | findings]
-    else
-      findings
-    end
+    findings =
+      if length(changes.network.high_risk_ports) > 0 do
+        ["High-risk ports exposed: #{inspect(changes.network.high_risk_ports)}" | findings]
+      else
+        findings
+      end
 
     findings
   end
@@ -485,24 +507,29 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
     # Critical vulnerabilities need immediate action
     critical_vulns = Enum.filter(changes.vulnerabilities.new, &(&1.severity == :critical))
-    items = items ++ Enum.map(critical_vulns, fn vuln ->
-      %{
-        priority: :critical,
-        type: :vulnerability,
-        action: "Patch critical vulnerability: #{vuln.identifier}",
-        details: vuln
-      }
-    end)
+
+    items =
+      items ++
+        Enum.map(critical_vulns, fn vuln ->
+          %{
+            priority: :critical,
+            type: :vulnerability,
+            action: "Patch critical vulnerability: #{vuln.identifier}",
+            details: vuln
+          }
+        end)
 
     # High-risk ports need investigation
-    items = items ++ Enum.map(changes.network.high_risk_ports, fn port ->
-      %{
-        priority: :high,
-        type: :network,
-        action: "Investigate and secure high-risk port: #{port}",
-        details: %{port: port}
-      }
-    end)
+    items =
+      items ++
+        Enum.map(changes.network.high_risk_ports, fn port ->
+          %{
+            priority: :high,
+            type: :network,
+            action: "Investigate and secure high-risk port: #{port}",
+            details: %{port: port}
+          }
+        end)
 
     # Sort by priority
     Enum.sort_by(items, &priority_value(&1.priority))
@@ -516,10 +543,12 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   # Private Functions - Pattern Analysis
 
   defp detect_trend(change_history) when length(change_history) < 3, do: :insufficient_data
+
   defp detect_trend(change_history) do
-    recent_scores = change_history
-    |> Enum.take(10)
-    |> Enum.map(&Map.get(&1, :risk_score, 0))
+    recent_scores =
+      change_history
+      |> Enum.take(10)
+      |> Enum.map(&Map.get(&1, :risk_score, 0))
 
     # avg_recent is calculated for future use
     _avg_recent = Enum.sum(recent_scores) / length(recent_scores)
@@ -537,14 +566,17 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   end
 
   defp calculate_change_velocity(change_history) when length(change_history) < 2, do: 0
+
   defp calculate_change_velocity(change_history) do
     recent = Enum.take(change_history, 5)
 
-    changes_per_scan = recent
-    |> Enum.map(fn c ->
-      get_in(c, [:details, :assets, :stats, :net_change]) || 0 +
-      get_in(c, [:details, :vulnerabilities, :stats, :net_change]) || 0
-    end)
+    changes_per_scan =
+      recent
+      |> Enum.map(fn c ->
+        get_in(c, [:details, :assets, :stats, :net_change]) ||
+          0 +
+            get_in(c, [:details, :vulnerabilities, :stats, :net_change]) || 0
+      end)
 
     Enum.sum(changes_per_scan) / length(changes_per_scan)
   end
@@ -568,13 +600,14 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   end
 
   defp detect_asset_churn(change_history) do
-    asset_changes = change_history
-    |> Enum.map(fn c ->
-      %{
-        added: get_in(c, [:details, :assets, :stats, :total_added]) || 0,
-        removed: get_in(c, [:details, :assets, :stats, :total_removed]) || 0
-      }
-    end)
+    asset_changes =
+      change_history
+      |> Enum.map(fn c ->
+        %{
+          added: get_in(c, [:details, :assets, :stats, :total_added]) || 0,
+          removed: get_in(c, [:details, :assets, :stats, :total_removed]) || 0
+        }
+      end)
 
     total_added = Enum.sum(Enum.map(asset_changes, & &1.added))
     total_removed = Enum.sum(Enum.map(asset_changes, & &1.removed))
@@ -588,16 +621,19 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
   defp detect_time_patterns(change_history) do
     # Analyze when changes typically occur
-    timestamps = change_history
-    |> Enum.map(&Map.get(&1, :timestamp))
-    |> Enum.filter(&(&1 != nil))
+    timestamps =
+      change_history
+      |> Enum.map(&Map.get(&1, :timestamp))
+      |> Enum.filter(&(&1 != nil))
 
     if length(timestamps) > 0 do
       hours = Enum.map(timestamps, &DateTime.to_time(&1).hour)
-      most_active_hour = hours
-      |> Enum.frequencies()
-      |> Enum.max_by(fn {_hour, count} -> count end)
-      |> elem(0)
+
+      most_active_hour =
+        hours
+        |> Enum.frequencies()
+        |> Enum.max_by(fn {_hour, count} -> count end)
+        |> elem(0)
 
       %{most_active_hour: most_active_hour}
     else
@@ -606,6 +642,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   end
 
   defp detect_anomalies(change_history) when length(change_history) < 5, do: []
+
   defp detect_anomalies(change_history) do
     scores = Enum.map(change_history, &Map.get(&1, :risk_score, 0))
     mean = Enum.sum(scores) / length(scores)
@@ -627,15 +664,17 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   end
 
   defp calculate_std_dev(values, mean) do
-    variance = values
-    |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
-    |> Enum.sum()
-    |> Kernel./(length(values))
+    variance =
+      values
+      |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
+      |> Enum.sum()
+      |> Kernel./(length(values))
 
     :math.sqrt(variance)
   end
 
   defp generate_predictions(change_history) when length(change_history) < 10, do: %{}
+
   defp generate_predictions(change_history) do
     trend = detect_trend(change_history)
     velocity = calculate_change_velocity(change_history)
@@ -681,10 +720,13 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
   defp calculate_temporal_factor(change) do
     # Recent changes are weighted higher
     case Map.get(change, :timestamp) do
-      nil -> 1.0
+      nil ->
+        1.0
+
       ts ->
         hours_ago = DateTime.diff(DateTime.utc_now(), ts, :hour)
-        max(0.5, 1.0 - (hours_ago / 168))  # Decay over a week
+        # Decay over a week
+        max(0.5, 1.0 - hours_ago / 168)
     end
   end
 end

@@ -83,13 +83,14 @@ defmodule Sparkline.Perimeter.Risk.PoolManager do
       Logger.info("Scaling up worker pool from #{state.pool_size} to #{new_size}")
       Sparkline.Perimeter.Risk.WorkerPool.adjust_pool_size(new_size)
 
-      %{state |
-        pool_size: new_size,
-        metrics: %{
-          state.metrics |
-          scale_ups: state.metrics.scale_ups + 1,
-          last_scale_time: DateTime.utc_now()
-        }
+      %{
+        state
+        | pool_size: new_size,
+          metrics: %{
+            state.metrics
+            | scale_ups: state.metrics.scale_ups + 1,
+              last_scale_time: DateTime.utc_now()
+          }
       }
     else
       state
@@ -103,13 +104,14 @@ defmodule Sparkline.Perimeter.Risk.PoolManager do
       Logger.info("Scaling down worker pool from #{state.pool_size} to #{new_size}")
       Sparkline.Perimeter.Risk.WorkerPool.adjust_pool_size(new_size)
 
-      %{state |
-        pool_size: new_size,
-        metrics: %{
-          state.metrics |
-          scale_downs: state.metrics.scale_downs + 1,
-          last_scale_time: DateTime.utc_now()
-        }
+      %{
+        state
+        | pool_size: new_size,
+          metrics: %{
+            state.metrics
+            | scale_downs: state.metrics.scale_downs + 1,
+              last_scale_time: DateTime.utc_now()
+          }
       }
     else
       state

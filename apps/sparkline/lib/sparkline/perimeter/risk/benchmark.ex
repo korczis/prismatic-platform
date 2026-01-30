@@ -52,12 +52,16 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     iterations = 100
     domains = for i <- 1..iterations, do: "benchmark-single-#{i}.com"
 
-    results = Enum.map(domains, fn domain ->
-      {time_us, {:ok, _}} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk(domain, use_cache: false)
+    results =
+      Enum.map(domains, fn domain ->
+        {time_us, {:ok, _}} =
+          :timer.tc(fn ->
+            UnifiedScorer.calculate_risk(domain, use_cache: false)
+          end)
+
+        # Convert to milliseconds
+        time_us / 1_000
       end)
-      time_us / 1_000  # Convert to milliseconds
-    end)
 
     %{
       iterations: iterations,
@@ -80,20 +84,22 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
 
     test_runs = 5
 
-    results = for run <- 1..test_runs do
-      domains = for i <- 1..100, do: "batch-#{run}-#{i}.com"
+    results =
+      for run <- 1..test_runs do
+        domains = for i <- 1..100, do: "batch-#{run}-#{i}.com"
 
-      {time_us, {:ok, result}} = :timer.tc(fn ->
-        UnifiedScorer.batch_calculate_risk(domains)
-      end)
+        {time_us, {:ok, result}} =
+          :timer.tc(fn ->
+            UnifiedScorer.batch_calculate_risk(domains)
+          end)
 
-      %{
-        time_ms: time_us / 1_000,
-        success_rate: result.success_rate,
-        successes: length(result.successes),
-        failures: length(result.failures)
-      }
-    end
+        %{
+          time_ms: time_us / 1_000,
+          success_rate: result.success_rate,
+          successes: length(result.successes),
+          failures: length(result.failures)
+        }
+      end
 
     times = Enum.map(results, & &1.time_ms)
 
@@ -123,14 +129,15 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
       1..concurrent_users
       |> Task.async_stream(
         fn user_id ->
-          user_results = for request_id <- 1..requests_per_user do
-            domain = "concurrent-#{user_id}-#{request_id}.com"
+          user_results =
+            for request_id <- 1..requests_per_user do
+              domain = "concurrent-#{user_id}-#{request_id}.com"
 
-            case UnifiedScorer.calculate_risk(domain) do
-              {:ok, _} -> :success
-              error -> error
+              case UnifiedScorer.calculate_risk(domain) do
+                {:ok, _} -> :success
+                error -> error
+              end
             end
-          end
 
           %{
             user_id: user_id,
@@ -148,7 +155,7 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
 
     total_requests = concurrent_users * requests_per_user
     total_successes = Enum.sum(Enum.map(results, & &1.successes))
-    success_rate = (total_successes / total_requests) * 100
+    success_rate = total_successes / total_requests * 100
 
     %{
       concurrent_users: concurrent_users,
@@ -158,7 +165,7 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
       success_rate: success_rate,
       total_time_ms: total_time,
       avg_latency_ms: total_time / total_requests,
-      requests_per_second: (total_requests / total_time) * 1000,
+      requests_per_second: total_requests / total_time * 1000,
       target_concurrent_users: @concurrent_users_target,
       passed: success_rate > 95.0 && concurrent_users >= @concurrent_users_target
     }
@@ -177,17 +184,19 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     # Run 10 assessments
     domains = for i <- 1..10, do: "memory-test-#{i}.com"
 
-    results = Enum.map(domains, fn domain ->
-      :erlang.garbage_collect()
-      before_memory = :erlang.memory(:total)
+    results =
+      Enum.map(domains, fn domain ->
+        :erlang.garbage_collect()
+        before_memory = :erlang.memory(:total)
 
-      {:ok, _} = UnifiedScorer.calculate_risk(domain, use_cache: false)
+        {:ok, _} = UnifiedScorer.calculate_risk(domain, use_cache: false)
 
-      :erlang.garbage_collect()
-      after_memory = :erlang.memory(:total)
+        :erlang.garbage_collect()
+        after_memory = :erlang.memory(:total)
 
-      (after_memory - before_memory) / 1_048_576  # Convert to MB
-    end)
+        # Convert to MB
+        (after_memory - before_memory) / 1_048_576
+      end)
 
     %{
       samples: length(results),
@@ -214,23 +223,26 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     # Benchmark cache hits
     iterations = 1000
 
-    {cache_time_us, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        UnifiedScorer.calculate_risk(domain, use_cache: true)
-      end
-    end)
+    {cache_time_us, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          UnifiedScorer.calculate_risk(domain, use_cache: true)
+        end
+      end)
 
     # Benchmark without cache
     EvidenceCache.clear_all()
 
-    {no_cache_time_us, _} = :timer.tc(fn ->
-      for _ <- 1..10 do  # Fewer iterations for non-cached
-        UnifiedScorer.calculate_risk(domain, use_cache: false)
-      end
-    end)
+    {no_cache_time_us, _} =
+      :timer.tc(fn ->
+        # Fewer iterations for non-cached
+        for _ <- 1..10 do
+          UnifiedScorer.calculate_risk(domain, use_cache: false)
+        end
+      end)
 
     cache_ms = cache_time_us / 1_000 / iterations
-    no_cache_ms = (no_cache_time_us / 1_000) / 10
+    no_cache_ms = no_cache_time_us / 1_000 / 10
     speedup = no_cache_ms / cache_ms
 
     # Get cache stats
@@ -242,7 +254,8 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
       speedup: speedup,
       hit_rate: cache_stats.hit_rate,
       cache_size_mb: cache_stats.size_mb,
-      passed: speedup > 10.0  # Cache should be at least 10x faster
+      # Cache should be at least 10x faster
+      passed: speedup > 10.0
     }
   end
 
@@ -252,21 +265,26 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
   def benchmark_worker_pool do
     Logger.info("Benchmarking worker pool...")
 
-    tasks = for i <- 1..200 do
-      fn -> UnifiedScorer.calculate_risk("worker-pool-#{i}.com") end
-    end
+    tasks =
+      for i <- 1..200 do
+        fn -> UnifiedScorer.calculate_risk("worker-pool-#{i}.com") end
+      end
 
-    {pool_time_us, _pool_results} = :timer.tc(fn ->
-      WorkerPool.parallel_execute(tasks)
-    end)
+    {pool_time_us, _pool_results} =
+      :timer.tc(fn ->
+        WorkerPool.parallel_execute(tasks)
+      end)
 
     # Compare with sequential execution
-    {seq_time_us, _seq_results} = :timer.tc(fn ->
-      Enum.map(Enum.take(tasks, 20), & &1.())  # Sample for sequential
-    end)
+    {seq_time_us, _seq_results} =
+      :timer.tc(fn ->
+        # Sample for sequential
+        Enum.map(Enum.take(tasks, 20), & &1.())
+      end)
 
     pool_time_ms = pool_time_us / 1_000
-    seq_time_ms_projected = (seq_time_us / 1_000) * 10  # Project for 200 tasks
+    # Project for 200 tasks
+    seq_time_ms_projected = seq_time_us / 1_000 * 10
 
     pool_metrics = WorkerPool.get_pool_metrics()
 
@@ -295,22 +313,25 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
     # Benchmark incremental updates
     iterations = 100
 
-    {incremental_time_us, _} = :timer.tc(fn ->
-      for _i <- 1..iterations do
-        updated_evidence = %{
-          ssl_certificate: {:valid, :rand.uniform()},
-          uptime: {:percentage, 95 + :rand.uniform() * 4}
-        }
-        UnifiedScorer.incremental_update(domain, updated_evidence)
-      end
-    end)
+    {incremental_time_us, _} =
+      :timer.tc(fn ->
+        for _i <- 1..iterations do
+          updated_evidence = %{
+            ssl_certificate: {:valid, :rand.uniform()},
+            uptime: {:percentage, 95 + :rand.uniform() * 4}
+          }
+
+          UnifiedScorer.incremental_update(domain, updated_evidence)
+        end
+      end)
 
     # Compare with full recalculation
-    {full_time_us, _} = :timer.tc(fn ->
-      for _ <- 1..iterations do
-        UnifiedScorer.calculate_risk(domain, use_cache: false)
-      end
-    end)
+    {full_time_us, _} =
+      :timer.tc(fn ->
+        for _ <- 1..iterations do
+          UnifiedScorer.calculate_risk(domain, use_cache: false)
+        end
+      end)
 
     incremental_ms = incremental_time_us / 1_000 / iterations
     full_ms = full_time_us / 1_000 / iterations
@@ -321,13 +342,15 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
       incremental_ms: incremental_ms,
       full_recalc_ms: full_ms,
       speedup: speedup,
-      passed: speedup > 2.0  # Incremental should be at least 2x faster
+      # Incremental should be at least 2x faster
+      passed: speedup > 2.0
     }
   end
 
   # Helper functions
 
   defp percentile([], _), do: 0
+
   defp percentile(values, p) do
     sorted = Enum.sort(values)
     index = round(length(sorted) * p / 100) - 1
@@ -406,12 +429,12 @@ defmodule Sparkline.Perimeter.Risk.Benchmark do
   defp validate_targets(results) do
     all_passed =
       results.single_domain.passed &&
-      results.batch_processing.passed &&
-      results.concurrent_users.passed &&
-      results.memory_usage.passed &&
-      results.cache_performance.passed &&
-      results.worker_pool.passed &&
-      results.incremental_updates.passed
+        results.batch_processing.passed &&
+        results.concurrent_users.passed &&
+        results.memory_usage.passed &&
+        results.cache_performance.passed &&
+        results.worker_pool.passed &&
+        results.incremental_updates.passed
 
     if all_passed do
       Logger.info("""

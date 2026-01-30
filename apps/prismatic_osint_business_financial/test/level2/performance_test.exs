@@ -219,10 +219,30 @@ defmodule PrismaticOsintBusinessFinancial.Level2.PerformanceTest do
   describe "concurrent performance" do
     test "parallel risk assessments maintain correctness" do
       profiles = [
-        %{status: "active", filings: [%{}, %{}, %{}], persons_with_significant_control: [%{}], jurisdiction: "england-wales"},
-        %{status: "dissolved", filings: [], persons_with_significant_control: [], jurisdiction: "england-wales"},
-        %{status: "active", filings: [], persons_with_significant_control: [], jurisdiction: "cayman islands"},
-        %{status: "active", sanctions_screening: %{match: true}, filings: [%{}], persons_with_significant_control: [%{}]}
+        %{
+          status: "active",
+          filings: [%{}, %{}, %{}],
+          persons_with_significant_control: [%{}],
+          jurisdiction: "england-wales"
+        },
+        %{
+          status: "dissolved",
+          filings: [],
+          persons_with_significant_control: [],
+          jurisdiction: "england-wales"
+        },
+        %{
+          status: "active",
+          filings: [],
+          persons_with_significant_control: [],
+          jurisdiction: "cayman islands"
+        },
+        %{
+          status: "active",
+          sanctions_screening: %{match: true},
+          filings: [%{}],
+          persons_with_significant_control: [%{}]
+        }
       ]
 
       tasks =

@@ -157,7 +157,8 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngineTest do
       alert = %{
         id: "critical-123",
         type: :vulnerability,
-        severity: :high,  # Will be overridden to critical
+        # Will be overridden to critical
+        severity: :high,
         message: "Critical issue detected",
         details: %{},
         timestamp: DateTime.utc_now()

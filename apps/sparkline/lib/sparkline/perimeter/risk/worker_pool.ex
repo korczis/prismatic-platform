@@ -31,11 +31,12 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
 
     Logger.info("Starting Risk Worker Pool with #{pool_size} workers")
 
-    children = [
-      {Registry, keys: :unique, name: Registry.RiskWorkers},
-      {Sparkline.Perimeter.Risk.PoolManager, pool_size: pool_size},
-      {Sparkline.Perimeter.Risk.CircuitBreaker, name: :risk_circuit_breaker}
-    ] ++ create_workers(pool_size)
+    children =
+      [
+        {Registry, keys: :unique, name: Registry.RiskWorkers},
+        {Sparkline.Perimeter.Risk.PoolManager, pool_size: pool_size},
+        {Sparkline.Perimeter.Risk.CircuitBreaker, name: :risk_circuit_breaker}
+      ] ++ create_workers(pool_size)
 
     Supervisor.init(children, strategy: :one_for_one)
   end
@@ -186,7 +187,7 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
     %{
       healthy: healthy_count,
       total: total_count,
-      percentage: (healthy_count / max(total_count, 1)) * 100,
+      percentage: healthy_count / max(total_count, 1) * 100,
       details: results
     }
   end
@@ -237,6 +238,7 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
         rescue
           _ -> 0
         end
+
       {name, pid, load, meta}
     end)
     |> Enum.sort_by(fn {_, _, load, _} -> load end)
@@ -269,10 +271,18 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
   defp execute_with_retry(task, retries) do
     case execute(task) do
       {:error, reason} when retries > 0 ->
-        Logger.warning("Task execution failed: #{inspect(reason)}, retrying... (#{retries} attempts left)")
+        Logger.warning(
+          "Task execution failed: #{inspect(reason)}, retrying... (#{retries} attempts left)"
+        )
+
         # Non-blocking exponential backoff using receive/after
         backoff_ms = 100 * (4 - retries)
-        receive do after backoff_ms -> :ok end
+
+        receive do
+        after
+          backoff_ms -> :ok
+        end
+
         execute_with_retry(task, retries - 1)
 
       result ->
@@ -380,10 +390,11 @@ defmodule Sparkline.Perimeter.Risk.WorkerPool do
     for i <- (current_max + 1)..(current_max + count) do
       worker_id = :"risk_worker_#{i}"
 
-      spec = Supervisor.child_spec(
-        {Sparkline.Perimeter.Risk.Worker, name: worker_id, pool: __MODULE__},
-        id: worker_id
-      )
+      spec =
+        Supervisor.child_spec(
+          {Sparkline.Perimeter.Risk.Worker, name: worker_id, pool: __MODULE__},
+          id: worker_id
+        )
 
       Supervisor.start_child(__MODULE__, spec)
     end

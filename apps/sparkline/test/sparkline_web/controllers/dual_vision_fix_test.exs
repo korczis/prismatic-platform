@@ -11,20 +11,26 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
   setup do
     # Create test user and workspace with unique identifiers
     timestamp = System.unique_integer([:positive, :monotonic])
-    {:ok, user} = TestHelper.create_test_user(%{email: "test_dual_vision_#{timestamp}@example.com"})
-    {:ok, workspace} = TestHelper.create_test_workspace(user, %{name: "Test Vision Workspace #{timestamp}"})
+
+    {:ok, user} =
+      TestHelper.create_test_user(%{email: "test_dual_vision_#{timestamp}@example.com"})
+
+    {:ok, workspace} =
+      TestHelper.create_test_workspace(user, %{name: "Test Vision Workspace #{timestamp}"})
 
     # Add test credits to workspace using the CreditLedgerRepository
     # This ensures proper balance tracking for tests
-    {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
-      workspace.id,
-      Decimal.new("100"),
-      "Test credits for dual vision fix tests",
-      %{
-        reference_type: "adjustment",  # Valid reference type for tests
-        metadata: %{test: true, reason: "automated_test"}
-      }
-    )
+    {:ok, _} =
+      Sparkline.Billing.CreditLedgerRepository.add_credit(
+        workspace.id,
+        Decimal.new("100"),
+        "Test credits for dual vision fix tests",
+        %{
+          # Valid reference type for tests
+          reference_type: "adjustment",
+          metadata: %{test: true, reason: "automated_test"}
+        }
+      )
 
     # Generate JWT token
     {:ok, token, _claims} = Guardian.encode_and_sign(user, %{}, token_type: "access")
@@ -38,16 +44,22 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
   end
 
   describe "dual endpoint vision parameter handling" do
-    test "processes image_url in post_a correctly", %{conn: conn, token: token, workspace: workspace} do
+    test "processes image_url in post_a correctly", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       # Test that image_url is properly extracted from post_a params
       # Use more substantial content to pass ValidityGate
       params = %{
         "post_a" => %{
-          "content" => "Check out this amazing sunset photo I captured at the beach today! The colors were absolutely stunning with vibrant oranges and purples painting the sky. Perfect end to a wonderful day.",
+          "content" =>
+            "Check out this amazing sunset photo I captured at the beach today! The colors were absolutely stunning with vibrant oranges and purples painting the sky. Perfect end to a wonderful day.",
           "image_url" => "https://example.com/sunset.jpg"
         },
         "post_b" => %{
-          "content" => "Today was incredibly productive! Finished three major projects and still had time for a relaxing evening walk. Feeling accomplished and grateful."
+          "content" =>
+            "Today was incredibly productive! Finished three major projects and still had time for a relaxing evening walk. Feeling accomplished and grateful."
         }
       }
 
@@ -61,21 +73,28 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
       assert %{"post_a" => post_a_result} = json_response(conn, 200)
 
       # Verify vision was attempted (not skipped with pipeline error)
-      assert get_in(post_a_result, ["data", "result", "meta", "vision", "rejection_reason"]) != "vision_pipeline_error"
+      assert get_in(post_a_result, ["data", "result", "meta", "vision", "rejection_reason"]) !=
+               "vision_pipeline_error"
 
       # Should have correct input_type
       input_type = get_in(post_a_result, ["data", "result", "meta", "input_type"])
       assert input_type in ["image", "combined", "image_degraded", "text_with_rejected_image"]
     end
 
-    test "processes image_url in both posts correctly", %{conn: conn, token: token, workspace: workspace} do
+    test "processes image_url in both posts correctly", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       params = %{
         "post_a" => %{
-          "content" => "Captured this breathtaking sunset at the beach! The way the light reflected off the water was magical. Nature never ceases to amaze me with its beauty.",
+          "content" =>
+            "Captured this breathtaking sunset at the beach! The way the light reflected off the water was magical. Nature never ceases to amaze me with its beauty.",
           "image_url" => "https://example.com/sunset.jpg"
         },
         "post_b" => %{
-          "content" => "Early morning sunrise from the mountain top was worth the 4am wake up call! The golden hour lighting made everything look ethereal and peaceful.",
+          "content" =>
+            "Early morning sunrise from the mountain top was worth the 4am wake up call! The golden hour lighting made everything look ethereal and peaceful.",
           "image_url" => "https://example.com/sunrise.jpg"
         }
       }
@@ -102,17 +121,23 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
       assert post_b_vision["status"] in ["success", "failed", "error"]
     end
 
-    test "handles nested data structure from client", %{conn: conn, token: token, workspace: workspace} do
+    test "handles nested data structure from client", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       # Some clients might send data nested under "data" key
       params = %{
         "post_a" => %{
           "data" => %{
-            "content" => "Nested content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements.",
+            "content" =>
+              "Nested content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements.",
             "image_url" => "https://example.com/image.jpg"
           }
         },
         "post_b" => %{
-          "content" => "Direct content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements."
+          "content" =>
+            "Direct content with substantial text for validation. This is a longer piece of content that should pass the content validation requirements."
         }
       }
 
@@ -129,7 +154,11 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
   end
 
   describe "confidence semantics consistency" do
-    test "trait_confidence aligns with analysis_traits status", %{conn: conn, token: token, workspace: workspace} do
+    test "trait_confidence aligns with analysis_traits status", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       params = %{
         "post_a" => %{
           "content" => "Amazing viral content with great engagement potential!"
@@ -159,16 +188,23 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
       if traits_status == "complete" do
         assert trait_confidence["value"] != nil,
                "trait_confidence should have value when traits status is complete"
+
         assert trait_confidence["meaning"] != "Trait detection not performed",
                "trait_confidence meaning contradicts complete status"
       end
 
       # Analysis confidence should always be present
-      analysis_confidence = get_in(post_a, ["analysis", "confidence_semantics", "analysis_confidence"])
+      analysis_confidence =
+        get_in(post_a, ["analysis", "confidence_semantics", "analysis_confidence"])
+
       assert analysis_confidence["value"] != nil
     end
 
-    test "confidence semantics paths are correctly extracted", %{conn: conn, token: token, workspace: workspace} do
+    test "confidence semantics paths are correctly extracted", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       params = %{
         "post_a" => %{
           "content" => "Test post for confidence extraction"
@@ -188,8 +224,11 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
       response = json_response(conn, 200)
 
       # Verify both confidence types are present
-      semantics_a = get_in(response, ["post_a", "data", "result", "analysis", "confidence_semantics"])
-      semantics_b = get_in(response, ["post_b", "data", "result", "analysis", "confidence_semantics"])
+      semantics_a =
+        get_in(response, ["post_a", "data", "result", "analysis", "confidence_semantics"])
+
+      semantics_b =
+        get_in(response, ["post_b", "data", "result", "analysis", "confidence_semantics"])
 
       # Both should have the semantic structure
       assert Map.has_key?(semantics_a, "analysis_confidence")
@@ -205,7 +244,11 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
   end
 
   describe "single vs dual parity" do
-    test "same content produces equivalent results", %{conn: conn, token: token, workspace: workspace} do
+    test "same content produces equivalent results", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       test_content = "This is a test post with interesting content!"
       test_image = "https://example.com/test.jpg"
 
@@ -235,8 +278,9 @@ defmodule SparklineWeb.Controllers.DualVisionFixTest do
         }
       }
 
+      # New conn to avoid interference
       dual_conn =
-        build_conn()  # New conn to avoid interference
+        build_conn()
         |> put_req_header("authorization", "Bearer #{token}")
         |> put_req_header("x-workspace-id", workspace.id)
         |> put_req_header("content-type", "application/json")

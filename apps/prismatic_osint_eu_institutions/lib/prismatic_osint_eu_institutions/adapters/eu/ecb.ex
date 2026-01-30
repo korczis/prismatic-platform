@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECB do
   @moduledoc "European Central Bank adapter for monetary policy and financial supervision."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -10,12 +10,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECB do
   @impl Source
   def search(query, _opts \\ []) do
     Logger.info("ECB search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :ecb, source_id: "ECB_2025_001", title: "#{query} monetary policy decision",
-        url: "https://www.ecb.europa.eu/press", data: %{type: :interest_rate, rate: 4.5},
-        confidence: 1.0, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :ecb,
+           source_id: "ECB_2025_001",
+           title: "#{query} monetary policy decision",
+           url: "https://www.ecb.europa.eu/press",
+           data: %{type: :interest_rate, rate: 4.5},
+           confidence: 1.0,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{}
+         }
+       ]}
     end
   end
 

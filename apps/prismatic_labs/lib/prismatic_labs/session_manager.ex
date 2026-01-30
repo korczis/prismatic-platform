@@ -78,11 +78,14 @@ defmodule PrismaticLabs.SessionManager do
   @impl true
   def init(_) do
     # Schedule periodic session cleanup
-    Process.send_after(self(), :cleanup_expired_sessions, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :cleanup_expired_sessions, 60_000)
 
     state = %{
-      active_sessions: %{}, # session_id -> %{session: session, sandbox_pid: pid}
-      session_timers: %{}   # session_id -> timer_ref
+      # session_id -> %{session: session, sandbox_pid: pid}
+      active_sessions: %{},
+      # session_id -> timer_ref
+      session_timers: %{}
     }
 
     {:ok, state}
@@ -109,9 +112,13 @@ defmodule PrismaticLabs.SessionManager do
               end
 
             new_state = %{
-              state |
-              active_sessions: Map.put(state.active_sessions, session.id, session_info),
-              session_timers: if(timer_ref, do: Map.put(state.session_timers, session.id, timer_ref), else: state.session_timers)
+              state
+              | active_sessions: Map.put(state.active_sessions, session.id, session_info),
+                session_timers:
+                  if(timer_ref,
+                    do: Map.put(state.session_timers, session.id, timer_ref),
+                    else: state.session_timers
+                  )
             }
 
             Telemetry.emit(:session_created, %{}, %{
@@ -165,13 +172,17 @@ defmodule PrismaticLabs.SessionManager do
                       last_activity_at: DateTime.utc_now()
                     })
 
-                    Telemetry.emit(:execution_completed, %{
-                      duration_ms: result[:execution_time_ms]
-                    }, %{
-                      session_id: session_id,
-                      execution_id: execution.id,
-                      execution_type: execution.execution_type
-                    })
+                    Telemetry.emit(
+                      :execution_completed,
+                      %{
+                        duration_ms: result[:execution_time_ms]
+                      },
+                      %{
+                        session_id: session_id,
+                        execution_id: execution.id,
+                        execution_type: execution.execution_type
+                      }
+                    )
 
                     {:reply, {:ok, completed_execution}, state}
 
@@ -339,17 +350,21 @@ defmodule PrismaticLabs.SessionManager do
     # Update database session status
     labs_context().terminate_session(session_id, reason)
 
-    Telemetry.emit(:session_terminated, %{
-      duration_ms: DateTime.diff(DateTime.utc_now(), session_info.created_at, :millisecond)
-    }, %{
-      session_id: session_id,
-      reason: reason
-    })
+    Telemetry.emit(
+      :session_terminated,
+      %{
+        duration_ms: DateTime.diff(DateTime.utc_now(), session_info.created_at, :millisecond)
+      },
+      %{
+        session_id: session_id,
+        reason: reason
+      }
+    )
 
     %{
-      state |
-      active_sessions: Map.delete(state.active_sessions, session_id),
-      session_timers: Map.delete(state.session_timers, session_id)
+      state
+      | active_sessions: Map.delete(state.active_sessions, session_id),
+        session_timers: Map.delete(state.session_timers, session_id)
     }
   end
 end

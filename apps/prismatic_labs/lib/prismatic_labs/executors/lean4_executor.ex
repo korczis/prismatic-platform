@@ -87,23 +87,25 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
       {:ok, inferred_type} ->
         type_matches = !expected_type || inferred_type == expected_type
 
-        {:ok, %{
-          "operation" => "type_check",
-          "expression" => expression,
-          "inferred_type" => inferred_type,
-          "expected_type" => expected_type,
-          "type_correct" => type_matches,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "type_check",
+           "expression" => expression,
+           "inferred_type" => inferred_type,
+           "expected_type" => expected_type,
+           "type_correct" => type_matches,
+           "timestamp" => DateTime.utc_now()
+         }}
 
       {:error, reason} ->
-        {:ok, %{
-          "operation" => "type_check",
-          "expression" => expression,
-          "type_correct" => false,
-          "error" => reason,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "type_check",
+           "expression" => expression,
+           "type_correct" => false,
+           "error" => reason,
+           "timestamp" => DateTime.utc_now()
+         }}
     end
   end
 
@@ -115,25 +117,27 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
     # Mock theorem proving
     case verify_proof(theorem, proof, tactics) do
       {:ok, proof_result} ->
-        {:ok, %{
-          "operation" => "prove_theorem",
-          "theorem" => theorem,
-          "proof" => proof,
-          "tactics" => tactics,
-          "proof_valid" => proof_result.valid,
-          "proof_steps" => proof_result.steps,
-          "qed" => proof_result.valid,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "prove_theorem",
+           "theorem" => theorem,
+           "proof" => proof,
+           "tactics" => tactics,
+           "proof_valid" => proof_result.valid,
+           "proof_steps" => proof_result.steps,
+           "qed" => proof_result.valid,
+           "timestamp" => DateTime.utc_now()
+         }}
 
       {:error, reason} ->
-        {:ok, %{
-          "operation" => "prove_theorem",
-          "theorem" => theorem,
-          "proof_valid" => false,
-          "error" => reason,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "prove_theorem",
+           "theorem" => theorem,
+           "proof_valid" => false,
+           "error" => reason,
+           "timestamp" => DateTime.utc_now()
+         }}
     end
   end
 
@@ -144,14 +148,15 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
     # Mock Lean4 evaluation
     case evaluate_lean4_expression(expression, environment) do
       {:ok, result} ->
-        {:ok, %{
-          "operation" => "evaluate",
-          "expression" => expression,
-          "result" => result,
-          "result_type" => infer_result_type(result),
-          "environment" => environment,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "evaluate",
+           "expression" => expression,
+           "result" => result,
+           "result_type" => infer_result_type(result),
+           "environment" => environment,
+           "timestamp" => DateTime.utc_now()
+         }}
 
       {:error, reason} ->
         {:error, "Evaluation failed: #{reason}"}
@@ -163,14 +168,15 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
     alias_name = Map.get(input_data, "alias")
 
     if module_name do
-      {:ok, %{
-        "operation" => "import",
-        "module" => module_name,
-        "alias" => alias_name,
-        "imported" => true,
-        "available_definitions" => get_module_definitions(module_name),
-        "timestamp" => DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         "operation" => "import",
+         "module" => module_name,
+         "alias" => alias_name,
+         "imported" => true,
+         "available_definitions" => get_module_definitions(module_name),
+         "timestamp" => DateTime.utc_now()
+       }}
     else
       {:error, "Import operation requires 'module' name"}
     end
@@ -208,45 +214,59 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
 
     case {theorem, proof} do
       {theorem, _} when theorem in ["2 + 2 = 4", "1 + 1 = 2"] ->
-        {:ok, %{
-          valid: true,
-          steps: proof_steps,
-          conclusion: theorem
-        }}
+        {:ok,
+         %{
+           valid: true,
+           steps: proof_steps,
+           conclusion: theorem
+         }}
 
       {"True", _} ->
-        {:ok, %{
-          valid: true,
-          steps: ["trivial"],
-          conclusion: "True"
-        }}
+        {:ok,
+         %{
+           valid: true,
+           steps: ["trivial"],
+           conclusion: "True"
+         }}
 
       {_, ""} ->
         {:error, "Empty proof"}
 
       _ ->
-        {:ok, %{
-          valid: false,
-          steps: proof_steps,
-          error: "Proof incomplete or invalid"
-        }}
+        {:ok,
+         %{
+           valid: false,
+           steps: proof_steps,
+           error: "Proof incomplete or invalid"
+         }}
     end
   end
 
   defp evaluate_lean4_expression(expression, environment) do
     # Mock evaluation with basic arithmetic
     case expression do
-      "2 + 2" -> {:ok, 4}
-      "1 + 1" -> {:ok, 2}
-      "True" -> {:ok, true}
-      "False" -> {:ok, false}
-      "[]" -> {:ok, []}
+      "2 + 2" ->
+        {:ok, 4}
+
+      "1 + 1" ->
+        {:ok, 2}
+
+      "True" ->
+        {:ok, true}
+
+      "False" ->
+        {:ok, false}
+
+      "[]" ->
+        {:ok, []}
+
       expr when is_binary(expr) ->
         # Try to evaluate as variable from environment
         case Map.get(environment, expr) do
           nil -> {:error, "Unknown identifier: #{expr}"}
           value -> {:ok, value}
         end
+
       _ ->
         {:error, "Cannot evaluate expression"}
     end
@@ -295,11 +315,16 @@ defmodule PrismaticLabs.Executors.Lean4Executor do
       %{"operation" => "import", "module" => module_name, "imported" => true} ->
         %{state | imports: [module_name | state.imports]}
 
-      %{"operation" => "prove_theorem", "theorem" => theorem, "proof_valid" => true, "proof" => proof} ->
+      %{
+        "operation" => "prove_theorem",
+        "theorem" => theorem,
+        "proof_valid" => true,
+        "proof" => proof
+      } ->
         %{
-          state |
-          theorems: Map.put(state.theorems, theorem, true),
-          proofs: Map.put(state.proofs, theorem, proof)
+          state
+          | theorems: Map.put(state.theorems, theorem, true),
+            proofs: Map.put(state.proofs, theorem, proof)
         }
 
       _ ->

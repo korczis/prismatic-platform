@@ -17,8 +17,10 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
   alias Phoenix.PubSub
 
-  @refresh_interval 5_000  # 5 seconds for real-time updates
-  @max_timeline_items 100  # Maximum items in change timeline
+  # 5 seconds for real-time updates
+  @refresh_interval 5_000
+  # Maximum items in change timeline
+  @max_timeline_items 100
 
   @impl true
   def mount(_params, _session, socket) do
@@ -51,10 +53,13 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
     |> assign(:monitoring_config, %{})
     |> assign(:selected_monitor, nil)
     |> assign(:selected_change, nil)
-    |> assign(:timeline_filter, :all)  # :all, :high, :medium, :low
-    |> assign(:date_range, :today)  # :today, :week, :month
+    # :all, :high, :medium, :low
+    |> assign(:timeline_filter, :all)
+    # :today, :week, :month
+    |> assign(:date_range, :today)
     |> assign(:show_delta_comparison, false)
-    |> assign(:export_format, :json)  # :json, :csv, :pdf
+    # :json, :csv, :pdf
+    |> assign(:export_format, :json)
     |> assign(:stats, %{
       total_monitors: 0,
       active_monitors: 0,
@@ -85,10 +90,11 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
     stats = %{
       total_monitors: length(monitors),
-      active_monitors: Enum.count(monitors, & &1.status == :active),
-      changes_today: Enum.count(changes, fn c ->
-        Date.compare(c.detected_at, Date.utc_today()) == :eq
-      end),
+      active_monitors: Enum.count(monitors, &(&1.status == :active)),
+      changes_today:
+        Enum.count(changes, fn c ->
+          Date.compare(c.detected_at, Date.utc_today()) == :eq
+        end),
       alerts_active: length(alerts),
       uptime_percentage: calculate_uptime(monitors)
     }
@@ -98,16 +104,18 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
   defp calculate_uptime(monitors) do
     case monitors do
-      [] -> 100.0
+      [] ->
+        100.0
+
       monitors ->
-        active_count = Enum.count(monitors, & &1.status == :active)
+        active_count = Enum.count(monitors, &(&1.status == :active))
         Float.round(active_count / length(monitors) * 100, 1)
     end
   end
 
   @impl true
   def handle_event("select_monitor", %{"id" => monitor_id}, socket) do
-    monitor = Enum.find(socket.assigns.active_monitors, & &1.id == monitor_id)
+    monitor = Enum.find(socket.assigns.active_monitors, &(&1.id == monitor_id))
     socket = assign(socket, :selected_monitor, monitor)
     {:noreply, socket}
   end
@@ -143,6 +151,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   @impl true
   def handle_event("change_date_range", %{"range" => range}, socket) do
     range_atom = String.to_existing_atom(range)
+
     socket =
       socket
       |> assign(:date_range, range_atom)
@@ -153,7 +162,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
   @impl true
   def handle_event("view_change_details", %{"id" => change_id}, socket) do
-    change = Enum.find(socket.assigns.recent_changes, & &1.id == change_id)
+    change = Enum.find(socket.assigns.recent_changes, &(&1.id == change_id))
+
     socket =
       socket
       |> assign(:selected_change, change)
@@ -174,7 +184,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
   @impl true
   def handle_event("acknowledge_alert", %{"id" => alert_id}, socket) do
-    alerts = Enum.reject(socket.assigns.active_alerts, & &1.id == alert_id)
+    alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert_id))
 
     socket =
       socket
@@ -298,16 +308,17 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   defp prepare_export_data(changes, :csv) do
     headers = ["ID", "Type", "Severity", "Description", "Detected At", "Domain"]
 
-    rows = Enum.map(changes, fn change ->
-      [
-        change.id,
-        change.type,
-        change.severity,
-        change.description,
-        change.detected_at,
-        change.domain
-      ]
-    end)
+    rows =
+      Enum.map(changes, fn change ->
+        [
+          change.id,
+          change.type,
+          change.severity,
+          change.description,
+          change.detected_at,
+          change.domain
+        ]
+      end)
 
     # TODO: Add CSV dependency and restore this functionality
     # CSV.encode([headers | rows])
@@ -494,7 +505,9 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-2xl font-bold text-gray-900">Continuous Monitoring Dashboard</h1>
-              <p class="mt-1 text-sm text-gray-500">Real-time perimeter monitoring and change detection</p>
+              <p class="mt-1 text-sm text-gray-500">
+                Real-time perimeter monitoring and change detection
+              </p>
             </div>
             <div class="flex items-center gap-4">
               <button
@@ -502,8 +515,18 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                 phx-value-format={@export_format}
                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                <svg class="inline-block w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <svg
+                  class="inline-block w-4 h-4 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
                 </svg>
                 Export Report
               </button>
@@ -517,29 +540,29 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
           </div>
         </div>
       </div>
-
-      <!-- Stats Overview -->
+      
+    <!-- Stats Overview -->
       <div class="px-4 sm:px-6 lg:px-8 py-6">
         <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
           <div class="bg-white rounded-lg shadow px-6 py-4">
             <p class="text-sm font-medium text-gray-500">Total Monitors</p>
-            <p class="mt-2 text-3xl font-bold text-gray-900"><%= @stats.total_monitors %></p>
+            <p class="mt-2 text-3xl font-bold text-gray-900">{@stats.total_monitors}</p>
           </div>
           <div class="bg-white rounded-lg shadow px-6 py-4">
             <p class="text-sm font-medium text-gray-500">Active Monitors</p>
-            <p class="mt-2 text-3xl font-bold text-green-600"><%= @stats.active_monitors %></p>
+            <p class="mt-2 text-3xl font-bold text-green-600">{@stats.active_monitors}</p>
           </div>
           <div class="bg-white rounded-lg shadow px-6 py-4">
             <p class="text-sm font-medium text-gray-500">Changes Today</p>
-            <p class="mt-2 text-3xl font-bold text-yellow-600"><%= @stats.changes_today %></p>
+            <p class="mt-2 text-3xl font-bold text-yellow-600">{@stats.changes_today}</p>
           </div>
           <div class="bg-white rounded-lg shadow px-6 py-4">
             <p class="text-sm font-medium text-gray-500">Active Alerts</p>
-            <p class="mt-2 text-3xl font-bold text-red-600"><%= @stats.alerts_active %></p>
+            <p class="mt-2 text-3xl font-bold text-red-600">{@stats.alerts_active}</p>
           </div>
           <div class="bg-white rounded-lg shadow px-6 py-4">
             <p class="text-sm font-medium text-gray-500">Uptime</p>
-            <p class="mt-2 text-3xl font-bold text-blue-600"><%= @stats.uptime_percentage %>%</p>
+            <p class="mt-2 text-3xl font-bold text-blue-600">{@stats.uptime_percentage}%</p>
           </div>
         </div>
       </div>
@@ -570,17 +593,17 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                     <div class="flex items-center justify-between">
                       <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-900 truncate">
-                          <%= monitor.name %>
+                          {monitor.name}
                         </p>
                         <p class="text-xs text-gray-500 truncate">
-                          <%= monitor.domain %>
+                          {monitor.domain}
                         </p>
                         <div class="mt-2 flex items-center gap-2">
                           <span class={"inline-flex px-2 py-1 text-xs font-medium rounded-full #{status_color(monitor.status)}"}>
-                            <%= monitor.status %>
+                            {monitor.status}
                           </span>
                           <span class="text-xs text-gray-500">
-                            <%= monitor.interval %>
+                            {monitor.interval}
                           </span>
                         </div>
                       </div>
@@ -591,19 +614,34 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                       >
                         <%= if monitor.status == :active do %>
                           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                         <% else %>
                           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                         <% end %>
                       </button>
                     </div>
                     <%= if monitor.status == :active do %>
                       <div class="mt-2 text-xs text-gray-400">
-                        Last: <%= format_relative_time(monitor.last_check) %>
+                        Last: {format_relative_time(monitor.last_check)}
                       </div>
                     <% end %>
                   </div>
@@ -611,8 +649,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
               </div>
             </div>
           </div>
-
-          <!-- Change Timeline -->
+          
+    <!-- Change Timeline -->
           <div class="lg:col-span-2">
             <div class="bg-white rounded-lg shadow">
               <div class="px-6 py-4 border-b border-gray-200">
@@ -625,7 +663,9 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                     >
                       <option value="all" selected={@timeline_filter == :all}>All Changes</option>
                       <option value="high" selected={@timeline_filter == :high}>High Severity</option>
-                      <option value="medium" selected={@timeline_filter == :medium}>Medium Severity</option>
+                      <option value="medium" selected={@timeline_filter == :medium}>
+                        Medium Severity
+                      </option>
                       <option value="low" selected={@timeline_filter == :low}>Low Severity</option>
                     </select>
                     <select
@@ -642,7 +682,9 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
               <div class="px-6 py-4 max-h-96 overflow-y-auto">
                 <%= if @recent_changes == [] do %>
-                  <p class="text-center text-gray-500 py-8">No changes detected in the selected period</p>
+                  <p class="text-center text-gray-500 py-8">
+                    No changes detected in the selected period
+                  </p>
                 <% else %>
                   <div class="space-y-4">
                     <%= for change <- filter_changes(@recent_changes, @timeline_filter) do %>
@@ -655,24 +697,34 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                           <div class="flex-1">
                             <div class="flex items-center gap-2">
                               <span class={"px-2 py-1 text-xs font-medium rounded #{severity_badge_color(change.severity)}"}>
-                                <%= change.severity %>
+                                {change.severity}
                               </span>
                               <span class="text-xs text-gray-500">
-                                <%= change.type %>
+                                {change.type}
                               </span>
                               <span class="text-xs text-gray-400">
-                                <%= format_relative_time(change.detected_at) %>
+                                {format_relative_time(change.detected_at)}
                               </span>
                             </div>
                             <p class="mt-1 text-sm text-gray-900">
-                              <%= change.description %>
+                              {change.description}
                             </p>
                             <p class="mt-1 text-xs text-gray-500">
-                              <%= change.domain %>
+                              {change.domain}
                             </p>
                           </div>
-                          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                          <svg
+                            class="w-5 h-5 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 5l7 7-7 7"
+                            />
                           </svg>
                         </div>
                       </div>
@@ -681,8 +733,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                 <% end %>
               </div>
             </div>
-
-            <!-- Active Alerts -->
+            
+    <!-- Active Alerts -->
             <%= if @active_alerts != [] do %>
               <div class="mt-6 bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
@@ -695,20 +747,20 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                         <div class="flex-1">
                           <div class="flex items-center gap-2">
                             <span class={"px-2 py-1 text-xs font-medium rounded #{severity_badge_color(alert.severity)}"}>
-                              <%= alert.severity %>
+                              {alert.severity}
                             </span>
                             <span class="text-xs text-gray-500">
-                              <%= alert.type %>
+                              {alert.type}
                             </span>
                             <span class="text-xs text-gray-400">
-                              <%= format_relative_time(alert.triggered_at) %>
+                              {format_relative_time(alert.triggered_at)}
                             </span>
                           </div>
                           <p class="mt-2 text-sm text-gray-900">
-                            <%= alert.message %>
+                            {alert.message}
                           </p>
                           <p class="mt-1 text-xs text-gray-500">
-                            <%= alert.domain %>
+                            {alert.domain}
                           </p>
                         </div>
                         <button
@@ -727,8 +779,8 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
           </div>
         </div>
       </div>
-
-      <!-- Delta Comparison Modal -->
+      
+    <!-- Delta Comparison Modal -->
       <%= if @show_delta_comparison && @selected_change do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
@@ -747,7 +799,12 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                     class="text-gray-400 hover:text-gray-500"
                   >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -759,24 +816,24 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
                       <dl class="grid grid-cols-2 gap-4">
                         <div>
                           <dt class="text-xs text-gray-500">Type</dt>
-                          <dd class="mt-1 text-sm text-gray-900"><%= @selected_change.type %></dd>
+                          <dd class="mt-1 text-sm text-gray-900">{@selected_change.type}</dd>
                         </div>
                         <div>
                           <dt class="text-xs text-gray-500">Severity</dt>
                           <dd class="mt-1">
                             <span class={"px-2 py-1 text-xs font-medium rounded #{severity_badge_color(@selected_change.severity)}"}>
-                              <%= @selected_change.severity %>
+                              {@selected_change.severity}
                             </span>
                           </dd>
                         </div>
                         <div>
                           <dt class="text-xs text-gray-500">Domain</dt>
-                          <dd class="mt-1 text-sm text-gray-900"><%= @selected_change.domain %></dd>
+                          <dd class="mt-1 text-sm text-gray-900">{@selected_change.domain}</dd>
                         </div>
                         <div>
                           <dt class="text-xs text-gray-500">Detected</dt>
                           <dd class="mt-1 text-sm text-gray-900">
-                            <%= format_datetime(@selected_change.detected_at) %>
+                            {format_datetime(@selected_change.detected_at)}
                           </dd>
                         </div>
                       </dl>
@@ -785,7 +842,7 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
                   <div>
                     <p class="text-sm font-medium text-gray-700">Description</p>
-                    <p class="mt-2 text-sm text-gray-600"><%= @selected_change.description %></p>
+                    <p class="mt-2 text-sm text-gray-600">{@selected_change.description}</p>
                   </div>
 
                   <div class="grid grid-cols-2 gap-4">
@@ -829,8 +886,9 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
   defp severity_badge_color(_), do: "bg-gray-100 text-gray-800"
 
   defp filter_changes(changes, :all), do: changes
+
   defp filter_changes(changes, severity) do
-    Enum.filter(changes, & &1.severity == severity)
+    Enum.filter(changes, &(&1.severity == severity))
   end
 
   defp format_relative_time(datetime) do
@@ -850,11 +908,14 @@ defmodule SparklineWeb.PerimeterLive.MonitoringDashboard do
 
   defp format_value(nil), do: "N/A"
   defp format_value(value) when is_binary(value), do: value
+
   defp format_value(value) when is_list(value) do
     Enum.join(value, ", ")
   end
+
   defp format_value(value) when is_map(value) do
     Jason.encode!(value, pretty: true)
   end
+
   defp format_value(value), do: inspect(value)
 end

@@ -82,7 +82,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "update/2" do
     test "updates user attributes" do
-      user = create_user( email: "old@example.com")
+      user = create_user(email: "old@example.com")
 
       assert {:ok, updated} = PostgresUserRepository.update(user.id, %{email: "new@example.com"})
       assert updated.email == "new@example.com"
@@ -109,7 +109,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
   describe "list/1" do
     setup do
-      users = for i <- 1..5, do: create_user( email: "user#{i}@example.com")
+      users = for i <- 1..5, do: create_user(email: "user#{i}@example.com")
       {:ok, users: users}
     end
 
@@ -134,8 +134,8 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
     end
 
     test "filters by status" do
-      active_user = create_user( confirmed_at: DateTime.utc_now())
-      _locked_user = create_user( locked_at: DateTime.utc_now())
+      active_user = create_user(confirmed_at: DateTime.utc_now())
+      _locked_user = create_user(locked_at: DateTime.utc_now())
 
       assert {:ok, active_users} = PostgresUserRepository.list(status: :active)
       assert Enum.any?(active_users, &(&1.id == active_user.id))
@@ -143,7 +143,7 @@ defmodule Sparkline.Accounts.PostgresUserRepositoryTest do
 
     test "meets performance target (<10ms for 100 records)" do
       # Insert more users to test with ~100 records
-      for i <- 1..95, do: create_user( email: "bulk#{i}@example.com")
+      for i <- 1..95, do: create_user(email: "bulk#{i}@example.com")
 
       {time, _result} =
         :timer.tc(fn ->

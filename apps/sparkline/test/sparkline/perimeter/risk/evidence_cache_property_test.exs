@@ -40,76 +40,89 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCachePropertyTest do
 
   @tag :property
   property "compute_cache_hmac is deterministic" do
-    check all domain <- valid_domain(),
-              data <- evidence_data() do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data()
+          ) do
       hmac1 = EvidenceCache.compute_cache_hmac(domain, data)
       hmac2 = EvidenceCache.compute_cache_hmac(domain, data)
 
       assert hmac1 == hmac2,
-        "HMAC should be deterministic for same inputs"
+             "HMAC should be deterministic for same inputs"
     end
   end
 
   @tag :property
   property "compute_cache_hmac produces 32-byte output (SHA-256)" do
-    check all domain <- valid_domain(),
-              data <- evidence_data() do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data()
+          ) do
       hmac = EvidenceCache.compute_cache_hmac(domain, data)
 
       assert is_binary(hmac)
+
       assert byte_size(hmac) == 32,
-        "HMAC should be 32 bytes (SHA-256)"
+             "HMAC should be 32 bytes (SHA-256)"
     end
   end
 
   @tag :property
   property "different domains produce different HMACs" do
-    check all domain1 <- valid_domain(),
-              domain2 <- valid_domain(),
-              data <- evidence_data() do
+    check all(
+            domain1 <- valid_domain(),
+            domain2 <- valid_domain(),
+            data <- evidence_data()
+          ) do
       if domain1 != domain2 do
         hmac1 = EvidenceCache.compute_cache_hmac(domain1, data)
         hmac2 = EvidenceCache.compute_cache_hmac(domain2, data)
 
         assert hmac1 != hmac2,
-          "Different domains should produce different HMACs"
+               "Different domains should produce different HMACs"
       end
     end
   end
 
   @tag :property
   property "different data produces different HMACs" do
-    check all domain <- valid_domain(),
-              data1 <- evidence_data(),
-              data2 <- evidence_data() do
+    check all(
+            domain <- valid_domain(),
+            data1 <- evidence_data(),
+            data2 <- evidence_data()
+          ) do
       if data1 != data2 do
         hmac1 = EvidenceCache.compute_cache_hmac(domain, data1)
         hmac2 = EvidenceCache.compute_cache_hmac(domain, data2)
 
         assert hmac1 != hmac2,
-          "Different data should produce different HMACs"
+               "Different data should produce different HMACs"
       end
     end
   end
 
   @tag :property
   property "verify_cache_integrity passes for valid HMAC" do
-    check all domain <- valid_domain(),
-              data <- evidence_data() do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data()
+          ) do
       hmac = EvidenceCache.compute_cache_hmac(domain, data)
       result = EvidenceCache.verify_cache_integrity(domain, data, hmac)
 
       assert result == true,
-        "Verification should pass for valid HMAC"
+             "Verification should pass for valid HMAC"
     end
   end
 
   @tag :property
   property "verify_cache_integrity fails for tampered data" do
-    check all domain <- valid_domain(),
-              original_data <- evidence_data(),
-              tamper_key <- StreamData.atom(:alphanumeric),
-              tamper_value <- StreamData.string(:alphanumeric) do
+    check all(
+            domain <- valid_domain(),
+            original_data <- evidence_data(),
+            tamper_key <- StreamData.atom(:alphanumeric),
+            tamper_value <- StreamData.string(:alphanumeric)
+          ) do
       hmac = EvidenceCache.compute_cache_hmac(domain, original_data)
       tampered_data = Map.put(original_data, tamper_key, tamper_value)
 
@@ -118,16 +131,18 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCachePropertyTest do
         result = EvidenceCache.verify_cache_integrity(domain, tampered_data, hmac)
 
         assert result == false,
-          "Verification should fail for tampered data"
+               "Verification should fail for tampered data"
       end
     end
   end
 
   @tag :property
   property "verify_cache_integrity fails for random HMAC" do
-    check all domain <- valid_domain(),
-              data <- evidence_data(),
-              random_hmac <- random_binary() do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data(),
+            random_hmac <- random_binary()
+          ) do
       # Ensure random_hmac is 32 bytes for fair comparison
       padded_hmac = :crypto.hash(:sha256, random_hmac)
       real_hmac = EvidenceCache.compute_cache_hmac(domain, data)
@@ -136,52 +151,57 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCachePropertyTest do
         result = EvidenceCache.verify_cache_integrity(domain, data, padded_hmac)
 
         assert result == false,
-          "Verification should fail for random HMAC"
+               "Verification should fail for random HMAC"
       end
     end
   end
 
   @tag :property
   property "verify_cache_integrity fails for wrong length HMAC" do
-    check all domain <- valid_domain(),
-              data <- evidence_data(),
-              length <- StreamData.integer(1..64) do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data(),
+            length <- StreamData.integer(1..64)
+          ) do
       if length != 32 do
         wrong_length_hmac = :crypto.strong_rand_bytes(length)
         result = EvidenceCache.verify_cache_integrity(domain, data, wrong_length_hmac)
 
         assert result == false,
-          "Verification should fail for wrong length HMAC"
+               "Verification should fail for wrong length HMAC"
       end
     end
   end
 
   @tag :property
   property "generate_hmac_key produces 32-byte keys" do
-    check all _ <- StreamData.constant(nil) do
+    check all(_ <- StreamData.constant(nil)) do
       key = EvidenceCache.generate_hmac_key()
 
       assert is_binary(key)
+
       assert byte_size(key) == 32,
-        "Generated key should be 32 bytes"
+             "Generated key should be 32 bytes"
     end
   end
 
   @tag :property
   property "generate_hmac_key produces unique keys" do
-    check all count <- StreamData.integer(2..10) do
+    check all(count <- StreamData.integer(2..10)) do
       keys = for _ <- 1..count, do: EvidenceCache.generate_hmac_key()
       unique_keys = Enum.uniq(keys)
 
       assert length(unique_keys) == count,
-        "Generated keys should be unique"
+             "Generated keys should be unique"
     end
   end
 
   @tag :property
   property "HMAC is sensitive to single bit changes" do
-    check all domain <- valid_domain(),
-              data <- evidence_data() do
+    check all(
+            domain <- valid_domain(),
+            data <- evidence_data()
+          ) do
       hmac = EvidenceCache.compute_cache_hmac(domain, data)
 
       # Flip a single bit in the domain
@@ -191,7 +211,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCachePropertyTest do
         hmac_flipped = EvidenceCache.compute_cache_hmac(flipped_domain, data)
 
         assert hmac != hmac_flipped,
-          "HMAC should change when any bit changes"
+               "HMAC should change when any bit changes"
       end
     end
   end

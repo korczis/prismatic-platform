@@ -297,7 +297,7 @@ defmodule SparklineWeb.ApiSpec do
   # In production: Uses Server.from_endpoint(Endpoint) for https://api.viral.expert
   defp servers_for_environment do
     if System.get_env("FLY_APP_NAME") == "sparkline-staging" or
-       System.get_env("ENVIRONMENT") == "staging" do
+         System.get_env("ENVIRONMENT") == "staging" do
       [
         %OpenApiSpex.Server{
           url: "/",

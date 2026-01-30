@@ -10,9 +10,12 @@ defmodule Sparkline.Vision.ImageFetcher do
   require Logger
 
   # Configuration
-  @max_image_size 10 * 1024 * 1024  # 10MB max
-  @fetch_timeout_ms 5_000  # 5 second timeout
-  @allowed_schemes ["https"]  # HTTPS only for security
+  # 10MB max
+  @max_image_size 10 * 1024 * 1024
+  # 5 second timeout
+  @fetch_timeout_ms 5_000
+  # HTTPS only for security
+  @allowed_schemes ["https"]
 
   @doc """
   Fetches an image from a URL with security and size validation.
@@ -51,6 +54,7 @@ defmodule Sparkline.Vision.ImageFetcher do
         url: url,
         size_bytes: byte_size(image_data)
       )
+
       {:ok, image_data}
     else
       {:error, reason} = error ->
@@ -58,6 +62,7 @@ defmodule Sparkline.Vision.ImageFetcher do
           url: url,
           reason: reason
         )
+
         error
     end
   end
@@ -69,6 +74,7 @@ defmodule Sparkline.Vision.ImageFetcher do
     case URI.parse(url) do
       %URI{scheme: scheme, host: host} when not is_nil(scheme) and not is_nil(host) ->
         {:ok, %URI{scheme: scheme, host: host}}
+
       _ ->
         {:error, :invalid_url}
     end
@@ -117,12 +123,14 @@ defmodule Sparkline.Vision.ImageFetcher do
         ]
       ]
     ]
+
     opts = [body_format: :binary]
 
     case :httpc.request(:get, request, http_opts, opts) do
       {:ok, {{_, 200, _}, headers, body}} ->
         # Check content type
         content_type = get_header(headers, ~c"content-type")
+
         if valid_image_content_type?(content_type) do
           {:ok, body}
         else
@@ -132,7 +140,9 @@ defmodule Sparkline.Vision.ImageFetcher do
       {:ok, {{_, status_code, _}, _, _}} ->
         {:error, {:http_error, status_code}}
 
-      {:error, {:failed_connect, [{:to_address, _}, {:inet, [:inet], {:tls_alert, {:handshake_failure, _}}}]}} ->
+      {:error,
+       {:failed_connect,
+        [{:to_address, _}, {:inet, [:inet], {:tls_alert, {:handshake_failure, _}}}]}} ->
         Logger.error("TLS handshake failure for #{url} - likely certificate issue")
         {:error, :tls_handshake_failure}
 
@@ -163,6 +173,7 @@ defmodule Sparkline.Vision.ImageFetcher do
 
   # Validate content type is an image
   defp valid_image_content_type?(nil), do: false
+
   defp valid_image_content_type?(content_type) do
     String.starts_with?(String.downcase(content_type), [
       "image/jpeg",
@@ -196,11 +207,16 @@ defmodule Sparkline.Vision.ImageFetcher do
   # Load CA certificates from system paths
   defp load_system_cacerts() do
     cert_paths = [
-      "/etc/ssl/certs/ca-certificates.crt",  # Alpine/Debian
-      "/etc/pki/tls/certs/ca-bundle.crt",     # RHEL/CentOS
-      "/etc/ssl/ca-bundle.pem",                # OpenSUSE
-      "/etc/ssl/cert.pem",                     # Alpine ca-certificates-bundle
-      "/usr/local/etc/openssl/cert.pem"       # macOS Homebrew
+      # Alpine/Debian
+      "/etc/ssl/certs/ca-certificates.crt",
+      # RHEL/CentOS
+      "/etc/pki/tls/certs/ca-bundle.crt",
+      # OpenSUSE
+      "/etc/ssl/ca-bundle.pem",
+      # Alpine ca-certificates-bundle
+      "/etc/ssl/cert.pem",
+      # macOS Homebrew
+      "/usr/local/etc/openssl/cert.pem"
     ]
 
     cert_path = Enum.find(cert_paths, &File.exists?/1)
@@ -210,8 +226,9 @@ defmodule Sparkline.Vision.ImageFetcher do
 
       case File.read(cert_path) do
         {:ok, pem_data} ->
-          certs = :public_key.pem_decode(pem_data)
-          |> Enum.map(fn {:Certificate, cert, _} -> cert end)
+          certs =
+            :public_key.pem_decode(pem_data)
+            |> Enum.map(fn {:Certificate, cert, _} -> cert end)
 
           Logger.debug("Loaded #{length(certs)} certificates from #{cert_path}")
           certs

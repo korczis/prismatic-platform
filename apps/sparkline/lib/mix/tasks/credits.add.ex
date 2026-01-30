@@ -49,7 +49,10 @@ defmodule Mix.Tasks.Credits.Add do
         # Add credits using LedgerIntegration (stub - function not implemented yet)
         Mix.shell().error("❌ LedgerIntegration.add_credits/3 not implemented yet")
         Mix.shell().error("TODO: Implement billing ledger integration")
-        Mix.shell().error("Current implementation is a stub - see apps/sparkline/lib/sparkline/billing/ledger_integration.ex")
+
+        Mix.shell().error(
+          "Current implementation is a stub - see apps/sparkline/lib/sparkline/billing/ledger_integration.ex"
+        )
     end
   end
 end

@@ -170,8 +170,14 @@ defmodule PrismaticOsintEuInstitutions.Domain do
     date_from = Map.get(params, :date_from, Date.add(Date.utc_today(), -365))
     language = Map.get(params, :language, "en")
 
-    with {:ok, commission_results} <- Commission.search(topic, doc_type: :policy_proposal, language: language, date_from: date_from),
-         {:ok, eur_lex_results} <- EurLex.search(topic, doc_type: :regulation, language: language, date_from: date_from) do
+    with {:ok, commission_results} <-
+           Commission.search(topic,
+             doc_type: :policy_proposal,
+             language: language,
+             date_from: date_from
+           ),
+         {:ok, eur_lex_results} <-
+           EurLex.search(topic, doc_type: :regulation, language: language, date_from: date_from) do
       all_results = commission_results ++ eur_lex_results
 
       filtered =

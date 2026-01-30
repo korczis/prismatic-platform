@@ -25,18 +25,18 @@ defmodule Sparkline.Perimeter.Evidence.Types do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      content: term(),
-      level: non_neg_integer(),
-      type: atom(),
-      confidence: float(),
-      supporting_signals: list(),
-      contradicting_signals: list(),
-      derived_from: [String.t()],
-      timestamp: DateTime.t(),
-      last_updated: DateTime.t() | nil,
-      metadata: map()
-    }
+            id: String.t(),
+            content: term(),
+            level: non_neg_integer(),
+            type: atom(),
+            confidence: float(),
+            supporting_signals: list(),
+            contradicting_signals: list(),
+            derived_from: [String.t()],
+            timestamp: DateTime.t(),
+            last_updated: DateTime.t() | nil,
+            metadata: map()
+          }
   end
 
   defmodule Signal do
@@ -56,14 +56,14 @@ defmodule Sparkline.Perimeter.Evidence.Types do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      modality: atom(),
-      confidence: float(),
-      data: term(),
-      source: String.t() | nil,
-      timestamp: DateTime.t(),
-      metadata: map()
-    }
+            id: String.t(),
+            modality: atom(),
+            confidence: float(),
+            data: term(),
+            source: String.t() | nil,
+            timestamp: DateTime.t(),
+            metadata: map()
+          }
 
     def get_id(%__MODULE__{id: id}), do: id
     def get_id(%{id: id}), do: id
@@ -97,21 +97,21 @@ defmodule Sparkline.Perimeter.Evidence.Types do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      created_at: DateTime.t(),
-      updated_at: DateTime.t() | nil,
-      beliefs: %{String.t() => Belief.t()},
-      contradictions: list(),
-      uncertainties: list(),
-      absences: list(),
-      level_states: map(),
-      consciousness_indicators: map(),
-      attractor_class: atom(),
-      convergence_score: float(),
-      stability_score: float(),
-      recursion_depth: non_neg_integer(),
-      metadata: map()
-    }
+            id: String.t(),
+            created_at: DateTime.t(),
+            updated_at: DateTime.t() | nil,
+            beliefs: %{String.t() => Belief.t()},
+            contradictions: list(),
+            uncertainties: list(),
+            absences: list(),
+            level_states: map(),
+            consciousness_indicators: map(),
+            attractor_class: atom(),
+            convergence_score: float(),
+            stability_score: float(),
+            recursion_depth: non_neg_integer(),
+            metadata: map()
+          }
 
     def new(opts \\ []) do
       now = DateTime.utc_now()
@@ -188,7 +188,8 @@ defmodule Sparkline.Perimeter.Evidence.Types do
 
     def combined_weight(modalities) when is_list(modalities) do
       base_weight = 1.0 / max(length(modalities), 1)
-      base_weight * length(modalities)
+
+      (base_weight * length(modalities))
       |> min(1.0)
       |> Float.round(3)
     end

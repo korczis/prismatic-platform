@@ -701,7 +701,9 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           ],
           description: "Executive decision brief"
         },
-        platform_intelligence: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PlatformIntelligence"},
+        platform_intelligence: %OpenApiSpex.Reference{
+          "$ref": "#/components/schemas/PlatformIntelligence"
+        },
         vision_analysis: %Schema{
           anyOf: [
             %OpenApiSpex.Reference{"$ref": "#/components/schemas/VisionAnalysis"},

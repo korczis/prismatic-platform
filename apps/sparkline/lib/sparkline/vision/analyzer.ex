@@ -396,13 +396,18 @@ defmodule Sparkline.Vision.Analyzer do
                 # Add resize metadata if applicable
                 metadata =
                   case preflight_meta do
-                    %{status: :resized, original_dimensions: orig_dims, resize_duration_ms: duration} ->
+                    %{
+                      status: :resized,
+                      original_dimensions: orig_dims,
+                      resize_duration_ms: duration
+                    } ->
                       Map.merge(metadata, %{
                         was_resized: true,
                         original_dimensions: orig_dims,
                         target_dimensions: preflight_meta.dimensions,
                         resize_duration_ms: duration
                       })
+
                     _ ->
                       Map.put(metadata, :was_resized, false)
                   end
@@ -415,6 +420,7 @@ defmodule Sparkline.Vision.Analyzer do
                   url: image_data,
                   reason: reason
                 )
+
                 {:error, {:vision_rejected, {reason, preflight_meta}}}
             end
 
@@ -426,11 +432,14 @@ defmodule Sparkline.Vision.Analyzer do
             )
 
             # Return structured error with fetch failure details
-            {:error, {:vision_rejected, {:image_fetch_failed, %{
-              url: image_data,
-              fetch_error: fetch_reason,
-              error: "Failed to fetch image from URL: #{inspect(fetch_reason)}"
-            }}}}
+            {:error,
+             {:vision_rejected,
+              {:image_fetch_failed,
+               %{
+                 url: image_data,
+                 fetch_error: fetch_reason,
+                 error: "Failed to fetch image from URL: #{inspect(fetch_reason)}"
+               }}}}
         end
 
       false ->

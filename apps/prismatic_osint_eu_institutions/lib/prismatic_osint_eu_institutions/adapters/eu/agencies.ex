@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Agencies do
   @moduledoc "EU Agencies adapter (EMA, EFSA, EEA, etc.) for regulatory decisions."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -11,13 +11,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Agencies do
   def search(query, opts \\ []) do
     agency = Keyword.get(opts, :agency, :ema)
     Logger.info("EU Agencies search (#{agency}): #{query}")
-    
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :eu_agencies, source_id: "EMA_2025_001", title: "#{query} regulatory decision",
-        url: "https://www.ema.europa.eu/decisions", data: %{agency: agency, type: :approval},
-        confidence: 1.0, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{agency: agency}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :eu_agencies,
+           source_id: "EMA_2025_001",
+           title: "#{query} regulatory decision",
+           url: "https://www.ema.europa.eu/decisions",
+           data: %{agency: agency, type: :approval},
+           confidence: 1.0,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{agency: agency}
+         }
+       ]}
     end
   end
 

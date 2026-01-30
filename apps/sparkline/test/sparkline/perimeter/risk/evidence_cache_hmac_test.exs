@@ -110,7 +110,8 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCacheHMACTest do
       original_data = %{score: 85}
       hmac = EvidenceCache.compute_cache_hmac(domain, original_data)
 
-      tampered_data = %{score: 100}  # Changed score
+      # Changed score
+      tampered_data = %{score: 100}
       assert EvidenceCache.verify_cache_integrity(domain, tampered_data, hmac) == false
     end
 
@@ -174,9 +175,11 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCacheHMACTest do
         nil ->
           {:ok, _pid} = EvidenceCache.start_link()
           on_exit(fn -> GenServer.stop(EvidenceCache) end)
+
         _pid ->
           EvidenceCache.clear_all()
       end
+
       :ok
     end
 
@@ -283,9 +286,11 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCacheHMACTest do
         nil ->
           {:ok, _pid} = EvidenceCache.start_link()
           on_exit(fn -> GenServer.stop(EvidenceCache) end)
+
         _pid ->
           EvidenceCache.clear_all()
       end
+
       :ok
     end
 

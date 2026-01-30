@@ -84,8 +84,8 @@ defmodule Sparkline.Perimeter.Risk.Worker do
   def handle_info({:task_complete, result}, state) do
     # Update metrics
     new_metrics = %{
-      state.metrics |
-      tasks_completed: state.metrics.tasks_completed + 1
+      state.metrics
+      | tasks_completed: state.metrics.tasks_completed + 1
     }
 
     # Send result to caller
@@ -94,11 +94,7 @@ defmodule Sparkline.Perimeter.Risk.Worker do
     end
 
     # Process next task
-    new_state = %{state |
-      current_task: nil,
-      status: :idle,
-      metrics: new_metrics
-    }
+    new_state = %{state | current_task: nil, status: :idle, metrics: new_metrics}
 
     process_next_task(new_state)
   end
@@ -107,8 +103,8 @@ defmodule Sparkline.Perimeter.Risk.Worker do
   def handle_info({:task_failed, error}, state) do
     # Update metrics
     new_metrics = %{
-      state.metrics |
-      tasks_failed: state.metrics.tasks_failed + 1
+      state.metrics
+      | tasks_failed: state.metrics.tasks_failed + 1
     }
 
     # Send error to caller
@@ -117,11 +113,7 @@ defmodule Sparkline.Perimeter.Risk.Worker do
     end
 
     # Process next task
-    new_state = %{state |
-      current_task: nil,
-      status: :idle,
-      metrics: new_metrics
-    }
+    new_state = %{state | current_task: nil, status: :idle, metrics: new_metrics}
 
     process_next_task(new_state)
   end
@@ -133,6 +125,7 @@ defmodule Sparkline.Perimeter.Risk.Worker do
       {{:value, {fun, from}}, new_queue} ->
         # Execute task asynchronously
         worker_pid = self()
+
         Task.start_link(fn ->
           try do
             result = fun.()
@@ -143,11 +136,7 @@ defmodule Sparkline.Perimeter.Risk.Worker do
           end
         end)
 
-        {:noreply, %{state |
-          task_queue: new_queue,
-          current_task: from,
-          status: :busy
-        }}
+        {:noreply, %{state | task_queue: new_queue, current_task: from, status: :busy}}
 
       {:empty, _} ->
         {:noreply, %{state | status: :idle}}

@@ -28,9 +28,11 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetectorTest do
 
     test "detects new assets" do
       previous = build_attack_surface()
-      current = Map.update!(previous, :assets, fn assets ->
-        assets ++ [%{type: :domain, value: "new.example.com", status: :active}]
-      end)
+
+      current =
+        Map.update!(previous, :assets, fn assets ->
+          assets ++ [%{type: :domain, value: "new.example.com", status: :active}]
+        end)
 
       {:ok, changes} = ChangeDetector.detect_changes(previous, current)
 
@@ -50,15 +52,17 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetectorTest do
 
     test "detects new vulnerabilities" do
       previous = build_attack_surface()
-      current = Map.put(previous, :vulnerabilities, [
-        %{
-          severity: :critical,
-          type: :cve,
-          identifier: "CVE-2024-1234",
-          affected_asset: "api.example.com",
-          description: "Critical vulnerability"
-        }
-      ])
+
+      current =
+        Map.put(previous, :vulnerabilities, [
+          %{
+            severity: :critical,
+            type: :cve,
+            identifier: "CVE-2024-1234",
+            affected_asset: "api.example.com",
+            description: "Critical vulnerability"
+          }
+        ])
 
       {:ok, changes} = ChangeDetector.detect_changes(previous, current)
 
@@ -128,9 +132,11 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetectorTest do
 
     test "identifies anomalies in history" do
       normal_score = 0.3
+
       history =
         Enum.map(1..10, fn i ->
           score = if i == 5, do: 0.9, else: normal_score
+
           %{
             risk_score: score,
             timestamp: DateTime.add(DateTime.utc_now(), i * 3600, :second),
@@ -152,42 +158,46 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetectorTest do
       medium_change = %{significance: :medium, timestamp: DateTime.utc_now()}
 
       assert ChangeDetector.score_change(critical_change) >
-             ChangeDetector.score_change(high_change)
+               ChangeDetector.score_change(high_change)
 
       assert ChangeDetector.score_change(high_change) >
-             ChangeDetector.score_change(medium_change)
+               ChangeDetector.score_change(medium_change)
     end
 
     test "applies temporal decay to old changes" do
       recent_change = %{significance: :high, timestamp: DateTime.utc_now()}
+
       old_change = %{
         significance: :high,
         timestamp: DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
       }
 
       assert ChangeDetector.score_change(recent_change) >
-             ChangeDetector.score_change(old_change)
+               ChangeDetector.score_change(old_change)
     end
   end
 
   # Helper functions
 
   defp build_attack_surface(overrides \\ %{}) do
-    Map.merge(%{
-      perimeter_id: "test-perimeter",
-      timestamp: DateTime.utc_now(),
-      assets: [
-        %{type: :domain, value: "example.com", status: :active},
-        %{type: :ip, value: "192.168.1.1", status: :active}
-      ],
-      vulnerabilities: [],
-      exposure_score: 50,
-      risk_score: 50,
-      metadata: %{
-        scan_duration: 1000,
-        total_endpoints: 100,
-        open_ports: [22, 80, 443]
-      }
-    }, overrides)
+    Map.merge(
+      %{
+        perimeter_id: "test-perimeter",
+        timestamp: DateTime.utc_now(),
+        assets: [
+          %{type: :domain, value: "example.com", status: :active},
+          %{type: :ip, value: "192.168.1.1", status: :active}
+        ],
+        vulnerabilities: [],
+        exposure_score: 50,
+        risk_score: 50,
+        metadata: %{
+          scan_duration: 1000,
+          total_endpoints: 100,
+          open_ports: [22, 80, 443]
+        }
+      },
+      overrides
+    )
   end
 end

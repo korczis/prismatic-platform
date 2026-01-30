@@ -109,8 +109,10 @@ defmodule Sparkline.Analysis.DualComparisonRegressionTest do
     test "engagement metrics filtering - no meta-metrics as primary driver" do
       # Create scenario where analysis.confidence has highest difference
       # but should not be selected as primary driver
-      analysis_a = build_analysis(0.7, 0.9, 0.71, 0.70, 0.69)  # High confidence
-      analysis_b = build_analysis(0.65, 0.3, 0.70, 0.69, 0.68) # Low confidence
+      # High confidence
+      analysis_a = build_analysis(0.7, 0.9, 0.71, 0.70, 0.69)
+      # Low confidence
+      analysis_b = build_analysis(0.65, 0.3, 0.70, 0.69, 0.68)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -120,17 +122,23 @@ defmodule Sparkline.Analysis.DualComparisonRegressionTest do
 
       # Should be one of the viral metrics
       assert result.primary_driver_metric in [
-        "analysis_traits.virality_scores.viral_potential",
-        "analysis_traits.virality_scores.share_score",
-        "analysis_traits.virality_scores.comment_score"
-      ]
+               "analysis_traits.virality_scores.viral_potential",
+               "analysis_traits.virality_scores.share_score",
+               "analysis_traits.virality_scores.comment_score"
+             ]
 
       validate_result_structure(result)
     end
   end
 
   # Helper to build mock analysis with stable metrics
-  defp build_analysis(analysis_score, analysis_confidence, viral_potential, share_score, comment_score) do
+  defp build_analysis(
+         analysis_score,
+         analysis_confidence,
+         viral_potential,
+         share_score,
+         comment_score
+       ) do
     %{
       result_data: %{
         "analysis" => %{
@@ -198,6 +206,7 @@ defmodule Sparkline.Analysis.DualComparisonRegressionTest do
 
     # Check metrics structure
     assert is_map(result.metrics)
+
     for {metric_path, metric_data} <- result.metrics do
       assert is_binary(metric_path)
       assert is_map(metric_data)
@@ -244,7 +253,8 @@ defmodule Sparkline.Analysis.DualComparisonRegressionTest do
     test "tie threshold is 0.0001, not 0.05" do
       # This was the critical fix - ensure 0.03 difference is NOT a tie
       analysis_a = build_analysis(0.73, 0.9, 0.7, 0.6, 0.5)
-      analysis_b = build_analysis(0.70, 0.9, 0.7, 0.6, 0.5) # 0.03 difference
+      # 0.03 difference
+      analysis_b = build_analysis(0.70, 0.9, 0.7, 0.6, 0.5)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 

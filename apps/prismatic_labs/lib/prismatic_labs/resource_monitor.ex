@@ -14,9 +14,12 @@ defmodule PrismaticLabs.ResourceMonitor do
 
   alias PrismaticLabs.Telemetry
 
-  @default_check_interval 1000  # 1 second
-  @memory_warning_threshold 0.8 # 80% of limit
-  @cpu_warning_threshold 0.9    # 90% of limit
+  # 1 second
+  @default_check_interval 1000
+  # 80% of limit
+  @memory_warning_threshold 0.8
+  # 90% of limit
+  @cpu_warning_threshold 0.9
 
   # Client API
 
@@ -102,8 +105,8 @@ defmodule PrismaticLabs.ResourceMonitor do
     }
 
     new_state = %{
-      state |
-      monitored_processes: Map.put(state.monitored_processes, pid, process_info)
+      state
+      | monitored_processes: Map.put(state.monitored_processes, pid, process_info)
     }
 
     {:noreply, new_state}
@@ -112,9 +115,9 @@ defmodule PrismaticLabs.ResourceMonitor do
   @impl true
   def handle_cast({:unmonitor, pid}, state) do
     new_state = %{
-      state |
-      monitored_processes: Map.delete(state.monitored_processes, pid),
-      usage_history: Map.delete(state.usage_history, pid)
+      state
+      | monitored_processes: Map.delete(state.monitored_processes, pid),
+        usage_history: Map.delete(state.usage_history, pid)
     }
 
     {:noreply, new_state}
@@ -135,9 +138,9 @@ defmodule PrismaticLabs.ResourceMonitor do
     Logger.debug("Process #{inspect(pid)} terminated, removing from monitoring")
 
     new_state = %{
-      state |
-      monitored_processes: Map.delete(state.monitored_processes, pid),
-      usage_history: Map.delete(state.usage_history, pid)
+      state
+      | monitored_processes: Map.delete(state.monitored_processes, pid),
+        usage_history: Map.delete(state.usage_history, pid)
     }
 
     {:noreply, new_state}
@@ -154,9 +157,9 @@ defmodule PrismaticLabs.ResourceMonitor do
         false ->
           # Process died, remove from monitoring
           %{
-            acc_state |
-            monitored_processes: Map.delete(acc_state.monitored_processes, pid),
-            usage_history: Map.delete(acc_state.usage_history, pid)
+            acc_state
+            | monitored_processes: Map.delete(acc_state.monitored_processes, pid),
+              usage_history: Map.delete(acc_state.usage_history, pid)
           }
       end
     end)
@@ -168,11 +171,12 @@ defmodule PrismaticLabs.ResourceMonitor do
 
     # Update usage history
     history = Map.get(state.usage_history, pid, [])
-    updated_history = [current_usage | Enum.take(history, 59)] # Keep last 60 samples
+    # Keep last 60 samples
+    updated_history = [current_usage | Enum.take(history, 59)]
 
     new_state = %{
-      state |
-      usage_history: Map.put(state.usage_history, pid, updated_history)
+      state
+      | usage_history: Map.put(state.usage_history, pid, updated_history)
     }
 
     # Check limits and send warnings/terminate if needed
@@ -184,7 +188,8 @@ defmodule PrismaticLabs.ResourceMonitor do
   end
 
   defp check_memory_limit(pid, usage, limits, process_info) do
-    memory_limit = Map.get(limits, :max_memory_mb, 512) * 1024 * 1024 # Convert to bytes
+    # Convert to bytes
+    memory_limit = Map.get(limits, :max_memory_mb, 512) * 1024 * 1024
     current_memory = Map.get(usage, :memory_bytes, 0)
 
     memory_usage_ratio = current_memory / memory_limit
@@ -203,7 +208,9 @@ defmodule PrismaticLabs.ResourceMonitor do
 
       memory_usage_ratio >= @memory_warning_threshold and
           not Map.get(process_info.warnings_sent, :memory, false) ->
-        Logger.warning("Process #{inspect(pid)} approaching memory limit: #{round(memory_usage_ratio * 100)}%")
+        Logger.warning(
+          "Process #{inspect(pid)} approaching memory limit: #{round(memory_usage_ratio * 100)}%"
+        )
 
         Telemetry.emit(:resource_warning, %{
           pid: pid,
@@ -225,7 +232,10 @@ defmodule PrismaticLabs.ResourceMonitor do
 
     cond do
       current_cpu >= cpu_limit ->
-        Logger.warning("Process #{inspect(pid)} exceeded CPU limit: #{current_cpu}% >= #{cpu_limit}%")
+        Logger.warning(
+          "Process #{inspect(pid)} exceeded CPU limit: #{current_cpu}% >= #{cpu_limit}%"
+        )
+
         Process.exit(pid, :cpu_limit_exceeded)
 
         Telemetry.emit(:resource_limit_exceeded, %{

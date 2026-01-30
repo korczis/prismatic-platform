@@ -1488,8 +1488,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   # ALPHA SQUAD: Fair Billing debug data injection for staging verification
   defp inject_fair_billing_debug(extensions, input) do
     # Only inject in staging environment
-    is_staging = System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
-                 System.get_env("STAGING_ENV") == "true"
+    is_staging =
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
+        System.get_env("STAGING_ENV") == "true"
 
     if is_staging do
       workspace_id = Process.get(:current_workspace_id) || "test_workspace"
@@ -1522,13 +1523,14 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     with {:ok, balance} <- LedgerIntegration.get_balance(workspace_id),
          {:ok, transactions} <- get_recent_transactions(workspace_id) do
-      {:ok, %{
-        workspace_id: workspace_id,
-        balance: Decimal.to_string(balance),
-        transactions: format_transactions(transactions),
-        refund_eligible: calculate_refund_eligibility(transactions),
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-      }}
+      {:ok,
+       %{
+         workspace_id: workspace_id,
+         balance: Decimal.to_string(balance),
+         transactions: format_transactions(transactions),
+         refund_eligible: calculate_refund_eligibility(transactions),
+         timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+       }}
     else
       error -> error
     end
@@ -1539,12 +1541,14 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     import Ecto.Query
 
     try do
-      transactions = Sparkline.Repo.all(
-        from t in CreditTransaction,
-        where: t.workspace_id == ^workspace_id,
-        order_by: [desc: t.inserted_at],
-        limit: 5
-      )
+      transactions =
+        Sparkline.Repo.all(
+          from t in CreditTransaction,
+            where: t.workspace_id == ^workspace_id,
+            order_by: [desc: t.inserted_at],
+            limit: 5
+        )
+
       {:ok, transactions}
     rescue
       _ -> {:error, :query_failed}

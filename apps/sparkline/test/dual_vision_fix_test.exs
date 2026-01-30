@@ -36,13 +36,14 @@ defmodule DualVisionFixTest do
       }
 
       # Simulate get_input_type logic
-      input_type = cond do
-        params["image_url"] && params["content"] -> "combined"
-        params["image_url"] -> "image"
-        params["image"] -> "image"
-        params["url"] -> "url"
-        true -> "text"
-      end
+      input_type =
+        cond do
+          params["image_url"] && params["content"] -> "combined"
+          params["image_url"] -> "image"
+          params["image"] -> "image"
+          params["url"] -> "url"
+          true -> "text"
+        end
 
       assert input_type == "combined"
     end
@@ -52,13 +53,14 @@ defmodule DualVisionFixTest do
         "image_url" => "https://example.com/image.jpg"
       }
 
-      input_type = cond do
-        params["image_url"] && params["content"] -> "combined"
-        params["image_url"] -> "image"
-        params["image"] -> "image"
-        params["url"] -> "url"
-        true -> "text"
-      end
+      input_type =
+        cond do
+          params["image_url"] && params["content"] -> "combined"
+          params["image_url"] -> "image"
+          params["image"] -> "image"
+          params["url"] -> "url"
+          true -> "text"
+        end
 
       assert input_type == "image"
     end
@@ -68,13 +70,14 @@ defmodule DualVisionFixTest do
         "caption" => "Just a caption"
       }
 
-      input_type = cond do
-        params["image_url"] && params["content"] -> "combined"
-        params["image_url"] -> "image"
-        params["image"] -> "image"
-        params["url"] -> "url"
-        true -> "text"
-      end
+      input_type =
+        cond do
+          params["image_url"] && params["content"] -> "combined"
+          params["image_url"] -> "image"
+          params["image"] -> "image"
+          params["url"] -> "url"
+          true -> "text"
+        end
 
       assert input_type == "text"
     end
@@ -91,14 +94,15 @@ defmodule DualVisionFixTest do
       # Simulate build_metadata logic
       base_metadata = params["metadata"] || %{}
 
-      metadata = if params["image_url"] do
-        base_metadata
-        |> Map.put("has_vision", true)
-        |> Map.put("image_url", params["image_url"])
-        |> Map.put("vision_caption", params["caption"])
-      else
-        base_metadata
-      end
+      metadata =
+        if params["image_url"] do
+          base_metadata
+          |> Map.put("has_vision", true)
+          |> Map.put("image_url", params["image_url"])
+          |> Map.put("vision_caption", params["caption"])
+        else
+          base_metadata
+        end
 
       assert metadata["has_vision"] == true
       assert metadata["image_url"] == @cloudinary_test_image

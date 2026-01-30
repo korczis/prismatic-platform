@@ -107,7 +107,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.TED do
     results =
       Enum.map(1..min(limit, 5), fn i ->
         %{
-          notice_id: "2025/S 123-#{456780 + i}",
+          notice_id: "2025/S 123-#{456_780 + i}",
           title: "#{query} - Tender #{i}",
           cpv_code: cpv || "72000000",
           buyer: "Sample Organization",

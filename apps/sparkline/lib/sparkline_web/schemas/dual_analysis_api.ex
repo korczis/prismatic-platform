@@ -37,13 +37,15 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
               description: "Text content of first post",
               minLength: 1,
               maxLength: 10_000,
-              example: "🚀 Excited to announce our new AI platform! This will revolutionize content creation."
+              example:
+                "🚀 Excited to announce our new AI platform! This will revolutionize content creation."
             },
             image_url: %Schema{
               type: :string,
               format: :uri,
               description: "Optional image URL for first post",
-              example: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+              example:
+                "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
             },
             caption: %Schema{
               type: :string,
@@ -72,13 +74,15 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
               description: "Text content of second post",
               minLength: 1,
               maxLength: 10_000,
-              example: "💡 Introducing our game-changing AI solution. Content creators, this is for you!"
+              example:
+                "💡 Introducing our game-changing AI solution. Content creators, this is for you!"
             },
             image_url: %Schema{
               type: :string,
               format: :uri,
               description: "Optional image URL for second post",
-              example: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549607/another_image.jpg"
+              example:
+                "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549607/another_image.jpg"
             },
             caption: %Schema{
               type: :string,
@@ -113,13 +117,16 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
       },
       example: %{
         post_a: %{
-          content: "🚀 Excited to announce our new AI-powered content platform launching next week! This revolutionary technology transforms how businesses create, analyze, and optimize social media content. We've combined cutting-edge machine learning with intuitive design to deliver unprecedented insights into viral content patterns, audience engagement, and content performance. Join thousands of content creators already using our platform to amplify their reach and impact.",
-          image_url: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+          content:
+            "🚀 Excited to announce our new AI-powered content platform launching next week! This revolutionary technology transforms how businesses create, analyze, and optimize social media content. We've combined cutting-edge machine learning with intuitive design to deliver unprecedented insights into viral content patterns, audience engagement, and content performance. Join thousands of content creators already using our platform to amplify their reach and impact.",
+          image_url:
+            "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
           caption: "AI platform product launch",
           metadata: %{campaign_id: "launch-2025-a", variant: "excitement"}
         },
         post_b: %{
-          content: "💡 Introducing our game-changing AI solution designed specifically for content creators and social media managers. Our platform helps you optimize your content strategy with data-driven insights, comprehensive analytics, and actionable recommendations. Whether you're building brand awareness or driving engagement, our tools give you the competitive edge you need. Visit our website today to learn more about features, pricing, and how we can help transform your content performance.",
+          content:
+            "💡 Introducing our game-changing AI solution designed specifically for content creators and social media managers. Our platform helps you optimize your content strategy with data-driven insights, comprehensive analytics, and actionable recommendations. Whether you're building brand awareness or driving engagement, our tools give you the competitive edge you need. Visit our website today to learn more about features, pricing, and how we can help transform your content performance.",
           metadata: %{campaign_id: "launch-2025-b", variant: "direct"}
         },
         platform: "linkedin"
@@ -238,7 +245,8 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
           type: :string,
           description: "Brief explanation of why this post won (max 280 chars)",
           maxLength: 280,
-          example: "Post A has 21% higher viral potential due to stronger emotional engagement and shareability signals."
+          example:
+            "Post A has 21% higher viral potential due to stronger emotional engagement and shareability signals."
         },
         metrics: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComparisonMetrics"},
         strengths: %Schema{
@@ -280,12 +288,14 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
         recommendation: %Schema{
           type: :string,
           description: "Strategic recommendation based on comparison",
-          example: "Use Post A for maximum viral reach, but consider Post B for lead generation campaigns."
+          example:
+            "Use Post A for maximum viral reach, but consider Post B for lead generation campaigns."
         },
         summary: %Schema{
           type: :string,
           description: "Executive summary of the comparison analysis",
-          example: "Post A outperforms Post B with 21% higher viral potential, driven primarily by stronger emotional engagement and shareability signals."
+          example:
+            "Post A outperforms Post B with 21% higher viral potential, driven primarily by stronger emotional engagement and shareability signals."
         }
       }
     })
@@ -397,13 +407,15 @@ defmodule SparklineWeb.Schemas.DualAnalysisApi do
           type: :string,
           description: "Truncated preview of post A content (max 120 chars)",
           maxLength: 120,
-          example: "🚀 Excited to announce our new AI platform! This will revolutionize content creation..."
+          example:
+            "🚀 Excited to announce our new AI platform! This will revolutionize content creation..."
         },
         post_b_preview: %Schema{
           type: :string,
           description: "Truncated preview of post B content (max 120 chars)",
           maxLength: 120,
-          example: "💡 Introducing our game-changing AI solution. Content creators, this is for you..."
+          example:
+            "💡 Introducing our game-changing AI solution. Content creators, this is for you..."
         },
         key_metrics: %Schema{
           type: :object,

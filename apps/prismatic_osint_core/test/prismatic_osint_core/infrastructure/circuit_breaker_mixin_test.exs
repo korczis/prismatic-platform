@@ -60,7 +60,8 @@ defmodule PrismaticOsintCore.Infrastructure.CircuitBreakerMixinTest do
 
     # Reset circuit breakers to ensure test isolation
     # Each test should start with a clean slate
-    for {service_name, _pid} <- PrismaticOsintCore.CircuitBreakerSupervisor.list_circuit_breakers() do
+    for {service_name, _pid} <-
+          PrismaticOsintCore.CircuitBreakerSupervisor.list_circuit_breakers() do
       PrismaticOsintCore.Infrastructure.CircuitBreaker.reset(service_name)
     end
 

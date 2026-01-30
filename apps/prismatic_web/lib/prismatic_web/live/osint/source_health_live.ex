@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
+
   require Logger
 
   # Source categories with health metrics
@@ -91,7 +92,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
       |> assign(:loading, false)
       |> assign(:source_definitions, @source_definitions)
       |> assign(:health_data, load_health_data())
-      |> assign(:last_refresh, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_refresh, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:view_mode, :grid)
       |> assign(:filter, :all)
 
@@ -124,7 +125,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
       socket
       |> assign(:loading, true)
       |> assign(:health_data, load_health_data())
-      |> assign(:last_refresh, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> assign(:last_refresh, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:loading, false)
 
     {:noreply, socket}
@@ -195,7 +196,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   def handle_info(:refresh_health, socket) do
     # Refresh health data
     health_data = load_health_data()
-    last_refresh = DateTime.utc_now() |> DateTime.truncate(:second)
+    last_refresh = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Schedule next refresh
     Process.send_after(self(), :refresh_health, 30_000)
@@ -253,7 +254,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
       error_rate: Float.round(100 - success_rate, 2),
       requests_per_minute: :rand.uniform(50) + 10,
       rate_limit_usage: :rand.uniform(60) + 20,
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       last_error: nil,
       uptime_24h: 99.5 + :rand.uniform() * 0.5
     }
@@ -265,7 +266,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
 
   defp perform_health_check(_source_id) do
     # Simulate health check with occasional failures using non-blocking receive/after
-    receive do after 100 -> :ok end
+    receive do
+    after
+      100 -> :ok
+    end
 
     if :rand.uniform(10) > 2 do
       {:ok, %{status: :healthy, response_time_ms: :rand.uniform(200) + 50}}
@@ -346,12 +350,22 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                 <%= if @loading do %>
                   <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
                   </svg>
                   Refreshing...
                 <% else %>
                   <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
                   </svg>
                   Refresh
                 <% end %>
@@ -367,7 +381,12 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-green-100 dark:bg-green-900">
-                <svg class="h-6 w-6 text-green-600 dark:text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  class="h-6 w-6 text-green-600 dark:text-green-300"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
@@ -383,8 +402,18 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900">
-                <svg class="h-6 w-6 text-yellow-600 dark:text-yellow-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                <svg
+                  class="h-6 w-6 text-yellow-600 dark:text-yellow-300"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
               </div>
               <div class="ml-4">
@@ -416,7 +445,12 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             <div class="flex items-center">
               <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900">
                 <svg class="h-6 w-6 text-blue-600 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
               </div>
               <div class="ml-4">
@@ -428,8 +462,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </div>
           </div>
         </div>
-
-        <!-- Filter Bar -->
+        
+    <!-- Filter Bar -->
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-2">
             <span class="text-sm text-gray-500 dark:text-gray-400">Filter:</span>
@@ -438,7 +472,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-filter="all"
               class={[
                 "px-3 py-1 text-sm rounded-full",
-                if(@filter == :all, do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300", else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400")
+                if(@filter == :all,
+                  do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
+                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                )
               ]}
             >
               All
@@ -448,7 +485,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-filter="healthy"
               class={[
                 "px-3 py-1 text-sm rounded-full",
-                if(@filter == :healthy, do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400")
+                if(@filter == :healthy,
+                  do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                )
               ]}
             >
               Healthy
@@ -458,7 +498,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-filter="degraded"
               class={[
                 "px-3 py-1 text-sm rounded-full",
-                if(@filter == :degraded, do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400")
+                if(@filter == :degraded,
+                  do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                )
               ]}
             >
               Degraded
@@ -468,7 +511,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-filter="circuit_open"
               class={[
                 "px-3 py-1 text-sm rounded-full",
-                if(@filter == :circuit_open, do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400")
+                if(@filter == :circuit_open,
+                  do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                )
               ]}
             >
               Circuit Open
@@ -481,11 +527,19 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-view="grid"
               class={[
                 "p-2 rounded",
-                if(@view_mode == :grid, do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300", else: "text-gray-400 hover:text-gray-600")
+                if(@view_mode == :grid,
+                  do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300",
+                  else: "text-gray-400 hover:text-gray-600"
+                )
               ]}
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+                />
               </svg>
             </button>
             <button
@@ -493,7 +547,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               phx-value-view="list"
               class={[
                 "p-2 rounded",
-                if(@view_mode == :list, do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300", else: "text-gray-400 hover:text-gray-600")
+                if(@view_mode == :list,
+                  do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300",
+                  else: "text-gray-400 hover:text-gray-600"
+                )
               ]}
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -502,8 +559,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
             </button>
           </div>
         </div>
-
-        <!-- Source Categories -->
+        
+    <!-- Source Categories -->
         <%= for category <- @source_definitions do %>
           <div class="mb-8">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
@@ -520,8 +577,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                   <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
                     <div class="flex items-center justify-between mb-3">
                       <div class="flex items-center">
-                        <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}>
-                        </div>
+                        <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
                         <h3 class="font-medium text-gray-900 dark:text-white">{source.name}</h3>
                       </div>
                       <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(health[:status])]}>
@@ -544,7 +600,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       </div>
                       <div class="flex justify-between">
                         <span class="text-gray-500 dark:text-gray-400">Circuit Breaker</span>
-                        <span class={["px-2 py-0.5 rounded-full text-xs font-medium", circuit_badge_class(health[:circuit_breaker])]}>
+                        <span class={[
+                          "px-2 py-0.5 rounded-full text-xs font-medium",
+                          circuit_badge_class(health[:circuit_breaker])
+                        ]}>
                           {circuit_label(health[:circuit_breaker])}
                         </span>
                       </div>
@@ -599,12 +658,24 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead class="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Source</th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Response Time</th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Success Rate</th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Circuit</th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Source
+                      </th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Response Time
+                      </th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Success Rate
+                      </th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Circuit
+                      </th>
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -613,8 +684,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
-                            <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}>
-                            </div>
+                            <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
                             <span class="text-sm font-medium text-gray-900 dark:text-white">{source.name}</span>
                           </div>
                         </td>
@@ -630,7 +700,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                           {health[:success_rate] || 0}%
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                          <span class={["px-2 py-0.5 rounded-full text-xs font-medium", circuit_badge_class(health[:circuit_breaker])]}>
+                          <span class={[
+                            "px-2 py-0.5 rounded-full text-xs font-medium",
+                            circuit_badge_class(health[:circuit_breaker])
+                          ]}>
                             {circuit_label(health[:circuit_breaker])}
                           </span>
                         </td>

@@ -43,7 +43,8 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
     test "near-tie case still shows 'Deploy Post A' with aggressive messaging" do
       # Near-tie scenario: tiny differences, moderate confidence
       analysis_a = build_analysis(0.75, 0.78, 0.72, 0.68, 0.65)
-      analysis_b = build_analysis(0.73, 0.765, 0.70, 0.66, 0.64)  # Very small diffs
+      # Very small diffs
+      analysis_b = build_analysis(0.73, 0.765, 0.70, 0.66, 0.64)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -92,14 +93,18 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
       # Should trigger inconclusive due to confidence < 0.65
       assert result.winner == "inconclusive"
       assert result.reason_short =~ "Too close to call"
-      assert result.recommendation.headline == "No clear winner — choose based on your goals and brand voice"
+
+      assert result.recommendation.headline ==
+               "No clear winner — choose based on your goals and brand voice"
+
       assert Enum.any?(result.recommendation.details, &(&1 =~ "within margin of error"))
     end
 
     test "analysis.confidence difference < 0.05 triggers inconclusive" do
       # Tiny analysis.confidence difference (0.016)
       analysis_a = build_analysis(0.85, 0.766, 0.82, 0.78, 0.75)
-      analysis_b = build_analysis(0.70, 0.750, 0.68, 0.64, 0.61)  # conf diff = 0.016
+      # conf diff = 0.016
+      analysis_b = build_analysis(0.70, 0.750, 0.68, 0.64, 0.61)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -107,13 +112,17 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
       assert result.winner == "inconclusive"
       assert result.reason_short =~ "Too close to call"
       assert result.reason_short =~ "within noise margin"
-      assert result.recommendation.headline == "No clear winner — choose based on your goals and brand voice"
+
+      assert result.recommendation.headline ==
+               "No clear winner — choose based on your goals and brand voice"
     end
 
     test "primary driver difference < 0.05 triggers inconclusive" do
       # Small primary driver difference
-      analysis_a = build_analysis(0.70, 0.85, 0.72, 0.70, 0.68)  # viral_potential likely driver
-      analysis_b = build_analysis(0.65, 0.70, 0.69, 0.67, 0.65)  # diff = 0.03 for viral
+      # viral_potential likely driver
+      analysis_a = build_analysis(0.70, 0.85, 0.72, 0.70, 0.68)
+      # diff = 0.03 for viral
+      analysis_b = build_analysis(0.65, 0.70, 0.69, 0.67, 0.65)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -166,7 +175,9 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
 
       # Multiple triggers: low confidence, small diffs
       assert result.winner == "inconclusive"
-      assert result.recommendation.headline == "No clear winner — choose based on your goals and brand voice"
+
+      assert result.recommendation.headline ==
+               "No clear winner — choose based on your goals and brand voice"
     end
   end
 
@@ -202,12 +213,14 @@ defmodule Sparkline.Analysis.DualComparisonTieGuardTest do
     test "difference exactly 0.05 is NOT inconclusive" do
       # Boundary: exactly 0.05 difference (should NOT trigger)
       analysis_a = build_analysis(0.75, 0.80, 0.75, 0.70, 0.68)
-      analysis_b = build_analysis(0.70, 0.75, 0.70, 0.65, 0.63)  # conf diff = 0.05
+      # conf diff = 0.05
+      analysis_b = build_analysis(0.70, 0.75, 0.70, 0.65, 0.63)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
       # 0.05 exactly should not trigger (< 0.05 triggers)
       metrics = result.metrics
+
       if abs(metrics["analysis.confidence"].difference) == 0.05 do
         # Only this trigger, shouldn't be inconclusive
         # (unless confidence is also low)

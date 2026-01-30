@@ -8,16 +8,27 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis
-  alias Sparkline.Analysis.{Input, ValidityGateIntegration, DualComparisonEngine, CounterfactualContractFixer}
+
+  alias Sparkline.Analysis.{
+    Input,
+    ValidityGateIntegration,
+    DualComparisonEngine,
+    CounterfactualContractFixer
+  }
+
   alias Sparkline.Billing.LedgerIntegration
 
   require Logger
 
   # Configuration constants for timeout handling
-  @default_wait_timeout_ms 60_000  # 60 seconds - match dual endpoint OpenAPI expectation
-  @max_wait_timeout_ms 300_000     # 5 minutes - match dual endpoint OpenAPI maximum (async analysis)
-  @max_http_wait_timeout_ms 30_000 # 30 seconds - max HTTP wait per PRODUCT CONTRACT
-  @long_timeout_threshold_ms 30_000 # 30 seconds - threshold for long timeout warning
+  # 60 seconds - match dual endpoint OpenAPI expectation
+  @default_wait_timeout_ms 60_000
+  # 5 minutes - match dual endpoint OpenAPI maximum (async analysis)
+  @max_wait_timeout_ms 300_000
+  # 30 seconds - max HTTP wait per PRODUCT CONTRACT
+  @max_http_wait_timeout_ms 30_000
+  # 30 seconds - threshold for long timeout warning
+  @long_timeout_threshold_ms 30_000
 
   # Schema aliases removed - using OpenApiSpex.Reference for proper component references
 
@@ -30,7 +41,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   alias SparklineWeb.Schemas.DualAnalysisApi.DualHistoryResponse
   alias SparklineWeb.Schemas.DualAnalysisApi.DualAnalysisErrorResponse
 
-  @compile {:no_warn_unused, [DualAnalysisRequest, DualAnalysisResponse, DualHistoryResponse, DualAnalysisErrorResponse]}
+  @compile {:no_warn_unused,
+            [
+              DualAnalysisRequest,
+              DualAnalysisResponse,
+              DualHistoryResponse,
+              DualAnalysisErrorResponse
+            ]}
 
   action_fallback SparklineWeb.FallbackController
 
@@ -603,7 +620,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
             |> JsonUtils.safe_json(%{
               error: %{
                 code: "insufficient_credits",
-                message: "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
+                message:
+                  "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
                 upgrade_url: "/billing"
               }
             })
@@ -1224,10 +1242,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           # Add deployment fingerprint to existing result_data meta
           updated_result_data = add_deployment_fingerprint_to_meta(completed.result_data)
           # Also add processing_time_ms to the analysis metadata
-          updated_analysis = %{completed |
-            result_data: updated_result_data,
-            processing_time_ms: processing_time_ms
+          updated_analysis = %{
+            completed
+            | result_data: updated_result_data,
+              processing_time_ms: processing_time_ms
           }
+
           {:ok, updated_analysis}
         else
           # For non-completed or analyses without result_data, use as-is
@@ -1280,7 +1300,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
           case LedgerIntegration.refund_credits(workspace_id, refund_key, credit_amount,
                  reason: "Post-charge operation failure",
-                 original_request_id: request_id) do
+                 original_request_id: request_id
+               ) do
             {:ok, _refund} ->
               # Refund successful
               :telemetry.execute(
@@ -1300,7 +1321,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
               :telemetry.execute(
                 [:billing, :credits, :refund_failure],
                 %{amount: credit_amount},
-                %{workspace_id: workspace_id, request_id: request_id, error: inspect(refund_error)}
+                %{
+                  workspace_id: workspace_id,
+                  request_id: request_id,
+                  error: inspect(refund_error)
+                }
               )
 
               Logger.error("CRITICAL: Failed to refund credits after post-charge failure",
@@ -1337,7 +1362,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
         case LedgerIntegration.refund_credits(workspace_id, refund_key, credit_amount,
                reason: "Post-charge exception: #{inspect(exception)}",
-               original_request_id: request_id) do
+               original_request_id: request_id
+             ) do
           {:ok, _refund} ->
             # Refund successful
             :telemetry.execute(
@@ -1397,6 +1423,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           |> case do
             {:ok, {conn, analysis}} ->
               status_code = if analysis.status == "completed", do: :ok, else: :accepted
+
               conn
               |> put_status(status_code)
               |> render(:canonical, analysis: analysis, conn: conn)
@@ -1471,7 +1498,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   # Helper function to perform dual JWT analysis with 2 credit deduction
-  defp perform_dual_jwt_analysis_with_credits(conn, params, request_id, workspace_id, wait, timeout_ms) do
+  defp perform_dual_jwt_analysis_with_credits(
+         conn,
+         params,
+         request_id,
+         workspace_id,
+         wait,
+         timeout_ms
+       ) do
     # Validate both post_a and post_b content BEFORE credit consumption
     case validate_dual_content_before_analysis(params) do
       :ok ->
@@ -1494,7 +1528,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           |> case do
             {:ok, {conn, dual_result}} ->
               status_code =
-                if dual_result.post_a.data.status == "completed" and dual_result.post_b.data.status == "completed" do
+                if dual_result.post_a.data.status == "completed" and
+                     dual_result.post_b.data.status == "completed" do
                   :ok
                 else
                   :accepted
@@ -1516,7 +1551,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
             |> JsonUtils.safe_json(%{
               error: %{
                 code: "insufficient_credits",
-                message: "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
+                message:
+                  "Insufficient credits for dual analysis. Need 2 credits, please purchase more.",
                 upgrade_url: "/billing"
               }
             })
@@ -1713,17 +1749,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
       # Calculate total processing time deterministically
       # Ensure we get integer values, not nil
-      processing_time_a = case Map.get(analysis_a, :processing_time_ms) do
-        nil -> 0
-        t when is_integer(t) -> t
-        _ -> 0
-      end
+      processing_time_a =
+        case Map.get(analysis_a, :processing_time_ms) do
+          nil -> 0
+          t when is_integer(t) -> t
+          _ -> 0
+        end
 
-      processing_time_b = case Map.get(analysis_b, :processing_time_ms) do
-        nil -> 0
-        t when is_integer(t) -> t
-        _ -> 0
-      end
+      processing_time_b =
+        case Map.get(analysis_b, :processing_time_ms) do
+          nil -> 0
+          t when is_integer(t) -> t
+          _ -> 0
+        end
 
       total_processing_time_ms = processing_time_a + processing_time_b
 
@@ -1736,7 +1774,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           credits_consumed: 2,
           input_type: "dual_comparison",
           analysis_type: "core",
-          processing_time_ms: total_processing_time_ms,  # Guaranteed integer
+          # Guaranteed integer
+          processing_time_ms: total_processing_time_ms,
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
           version: "vNext",
           engine_version: "1.6.1",
@@ -1751,7 +1790,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       }
 
       # Persist the comparison for history tracking
-      case Analysis.create_dual_comparison(dual_result, workspace_id, analysis_a, analysis_b, request_id) do
+      case Analysis.create_dual_comparison(
+             dual_result,
+             workspace_id,
+             analysis_a,
+             analysis_b,
+             request_id
+           ) do
         {:ok, _dual_comparison} ->
           # Comparison saved successfully
           {:ok, dual_result}
@@ -1762,7 +1807,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           Logger.warning("Failed to persist dual comparison",
             changeset_errors: changeset.errors,
             request_id: request_id,
-            workspace_id: workspace_id)
+            workspace_id: workspace_id
+          )
 
           {:ok, dual_result}
       end
@@ -1782,7 +1828,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     fixed_result = CounterfactualContractFixer.fix_counterfactuals_contract(canonical_result)
 
     # Extract key fields from analysis for dual response wrapper
-    status = if is_atom(analysis.status), do: Atom.to_string(analysis.status), else: analysis.status
+    status =
+      if is_atom(analysis.status), do: Atom.to_string(analysis.status), else: analysis.status
 
     %{
       data: %{
@@ -1857,7 +1904,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   # Catch-all for primitive values
   defp serialize_value(value), do: value
-
 
   operation(:dual_history,
     summary: "Dual comparison history with JWT authentication",
@@ -2005,7 +2051,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     # We need to ensure ALL fields are available at the top level for normalize_params
     cond do
       # Already flat (has key vision-related fields at top level)
-      Map.has_key?(params, "content") || Map.has_key?(params, "image_url") || Map.has_key?(params, "caption") ->
+      Map.has_key?(params, "content") || Map.has_key?(params, "image_url") ||
+          Map.has_key?(params, "caption") ->
         Logger.debug("DUAL VISION DEBUG: Params already flat")
         params
 
@@ -2014,6 +2061,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         Logger.debug("DUAL VISION DEBUG: Found nested data, extracting",
           nested_keys: Map.keys(params["data"]) |> Enum.take(10)
         )
+
         params["data"]
 
       # Default case: params are the actual post data already
@@ -2024,6 +2072,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           has_image_url: Map.has_key?(params, "image_url"),
           has_content: Map.has_key?(params, "content")
         )
+
         params
     end
   end

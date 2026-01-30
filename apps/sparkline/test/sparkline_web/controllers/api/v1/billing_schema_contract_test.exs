@@ -64,7 +64,8 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
     # Load billing schema once for all tests
     schema = load_schema!(@schema_name)
 
-    {:ok, conn: build_conn(), user: user, workspace: workspace, jwt_token: jwt_token, schema: schema}
+    {:ok,
+     conn: build_conn(), user: user, workspace: workspace, jwt_token: jwt_token, schema: schema}
   end
 
   describe "Schema Validation - Billing Contract v1.0.0" do
@@ -172,7 +173,9 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
 
       # Validate structure
       assert Map.has_key?(response, "workspace_id") or Map.has_key?(response, "data")
-      assert Map.has_key?(response, "usage") or (response["data"] && Map.has_key?(response["data"], "usage"))
+
+      assert Map.has_key?(response, "usage") or
+               (response["data"] && Map.has_key?(response["data"], "usage"))
     end
 
     test "usage period dates are ISO 8601 when provided", %{
@@ -205,9 +208,7 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
     } do
       # Add credits
       {:ok, _} =
-        LedgerIntegration.credit_purchase!(workspace.id, :starter, "quota_test",
-          provider: "test"
-        )
+        LedgerIntegration.credit_purchase!(workspace.id, :starter, "quota_test", provider: "test")
 
       conn =
         conn
@@ -342,9 +343,7 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
     } do
       # Create subscription
       {:ok, _} =
-        LedgerIntegration.credit_purchase!(workspace.id, :starter, "ts_test",
-          provider: "test"
-        )
+        LedgerIntegration.credit_purchase!(workspace.id, :starter, "ts_test", provider: "test")
 
       conn =
         conn
@@ -430,7 +429,14 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
              "Subscription missing required field: #{field}"
     end)
 
-    assert subscription["status"] in ["trialing", "active", "past_due", "canceled", "unpaid", "incomplete"]
+    assert subscription["status"] in [
+             "trialing",
+             "active",
+             "past_due",
+             "canceled",
+             "unpaid",
+             "incomplete"
+           ]
   end
 
   defp assert_error_response_schema(response) do
@@ -491,5 +497,7 @@ defmodule SparklineWeb.Api.V1.BillingSchemaContractTest do
   end
 
   defp assert_iso8601_timestamp(nil), do: :ok
-  defp assert_iso8601_timestamp(timestamp), do: flunk("Timestamp must be string, got: #{inspect(timestamp)}")
+
+  defp assert_iso8601_timestamp(timestamp),
+    do: flunk("Timestamp must be string, got: #{inspect(timestamp)}")
 end

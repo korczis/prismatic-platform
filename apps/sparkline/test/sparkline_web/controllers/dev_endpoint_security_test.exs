@@ -21,7 +21,10 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "TestAppController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/test_app_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([@sparkline_path, "lib/sparkline_web/controllers/test_app_controller.ex"])
+        )
 
       # Verify compile-time guard pattern exists
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
@@ -29,7 +32,10 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
     end
 
     test "module has production stub functions" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/test_app_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([@sparkline_path, "lib/sparkline_web/controllers/test_app_controller.ex"])
+        )
 
       # Verify production stub exists
       assert String.contains?(source, "def index(conn, _params), do: not_available(conn)")
@@ -40,14 +46,26 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "PerimeterTestController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/perimeter_test_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/perimeter_test_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
     end
 
     test "module has production stub" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/perimeter_test_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/perimeter_test_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "def index(conn, _params) do")
       assert String.contains?(source, "put_status(:not_found)")
@@ -56,7 +74,13 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "DodoTestController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dodo_test_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/api/v1/dodo_test_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
@@ -65,45 +89,106 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "BillingSandboxController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dev/billing_sandbox_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/api/v1/dev/billing_sandbox_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
     end
 
     test "module has all production stubs" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dev/billing_sandbox_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/api/v1/dev/billing_sandbox_controller.ex"
+          ])
+        )
 
       # Verify production stubs exist for all actions
-      assert String.contains?(source, "def test_cards(conn, _params), do: production_not_available(conn)")
-      assert String.contains?(source, "def simulate_payment(conn, _params), do: production_not_available(conn)")
-      assert String.contains?(source, "def generate_invoice(conn, _params), do: production_not_available(conn)")
-      assert String.contains?(source, "def simulate_usage(conn, _params), do: production_not_available(conn)")
-      assert String.contains?(source, "def reset_subscription(conn, _params), do: production_not_available(conn)")
+      assert String.contains?(
+               source,
+               "def test_cards(conn, _params), do: production_not_available(conn)"
+             )
+
+      assert String.contains?(
+               source,
+               "def simulate_payment(conn, _params), do: production_not_available(conn)"
+             )
+
+      assert String.contains?(
+               source,
+               "def generate_invoice(conn, _params), do: production_not_available(conn)"
+             )
+
+      assert String.contains?(
+               source,
+               "def simulate_usage(conn, _params), do: production_not_available(conn)"
+             )
+
+      assert String.contains?(
+               source,
+               "def reset_subscription(conn, _params), do: production_not_available(conn)"
+             )
     end
   end
 
   describe "StagingDebugController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/staging_debug_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/staging_debug_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
     end
 
     test "module has all production stubs" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/staging_debug_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/staging_debug_controller.ex"
+          ])
+        )
 
-      assert String.contains?(source, "def credit_ledger_debug(conn, _params), do: not_available(conn)")
-      assert String.contains?(source, "def workspace_balance_debug(conn, _params), do: not_available(conn)")
+      assert String.contains?(
+               source,
+               "def credit_ledger_debug(conn, _params), do: not_available(conn)"
+             )
+
+      assert String.contains?(
+               source,
+               "def workspace_balance_debug(conn, _params), do: not_available(conn)"
+             )
+
       assert String.contains?(source, "def debug_health(conn, _params), do: not_available(conn)")
-      assert String.contains?(source, "def fair_billing_status(conn, _params), do: not_available(conn)")
+
+      assert String.contains?(
+               source,
+               "def fair_billing_status(conn, _params), do: not_available(conn)"
+             )
     end
   end
 
   describe "StagingMintController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/staging_mint_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/api/v1/staging_mint_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
@@ -112,7 +197,13 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "Dev.CreditsController compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dev/credits_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([
+            @sparkline_path,
+            "lib/sparkline_web/controllers/api/v1/dev/credits_controller.ex"
+          ])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
       assert String.contains?(source, "[SECURITY] Production access attempt")
@@ -121,7 +212,10 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "DevController (existing) compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dev_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([@sparkline_path, "lib/sparkline_web/controllers/api/v1/dev_controller.ex"])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
     end
@@ -129,7 +223,10 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
 
   describe "DevUIController (existing) compile-time guard" do
     test "module has compile-time guard pattern" do
-      source = File.read!(Path.join([@sparkline_path, "lib/sparkline_web/controllers/dev_ui_controller.ex"]))
+      source =
+        File.read!(
+          Path.join([@sparkline_path, "lib/sparkline_web/controllers/dev_ui_controller.ex"])
+        )
 
       assert String.contains?(source, "Application.compile_env(:sparkline, :dev_routes)")
     end
@@ -150,8 +247,10 @@ defmodule SparklineWeb.DevEndpointSecurityTest do
       for path <- controllers do
         full_path = Path.join([@sparkline_path, path])
         source = File.read!(full_path)
+
         assert String.contains?(source, "Logger.warning"),
                "#{path} should contain security logging"
+
         assert String.contains?(source, "[SECURITY]"),
                "#{path} should have [SECURITY] log prefix"
       end

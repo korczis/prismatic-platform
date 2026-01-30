@@ -7,7 +7,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
     test "syncs meta.counterfactuals_total with stratified.all count" do
       response = %{
         "meta" => %{
-          "counterfactuals_total" => 0,  # Wrong value
+          # Wrong value
+          "counterfactuals_total" => 0,
           "engine_version" => "1.6.1"
         },
         "extensions" => %{
@@ -35,7 +36,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
     test "syncs with items_all when no stratified.all" do
       response = %{
         "meta" => %{
-          "counterfactuals_total" => 10  # Wrong value
+          # Wrong value
+          "counterfactuals_total" => 10
         },
         "extensions" => %{
           "counterfactuals" => %{
@@ -63,7 +65,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
 
     test "syncs with items when only items present" do
       response = %{
-        "meta" => %{},  # No counterfactuals_total
+        # No counterfactuals_total
+        "meta" => %{},
         "extensions" => %{
           "counterfactuals" => %{
             "items" => [
@@ -83,7 +86,8 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
     test "sets to 0 when no counterfactuals present" do
       response = %{
         "meta" => %{
-          "counterfactuals_total" => 99  # Wrong value
+          # Wrong value
+          "counterfactuals_total" => 99
         },
         "extensions" => %{
           "counterfactuals" => %{
@@ -145,9 +149,12 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
 
       # Should move to extensions and sync count
       assert fixed["extensions"]["counterfactuals"]
-      assert fixed["meta"]["counterfactuals_total"] == 5  # Uses items_all
-      assert is_nil(fixed["counterfactuals"])  # Removed from top-level
-      assert is_nil(fixed["counterfactuals_all"])  # Removed from top-level
+      # Uses items_all
+      assert fixed["meta"]["counterfactuals_total"] == 5
+      # Removed from top-level
+      assert is_nil(fixed["counterfactuals"])
+      # Removed from top-level
+      assert is_nil(fixed["counterfactuals_all"])
     end
 
     test "preserves other meta fields while updating counterfactuals_total" do
@@ -186,14 +193,19 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerMetaSyncTest do
     test "complete contract fix including meta sync" do
       # Simulate a real response with various issues
       response = %{
-        "processing_time_ms" => 200,  # Should move to meta
+        # Should move to meta
+        "processing_time_ms" => 200,
         "meta" => %{
-          "counterfactuals_total" => 0  # Wrong, should be 3
+          # Wrong, should be 3
+          "counterfactuals_total" => 0
         },
-        "counterfactuals" => [  # Should move to extensions
+        # Should move to extensions
+        "counterfactuals" => [
           %{
-            "content" => "",  # Empty string, should be nil
-            "confidence" => "0.8"  # String, should be number
+            # Empty string, should be nil
+            "content" => "",
+            # String, should be number
+            "confidence" => "0.8"
           },
           %{"content" => "Real suggestion", "confidence" => 0.9},
           %{"content" => "Another suggestion", "confidence" => 0.7}

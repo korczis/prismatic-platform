@@ -266,7 +266,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     content = get_in(result, [:input, :content]) || ""
     content_lower = String.downcase(content)
 
-    if String.contains?(content_lower, ["vs", "versus", "compared", "better than", "competition", "against"]) do
+    if String.contains?(content_lower, [
+         "vs",
+         "versus",
+         "compared",
+         "better than",
+         "competition",
+         "against"
+       ]) do
       0.15
     else
       0.0
@@ -301,21 +308,27 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
   defp apply_genericness_penalty(score, content) do
     generic_phrases = [
-      "check out", "link in bio", "don't miss",
-      "exciting news", "thrilled to announce", "amazing opportunity"
+      "check out",
+      "link in bio",
+      "don't miss",
+      "exciting news",
+      "thrilled to announce",
+      "amazing opportunity"
     ]
 
     content_lower = String.downcase(content)
 
-    penalty = Enum.reduce(generic_phrases, 0, fn phrase, acc ->
-      if String.contains?(content_lower, phrase) do
-        acc + 0.02
-      else
-        acc
-      end
-    end)
+    penalty =
+      Enum.reduce(generic_phrases, 0, fn phrase, acc ->
+        if String.contains?(content_lower, phrase) do
+          acc + 0.02
+        else
+          acc
+        end
+      end)
 
-    max(score - penalty, 0.1)  # Floor at 0.1
+    # Floor at 0.1
+    max(score - penalty, 0.1)
   end
 
   defp extract_best_platform_score(result) do
@@ -621,7 +634,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
             source: "virality_scorer"
           }
         end,
-      clarification: "These are distinct metrics: analysis_confidence drives posting decisions, trait_confidence indicates measurement reliability"
+      clarification:
+        "These are distinct metrics: analysis_confidence drives posting decisions, trait_confidence indicates measurement reliability"
     }
   end
 
@@ -710,17 +724,26 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
       _ ->
         # Try to get vision metadata from result first (populated by Analyzer), then fall back to input
-        vision_status = get_in(result, [:input_metadata, "vision_status"]) ||
-                       get_in(input.input_metadata, ["vision_status"]) || "skipped"
-        vision_duration = get_in(result, [:input_metadata, "vision_duration_ms"]) ||
-                         get_in(input.input_metadata, ["vision_duration_ms"])
-        vision_analyzed = get_in(result, [:input_metadata, "vision_analyzed"]) ||
-                         get_in(input.input_metadata, ["vision_analyzed"]) || false
-        vision_provider = get_in(result, [:input_metadata, "vision_provider"]) ||
-                         get_in(input.input_metadata, ["vision_provider"]) ||
-                         (if vision_status == "success", do: "anthropic", else: nil)
-        rejection_reason = get_in(result, [:input_metadata, "rejection_reason"]) ||
-                          get_in(input.input_metadata, ["rejection_reason"])
+        vision_status =
+          get_in(result, [:input_metadata, "vision_status"]) ||
+            get_in(input.input_metadata, ["vision_status"]) || "skipped"
+
+        vision_duration =
+          get_in(result, [:input_metadata, "vision_duration_ms"]) ||
+            get_in(input.input_metadata, ["vision_duration_ms"])
+
+        vision_analyzed =
+          get_in(result, [:input_metadata, "vision_analyzed"]) ||
+            get_in(input.input_metadata, ["vision_analyzed"]) || false
+
+        vision_provider =
+          get_in(result, [:input_metadata, "vision_provider"]) ||
+            get_in(input.input_metadata, ["vision_provider"]) ||
+            if vision_status == "success", do: "anthropic", else: nil
+
+        rejection_reason =
+          get_in(result, [:input_metadata, "rejection_reason"]) ||
+            get_in(input.input_metadata, ["rejection_reason"])
 
         base_metadata = %{
           status: vision_status,
@@ -741,8 +764,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
   defp extract_vision_confidence(input, result) do
     # Try result first, then input
-    vision_results = get_in(result, [:input_metadata, "vision_results"]) ||
-                    Map.get(input.input_metadata, "vision_results")
+    vision_results =
+      get_in(result, [:input_metadata, "vision_results"]) ||
+        Map.get(input.input_metadata, "vision_results")
 
     case vision_results do
       nil ->
@@ -896,12 +920,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       |> Enum.with_index()
       |> Enum.map(fn {scenario, index} ->
         change = scenario[:modification_type] || scenario[:description] || "unknown_change"
+
         %{
           change: change,
           delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
           explanation: generate_counterfactual_explanation(scenario),
           confidence: Float.round(Map.get(scenario, :confidence, 0.7), 2),
-          signal_key: "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
+          signal_key:
+            "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
         }
       end)
 
@@ -919,12 +945,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       |> Enum.with_index()
       |> Enum.map(fn {scenario, index} ->
         change = scenario[:modification_type] || scenario[:description] || "unknown_change"
+
         %{
           change: change,
           delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
           explanation: generate_counterfactual_explanation(scenario),
           confidence: Float.round(Map.get(scenario, :confidence, 0.7), 2),
-          signal_key: "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
+          signal_key:
+            "counterfactual.#{change |> String.replace(" ", "_") |> String.downcase()}.#{index}"
         }
       end)
 

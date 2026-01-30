@@ -332,7 +332,8 @@ defmodule Sparkline.Analysis.Analyzer do
                 analysis.input_metadata
                 |> Map.put("vision_status", "failed")
                 |> Map.put("vision_analyzed", false)
-                |> Map.put("vision_provider", "anthropic") # Was attempted with Anthropic
+                # Was attempted with Anthropic
+                |> Map.put("vision_provider", "anthropic")
                 |> Map.put("vision_error", reason)
                 |> Map.put("rejection_reason", RejectionReason.from_error_message(reason))
 

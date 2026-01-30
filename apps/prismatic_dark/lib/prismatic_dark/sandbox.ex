@@ -48,8 +48,8 @@ defmodule PrismaticDark.Sandbox do
   require Logger
 
   alias PrismaticDark.Sandbox.{
-    NetworkIsolation,
     FilesystemIsolation,
+    NetworkIsolation,
     ProcessIsolation,
     ResourceMonitor
   }
@@ -188,50 +188,43 @@ defmodule PrismaticDark.Sandbox do
   """
   @spec verify_isolation() :: :ok | {:error, [map()]}
   def verify_isolation do
-    Logger.debug("🔍 Verifying sandbox isolation...")
+    Logger.debug("Verifying sandbox isolation...")
 
-    violations = []
+    isolation_checks = [
+      {:network_violation, NetworkIsolation.test_isolation(), :isolated},
+      {:filesystem_violation, FilesystemIsolation.test_isolation(), :isolated},
+      {:process_violation, ProcessIsolation.test_isolation(), :isolated},
+      {:resource_violation, ResourceMonitor.test_monitoring(), :monitoring}
+    ]
 
-    # Test network isolation
-    violations = case NetworkIsolation.test_isolation() do
-      :isolated -> violations
-      {:violation, details} -> [{:network_violation, details} | violations]
-    end
+    violations = collect_violations(isolation_checks)
+    handle_verification_result(violations)
+  end
 
-    # Test filesystem isolation
-    violations = case FilesystemIsolation.test_isolation() do
-      :isolated -> violations
-      {:violation, details} -> [{:filesystem_violation, details} | violations]
-    end
+  defp collect_violations(checks) do
+    Enum.reduce(checks, [], fn {violation_type, result, expected}, acc ->
+      case result do
+        ^expected -> acc
+        {:violation, details} -> [{violation_type, details} | acc]
+        _ -> acc
+      end
+    end)
+  end
 
-    # Test process isolation
-    violations = case ProcessIsolation.test_isolation() do
-      :isolated -> violations
-      {:violation, details} -> [{:process_violation, details} | violations]
-    end
+  defp handle_verification_result([]) do
+    Logger.debug("Sandbox isolation verified")
+    :ok
+  end
 
-    # Test resource monitoring
-    violations = case ResourceMonitor.test_monitoring() do
-      :monitoring -> violations
-      {:violation, details} -> [{:resource_violation, details} | violations]
-    end
+  defp handle_verification_result(violations) do
+    Logger.error("Sandbox violations detected: #{length(violations)}")
 
-    case violations do
-      [] ->
-        Logger.debug("✅ Sandbox isolation verified")
-        :ok
+    PrismaticDark.Ethics.log_educational_activity(
+      :sandbox_violation,
+      %{violations: violations, severity: :high}
+    )
 
-      violations ->
-        Logger.error("🚨 Sandbox violations detected: #{length(violations)}")
-
-        # Log violations
-        PrismaticDark.Ethics.log_educational_activity(
-          :sandbox_violation,
-          %{violations: violations, severity: :high}
-        )
-
-        {:error, violations}
-    end
+    {:error, violations}
   end
 
   @doc """

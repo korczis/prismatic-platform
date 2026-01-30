@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.TransparencyRegister do
   @moduledoc "EU Transparency Register adapter for lobbying activities."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -10,12 +10,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.TransparencyRegister do
   @impl Source
   def search(query, _opts \\ []) do
     Logger.info("Transparency Register search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :transparency_register, source_id: "12345678901-23", title: "#{query} lobbying org",
-        url: "https://ec.europa.eu/transparencyregister", data: %{budget: 500_000, employees: 5},
-        confidence: 0.9, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :transparency_register,
+           source_id: "12345678901-23",
+           title: "#{query} lobbying org",
+           url: "https://ec.europa.eu/transparencyregister",
+           data: %{budget: 500_000, employees: 5},
+           confidence: 0.9,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{}
+         }
+       ]}
     end
   end
 

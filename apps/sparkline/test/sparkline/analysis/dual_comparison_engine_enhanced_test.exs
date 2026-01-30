@@ -11,24 +11,38 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
     test "insight teaser vs product marketing - should identify clear winner" do
       # LinkedIn example from mission context
       # Post A: insight teaser with better engagement signals
-      analysis_a = build_analysis_with_confidence(
-        0.73,   # score
-        0.364,  # analysis.confidence (lower)
-        0.503,  # viral_potential
-        0.540,  # share_score (6.3% higher)
-        0.490,  # comment_score
-        0.855   # simulated trait_confidence
-      )
+      analysis_a =
+        build_analysis_with_confidence(
+          # score
+          0.73,
+          # analysis.confidence (lower)
+          0.364,
+          # viral_potential
+          0.503,
+          # share_score (6.3% higher)
+          0.540,
+          # comment_score
+          0.490,
+          # simulated trait_confidence
+          0.855
+        )
 
       # Post B: product marketing with lower engagement
-      analysis_b = build_analysis_with_confidence(
-        0.70,   # score
-        0.348,  # analysis.confidence (lower)
-        0.491,  # viral_potential
-        0.508,  # share_score
-        0.485,  # comment_score
-        0.852   # simulated trait_confidence
-      )
+      analysis_b =
+        build_analysis_with_confidence(
+          # score
+          0.70,
+          # analysis.confidence (lower)
+          0.348,
+          # viral_potential
+          0.491,
+          # share_score
+          0.508,
+          # comment_score
+          0.485,
+          # simulated trait_confidence
+          0.852
+        )
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -40,37 +54,55 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
       # - High trait confidence (0.85+)
       # - LinkedIn dominant metric (share_score)
       # - Meaningful difference (0.032)
-      assert result.confidence >= 0.45, "Confidence should be medium or higher: #{result.confidence}"
-      assert result.confidence_level in ["medium", "high"], "Should have medium/high confidence level, got: #{result.confidence_level}"
+      assert result.confidence >= 0.45,
+             "Confidence should be medium or higher: #{result.confidence}"
+
+      assert result.confidence_level in ["medium", "high"],
+             "Should have medium/high confidence level, got: #{result.confidence_level}"
 
       # Should identify post_a as winner (not inconclusive)
-      assert result.winner in ["post_a"], "Should identify post_a as winner, got: #{result.winner}"
+      assert result.winner in ["post_a"],
+             "Should identify post_a as winner, got: #{result.winner}"
 
       # Reason should reflect the decision
       assert String.contains?(result.reason_short, ["Post A", "share"]) or
-             String.contains?(result.reason_short, ["baseline", "strong"]),
+               String.contains?(result.reason_short, ["baseline", "strong"]),
              "Reason should mention Post A and share metric or confidence level"
     end
 
     test "near-tie case remains inconclusive" do
       # Very similar posts with minimal differences
-      analysis_a = build_analysis_with_confidence(
-        0.501,  # score
-        0.500,  # confidence
-        0.500,  # viral_potential
-        0.501,  # share_score (0.2% diff)
-        0.500,  # comment_score
-        0.500   # trait_confidence
-      )
+      analysis_a =
+        build_analysis_with_confidence(
+          # score
+          0.501,
+          # confidence
+          0.500,
+          # viral_potential
+          0.500,
+          # share_score (0.2% diff)
+          0.501,
+          # comment_score
+          0.500,
+          # trait_confidence
+          0.500
+        )
 
-      analysis_b = build_analysis_with_confidence(
-        0.500,  # score
-        0.499,  # confidence
-        0.499,  # viral_potential
-        0.499,  # share_score
-        0.499,  # comment_score
-        0.499   # trait_confidence
-      )
+      analysis_b =
+        build_analysis_with_confidence(
+          # score
+          0.500,
+          # confidence
+          0.499,
+          # viral_potential
+          0.499,
+          # share_score
+          0.499,
+          # comment_score
+          0.499,
+          # trait_confidence
+          0.499
+        )
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -79,34 +111,53 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
       # but confidence should be relatively low
       if result.winner == "post_a" do
         # If post_a wins (5/5 metrics), confidence might be medium due to directionality
-        assert result.confidence < 0.65, "Confidence should be moderate at most for tiny differences: #{result.confidence}"
+        assert result.confidence < 0.65,
+               "Confidence should be moderate at most for tiny differences: #{result.confidence}"
       else
         # Should remain inconclusive due to tiny differences
-        assert result.winner in ["inconclusive", "tie"], "Near-identical posts should be inconclusive/tie"
-        assert result.confidence < 0.45, "Confidence should be low for near-tie: #{result.confidence}"
+        assert result.winner in ["inconclusive", "tie"],
+               "Near-identical posts should be inconclusive/tie"
+
+        assert result.confidence < 0.45,
+               "Confidence should be low for near-tie: #{result.confidence}"
+
         assert result.confidence_level == "low"
       end
     end
 
     test "low trait confidence prevents boost despite driver difference" do
       # Clear differences but low confidence in the analysis itself
-      analysis_a = build_analysis_with_confidence(
-        0.75,   # score
-        0.25,   # very low analysis confidence
-        0.60,   # viral_potential
-        0.65,   # share_score (18% higher)
-        0.55,   # comment_score
-        0.25    # low trait confidence
-      )
+      analysis_a =
+        build_analysis_with_confidence(
+          # score
+          0.75,
+          # very low analysis confidence
+          0.25,
+          # viral_potential
+          0.60,
+          # share_score (18% higher)
+          0.65,
+          # comment_score
+          0.55,
+          # low trait confidence
+          0.25
+        )
 
-      analysis_b = build_analysis_with_confidence(
-        0.65,   # score
-        0.23,   # very low analysis confidence
-        0.50,   # viral_potential
-        0.55,   # share_score
-        0.45,   # comment_score
-        0.23    # low trait confidence
-      )
+      analysis_b =
+        build_analysis_with_confidence(
+          # score
+          0.65,
+          # very low analysis confidence
+          0.23,
+          # viral_potential
+          0.50,
+          # share_score
+          0.55,
+          # comment_score
+          0.45,
+          # low trait confidence
+          0.23
+        )
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -121,7 +172,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
       # The test intent is to show that low confidence limits boost, but with perfect
       # directionality, confidence can still be reasonably high
       # Adjust expectation: confidence should be lower than if trait confidence was high
-      assert result.confidence <= 0.75, "Confidence should be limited by low trait confidence: #{result.confidence}"
+      assert result.confidence <= 0.75,
+             "Confidence should be limited by low trait confidence: #{result.confidence}"
 
       # Should identify winner due to clear differences
       assert result.winner == "post_a", "Should identify post_a as winner with clear advantages"
@@ -129,19 +181,27 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
 
     test "platform-specific boost for LinkedIn share_score dominance" do
       # LinkedIn scenario with share_score as primary differentiator
-      analysis_a = build_analysis_with_confidence(
-        0.70, 0.80, 0.65,
-        0.75,  # share_score - 15% higher (LinkedIn dominant)
-        0.60,
-        0.80
-      )
+      analysis_a =
+        build_analysis_with_confidence(
+          0.70,
+          0.80,
+          0.65,
+          # share_score - 15% higher (LinkedIn dominant)
+          0.75,
+          0.60,
+          0.80
+        )
 
-      analysis_b = build_analysis_with_confidence(
-        0.68, 0.78, 0.63,
-        0.65,  # share_score
-        0.58,
-        0.78
-      )
+      analysis_b =
+        build_analysis_with_confidence(
+          0.68,
+          0.78,
+          0.63,
+          # share_score
+          0.65,
+          0.58,
+          0.78
+        )
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -156,13 +216,26 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
 
     test "clear majority wins yield decisive result" do
       # Post A wins 4/5 metrics decisively
-      analysis_a = build_analysis_with_confidence(
-        0.85, 0.90, 0.80, 0.85, 0.75, 0.90
-      )
+      analysis_a =
+        build_analysis_with_confidence(
+          0.85,
+          0.90,
+          0.80,
+          0.85,
+          0.75,
+          0.90
+        )
 
-      analysis_b = build_analysis_with_confidence(
-        0.55, 0.60, 0.50, 0.55, 0.70, 0.60  # Only comment_score close
-      )
+      analysis_b =
+        build_analysis_with_confidence(
+          # Only comment_score close
+          0.55,
+          0.60,
+          0.50,
+          0.55,
+          0.70,
+          0.60
+        )
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -187,18 +260,26 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
       for {target_confidence, expected_descriptor} <- test_cases do
         # Create scenario that will yield approximately target confidence
         multiplier = target_confidence * 2
-        analysis_a = build_analysis_with_confidence(
-          0.5 + 0.3 * multiplier,
-          target_confidence,
-          0.5 + 0.2 * multiplier,
-          0.5 + 0.25 * multiplier,
-          0.5 + 0.15 * multiplier,
-          target_confidence
-        )
 
-        analysis_b = build_analysis_with_confidence(
-          0.5, 0.5, 0.5, 0.5, 0.5, 0.5
-        )
+        analysis_a =
+          build_analysis_with_confidence(
+            0.5 + 0.3 * multiplier,
+            target_confidence,
+            0.5 + 0.2 * multiplier,
+            0.5 + 0.25 * multiplier,
+            0.5 + 0.15 * multiplier,
+            target_confidence
+          )
+
+        analysis_b =
+          build_analysis_with_confidence(
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          )
 
         result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -227,7 +308,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
               "viral_potential" => 0.70,
               "share_score" => 0.72,
               "comment_score" => 0.65,
-              "reach_score" => 0.78  # LinkedIn-specific metric
+              # LinkedIn-specific metric
+              "reach_score" => 0.78
             }
           }
         }
@@ -244,7 +326,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineEnhancedTest do
               "viral_potential" => 0.68,
               "share_score" => 0.70,
               "comment_score" => 0.63,
-              "reach_score" => 0.65  # Lower reach
+              # Lower reach
+              "reach_score" => 0.65
             }
           }
         }

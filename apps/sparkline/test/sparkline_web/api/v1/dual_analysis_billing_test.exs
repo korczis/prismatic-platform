@@ -23,7 +23,11 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
       {:ok, user: user, workspace: workspace, token: token}
     end
 
-    test "dual analysis consumes exactly 2 credits", %{conn: conn, workspace: workspace, token: token} do
+    test "dual analysis consumes exactly 2 credits", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Get initial balance
       {:ok, initial_balance} = LedgerIntegration.get_credit_balance(workspace.id)
 
@@ -57,10 +61,17 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
       assert Decimal.eq?(Decimal.sub(initial_balance, final_balance), Decimal.new(2))
     end
 
-    test "dual analysis returns 402 when insufficient credits", %{conn: conn, workspace: workspace, token: token} do
+    test "dual analysis returns 402 when insufficient credits", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Consume all credits first
       {:ok, balance} = LedgerIntegration.get_credit_balance(workspace.id)
-      LedgerIntegration.consume_credits!(workspace.id, "drain-#{Ecto.UUID.generate()}", amount: balance)
+
+      LedgerIntegration.consume_credits!(workspace.id, "drain-#{Ecto.UUID.generate()}",
+        amount: balance
+      )
 
       # Verify no credits left
       {:ok, new_balance} = LedgerIntegration.get_credit_balance(workspace.id)
@@ -86,16 +97,22 @@ defmodule SparklineWeb.Api.V1.DualAnalysisBillingTest do
       assert String.contains?(response["error"]["message"], "2 credits")
     end
 
-    test "comparison result structure has correct advantage calculations", %{conn: conn, workspace: workspace, token: token} do
+    test "comparison result structure has correct advantage calculations", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Mock successful dual analysis with wait=true to get immediate results
       # This test verifies the comparison logic fixes are working end-to-end
 
       params = %{
         "post_a" => %{
-          "content" => "Amazing breakthrough in AI technology! This will revolutionize how we work. #AI #Innovation #Tech"
+          "content" =>
+            "Amazing breakthrough in AI technology! This will revolutionize how we work. #AI #Innovation #Tech"
         },
         "post_b" => %{
-          "content" => "Check out our new feature update. Small improvements but useful. Link in comments."
+          "content" =>
+            "Check out our new feature update. Small improvements but useful. Link in comments."
         }
       }
 

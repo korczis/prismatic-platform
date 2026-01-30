@@ -35,18 +35,19 @@ defmodule PrismaticLabs.SandboxManager do
     caller = self()
     # Sandbox processes are plain receive loops, not GenServers.
     # Spawn a proxy to avoid intercepting GenServer messages in the caller.
-    proxy_pid = spawn(fn ->
-      execution_with_reply = Map.put(execution, :reply_to, self())
-      send(sandbox_pid, {:execute, execution_with_reply})
+    proxy_pid =
+      spawn(fn ->
+        execution_with_reply = Map.put(execution, :reply_to, self())
+        send(sandbox_pid, {:execute, execution_with_reply})
 
-      receive do
-        {:execution_result, result} ->
-          send(caller, {ref, result})
-      after
-        timeout ->
-          send(caller, {ref, {:error, :execution_timeout}})
-      end
-    end)
+        receive do
+          {:execution_result, result} ->
+            send(caller, {ref, result})
+        after
+          timeout ->
+            send(caller, {ref, {:error, :execution_timeout}})
+        end
+      end)
 
     # Monitor proxy to detect crashes
     proxy_ref = Process.monitor(proxy_pid)
@@ -122,9 +123,9 @@ defmodule PrismaticLabs.SandboxManager do
         }
 
         new_state = %{
-          state |
-          active_sandboxes: Map.put(state.active_sandboxes, pid, sandbox_info),
-          cleanup_refs: Map.put(state.cleanup_refs, cleanup_ref, pid)
+          state
+          | active_sandboxes: Map.put(state.active_sandboxes, pid, sandbox_info),
+            cleanup_refs: Map.put(state.cleanup_refs, cleanup_ref, pid)
         }
 
         Telemetry.emit(:sandbox_created, %{}, %{
@@ -192,33 +193,49 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_playbook_sandbox(config, spawn_opts) do
-    {pid, _ref} = :erlang.spawn_opt(fn ->
-      PrismaticLabs.Executors.PlaybookExecutor.run_loop(config)
-    end, spawn_opts)
+    {pid, _ref} =
+      :erlang.spawn_opt(
+        fn ->
+          PrismaticLabs.Executors.PlaybookExecutor.run_loop(config)
+        end,
+        spawn_opts
+      )
 
     {:ok, pid}
   end
 
   defp spawn_blackboard_sandbox(config, spawn_opts) do
-    {pid, _ref} = :erlang.spawn_opt(fn ->
-      PrismaticLabs.Executors.BlackboardExecutor.run_loop(config)
-    end, spawn_opts)
+    {pid, _ref} =
+      :erlang.spawn_opt(
+        fn ->
+          PrismaticLabs.Executors.BlackboardExecutor.run_loop(config)
+        end,
+        spawn_opts
+      )
 
     {:ok, pid}
   end
 
   defp spawn_lean4_sandbox(config, spawn_opts) do
-    {pid, _ref} = :erlang.spawn_opt(fn ->
-      PrismaticLabs.Executors.Lean4Executor.run_loop(config)
-    end, spawn_opts)
+    {pid, _ref} =
+      :erlang.spawn_opt(
+        fn ->
+          PrismaticLabs.Executors.Lean4Executor.run_loop(config)
+        end,
+        spawn_opts
+      )
 
     {:ok, pid}
   end
 
   defp spawn_smalltalk_sandbox(config, spawn_opts) do
-    {pid, _ref} = :erlang.spawn_opt(fn ->
-      PrismaticLabs.Executors.SmalltalkExecutor.run_loop(config)
-    end, spawn_opts)
+    {pid, _ref} =
+      :erlang.spawn_opt(
+        fn ->
+          PrismaticLabs.Executors.SmalltalkExecutor.run_loop(config)
+        end,
+        spawn_opts
+      )
 
     {:ok, pid}
   end
@@ -239,15 +256,18 @@ defmodule PrismaticLabs.SandboxManager do
           Process.exit(pid, :kill)
         end
 
-        Telemetry.emit(:sandbox_terminated,
-          %{duration_ms: DateTime.diff(DateTime.utc_now(), sandbox_info.started_at, :millisecond)},
+        Telemetry.emit(
+          :sandbox_terminated,
+          %{
+            duration_ms: DateTime.diff(DateTime.utc_now(), sandbox_info.started_at, :millisecond)
+          },
           %{session_id: sandbox_info.session.id, reason: reason}
         )
 
         %{
-          state |
-          active_sandboxes: Map.delete(state.active_sandboxes, pid),
-          cleanup_refs: Map.delete(state.cleanup_refs, sandbox_info.cleanup_ref)
+          state
+          | active_sandboxes: Map.delete(state.active_sandboxes, pid),
+            cleanup_refs: Map.delete(state.cleanup_refs, sandbox_info.cleanup_ref)
         }
     end
   end

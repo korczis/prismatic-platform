@@ -88,12 +88,13 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
 
   defp derive_development_key do
     # Deterministic key for development, based on machine identity
-    entropy = [
-      :erlang.system_info(:system_architecture),
-      :erlang.system_info(:otp_release),
-      node()
-    ]
-    |> Enum.join(":")
+    entropy =
+      [
+        :erlang.system_info(:system_architecture),
+        :erlang.system_info(:otp_release),
+        node()
+      ]
+      |> Enum.join(":")
 
     :crypto.hash(:sha256, entropy)
   end
@@ -241,13 +242,14 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
   @impl true
   def init(opts) do
     # Create ETS table
-    table = :ets.new(@table_name, [
-      :named_table,
-      :public,
-      :set,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    table =
+      :ets.new(@table_name, [
+        :named_table,
+        :public,
+        :set,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     # Initialize stats
     :ets.insert(@table_name, {:stats, 0, 0})
@@ -286,8 +288,10 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
 
     # Update size (include HMAC size)
     total_entry_size = entry_size + byte_size(hmac)
-    updated_state = %{new_state |
-      current_size_bytes: new_state.current_size_bytes + total_entry_size
+
+    updated_state = %{
+      new_state
+      | current_size_bytes: new_state.current_size_bytes + total_entry_size
     }
 
     {:reply, :ok, updated_state}
@@ -301,18 +305,16 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
         :ets.delete(@table_name, domain)
         entry_size = byte_size(:erlang.term_to_binary(entry)) + byte_size(hmac)
 
-        {:reply, :ok, %{state |
-          current_size_bytes: max(0, state.current_size_bytes - entry_size)
-        }}
+        {:reply, :ok,
+         %{state | current_size_bytes: max(0, state.current_size_bytes - entry_size)}}
 
       [{^domain, entry, _, _}] ->
         # Legacy 4-tuple format without HMAC
         :ets.delete(@table_name, domain)
         entry_size = byte_size(:erlang.term_to_binary(entry))
 
-        {:reply, :ok, %{state |
-          current_size_bytes: max(0, state.current_size_bytes - entry_size)
-        }}
+        {:reply, :ok,
+         %{state | current_size_bytes: max(0, state.current_size_bytes - entry_size)}}
 
       [] ->
         {:reply, :ok, state}
@@ -324,10 +326,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
     :ets.delete_all_objects(@table_name)
     :ets.insert(@table_name, {:stats, 0, 0})
 
-    {:reply, :ok, %{state |
-      current_size_bytes: 0,
-      eviction_count: 0
-    }}
+    {:reply, :ok, %{state | current_size_bytes: 0, eviction_count: 0}}
   end
 
   @impl true
@@ -337,8 +336,9 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
     cache_stats = %{
       size_mb: state.current_size_bytes / 1_048_576,
       max_size_mb: state.max_size_bytes / 1_048_576,
-      utilization: (state.current_size_bytes / state.max_size_bytes) * 100,
-      entries: :ets.info(@table_name, :size) - 1,  # Exclude stats entry
+      utilization: state.current_size_bytes / state.max_size_bytes * 100,
+      # Exclude stats entry
+      entries: :ets.info(@table_name, :size) - 1,
       hit_count: hits,
       miss_count: misses,
       hit_rate: calculate_hit_rate(hits, misses),
@@ -350,9 +350,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
 
   @impl true
   def handle_cast({:update_size, delta}, state) do
-    {:noreply, %{state |
-      current_size_bytes: max(0, state.current_size_bytes + delta)
-    }}
+    {:noreply, %{state | current_size_bytes: max(0, state.current_size_bytes + delta)}}
   end
 
   @impl true
@@ -363,7 +361,9 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
     expired_size =
       :ets.foldl(
         fn
-          {:stats, _, _}, acc -> acc
+          {:stats, _, _}, acc ->
+            acc
+
           {domain, entry, expiry, _}, acc ->
             if DateTime.compare(now, expiry) == :gt do
               :ets.delete(@table_name, domain)
@@ -379,9 +379,7 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
     # Schedule next cleanup
     Process.send_after(self(), :cleanup, @cleanup_interval)
 
-    {:noreply, %{state |
-      current_size_bytes: max(0, state.current_size_bytes - expired_size)
-    }}
+    {:noreply, %{state | current_size_bytes: max(0, state.current_size_bytes - expired_size)}}
   end
 
   # Private functions
@@ -411,7 +409,8 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
       state
     else
       # Need to evict - use LRU strategy
-      bytes_to_free = needed_bytes - available + (state.max_size_bytes * 0.1) # Free 10% extra
+      # Free 10% extra
+      bytes_to_free = needed_bytes - available + state.max_size_bytes * 0.1
 
       entries =
         :ets.tab2list(@table_name)
@@ -432,17 +431,21 @@ defmodule Sparkline.Perimeter.Risk.EvidenceCache do
           end
         end)
 
-      Logger.info("Cache eviction: freed #{freed_bytes} bytes by evicting #{evicted_count} entries")
+      Logger.info(
+        "Cache eviction: freed #{freed_bytes} bytes by evicting #{evicted_count} entries"
+      )
 
-      %{state |
-        current_size_bytes: max(0, state.current_size_bytes - freed_bytes),
-        eviction_count: state.eviction_count + evicted_count
+      %{
+        state
+        | current_size_bytes: max(0, state.current_size_bytes - freed_bytes),
+          eviction_count: state.eviction_count + evicted_count
       }
     end
   end
 
   defp calculate_hit_rate(0, 0), do: 0.0
+
   defp calculate_hit_rate(hits, misses) do
-    (hits / (hits + misses)) * 100
+    hits / (hits + misses) * 100
   end
 end

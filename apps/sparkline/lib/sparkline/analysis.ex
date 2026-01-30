@@ -474,7 +474,14 @@ defmodule Sparkline.Analysis do
   Enforces retention limit of 15 comparisons per workspace.
   """
   def create_dual_comparison(dual_result, workspace_id, analysis_a, analysis_b, request_id) do
-    attrs = DualComparison.from_dual_result(dual_result, workspace_id, analysis_a, analysis_b, request_id)
+    attrs =
+      DualComparison.from_dual_result(
+        dual_result,
+        workspace_id,
+        analysis_a,
+        analysis_b,
+        request_id
+      )
 
     # Transaction to ensure atomicity of insert + retention
     result =

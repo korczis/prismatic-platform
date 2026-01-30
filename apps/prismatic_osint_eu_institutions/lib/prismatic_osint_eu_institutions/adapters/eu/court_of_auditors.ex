@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.CourtOfAuditors do
   @moduledoc "European Court of Auditors adapter for audit reports and financial oversight."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -10,12 +10,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.CourtOfAuditors do
   @impl Source
   def search(query, _opts \\ []) do
     Logger.info("CoA search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :court_of_auditors, source_id: "SR_2025_01", title: "#{query} audit report",
-        url: "https://eca.europa.eu/reports", data: %{type: :special_report, year: 2025},
-        confidence: 1.0, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :court_of_auditors,
+           source_id: "SR_2025_01",
+           title: "#{query} audit report",
+           url: "https://eca.europa.eu/reports",
+           data: %{type: :special_report, year: 2025},
+           confidence: 1.0,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{}
+         }
+       ]}
     end
   end
 

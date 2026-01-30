@@ -10,6 +10,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
 
   alias PrismaticOsintEuInstitutions, as: EUOSINT
   alias PrismaticOsintEuInstitutions.Domain
+
   alias PrismaticOsintEuInstitutions.Domain.{
     RiskAssessor,
     PolicyTracker,
@@ -63,6 +64,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
       status = Domain.rate_limit_status()
 
       assert is_map(status)
+
       assert map_size(status) == 13,
              "Expected 13 rate limit entries, got #{map_size(status)}"
     end
@@ -121,10 +123,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
     end
 
     test "policy search combines Commission and EUR-Lex results" do
-      assert {:ok, proposals} = Domain.search_policies(%{
-        topic: "artificial intelligence",
-        language: "en"
-      })
+      assert {:ok, proposals} =
+               Domain.search_policies(%{
+                 topic: "artificial intelligence",
+                 language: "en"
+               })
 
       assert is_list(proposals)
     end
@@ -182,10 +185,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
     end
 
     test "analyze_voting_patterns with topic filter" do
-      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(
-        mep_id: 12345,
-        topics: ["environment", "digital policy"]
-      )
+      assert {:ok, analysis} =
+               VotingAnalyzer.analyze_voting_patterns(
+                 mep_id: 12345,
+                 topics: ["environment", "digital policy"]
+               )
 
       assert length(analysis.topic_alignment) == 2
 
@@ -204,10 +208,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
 
   describe "ProcurementMatcher integration" do
     test "match_tenders with CPV codes" do
-      assert {:ok, tenders} = ProcurementMatcher.match_tenders(
-        "EU123456789",
-        cpv_codes: ["72000000", "48000000"]
-      )
+      assert {:ok, tenders} =
+               ProcurementMatcher.match_tenders(
+                 "EU123456789",
+                 cpv_codes: ["72000000", "48000000"]
+               )
 
       assert is_list(tenders)
     end
@@ -225,10 +230,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
 
   describe "ComplianceMonitor integration" do
     test "check_compliance returns sector-specific results" do
-      assert {:ok, compliance} = ComplianceMonitor.check_compliance(
-        "EU123456789",
-        sectors: [:gdpr, :finance, :environment]
-      )
+      assert {:ok, compliance} =
+               ComplianceMonitor.check_compliance(
+                 "EU123456789",
+                 sectors: [:gdpr, :finance, :environment]
+               )
 
       assert compliance.vat_number == "EU123456789"
       assert is_map(compliance.compliance_checks)
@@ -305,10 +311,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.IntegrationTest do
       assert is_list(timeline.timeline)
 
       # Step 3: Analyze related voting
-      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(
-        mep_id: 12345,
-        topics: ["AI regulation"]
-      )
+      assert {:ok, analysis} =
+               VotingAnalyzer.analyze_voting_patterns(
+                 mep_id: 12345,
+                 topics: ["AI regulation"]
+               )
 
       assert is_float(analysis.consistency_score)
     end

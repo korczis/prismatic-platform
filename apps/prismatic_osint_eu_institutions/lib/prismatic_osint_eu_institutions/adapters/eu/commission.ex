@@ -406,14 +406,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Commission do
   defp record_failure do
     case :ets.lookup(:circuit_breakers, @circuit_breaker_key) do
       [{_key, :closed, count}] when count + 1 >= @circuit_breaker_threshold ->
-        :ets.insert(:circuit_breakers, {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)})
+        :ets.insert(
+          :circuit_breakers,
+          {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)}
+        )
+
         Logger.warning("European Commission circuit breaker opened after #{count + 1} failures")
 
       [{_key, :closed, count}] ->
         :ets.insert(:circuit_breakers, {@circuit_breaker_key, :closed, count + 1})
 
       [{_key, :half_open, _}] ->
-        :ets.insert(:circuit_breakers, {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)})
+        :ets.insert(
+          :circuit_breakers,
+          {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)}
+        )
 
       [] ->
         :ets.insert(:circuit_breakers, {@circuit_breaker_key, :closed, 1})

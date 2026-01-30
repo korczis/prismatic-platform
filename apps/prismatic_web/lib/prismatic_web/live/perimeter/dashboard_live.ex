@@ -24,9 +24,9 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
   alias PrismaticWeb.Perimeter.Components.GradeBadgeComponent
   alias PrismaticWeb.Perimeter.Components.RiskSummaryComponent
-  alias PrismaticWeb.Perimeter.Components.ComplianceStatusComponent
 
   @update_interval 10_000
 
@@ -305,11 +305,26 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
   defp risk_level_class(:low), do: "text-green-400"
   defp risk_level_class(_), do: "text-gray-400"
 
-  defp discovery_type_icon(:domain), do: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-  defp discovery_type_icon(:subdomain), do: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-  defp discovery_type_icon(:certificate), do: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-  defp discovery_type_icon(:service), do: "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
-  defp discovery_type_icon(:ip_address), do: "M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+  defp discovery_type_icon(:domain),
+    do:
+      "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+
+  defp discovery_type_icon(:subdomain),
+    do:
+      "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+
+  defp discovery_type_icon(:certificate),
+    do:
+      "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+
+  defp discovery_type_icon(:service),
+    do:
+      "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
+
+  defp discovery_type_icon(:ip_address),
+    do:
+      "M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+
   defp discovery_type_icon(_), do: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
 
   # ============================================================================
@@ -384,8 +399,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Security Grade Card -->
         <div class="mb-8">
@@ -395,8 +410,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
             rating={@security_rating}
           />
         </div>
-
-        <!-- Key Metrics Grid -->
+        
+    <!-- Key Metrics Grid -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <!-- Total Domains -->
           <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
@@ -420,13 +435,15 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Risk Score -->
+          
+    <!-- Risk Score -->
           <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-gray-400 text-sm mb-1">Risk Score</p>
-                <p class="text-3xl font-bold text-yellow-400">{Float.round(@metrics.risk_metrics.average_score * 100, 1)}%</p>
+                <p class="text-3xl font-bold text-yellow-400">
+                  {Float.round(@metrics.risk_metrics.average_score * 100, 1)}%
+                </p>
                 <p class={"text-sm mt-2 #{if @metrics.risk_metrics.trend == :improving, do: "text-green-400", else: "text-red-400"}"}>
                   {if @metrics.risk_metrics.trend == :improving, do: "Improving", else: "Degrading"}
                 </p>
@@ -443,8 +460,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Critical Findings -->
+          
+    <!-- Critical Findings -->
           <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
             <div class="flex items-center justify-between">
               <div>
@@ -466,8 +483,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Active Monitors -->
+          
+    <!-- Active Monitors -->
           <div class="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
             <div class="flex items-center justify-between">
               <div>
@@ -496,8 +513,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Two Column Layout -->
+        
+    <!-- Two Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Risk Summary -->
           <div>
@@ -508,8 +525,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
               risk_trend={@risk_trend}
             />
           </div>
-
-          <!-- Compliance Status -->
+          
+    <!-- Compliance Status -->
           <div>
             <.live_component
               module={ComplianceStatusComponent}
@@ -518,8 +535,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
             />
           </div>
         </div>
-
-        <!-- Recent Discoveries Timeline -->
+        
+    <!-- Recent Discoveries Timeline -->
         <div class="mt-8">
           <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
             <div class="flex items-center justify-between mb-6">
@@ -564,8 +581,8 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Grade Distribution -->
+        
+    <!-- Grade Distribution -->
         <div class="mt-8">
           <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
             <h3 class="text-lg font-semibold text-white mb-6">Security Rating Distribution</h3>

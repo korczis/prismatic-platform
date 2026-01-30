@@ -145,11 +145,12 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
           {successes, [{:error, reason} | failures]}
       end)
       |> then(fn {successes, failures} ->
-        {:ok, %{
-          successes: successes,
-          failures: failures,
-          success_rate: length(successes) / max(length(domains), 1)
-        }}
+        {:ok,
+         %{
+           successes: successes,
+           failures: failures,
+           success_rate: length(successes) / max(length(domains), 1)
+         }}
       end)
     end)
   end
@@ -173,11 +174,12 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
             |> Enum.into(%{})
 
           # Merge with existing scores
-          new_result = Map.merge(existing, %{
-            scores: Map.merge(existing.scores, updated_scores),
-            last_updated: DateTime.utc_now(),
-            incremental: true
-          })
+          new_result =
+            Map.merge(existing, %{
+              scores: Map.merge(existing.scores, updated_scores),
+              last_updated: DateTime.utc_now(),
+              incremental: true
+            })
 
           # Update cache
           EvidenceCache.put(domain, new_result, @cache_ttl_seconds)
@@ -201,15 +203,16 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
       {:ok, result} ->
         # Convert our 0-100 score to BitSight's 250-900 range
         normalized_score = result.overall_score
-        bitsight_score = 250 + (normalized_score * 6.5) |> round()
+        bitsight_score = (250 + normalized_score * 6.5) |> round()
 
-        {:ok, %{
-          score: bitsight_score,
-          rating: get_bitsight_rating(bitsight_score),
-          percentile: calculate_industry_percentile(bitsight_score),
-          categories: result.category_scores,
-          evidence_quality: result.evidence_quality
-        }}
+        {:ok,
+         %{
+           score: bitsight_score,
+           rating: get_bitsight_rating(bitsight_score),
+           percentile: calculate_industry_percentile(bitsight_score),
+           categories: result.category_scores,
+           evidence_quality: result.evidence_quality
+         }}
 
       error ->
         error
@@ -248,15 +251,16 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
     # Calculate evidence quality metric
     evidence_quality = calculate_evidence_quality(evidence)
 
-    {:ok, %{
-      domain: domain,
-      overall_score: overall_score,
-      category_scores: category_scores,
-      evidence: evidence,
-      evidence_quality: evidence_quality,
-      calculated_at: DateTime.utc_now(),
-      performance_metrics: Performance.get_last_metrics()
-    }}
+    {:ok,
+     %{
+       domain: domain,
+       overall_score: overall_score,
+       category_scores: category_scores,
+       evidence: evidence,
+       evidence_quality: evidence_quality,
+       calculated_at: DateTime.utc_now(),
+       performance_metrics: Performance.get_last_metrics()
+     }}
   end
 
   defp gather_evidence_parallel(domain) do
@@ -286,11 +290,13 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
     factors
     |> Enum.map(fn {factor, _weight, requirement} ->
       evidence = fetch_evidence(domain, factor)
-      {factor, %{
-        value: evidence,
-        requirement: requirement,
-        fetched_at: DateTime.utc_now()
-      }}
+
+      {factor,
+       %{
+         value: evidence,
+         requirement: requirement,
+         fetched_at: DateTime.utc_now()
+       }}
     end)
     |> Enum.into(%{})
   end
@@ -300,7 +306,11 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
     # In production, this would call actual data sources
     # Using non-blocking receive/after for simulated delay
     delay = Enum.random(10..50)
-    receive do after delay -> :ok end
+
+    receive do
+    after
+      delay -> :ok
+    end
 
     case factor do
       :ssl_certificate -> check_ssl_certificate(domain)
@@ -374,7 +384,7 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
       end)
       |> length()
 
-    quality = (collected_factors / total_factors) * 100
+    quality = collected_factors / total_factors * 100
 
     %{
       completeness: Float.round(quality, 2),
@@ -390,7 +400,7 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
       factors
       |> Enum.filter(fn {factor, _, requirement} ->
         requirement == :required &&
-        get_in(evidence, [category, factor]) == nil
+          get_in(evidence, [category, factor]) == nil
       end)
     end)
     |> length()
@@ -421,12 +431,13 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorer do
     score = calculate_category_score(category, merged_evidence)
     weight = @risk_categories[category]
 
-    {category, %{
-      score: score,
-      weight: weight,
-      weighted: score * weight,
-      recalculated_at: DateTime.utc_now()
-    }}
+    {category,
+     %{
+       score: score,
+       weight: weight,
+       weighted: score * weight,
+       recalculated_at: DateTime.utc_now()
+     }}
   end
 
   defp get_bitsight_rating(score) do

@@ -4,10 +4,66 @@ defmodule PrismaticLabs.TestHelpers do
   """
 
   # Simple test data structures for isolated testing
-  defmodule TestLabSession, do: defstruct [:id, :user_id, :lab_type, :classification_level, :status, :config, :state, :resource_usage, :started_at, :last_activity_at, :expires_at]
-  defmodule TestLabExecution, do: defstruct [:id, :session_id, :execution_type, :input_data, :output_data, :status, :error_message, :execution_time_ms, :resource_usage, :started_at, :completed_at]
-  defmodule TestLabQuota, do: defstruct [:id, :user_id, :role_name, :lab_type, :max_concurrent_sessions, :max_memory_mb, :max_cpu_percent, :max_execution_time_ms, :max_daily_executions]
-  defmodule TestLabAudit, do: defstruct [:id, :session_id, :user_id, :action, :resource_type, :resource_id, :metadata, :ip_address, :user_agent, :classification_level]
+  defmodule TestLabSession,
+    do:
+      defstruct([
+        :id,
+        :user_id,
+        :lab_type,
+        :classification_level,
+        :status,
+        :config,
+        :state,
+        :resource_usage,
+        :started_at,
+        :last_activity_at,
+        :expires_at
+      ])
+
+  defmodule TestLabExecution,
+    do:
+      defstruct([
+        :id,
+        :session_id,
+        :execution_type,
+        :input_data,
+        :output_data,
+        :status,
+        :error_message,
+        :execution_time_ms,
+        :resource_usage,
+        :started_at,
+        :completed_at
+      ])
+
+  defmodule TestLabQuota,
+    do:
+      defstruct([
+        :id,
+        :user_id,
+        :role_name,
+        :lab_type,
+        :max_concurrent_sessions,
+        :max_memory_mb,
+        :max_cpu_percent,
+        :max_execution_time_ms,
+        :max_daily_executions
+      ])
+
+  defmodule TestLabAudit,
+    do:
+      defstruct([
+        :id,
+        :session_id,
+        :user_id,
+        :action,
+        :resource_type,
+        :resource_id,
+        :metadata,
+        :ip_address,
+        :user_agent,
+        :classification_level
+      ])
 
   @doc """
   Creates a test lab session with default attributes.
@@ -115,7 +171,9 @@ defmodule PrismaticLabs.TestHelpers do
       {:error, :timeout}
     else
       case fun.() do
-        true -> :ok
+        true ->
+          :ok
+
         false ->
           Process.sleep(10)
           wait_until_loop(fun, deadline)
@@ -149,9 +207,14 @@ defmodule PrismaticLabs.TestHelpers do
         event_prefix ++ [suffix]
       end
 
-    :telemetry.attach_many(handler_id, events_to_capture, fn name, measurements, metadata, _ ->
-      send(test_pid, {:telemetry_event, name, measurements, metadata})
-    end, nil)
+    :telemetry.attach_many(
+      handler_id,
+      events_to_capture,
+      fn name, measurements, metadata, _ ->
+        send(test_pid, {:telemetry_event, name, measurements, metadata})
+      end,
+      nil
+    )
 
     result = fun.()
 

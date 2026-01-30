@@ -75,7 +75,10 @@ defmodule Mix.Tasks.SeedStaging do
 
     workspace =
       if existing_workspace do
-        IO.puts("✓ Workspace already exists: #{existing_workspace.name} (#{existing_workspace.id})")
+        IO.puts(
+          "✓ Workspace already exists: #{existing_workspace.name} (#{existing_workspace.id})"
+        )
+
         existing_workspace
       else
         # Create workspace with slug

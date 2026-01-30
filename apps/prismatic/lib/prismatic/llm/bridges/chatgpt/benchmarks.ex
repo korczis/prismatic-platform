@@ -42,8 +42,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
 
   @ets_table :chatgpt_benchmarks
 
-  # Percentiles to track
-  @percentiles [50, 75, 90, 95, 99]
+  # Percentiles to track (used in compute_stats/1)
+  # Note: Currently hardcoded in stats computation for explicit clarity
 
   # Window size for sliding window calculations
   @window_size 1000

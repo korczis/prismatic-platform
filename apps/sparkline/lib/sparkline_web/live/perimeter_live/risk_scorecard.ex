@@ -139,7 +139,12 @@ defmodule SparklineWeb.PerimeterLive.RiskScorecard do
 
     if domain do
       Task.start(fn ->
-        provider = Application.get_env(:sparkline, :external_risk_provider, Sparkline.Perimeter.DefaultRiskProvider)
+        provider =
+          Application.get_env(
+            :sparkline,
+            :external_risk_provider,
+            Sparkline.Perimeter.DefaultRiskProvider
+          )
 
         case provider.assess_risk(domain, include_trends: true, depth: :comprehensive) do
           {:ok, assessment} ->

@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.EDPS do
   @moduledoc "European Data Protection Supervisor adapter for privacy decisions."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -10,12 +10,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EDPS do
   @impl Source
   def search(query, _opts \\ []) do
     Logger.info("EDPS search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :edps, source_id: "EDPS_2025_001", title: "#{query} data protection decision",
-        url: "https://edps.europa.eu/decisions", data: %{type: :investigation, gdpr_article: "6"},
-        confidence: 1.0, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :edps,
+           source_id: "EDPS_2025_001",
+           title: "#{query} data protection decision",
+           url: "https://edps.europa.eu/decisions",
+           data: %{type: :investigation, gdpr_article: "6"},
+           confidence: 1.0,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{}
+         }
+       ]}
     end
   end
 

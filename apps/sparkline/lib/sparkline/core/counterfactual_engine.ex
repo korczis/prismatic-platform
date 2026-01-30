@@ -377,9 +377,11 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
       # Filter to only the most impactful improvements
       improvements
-      |> Enum.take(2)  # Limit to top 2 improvements
+      # Limit to top 2 improvements
+      |> Enum.take(2)
       |> Enum.map(fn {type, data} ->
-        implementation = generate_specific_headline_implementation(headline, type, content_features)
+        implementation =
+          generate_specific_headline_implementation(headline, type, content_features)
 
         create_counterfactual(
           "headline_#{type}",
@@ -401,12 +403,16 @@ defmodule Sparkline.Core.CounterfactualEngine do
     case type do
       "question_hook" ->
         "Transform to question format for 2.3x engagement"
+
       "number_hook" ->
         "Add specific metrics or numbers for credibility"
+
       "power_words" ->
         "Incorporate emotional triggers for 1.8x shares"
+
       "personalization" ->
         "Add direct address ('you') for connection"
+
       _ ->
         "Optimize headline structure"
     end
@@ -419,6 +425,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
     case type do
       "question_hook" ->
         new_headline = transform_to_question(headline, core_topic)
+
         %{
           before: headline,
           after: new_headline,
@@ -433,6 +440,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
       "number_hook" ->
         new_headline = add_specific_numbers(headline, core_topic, platform)
+
         %{
           before: headline,
           after: new_headline,
@@ -447,6 +455,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
       "power_words" ->
         new_headline = inject_power_words(headline, platform)
+
         %{
           before: headline,
           after: new_headline,
@@ -461,6 +470,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
       "personalization" ->
         new_headline = add_personal_touch(headline)
+
         %{
           before: headline,
           after: new_headline,
@@ -486,11 +496,12 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp extract_meaningful_topic(headline, content_features) do
     # Extract the core topic more intelligently
-    words = headline
-            |> String.downcase()
-            |> String.split(~r/\W+/)
-            |> Enum.filter(&(String.length(&1) > 3))
-            |> Enum.reject(&(&1 in ["this", "that", "with", "from", "have", "been", "your", "what"]))
+    words =
+      headline
+      |> String.downcase()
+      |> String.split(~r/\W+/)
+      |> Enum.filter(&(String.length(&1) > 3))
+      |> Enum.reject(&(&1 in ["this", "that", "with", "from", "have", "been", "your", "what"]))
 
     # Use the most meaningful words
     case words do
@@ -504,10 +515,13 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       String.contains?(headline, "how") ->
         "How exactly does #{topic} achieve these results?"
+
       String.contains?(headline, ["best", "top"]) ->
         "What makes this the best #{topic} approach?"
+
       String.contains?(headline, ["guide", "tips"]) ->
         "Ready to master #{topic} in 5 minutes?"
+
       true ->
         "Why is #{topic} trending everywhere right now?"
     end
@@ -527,8 +541,10 @@ defmodule Sparkline.Core.CounterfactualEngine do
     cond do
       String.contains?(headline, ["guide", "how"]) ->
         "#{selected} improvement: #{headline}"
+
       String.contains?(headline, ["tips", "ways"]) ->
         "#{headline} (#{selected} success rate)"
+
       true ->
         "#{headline} - #{selected} growth proven"
     end
@@ -554,9 +570,12 @@ defmodule Sparkline.Core.CounterfactualEngine do
 
   defp add_personal_touch(headline) do
     cond do
-      String.contains?(headline, "your") -> headline
+      String.contains?(headline, "your") ->
+        headline
+
       String.contains?(headline, ["guide", "tips", "how"]) ->
         String.replace(headline, ~r/^(\w+)/, "\\1 your", global: false)
+
       true ->
         "Your #{String.downcase(headline)}"
     end
@@ -1126,7 +1145,6 @@ defmodule Sparkline.Core.CounterfactualEngine do
     end
   end
 
-
   defp find_next_peak_hour(peak_hours, current_time) do
     current = current_time || 12
 
@@ -1145,7 +1163,6 @@ defmodule Sparkline.Core.CounterfactualEngine do
       true -> "#{hour - 12}pm"
     end
   end
-
 
   defp estimate_total_time(scenarios) do
     minutes =
@@ -1290,5 +1307,4 @@ defmodule Sparkline.Core.CounterfactualEngine do
       _ -> String.capitalize(audience)
     end
   end
-
 end

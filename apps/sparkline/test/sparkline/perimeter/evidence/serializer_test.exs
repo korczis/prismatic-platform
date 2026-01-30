@@ -26,10 +26,11 @@ defmodule Sparkline.Perimeter.Evidence.SerializerTest do
       state = EpistemicState.new(id: "test-state")
       source = "test-source"
 
-      assert {:ok, snapshot} = Serializer.create_snapshot(state, source,
-        agent_id: "test-agent",
-        session_id: "test-session"
-      )
+      assert {:ok, snapshot} =
+               Serializer.create_snapshot(state, source,
+                 agent_id: "test-agent",
+                 session_id: "test-session"
+               )
 
       assert snapshot.format == :msgpack
       assert is_binary(snapshot.data)
@@ -64,13 +65,15 @@ defmodule Sparkline.Perimeter.Evidence.SerializerTest do
 
       assert {:ok, merkle_root} = Serializer.create_merkle_tree(chains)
       assert is_binary(merkle_root)
-      assert byte_size(merkle_root) == 32  # SHA256 hash size
+      # SHA256 hash size
+      assert byte_size(merkle_root) == 32
     end
   end
 
   describe "evidence compression" do
     test "compresses large evidence data" do
-      large_data = :crypto.strong_rand_bytes(100_000)  # 100KB of random data
+      # 100KB of random data
+      large_data = :crypto.strong_rand_bytes(100_000)
 
       assert {:ok, _compressed, result} = Compressor.compress(large_data)
       assert result.original_size == 100_000
@@ -161,10 +164,11 @@ defmodule Sparkline.Perimeter.Evidence.SerializerTest do
       chain1 = create_test_evidence_chain("chain1")
       chain2 = create_test_evidence_chain("chain2")
 
-      assert {:ok, diff} = Validator.validate_diff(
-        :erlang.term_to_binary(chain1),
-        :erlang.term_to_binary(chain2)
-      )
+      assert {:ok, diff} =
+               Validator.validate_diff(
+                 :erlang.term_to_binary(chain1),
+                 :erlang.term_to_binary(chain2)
+               )
 
       assert is_number(diff.score_delta)
       assert is_list(diff.new_errors)
@@ -177,27 +181,28 @@ defmodule Sparkline.Perimeter.Evidence.SerializerTest do
   defp create_test_evidence_chain(id \\ nil) do
     now = DateTime.utc_now()
 
-    beliefs = for i <- 1..5 do
-      %Belief{
-        id: "belief-#{i}",
-        content: "Test belief #{i}",
-        level: rem(i, 3) + 1,
-        type: :factual,
-        confidence: 0.5 + i * 0.1,
-        supporting_signals: [],
-        contradicting_signals: [],
-        derived_from: [],
-        timestamp: DateTime.add(now, -i * 3600, :second),
-        last_updated: now,
-        metadata: %{}
-      }
-    end
+    beliefs =
+      for i <- 1..5 do
+        %Belief{
+          id: "belief-#{i}",
+          content: "Test belief #{i}",
+          level: rem(i, 3) + 1,
+          type: :factual,
+          confidence: 0.5 + i * 0.1,
+          supporting_signals: [],
+          contradicting_signals: [],
+          derived_from: [],
+          timestamp: DateTime.add(now, -i * 3600, :second),
+          last_updated: now,
+          metadata: %{}
+        }
+      end
 
     epistemic_state = %EpistemicState{
       id: id || "test-state-#{:rand.uniform(1000)}",
       created_at: now,
       updated_at: now,
-      beliefs: Map.new(beliefs, & {&1.id, &1}),
+      beliefs: Map.new(beliefs, &{&1.id, &1}),
       contradictions: [
         %{
           belief_a: "belief-1",

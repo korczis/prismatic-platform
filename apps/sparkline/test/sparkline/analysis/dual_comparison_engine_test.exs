@@ -13,7 +13,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
     test "correctly identifies advantage with 0.0001 epsilon threshold" do
       # Test that 0.03 difference is NOT a tie (was incorrectly marked as tie with 0.05 threshold)
       analysis_a = build_mock_analysis(0.73, 0.9, 0.7, 0.6, 0.5)
-      analysis_b = build_mock_analysis(0.70, 0.9, 0.7, 0.6, 0.5) # 0.03 difference in score
+      # 0.03 difference in score
+      analysis_b = build_mock_analysis(0.70, 0.9, 0.7, 0.6, 0.5)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -26,7 +27,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
 
     test "only marks as tie when difference is truly tiny (< 0.0001)" do
       analysis_a = build_mock_analysis(0.70001, 0.9, 0.7, 0.6, 0.5)
-      analysis_b = build_mock_analysis(0.70000, 0.9, 0.7, 0.6, 0.5) # 0.00001 difference
+      # 0.00001 difference
+      analysis_b = build_mock_analysis(0.70000, 0.9, 0.7, 0.6, 0.5)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -59,8 +61,10 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
 
     test "winner is deterministic from counters and confidence" do
       # Test with 3:2 advantage for post_a
-      analysis_a = build_mock_analysis(0.85, 0.8, 0.9, 0.5, 0.4) # wins 3/5
-      analysis_b = build_mock_analysis(0.7, 0.75, 0.6, 0.8, 0.7) # wins 2/5
+      # wins 3/5
+      analysis_a = build_mock_analysis(0.85, 0.8, 0.9, 0.5, 0.4)
+      # wins 2/5
+      analysis_b = build_mock_analysis(0.7, 0.75, 0.6, 0.8, 0.7)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -79,7 +83,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
     test "confidence formula uses consistency and magnitude scores" do
       # High consistency (5:0) and high magnitude differences
       analysis_a = build_mock_analysis(0.9, 0.95, 0.85, 0.9, 0.88)
-      analysis_b = build_mock_analysis(0.3, 0.35, 0.25, 0.3, 0.28) # 60%+ differences
+      # 60%+ differences
+      analysis_b = build_mock_analysis(0.3, 0.35, 0.25, 0.3, 0.28)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -108,6 +113,7 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
 
       # Verify metrics structure (stable paths → ComparisonMetric objects)
       assert is_map(result.metrics)
+
       for {metric_path, metric_data} <- result.metrics do
         assert is_binary(metric_path)
         assert is_map(metric_data)
@@ -146,8 +152,9 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
       assert is_integer(result.summary.post_a_wins)
       assert is_integer(result.summary.post_b_wins)
       assert is_integer(result.summary.ties)
+
       assert result.summary.total_metrics_compared ==
-             result.summary.post_a_wins + result.summary.post_b_wins + result.summary.ties
+               result.summary.post_a_wins + result.summary.post_b_wins + result.summary.ties
     end
 
     test "extracts only stable metrics from analysis results" do
@@ -184,7 +191,8 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
       assert result.winner == "post_a"
-      assert result.confidence >= 0.8  # Should be high confidence
+      # Should be high confidence
+      assert result.confidence >= 0.8
       assert result.confidence_level == "high"
     end
 
@@ -201,19 +209,28 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
 
       # Check that reason_short contains appropriate text for either case
       case result.winner do
-        "tie" -> assert String.contains?(result.reason_short, "similarly")
+        "tie" ->
+          assert String.contains?(result.reason_short, "similarly")
+
         "inconclusive" ->
-          assert String.contains?(result.reason_short, ["Too close to call", "within noise margin"]) or
-                 String.contains?(result.reason_short, ["inconclusive", "low confidence"])
-        _ -> flunk("Unexpected winner: #{result.winner}")
+          assert String.contains?(result.reason_short, [
+                   "Too close to call",
+                   "within noise margin"
+                 ]) or
+                   String.contains?(result.reason_short, ["inconclusive", "low confidence"])
+
+        _ ->
+          flunk("Unexpected winner: #{result.winner}")
       end
     end
 
     test "handles inconclusive results with low confidence" do
       # Test inconclusive with truly minimal differences and mixed advantages
       # Mix wins to reduce directionality factor
-      analysis_a = build_mock_analysis(0.501, 0.502, 0.499, 0.501, 0.498)  # wins 3/5
-      analysis_b = build_mock_analysis(0.500, 0.501, 0.500, 0.500, 0.499)  # wins 2/5
+      # wins 3/5
+      analysis_a = build_mock_analysis(0.501, 0.502, 0.499, 0.501, 0.498)
+      # wins 2/5
+      analysis_b = build_mock_analysis(0.500, 0.501, 0.500, 0.500, 0.499)
 
       result = DualComparisonEngine.compare(analysis_a, analysis_b)
 
@@ -229,13 +246,19 @@ defmodule Sparkline.Analysis.DualComparisonEngineTest do
         assert result.winner == "inconclusive"
         # Updated to reflect new tie guard messaging
         assert String.contains?(result.reason_short, ["Too close to call", "within noise margin"]) or
-               String.contains?(result.reason_short, ["inconclusive", "low confidence"])
+                 String.contains?(result.reason_short, ["inconclusive", "low confidence"])
       end
     end
   end
 
   # Helper function to build mock analysis with stable metrics
-  defp build_mock_analysis(analysis_score, analysis_confidence, viral_potential, share_score, comment_score) do
+  defp build_mock_analysis(
+         analysis_score,
+         analysis_confidence,
+         viral_potential,
+         share_score,
+         comment_score
+       ) do
     %{
       result_data: %{
         "analysis" => %{

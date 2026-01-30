@@ -30,7 +30,7 @@ defmodule PrismaticDark.Synthetic do
   """
 
   alias PrismaticDark.Ethics
-  alias PrismaticDark.Synthetic.{PersonGenerator, CommunicationGenerator, Helpers}
+  alias PrismaticDark.Synthetic.{CommunicationGenerator, Helpers, PersonGenerator}
 
   @synthetic_marker "[SYNTHETIC-EDUCATIONAL-DATA]"
 

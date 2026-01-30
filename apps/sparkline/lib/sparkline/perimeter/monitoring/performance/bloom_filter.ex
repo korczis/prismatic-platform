@@ -126,9 +126,10 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
   Merges two Bloom filters.
   Both filters must have the same size and hash count.
   """
-  def merge(%__MODULE__{size: s1, hash_count: k1} = filter1,
-           %__MODULE__{size: s2, hash_count: k2} = filter2) do
-
+  def merge(
+        %__MODULE__{size: s1, hash_count: k1} = filter1,
+        %__MODULE__{size: s2, hash_count: k2} = filter2
+      ) do
     if s1 != s2 or k1 != k2 do
       {:error, :incompatible_filters}
     else
@@ -138,9 +139,10 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
       # Merge bit arrays using bitwise OR
       merged_array = merge_bit_arrays(filter1.bit_array, filter2.bit_array, s1)
 
-      %{merged |
-        bit_array: merged_array,
-        element_count: filter1.element_count + filter2.element_count
+      %{
+        merged
+        | bit_array: merged_array,
+          element_count: filter1.element_count + filter2.element_count
       }
     end
   end
@@ -158,9 +160,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
   def serialize(%__MODULE__{} = filter) do
     # Convert atomics array to binary
     array_size = :atomics.info(filter.bit_array).size
-    binary_data = for i <- 1..array_size, into: <<>> do
-      <<:atomics.get(filter.bit_array, i)::unsigned-64>>
-    end
+
+    binary_data =
+      for i <- 1..array_size, into: <<>> do
+        <<:atomics.get(filter.bit_array, i)::unsigned-64>>
+      end
 
     %{
       version: 1,
@@ -215,7 +219,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
 
   defp optimal_hash_count(m, n) do
     # Formula: k = (m/n) * ln(2)
-    k = (m / n) * :math.log(2)
+    k = m / n * :math.log(2)
     max(1, round(k))
   end
 
@@ -225,11 +229,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
 
     # Generate two independent hash values
     hash1 = :erlang.phash2(data, size)
-    hash2 = :crypto.hash(:sha256, data)
-            |> :erlang.binary_to_list()
-            |> Enum.take(8)
-            |> :erlang.list_to_integer(256)
-            |> rem(size)
+
+    hash2 =
+      :crypto.hash(:sha256, data)
+      |> :erlang.binary_to_list()
+      |> Enum.take(8)
+      |> :erlang.list_to_integer(256)
+      |> rem(size)
 
     # Generate k hash values using double hashing
     for i <- 0..(count - 1) do
@@ -272,9 +278,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.BloomFilter do
   defp calculate_saturation(%__MODULE__{} = filter) do
     # Estimate bit saturation by sampling
     sample_size = min(1000, filter.size)
-    set_bits = Enum.count(0..(sample_size - 1), fn pos ->
-      get_bit(filter.bit_array, pos)
-    end)
+
+    set_bits =
+      Enum.count(0..(sample_size - 1), fn pos ->
+        get_bit(filter.bit_array, pos)
+      end)
 
     saturation = set_bits / sample_size * 100
     Float.round(saturation, 2)

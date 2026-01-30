@@ -157,14 +157,24 @@ defmodule PrismaticOsintCore.Telemetry do
   # EVENT HANDLERS
   # ============================================================================
 
-  defp handle_source_event([:prismatic, :osint, :source, :request, :start], measurements, metadata, _config) do
+  defp handle_source_event(
+         [:prismatic, :osint, :source, :request, :start],
+         measurements,
+         metadata,
+         _config
+       ) do
     Logger.debug("OSINT source request started",
       source: metadata[:source_id],
       system_time: measurements[:system_time]
     )
   end
 
-  defp handle_source_event([:prismatic, :osint, :source, :request, :stop], measurements, metadata, _config) do
+  defp handle_source_event(
+         [:prismatic, :osint, :source, :request, :stop],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
     Logger.debug("OSINT source request completed",
@@ -184,7 +194,12 @@ defmodule PrismaticOsintCore.Telemetry do
     end
   end
 
-  defp handle_source_event([:prismatic, :osint, :source, :request, :exception], measurements, metadata, _config) do
+  defp handle_source_event(
+         [:prismatic, :osint, :source, :request, :exception],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
     Logger.error("OSINT source request failed",
@@ -197,7 +212,12 @@ defmodule PrismaticOsintCore.Telemetry do
     track_source_metric(metadata[:source_id], :exception_count, 1)
   end
 
-  defp handle_orchestrator_event([:prismatic, :osint, :orchestrator, :run, :start], _measurements, metadata, _config) do
+  defp handle_orchestrator_event(
+         [:prismatic, :osint, :orchestrator, :run, :start],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.info("OSINT investigation run started",
       run_id: metadata[:run_id],
       case_id: metadata[:case_id],
@@ -205,7 +225,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event([:prismatic, :osint, :orchestrator, :run, :stop], measurements, metadata, _config) do
+  defp handle_orchestrator_event(
+         [:prismatic, :osint, :orchestrator, :run, :stop],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
     Logger.info("OSINT investigation run completed",
@@ -216,7 +241,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event([:prismatic, :osint, :orchestrator, :phase, :transition], _measurements, metadata, _config) do
+  defp handle_orchestrator_event(
+         [:prismatic, :osint, :orchestrator, :phase, :transition],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.debug("OSINT orchestrator phase transition",
       run_id: metadata[:run_id],
       from_phase: metadata[:from_phase],
@@ -225,7 +255,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_orchestrator_event([:prismatic, :osint, :orchestrator, :agent, :execution], measurements, metadata, _config) do
+  defp handle_orchestrator_event(
+         [:prismatic, :osint, :orchestrator, :agent, :execution],
+         measurements,
+         metadata,
+         _config
+       ) do
     duration_ms = System.convert_time_unit(measurements[:duration], :native, :millisecond)
 
     Logger.debug("OSINT agent execution completed",
@@ -236,7 +271,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_circuit_breaker_event([:prismatic, :osint, :circuit_breaker, :state_change], _measurements, metadata, _config) do
+  defp handle_circuit_breaker_event(
+         [:prismatic, :osint, :circuit_breaker, :state_change],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.warning("OSINT circuit breaker state change",
       source: metadata[:source_id],
       from_state: metadata[:from_state],
@@ -245,14 +285,24 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_circuit_breaker_event([:prismatic, :osint, :circuit_breaker, :request_rejected], _measurements, metadata, _config) do
+  defp handle_circuit_breaker_event(
+         [:prismatic, :osint, :circuit_breaker, :request_rejected],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.warning("OSINT request rejected by circuit breaker",
       source: metadata[:source_id],
       circuit_state: metadata[:circuit_state]
     )
   end
 
-  defp handle_rate_limiter_event([:prismatic, :osint, :rate_limiter, :request_allowed], _measurements, metadata, _config) do
+  defp handle_rate_limiter_event(
+         [:prismatic, :osint, :rate_limiter, :request_allowed],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.debug("OSINT rate limiter: request allowed",
       source: metadata[:source_id],
       current_count: metadata[:current_count],
@@ -260,7 +310,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event([:prismatic, :osint, :rate_limiter, :request_throttled], _measurements, metadata, _config) do
+  defp handle_rate_limiter_event(
+         [:prismatic, :osint, :rate_limiter, :request_throttled],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.warning("OSINT rate limiter: request throttled",
       source: metadata[:source_id],
       current_count: metadata[:current_count],
@@ -268,7 +323,12 @@ defmodule PrismaticOsintCore.Telemetry do
     )
   end
 
-  defp handle_rate_limiter_event([:prismatic, :osint, :rate_limiter, :window_reset], _measurements, metadata, _config) do
+  defp handle_rate_limiter_event(
+         [:prismatic, :osint, :rate_limiter, :window_reset],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.debug("OSINT rate limiter: window reset",
       source: metadata[:source_id],
       previous_count: metadata[:previous_count]
@@ -376,7 +436,13 @@ defmodule PrismaticOsintCore.Telemetry do
   Emit a circuit breaker state change event.
   """
   @spec emit_circuit_breaker_state_change(String.t(), atom(), atom(), integer(), map()) :: :ok
-  def emit_circuit_breaker_state_change(source_id, from_state, to_state, failure_count, metadata \\ %{}) do
+  def emit_circuit_breaker_state_change(
+        source_id,
+        from_state,
+        to_state,
+        failure_count,
+        metadata \\ %{}
+      ) do
     :telemetry.execute(
       [:prismatic, :osint, :circuit_breaker, :state_change],
       %{},
@@ -426,11 +492,27 @@ defmodule PrismaticOsintCore.Telemetry do
   @spec get_source_metrics(String.t()) :: map()
   def get_source_metrics(source_id) do
     case :ets.lookup(@metrics_table, {:source, source_id}) do
-      [{_, metrics}] -> metrics
-      [] -> %{request_count: 0, success_count: 0, failure_count: 0, exception_count: 0, total_duration_ms: 0}
+      [{_, metrics}] ->
+        metrics
+
+      [] ->
+        %{
+          request_count: 0,
+          success_count: 0,
+          failure_count: 0,
+          exception_count: 0,
+          total_duration_ms: 0
+        }
     end
   rescue
-    ArgumentError -> %{request_count: 0, success_count: 0, failure_count: 0, exception_count: 0, total_duration_ms: 0}
+    ArgumentError ->
+      %{
+        request_count: 0,
+        success_count: 0,
+        failure_count: 0,
+        exception_count: 0,
+        total_duration_ms: 0
+      }
   end
 
   @doc """

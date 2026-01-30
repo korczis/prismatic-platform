@@ -64,10 +64,12 @@ defmodule PrismaticLabs.SandboxManagerTest do
   describe "sandbox execution" do
     test "executes playbook operations" do
       session = TestHelpers.create_test_session(%{lab_type: "playbook"})
-      execution = TestHelpers.create_test_execution(session.id, %{
-        execution_type: "template_render",
-        input_data: TestHelpers.execution_data("playbook", "template_render")
-      })
+
+      execution =
+        TestHelpers.create_test_execution(session.id, %{
+          execution_type: "template_render",
+          input_data: TestHelpers.execution_data("playbook", "template_render")
+        })
 
       config = TestHelpers.mock_config()
 
@@ -122,18 +124,20 @@ defmodule PrismaticLabs.SandboxManagerTest do
 
   describe "telemetry integration" do
     test "emits sandbox creation events" do
-      {_result, events} = TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-        session = TestHelpers.create_test_session()
-        config = TestHelpers.mock_config()
+      {_result, events} =
+        TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
+          session = TestHelpers.create_test_session()
+          config = TestHelpers.mock_config()
 
-        {:ok, pid} = SandboxManager.create_sandbox(session, config)
-        SandboxManager.terminate_sandbox(pid)
-      end)
+          {:ok, pid} = SandboxManager.create_sandbox(session, config)
+          SandboxManager.terminate_sandbox(pid)
+        end)
 
       # Should have creation event
-      creation_events = Enum.filter(events, fn event ->
-        event.name == [:prismatic_labs, :sandbox_created]
-      end)
+      creation_events =
+        Enum.filter(events, fn event ->
+          event.name == [:prismatic_labs, :sandbox_created]
+        end)
 
       assert length(creation_events) == 1
 

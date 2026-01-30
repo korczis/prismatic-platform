@@ -167,25 +167,33 @@ defmodule PrismaticLabs.Telemetry do
   end
 
   defp handle_session_terminated(_event_name, measurements, metadata, _config) do
-    Logger.info("Session terminated: #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms")
+    Logger.info(
+      "Session terminated: #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms"
+    )
 
     send(__MODULE__, {:telemetry_event, :session_terminated, measurements, metadata})
   end
 
   defp handle_execution_completed(_event_name, measurements, metadata, _config) do
-    Logger.debug("Execution completed: #{metadata.execution_id} (#{metadata.execution_type}) in #{measurements.duration_ms}ms")
+    Logger.debug(
+      "Execution completed: #{metadata.execution_id} (#{metadata.execution_type}) in #{measurements.duration_ms}ms"
+    )
 
     send(__MODULE__, {:telemetry_event, :execution_completed, measurements, metadata})
   end
 
   defp handle_resource_warning(_event_name, measurements, metadata, _config) do
-    Logger.warning("Resource warning for PID #{inspect(metadata.pid)}: #{metadata.limit_type} at #{round(measurements.usage_percentage * 100)}%")
+    Logger.warning(
+      "Resource warning for PID #{inspect(metadata.pid)}: #{metadata.limit_type} at #{round(measurements.usage_percentage * 100)}%"
+    )
 
     send(__MODULE__, {:telemetry_event, :resource_warning, measurements, metadata})
   end
 
   defp handle_resource_limit_exceeded(_event_name, measurements, metadata, _config) do
-    Logger.error("Resource limit exceeded for PID #{inspect(metadata.pid)}: #{metadata.limit_type} (#{measurements.usage} >= #{measurements.limit})")
+    Logger.error(
+      "Resource limit exceeded for PID #{inspect(metadata.pid)}: #{metadata.limit_type} (#{measurements.usage} >= #{measurements.limit})"
+    )
 
     send(__MODULE__, {:telemetry_event, :resource_limit_exceeded, measurements, metadata})
   end
@@ -195,7 +203,9 @@ defmodule PrismaticLabs.Telemetry do
   end
 
   defp handle_sandbox_terminated(_event_name, measurements, metadata, _config) do
-    Logger.debug("Sandbox terminated for session #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms")
+    Logger.debug(
+      "Sandbox terminated for session #{metadata.session_id} (#{metadata.reason}) after #{measurements.duration_ms}ms"
+    )
   end
 
   # Metrics update functions

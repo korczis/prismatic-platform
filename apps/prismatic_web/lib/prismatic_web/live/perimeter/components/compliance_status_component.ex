@@ -51,8 +51,8 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               </span>
             <% end %>
           </div>
-
-          <!-- Score Progress Bar -->
+          
+    <!-- Score Progress Bar -->
           <div class="mb-3">
             <div class="flex items-center justify-between mb-1">
               <span class="text-gray-400 text-sm">Compliance Score</span>
@@ -66,11 +66,13 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               </div>
             </div>
           </div>
-
-          <!-- Metrics -->
+          
+    <!-- Metrics -->
           <div class="grid grid-cols-3 gap-2 text-center">
             <div>
-              <p class="text-lg font-bold text-white">{@compliance.nis2.requirements_met}/{@compliance.nis2.requirements_total}</p>
+              <p class="text-lg font-bold text-white">
+                {@compliance.nis2.requirements_met}/{@compliance.nis2.requirements_total}
+              </p>
               <p class="text-xs text-gray-400">Requirements</p>
             </div>
             <div>
@@ -85,8 +87,8 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
             </div>
           </div>
         </div>
-
-        <!-- ZKB 264/2025 -->
+        
+    <!-- ZKB 264/2025 -->
         <div class="bg-gray-700/50 rounded-lg p-4">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -103,8 +105,8 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               </span>
             <% end %>
           </div>
-
-          <!-- Score Progress Bar -->
+          
+    <!-- Score Progress Bar -->
           <div class="mb-3">
             <div class="flex items-center justify-between mb-1">
               <span class="text-gray-400 text-sm">Compliance Score</span>
@@ -118,11 +120,13 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               </div>
             </div>
           </div>
-
-          <!-- Metrics -->
+          
+    <!-- Metrics -->
           <div class="grid grid-cols-3 gap-2 text-center">
             <div>
-              <p class="text-lg font-bold text-white">{@compliance.zkb_264_2025.requirements_met}/{@compliance.zkb_264_2025.requirements_total}</p>
+              <p class="text-lg font-bold text-white">
+                {@compliance.zkb_264_2025.requirements_met}/{@compliance.zkb_264_2025.requirements_total}
+              </p>
               <p class="text-xs text-gray-400">Requirements</p>
             </div>
             <div>
@@ -138,8 +142,8 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
           </div>
         </div>
       </div>
-
-      <!-- View Details Link -->
+      
+    <!-- View Details Link -->
       <div class="mt-4 pt-4 border-t border-gray-700">
         <button
           phx-click="view_details"

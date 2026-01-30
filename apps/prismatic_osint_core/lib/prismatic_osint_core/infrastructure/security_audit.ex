@@ -368,7 +368,10 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAudit do
 
   defp validate_format(input, :domain) do
     # RFC 1035 domain validation
-    if Regex.match?(~r/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/, input) and
+    if Regex.match?(
+         ~r/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/,
+         input
+       ) and
          String.length(input) >= 1 do
       {:ok, String.downcase(input)}
     else

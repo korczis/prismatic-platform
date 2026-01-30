@@ -104,8 +104,31 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
         }
 
   # Well-known ports grouped by risk level
-  @high_risk_ports [21, 22, 23, 25, 53, 110, 135, 139, 143, 445, 993, 995, 1433, 1521, 3306,
-                    3389, 5432, 5900, 6379, 8080, 8443, 9200, 27017]
+  @high_risk_ports [
+    21,
+    22,
+    23,
+    25,
+    53,
+    110,
+    135,
+    139,
+    143,
+    445,
+    993,
+    995,
+    1433,
+    1521,
+    3306,
+    3389,
+    5432,
+    5900,
+    6379,
+    8080,
+    8443,
+    9200,
+    27017
+  ]
 
   @common_service_ports %{
     21 => "ftp",
@@ -716,7 +739,8 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     a_index = index_findings(findings_a)
     b_index = index_findings(findings_b)
 
-    common_keys = MapSet.intersection(MapSet.new(Map.keys(a_index)), MapSet.new(Map.keys(b_index)))
+    common_keys =
+      MapSet.intersection(MapSet.new(Map.keys(a_index)), MapSet.new(Map.keys(b_index)))
 
     common_keys
     |> Enum.filter(fn key ->
@@ -838,7 +862,13 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     if findings == [] do
       0.0
     else
-      port_count = findings |> Enum.map(&Map.get(&1, :port)) |> Enum.reject(&is_nil/1) |> Enum.uniq() |> length()
+      port_count =
+        findings
+        |> Enum.map(&Map.get(&1, :port))
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+        |> length()
+
       # More open ports = higher exposure
       Float.round(min(port_count * 0.15, 1.0), 3)
     end
@@ -970,6 +1000,7 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
     |> pairs()
     |> Enum.map(fn {a, b} ->
       strength = compute_correlation_strength(a, b)
+
       %{
         finding_a: summarize_finding(a),
         finding_b: summarize_finding(b),
@@ -983,9 +1014,15 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinator do
   end
 
   defp compute_correlation_strength(finding_a, finding_b) do
-    same_host = Map.get(finding_a, :host) == Map.get(finding_b, :host) and Map.get(finding_a, :host) != nil
-    same_port = Map.get(finding_a, :port) == Map.get(finding_b, :port) and Map.get(finding_a, :port) != nil
-    same_service = Map.get(finding_a, :service) == Map.get(finding_b, :service) and Map.get(finding_a, :service) != nil
+    same_host =
+      Map.get(finding_a, :host) == Map.get(finding_b, :host) and Map.get(finding_a, :host) != nil
+
+    same_port =
+      Map.get(finding_a, :port) == Map.get(finding_b, :port) and Map.get(finding_a, :port) != nil
+
+    same_service =
+      Map.get(finding_a, :service) == Map.get(finding_b, :service) and
+        Map.get(finding_a, :service) != nil
 
     base = 0.0
     base = if same_host, do: base + 0.5, else: base

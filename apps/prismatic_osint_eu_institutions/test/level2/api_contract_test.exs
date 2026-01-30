@@ -10,6 +10,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
   alias PrismaticOsintEuInstitutions, as: EUOSINT
   alias PrismaticOsintEuInstitutions.Domain
+
   alias PrismaticOsintEuInstitutions.Domain.{
     RiskAssessor,
     PolicyTracker,
@@ -114,6 +115,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
       for {source, status} <- health do
         assert is_atom(source)
+
         assert status in [:ok, {:error, term}] or match?({:error, _}, status),
                "Unexpected status for #{source}: #{inspect(status)}"
       end
@@ -225,10 +227,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
   describe "ProcurementMatcher contract" do
     test "match_tenders returns scored list" do
-      assert {:ok, tenders} = ProcurementMatcher.match_tenders(
-        "EU123",
-        cpv_codes: ["72000000"]
-      )
+      assert {:ok, tenders} =
+               ProcurementMatcher.match_tenders(
+                 "EU123",
+                 cpv_codes: ["72000000"]
+               )
 
       assert is_list(tenders)
     end
@@ -256,10 +259,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.ApiContractTest do
 
   describe "ComplianceMonitor contract" do
     test "check_compliance returns compliance report" do
-      assert {:ok, compliance} = ComplianceMonitor.check_compliance(
-        "EU123",
-        sectors: [:gdpr]
-      )
+      assert {:ok, compliance} =
+               ComplianceMonitor.check_compliance(
+                 "EU123",
+                 sectors: [:gdpr]
+               )
 
       assert Map.has_key?(compliance, :vat_number)
       assert Map.has_key?(compliance, :compliance_checks)

@@ -42,7 +42,9 @@ defmodule Sparkline.Vision.VisionRejectionTest do
     test "categorizes service availability errors correctly" do
       assert RejectionReason.from_error_message("service unavailable") == :service_unavailable
       assert RejectionReason.from_error_message("API not available") == :service_unavailable
-      assert RejectionReason.from_error_message("service down for maintenance") == :service_unavailable
+
+      assert RejectionReason.from_error_message("service down for maintenance") ==
+               :service_unavailable
     end
 
     test "handles atom inputs from preflight" do
@@ -68,8 +70,13 @@ defmodule Sparkline.Vision.VisionRejectionTest do
       assert RejectionReason.to_message(:api_key_missing) == "Vision API key is not configured"
       assert RejectionReason.to_message(:timeout) == "Vision analysis timed out"
       assert RejectionReason.to_message(:rate_limit) == "Vision API rate limit exceeded"
-      assert RejectionReason.to_message(:invalid_image) == "The provided image is invalid or corrupted"
-      assert RejectionReason.to_message(:fetch_failed) == "Failed to fetch the image from the provided URL"
+
+      assert RejectionReason.to_message(:invalid_image) ==
+               "The provided image is invalid or corrupted"
+
+      assert RejectionReason.to_message(:fetch_failed) ==
+               "Failed to fetch the image from the provided URL"
+
       assert RejectionReason.to_message(:unknown) == "An unknown error occurred"
     end
   end

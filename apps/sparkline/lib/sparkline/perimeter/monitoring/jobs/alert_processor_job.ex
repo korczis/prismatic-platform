@@ -47,7 +47,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     with {:ok, enriched_alert} <- enrich_alert(alert),
          {:ok, _} <- check_alert_policies(enriched_alert),
          {:ok, delivery_result} <- deliver_alert(enriched_alert, monitor_config) do
-
       handle_delivery_result(enriched_alert, delivery_result)
     else
       {:error, :suppressed} ->
@@ -89,7 +88,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
 
     with {:ok, contacts} <- get_escalation_contacts(escalation_level),
          {:ok, _} <- notify_escalation_contacts(alert, contacts) do
-
       if escalation_level < 3 do
         schedule_next_escalation(alert, args, escalation_level + 1)
       end
@@ -107,7 +105,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
     with {:ok, recent_alerts} <- fetch_recent_alerts(perimeter_id, time_window),
          {:ok, aggregated} <- perform_aggregation(recent_alerts),
          {:ok, _} <- send_aggregated_notification(aggregated) do
-
       mark_alerts_as_aggregated(recent_alerts)
       :ok
     end
@@ -141,22 +138,25 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   end
 
   defp parse_timestamp(nil), do: DateTime.utc_now()
+
   defp parse_timestamp(timestamp) when is_binary(timestamp) do
     case DateTime.from_iso8601(timestamp) do
       {:ok, dt, _} -> dt
       _ -> DateTime.utc_now()
     end
   end
+
   defp parse_timestamp(timestamp), do: timestamp
 
   # Private Functions - Alert Enrichment
 
   defp enrich_alert(alert) do
-    enriched = alert
-    |> add_historical_context()
-    |> add_business_impact()
-    |> add_recommended_actions()
-    |> add_related_alerts()
+    enriched =
+      alert
+      |> add_historical_context()
+      |> add_business_impact()
+      |> add_recommended_actions()
+      |> add_related_alerts()
 
     {:ok, enriched}
   end
@@ -173,23 +173,29 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   end
 
   defp add_business_impact(alert) do
-    impact = case alert.severity do
-      :critical -> %{
-        level: :high,
-        description: "Immediate business impact possible",
-        estimated_cost: "$10,000+/hour"
-      }
-      :high -> %{
-        level: :medium,
-        description: "Potential business disruption",
-        estimated_cost: "$1,000-$10,000/hour"
-      }
-      _ -> %{
-        level: :low,
-        description: "Minimal business impact",
-        estimated_cost: "<$1,000/hour"
-      }
-    end
+    impact =
+      case alert.severity do
+        :critical ->
+          %{
+            level: :high,
+            description: "Immediate business impact possible",
+            estimated_cost: "$10,000+/hour"
+          }
+
+        :high ->
+          %{
+            level: :medium,
+            description: "Potential business disruption",
+            estimated_cost: "$1,000-$10,000/hour"
+          }
+
+        _ ->
+          %{
+            level: :low,
+            description: "Minimal business impact",
+            estimated_cost: "<$1,000/hour"
+          }
+      end
 
     Map.put(alert, :business_impact, impact)
   end
@@ -244,13 +250,15 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   defp deliver_alert(alert, monitor_config) do
     channels = select_delivery_channels(alert, monitor_config)
 
-    results = Enum.map(channels, fn channel ->
-      {channel.name, deliver_to_channel(alert, channel)}
-    end)
+    results =
+      Enum.map(channels, fn channel ->
+        {channel.name, deliver_to_channel(alert, channel)}
+      end)
 
-    failed = Enum.filter(results, fn {_, result} ->
-      match?({:error, _}, result)
-    end)
+    failed =
+      Enum.filter(results, fn {_, result} ->
+        match?({:error, _}, result)
+      end)
 
     if length(failed) == 0 do
       {:ok, %{delivered: length(results), results: results}}
@@ -357,12 +365,13 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
 
   defp get_escalation_contacts(level) do
     # In production, fetch from configuration
-    contacts = case level do
-      1 -> [%{name: "On-call Engineer", channel: :slack}]
-      2 -> [%{name: "Team Lead", channel: :email}]
-      3 -> [%{name: "Director", channel: :phone}]
-      _ -> []
-    end
+    contacts =
+      case level do
+        1 -> [%{name: "On-call Engineer", channel: :slack}]
+        2 -> [%{name: "Team Lead", channel: :email}]
+        3 -> [%{name: "Director", channel: :phone}]
+        _ -> []
+      end
 
     {:ok, contacts}
   end
@@ -377,7 +386,8 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   end
 
   defp schedule_next_escalation(alert, args, next_level) do
-    delay = 15 * 60  # 15 minutes
+    # 15 minutes
+    delay = 15 * 60
 
     args
     |> Map.put("action", "escalate")
@@ -412,14 +422,15 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   defp perform_aggregation(alerts) do
     grouped = Enum.group_by(alerts, & &1.type)
 
-    aggregated = Enum.map(grouped, fn {type, type_alerts} ->
-      %{
-        type: type,
-        count: length(type_alerts),
-        severities: Enum.frequencies_by(type_alerts, & &1.severity),
-        time_range: get_time_range(type_alerts)
-      }
-    end)
+    aggregated =
+      Enum.map(grouped, fn {type, type_alerts} ->
+        %{
+          type: type,
+          count: length(type_alerts),
+          severities: Enum.frequencies_by(type_alerts, & &1.severity),
+          time_range: get_time_range(type_alerts)
+        }
+      end)
 
     {:ok, aggregated}
   end
@@ -466,9 +477,11 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.AlertProcessorJob do
   end
 
   defp calculate_frequency(history) when length(history) < 2, do: :rare
+
   defp calculate_frequency(history) do
     recent = Enum.take(history, 10)
-    days_span = 7  # Calculate actual span in production
+    # Calculate actual span in production
+    days_span = 7
 
     rate = length(recent) / days_span
 

@@ -84,24 +84,26 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
 
     case evaluate_smalltalk_expression(expression, workspace) do
       {:ok, result, output} ->
-        {:ok, %{
-          "operation" => "evaluate",
-          "expression" => expression,
-          "result" => result,
-          "result_class" => get_class_name(result),
-          "output" => output,
-          "workspace" => workspace,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "evaluate",
+           "expression" => expression,
+           "result" => result,
+           "result_class" => get_class_name(result),
+           "output" => output,
+           "workspace" => workspace,
+           "timestamp" => DateTime.utc_now()
+         }}
 
       {:error, reason} ->
-        {:ok, %{
-          "operation" => "evaluate",
-          "expression" => expression,
-          "error" => reason,
-          "workspace" => workspace,
-          "timestamp" => DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           "operation" => "evaluate",
+           "expression" => expression,
+           "error" => reason,
+           "workspace" => workspace,
+           "timestamp" => DateTime.utc_now()
+         }}
     end
   end
 
@@ -111,13 +113,14 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
 
     {:ok, inspection} = inspect_object(object_ref, detail_level)
 
-    {:ok, %{
-      "operation" => "inspect",
-      "object" => object_ref,
-      "inspection" => inspection,
-      "detail_level" => detail_level,
-      "timestamp" => DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       "operation" => "inspect",
+       "object" => object_ref,
+       "inspection" => inspection,
+       "detail_level" => detail_level,
+       "timestamp" => DateTime.utc_now()
+     }}
   end
 
   defp execute_define_class(input_data) do
@@ -135,15 +138,16 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
         instances: []
       }
 
-      {:ok, %{
-        "operation" => "define_class",
-        "class_name" => class_name,
-        "superclass" => superclass,
-        "instance_variables" => instance_variables,
-        "method_count" => length(methods),
-        "definition" => class_definition,
-        "timestamp" => DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         "operation" => "define_class",
+         "class_name" => class_name,
+         "superclass" => superclass,
+         "instance_variables" => instance_variables,
+         "method_count" => length(methods),
+         "definition" => class_definition,
+         "timestamp" => DateTime.utc_now()
+       }}
     else
       {:error, "Class definition requires 'class_name'"}
     end
@@ -157,15 +161,16 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
     if receiver && message do
       case send_message_to_object(receiver, message, arguments) do
         {:ok, result} ->
-          {:ok, %{
-            "operation" => "send_message",
-            "receiver" => receiver,
-            "message" => message,
-            "arguments" => arguments,
-            "result" => result,
-            "result_class" => get_class_name(result),
-            "timestamp" => DateTime.utc_now()
-          }}
+          {:ok,
+           %{
+             "operation" => "send_message",
+             "receiver" => receiver,
+             "message" => message,
+             "arguments" => arguments,
+             "result" => result,
+             "result_class" => get_class_name(result),
+             "timestamp" => DateTime.utc_now()
+           }}
 
         {:error, reason} ->
           {:error, "Message send failed: #{reason}"}
@@ -179,41 +184,59 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
     # Mock Smalltalk evaluation
     output = []
 
-    result = case expression do
-      # Numbers
-      expr when expr in ["1", "2", "3", "4", "5"] ->
-        String.to_integer(expr)
+    result =
+      case expression do
+        # Numbers
+        expr when expr in ["1", "2", "3", "4", "5"] ->
+          String.to_integer(expr)
 
-      # Arithmetic
-      "1 + 1" -> 2
-      "2 + 3" -> 5
-      "5 * 6" -> 30
+        # Arithmetic
+        "1 + 1" ->
+          2
 
-      # Strings
-      "'hello world'" -> "hello world"
-      "'Hello' , ' World'" -> "Hello World"
+        "2 + 3" ->
+          5
 
-      # Booleans
-      "true" -> true
-      "false" -> false
+        "5 * 6" ->
+          30
 
-      # Collections
-      "#(1 2 3)" -> [1, 2, 3]
-      "Array new: 3" -> [nil, nil, nil]
+        # Strings
+        "'hello world'" ->
+          "hello world"
 
-      # Object creation
-      "Object new" -> %{"class" => "Object", "id" => generate_object_id()}
-      "Point new" -> %{"class" => "Point", "x" => 0, "y" => 0, "id" => generate_object_id()}
+        "'Hello' , ' World'" ->
+          "Hello World"
 
-      # Transcript
-      "Transcript show:" <> rest ->
-        text = String.replace(rest, ~r/^ '(.+)'.*$/, "\\1")
-        {:transcript_output, text}
+        # Booleans
+        "true" ->
+          true
 
-      # Variables from workspace
-      var_name ->
-        Map.get(workspace, var_name, "UndefinedObject")
-    end
+        "false" ->
+          false
+
+        # Collections
+        "#(1 2 3)" ->
+          [1, 2, 3]
+
+        "Array new: 3" ->
+          [nil, nil, nil]
+
+        # Object creation
+        "Object new" ->
+          %{"class" => "Object", "id" => generate_object_id()}
+
+        "Point new" ->
+          %{"class" => "Point", "x" => 0, "y" => 0, "id" => generate_object_id()}
+
+        # Transcript
+        "Transcript show:" <> rest ->
+          text = String.replace(rest, ~r/^ '(.+)'.*$/, "\\1")
+          {:transcript_output, text}
+
+        # Variables from workspace
+        var_name ->
+          Map.get(workspace, var_name, "UndefinedObject")
+      end
 
     case result do
       {:transcript_output, text} ->
@@ -231,26 +254,29 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
     # Mock object inspection
     case {object_ref, detail_level} do
       {ref, "basic"} when is_map(ref) ->
-        {:ok, %{
-          "class" => Map.get(ref, "class", "Unknown"),
-          "instance_variables" => Map.keys(ref),
-          "methods" => ["basicNew", "new", "yourself"]
-        }}
+        {:ok,
+         %{
+           "class" => Map.get(ref, "class", "Unknown"),
+           "instance_variables" => Map.keys(ref),
+           "methods" => ["basicNew", "new", "yourself"]
+         }}
 
       {ref, "detailed"} when is_map(ref) ->
-        {:ok, %{
-          "class" => Map.get(ref, "class", "Unknown"),
-          "instance_variables" => ref,
-          "methods" => get_available_methods(ref),
-          "class_hierarchy" => get_class_hierarchy(Map.get(ref, "class", "Object"))
-        }}
+        {:ok,
+         %{
+           "class" => Map.get(ref, "class", "Unknown"),
+           "instance_variables" => ref,
+           "methods" => get_available_methods(ref),
+           "class_hierarchy" => get_class_hierarchy(Map.get(ref, "class", "Object"))
+         }}
 
       {value, _} ->
-        {:ok, %{
-          "value" => value,
-          "class" => get_class_name(value),
-          "methods" => get_available_methods_for_value(value)
-        }}
+        {:ok,
+         %{
+           "value" => value,
+           "class" => get_class_name(value),
+           "methods" => get_available_methods_for_value(value)
+         }}
     end
   end
 
@@ -287,7 +313,8 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
         {:ok, String.length(receiver)}
 
       {"at:", [index]} when is_list(receiver) ->
-        case Enum.at(receiver, index - 1) do # Smalltalk is 1-indexed
+        # Smalltalk is 1-indexed
+        case Enum.at(receiver, index - 1) do
           nil -> {:error, "Index out of bounds"}
           value -> {:ok, value}
         end
@@ -335,11 +362,27 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
 
   defp get_class_hierarchy(class_name) do
     case class_name do
-      "SmallInteger" -> ["SmallInteger", "Integer", "Number", "Magnitude", "Object"]
-      "String" -> ["String", "CharacterArray", "ArrayedCollection", "SequenceableCollection", "Collection", "Object"]
-      "Array" -> ["Array", "ArrayedCollection", "SequenceableCollection", "Collection", "Object"]
-      "Point" -> ["Point", "Object"]
-      _ -> ["Object"]
+      "SmallInteger" ->
+        ["SmallInteger", "Integer", "Number", "Magnitude", "Object"]
+
+      "String" ->
+        [
+          "String",
+          "CharacterArray",
+          "ArrayedCollection",
+          "SequenceableCollection",
+          "Collection",
+          "Object"
+        ]
+
+      "Array" ->
+        ["Array", "ArrayedCollection", "SequenceableCollection", "Collection", "Object"]
+
+      "Point" ->
+        ["Point", "Object"]
+
+      _ ->
+        ["Object"]
     end
   end
 
@@ -353,7 +396,8 @@ defmodule PrismaticLabs.Executors.SmalltalkExecutor do
         %{state | classes: Map.put(state.classes, class_name, definition)}
 
       %{"operation" => "evaluate", "output" => output} when output != [] ->
-        %{state | transcript: output ++ Enum.take(state.transcript, 19)} # Keep last 20 entries
+        # Keep last 20 entries
+        %{state | transcript: output ++ Enum.take(state.transcript, 19)}
 
       _ ->
         state

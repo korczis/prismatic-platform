@@ -16,11 +16,12 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
 
   def build(hashes) when is_list(hashes) do
     # Ensure we have an even number of leaves
-    padded_hashes = if rem(length(hashes), 2) == 1 do
-      hashes ++ [List.last(hashes)]
-    else
-      hashes
-    end
+    padded_hashes =
+      if rem(length(hashes), 2) == 1 do
+        hashes ++ [List.last(hashes)]
+      else
+        hashes
+      end
 
     # Build tree bottom-up
     {root, nodes} = build_tree(padded_hashes, %{}, 0)
@@ -56,12 +57,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
   Verifies a Merkle proof against the root hash.
   """
   def verify_proof(root_hash, leaf_hash, proof_path) do
-    computed_root = Enum.reduce(proof_path, leaf_hash, fn {sibling, position}, acc ->
-      case position do
-        :left -> hash_pair(sibling, acc)
-        :right -> hash_pair(acc, sibling)
-      end
-    end)
+    computed_root =
+      Enum.reduce(proof_path, leaf_hash, fn {sibling, position}, acc ->
+        case position do
+          :left -> hash_pair(sibling, acc)
+          :right -> hash_pair(acc, sibling)
+        end
+      end)
 
     computed_root == root_hash
   end
@@ -150,47 +152,52 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
 
   defp build_tree(hashes, nodes, level) do
     # Process pairs and build parent level
-    parent_hashes = hashes
-    |> Enum.chunk_every(2)
-    |> Enum.with_index()
-    |> Enum.map(fn {pair, index} ->
-      case pair do
-        [left, right] ->
-          parent_hash = hash_pair(left, right)
-          node_key = {level, index}
+    parent_hashes =
+      hashes
+      |> Enum.chunk_every(2)
+      |> Enum.with_index()
+      |> Enum.map(fn {pair, index} ->
+        case pair do
+          [left, right] ->
+            parent_hash = hash_pair(left, right)
+            node_key = {level, index}
 
-          # Store node information
-          updated_nodes = Map.put(nodes, node_key, %{
-            hash: parent_hash,
-            left: left,
-            right: right,
-            level: level,
-            index: index
-          })
+            # Store node information
+            updated_nodes =
+              Map.put(nodes, node_key, %{
+                hash: parent_hash,
+                left: left,
+                right: right,
+                level: level,
+                index: index
+              })
 
-          {parent_hash, updated_nodes}
+            {parent_hash, updated_nodes}
 
-        [single] ->
-          # Odd number, duplicate last element
-          parent_hash = hash_pair(single, single)
-          node_key = {level, index}
+          [single] ->
+            # Odd number, duplicate last element
+            parent_hash = hash_pair(single, single)
+            node_key = {level, index}
 
-          updated_nodes = Map.put(nodes, node_key, %{
-            hash: parent_hash,
-            left: single,
-            right: single,
-            level: level,
-            index: index
-          })
+            updated_nodes =
+              Map.put(nodes, node_key, %{
+                hash: parent_hash,
+                left: single,
+                right: single,
+                level: level,
+                index: index
+              })
 
-          {parent_hash, updated_nodes}
-      end
-    end)
+            {parent_hash, updated_nodes}
+        end
+      end)
 
     parent_level_hashes = Enum.map(parent_hashes, &elem(&1, 0))
-    merged_nodes = Enum.reduce(parent_hashes, nodes, fn {_, node_map}, acc ->
-      Map.merge(acc, node_map)
-    end)
+
+    merged_nodes =
+      Enum.reduce(parent_hashes, nodes, fn {_, node_map}, acc ->
+        Map.merge(acc, node_map)
+      end)
 
     if length(parent_level_hashes) == 1 do
       {hd(parent_level_hashes), merged_nodes}
@@ -201,13 +208,15 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
 
   defp hash_pair(left, right) do
     combined = left <> right
+
     :crypto.hash(:sha256, combined)
     |> Base.encode16(case: :lower)
   end
 
   defp calculate_height(n) when n <= 1, do: 0
+
   defp calculate_height(n) do
-    :math.log(n) / :math.log(2)
+    (:math.log(n) / :math.log(2))
     |> Float.ceil()
     |> round()
   end
@@ -230,11 +239,12 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
     sibling_node = Map.get(nodes, {level, div(sibling_index, 2)})
 
     if sibling_node do
-      sibling_hash = if position == :right do
-        sibling_node.right
-      else
-        sibling_node.left
-      end
+      sibling_hash =
+        if position == :right do
+          sibling_node.right
+        else
+          sibling_node.left
+        end
 
       updated_path = [{sibling_hash, position} | path]
       parent_index = div(index, 2)
@@ -262,15 +272,16 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
       build(new_hashes)
     else
       # Selective branch update
-      updated_leaves = tree.leaves
-      |> Enum.with_index()
-      |> Enum.map(fn {old_hash, idx} ->
-        if idx in changed_indices do
-          Enum.at(new_hashes, idx, old_hash)
-        else
-          old_hash
-        end
-      end)
+      updated_leaves =
+        tree.leaves
+        |> Enum.with_index()
+        |> Enum.map(fn {old_hash, idx} ->
+          if idx in changed_indices do
+            Enum.at(new_hashes, idx, old_hash)
+          else
+            old_hash
+          end
+        end)
 
       build(updated_leaves)
     end
@@ -278,6 +289,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.MerkleTree do
 
   defp compute_checksum(tree) do
     data = :erlang.term_to_binary({tree.root, tree.leaves})
+
     :crypto.hash(:sha256, data)
     |> Base.encode16(case: :lower)
   end

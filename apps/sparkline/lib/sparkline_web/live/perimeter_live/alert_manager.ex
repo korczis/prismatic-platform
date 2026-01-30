@@ -17,8 +17,10 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   alias Phoenix.PubSub
 
-  @refresh_interval 5_000  # 5 seconds for real-time updates
-  @max_alerts 200          # Maximum alerts to display
+  # 5 seconds for real-time updates
+  @refresh_interval 5_000
+  # Maximum alerts to display
+  @max_alerts 200
 
   @impl true
   def mount(_params, _session, socket) do
@@ -51,9 +53,12 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
     |> assign(:alert_history, [])
     |> assign(:selected_alert, nil)
     |> assign(:selected_rule, nil)
-    |> assign(:view_mode, :dashboard)  # :dashboard, :rules, :escalation, :history
-    |> assign(:filter_status, :all)  # :all, :active, :acknowledged, :resolved
-    |> assign(:filter_severity, :all)  # :all, :critical, :high, :medium, :low
+    # :dashboard, :rules, :escalation, :history
+    |> assign(:view_mode, :dashboard)
+    # :all, :active, :acknowledged, :resolved
+    |> assign(:filter_status, :all)
+    # :all, :critical, :high, :medium, :low
+    |> assign(:filter_severity, :all)
     |> assign(:show_rule_form, false)
     |> assign(:show_escalation_form, false)
     |> assign(:maintenance_windows, [])
@@ -63,7 +68,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
       active_alerts: 0,
       acknowledged_alerts: 0,
       resolved_today: 0,
-      mttr: 0,  # Mean Time To Resolution in minutes
+      # Mean Time To Resolution in minutes
+      mttr: 0,
       escalation_rate: 0.0
     })
   end
@@ -86,24 +92,29 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
     alerts = socket.assigns.active_alerts
     history = socket.assigns.alert_history
 
-    active_count = Enum.count(alerts, & &1.status == :active)
-    acknowledged_count = Enum.count(alerts, & &1.status == :acknowledged)
+    active_count = Enum.count(alerts, &(&1.status == :active))
+    acknowledged_count = Enum.count(alerts, &(&1.status == :acknowledged))
 
-    resolved_today = Enum.count(history, fn h ->
-      h.status == :resolved &&
-      Date.compare(h.resolved_at || h.updated_at, Date.utc_today()) == :eq
-    end)
+    resolved_today =
+      Enum.count(history, fn h ->
+        h.status == :resolved &&
+          Date.compare(h.resolved_at || h.updated_at, Date.utc_today()) == :eq
+      end)
 
     # Calculate MTTR (Mean Time To Resolution)
-    resolved_alerts = Enum.filter(history, & &1.status == :resolved && &1.resolved_at)
-    mttr = if resolved_alerts != [] do
-      total_minutes = Enum.reduce(resolved_alerts, 0, fn alert, acc ->
-        acc + DateTime.diff(alert.resolved_at, alert.triggered_at, :minute)
-      end)
-      div(total_minutes, length(resolved_alerts))
-    else
-      0
-    end
+    resolved_alerts = Enum.filter(history, &(&1.status == :resolved && &1.resolved_at))
+
+    mttr =
+      if resolved_alerts != [] do
+        total_minutes =
+          Enum.reduce(resolved_alerts, 0, fn alert, acc ->
+            acc + DateTime.diff(alert.resolved_at, alert.triggered_at, :minute)
+          end)
+
+        div(total_minutes, length(resolved_alerts))
+      else
+        0
+      end
 
     # Calculate escalation rate
     escalated = Enum.count(alerts ++ history, & &1.escalated)
@@ -145,20 +156,21 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("select_alert", %{"id" => alert_id}, socket) do
-    alert = Enum.find(socket.assigns.active_alerts, & &1.id == alert_id)
+    alert = Enum.find(socket.assigns.active_alerts, &(&1.id == alert_id))
     socket = assign(socket, :selected_alert, alert)
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("acknowledge_alert", %{"id" => alert_id}, socket) do
-    alerts = Enum.map(socket.assigns.active_alerts, fn alert ->
-      if alert.id == alert_id do
-        %{alert | status: :acknowledged, acknowledged_at: DateTime.utc_now()}
-      else
-        alert
-      end
-    end)
+    alerts =
+      Enum.map(socket.assigns.active_alerts, fn alert ->
+        if alert.id == alert_id do
+          %{alert | status: :acknowledged, acknowledged_at: DateTime.utc_now()}
+        else
+          alert
+        end
+      end)
 
     socket =
       socket
@@ -171,13 +183,13 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("resolve_alert", %{"id" => alert_id}, socket) do
-    alert = Enum.find(socket.assigns.active_alerts, & &1.id == alert_id)
+    alert = Enum.find(socket.assigns.active_alerts, &(&1.id == alert_id))
 
     if alert do
       # Move to history
       resolved_alert = %{alert | status: :resolved, resolved_at: DateTime.utc_now()}
       history = [resolved_alert | socket.assigns.alert_history]
-      alerts = Enum.reject(socket.assigns.active_alerts, & &1.id == alert_id)
+      alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert_id))
 
       socket =
         socket
@@ -194,13 +206,14 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("escalate_alert", %{"id" => alert_id}, socket) do
-    alerts = Enum.map(socket.assigns.active_alerts, fn alert ->
-      if alert.id == alert_id do
-        %{alert | escalated: true, escalated_at: DateTime.utc_now()}
-      else
-        alert
-      end
-    end)
+    alerts =
+      Enum.map(socket.assigns.active_alerts, fn alert ->
+        if alert.id == alert_id do
+          %{alert | escalated: true, escalated_at: DateTime.utc_now()}
+        else
+          alert
+        end
+      end)
 
     socket =
       socket
@@ -216,13 +229,14 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
     duration_minutes = String.to_integer(duration)
     suppressed_until = DateTime.add(DateTime.utc_now(), duration_minutes * 60, :second)
 
-    alerts = Enum.map(socket.assigns.active_alerts, fn alert ->
-      if alert.id == alert_id do
-        %{alert | suppressed: true, suppressed_until: suppressed_until}
-      else
-        alert
-      end
-    end)
+    alerts =
+      Enum.map(socket.assigns.active_alerts, fn alert ->
+        if alert.id == alert_id do
+          %{alert | suppressed: true, suppressed_until: suppressed_until}
+        else
+          alert
+        end
+      end)
 
     socket =
       socket
@@ -234,13 +248,14 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("toggle_rule", %{"id" => rule_id}, socket) do
-    rules = Enum.map(socket.assigns.alert_rules, fn rule ->
-      if rule.id == rule_id do
-        %{rule | enabled: !rule.enabled}
-      else
-        rule
-      end
-    end)
+    rules =
+      Enum.map(socket.assigns.alert_rules, fn rule ->
+        if rule.id == rule_id do
+          %{rule | enabled: !rule.enabled}
+        else
+          rule
+        end
+      end)
 
     socket =
       socket
@@ -287,7 +302,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("delete_rule", %{"id" => rule_id}, socket) do
-    rules = Enum.reject(socket.assigns.alert_rules, & &1.id == rule_id)
+    rules = Enum.reject(socket.assigns.alert_rules, &(&1.id == rule_id))
 
     socket =
       socket
@@ -299,7 +314,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_event("test_webhook", %{"id" => webhook_id}, socket) do
-    webhook = Enum.find(socket.assigns.webhooks, & &1.id == webhook_id)
+    webhook = Enum.find(socket.assigns.webhooks, &(&1.id == webhook_id))
 
     if webhook do
       # Non-blocking webhook test using Process.send_after (replaces Process.sleep)
@@ -355,13 +370,14 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_info({:alert_status_update, %{id: id, status: status}}, socket) do
-    alerts = Enum.map(socket.assigns.active_alerts, fn alert ->
-      if alert.id == id do
-        %{alert | status: status, updated_at: DateTime.utc_now()}
-      else
-        alert
-      end
-    end)
+    alerts =
+      Enum.map(socket.assigns.active_alerts, fn alert ->
+        if alert.id == id do
+          %{alert | status: status, updated_at: DateTime.utc_now()}
+        else
+          alert
+        end
+      end)
 
     socket =
       socket
@@ -373,10 +389,11 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
 
   @impl true
   def handle_info({:webhook_test_result, _webhook_id, result}, socket) do
-    message = case result do
-      :success -> "Webhook test successful"
-      :failure -> "Webhook test failed"
-    end
+    message =
+      case result do
+        :success -> "Webhook test successful"
+        :failure -> "Webhook test failed"
+      end
 
     socket = put_flash(socket, if(result == :success, do: :info, else: :error), message)
     {:noreply, socket}
@@ -664,7 +681,9 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
           <div class="flex items-center justify-between">
             <div>
               <h1 class="text-2xl font-bold text-gray-900">Alert Management</h1>
-              <p class="mt-1 text-sm text-gray-500">Configure and manage security alerts and escalations</p>
+              <p class="mt-1 text-sm text-gray-500">
+                Configure and manage security alerts and escalations
+              </p>
             </div>
             <div class="flex items-center gap-4">
               <button
@@ -677,8 +696,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="bg-white border-b border-gray-200">
         <div class="px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
@@ -722,32 +741,32 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
             <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">Total Alerts</p>
-                <p class="mt-2 text-3xl font-bold text-gray-900"><%= @stats.total_alerts %></p>
+                <p class="mt-2 text-3xl font-bold text-gray-900">{@stats.total_alerts}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">Active</p>
-                <p class="mt-2 text-3xl font-bold text-red-600"><%= @stats.active_alerts %></p>
+                <p class="mt-2 text-3xl font-bold text-red-600">{@stats.active_alerts}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">Acknowledged</p>
-                <p class="mt-2 text-3xl font-bold text-yellow-600"><%= @stats.acknowledged_alerts %></p>
+                <p class="mt-2 text-3xl font-bold text-yellow-600">{@stats.acknowledged_alerts}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">Resolved Today</p>
-                <p class="mt-2 text-3xl font-bold text-green-600"><%= @stats.resolved_today %></p>
+                <p class="mt-2 text-3xl font-bold text-green-600">{@stats.resolved_today}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">MTTR (min)</p>
-                <p class="mt-2 text-3xl font-bold text-blue-600"><%= @stats.mttr %></p>
+                <p class="mt-2 text-3xl font-bold text-blue-600">{@stats.mttr}</p>
               </div>
               <div class="bg-white rounded-lg shadow px-6 py-4">
                 <p class="text-sm font-medium text-gray-500">Escalation Rate</p>
-                <p class="mt-2 text-3xl font-bold text-purple-600"><%= @stats.escalation_rate %>%</p>
+                <p class="mt-2 text-3xl font-bold text-purple-600">{@stats.escalation_rate}%</p>
               </div>
             </div>
           </div>
-
-          <!-- Active Alerts -->
+          
+    <!-- Active Alerts -->
           <div class="px-4 sm:px-6 lg:px-8 pb-8">
             <div class="bg-white rounded-lg shadow">
               <div class="px-6 py-4 border-b border-gray-200">
@@ -760,14 +779,18 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                     >
                       <option value="all" selected={@filter_status == :all}>All Status</option>
                       <option value="active" selected={@filter_status == :active}>Active</option>
-                      <option value="acknowledged" selected={@filter_status == :acknowledged}>Acknowledged</option>
+                      <option value="acknowledged" selected={@filter_status == :acknowledged}>
+                        Acknowledged
+                      </option>
                     </select>
                     <select
                       phx-change="filter_severity"
                       class="text-sm border-gray-300 rounded-lg"
                     >
                       <option value="all" selected={@filter_severity == :all}>All Severities</option>
-                      <option value="critical" selected={@filter_severity == :critical}>Critical</option>
+                      <option value="critical" selected={@filter_severity == :critical}>
+                        Critical
+                      </option>
                       <option value="high" selected={@filter_severity == :high}>High</option>
                       <option value="medium" selected={@filter_severity == :medium}>Medium</option>
                       <option value="low" selected={@filter_severity == :low}>Low</option>
@@ -787,13 +810,13 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                       <div class="flex-1">
                         <div class="flex items-center gap-3">
                           <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(alert.severity)}"}>
-                            <%= alert.severity %>
+                            {alert.severity}
                           </span>
                           <span class={"px-2 py-1 text-xs font-medium rounded #{status_color(alert.status)}"}>
-                            <%= alert.status %>
+                            {alert.status}
                           </span>
                           <span class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">
-                            <%= alert.type %>
+                            {alert.type}
                           </span>
                           <%= if alert.escalated do %>
                             <span class="px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700 rounded">
@@ -807,18 +830,18 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                           <% end %>
                         </div>
                         <p class="mt-2 text-sm font-medium text-gray-900">
-                          <%= alert.message %>
+                          {alert.message}
                         </p>
                         <div class="mt-2 flex items-center gap-4 text-xs text-gray-500">
-                          <span><%= alert.domain %></span>
-                          <span>Source: <%= alert.source %></span>
-                          <span>Triggered: <%= format_relative_time(alert.triggered_at) %></span>
+                          <span>{alert.domain}</span>
+                          <span>Source: {alert.source}</span>
+                          <span>Triggered: {format_relative_time(alert.triggered_at)}</span>
                         </div>
                         <%= if alert.metadata && map_size(alert.metadata) > 0 do %>
                           <div class="mt-2 flex flex-wrap gap-2">
                             <%= for {key, value} <- alert.metadata do %>
                               <span class="text-xs bg-gray-50 px-2 py-1 rounded">
-                                <%= humanize_key(key) %>: <%= format_metadata_value(value) %>
+                                {humanize_key(key)}: {format_metadata_value(value)}
                               </span>
                             <% end %>
                           </div>
@@ -857,7 +880,6 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
               </div>
             </div>
           </div>
-
         <% :rules -> %>
           <!-- Alert Rules View -->
           <div class="px-4 sm:px-6 lg:px-8 py-6">
@@ -871,9 +893,9 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
                         <div class="flex items-center gap-3">
-                          <h3 class="text-sm font-medium text-gray-900"><%= rule.name %></h3>
+                          <h3 class="text-sm font-medium text-gray-900">{rule.name}</h3>
                           <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(rule.severity)}"}>
-                            <%= rule.severity %>
+                            {rule.severity}
                           </span>
                           <%= if rule.enabled do %>
                             <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
@@ -885,14 +907,14 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                             </span>
                           <% end %>
                         </div>
-                        <p class="mt-1 text-sm text-gray-600"><%= rule.description %></p>
+                        <p class="mt-1 text-sm text-gray-600">{rule.description}</p>
                         <div class="mt-2 font-mono text-xs bg-gray-50 px-2 py-1 rounded">
-                          <%= rule.condition %>
+                          {rule.condition}
                         </div>
                         <div class="mt-2 flex items-center gap-2">
                           <%= for channel <- rule.notification_channels do %>
                             <span class="px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded">
-                              <%= channel %>
+                              {channel}
                             </span>
                           <% end %>
                         </div>
@@ -903,7 +925,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                           phx-value-id={rule.id}
                           class="px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200"
                         >
-                          <%= if rule.enabled, do: "Disable", else: "Enable" %>
+                          {if rule.enabled, do: "Disable", else: "Enable"}
                         </button>
                         <button
                           phx-click="delete_rule"
@@ -919,7 +941,6 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
               </div>
             </div>
           </div>
-
         <% :escalation -> %>
           <!-- Escalation Policies View -->
           <div class="px-4 sm:px-6 lg:px-8 py-6">
@@ -932,16 +953,16 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                 <div class="divide-y divide-gray-200">
                   <%= for policy <- @escalation_policies do %>
                     <div class="px-6 py-4">
-                      <h3 class="text-sm font-medium text-gray-900"><%= policy.name %></h3>
+                      <h3 class="text-sm font-medium text-gray-900">{policy.name}</h3>
                       <div class="mt-2 space-y-2">
                         <%= for level <- policy.levels do %>
                           <div class="flex items-center gap-3 text-xs">
-                            <span class="font-medium text-gray-700">Level <%= level.level %>:</span>
+                            <span class="font-medium text-gray-700">Level {level.level}:</span>
                             <span class="text-gray-600">
-                              Notify <%= Enum.join(level.notify, ", ") %>
+                              Notify {Enum.join(level.notify, ", ")}
                             </span>
                             <span class="text-gray-500">
-                              after <%= level.wait_time %> min
+                              after {level.wait_time} min
                             </span>
                           </div>
                         <% end %>
@@ -950,7 +971,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                         <span class="text-xs text-gray-500">Applies to:</span>
                         <%= for type <- policy.applies_to do %>
                           <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
-                            <%= type %>
+                            {type}
                           </span>
                         <% end %>
                       </div>
@@ -958,8 +979,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                   <% end %>
                 </div>
               </div>
-
-              <!-- Webhook Configuration -->
+              
+    <!-- Webhook Configuration -->
               <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                   <h2 class="text-lg font-semibold text-gray-900">Webhook Endpoints</h2>
@@ -970,7 +991,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                       <div class="flex items-start justify-between">
                         <div class="flex-1">
                           <div class="flex items-center gap-2">
-                            <h3 class="text-sm font-medium text-gray-900"><%= webhook.name %></h3>
+                            <h3 class="text-sm font-medium text-gray-900">{webhook.name}</h3>
                             <%= if webhook.enabled do %>
                               <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
                                 Active
@@ -982,12 +1003,12 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                             <% end %>
                           </div>
                           <p class="mt-1 text-xs text-gray-500 font-mono truncate">
-                            <%= webhook.url %>
+                            {webhook.url}
                           </p>
                           <div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
-                            <span>Success rate: <%= webhook.success_rate %>%</span>
+                            <span>Success rate: {webhook.success_rate}%</span>
                             <%= if webhook.last_triggered do %>
-                              <span>Last: <%= format_relative_time(webhook.last_triggered) %></span>
+                              <span>Last: {format_relative_time(webhook.last_triggered)}</span>
                             <% end %>
                           </div>
                         </div>
@@ -1005,7 +1026,6 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
               </div>
             </div>
           </div>
-
         <% :history -> %>
           <!-- Alert History View -->
           <div class="px-4 sm:px-6 lg:px-8 py-6">
@@ -1020,7 +1040,7 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                       <div class="flex-1">
                         <div class="flex items-center gap-3">
                           <span class={"px-2 py-1 text-xs font-medium rounded #{severity_color(alert.severity)}"}>
-                            <%= alert.severity %>
+                            {alert.severity}
                           </span>
                           <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
                             Resolved
@@ -1032,16 +1052,18 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                           <% end %>
                         </div>
                         <p class="mt-2 text-sm text-gray-900">
-                          <%= alert.message %>
+                          {alert.message}
                         </p>
                         <div class="mt-2 flex items-center gap-4 text-xs text-gray-500">
-                          <span><%= alert.domain %></span>
-                          <span>Duration: <%= calculate_duration(alert.triggered_at, alert.resolved_at) %></span>
-                          <span>Resolved: <%= format_datetime(alert.resolved_at) %></span>
+                          <span>{alert.domain}</span>
+                          <span>
+                            Duration: {calculate_duration(alert.triggered_at, alert.resolved_at)}
+                          </span>
+                          <span>Resolved: {format_datetime(alert.resolved_at)}</span>
                         </div>
                         <%= if alert.resolution_notes do %>
                           <p class="mt-2 text-xs text-gray-600 italic">
-                            Resolution: <%= alert.resolution_notes %>
+                            Resolution: {alert.resolution_notes}
                           </p>
                         <% end %>
                       </div>
@@ -1052,8 +1074,8 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
             </div>
           </div>
       <% end %>
-
-      <!-- Rule Creation Modal -->
+      
+    <!-- Rule Creation Modal -->
       <%= if @show_rule_form do %>
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
@@ -1072,7 +1094,12 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
                       class="text-gray-400 hover:text-gray-500"
                     >
                       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -1148,10 +1175,10 @@ defmodule SparklineWeb.PerimeterLive.AlertManager do
   end
 
   defp filter_by_status(alerts, :all), do: alerts
-  defp filter_by_status(alerts, status), do: Enum.filter(alerts, & &1.status == status)
+  defp filter_by_status(alerts, status), do: Enum.filter(alerts, &(&1.status == status))
 
   defp filter_by_severity(alerts, :all), do: alerts
-  defp filter_by_severity(alerts, severity), do: Enum.filter(alerts, & &1.severity == severity)
+  defp filter_by_severity(alerts, severity), do: Enum.filter(alerts, &(&1.severity == severity))
 
   defp severity_color(:critical), do: "bg-red-100 text-red-800"
   defp severity_color(:high), do: "bg-orange-100 text-orange-800"

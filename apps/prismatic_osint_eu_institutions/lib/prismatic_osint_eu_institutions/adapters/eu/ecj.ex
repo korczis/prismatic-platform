@@ -1,7 +1,7 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
   @moduledoc """
   European Court of Justice adapter for case law and judgments.
-  
+
   Provides access to ECJ, General Court, and Civil Service Tribunal decisions.
   """
 
@@ -17,6 +17,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
   @impl Source
   def search(query, opts \\ []) do
     Logger.info("ECJ search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
       results = mock_cases(query, Keyword.get(opts, :limit, 10))
       {:ok, Enum.map(results, &format_result/1)}
@@ -25,14 +26,15 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
 
   @impl Source
   def get_details(case_number, _opts \\ []) do
-    {:ok, %{
-      case_number: case_number,
-      parties: "Party A v Commission",
-      judgment_date: Date.utc_today(),
-      court: "ECJ",
-      summary: "Sample judgment",
-      celex: "62024CJ0123"
-    }}
+    {:ok,
+     %{
+       case_number: case_number,
+       parties: "Party A v Commission",
+       judgment_date: Date.utc_today(),
+       court: "ECJ",
+       summary: "Sample judgment",
+       celex: "62024CJ0123"
+     }}
   end
 
   @impl Source
@@ -67,6 +69,7 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.ECJ do
       :undefined -> :ets.new(@cache_table, [:named_table, :set, :public, read_concurrency: true])
       _ -> :ok
     end
+
     :ok
   end
 end

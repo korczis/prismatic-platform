@@ -7,7 +7,9 @@ defmodule SparklineWeb.Controllers.VisionConfidenceFixTest do
   setup :verify_on_exit!
 
   describe "vision status and rejection reason fixes" do
-    test "reports vision.status='failed' with rejection_reason when image fetch fails", %{conn: conn} do
+    test "reports vision.status='failed' with rejection_reason when image fetch fails", %{
+      conn: conn
+    } do
       # Mock the image ingestor to simulate fetch failure
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->

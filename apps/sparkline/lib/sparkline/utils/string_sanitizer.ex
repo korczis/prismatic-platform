@@ -26,6 +26,7 @@ defmodule Sparkline.Utils.StringSanitizer do
       {:ok, _} ->
         # String is JSON-safe
         string
+
       {:error, _} ->
         # String contains invalid UTF-8, clean it byte by byte
         clean_byte_by_byte(string)
@@ -40,9 +41,11 @@ defmodule Sparkline.Utils.StringSanitizer do
     case :unicode.characters_to_binary(binary, :utf8, :utf8) do
       result when is_binary(result) ->
         result
+
       {:error, good, _bad} ->
         # Keep the good part and replace bad with replacement character
         good <> "�"
+
       {:incomplete, good, _rest} ->
         # Keep the good part, incomplete sequence becomes replacement char
         good <> "�"

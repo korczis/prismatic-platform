@@ -42,14 +42,16 @@ defmodule Sparkline.QATeamComprehensiveTest do
       evidence = %{vulnerabilities: [], exposed_ports: [80, 443]}
 
       # First calculation (cold cache)
-      {time1, {:ok, result1}} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk("test1.com", evidence)
-      end)
+      {time1, {:ok, result1}} =
+        :timer.tc(fn ->
+          UnifiedScorer.calculate_risk("test1.com", evidence)
+        end)
 
       # Second calculation (should hit cache)
-      {time2, {:ok, result2}} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk("test1.com", evidence)
-      end)
+      {time2, {:ok, result2}} =
+        :timer.tc(fn ->
+          UnifiedScorer.calculate_risk("test1.com", evidence)
+        end)
 
       assert result1 == result2
       # Cache should be significantly faster (at least 10x)
@@ -207,10 +209,12 @@ defmodule Sparkline.QATeamComprehensiveTest do
       perimeter_id = "test-perimeter-#{System.unique_integer()}"
 
       # Start monitor
-      {:ok, pid} = ContinuousMonitor.start_monitor(perimeter_id, %{
-        interval: 100,  # 100ms for testing
-        enabled: true
-      })
+      {:ok, pid} =
+        ContinuousMonitor.start_monitor(perimeter_id, %{
+          # 100ms for testing
+          interval: 100,
+          enabled: true
+        })
 
       assert Process.alive?(pid)
 
@@ -242,7 +246,8 @@ defmodule Sparkline.QATeamComprehensiveTest do
       }
 
       {:ok, risk_result} = UnifiedScorer.calculate_risk(domain, evidence)
-      assert risk_result.score > 0.5  # Should be high risk
+      # Should be high risk
+      assert risk_result.score > 0.5
 
       # Step 2: Store assessment with evidence
       assessment_attrs = %{
@@ -259,19 +264,21 @@ defmodule Sparkline.QATeamComprehensiveTest do
       {:ok, assessment} = Repo.insert(changeset)
 
       # Step 3: Serialize evidence for audit
-      {:ok, serialized_evidence} = Serializer.serialize(%{
-        assessment_id: assessment.id,
-        evidence: evidence,
-        risk_result: risk_result
-      })
+      {:ok, serialized_evidence} =
+        Serializer.serialize(%{
+          assessment_id: assessment.id,
+          evidence: evidence,
+          risk_result: risk_result
+        })
 
       assert byte_size(serialized_evidence) > 0
 
       # Step 4: Start monitoring
-      {:ok, monitor_pid} = ContinuousMonitor.start_monitor(domain, %{
-        interval: 1000,
-        assessment_id: assessment.id
-      })
+      {:ok, monitor_pid} =
+        ContinuousMonitor.start_monitor(domain, %{
+          interval: 1000,
+          assessment_id: assessment.id
+        })
 
       assert Process.alive?(monitor_pid)
 
@@ -284,28 +291,38 @@ defmodule Sparkline.QATeamComprehensiveTest do
       domains = Enum.map(1..100, fn i -> "load-test-#{i}.com" end)
       evidence = %{vulnerabilities: [], exposed_ports: [80, 443]}
 
-      {time_taken, results} = :timer.tc(fn ->
-        domains
-        |> Task.async_stream(fn domain ->
-          UnifiedScorer.calculate_risk(domain, evidence)
-        end, max_concurrency: 10, timeout: 5000)
-        |> Enum.to_list()
-      end)
+      {time_taken, results} =
+        :timer.tc(fn ->
+          domains
+          |> Task.async_stream(
+            fn domain ->
+              UnifiedScorer.calculate_risk(domain, evidence)
+            end, max_concurrency: 10, timeout: 5000)
+          |> Enum.to_list()
+        end)
 
-      successful = Enum.count(results, fn {:ok, {:ok, _}} -> true; _ -> false end)
+      successful =
+        Enum.count(results, fn
+          {:ok, {:ok, _}} -> true
+          _ -> false
+        end)
+
       assert successful == 100
 
       # Should handle 100 assessments in under 5 seconds
       assert time_taken < 5_000_000
 
       # Average time per assessment
-      avg_time = time_taken / 100 / 1000  # Convert to milliseconds
-      assert avg_time < 50  # Should be under 50ms per assessment
+      # Convert to milliseconds
+      avg_time = time_taken / 100 / 1000
+      # Should be under 50ms per assessment
+      assert avg_time < 50
     end
 
     test "Security: Input validation and sanitization" do
       # Test XSS prevention
       malicious_domain = "<script>alert('xss')</script>.com"
+
       evidence = %{
         vulnerabilities: [
           %{id: "<img src=x onerror=alert('xss')>", severity: :high}
@@ -346,21 +363,28 @@ defmodule Sparkline.QATeamComprehensiveTest do
 
     test "Performance benchmarks meet targets" do
       # Risk calculation < 100ms
-      {time, _} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk("perf-test.com", %{})
-      end)
-      assert time < 100_000  # microseconds
+      {time, _} =
+        :timer.tc(fn ->
+          UnifiedScorer.calculate_risk("perf-test.com", %{})
+        end)
+
+      # microseconds
+      assert time < 100_000
 
       # Change detection < 50ms
-      {time, _} = :timer.tc(fn ->
-        ChangeDetector.analyze_changes(%{}, %{})
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          ChangeDetector.analyze_changes(%{}, %{})
+        end)
+
       assert time < 50_000
 
       # Alert processing < 10ms
-      {time, _} = :timer.tc(fn ->
-        AlertingEngine.process_event(%{type: :test}, %{})
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          AlertingEngine.process_event(%{type: :test}, %{})
+        end)
+
       assert time < 10_000
     end
   end

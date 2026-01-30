@@ -47,7 +47,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   """
   def generate_remediation_roadmap(gap_analysis, constraints \\ %{}) do
     budget = Map.get(constraints, :budget, :unlimited)
-    timeline = Map.get(constraints, :timeline, 365)  # days
+    # days
+    timeline = Map.get(constraints, :timeline, 365)
     resources = Map.get(constraints, :resources, %{})
 
     phases = build_remediation_phases(gap_analysis, timeline)
@@ -78,18 +79,19 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   def benchmark_analysis(gap_analysis, industry \\ :general) do
     benchmarks = get_industry_benchmarks(industry)
 
-    comparison = Enum.map(gap_analysis.compliance_scores, fn {category, score} ->
-      benchmark = Map.get(benchmarks, category, 70.0)
+    comparison =
+      Enum.map(gap_analysis.compliance_scores, fn {category, score} ->
+        benchmark = Map.get(benchmarks, category, 70.0)
 
-      %{
-        category: category,
-        current_score: score,
-        benchmark: benchmark,
-        delta: score - benchmark,
-        status: determine_benchmark_status(score, benchmark),
-        percentile: calculate_percentile(score, industry)
-      }
-    end)
+        %{
+          category: category,
+          current_score: score,
+          benchmark: benchmark,
+          delta: score - benchmark,
+          status: determine_benchmark_status(score, benchmark),
+          percentile: calculate_percentile(score, industry)
+        }
+      end)
 
     %{
       industry: industry,
@@ -177,10 +179,11 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp calculate_compliance_scores(analysis) do
-    paragraph_scores = Enum.map(analysis.paragraph_gaps, fn gap ->
-      {gap.paragraph, gap.coverage_percentage}
-    end)
-    |> Map.new()
+    paragraph_scores =
+      Enum.map(analysis.paragraph_gaps, fn gap ->
+        {gap.paragraph, gap.coverage_percentage}
+      end)
+      |> Map.new()
 
     overall_score = analysis.overall_compliance
 
@@ -220,7 +223,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp generate_base_recommendations(analysis) do
-    critical_gaps = Enum.filter(analysis.paragraph_gaps, & &1.compliance_status == :non_compliant)
+    critical_gaps =
+      Enum.filter(analysis.paragraph_gaps, &(&1.compliance_status == :non_compliant))
 
     Enum.flat_map(critical_gaps, fn gap ->
       [
@@ -228,7 +232,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
           type: :critical,
           paragraph: gap.paragraph,
           title: "Address critical gap in #{gap.title_en}",
-          description: "Immediate action required for paragraph #{gap.paragraph} with only #{gap.coverage_percentage}% compliance",
+          description:
+            "Immediate action required for paragraph #{gap.paragraph} with only #{gap.coverage_percentage}% compliance",
           effort: :high,
           impact: :critical,
           timeline: "Immediate"
@@ -238,29 +243,35 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp generate_contextual_recommendations(_analysis, context) do
-    industry_specific = case context[:industry] do
-      :financial -> [
-        %{
-          type: :industry,
-          title: "Enhance transaction monitoring",
-          description: "Financial sector requires enhanced monitoring per ZKB §90",
-          effort: :medium,
-          impact: :high,
-          timeline: "30 days"
-        }
-      ]
-      :healthcare -> [
-        %{
-          type: :industry,
-          title: "Strengthen patient data protection",
-          description: "Healthcare compliance requires additional data protection measures",
-          effort: :high,
-          impact: :critical,
-          timeline: "60 days"
-        }
-      ]
-      _ -> []
-    end
+    industry_specific =
+      case context[:industry] do
+        :financial ->
+          [
+            %{
+              type: :industry,
+              title: "Enhance transaction monitoring",
+              description: "Financial sector requires enhanced monitoring per ZKB §90",
+              effort: :medium,
+              impact: :high,
+              timeline: "30 days"
+            }
+          ]
+
+        :healthcare ->
+          [
+            %{
+              type: :industry,
+              title: "Strengthen patient data protection",
+              description: "Healthcare compliance requires additional data protection measures",
+              effort: :high,
+              impact: :critical,
+              timeline: "60 days"
+            }
+          ]
+
+        _ ->
+          []
+      end
 
     industry_specific
   end
@@ -271,7 +282,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
         %{
           type: :strategic,
           title: "Implement comprehensive security program",
-          description: "Low overall compliance requires systematic security program implementation",
+          description:
+            "Low overall compliance requires systematic security program implementation",
           effort: :very_high,
           impact: :critical,
           timeline: "6 months"
@@ -292,21 +304,23 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp build_gap_summary(analysis, scores) do
     %{
-      total_gaps: length(Enum.filter(analysis.paragraph_gaps, & &1.coverage_percentage < 100)),
+      total_gaps: length(Enum.filter(analysis.paragraph_gaps, &(&1.coverage_percentage < 100))),
       critical_gaps: length(analysis.critical_gaps),
       overall_compliance: scores.overall,
       paragraphs_analyzed: length(analysis.paragraph_gaps),
-      fully_compliant_paragraphs: length(Enum.filter(analysis.paragraph_gaps, & &1.coverage_percentage == 100)),
+      fully_compliant_paragraphs:
+        length(Enum.filter(analysis.paragraph_gaps, &(&1.coverage_percentage == 100))),
       risk_level: determine_overall_risk_level(scores.overall)
     }
   end
 
   defp estimate_remediation_effort(analysis) do
-    total_hours = Enum.reduce(analysis.paragraph_gaps, 0, fn gap, acc ->
-      missing_count = length(gap.missing_requirements)
-      hours_per_requirement = estimate_hours_per_requirement(gap)
-      acc + (missing_count * hours_per_requirement)
-    end)
+    total_hours =
+      Enum.reduce(analysis.paragraph_gaps, 0, fn gap, acc ->
+        missing_count = length(gap.missing_requirements)
+        hours_per_requirement = estimate_hours_per_requirement(gap)
+        acc + missing_count * hours_per_requirement
+      end)
 
     %{
       total_hours: total_hours,
@@ -318,12 +332,13 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp estimate_hours_per_requirement(gap) do
-    base_hours = case gap.compliance_status do
-      :non_compliant -> 80
-      :significant_gaps -> 40
-      :partial_compliance -> 20
-      _ -> 10
-    end
+    base_hours =
+      case gap.compliance_status do
+        :non_compliant -> 80
+        :significant_gaps -> 40
+        :partial_compliance -> 20
+        _ -> 10
+      end
 
     # Adjust based on complexity
     if gap[:implementation_complexity] == :high do
@@ -350,7 +365,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp assess_data_breach_risk(findings) do
-    critical_findings = Enum.filter(findings, & &1.severity in [:critical, :high])
+    critical_findings = Enum.filter(findings, &(&1.severity in [:critical, :high]))
 
     %{
       category: :data_breach,
@@ -361,17 +376,18 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp assess_operational_risk(analysis) do
-    continuity_gap = Enum.find(analysis.paragraph_gaps, & &1.paragraph == "91")
+    continuity_gap = Enum.find(analysis.paragraph_gaps, &(&1.paragraph == "91"))
 
     %{
       category: :operational,
-      level: if(continuity_gap && continuity_gap.coverage_percentage < 50, do: :high, else: :medium),
+      level:
+        if(continuity_gap && continuity_gap.coverage_percentage < 50, do: :high, else: :medium),
       score: if(continuity_gap, do: 100 - continuity_gap.coverage_percentage, else: 30)
     }
   end
 
   defp assess_regulatory_risk(analysis) do
-    reporting_gap = Enum.find(analysis.paragraph_gaps, & &1.paragraph == "92")
+    reporting_gap = Enum.find(analysis.paragraph_gaps, &(&1.paragraph == "92"))
 
     %{
       category: :regulatory,
@@ -424,16 +440,19 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp build_remediation_phases(gap_analysis, timeline) do
-    gaps = gap_analysis.detailed_gaps
-    |> Enum.sort_by(fn gap ->
-      priority = case gap.compliance_status do
-        :non_compliant -> 1
-        :significant_gaps -> 2
-        :partial_compliance -> 3
-        _ -> 4
-      end
-      {priority, -gap.coverage_percentage}
-    end)
+    gaps =
+      gap_analysis.detailed_gaps
+      |> Enum.sort_by(fn gap ->
+        priority =
+          case gap.compliance_status do
+            :non_compliant -> 1
+            :significant_gaps -> 2
+            :partial_compliance -> 3
+            _ -> 4
+          end
+
+        {priority, -gap.coverage_percentage}
+      end)
 
     # Distribute gaps across phases
     phase_count = min(4, max(1, div(timeline, 90)))
@@ -475,24 +494,27 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp calculate_costs(phases, budget_constraint) do
-    phase_costs = Enum.map(phases, fn phase ->
-      base_cost = estimate_phase_cost(phase)
+    phase_costs =
+      Enum.map(phases, fn phase ->
+        base_cost = estimate_phase_cost(phase)
 
-      %{
-        phase: phase.phase_number,
-        estimated_cost: base_cost,
-        cost_breakdown: break_down_costs(phase)
-      }
-    end)
+        %{
+          phase: phase.phase_number,
+          estimated_cost: base_cost,
+          cost_breakdown: break_down_costs(phase)
+        }
+      end)
 
-    total_cost = Enum.reduce(phase_costs, 0, & &1.estimated_cost + &2)
+    total_cost = Enum.reduce(phase_costs, 0, &(&1.estimated_cost + &2))
 
     %{
       total_estimated_cost: total_cost,
       phase_costs: phase_costs,
-      budget_status: if(budget_constraint == :unlimited or total_cost <= budget_constraint,
-                       do: :within_budget,
-                       else: :over_budget),
+      budget_status:
+        if(budget_constraint == :unlimited or total_cost <= budget_constraint,
+          do: :within_budget,
+          else: :over_budget
+        ),
       cost_optimization_opportunities: identify_cost_optimizations(phases)
     }
   end
@@ -572,44 +594,50 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp is_quick_win?(gap) do
     gap.coverage_percentage >= 80 and
-    length(gap.missing_requirements) <= 2
+      length(gap.missing_requirements) <= 2
   end
 
   defp get_industry_benchmarks(industry) do
     case industry do
-      :financial -> %{
-        incident_management: 85,
-        security_controls: 90,
-        risk_management: 88,
-        supply_chain: 75,
-        business_continuity: 92
-      }
-      :healthcare -> %{
-        incident_management: 80,
-        security_controls: 85,
-        risk_management: 82,
-        supply_chain: 70,
-        business_continuity: 88
-      }
-      _ -> %{
-        incident_management: 70,
-        security_controls: 75,
-        risk_management: 72,
-        supply_chain: 65,
-        business_continuity: 78
-      }
+      :financial ->
+        %{
+          incident_management: 85,
+          security_controls: 90,
+          risk_management: 88,
+          supply_chain: 75,
+          business_continuity: 92
+        }
+
+      :healthcare ->
+        %{
+          incident_management: 80,
+          security_controls: 85,
+          risk_management: 82,
+          supply_chain: 70,
+          business_continuity: 88
+        }
+
+      _ ->
+        %{
+          incident_management: 70,
+          security_controls: 75,
+          risk_management: 72,
+          supply_chain: 65,
+          business_continuity: 78
+        }
     end
   end
 
   defp calculate_priority_score(gap) do
     base_score = 100 - gap.coverage_percentage
 
-    multiplier = case gap.compliance_status do
-      :non_compliant -> 2.0
-      :significant_gaps -> 1.5
-      :partial_compliance -> 1.2
-      _ -> 1.0
-    end
+    multiplier =
+      case gap.compliance_status do
+        :non_compliant -> 2.0
+        :significant_gaps -> 1.5
+        :partial_compliance -> 1.2
+        _ -> 1.0
+      end
 
     base_score * multiplier
   end
@@ -629,9 +657,12 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   defp determine_gap_dependencies(gap) do
     # Determine which other paragraphs need to be addressed first
     case gap.paragraph do
-      "92" -> ["85", "90"]  # Incident reporting depends on detection and monitoring
-      "91" -> ["86", "87"]  # Business continuity depends on controls and risk management
-      "90" -> ["86"]        # Monitoring depends on security controls
+      # Incident reporting depends on detection and monitoring
+      "92" -> ["85", "90"]
+      # Business continuity depends on controls and risk management
+      "91" -> ["86", "87"]
+      # Monitoring depends on security controls
+      "90" -> ["86"]
       _ -> []
     end
   end
@@ -661,19 +692,21 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp recommendation_priority(recommendation) do
-    impact_score = case recommendation.impact do
-      :critical -> 4
-      :high -> 3
-      :medium -> 2
-      :low -> 1
-    end
+    impact_score =
+      case recommendation.impact do
+        :critical -> 4
+        :high -> 3
+        :medium -> 2
+        :low -> 1
+      end
 
-    effort_score = case recommendation.effort do
-      :very_high -> 1
-      :high -> 2
-      :medium -> 3
-      :low -> 4
-    end
+    effort_score =
+      case recommendation.effort do
+        :very_high -> 1
+        :high -> 2
+        :medium -> 3
+        :low -> 4
+      end
 
     impact_score * effort_score
   end
@@ -757,7 +790,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp estimate_time_to_certification(readiness_score, analysis) do
     gap_factor = length(analysis.critical_gaps) * 30
-    base_days = ((100 - readiness_score) / 100) * 365
+    base_days = (100 - readiness_score) / 100 * 365
 
     round(base_days + gap_factor)
   end
@@ -765,33 +798,38 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   defp generate_pre_audit_recommendations(analysis) do
     recommendations = []
 
-    recommendations = if length(analysis.critical_gaps) > 0 do
-      recommendations ++ ["Address all critical compliance gaps before audit"]
-    else
-      recommendations
-    end
+    recommendations =
+      if length(analysis.critical_gaps) > 0 do
+        recommendations ++ ["Address all critical compliance gaps before audit"]
+      else
+        recommendations
+      end
 
-    recommendations = if analysis.overall_compliance < 85 do
-      recommendations ++ ["Improve overall compliance to at least 85%"]
-    else
-      recommendations
-    end
+    recommendations =
+      if analysis.overall_compliance < 85 do
+        recommendations ++ ["Improve overall compliance to at least 85%"]
+      else
+        recommendations
+      end
 
-    recommendations ++ [
-      "Document all security controls and procedures",
-      "Conduct internal pre-audit assessment",
-      "Prepare evidence packages for all requirements"
-    ]
+    recommendations ++
+      [
+        "Document all security controls and procedures",
+        "Conduct internal pre-audit assessment",
+        "Prepare evidence packages for all requirements"
+      ]
   end
 
   defp count_critical_gaps(gap_analysis) do
-    length(gap_analysis.detailed_gaps
-           |> Enum.filter(& &1.compliance_status == :non_compliant))
+    length(
+      gap_analysis.detailed_gaps
+      |> Enum.filter(&(&1.compliance_status == :non_compliant))
+    )
   end
 
   defp count_high_risk_items(gap_analysis) do
     if gap_analysis[:risk_assessment] do
-      Enum.count(gap_analysis.risk_assessment.risk_factors, & &1.level in [:critical, :high])
+      Enum.count(gap_analysis.risk_assessment.risk_factors, &(&1.level in [:critical, :high]))
     else
       0
     end
@@ -825,7 +863,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
     if length(historical_data) >= 2 do
       recent = Enum.take(historical_data, -2)
       [prev, current] = recent
-      (current[:score] - prev[:score]) / 30  # Change per month
+      # Change per month
+      (current[:score] - prev[:score]) / 30
     else
       0
     end
@@ -862,12 +901,13 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp project_compliance_trajectory(gap_analysis, _historical_data) do
     current = gap_analysis.compliance_scores.overall
-    improvement_rate = 5  # 5% per month assumed
+    # 5% per month assumed
+    improvement_rate = 5
 
     Enum.map(1..12, fn month ->
       %{
         month: month,
-        projected_score: min(100, current + (month * improvement_rate))
+        projected_score: min(100, current + month * improvement_rate)
       }
     end)
   end
@@ -885,20 +925,24 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
     # Estimate savings from avoided incidents and fines
     annual_risk_cost = estimate_annual_risk_cost(gap_analysis)
-    risk_reduction = 0.7  # 70% risk reduction assumed
+    # 70% risk reduction assumed
+    risk_reduction = 0.7
 
     annual_savings = annual_risk_cost * risk_reduction
-    roi_percentage = if investment > 0 do
-      (annual_savings / investment) * 100
-    else
-      0
-    end
+
+    roi_percentage =
+      if investment > 0 do
+        annual_savings / investment * 100
+      else
+        0
+      end
 
     %{
       investment: investment,
       annual_savings: round(annual_savings),
       roi_percentage: Float.round(roi_percentage, 2),
-      payback_months: if(annual_savings > 0, do: round(investment / (annual_savings / 12)), else: nil)
+      payback_months:
+        if(annual_savings > 0, do: round(investment / (annual_savings / 12)), else: nil)
     }
   end
 
@@ -915,13 +959,13 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
     compliance_multiplier = (100 - gap_analysis.compliance_scores.overall) / 100
 
     Enum.reduce(base_costs, 0, fn {_risk, cost}, acc ->
-      acc + (cost * compliance_multiplier)
+      acc + cost * compliance_multiplier
     end)
   end
 
   defp identify_technical_gaps(_gap_analysis, findings) do
     findings
-    |> Enum.filter(& &1.type in [:vulnerability, :misconfiguration, :missing_security_control])
+    |> Enum.filter(&(&1.type in [:vulnerability, :misconfiguration, :missing_security_control]))
     |> Enum.group_by(& &1.type)
   end
 
@@ -937,8 +981,14 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
     all_findings = Map.values(technical_gaps) |> List.flatten()
 
     capabilities = [
-      %{name: "Vulnerability Scanning", required: Enum.any?(all_findings, & &1.type == :vulnerability)},
-      %{name: "Configuration Management", required: Enum.any?(all_findings, & &1.type == :misconfiguration)},
+      %{
+        name: "Vulnerability Scanning",
+        required: Enum.any?(all_findings, &(&1.type == :vulnerability))
+      },
+      %{
+        name: "Configuration Management",
+        required: Enum.any?(all_findings, &(&1.type == :misconfiguration))
+      },
       %{name: "Security Monitoring", required: true},
       %{name: "Incident Response", required: true}
     ]
@@ -974,17 +1024,19 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   defp determine_tooling_needs(technical_gaps) do
     tools = []
 
-    tools = if Map.has_key?(technical_gaps, :vulnerability) do
-      tools ++ ["Vulnerability Scanner", "Patch Management System"]
-    else
-      tools
-    end
+    tools =
+      if Map.has_key?(technical_gaps, :vulnerability) do
+        tools ++ ["Vulnerability Scanner", "Patch Management System"]
+      else
+        tools
+      end
 
-    tools = if Map.has_key?(technical_gaps, :misconfiguration) do
-      tools ++ ["Configuration Management Database", "Compliance Scanner"]
-    else
-      tools
-    end
+    tools =
+      if Map.has_key?(technical_gaps, :misconfiguration) do
+        tools ++ ["Configuration Management Database", "Compliance Scanner"]
+      else
+        tools
+      end
 
     tools ++ ["SIEM Platform", "Incident Response Platform"]
   end
@@ -1082,10 +1134,13 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp allocate_available_resources(required, available) do
     %{
-      security_engineers: min(required.security_engineers, Map.get(available, :security_engineers, 0)),
-      compliance_analysts: min(required.compliance_analysts, Map.get(available, :compliance_analysts, 0)),
+      security_engineers:
+        min(required.security_engineers, Map.get(available, :security_engineers, 0)),
+      compliance_analysts:
+        min(required.compliance_analysts, Map.get(available, :compliance_analysts, 0)),
       project_manager: min(required.project_manager, Map.get(available, :project_manager, 0)),
-      external_consultants: min(required.external_consultants, Map.get(available, :external_consultants, 0))
+      external_consultants:
+        min(required.external_consultants, Map.get(available, :external_consultants, 0))
     }
   end
 
@@ -1114,14 +1169,16 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp estimate_tooling_cost(phase) do
     if phase.phase_number == 1 do
-      50_000  # Initial tooling investment
+      # Initial tooling investment
+      50_000
     else
-      10_000  # Ongoing tooling costs
+      # Ongoing tooling costs
+      10_000
     end
   end
 
   defp estimate_consulting_cost(phase) do
-    if Enum.any?(phase.gaps, & &1.compliance_status == :non_compliant) do
+    if Enum.any?(phase.gaps, &(&1.compliance_status == :non_compliant)) do
       30_000
     else
       10_000
@@ -1129,7 +1186,8 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp estimate_training_cost(phase) do
-    5_000 * phase.phase_number  # Increasing training needs
+    # Increasing training needs
+    5_000 * phase.phase_number
   end
 
   defp identify_cost_optimizations(_phases) do
@@ -1242,17 +1300,18 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp calculate_overall_position(comparison) do
-    exceeds_count = Enum.count(comparison, & &1.status == :exceeds)
-    meets_count = Enum.count(comparison, & &1.status == :meets)
+    exceeds_count = Enum.count(comparison, &(&1.status == :exceeds))
+    meets_count = Enum.count(comparison, &(&1.status == :meets))
 
     total = length(comparison)
     positive = exceeds_count + meets_count
 
-    percentage = if total > 0 do
-      Float.round((positive / total) * 100, 2)
-    else
-      0
-    end
+    percentage =
+      if total > 0 do
+        Float.round(positive / total * 100, 2)
+      else
+        0
+      end
 
     %{
       status: if(percentage >= 70, do: :strong, else: :needs_improvement),
@@ -1262,20 +1321,21 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
 
   defp identify_strengths(comparison) do
     comparison
-    |> Enum.filter(& &1.status in [:exceeds, :meets])
+    |> Enum.filter(&(&1.status in [:exceeds, :meets]))
     |> Enum.map(& &1.category)
   end
 
   defp identify_weaknesses(comparison) do
     comparison
-    |> Enum.filter(& &1.status == :below)
+    |> Enum.filter(&(&1.status == :below))
     |> Enum.map(& &1.category)
   end
 
   defp generate_peer_comparison(gap_analysis, industry) do
     %{
       industry: industry,
-      peer_group_size: 50,  # Simulated
+      # Simulated
+      peer_group_size: 50,
       rank: calculate_peer_rank(gap_analysis.compliance_scores.overall),
       quartile: calculate_quartile(gap_analysis.compliance_scores.overall)
     }

@@ -17,11 +17,12 @@ defmodule PrismaticLabs.ResourceMonitorTest do
   describe "process monitoring" do
     test "tracks process resource usage" do
       # Spawn a test process
-      test_pid = spawn(fn ->
-        receive do
-          :terminate -> :ok
-        end
-      end)
+      test_pid =
+        spawn(fn ->
+          receive do
+            :terminate -> :ok
+          end
+        end)
 
       limits = %{
         max_memory_mb: 100,
@@ -46,7 +47,8 @@ defmodule PrismaticLabs.ResourceMonitorTest do
     test "returns zero usage for dead process" do
       # Create and kill a process
       dead_pid = spawn(fn -> :ok end)
-      Process.sleep(10) # Let it die
+      # Let it die
+      Process.sleep(10)
 
       usage = ResourceMonitor.get_process_usage(dead_pid)
 
@@ -57,16 +59,20 @@ defmodule PrismaticLabs.ResourceMonitorTest do
 
   describe "limit enforcement" do
     test "tracks process within limits" do
-      test_pid = spawn(fn ->
-        receive do
-          :terminate -> :ok
-        end
-      end)
+      test_pid =
+        spawn(fn ->
+          receive do
+            :terminate -> :ok
+          end
+        end)
 
       limits = %{
-        max_memory_mb: 1000,  # Very high limit
-        max_cpu_percent: 90,  # Very high limit
-        max_execution_time_ms: 10_000  # 10 seconds
+        # Very high limit
+        max_memory_mb: 1000,
+        # Very high limit
+        max_cpu_percent: 90,
+        # 10 seconds
+        max_execution_time_ms: 10_000
       }
 
       ResourceMonitor.set_limits(test_pid, limits)
@@ -82,18 +88,21 @@ defmodule PrismaticLabs.ResourceMonitorTest do
 
     test "terminates process exceeding execution time" do
       # Start process monitoring
-      test_pid = spawn(fn ->
-        receive do
-          :terminate -> :ok
-        after
-          10_000 -> :ok  # Won't reach this due to time limit
-        end
-      end)
+      test_pid =
+        spawn(fn ->
+          receive do
+            :terminate -> :ok
+          after
+            # Won't reach this due to time limit
+            10_000 -> :ok
+          end
+        end)
 
       limits = %{
         max_memory_mb: 1000,
         max_cpu_percent: 90,
-        max_execution_time_ms: 100  # Very short time limit
+        # Very short time limit
+        max_execution_time_ms: 100
       }
 
       ResourceMonitor.set_limits(test_pid, limits)
@@ -108,13 +117,14 @@ defmodule PrismaticLabs.ResourceMonitorTest do
   describe "usage statistics" do
     test "provides usage for all monitored processes" do
       # Create multiple test processes
-      pids = for _i <- 1..3 do
-        spawn(fn ->
-          receive do
-            :terminate -> :ok
-          end
-        end)
-      end
+      pids =
+        for _i <- 1..3 do
+          spawn(fn ->
+            receive do
+              :terminate -> :ok
+            end
+          end)
+        end
 
       # Set limits for each
       Enum.each(pids, fn pid ->
@@ -146,19 +156,25 @@ defmodule PrismaticLabs.ResourceMonitorTest do
 
   describe "telemetry integration" do
     test "emits resource warning events" do
-      {_result, events} = TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-        # This is a simulation - in practice, warnings are emitted during monitoring cycles
-        PrismaticLabs.Telemetry.emit(:resource_warning, %{
-          usage_percentage: 0.85
-        }, %{
-          pid: self(),
-          limit_type: :memory
-        })
-      end)
+      {_result, events} =
+        TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
+          # This is a simulation - in practice, warnings are emitted during monitoring cycles
+          PrismaticLabs.Telemetry.emit(
+            :resource_warning,
+            %{
+              usage_percentage: 0.85
+            },
+            %{
+              pid: self(),
+              limit_type: :memory
+            }
+          )
+        end)
 
-      warning_events = Enum.filter(events, fn event ->
-        event.name == [:prismatic_labs, :resource_warning]
-      end)
+      warning_events =
+        Enum.filter(events, fn event ->
+          event.name == [:prismatic_labs, :resource_warning]
+        end)
 
       assert length(warning_events) == 1
 
@@ -183,7 +199,8 @@ defmodule PrismaticLabs.ResourceMonitorTest do
       Process.sleep(10)
 
       # Wait for monitoring cycle to clean up
-      Process.sleep(1100)  # Slightly longer than monitoring interval
+      # Slightly longer than monitoring interval
+      Process.sleep(1100)
 
       # Should not appear in all usage
       all_usage = ResourceMonitor.get_all_usage()
@@ -191,11 +208,12 @@ defmodule PrismaticLabs.ResourceMonitorTest do
     end
 
     test "unmonitor removes process from tracking" do
-      test_pid = spawn(fn ->
-        receive do
-          :terminate -> :ok
-        end
-      end)
+      test_pid =
+        spawn(fn ->
+          receive do
+            :terminate -> :ok
+          end
+        end)
 
       ResourceMonitor.set_limits(test_pid, %{
         max_memory_mb: 100,

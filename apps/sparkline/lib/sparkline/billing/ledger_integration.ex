@@ -55,7 +55,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
   - `{:error, reason}` on failure
   """
   @spec add_credits(String.t(), integer(), map()) :: {:ok, Decimal.t()} | {:error, term()}
-  def add_credits(workspace_id, amount, metadata \\ %{}) when is_binary(workspace_id) and is_integer(amount) do
+  def add_credits(workspace_id, amount, metadata \\ %{})
+      when is_binary(workspace_id) and is_integer(amount) do
     description = Map.get(metadata, :description, "Manual credit addition")
     reason = Map.get(metadata, :reason, "manual_addition")
 

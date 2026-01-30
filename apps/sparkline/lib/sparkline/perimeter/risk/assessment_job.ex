@@ -26,11 +26,12 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
   @impl Oban.Worker
   def perform(%Oban.Job{
-    args: %{
-      "type" => "single",
-      "domain" => domain
-    } = args
-  }) do
+        args:
+          %{
+            "type" => "single",
+            "domain" => domain
+          } = args
+      }) do
     Logger.info("Starting risk assessment for #{domain}")
 
     Performance.track(:background_assessment, %{type: :single}, fn ->
@@ -57,11 +58,13 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
   @impl Oban.Worker
   def perform(%Oban.Job{
-    args: %{
-      "type" => "batch",
-      "domains" => domains
-    } = args
-  }) when is_list(domains) do
+        args:
+          %{
+            "type" => "batch",
+            "domains" => domains
+          } = args
+      })
+      when is_list(domains) do
     Logger.info("Starting batch risk assessment for #{length(domains)} domains")
 
     Performance.track(:background_assessment, %{type: :batch, count: length(domains)}, fn ->
@@ -70,7 +73,9 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
       case result do
         {:ok, %{successes: successes, failures: failures, success_rate: rate}} ->
-          Logger.info("Batch assessment complete: #{length(successes)} succeeded, #{length(failures)} failed (#{Float.round(rate * 100, 2)}% success rate)")
+          Logger.info(
+            "Batch assessment complete: #{length(successes)} succeeded, #{length(failures)} failed (#{Float.round(rate * 100, 2)}% success rate)"
+          )
 
           # Store results
           Enum.each(successes, fn {domain, assessment} ->
@@ -96,12 +101,13 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
   @impl Oban.Worker
   def perform(%Oban.Job{
-    args: %{
-      "type" => "incremental",
-      "domain" => domain,
-      "updated_evidence" => evidence
-    } = args
-  }) do
+        args:
+          %{
+            "type" => "incremental",
+            "domain" => domain,
+            "updated_evidence" => evidence
+          } = args
+      }) do
     Logger.info("Starting incremental risk update for #{domain}")
 
     Performance.track(:incremental_assessment, fn ->
@@ -121,18 +127,20 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
   @impl Oban.Worker
   def perform(%Oban.Job{
-    args: %{
-      "type" => "monitoring",
-      "domains" => domains,
-      "schedule" => schedule
-    } = args
-  }) do
+        args:
+          %{
+            "type" => "monitoring",
+            "domains" => domains,
+            "schedule" => schedule
+          } = args
+      }) do
     Logger.info("Running scheduled monitoring for #{length(domains)} domains")
 
     # Process all domains
-    results = Enum.map(domains, fn domain ->
-      UnifiedScorer.calculate_risk(domain)
-    end)
+    results =
+      Enum.map(domains, fn domain ->
+        UnifiedScorer.calculate_risk(domain)
+      end)
 
     # Compare with previous results
     changes = detect_changes(domains, results)
@@ -230,17 +238,21 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
   """
   def stats do
     %{
-      queued: Oban.Job
+      queued:
+        Oban.Job
         |> where([j], j.queue == "risk_assessment" and j.state == "available")
         |> Repo.aggregate(:count),
-      executing: Oban.Job
+      executing:
+        Oban.Job
         |> where([j], j.queue == "risk_assessment" and j.state == "executing")
         |> Repo.aggregate(:count),
-      completed_today: Oban.Job
+      completed_today:
+        Oban.Job
         |> where([j], j.queue == "risk_assessment" and j.state == "completed")
         |> where([j], j.completed_at > ^DateTime.add(DateTime.utc_now(), -1, :day))
         |> Repo.aggregate(:count),
-      failed_today: Oban.Job
+      failed_today:
+        Oban.Job
         |> where([j], j.queue == "risk_assessment" and j.state == "discarded")
         |> where([j], j.discarded_at > ^DateTime.add(DateTime.utc_now(), -1, :day))
         |> Repo.aggregate(:count)
@@ -315,11 +327,15 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
   defp schedule_retries(failures, args) do
     failures
     |> Enum.each(fn {domain, _reason} ->
-      schedule_assessment(domain, Map.merge(args["options"] || %{}, %{
-        retry: true,
-        priority: 0,
-        scheduled_at: DateTime.add(DateTime.utc_now(), 300, :second)  # Retry in 5 minutes
-      }))
+      schedule_assessment(
+        domain,
+        Map.merge(args["options"] || %{}, %{
+          retry: true,
+          priority: 0,
+          # Retry in 5 minutes
+          scheduled_at: DateTime.add(DateTime.utc_now(), 300, :second)
+        })
+      )
     end)
   end
 
@@ -370,7 +386,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
 
   defp calculate_next_run(:hourly), do: DateTime.add(DateTime.utc_now(), 3600, :second)
   defp calculate_next_run(:daily), do: DateTime.add(DateTime.utc_now(), 86400, :second)
-  defp calculate_next_run(:weekly), do: DateTime.add(DateTime.utc_now(), 604800, :second)
+  defp calculate_next_run(:weekly), do: DateTime.add(DateTime.utc_now(), 604_800, :second)
 
   defp calculate_next_run({:cron, _expression}) do
     # Would use cron parser library

@@ -1,6 +1,6 @@
 defmodule PrismaticOsintEuInstitutions.Adapters.EU.Ombudsman do
   @moduledoc "European Ombudsman adapter for complaints and investigations."
-  
+
   @behaviour PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Behaviours.Source
   alias PrismaticOsintCore.Infrastructure.RateLimiter
@@ -10,12 +10,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.Ombudsman do
   @impl Source
   def search(query, _opts \\ []) do
     Logger.info("Ombudsman search: #{query}")
+
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
-      {:ok, [%{
-        source: :eu_ombudsman, source_id: "OI/2/2025/AB", title: "#{query} investigation",
-        url: "https://ombudsman.europa.eu/cases", data: %{status: :open, institution: "Commission"},
-        confidence: 0.9, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}
-      }]}
+      {:ok,
+       [
+         %{
+           source: :eu_ombudsman,
+           source_id: "OI/2/2025/AB",
+           title: "#{query} investigation",
+           url: "https://ombudsman.europa.eu/cases",
+           data: %{status: :open, institution: "Commission"},
+           confidence: 0.9,
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+           metadata: %{}
+         }
+       ]}
     end
   end
 

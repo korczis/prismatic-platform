@@ -133,9 +133,19 @@ defmodule JsonContractTest do
 
     IO.puts("DUAL PERIMETER TEST")
     IO.puts("===================")
-    IO.puts("Primary 'all' original: #{length(get_in(dual_data, ["primary", "stratified", "all"]))}")
-    IO.puts("Primary 'all' deduplicated: #{length(get_in(deduplicated, ["primary", "stratified", "all"]))}")
-    IO.puts("Secondary 'all' count: #{length(get_in(deduplicated, ["secondary", "stratified", "all"]))}")
+
+    IO.puts(
+      "Primary 'all' original: #{length(get_in(dual_data, ["primary", "stratified", "all"]))}"
+    )
+
+    IO.puts(
+      "Primary 'all' deduplicated: #{length(get_in(deduplicated, ["primary", "stratified", "all"]))}"
+    )
+
+    IO.puts(
+      "Secondary 'all' count: #{length(get_in(deduplicated, ["secondary", "stratified", "all"]))}"
+    )
+
     IO.puts("Primary content unique? #{content_unique?(deduplicated["primary"])}")
     IO.puts("Secondary content unique? #{content_unique?(deduplicated["secondary"])}")
     IO.puts("Legacy fields cleaned? #{legacy_fields_cleaned?(deduplicated)}")
@@ -216,10 +226,12 @@ defmodule JsonContractTest do
     content_values = Enum.map(all, &Map.get(&1, "content"))
     length(content_values) == length(Enum.uniq(content_values))
   end
+
   defp content_unique?(_), do: true
 
   defp legacy_fields_null?(data) do
     legacy_keys = ["legacy_arrays", "legacy_high", "legacy_medium", "legacy_low"]
+
     Enum.all?(legacy_keys, fn key ->
       !Map.has_key?(data, key) || Map.get(data, key) == nil
     end)
@@ -236,11 +248,12 @@ defmodule JsonContractTest do
   defp version_fields_consistent?(data) do
     has_primary_version = has_version_field?(data["primary"])
     has_secondary_version = has_version_field?(data["secondary"])
+
     no_ambiguous_fields =
       !Map.has_key?(data["primary"], "api_version") &&
-      !Map.has_key?(data["secondary"], "api_version") &&
-      !Map.has_key?(data["primary"], "schema_version") &&
-      !Map.has_key?(data["secondary"], "schema_version")
+        !Map.has_key?(data["secondary"], "api_version") &&
+        !Map.has_key?(data["primary"], "schema_version") &&
+        !Map.has_key?(data["secondary"], "schema_version")
 
     has_primary_version && has_secondary_version && no_ambiguous_fields
   end

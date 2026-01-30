@@ -82,7 +82,8 @@ defmodule Sparkline.Contracts.SchemaValidator do
   Validates a webhook payload against the frozen contract schema.
   """
   @spec validate_webhook_payload(map(), String.t()) :: {:ok, map()} | {:error, list(map())}
-  def validate_webhook_payload(payload, event_type) when is_map(payload) and is_binary(event_type) do
+  def validate_webhook_payload(payload, event_type)
+      when is_map(payload) and is_binary(event_type) do
     with {:ok, schema} <- load_schema(@webhooks_schema_file),
          {:ok, _} <- validate_webhook_against_schema(payload, schema, event_type) do
       {:ok, add_validation_metadata(payload, "webhook", "1.0.0")}
@@ -150,7 +151,9 @@ defmodule Sparkline.Contracts.SchemaValidator do
     case invariant_id do
       "BILL-001" ->
         # Money amounts in cents (integer)
-        if is_integer(value) and value >= 0, do: :ok, else: {:error, "Amount must be non-negative integer (cents)"}
+        if is_integer(value) and value >= 0,
+          do: :ok,
+          else: {:error, "Amount must be non-negative integer (cents)"}
 
       "BILL-002" ->
         # ISO 8601 timestamp
@@ -162,11 +165,15 @@ defmodule Sparkline.Contracts.SchemaValidator do
 
       "CRED-001" ->
         # Balance never negative
-        if is_integer(value) and value >= 0, do: :ok, else: {:error, "Balance must be non-negative"}
+        if is_integer(value) and value >= 0,
+          do: :ok,
+          else: {:error, "Balance must be non-negative"}
 
       "CRED-002" ->
         # Positive integer credit amounts
-        if is_integer(value) and value > 0, do: :ok, else: {:error, "Credit amount must be positive integer"}
+        if is_integer(value) and value > 0,
+          do: :ok,
+          else: {:error, "Credit amount must be positive integer"}
 
       "HOOK-002" ->
         # Timestamp within 5 minutes
@@ -362,7 +369,8 @@ defmodule Sparkline.Contracts.SchemaValidator do
 
     violations =
       if enum_values && value not in enum_values do
-        violations ++ [%{path: path, error: "value must be one of: #{Enum.join(enum_values, ", ")}"}]
+        violations ++
+          [%{path: path, error: "value must be one of: #{Enum.join(enum_values, ", ")}"}]
       else
         violations
       end

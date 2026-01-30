@@ -5,10 +5,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
 
   setup do
     # Start a test instance of the monitor
-    {:ok, pid} = ContinuousMonitor.start_link(
-      name: :test_monitor,
-      check_interval: 60_000
-    )
+    {:ok, pid} =
+      ContinuousMonitor.start_link(
+        name: :test_monitor,
+        check_interval: 60_000
+      )
 
     on_exit(fn ->
       if Process.alive?(pid), do: GenServer.stop(pid)
@@ -20,6 +21,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
   describe "start_monitoring/2" do
     test "starts monitoring for a new perimeter", %{monitor: _monitor} do
       perimeter_id = "test-perimeter-#{:rand.uniform(1000)}"
+
       config = %{
         scan_interval: 300,
         alert_thresholds: %{
@@ -28,7 +30,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
       }
 
       assert {:ok, ^perimeter_id} =
-        GenServer.call(:test_monitor, {:start_monitoring, perimeter_id, config})
+               GenServer.call(:test_monitor, {:start_monitoring, perimeter_id, config})
     end
 
     test "can start multiple perimeters", %{monitor: _monitor} do
@@ -36,10 +38,10 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
       perimeter2 = "test-perimeter-2"
 
       assert {:ok, ^perimeter1} =
-        GenServer.call(:test_monitor, {:start_monitoring, perimeter1, %{}})
+               GenServer.call(:test_monitor, {:start_monitoring, perimeter1, %{}})
 
       assert {:ok, ^perimeter2} =
-        GenServer.call(:test_monitor, {:start_monitoring, perimeter2, %{}})
+               GenServer.call(:test_monitor, {:start_monitoring, perimeter2, %{}})
     end
   end
 
@@ -56,7 +58,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
 
       # Verify it's stopped
       assert {:error, :not_found} =
-        GenServer.call(:test_monitor, {:get_status, perimeter_id})
+               GenServer.call(:test_monitor, {:get_status, perimeter_id})
     end
   end
 
@@ -66,13 +68,15 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
 
       # Start with initial config
       initial_config = %{scan_interval: 300}
+
       {:ok, ^perimeter_id} =
         GenServer.call(:test_monitor, {:start_monitoring, perimeter_id, initial_config})
 
       # Update config
       new_config = %{scan_interval: 600, new_field: "test"}
+
       assert {:ok, updated} =
-        GenServer.call(:test_monitor, {:update_config, perimeter_id, new_config})
+               GenServer.call(:test_monitor, {:update_config, perimeter_id, new_config})
 
       assert updated[:scan_interval] == 600
       assert updated[:new_field] == "test"
@@ -80,7 +84,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
 
     test "returns error for non-existent perimeter", %{monitor: _monitor} do
       assert {:error, :not_found} =
-        GenServer.call(:test_monitor, {:update_config, "non-existent", %{}})
+               GenServer.call(:test_monitor, {:update_config, "non-existent", %{}})
     end
   end
 
@@ -92,7 +96,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
         GenServer.call(:test_monitor, {:start_monitoring, perimeter_id, %{}})
 
       assert {:ok, status} =
-        GenServer.call(:test_monitor, {:get_status, perimeter_id})
+               GenServer.call(:test_monitor, {:get_status, perimeter_id})
 
       assert status[:status] == :active
       assert is_map(status[:config])
@@ -100,7 +104,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
 
     test "returns error for non-existent perimeter", %{monitor: _monitor} do
       assert {:error, :not_found} =
-        GenServer.call(:test_monitor, {:get_status, "non-existent"})
+               GenServer.call(:test_monitor, {:get_status, "non-existent"})
     end
   end
 
@@ -112,12 +116,12 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
         GenServer.call(:test_monitor, {:start_monitoring, perimeter_id, %{}})
 
       assert {:ok, %{status: :checking}} =
-        GenServer.call(:test_monitor, {:force_check, perimeter_id})
+               GenServer.call(:test_monitor, {:force_check, perimeter_id})
     end
 
     test "returns error for non-existent perimeter", %{monitor: _monitor} do
       assert {:error, :not_found} =
-        GenServer.call(:test_monitor, {:force_check, "non-existent"})
+               GenServer.call(:test_monitor, {:force_check, "non-existent"})
     end
   end
 
@@ -144,10 +148,12 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitorTest do
       perimeter_id = "test-perimeter-scheduled"
 
       # Start with very short interval for testing
-      {:ok, _pid} = ContinuousMonitor.start_link(
-        name: :test_scheduled_monitor,
-        check_interval: 100  # 100ms for testing
-      )
+      {:ok, _pid} =
+        ContinuousMonitor.start_link(
+          name: :test_scheduled_monitor,
+          # 100ms for testing
+          check_interval: 100
+        )
 
       {:ok, ^perimeter_id} =
         GenServer.call(:test_scheduled_monitor, {:start_monitoring, perimeter_id, %{}})

@@ -53,14 +53,78 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
         compliant: false,
         score: 68,
         requirements: [
-          %{id: "NIS2-RM-01", name: "Risk Management", category: "Article 21", status: :partial, score: 75, controls_passed: 3, controls_total: 4},
-          %{id: "NIS2-RM-02", name: "Risk Assessment", category: "Article 21", status: :compliant, score: 90, controls_passed: 9, controls_total: 10},
-          %{id: "NIS2-IH-01", name: "Incident Handling", category: "Article 21", status: :partial, score: 60, controls_passed: 6, controls_total: 10},
-          %{id: "NIS2-BC-01", name: "Business Continuity", category: "Article 21", status: :non_compliant, score: 40, controls_passed: 2, controls_total: 5},
-          %{id: "NIS2-SC-01", name: "Supply Chain Security", category: "Article 21", status: :partial, score: 55, controls_passed: 5, controls_total: 9},
-          %{id: "NIS2-NS-01", name: "Network Security", category: "Article 21", status: :compliant, score: 85, controls_passed: 17, controls_total: 20},
-          %{id: "NIS2-VM-01", name: "Vulnerability Management", category: "Article 21", status: :partial, score: 70, controls_passed: 7, controls_total: 10},
-          %{id: "NIS2-IR-01", name: "Incident Reporting", category: "Article 23", status: :non_compliant, score: 35, controls_passed: 1, controls_total: 3}
+          %{
+            id: "NIS2-RM-01",
+            name: "Risk Management",
+            category: "Article 21",
+            status: :partial,
+            score: 75,
+            controls_passed: 3,
+            controls_total: 4
+          },
+          %{
+            id: "NIS2-RM-02",
+            name: "Risk Assessment",
+            category: "Article 21",
+            status: :compliant,
+            score: 90,
+            controls_passed: 9,
+            controls_total: 10
+          },
+          %{
+            id: "NIS2-IH-01",
+            name: "Incident Handling",
+            category: "Article 21",
+            status: :partial,
+            score: 60,
+            controls_passed: 6,
+            controls_total: 10
+          },
+          %{
+            id: "NIS2-BC-01",
+            name: "Business Continuity",
+            category: "Article 21",
+            status: :non_compliant,
+            score: 40,
+            controls_passed: 2,
+            controls_total: 5
+          },
+          %{
+            id: "NIS2-SC-01",
+            name: "Supply Chain Security",
+            category: "Article 21",
+            status: :partial,
+            score: 55,
+            controls_passed: 5,
+            controls_total: 9
+          },
+          %{
+            id: "NIS2-NS-01",
+            name: "Network Security",
+            category: "Article 21",
+            status: :compliant,
+            score: 85,
+            controls_passed: 17,
+            controls_total: 20
+          },
+          %{
+            id: "NIS2-VM-01",
+            name: "Vulnerability Management",
+            category: "Article 21",
+            status: :partial,
+            score: 70,
+            controls_passed: 7,
+            controls_total: 10
+          },
+          %{
+            id: "NIS2-IR-01",
+            name: "Incident Reporting",
+            category: "Article 23",
+            status: :non_compliant,
+            score: 35,
+            controls_passed: 1,
+            controls_total: 3
+          }
         ],
         critical_gaps: [
           "Business Continuity planning incomplete",
@@ -79,13 +143,69 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
         compliant: true,
         score: 92,
         requirements: [
-          %{id: "ZKB264-AM-01", name: "Asset Management", category: "Section 7", status: :compliant, score: 95, controls_passed: 19, controls_total: 20},
-          %{id: "ZKB264-RM-01", name: "Risk Management", category: "Section 8", status: :compliant, score: 90, controls_passed: 9, controls_total: 10},
-          %{id: "ZKB264-SC-01", name: "Supply Chain Security", category: "Section 9", status: :compliant, score: 88, controls_passed: 7, controls_total: 8},
-          %{id: "ZKB264-BC-01", name: "Business Continuity", category: "Section 10", status: :partial, score: 80, controls_passed: 4, controls_total: 5},
-          %{id: "ZKB264-IR-01", name: "Incident Reporting", category: "Section 11", status: :compliant, score: 95, controls_passed: 19, controls_total: 20},
-          %{id: "ZKB264-VM-01", name: "Vulnerability Management", category: "Section 16", status: :compliant, score: 92, controls_passed: 11, controls_total: 12},
-          %{id: "ZKB264-NK-01", name: "NUKIB Compliance", category: "Section 17", status: :compliant, score: 100, controls_passed: 5, controls_total: 5}
+          %{
+            id: "ZKB264-AM-01",
+            name: "Asset Management",
+            category: "Section 7",
+            status: :compliant,
+            score: 95,
+            controls_passed: 19,
+            controls_total: 20
+          },
+          %{
+            id: "ZKB264-RM-01",
+            name: "Risk Management",
+            category: "Section 8",
+            status: :compliant,
+            score: 90,
+            controls_passed: 9,
+            controls_total: 10
+          },
+          %{
+            id: "ZKB264-SC-01",
+            name: "Supply Chain Security",
+            category: "Section 9",
+            status: :compliant,
+            score: 88,
+            controls_passed: 7,
+            controls_total: 8
+          },
+          %{
+            id: "ZKB264-BC-01",
+            name: "Business Continuity",
+            category: "Section 10",
+            status: :partial,
+            score: 80,
+            controls_passed: 4,
+            controls_total: 5
+          },
+          %{
+            id: "ZKB264-IR-01",
+            name: "Incident Reporting",
+            category: "Section 11",
+            status: :compliant,
+            score: 95,
+            controls_passed: 19,
+            controls_total: 20
+          },
+          %{
+            id: "ZKB264-VM-01",
+            name: "Vulnerability Management",
+            category: "Section 16",
+            status: :compliant,
+            score: 92,
+            controls_passed: 11,
+            controls_total: 12
+          },
+          %{
+            id: "ZKB264-NK-01",
+            name: "NUKIB Compliance",
+            category: "Section 17",
+            status: :compliant,
+            score: 100,
+            controls_passed: 5,
+            controls_total: 5
+          }
         ],
         critical_gaps: [],
         recommendations: [
@@ -133,7 +253,12 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
               class="inline-flex items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
               Export Report
             </button>
@@ -169,8 +294,8 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
             <% end %>
           </button>
         </div>
-
-        <!-- Framework Details -->
+        
+    <!-- Framework Details -->
         <%= if @selected_framework == :nis2 do %>
           {render_framework_details(assigns, @nis2_compliance)}
         <% else %>
@@ -198,8 +323,8 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
             <p class="text-gray-400 text-sm">Compliance Score</p>
           </div>
         </div>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
           <div
             class={"h-4 rounded-full #{progress_color(@compliance.score)}"}
@@ -208,8 +333,8 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </div>
         </div>
       </div>
-
-      <!-- Requirements Table -->
+      
+    <!-- Requirements Table -->
       <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-700">
           <h3 class="text-lg font-semibold text-white">Requirements Assessment</h3>
@@ -248,8 +373,8 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </tbody>
         </table>
       </div>
-
-      <!-- Critical Gaps -->
+      
+    <!-- Critical Gaps -->
       <%= if length(@compliance.critical_gaps) > 0 do %>
         <div class="bg-red-900/20 rounded-lg shadow-lg p-6 border border-red-700">
           <h3 class="text-lg font-semibold text-red-400 mb-4">Critical Compliance Gaps</h3>
@@ -257,7 +382,12 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
             <%= for gap <- @compliance.critical_gaps do %>
               <li class="flex items-start">
                 <svg class="w-5 h-5 text-red-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
                 <span class="text-red-300">{gap}</span>
               </li>
@@ -265,15 +395,20 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
           </ul>
         </div>
       <% end %>
-
-      <!-- Recommendations -->
+      
+    <!-- Recommendations -->
       <div class="bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-700">
         <h3 class="text-lg font-semibold text-white mb-4">Recommendations</h3>
         <ul class="space-y-3">
           <%= for rec <- @compliance.recommendations do %>
             <li class="flex items-start">
               <svg class="w-5 h-5 text-blue-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                />
               </svg>
               <span class="text-gray-300">{rec}</span>
             </li>

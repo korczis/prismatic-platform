@@ -13,37 +13,45 @@ defmodule PrismaticLabs.SessionLifecycleTest do
     end
 
     def create_execution(session_id, execution_data) do
-      execution = TestHelpers.create_test_execution(session_id, %{
-        input_data: execution_data["input_data"] || execution_data,
-        execution_type: execution_data["execution_type"] || "template_render"
-      })
+      execution =
+        TestHelpers.create_test_execution(session_id, %{
+          input_data: execution_data["input_data"] || execution_data,
+          execution_type: execution_data["execution_type"] || "template_render"
+        })
+
       {:ok, execution}
     end
 
     def complete_execution(execution_id, result) do
-      execution = TestHelpers.create_test_execution("test", %{
-        id: execution_id,
-        status: "completed",
-        output_data: result,
-        completed_at: DateTime.utc_now()
-      })
+      execution =
+        TestHelpers.create_test_execution("test", %{
+          id: execution_id,
+          status: "completed",
+          output_data: result,
+          completed_at: DateTime.utc_now()
+        })
+
       {:ok, execution}
     end
 
     def fail_execution(execution_id, error_data) do
-      execution = TestHelpers.create_test_execution("test", %{
-        id: execution_id,
-        status: "failed",
-        error_message: error_data[:error] || "Test error"
-      })
+      execution =
+        TestHelpers.create_test_execution("test", %{
+          id: execution_id,
+          status: "failed",
+          error_message: error_data[:error] || "Test error"
+        })
+
       {:ok, execution}
     end
 
     def terminate_session(session_id, reason) do
-      session = TestHelpers.create_test_session(%{
-        id: session_id,
-        status: "terminated"
-      })
+      session =
+        TestHelpers.create_test_session(%{
+          id: session_id,
+          status: "terminated"
+        })
+
       {:ok, session}
     end
 
@@ -53,10 +61,12 @@ defmodule PrismaticLabs.SessionLifecycleTest do
     end
 
     def get_user_quota(user_id, lab_type) do
-      quota = TestHelpers.create_test_quota(%{
-        user_id: user_id,
-        lab_type: lab_type
-      })
+      quota =
+        TestHelpers.create_test_quota(%{
+          user_id: user_id,
+          lab_type: lab_type
+        })
+
       {:ok, quota}
     end
   end
@@ -329,27 +339,30 @@ defmodule PrismaticLabs.SessionLifecycleTest do
 
   describe "telemetry integration" do
     test "emits session lifecycle events" do
-      {_result, events} = TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-        # Create and terminate session
-        attrs = %{
-          user_id: Ecto.UUID.generate(),
-          lab_type: "playbook",
-          classification_level: "public",
-          config: %{}
-        }
+      {_result, events} =
+        TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
+          # Create and terminate session
+          attrs = %{
+            user_id: Ecto.UUID.generate(),
+            lab_type: "playbook",
+            classification_level: "public",
+            config: %{}
+          }
 
-        {:ok, session} = PrismaticLabs.create_session(attrs)
-        PrismaticLabs.terminate_session(session.id)
-      end)
+          {:ok, session} = PrismaticLabs.create_session(attrs)
+          PrismaticLabs.terminate_session(session.id)
+        end)
 
       # Should have session lifecycle events
-      session_created = Enum.find(events, fn event ->
-        event.name == [:prismatic_labs, :session_created]
-      end)
+      session_created =
+        Enum.find(events, fn event ->
+          event.name == [:prismatic_labs, :session_created]
+        end)
 
-      session_terminated = Enum.find(events, fn event ->
-        event.name == [:prismatic_labs, :session_terminated]
-      end)
+      session_terminated =
+        Enum.find(events, fn event ->
+          event.name == [:prismatic_labs, :session_terminated]
+        end)
 
       assert session_created != nil
       assert session_terminated != nil

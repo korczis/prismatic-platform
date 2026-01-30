@@ -155,7 +155,14 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
   ]
 
   # Intent signal keywords for path analysis
-  @purchase_path_patterns [~r/pricing/i, ~r/buy/i, ~r/checkout/i, ~r/cart/i, ~r/plan/i, ~r/subscribe/i]
+  @purchase_path_patterns [
+    ~r/pricing/i,
+    ~r/buy/i,
+    ~r/checkout/i,
+    ~r/cart/i,
+    ~r/plan/i,
+    ~r/subscribe/i
+  ]
   @research_path_patterns [~r/docs/i, ~r/blog/i, ~r/guide/i, ~r/tutorial/i, ~r/learn/i, ~r/faq/i]
   @competitive_path_patterns [~r/compare/i, ~r/vs\b/i, ~r/alternative/i, ~r/competitor/i]
 
@@ -319,11 +326,12 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
               0.0
             end
 
-          {category, %{
-            signal_count: length(cat_signals),
-            avg_confidence: avg_conf,
-            sources: cat_signals |> Enum.map(&Map.get(&1, :source)) |> Enum.uniq()
-          }}
+          {category,
+           %{
+             signal_count: length(cat_signals),
+             avg_confidence: avg_conf,
+             sources: cat_signals |> Enum.map(&Map.get(&1, :source)) |> Enum.uniq()
+           }}
         end)
         |> Enum.into(%{})
 
@@ -655,40 +663,48 @@ defmodule PrismaticOsintCore.Mycelial.VisitorCoordinator do
     behavior_signals =
       cond do
         matches_any?(path, @purchase_path_patterns) ->
-          [%{
-            source: :behavioral,
-            category: :behavior,
-            value: %{intent_hint: :purchase, path: path},
-            confidence: 0.75,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }]
+          [
+            %{
+              source: :behavioral,
+              category: :behavior,
+              value: %{intent_hint: :purchase, path: path},
+              confidence: 0.75,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          ]
 
         matches_any?(path, @research_path_patterns) ->
-          [%{
-            source: :behavioral,
-            category: :behavior,
-            value: %{intent_hint: :research, path: path},
-            confidence: 0.70,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }]
+          [
+            %{
+              source: :behavioral,
+              category: :behavior,
+              value: %{intent_hint: :research, path: path},
+              confidence: 0.70,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          ]
 
         matches_any?(path, @competitive_path_patterns) ->
-          [%{
-            source: :behavioral,
-            category: :behavior,
-            value: %{intent_hint: :competitive, path: path},
-            confidence: 0.65,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }]
+          [
+            %{
+              source: :behavioral,
+              category: :behavior,
+              value: %{intent_hint: :competitive, path: path},
+              confidence: 0.65,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          ]
 
         true ->
-          [%{
-            source: :behavioral,
-            category: :behavior,
-            value: %{intent_hint: :unknown, path: path},
-            confidence: 0.40,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-          }]
+          [
+            %{
+              source: :behavioral,
+              category: :behavior,
+              value: %{intent_hint: :unknown, path: path},
+              confidence: 0.40,
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+          ]
       end
 
     behavior_signals

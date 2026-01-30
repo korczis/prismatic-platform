@@ -18,7 +18,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   @hot_cache_size 100
   @warm_cache_size 500
-  @compression_threshold 1024 * 10  # 10KB
+  # 10KB
+  @compression_threshold 1024 * 10
   @sync_interval :timer.minutes(5)
 
   defstruct [
@@ -125,16 +126,17 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     tier = determine_tier(size, metadata)
 
     # Store in appropriate tier
-    new_state = case tier do
-      :hot ->
-        store_hot(state, key, value, metadata)
+    new_state =
+      case tier do
+        :hot ->
+          store_hot(state, key, value, metadata)
 
-      :warm ->
-        store_warm(state, key, value, metadata)
+        :warm ->
+          store_warm(state, key, value, metadata)
 
-      :cold ->
-        store_cold(state, key, value, metadata)
-    end
+        :cold ->
+          store_cold(state, key, value, metadata)
+      end
 
     # Update statistics
     elapsed = System.monotonic_time(:microsecond) - start_time
@@ -148,16 +150,17 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     start_time = System.monotonic_time(:microsecond)
 
     # Try hot cache first
-    {result, new_state} = case :ets.lookup(state.hot_cache, key) do
-      [{^key, value, metadata}] ->
-        # Update access time
-        :ets.insert(state.hot_cache, {key, value, update_access_time(metadata)})
-        {{:ok, value}, state}
+    {result, new_state} =
+      case :ets.lookup(state.hot_cache, key) do
+        [{^key, value, metadata}] ->
+          # Update access time
+          :ets.insert(state.hot_cache, {key, value, update_access_time(metadata)})
+          {{:ok, value}, state}
 
-      [] ->
-        # Try warm cache
-        check_warm_cache(state, key)
-    end
+        [] ->
+          # Try warm cache
+          check_warm_cache(state, key)
+      end
 
     # Update statistics
     elapsed = System.monotonic_time(:microsecond) - start_time
@@ -172,13 +175,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     start_time = System.monotonic_time(:microsecond)
 
     # Process items in parallel for large batches
-    new_state = if length(items) > 100 do
-      process_batch_parallel(state, items)
-    else
-      Enum.reduce(items, state, fn {key, value, metadata}, acc_state ->
-        store_item(acc_state, key, value, metadata || %{})
-      end)
-    end
+    new_state =
+      if length(items) > 100 do
+        process_batch_parallel(state, items)
+      else
+        Enum.reduce(items, state, fn {key, value, metadata}, acc_state ->
+          store_item(acc_state, key, value, metadata || %{})
+        end)
+      end
 
     elapsed = System.monotonic_time(:microsecond) - start_time
     updated_stats = update_stats(new_state.stats, :put_batch, length(items), elapsed)
@@ -191,12 +195,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     start_time = System.monotonic_time(:microsecond)
 
     # Retrieve items from all tiers
-    results = Enum.map(keys, fn key ->
-      case get_from_any_tier(state, key) do
-        {:ok, value} -> {key, value}
-        :not_found -> {key, nil}
-      end
-    end)
+    results =
+      Enum.map(keys, fn key ->
+        case get_from_any_tier(state, key) do
+          {:ok, value} -> {key, value}
+          :not_found -> {key, nil}
+        end
+      end)
 
     elapsed = System.monotonic_time(:microsecond) - start_time
     hit_count = Enum.count(results, fn {_k, v} -> v != nil end)
@@ -268,10 +273,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   defp init_index(cache_dir) do
     index_file = Path.join(cache_dir, "index.dets")
 
-    {:ok, table} = :dets.open_file(:cache_index, [
-      file: String.to_charlist(index_file),
-      type: :set
-    ])
+    {:ok, table} =
+      :dets.open_file(:cache_index,
+        file: String.to_charlist(index_file),
+        type: :set
+      )
 
     table
   end
@@ -300,11 +306,12 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     end
 
     # Potentially compress if large
-    stored_value = if :erlang.external_size(value) > @compression_threshold do
-      compress_value(value)
-    else
-      value
-    end
+    stored_value =
+      if :erlang.external_size(value) > @compression_threshold do
+        compress_value(value)
+      else
+        value
+      end
 
     # Store in warm cache
     :ets.insert(state.warm_cache, {key, stored_value, add_timestamp(metadata)})
@@ -324,12 +331,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     File.write!(file_path, compressed)
 
     # Update cold storage index
-    updated_cold = %{state.cold_cache |
-      index: Map.put(state.cold_cache.index, key, %{
-        file: file_path,
-        size: byte_size(compressed),
-        metadata: metadata
-      })
+    updated_cold = %{
+      state.cold_cache
+      | index:
+          Map.put(state.cold_cache.index, key, %{
+            file: file_path,
+            size: byte_size(compressed),
+            metadata: metadata
+          })
     }
 
     # Update global index
@@ -375,15 +384,20 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   defp get_from_any_tier(state, key) do
     # Try all tiers in order
     case :ets.lookup(state.hot_cache, key) do
-      [{^key, value, _metadata}] -> {:ok, value}
+      [{^key, value, _metadata}] ->
+        {:ok, value}
+
       [] ->
         case :ets.lookup(state.warm_cache, key) do
-          [{^key, value, _metadata}] -> {:ok, decompress_if_needed(value)}
+          [{^key, value, _metadata}] ->
+            {:ok, decompress_if_needed(value)}
+
           [] ->
             case Map.get(state.cold_cache.index, key) do
               %{file: file_path} ->
                 compressed_data = File.read!(file_path)
                 {:ok, decompress_value(compressed_data)}
+
               nil ->
                 :not_found
             end
@@ -426,14 +440,15 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   defp get_lru_items(cache_table, count) do
     # Get all items with access times
-    items = :ets.tab2list(cache_table)
-    |> Enum.map(fn {key, value, metadata} ->
-      access_time = Map.get(metadata, :last_access, 0)
-      {access_time, key, value, metadata}
-    end)
-    |> Enum.sort()
-    |> Enum.take(count)
-    |> Enum.map(fn {_time, key, value, metadata} -> {key, value, metadata} end)
+    items =
+      :ets.tab2list(cache_table)
+      |> Enum.map(fn {key, value, metadata} ->
+        access_time = Map.get(metadata, :last_access, 0)
+        {access_time, key, value, metadata}
+      end)
+      |> Enum.sort()
+      |> Enum.take(count)
+      |> Enum.map(fn {_time, key, value, metadata} -> {key, value, metadata} end)
 
     items
   end
@@ -448,9 +463,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   defp promote_to_warm(state, key, value, metadata) do
     # Remove from cold storage
-    updated_cold = %{state.cold_cache |
-      index: Map.delete(state.cold_cache.index, key)
-    }
+    updated_cold = %{state.cold_cache | index: Map.delete(state.cold_cache.index, key)}
 
     # Add to warm cache
     store_warm(%{state | cold_cache: updated_cold}, key, value, metadata)
@@ -462,11 +475,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     chunks = Enum.chunk_every(items, chunk_size)
 
     # Process chunks in parallel
-    Task.async_stream(chunks, fn chunk ->
-      Enum.map(chunk, fn {key, value, metadata} ->
-        {key, value, metadata || %{}}
-      end)
-    end, max_concurrency: System.schedulers_online())
+    Task.async_stream(
+      chunks,
+      fn chunk ->
+        Enum.map(chunk, fn {key, value, metadata} ->
+          {key, value, metadata || %{}}
+        end)
+      end, max_concurrency: System.schedulers_online())
     |> Enum.reduce(state, fn {:ok, chunk}, acc_state ->
       Enum.reduce(chunk, acc_state, fn {key, value, metadata}, s ->
         store_item(s, key, value, metadata)
@@ -507,10 +522,12 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     file_path = Path.join(storage_path, filename)
     # Use pre-defined atom for known filenames
     table_name = Map.get(@dets_filenames, filename) || String.to_existing_atom(filename)
-    {:ok, table} = :dets.open_file(table_name, [
-      file: String.to_charlist(file_path),
-      type: :set
-    ])
+
+    {:ok, table} =
+      :dets.open_file(table_name,
+        file: String.to_charlist(file_path),
+        type: :set
+      )
 
     Enum.each(items, fn item ->
       :dets.insert(table, item)
@@ -528,12 +545,13 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     Logger.info("Cache optimization - Hot: #{hot_size}, Warm: #{warm_size}, Cold: #{cold_size}")
 
     # Rebalance if needed
-    state = if hot_size < 500 and warm_size > 0 do
-      # Promote some warm items to hot
-      promote_warm_items(state, 250)
-    else
-      state
-    end
+    state =
+      if hot_size < 500 and warm_size > 0 do
+        # Promote some warm items to hot
+        promote_warm_items(state, 250)
+      else
+        state
+      end
 
     # Clean up old cold storage files
     clean_cold_storage(state)
@@ -541,13 +559,14 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   defp promote_warm_items(state, count) do
     # Get most recently accessed warm items
-    recent_items = :ets.tab2list(state.warm_cache)
-    |> Enum.map(fn {key, value, metadata} ->
-      access_time = Map.get(metadata, :last_access, 0)
-      {access_time, key, value, metadata}
-    end)
-    |> Enum.sort(&(&1 >= &2))
-    |> Enum.take(count)
+    recent_items =
+      :ets.tab2list(state.warm_cache)
+      |> Enum.map(fn {key, value, metadata} ->
+        access_time = Map.get(metadata, :last_access, 0)
+        {access_time, key, value, metadata}
+      end)
+      |> Enum.sort(&(&1 >= &2))
+      |> Enum.take(count)
 
     Enum.reduce(recent_items, state, fn {_time, key, value, metadata}, acc_state ->
       actual_value = decompress_if_needed(value)
@@ -558,10 +577,12 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   defp clean_cold_storage(state) do
     # Remove orphaned cold storage files
     cold_files = File.ls!(state.cold_cache.path)
-    indexed_files = state.cold_cache.index
-    |> Map.values()
-    |> Enum.map(&Path.basename(&1.file))
-    |> MapSet.new()
+
+    indexed_files =
+      state.cold_cache.index
+      |> Map.values()
+      |> Enum.map(&Path.basename(&1.file))
+      |> MapSet.new()
 
     orphaned = Enum.reject(cold_files, &MapSet.member?(indexed_files, &1))
 
@@ -612,6 +633,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
         <<120, 156, _rest::binary>> ->
           # zlib compressed data starts with 0x78 0x9C
           decompress_value(value)
+
         _ ->
           value
       end
@@ -622,8 +644,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
 
   defp get_cold_file_path(base_path, key) do
     # Create hash-based directory structure for better file system performance
-    hash = :crypto.hash(:sha256, :erlang.term_to_binary(key))
-    |> Base.encode16(case: :lower)
+    hash =
+      :crypto.hash(:sha256, :erlang.term_to_binary(key))
+      |> Base.encode16(case: :lower)
 
     dir1 = String.slice(hash, 0, 2)
     dir2 = String.slice(hash, 2, 2)
@@ -664,42 +687,41 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
   defp update_stats(stats, operation, size, elapsed, hit \\ true) do
     case operation do
       :put ->
-        %{stats |
-          puts: stats.puts + 1,
-          total_put_time: stats.total_put_time + elapsed
-        }
+        %{stats | puts: stats.puts + 1, total_put_time: stats.total_put_time + elapsed}
 
       :put_batch ->
-        %{stats |
-          puts: stats.puts + size,
-          total_put_time: stats.total_put_time + elapsed
-        }
+        %{stats | puts: stats.puts + size, total_put_time: stats.total_put_time + elapsed}
 
       :get ->
         if hit do
-          %{stats |
-            gets: stats.gets + 1,
-            hits: stats.hits + 1,
-            total_get_time: stats.total_get_time + elapsed
+          %{
+            stats
+            | gets: stats.gets + 1,
+              hits: stats.hits + 1,
+              total_get_time: stats.total_get_time + elapsed
           }
         else
-          %{stats |
-            gets: stats.gets + 1,
-            misses: stats.misses + 1,
-            total_get_time: stats.total_get_time + elapsed
+          %{
+            stats
+            | gets: stats.gets + 1,
+              misses: stats.misses + 1,
+              total_get_time: stats.total_get_time + elapsed
           }
         end
 
       :get_batch ->
         hit_count = if hit, do: round(size * 0.8), else: 0
-        %{stats |
-          gets: stats.gets + size,
-          hits: stats.hits + hit_count,
-          misses: stats.misses + (size - hit_count),
-          total_get_time: stats.total_get_time + elapsed
+
+        %{
+          stats
+          | gets: stats.gets + size,
+            hits: stats.hits + hit_count,
+            misses: stats.misses + (size - hit_count),
+            total_get_time: stats.total_get_time + elapsed
         }
 
-      _ -> stats
+      _ ->
+        stats
     end
   end
 
@@ -708,26 +730,32 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
     warm_size = :ets.info(state.warm_cache, :size)
     cold_size = map_size(state.cold_cache.index)
 
-    hit_rate = if state.stats.gets > 0 do
-      state.stats.hits / state.stats.gets * 100
-    else
-      0.0
-    end
+    hit_rate =
+      if state.stats.gets > 0 do
+        state.stats.hits / state.stats.gets * 100
+      else
+        0.0
+      end
 
-    avg_put_time = if state.stats.puts > 0 do
-      state.stats.total_put_time / state.stats.puts / 1000  # Convert to ms
-    else
-      0.0
-    end
+    avg_put_time =
+      if state.stats.puts > 0 do
+        # Convert to ms
+        state.stats.total_put_time / state.stats.puts / 1000
+      else
+        0.0
+      end
 
-    avg_get_time = if state.stats.gets > 0 do
-      state.stats.total_get_time / state.stats.gets / 1000  # Convert to ms
-    else
-      0.0
-    end
+    avg_get_time =
+      if state.stats.gets > 0 do
+        # Convert to ms
+        state.stats.total_get_time / state.stats.gets / 1000
+      else
+        0.0
+      end
 
-    memory_usage = (:ets.info(state.hot_cache, :memory) +
-                   :ets.info(state.warm_cache, :memory)) * :erlang.system_info(:wordsize)
+    memory_usage =
+      (:ets.info(state.hot_cache, :memory) +
+         :ets.info(state.warm_cache, :memory)) * :erlang.system_info(:wordsize)
 
     %{
       cache_sizes: %{

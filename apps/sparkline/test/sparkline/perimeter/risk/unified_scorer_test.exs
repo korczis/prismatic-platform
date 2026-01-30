@@ -47,12 +47,14 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
       assert {:ok, first_result} = UnifiedScorer.calculate_risk(domain, use_cache: true)
 
       # Second call should use cache (much faster)
-      {time_us, {:ok, cached_result}} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk(domain, use_cache: true)
-      end)
+      {time_us, {:ok, cached_result}} =
+        :timer.tc(fn ->
+          UnifiedScorer.calculate_risk(domain, use_cache: true)
+        end)
 
       assert cached_result == first_result
-      assert time_us < 1_000_000  # Less than 1 second for cached access
+      # Less than 1 second for cached access
+      assert time_us < 1_000_000
     end
 
     test "skips cache when disabled" do
@@ -92,9 +94,10 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
     test "handles large batches efficiently" do
       domains = for i <- 1..50, do: "domain#{i}.com"
 
-      {time_us, {:ok, result}} = :timer.tc(fn ->
-        UnifiedScorer.batch_calculate_risk(domains, batch_size: 10)
-      end)
+      {time_us, {:ok, result}} =
+        :timer.tc(fn ->
+          UnifiedScorer.batch_calculate_risk(domains, batch_size: 10)
+        end)
 
       # Should complete 50 domains in under 30 seconds
       assert time_us < 30_000_000
@@ -219,9 +222,10 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
     end
 
     test "meets single domain performance target" do
-      {time_us, {:ok, _result}} = :timer.tc(fn ->
-        UnifiedScorer.calculate_risk("performance-single.com", use_cache: false)
-      end)
+      {time_us, {:ok, _result}} =
+        :timer.tc(fn ->
+          UnifiedScorer.calculate_risk("performance-single.com", use_cache: false)
+        end)
 
       time_ms = time_us / 1_000
 
@@ -232,9 +236,10 @@ defmodule Sparkline.Perimeter.Risk.UnifiedScorerTest do
     test "meets batch performance target" do
       domains = for i <- 1..100, do: "batch-perf#{i}.com"
 
-      {time_us, {:ok, _result}} = :timer.tc(fn ->
-        UnifiedScorer.batch_calculate_risk(domains)
-      end)
+      {time_us, {:ok, _result}} =
+        :timer.tc(fn ->
+          UnifiedScorer.batch_calculate_risk(domains)
+        end)
 
       time_ms = time_us / 1_000
 

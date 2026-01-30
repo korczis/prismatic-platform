@@ -26,11 +26,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
         System.delete_env("STRATIFIED_COUNTERFACTUALS")
       end)
 
-      {:ok,
-       user: user,
-       workspace: workspace,
-       token: access_token,
-       workspace_id: workspace.id}
+      {:ok, user: user, workspace: workspace, token: access_token, workspace_id: workspace.id}
     end
 
     test "dual analysis includes stratified counterfactuals extensions", %{
@@ -45,11 +41,13 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/analyze_jwt_dual", %{
           "post_a" => %{
-            "content" => "Just launched our AI-powered content optimizer! Results are incredible.",
+            "content" =>
+              "Just launched our AI-powered content optimizer! Results are incredible.",
             "platform" => "linkedin"
           },
           "post_b" => %{
-            "content" => "Revolutionary AI content tool is live! Early users see 300% engagement boost.",
+            "content" =>
+              "Revolutionary AI content tool is live! Early users see 300% engagement boost.",
             "platform" => "linkedin"
           },
           "wait" => true
@@ -135,7 +133,9 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
       assert Map.has_key?(deprecations_a, "counterfactuals_all")
 
       assert deprecations_a["counterfactuals"]["status"] == "deprecated"
-      assert deprecations_a["counterfactuals"]["use_instead"] == "extensions.counterfactuals.stratified.all"
+
+      assert deprecations_a["counterfactuals"]["use_instead"] ==
+               "extensions.counterfactuals.stratified.all"
     end
 
     test "dual analysis has no empty content fields", %{
@@ -177,9 +177,11 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
 
         # Check stratified counterfactuals
         stratified = get_in(post_result, ["extensions", "counterfactuals", "stratified"])
+
         if stratified do
           for tier_key <- ["tier_1", "tier_2", "tier_3", "all"] do
             tier_items = stratified[tier_key] || []
+
             Enum.each(tier_items, fn item ->
               assert item["content"] != "", "Empty content in #{tier_key}"
               assert is_binary(item["content"])
@@ -197,11 +199,7 @@ defmodule SparklineWeb.Api.V1.DualAnalysisVnextTest do
       CreditLedgerRepository.add_credit(workspace.id, 100, "Test setup credits")
       {:ok, access_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user)
 
-      {:ok,
-       user: user,
-       workspace: workspace,
-       token: access_token,
-       workspace_id: workspace.id}
+      {:ok, user: user, workspace: workspace, token: access_token, workspace_id: workspace.id}
     end
 
     test "dual analysis without stratified counterfactuals when disabled", %{

@@ -142,10 +142,11 @@ defmodule Sparkline.AIAD.Facade do
 
     if Code.ensure_loaded?(module) do
       # Get all atoms referenced in the module's bytecode
-      {:ok, {^module, [{:imports, imports} | _]}} = :beam_lib.chunks(
-        :code.which(module),
-        [:imports]
-      )
+      {:ok, {^module, [{:imports, imports} | _]}} =
+        :beam_lib.chunks(
+          :code.which(module),
+          [:imports]
+        )
 
       imports
       |> Enum.map(fn {imported_module, _} -> imported_module end)

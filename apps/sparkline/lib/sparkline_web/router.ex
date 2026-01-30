@@ -67,8 +67,10 @@ defmodule SparklineWeb.Router do
 
   # Dedicated pipeline for Swagger UI that accepts HTML and fetches session
   pipeline :swagger_ui do
-    plug :accepts, ["html", "json"]  # Accept HTML for UI, JSON for API calls
-    plug :fetch_session               # Required for SwaggerBasicAuth
+    # Accept HTML for UI, JSON for API calls
+    plug :accepts, ["html", "json"]
+    # Required for SwaggerBasicAuth
+    plug :fetch_session
     plug :api_spec
     # SwaggerBasicAuth is applied via :swagger_ui_auth pipeline, not here
   end
@@ -278,8 +280,10 @@ defmodule SparklineWeb.Router do
   # Swagger UI endpoint (protected with basic auth in production)
   scope "/api" do
     pipe_through [
-      :swagger_ui,  # Use dedicated pipeline that accepts HTML and fetches session
-      :swagger_ui_auth,  # Basic Auth protection
+      # Use dedicated pipeline that accepts HTML and fetches session
+      :swagger_ui,
+      # Basic Auth protection
+      :swagger_ui_auth,
       SparklineWeb.Plugs.DynamicApiSpec
     ]
 
@@ -298,7 +302,8 @@ defmodule SparklineWeb.Router do
   scope "/debug", SparklineWeb do
     pipe_through [
       :api,
-      :swagger_ui_auth  # Reuse Basic Auth from Swagger
+      # Reuse Basic Auth from Swagger
+      :swagger_ui_auth
     ]
 
     get "/health", StagingDebugController, :debug_health

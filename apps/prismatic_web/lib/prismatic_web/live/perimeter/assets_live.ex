@@ -85,18 +85,102 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
   defp fetch_assets(_tenant_id, filter) do
     # Mock assets for MVP
     all_assets = [
-      %{id: "a-001", type: :domain, value: "example.com", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -86400, :second), status: :monitored},
-      %{id: "a-002", type: :domain, value: "api.example.com", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -72000, :second), status: :monitored},
-      %{id: "a-003", type: :subdomain, value: "staging.example.com", risk_level: :medium, discovered_at: DateTime.add(DateTime.utc_now(), -36000, :second), status: :monitored},
-      %{id: "a-004", type: :subdomain, value: "dev.example.com", risk_level: :high, discovered_at: DateTime.add(DateTime.utc_now(), -18000, :second), status: :new},
-      %{id: "a-005", type: :ip_address, value: "192.168.1.100", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -43200, :second), status: :monitored},
-      %{id: "a-006", type: :ip_address, value: "10.0.0.50", risk_level: :medium, discovered_at: DateTime.add(DateTime.utc_now(), -21600, :second), status: :monitored},
-      %{id: "a-007", type: :certificate, value: "*.example.com (expires in 30d)", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -7200, :second), status: :monitored},
-      %{id: "a-008", type: :certificate, value: "api.example.com (expires in 7d)", risk_level: :high, discovered_at: DateTime.add(DateTime.utc_now(), -3600, :second), status: :alert},
-      %{id: "a-009", type: :service, value: "HTTPS on 443 - example.com", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -14400, :second), status: :monitored},
-      %{id: "a-010", type: :service, value: "SSH on 22 - staging.example.com", risk_level: :high, discovered_at: DateTime.add(DateTime.utc_now(), -10800, :second), status: :alert},
-      %{id: "a-011", type: :cloud_resource, value: "s3://example-bucket", risk_level: :medium, discovered_at: DateTime.add(DateTime.utc_now(), -28800, :second), status: :monitored},
-      %{id: "a-012", type: :cloud_resource, value: "Azure Blob - storage-prod", risk_level: :low, discovered_at: DateTime.add(DateTime.utc_now(), -50400, :second), status: :monitored}
+      %{
+        id: "a-001",
+        type: :domain,
+        value: "example.com",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -86_400, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-002",
+        type: :domain,
+        value: "api.example.com",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -72_000, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-003",
+        type: :subdomain,
+        value: "staging.example.com",
+        risk_level: :medium,
+        discovered_at: DateTime.add(DateTime.utc_now(), -36_000, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-004",
+        type: :subdomain,
+        value: "dev.example.com",
+        risk_level: :high,
+        discovered_at: DateTime.add(DateTime.utc_now(), -18_000, :second),
+        status: :new
+      },
+      %{
+        id: "a-005",
+        type: :ip_address,
+        value: "192.168.1.100",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -43_200, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-006",
+        type: :ip_address,
+        value: "10.0.0.50",
+        risk_level: :medium,
+        discovered_at: DateTime.add(DateTime.utc_now(), -21_600, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-007",
+        type: :certificate,
+        value: "*.example.com (expires in 30d)",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -7200, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-008",
+        type: :certificate,
+        value: "api.example.com (expires in 7d)",
+        risk_level: :high,
+        discovered_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        status: :alert
+      },
+      %{
+        id: "a-009",
+        type: :service,
+        value: "HTTPS on 443 - example.com",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -14_400, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-010",
+        type: :service,
+        value: "SSH on 22 - staging.example.com",
+        risk_level: :high,
+        discovered_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
+        status: :alert
+      },
+      %{
+        id: "a-011",
+        type: :cloud_resource,
+        value: "s3://example-bucket",
+        risk_level: :medium,
+        discovered_at: DateTime.add(DateTime.utc_now(), -28_800, :second),
+        status: :monitored
+      },
+      %{
+        id: "a-012",
+        type: :cloud_resource,
+        value: "Azure Blob - storage-prod",
+        risk_level: :low,
+        discovered_at: DateTime.add(DateTime.utc_now(), -50_400, :second),
+        status: :monitored
+      }
     ]
 
     case filter do
@@ -158,7 +242,12 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
               class="inline-flex items-center px-4 py-2 border border-gray-600 rounded-lg text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
               Refresh
             </button>
@@ -186,8 +275,8 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
             </button>
           <% end %>
         </div>
-
-        <!-- Assets Table -->
+        
+    <!-- Assets Table -->
         <div class="bg-gray-800 rounded-lg shadow-lg border border-gray-700 overflow-hidden">
           <table class="min-w-full divide-y divide-gray-700">
             <thead class="bg-gray-900">
@@ -238,7 +327,9 @@ defmodule PrismaticWeb.Perimeter.AssetsLive do
               <%= for asset <- @assets do %>
                 <tr class="hover:bg-gray-700/50">
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="text-gray-300 capitalize">{asset.type |> Atom.to_string() |> String.replace("_", " ")}</span>
+                    <span class="text-gray-300 capitalize">
+                      {asset.type |> Atom.to_string() |> String.replace("_", " ")}
+                    </span>
                   </td>
                   <td class="px-6 py-4">
                     <span class="text-white font-medium">{asset.value}</span>

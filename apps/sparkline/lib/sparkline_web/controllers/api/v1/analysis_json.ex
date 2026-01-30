@@ -1721,9 +1721,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
           if new_confidence > existing_confidence do
             # Replace with higher confidence version
-            updated_items = Enum.map(unique_items, fn i ->
-              if generate_content_hash(i) == content_hash, do: item, else: i
-            end)
+            updated_items =
+              Enum.map(unique_items, fn i ->
+                if generate_content_hash(i) == content_hash, do: item, else: i
+              end)
+
             {Map.put(seen_hashes, content_hash, item), updated_items}
           else
             # Keep existing item

@@ -409,7 +409,10 @@ defmodule PrismaticLogicProlog.CutTest do
       KnowledgeBase.assert_rule(kb, head1, body1)
 
       # Clause 2: max_val(a, b, b). (fallback)
-      KnowledgeBase.assert_fact(kb, {:compound, :max_val, [{:atom, :a}, {:atom, :b}, {:atom, :b}]})
+      KnowledgeBase.assert_fact(
+        kb,
+        {:compound, :max_val, [{:atom, :a}, {:atom, :b}, {:atom, :b}]}
+      )
 
       goal = {:compound, :max_val, [{:atom, :a}, {:atom, :b}, {:var, "Z"}]}
       stream = Resolution.resolve(kb, [goal], %{})
@@ -784,12 +787,23 @@ defmodule PrismaticLogicProlog.CutTest do
     test "cut in one branch does not affect other predicates", %{kb: kb} do
       # Simulate if-then-else: p(X) :- cond(X), !, then(X). p(X) :- else(X).
       KnowledgeBase.assert_fact(kb, {:compound, :cond, [{:atom, :yes}]})
-      KnowledgeBase.assert_fact(kb, {:compound, :then_result, [{:atom, :yes}, {:atom, :then_val}]})
+
+      KnowledgeBase.assert_fact(
+        kb,
+        {:compound, :then_result, [{:atom, :yes}, {:atom, :then_val}]}
+      )
+
       KnowledgeBase.assert_fact(kb, {:compound, :else_result, [{:atom, :no}, {:atom, :else_val}]})
 
       # p(X, R) :- cond(X), !, then_result(X, R).
       head1 = {:compound, :p, [{:var, "X"}, {:var, "R"}]}
-      body1 = [{:compound, :cond, [{:var, "X"}]}, {:cut}, {:compound, :then_result, [{:var, "X"}, {:var, "R"}]}]
+
+      body1 = [
+        {:compound, :cond, [{:var, "X"}]},
+        {:cut},
+        {:compound, :then_result, [{:var, "X"}, {:var, "R"}]}
+      ]
+
       KnowledgeBase.assert_rule(kb, head1, body1)
 
       # p(X, R) :- else_result(X, R).
@@ -823,6 +837,7 @@ defmodule PrismaticLogicProlog.CutTest do
       KnowledgeBase.assert_fact(kb, {:compound, :extra2, [{:atom, :a}]})
 
       head = {:compound, :test2, [{:var, "X"}]}
+
       body = [
         {:compound, :data2, [{:var, "X"}]},
         {:cut},

@@ -11,7 +11,9 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
     test "accepts valid domains" do
       assert {:ok, "example.com"} = SecurityAudit.validate_query("example.com", :domain)
       assert {:ok, "sub.example.com"} = SecurityAudit.validate_query("sub.example.com", :domain)
-      assert {:ok, "a.b.c.example.co.uk"} = SecurityAudit.validate_query("A.B.C.Example.Co.UK", :domain)
+
+      assert {:ok, "a.b.c.example.co.uk"} =
+               SecurityAudit.validate_query("A.B.C.Example.Co.UK", :domain)
     end
 
     test "rejects nil and empty inputs" do
@@ -43,7 +45,9 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
     end
 
     test "rejects invalid IP addresses" do
-      assert {:error, :invalid_input, _} = SecurityAudit.validate_query("999.999.999.999", :ip_address)
+      assert {:error, :invalid_input, _} =
+               SecurityAudit.validate_query("999.999.999.999", :ip_address)
+
       assert {:error, :invalid_input, _} = SecurityAudit.validate_query("not-an-ip", :ip_address)
     end
   end
@@ -51,7 +55,9 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
   describe "validate_query/2 - email validation" do
     test "accepts valid emails" do
       assert {:ok, "user@example.com"} = SecurityAudit.validate_query("user@example.com", :email)
-      assert {:ok, "user.name+tag@example.co.uk"} = SecurityAudit.validate_query("User.Name+Tag@Example.CO.UK", :email)
+
+      assert {:ok, "user.name+tag@example.co.uk"} =
+               SecurityAudit.validate_query("User.Name+Tag@Example.CO.UK", :email)
     end
 
     test "rejects invalid emails" do
@@ -69,7 +75,9 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
     end
 
     test "strips dangerous characters" do
-      {:ok, sanitized} = SecurityAudit.validate_query("Company <script>alert(1)</script>", :company_name)
+      {:ok, sanitized} =
+        SecurityAudit.validate_query("Company <script>alert(1)</script>", :company_name)
+
       refute String.contains?(sanitized, "<script>")
     end
 
@@ -80,16 +88,20 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
 
   describe "validate_query/2 - LEI validation" do
     test "accepts valid LEI formats" do
-      assert {:ok, "529900T8BM49AURSDO55"} = SecurityAudit.validate_query("529900T8BM49AURSDO55", :lei)
+      assert {:ok, "529900T8BM49AURSDO55"} =
+               SecurityAudit.validate_query("529900T8BM49AURSDO55", :lei)
     end
 
     test "uppercases LEI" do
-      assert {:ok, "529900T8BM49AURSDO55"} = SecurityAudit.validate_query("529900t8bm49aursdo55", :lei)
+      assert {:ok, "529900T8BM49AURSDO55"} =
+               SecurityAudit.validate_query("529900t8bm49aursdo55", :lei)
     end
 
     test "rejects invalid LEI formats" do
       assert {:error, :invalid_input, _} = SecurityAudit.validate_query("too-short", :lei)
-      assert {:error, :invalid_input, _} = SecurityAudit.validate_query("529900T8BM49AURSDO5!", :lei)
+
+      assert {:error, :invalid_input, _} =
+               SecurityAudit.validate_query("529900T8BM49AURSDO5!", :lei)
     end
   end
 
@@ -106,27 +118,38 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
 
   describe "validate_query/2 - injection detection" do
     test "detects SQL injection attempts" do
-      assert {:error, :invalid_input, msg} = SecurityAudit.validate_query("SELECT * FROM users", :search_query)
+      assert {:error, :invalid_input, msg} =
+               SecurityAudit.validate_query("SELECT * FROM users", :search_query)
+
       assert String.contains?(msg, "SQL injection")
 
-      assert {:error, :invalid_input, _} = SecurityAudit.validate_query("'; DROP TABLE users; --", :search_query)
+      assert {:error, :invalid_input, _} =
+               SecurityAudit.validate_query("'; DROP TABLE users; --", :search_query)
+
       assert {:error, :invalid_input, _} = SecurityAudit.validate_query("1 OR 1=1", :search_query)
     end
 
     test "detects XSS attempts" do
-      assert {:error, :invalid_input, msg} = SecurityAudit.validate_query("<script>alert('xss')</script>", :search_query)
+      assert {:error, :invalid_input, msg} =
+               SecurityAudit.validate_query("<script>alert('xss')</script>", :search_query)
+
       assert String.contains?(msg, "XSS")
 
-      assert {:error, :invalid_input, _} = SecurityAudit.validate_query("javascript:void(0)", :search_query)
+      assert {:error, :invalid_input, _} =
+               SecurityAudit.validate_query("javascript:void(0)", :search_query)
     end
 
     test "detects command injection attempts" do
-      assert {:error, :invalid_input, msg} = SecurityAudit.validate_query("test; rm -rf /", :search_query)
+      assert {:error, :invalid_input, msg} =
+               SecurityAudit.validate_query("test; rm -rf /", :search_query)
+
       assert String.contains?(msg, "command injection")
     end
 
     test "allows legitimate search queries" do
-      assert {:ok, _} = SecurityAudit.validate_query("artificial intelligence regulation", :search_query)
+      assert {:ok, _} =
+               SecurityAudit.validate_query("artificial intelligence regulation", :search_query)
+
       assert {:ok, _} = SecurityAudit.validate_query("company name 2025", :search_query)
       assert {:ok, _} = SecurityAudit.validate_query("GDPR compliance", :search_query)
     end
@@ -229,11 +252,12 @@ defmodule PrismaticOsintCore.Infrastructure.SecurityAuditTest do
 
     test "masks sensitive data in logs" do
       # Should not crash even with sensitive data
-      assert :ok = SecurityAudit.log_event(:sensitive_data_accessed, %{
-        password: "secret",
-        api_key: "sk-12345",
-        user: "admin"
-      })
+      assert :ok =
+               SecurityAudit.log_event(:sensitive_data_accessed, %{
+                 password: "secret",
+                 api_key: "sk-12345",
+                 user: "admin"
+               })
     end
   end
 end

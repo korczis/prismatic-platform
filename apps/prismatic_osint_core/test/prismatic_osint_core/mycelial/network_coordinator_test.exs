@@ -200,7 +200,9 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
       {:ok, merged} = NetworkCoordinator.merge_results(results_a, results_b)
 
       # After dedup, should have fewer findings than the combined total
-      total_raw = length(extract_all_findings(results_a)) + length(extract_all_findings(results_b))
+      total_raw =
+        length(extract_all_findings(results_a)) + length(extract_all_findings(results_b))
+
       assert merged.total_findings <= total_raw
     end
 
@@ -239,13 +241,19 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
   describe "prioritize_targets/2" do
     test "prioritizes targets by risk score" do
       targets = [
-        %{host: "low.example.com", findings: [
-          build_finding(:open_port, %{port: 80, severity: :low})
-        ]},
-        %{host: "high.example.com", findings: [
-          build_finding(:open_port, %{port: 3306, severity: :high}),
-          build_finding(:open_port, %{port: 22, severity: :medium})
-        ]}
+        %{
+          host: "low.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 80, severity: :low})
+          ]
+        },
+        %{
+          host: "high.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 3306, severity: :high}),
+            build_finding(:open_port, %{port: 22, severity: :medium})
+          ]
+        }
       ]
 
       {:ok, prioritized} = NetworkCoordinator.prioritize_targets(targets)
@@ -259,9 +267,12 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
 
     test "assigns priority levels based on score" do
       targets = [
-        %{host: "critical.example.com", findings: [
-          build_finding(:open_port, %{port: 3389, severity: :critical, confidence: 0.99})
-        ]}
+        %{
+          host: "critical.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 3389, severity: :critical, confidence: 0.99})
+          ]
+        }
       ]
 
       {:ok, [prioritized | _]} = NetworkCoordinator.prioritize_targets(targets)
@@ -273,10 +284,13 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
 
     test "extracts risk indicators" do
       targets = [
-        %{host: "test.example.com", findings: [
-          build_finding(:open_port, %{port: 22, severity: :medium}),
-          build_finding(:open_port, %{port: 3306, severity: :high})
-        ]}
+        %{
+          host: "test.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 22, severity: :medium}),
+            build_finding(:open_port, %{port: 3306, severity: :high})
+          ]
+        }
       ]
 
       {:ok, [result | _]} = NetworkCoordinator.prioritize_targets(targets)
@@ -289,9 +303,12 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
 
     test "includes recommended actions" do
       targets = [
-        %{host: "test.example.com", findings: [
-          build_finding(:open_port, %{port: 80, severity: :medium})
-        ]}
+        %{
+          host: "test.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 80, severity: :medium})
+          ]
+        }
       ]
 
       {:ok, [result | _]} = NetworkCoordinator.prioritize_targets(targets)
@@ -302,14 +319,20 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
 
     test "filters by minimum priority" do
       targets = [
-        %{host: "low.example.com", findings: [
-          build_finding(:open_port, %{port: 80, severity: :info, confidence: 0.1})
-        ]},
-        %{host: "high.example.com", findings: [
-          build_finding(:open_port, %{port: 3306, severity: :high, confidence: 0.99}),
-          build_finding(:open_port, %{port: 22, severity: :high, confidence: 0.99}),
-          build_finding(:open_port, %{port: 3389, severity: :critical, confidence: 0.99})
-        ]}
+        %{
+          host: "low.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 80, severity: :info, confidence: 0.1})
+          ]
+        },
+        %{
+          host: "high.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 3306, severity: :high, confidence: 0.99}),
+            build_finding(:open_port, %{port: 22, severity: :high, confidence: 0.99}),
+            build_finding(:open_port, %{port: 3389, severity: :critical, confidence: 0.99})
+          ]
+        }
       ]
 
       {:ok, prioritized} =
@@ -338,9 +361,12 @@ defmodule PrismaticOsintCore.Mycelial.NetworkCoordinatorTest do
 
     test "respects custom weight configuration" do
       targets = [
-        %{host: "test.example.com", findings: [
-          build_finding(:open_port, %{port: 80, severity: :medium})
-        ]}
+        %{
+          host: "test.example.com",
+          findings: [
+            build_finding(:open_port, %{port: 80, severity: :medium})
+          ]
+        }
       ]
 
       {:ok, result_default} = NetworkCoordinator.prioritize_targets(targets)

@@ -268,7 +268,13 @@ defmodule PrismaticLogicProlog.Tracer do
       true
   """
   @spec format_trace_result(trace_result()) :: String.t()
-  def format_trace_result(%{steps: steps, total_inferences: inferences, result: result, duration_us: duration, verbosity: verbosity}) do
+  def format_trace_result(%{
+        steps: steps,
+        total_inferences: inferences,
+        result: result,
+        duration_us: duration,
+        verbosity: verbosity
+      }) do
     header = "=== TRACE (#{verbosity}) ==="
     body = format_trace(steps)
 
@@ -323,34 +329,104 @@ defmodule PrismaticLogicProlog.Tracer do
     add_trace_event(agent, event)
   end
 
-  defp traced_resolve(kb, goals, sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent) do
+  defp traced_resolve(
+         kb,
+         goals,
+         sub,
+         depth,
+         max_depth,
+         timeout,
+         max_solutions,
+         start_time,
+         trace_agent
+       ) do
     if System.monotonic_time(:millisecond) - start_time > timeout do
       []
     else
-      do_traced_resolve(kb, goals, sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent)
+      do_traced_resolve(
+        kb,
+        goals,
+        sub,
+        depth,
+        max_depth,
+        timeout,
+        max_solutions,
+        start_time,
+        trace_agent
+      )
     end
   end
 
-  defp do_traced_resolve(_kb, [], sub, _depth, _max_depth, _timeout, _max_solutions, _start_time, _trace_agent) do
+  defp do_traced_resolve(
+         _kb,
+         [],
+         sub,
+         _depth,
+         _max_depth,
+         _timeout,
+         _max_solutions,
+         _start_time,
+         _trace_agent
+       ) do
     # All goals satisfied
     [sub]
   end
 
-  defp do_traced_resolve(_kb, _goals, _sub, depth, max_depth, _timeout, _max_solutions, _start_time, trace_agent)
+  defp do_traced_resolve(
+         _kb,
+         _goals,
+         _sub,
+         depth,
+         max_depth,
+         _timeout,
+         _max_solutions,
+         _start_time,
+         trace_agent
+       )
        when depth >= max_depth do
     emit_trace(trace_agent, :depth_limit, nil, depth, "max depth #{max_depth} reached")
     []
   end
 
-  defp do_traced_resolve(kb, [{:cut} | remaining_goals], sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent) do
+  defp do_traced_resolve(
+         kb,
+         [{:cut} | remaining_goals],
+         sub,
+         depth,
+         max_depth,
+         timeout,
+         max_solutions,
+         start_time,
+         trace_agent
+       ) do
     emit_trace(trace_agent, :cut, {:cut}, depth, "search space pruned")
     # After cut, continue with remaining goals but do not allow backtracking
     # to alternatives for the parent clause
-    do_traced_resolve(kb, remaining_goals, sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent)
+    do_traced_resolve(
+      kb,
+      remaining_goals,
+      sub,
+      depth,
+      max_depth,
+      timeout,
+      max_solutions,
+      start_time,
+      trace_agent
+    )
     |> Enum.take(if max_solutions == :infinity, do: 1_000_000, else: max_solutions)
   end
 
-  defp do_traced_resolve(kb, [goal | remaining_goals], sub, depth, max_depth, timeout, max_solutions, start_time, trace_agent) do
+  defp do_traced_resolve(
+         kb,
+         [goal | remaining_goals],
+         sub,
+         depth,
+         max_depth,
+         timeout,
+         max_solutions,
+         start_time,
+         trace_agent
+       ) do
     resolved_goal = Unification.apply_substitution(sub, goal)
     emit_trace(trace_agent, :call, resolved_goal, depth)
 
@@ -365,8 +441,17 @@ defmodule PrismaticLogicProlog.Tracer do
         clauses
         |> Enum.flat_map(fn clause ->
           try_traced_clause(
-            clause, resolved_goal, remaining_goals, sub, depth,
-            kb, max_depth, timeout, max_solutions, start_time, trace_agent
+            clause,
+            resolved_goal,
+            remaining_goals,
+            sub,
+            depth,
+            kb,
+            max_depth,
+            timeout,
+            max_solutions,
+            start_time,
+            trace_agent
           )
         end)
 
@@ -378,7 +463,19 @@ defmodule PrismaticLogicProlog.Tracer do
     end
   end
 
-  defp try_traced_clause({:fact, fact}, goal, remaining_goals, sub, depth, kb, max_depth, timeout, max_solutions, start_time, trace_agent) do
+  defp try_traced_clause(
+         {:fact, fact},
+         goal,
+         remaining_goals,
+         sub,
+         depth,
+         kb,
+         max_depth,
+         timeout,
+         max_solutions,
+         start_time,
+         trace_agent
+       ) do
     emit_trace(trace_agent, :unify_attempt, goal, depth, "fact: #{inspect(fact)}")
 
     renamed_fact = rename_variables(fact, sub)
@@ -390,8 +487,15 @@ defmodule PrismaticLogicProlog.Tracer do
         emit_trace(trace_agent, :exit, goal, depth)
 
         traced_resolve(
-          kb, remaining_goals, new_sub, depth + 1,
-          max_depth, timeout, max_solutions, start_time, trace_agent
+          kb,
+          remaining_goals,
+          new_sub,
+          depth + 1,
+          max_depth,
+          timeout,
+          max_solutions,
+          start_time,
+          trace_agent
         )
 
       {:error, reason} ->
@@ -401,7 +505,19 @@ defmodule PrismaticLogicProlog.Tracer do
     end
   end
 
-  defp try_traced_clause({:rule, head, body}, goal, remaining_goals, sub, depth, kb, max_depth, timeout, max_solutions, start_time, trace_agent) do
+  defp try_traced_clause(
+         {:rule, head, body},
+         goal,
+         remaining_goals,
+         sub,
+         depth,
+         kb,
+         max_depth,
+         timeout,
+         max_solutions,
+         start_time,
+         trace_agent
+       ) do
     emit_trace(trace_agent, :unify_attempt, goal, depth, "rule head: #{inspect(head)}")
 
     goal_vars = extract_variables(goal)
@@ -424,10 +540,18 @@ defmodule PrismaticLogicProlog.Tracer do
         new_goals = renamed_body ++ remaining_goals
         emit_trace(trace_agent, :exit, goal, depth, "entering body: #{inspect(renamed_body)}")
 
-        results = traced_resolve(
-          kb, new_goals, new_sub, depth + 1,
-          max_depth, timeout, max_solutions, start_time, trace_agent
-        )
+        results =
+          traced_resolve(
+            kb,
+            new_goals,
+            new_sub,
+            depth + 1,
+            max_depth,
+            timeout,
+            max_solutions,
+            start_time,
+            trace_agent
+          )
 
         # If body contains cut, only return first batch of solutions
         # (cut semantics in traced mode)

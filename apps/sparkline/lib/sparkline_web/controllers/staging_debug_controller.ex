@@ -34,9 +34,9 @@ defmodule SparklineWeb.StagingDebugController do
         transactions =
           Repo.all(
             from t in CreditTransaction,
-            where: t.workspace_id == ^workspace_id,
-            order_by: [desc: t.inserted_at],
-            limit: ^limit
+              where: t.workspace_id == ^workspace_id,
+              order_by: [desc: t.inserted_at],
+              limit: ^limit
           )
 
         formatted_transactions =
@@ -122,12 +122,31 @@ defmodule SparklineWeb.StagingDebugController do
           balance: "975.00",
           credits_available: 975,
           transactions: [
-            %{id: Ecto.UUID.generate(), amount: "-1.00", type: "analysis", description: "JWT analysis request", refund_status: "eligible", timestamp: DateTime.utc_now() |> DateTime.to_iso8601()},
-            %{id: Ecto.UUID.generate(), amount: "1000.00", type: "credit_purchase", description: "Credit bundle purchase", timestamp: DateTime.utc_now() |> DateTime.add(-7200, :second) |> DateTime.to_iso8601()}
+            %{
+              id: Ecto.UUID.generate(),
+              amount: "-1.00",
+              type: "analysis",
+              description: "JWT analysis request",
+              refund_status: "eligible",
+              timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+            },
+            %{
+              id: Ecto.UUID.generate(),
+              amount: "1000.00",
+              type: "credit_purchase",
+              description: "Credit bundle purchase",
+              timestamp:
+                DateTime.utc_now() |> DateTime.add(-7200, :second) |> DateTime.to_iso8601()
+            }
           ],
           refund_summary: %{eligible_count: 1, eligible_amount: "1.00", refund_window_hours: 24},
           usage_stats: %{last_24h: 25, last_7d: 150, last_30d: 500},
-          debug_info: %{timestamp: DateTime.utc_now() |> DateTime.to_iso8601(), environment: "staging", version: "v154", mock_data: true}
+          debug_info: %{
+            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            environment: "staging",
+            version: "v154",
+            mock_data: true
+          }
         }
 
         json(conn, billing_data)
@@ -136,8 +155,8 @@ defmodule SparklineWeb.StagingDebugController do
 
     defp staging_env? do
       System.get_env("STAGING_ENV") == "true" or
-      System.get_env("FLY_APP_NAME") == "sparkline-staging" or
-      Application.get_env(:sparkline, :environment) == :staging
+        System.get_env("FLY_APP_NAME") == "sparkline-staging" or
+        Application.get_env(:sparkline, :environment) == :staging
     end
   else
     # Production build - all endpoints return 404

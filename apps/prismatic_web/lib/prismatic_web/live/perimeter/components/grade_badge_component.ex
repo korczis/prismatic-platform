@@ -41,20 +41,20 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
             </div>
             <p class="text-gray-400 text-sm mt-2">Grade</p>
           </div>
-
-          <!-- Score -->
+          
+    <!-- Score -->
           <div class="text-center">
             <div class="text-4xl font-bold text-white">{@rating.score}</div>
             <p class="text-gray-400 text-sm mt-2">Score</p>
           </div>
-
-          <!-- Percentile -->
+          
+    <!-- Percentile -->
           <div class="text-center">
             <div class="text-4xl font-bold text-blue-400">{@rating.industry_percentile}%</div>
             <p class="text-gray-400 text-sm mt-2">Percentile</p>
           </div>
-
-          <!-- Trend -->
+          
+    <!-- Trend -->
           <div class="text-center">
             <div class={"text-4xl font-bold #{trend_class(@rating.trend)}"}>
               <%= if @rating.trend == :improving do %>
@@ -71,8 +71,8 @@ defmodule PrismaticWeb.Perimeter.Components.GradeBadgeComponent do
           </div>
         </div>
       </div>
-
-      <!-- Grade Change Info -->
+      
+    <!-- Grade Change Info -->
       <%= if @rating.previous_grade && @rating.previous_grade != @rating.grade do %>
         <div class="mt-4 pt-4 border-t border-gray-700">
           <div class="flex items-center text-sm">

@@ -30,13 +30,13 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
       conn = get(conn, "/api/v1/analyze_jwt_dual/history")
 
       assert %{
-        "data" => [],
-        "meta" => %{
-          "count" => 0,
-          "workspace_id" => _,
-          "timestamp" => _
-        }
-      } = json_response(conn, 200)
+               "data" => [],
+               "meta" => %{
+                 "count" => 0,
+                 "workspace_id" => _,
+                 "timestamp" => _
+               }
+             } = json_response(conn, 200)
     end
 
     test "returns dual comparison history", %{conn: conn, workspace: workspace} do
@@ -60,23 +60,26 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
           "post_b" => ["Reduced shareability"]
         },
         "recommendation" => "Deploy Post A for better viral_score.",
-        "summary" => "Post A demonstrates superior performance (85% confidence), primarily driven by viral_score."
+        "summary" =>
+          "Post A demonstrates superior performance (85% confidence), primarily driven by viral_score."
       }
 
       # Create test analysis records
-      {:ok, analysis_a} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "Test post A",
-        "status" => "completed"
-      })
+      {:ok, analysis_a} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "Test post A",
+          "status" => "completed"
+        })
 
-      {:ok, analysis_b} = Analysis.create_analysis(%{
-        "workspace_id" => workspace.id,
-        "input_type" => "text",
-        "input_content" => "Test post B",
-        "status" => "completed"
-      })
+      {:ok, analysis_b} =
+        Analysis.create_analysis(%{
+          "workspace_id" => workspace.id,
+          "input_type" => "text",
+          "input_content" => "Test post B",
+          "status" => "completed"
+        })
 
       # Create dual comparison using the actual function
       dual_result = %{
@@ -90,26 +93,27 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
         }
       }
 
-      {:ok, _comparison} = Analysis.create_dual_comparison(
-        dual_result,
-        workspace.id,
-        analysis_a,
-        analysis_b,
-        Ecto.UUID.generate()
-      )
+      {:ok, _comparison} =
+        Analysis.create_dual_comparison(
+          dual_result,
+          workspace.id,
+          analysis_a,
+          analysis_b,
+          Ecto.UUID.generate()
+        )
 
       # Fetch history
       conn = get(conn, "/api/v1/analyze_jwt_dual/history")
       response = json_response(conn, 200)
 
       assert %{
-        "data" => [comparison | _],
-        "meta" => %{
-          "count" => 1,
-          "workspace_id" => _,
-          "timestamp" => _
-        }
-      } = response
+               "data" => [comparison | _],
+               "meta" => %{
+                 "count" => 1,
+                 "workspace_id" => _,
+                 "timestamp" => _
+               }
+             } = response
 
       # Verify comparison structure
       assert Map.has_key?(comparison, "comparison_id")
@@ -126,19 +130,21 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
     test "respects limit parameter", %{conn: conn, workspace: workspace} do
       # Create 5 test comparisons
       for i <- 1..5 do
-        {:ok, analysis_a} = Analysis.create_analysis(%{
-          "workspace_id" => workspace.id,
-          "input_type" => "text",
-          "input_content" => "Test post A #{i}",
-          "status" => "completed"
-        })
+        {:ok, analysis_a} =
+          Analysis.create_analysis(%{
+            "workspace_id" => workspace.id,
+            "input_type" => "text",
+            "input_content" => "Test post A #{i}",
+            "status" => "completed"
+          })
 
-        {:ok, analysis_b} = Analysis.create_analysis(%{
-          "workspace_id" => workspace.id,
-          "input_type" => "text",
-          "input_content" => "Test post B #{i}",
-          "status" => "completed"
-        })
+        {:ok, analysis_b} =
+          Analysis.create_analysis(%{
+            "workspace_id" => workspace.id,
+            "input_type" => "text",
+            "input_content" => "Test post B #{i}",
+            "status" => "completed"
+          })
 
         dual_result = %{
           post_a: analysis_a,
@@ -153,13 +159,14 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
           meta: %{}
         }
 
-        {:ok, _} = Analysis.create_dual_comparison(
-          dual_result,
-          workspace.id,
-          analysis_a,
-          analysis_b,
-          Ecto.UUID.generate()
-        )
+        {:ok, _} =
+          Analysis.create_dual_comparison(
+            dual_result,
+            workspace.id,
+            analysis_a,
+            analysis_b,
+            Ecto.UUID.generate()
+          )
       end
 
       # Request with limit=3
@@ -175,11 +182,11 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
       conn = get(conn, "/api/v1/analyze_jwt_dual/history")
 
       assert %{
-        "error" => %{
-          "code" => "unauthorized",
-          "message" => "Authentication required"
-        }
-      } = json_response(conn, 401)
+               "error" => %{
+                 "code" => "unauthorized",
+                 "message" => "Authentication required"
+               }
+             } = json_response(conn, 401)
     end
 
     test "enforces workspace access", %{conn: conn} do
@@ -194,56 +201,60 @@ defmodule SparklineWeb.Api.V1.DualHistoryTest do
       conn = get(conn, "/api/v1/analyze_jwt_dual/history")
 
       assert %{
-        "error" => %{
-          "code" => "forbidden",
-          "message" => "User is not a member of this workspace"
-        }
-      } = json_response(conn, 403)
+               "error" => %{
+                 "code" => "forbidden",
+                 "message" => "User is not a member of this workspace"
+               }
+             } = json_response(conn, 403)
     end
 
     test "returns comparisons in reverse chronological order", %{conn: conn, workspace: workspace} do
       # Create comparisons with slight time delays
-      comparison_ids = for i <- 1..3 do
-        {:ok, analysis_a} = Analysis.create_analysis(%{
-          "workspace_id" => workspace.id,
-          "input_type" => "text",
-          "input_content" => "Post A #{i}",
-          "status" => "completed"
-        })
+      comparison_ids =
+        for i <- 1..3 do
+          {:ok, analysis_a} =
+            Analysis.create_analysis(%{
+              "workspace_id" => workspace.id,
+              "input_type" => "text",
+              "input_content" => "Post A #{i}",
+              "status" => "completed"
+            })
 
-        {:ok, analysis_b} = Analysis.create_analysis(%{
-          "workspace_id" => workspace.id,
-          "input_type" => "text",
-          "input_content" => "Post B #{i}",
-          "status" => "completed"
-        })
+          {:ok, analysis_b} =
+            Analysis.create_analysis(%{
+              "workspace_id" => workspace.id,
+              "input_type" => "text",
+              "input_content" => "Post B #{i}",
+              "status" => "completed"
+            })
 
-        dual_result = %{
-          post_a: analysis_a,
-          post_b: analysis_b,
-          comparison: %{
-            "winner" => "post_#{if rem(i, 2) == 0, do: "a", else: "b"}",
-            "confidence" => 0.7 + i * 0.05,
-            "confidence_level" => "high",
-            "primary_driver_metric" => "viral_score",
-            "reason_short" => "Comparison #{i}"
-          },
-          meta: %{}
-        }
+          dual_result = %{
+            post_a: analysis_a,
+            post_b: analysis_b,
+            comparison: %{
+              "winner" => "post_#{if rem(i, 2) == 0, do: "a", else: "b"}",
+              "confidence" => 0.7 + i * 0.05,
+              "confidence_level" => "high",
+              "primary_driver_metric" => "viral_score",
+              "reason_short" => "Comparison #{i}"
+            },
+            meta: %{}
+          }
 
-        {:ok, comparison} = Analysis.create_dual_comparison(
-          dual_result,
-          workspace.id,
-          analysis_a,
-          analysis_b,
-          Ecto.UUID.generate()
-        )
+          {:ok, comparison} =
+            Analysis.create_dual_comparison(
+              dual_result,
+              workspace.id,
+              analysis_a,
+              analysis_b,
+              Ecto.UUID.generate()
+            )
 
-        # Small delay to ensure different timestamps
-        Process.sleep(10)
+          # Small delay to ensure different timestamps
+          Process.sleep(10)
 
-        comparison.id
-      end
+          comparison.id
+        end
 
       conn = get(conn, "/api/v1/analyze_jwt_dual/history")
       response = json_response(conn, 200)

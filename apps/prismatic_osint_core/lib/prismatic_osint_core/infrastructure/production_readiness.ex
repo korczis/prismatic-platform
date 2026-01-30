@@ -224,10 +224,7 @@ defmodule PrismaticOsintCore.Infrastructure.ProductionReadiness do
         CERTIFIED MODULES: #{s.certified_modules}
 
         #{if length(s.critical_failures) > 0 do
-          "CRITICAL FAILURES:\n" <>
-            Enum.map_join(s.critical_failures, "\n", fn f ->
-              "  - [#{f.category}] #{f.name}: #{f.message}"
-            end)
+          "CRITICAL FAILURES:\n" <> Enum.map_join(s.critical_failures, "\n", fn f -> "  - [#{f.category}] #{f.name}: #{f.message}" end)
         else
           "No critical failures."
         end}

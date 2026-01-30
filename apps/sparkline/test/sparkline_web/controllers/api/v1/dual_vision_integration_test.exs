@@ -24,7 +24,11 @@ defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
   end
 
   describe "POST /api/v1/analyze_jwt_dual with vision" do
-    test "processes dual analysis with image_url in post_a", %{conn: conn, token: token, workspace: workspace} do
+    test "processes dual analysis with image_url in post_a", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       request_body = %{
         "post_a" => %{
           "content" => "Check out this amazing chart",
@@ -59,7 +63,11 @@ defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
       assert Map.has_key?(meta, "vision")
     end
 
-    test "processes dual analysis with image_url in both posts", %{conn: conn, token: token, workspace: workspace} do
+    test "processes dual analysis with image_url in both posts", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       request_body = %{
         "post_a" => %{
           "content" => "First visual content",
@@ -88,7 +96,11 @@ defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
       assert response["meta"]["input_type"] == "dual_comparison"
     end
 
-    test "handles UTF-8 encoding issues in content", %{conn: conn, token: token, workspace: workspace} do
+    test "handles UTF-8 encoding issues in content", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       # Content with problematic UTF-8 sequences and emojis
       request_body = %{
         "post_a" => %{
@@ -113,7 +125,11 @@ defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
       assert response["post_b"]
     end
 
-    test "populates vision metadata when image fetch fails", %{conn: conn, token: token, workspace: workspace} do
+    test "populates vision metadata when image fetch fails", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       request_body = %{
         "post_a" => %{
           "content" => "Content with invalid image",
@@ -142,7 +158,11 @@ defmodule SparklineWeb.Api.V1.DualVisionIntegrationTest do
       assert Map.has_key?(meta, "vision") || Map.has_key?(meta, "warnings")
     end
 
-    test "correctly sets vision.status in synchronous mode", %{conn: conn, token: token, workspace: workspace} do
+    test "correctly sets vision.status in synchronous mode", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       # Mock the vision analyzer to return success
       # Note: This would require setting up mocks in test environment
 

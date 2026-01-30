@@ -117,31 +117,35 @@ defmodule Sparkline.Core.ResponseFormatterTest do
 
     test "never includes empty strings in canonical response", %{orchestrator_result: result} do
       # Add some empty strings to test filtering
-      result = put_in(result, [:core_results, :counterfactual, :counterfactuals], [
-        %{
-          change: "test_change",
-          explanation: "",  # Empty string should be filtered
-          confidence: 0.8,
-          delta: 0.2,
-          implementation: %{
-            before: "something",
-            after: "",  # Empty string should be filtered
-            effort: "low"
+      result =
+        put_in(result, [:core_results, :counterfactual, :counterfactuals], [
+          %{
+            change: "test_change",
+            # Empty string should be filtered
+            explanation: "",
+            confidence: 0.8,
+            delta: 0.2,
+            implementation: %{
+              before: "something",
+              # Empty string should be filtered
+              after: "",
+              effort: "low"
+            }
+          },
+          %{
+            change: "valid_change",
+            explanation: "Valid explanation",
+            confidence: 0.7,
+            delta: 0.15,
+            implementation: %{
+              before: "before state",
+              after: "after state",
+              # Empty optional field should be nil
+              signal_source: "",
+              effort: "medium"
+            }
           }
-        },
-        %{
-          change: "valid_change",
-          explanation: "Valid explanation",
-          confidence: 0.7,
-          delta: 0.15,
-          implementation: %{
-            before: "before state",
-            after: "after state",
-            signal_source: "",  # Empty optional field should be nil
-            effort: "medium"
-          }
-        }
-      ])
+        ])
 
       response = ResponseFormatter.format_response(result, debug: false)
       stratified = get_in(response, [:extensions, :counterfactuals, :stratified])
@@ -166,32 +170,33 @@ defmodule Sparkline.Core.ResponseFormatterTest do
 
     test "stratifies counterfactuals correctly", %{orchestrator_result: result} do
       # Set up counterfactuals with different confidence/impact levels
-      result = put_in(result, [:core_results, :counterfactual, :counterfactuals], [
-        # Tier 1: High confidence (>0.8), high impact (>0.2)
-        %{
-          change: "tier1_item",
-          explanation: "High impact change",
-          confidence: 0.85,
-          delta: 0.25,
-          implementation: %{effort: "low"}
-        },
-        # Tier 2: Moderate confidence (>0.6), moderate impact (>0.1)
-        %{
-          change: "tier2_item",
-          explanation: "Moderate impact change",
-          confidence: 0.70,
-          delta: 0.12,
-          implementation: %{effort: "medium"}
-        },
-        # Tier 3: Lower values
-        %{
-          change: "tier3_item",
-          explanation: "Lower impact change",
-          confidence: 0.55,
-          delta: 0.05,
-          implementation: %{effort: "high"}
-        }
-      ])
+      result =
+        put_in(result, [:core_results, :counterfactual, :counterfactuals], [
+          # Tier 1: High confidence (>0.8), high impact (>0.2)
+          %{
+            change: "tier1_item",
+            explanation: "High impact change",
+            confidence: 0.85,
+            delta: 0.25,
+            implementation: %{effort: "low"}
+          },
+          # Tier 2: Moderate confidence (>0.6), moderate impact (>0.1)
+          %{
+            change: "tier2_item",
+            explanation: "Moderate impact change",
+            confidence: 0.70,
+            delta: 0.12,
+            implementation: %{effort: "medium"}
+          },
+          # Tier 3: Lower values
+          %{
+            change: "tier3_item",
+            explanation: "Lower impact change",
+            confidence: 0.55,
+            delta: 0.05,
+            implementation: %{effort: "high"}
+          }
+        ])
 
       response = ResponseFormatter.format_response(result, debug: false)
       stratified = get_in(response, [:extensions, :counterfactuals, :stratified])
@@ -246,7 +251,9 @@ defmodule Sparkline.Core.ResponseFormatterTest do
       stratified = get_in(response, [:extensions, :counterfactuals, :stratified])
 
       # Length invariant: all = tier_1 + tier_2 + tier_3
-      total_tier_items = length(stratified.tier_1) + length(stratified.tier_2) + length(stratified.tier_3)
+      total_tier_items =
+        length(stratified.tier_1) + length(stratified.tier_2) + length(stratified.tier_3)
+
       assert length(stratified.all) == total_tier_items
 
       # No duplicates invariant
@@ -270,7 +277,8 @@ defmodule Sparkline.Core.ResponseFormatterTest do
         timestamp: DateTime.utc_now(),
         orchestration_time_ms: 10.0,
         lite_results: %{},
-        core_results: %{},  # No counterfactual data
+        # No counterfactual data
+        core_results: %{},
         summary: %{},
         metadata: %{},
         errors: []
@@ -315,9 +323,10 @@ defmodule Sparkline.Core.ResponseFormatterTest do
       stratified = get_in(response, [:extensions, :counterfactuals, :stratified])
 
       # Find the experimental item
-      experimental_items = Enum.filter(stratified.all, fn item ->
-        String.starts_with?(item.content || "", "EXPERIMENT:")
-      end)
+      experimental_items =
+        Enum.filter(stratified.all, fn item ->
+          String.starts_with?(item.content || "", "EXPERIMENT:")
+        end)
 
       assert length(experimental_items) == 1
     end
@@ -337,7 +346,8 @@ defmodule Sparkline.Core.ResponseFormatterTest do
                 # Original has percentage claims - should be kept in data but not content
                 explanation: "Improve engagement by adjusting tone",
                 confidence: 0.75,
-                delta: 0.18,  # 18% improvement - numeric OK
+                # 18% improvement - numeric OK
+                delta: 0.18,
                 implementation: %{
                   before: "Current tone",
                   after: "Professional tone",

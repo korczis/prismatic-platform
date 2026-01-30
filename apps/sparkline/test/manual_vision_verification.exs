@@ -56,7 +56,7 @@ defmodule ManualVisionVerification do
 
     vision_should_trigger =
       normalized["input_type"] in ["image", "combined"] and
-      normalized["input_metadata"]["image_url"] != nil
+        normalized["input_metadata"]["image_url"] != nil
 
     IO.puts("\n✅ Vision pipeline WILL trigger: #{vision_should_trigger}")
 
@@ -71,7 +71,8 @@ defmodule ManualVisionVerification do
   defp ensure_flat_params_for_analysis(params) do
     cond do
       # Already flat (has key vision-related fields at top level)
-      Map.has_key?(params, "content") || Map.has_key?(params, "image_url") || Map.has_key?(params, "caption") ->
+      Map.has_key?(params, "content") || Map.has_key?(params, "image_url") ||
+          Map.has_key?(params, "caption") ->
         IO.puts("   -> Params detected as already flat")
         params
 

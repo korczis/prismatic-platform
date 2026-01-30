@@ -46,7 +46,10 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
     show_invariants = Keyword.get(opts, :invariants, false)
     summary_only = Keyword.get(opts, :summary, false)
 
-    Mix.shell().info("\n#{IO.ANSI.cyan()}SPARKLINE Contract Lock Framework - Validator#{IO.ANSI.reset()}")
+    Mix.shell().info(
+      "\n#{IO.ANSI.cyan()}SPARKLINE Contract Lock Framework - Validator#{IO.ANSI.reset()}"
+    )
+
     Mix.shell().info("=" |> String.duplicate(60))
 
     # Find schema directory
@@ -83,7 +86,7 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
     total_count = length(results)
     total_invariants = count_invariants(schemas)
 
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("#{IO.ANSI.cyan()}Validation Summary#{IO.ANSI.reset()}")
     Mix.shell().info("=" |> String.duplicate(60))
 
@@ -95,7 +98,11 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
       Mix.shell().info("\nPer-Contract Status:")
 
       Enum.each(results, fn {name, status, details} ->
-        status_icon = if status == :valid, do: "#{IO.ANSI.green()}[OK]#{IO.ANSI.reset()}", else: "#{IO.ANSI.red()}[FAIL]#{IO.ANSI.reset()}"
+        status_icon =
+          if status == :valid,
+            do: "#{IO.ANSI.green()}[OK]#{IO.ANSI.reset()}",
+            else: "#{IO.ANSI.red()}[FAIL]#{IO.ANSI.reset()}"
+
         Mix.shell().info("  #{status_icon} #{name}: #{details}")
       end)
     end
@@ -169,11 +176,20 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
     invariant_errors =
       Enum.flat_map(invariants, fn inv ->
         cond do
-          not Map.has_key?(inv, "id") -> ["Invariant missing 'id'"]
-          not Map.has_key?(inv, "level") -> ["Invariant #{inv["id"]} missing 'level'"]
-          not Map.has_key?(inv, "description") -> ["Invariant #{inv["id"]} missing 'description'"]
-          inv["level"] not in ["HARD", "SOFT", "METADATA"] -> ["Invariant #{inv["id"]} has invalid level"]
-          true -> []
+          not Map.has_key?(inv, "id") ->
+            ["Invariant missing 'id'"]
+
+          not Map.has_key?(inv, "level") ->
+            ["Invariant #{inv["id"]} missing 'level'"]
+
+          not Map.has_key?(inv, "description") ->
+            ["Invariant #{inv["id"]} missing 'description'"]
+
+          inv["level"] not in ["HARD", "SOFT", "METADATA"] ->
+            ["Invariant #{inv["id"]} has invalid level"]
+
+          true ->
+            []
         end
       end)
 
@@ -185,9 +201,14 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
     def_errors =
       Enum.flat_map(defs, fn {def_name, def_schema} ->
         cond do
-          not is_map(def_schema) -> ["Definition #{def_name} is not a valid object"]
-          not Map.has_key?(def_schema, "type") and not Map.has_key?(def_schema, "$ref") -> ["Definition #{def_name} missing 'type'"]
-          true -> []
+          not is_map(def_schema) ->
+            ["Definition #{def_name} is not a valid object"]
+
+          not Map.has_key?(def_schema, "type") and not Map.has_key?(def_schema, "$ref") ->
+            ["Definition #{def_name} missing 'type'"]
+
+          true ->
+            []
         end
       end)
 
@@ -199,9 +220,14 @@ defmodule Mix.Tasks.Sparkline.Contracts.Validate do
     endpoint_errors =
       Enum.flat_map(endpoints, fn {endpoint_name, endpoint_def} ->
         cond do
-          not is_map(endpoint_def) -> ["Endpoint #{endpoint_name} is not a valid object"]
-          not Map.has_key?(endpoint_def, "response") -> ["Endpoint #{endpoint_name} missing 'response'"]
-          true -> []
+          not is_map(endpoint_def) ->
+            ["Endpoint #{endpoint_name} is not a valid object"]
+
+          not Map.has_key?(endpoint_def, "response") ->
+            ["Endpoint #{endpoint_name} missing 'response'"]
+
+          true ->
+            []
         end
       end)
 

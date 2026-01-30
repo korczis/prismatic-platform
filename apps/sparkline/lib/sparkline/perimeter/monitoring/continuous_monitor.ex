@@ -114,7 +114,8 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp is_private_ip?(host) do
     case parse_ip_address(host) do
       {:ok, ip_tuple} -> is_private_ip_tuple?(ip_tuple)
-      :error -> false  # Not an IP, let DNS validation handle it
+      # Not an IP, let DNS validation handle it
+      :error -> false
     end
   end
 
@@ -131,15 +132,21 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp is_private_ip_tuple?({a, b, _, _}) when a == 169 and b == 254, do: true
   defp is_private_ip_tuple?({a, b, _, _}) when a == 172 and b >= 16 and b <= 31, do: true
   defp is_private_ip_tuple?({a, b, _, _}) when a == 192 and b == 168, do: true
-  defp is_private_ip_tuple?({a, _, _, _}) when a >= 224, do: true  # Multicast + reserved
+  # Multicast + reserved
+  defp is_private_ip_tuple?({a, _, _, _}) when a >= 224, do: true
   # IPv6 private ranges
-  defp is_private_ip_tuple?({0, 0, 0, 0, 0, 0, 0, 1}), do: true  # ::1 loopback
-  defp is_private_ip_tuple?({0xfe80, _, _, _, _, _, _, _}), do: true  # fe80::/10 link-local
-  defp is_private_ip_tuple?({0xfc00, _, _, _, _, _, _, _}), do: true  # fc00::/7 unique local
-  defp is_private_ip_tuple?({0xfd00, _, _, _, _, _, _, _}), do: true  # fd00::/8 unique local
+  # ::1 loopback
+  defp is_private_ip_tuple?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
+  # fe80::/10 link-local
+  defp is_private_ip_tuple?({0xFE80, _, _, _, _, _, _, _}), do: true
+  # fc00::/7 unique local
+  defp is_private_ip_tuple?({0xFC00, _, _, _, _, _, _, _}), do: true
+  # fd00::/8 unique local
+  defp is_private_ip_tuple?({0xFD00, _, _, _, _, _, _, _}), do: true
   defp is_private_ip_tuple?(_), do: false
 
-  defp validate_whitelist(_host, []), do: :ok  # No whitelist = allow all external
+  # No whitelist = allow all external
+  defp validate_whitelist(_host, []), do: :ok
 
   defp validate_whitelist(host, whitelist) do
     if host_matches_whitelist?(host, whitelist) do
@@ -153,12 +160,16 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     Enum.any?(whitelist, fn pattern ->
       cond do
         # Exact match
-        host == pattern -> true
+        host == pattern ->
+          true
+
         # Wildcard subdomain match (*.example.com)
         String.starts_with?(pattern, "*.") ->
           domain = String.slice(pattern, 2..-1//1)
           String.ends_with?(host, domain) and host != domain
-        true -> false
+
+        true ->
+          false
       end
     end)
   end
@@ -187,12 +198,13 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   end
 
   defp resolve_host_with_timeout(host, timeout) do
-    task = Task.async(fn ->
-      case :inet.getaddrs(to_charlist(host), :inet) do
-        {:ok, addresses} -> {:ok, addresses}
-        error -> error
-      end
-    end)
+    task =
+      Task.async(fn ->
+        case :inet.getaddrs(to_charlist(host), :inet) do
+          {:ok, addresses} -> {:ok, addresses}
+          error -> error
+        end
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -305,12 +317,16 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     new_monitors = Map.put(state.monitors, perimeter_id, monitor)
 
     # Store initial state for change detection
-    :ets.insert(:monitoring_states, {perimeter_id, %{
-      last_scan: nil,
-      last_state: nil,
-      changes: [],
-      status: :active
-    }})
+    :ets.insert(
+      :monitoring_states,
+      {perimeter_id,
+       %{
+         last_scan: nil,
+         last_state: nil,
+         changes: [],
+         status: :active
+       }}
+    )
 
     # Schedule immediate check
     send(self(), {:check_perimeter, perimeter_id})
@@ -351,10 +367,12 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   def handle_call({:get_status, perimeter_id}, _from, state) do
     case :ets.lookup(:monitoring_states, perimeter_id) do
       [{^perimeter_id, monitor_state}] ->
-        status = Map.merge(monitor_state, %{
-          config: Map.get(state.monitors, perimeter_id, %{}),
-          uptime: calculate_uptime(monitor_state)
-        })
+        status =
+          Map.merge(monitor_state, %{
+            config: Map.get(state.monitors, perimeter_id, %{}),
+            uptime: calculate_uptime(monitor_state)
+          })
+
         {:reply, {:ok, status}, state}
 
       [] ->
@@ -472,10 +490,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
       webhooks: Map.get(monitor_config, :webhooks, []),
       check_interval: Map.get(monitor_config, :check_interval, @default_check_interval),
       created_at: DateTime.utc_now(),
-      retry_config: Map.get(monitor_config, :retry_config, %{
-        max_attempts: @max_retries,
-        backoff: @retry_backoff
-      })
+      retry_config:
+        Map.get(monitor_config, :retry_config, %{
+          max_attempts: @max_retries,
+          backoff: @retry_backoff
+        })
     }
 
     {:ok, monitor}
@@ -488,7 +507,6 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
          {:ok, previous_state} <- get_previous_state(perimeter_id),
          {:ok, changes} <- ChangeDetector.detect_changes(previous_state, current_state),
          :ok <- store_current_state(perimeter_id, current_state, changes) do
-
       result = %{
         perimeter_id: perimeter_id,
         timestamp: DateTime.utc_now(),
@@ -531,10 +549,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
 
     # Add some variation
     if :rand.uniform(10) > 5 do
-      base_assets ++ [
-        %{type: :subdomain, value: "api.example-#{perimeter_id}.com", status: :active},
-        %{type: :cloud_resource, value: "s3://bucket-#{perimeter_id}", status: :public}
-      ]
+      base_assets ++
+        [
+          %{type: :subdomain, value: "api.example-#{perimeter_id}.com", status: :active},
+          %{type: :cloud_resource, value: "s3://bucket-#{perimeter_id}", status: :public}
+        ]
     else
       base_assets
     end
@@ -543,33 +562,37 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp generate_vulnerability_data(_perimeter_id) do
     vulns = []
 
-    vulns = if :rand.uniform(10) > 7 do
-      vulns ++ [
-        %{
-          severity: :critical,
-          type: :cve,
-          identifier: "CVE-2024-#{:rand.uniform(9999)}",
-          affected_asset: "api.example.com",
-          description: "Remote code execution vulnerability"
-        }
-      ]
-    else
-      vulns
-    end
+    vulns =
+      if :rand.uniform(10) > 7 do
+        vulns ++
+          [
+            %{
+              severity: :critical,
+              type: :cve,
+              identifier: "CVE-2024-#{:rand.uniform(9999)}",
+              affected_asset: "api.example.com",
+              description: "Remote code execution vulnerability"
+            }
+          ]
+      else
+        vulns
+      end
 
-    vulns = if :rand.uniform(10) > 5 do
-      vulns ++ [
-        %{
-          severity: :high,
-          type: :misconfiguration,
-          identifier: "MISC-001",
-          affected_asset: "192.168.1.100",
-          description: "Open database port exposed to internet"
-        }
-      ]
-    else
-      vulns
-    end
+    vulns =
+      if :rand.uniform(10) > 5 do
+        vulns ++
+          [
+            %{
+              severity: :high,
+              type: :misconfiguration,
+              identifier: "MISC-001",
+              affected_asset: "192.168.1.100",
+              description: "Open database port exposed to internet"
+            }
+          ]
+      else
+        vulns
+      end
 
     vulns
   end
@@ -600,10 +623,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   defp store_current_state(perimeter_id, current_state, changes) do
     case :ets.lookup(:monitoring_states, perimeter_id) do
       [{^perimeter_id, monitor_state}] ->
-        updated_state = monitor_state
-        |> Map.put(:last_state, current_state)
-        |> Map.put(:last_scan, DateTime.utc_now())
-        |> Map.update(:changes, [changes], fn prev -> [changes | Enum.take(prev, 99)] end)
+        updated_state =
+          monitor_state
+          |> Map.put(:last_state, current_state)
+          |> Map.put(:last_scan, DateTime.utc_now())
+          |> Map.update(:changes, [changes], fn prev -> [changes | Enum.take(prev, 99)] end)
 
         :ets.insert(:monitoring_states, {perimeter_id, updated_state})
 
@@ -643,6 +667,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   end
 
   defp calculate_risk_delta(nil, _current), do: 0.0
+
   defp calculate_risk_delta(previous, current) do
     prev_score = Map.get(previous, :risk_score, 0)
     curr_score = Map.get(current, :risk_score, 0)
@@ -654,13 +679,14 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
     Phoenix.PubSub.broadcast(
       Sparkline.PubSub,
       "perimeter:#{perimeter_id}",
-      {:monitoring_update, %{
-        perimeter_id: perimeter_id,
-        timestamp: result.timestamp,
-        changes: result.changes,
-        alerts: alerts,
-        risk_delta: result.risk_delta
-      }}
+      {:monitoring_update,
+       %{
+         perimeter_id: perimeter_id,
+         timestamp: result.timestamp,
+         changes: result.changes,
+         alerts: alerts,
+         risk_delta: result.risk_delta
+       }}
     )
   end
 
@@ -696,9 +722,11 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
   end
 
   defp calculate_uptime(%{started_at: nil}), do: 0
+
   defp calculate_uptime(%{started_at: started_at}) do
     DateTime.diff(DateTime.utc_now(), started_at, :second)
   end
+
   defp calculate_uptime(_), do: 0
 
   defp update_stats(state, key, increment) do

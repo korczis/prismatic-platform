@@ -30,7 +30,6 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
          {:ok, result} <- execute_scan(perimeter_id, scan_type),
          :ok <- process_results(perimeter_id, result),
          :ok <- schedule_next_scan(perimeter_id, args) do
-
       Logger.info("Completed perimeter scan for: #{perimeter_id}")
       :ok
     else
@@ -57,13 +56,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
   defp execute_scan(perimeter_id, scan_type) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = case scan_type do
-      "full" -> perform_full_scan(perimeter_id)
-      "incremental" -> perform_incremental_scan(perimeter_id)
-      "scheduled" -> perform_scheduled_scan(perimeter_id)
-      "emergency" -> perform_emergency_scan(perimeter_id)
-      _ -> {:error, :unknown_scan_type}
-    end
+    result =
+      case scan_type do
+        "full" -> perform_full_scan(perimeter_id)
+        "incremental" -> perform_incremental_scan(perimeter_id)
+        "scheduled" -> perform_scheduled_scan(perimeter_id)
+        "emergency" -> perform_emergency_scan(perimeter_id)
+        _ -> {:error, :unknown_scan_type}
+      end
 
     scan_duration = System.monotonic_time(:millisecond) - start_time
 
@@ -87,17 +87,17 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
          {:ok, cloud_assets} <- scan_cloud_resources(perimeter_id),
          {:ok, vulnerabilities} <- scan_vulnerabilities(perimeter_id),
          {:ok, exposures} <- calculate_exposure(perimeter_id) do
-
-      {:ok, %{
-        type: :full,
-        timestamp: DateTime.utc_now(),
-        domains: domains,
-        ips: ips,
-        certificates: certificates,
-        cloud_assets: cloud_assets,
-        vulnerabilities: vulnerabilities,
-        exposures: exposures
-      }}
+      {:ok,
+       %{
+         type: :full,
+         timestamp: DateTime.utc_now(),
+         domains: domains,
+         ips: ips,
+         certificates: certificates,
+         cloud_assets: cloud_assets,
+         vulnerabilities: vulnerabilities,
+         exposures: exposures
+       }}
     end
   end
 
@@ -108,14 +108,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     with {:ok, changed_assets} <- detect_asset_changes(perimeter_id),
          {:ok, new_vulnerabilities} <- scan_new_vulnerabilities(perimeter_id),
          {:ok, exposure_delta} <- calculate_exposure_delta(perimeter_id) do
-
-      {:ok, %{
-        type: :incremental,
-        timestamp: DateTime.utc_now(),
-        changed_assets: changed_assets,
-        new_vulnerabilities: new_vulnerabilities,
-        exposure_delta: exposure_delta
-      }}
+      {:ok,
+       %{
+         type: :incremental,
+         timestamp: DateTime.utc_now(),
+         changed_assets: changed_assets,
+         new_vulnerabilities: new_vulnerabilities,
+         exposure_delta: exposure_delta
+       }}
     end
   end
 
@@ -126,14 +126,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     with {:ok, critical_assets} <- scan_critical_assets(perimeter_id),
          {:ok, vulnerabilities} <- scan_vulnerabilities(perimeter_id, :high_priority),
          {:ok, exposure} <- calculate_exposure(perimeter_id) do
-
-      {:ok, %{
-        type: :scheduled,
-        timestamp: DateTime.utc_now(),
-        critical_assets: critical_assets,
-        vulnerabilities: vulnerabilities,
-        exposure: exposure
-      }}
+      {:ok,
+       %{
+         type: :scheduled,
+         timestamp: DateTime.utc_now(),
+         critical_assets: critical_assets,
+         vulnerabilities: vulnerabilities,
+         exposure: exposure
+       }}
     end
   end
 
@@ -143,14 +143,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
 
     with {:ok, active_threats} <- detect_active_threats(perimeter_id),
          {:ok, critical_vulns} <- scan_critical_vulnerabilities(perimeter_id) do
-
-      {:ok, %{
-        type: :emergency,
-        timestamp: DateTime.utc_now(),
-        active_threats: active_threats,
-        critical_vulnerabilities: critical_vulns,
-        requires_immediate_action: length(active_threats) > 0
-      }}
+      {:ok,
+       %{
+         type: :emergency,
+         timestamp: DateTime.utc_now(),
+         active_threats: active_threats,
+         critical_vulnerabilities: critical_vulns,
+         requires_immediate_action: length(active_threats) > 0
+       }}
     end
   end
 
@@ -170,9 +170,10 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     if Map.get(args, "recurring", true) do
       interval = Map.get(args, "interval_minutes", 60)
 
-      _next_args = args
-      |> Map.put("perimeter_id", perimeter_id)
-      |> Map.put("scan_type", "scheduled")
+      _next_args =
+        args
+        |> Map.put("perimeter_id", perimeter_id)
+        |> Map.put("scan_type", "scheduled")
 
       %{perimeter_id: perimeter_id}
       |> __MODULE__.new(schedule_in: {interval, :minutes})
@@ -188,11 +189,12 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     Phoenix.PubSub.broadcast(
       Sparkline.PubSub,
       "perimeter:#{perimeter_id}",
-      {:scan_complete, %{
-        perimeter_id: perimeter_id,
-        timestamp: DateTime.utc_now(),
-        result: result
-      }}
+      {:scan_complete,
+       %{
+         perimeter_id: perimeter_id,
+         timestamp: DateTime.utc_now(),
+         result: result
+       }}
     )
   end
 
@@ -205,6 +207,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
       %{domain: "api.example-#{perimeter_id}.com", status: :active},
       %{domain: "admin.example-#{perimeter_id}.com", status: :inactive}
     ]
+
     {:ok, domains}
   end
 
@@ -214,6 +217,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
       %{ip: "192.168.1.#{:rand.uniform(255)}", ports: [80, 443], status: :active},
       %{ip: "10.0.0.#{:rand.uniform(255)}", ports: [22], status: :active}
     ]
+
     {:ok, ips}
   end
 
@@ -227,6 +231,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
         status: :valid
       }
     ]
+
     {:ok, certs}
   end
 
@@ -234,25 +239,28 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     # In production, would scan AWS, Azure, GCP resources
     resources = [
       %{type: :s3_bucket, name: "data-#{perimeter_id}", visibility: :private},
-      %{type: :ec2_instance, id: "i-#{:rand.uniform(999999)}", status: :running}
+      %{type: :ec2_instance, id: "i-#{:rand.uniform(999_999)}", status: :running}
     ]
+
     {:ok, resources}
   end
 
   defp scan_vulnerabilities(_perimeter_id, _priority \\ :all) do
     # In production, would use vulnerability scanners, CVE databases
-    vulns = if :rand.uniform(10) > 7 do
-      [
-        %{
-          severity: :high,
-          cve: "CVE-2024-#{:rand.uniform(9999)}",
-          affected: "nginx/1.18.0",
-          description: "Remote code execution"
-        }
-      ]
-    else
-      []
-    end
+    vulns =
+      if :rand.uniform(10) > 7 do
+        [
+          %{
+            severity: :high,
+            cve: "CVE-2024-#{:rand.uniform(9999)}",
+            affected: "nginx/1.18.0",
+            description: "Remote code execution"
+          }
+        ]
+      else
+        []
+      end
+
     {:ok, vulns}
   end
 
@@ -274,7 +282,8 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
 
   defp calculate_exposure_delta(_perimeter_id) do
     # Calculate change in exposure since last scan
-    delta = :rand.uniform(20) - 10  # -10 to +10
+    # -10 to +10
+    delta = :rand.uniform(20) - 10
     {:ok, %{delta: delta, direction: if(delta > 0, do: :increasing, else: :decreasing)}}
   end
 
@@ -285,6 +294,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
       removed: [],
       modified: [%{asset: "api.example-#{perimeter_id}.com", change: "new_endpoint"}]
     }
+
     {:ok, changes}
   end
 
@@ -293,12 +303,14 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
     assets = [
       %{name: "production-api-#{perimeter_id}", status: :healthy, risk: :low}
     ]
+
     {:ok, assets}
   end
 
   defp detect_active_threats(_perimeter_id) do
     # Check for active exploitation attempts
-    threats = []  # Empty for simulation
+    # Empty for simulation
+    threats = []
     {:ok, threats}
   end
 end

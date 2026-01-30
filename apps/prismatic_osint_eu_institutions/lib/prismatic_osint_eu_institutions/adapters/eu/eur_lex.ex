@@ -386,7 +386,8 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
         doc_type: doc_type,
         published_date: Date.add(Date.utc_today(), -i * 30),
         language: "en",
-        url: "#{@document_api}/EN/TXT/?uri=CELEX:3#{year}R#{String.pad_leading("#{number}", 4, "0")}",
+        url:
+          "#{@document_api}/EN/TXT/?uri=CELEX:3#{year}R#{String.pad_leading("#{number}", 4, "0")}",
         in_force: true,
         oj_reference: "L #{i}/2025"
       }
@@ -516,14 +517,21 @@ defmodule PrismaticOsintEuInstitutions.Adapters.EU.EurLex do
   defp record_failure do
     case :ets.lookup(:circuit_breakers, @circuit_breaker_key) do
       [{_key, :closed, count}] when count + 1 >= @circuit_breaker_threshold ->
-        :ets.insert(:circuit_breakers, {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)})
+        :ets.insert(
+          :circuit_breakers,
+          {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)}
+        )
+
         Logger.warning("EUR-Lex circuit breaker opened after #{count + 1} failures")
 
       [{_key, :closed, count}] ->
         :ets.insert(:circuit_breakers, {@circuit_breaker_key, :closed, count + 1})
 
       [{_key, :half_open, _}] ->
-        :ets.insert(:circuit_breakers, {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)})
+        :ets.insert(
+          :circuit_breakers,
+          {@circuit_breaker_key, :open, System.monotonic_time(:millisecond)}
+        )
 
       [] ->
         :ets.insert(:circuit_breakers, {@circuit_breaker_key, :closed, 1})

@@ -359,7 +359,10 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
           {:ok, assessment}
 
         {:error, changeset} ->
-          Logger.error("[UnifiedScorer] Failed to persist assessment: #{inspect(changeset.errors)}")
+          Logger.error(
+            "[UnifiedScorer] Failed to persist assessment: #{inspect(changeset.errors)}"
+          )
+
           # Return assessment even if persistence fails
           {:ok, assessment}
       end
@@ -387,7 +390,11 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
   # Helper to get configured risk provider
   defp get_risk_provider do
-    Application.get_env(:sparkline, :external_risk_provider, Sparkline.Perimeter.DefaultRiskProvider)
+    Application.get_env(
+      :sparkline,
+      :external_risk_provider,
+      Sparkline.Perimeter.DefaultRiskProvider
+    )
   end
 
   defp get_attack_surface(domain) do
@@ -633,10 +640,22 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
 
     cond do
       port in critical_ports ->
-        [%{type: :critical_port, severity: :critical, description: "Critical port exposed: #{port}"}]
+        [
+          %{
+            type: :critical_port,
+            severity: :critical,
+            description: "Critical port exposed: #{port}"
+          }
+        ]
 
       port in high_risk_ports ->
-        [%{type: :high_risk_port, severity: :high, description: "High-risk port exposed: #{port}"}]
+        [
+          %{
+            type: :high_risk_port,
+            severity: :high,
+            description: "High-risk port exposed: #{port}"
+          }
+        ]
 
       true ->
         []
@@ -665,7 +684,8 @@ defmodule Sparkline.Perimeter.UnifiedScorer do
           score: req.score,
           controls_passed: req.controls_passed,
           controls_total: req.controls_total,
-          description: "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
+          description:
+            "#{req.name} - #{req.controls_passed}/#{req.controls_total} controls passed"
         }
       end)
     end)

@@ -21,6 +21,7 @@ defmodule PrismaticOsintBusinessFinancial.Domain do
 
   alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
   alias PrismaticOsintSources.Adapters.Sanctions.{OfacSdn, EUSanctions, UNSanctions}
+
   alias PrismaticOsintBusinessFinancial.{
     OwnershipAnalyzer,
     SanctionsScreener,

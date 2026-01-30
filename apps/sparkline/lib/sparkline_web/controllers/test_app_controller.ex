@@ -76,7 +76,10 @@ defmodule SparklineWeb.TestAppController do
       case result do
         {:ok, analysis_result} ->
           conn
-          |> put_session(:analysis_result, SparklineWeb.AppAnalyzeController.format_result(analysis_result))
+          |> put_session(
+            :analysis_result,
+            SparklineWeb.AppAnalyzeController.format_result(analysis_result)
+          )
           |> put_flash(:info, "Analysis completed successfully")
           |> redirect(to: "/test")
 

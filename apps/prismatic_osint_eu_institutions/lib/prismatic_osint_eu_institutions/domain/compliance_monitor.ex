@@ -1,7 +1,7 @@
 defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   @moduledoc """
   Monitor EU regulatory compliance and track regulatory changes.
-  
+
   Alerts on new regulations, tracks compliance deadlines, and identifies
   regulatory risks for organizations.
   """
@@ -13,18 +13,20 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   def check_compliance(vat_number, opts \\ []) do
     sectors = Keyword.get(opts, :sectors, [:gdpr, :finance, :environment])
 
-    checks = Enum.map(sectors, fn sector ->
-      Task.async(fn -> {sector, check_sector_compliance(vat_number, sector)} end)
-    end)
-    |> Task.await_many(30_000)
-    |> Enum.into(%{})
+    checks =
+      Enum.map(sectors, fn sector ->
+        Task.async(fn -> {sector, check_sector_compliance(vat_number, sector)} end)
+      end)
+      |> Task.await_many(30_000)
+      |> Enum.into(%{})
 
-    {:ok, %{
-      vat_number: vat_number,
-      compliance_checks: checks,
-      overall_status: determine_overall_status(checks),
-      alerts: generate_alerts(checks)
-    }}
+    {:ok,
+     %{
+       vat_number: vat_number,
+       compliance_checks: checks,
+       overall_status: determine_overall_status(checks),
+       alerts: generate_alerts(checks)
+     }}
   end
 
   @doc "Track upcoming regulatory deadlines"
@@ -32,10 +34,15 @@ defmodule PrismaticOsintEuInstitutions.Domain.ComplianceMonitor do
   def get_upcoming_deadlines(opts \\ []) do
     _sectors = Keyword.get(opts, :sectors, [:gdpr, :finance])
 
-    {:ok, [
-      %{regulation: "GDPR Article 30", deadline: Date.add(Date.utc_today(), 30), sector: :gdpr},
-      %{regulation: "MiFID II Report", deadline: Date.add(Date.utc_today(), 60), sector: :finance}
-    ]}
+    {:ok,
+     [
+       %{regulation: "GDPR Article 30", deadline: Date.add(Date.utc_today(), 30), sector: :gdpr},
+       %{
+         regulation: "MiFID II Report",
+         deadline: Date.add(Date.utc_today(), 60),
+         sector: :finance
+       }
+     ]}
   end
 
   defp check_sector_compliance(vat_number, :gdpr) do

@@ -165,9 +165,10 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     :erlang.garbage_collect()
     initial_memory = :erlang.memory()
 
-    result = track(:memory_profile, %{domain: domain}, fn ->
-      Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, use_cache: false)
-    end)
+    result =
+      track(:memory_profile, %{domain: domain}, fn ->
+        Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, use_cache: false)
+      end)
 
     :erlang.garbage_collect()
     final_memory = :erlang.memory()
@@ -190,7 +191,9 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   Stress test the system with concurrent requests.
   """
   def stress_test(concurrent_users \\ 50, requests_per_user \\ 10) do
-    Logger.info("Starting stress test: #{concurrent_users} users, #{requests_per_user} requests each")
+    Logger.info(
+      "Starting stress test: #{concurrent_users} users, #{requests_per_user} requests each"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
@@ -227,7 +230,7 @@ defmodule Sparkline.Perimeter.Risk.Performance do
 
     total_requests = concurrent_users * requests_per_user
     total_successes = Enum.sum(Enum.map(results, & &1.successes))
-    success_rate = (total_successes / total_requests) * 100
+    success_rate = total_successes / total_requests * 100
 
     %{
       concurrent_users: concurrent_users,
@@ -306,7 +309,8 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   def handle_cast({:record_metric, metric_name, data}, state) do
     updated_metrics =
       Map.update(state.metrics, metric_name, [data], fn existing ->
-        [data | existing] |> Enum.take(1000)  # Keep last 1000 entries
+        # Keep last 1000 entries
+        [data | existing] |> Enum.take(1000)
       end)
 
     {:noreply, %{state | metrics: updated_metrics}}
@@ -325,9 +329,11 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     cleaned_metrics =
       state.metrics
       |> Enum.map(fn {name, data} ->
-        filtered_data = Enum.filter(data, fn entry ->
-          DateTime.compare(entry.timestamp, cutoff_time) == :gt
-        end)
+        filtered_data =
+          Enum.filter(data, fn entry ->
+            DateTime.compare(entry.timestamp, cutoff_time) == :gt
+          end)
+
         {name, filtered_data}
       end)
       |> Enum.into(%{})
@@ -383,7 +389,10 @@ defmodule Sparkline.Perimeter.Risk.Performance do
         timestamp: DateTime.utc_now()
       }
 
-      Logger.warning("Performance alert: Single calculation took #{duration_ms}ms (threshold: #{@latency_threshold_ms}ms)")
+      Logger.warning(
+        "Performance alert: Single calculation took #{duration_ms}ms (threshold: #{@latency_threshold_ms}ms)"
+      )
+
       GenServer.cast(__MODULE__, {:record_alert, alert})
     end
 
@@ -396,7 +405,10 @@ defmodule Sparkline.Perimeter.Risk.Performance do
         timestamp: DateTime.utc_now()
       }
 
-      Logger.warning("Memory alert: Single calculation used #{memory_mb}MB (threshold: #{@memory_threshold_mb}MB)")
+      Logger.warning(
+        "Memory alert: Single calculation used #{memory_mb}MB (threshold: #{@memory_threshold_mb}MB)"
+      )
+
       GenServer.cast(__MODULE__, {:record_alert, alert})
     end
   end
@@ -412,7 +424,10 @@ defmodule Sparkline.Perimeter.Risk.Performance do
         timestamp: DateTime.utc_now()
       }
 
-      Logger.warning("Performance alert: Batch calculation (#{count} items) took #{duration_ms}ms")
+      Logger.warning(
+        "Performance alert: Batch calculation (#{count} items) took #{duration_ms}ms"
+      )
+
       GenServer.cast(__MODULE__, {:record_alert, alert})
     end
   end
@@ -463,7 +478,9 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     data = Map.get(metrics, metric_name, [])
 
     case data do
-      [] -> 0
+      [] ->
+        0
+
       data ->
         total = Enum.sum(Enum.map(data, & &1.duration_ms))
         total / length(data)
@@ -471,11 +488,12 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   end
 
   defp benchmark_sequential(domains) do
-    {time_us, results} = :timer.tc(fn ->
-      Enum.map(domains, fn domain ->
-        Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, parallel: false)
+    {time_us, results} =
+      :timer.tc(fn ->
+        Enum.map(domains, fn domain ->
+          Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, parallel: false)
+        end)
       end)
-    end)
 
     %{
       strategy: :sequential,
@@ -486,29 +504,33 @@ defmodule Sparkline.Perimeter.Risk.Performance do
   end
 
   defp benchmark_parallel(domains) do
-    {time_us, results} = :timer.tc(fn ->
-      Sparkline.Perimeter.Risk.UnifiedScorer.batch_calculate_risk(domains, parallel: true)
-    end)
+    {time_us, results} =
+      :timer.tc(fn ->
+        Sparkline.Perimeter.Risk.UnifiedScorer.batch_calculate_risk(domains, parallel: true)
+      end)
 
     %{
       strategy: :parallel,
       time_ms: time_us / 1_000,
-      success_count: case results do
-        {:ok, %{successes: s}} -> length(s)
-        _ -> 0
-      end,
+      success_count:
+        case results do
+          {:ok, %{successes: s}} -> length(s)
+          _ -> 0
+        end,
       domains_per_second: length(domains) / (time_us / 1_000_000)
     }
   end
 
   defp benchmark_worker_pool(domains) do
-    {time_us, results} = :timer.tc(fn ->
-      tasks = Enum.map(domains, fn domain ->
-        fn -> Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain) end
-      end)
+    {time_us, results} =
+      :timer.tc(fn ->
+        tasks =
+          Enum.map(domains, fn domain ->
+            fn -> Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain) end
+          end)
 
-      Sparkline.Perimeter.Risk.WorkerPool.parallel_execute(tasks)
-    end)
+        Sparkline.Perimeter.Risk.WorkerPool.parallel_execute(tasks)
+      end)
 
     %{
       strategy: :worker_pool,
@@ -525,11 +547,12 @@ defmodule Sparkline.Perimeter.Risk.Performance do
     end)
 
     # Benchmark cached access
-    {time_us, results} = :timer.tc(fn ->
-      Enum.map(domains, fn domain ->
-        Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, use_cache: true)
+    {time_us, results} =
+      :timer.tc(fn ->
+        Enum.map(domains, fn domain ->
+          Sparkline.Perimeter.Risk.UnifiedScorer.calculate_risk(domain, use_cache: true)
+        end)
       end)
-    end)
 
     %{
       strategy: :cached,
@@ -571,7 +594,7 @@ defmodule Sparkline.Perimeter.Risk.Performance do
       """
       Strategy: #{result.strategy}
         Time: #{Float.round(result.time_ms, 2)} ms
-        Success Rate: #{result.success_count / max((result.success_count), 1) * 100}%
+        Success Rate: #{result.success_count / max(result.success_count, 1) * 100}%
         Throughput: #{Float.round(result.domains_per_second, 2)} domains/second
       """
     end)

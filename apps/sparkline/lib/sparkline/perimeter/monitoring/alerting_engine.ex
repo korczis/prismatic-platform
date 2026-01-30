@@ -86,7 +86,12 @@ defmodule Sparkline.Perimeter.Monitoring.AlertingEngine do
       _ ->
         # Non-blocking backoff using receive/after
         backoff_ms = 100 * (attempts + 1)
-        receive do after backoff_ms -> :ok end
+
+        receive do
+        after
+          backoff_ms -> :ok
+        end
+
         do_send_webhook(url, payload, attempts + 1, max_retries)
     end
   end

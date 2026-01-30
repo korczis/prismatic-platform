@@ -9,6 +9,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
   use ExUnit.Case, async: false
 
   alias PrismaticOsintEuInstitutions.Domain
+
   alias PrismaticOsintEuInstitutions.Domain.{
     RiskAssessor,
     PolicyTracker,
@@ -118,6 +119,7 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
 
       for id <- identifiers do
         result = PolicyTracker.track_proposal(id)
+
         assert match?({:ok, _} | {:error, _}, result),
                "track_proposal should return {:ok, _} or {:error, _} for #{inspect(id)}"
       end
@@ -141,10 +143,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     end
 
     test "analyze_voting_patterns handles empty topics list" do
-      assert {:ok, analysis} = VotingAnalyzer.analyze_voting_patterns(
-        mep_id: 12345,
-        topics: []
-      )
+      assert {:ok, analysis} =
+               VotingAnalyzer.analyze_voting_patterns(
+                 mep_id: 12345,
+                 topics: []
+               )
 
       assert analysis.topic_alignment == []
     end
@@ -167,12 +170,13 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     end
 
     test "match_tenders handles value range filtering" do
-      assert {:ok, _tenders} = ProcurementMatcher.match_tenders(
-        "EU123",
-        cpv_codes: ["72000000"],
-        min_value: 0,
-        max_value: 10_000_000
-      )
+      assert {:ok, _tenders} =
+               ProcurementMatcher.match_tenders(
+                 "EU123",
+                 cpv_codes: ["72000000"],
+                 min_value: 0,
+                 max_value: 10_000_000
+               )
     end
 
     test "analyze_success_rate handles unknown organization" do
@@ -211,10 +215,11 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     end
 
     test "compliance alerts are properly structured" do
-      assert {:ok, compliance} = ComplianceMonitor.check_compliance(
-        "EU123",
-        sectors: [:gdpr, :finance]
-      )
+      assert {:ok, compliance} =
+               ComplianceMonitor.check_compliance(
+                 "EU123",
+                 sectors: [:gdpr, :finance]
+               )
 
       for alert <- compliance.alerts do
         assert Map.has_key?(alert, :severity)
@@ -244,10 +249,12 @@ defmodule PrismaticOsintEuInstitutions.Level2.ErrorHandlingTest do
     end
 
     test "translate_query returns string for all valid languages" do
-      valid_languages = ~w(bg cs da de el en es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv)
+      valid_languages =
+        ~w(bg cs da de el en es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv)
 
       for lang <- valid_languages do
         result = MultilingualSearch.translate_query("test", lang)
+
         assert is_binary(result),
                "translate_query should return binary for language: #{lang}"
       end

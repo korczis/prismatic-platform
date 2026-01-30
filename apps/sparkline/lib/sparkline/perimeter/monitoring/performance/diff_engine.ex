@@ -35,32 +35,34 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
     algorithm = Keyword.get(opts, :algorithm, :auto)
     parallel = Keyword.get(opts, :parallel, length(old_snapshot) > @chunk_threshold)
 
-    {algorithm, changes} = case algorithm do
-      :auto ->
-        select_and_compute(old_snapshot, new_snapshot, opts)
+    {algorithm, changes} =
+      case algorithm do
+        :auto ->
+          select_and_compute(old_snapshot, new_snapshot, opts)
 
-      :myers ->
-        changes = myers_diff(old_snapshot, new_snapshot)
-        {:myers, changes}
+        :myers ->
+          changes = myers_diff(old_snapshot, new_snapshot)
+          {:myers, changes}
 
-      :hunt_szymanski ->
-        changes = hunt_szymanski_diff(old_snapshot, new_snapshot)
-        {:hunt_szymanski, changes}
+        :hunt_szymanski ->
+          changes = hunt_szymanski_diff(old_snapshot, new_snapshot)
+          {:hunt_szymanski, changes}
 
-      :semantic ->
-        changes = semantic_diff(old_snapshot, new_snapshot, opts)
-        {:semantic, changes}
+        :semantic ->
+          changes = semantic_diff(old_snapshot, new_snapshot, opts)
+          {:semantic, changes}
 
-      _ ->
-        {:simple, simple_diff(old_snapshot, new_snapshot)}
-    end
+        _ ->
+          {:simple, simple_diff(old_snapshot, new_snapshot)}
+      end
 
     # Post-process for semantic understanding if enabled
-    enhanced_changes = if Keyword.get(opts, :semantic, true) and algorithm != :semantic do
-      enhance_with_semantics(changes, old_snapshot, new_snapshot)
-    else
-      changes
-    end
+    enhanced_changes =
+      if Keyword.get(opts, :semantic, true) and algorithm != :semantic do
+        enhance_with_semantics(changes, old_snapshot, new_snapshot)
+      else
+        changes
+      end
 
     if parallel and length(enhanced_changes) > @chunk_threshold do
       process_parallel(enhanced_changes)
@@ -128,15 +130,17 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
   end
 
   defp simple_diff(old_list, new_list) do
-    old_map = old_list
-    |> Enum.with_index()
-    |> Enum.map(fn {item, idx} -> {compute_item_key(item), {idx, item}} end)
-    |> Enum.into(%{})
+    old_map =
+      old_list
+      |> Enum.with_index()
+      |> Enum.map(fn {item, idx} -> {compute_item_key(item), {idx, item}} end)
+      |> Enum.into(%{})
 
-    new_map = new_list
-    |> Enum.with_index()
-    |> Enum.map(fn {item, idx} -> {compute_item_key(item), {idx, item}} end)
-    |> Enum.into(%{})
+    new_map =
+      new_list
+      |> Enum.with_index()
+      |> Enum.map(fn {item, idx} -> {compute_item_key(item), {idx, item}} end)
+      |> Enum.into(%{})
 
     additions = Map.keys(new_map) -- Map.keys(old_map)
     deletions = Map.keys(old_map) -- Map.keys(new_map)
@@ -145,35 +149,38 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
     changes = []
 
     # Process deletions
-    changes = deletions
-    |> Enum.map(fn key ->
-      {_idx, item} = Map.get(old_map, key)
-      {:delete, item}
-    end)
-    |> Enum.concat(changes)
+    changes =
+      deletions
+      |> Enum.map(fn key ->
+        {_idx, item} = Map.get(old_map, key)
+        {:delete, item}
+      end)
+      |> Enum.concat(changes)
 
     # Process additions
-    changes = additions
-    |> Enum.map(fn key ->
-      {_idx, item} = Map.get(new_map, key)
-      {:add, item}
-    end)
-    |> Enum.concat(changes)
+    changes =
+      additions
+      |> Enum.map(fn key ->
+        {_idx, item} = Map.get(new_map, key)
+        {:add, item}
+      end)
+      |> Enum.concat(changes)
 
     # Process modifications
-    changes = potential_changes
-    |> Enum.map(fn key ->
-      {_old_idx, old_item} = Map.get(old_map, key)
-      {_new_idx, new_item} = Map.get(new_map, key)
+    changes =
+      potential_changes
+      |> Enum.map(fn key ->
+        {_old_idx, old_item} = Map.get(old_map, key)
+        {_new_idx, new_item} = Map.get(new_map, key)
 
-      if items_equal?(old_item, new_item) do
-        nil
-      else
-        {:modify, old_item, new_item, compute_item_diff(old_item, new_item)}
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.concat(changes)
+        if items_equal?(old_item, new_item) do
+          nil
+        else
+          {:modify, old_item, new_item, compute_item_diff(old_item, new_item)}
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.concat(changes)
 
     changes
   end
@@ -188,35 +195,37 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
     v = %{1 => 0}
 
     # Main loop
-    {_d, path} = Enum.reduce_while(0..max, {0, []}, fn d, {_prev_d, _prev_path} ->
-      new_v = myers_step(d, v, old_list, new_list, n, m)
+    {_d, path} =
+      Enum.reduce_while(0..max, {0, []}, fn d, {_prev_d, _prev_path} ->
+        new_v = myers_step(d, v, old_list, new_list, n, m)
 
-      if Map.get(new_v, max - d) == n do
-        path = reconstruct_myers_path(new_v, d, old_list, new_list)
-        {:halt, {d, path}}
-      else
-        {:cont, {d, new_v}}
-      end
-    end)
+        if Map.get(new_v, max - d) == n do
+          path = reconstruct_myers_path(new_v, d, old_list, new_list)
+          {:halt, {d, path}}
+        else
+          {:cont, {d, new_v}}
+        end
+      end)
 
     path_to_changes(path)
   end
 
   defp myers_step(d, v, old_list, new_list, n, m) do
     Enum.reduce(-d..d//2, v, fn k, acc_v ->
-      x = cond do
-        k == -d ->
-          Map.get(acc_v, k + 1, 0)
+      x =
+        cond do
+          k == -d ->
+            Map.get(acc_v, k + 1, 0)
 
-        k == d ->
-          Map.get(acc_v, k - 1, 0) + 1
+          k == d ->
+            Map.get(acc_v, k - 1, 0) + 1
 
-        Map.get(acc_v, k - 1, 0) < Map.get(acc_v, k + 1, 0) ->
-          Map.get(acc_v, k + 1, 0)
+          Map.get(acc_v, k - 1, 0) < Map.get(acc_v, k + 1, 0) ->
+            Map.get(acc_v, k + 1, 0)
 
-        true ->
-          Map.get(acc_v, k - 1, 0) + 1
-      end
+          true ->
+            Map.get(acc_v, k - 1, 0) + 1
+        end
 
       y = x - k
 
@@ -229,7 +238,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
 
   defp extend_diagonal(x, y, old_list, new_list, n, m) do
     if x < n and y < m and
-       items_equal?(Enum.at(old_list, x), Enum.at(new_list, y)) do
+         items_equal?(Enum.at(old_list, x), Enum.at(new_list, y)) do
       extend_diagonal(x + 1, y + 1, old_list, new_list, n, m)
     else
       {x, y}
@@ -273,15 +282,18 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       key = compute_item_key(item)
 
       case Map.get(matches, key) do
-        nil -> lcs
+        nil ->
+          lcs
+
         positions ->
           # Find best position
-          best_pos = Enum.find(positions, fn pos ->
-            case List.last(lcs) do
-              nil -> true
-              {_last_old, last_new} -> pos > last_new
-            end
-          end)
+          best_pos =
+            Enum.find(positions, fn pos ->
+              case List.last(lcs) do
+                nil -> true
+                {_last_old, last_new} -> pos > last_new
+              end
+            end)
 
           if best_pos do
             [{old_idx, best_pos} | lcs]
@@ -296,27 +308,29 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
   defp lcs_to_diff(old_list, new_list, lcs) do
     lcs_map = Enum.into(lcs, %{})
 
-    old_changes = old_list
-    |> Enum.with_index()
-    |> Enum.map(fn {item, idx} ->
-      if Map.has_key?(lcs_map, idx) do
-        nil
-      else
-        {:delete, item}
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
+    old_changes =
+      old_list
+      |> Enum.with_index()
+      |> Enum.map(fn {item, idx} ->
+        if Map.has_key?(lcs_map, idx) do
+          nil
+        else
+          {:delete, item}
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
-    new_changes = new_list
-    |> Enum.with_index()
-    |> Enum.map(fn {item, idx} ->
-      if idx in Map.values(lcs_map) do
-        nil
-      else
-        {:add, item}
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
+    new_changes =
+      new_list
+      |> Enum.with_index()
+      |> Enum.map(fn {item, idx} ->
+        if idx in Map.values(lcs_map) do
+          nil
+        else
+          {:add, item}
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
 
     old_changes ++ new_changes
   end
@@ -342,10 +356,11 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
     changes = structural_changes ++ changes
 
     # Regular diff for remaining items
-    remaining_changes = simple_diff(
-      Map.get(old_semantic, :other, []),
-      Map.get(new_semantic, :other, [])
-    )
+    remaining_changes =
+      simple_diff(
+        Map.get(old_semantic, :other, []),
+        Map.get(new_semantic, :other, [])
+      )
 
     changes ++ remaining_changes
   end
@@ -375,11 +390,17 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
     simple_diff(old_security, new_security)
     |> Enum.map(fn change ->
       case change do
-        {:add, item} -> {:security_add, item, analyze_security_impact(item)}
-        {:delete, item} -> {:security_delete, item, analyze_security_impact(item)}
+        {:add, item} ->
+          {:security_add, item, analyze_security_impact(item)}
+
+        {:delete, item} ->
+          {:security_delete, item, analyze_security_impact(item)}
+
         {:modify, old, new, diff} ->
           {:security_modify, old, new, diff, analyze_security_change(old, new)}
-        other -> other
+
+        other ->
+          other
       end
     end)
   end
@@ -393,7 +414,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       case change do
         {:modify, old, new, diff} ->
           {:config_change, old, new, diff, analyze_config_impact(old, new)}
-        other -> other
+
+        other ->
+          other
       end
     end)
   end
@@ -419,7 +442,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
           impact = calculate_change_impact(old, new, diff)
           {:modify, old, new, diff, impact}
 
-        other -> other
+        other ->
+          other
       end
     end)
   end
@@ -433,7 +457,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       timeout: :timer.seconds(30)
     )
     |> Enum.flat_map(fn
-      {:ok, batch} -> batch
+      {:ok, batch} ->
+        batch
+
       {:exit, reason} ->
         Logger.error("Parallel processing failed: #{inspect(reason)}")
         []
@@ -509,7 +535,8 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       {:structural_add, _} ->
         Map.update!(patterns, :structural_changes, &[change | &1])
 
-      _ -> patterns
+      _ ->
+        patterns
     end
   end
 
@@ -520,9 +547,10 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       "@@ -1,#{length(old_snapshot)} +1,#{length(new_snapshot)} @@"
     ]
 
-    body = Enum.map(changes, fn change ->
-      format_change_line(change, context_lines)
-    end)
+    body =
+      Enum.map(changes, fn change ->
+        format_change_line(change, context_lines)
+      end)
 
     Enum.join(header ++ body, "\n")
   end
@@ -541,6 +569,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
   defp compute_item_key(item) when is_map(item) do
     Map.get(item, :id) || Map.get(item, "id") || :erlang.phash2(item)
   end
+
   defp compute_item_key(item) do
     :erlang.phash2(item)
   end
@@ -559,6 +588,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       end
     end)
   end
+
   defp compute_item_diff(old_item, new_item), do: %{old: old_item, new: new_item}
 
   defp items_equal?(item1, item2) do
@@ -571,37 +601,42 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
 
   defp is_security_item?(item) when is_map(item) do
     Map.has_key?(item, :security) or
-    Map.has_key?(item, "security") or
-    Map.has_key?(item, :vulnerability) or
-    Map.has_key?(item, "vulnerability") or
-    Map.has_key?(item, :threat) or
-    Map.has_key?(item, "threat")
+      Map.has_key?(item, "security") or
+      Map.has_key?(item, :vulnerability) or
+      Map.has_key?(item, "vulnerability") or
+      Map.has_key?(item, :threat) or
+      Map.has_key?(item, "threat")
   end
+
   defp is_security_item?(_), do: false
 
   defp is_config_item?(item) when is_map(item) do
     Map.has_key?(item, :config) or
-    Map.has_key?(item, "config") or
-    Map.has_key?(item, :settings) or
-    Map.has_key?(item, "settings")
+      Map.has_key?(item, "config") or
+      Map.has_key?(item, :settings) or
+      Map.has_key?(item, "settings")
   end
+
   defp is_config_item?(_), do: false
 
   defp is_structural_item?(item) when is_map(item) do
     Map.has_key?(item, :structure) or
-    Map.has_key?(item, "structure") or
-    Map.has_key?(item, :schema) or
-    Map.has_key?(item, "schema")
+      Map.has_key?(item, "structure") or
+      Map.has_key?(item, :schema) or
+      Map.has_key?(item, "schema")
   end
+
   defp is_structural_item?(_), do: false
 
   defp analyze_security_impact(item) when is_map(item) do
     severity = Map.get(item, :severity, Map.get(item, "severity", "medium"))
+
     %{
       severity: severity,
       impact: calculate_security_score(severity)
     }
   end
+
   defp analyze_security_impact(_), do: %{severity: "unknown", impact: 0}
 
   defp analyze_security_change(old_item, new_item) do
@@ -660,5 +695,6 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.DiffEngine do
       _ -> :low
     end
   end
+
   defp calculate_impact_severity(_), do: :unknown
 end

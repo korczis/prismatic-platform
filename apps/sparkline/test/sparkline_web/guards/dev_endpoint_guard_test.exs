@@ -38,7 +38,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuardTest do
       assert DevEndpointGuard.staging_env?()
 
       # Restore
-      if original, do: System.put_env("STAGING_ENV", original), else: System.delete_env("STAGING_ENV")
+      if original,
+        do: System.put_env("STAGING_ENV", original),
+        else: System.delete_env("STAGING_ENV")
     end
 
     test "returns true when FLY_APP_NAME=sparkline-staging" do
@@ -48,7 +50,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuardTest do
       assert DevEndpointGuard.staging_env?()
 
       # Restore
-      if original, do: System.put_env("FLY_APP_NAME", original), else: System.delete_env("FLY_APP_NAME")
+      if original,
+        do: System.put_env("FLY_APP_NAME", original),
+        else: System.delete_env("FLY_APP_NAME")
     end
 
     test "returns true when ENVIRONMENT=staging" do
@@ -58,7 +62,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuardTest do
       assert DevEndpointGuard.staging_env?()
 
       # Restore
-      if original, do: System.put_env("ENVIRONMENT", original), else: System.delete_env("ENVIRONMENT")
+      if original,
+        do: System.put_env("ENVIRONMENT", original),
+        else: System.delete_env("ENVIRONMENT")
     end
   end
 
@@ -86,7 +92,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuardTest do
       refute result_conn.halted
 
       # Restore
-      if original, do: System.put_env("STAGING_ENV", original), else: System.delete_env("STAGING_ENV")
+      if original,
+        do: System.put_env("STAGING_ENV", original),
+        else: System.delete_env("STAGING_ENV")
     end
 
     test "blocks and returns 403 when not in staging environment", %{conn: conn} do
@@ -130,7 +138,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuardTest do
       refute result_conn.halted
 
       # Restore
-      if original, do: System.put_env("STAGING_ENV", original), else: System.delete_env("STAGING_ENV")
+      if original,
+        do: System.put_env("STAGING_ENV", original),
+        else: System.delete_env("STAGING_ENV")
     end
   end
 

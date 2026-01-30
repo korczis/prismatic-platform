@@ -156,7 +156,9 @@ defmodule SparklineWeb.Guards.DevEndpointGuard do
             def __production_stub__(conn, _params) do
               conn
               |> Plug.Conn.put_status(:not_found)
-              |> Phoenix.Controller.json(%{error: %{code: "not_available", message: "Not available"}})
+              |> Phoenix.Controller.json(%{
+                error: %{code: "not_available", message: "Not available"}
+              })
               |> Plug.Conn.halt()
             end
 
@@ -199,7 +201,10 @@ defmodule SparklineWeb.Guards.DevEndpointGuard do
               conn
               |> Plug.Conn.put_status(:not_found)
               |> Phoenix.Controller.json(%{
-                error: %{code: "endpoint_not_available", message: "This endpoint is not available"}
+                error: %{
+                  code: "endpoint_not_available",
+                  message: "This endpoint is not available"
+                }
               })
               |> Plug.Conn.halt()
             end

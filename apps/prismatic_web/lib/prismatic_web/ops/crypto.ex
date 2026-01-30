@@ -335,6 +335,7 @@ defmodule PrismaticWeb.Ops.Crypto do
   rescue
     UndefinedFunctionError ->
       Logger.warning("Accounts.get_user_public_key/1 not implemented, using mock for approver #{approver_id}")
+
       if Application.get_env(:prismatic, :env, :prod) in [:dev, :test] do
         {:ok, pub, _priv} = generate_keypair()
         {:ok, pub}

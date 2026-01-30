@@ -25,8 +25,12 @@ defmodule SparklineWeb.SwaggerUIController do
 
   defp detect_environment do
     case System.get_env("FLY_APP_NAME") do
-      "sparkline-staging" -> :staging
-      "sparkline" -> :production
+      "sparkline-staging" ->
+        :staging
+
+      "sparkline" ->
+        :production
+
       _ ->
         # Fallback: check if STAGING_ENV is set
         if System.get_env("STAGING_ENV") == "true", do: :staging, else: :production

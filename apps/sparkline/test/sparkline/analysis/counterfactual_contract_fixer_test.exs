@@ -59,12 +59,15 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerTest do
 
     test "ensures processing_time_ms is integer in meta, not null" do
       input = %{
-        "processing_time_ms" => 1500,  # Top-level
+        # Top-level
+        "processing_time_ms" => 1500,
         "meta" => %{
-          "processing_time_ms" => nil  # Null in meta
+          # Null in meta
+          "processing_time_ms" => nil
         },
         "result" => %{
-          "processing_time_ms" => 1200  # In result
+          # In result
+          "processing_time_ms" => 1200
         }
       }
 
@@ -117,7 +120,9 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerTest do
       assert get_in(result, ["extensions", "counterfactuals", "version"]) == "1.0.0"
       assert get_in(result, ["extensions", "counterfactuals", "items"]) |> length() == 1
       assert get_in(result, ["extensions", "counterfactuals", "items_all"]) |> length() == 2
-      assert get_in(result, ["extensions", "counterfactuals", "source"]) == "engine_counterfactuals_v1"
+
+      assert get_in(result, ["extensions", "counterfactuals", "source"]) ==
+               "engine_counterfactuals_v1"
     end
 
     test "ensures numeric fields are numbers, not strings" do
@@ -125,8 +130,10 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerTest do
         "counterfactuals" => [
           %{
             "content" => "Add trending topics",
-            "confidence" => "0.8",  # String
-            "delta" => nil  # Nil
+            # String
+            "confidence" => "0.8",
+            # Nil
+            "delta" => nil
           }
         ],
         "meta" => %{}
@@ -188,12 +195,16 @@ defmodule Sparkline.Analysis.CounterfactualContractFixerTest do
       result = CounterfactualContractFixer.fix_counterfactuals_contract(input)
 
       # Should fix empty strings in all tiers
-      tier1 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_1"]) |> List.first()
+      tier1 =
+        get_in(result, ["extensions", "counterfactuals", "stratified", "tier_1"]) |> List.first()
+
       assert tier1["content"] == nil
       assert tier1["content_status"] == "not_generated"
 
       # Non-empty content preserved
-      tier2 = get_in(result, ["extensions", "counterfactuals", "stratified", "tier_2"]) |> List.first()
+      tier2 =
+        get_in(result, ["extensions", "counterfactuals", "stratified", "tier_2"]) |> List.first()
+
       assert tier2["content"] == "Strategic change"
 
       # All list should be fixed too
