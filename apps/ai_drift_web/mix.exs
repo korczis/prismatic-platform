@@ -75,6 +75,7 @@ defmodule AiDriftWeb.MixProject do
       # JSON API
       {:cors_plug, "~> 3.0"},
       {:plug_cowboy, "~> 2.6"},
+      {:open_api_spex, "~> 3.22"},
 
       # Telemetry
       {:telemetry_metrics, "~> 1.0"},
