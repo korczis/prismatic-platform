@@ -165,7 +165,7 @@ defmodule PrismaticSuppression.Detector do
   """
   @spec identify_missing_bifurcations(system(), detection_opts()) ::
           {:ok, [suppression_pattern()]} | {:error, term()}
-  def identify_missing_bifurcations(system, opts \\ []) do
+  def identify_missing_bifurcations(system, _opts \\ []) do
     with {:ok, normalized} <- normalize_system(system),
          {:ok, expected} <- compute_expected_bifurcations(normalized),
          {:ok, actual} <- extract_actual_bifurcations(normalized),

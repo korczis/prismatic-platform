@@ -277,14 +277,14 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
       if state.successful_requests > 0 do
         state.total_latency_ms / state.successful_requests
       else
-        0
+        0.0
       end
 
     cache_hit_rate =
       if state.cache_hits + state.cache_misses > 0 do
         state.cache_hits / (state.cache_hits + state.cache_misses) * 100
       else
-        0
+        0.0
       end
 
     metrics = %{

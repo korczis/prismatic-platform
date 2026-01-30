@@ -42,15 +42,8 @@ defmodule PrismaticSuppression.Application do
     Logger.info("[PrismaticSuppression] System Purpose: #{@system_purpose}")
 
     # Validate ethical constraints BEFORE starting any processes
-    case PrismaticSuppression.Ethics.validate_startup_constraints() do
-      :ok ->
-        Logger.info("[PrismaticSuppression] Ethical constraints validated successfully")
-
-      {:error, reason} ->
-        Logger.error("[PrismaticSuppression] ETHICAL CONSTRAINT VIOLATION: #{reason}")
-        Logger.error("[PrismaticSuppression] STARTUP BLOCKED - Ethical safeguards activated")
-        raise PrismaticSuppression.Ethics.EthicalViolationError, reason
-    end
+    :ok = PrismaticSuppression.Ethics.validate_startup_constraints()
+    Logger.info("[PrismaticSuppression] Ethical constraints validated successfully")
 
     children = [
       # Detection Registry

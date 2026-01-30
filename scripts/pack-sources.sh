@@ -5,6 +5,9 @@ set -Eeuo pipefail
 # 📦 Prismatic Platform Source Packer for AI/LLM Analysis
 # ═══════════════════════════════════════════════════════════════════════════════
 #
+# Version: 2.1.0
+# Last Updated: 2026-01-30
+#
 # Creates optimized source archives for AI assistants (ChatGPT, Claude, etc.)
 # Maximizes context value while staying under upload limits.
 #
@@ -16,11 +19,28 @@ set -Eeuo pipefail
 #   ./pack-sources.sh --no-git           # Skip git entirely
 #
 # Target: <512MB for ChatGPT, optimized for AI context understanding
+#
+# Exit codes:
+#   0 - Success
+#   1 - General error (invalid arguments, missing dependencies)
+#   2 - Archive creation failed
+#   3 - Size limit exceeded
+#   4 - Upload failed
+#   5 - Git operation failed
 # ═══════════════════════════════════════════════════════════════════════════════
+
+readonly PACK_SOURCES_VERSION="2.1.0"
 
 # Get script directory and change to project root
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Validate we can access the project root
+if [[ ! -d "$PROJECT_ROOT" ]]; then
+  echo "ERROR: Cannot access project root: $PROJECT_ROOT" >&2
+  exit 1
+fi
+
 cd "$PROJECT_ROOT"
 
 # Colors for better DX (with terminal detection)

@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     chat_opts = build_opts(opts)
 
     IO.puts("\n#{IO.ANSI.cyan()}🤖 ChatGPT#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
+    IO.puts("#{IO.ANSI.faint()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
 
     if opts[:stream] do
       run_streaming(prompt, chat_opts, opts)
@@ -123,7 +123,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
         IO.puts("\n")
 
         if opts[:verbose] do
-          IO.puts("\n#{IO.ANSI.dim()}Tokens: #{usage.total_tokens}#{IO.ANSI.reset()}")
+          IO.puts("\n#{IO.ANSI.faint()}Tokens: #{usage.total_tokens}#{IO.ANSI.reset()}")
         end
 
       {:error, reason} ->
@@ -135,8 +135,8 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     alias Prismatic.LLM.Bridges.ChatGPTBridge
 
     IO.puts("\n#{IO.ANSI.cyan()}🤖 ChatGPT Interactive Mode#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
+    IO.puts("#{IO.ANSI.faint()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
 
     session_opts = build_opts(opts)
     session = ChatGPTBridge.new_session(session_opts)
@@ -152,7 +152,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     case prompt do
       "exit" ->
         IO.puts("\n#{IO.ANSI.cyan()}Session cost: $#{Float.round(session.total_cost, 4)}#{IO.ANSI.reset()}")
-        IO.puts("#{IO.ANSI.dim()}Total tokens: #{session.total_tokens}#{IO.ANSI.reset()}")
+        IO.puts("#{IO.ANSI.faint()}Total tokens: #{session.total_tokens}#{IO.ANSI.reset()}")
 
       "clear" ->
         IO.puts("#{IO.ANSI.yellow()}Conversation cleared.#{IO.ANSI.reset()}\n")
@@ -199,7 +199,7 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     max_cost = min_cost + estimated_output_tokens * model_pricing.output / 1_000_000
 
     IO.puts("\n#{IO.ANSI.cyan()}📊 Cost Estimate#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Model: #{model}#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Model: #{model}#{IO.ANSI.reset()}")
     IO.puts("Estimated input tokens: ~#{estimated_input_tokens}")
     IO.puts("Max output tokens: #{estimated_output_tokens}")
     IO.puts("")
@@ -218,11 +218,11 @@ defmodule Mix.Tasks.Chatgpt.Chat do
   end
 
   defp print_metadata(result) do
-    IO.puts("\n#{IO.ANSI.dim()}---#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Model: #{result.model}#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Tokens: #{result.usage.total_tokens} (in: #{result.usage.input_tokens}, out: #{result.usage.output_tokens})#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Cost: $#{result.cost}#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.dim()}Latency: #{result.latency_ms}ms#{IO.ANSI.reset()}")
+    IO.puts("\n#{IO.ANSI.faint()}---#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Model: #{result.model}#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Tokens: #{result.usage.total_tokens} (in: #{result.usage.input_tokens}, out: #{result.usage.output_tokens})#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Cost: $#{result.cost}#{IO.ANSI.reset()}")
+    IO.puts("#{IO.ANSI.faint()}Latency: #{result.latency_ms}ms#{IO.ANSI.reset()}")
   end
 
   defp print_help do
