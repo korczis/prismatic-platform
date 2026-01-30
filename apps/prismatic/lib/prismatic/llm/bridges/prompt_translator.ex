@@ -43,7 +43,6 @@ defmodule Prismatic.LLM.Bridges.PromptTranslator do
   @claude_thinking_open ~r/<thinking>/i
   @claude_thinking_close ~r/<\/thinking>/i
   @claude_artifact_open ~r/<artifact[^>]*>/i
-  @claude_artifact_close ~r/<\/artifact>/i
   @claude_human_role ~r/^Human:\s*/mi
   @claude_assistant_role ~r/^Assistant:\s*/mi
 

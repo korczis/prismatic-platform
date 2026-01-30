@@ -50,8 +50,6 @@ defmodule Prismatic.LLM.Bridges.ChatGPTBridge do
 
   require Logger
 
-  alias Prismatic.LLM.Bridges.PromptTranslator
-
   # API Configuration
   @base_url "https://api.openai.com/v1"
   @default_model "gpt-4o"

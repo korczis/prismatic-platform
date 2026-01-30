@@ -453,35 +453,6 @@ defmodule PrismaticDark.Ethics do
     })
   end
 
-  @doc """
-  Logs a simulation event with its status, scenario type, and metadata.
-
-  Used for tracking simulation lifecycle events (started, completed, failed).
-
-  ## Parameters
-
-  - `status` - The simulation status (:started, :completed, :failed)
-  - `scenario` - The scenario type being simulated
-  - `metadata` - Additional context about the simulation
-
-  ## Examples
-
-      PrismaticDark.Ethics.log_simulation(:started, :osint_investigation, %{duration: 30})
-  """
-  @spec log_simulation(atom(), atom(), map()) :: :ok
-  def log_simulation(status, scenario, metadata) when is_atom(status) and is_atom(scenario) do
-    simulation_metadata = %{
-      status: status,
-      scenario: scenario,
-      metadata: metadata,
-      synthetic_data_confirmed: true,
-      educational_markers_present: true,
-      timestamp: DateTime.utc_now()
-    }
-
-    log_educational_activity(:"simulation_#{status}", simulation_metadata)
-  end
-
   # Private helper functions
 
   defp validate_system_purpose do
