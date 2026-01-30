@@ -1,5 +1,5 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
 echo "🚀 Spouštím Prismatic Perimeter Swagger UI..."
 echo ""

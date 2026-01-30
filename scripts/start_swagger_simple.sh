@@ -1,5 +1,5 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
 echo "🚀 Starting Swagger UI (SIMPLE MODE)..."
 

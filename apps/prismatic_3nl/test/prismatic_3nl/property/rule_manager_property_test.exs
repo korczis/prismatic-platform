@@ -18,9 +18,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
   # Generators
   # ============================================================================
 
-  @doc """
-  Generates valid predicate atoms for Prolog-style rules.
-  """
+  # Generates valid predicate atoms for Prolog-style rules.
   defp predicate_generator do
     gen all(
           name <- string(:alphanumeric, min_length: 1, max_length: 15),
@@ -32,21 +30,18 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
     end
   end
 
-  @doc """
-  Generates Prolog-style variables (uppercase atoms).
-  """
+  # Generates Prolog-style variables (uppercase atoms).
   defp variable_generator do
     gen all(
-          name <- string(:alpha, min_length: 1, max_length: 10),
+          # Use ASCII letter range instead of :alpha
+          name <- string(?A..?Z, min_length: 1, max_length: 10),
           name != ""
         ) do
-      String.to_atom(String.upcase(name))
+      String.to_atom(name)
     end
   end
 
-  @doc """
-  Generates Prolog-style constants (lowercase atoms or integers).
-  """
+  # Generates Prolog-style constants (lowercase atoms or integers).
   defp constant_generator do
     one_of([
       map(string(:alphanumeric, min_length: 1, max_length: 10), fn s ->
@@ -56,16 +51,12 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
     ])
   end
 
-  @doc """
-  Generates a term that can be either a variable or constant.
-  """
+  # Generates a term that can be either a variable or constant.
   defp term_generator do
     one_of([variable_generator(), constant_generator()])
   end
 
-  @doc """
-  Generates a list of head arguments (mix of variables and constants).
-  """
+  # Generates a list of head arguments (mix of variables and constants).
   defp head_args_generator(arity \\ nil) do
     case arity do
       nil -> list_of(term_generator(), min_length: 1, max_length: 5)
@@ -73,9 +64,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
     end
   end
 
-  @doc """
-  Generates a single body goal as {predicate, args} tuple.
-  """
+  # Generates a single body goal as {predicate, args} tuple.
   defp body_goal_generator do
     gen all(
           predicate <- predicate_generator(),
@@ -85,16 +74,12 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
     end
   end
 
-  @doc """
-  Generates a rule body (list of goals).
-  """
+  # Generates a rule body (list of goals).
   defp body_generator do
     list_of(body_goal_generator(), min_length: 1, max_length: 5)
   end
 
-  @doc """
-  Generates a complete rule specification.
-  """
+  # Generates a complete rule specification.
   defp rule_spec_generator do
     gen all(
           head_predicate <- predicate_generator(),
@@ -109,9 +94,7 @@ defmodule Prismatic3NL.L1Logic.RuleManager.PropertyTest do
     end
   end
 
-  @doc """
-  Generates a batch of rule specifications.
-  """
+  # Generates a batch of rule specifications.
   defp rule_batch_generator(min_size \\ 1, max_size \\ 10) do
     list_of(rule_spec_generator(), min_length: min_size, max_length: max_size)
   end
