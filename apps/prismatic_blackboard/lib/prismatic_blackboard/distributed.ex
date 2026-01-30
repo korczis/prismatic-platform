@@ -315,7 +315,10 @@ defmodule PrismaticBlackboard.Distributed do
 
     topic = Keyword.get(opts, :topic, @default_topic)
     sync_interval = Keyword.get(opts, :sync_interval_ms, @default_sync_interval_ms)
-    partition_interval = Keyword.get(opts, :partition_detection_ms, @default_partition_detection_ms)
+
+    partition_interval =
+      Keyword.get(opts, :partition_detection_ms, @default_partition_detection_ms)
+
     max_batch = Keyword.get(opts, :max_sync_batch, @default_max_sync_batch)
 
     # Create local cache table for distributed state tracking
@@ -436,7 +439,12 @@ defmodule PrismaticBlackboard.Distributed do
     end)
 
     timer = schedule_sync(state.sync_interval_ms)
-    new_state = %{state | sync_timer: timer, last_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+    new_state = %{
+      state
+      | sync_timer: timer,
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     {:noreply, new_state}
   end
@@ -617,9 +625,16 @@ defmodule PrismaticBlackboard.Distributed do
       # Concurrent updates: use timestamp as tiebreaker
       local_time != nil and remote_time != nil ->
         case DateTime.compare(local_time, remote_time) do
-          :gt -> local
-          :lt -> remote
-          :eq -> if node() < elem(:erlang.process_info(self(), :registered_name), 1), do: local, else: remote
+          :gt ->
+            local
+
+          :lt ->
+            remote
+
+          :eq ->
+            if node() < elem(:erlang.process_info(self(), :registered_name), 1),
+              do: local,
+              else: remote
         end
 
       # Default: keep local
@@ -783,7 +798,10 @@ defmodule PrismaticBlackboard.Distributed do
     |> Enum.each(fn id ->
       case Memory.get(state.blackboard, id) do
         {:ok, frame} ->
-          send({__MODULE__, target_node}, {:distributed_update, node(), {:put, frame}, state.vector_clock})
+          send(
+            {__MODULE__, target_node},
+            {:distributed_update, node(), {:put, frame}, state.vector_clock}
+          )
 
         _ ->
           :ok

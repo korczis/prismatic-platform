@@ -109,7 +109,7 @@ defmodule PrismaticBlackboard.MixProject do
         PrismaticBlackboard.Query.Optimizer,
         PrismaticBlackboard.Query.Executor
       ],
-      "Distributed": [
+      Distributed: [
         PrismaticBlackboard.Distributed,
         PrismaticBlackboard.Coordination,
         PrismaticBlackboard.Persistence

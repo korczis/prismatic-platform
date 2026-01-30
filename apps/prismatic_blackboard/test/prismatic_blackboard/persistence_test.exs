@@ -7,7 +7,12 @@ defmodule PrismaticBlackboard.PersistenceTest do
 
   setup do
     # Create temp directory for test files
-    test_dir = Path.join(System.tmp_dir!(), "blackboard_persistence_test_#{System.unique_integer([:positive])}")
+    test_dir =
+      Path.join(
+        System.tmp_dir!(),
+        "blackboard_persistence_test_#{System.unique_integer([:positive])}"
+      )
+
     File.mkdir_p!(test_dir)
 
     # Start a memory instance

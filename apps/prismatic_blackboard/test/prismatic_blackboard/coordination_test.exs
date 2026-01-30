@@ -417,6 +417,7 @@ defmodule PrismaticBlackboard.CoordinationTest do
 
       # Step 4: Report progress
       :ok = Coordination.report_task_status(coord, task_id, "scanner", :in_progress)
+
       :ok =
         Coordination.report_task_status(coord, task_id, "scanner", :completed, %{
           ports: [80, 443]
@@ -444,6 +445,7 @@ defmodule PrismaticBlackboard.CoordinationTest do
       # Step 7: Cast votes
       {:ok, :voted} = Coordination.cast_vote(coord, consensus.id, "analyzer", :medium)
       {:ok, :voted} = Coordination.cast_vote(coord, consensus.id, "scanner", :medium)
+
       {:ok, :decided, :medium} =
         Coordination.cast_vote(coord, consensus.id, "reporter", :medium)
 

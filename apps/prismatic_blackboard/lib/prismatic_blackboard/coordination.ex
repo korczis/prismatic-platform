@@ -443,7 +443,10 @@ defmodule PrismaticBlackboard.Coordination do
       end)
 
     # Store in ETS for fast lookups
-    :ets.insert(state.registry_table, {agent_id, topics, DateTime.utc_now() |> DateTime.truncate(:second)})
+    :ets.insert(
+      state.registry_table,
+      {agent_id, topics, DateTime.utc_now() |> DateTime.truncate(:second)}
+    )
 
     Telemetry.execute(
       [:blackboard, :coordination, :agent_registered],
@@ -684,8 +687,7 @@ defmodule PrismaticBlackboard.Coordination do
                   %{consensus_id: consensus_id, decision: decision}
                 )
 
-                {:reply, {:ok, :decided, decision},
-                 %{state | active_consensus: new_consensus}}
+                {:reply, {:ok, :decided, decision}, %{state | active_consensus: new_consensus}}
 
               :pending ->
                 :ets.insert(state.consensus_table, {consensus_id, updated})
@@ -924,7 +926,9 @@ defmodule PrismaticBlackboard.Coordination do
         end)
 
       case winner do
-        {option, _count} -> {:decided, option}
+        {option, _count} ->
+          {:decided, option}
+
         nil ->
           # All agents voted but no majority
           if map_size(votes) == total_agents do

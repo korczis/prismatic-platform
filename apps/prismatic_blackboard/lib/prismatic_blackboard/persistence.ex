@@ -501,7 +501,8 @@ defmodule PrismaticBlackboard.Persistence do
         path: path,
         original: original_count,
         compacted: compacted_count,
-        reduction_percent: if(original_count > 0, do: round((1 - compacted_count / original_count) * 100), else: 0),
+        reduction_percent:
+          if(original_count > 0, do: round((1 - compacted_count / original_count) * 100), else: 0),
         duration_us: duration
       )
 
