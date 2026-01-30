@@ -6,7 +6,7 @@ defmodule PrismaticPerimeter.MixProject do
       app: :prismatic_perimeter,
       version: "1.0.0",
       build_path: "../../_build",
-      config_path: "../../config/config.exs",
+      config_path: "config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
       elixir: "~> 1.17",
@@ -40,6 +40,10 @@ defmodule PrismaticPerimeter.MixProject do
       {:prismatic_osint_sources, in_umbrella: true},
       {:prismatic_osint_network, in_umbrella: true},
       {:prismatic_storage_core, in_umbrella: true},
+
+      # Phoenix for standalone web server
+      {:phoenix, "~> 1.8.3"},
+      {:bandit, "~> 1.5"},
 
       # Telemetry
       {:telemetry, "~> 1.2"},

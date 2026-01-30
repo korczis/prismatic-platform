@@ -25,9 +25,8 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
 
   use GenServer
   require Logger
+  # alias PrismaticOsintSources.Client  # TODO: Enable when module is available
 
-  # Note: PrismaticOsintSources.Client is a planned integration module
-  # For now, using internal query mechanism
   @refresh_interval :timer.minutes(30)
   @correlation_threshold 0.7
 
@@ -227,20 +226,16 @@ defmodule PrismaticPerimeter.Integrations.ThreatIntelligenceHub do
     |> Enum.filter(fn s -> s.priority == :high end)
   end
 
-  defp query_source(source, indicator, _state) do
+  defp query_source(source, _indicator, _state) do
     try do
-      # Note: PrismaticOsintSources.Client integration is planned
-      # For now, simulate the query with mock data
-      {:ok, result} = mock_source_query(source.adapter, indicator)
-      %{source: source.name, data: result, status: :success}
+      # case Client.search(source.adapter, indicator) do
+      case {:ok, []} do  # TODO: Implement when PrismaticOsintSources.Client is available
+        {:ok, result} -> %{source: source.name, data: result, status: :success}
+        {:error, reason} -> %{source: source.name, error: reason, status: :failed}
+      end
     rescue
       e -> %{source: source.name, error: Exception.message(e), status: :error}
     end
-  end
-
-  defp mock_source_query(_adapter, _indicator) do
-    # Placeholder for actual OSINT source integration
-    {:ok, %{verdict: :unknown, score: 0, details: %{}}}
   end
 
   defp aggregate_results(results) do

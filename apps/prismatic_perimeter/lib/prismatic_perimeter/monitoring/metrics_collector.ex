@@ -45,7 +45,8 @@ defmodule PrismaticPerimeter.Monitoring.MetricsCollector do
     :memory_usage_mb,
     :cpu_usage_percent,
     :database_connections,
-    :health_status
+    :health_status,
+    :component_health
   ]
 
   @summary_metrics [

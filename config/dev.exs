@@ -294,6 +294,28 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
     tcp_keepalives_count: "3"
   ]
 
+# Sparkline database configuration
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "sparkline_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "sparkline_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
 config :prismatic_kernel,
   # Operating mode: :manual (default) or :auto (self-healing enabled)
   mode: :auto,

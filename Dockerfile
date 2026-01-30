@@ -67,6 +67,8 @@ COPY apps/prismatic_osint_czech_legal/mix.exs apps/prismatic_osint_czech_legal/
 COPY apps/prismatic_osint_eu_institutions/mix.exs apps/prismatic_osint_eu_institutions/
 COPY apps/prismatic_osint_social_media/mix.exs apps/prismatic_osint_social_media/
 COPY apps/prismatic_osint_sources/mix.exs apps/prismatic_osint_sources/
+COPY apps/prismatic_perimeter/mix.exs apps/prismatic_perimeter/
+COPY apps/prismatic_perimeter_core/mix.exs apps/prismatic_perimeter_core/
 # EXCLUDED: prismatic_property_intelligence (ML dependencies)
 COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
 COPY apps/prismatic_storage_kuzudb/mix.exs apps/prismatic_storage_kuzudb/
