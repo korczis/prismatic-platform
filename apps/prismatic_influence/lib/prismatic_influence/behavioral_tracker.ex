@@ -68,10 +68,8 @@ defmodule PrismaticInfluence.BehavioralTracker do
       changes =
         metrics
         |> Enum.flat_map(fn metric ->
-          case track_metric(metric, normalized_subject, normalized_config) do
-            {:ok, metric_changes} -> metric_changes
-            {:error, _} -> []
-          end
+          {:ok, metric_changes} = track_metric(metric, normalized_subject, normalized_config)
+          metric_changes
         end)
         |> Enum.sort_by(& &1.observed_at, {:desc, DateTime})
 

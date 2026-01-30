@@ -35,7 +35,9 @@ defmodule PrismaticSuppression.Detector do
 
   require Logger
 
-  alias PrismaticSuppression.{Ethics, DetectionCache}
+  alias PrismaticSuppression.DetectionCache
+  # Ethics module available but not directly used in this module
+  @_ethics PrismaticSuppression.Ethics
 
   @type system :: map()
   @type detection_opts :: keyword()
@@ -201,7 +203,7 @@ defmodule PrismaticSuppression.Detector do
   """
   @spec analyze_visibility_asymmetry(system(), detection_opts()) ::
           {:ok, map()} | {:error, term()}
-  def analyze_visibility_asymmetry(system, opts \\ []) do
+  def analyze_visibility_asymmetry(system, _opts \\ []) do
     with {:ok, normalized} <- normalize_system(system),
          {:ok, interpretations} <- extract_interpretations(normalized),
          {:ok, visibility_scores} <- compute_visibility_scores(interpretations),
@@ -465,7 +467,7 @@ defmodule PrismaticSuppression.Detector do
     {:ok, filtered}
   end
 
-  defp collect_evidence(patterns, system) do
+  defp collect_evidence(patterns, _system) do
     evidence =
       patterns
       |> Enum.flat_map(fn pattern ->
@@ -682,7 +684,7 @@ defmodule PrismaticSuppression.Detector do
     {:ok, missing}
   end
 
-  defp calculate_erasure_severity(bifurcation) do
+  defp calculate_erasure_severity(_bifurcation) do
     # All missing bifurcations are considered high severity
     :high
   end

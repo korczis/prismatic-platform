@@ -460,7 +460,7 @@ defmodule PrismaticEvil.Manipulation do
         patterns
         |> Enum.filter(&pattern_matches?(text, &1))
 
-      if length(matches) > 0 do
+      if matches != [] do
         {:ok,
          %{
            type: categorize_technique(technique_id),
@@ -532,7 +532,7 @@ defmodule PrismaticEvil.Manipulation do
         }
       end)
 
-    if length(matches) > 0 do
+    if matches != [] do
       # Determine specific technique
       technique = infer_technique(category, matches)
       confidence = calculate_pattern_confidence(matches, markers, depth)
@@ -691,7 +691,7 @@ defmodule PrismaticEvil.Manipulation do
     |> Enum.flat_map(fn {window, phase_idx} ->
       patterns_in_window = Enum.flat_map(window, & &1.patterns)
 
-      if length(patterns_in_window) > 0 do
+      if patterns_in_window != [] do
         [
           %{
             phase: phase_name(phase_idx),
@@ -729,8 +729,8 @@ defmodule PrismaticEvil.Manipulation do
       first_half = Enum.take(severities, div(length(severities), 2))
       second_half = Enum.drop(severities, div(length(severities), 2))
 
-      avg_first = if length(first_half) > 0, do: Enum.sum(first_half) / length(first_half), else: 0
-      avg_second = if length(second_half) > 0, do: Enum.sum(second_half) / length(second_half), else: 0
+      avg_first = if first_half != [], do: Enum.sum(first_half) / length(first_half), else: 0
+      avg_second = if second_half != [], do: Enum.sum(second_half) / length(second_half), else: 0
 
       cond do
         avg_second > avg_first + 0.5 -> :escalating

@@ -180,7 +180,7 @@ defmodule PrismaticOverride.GuiltTracer do
   Trace showing guilt displacement patterns and their origins.
   """
   @spec trace(map(), keyword()) :: {:ok, trace_result()} | {:error, term()}
-  def trace(structure, opts \\ []) do
+  def trace(structure, _opts \\ []) do
     with :ok <- Ethics.validate_detection_only_mode(),
          {:ok, validated} <- validate_structure(structure) do
       Logger.debug("[GuiltTracer] Tracing guilt displacement patterns")

@@ -6,14 +6,12 @@ defmodule AiDriftWeb.DashboardLive do
   """
 
   use Phoenix.LiveView
-
-  import Phoenix.HTML
-  import Phoenix.HTML.Form
   use PhoenixHTMLHelpers
 
-  alias AiDrift.Detection.DriftDetector
-  alias AiDrift.Risk.RiskScorer
-  alias AiDriftWeb.Components.{Charts, Metrics, Alerts}
+  # Aliases for future feature expansion
+  # alias AiDrift.Detection.DriftDetector
+  # alias AiDrift.Risk.RiskScorer
+  # alias AiDriftWeb.Components.{Charts, Metrics, Alerts}
 
   @refresh_interval 5000 # 5 seconds
 

@@ -563,7 +563,7 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
       sequence = technique.attack_sequence
       matches = find_sequence_in_messages(sequence, messages)
 
-      if length(matches) > 0 do
+      if matches != [] do
         %{
           technique: technique.id,
           matches: matches,
@@ -644,10 +644,9 @@ defmodule PrismaticEvil.Algorithms.PatternDetector do
     vertices = Graph.vertices(graph)
     sources = Enum.filter(vertices, &is_source_node?/1)
 
-    if length(sources) > 0 do
-      min(1.0, length(sources) / 10)
-    else
-      0.0
+    case sources do
+      [] -> 0.0
+      sources -> min(1.0, length(sources) / 10)
     end
   end
 
