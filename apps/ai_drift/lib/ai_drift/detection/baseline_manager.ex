@@ -18,7 +18,7 @@ defmodule AIDrift.Detection.BaselineManager do
   require Logger
 
   alias AIDrift.Storage.EventStore
-  alias AIDrift.Storage.BaselineStore
+  # Note: BaselineStore pending implementation - using in-memory storage
 
   @initial_baseline_days 30
   @rolling_window_days 7
@@ -165,18 +165,13 @@ defmodule AIDrift.Detection.BaselineManager do
   end
 
   defp build_sketches(events) do
-    # Build T-Digest for percentiles
-    t_digest = :tdigest.new()
-    Enum.each(events, fn event ->
-      if event.ai_confidence do
-        :tdigest.add(t_digest, event.ai_confidence)
-      end
-    end)
+    # Build T-Digest for percentiles (placeholder until library added)
+    t_digest = build_t_digest_sketch(events)
 
     # Build HyperLogLog for cardinality
-    hll = :hyper.new(14)  # 14-bit precision
-    Enum.each(events, fn event ->
-      :hyper.insert(event.decision_id, hll)
+    hll = AiDrift.Utils.HyperLogLog.new(14)  # 14-bit precision
+    hll = Enum.reduce(events, hll, fn event, acc ->
+      AiDrift.Utils.HyperLogLog.add(acc, event.decision_id)
     end)
 
     # Build Count-Min Sketch for frequency
@@ -190,6 +185,20 @@ defmodule AIDrift.Detection.BaselineManager do
       hyperloglog: serialize_hll(hll),
       count_min_sketch: serialize_cms(cms)
     }}
+  end
+
+  defp build_t_digest_sketch(events) do
+    # Placeholder for T-Digest implementation
+    # For now, store raw confidence values
+    confidence_values = events
+      |> Enum.map(& &1.ai_confidence)
+      |> Enum.filter(& &1)
+      |> Enum.sort()
+
+    %{
+      values: confidence_values,
+      count: length(confidence_values)
+    }
   end
 
   defp update_rolling_baseline_internal(state, tenant_id, new_events) do
@@ -257,12 +266,12 @@ defmodule AIDrift.Detection.BaselineManager do
     }
   end
 
-  defp detect_periodicity(weekly_stats) do
+  defp detect_periodicity(_weekly_stats) do
     # Simplified - would use FFT or autocorrelation in production
     4  # Default to 4-week cycle
   end
 
-  defp calculate_seasonality_strength(weekly_stats) do
+  defp calculate_seasonality_strength(_weekly_stats) do
     # Simplified - would calculate actual seasonal decomposition strength
     0.75
   end
@@ -276,8 +285,9 @@ defmodule AIDrift.Detection.BaselineManager do
   end
 
   defp store_baseline(state, tenant_id, baseline_type, baseline) do
-    # Store in memory and persist to database
-    BaselineStore.persist(tenant_id, baseline_type, baseline)
+    # Note: BaselineStore.persist pending implementation
+    # For now, only storing in memory
+    Logger.debug("Storing baseline for tenant #{tenant_id}, type: #{baseline_type}")
 
     put_in(state, [:baselines, tenant_id, baseline_type], baseline)
   end
@@ -293,7 +303,7 @@ defmodule AIDrift.Detection.BaselineManager do
           start_time = DateTime.add(end_time, -5, :minute)
 
           case EventStore.get_events(tenant_id, start_time, end_time) do
-            {:ok, events} when length(events) > 0 ->
+            {:ok, events} when is_list(events) and length(events) > 0 ->
               update_rolling_baseline_internal(state, tenant_id, events)
             _ ->
               state

@@ -67,6 +67,9 @@ defmodule AiDrift.MixProject do
       {:timex, "~> 3.7"},
       {:decimal, "~> 2.0"},
 
+      # Statistical libraries for drift detection
+      {:libgraph, "~> 0.16"},
+
       # Testing and quality
       {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:ex_machina, "~> 2.7", only: :test},

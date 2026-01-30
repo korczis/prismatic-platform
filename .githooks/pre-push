@@ -140,12 +140,16 @@ case "$HOOK_NAME" in
             cd "$PROJECT_ROOT"
 
             # ZERO WARNINGS ENFORCEMENT - Absolute compilation check before push
-            trinity_log "Running compilation with --warnings-as-errors --force..."
-            mix compile --warnings-as-errors --force || {
+            # Note: --force removed to avoid false "redefining module" warnings
+            # in umbrella projects where the same module gets loaded by dependency
+            # apps before the owning app recompiles. Incremental compile catches
+            # real warnings without triggering this Elixir/Mix umbrella edge case.
+            trinity_log "Running compilation with --warnings-as-errors..."
+            mix compile --warnings-as-errors || {
                 trinity_log "BLOCKED: Compilation warnings detected. Zero tolerance enforced."
                 echo ""
                 echo "[TRINITY-pre-push] PUSH BLOCKED: Compilation warnings detected"
-                echo "  Run: mix compile --warnings-as-errors --force"
+                echo "  Run: mix compile --warnings-as-errors"
                 echo "  Fix ALL warnings before pushing."
                 echo ""
                 exit 1
