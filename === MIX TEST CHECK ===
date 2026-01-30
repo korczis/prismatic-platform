@@ -1,1 +1,0 @@
-🏆 ARCHER SUPREME - Running quality checks for manifest... echo === COMPILATION CHECK === cd apps/prismatic_visitor_intelligence mix compile --warnings-as-errors
