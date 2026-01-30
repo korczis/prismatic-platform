@@ -3,7 +3,6 @@ defmodule PerimeterWeb.OpenAPIController do
   OpenAPI specification endpoint for Perimeter.
   """
 
-  import Plug.Conn
   import Phoenix.Controller
 
   def init(opts), do: opts

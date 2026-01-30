@@ -3,7 +3,6 @@ defmodule PerimeterWeb.HealthController do
   Health check endpoint for Perimeter.
   """
 
-  import Plug.Conn
   import Phoenix.Controller
 
   def init(opts), do: opts

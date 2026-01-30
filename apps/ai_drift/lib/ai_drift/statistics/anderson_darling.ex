@@ -263,7 +263,7 @@ defmodule AiDrift.Statistics.AndersonDarling do
     # Compute test statistic
     samples
     |> Enum.with_index()
-    |> Enum.reduce(0.0, fn {sample, j}, acc ->
+    |> Enum.reduce(0.0, fn {sample, _j}, acc ->
       nj = length(sample)
       sorted_sample = Enum.sort(sample)
 

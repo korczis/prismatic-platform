@@ -5,7 +5,6 @@ defmodule PerimeterWeb.DocsController do
   Provides interactive API documentation at /api/perimeter/docs
   """
 
-  import Plug.Conn
   import Phoenix.Controller
 
   def init(opts), do: opts
