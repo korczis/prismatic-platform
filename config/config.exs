@@ -227,23 +227,6 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
 
-# ============================================================================
-# OSINT CORE CIRCUIT BREAKER CONFIGURATION
-# ============================================================================
-# Universal circuit breaker for OSINT adapters with Redis-backed distributed state.
-# Provides fault tolerance across nodes via Redis for distributed resilience.
-config :prismatic_osint_core, :circuit_breaker,
-  # Number of failures before opening circuit
-  failure_threshold: 5,
-  # Milliseconds before trying recovery
-  recovery_timeout: 30_000,
-  # Number of successes before closing circuit
-  success_threshold: 3,
-  # Use Redis for distributed state across nodes
-  redis_enabled: true,
-  # ETS cache TTL for local circuit state (ms)
-  ets_cache_ttl: 5_000
-
 # Configure Justice/ISIR client endpoints and settings
 config :prismatic, Prismatic.Registries.JusticeClient,
   # Czech Commercial Register URL
@@ -506,6 +489,18 @@ config :prismatic_core, :rbac,
 # Default environment type for all environments (override in test.exs/dev.exs as needed)
 config :prismatic_dark, :environment_type, :synthetic_educational
 
+# Configure PrismaticDarkWeb Phoenix endpoint
+config :prismatic_dark, PrismaticDarkWeb.Endpoint,
+  url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
+  render_errors: [
+    formats: [html: PrismaticDarkWeb.ErrorHTML, json: PrismaticDarkWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Prismatic.PubSub,
+  live_view: [signing_salt: "prismatic_dark_edu_signing_salt"],
+  secret_key_base: "prismatic_dark_educational_secret_key_base_for_development_only_replace_in_production"
+
 # Configure IR/PVM Ecto repository
 config :prismatic_ir_pvm,
   ecto_repos: [PrismaticIrPvm.Repo]
@@ -549,6 +544,23 @@ config :prismatic_kernel,
     # ADR storage directory
     storage_dir: "docs/adrs"
   ]
+
+# ============================================================================
+# OSINT CORE CIRCUIT BREAKER CONFIGURATION
+# ============================================================================
+# Universal circuit breaker for OSINT adapters with Redis-backed distributed state.
+# Provides fault tolerance across nodes via Redis for distributed resilience.
+config :prismatic_osint_core, :circuit_breaker,
+  # Number of failures before opening circuit
+  failure_threshold: 5,
+  # Milliseconds before trying recovery
+  recovery_timeout: 30_000,
+  # Number of successes before closing circuit
+  success_threshold: 3,
+  # Use Redis for distributed state across nodes
+  redis_enabled: true,
+  # ETS cache TTL for local circuit state (ms)
+  ets_cache_ttl: 5_000
 
 # Configure Prismatic Storage adapters
 config :prismatic_storage,

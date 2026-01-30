@@ -36,6 +36,26 @@ config :prismatic, Prismatic.Cache.Redis,
 # Environment configuration (replaces Mix.env() for production compatibility)
 config :prismatic, :env, "MIX_ENV" |> System.get_env("prod") |> String.to_atom()
 
+# OSINT Core circuit breaker Redis configuration
+config :prismatic_osint_core, :circuit_breaker,
+  failure_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_FAILURE_THRESHOLD") || "5"),
+  recovery_timeout: String.to_integer(System.get_env("CIRCUIT_BREAKER_RECOVERY_TIMEOUT") || "30000"),
+  success_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_SUCCESS_THRESHOLD") || "3"),
+  redis_enabled: System.get_env("CIRCUIT_BREAKER_REDIS_ENABLED", "true") == "true",
+  ets_cache_ttl: String.to_integer(System.get_env("CIRCUIT_BREAKER_ETS_CACHE_TTL") || "5000")
+
+# PrismaticStorageRedis adapter configuration for distributed storage
+config :prismatic_storage_redis, PrismaticStorageRedis,
+  host: System.get_env("REDIS_HOST") || "localhost",
+  port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
+  password: System.get_env("REDIS_PASSWORD"),
+  database: String.to_integer(System.get_env("REDIS_STORAGE_DATABASE") || "1"),
+  pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
+  timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
+  max_connections: 50,
+  ssl: System.get_env("REDIS_SSL") == "true",
+  reconnect_interval: 1_000
+
 # ============================================================================
 # REDIS CONFIGURATION (PLAT-2040) - ALL ENVIRONMENTS
 # ============================================================================
@@ -52,36 +72,16 @@ config :prismatic_web, :redis,
   timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
   socket_opts: [],
   sync_connect: false,
-  # Database configuration - Optional for staging, required for production
-  exit_on_disconnection: false
-
-# PrismaticStorageRedis adapter configuration for distributed storage
-config :prismatic_storage_redis, PrismaticStorageRedis,
-  host: System.get_env("REDIS_HOST") || "localhost",
-  port: String.to_integer(System.get_env("REDIS_PORT") || "6379"),
-  password: System.get_env("REDIS_PASSWORD"),
-  database: String.to_integer(System.get_env("REDIS_STORAGE_DATABASE") || "1"),
-  pool_size: String.to_integer(System.get_env("REDIS_POOL_SIZE") || "10"),
-  timeout: String.to_integer(System.get_env("REDIS_TIMEOUT") || "5000"),
-  max_connections: 50,
-  ssl: System.get_env("REDIS_SSL") == "true",
-  reconnect_interval: 1_000
-
-# OSINT Core circuit breaker Redis configuration
-config :prismatic_osint_core, :circuit_breaker,
-  failure_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_FAILURE_THRESHOLD") || "5"),
-  recovery_timeout: String.to_integer(System.get_env("CIRCUIT_BREAKER_RECOVERY_TIMEOUT") || "30000"),
-  success_threshold: String.to_integer(System.get_env("CIRCUIT_BREAKER_SUCCESS_THRESHOLD") || "3"),
-  redis_enabled: System.get_env("CIRCUIT_BREAKER_REDIS_ENABLED", "true") == "true",
-  ets_cache_ttl: String.to_integer(System.get_env("CIRCUIT_BREAKER_ETS_CACHE_TTL") || "5000")
-
-if is_prod do
   # ============================================================================
+  # Database configuration - Optional for staging, required for production
   # DATABASE CONFIGURATION (PRODUCTION)
   # ============================================================================
   # Support both DATABASE_URL and explicit DB_* environment variables
   # Explicit config is needed for IPv6 addresses on Fly.io private networking
 
+  exit_on_disconnection: false
+
+if is_prod do
   db_host = System.get_env("DB_HOST")
   db_port = System.get_env("DB_PORT")
   db_user = System.get_env("DB_USER")
@@ -319,6 +319,40 @@ if is_prod do
       ]
     end
 
+  # ============================================================================
+  # SPARKLINE REPO CONFIGURATION
+  # ============================================================================
+  # Sparkline uses dedicated database for content analysis platform
+  sparkline_db_config =
+    if db_host do
+      [
+        hostname: db_host,
+        port: String.to_integer(db_port || "5432"),
+        username: db_user || "postgres",
+        password: db_pass,
+        database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
+        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
+        socket_options: [:inet6]
+      ]
+    else
+      sparkline_url =
+        System.get_env("SPARKLINE_DATABASE_URL") ||
+          if database_url do
+            String.replace(database_url, ~r/\/[^\/]*$/, "/sparkline_prod")
+          else
+            "ecto://postgres:postgres@localhost/sparkline_prod"
+          end
+
+      [
+        url: sparkline_url,
+        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
+      ]
+    end
+
+  # Sparkline Web Endpoint Configuration
+  sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
+  sparkline_host = System.get_env("SPARKLINE_HOST") || host
+
   config :geolix, databases: geolix_databases
 
   # NOTE: import_config is not allowed in runtime.exs
@@ -376,54 +410,6 @@ if is_prod do
   # ============================================================================
   # PrismaticIrPvm shares the same database as the main repos
   config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
-
-  # ============================================================================
-  # SPARKLINE REPO CONFIGURATION
-  # ============================================================================
-  # Sparkline uses dedicated database for content analysis platform
-  sparkline_db_config =
-    if db_host do
-      [
-        hostname: db_host,
-        port: String.to_integer(db_port || "5432"),
-        username: db_user || "postgres",
-        password: db_pass,
-        database: System.get_env("SPARKLINE_DB_NAME", "sparkline_prod"),
-        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10"),
-        socket_options: [:inet6]
-      ]
-    else
-      sparkline_url =
-        System.get_env("SPARKLINE_DATABASE_URL") ||
-          if database_url do
-            String.replace(database_url, ~r/\/[^\/]*$/, "/sparkline_prod")
-          else
-            "ecto://postgres:postgres@localhost/sparkline_prod"
-          end
-
-      [
-        url: sparkline_url,
-        pool_size: String.to_integer(System.get_env("SPARKLINE_DB_POOL_SIZE") || "10")
-      ]
-    end
-
-  config :sparkline, Sparkline.Repo, sparkline_db_config
-
-  # Sparkline Web Endpoint Configuration
-  sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
-  sparkline_host = System.get_env("SPARKLINE_HOST") || host
-
-  config :sparkline, SparklineWeb.Endpoint,
-    url: [host: sparkline_host, port: 443, scheme: "https"],
-    http: [
-      ip: {0, 0, 0, 0},
-      port: sparkline_port
-    ],
-    server: server,
-    secret_key_base:
-      System.get_env("SPARKLINE_SECRET_KEY_BASE") ||
-        System.get_env("SECRET_KEY_BASE") ||
-        "sparkline-secret-key-base-change-in-production-must-be-64-chars-minimum"
 
   # ============================================================================
   # OSINT SOURCES API KEYS CONFIGURATION
@@ -544,15 +530,28 @@ if is_prod do
       }
     ]
 
-  # ============================================================================
-  # STRIPE BILLING CONFIGURATION
-  # ============================================================================
-  # ============================================================================
-  # HUNTER.IO ENRICHMENT CONFIGURATION
-  # Stripe integration for subscription billing and payment processing
-  # ============================================================================
-  # Add PrismaticDark endpoint configuration if needed
-  # [DELETED] Hunter.io configuration removed - orphaned code deleted in Issue #1190
+  config :sparkline, Sparkline.Repo, sparkline_db_config
+
+  config :sparkline, SparklineWeb.Endpoint,
+    url: [host: sparkline_host, port: 443, scheme: "https"],
+    http: [
+      ip: {0, 0, 0, 0},
+      # ============================================================================
+      # STRIPE BILLING CONFIGURATION
+      # ============================================================================
+      # ============================================================================
+      # HUNTER.IO ENRICHMENT CONFIGURATION
+      # Stripe integration for subscription billing and payment processing
+      # ============================================================================
+      # Add PrismaticDark endpoint configuration if needed
+      # [DELETED] Hunter.io configuration removed - orphaned code deleted in Issue #1190
+      port: sparkline_port
+    ],
+    server: server,
+    secret_key_base:
+      System.get_env("SPARKLINE_SECRET_KEY_BASE") ||
+        System.get_env("SECRET_KEY_BASE") ||
+        "sparkline-secret-key-base-change-in-production-must-be-64-chars-minimum"
 
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")

@@ -237,41 +237,6 @@ config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint,
   server: true,
   watchers: []
 
-# ============================================================================
-# SPARKLINE DATABASE CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "sparkline_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "sparkline_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
-# ============================================================================
-# SPARKLINE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-config :sparkline, SparklineWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
-  check_origin: false,
-  code_reloader: false,
-  debug_errors: true,
-  secret_key_base: "sparkline_dev_secret_base_***REMOVED***",
-  server: true
-
 # IR/PVM database configuration
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
@@ -603,6 +568,41 @@ config :prismatic_web,
 config :sasl,
   sasl_error_logger: :tty,
   errlog_type: :all
+
+# ============================================================================
+# SPARKLINE DATABASE CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "sparkline_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "sparkline_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# ============================================================================
+# SPARKLINE WEB ENDPOINT CONFIGURATION (DEVELOPMENT)
+# ============================================================================
+config :sparkline, SparklineWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  check_origin: false,
+  code_reloader: false,
+  debug_errors: true,
+  secret_key_base: "sparkline_dev_secret_base_***REMOVED***",
+  server: true
 
 # ============================================================================
 # STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)

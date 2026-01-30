@@ -2,6 +2,17 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
+# Configure ChromicPDF for test environment (disable or use test-friendly config)
+config :chromic_pdf,
+  on_demand: true,
+  discard: true
+
+# ============================================================================
+# JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
+# ============================================================================
+# Configure Joken for JWT token generation and validation
+config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
+
 config :logger, :console, level: :warning
 
 # Initialize plugs at runtime for faster test compilation
@@ -68,11 +79,6 @@ config :prismatic, Prismatic.Repo,
   queue_interval: 1000,
   # Disable prepared statements for better connection sharing
   prepare: :unnamed
-
-# Configure ChromicPDF for test environment (disable or use test-friendly config)
-config :chromic_pdf,
-  on_demand: true,
-  discard: true
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -276,7 +282,6 @@ config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
 
 # Enable dev routes in test mode for LiveView testing
 config :prismatic_web, dev_routes: true
-config :sparkline, dev_routes: true
 
 config :prismatic_web,
   stripe_api_key: "sk_test_fake_test_key",
@@ -303,6 +308,8 @@ config :sparkline, Sparkline.Repo,
   pool: Sandbox,
   pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
+config :sparkline, dev_routes: true
+
 # ============================================================================
 # STRIPE TEST CONFIGURATION
 # ============================================================================
@@ -312,12 +319,6 @@ config :stripity_stripe,
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
-
-# ============================================================================
-# JOKEN JWT CONFIGURATION FOR PRISMATIC PERIMETER
-# ============================================================================
-# Configure Joken for JWT token generation and validation
-config :joken, default_signer: "test-jwt-secret-key-for-deterministic-testing-results"
 
 # Wallaby browser automation configuration for E2E tests
 config :wallaby,
