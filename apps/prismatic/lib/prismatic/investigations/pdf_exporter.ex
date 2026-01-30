@@ -91,7 +91,8 @@ defmodule Prismatic.Investigations.PDFExporter do
       {:ok, pdf_binary} = PDFExporter.generate_pdf(report)
       File.write!("report.pdf", pdf_binary)
   """
-  @spec generate_pdf(EpistemicReport.t() | nil, export_opts()) :: {:ok, binary()} | {:error, term()}
+  @spec generate_pdf(EpistemicReport.t() | nil, export_opts()) ::
+          {:ok, binary()} | {:error, term()}
   def generate_pdf(report, opts \\ [])
 
   def generate_pdf(%EpistemicReport{} = report, opts) do

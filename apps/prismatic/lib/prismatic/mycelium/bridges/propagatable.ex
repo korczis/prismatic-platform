@@ -313,7 +313,10 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
             [{:compound, :has_atom, [{:atom, key_atom}, {:atom, v}]}]
 
           v when is_list(v) ->
-            [{:compound, :has_list, [{:atom, key_atom}, {:list, Enum.map(v, &to_prolog_value/1)}]}]
+            [
+              {:compound, :has_list,
+               [{:atom, key_atom}, {:list, Enum.map(v, &to_prolog_value/1)}]}
+            ]
 
           v when is_map(v) ->
             nested_key = :"#{key_atom}_nested"
@@ -352,16 +355,12 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
     cond do
       # Check for tensor-like data
       has_numeric_arrays?(data) -> :nx
-
       # Check for logical structure
       Map.has_key?(data, :facts) or Map.has_key?(data, :rules) -> :prolog
-
       # Check for verification needs
       Map.has_key?(data, :theorem) or Map.has_key?(data, :proof) -> :lean4
-
       # Check for neural network patterns
       Map.has_key?(data, :weights) or Map.has_key?(data, :layers) -> :axon
-
       # Default to Elixir orchestration
       true -> :elixir
     end
@@ -391,9 +390,15 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
 
     merged_confidence =
       case strategy do
-        :average -> (conf1 + conf2) / 2
-        :max -> max(conf1, conf2)
-        :weighted -> {w1, w2} = weights; w1 * conf1 + w2 * conf2
+        :average ->
+          (conf1 + conf2) / 2
+
+        :max ->
+          max(conf1, conf2)
+
+        :weighted ->
+          {w1, w2} = weights
+          w1 * conf1 + w2 * conf2
       end
 
     {:ok, Map.put(merged, :confidence, merged_confidence)}
@@ -422,15 +427,18 @@ defimpl Prismatic.Mycelium.Bridges.Propagatable.Protocol, for: Map do
   defp extract_numeric_values(_), do: []
 
   defp to_prolog_atom(key) when is_atom(key), do: key
+
   defp to_prolog_atom(key) when is_binary(key) do
     # Safe atom conversion - use existing atom if available, otherwise return string
     case String.to_existing_atom(key) do
       atom when is_atom(atom) -> atom
-      _ -> :prolog_key  # Fallback to prevent atom table exhaustion
+      # Fallback to prevent atom table exhaustion
+      _ -> :prolog_key
     end
   rescue
     ArgumentError -> :prolog_key
   end
+
   defp to_prolog_atom(_key), do: :prolog_key
 
   defp to_prolog_value(v) when is_number(v), do: v

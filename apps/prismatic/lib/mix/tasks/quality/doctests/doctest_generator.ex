@@ -81,7 +81,6 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
       {verb, noun, ""} when not is_nil(verb) ->
         "#{String.capitalize(verb)} #{noun}."
 
-
       {verb, noun, args} ->
         "#{String.capitalize(verb)} #{noun} #{args}."
     end

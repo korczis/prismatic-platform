@@ -218,12 +218,13 @@ defmodule Prismatic.Mycelium.Bridges.AxonBridge do
       |> Enum.chunk_every(batch_size)
       |> Enum.with_index()
       |> Enum.flat_map(fn {batch, batch_idx} ->
-        batch_results = Enum.map(batch, fn item ->
-          case embed(item, opts) do
-            {:ok, emb} -> {:ok, emb}
-            error -> error
-          end
-        end)
+        batch_results =
+          Enum.map(batch, fn item ->
+            case embed(item, opts) do
+              {:ok, emb} -> {:ok, emb}
+              error -> error
+            end
+          end)
 
         completed = min((batch_idx + 1) * batch_size, total)
         on_progress.(completed, total)
@@ -239,7 +240,8 @@ defmodule Prismatic.Mycelium.Bridges.AxonBridge do
     if length(successes) == total do
       {:ok, successes}
     else
-      {:ok, successes}  # Return partial results
+      # Return partial results
+      {:ok, successes}
     end
   end
 
@@ -272,7 +274,8 @@ defmodule Prismatic.Mycelium.Bridges.AxonBridge do
           {:ok, float()} | {:error, term()}
   def similarity(embed1, embed2, opts \\ [])
 
-  def similarity(embed1, embed2, opts) when is_struct(embed1, Nx.Tensor) and is_struct(embed2, Nx.Tensor) do
+  def similarity(embed1, embed2, opts)
+      when is_struct(embed1, Nx.Tensor) and is_struct(embed2, Nx.Tensor) do
     if NxBridge.available?() do
       metric = Keyword.get(opts, :metric, :cosine)
 

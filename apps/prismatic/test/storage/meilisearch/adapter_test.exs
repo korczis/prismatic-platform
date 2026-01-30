@@ -61,13 +61,16 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 1,
-          "indexUid" => "test_index",
-          "status" => "enqueued",
-          "type" => "indexCreation",
-          "enqueuedAt" => "2025-01-28T10:00:00.000000Z"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 1,
+            "indexUid" => "test_index",
+            "status" => "enqueued",
+            "type" => "indexCreation",
+            "enqueuedAt" => "2025-01-28T10:00:00.000000Z"
+          })
+        )
       end)
 
       settings = %{primaryKey: "id", searchableAttributes: ["name", "description"]}
@@ -86,11 +89,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 2,
-          "indexUid" => "minimal_index",
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 2,
+            "indexUid" => "minimal_index",
+            "status" => "enqueued"
+          })
+        )
       end)
 
       assert {:ok, response} = Adapter.create_index("minimal_index")
@@ -101,25 +107,32 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(400, Jason.encode!(%{
-          "message" => "Invalid primary key: `invalid` is not a valid primary key.",
-          "code" => "invalid_index_primary_key",
-          "type" => "invalid_request",
-          "link" => "https://docs.meilisearch.com/errors#invalid_index_primary_key"
-        }))
+        |> Plug.Conn.resp(
+          400,
+          Jason.encode!(%{
+            "message" => "Invalid primary key: `invalid` is not a valid primary key.",
+            "code" => "invalid_index_primary_key",
+            "type" => "invalid_request",
+            "link" => "https://docs.meilisearch.com/errors#invalid_index_primary_key"
+          })
+        )
       end)
 
-      assert {:error, :invalid_settings} = Adapter.create_index("test_index", %{primaryKey: "invalid"})
+      assert {:error, :invalid_settings} =
+               Adapter.create_index("test_index", %{primaryKey: "invalid"})
     end
 
     test "handles HTTP error responses", %{bypass: bypass} do
       Bypass.expect(bypass, "POST", "/indexes", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(500, Jason.encode!(%{
-          "message" => "Internal server error",
-          "code" => "internal"
-        }))
+        |> Plug.Conn.resp(
+          500,
+          Jason.encode!(%{
+            "message" => "Internal server error",
+            "code" => "internal"
+          })
+        )
       end)
 
       assert {:error, {:http_error, 500, _}} = Adapter.create_index("test_index")
@@ -139,12 +152,15 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "DELETE", "/indexes/test_index", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 3,
-          "indexUid" => "test_index",
-          "status" => "enqueued",
-          "type" => "indexDeletion"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 3,
+            "indexUid" => "test_index",
+            "status" => "enqueued",
+            "type" => "indexDeletion"
+          })
+        )
       end)
 
       assert :ok = Adapter.delete_index("test_index")
@@ -154,10 +170,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "DELETE", "/indexes/nonexistent", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found.",
-          "code" => "index_not_found"
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found.",
+            "code" => "index_not_found"
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.delete_index("nonexistent")
@@ -167,9 +186,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "DELETE", "/indexes/test_index", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(503, Jason.encode!(%{
-          "message" => "Service unavailable"
-        }))
+        |> Plug.Conn.resp(
+          503,
+          Jason.encode!(%{
+            "message" => "Service unavailable"
+          })
+        )
       end)
 
       assert {:error, {:http_error, 503, _}} = Adapter.delete_index("test_index")
@@ -181,12 +203,15 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "uid" => "test_index",
-          "primaryKey" => "id",
-          "createdAt" => "2025-01-28T10:00:00.000000Z",
-          "updatedAt" => "2025-01-28T10:00:00.000000Z"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "uid" => "test_index",
+            "primaryKey" => "id",
+            "createdAt" => "2025-01-28T10:00:00.000000Z",
+            "updatedAt" => "2025-01-28T10:00:00.000000Z"
+          })
+        )
       end)
 
       assert {:ok, index} = Adapter.get_index("test_index")
@@ -198,10 +223,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/nonexistent", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found.",
-          "code" => "index_not_found"
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found.",
+            "code" => "index_not_found"
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.get_index("nonexistent")
@@ -219,12 +247,15 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 4,
-          "indexUid" => "test_index",
-          "status" => "enqueued",
-          "type" => "settingsUpdate"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 4,
+            "indexUid" => "test_index",
+            "status" => "enqueued",
+            "type" => "settingsUpdate"
+          })
+        )
       end)
 
       settings = %{
@@ -240,9 +271,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "PATCH", "/indexes/nonexistent/settings", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.update_settings("nonexistent", %{})
@@ -254,18 +288,21 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/settings", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "searchableAttributes" => ["*"],
-          "filterableAttributes" => ["category", "price"],
-          "sortableAttributes" => ["created_at"],
-          "rankingRules" => ["words", "typo", "proximity", "attribute", "sort", "exactness"],
-          "stopWords" => [],
-          "synonyms" => %{},
-          "distinctAttribute" => nil,
-          "typoTolerance" => %{"enabled" => true},
-          "faceting" => %{"maxValuesPerFacet" => 100},
-          "pagination" => %{"maxTotalHits" => 1000}
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "searchableAttributes" => ["*"],
+            "filterableAttributes" => ["category", "price"],
+            "sortableAttributes" => ["created_at"],
+            "rankingRules" => ["words", "typo", "proximity", "attribute", "sort", "exactness"],
+            "stopWords" => [],
+            "synonyms" => %{},
+            "distinctAttribute" => nil,
+            "typoTolerance" => %{"enabled" => true},
+            "faceting" => %{"maxValuesPerFacet" => 100},
+            "pagination" => %{"maxTotalHits" => 1000}
+          })
+        )
       end)
 
       assert {:ok, settings} = Adapter.get_settings("test_index")
@@ -277,9 +314,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/nonexistent/settings", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :index_not_found} = Adapter.get_settings("nonexistent")
@@ -302,12 +342,15 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 5,
-          "indexUid" => "test_index",
-          "status" => "enqueued",
-          "type" => "documentAdditionOrUpdate"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 5,
+            "indexUid" => "test_index",
+            "status" => "enqueued",
+            "type" => "documentAdditionOrUpdate"
+          })
+        )
       end)
 
       documents = [
@@ -323,9 +366,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/nonexistent/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.index_documents("nonexistent", [%{id: "1"}])
@@ -340,15 +386,19 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 6,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 6,
+            "status" => "enqueued"
+          })
+        )
       end)
 
-      documents = Enum.map(1..100, fn i ->
-        %{id: "doc#{i}", name: "Document #{i}"}
-      end)
+      documents =
+        Enum.map(1..100, fn i ->
+          %{id: "doc#{i}", name: "Document #{i}"}
+        end)
 
       assert {:ok, _} = Adapter.index_documents("test_index", documents)
     end
@@ -359,11 +409,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc1", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "id" => "doc1",
-          "name" => "Test Document",
-          "content" => "Test content"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "id" => "doc1",
+            "name" => "Test Document",
+            "content" => "Test content"
+          })
+        )
       end)
 
       assert {:ok, doc} = Adapter.get_document("test_index", "doc1")
@@ -375,10 +428,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/documents/nonexistent", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Document `nonexistent` not found.",
-          "code" => "document_not_found"
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Document `nonexistent` not found.",
+            "code" => "document_not_found"
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.get_document("test_index", "nonexistent")
@@ -390,12 +446,15 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/doc1", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 7,
-          "indexUid" => "test_index",
-          "status" => "enqueued",
-          "type" => "documentDeletion"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 7,
+            "indexUid" => "test_index",
+            "status" => "enqueued",
+            "type" => "documentDeletion"
+          })
+        )
       end)
 
       assert {:ok, task_uid} = Adapter.delete_document("test_index", "doc1")
@@ -406,9 +465,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "DELETE", "/indexes/test_index/documents/nonexistent", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Document `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Document `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.delete_document("test_index", "nonexistent")
@@ -425,10 +487,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 8,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 8,
+            "status" => "enqueued"
+          })
+        )
       end)
 
       assert {:ok, 8} = Adapter.delete_documents("test_index", filter: "category = 'old'")
@@ -443,13 +508,17 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 9,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 9,
+            "status" => "enqueued"
+          })
+        )
       end)
 
-      assert {:ok, 9} = Adapter.delete_documents("test_index", document_ids: ["doc1", "doc2", "doc3"])
+      assert {:ok, 9} =
+               Adapter.delete_documents("test_index", document_ids: ["doc1", "doc2", "doc3"])
     end
   end
 
@@ -469,15 +538,18 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "doc1", "name" => "Test Document", "_score" => 0.95},
-            %{"id" => "doc2", "name" => "Another Test", "_score" => 0.85}
-          ],
-          "estimatedTotalHits" => 42,
-          "processingTimeMs" => 5,
-          "query" => "test query"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "doc1", "name" => "Test Document", "_score" => 0.95},
+              %{"id" => "doc2", "name" => "Another Test", "_score" => 0.85}
+            ],
+            "estimatedTotalHits" => 42,
+            "processingTimeMs" => 5,
+            "query" => "test query"
+          })
+        )
       end)
 
       assert {:ok, results} = Adapter.search("test_index", "test query")
@@ -499,14 +571,17 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "prod1", "name" => "Budget Laptop", "price" => 599}
-          ],
-          "estimatedTotalHits" => 15,
-          "processingTimeMs" => 3,
-          "query" => "laptop"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "prod1", "name" => "Budget Laptop", "price" => 599}
+            ],
+            "estimatedTotalHits" => 15,
+            "processingTimeMs" => 3,
+            "query" => "laptop"
+          })
+        )
       end)
 
       opts = [
@@ -529,16 +604,19 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "doc1", "name" => "Doc 1"},
-            %{"id" => "doc2", "name" => "Doc 2"},
-            %{"id" => "doc3", "name" => "Doc 3"}
-          ],
-          "estimatedTotalHits" => 100,
-          "processingTimeMs" => 2,
-          "query" => ""
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "doc1", "name" => "Doc 1"},
+              %{"id" => "doc2", "name" => "Doc 2"},
+              %{"id" => "doc3", "name" => "Doc 3"}
+            ],
+            "estimatedTotalHits" => 100,
+            "processingTimeMs" => 2,
+            "query" => ""
+          })
+        )
       end)
 
       assert {:ok, results} = Adapter.search("test_index", "")
@@ -549,9 +627,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/nonexistent/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :not_found} = Adapter.search("nonexistent", "query")
@@ -566,16 +647,19 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [],
-          "estimatedTotalHits" => 50,
-          "processingTimeMs" => 4,
-          "query" => "",
-          "facetDistribution" => %{
-            "category" => %{"electronics" => 30, "clothing" => 20},
-            "brand" => %{"apple" => 15, "samsung" => 10, "nike" => 25}
-          }
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [],
+            "estimatedTotalHits" => 50,
+            "processingTimeMs" => 4,
+            "query" => "",
+            "facetDistribution" => %{
+              "category" => %{"electronics" => 30, "clothing" => 20},
+              "brand" => %{"apple" => 15, "samsung" => 10, "nike" => 25}
+            }
+          })
+        )
       end)
 
       assert {:ok, results} = Adapter.search("test_index", "", facets: ["category", "brand"])
@@ -589,23 +673,26 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{
-              "id" => "doc1",
-              "name" => "Similar Document 1",
-              "embedding" => [0.2, 0.3, 0.4, 0.5]
-            },
-            %{
-              "id" => "doc2",
-              "name" => "Similar Document 2",
-              "embedding" => [0.15, 0.25, 0.35, 0.45]
-            }
-          ],
-          "estimatedTotalHits" => 2,
-          "processingTimeMs" => 10,
-          "query" => ""
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{
+                "id" => "doc1",
+                "name" => "Similar Document 1",
+                "embedding" => [0.2, 0.3, 0.4, 0.5]
+              },
+              %{
+                "id" => "doc2",
+                "name" => "Similar Document 2",
+                "embedding" => [0.15, 0.25, 0.35, 0.45]
+              }
+            ],
+            "estimatedTotalHits" => 2,
+            "processingTimeMs" => 10,
+            "query" => ""
+          })
+        )
       end)
 
       query_embedding = [0.1, 0.2, 0.3, 0.4]
@@ -619,24 +706,28 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "doc1", "embedding" => [0.9, 0.9, 0.9, 0.9]},
-            %{"id" => "doc2", "embedding" => [0.1, 0.1, 0.1, 0.1]},
-            %{"id" => "doc3", "embedding" => [0.85, 0.85, 0.85, 0.85]}
-          ],
-          "estimatedTotalHits" => 3,
-          "processingTimeMs" => 5
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "doc1", "embedding" => [0.9, 0.9, 0.9, 0.9]},
+              %{"id" => "doc2", "embedding" => [0.1, 0.1, 0.1, 0.1]},
+              %{"id" => "doc3", "embedding" => [0.85, 0.85, 0.85, 0.85]}
+            ],
+            "estimatedTotalHits" => 3,
+            "processingTimeMs" => 5
+          })
+        )
       end)
 
       query_embedding = [1.0, 1.0, 1.0, 1.0]
 
       # High threshold should filter out low similarity results
-      assert {:ok, results} = Adapter.vector_search("test_index", query_embedding,
-        limit: 10,
-        threshold: 0.9
-      )
+      assert {:ok, results} =
+               Adapter.vector_search("test_index", query_embedding,
+                 limit: 10,
+                 threshold: 0.9
+               )
 
       # Results should have _similarity scores attached
       Enum.each(results["hits"], fn hit ->
@@ -649,13 +740,16 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "doc1", "embedding" => [0.5, 0.5, 0.5, 0.5]}
-          ],
-          "estimatedTotalHits" => 1,
-          "processingTimeMs" => 5
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "doc1", "embedding" => [0.5, 0.5, 0.5, 0.5]}
+            ],
+            "estimatedTotalHits" => 1,
+            "processingTimeMs" => 5
+          })
+        )
       end)
 
       query_embedding = [0.5, 0.5, 0.5, 0.5]
@@ -683,25 +777,28 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{
-              "id" => "doc1",
-              "name" => "Test Document",
-              "embedding" => [0.5, 0.5, 0.5, 0.5],
-              "_score" => 0.8
-            },
-            %{
-              "id" => "doc2",
-              "name" => "Another Document",
-              "embedding" => [0.4, 0.4, 0.4, 0.4],
-              "_score" => 0.6
-            }
-          ],
-          "estimatedTotalHits" => 2,
-          "processingTimeMs" => 5,
-          "query" => "test"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{
+                "id" => "doc1",
+                "name" => "Test Document",
+                "embedding" => [0.5, 0.5, 0.5, 0.5],
+                "_score" => 0.8
+              },
+              %{
+                "id" => "doc2",
+                "name" => "Another Document",
+                "embedding" => [0.4, 0.4, 0.4, 0.4],
+                "_score" => 0.6
+              }
+            ],
+            "estimatedTotalHits" => 2,
+            "processingTimeMs" => 5,
+            "query" => "test"
+          })
+        )
       end)
 
       query_embedding = [0.5, 0.5, 0.5, 0.5]
@@ -724,26 +821,30 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{
-              "id" => "doc1",
-              "embedding" => [0.5, 0.5, 0.5, 0.5],
-              "_score" => 0.9
-            }
-          ],
-          "estimatedTotalHits" => 1,
-          "processingTimeMs" => 3
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{
+                "id" => "doc1",
+                "embedding" => [0.5, 0.5, 0.5, 0.5],
+                "_score" => 0.9
+              }
+            ],
+            "estimatedTotalHits" => 1,
+            "processingTimeMs" => 3
+          })
+        )
       end)
 
       query_embedding = [0.5, 0.5, 0.5, 0.5]
 
-      assert {:ok, results} = Adapter.hybrid_search("test_index", "test", query_embedding,
-        text_weight: 0.3,
-        vector_weight: 0.7,
-        limit: 5
-      )
+      assert {:ok, results} =
+               Adapter.hybrid_search("test_index", "test", query_embedding,
+                 text_weight: 0.3,
+                 vector_weight: 0.7,
+                 limit: 5
+               )
 
       assert results["weights"][:text] == 0.3
       assert results["weights"][:vector] == 0.7
@@ -759,9 +860,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "status" => "available"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "status" => "available"
+          })
+        )
       end)
 
       assert :ok = Adapter.health()
@@ -771,9 +875,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "status" => "maintenance"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "status" => "maintenance"
+          })
+        )
       end)
 
       assert {:error, :unhealthy} = Adapter.health()
@@ -783,9 +890,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(503, Jason.encode!(%{
-          "message" => "Service unavailable"
-        }))
+        |> Plug.Conn.resp(
+          503,
+          Jason.encode!(%{
+            "message" => "Service unavailable"
+          })
+        )
       end)
 
       assert {:error, {:http_error, 503}} = Adapter.health()
@@ -805,16 +915,19 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/stats", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "numberOfDocuments" => 1000,
-          "isIndexing" => false,
-          "fieldDistribution" => %{
-            "id" => 1000,
-            "name" => 1000,
-            "content" => 980,
-            "category" => 950
-          }
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "numberOfDocuments" => 1000,
+            "isIndexing" => false,
+            "fieldDistribution" => %{
+              "id" => 1000,
+              "name" => 1000,
+              "content" => 980,
+              "category" => 950
+            }
+          })
+        )
       end)
 
       assert {:ok, stats} = Adapter.get_stats("test_index")
@@ -827,9 +940,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/nonexistent/stats", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(404, Jason.encode!(%{
-          "message" => "Index `nonexistent` not found."
-        }))
+        |> Plug.Conn.resp(
+          404,
+          Jason.encode!(%{
+            "message" => "Index `nonexistent` not found."
+          })
+        )
       end)
 
       assert {:error, :index_not_found} = Adapter.get_stats("nonexistent")
@@ -845,9 +961,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/health", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "status" => "available"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "status" => "available"
+          })
+        )
       end)
 
       assert {:ok, adapter} = Adapter.new()
@@ -863,11 +982,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
         |> Plug.Conn.resp(200, Jason.encode!(%{"status" => "available"}))
       end)
 
-      assert {:ok, adapter} = Adapter.new(
-        base_url: "http://localhost:#{bypass.port}",
-        api_key: "custom-key",
-        timeout: 10_000
-      )
+      assert {:ok, adapter} =
+               Adapter.new(
+                 base_url: "http://localhost:#{bypass.port}",
+                 api_key: "custom-key",
+                 timeout: 10_000
+               )
 
       assert adapter.config.api_key == "custom-key"
       assert adapter.config.timeout == 10_000
@@ -902,11 +1022,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [%{"id" => "doc1"}],
-          "estimatedTotalHits" => 1,
-          "processingTimeMs" => 2
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [%{"id" => "doc1"}],
+            "estimatedTotalHits" => 1,
+            "processingTimeMs" => 2
+          })
+        )
       end)
 
       assert {:ok, results} = Adapter.query("test_index", "search query")
@@ -919,10 +1042,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/documents/doc123", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "id" => "doc123",
-          "name" => "Test"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "id" => "doc123",
+            "name" => "Test"
+          })
+        )
       end)
 
       assert {:ok, doc} = Adapter.get("test_index", "doc123")
@@ -941,10 +1067,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 10,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 10,
+            "status" => "enqueued"
+          })
+        )
       end)
 
       assert {:ok, _} = Adapter.put("test_index", "doc456", %{name: "New Document"})
@@ -956,10 +1085,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/stats", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "numberOfDocuments" => 500,
-          "isIndexing" => false
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "numberOfDocuments" => 500,
+            "isIndexing" => false
+          })
+        )
       end)
 
       assert {:ok, 500} = Adapter.count("test_index")
@@ -969,9 +1101,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/stats", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "isIndexing" => false
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "isIndexing" => false
+          })
+        )
       end)
 
       assert {:ok, 0} = Adapter.count("test_index")
@@ -983,11 +1118,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/stats", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "numberOfDocuments" => 750,
-          "isIndexing" => true,
-          "fieldDistribution" => %{"id" => 750, "name" => 750}
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "numberOfDocuments" => 750,
+            "isIndexing" => true,
+            "fieldDistribution" => %{"id" => 750, "name" => 750}
+          })
+        )
       end)
 
       assert {:ok, metrics} = Adapter.get_metrics("test_index")
@@ -1007,10 +1145,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 11,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 11,
+            "status" => "enqueued"
+          })
+        )
       end)
 
       documents = [
@@ -1032,23 +1173,30 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(400, Jason.encode!(%{
-          "message" => "Invalid filter syntax",
-          "code" => "invalid_search_filter"
-        }))
+        |> Plug.Conn.resp(
+          400,
+          Jason.encode!(%{
+            "message" => "Invalid filter syntax",
+            "code" => "invalid_search_filter"
+          })
+        )
       end)
 
-      assert {:error, {:http_error, 400, _}} = Adapter.search("test_index", "", filter: "invalid!!!!")
+      assert {:error, {:http_error, 400, _}} =
+               Adapter.search("test_index", "", filter: "invalid!!!!")
     end
 
     test "handles 401 Unauthorized", %{bypass: bypass} do
       Bypass.expect(bypass, "GET", "/indexes/test_index", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(401, Jason.encode!(%{
-          "message" => "Invalid API key",
-          "code" => "invalid_api_key"
-        }))
+        |> Plug.Conn.resp(
+          401,
+          Jason.encode!(%{
+            "message" => "Invalid API key",
+            "code" => "invalid_api_key"
+          })
+        )
       end)
 
       assert {:error, {:http_error, 401, _}} = Adapter.get_index("test_index")
@@ -1058,10 +1206,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/documents", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(500, Jason.encode!(%{
-          "message" => "Internal error occurred",
-          "code" => "internal"
-        }))
+        |> Plug.Conn.resp(
+          500,
+          Jason.encode!(%{
+            "message" => "Internal error occurred",
+            "code" => "internal"
+          })
+        )
       end)
 
       assert {:error, {:http_error, 500, _}} = Adapter.index_documents("test_index", [%{id: "1"}])
@@ -1071,7 +1222,8 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       # Test timeout behavior by connecting to a port that's not listening
       # This avoids Bypass shutdown issues from slow responses
       Application.put_env(:prismatic, Prismatic.Storage.Meilisearch,
-        base_url: "http://localhost:59999",  # Non-existent port
+        # Non-existent port
+        base_url: "http://localhost:59999",
         api_key: "test-key",
         timeout: 100
       )
@@ -1108,11 +1260,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 100,
-          "status" => "enqueued",
-          "type" => "indexCreation"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 100,
+            "status" => "enqueued",
+            "type" => "indexCreation"
+          })
+        )
       end)
 
       # Simulate checking task status multiple times
@@ -1120,23 +1275,39 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
         [{:status, current_status}] = :ets.lookup(task_state, :status)
 
         # Transition states
-        new_status = case current_status do
-          "enqueued" -> "processing"
-          "processing" -> "succeeded"
-          other -> other
-        end
+        new_status =
+          case current_status do
+            "enqueued" -> "processing"
+            "processing" -> "succeeded"
+            other -> other
+          end
+
         :ets.insert(task_state, {:status, new_status})
 
-        response = case new_status do
-          "enqueued" ->
-            %{"uid" => 100, "status" => "enqueued", "type" => "indexCreation"}
-          "processing" ->
-            %{"uid" => 100, "status" => "processing", "type" => "indexCreation", "startedAt" => "2025-01-28T10:00:00Z"}
-          "succeeded" ->
-            %{"uid" => 100, "status" => "succeeded", "type" => "indexCreation", "finishedAt" => "2025-01-28T10:00:01Z"}
-          _ ->
-            %{"uid" => 100, "status" => current_status}
-        end
+        response =
+          case new_status do
+            "enqueued" ->
+              %{"uid" => 100, "status" => "enqueued", "type" => "indexCreation"}
+
+            "processing" ->
+              %{
+                "uid" => 100,
+                "status" => "processing",
+                "type" => "indexCreation",
+                "startedAt" => "2025-01-28T10:00:00Z"
+              }
+
+            "succeeded" ->
+              %{
+                "uid" => 100,
+                "status" => "succeeded",
+                "type" => "indexCreation",
+                "finishedAt" => "2025-01-28T10:00:01Z"
+              }
+
+            _ ->
+              %{"uid" => 100, "status" => current_status}
+          end
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
@@ -1165,10 +1336,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "uid" => "test_index",
-          "primaryKey" => "id"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "uid" => "test_index",
+            "primaryKey" => "id"
+          })
+        )
       end)
 
       assert {:ok, _} = Adapter.get_index("test_index")
@@ -1189,9 +1363,12 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "uid" => "test_index"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "uid" => "test_index"
+          })
+        )
       end)
 
       assert {:ok, _} = Adapter.get_index("test_index")
@@ -1228,10 +1405,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(202, Jason.encode!(%{
-          "taskUid" => 12,
-          "status" => "enqueued"
-        }))
+        |> Plug.Conn.resp(
+          202,
+          Jason.encode!(%{
+            "taskUid" => 12,
+            "status" => "enqueued"
+          })
+        )
       end)
 
       assert {:ok, _} = Adapter.index_documents("test_index", [])
@@ -1245,10 +1425,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "GET", "/indexes/test_index/documents/#{special_id}", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "id" => special_id,
-          "name" => "Special Document"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "id" => special_id,
+            "name" => "Special Document"
+          })
+        )
       end)
 
       assert {:ok, doc} = Adapter.get_document("test_index", special_id)
@@ -1269,11 +1452,13 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
         |> Plug.Conn.resp(202, Jason.encode!(%{"taskUid" => 13}))
       end)
 
-      documents = [%{
-        id: "unicode_doc",
-        name: "Dokument s diakritikou",
-        content: "Prilis zlutoucky kun upel dabelske ody"
-      }]
+      documents = [
+        %{
+          id: "unicode_doc",
+          name: "Dokument s diakritikou",
+          content: "Prilis zlutoucky kun upel dabelske ody"
+        }
+      ]
 
       assert {:ok, _} = Adapter.index_documents("test_index", documents)
     end
@@ -1289,11 +1474,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [],
-          "estimatedTotalHits" => 0,
-          "processingTimeMs" => 10
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [],
+            "estimatedTotalHits" => 0,
+            "processingTimeMs" => 10
+          })
+        )
       end)
 
       assert {:ok, _} = Adapter.search("test_index", long_query)
@@ -1316,11 +1504,14 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [],
-          "estimatedTotalHits" => 0,
-          "processingTimeMs" => 5
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [],
+            "estimatedTotalHits" => 0,
+            "processingTimeMs" => 5
+          })
+        )
       end)
 
       opts = [
@@ -1342,14 +1533,17 @@ defmodule Prismatic.Storage.Meilisearch.AdapterTest do
       Bypass.expect(bypass, "POST", "/indexes/test_index/search", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "hits" => [
-            %{"id" => "doc1", "name" => "No embedding"},
-            %{"id" => "doc2", "name" => "Also no embedding"}
-          ],
-          "estimatedTotalHits" => 2,
-          "processingTimeMs" => 5
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "hits" => [
+              %{"id" => "doc1", "name" => "No embedding"},
+              %{"id" => "doc2", "name" => "Also no embedding"}
+            ],
+            "estimatedTotalHits" => 2,
+            "processingTimeMs" => 5
+          })
+        )
       end)
 
       query_embedding = [0.1, 0.2, 0.3, 0.4]
