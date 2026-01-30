@@ -544,7 +544,7 @@ defmodule PrismaticEmbodiment.Reputation do
         mean = Enum.sum(scores) / n
 
         case mean do
-          0.0 ->
+          +0.0 ->
             0.0
 
           _ ->

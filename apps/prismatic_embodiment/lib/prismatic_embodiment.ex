@@ -563,7 +563,7 @@ defmodule PrismaticEmbodiment do
     total_weight = Enum.reduce(indicators, 0.0, fn indicator, acc -> acc + indicator.weight end)
 
     case total_weight do
-      0.0 -> 0.5
+      +0.0 -> 0.5
       _ -> weighted_sum / total_weight
     end
   end
