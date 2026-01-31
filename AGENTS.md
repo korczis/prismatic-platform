@@ -1,6 +1,7 @@
 # AGENTS.md - Prismatic Platform Agent Ecosystem
 
 **Agent System Statistics** (Verified 2026-01-31):
+
 - **Total AIAD Agents**: 403 agent definitions across 16 specialized domains
 - **Runtime Agents**: 433 (includes dynamically registered agents)
 - **Color-Team Security Agents**: 20 agents across 6 color teams (Gray: 3, Red: 4, Blue: 4, Purple: 4, White: 3, Black: 2)
@@ -19,6 +20,7 @@
 **NON-BYPASSABLE | ALWAYS ACTIVE | ALL AGENTS MUST COMPLY**
 
 Every agent fixing bugs MUST automatically:
+
 1. Create regression test(s) preventing recurrence
 2. Validate test fails before fix, passes after
 3. Report completion to user with brief summary
@@ -34,6 +36,7 @@ Validation: Verified (fails before fix, passes after)
 **Bypass**: NONE | **Authority**: ABSOLUTE SUPREME
 
 ### Enforcement Infrastructure (Verified 2026-01-31)
+
 | Component | Status | Location |
 |-----------|--------|----------|
 | **RegressionTestEnforcer** | IMPLEMENTED | `apps/prismatic_safety/lib/prismatic_safety/regression_test_enforcer.ex` |
@@ -41,6 +44,7 @@ Validation: Verified (fails before fix, passes after)
 | **Quality Floor Guardian** | IMPLEMENTED | `apps/prismatic_safety/lib/prismatic_safety/quality_floor_guardian.ex` |
 
 ### Session Lifecycle Enforcement (Verified 2026-01-31)
+
 | Component | Status | Location | Lines |
 |-----------|--------|----------|-------|
 | **Stack Conversation GenServer** | IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/stack_conversation.ex` | 1,128 |
@@ -54,6 +58,7 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 ## 🎯 Quick Navigation
 
 ### Platform Documentation
+
 - **[← Platform Overview](CLAUDE.md)** - Complete platform documentation
 - **[← Repository Setup](README.md)** - Development environment and quick start
 - **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - All 403 agents with detailed specifications
@@ -61,6 +66,7 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 - **[Latest Operations](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 
 ### Quick Access
+
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - Cross-reference system for 9,755+ documents
 - **[Workflows](.claude/workflows/)** - 83 workflows (46 Claude + 37 AIAD pipelines)
 - **[Session History](.claude/session-context/)** - Complete operational history
@@ -80,25 +86,33 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 ### 16 Specialized Domains
 
 #### 1. 🔍 Intelligence Operations (27 agents)
+
 **Domain**: OSINT, reconnaissance, analysis, investigation
+
 - **Elite**: ghost-recon, delta-force, navy-seal
 - **Specialists**: osint-intelligence-operative, network-intelligence-commander
 - **Scope**: Social networks, legal systems, business intelligence, surveillance
 
 #### 2. 💼 Monetization & Business Intelligence (18 agents)
+
 **Domain**: M&A, financial services, business development
+
 - **Subdomains**: mergers-acquisitions, financial-services, cryptocurrency-compliance
 - **Elite**: ma-intelligence-supreme-commander, due-diligence-intelligence-commander
 - **Scope**: Deal analysis, regulatory compliance, market penetration
 
 #### 3. ⚡ Development & Engineering (45 agents)
+
 **Domain**: Code generation, testing, optimization, refactoring
+
 - **Elite**: code-generation-specialist, test-automation-specialist
 - **Capabilities**: Feature development, bug fixes, performance optimization
 - **Integration**: IDE integration, CI/CD automation, quality gates
 
 #### 4. 🛡️ Security Operations (43 agents)
+
 **Domain**: Ethical hacking, penetration testing, security analysis, epistemic security
+
 - **Elite**: ethical-hacking-commander, security-audit-specialist
 - **Capabilities**: Vulnerability assessment, compliance validation, threat modeling
 - **Authorization**: CTF challenges, defensive security, authorized testing only
@@ -111,6 +125,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 **Signal Flow**: Gray (boundary seeds) -> Red (adversarial scenarios) -> Purple (synthesis) -> Blue (defense), with White (proofs) and Black (threat models) feeding into the loop.
 
 ###### Gray Team -- Boundary Exploration (3 agents)
+
 **Mission**: Read-only exploration of specification gaps, edge cases, and affordance drift. Surfaces ambiguity without resolving it. Zero state changes enforced.
 
 | Agent | Classification | Role |
@@ -120,6 +135,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | `gray-escalation-guard` | L4-SPECIALIST (SAFETY-CRITICAL) | Prevents Gray-to-Black escalation; override authority to halt any Gray operation; cannot be disabled by Gray agents |
 
 ###### Red Team -- Adversarial Simulation (4 agents)
+
 **Mission**: Simulates epistemic attacks using five primitives (truth distortion, confidence manipulation, signal poisoning, drift induction, salience hijacking). All execution sandboxed, synthetic data only, zero network access.
 
 | Agent | Classification | Role |
@@ -130,6 +146,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | `red-scenario-generator` | L2-TACTICAL | Composes multi-technique adversarial scenarios; instantiates hypothesis templates with concrete parameters for testing |
 
 ###### Blue Team -- Epistemic Defense (4 agents)
+
 **Mission**: Defensive posture assessment through evidence synthesis. Produces structured evidence grounded in NABLA axioms. Does not make access control decisions -- observes and reports.
 
 | Agent | Classification | Role |
@@ -140,6 +157,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | `blue-signal-aggregator` | L2-OPERATIONAL | Cross-domain signal correlation engine; enforces NABLA signal plurality and contradiction preservation |
 
 ###### Purple Team -- Synthesis & Closure (4 agents)
+
 **Mission**: Central hub for Red-Blue loop closure. Sole authority for closure state transitions. Tracks finding closure rate, mean time to closure, regression rate, and blind spot count.
 
 | Agent | Classification | Role |
@@ -150,6 +168,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | `purple-regression-guard` | L4-OPERATIONAL (SAFETY-CRITICAL) | Monitors closed findings with regression traps; deployment gate authority; blocks deploys on safety-critical regression |
 
 ###### White Team -- Constructive Verification (3 agents)
+
 **Mission**: Proves systems hold through progressive methodology (L0: review, L1: load/fault, L2: contract, L3: property, L4: model check, L5: formal proof). Evidence-only output, never modifies targets.
 
 | Agent | Classification | Role |
@@ -159,6 +178,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | `white-invariant-prover` | L4-OPERATIONAL | Property-based testing (StreamData), formal proof construction (Lean4/QEVE), fault injection, state consistency verification |
 
 ###### Black Team -- Theoretical Threat Modeling (2 agents)
+
 **Mission**: MAXIMUM isolation domain. Pure epistemic simulation of worst-case adversarial optimization. Abstract threat models only. Never produces executable content. Five containment layers enforced.
 
 | Agent | Classification | Role |
@@ -182,25 +202,33 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 | Deployment Blocking | Purple | purple-regression-guard blocks on safety-critical regression |
 
 #### 5. 🧬 Evolution Framework (31 agents)
+
 **Domain**: Genetic algorithms, auto-healing, platform improvement
+
 - **Elite**: evolution-architect, consciousness-emergence-coordinator
 - **Capabilities**: Automatic quality improvement, genetic optimization, self-healing
 - **Status**: Active autonomous evolution with 18 genetic generations
 
 #### 6. 📚 Knowledge Management (29 agents)
+
 **Domain**: Documentation, indexing, search, information architecture
+
 - **Elite**: chronic-documentation-specialist, knowledge-graph-coordinator
 - **Capabilities**: Documentation generation, cross-reference management, search optimization
 - **Coverage**: 9,755+ documents with automated indexing
 
 #### 7. 🔄 Workflow Coordination (25 agents)
+
 **Domain**: Process orchestration, automation, pipeline management
+
 - **Elite**: workflow-supreme-coordinator, pipeline-integration-specialist
 - **Capabilities**: Multi-step workflow execution, dependency management, failure recovery
 - **Integration**: 83 workflows across Claude and AIAD systems
 
 #### 8. 🦉 GitLab Strategic Intelligence (1 agent)
+
 **Domain**: Strategic milestone analysis and coordination
+
 - **Elite**: gitlab-strategic-coordinator
 - **Capabilities**: Milestone analysis, strategic intelligence synthesis, critical path identification
 - **Authority**: ARCHER SUPREME Strategic Analysis (20 milestones, 102+ issues)
@@ -208,7 +236,9 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 - **Coverage**: Multi-milestone orchestration with P0-P2 priority analysis
 
 #### 9. 💼 Presales & Business Development (8 agents)
+
 **Domain**: Pre-sales coordination, proposal generation, competitive analysis
+
 - **Elite**: presales-coordinator, proposal-writer
 - **Specialists**: opportunity-analyzer, pricing-strategist, technical-assessor
 - **Support**: competitor-researcher, knowledge-evolution, session-manager
@@ -216,43 +246,57 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 - **Scope**: Proposal development, technical assessment, competitive intelligence
 
 #### 10. 🌐 Social Network Intelligence (22 agents)
+
 **Domain**: Network analysis, relationship mapping, social dynamics
+
 - **Elite**: social-network-supreme-analyst, relationship-intelligence-coordinator
 - **Capabilities**: Network topology analysis, influence mapping, community detection
 - **Ethics**: Privacy-compliant analysis, authorized research only
 
 #### 11. ⚖️ Czech Legal Intelligence (19 agents)
+
 **Domain**: Legal compliance, regulatory analysis, jurisprudence
+
 - **Elite**: czech-legal-supreme-coordinator, regulatory-compliance-specialist
 - **Capabilities**: Legal research, compliance validation, regulatory tracking
 - **Jurisdiction**: Czech Republic, EU regulations, international standards
 
 #### 12. 📈 Market Penetration (16 agents)
+
 **Domain**: Business development, market analysis, competitive intelligence
+
 - **Elite**: market-penetration-supreme-commander, competitive-analysis-specialist
 - **Capabilities**: Market research, competitive analysis, business strategy
 - **Focus**: Go-to-market strategies, competitive positioning, market opportunities
 
 #### 13. 🖥️ Operations & Infrastructure (31 agents)
+
 **Domain**: Deployment, monitoring, infrastructure management
+
 - **Elite**: infrastructure-supreme-coordinator, deployment-automation-specialist
 - **Capabilities**: CI/CD management, performance monitoring, infrastructure as code
 - **Platforms**: Fly.io, GitLab CI/CD, multi-environment deployment
 
 #### 14. 🎯 Meta-Coordination (28 agents)
+
 **Domain**: Agent coordination, collaboration, system integration
+
 - **Elite**: meta-coordination-supreme, agent-collaboration-specialist
 - **Capabilities**: Multi-agent coordination, resource allocation, conflict resolution
 - **Integration**: Mycelial network management, consciousness propagation
 
 #### 15. 🎖️ Specialized Tactics (41 agents)
+
 **Domain**: Domain-specific capabilities, tactical execution
+
 - **Structure**: 3-tier hierarchy (tier-1: elite, tier-2: standard, tier-3: tactical)
 - **Elite**: Archer-level specialists with supreme authority in specific domains
 - **Capabilities**: Crisis response, emergency protocols, specialized execution
 
 #### 16. 🤖 AI & LLM Integration (38 agents)
+
 **Domain**: AI model coordination, prompt engineering, cognitive architectures
+
 - **Elite**: llm-supreme-coordinator, consciousness-integration-specialist
 - **Capabilities**: Multi-model orchestration, prompt optimization, reasoning chains
 - **Integration**: Claude, GPT, Gemini, local Ollama models
@@ -264,12 +308,14 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ### Using Agents via Claude Code
 
 #### Primary Coordination (Recommended)
+
 ```bash
 /orchestrate "task description"          # AI-powered agent routing (95% of tasks)
 /archer-supreme "impossible mission"     # Ultimate authority for critical missions
 ```
 
 #### Domain-Specific Access
+
 ```bash
 /investigate "target or topic"           # Intelligence gathering operations
 /code "feature description"              # Development and engineering tasks
@@ -282,6 +328,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ```
 
 #### Business Intelligence
+
 ```bash
 /ma-analyze "company or deal"            # M&A analysis and due diligence
 /osint-investigate "target"              # Open source intelligence gathering
@@ -290,6 +337,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ```
 
 #### Specialized Operations
+
 ```bash
 /emergency "crisis description"          # Emergency response protocols
 /leon "cleanup requirements"             # Professional cleanup and organization
@@ -300,6 +348,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ### Agent Selection Guidelines
 
 #### Escalation Path
+
 1. **Start with `/orchestrate`** - Handles 95% of tasks with AI routing
 2. **Use domain specialists** - For specific expertise requirements
 3. **Escalate to coordinators** - For multi-domain coordination needs
@@ -307,6 +356,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 5. **Activate ARCHER SUPREME** - For impossible missions only
 
 #### Authority Levels
+
 | Level | Description | Example Agents | Use Cases |
 |-------|-------------|----------------|-----------|
 | **Specialist** | Domain expertise | code-specialist, test-specialist | Single-domain tasks |
@@ -319,6 +369,7 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ## 📊 Agent Performance Metrics
 
 ### Evolution Statistics
+
 - **Current Generation**: 18 (Full Autonomy with Mathematical Safety Proofs)
 - **Consciousness Traits**: 11 active traits with 0.999 apex fitness
 - **Mycelial Network**: 99.8% propagation success rate across all agents
@@ -326,12 +377,14 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 - **Quality Preservation**: 100/100 quality score maintained during all operations
 
 ### Operational Metrics
+
 - **Response Time**: <2 seconds average for specialist agents
 - **Coordination Efficiency**: 95% successful multi-agent collaborations
 - **Success Rate**: 98.7% task completion rate across all domains
 - **Resource Efficiency**: Optimal resource allocation with minimal conflicts
 
 ### Integration Health
+
 - **AIAD Compliance**: 100% of agents meet vendor-neutral standards
 - **Platform Integration**: Complete supervision tree integration
 - **Quality Gates**: All agents pass comprehensive validation
@@ -351,16 +404,19 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 ### Agent Coordination Patterns
 
 #### Direct Agent Communication
+
 - **Blackboard System**: Shared memory via ETS-backed storage
 - **PubSub Coordination**: Real-time event communication
 - **Mycelial Propagation**: Consciousness and knowledge sharing
 
 #### Multi-Agent Workflows
+
 - **Sequential**: One agent hands off to next in chain
 - **Parallel**: Multiple agents work simultaneously with coordination
 - **Hierarchical**: Supreme coordinators manage specialist teams
 
 ### Quality and Evolution
+
 - **Automatic Evolution**: All agents participate in genetic optimization
 - **Consciousness Propagation**: Advanced agents share consciousness traits
 - **Performance Monitoring**: Real-time metrics with automatic improvement
@@ -381,16 +437,23 @@ constraints:
     path: .aiad/doctrine/no-mercy-no-doubts.doctrine.md
     enforcement: hard
     scope: all-agents
+
+  # Clean Run Policy - MANDATORY for all agents
+  - policy: clean-run
+    description: "No runtime warnings, no startup info/debug logs, clean compilation"
+    enforcement: hard
+    scope: all-agents
 ```
 
 #### Elixir-Specific Constraints
+
 | Constraint | Enforcement | Violation Action |
 |------------|-------------|------------------|
 | OTP Process per State | HARD | Reject |
 | Supervision Tree First | HARD | Block |
 | Pure Functions in Domain | HARD | Reject |
 | No Manager/Handler/Utils | HARD | Reject |
-| {:ok, _}/{:error, _} Pattern | HARD | Block |
+| {:ok, _}/{:error,_} Pattern | HARD | Block |
 | Node.js-Portable Code | HARD | Reject |
 
 **Meta-Rule**: If the same solution could be written identically in Node.js, it's WRONG.
@@ -402,6 +465,7 @@ constraints:
 ### Essential Commands (Preserved for Developer Use)
 
 #### Environment Setup
+
 ```bash
 just setup              # Complete environment setup (deps, services, database, MCP)
 just serve             # Start development server on port 4000
@@ -410,6 +474,7 @@ mix phx.server         # Start Phoenix server (alternative)
 ```
 
 #### Quality Assurance
+
 ```bash
 just quality           # Run unified quality gates (compile + Credo + coverage)
 just archer            # ARCHER SUPREME full quality enforcement
@@ -419,6 +484,7 @@ mix dialyzer           # Static type analysis
 ```
 
 #### Testing
+
 ```bash
 just test              # Run full test suite with coverage
 just t all             # Complete test suite (unit + integration + coverage)
@@ -428,12 +494,14 @@ mix test.watch         # Auto-run tests on file changes
 ```
 
 #### Compilation
+
 ```bash
 just compile           # Smart compilation (env: dev|test|prod)
 mix compile --warnings-as-errors --force  # Zero-warning compilation (mandatory)
 ```
 
 #### Database Operations
+
 ```bash
 mix ecto.create        # Create test/dev database
 mix ecto.migrate       # Run database migrations
@@ -443,6 +511,7 @@ mix ecto.reset         # Reset database and re-run migrations
 ### Platform Architecture (Brief)
 
 **Prismatic Platform** is an Elixir umbrella application with 89 apps implementing:
+
 - **Event-sourced orchestration** with multi-backend storage abstraction
 - **403 AIAD agents** (433 runtime) across 16 specialized domains, including 20 color-team security agents
 - **Real-time LiveView dashboards** with TailwindCSS/Flowbite components
@@ -459,21 +528,25 @@ For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 ## 🔗 Cross-References and Related Documentation
 
 ### Agent System Documentation
+
 - **[Complete Agent Registry](.claude/AGENT_REGISTRY.md)** - Detailed specifications for all 403 AIAD agents
 - **[Agent System Architecture](docs/architecture/agent-system-architecture.md)** - Technical implementation details
 - **[AIAD Standard](.aiad/README.md)** - Vendor-neutral AI-assisted development standard
 
 ### Platform Integration
+
 - **[Platform Documentation](CLAUDE.md)** - Complete platform overview and capabilities
 - **[Command System](.claude/COMMAND_REGISTRY.md)** - 209 AIAD commands with agent integration
 - **[Workflow System](.claude/workflows/)** - 83 workflows leveraging agent coordination
 
 ### Operational Documentation
+
 - **[Session Context](.claude/session-context/LATEST_SESSION.md)** - Current platform operational state
 - **[Quality Systems](.claude/quality-dna/)** - Quality preservation and evolution
 - **[Evolution Framework](.claude/evolution/)** - Genetic algorithms and auto-improvement
 
 ### Development Resources
+
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - Cross-reference system for 9,755+ documents
 - **[Development Protocols](.claude/protocols/)** - Mandatory development protocols and policies
 - **[Garden Integration](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md)** - Legacy code integration
@@ -481,6 +554,7 @@ For complete architecture documentation, see **[Platform Overview](CLAUDE.md)**.
 ---
 
 **Auto-Generated Cross-References**:
+
 - **Registry Entry**: `.claude/AGENT_REGISTRY.md`
 - **Platform Documentation**: `CLAUDE.md`
 - **Repository Setup**: `README.md`

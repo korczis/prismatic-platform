@@ -2,7 +2,7 @@
 
 **Version**: 7.5.0 (GENERATION 18 DESIGN + AUTONOMOUS EVOLUTION)
 **Last Updated**: 2026-01-31
-**Platform Statistics**: 403 AIAD agents (433 incl. runtime) | 209 AIAD commands (212 incl. runtime) | 89 apps | 6,652 .ex files (13,223 total Elixir) | ~2.8M LOC | 11,308 docs | 5,532 test files | 116 GARDEN repos | Quality 100/100 (PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
+**Platform Statistics**: 404 AIAD agents (434 incl. runtime) | 210 AIAD commands (213 incl. runtime) | 90 apps | 6,652 .ex files (13,223 total Elixir) | ~2.8M LOC | 11,308 docs | 5,532 test files | 116 GARDEN repos | Quality 100/100 (PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions in `.claude/archive/`
 
@@ -12,7 +12,7 @@
 
 **Access Points**: [AGENTS.md](AGENTS.md) | [Agent Registry](.claude/AGENT_REGISTRY.md) | [Commands](.claude/COMMAND_REGISTRY.md) | [Latest Session](.claude/session-context/LATEST_SESSION.md)
 **Standards**: [AIAD](.aiad/README.md) | [NM/ND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Knowledge Index](.claude/KNOWLEDGE_INDEX.md) | [Workflows](.claude/workflows/) | [GARDEN Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md) | [Code Names](.claude/PROJECT_CODE_NAMES.md)
-**Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence | [PERIMETER](apps/prismatic_perimeter/) - External Attack Surface Management
+**Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence | [PERIMETER](apps/prismatic_perimeter/) - External Attack Surface Management | [API](apps/prismatic_api/) - Auto-Introspecting REST API
 **Core**: [App Guides](apps/*/CLAUDE.md) | [Protocols](.claude/protocols/) | [Architecture](docs/architecture/)
 
 ---
@@ -32,11 +32,13 @@
 
 **Models**: qwen3-coder (7B, <3s), gpt-oss:20b (20B, <5s), deepseek-coder (6.7B, <3s)
 **Config**:
+
 ```bash
 export ANTHROPIC_AUTH_TOKEN=ollama
 export ANTHROPIC_BASE_URL=http://localhost:11434
 claude --model qwen3-coder "Generate REST API endpoint"
 ```
+
 **Integration**: Ollama Coordinator Agent, `/ollama status|config|optimize`, quality gates, auto cloud fallback
 **Metrics**: <3s response, <8GB memory, >99% uptime, >85% accuracy
 **Docs**: [Ollama Agent](.aiad/agents/ollama-coordinator.agent.md) | [Commands](.aiad/commands/ollama.cmd.md)
@@ -48,6 +50,7 @@ claude --model qwen3-coder "Generate REST API endpoint"
 **UNIVERSAL DOCTRINE** | Sig Nihl L3 | Governs ALL platform operations
 
 ### NO MERCY
+
 | Principle | Enforcement |
 |-----------|-------------|
 | **Zero Tolerance** | No incomplete implementations, no quality violations, no untested code |
@@ -58,8 +61,10 @@ claude --model qwen3-coder "Generate REST API endpoint"
 | **Zero Stubs/Mocks** | NO stubs, mocks, placeholders, naive implementations, TODOs, FIXMEs |
 | **Production-Ready** | Every line of code written is production-ready from moment of creation |
 | **⚠️ MANDATORY REGRESSION TESTS** | EVERY bug fix MUST include regression tests - NO BYPASS, NO EXCEPTIONS |
+| **Clean Run** | No runtime warnings, no info/debug logs, --warnings-as-errors |
 
 ### NO DOUBTS
+
 | Principle | Enforcement |
 |-----------|-------------|
 | **Full Investigation** | Understand completely before acting |
@@ -68,9 +73,11 @@ claude --model qwen3-coder "Generate REST API endpoint"
 | **Verified Results** | No unvalidated claims, no unchecked outputs |
 
 ### Nabla↔NM/ND Transition
+
 EXPLORATION (∇∞: maps uncertainty, parallel hypotheses) → **confidence ≥0.95 AND trinity_gate.passed** → EXECUTION (decisive action, complete delivery)
 
 ### Enforcement Block (REQUIRED in all AIAD components)
+
 ```yaml
 enforcement:
   doctrine: "no-mercy-no-doubts"
@@ -79,6 +86,7 @@ enforcement:
 ```
 
 ### Violation Protocol
+
 | Level | Description | Action |
 |-------|-------------|--------|
 | **L1** | Minor deviation | Warning + Immediate correction |
@@ -201,7 +209,9 @@ MAXIMUM isolation domain. Pure epistemic simulation of worst-case adversarial op
 **ENFORCEMENT LEVEL**: NON-BYPASSABLE | ALWAYS ACTIVE | NO EXCEPTIONS
 
 ### Protocol Requirements
+
 Every bug fix operation MUST:
+
 1. **BEFORE fixing**: Identify the bug's root cause and failure mode
 2. **CREATE regression test(s)** that would have caught this bug
 3. **VERIFY test fails** with unfixed code (proves test validity)
@@ -210,7 +220,9 @@ Every bug fix operation MUST:
 6. **REPORT completion** to user with brief summary
 
 ### Mandatory Report Format
+
 After every bug fix, output:
+
 ```
 🔧 REGRESSION TEST REPORT
 ━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -222,6 +234,7 @@ Coverage: [what scenarios the test covers]
 ```
 
 ### Enforcement
+
 | Violation | Consequence |
 |-----------|-------------|
 | Bug fix without regression test | ❌ BLOCKED - Commit rejected |
@@ -235,6 +248,7 @@ Coverage: [what scenarios the test covers]
 ## Extra Mile Infrastructure
 
 ### Systems
+
 | System | Purpose | Status | Path |
 |--------|---------|--------|------|
 | **Quality Floor Guardian** | Autonomous quality monitoring | ✅ Active | `prismatic_safety/quality_floor_guardian.ex` |
@@ -242,12 +256,14 @@ Coverage: [what scenarios the test covers]
 | **Predictive Pre-Commit** | Regression prevention | ✅ Active | `.githooks/pre-commit-quality-protection` |
 
 ### Quality Floor Guardian Enforcement Levels
+
 - **100-99%**: OPTIMAL (monitor only)
 - **98-99%**: WARNING (alert + investigation)
 - **95-98%**: CRITICAL (auto-evolution trigger)
 - **<95%**: EMERGENCY (block commits + escalate)
 
 ### Risk Patterns Detected
+
 `length() > 0` anti-patterns, new `Process.sleep`, missing `@spec`, unsafe map access, high-risk file modifications
 
 Docs: [Quality DNA](.claude/quality-dna/README.md) | [Guardian](apps/prismatic_safety/lib/prismatic_safety/quality_floor_guardian.ex)
@@ -259,6 +275,7 @@ Docs: [Quality DNA](.claude/quality-dna/README.md) | [Guardian](apps/prismatic_s
 **P0 ABSOLUTE ENFORCEMENT** | ALL Claude interactions - NO EXCEPTIONS
 
 ### Implementation Status (2026-01-31 - VERIFIED)
+
 | Component | Status | Location | Lines |
 |-----------|--------|----------|-------|
 | **Stack GenServer** | ✅ IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/stack_conversation.ex` | 1,128 |
@@ -269,9 +286,11 @@ Docs: [Quality DNA](.claude/quality-dna/README.md) | [Guardian](apps/prismatic_s
 **Note**: The StackConversation GenServer is an OTP-compliant implementation. It is NOT automatically invoked by Claude sessions -- it provides the programmatic infrastructure for stack-based conversation tracking. Claude session integration requires the application to be running.
 
 ### Mandatory Frame Structure
+
 Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant Output Summary (1-3 lines), Key Assumptions, Key Decisions
 
 ### Stack Control Commands (✅ ALL IMPLEMENTED)
+
 | Command | Function | Authority | Implementation |
 |---------|----------|-----------|----------------|
 | `/stack` | Display all frames | Universal | `StackConversation.get_stack/0` |
@@ -282,6 +301,7 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 | `/goto <name>` | Restore to checkpoint | State Control | `StackConversation.goto/1` |
 
 ### Behavioral Rules (NON-NEGOTIABLE)
+
 - ✅ **Frame Immutability**: Once created, frames cannot be modified
 - ✅ **Stack-Only Context**: Active state defined ONLY by current stack
 - ✅ **No Cross-Branch Merging**: Never merge knowledge across branches
@@ -297,6 +317,7 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 **Epistemic Framework** | 3NL Level 3 Integration
 
 ### 7 Non-Negotiable Axioms
+
 | Axiom | Enforcement |
 |-------|-------------|
 | Signal Plurality | HARD - Minimum 2 signals for belief |
@@ -308,11 +329,13 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 | Provenance Mandatory | HARD - All beliefs traceable |
 
 ### Trinity Gate (ALL 3 MUST PASS)
+
 1. Structural Consistency (Graph Theory)
 2. Logical Consistency (Rule-Based)
 3. Formal Necessity (Modal Logic + Lean4)
 
 ### Confidence Thresholds
+
 | Context | τ |
 |---------|---|
 | Critical Decisions | 0.95 |
@@ -321,6 +344,7 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 | Research Queries | 0.50 |
 
 ### Enforcement Protocol
+
 | Level | Action |
 |-------|--------|
 | **E1** | Agent epistemic violation → Warning + correction |
@@ -351,10 +375,13 @@ Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guid
 ## ⚠️ MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
 
 ### 0. Stack-Based Conversation Mode Protocol
+
 **ALL SESSIONS** must: Initialize Frame 0 at start, create immutable frame per response, process `/stack|frame|pop|fork|checkpoint` commands, maintain active stack only (no cross-frame contamination)
 
 ### 0.1 Universal Autonomous Evolution Protocol
+
 **EVERY LLM SESSION** must trigger platform improvement:
+
 | Phase | Command | Authority | Implementation |
 |-------|---------|-----------|----------------|
 | Session Start | `mix autoheal.baseline && mix autoevolve status` | MANDATORY | `SessionLifecycle.trigger(:session_start)` |
@@ -363,6 +390,7 @@ Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guid
 | Session End | `mix autoheal.cycle && mix autoevolve.mega` | MANDATORY | `SessionLifecycle.trigger(:session_end)` |
 
 **Implementation Status** (2026-01-31 - VERIFIED):
+
 | Component | Status | Location | Lines |
 |-----------|--------|----------|-------|
 | **Session Lifecycle GenServer** | ✅ IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/session_lifecycle.ex` | 905 |
@@ -376,7 +404,9 @@ Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guid
 **Hook**: `.aiad/hooks/mandatory-evolution.hook.yaml`
 
 ### 0.1 Automatic Startup Context Protocol
+
 **ON FIRST USER MESSAGE**:
+
 1. Execute `mix autoheal.baseline`
 2. Check `.claude/session-context/` for latest session
 3. Load most recent session context
@@ -386,16 +416,19 @@ Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guid
 7. Wait for user directive
 
 ### 0.5 MANDATORY GitLab Session Tracking
+
 - ✅ Automatic issue creation on session start
 - ✅ Real-time progress tracking
 - ✅ NO BYPASS FLAGS
 - ❌ Session BLOCKED if tracking fails
+
 ```bash
 export GITLAB_TOKEN="glpat-xxx"
 export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 ```
 
 ### 1. Context Management Protocol
+
 - Load latest context at start
 - Auto-save every 30 minutes
 - Final save: `.claude/session-context/YYYY-MM-DD-{description}-session.md`
@@ -403,20 +436,25 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 - **Parallel-Safe**: Check for latest session before saving
 
 ### 2. Agent Usage
+
 **Supreme**: `/orchestrate` (10x efficiency), `/archer-supreme`, `/supreme-coordinator`
 **Specialists**: 403 AIAD agents across 14 domains ([AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
 
 ### 2.5 AIAD Standard Integration
+
 **Components**: Agents, Commands, Pipelines, Policies, Adapters
 **Coverage**: 403 agents (100%), 209 commands (100%), 101 workflows
 **Auto-indexing**: `./.aiad/bin/aiad index`
 
 ### 2.6 MCP Auto-Loading
+
 **14+ servers**: prismatic-mcp (P1, 27 tools), context7, filesystem, github, postgres, memory
 **Setup**: `./scripts/setup-mcp-servers.sh`
 
 ### 2.7 Quality Debt Elimination
+
 **Pre-commit BLOCKS unless**:
+
 1. ✅ Session QDP quota met
 2. ✅ Quality gates pass (`mix quality.gates`)
 3. ✅ All tests pass
@@ -425,10 +463,12 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 **Current**: 0 QDP (COMPLETE ELIMINATION)
 
 ### 3. TailwindCSS-First
+
 **✅ REQUIRED**: TailwindCSS utilities + Flowbite components only
 **❌ FORBIDDEN**: Inline styles, custom CSS
 
 ### 3.5 Git Trees (MANDATORY) ✅ IMPLEMENTED
+
 **ALL codebase exploration MUST use Git Trees** (~100x faster)
 
 ```bash
@@ -460,6 +500,7 @@ mix git_trees --format=json # JSON output
 **Docs**: `mix git_trees --help` | `./scripts/git-trees.sh help`
 
 ### 4. Zero-Warning + Credo + Static Analysis
+
 ```bash
 mix compile --warnings-as-errors --force  # ZERO warnings
 mix credo --strict                         # ALL checks
@@ -468,6 +509,7 @@ mix test --cover                           # 100% coverage
 ```
 
 ### 5-8. Additional Requirements
+
 - **Navigation Protection**: Never break `phx-click` dropdowns
 - **Testing Rule**: Run verification workflow after EVERY change
 - **TODO Tracking**: `.claude/todos/YYYY/MM/DD/`
@@ -481,6 +523,7 @@ mix test --cover                           # 100% coverage
 **Enforcement Agent**: [Elixir Architect](.aiad/agents/elixir-architect.agent.md)
 
 ### Absolute Rules
+
 | Rule | Enforcement |
 |------|-------------|
 | **OTP First** | Every state has own process, no shared mutable state |
@@ -491,6 +534,7 @@ mix test --cover                           # 100% coverage
 | **No Magic Macros** | Macros only for boilerplate |
 
 ### Quick Checklist
+
 ```
 □ Process for every stateful entity
 □ Supervision tree documented
@@ -501,6 +545,7 @@ mix test --cover                           # 100% coverage
 ```
 
 ### Meta-Rule
+>
 > **If the same solution could be written identically in Node.js, it's WRONG.**
 
 ---
@@ -508,11 +553,13 @@ mix test --cover                           # 100% coverage
 ## Architecture
 
 **Stack**: Elixir 1.19+/Phoenix umbrella | LiveView/Flowbite/TailwindCSS | PostgreSQL/ETS/Redis/Meilisearch/KuzuDB | Ollama
+
 ```
 apps/
 ├── prismatic_storage_core/  # Traits, protocols, behaviors
 ├── prismatic/               # Main API, coordination
-├── prismatic_web/           # LiveView dashboards
+├── prismatic_api/           # Auto-introspecting OpenApiSpex REST API (port 4004)
+├── prismatic_web/           # LiveView dashboards (port 4000)
 ├── prismatic_agents/        # 370 agents runtime
 ├── prismatic_storage_*/     # Adapters (ETS, Ecto, Meilisearch, KuzuDB)
 ```
@@ -534,12 +581,14 @@ External Attack Surface Management competing with BitSight, Black Kite, Security
 | **Dashboard** | LiveView real-time monitoring at `/perimeter` |
 
 **Routes**:
+
 - `/perimeter` - Main dashboard with overview metrics
 - `/perimeter/assets` - Asset inventory with filtering
 - `/perimeter/compliance` - Detailed compliance assessment
 - `/perimeter/easm` - Advanced EASM dashboard
 
 **Usage**:
+
 ```elixir
 # Discover attack surface
 {:ok, surface} = PrismaticPerimeter.discover("example.com")
@@ -556,12 +605,67 @@ External Attack Surface Management competing with BitSight, Black Kite, Security
 
 ---
 
+## Prismatic API - Auto-Introspecting REST Gateway
+
+**Status**: In Development | **Port**: 4004 | **Route**: `/api/v1/:app/:action`
+
+Standalone Phoenix app that automatically discovers all public functions across all `Prismatic*` facade modules via Elixir introspection (`Code.fetch_docs/1`, `Code.Typespec.fetch_specs/1`, `Module.__info__/1`) and exposes them as a fully documented OpenAPI 3.0 REST API. Zero manual configuration.
+
+| Feature | Description |
+|---------|-------------|
+| **Auto-Discovery** | Boot-time scan of all Prismatic* facade modules, ETS-cached |
+| **Type Mapping** | Elixir @spec AST -> OpenAPI JSON Schema (automatic) |
+| **Generic Dispatch** | Single controller resolves `{app, action}` -> `module.function(args)` |
+| **OpenApiSpex 3.0** | Full spec with SwaggerUI at `/api/swaggerui` |
+| **Auth** | Inherits `PrismaticWeb.Plugs.APIAuth` + RBAC |
+
+**Routes**:
+
+- `/api/v1/health` - Health check
+- `/api/v1/endpoints` - List all discovered endpoints
+- `/api/v1/:app/:action` - Generic dispatch (GET for 0-2 params, POST otherwise)
+- `/api/openapi` - OpenAPI 3.0 JSON spec
+- `/api/swaggerui` - Interactive Swagger UI
+
+**Usage**:
+
+```bash
+# Health check
+curl http://localhost:4004/api/v1/health
+
+# List all discovered endpoints
+curl http://localhost:4004/api/v1/endpoints
+
+# Call any Prismatic facade function
+curl -X POST http://localhost:4004/api/v1/perimeter/discover \
+  -H "Content-Type: application/json" \
+  -d '{"domain": "example.com"}'
+
+# Get OpenAPI spec
+curl http://localhost:4004/api/openapi
+```
+
+**Architecture**:
+
+```
+Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :function, args) → JSON
+           ↓
+    TypeMapper → OpenApiSpex Schema
+           ↓
+    ApiSpec → SwaggerUI
+```
+
+**Docs**: [API CLAUDE.md](apps/prismatic_api/CLAUDE.md)
+
+---
+
 ## Key Commands
 
 **Development**: `/orchestrate`, `/code`, `/fix`, `/test`, `/refactor`, `/optimize`, `/svihadlo`, `/lean`
 **Evolution (HARDCODED)**: `/autoheal.baseline`, `/autoheal.cycle`, `/autoevolve.status`, `/autoevolve.mega`, `/quality.gates.check`
 **Intelligence**: `/investigate`, `/email-osint`, `/google-hacking`, `/ghost-recon`, `/delta-force`, `/navy-seal`
 **Perimeter**: `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, `/perimeter/easm`
+**API**: `/prismatic-api status`, `/prismatic-api endpoints`, `/prismatic-api rescan`, `/prismatic-api spec`
 **Color-Team Security**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`, `/white-verify`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
@@ -573,6 +677,7 @@ External Attack Surface Management competing with BitSight, Black Kite, Security
 ## SEADF Framework
 
 **7 Subsystems**: Scanner, Pipeline, Quality Guardian, Knowledge Sync, Cross-Domain Innovator, Autonomous Reporter, Enhanced Healing (5-level)
+
 ```bash
 mix seadf status --verbose
 mix seadf evolve ecosystem
@@ -604,6 +709,7 @@ mix seadf heal quality_guardian
 **Deploy**: GitLab CI/CD + Fly.io | Staging: prismatic-staging.fly.dev | Prod: prismatic.fly.dev
 
 ### GitLab CI YAML Patterns (MANDATORY)
+
 **10-Level Nesting Limit** - GitLab rejects deeper nesting
 
 | Pattern | Status |
@@ -627,14 +733,17 @@ mix seadf heal quality_guardian
 ### Active Milestones (P0-P2 Priority)
 
 **TIER 1: CRITICAL PRODUCTION (P0)**
+
 - **MS-6250432**: MVP Prismatic Perimeter (Due: 2026-01-31) - P0 Security (#1259), Monitoring (#1274), Validation (#1276)
 - **MS-6253645**: SPARKLINE NEXT Contract Lock (Due: 2026-01-16) - P0 Canonicalization (#1232), Contract Tests (#1233)
 
 **TIER 2: FEATURE DEVELOPMENT (P1)**
+
 - **MS-6255888**: Vision Analysis Implementation (Due: 2025-02-15) - Safety-Critical Vision Core
 - **MS-6250279**: Czech Registry Autocrawler (Due: 2026-02-15) - 3NL OSINT Adapters
 
 **TIER 3: ADVANCED FEATURES (P2)**
+
 - **MS-6284157**: AI Drift MVP (Due: 2026-03-11) - HR Decision Monitoring
 - **MS-6251342**: Hawkeye Security & Compliance (Ongoing) - OWASP, GDPR, RBAC
 
@@ -675,6 +784,7 @@ mix seadf heal quality_guardian
 ## Testing
 
 **121 tests**: Phase 1 (36 Workflow/Step), Phase 2 (41 Storage/Web/Agent), Phase 3 (44 E2E)
+
 ```elixir
 use PrismaticStorage.AdapterContractTest, adapter_module: MyAdapter
 ```
@@ -691,10 +801,12 @@ use PrismaticStorage.AdapterContractTest, adapter_module: MyAdapter
 ## ABSOLUTE ENFORCEMENT v6.0
 
 **Auto QDP Elimination + Evolve**:
+
 ```bash
 git commit -m "feature: new functionality"
 # → Auto QDP scan → Auto elimination → Auto /evolve → Authorized
 ```
+
 **Authority**: ABSOLUTE SUPREME | Zero Exceptions | 100% Automation
 
 ---
