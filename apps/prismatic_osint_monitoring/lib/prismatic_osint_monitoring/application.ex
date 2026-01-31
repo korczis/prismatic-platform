@@ -38,40 +38,45 @@ defmodule PrismaticOsintMonitoring.Application do
 
   @impl true
   def start(_type, _args) do
-    Logger.info("Starting PrismaticOsintMonitoring - Production Observability Infrastructure")
+    if Application.get_env(:prismatic_osint_monitoring, :enabled, true) do
+      Logger.info("Starting PrismaticOsintMonitoring - Production Observability Infrastructure")
 
-    children = [
-      # Telemetry metrics collection and reporting
-      {PrismaticOsintMonitoring.Telemetry.Supervisor, []},
+      children = [
+        # Telemetry metrics collection and reporting
+        {PrismaticOsintMonitoring.Telemetry.Supervisor, []},
 
-      # Prometheus HTTP exporter (port 9568)
-      {PrismaticOsintMonitoring.PrometheusExporter, port: prometheus_port()},
+        # Prometheus HTTP exporter (port 9568)
+        {PrismaticOsintMonitoring.PrometheusExporter, port: prometheus_port()},
 
-      # Health check subsystem for all OSINT adapters
-      {PrismaticOsintMonitoring.HealthCheck.Supervisor, []},
+        # Health check subsystem for all OSINT adapters
+        {PrismaticOsintMonitoring.HealthCheck.Supervisor, []},
 
-      # PagerDuty alert integration
-      {PrismaticOsintMonitoring.AlertManager, []},
+        # PagerDuty alert integration
+        {PrismaticOsintMonitoring.AlertManager, []},
 
-      # OpenTelemetry distributed tracing
-      {PrismaticOsintMonitoring.Tracing.Supervisor, []}
-    ]
+        # OpenTelemetry distributed tracing
+        {PrismaticOsintMonitoring.Tracing.Supervisor, []}
+      ]
 
-    opts = [strategy: :one_for_one, name: PrismaticOsintMonitoring.Supervisor]
+      opts = [strategy: :one_for_one, name: PrismaticOsintMonitoring.Supervisor]
 
-    case Supervisor.start_link(children, opts) do
-      {:ok, pid} ->
-        Logger.info("PrismaticOsintMonitoring started successfully")
+      case Supervisor.start_link(children, opts) do
+        {:ok, pid} ->
+          Logger.info("PrismaticOsintMonitoring started successfully")
 
-        Logger.info(
-          "Prometheus metrics available at http://localhost:#{prometheus_port()}/metrics"
-        )
+          Logger.info(
+            "Prometheus metrics available at http://localhost:#{prometheus_port()}/metrics"
+          )
 
-        {:ok, pid}
+          {:ok, pid}
 
-      {:error, reason} = error ->
-        Logger.error("Failed to start PrismaticOsintMonitoring: #{inspect(reason)}")
-        error
+        {:error, reason} = error ->
+          Logger.error("Failed to start PrismaticOsintMonitoring: #{inspect(reason)}")
+          error
+      end
+    else
+      Logger.warning("PrismaticOsintMonitoring disabled by configuration")
+      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticOsintMonitoring.Supervisor)
     end
   end
 

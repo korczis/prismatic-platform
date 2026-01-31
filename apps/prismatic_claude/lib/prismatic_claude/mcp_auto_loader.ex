@@ -147,11 +147,14 @@ defmodule PrismaticClaude.McpAutoLoader do
     # Load configuration
     config = load_configuration()
 
-    # Schedule health checks
-    schedule_health_check()
+    # Schedule health checks only if enabled
+    mcp_enabled = Application.get_env(:prismatic, :mcp, []) |> Keyword.get(:enabled, true)
+    if mcp_enabled, do: schedule_health_check()
 
-    # Auto-load servers on startup if enabled
-    if get_in(config, ["policy", "autoLoadOnStartup"]) do
+    # Auto-load servers on startup if enabled and not disabled by app config
+    mcp_enabled = Application.get_env(:prismatic, :mcp, []) |> Keyword.get(:enabled, true)
+    
+    if mcp_enabled && get_in(config, ["policy", "autoLoadOnStartup"]) do
       send(self(), :auto_load_all)
     end
 
