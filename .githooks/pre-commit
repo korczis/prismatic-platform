@@ -221,9 +221,28 @@ else
 fi
 
 # =============================================================================
-# PHASE 6: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# PHASE 6: ANSI CONTAMINATION PREVENTION (Critical for Git history integrity)
 # =============================================================================
-echo -e "\n${YELLOW}🔒 PHASE 6: SECURITY CHECK${NC}"
+
+# Run ANSI contamination blocker
+if [ -x "$SCRIPT_DIR/pre-commit-ansi-blocker" ]; then
+    if "$SCRIPT_DIR/pre-commit-ansi-blocker"; then
+        # ANSI blocker passed, continue
+        :
+    else
+        echo -e "${RED}❌ COMMIT BLOCKED: ANSI contamination detected${NC}"
+        echo -e "${RED}   Git history must remain free of terminal formatting codes${NC}"
+        echo -e "${RED}   Fix the ANSI contamination and try again${NC}"
+        exit 1
+    fi
+else
+    echo -e "${YELLOW}⚠️  Warning: ANSI blocker not found at $SCRIPT_DIR/pre-commit-ansi-blocker${NC}"
+fi
+
+# =============================================================================
+# PHASE 7: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# =============================================================================
+echo -e "\n${YELLOW}🔒 PHASE 7: SECURITY CHECK${NC}"
 echo "────────────────────────────────────────────────"
 
 # Run security pre-commit hook if available
