@@ -237,7 +237,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
 
     # Initialize
     level = Enum.at(values, 0)
-    trend = (List.last(values) - Enum.at(values, 0)) / max(length(values) - 1, 1)
+    trend = (List.last(values) - Enum.at(values, 0)) / max(Enum.count(values) - 1, 1)
 
     # Update level and trend
     {final_level, final_trend} =
@@ -325,7 +325,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
       metrics
       |> Enum.group_by(fn m -> m.timestamp.hour end)
       |> Enum.map(fn {hour, ms} ->
-        avg = Enum.map(ms, & &1.requests_per_minute) |> then(&(Enum.sum(&1) / length(&1)))
+        avg = Enum.map(ms, & &1.requests_per_minute) |> then(&(Enum.sum(&1) / Enum.count(&1)))
         {hour, avg}
       end)
       |> Map.new()
@@ -590,5 +590,5 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
   # Private Functions - Utilities
 
   defp average([]), do: 0.0
-  defp average(values), do: Enum.sum(values) / length(values)
+  defp average(values), do: Enum.sum(values) / Enum.count(values)
 end
