@@ -163,6 +163,8 @@ defmodule PrismaticApi.Realtime.SystemChannelTest do
     test "handles registry_changed message" do
       socket = build_socket()
       {:ok, socket} = SystemChannel.join("system:registry", %{}, socket)
+      # Mark socket as joined and set topic/join_ref for push/3 to work
+      socket = %{socket | joined: true, topic: "system:registry", join_ref: "1"}
 
       result = SystemChannel.handle_info({:registry_changed, %{added: 1}}, socket)
       assert {:noreply, _socket} = result
@@ -171,6 +173,8 @@ defmodule PrismaticApi.Realtime.SystemChannelTest do
     test "handles config_changed message" do
       socket = build_socket()
       {:ok, socket} = SystemChannel.join("system:config", %{}, Map.put(socket, :assigns, Map.put(socket.assigns, :user_context, %{roles: [:admin]})))
+      # Mark socket as joined and set topic/join_ref for push/3 to work
+      socket = %{socket | joined: true, topic: "system:config", join_ref: "1"}
 
       result = SystemChannel.handle_info({:config_changed, %{key: "value"}}, socket)
       assert {:noreply, _socket} = result

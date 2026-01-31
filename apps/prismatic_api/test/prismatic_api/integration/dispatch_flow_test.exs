@@ -74,7 +74,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
         http_method: :get
       }
 
-      conn = build_conn(:get, "/api/v1/test/no_args", %{})
+      conn = build_test_conn(:get, "/api/v1/test/no_args", %{})
       {:ok, args} = DispatchController.build_args(endpoint, %{}, conn)
 
       assert args == []
@@ -93,7 +93,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
       }
 
       params = %{"id" => "123"}
-      conn = build_conn(:get, "/api/v1/test/one_arg?id=123", params)
+      conn = build_test_conn(:get, "/api/v1/test/one_arg?id=123", params)
 
       {:ok, args} = DispatchController.build_args(endpoint, params, conn)
 
@@ -113,7 +113,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
       }
 
       params = %{"key" => "value", "extra" => "option"}
-      conn = build_conn(:get, "/api/v1/test/with_opts?key=value&extra=option", params)
+      conn = build_test_conn(:get, "/api/v1/test/with_opts?key=value&extra=option", params)
 
       {:ok, args} = DispatchController.build_args(endpoint, params, conn)
 
@@ -135,7 +135,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
       }
 
       params = %{"id" => "42"}
-      conn = build_conn(:get, "/api/v1/test/int_param?id=42", params)
+      conn = build_test_conn(:get, "/api/v1/test/int_param?id=42", params)
 
       {:ok, [arg]} = DispatchController.build_args(endpoint, params, conn)
 
@@ -157,7 +157,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
 
       for {str, expected} <- [{"true", true}, {"false", false}] do
         params = %{"flag" => str}
-        conn = build_conn(:get, "/api/v1/test/bool_param?flag=#{str}", params)
+        conn = build_test_conn(:get, "/api/v1/test/bool_param?flag=#{str}", params)
 
         {:ok, [arg]} = DispatchController.build_args(endpoint, params, conn)
 
@@ -178,7 +178,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
       }
 
       params = %{"name" => "hello world"}
-      conn = build_conn(:get, "/api/v1/test/string_param?name=hello+world", params)
+      conn = build_test_conn(:get, "/api/v1/test/string_param?name=hello+world", params)
 
       {:ok, [arg]} = DispatchController.build_args(endpoint, params, conn)
 
@@ -480,7 +480,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
   # Helper Functions
   # ================================================================================================
 
-  defp build_conn(method, path, params) do
+  defp build_test_conn(method, path, params) do
     conn = build_conn()
 
     conn
