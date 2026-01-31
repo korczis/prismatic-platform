@@ -551,7 +551,7 @@ defmodule Sparkline.Analysis.ViralityScorerV2 do
     weak_categories = find_weak_categories(subscores)
 
     insights =
-      if length(weak_categories) > 0 do
+      if weak_categories != [] do
         insights ++ [weakness_insight(weak_categories)]
       else
         insights

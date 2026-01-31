@@ -595,7 +595,7 @@ defmodule PrismaticBlackboard.Distributed do
 
     failures = Enum.filter(results, fn {_node, result} -> result != :ok end)
 
-    if length(failures) == 0 do
+    if failures == [] do
       Logger.info("Partition recovery completed",
         recovered_nodes: recovered_nodes
       )

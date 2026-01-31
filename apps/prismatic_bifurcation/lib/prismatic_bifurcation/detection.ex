@@ -1453,7 +1453,7 @@ defmodule PrismaticBifurcation.Detection do
       %{consensus_confidence: conf} when is_number(conf) -> conf
       %{weak_signals: signals} when is_list(signals) ->
         # For weak signals, calculate average confidence
-        if length(signals) > 0 do
+        if signals != [] do
           signals
           |> Enum.map(& &1[:confidence] || 0.5)
           |> Enum.sum()

@@ -586,7 +586,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
         source: context.source,
         phases_completed: count_completed_phases(context),
         checkpoints_count: length(context.checkpoints),
-        rollback_available: length(context.rollback_points) > 0
+        rollback_available: context.rollback_points != []
       }
     )
 
@@ -1036,7 +1036,7 @@ defmodule PrismaticBifurcation.DIL.BidirectionalValidator do
     sources = ["bidirectional_validation"]
 
     # Add checkpoint sources
-    sources = if length(context.checkpoints) > 0 do
+    sources = if context.checkpoints != [] do
       ["execution_checkpoints" | sources]
     else
       sources

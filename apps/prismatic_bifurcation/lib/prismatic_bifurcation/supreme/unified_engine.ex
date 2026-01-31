@@ -761,7 +761,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
 
       # Any bifurcation with NABLA violation = checkpoint required
       detection.bifurcation_type != :none and
-          length(epistemic.axioms_violated) > 0 ->
+          epistemic.axioms_violated != [] ->
         :checkpoint
 
       # High confidence bifurcation approaching = fork for exploration
@@ -901,7 +901,7 @@ defmodule PrismaticBifurcation.Supreme.UnifiedEngine do
          %{frame_id: context[:frame_id]}}
 
       # NABLA axiom violations in current context
-      context[:axiom_violations] && length(context[:axiom_violations]) > 0 ->
+      context[:axiom_violations] && context[:axiom_violations] != [] ->
         {:hard_stop, "NABLA axiom violations require resolution",
          %{violations: context[:axiom_violations]}}
 

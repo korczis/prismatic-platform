@@ -253,14 +253,14 @@ defmodule Sparkline.Analysis.CounterfactualContractFixer do
     all_stratified = Map.get(stratified, "all", [])
 
     # If we have stratified data, populate the flattened fields
-    if length(tier_1) + length(tier_2) + length(tier_3) > 0 do
+    if tier_1 != [] or tier_2 != [] or tier_3 != [] do
       # Flatten tier_1, tier_2, tier_3 for items field
       # Order by: ui_priority (if exists) -> tier -> impact (desc) -> confidence (desc) -> content
       items = flatten_and_sort_tiers(tier_1, tier_2, tier_3)
 
       # Use stratified.all for items_all, or flatten all tiers if not present
       items_all =
-        if length(all_stratified) > 0 do
+        if all_stratified != [] do
           all_stratified
         else
           items

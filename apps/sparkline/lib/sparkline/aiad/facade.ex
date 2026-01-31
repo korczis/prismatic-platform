@@ -201,7 +201,7 @@ defmodule Sparkline.AIAD.Facade do
       |> Enum.map(fn module ->
         {module, get_cross_boundary_deps(module)}
       end)
-      |> Enum.filter(fn {_, deps} -> length(deps) > 0 end)
+      |> Enum.filter(fn {_, deps} -> deps != [] end)
 
     platform_coupling =
       all_modules
@@ -209,7 +209,7 @@ defmodule Sparkline.AIAD.Facade do
       |> Enum.map(fn module ->
         {module, get_cross_boundary_deps(module)}
       end)
-      |> Enum.filter(fn {_, deps} -> length(deps) > 0 end)
+      |> Enum.filter(fn {_, deps} -> deps != [] end)
 
     %{
       perimeter_violations: length(perimeter_coupling),

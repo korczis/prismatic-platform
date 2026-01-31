@@ -684,7 +684,7 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.Benchmark do
   defp analyze_stress_results(results) do
     successful = Enum.filter(results, & &1[:success])
 
-    if length(successful) > 0 do
+    if successful != [] do
       max_successful = Enum.max_by(successful, & &1.size)
 
       %{

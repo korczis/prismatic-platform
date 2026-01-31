@@ -348,8 +348,10 @@ defmodule AiDrift.Detection.BaselineManager do
           end_time = DateTime.utc_now()
           start_time = DateTime.add(end_time, -5, :minute)
 
+          # Note: EventStore.get_events/3 returns {:ok, []} until Repo is implemented
+          # Once implemented, update to: {:ok, [_ | _] = events} -> update_rolling_baseline_internal(...)
           case EventStore.get_events(tenant_id, start_time, end_time) do
-            {:ok, events} when is_list(events) and length(events) > 0 ->
+            {:ok, events} when events != [] ->
               update_rolling_baseline_internal(state, tenant_id, events)
 
             _ ->

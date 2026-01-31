@@ -692,8 +692,8 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
 
       status =
         cond do
-          length(failed_changes) == 0 -> :success
-          length(applied_changes) == 0 -> :failed
+          failed_changes == [] -> :success
+          applied_changes == [] -> :failed
           true -> :partial
         end
 

@@ -487,7 +487,7 @@ defmodule PrismaticBifurcation.Supreme.AIADIntegration do
         {:ok, :proceed_with_caution, result.platform_impact.recommended_actions}
 
       # NABLA violations - proceed with warnings
-      length(result.epistemic_analysis.axioms_violated) > 0 ->
+      result.epistemic_analysis.axioms_violated != [] ->
         violations =
           Enum.map(result.epistemic_analysis.axioms_violated, &Atom.to_string/1)
 

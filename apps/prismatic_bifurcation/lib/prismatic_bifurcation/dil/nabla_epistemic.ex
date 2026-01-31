@@ -427,7 +427,7 @@ defmodule PrismaticBifurcation.DIL.NablaEpistemic do
     |> Map.update(:metadata, %{}, fn meta ->
       Map.put(meta, :preserved_contradictions, contradictions)
     end)
-    |> Map.put(:has_contradictions, length(contradictions) > 0)
+    |> Map.put(:has_contradictions, contradictions != [])
     |> Map.put(:contradiction_count, length(contradictions))
   end
 

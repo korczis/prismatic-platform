@@ -149,7 +149,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.PerimeterScanJob do
          timestamp: DateTime.utc_now(),
          active_threats: active_threats,
          critical_vulnerabilities: critical_vulns,
-         requires_immediate_action: length(active_threats) > 0
+         requires_immediate_action: active_threats != []
        }}
     end
   end

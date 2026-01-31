@@ -525,7 +525,7 @@ defmodule Sparkline.Benchmarks.GoldenContractBenchmark do
       |> Enum.uniq()
       |> Enum.sort()
 
-    if length(violations) > 0 do
+    if violations != [] do
       IO.puts("\nDETAILED VIOLATIONS:")
       Enum.each(violations, &IO.puts("  - #{&1}"))
     else

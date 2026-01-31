@@ -334,7 +334,7 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
       signal_analysis.signal_categories.weak ++ signal_analysis.signal_categories.absent
 
     factors =
-      if length(weak_signals) > 0 do
+      if weak_signals != [] do
         weak_names =
           weak_signals
           |> Enum.take(3)
@@ -545,7 +545,7 @@ defmodule Sparkline.Analysis.DecisionInterpretationV2 do
     found_forbidden = Enum.filter(forbidden_terms, &String.contains?(String.downcase(text), &1))
 
     violations =
-      if length(found_forbidden) > 0 do
+      if found_forbidden != [] do
         ["Contains marketing terms: #{Enum.join(found_forbidden, ", ")}" | violations]
       else
         violations

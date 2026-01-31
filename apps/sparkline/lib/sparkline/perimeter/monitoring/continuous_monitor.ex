@@ -651,7 +651,7 @@ defmodule Sparkline.Perimeter.Monitoring.ContinuousMonitor do
       # Generate alerts based on changes (AlertingEngine not implemented yet)
       alerts = analyze_changes_for_alerts(result.changes, state.monitors[perimeter_id])
 
-      if length(alerts) > 0 do
+      if alerts != [] do
         state = update_stats(state, :alerts_generated, length(alerts))
 
         # Process alerts (AlertingEngine not implemented yet)

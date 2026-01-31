@@ -348,7 +348,7 @@ defmodule PrismaticDeduction.Stream do
     {:ok, ctx, Findings.empty()}
   end
 
-  def flush_buffer(%{buffer: buffer} = ctx) when length(buffer) > 0 do
+  def flush_buffer(%{buffer: [_ | _] = buffer} = ctx) do
     process_batch(%{ctx | buffer: buffer})
   end
 
@@ -500,7 +500,7 @@ defmodule PrismaticDeduction.Stream do
     delta_findings = find_new_findings(ctx.findings, new_findings)
 
     # Notify subscribers
-    if length(buffer) > 0 do
+    if buffer != [] do
       trigger_claim = hd(buffer)
       notify_findings(ctx, delta_findings, trigger_claim)
     end

@@ -565,7 +565,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
       flush: fn ->
         Agent.get_and_update(agent, fn state ->
-          if length(state.buffer) > 0 do
+          if state.buffer != [] do
             batch = Enum.reverse(state.buffer)
             result = processor.(batch)
             all_results = Enum.reverse([result | state.results])
@@ -822,7 +822,7 @@ defmodule PrismaticAlgorithms.Adapters.StreamingAdapter do
 
     %{
       total_chunks: length(chunk_results),
-      avg_processing_time_us: if(length(times) > 0, do: Enum.sum(times) / length(times), else: 0),
+      avg_processing_time_us: if(times != [], do: Enum.sum(times) / length(times), else: 0),
       min_processing_time_us: Enum.min(times, fn -> 0 end),
       max_processing_time_us: Enum.max(times, fn -> 0 end),
       successful_chunks: Enum.count(chunk_results, fn cr ->

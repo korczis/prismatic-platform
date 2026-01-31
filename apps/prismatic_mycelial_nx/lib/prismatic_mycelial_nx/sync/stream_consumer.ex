@@ -211,7 +211,7 @@ defmodule PrismaticMycelialNx.Sync.StreamConsumer do
     {processed, failed} = process_events(events, state)
 
     # Handle failed events
-    if state.dlq_enabled and length(failed) > 0 do
+    if state.dlq_enabled and failed != [] do
       handle_dlq(failed, state)
     end
 

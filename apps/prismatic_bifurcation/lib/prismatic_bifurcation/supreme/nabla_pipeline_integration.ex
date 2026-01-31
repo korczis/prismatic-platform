@@ -322,7 +322,7 @@ defmodule PrismaticBifurcation.Supreme.NABLAPipelineIntegration do
 
     # AXIOM: Contradiction Evidence - preserve both sides
     updated_beliefs =
-      if length(contradictions) > 0 do
+      if contradictions != [] do
         state.beliefs ++
           Enum.map(contradictions, fn {b1, b2} ->
             %{

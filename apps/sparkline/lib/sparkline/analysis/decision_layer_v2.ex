@@ -248,7 +248,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       |> Enum.map(fn {k, _v} -> k end)
 
     factors =
-      if length(weak_subscores) > 0 do
+      if weak_subscores != [] do
         weak_formatted = Enum.map(weak_subscores, &humanize_subscore/1)
         ["Weak #{Enum.join(weak_formatted, " and ")}" | factors]
       else
@@ -392,7 +392,7 @@ defmodule Sparkline.Analysis.DecisionLayerV2 do
       end
 
     warnings_text =
-      if length(warnings) > 0 do
+      if warnings != [] do
         "Note: #{length(warnings)} analysis warnings present. "
       else
         ""

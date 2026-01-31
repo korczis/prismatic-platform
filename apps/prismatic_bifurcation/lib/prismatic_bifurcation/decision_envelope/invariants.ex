@@ -394,7 +394,7 @@ defmodule PrismaticBifurcation.DecisionEnvelope.Invariants do
   # I11: Uncertainty Sourced (uncertainty requires identified source)
   def check_invariant(:i11, %DecisionEnvelope{uncertainty: unc, uncertainty_sources: sources})
       when unc > 0.2 do
-    if length(sources) > 0 do
+    if sources != [] do
       :ok
     else
       {:violation,

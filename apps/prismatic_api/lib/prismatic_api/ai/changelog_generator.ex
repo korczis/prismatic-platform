@@ -287,7 +287,7 @@ defmodule PrismaticApi.AI.ChangelogGenerator do
     added_specs = Enum.filter(added, &String.contains?(&1, "::"))
     removed_specs = Enum.filter(removed, &String.contains?(&1, "::"))
 
-    length(added_specs) > 0 and length(removed_specs) > 0
+    added_specs != [] and removed_specs != []
   end
 
   # Private Functions - Endpoint Comparison

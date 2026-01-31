@@ -307,7 +307,7 @@ defmodule Sparkline.Analysis.DecisionLayer do
     weak_subscores = Enum.filter(subscores, fn {_, v} -> v < 0.4 end)
 
     factors =
-      if length(weak_subscores) > 0 do
+      if weak_subscores != [] do
         weak_names = weak_subscores |> Enum.map(fn {k, _} -> format_signal_name(k) end)
         ["Weak signals in: #{Enum.join(weak_names, ", ")}" | factors]
       else
@@ -430,7 +430,7 @@ defmodule Sparkline.Analysis.DecisionLayer do
     limits = []
 
     limits =
-      if length(uncertainty.epistemic_warnings) > 0 do
+      if uncertainty.epistemic_warnings != [] do
         ["Epistemic uncertainty in #{length(uncertainty.epistemic_warnings)} areas" | limits]
       else
         limits

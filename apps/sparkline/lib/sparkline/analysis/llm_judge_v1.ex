@@ -346,7 +346,7 @@ defmodule Sparkline.Analysis.LLMJudgeV1 do
     sentences = String.split(content, ~r/[.!?]+/, trim: true)
 
     avg_sentence_length =
-      if length(sentences) > 0 do
+      if sentences != [] do
         word_count / length(sentences)
       else
         word_count

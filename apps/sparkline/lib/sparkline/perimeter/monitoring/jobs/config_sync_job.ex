@@ -80,7 +80,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
             _ -> false
           end)
 
-        if length(invalid) > 0 do
+        if invalid != [] do
           Logger.error("Found #{length(invalid)} invalid configurations")
           notify_invalid_configs(invalid)
         end
@@ -108,7 +108,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
 
     with {:ok, stale} <- identify_stale_monitors(),
          {:ok, _} <- remove_stale_monitors(stale) do
-      if length(stale) > 0 do
+      if stale != [] do
         Logger.info("Cleaned up #{length(stale)} stale monitors")
       end
 
@@ -231,7 +231,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
         not Map.has_key?(config, field)
       end)
 
-    if length(missing) > 0 do
+    if missing != [] do
       {:error, {:missing_fields, missing}}
     else
       :ok
@@ -262,7 +262,7 @@ defmodule Sparkline.Perimeter.Monitoring.Jobs.ConfigSyncJob do
         not valid_channel?(channel)
       end)
 
-    if length(invalid) > 0 do
+    if invalid != [] do
       {:error, {:invalid_channels, invalid}}
     else
       :ok

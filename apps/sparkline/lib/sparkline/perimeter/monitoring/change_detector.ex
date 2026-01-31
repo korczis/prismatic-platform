@@ -471,10 +471,10 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
     # Check for critical vulnerabilities
     findings =
-      if length(changes.vulnerabilities.new) > 0 do
+      if changes.vulnerabilities.new != [] do
         critical = Enum.filter(changes.vulnerabilities.new, &(&1.severity == :critical))
 
-        if length(critical) > 0 do
+        if critical != [] do
           ["#{length(critical)} critical vulnerabilities discovered" | findings]
         else
           findings
@@ -493,7 +493,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
 
     # Check for high-risk ports
     findings =
-      if length(changes.network.high_risk_ports) > 0 do
+      if changes.network.high_risk_ports != [] do
         ["High-risk ports exposed: #{inspect(changes.network.high_risk_ports)}" | findings]
       else
         findings
@@ -626,7 +626,7 @@ defmodule Sparkline.Perimeter.Monitoring.ChangeDetector do
       |> Enum.map(&Map.get(&1, :timestamp))
       |> Enum.filter(&(&1 != nil))
 
-    if length(timestamps) > 0 do
+    if timestamps != [] do
       hours = Enum.map(timestamps, &DateTime.to_time(&1).hour)
 
       most_active_hour =

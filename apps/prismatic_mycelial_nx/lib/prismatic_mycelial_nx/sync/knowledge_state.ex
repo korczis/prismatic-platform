@@ -368,7 +368,7 @@ defmodule PrismaticMycelialNx.Sync.KnowledgeState do
   """
   @spec conflicted?(t()) :: boolean()
   def conflicted?(%__MODULE__{conflict_values: nil}), do: false
-  def conflicted?(%__MODULE__{conflict_values: values}), do: length(values) > 0
+  def conflicted?(%__MODULE__{conflict_values: values}), do: values != []
 
   @doc """
   Returns all conflict values including current data.

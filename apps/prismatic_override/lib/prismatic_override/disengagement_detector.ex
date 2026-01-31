@@ -218,7 +218,7 @@ defmodule PrismaticOverride.DisengagementDetector do
         |> Enum.filter(fn detection -> detection.confidence >= threshold end)
 
       # Calculate aggregate results
-      detected = length(detections) > 0
+      detected = detections != []
       severity = calculate_severity(detections)
       confidence = calculate_aggregate_confidence(detections)
       recommendations = generate_recommendations(detections)
@@ -335,7 +335,7 @@ defmodule PrismaticOverride.DisengagementDetector do
     # Simple fuzzy matching - check if most words in marker appear in content
     marker_words = String.split(marker) |> Enum.reject(&(&1 in ["the", "a", "to", "of"]))
 
-    if length(marker_words) == 0 do
+    if marker_words == [] do
       false
     else
       matches = Enum.count(marker_words, &String.contains?(content, &1))

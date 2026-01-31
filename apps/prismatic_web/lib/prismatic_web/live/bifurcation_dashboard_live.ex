@@ -288,7 +288,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </button>
             </div>
             <div class="space-y-3 max-h-64 overflow-y-auto">
-              <%= if length(@alerts) == 0 do %>
+              <%= if @alerts == [] do %>
                 <p class="text-gray-500 text-sm">No active alerts</p>
               <% else %>
                 <%= for {alert, index} <- Enum.with_index(@alerts) do %>
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </button>
             </div>
             <div class="space-y-2 max-h-64 overflow-y-auto">
-              <%= if length(@detection_history) == 0 do %>
+              <%= if @detection_history == [] do %>
                 <p class="text-gray-500 text-sm">No detections recorded</p>
               <% else %>
                 <%= for detection <- @detection_history do %>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.BifurcationDashboardLive do
               </div>
             <% end %>
 
-            <%= if @selected_detection.recommended_actions && length(@selected_detection.recommended_actions) > 0 do %>
+            <%= if @selected_detection.recommended_actions && @selected_detection.recommended_actions != [] do %>
               <div class="mt-6 pt-6 border-t border-gray-700">
                 <h3 class="text-md font-semibold mb-3">Recommended Actions</h3>
                 <ul class="list-disc list-inside text-sm text-gray-300 space-y-1">

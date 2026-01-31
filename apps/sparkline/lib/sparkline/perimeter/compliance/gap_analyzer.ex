@@ -204,7 +204,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   defp calculate_category_score(paragraphs, paragraph_scores) do
     scores = Enum.map(paragraphs, &Map.get(paragraph_scores, &1, 0))
 
-    if length(scores) > 0 do
+    if scores != [] do
       Enum.sum(scores) / length(scores)
     else
       0.0
@@ -799,7 +799,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
     recommendations = []
 
     recommendations =
-      if length(analysis.critical_gaps) > 0 do
+      if analysis.critical_gaps != [] do
         recommendations ++ ["Address all critical compliance gaps before audit"]
       else
         recommendations
@@ -845,7 +845,7 @@ defmodule Sparkline.Perimeter.Compliance.GapAnalyzer do
   end
 
   defp calculate_trend(current_score, historical_data) do
-    if length(historical_data) > 0 do
+    if historical_data != [] do
       previous_score = List.last(historical_data)[:score] || 0
       trend = current_score - previous_score
 

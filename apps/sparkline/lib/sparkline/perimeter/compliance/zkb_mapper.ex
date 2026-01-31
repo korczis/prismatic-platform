@@ -277,7 +277,7 @@ defmodule Sparkline.Perimeter.Compliance.ZKBMapper do
         missing_requirements = all_requirement_ids -- found_requirements
 
         coverage_percentage =
-          if length(all_requirement_ids) > 0 do
+          if all_requirement_ids != [] do
             length(found_requirements) / length(all_requirement_ids) * 100
           else
             100.0

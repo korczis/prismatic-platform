@@ -188,7 +188,7 @@ defmodule PrismaticSignals.DecisionBridge do
       signal.strength > 0.8 and length(signal.scales) >= 3
     end)
 
-    length(regime_change_signals) > 0
+    regime_change_signals != []
   end
 
   # ============================================================================
@@ -236,7 +236,7 @@ defmodule PrismaticSignals.DecisionBridge do
           signal.strength > 0.5 and signal.evidence.consensus > config.consensus_requirement
         end)
 
-        if length(consensus_signals) > 0 do
+        if consensus_signals != [] do
           {:ok, %{
             consensus_signals: length(consensus_signals),
             gate_status: :passed,
@@ -289,11 +289,11 @@ defmodule PrismaticSignals.DecisionBridge do
           _ -> false
         end
 
-      has_support = length(supporting_signals) > 0 or turbulence_support
+      has_support = supporting_signals != [] or turbulence_support
 
       if has_support do
         {:ok, %{
-          support_type: if(length(supporting_signals) > 0, do: :weak_signals, else: :low_turbulence),
+          support_type: if(supporting_signals != [], do: :weak_signals, else: :low_turbulence),
           supporting_signals: length(supporting_signals),
           gate_status: :passed
         }}

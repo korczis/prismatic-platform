@@ -162,7 +162,7 @@ defmodule PrismaticSignals.Features do
   defp extract_detail_levels(%{levels: levels}) when is_list(levels) do
     levels
     |> Enum.map(fn level -> Map.get(level, :detail, []) end)
-    |> Enum.reject(fn details -> length(details) == 0 end)
+    |> Enum.reject(fn details -> details == [] end)
   end
 
   defp extract_detail_levels(%{d: detail_coeffs}) when is_list(detail_coeffs) do
@@ -244,7 +244,7 @@ defmodule PrismaticSignals.Features do
   end
 
   defp percentile(values, p) when p >= 0.0 and p <= 1.0 do
-    if length(values) == 0 do
+    if values == [] do
       0.0
     else
       sorted = Enum.sort(values)
@@ -302,7 +302,7 @@ defmodule PrismaticSignals.Features do
           length(unique_scales) / total_possible_scales
         end)
 
-      if length(consensus_scores) > 0 do
+      if consensus_scores != [] do
         Enum.max(consensus_scores)
       else
         0.0
@@ -319,7 +319,7 @@ defmodule PrismaticSignals.Features do
 
   defp compute_persistence(scale_energies, _window) do
     # Measure how consistently peaks appear over time windows
-    if length(scale_energies) == 0 do
+    if scale_energies == [] do
       0.0
     else
       # For simplicity, compute based on peak density
@@ -335,7 +335,7 @@ defmodule PrismaticSignals.Features do
   end
 
   defp compute_overall_strength(scale_energies) do
-    if length(scale_energies) == 0 do
+    if scale_energies == [] do
       0.0
     else
       # Weight lower scales more heavily (they contain weak signals)
@@ -354,7 +354,7 @@ defmodule PrismaticSignals.Features do
 
   defp compute_entropy(scale_energies) do
     # Compute Shannon entropy of peak distribution across scales
-    if length(scale_energies) == 0 do
+    if scale_energies == [] do
       0.0
     else
       peak_counts = Enum.map(scale_energies, fn %{statistics: stats} -> stats.peak_count end)

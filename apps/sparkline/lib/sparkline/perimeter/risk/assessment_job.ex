@@ -83,7 +83,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
           end)
 
           # Handle failures
-          if length(failures) > 0 do
+          if failures != [] do
             schedule_retries(failures, args)
           end
 
@@ -145,7 +145,7 @@ defmodule Sparkline.Perimeter.Risk.AssessmentJob do
     # Compare with previous results
     changes = detect_changes(domains, results)
 
-    if length(changes) > 0 do
+    if changes != [] do
       Logger.info("Detected #{length(changes)} risk score changes")
       notify_changes(changes, args)
     end

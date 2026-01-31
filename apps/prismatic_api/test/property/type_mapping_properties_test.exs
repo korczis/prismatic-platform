@@ -136,9 +136,24 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   @doc """
   Generator for nullable type ASTs (T | nil).
+  Excludes nil type as inner type to avoid nil | nil edge case.
   """
   def nullable_type_ast do
-    gen all inner <- basic_type_ast() do
+    # Filter out nil types from inner type to avoid nil | nil edge case
+    non_nil_basic_types = [
+      constant({:type, 0, :integer, []}),
+      constant({:type, 0, :float, []}),
+      constant({:type, 0, :boolean, []}),
+      constant({:type, 0, :atom, []}),
+      constant({:type, 0, :binary, []}),
+      constant({:type, 0, :any, []}),
+      constant({:type, 0, :term, []}),
+      constant({:type, 0, :pos_integer, []}),
+      constant({:type, 0, :non_neg_integer, []}),
+      constant({:type, 0, :neg_integer, []}),
+      constant({:type, 0, :number, []})
+    ]
+    gen all inner <- one_of(non_nil_basic_types) do
       {:type, 0, :union, [inner, {:atom, 0, nil}]}
     end
   end

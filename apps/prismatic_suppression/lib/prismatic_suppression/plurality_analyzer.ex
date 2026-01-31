@@ -111,7 +111,7 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
   def compute_diversity_metrics(system) do
     interpretations = Map.get(system, :interpretations, [])
 
-    if length(interpretations) == 0 do
+    if interpretations == [] do
       {:ok,
        %{
          simpson_index: 0.0,
@@ -158,7 +158,7 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
   def compute_monopoly_metrics(system) do
     interpretations = Map.get(system, :interpretations, [])
 
-    if length(interpretations) == 0 do
+    if interpretations == [] do
       {:ok,
        %{
          monopoly_risk: 0.0,
@@ -325,7 +325,7 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
     :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
   end
 
-  defp compute_proportions(interpretations) when length(interpretations) == 0, do: []
+  defp compute_proportions([]), do: []
 
   defp compute_proportions(interpretations) do
     weights = Enum.map(interpretations, fn i -> Map.get(i, :weight, 1.0) end)
@@ -339,14 +339,14 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
     end
   end
 
-  defp compute_simpson_index(proportions) when length(proportions) == 0, do: 0.0
+  defp compute_simpson_index([]), do: 0.0
 
   defp compute_simpson_index(proportions) do
     sum_squared = proportions |> Enum.map(fn p -> p * p end) |> Enum.sum()
     1.0 - sum_squared
   end
 
-  defp compute_shannon_entropy(proportions) when length(proportions) == 0, do: 0.0
+  defp compute_shannon_entropy([]), do: 0.0
 
   defp compute_shannon_entropy(proportions) do
     proportions
@@ -371,7 +371,7 @@ defmodule PrismaticSuppression.PluralityAnalyzer do
     :math.exp(shannon)
   end
 
-  defp compute_hhi(proportions) when length(proportions) == 0, do: 0.0
+  defp compute_hhi([]), do: 0.0
 
   defp compute_hhi(proportions) do
     proportions

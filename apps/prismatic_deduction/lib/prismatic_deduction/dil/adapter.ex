@@ -387,9 +387,9 @@ defmodule PrismaticDeduction.DIL.Adapter do
   defp determine_overall_status(%Findings{} = findings) do
     cond do
       Enum.any?(findings.contradictions, &(&1.severity >= 0.8)) -> :critical
-      length(findings.contradictions) > 0 -> :failed
-      length(findings.missing_requirements) > 0 -> :warning
-      length(findings.implied_missing) > 0 -> :info
+      findings.contradictions != [] -> :failed
+      findings.missing_requirements != [] -> :warning
+      findings.implied_missing != [] -> :info
       true -> :passed
     end
   end
@@ -432,14 +432,14 @@ defmodule PrismaticDeduction.DIL.Adapter do
     recommendations = []
 
     recommendations =
-      if length(findings.contradictions) > 0 do
+      if findings.contradictions != [] do
         ["Review and resolve logical contradictions in the knowledge base" | recommendations]
       else
         recommendations
       end
 
     recommendations =
-      if length(findings.missing_requirements) > 0 do
+      if findings.missing_requirements != [] do
         ["Add missing required claims to complete the reasoning chain" | recommendations]
       else
         recommendations
