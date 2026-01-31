@@ -1,7 +1,10 @@
-base_url = "https://prismatic-platform.com"
+base_url = "https://korczis.gitlab.io/prismatic-platform"
 title = "Prismatic Platform"
 description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
 default_language = "en"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
 
 [extra]
 flowbite_version = "2.3.0"
@@ -10,5 +13,3 @@ author = "Prismatic Platform Team"
 
 [markdown]
 render_emoji = true
-
-

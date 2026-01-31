@@ -1,6 +1,6 @@
 +++
 title = "Home"
+sort_by = "weight"
 template = "index.html"
+page_template = "index.html"
 +++
-
-This is the home page content.
