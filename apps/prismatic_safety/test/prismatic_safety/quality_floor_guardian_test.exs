@@ -27,6 +27,16 @@ defmodule Prismatic.Safety.QualityFloorGuardianTest do
       GenServer.stop(pid, :normal, 5000)
     end
 
+    # Ensure TaskSupervisor is running (required by QualityFloorGuardian for async quality gates)
+    # In test environment, the full application supervision tree may not be started
+    case Process.whereis(Prismatic.Safety.TaskSupervisor) do
+      nil ->
+        {:ok, _} = Task.Supervisor.start_link(name: Prismatic.Safety.TaskSupervisor)
+
+      _pid ->
+        :ok
+    end
+
     # Clean up quality DNA file for test isolation
     quality_dna_path = ".claude/quality-dna/current-state.json"
     if File.exists?(quality_dna_path), do: File.rm(quality_dna_path)

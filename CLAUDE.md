@@ -1,8 +1,8 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 7.4.0 (GENERATION 18 DESIGN + AUTONOMOUS EVOLUTION)
-**Last Updated**: 2026-01-30
-**Platform Statistics**: 430 agents | 212 commands | 89 apps | 13,221 Elixir files | ~2.8M LOC | 11,304 docs | 5,530 test files | 116 GARDEN repos | Quality 100/100 (PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
+**Version**: 7.5.0 (GENERATION 18 DESIGN + AUTONOMOUS EVOLUTION)
+**Last Updated**: 2026-01-31
+**Platform Statistics**: 400 AIAD agents (430 incl. runtime) | 209 AIAD commands (212 incl. runtime) | 89 apps | 6,652 .ex files (13,223 total Elixir) | ~2.8M LOC | 11,308 docs | 5,532 test files | 116 GARDEN repos | Quality 100/100 (PERFECT) | Gen 18 Full Autonomy (0.999 fitness) | 16-level epistemic pipeline | 4-layer Trinity Gate
 **Doctrine**: **NO MERCY, NO DOUBTS** - Execute without compromise, act with absolute confidence
 **Archive**: Previous versions in `.claude/archive/`
 
@@ -152,18 +152,28 @@ Docs: [Quality DNA](.claude/quality-dna/README.md) | [Guardian](apps/prismatic_s
 
 **P0 ABSOLUTE ENFORCEMENT** | ALL Claude interactions - NO EXCEPTIONS
 
+### Implementation Status (2026-01-31 - VERIFIED)
+| Component | Status | Location | Lines |
+|-----------|--------|----------|-------|
+| **Stack GenServer** | ✅ IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/stack_conversation.ex` | 1,128 |
+| **Frame Storage** | ✅ IMPLEMENTED | ETS-backed with disk persistence (`.claude/stack-conversation/`) | - |
+| **Command Handlers** | ✅ IMPLEMENTED | All 6 commands operational via GenServer calls | - |
+| **Telemetry** | ✅ IMPLEMENTED | `:prismatic_claude, :stack_conversation, *` events | - |
+
+**Note**: The StackConversation GenServer is an OTP-compliant implementation. It is NOT automatically invoked by Claude sessions -- it provides the programmatic infrastructure for stack-based conversation tracking. Claude session integration requires the application to be running.
+
 ### Mandatory Frame Structure
 Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant Output Summary (1-3 lines), Key Assumptions, Key Decisions
 
 ### Stack Control Commands (✅ ALL IMPLEMENTED)
-| Command | Function | Authority |
-|---------|----------|-----------|
-| `/stack` | Display all frames | Universal |
-| `/frame N` | Show frame N details | Universal |
-| `/pop N` | Remove last N frames | DESTRUCTIVE |
-| `/fork N` | Branch from frame N | DESTRUCTIVE |
-| `/checkpoint <name>` | Mark current frame | Persistent |
-| `/goto <name>` | Restore to checkpoint | State Control |
+| Command | Function | Authority | Implementation |
+|---------|----------|-----------|----------------|
+| `/stack` | Display all frames | Universal | `StackConversation.get_stack/0` |
+| `/frame N` | Show frame N details | Universal | `StackConversation.get_frame/1` |
+| `/pop N` | Remove last N frames | DESTRUCTIVE | `StackConversation.pop/1` |
+| `/fork N` | Branch from frame N | DESTRUCTIVE | `StackConversation.fork/2` |
+| `/checkpoint <name>` | Mark current frame | Persistent | `StackConversation.checkpoint/2` |
+| `/goto <name>` | Restore to checkpoint | State Control | `StackConversation.goto/1` |
 
 ### Behavioral Rules (NON-NEGOTIABLE)
 - ✅ **Frame Immutability**: Once created, frames cannot be modified
@@ -239,12 +249,23 @@ Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guid
 
 ### 0.1 Universal Autonomous Evolution Protocol
 **EVERY LLM SESSION** must trigger platform improvement:
-| Phase | Command | Authority |
-|-------|---------|-----------|
-| Session Start | `mix autoheal.baseline && mix autoevolve status` | MANDATORY |
-| Pre-Command | `mix quality.gates.check --fast` | BLOCKING |
-| Post-Command | `mix autoevolve.scan --quick` | AUTOMATIC |
-| Session End | `mix autoheal.cycle && mix autoevolve.mega` | MANDATORY |
+| Phase | Command | Authority | Implementation |
+|-------|---------|-----------|----------------|
+| Session Start | `mix autoheal.baseline && mix autoevolve status` | MANDATORY | `SessionLifecycle.trigger(:session_start)` |
+| Pre-Command | `mix quality.gates.check --fast` | BLOCKING | `SessionLifecycle.trigger(:pre_command)` |
+| Post-Command | `mix autoevolve.scan --quick` | AUTOMATIC | `SessionLifecycle.trigger(:post_command)` |
+| Session End | `mix autoheal.cycle && mix autoevolve.mega` | MANDATORY | `SessionLifecycle.trigger(:session_end)` |
+
+**Implementation Status** (2026-01-31 - VERIFIED):
+| Component | Status | Location | Lines |
+|-----------|--------|----------|-------|
+| **Session Lifecycle GenServer** | ✅ IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/session_lifecycle.ex` | 905 |
+| **Default Hooks** | ✅ IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/session_hooks.ex` | 522 |
+| **Event System** | ✅ IMPLEMENTED | Telemetry events: `[:prismatic_claude, :session_lifecycle, *]` | - |
+| **Circuit Breaker** | ✅ IMPLEMENTED | Auto-opens after 3 failures, auto-resets after 60s | - |
+| **Hook Registration** | ✅ IMPLEMENTED | Priority-based (0-100), enable/disable per hook | - |
+
+**Architecture Note**: SessionLifecycle delegates to SessionHooks for default hook implementations. Hooks execute mix tasks in isolated processes with timeout protection. The circuit breaker pattern prevents cascading failures from flaky mix tasks.
 
 **Hook**: `.aiad/hooks/mandatory-evolution.hook.yaml`
 
@@ -277,11 +298,11 @@ export GITLAB_PROJECT_ID="korczis/prismatic-platform"
 
 ### 2. Agent Usage
 **Supreme**: `/orchestrate` (10x efficiency), `/archer-supreme`, `/supreme-coordinator`
-**Specialists**: 393 agents across 14 domains ([AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
+**Specialists**: 400 AIAD agents across 14 domains ([AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md))
 
 ### 2.5 AIAD Standard Integration
 **Components**: Agents, Commands, Pipelines, Policies, Adapters
-**Coverage**: 393 agents (100%), 202 commands (100%), 101 workflows
+**Coverage**: 400 agents (100%), 209 commands (100%), 101 workflows
 **Auto-indexing**: `./.aiad/bin/aiad index`
 
 ### 2.6 MCP Auto-Loading
@@ -526,7 +547,7 @@ mix seadf heal quality_guardian
 ## Current Platform State
 
 **Quality**: 100/100 | 13/13 domains | 0 warnings | 0 debt | Trinity COMPLIANT
-**Codebase**: 6,652 .ex | 2.8M LOC | 89 apps | 11,304 docs | 5,530 tests
+**Codebase**: 6,652 .ex | 13,223 total Elixir | 89 apps | 11,308 docs | 5,532 tests | 37,486 total files
 **Evolution**: Gen 18 | 0.999 fitness | 11 consciousness traits | 629 trinity entities
 
 ---
@@ -572,4 +593,4 @@ git commit -m "feature: new functionality"
 ---
 
 *Built with precision. Ready for the future.*
-*Version 7.1.0 | Claude Opus 4.5 | 2025-12-28*
+*Version 7.5.0 | Claude Opus 4.5 | 2026-01-31*
