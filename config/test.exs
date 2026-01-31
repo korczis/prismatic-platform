@@ -2,6 +2,9 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
+# Set environment to test
+config :prismatic, env: :test
+
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 config :chromic_pdf,
   on_demand: true,
@@ -122,7 +125,7 @@ config :prismatic, :env, :test
 # MCP (Model Context Protocol) configuration for testing
 config :prismatic, :mcp,
   # Enable MCP endpoints in test environment
-  enabled: true,
+  enabled: false,
   # Test token (fixed for test reproducibility)
   token: "test-mcp-token-for-automated-testing-fixed-value-48-bytes",
   # Disable authentication for test environment
@@ -171,8 +174,8 @@ config :prismatic_core, :jwt,
   refresh_hours: 2
 
 # Configure PrismaticCore feature flags for testing
-# Master toggle for MCP infrastructure - enabled in test environment
-config :prismatic_core, :mcp_enabled, true
+# Master toggle for MCP infrastructure - disabled in test environment
+config :prismatic_core, :mcp_enabled, false
 
 # Configure PrismaticCore rate limiting for testing
 config :prismatic_core, :rate_limiter,
@@ -341,3 +344,6 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
+
+# Disable PrismaticOsintMonitoring in test environment
+config :prismatic_osint_monitoring, enabled: false

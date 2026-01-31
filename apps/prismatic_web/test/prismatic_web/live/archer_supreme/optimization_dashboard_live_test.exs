@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.optimizationDashboardLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.optimizationDashboardLive LiveView
 

@@ -76,7 +76,6 @@ Mox.defmock(PrismaticCer.Vetting.Mock, for: PrismaticCer.VettingBehavior)
 
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
-Ecto.Adapters.SQL.Sandbox.mode(PrismaticWeb.Repo, :manual)
 
 # Test helper module for database management
 defmodule PrismaticWebTest.DatabaseHelpers do
@@ -97,7 +96,6 @@ defmodule PrismaticWebTest.DatabaseHelpers do
   """
   def setup_database(_context) do
     :ok = Sandbox.checkout(Prismatic.Repo)
-    :ok = Sandbox.checkout(PrismaticWeb.Repo)
     {:ok, []}
   end
 
@@ -110,9 +108,7 @@ defmodule PrismaticWebTest.DatabaseHelpers do
   """
   def setup_database_async(_context) do
     :ok = Sandbox.checkout(Prismatic.Repo)
-    :ok = Sandbox.checkout(PrismaticWeb.Repo)
     Sandbox.mode(Prismatic.Repo, {:shared, self()})
-    Sandbox.mode(PrismaticWeb.Repo, {:shared, self()})
     {:ok, []}
   end
 

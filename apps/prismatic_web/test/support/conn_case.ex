@@ -36,16 +36,9 @@ defmodule PrismaticWeb.ConnCase do
   setup tags do
     # Only setup database if repos are available and test requires it
     if !Map.get(tags, :skip_db) do
-      if repo_available?(Prismatic.Repo) and repo_available?(PrismaticWeb.Repo) do
+      if repo_available?(Prismatic.Repo) do
         Prismatic.DataCase.setup_sandbox(tags)
-        # Also setup PrismaticWeb.Repo sandbox for authentication
-        # Use shared mode when allow_spawned is set (for background workers)
-        is_async = Map.get(tags, :async, false)
-        allow_spawned = Map.get(tags, :allow_spawned, false)
-        shared_mode = not is_async or allow_spawned
 
-        pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: shared_mode)
-        on_exit(fn -> Sandbox.stop_owner(pid) end)
       end
     end
 

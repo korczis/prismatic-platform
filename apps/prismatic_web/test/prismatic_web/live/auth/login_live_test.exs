@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Auth.LoginLiveTest do
   use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  import PrismaticWeb.AuthFixtures
+  import PrismaticWeb.AccountsFixtures
 
   alias Phoenix.PubSub
 
