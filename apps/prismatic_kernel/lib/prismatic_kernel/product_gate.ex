@@ -145,6 +145,19 @@ defmodule PrismaticKernel.ProductGate do
     System.get_env("STANDALONE") == "true"
   end
 
+  @doc """
+  Logs the current startup configuration.
+
+  This is called during application startup to log the product mode
+  and enabled applications.
+  """
+  @spec log_startup_configuration() :: :ok
+  def log_startup_configuration do
+    require Logger
+    Logger.info("[ProductGate] Starting in #{mode_description()} mode")
+    :ok
+  end
+
   # Private functions
 
   defp product_should_start?(product, app) do
