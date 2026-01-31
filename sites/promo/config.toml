@@ -1,0 +1,14 @@
+base_url = "https://prismatic-platform.com"
+title = "Prismatic Platform"
+description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
+default_language = "en"
+
+[extra]
+flowbite_version = "2.3.0"
+alpine_js_version = "3.13.5"
+author = "Prismatic Platform Team"
+
+[markdown]
+render_emoji = true
+
+
