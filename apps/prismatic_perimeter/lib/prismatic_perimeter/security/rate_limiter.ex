@@ -134,18 +134,15 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
 
   @impl true
   def init(_opts) do
-    # Create ETS table for buckets (with existence check)
-    case :ets.whereis(@table_name) do
-      :undefined ->
-        :ets.new(@table_name, [
-          :set,
-          :named_table,
-          :public,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
-      _ref ->
-        @table_name
+    # Create ETS table for buckets - only if it doesn't exist
+    unless :ets.whereis(@table_name) != :undefined do
+      :ets.new(@table_name, [
+        :set,
+        :named_table,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
     end
 
     # Schedule periodic cleanup

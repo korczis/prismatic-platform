@@ -189,11 +189,10 @@ defmodule PrismaticPerimeter.Monitoring.MetricsCollector do
 
   @impl true
   def init(_opts) do
-    # Initialize metrics storage (with unique table name)
-    table_name = :prismatic_perimeter_metrics
-    metrics_table = case :ets.whereis(table_name) do
-      :undefined -> :ets.new(table_name, [:set, :named_table, :public])
-      _ref -> table_name
+    # Initialize metrics storage - only if it doesn't exist
+    metrics_table = case :ets.whereis(:metrics) do
+      :undefined -> :ets.new(:metrics, [:set, :named_table, :public])
+      existing -> existing
     end
 
     # Initialize all metric types

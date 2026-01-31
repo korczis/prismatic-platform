@@ -50,6 +50,35 @@ defmodule AiDrift.Application do
 
         {AiDrift.Integrations.WebhookNotifier,
          restart: :permanent,
+         shutdown: 5_000},
+
+        # Governance Framework (GitLab #1396-#1402)
+        {AiDrift.Governance.DecisionRegistry,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Governance.IntentClassifier,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Governance.TimingContext,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Governance.NarrativeGenerator,
+         restart: :permanent,
+         shutdown: 10_000},
+
+        {AiDrift.Governance.NonConclusionRegistry,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Governance.RiskAccumulation,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Governance.AlertRouter,
+         restart: :permanent,
          shutdown: 5_000}
       ]
 

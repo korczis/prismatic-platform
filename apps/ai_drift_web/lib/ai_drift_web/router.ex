@@ -76,6 +76,24 @@ defmodule AiDriftWeb.Router do
     get("/alerts", AlertController, :index)
     get("/alerts/:id", AlertController, :show)
     put("/alerts/:id", AlertController, :update)
+
+    # Governance Framework
+    get("/governance/decisions", GovernanceController, :list_decisions)
+    post("/governance/decisions", GovernanceController, :create_decision)
+    get("/governance/decisions/:id", GovernanceController, :get_decision)
+
+    get("/governance/non-conclusions", GovernanceController, :list_non_conclusions)
+    post("/governance/non-conclusions", GovernanceController, :create_non_conclusion)
+
+    get("/governance/risk-accumulation", GovernanceController, :get_risk_accumulation)
+
+    post("/governance/intent/classify", GovernanceController, :classify_intent)
+
+    get("/governance/timing/:decision_id", GovernanceController, :get_timing_context)
+
+    post("/governance/narrative", GovernanceController, :generate_narrative)
+
+    post("/governance/alerts/route", GovernanceController, :route_alert)
   end
 
   # LiveView Dashboards
@@ -84,5 +102,6 @@ defmodule AiDriftWeb.Router do
 
     live("/drift", DashboardLive)
     live("/drift/analysis", DriftDashboardLive)
+    live("/drift/governance", GovernanceDashboardLive)
   end
 end

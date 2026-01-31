@@ -661,6 +661,25 @@ config :prismatic_api, PrismaticApi.Endpoint,
   debug_errors: true,
   secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
 
+# PRISMATIC PERIMETER ENDPOINT CONFIGURATION (DEVELOPMENT)
+# Primary Perimeter endpoint (business logic)
+# DEDICATED PORT 4005 to avoid conflicts with Hawkeye (4001)
+config :prismatic_perimeter, PerimeterWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_PORT") || "4005")],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "perimeter-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
+  server: true
+
+# Perimeter Web endpoint (web interface) - NOT REGISTERED IN MIX.EXS
+# Legacy app directory - kept for reference but should not start
+config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_WEB_PORT") || "4006")],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "perimeter-web-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
+  server: true
+
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring

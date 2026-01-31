@@ -27,81 +27,204 @@ defmodule PrismaticKernel.ProductConfig do
   @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
 
   @type product_config :: %{
-          name: atom() | nil,
-          description: String.t(),
-          apps: %{
-            core: [atom()],
-            required: [atom()],
-            optional: [atom()],
-            disabled: [atom()]
-          },
-          default_port: pos_integer(),
-          features: [atom()]
-        }
-
-  # Product configurations
-  @products %{
-    nil => %{
-      name: nil,
-      description: "Full Prismatic Platform",
-      apps: %{
-        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-        required: [],
-        optional: [],
-        disabled: []
-      },
-      default_port: 4000,
-      features: [:all]
-    },
-    perimeter: %{
-      name: :perimeter,
-      description: "Prismatic Perimeter - External Attack Surface Management",
-      apps: %{
-        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-        required: [:prismatic_perimeter, :prismatic_web],
-        optional: [:prismatic_auth, :prismatic_telemetry],
-        disabled: [:sparkline, :prismatic_mcp, :ai_drift]
-      },
-      default_port: 4005,
-      features: [:easm, :security_ratings, :compliance]
-    },
-    sparkline: %{
-      name: :sparkline,
-      description: "Sparkline - Contract Verification",
-      apps: %{
-        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-        required: [:sparkline],
-        optional: [:prismatic_web],
-        disabled: [:prismatic_mcp, :ai_drift, :prismatic_perimeter]
-      },
-      default_port: 4006,
-      features: [:contracts, :formal_verification, :lean4]
-    },
-    ai_drift: %{
-      name: :ai_drift,
-      description: "AI Drift - Model Drift Detection",
-      apps: %{
-        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-        required: [:ai_drift, :prismatic_web],
-        optional: [:prismatic_auth, :prismatic_telemetry],
-        disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter]
-      },
-      default_port: 4007,
-      features: [:drift_detection, :monitoring, :alerts]
-    },
-    prismatic_web: %{
-      name: :prismatic_web,
-      description: "Prismatic Web - User Interface Only",
-      apps: %{
-        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
-        required: [:prismatic_web],
-        optional: [:prismatic_auth, :prismatic_telemetry],
-        disabled: [:sparkline, :prismatic_mcp, :ai_drift]
-      },
-      default_port: 4000,
-      features: [:web_ui, :dashboard]
+    name: String.t(),
+    description: String.t(),
+    port: integer(),
+    apps: %{
+      core: [atom()],
+      required: [atom()],
+      optional: [atom()],
+      disabled: [atom()]
     }
   }
+
+  # Product registry with comprehensive app categorization
+  @products %{
+    perimeter: %{
+      name: "Prismatic Perimeter",
+      description: "External Attack Surface Management (EASM)",
+      port: 4001,
+      apps: %{
+        core: [:prismatic_perimeter, :prismatic_perimeter_web],
+        required: [
+          :prismatic_kernel,  # Add kernel for ProductGate
+          :prismatic_perimeter_core  # Add perimeter_core for business logic
+        ],
+        optional: [
+          # These are nice to have but not required for basic API
+          :prismatic_compliance,
+          :prismatic_osint_sources,
+          :prismatic_osint_network
+        ],
+        disabled: [
+          # Explicitly disable all other apps
+          :sparkline,
+          :ai_drift,
+          :ai_drift_web,
+          :prismatic,
+          :prismatic_web,
+          :prismatic_mcp,
+          :prismatic_agents,
+          :prismatic_visitor_intelligence,
+          :social_agents,
+          :prismatic_browser,
+          :prismatic_cer,
+          :prismatic_storage_ecto,
+          :prismatic_storage_meilisearch,
+          :prismatic_storage_kuzudb,
+          :prismatic_transcendence,
+          :prismatic_annihilation,
+          :prismatic_osint_monitoring,
+          :prismatic_audio
+        ]
+      }
+    },
+
+    ai_drift: %{
+      name: "AI Drift",
+      description: "AI Model Drift Detection and Monitoring",
+      port: 4003,
+      apps: %{
+        core: [:ai_drift, :ai_drift_web],
+        required: [
+          :prismatic,
+          :prismatic_web,
+          :prismatic_storage_core,
+          :prismatic_storage_ets,
+          :prismatic_storage_ecto
+        ],
+        optional: [
+          :prismatic_ml,
+          :prismatic_analytics
+        ],
+        disabled: [
+          :sparkline,
+          :sparkline_web,
+          :prismatic_perimeter,
+          :prismatic_perimeter_web,
+          :prismatic_mcp,
+          :prismatic_agents,
+          :prismatic_visitor_intelligence,
+          :social_agents,
+          :prismatic_browser,
+          :prismatic_osint_sources
+        ]
+      }
+    },
+
+    sparkline: %{
+      name: "Sparkline",
+      description: "Content Virality and Engagement Analysis",
+      port: 4002,
+      apps: %{
+        core: [:sparkline, :sparkline_web],
+        required: [
+          :prismatic,
+          :prismatic_web,
+          :prismatic_storage_core,
+          :prismatic_storage_ets,
+          :prismatic_storage_ecto
+        ],
+        optional: [
+          :prismatic_compliance,
+          :prismatic_perimeter
+        ],
+        disabled: [
+          :ai_drift,
+          :ai_drift_web,
+          :prismatic_mcp,
+          :prismatic_agents,
+          :prismatic_visitor_intelligence,
+          :social_agents,
+          :prismatic_browser,
+          :prismatic_osint_sources
+        ]
+      }
+    },
+
+    prismatic_web: %{
+      name: "Prismatic Web",
+      description: "Main Prismatic Web Interface",
+      port: 4000,
+      apps: %{
+        core: [:prismatic, :prismatic_web],
+        required: [
+          :prismatic_storage_core,
+          :prismatic_storage_ets,
+          :prismatic_storage_ecto,
+          :prismatic_kernel
+        ],
+        optional: [
+          :prismatic_storage_meilisearch,
+          :prismatic_storage_kuzudb
+        ],
+        disabled: [
+          :sparkline,
+          :sparkline_web,
+          :ai_drift,
+          :ai_drift_web,
+          :prismatic_perimeter,
+          :prismatic_perimeter_web,
+          :prismatic_mcp,
+          :prismatic_agents,
+          :prismatic_visitor_intelligence,
+          :social_agents,
+          :prismatic_browser,
+          :prismatic_osint_sources
+        ]
+      }
+    }
+  }
+
+  @doc """
+  Get the current product mode from environment.
+
+  Returns nil if no product mode is set (full umbrella mode).
+  """
+  @spec current_product() :: product()
+  def current_product do
+    case System.get_env("PRISMATIC_PRODUCT") do
+      nil -> nil
+      "" -> nil
+      value ->
+        normalized = value |> String.trim() |> String.downcase() |> String.to_atom()
+        if Map.has_key?(@products, normalized) do
+          normalized
+        else
+          require Logger
+          Logger.warning("[ProductConfig] Unknown PRISMATIC_PRODUCT value: #{value}, defaulting to full mode")
+          nil
+        end
+    end
+  end
+
+  @doc """
+  Get configuration for a specific product or the current product.
+  """
+  @spec get_product_config(product()) :: product_config() | nil
+  def get_product_config(product \\ nil) do
+    product = product || current_product()
+
+    case product do
+      nil ->
+        # Full umbrella mode - all apps enabled
+        %{
+          name: "Prismatic Platform (Full)",
+          description: "Complete Prismatic Platform with all applications",
+          port: 4000,
+          apps: %{
+            core: [],
+            required: [],
+            optional: [],
+            disabled: []
+          }
+        }
+      atom when is_atom(atom) ->
+        Map.get(@products, atom)
+      _ ->
+        nil
+    end
+  end
 
   @doc """
   Lists all available product modes.
@@ -114,19 +237,6 @@ defmodule PrismaticKernel.ProductConfig do
     |> Map.keys()
     |> Enum.reject(&is_nil/1)
     |> Enum.sort()
-  end
-
-  @doc """
-  Gets the configuration for a specific product.
-
-  ## Examples
-
-      iex> PrismaticKernel.ProductConfig.get_product_config(:perimeter)
-      %{name: :perimeter, description: "...", apps: %{...}}
-  """
-  @spec get_product_config(product()) :: product_config() | nil
-  def get_product_config(product) do
-    Map.get(@products, product)
   end
 
   @doc """

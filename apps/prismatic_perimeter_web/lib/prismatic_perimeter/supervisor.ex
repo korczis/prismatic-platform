@@ -96,9 +96,10 @@ defmodule PrismaticPerimeterWeb.Supervisor do
       # PDF GENERATION INFRASTRUCTURE
       # ============================================================
 
-      # ChromicPDF Supervisor for production-grade PDF generation
-      # Supports Czech UTF-8 characters and professional document styling
-      {ChromicPDF, chromic_pdf_opts()},
+      # ChromicPDF is started by prismatic_perimeter_web/application.ex with singleton check
+      # Do NOT start it here in the supervisor to avoid double-start conflicts
+      # The application.ex has conditional logic: if not chromic_pdf_started?()
+      # {ChromicPDF, chromic_pdf_opts()},
 
       # ============================================================
       # DOMAIN SUPERVISORS (ordered by dependency)

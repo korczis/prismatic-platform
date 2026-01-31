@@ -73,8 +73,11 @@ defmodule PrismaticPerimeter.Performance.Optimizer do
 
   @impl true
   def init(_opts) do
-    # Initialize ETS cache
-    cache = :ets.new(:perimeter_cache, [:set, :public, :named_table])
+    # Initialize ETS cache - only if it doesn't exist
+    cache = case :ets.whereis(:perimeter_cache) do
+      :undefined -> :ets.new(:perimeter_cache, [:set, :public, :named_table])
+      existing -> existing
+    end
 
     # Schedule cache cleanup
     Process.send_after(self(), :cleanup_cache, @cache_ttl)

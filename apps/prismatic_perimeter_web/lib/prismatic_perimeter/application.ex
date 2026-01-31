@@ -1,36 +1,8 @@
 defmodule PrismaticPerimeterWeb.Application do
   @moduledoc """
-  OTP Application for Prismatic Perimeter.
+  OTP Application for Prismatic Perimeter Web.
 
-  Manages supervision tree for attack surface monitoring, threat intelligence,
-  and compliance assessment services.
-
-  ## Supervision Strategy
-
-  Uses `:rest_for_one` strategy to ensure proper dependency ordering:
-  1. Telemetry handlers
-  2. Tenant context registry
-  3. Attack surface monitor supervisor
-  4. Threat intelligence aggregator
-  5. Compliance assessor
-
-  ## Configuration
-
-      config :prismatic_perimeter,
-        # Monitoring defaults
-        default_check_interval: 60,
-        default_alert_threshold: :medium,
-
-        # Discovery settings
-        discovery_timeout: 60_000,
-        max_concurrent_discoveries: 10,
-
-        # Threat intelligence
-        ti_feed_refresh_interval: 3600,
-        ti_ioc_cache_ttl: 1800,
-
-        # Compliance
-        default_frameworks: [:nis2, :zkb]
+  This application provides the web interface for Prismatic Perimeter with product isolation support.
   """
 
   use Application
@@ -39,65 +11,56 @@ defmodule PrismaticPerimeterWeb.Application do
   @impl true
   @spec start(atom(), list()) :: term()
   def start(_type, _args) do
-    base_children = [
-      # Phoenix Endpoint for standalone web server
-      PrismaticPerimeterWeb.Endpoint,
+    # Check if we should start based on product isolation
+    if should_start?() do
+      start_supervised()
+    else
+      # Return minimal supervisor with no children for isolation
+      opts = [strategy: :one_for_one, name: PrismaticPerimeterWeb.MinimalSupervisor]
+      Supervisor.start_link([], opts)
+    end
+  end
 
+  defp should_start? do
+    # Check if ProductGate is available and use it
+    if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+      PrismaticKernel.ProductGate.should_start?(:prismatic_perimeter_web)
+    else
+      # Fallback: Check environment directly
+      case System.get_env("PRISMATIC_PRODUCT") do
+        "perimeter" -> true
+        nil -> true  # Default to starting if no product set
+        _ -> false
+      end
+    end
+  end
+
+  defp start_supervised do
+    Logger.info("[PrismaticPerimeterWeb] Starting application...")
+
+    base_children = [
       # Telemetry
       PrismaticPerimeterWeb.Telemetry,
 
-      # Registry for tenant contexts
-      {Registry, keys: :unique, name: PrismaticPerimeterWeb.TenantRegistry},
+      # Registry owned by prismatic_perimeter, NOT by prismatic_perimeter_web
+      # {Registry, keys: :unique, name: PrismaticPerimeter.TenantRegistry},
 
-      # PRODUCTION SECURITY INFRASTRUCTURE (P0 #1315)
-      # Authentication and authorization
+      # Security Infrastructure (use web-specific modules)
       PrismaticPerimeterWeb.Security.Authentication,
-
-      # Rate limiting for DDoS protection
       PrismaticPerimeterWeb.Security.RateLimiter,
 
-      # PRODUCTION MONITORING INFRASTRUCTURE (P0 #1316)
-      # Metrics collection for Prometheus
+      # Monitoring Infrastructure (use web-specific modules)
       PrismaticPerimeterWeb.Monitoring.MetricsCollector,
+      PrismaticPerimeterWeb.Monitoring.HealthCheck
 
-      # Health check endpoints
-      PrismaticPerimeterWeb.Monitoring.HealthCheck,
-
-      # Attack Surface Monitoring
-      {DynamicSupervisor,
-       strategy: :one_for_one, name: PrismaticPerimeterWeb.AttackSurface.MonitorSupervisor},
-
-      # Threat Intelligence
-      PrismaticPerimeterWeb.ThreatIntelligence.Aggregator,
-
-      # Compliance Assessment
-      PrismaticPerimeterWeb.Compliance.Assessor,
-
-      # Risk Scoring
-      PrismaticPerimeterWeb.Risk.UnifiedScorer,
-
-      # MVP-03: Exposure & Configuration Analysis
-      PrismaticPerimeterWeb.Exposure.Analyzer,
-
-      # MVP-04: Passive CVE Inference
-      PrismaticPerimeterWeb.CVE.Inference,
-
-      # MVP-06: Breach & Credential Exposure Detection
-      PrismaticPerimeterWeb.Breach.Detector,
-
-      # MVP-08: Deterministic Remediation Recommendations
-      PrismaticPerimeterWeb.Remediation.Recommender,
-
-      # MVP-10: Audit Export & Deterministic Replay
-      PrismaticPerimeterWeb.Audit.Exporter
+      # Core Services: ALL owned by prismatic_perimeter, NOT by prismatic_perimeter_web
+      # This app only provides web interface, business logic is handled by prismatic_perimeter
     ]
 
-    # Add ChromicPDF only in non-test environments
+    # Add ChromicPDF if needed (but NOT if already started)
     children =
-      if Mix.env() != :test do
-        # Insert ChromicPDF after health check, before attack surface monitor
-        base_children
-        |> List.insert_at(7, {ChromicPDF, []})
+      if Mix.env() != :test and should_start?() and not chromic_pdf_started?() do
+        base_children ++ [{ChromicPDF, chromic_pdf_opts()}]
       else
         base_children
       end
@@ -110,19 +73,44 @@ defmodule PrismaticPerimeterWeb.Application do
         children
       end
 
+    # Add Endpoint as the LAST child - must start after all other services
+    children = children ++ [PrismaticPerimeterWeb.Endpoint]
+
     opts = [strategy: :rest_for_one, name: PrismaticPerimeterWeb.Supervisor]
 
     Logger.info("[PrismaticPerimeter] Starting application...")
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
-        Logger.info("[PrismaticPerimeter] Application started successfully")
+        Logger.info("[PrismaticPerimeterWeb] Application started successfully")
         {:ok, pid}
 
       {:error, reason} = error ->
-        Logger.error("[PrismaticPerimeter] Failed to start: #{inspect(reason)}")
+        Logger.error("[PrismaticPerimeterWeb] Failed to start: #{inspect(reason)}")
         error
     end
+  end
+
+  defp chromic_pdf_started? do
+    # Check if ChromicPDF is already running
+    case Process.whereis(ChromicPDF) do
+      nil -> false
+      pid when is_pid(pid) -> true
+    end
+  end
+
+  defp chromic_pdf_opts do
+    # ChromicPDF configuration options
+    [
+      # Session pool for concurrent PDF generation
+      session_pool: [size: 2],
+      # Disable GPU for server environments
+      no_sandbox: true,
+      # Timeout for PDF generation (30 seconds default)
+      timeout: 30_000,
+      # Disable Chrome's output (cleaner logs)
+      discard_stderr: true
+    ]
   end
 
   @impl true
@@ -138,24 +126,25 @@ defmodule PrismaticPerimeterWeb.Application do
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
     checks = %{
-      # Security Infrastructure (P0 #1315)
+      # Security Infrastructure (P0 #1315) - web-specific modules
       authentication: check_genserver(PrismaticPerimeterWeb.Security.Authentication),
       rate_limiter: check_genserver(PrismaticPerimeterWeb.Security.RateLimiter),
 
-      # Monitoring Infrastructure (P0 #1316)
+      # Monitoring Infrastructure (P0 #1316) - web-specific modules
       metrics_collector: check_genserver(PrismaticPerimeterWeb.Monitoring.MetricsCollector),
       health_check: check_genserver(PrismaticPerimeterWeb.Monitoring.HealthCheck),
 
-      # Core Services
-      monitor_supervisor: check_supervisor(PrismaticPerimeterWeb.AttackSurface.MonitorSupervisor),
-      threat_intelligence: check_genserver(PrismaticPerimeterWeb.ThreatIntelligence.Aggregator),
-      compliance: check_genserver(PrismaticPerimeterWeb.Compliance.Assessor),
-      risk_scorer: check_genserver(PrismaticPerimeterWeb.Risk.UnifiedScorer),
-      exposure_analyzer: check_genserver(PrismaticPerimeterWeb.Exposure.Analyzer),
-      cve_inference: check_genserver(PrismaticPerimeterWeb.CVE.Inference),
-      breach_detector: check_genserver(PrismaticPerimeterWeb.Breach.Detector),
-      remediation: check_genserver(PrismaticPerimeterWeb.Remediation.Recommender),
-      audit_exporter: check_genserver(PrismaticPerimeterWeb.Audit.Exporter)
+      # Core Services: Health checked but owned by prismatic_perimeter, NOT by prismatic_perimeter_web
+      # These are checked for connectivity but not started by this app
+      monitor_supervisor: check_supervisor(PrismaticPerimeter.AttackSurface.MonitorSupervisor),
+      threat_intelligence: check_genserver(PrismaticPerimeter.ThreatIntelligence.Aggregator),
+      compliance: check_genserver(PrismaticPerimeter.Compliance.Assessor),
+      risk_scorer: check_genserver(PrismaticPerimeter.Risk.UnifiedScorer),
+      exposure_analyzer: check_genserver(PrismaticPerimeter.Exposure.Analyzer),
+      cve_inference: check_genserver(PrismaticPerimeter.CVE.Inference),
+      breach_detector: check_genserver(PrismaticPerimeter.Breach.Detector),
+      remediation: check_genserver(PrismaticPerimeter.Remediation.Recommender),
+      audit_exporter: check_genserver(PrismaticPerimeter.Audit.Exporter)
     }
 
     all_healthy = Enum.all?(checks, fn {_k, v} -> v == :healthy end)

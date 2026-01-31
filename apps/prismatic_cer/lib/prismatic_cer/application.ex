@@ -15,6 +15,34 @@ defmodule PrismaticCer.Application do
 
   @impl true
   def start(_type, _args) do
+    # Check if we should start based on product isolation
+    if should_start?() do
+      start_supervised()
+    else
+      # Return minimal supervisor with no children for isolation
+      opts = [strategy: :one_for_one, name: PrismaticCer.MinimalSupervisor]
+      Supervisor.start_link([], opts)
+    end
+  end
+
+  defp should_start? do
+    # Check if ProductGate is available and use it
+    if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+      # CER is not in the core perimeter product but may be required
+      PrismaticKernel.ProductGate.should_start?(:prismatic_cer)
+    else
+      # Fallback: CER starts unless we're in a specific product mode
+      case System.get_env("PRISMATIC_PRODUCT") do
+        nil -> true  # Default to starting if no product set
+        "perimeter" -> false  # Don't start in perimeter-only mode
+        "ai_drift" -> false   # Don't start in ai_drift mode
+        "sparkline" -> false  # Don't start in sparkline mode
+        _ -> true
+      end
+    end
+  end
+
+  defp start_supervised do
     children = [
       # ETS cache manager
       PrismaticCer.Cache,

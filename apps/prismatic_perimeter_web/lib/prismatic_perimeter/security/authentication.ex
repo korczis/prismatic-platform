@@ -129,9 +129,14 @@ defmodule PrismaticPerimeterWeb.Security.Authentication do
 
   @impl true
   def init(_opts) do
-    # Initialize ETS tables for token/key storage
-    :ets.new(:api_keys, [:set, :named_table, :public])
-    :ets.new(:revoked_tokens, [:set, :named_table, :public])
+    # Initialize ETS tables for token/key storage - only if they don't exist
+    unless :ets.whereis(:api_keys) != :undefined do
+      :ets.new(:api_keys, [:set, :named_table, :public])
+    end
+
+    unless :ets.whereis(:revoked_tokens) != :undefined do
+      :ets.new(:revoked_tokens, [:set, :named_table, :public])
+    end
 
     # Schedule cleanup of expired tokens
     schedule_cleanup()

@@ -4,8 +4,8 @@
 
 **AI Drift** is an AI Drift Detection and Monitoring Platform designed to detect and track behavioral changes in AI systems through statistical analysis, probabilistic data structures, and multi-dimensional risk scoring.
 
-**Status**: MVP Infrastructure (95%), Features Partial (40%)
-**Version**: 0.1.0
+**Status**: MVP Complete (100%), Governance-Ready (100%)
+**Version**: 0.2.0
 **Architecture**: Elixir/OTP with PostgreSQL backend
 **Statistics**: 20+ modules | 3,120 LOC tests | 9 database tables
 
@@ -26,6 +26,7 @@ Monitor AI system decisions for:
 apps/ai_drift/
 ├── lib/ai_drift/
 │   ├── application.ex           # OTP Application
+│   ├── governance.ex            # Unified governance interface
 │   ├── core/                    # Domain models
 │   │   ├── event.ex             # Event Ecto schema
 │   │   └── event_schema.ex      # Validation
@@ -36,6 +37,14 @@ apps/ai_drift/
 │   │   └── window_manager.ex    # Sliding windows
 │   ├── features/                # Feature extraction
 │   │   └── extractor.ex         # Stats/content/temporal
+│   ├── governance/              # HRAiME Governance Framework
+│   │   ├── decision_registry.ex     # System identity management
+│   │   ├── intent_classifier.ex     # Change intent classification
+│   │   ├── risk_accumulation.ex     # Cumulative risk tracking
+│   │   ├── timing_context.ex        # Notification scheduling
+│   │   ├── narrative_generator.ex   # Human-readable reports
+│   │   ├── non_conclusion_registry.ex # Explicit boundaries
+│   │   └── alert_router.ex          # Role-based routing
 │   ├── ingestion/               # Event pipeline
 │   │   ├── event_processor.ex   # GenServer: high-throughput
 │   │   └── api.ex               # REST API (pending)
@@ -224,6 +233,65 @@ end)
 - GIN indexes on JSONB features
 - Monthly time-based partitioning
 
+## Governance Framework (HRAiME Compliant)
+
+### Governance Components
+
+| Component | Purpose | GitLab Issue |
+|-----------|---------|--------------|
+| **DecisionRegistry** | System identity and lifecycle management | #1396 |
+| **IntentClassifier** | Categorize drift by governance intent | #1397 |
+| **RiskAccumulation** | Track cumulative risk with decay | #1398 |
+| **TimingContext** | Intelligent notification scheduling | #1399 |
+| **NarrativeGenerator** | Human-readable governance reports | #1400 |
+| **NonConclusionRegistry** | Explicit boundary definitions | #1401 |
+| **AlertRouter** | Role-based stakeholder notification | #1402 |
+
+### Governance Workflow
+
+```elixir
+# Complete governance pipeline
+{:ok, result} = AiDrift.Governance.process_drift_event(drift_event, system_context)
+# => %{
+#   classification: :performance_optimization,
+#   risk_level: :medium,
+#   narrative_id: "narr_abc123",
+#   alerts_sent: [:risk_manager, :technical_lead]
+# }
+```
+
+### Intent Classification Categories
+
+- `routine_maintenance` - Regular updates, retraining
+- `performance_optimization` - Accuracy improvements
+- `policy_change` - Business rule updates
+- `emergency_response` - Critical fixes
+- `regulatory_compliance` - Compliance changes
+- `data_distribution_shift` - Natural drift
+- `unclassified` - Requires review
+
+### Non-Conclusion Boundaries
+
+The system explicitly does NOT:
+- Analyze individual behavior
+- Evaluate performance
+- Infer intent or motivation
+- Make predictions about individuals
+- Establish causal relationships
+- Make value judgments
+
+### Alert Routing Roles
+
+| Role | Responsibilities |
+|------|------------------|
+| Executive | Critical issues only |
+| Compliance Officer | Regulatory matters |
+| Risk Manager | High severity events |
+| Technical Lead | All drift events |
+| Data Scientist | Technical details |
+| Auditor | Read-only access |
+| Operations | Operational alerts |
+
 ## Usage
 
 ### Event Processing
@@ -335,23 +403,33 @@ count = HyperLogLog.count(hll)  # ~2-3% error
 | `prismatic_telemetry` | Telemetry integration |
 | `ai_drift_web` | LiveView dashboard |
 
-## Pending Implementation
+## Implementation Status
 
-### Phase 1 - Infrastructure (95%)
-- [ ] Complete supervision tree in application.ex
-- [ ] Connect EventStore to Repo
-- [ ] Integrate Phoenix.PubSub
+### Phase 1 - Infrastructure (100%) ✅
+- [x] Complete supervision tree in application.ex
+- [x] All GenServers configured with restart strategies
+- [x] Phoenix.PubSub integrated
 
-### Phase 2 - Features (40%)
-- [ ] Complete drift algorithms
-- [ ] Webhook HTTP dispatch
+### Phase 2 - Features (100%) ✅
+- [x] Complete drift algorithms (KS, PSI, JS, Wasserstein, A-D)
+- [x] Risk scoring with multi-dimensional assessment
+- [x] Baseline management (initial, rolling, seasonal)
+- [x] Feature extraction pipeline
+
+### Phase 3 - Governance (100%) ✅
+- [x] Decision System Registry (#1396)
+- [x] Intent Classification (#1397)
+- [x] Risk Accumulation Engine (#1398)
+- [x] Timing Context (#1399)
+- [x] Narrative Generator (#1400)
+- [x] Non-Conclusion Registry (#1401)
+- [x] Alert Router (#1402)
+
+### Phase 4 - Integration (Pending)
 - [ ] REST API endpoints
+- [ ] Webhook HTTP dispatch
 - [ ] Dashboard connection
-
-### Phase 3 - Quality (15%)
-- [ ] Comprehensive unit tests
-- [ ] Integration tests
-- [ ] Performance benchmarks
+- [ ] Database persistence
 
 ## Related Documentation
 

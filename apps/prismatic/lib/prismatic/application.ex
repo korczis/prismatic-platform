@@ -102,12 +102,47 @@ defmodule Prismatic.Application do
     # CRITICAL FIX: Handle broken pipe (EPIPE) errors that crash BEAM runtime
     configure_safe_io()
 
+    # Check if we should start based on product isolation
+    if not should_start?() do
+      mode = if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+        PrismaticKernel.ProductGate.mode_description()
+      else
+        "product-specific"
+      end
+
+      Logger.info("[Prismatic.Application] Skipping startup - Running in #{mode}")
+
+      # Return minimal supervisor to satisfy OTP requirements
+      Supervisor.start_link([], strategy: :one_for_one, name: Prismatic.MinimalSupervisor)
+    else
+      start_full_application()
+    end
+  end
+
+  defp should_start? do
+    # Check if ProductGate is available and use it
+    if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+      PrismaticKernel.ProductGate.should_start?(:prismatic)
+    else
+      # Fallback: Check environment directly
+      case System.get_env("PRISMATIC_PRODUCT") do
+        "perimeter" -> false  # Don't start in perimeter-only mode
+        "ai_drift" -> false   # Don't start in ai_drift mode
+        "sparkline" -> false  # Don't start in sparkline mode
+        _ -> true
+      end
+    end
+  end
+
+  defp start_full_application do
     # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
     Prismatic.FeatureFlags.init_table()
     Logger.info("[Prismatic.Application] FeatureFlags ETS table pre-initialized")
 
     # Log ProductGate configuration for PRISMATIC_PRODUCT framework
-    PrismaticKernel.ProductGate.log_startup_configuration()
+    if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+      PrismaticKernel.ProductGate.log_startup_configuration()
+    end
 
     # Determine application mode
     prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
