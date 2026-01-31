@@ -616,6 +616,13 @@ config :stripity_stripe,
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
+# PrismaticApi development endpoint
+config :prismatic_api, PrismaticApi.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4004],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
+
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring

@@ -947,6 +947,17 @@ config :prismatic_perimeter,
     max_operations: 1000
   ]
 
+# PrismaticApi - Auto-introspecting REST API
+config :prismatic_api, PrismaticApi.Endpoint,
+  url: [host: "localhost"],
+  render_errors: [formats: [json: PrismaticApi.ErrorJSON], layout: false],
+  pubsub_server: Prismatic.PubSub
+
+config :prismatic_api,
+  blocked_modules: [],
+  allowed_modules: nil,
+  rescan_interval_ms: 0
+
 import_config "reference_data.exs"
 import_config "ops.exs"
 
