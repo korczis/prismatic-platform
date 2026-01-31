@@ -4,7 +4,7 @@ defmodule AiDriftWeb.GovernanceController do
   Provides endpoints for decision registry, risk management, and compliance.
   """
 
-  use Phoenix.Controller
+  use Phoenix.Controller, formats: [:json]
   alias AiDrift.Governance
 
   action_fallback AiDriftWeb.FallbackController

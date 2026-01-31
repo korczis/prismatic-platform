@@ -305,10 +305,4 @@ defmodule PrismaticPerimeter.Security.Authentication do
     Logger.debug("Cleaned up expired revoked tokens")
   end
 
-  defp create_table_if_not_exists(table_name) do
-    case :ets.whereis(table_name) do
-      :undefined -> :ets.new(table_name, [:set, :named_table, :public])
-      _ref -> table_name
-    end
-  end
 end

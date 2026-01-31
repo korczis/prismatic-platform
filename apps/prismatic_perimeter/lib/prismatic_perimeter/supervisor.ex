@@ -447,40 +447,4 @@ defmodule PrismaticPerimeter.Supervisor do
     _ -> 0
   end
 
-  # ChromicPDF configuration for production-grade PDF generation
-  # Supports Czech UTF-8 characters and professional document styling
-  defp chromic_pdf_opts do
-    [
-      # Session pool for concurrent PDF generation
-      session_pool: [size: chromic_pool_size()],
-      # Disable GPU for server environments
-      no_sandbox: true,
-      # Timeout for PDF generation (30 seconds default)
-      timeout: 30_000,
-      # Disable Chrome's output (cleaner logs)
-      discard_stderr: true,
-      # Offline mode for better startup performance
-      offline: offline_mode(),
-      # Chrome arguments for security reports
-      chrome_args: chrome_args()
-    ]
-  end
-
-  defp chromic_pool_size do
-    Application.get_env(:prismatic_perimeter, :chromic_pdf_pool_size, 2)
-  end
-
-  defp offline_mode do
-    Application.get_env(:prismatic_perimeter, :chromic_pdf_offline, true)
-  end
-
-  defp chrome_args do
-    [
-      # Security hardening for headless Chrome
-      "--disable-web-security",
-      "--allow-file-access-from-files",
-      # UTF-8 support for Czech characters
-      "--lang=cs-CZ"
-    ]
-  end
 end

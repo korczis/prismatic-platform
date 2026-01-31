@@ -5,7 +5,6 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
   """
 
   use AiDriftWeb, :live_view
-  alias AiDrift.Governance
   alias Phoenix.PubSub
 
   @refresh_interval 5_000  # 5 seconds
