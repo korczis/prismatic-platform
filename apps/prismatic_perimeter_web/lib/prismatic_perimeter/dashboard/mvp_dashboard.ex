@@ -6,8 +6,9 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
   Issue #1275 - Unified dashboard showing all MVP capabilities
   """
 
-  alias PrismaticPerimeter
-  # alias PrismaticPerimeterWeb.AttackSurface.Monitor
+  # PrismaticPerimeter is defined in prismatic_perimeter app which compiles after this app.
+  # Use @perimeter_mod + apply/3 to avoid compile-time dependency.
+  @perimeter_mod PrismaticPerimeter
 
   @type dashboard_data :: %{
     summary: summary(),
@@ -198,12 +199,12 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
 
   defp fetch_attack_surface(domain, opts) do
     depth = Keyword.get(opts, :depth, :standard)
-    PrismaticPerimeter.discover(domain, depth: depth)
+    apply(@perimeter_mod, :discover, [domain, [depth: depth]])
   end
 
   defp fetch_risk_assessment(domain) do
     # Use regular assess_risk and add evidence chain
-    case PrismaticPerimeter.assess_risk(domain) do
+    case apply(@perimeter_mod, :assess_risk, [domain]) do
       {:ok, risk} ->
         # Enhance with evidence chain if not present
         enhanced_risk = Map.put_new(risk, :evidence_chain, [])
@@ -214,15 +215,15 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
   end
 
   defp fetch_security_rating(domain) do
-    PrismaticPerimeter.security_rating(domain)
+    apply(@perimeter_mod, :security_rating, [domain])
   end
 
   defp fetch_threat_intelligence(domain) do
-    PrismaticPerimeter.threat_intelligence(domain)
+    apply(@perimeter_mod, :threat_intelligence, [domain])
   end
 
   defp fetch_compliance(domain) do
-    PrismaticPerimeter.assess_compliance(domain, [:nis2, :zkb_264_2025])
+    apply(@perimeter_mod, :assess_compliance, [domain, [:nis2, :zkb_264_2025]])
   end
 
   defp fetch_monitoring_status(_domain) do
@@ -242,7 +243,7 @@ defmodule PrismaticPerimeterWeb.Dashboard.MVPDashboard do
   end
 
   defp fetch_active_threats(domain) do
-    case PrismaticPerimeter.threat_intelligence(domain) do
+    case apply(@perimeter_mod, :threat_intelligence, [domain]) do
       {:ok, intel} -> {:ok, intel.active_threats || []}
       error -> error
     end
