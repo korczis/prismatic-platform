@@ -204,7 +204,6 @@ defmodule PrismaticApi.Types.Mapper do
   defp do_resolve_type({:type, _, :list, []}), do: %{type: :array, items: %{type: :object}}
   defp do_resolve_type({:type, _, :list, [item_type]}), do: %{type: :array, items: resolve_type(item_type)}
   defp do_resolve_type({:type, _, :nonempty_list, [item_type]}), do: %{type: :array, items: resolve_type(item_type), minItems: 1}
-  defp do_resolve_type({:type, _, nil, []}), do: %{type: :array, items: %{type: :object}}
   defp do_resolve_type({:type, _, :maybe_improper_list, _}), do: %{type: :array}
 
   # Keyword list (list of tuples with atom keys)
@@ -234,7 +233,12 @@ defmodule PrismaticApi.Types.Mapper do
     resolve_union(types)
   end
 
-  # Range type
+  # Range type with specific bounds
+  defp do_resolve_type({:type, _, :range, [{:integer, _, min}, {:integer, _, max}]}) do
+    %{type: :integer, minimum: min, maximum: max}
+  end
+
+  # Range type (generic)
   defp do_resolve_type({:type, _, :range, _}) do
     %{type: :object, properties: %{first: %{type: :integer}, last: %{type: :integer}}}
   end
@@ -272,11 +276,6 @@ defmodule PrismaticApi.Types.Mapper do
 
   # Function types (cannot be serialized)
   defp do_resolve_type({:type, _, :fun, _}), do: %{type: :object, x_skip_api: true}
-
-  # Range type with bounds
-  defp do_resolve_type({:type, _, :range, [{:integer, _, min}, {:integer, _, max}]}) do
-    %{type: :integer, minimum: min, maximum: max}
-  end
 
   # Bounded fun (specs with when clauses)
   defp do_resolve_type({:type, _, :bounded_fun, [fun, _constraints]}) do

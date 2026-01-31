@@ -66,25 +66,36 @@ defmodule PrismaticApi.Discovery.ModuleFilter do
   4. OR it is explicitly in the allowlist
   """
   @spec allowed?(module()) :: boolean()
-  def allowed?(module) do
-    cond do
-      # Check explicit allowlist first (overrides blocklist)
-      module in allowlist() ->
-        has_public_documented_functions?(module)
+  def allowed?(nil), do: false
 
-      # Check blocklist
-      module in blocklist() ->
-        false
+  def allowed?(module) when is_atom(module) do
+    # Skip Erlang (non-Elixir) modules - they don't start with "Elixir."
+    module_name = Atom.to_string(module)
 
-      # Check internal patterns
-      matches_internal_pattern?(module) ->
-        false
+    if not String.starts_with?(module_name, "Elixir.") do
+      false
+    else
+      cond do
+        # Check explicit allowlist first (overrides blocklist)
+        module in allowlist() ->
+          has_public_documented_functions?(module)
 
-      # Must have documented public functions
-      true ->
-        has_public_documented_functions?(module)
+        # Check blocklist
+        module in blocklist() ->
+          false
+
+        # Check internal patterns
+        matches_internal_pattern?(module) ->
+          false
+
+        # Must have documented public functions
+        true ->
+          has_public_documented_functions?(module)
+      end
     end
   end
+
+  def allowed?(_), do: false
 
   @doc """
   Returns the complete blocklist including core and configured modules.

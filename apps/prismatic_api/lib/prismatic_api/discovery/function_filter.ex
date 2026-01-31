@@ -162,32 +162,42 @@ defmodule PrismaticApi.Discovery.FunctionFilter do
 
   defp has_unserializable_param?(specs, fun_name, arity) do
     case Enum.find(specs, fn {{f, a}, _} -> f == fun_name and a == arity end) do
-      {_, [spec | _]} -> spec_contains_unserializable?(spec)
+      {_, [spec | _]} -> spec_params_contain_unserializable?(spec)
       _ -> false
     end
   end
 
-  defp spec_contains_unserializable?(ast) when is_tuple(ast) do
+  # Extract parameter types from a function spec and check only those
+  defp spec_params_contain_unserializable?({:type, _, :fun, [{:type, _, :product, param_types}, _return]}) do
+    Enum.any?(param_types, &type_contains_unserializable?/1)
+  end
+
+  defp spec_params_contain_unserializable?({:type, _, :fun, []}) do
+    false
+  end
+
+  defp spec_params_contain_unserializable?(_) do
+    false
+  end
+
+  defp type_contains_unserializable?(ast) when is_tuple(ast) do
     case ast do
-      # Direct type match
       {:type, _, type_name, []} when type_name in @unserializable_types ->
         true
 
-      # Function type (fun()) - closures cannot be serialized
       {:type, _, :fun, _} ->
         true
 
-      # Recurse into tuple elements
       _ ->
-        ast |> Tuple.to_list() |> Enum.any?(&spec_contains_unserializable?/1)
+        ast |> Tuple.to_list() |> Enum.any?(&type_contains_unserializable?/1)
     end
   end
 
-  defp spec_contains_unserializable?(list) when is_list(list) do
-    Enum.any?(list, &spec_contains_unserializable?/1)
+  defp type_contains_unserializable?(list) when is_list(list) do
+    Enum.any?(list, &type_contains_unserializable?/1)
   end
 
-  defp spec_contains_unserializable?(_), do: false
+  defp type_contains_unserializable?(_), do: false
 
   defp doc_hidden?(docs, fun_name, arity) do
     case find_doc(docs, fun_name, arity) do

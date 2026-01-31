@@ -198,15 +198,15 @@ defmodule PrismaticApi.Discovery.ScannerTest do
       end
     end
 
-    test "GET for two param functions" do
+    test "POST for create_* functions" do
       Code.ensure_loaded!(PrismaticApi.TestFacade)
 
       endpoints = Scanner.scan_module(PrismaticApi.TestFacade)
       create_item = Enum.find(endpoints, &(&1.function == :create_item))
 
       if create_item do
-        # 2 params should still be GET according to the rule
-        assert create_item.http_method == :get
+        # create_* functions should be POST per HTTP method inference rules
+        assert create_item.http_method == :post
       end
     end
   end

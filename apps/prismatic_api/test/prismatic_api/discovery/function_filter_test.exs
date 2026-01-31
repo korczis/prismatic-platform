@@ -101,28 +101,38 @@ defmodule PrismaticApi.Discovery.FunctionFilterTest do
 
   describe "arity filtering" do
     test "returns true for arity 0" do
-      specs = [{{:list_all, 0}, [{:type, 0, :fun, []}]}]
+      # Valid spec for a 0-arity function: @spec list_all() :: :ok
+      spec = {:type, 0, :fun, [{:type, 0, :product, []}, {:atom, 0, :ok}]}
+      specs = [{{:list_all, 0}, [spec]}]
       docs = []
 
       assert FunctionFilter.should_expose?(:list_all, 0, specs, docs)
     end
 
-    test "returns true for arity 10" do
-      specs = [{{:many_args, 10}, [{:type, 0, :fun, []}]}]
+    test "returns true for arity 10 (max allowed)" do
+      # Valid spec for a 10-arity function - at the boundary
+      param_types = List.duplicate({:type, 0, :integer, []}, 10)
+      spec = {:type, 0, :fun, [{:type, 0, :product, param_types}, {:atom, 0, :ok}]}
+      specs = [{{:many_args, 10}, [spec]}]
       docs = []
 
       assert FunctionFilter.should_expose?(:many_args, 10, specs, docs)
     end
 
-    test "returns false for arity 11" do
-      specs = [{{:too_many_args, 11}, [{:type, 0, :fun, []}]}]
+    test "returns false for arity 11 (exceeds max)" do
+      # Valid spec structure but arity 11 exceeds the 10-param limit
+      param_types = List.duplicate({:type, 0, :integer, []}, 11)
+      spec = {:type, 0, :fun, [{:type, 0, :product, param_types}, {:atom, 0, :ok}]}
+      specs = [{{:too_many_args, 11}, [spec]}]
       docs = []
 
       refute FunctionFilter.should_expose?(:too_many_args, 11, specs, docs)
     end
 
     test "returns false for arity greater than 10" do
-      specs = [{{:way_too_many, 15}, [{:type, 0, :fun, []}]}]
+      param_types = List.duplicate({:type, 0, :integer, []}, 15)
+      spec = {:type, 0, :fun, [{:type, 0, :product, param_types}, {:atom, 0, :ok}]}
+      specs = [{{:way_too_many, 15}, [spec]}]
       docs = []
 
       refute FunctionFilter.should_expose?(:way_too_many, 15, specs, docs)
@@ -257,17 +267,32 @@ defmodule PrismaticApi.Discovery.FunctionFilterTest do
   describe "real module functions" do
     test "filters out __struct__ from real module" do
       # GenServer modules have child_spec
-      specs = GenServer.__info__(:functions)
+      functions = GenServer.__info__(:functions)
 
-      if Enum.member?(specs, {:child_spec, 1}) do
+      if Enum.member?(functions, {:child_spec, 1}) do
         refute FunctionFilter.should_expose?(:child_spec, 1, [], [])
       end
     end
 
-    test "accepts normal functions from Enum" do
-      # Enum.map/2 should be acceptable (no pid, normal name, arity 2)
+    test "filters out functions without specs even if name is valid" do
+      # A function name like :map with arity 2 would be filtered out if no spec is provided
+      # This tests the has_spec? requirement
       result = FunctionFilter.should_expose?(:map, 2, [], [])
-      assert result == true
+      refute result
+    end
+
+    test "accepts function with valid name, arity, and spec" do
+      # A properly specified function should be exposed
+      # Note: We avoid fun types in parameters as they are unserializable
+      # @spec process(list(), String.t()) :: list()
+      spec = {:type, 0, :fun, [
+        {:type, 0, :product, [{:type, 0, :list, []}, {:type, 0, :binary, []}]},
+        {:type, 0, :list, []}
+      ]}
+      specs = [{{:process, 2}, [spec]}]
+      docs = []
+
+      assert FunctionFilter.should_expose?(:process, 2, specs, docs)
     end
   end
 end
