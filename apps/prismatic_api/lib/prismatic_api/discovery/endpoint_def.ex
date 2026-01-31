@@ -25,6 +25,7 @@ defmodule PrismaticApi.Discovery.EndpointDef do
           doc: String.t() | nil,
           spec_ast: term(),
           param_specs: [param_spec()],
+          parameters: [map()],
           return_spec: term(),
           has_opts_param: boolean()
         }
@@ -41,6 +42,7 @@ defmodule PrismaticApi.Discovery.EndpointDef do
     :spec_ast,
     :return_spec,
     param_specs: [],
+    parameters: [],
     has_opts_param: false
   ]
 end

@@ -89,14 +89,13 @@ defmodule PrismaticApi.RouterTest do
     end
 
     test ":api pipeline rejects non-JSON accept headers" do
-      conn =
+      # Phoenix wraps NotAcceptableError in Plug.Conn.WrapperError
+      # This is the expected behavior for strict JSON APIs
+      assert_raise Plug.Conn.WrapperError, fn ->
         conn(:get, "/api/v1/health")
         |> put_req_header("accept", "text/html")
         |> Router.call(Router.init([]))
-
-      # Phoenix returns 406 for unacceptable formats
-      # or may still respond with JSON if not strict
-      assert conn.status in [200, 406]
+      end
     end
   end
 
@@ -121,13 +120,20 @@ defmodule PrismaticApi.RouterTest do
       assert is_list(body["data"])
     end
 
-    test "returns 404 for unknown routes" do
-      conn =
+    test "returns 404 for routes with too many path segments" do
+      # Routes with 3+ segments after /api/v1/ don't match the /:app/:action pattern
+      assert_raise Phoenix.Router.NoRouteError, fn ->
         conn(:get, "/api/v1/unknown/path/here")
         |> Router.call(Router.init([]))
+      end
+    end
 
-      # Unknown app/action combinations should return 404
-      # The route matches but dispatch returns not_found
+    test "returns 404 for non-existent app/action" do
+      conn =
+        conn(:get, "/api/v1/nonexistent/action")
+        |> Router.call(Router.init([]))
+
+      # The route matches /:app/:action but dispatch returns not_found
       assert conn.status in [401, 404]
     end
   end
@@ -152,21 +158,22 @@ defmodule PrismaticApi.RouterTest do
     end
 
     test "PUT /api/v1/:app/:action is not routed" do
-      conn =
+      # Phoenix raises NoRouteError for unsupported HTTP methods
+      # PUT is intentionally not supported on dispatch routes
+      assert_raise Phoenix.Router.NoRouteError, fn ->
         conn(:put, "/api/v1/test/action", %{})
         |> put_req_header("content-type", "application/json")
         |> Router.call(Router.init([]))
-
-      # PUT is not defined in routes, should return 404/405
-      assert conn.status in [404, 405]
+      end
     end
 
     test "DELETE /api/v1/:app/:action is not routed" do
-      conn =
+      # Phoenix raises NoRouteError for unsupported HTTP methods
+      # DELETE is intentionally not supported on dispatch routes
+      assert_raise Phoenix.Router.NoRouteError, fn ->
         conn(:delete, "/api/v1/test/action")
         |> Router.call(Router.init([]))
-
-      assert conn.status in [404, 405]
+      end
     end
   end
 end

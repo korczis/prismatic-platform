@@ -601,7 +601,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
   end
 
   defp generate_request_model(endpoint, class_name) do
-    if endpoint.parameters == [] do
+    if endpoint.param_specs == [] do
       """
       class #{class_name}Request(BaseModel):
           \"\"\"Request model for #{endpoint.action_name}.\"\"\"
@@ -609,7 +609,7 @@ defmodule PrismaticApi.SDK.PythonGenerator do
       """
     else
       fields =
-        endpoint.parameters
+        endpoint.param_specs
         |> Enum.map(fn param ->
           py_type = elixir_type_to_python(param.type)
           default = if param.required, do: "...", else: "None"
@@ -897,24 +897,24 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
     http_method = endpoint.http_method |> to_string()
 
-    params_signature = build_params_signature(endpoint.parameters)
+    params_signature = build_params_signature(endpoint.param_specs)
     docstring = endpoint.doc || "Execute #{endpoint.action_name} operation."
 
     body =
       case http_method do
         "get" ->
-          if endpoint.parameters == [] do
+          if endpoint.param_specs == [] do
             "return self._client.get(\"#{path}\")"
           else
-            params_dict = build_params_dict(endpoint.parameters)
+            params_dict = build_params_dict(endpoint.param_specs)
             "return self._client.get(\"#{path}\", params=#{params_dict})"
           end
 
         _ ->
-          if endpoint.parameters == [] do
+          if endpoint.param_specs == [] do
             "return self._client.#{http_method}(\"#{path}\")"
           else
-            params_dict = build_params_dict(endpoint.parameters)
+            params_dict = build_params_dict(endpoint.param_specs)
             "return self._client.#{http_method}(\"#{path}\", json=#{params_dict})"
           end
       end
@@ -931,24 +931,24 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
     http_method = endpoint.http_method |> to_string()
 
-    params_signature = build_params_signature(endpoint.parameters)
+    params_signature = build_params_signature(endpoint.param_specs)
     docstring = endpoint.doc || "Execute #{endpoint.action_name} operation."
 
     body =
       case http_method do
         "get" ->
-          if endpoint.parameters == [] do
+          if endpoint.param_specs == [] do
             "return await self._client.get(\"#{path}\")"
           else
-            params_dict = build_params_dict(endpoint.parameters)
+            params_dict = build_params_dict(endpoint.param_specs)
             "return await self._client.get(\"#{path}\", params=#{params_dict})"
           end
 
         _ ->
-          if endpoint.parameters == [] do
+          if endpoint.param_specs == [] do
             "return await self._client.#{http_method}(\"#{path}\")"
           else
-            params_dict = build_params_dict(endpoint.parameters)
+            params_dict = build_params_dict(endpoint.param_specs)
             "return await self._client.#{http_method}(\"#{path}\", json=#{params_dict})"
           end
       end

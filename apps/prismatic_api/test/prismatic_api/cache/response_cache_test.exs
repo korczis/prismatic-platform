@@ -734,32 +734,21 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   # Helper functions
 
   defp build_conn(method, path) do
+    # Use Plug.Test.conn to create a proper test connection with adapter
+    import Plug.Test, only: [conn: 2]
+
+    # Create a connection with proper adapter for testing
+    conn = conn(String.downcase(method), path)
+
     # Parse the path to extract app and action
     case String.split(path, "/") do
       ["", "api", "v1", app, action | _] ->
-        %Conn{
+        %{conn |
           method: method,
-          request_path: path,
-          path_params: %{"app" => app, "action" => action},
-          query_string: URI.parse(path).query || "",
-          req_headers: [],
-          resp_headers: [],
-          status: nil,
-          resp_body: nil,
-          state: :unset
+          path_params: %{"app" => app, "action" => action}
         }
       _ ->
-        %Conn{
-          method: method,
-          request_path: path,
-          path_params: %{},
-          query_string: "",
-          req_headers: [],
-          resp_headers: [],
-          status: nil,
-          resp_body: nil,
-          state: :unset
-        }
+        %{conn | method: method}
     end
   end
 

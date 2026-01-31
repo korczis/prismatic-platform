@@ -812,13 +812,14 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
 
   defp build_function_parts(endpoint, path, method) do
     method_name = Atom.to_string(method)
+    params = endpoint.param_specs || []
 
-    if endpoint.parameters == [] do
+    if params == [] do
       {"", "", "Client.#{method_name}(\"#{path}\")"}
     else
-      params_spec = build_params_spec(endpoint.parameters)
-      params_args = build_params_args(endpoint.parameters)
-      params_build = build_params_map(endpoint.parameters)
+      params_spec = build_params_spec(params)
+      params_args = build_params_args(params)
+      params_build = build_params_map(params)
 
       {"#{params_spec}", "#{params_args}", """
       body = #{params_build}

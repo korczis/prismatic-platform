@@ -149,6 +149,13 @@ defmodule PrismaticApi.Controllers.FallbackController do
   end
 
   # Validation Error (422)
+  def call(conn, {:error, :validation_error}) do
+    conn
+    |> assign(:api_error, :validation_error)
+    |> put_status(422)
+    |> json(%{ok: false, error: "Validation failed", code: "VALIDATION_ERROR"})
+  end
+
   def call(conn, {:error, :validation_error, details}) when is_map(details) do
     conn
     |> assign(:api_error, :validation_error)
@@ -188,6 +195,26 @@ defmodule PrismaticApi.Controllers.FallbackController do
 
     conn
     |> assign(:api_error, reason)
+    |> put_status(500)
+    |> json(%{ok: false, error: "Internal server error", code: "INTERNAL_ERROR"})
+  end
+
+  # Handle malformed error tuples (1-tuple without reason)
+  def call(conn, {:error}) do
+    Logger.warning("Malformed error tuple received: {:error}")
+
+    conn
+    |> assign(:api_error, :malformed_error)
+    |> put_status(500)
+    |> json(%{ok: false, error: "Internal server error", code: "INTERNAL_ERROR"})
+  end
+
+  # Handle completely unknown error formats
+  def call(conn, error) do
+    Logger.error("Unknown error format: #{inspect(error)}")
+
+    conn
+    |> assign(:api_error, :unknown_error)
     |> put_status(500)
     |> json(%{ok: false, error: "Internal server error", code: "INTERNAL_ERROR"})
   end

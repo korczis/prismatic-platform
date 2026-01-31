@@ -359,9 +359,11 @@ defmodule PrismaticApi.Errors.ErrorReporter do
     :ok
   end
 
-  defp format_stacktrace(stacktrace) do
-    stacktrace
-    |> Enum.map(fn
+  defp format_stacktrace(nil), do: []
+  defp format_stacktrace([]), do: []
+
+  defp format_stacktrace(stacktrace) when is_list(stacktrace) do
+    Enum.map(stacktrace, fn
       {mod, fun, arity, location} when is_integer(arity) ->
         file = Keyword.get(location, :file, "unknown")
         line = Keyword.get(location, :line, 0)
@@ -376,6 +378,8 @@ defmodule PrismaticApi.Errors.ErrorReporter do
         inspect(other)
     end)
   end
+
+  defp format_stacktrace(_other), do: []
 
   defp should_sample?(sample_rate) when sample_rate >= 1.0, do: true
   defp should_sample?(sample_rate) when sample_rate <= 0.0, do: false
