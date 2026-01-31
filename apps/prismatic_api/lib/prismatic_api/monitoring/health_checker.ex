@@ -266,6 +266,16 @@ defmodule PrismaticApi.Monitoring.HealthChecker do
     {:noreply, new_state}
   end
 
+  # Handle async task results (from timed-out checks that complete late)
+  def handle_info({ref, _result}, state) when is_reference(ref) do
+    Process.demonitor(ref, [:flush])
+    {:noreply, state}
+  end
+
+  def handle_info({:DOWN, _ref, :process, _pid, _reason}, state) do
+    {:noreply, state}
+  end
+
   # Private functions
 
   defp perform_all_checks(state) do

@@ -301,6 +301,10 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
 
   # Private Functions
 
+  defp determine_status(nil, _warning_date) do
+    :announced
+  end
+
   defp determine_status(sunset_date, warning_date) do
     today = Date.utc_today()
 

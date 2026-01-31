@@ -301,6 +301,16 @@ defmodule PrismaticApi.Pools.WorkerPool do
     end
   end
 
+  # Handle gen_call messages that arrive during drain_loop
+  def handle_info({:"$gen_call", from, :stats}, state) do
+    GenServer.reply(from, {:ok, state.stats})
+    {:noreply, state}
+  end
+
+  def handle_info({:"$gen_call", _from, _msg}, state) do
+    {:noreply, state}
+  end
+
   # Private functions
 
   defp can_accept_work?(state) do

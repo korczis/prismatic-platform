@@ -810,7 +810,7 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
       function: String.to_atom(action_name),
       arity: 0,
       http_method: :get,
-      spec: nil,
+      spec_ast: nil,
       doc: nil,
       param_specs: []
     }
@@ -824,7 +824,7 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
       function: String.to_atom(action_name),
       arity: 0,
       http_method: :get,
-      spec: nil,
+      spec_ast: nil,
       doc: doc,
       param_specs: []
     }
@@ -838,7 +838,7 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
       function: String.to_atom(action_name),
       arity: length(params),
       http_method: :post,
-      spec: nil,
+      spec_ast: nil,
       doc: nil,
       param_specs: params
     }
