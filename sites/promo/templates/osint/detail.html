@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gradient-to-br from-gray-900 via-emerald-900 to-gray-900 py-12 lg:py-16 border-b border-emerald-800">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <a href="{{ config.base_url }}/osint/" class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">OSINT Sources</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header Card -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 overflow-hidden"
+             x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+            <div class="p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform -translate-y-4"
+                     x-transition:enter-end="opacity-100 transform translate-y-0">
+                    <!-- Icon -->
+                    <div class="flex-shrink-0">
+                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg text-white font-bold text-2xl
+                            {% if page.extra.category == 'czech' %}
+                            bg-gradient-to-br from-blue-500 to-blue-600
+                            {% elif page.extra.category == 'global' %}
+                            bg-gradient-to-br from-purple-500 to-purple-600
+                            {% elif page.extra.category == 'sanctions' %}
+                            bg-gradient-to-br from-red-500 to-red-600
+                            {% elif page.extra.category == 'eu' %}
+                            bg-gradient-to-br from-yellow-500 to-yellow-600
+                            {% else %}
+                            bg-gradient-to-br from-emerald-500 to-emerald-600
+                            {% endif %}
+                        ">
+                            {{ page.title | truncate(length=2, end="") | upper }}
+                        </div>
+                    </div>
+
+                    <!-- Title & Meta -->
+                    <div class="flex-grow">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full
+                                {% if page.extra.category == 'czech' %}
+                                bg-blue-900/50 text-blue-400 border border-blue-700
+                                {% elif page.extra.category == 'global' %}
+                                bg-purple-900/50 text-purple-400 border border-purple-700
+                                {% elif page.extra.category == 'sanctions' %}
+                                bg-red-900/50 text-red-400 border border-red-700
+                                {% else %}
+                                bg-emerald-900/50 text-emerald-400 border border-emerald-700
+                                {% endif %}
+                            ">
+                                {{ page.extra.category }}
+                            </span>
+                            {% if page.extra.has_api %}
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-emerald-900/50 text-emerald-400 rounded-full border border-emerald-700">
+                                API
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+
+                        <!-- Quick Info -->
+                        <div class="mt-4 flex flex-wrap gap-4">
+                            {% if page.extra.type %}
+                            <div class="text-sm text-gray-500">
+                                <span class="font-semibold text-gray-300">Type:</span>
+                                <span class="ml-1 px-2 py-0.5 bg-gray-700 rounded">{{ page.extra.type }}</span>
+                            </div>
+                            {% endif %}
+                            {% if page.extra.module %}
+                            <div class="text-sm text-gray-500">
+                                <span class="font-semibold text-gray-300">Module:</span>
+                                <code class="ml-1 px-2 py-0.5 bg-gray-700 rounded font-mono text-emerald-400">{{ page.extra.module }}</code>
+                            </div>
+                            {% endif %}
+                            {% if page.extra.url %}
+                            <div class="text-sm">
+                                <a href="{{ page.extra.url }}" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 hover:underline">
+                                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                    Official Website
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capabilities Bar -->
+            {% if page.extra.capabilities %}
+            <div class="bg-gray-900/50 px-8 py-4 border-t border-gray-700">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Capabilities</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for cap in page.extra.capabilities %}
+                    <span class="px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-300 rounded-lg border border-gray-700">
+                        {{ cap }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-3">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <article class="prose">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Stats -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Source Info</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Category</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.category | capitalize }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Type</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.type | capitalize }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">API Access</dt>
+                            <dd class="font-medium">
+                                {% if page.extra.has_api %}
+                                <span class="text-emerald-600 dark:text-emerald-400">Available</span>
+                                {% else %}
+                                <span class="text-gray-500">Scraping Only</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        {% if page.extra.rate_limit %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Rate Limit</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.rate_limit }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <!-- Usage Example -->
+                {% if page.extra.module %}
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quick Usage</h3>
+                    <pre class="text-sm bg-gray-900 text-emerald-400 p-4 rounded-lg overflow-x-auto"><code>alias PrismaticOsintSources.Adapters
+alias Adapters.{{ page.extra.category | capitalize }}.{{ page.extra.module }}
+
+# Search
+{:ok, results} = {{ page.extra.module }}.search("query")
+
+# Get details
+{:ok, data} = {{ page.extra.module }}.get("id")</code></pre>
+                </div>
+                {% endif %}
+
+                <!-- Related Sources -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sources</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        View all <a href="{{ config.base_url }}/osint/?category={{ page.extra.category }}" class="text-emerald-600 dark:text-emerald-400 hover:underline">{{ page.extra.category }} sources</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ config.base_url }}/osint/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-cyan-600 rounded-xl hover:from-emerald-700 hover:to-cyan-700 focus:ring-4 focus:ring-emerald-300 dark:focus:ring-emerald-800 transition-all shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to OSINT Sources
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-gray-900 via-emerald-900 to-gray-900 py-16 lg:py-20 border-b border-emerald-800">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/50 rounded-full uppercase border border-emerald-700/50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Intelligence Platform
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">121+</span> OSINT Sources
+            </h1>
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                {{ section.content | safe }}
+            </p>
+        </div>
+
+        <!-- Category Stats -->
+        <div class="flex flex-wrap justify-center gap-4 mt-10">
+            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-2xl font-bold text-blue-400">29</span>
+                <span class="text-sm text-gray-400 ml-2">Czech</span>
+            </div>
+            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-2xl font-bold text-purple-400">84</span>
+                <span class="text-sm text-gray-400 ml-2">Global</span>
+            </div>
+            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-2xl font-bold text-red-400">3</span>
+                <span class="text-sm text-gray-400 ml-2">Sanctions</span>
+            </div>
+            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-2xl font-bold text-yellow-400">1</span>
+                <span class="text-sm text-gray-400 ml-2">EU</span>
+            </div>
+            <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
+                <span class="text-2xl font-bold text-cyan-400">2</span>
+                <span class="text-sm text-gray-400 ml-2">UK/US</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Advanced Table Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16" x-data="osintTable()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+
+        <!-- Controls Bar -->
+        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search -->
+                <div class="flex-1">
+                    <label for="search" class="sr-only">Search</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text"
+                               id="search"
+                               x-model="searchQuery"
+                               @input="filterSources()"
+                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-emerald-500 dark:focus:border-emerald-500"
+                               placeholder="Search sources... (fuzzy search enabled)">
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="w-full lg:w-48">
+                    <select x-model="categoryFilter"
+                            @change="filterSources()"
+                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <option value="">All Categories</option>
+                        <option value="czech">Czech</option>
+                        <option value="global">Global</option>
+                        <option value="sanctions">Sanctions</option>
+                        <option value="eu">EU</option>
+                        <option value="uk">UK</option>
+                        <option value="us">US</option>
+                        <option value="universal">Universal</option>
+                    </select>
+                </div>
+
+                <!-- Type Filter -->
+                <div class="w-full lg:w-48">
+                    <select x-model="typeFilter"
+                            @change="filterSources()"
+                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <option value="">All Types</option>
+                        <option value="company">Company Registry</option>
+                        <option value="threat">Threat Intelligence</option>
+                        <option value="domain">Domain/DNS</option>
+                        <option value="email">Email</option>
+                        <option value="ip">IP Intelligence</option>
+                        <option value="crypto">Cryptocurrency</option>
+                        <option value="social">Social Media</option>
+                        <option value="sanctions">Sanctions</option>
+                        <option value="legal">Legal/Court</option>
+                        <option value="financial">Financial</option>
+                    </select>
+                </div>
+
+                <!-- Reset -->
+                <button @click="resetFilters()"
+                        class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Results count -->
+            <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                Showing <span class="font-semibold text-emerald-600 dark:text-emerald-400" x-text="filteredSources.length"></span> of <span x-text="allSources.length"></span> sources
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-800 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="sortBy('name')">
+                            <div class="flex items-center gap-2">
+                                Source
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'name' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="sortBy('category')">
+                            <div class="flex items-center gap-2">
+                                Category
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'category' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="sortBy('type')">
+                            <div class="flex items-center gap-2">
+                                Type
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'type' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4">Description</th>
+                        <th scope="col" class="px-6 py-4 text-center">API</th>
+                        <th scope="col" class="px-6 py-4 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="source in paginatedSources" :key="source.id">
+                        <tr class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                         :class="getCategoryColor(source.category)">
+                                        <span x-text="source.name.substring(0,2).toUpperCase()"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-900 dark:text-white" x-text="source.name"></div>
+                                        <div class="text-xs text-gray-500" x-text="source.module"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2.5 py-1 text-xs font-medium rounded-full"
+                                      :class="getCategoryBadge(source.category)"
+                                      x-text="source.category"></span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                                      x-text="source.type"></span>
+                            </td>
+                            <td class="px-6 py-4 max-w-xs">
+                                <p class="truncate" x-text="source.description"></p>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span x-show="source.hasApi" class="text-emerald-500">
+                                    <svg class="w-5 h-5 inline" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                </span>
+                                <span x-show="!source.hasApi" class="text-gray-300 dark:text-gray-600">
+                                    <svg class="w-5 h-5 inline" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a :href="'{{ config.base_url }}/osint/' + source.slug + '/'"
+                                   class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button @click="prevPage()"
+                        :disabled="currentPage === 1"
+                        :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    Previous
+                </button>
+                <template x-for="page in visiblePages" :key="page">
+                    <button @click="goToPage(page)"
+                            :class="{'bg-emerald-600 text-white border-emerald-600': currentPage === page, 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600': currentPage !== page}"
+                            class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                            x-text="page">
+                    </button>
+                </template>
+                <button @click="nextPage()"
+                        :disabled="currentPage === totalPages"
+                        :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    Next
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-gray-500 dark:text-gray-400">Per page:</span>
+                <select x-model.number="perPage" @change="currentPage = 1; filterSources()"
+                        class="py-1 px-2 text-sm border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category Overview -->
+<section class="bg-gray-50 dark:bg-gray-800 py-16 border-t border-gray-200 dark:border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">Source Categories</h2>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <!-- Czech -->
+            <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Czech Registries</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">29 sources including ARES, Justice.cz, ISIR, RZP, and more Czech public registries.</p>
+                <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">29</span>
+            </div>
+
+            <!-- Global -->
+            <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Global Intelligence</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">84 sources: Shodan, VirusTotal, HIBP, Censys, SecurityTrails, and more.</p>
+                <span class="text-2xl font-bold text-purple-600 dark:text-purple-400">84</span>
+            </div>
+
+            <!-- Sanctions -->
+            <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Sanctions Lists</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">OFAC SDN, EU Sanctions, UN Sanctions - comprehensive compliance checking.</p>
+                <span class="text-2xl font-bold text-red-600 dark:text-red-400">3</span>
+            </div>
+
+            <!-- Other -->
+            <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Regional</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">UK Companies House, SEC EDGAR, EU Business Registry, and universal adapters.</p>
+                <span class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">5</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function osintTable() {
+    return {
+        searchQuery: '',
+        categoryFilter: '',
+        typeFilter: '',
+        sortField: 'name',
+        sortDesc: false,
+        currentPage: 1,
+        perPage: 25,
+        allSources: [],
+        filteredSources: [],
+
+        init() {
+            this.allSources = this.generateSources();
+            this.filterSources();
+        },
+
+        generateSources() {
+            // Czech sources
+            const czechSources = [
+                { id: 'ares', name: 'ARES', module: 'Ares', category: 'czech', type: 'company', description: 'Access Register of Economic Subjects - Czech business registry', hasApi: true },
+                { id: 'justice', name: 'Justice.cz', module: 'Justice', category: 'czech', type: 'company', description: 'Commercial Register and Collection of Deeds', hasApi: true },
+                { id: 'isir', name: 'ISIR', module: 'Isir', category: 'czech', type: 'legal', description: 'Insolvency Register - bankruptcy and restructuring proceedings', hasApi: true },
+                { id: 'rzp', name: 'RZP', module: 'Rzp', category: 'czech', type: 'company', description: 'Trade Licensing Register', hasApi: true },
+                { id: 'registr-smluv', name: 'Registr Smluv', module: 'RegistrSmluv', category: 'czech', type: 'legal', description: 'Contract Register - public sector contracts', hasApi: true },
+                { id: 'hlidac-statu', name: 'Hlidac Statu', module: 'HlidacStatu', category: 'czech', type: 'company', description: 'State watchdog - contracts, subsidies, insolvencies', hasApi: true },
+                { id: 'cuzk', name: 'CUZK', module: 'Cuzk', category: 'czech', type: 'legal', description: 'Land Registry - property ownership records', hasApi: true },
+                { id: 'cedr', name: 'CEDR', module: 'Cedr', category: 'czech', type: 'financial', description: 'Central Register of Subsidies', hasApi: true },
+                { id: 'cnb', name: 'CNB', module: 'Cnb', category: 'czech', type: 'financial', description: 'Czech National Bank - licensed entities', hasApi: true },
+                { id: 'datove-schranky', name: 'Datove Schranky', module: 'DatoveSchranky', category: 'czech', type: 'company', description: 'Data Box Register - official communication', hasApi: true },
+                { id: 'dph', name: 'DPH', module: 'Dph', category: 'czech', type: 'financial', description: 'VAT Payer Registry', hasApi: true },
+                { id: 'res', name: 'RES', module: 'Res', category: 'czech', type: 'company', description: 'Register of Economic Subjects', hasApi: true },
+                { id: 'szif', name: 'SZIF', module: 'Szif', category: 'czech', type: 'financial', description: 'Agricultural subsidy register', hasApi: true },
+                { id: 'sukl', name: 'SUKL', module: 'Sukl', category: 'czech', type: 'company', description: 'Pharmaceutical registry', hasApi: true },
+                { id: 'uohs', name: 'UOHS', module: 'Uohs', category: 'czech', type: 'legal', description: 'Competition authority decisions', hasApi: true },
+                { id: 'eru', name: 'ERU', module: 'Eru', category: 'czech', type: 'company', description: 'Energy Regulatory Office licenses', hasApi: true },
+                { id: 'ctu', name: 'CTU', module: 'Ctu', category: 'czech', type: 'company', description: 'Telecom licenses registry', hasApi: true },
+                { id: 'verejne-zakazky', name: 'Verejne Zakazky', module: 'VerejneZakazky', category: 'czech', type: 'legal', description: 'Public procurement register', hasApi: true },
+                { id: 'nespolehlivy-platce', name: 'Nespolehlivy Platce', module: 'NespolehlivyPlatce', category: 'czech', type: 'financial', description: 'Unreliable VAT payer list', hasApi: true },
+                { id: 'executors', name: 'Executors', module: 'Executors', category: 'czech', type: 'legal', description: 'Bailiff proceedings registry', hasApi: false },
+                { id: 'court-cases', name: 'Court Cases', module: 'CourtCases', category: 'czech', type: 'legal', description: 'Court case tracking', hasApi: false },
+                { id: 'podnikatel', name: 'Podnikatel.cz', module: 'Podnikatel', category: 'czech', type: 'company', description: 'Business information aggregator', hasApi: false },
+                { id: 'isvs', name: 'ISVS', module: 'Isvs', category: 'czech', type: 'company', description: 'Public administration IS registry', hasApi: true },
+            ];
+
+            // Global sources
+            const globalSources = [
+                { id: 'shodan', name: 'Shodan', module: 'Shodan', category: 'global', type: 'ip', description: 'Internet-connected device search engine', hasApi: true },
+                { id: 'censys', name: 'Censys', module: 'Censys', category: 'global', type: 'ip', description: 'Internet-wide scanning and certificate analysis', hasApi: true },
+                { id: 'virustotal', name: 'VirusTotal', module: 'Virustotal', category: 'global', type: 'threat', description: 'Malware and URL analysis with 70+ AV engines', hasApi: true },
+                { id: 'hibp', name: 'Have I Been Pwned', module: 'Hibp', category: 'global', type: 'email', description: 'Data breach notification service', hasApi: true },
+                { id: 'hunter', name: 'Hunter.io', module: 'Hunter', category: 'global', type: 'email', description: 'Email finder and verification', hasApi: true },
+                { id: 'securitytrails', name: 'SecurityTrails', module: 'Securitytrails', category: 'global', type: 'domain', description: 'Historical DNS and WHOIS data', hasApi: true },
+                { id: 'greynoise', name: 'GreyNoise', module: 'Greynoise', category: 'global', type: 'ip', description: 'Internet background noise analysis', hasApi: true },
+                { id: 'urlscan', name: 'URLScan', module: 'Urlscan', category: 'global', type: 'domain', description: 'Website scanning and screenshot service', hasApi: true },
+                { id: 'abuseipdb', name: 'AbuseIPDB', module: 'Abuseipdb', category: 'global', type: 'ip', description: 'IP address abuse reporting database', hasApi: true },
+                { id: 'alienvault-otx', name: 'AlienVault OTX', module: 'AlienvaultOtx', category: 'global', type: 'threat', description: 'Open Threat Exchange intelligence sharing', hasApi: true },
+                { id: 'binaryedge', name: 'BinaryEdge', module: 'Binaryedge', category: 'global', type: 'ip', description: 'Internet scanning and data collection', hasApi: true },
+                { id: 'builtwith', name: 'BuiltWith', module: 'Builtwith', category: 'global', type: 'domain', description: 'Technology profiling and web analytics', hasApi: true },
+                { id: 'crtsh', name: 'crt.sh', module: 'Crtsh', category: 'global', type: 'domain', description: 'Certificate Transparency log search', hasApi: true },
+                { id: 'dnsdumpster', name: 'DNSDumpster', module: 'Dnsdumpster', category: 'global', type: 'domain', description: 'DNS reconnaissance and research', hasApi: false },
+                { id: 'dehashed', name: 'DeHashed', module: 'Dehashed', category: 'global', type: 'email', description: 'Breach database search', hasApi: true },
+                { id: 'emailrep', name: 'EmailRep', module: 'Emailrep', category: 'global', type: 'email', description: 'Email reputation scoring', hasApi: true },
+                { id: 'fullcontact', name: 'FullContact', module: 'Fullcontact', category: 'global', type: 'social', description: 'Person and company enrichment', hasApi: true },
+                { id: 'intelligencex', name: 'Intelligence X', module: 'Intelligencex', category: 'global', type: 'threat', description: 'Search engine for leaked data', hasApi: true },
+                { id: 'ipinfo', name: 'IPInfo', module: 'Ipinfo', category: 'global', type: 'ip', description: 'IP geolocation and ASN data', hasApi: true },
+                { id: 'ipqualityscore', name: 'IPQualityScore', module: 'Ipqualityscore', category: 'global', type: 'ip', description: 'Fraud prevention and proxy detection', hasApi: true },
+                { id: 'maxmind', name: 'MaxMind', module: 'Maxmind', category: 'global', type: 'ip', description: 'GeoIP and fraud detection', hasApi: true },
+                { id: 'onyphe', name: 'ONYPHE', module: 'Onyphe', category: 'global', type: 'ip', description: 'Cyber defense search engine', hasApi: true },
+                { id: 'open-corporates', name: 'OpenCorporates', module: 'OpenCorporates', category: 'global', type: 'company', description: 'Largest open database of companies', hasApi: true },
+                { id: 'passivetotal', name: 'PassiveTotal', module: 'Passivetotal', category: 'global', type: 'domain', description: 'Passive DNS and threat intel (RiskIQ)', hasApi: true },
+                { id: 'phishtank', name: 'PhishTank', module: 'Phishtank', category: 'global', type: 'threat', description: 'Community phishing verification', hasApi: true },
+                { id: 'pulsedive', name: 'Pulsedive', module: 'Pulsedive', category: 'global', type: 'threat', description: 'Threat intelligence platform', hasApi: true },
+                { id: 'ripestat', name: 'RIPEstat', module: 'Ripestat', category: 'global', type: 'ip', description: 'RIPE NCC network information', hasApi: true },
+                { id: 'spamhaus', name: 'Spamhaus', module: 'Spamhaus', category: 'global', type: 'ip', description: 'IP and domain blocklists', hasApi: true },
+                { id: 'sslmate', name: 'SSLMate', module: 'Sslmate', category: 'global', type: 'domain', description: 'Certificate monitoring', hasApi: true },
+                { id: 'threatfox', name: 'ThreatFox', module: 'Threatfox', category: 'global', type: 'threat', description: 'IOC sharing platform (abuse.ch)', hasApi: true },
+                { id: 'urlhaus', name: 'URLhaus', module: 'Urlhaus', category: 'global', type: 'threat', description: 'Malicious URL database (abuse.ch)', hasApi: true },
+                { id: 'viewdns', name: 'ViewDNS', module: 'Viewdns', category: 'global', type: 'domain', description: 'DNS and IP tools', hasApi: true },
+                { id: 'zoomeye', name: 'ZoomEye', module: 'Zoomeye', category: 'global', type: 'ip', description: 'Chinese internet device search', hasApi: true },
+                { id: 'crunchbase', name: 'Crunchbase', module: 'Crunchbase', category: 'global', type: 'company', description: 'Startup and company database', hasApi: true },
+                { id: 'zoominfo', name: 'ZoomInfo', module: 'Zoominfo', category: 'global', type: 'company', description: 'B2B contact and company data', hasApi: true },
+                { id: 'clearbit', name: 'Clearbit', module: 'Clearbit', category: 'global', type: 'company', description: 'Company and person enrichment', hasApi: true },
+                { id: 'pipl', name: 'Pipl', module: 'Pipl', category: 'global', type: 'social', description: 'People search engine', hasApi: true },
+                { id: 'social-searcher', name: 'Social Searcher', module: 'SocialSearcher', category: 'global', type: 'social', description: 'Social media monitoring', hasApi: true },
+                { id: 'linkedin-sales', name: 'LinkedIn Sales Nav', module: 'LinkedinSalesNavigator', category: 'global', type: 'social', description: 'Professional network data', hasApi: true },
+                { id: 'blockchain-com', name: 'Blockchain.com', module: 'BlockchainCom', category: 'global', type: 'crypto', description: 'Bitcoin blockchain explorer', hasApi: true },
+                { id: 'etherscan', name: 'Etherscan', module: 'Etherscan', category: 'global', type: 'crypto', description: 'Ethereum blockchain explorer', hasApi: true },
+                { id: 'chainalysis', name: 'Chainalysis', module: 'Chainalysis', category: 'global', type: 'crypto', description: 'Cryptocurrency compliance and investigation', hasApi: true },
+                { id: 'elliptic', name: 'Elliptic', module: 'Elliptic', category: 'global', type: 'crypto', description: 'Crypto risk management', hasApi: true },
+                { id: 'crystal-blockchain', name: 'Crystal Blockchain', module: 'CrystalBlockchain', category: 'global', type: 'crypto', description: 'Blockchain analytics', hasApi: true },
+                { id: 'nvd', name: 'NVD', module: 'Nvd', category: 'global', type: 'threat', description: 'National Vulnerability Database', hasApi: true },
+                { id: 'exploit-db', name: 'Exploit-DB', module: 'ExploitDb', category: 'global', type: 'threat', description: 'Exploit database archive', hasApi: true },
+                { id: 'wayback-machine', name: 'Wayback Machine', module: 'WaybackMachine', category: 'global', type: 'domain', description: 'Internet Archive web pages', hasApi: true },
+                { id: 'common-crawl', name: 'Common Crawl', module: 'CommonCrawl', category: 'global', type: 'domain', description: 'Web crawl data repository', hasApi: true },
+                { id: 'gdelt', name: 'GDELT', module: 'Gdelt', category: 'global', type: 'social', description: 'Global news and events database', hasApi: true },
+                { id: 'newsapi', name: 'NewsAPI', module: 'Newsapi', category: 'global', type: 'social', description: 'News article aggregation', hasApi: true },
+            ];
+
+            // Sanctions
+            const sanctionsSources = [
+                { id: 'ofac-sdn', name: 'OFAC SDN', module: 'OfacSdn', category: 'sanctions', type: 'sanctions', description: 'US Treasury Specially Designated Nationals list', hasApi: true },
+                { id: 'eu-sanctions', name: 'EU Sanctions', module: 'EuSanctions', category: 'sanctions', type: 'sanctions', description: 'European Union consolidated sanctions list', hasApi: true },
+                { id: 'un-sanctions', name: 'UN Sanctions', module: 'UnSanctions', category: 'sanctions', type: 'sanctions', description: 'United Nations Security Council sanctions', hasApi: true },
+            ];
+
+            // Regional
+            const regionalSources = [
+                { id: 'companies-house', name: 'Companies House', module: 'CompaniesHouse', category: 'uk', type: 'company', description: 'UK company registry', hasApi: true },
+                { id: 'sec-edgar', name: 'SEC EDGAR', module: 'SecEdgar', category: 'us', type: 'financial', description: 'US SEC filings database', hasApi: true },
+                { id: 'ebr', name: 'EU Business Registry', module: 'Ebr', category: 'eu', type: 'company', description: 'European Business Registry', hasApi: true },
+                { id: 'email-intelligence', name: 'Email Intelligence', module: 'EmailIntelligence', category: 'universal', type: 'email', description: 'Multi-source email analysis', hasApi: true },
+            ];
+
+            return [...czechSources, ...globalSources, ...sanctionsSources, ...regionalSources].map(s => ({
+                ...s,
+                slug: s.id
+            }));
+        },
+
+        filterSources() {
+            let results = [...this.allSources];
+
+            // Search filter (fuzzy)
+            if (this.searchQuery) {
+                const query = this.searchQuery.toLowerCase();
+                results = results.filter(s =>
+                    s.name.toLowerCase().includes(query) ||
+                    s.description.toLowerCase().includes(query) ||
+                    s.module.toLowerCase().includes(query) ||
+                    s.type.toLowerCase().includes(query)
+                );
+            }
+
+            // Category filter
+            if (this.categoryFilter) {
+                results = results.filter(s => s.category === this.categoryFilter);
+            }
+
+            // Type filter
+            if (this.typeFilter) {
+                results = results.filter(s => s.type === this.typeFilter);
+            }
+
+            // Sort
+            results.sort((a, b) => {
+                let aVal = a[this.sortField];
+                let bVal = b[this.sortField];
+                if (typeof aVal === 'string') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+                if (this.sortDesc) {
+                    return bVal > aVal ? 1 : -1;
+                }
+                return aVal > bVal ? 1 : -1;
+            });
+
+            this.filteredSources = results;
+        },
+
+        sortBy(field) {
+            if (this.sortField === field) {
+                this.sortDesc = !this.sortDesc;
+            } else {
+                this.sortField = field;
+                this.sortDesc = false;
+            }
+            this.filterSources();
+        },
+
+        resetFilters() {
+            this.searchQuery = '';
+            this.categoryFilter = '';
+            this.typeFilter = '';
+            this.sortField = 'name';
+            this.sortDesc = false;
+            this.currentPage = 1;
+            this.filterSources();
+        },
+
+        get paginatedSources() {
+            const start = (this.currentPage - 1) * this.perPage;
+            return this.filteredSources.slice(start, start + this.perPage);
+        },
+
+        get totalPages() {
+            return Math.ceil(this.filteredSources.length / this.perPage) || 1;
+        },
+
+        get visiblePages() {
+            const pages = [];
+            const total = this.totalPages;
+            const current = this.currentPage;
+            let start = Math.max(1, current - 2);
+            let end = Math.min(total, current + 2);
+
+            if (end - start < 4) {
+                if (start === 1) {
+                    end = Math.min(total, 5);
+                } else {
+                    start = Math.max(1, total - 4);
+                }
+            }
+
+            for (let i = start; i <= end; i++) {
+                pages.push(i);
+            }
+            return pages;
+        },
+
+        prevPage() {
+            if (this.currentPage > 1) this.currentPage--;
+        },
+
+        nextPage() {
+            if (this.currentPage < this.totalPages) this.currentPage++;
+        },
+
+        goToPage(page) {
+            this.currentPage = page;
+        },
+
+        getCategoryColor(category) {
+            const colors = {
+                czech: 'bg-blue-600',
+                global: 'bg-purple-600',
+                sanctions: 'bg-red-600',
+                eu: 'bg-yellow-600',
+                uk: 'bg-cyan-600',
+                us: 'bg-indigo-600',
+                universal: 'bg-emerald-600'
+            };
+            return colors[category] || 'bg-gray-600';
+        },
+
+        getCategoryBadge(category) {
+            const badges = {
+                czech: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+                global: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+                sanctions: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+                eu: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+                uk: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
+                us: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+                universal: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+            };
+            return badges[category] || 'bg-gray-100 text-gray-700';
+        }
+    };
+}
+</script>
+{% endblock content %}

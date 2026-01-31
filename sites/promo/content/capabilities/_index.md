@@ -1,8 +1,8 @@
 +++
-title = "Capabilities"
+title = "Doctrine"
 sort_by = "weight"
 template = "capabilities/list.html"
 page_template = "capabilities/detail.html"
 +++
 
-Enterprise-grade capabilities for intelligence, security, development, and orchestration. Each capability is backed by specialized agents and comprehensive tooling.
+The non-negotiable principles that govern Prismatic Platform. Every agent, every commit, every decision must align with these doctrines.

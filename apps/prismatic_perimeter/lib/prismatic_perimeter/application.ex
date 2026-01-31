@@ -92,9 +92,9 @@ defmodule PrismaticPerimeter.Application do
       PrismaticPerimeter.Audit.Exporter
     ]
 
-    # Add ChromicPDF only in non-test environments
+    # Add ChromicPDF only in non-test environments and if not already started
     children =
-      if Mix.env() != :test do
+      if Mix.env() != :test and not chromic_pdf_running?() do
         # Insert ChromicPDF after health check, before attack surface monitor
         base_children
         |> List.insert_at(7, {ChromicPDF, []})
@@ -185,5 +185,13 @@ defmodule PrismaticPerimeter.Application do
 
   defp sandbox_opts do
     Application.get_env(:prismatic_perimeter, :sandbox, [])
+  end
+
+  # Check if ChromicPDF is already running (started by another app like prismatic_browser)
+  defp chromic_pdf_running? do
+    case Process.whereis(ChromicPDF.Supervisor) do
+      nil -> false
+      pid when is_pid(pid) -> Process.alive?(pid)
+    end
   end
 end
