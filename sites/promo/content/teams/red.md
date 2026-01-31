@@ -5,6 +5,7 @@ weight = 2
 color = "red"
 agent_count = 4
 commander = "red-commander"
+role = "Adversarial Simulation"
 description = "Adversarial simulation, epistemic attacks, threat modeling"
 +++
 

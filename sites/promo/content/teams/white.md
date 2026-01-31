@@ -5,6 +5,7 @@ weight = 5
 color = "white"
 agent_count = 3
 commander = "white-verifier-commander"
+role = "Constructive Verification"
 description = "Constructive verification, formal proofs, Lean4 validation"
 +++
 

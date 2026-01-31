@@ -5,6 +5,7 @@ weight = 1
 color = "gray"
 agent_count = 3
 commander = "gray-explorer-commander"
+role = "Boundary Exploration"
 description = "Boundary exploration, edge case discovery, affordance drift detection"
 +++
 

@@ -1,45 +1,179 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="bg-white dark:bg-gray-900 py-16 lg:py-24">
+<!-- Hero Header -->
+<section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
-        <nav class="mb-8">
-            <ol class="flex items-center space-x-2 text-sm">
-                <li><a href="{{ config.base_url }}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Home</a></li>
-                <li><span class="text-gray-400">/</span></li>
-                <li><a href="{{ config.base_url }}/agents/" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Agents</a></li>
-                <li><span class="text-gray-400">/</span></li>
-                <li><span class="text-gray-900 dark:text-white font-medium">{{ page.title }}</span></li>
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <a href="{{ config.base_url }}/agents/" class="ml-1 text-sm font-medium text-gray-500 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">Agents</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <span class="ml-1 text-sm font-medium text-gray-700 md:ml-2 dark:text-gray-200">{{ page.title }}</span>
+                    </div>
+                </li>
             </ol>
         </nav>
 
-        <!-- Header -->
-        <div class="mb-12">
-            <div class="flex items-center gap-4 mb-6">
-                <span class="text-5xl font-black text-{{ page.extra.color }}-600">{{ page.extra.agent_count }}</span>
-                <div>
-                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white">{{ page.title }}</h1>
-                    <p class="text-lg text-gray-600 dark:text-gray-400">{{ page.extra.description }}</p>
+        <!-- Header Card with Animation -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+             x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+            <div class="p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform -translate-y-4"
+                     x-transition:enter-end="opacity-100 transform translate-y-0">
+                    <!-- Agent Count Badge -->
+                    <div class="flex-shrink-0">
+                        <div class="w-28 h-28 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex flex-col items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
+                            <span class="text-5xl font-black text-white">{{ page.extra.agent_count }}</span>
+                            <span class="text-xs text-white/80 uppercase tracking-wider">agents</span>
+                        </div>
+                    </div>
+
+                    <!-- Title & Description -->
+                    <div class="flex-grow">
+                        <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">{{ page.title }}</h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+                    </div>
                 </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-                {% for cmd in page.extra.commands %}
-                <span class="px-4 py-2 text-sm font-mono bg-{{ page.extra.color }}-100 dark:bg-{{ page.extra.color }}-900/30 text-{{ page.extra.color }}-700 dark:text-{{ page.extra.color }}-300 rounded-lg">{{ cmd }}</span>
-                {% endfor %}
+
+            <!-- Command Tags with Flowbite Badges -->
+            {% if page.extra.commands %}
+            <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-6 border-t border-gray-200 dark:border-gray-700">
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Available Commands</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for cmd in page.extra.commands %}
+                    <span class="bg-gray-900 text-emerald-400 text-sm font-mono font-medium px-4 py-2 rounded-lg dark:bg-gray-700 dark:text-emerald-300 inline-flex items-center hover:bg-gray-800 transition-colors cursor-default">
+                        <svg class="w-3 h-3 mr-2 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                        {{ cmd }}
+                    </span>
+                    {% endfor %}
+                </div>
             </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- Main Content -->
+            <article class="lg:w-3/4 prose prose-lg dark:prose-invert max-w-none
+                prose-headings:font-bold prose-headings:text-gray-900 dark:prose-headings:text-white
+                prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-gray-200 dark:prose-h2:border-gray-700
+                prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-h3:text-gray-800 dark:prose-h3:text-gray-200
+                prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-p:leading-relaxed
+                prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
+                prose-strong:text-gray-900 dark:prose-strong:text-white prose-strong:font-semibold
+                prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:text-pink-500 dark:prose-code:text-pink-400 prose-code:px-2 prose-code:py-1 prose-code:rounded-md prose-code:text-sm prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
+                prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:rounded-xl prose-pre:shadow-2xl prose-pre:border prose-pre:border-gray-700 prose-pre:overflow-x-auto
+                prose-table:border-collapse prose-table:w-full prose-table:rounded-xl prose-table:overflow-hidden prose-table:shadow-lg
+                prose-thead:bg-gray-100 dark:prose-thead:bg-gray-800
+                prose-th:p-4 prose-th:text-left prose-th:font-semibold prose-th:text-gray-900 dark:prose-th:text-white prose-th:border-b prose-th:border-gray-200 dark:prose-th:border-gray-700
+                prose-td:p-4 prose-td:border-b prose-td:border-gray-100 dark:prose-td:border-gray-800 prose-td:text-gray-600 dark:prose-td:text-gray-400
+                prose-tr:hover:bg-gray-50 dark:prose-tr:hover:bg-gray-800/50 prose-tr:transition-colors
+                prose-ul:space-y-2 prose-li:text-gray-600 dark:prose-li:text-gray-400
+                prose-ol:space-y-2
+                prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-gray-700 dark:prose-blockquote:text-gray-300
+                prose-hr:border-gray-200 dark:prose-hr:border-gray-700">
+                {{ page.content | safe }}
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="lg:w-1/4">
+                <div class="sticky top-24 space-y-6">
+                    <!-- Quick Stats Card -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+                            <h3 class="text-sm font-semibold text-white uppercase tracking-wider">Quick Stats</h3>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-400 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    Agents
+                                </span>
+                                <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ page.extra.agent_count }}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-400 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    Commands
+                                </span>
+                                <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ page.extra.commands | length }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Card -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Explore</h3>
+                        <ul class="space-y-3">
+                            <li>
+                                <a href="{{ config.base_url }}/agents/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors">
+                                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="font-medium">All Agents</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ config.base_url }}/teams/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                                    <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-red-200 dark:group-hover:bg-red-800/50 transition-colors">
+                                        <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="font-medium">Color Teams</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ config.base_url }}/architecture/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                                    <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-emerald-200 dark:group-hover:bg-emerald-800/50 transition-colors">
+                                        <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                                        </svg>
+                                    </div>
+                                    <span class="font-medium">Architecture</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
         </div>
 
-        <!-- Content -->
-        <article class="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-table:border-collapse prose-td:border prose-td:border-gray-200 dark:prose-td:border-gray-700 prose-td:p-3 prose-th:border prose-th:border-gray-200 dark:prose-th:border-gray-700 prose-th:p-3 prose-th:bg-gray-50 dark:prose-th:bg-gray-800 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-pre:bg-gray-900 prose-pre:text-gray-100">
-            {{ page.content | safe }}
-        </article>
-
-        <!-- Back Link -->
-        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/agents/" class="inline-flex items-center text-{{ page.extra.color }}-600 hover:text-{{ page.extra.color }}-700 font-medium">
+        <!-- Back Button -->
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ config.base_url }}/agents/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
                 Back to Agent Ecosystem
             </a>

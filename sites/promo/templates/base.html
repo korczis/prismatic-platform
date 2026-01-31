@@ -189,6 +189,49 @@
     <!-- Flowbite JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/{{ config.extra.flowbite_version }}/flowbite.min.js"></script>
 
+    <!-- Mermaid.js for Diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        // Initialize Mermaid with dark mode support
+        const initMermaid = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            mermaid.initialize({
+                startOnLoad: true,
+                theme: isDark ? 'dark' : 'default',
+                securityLevel: 'loose',
+                fontFamily: 'Inter, sans-serif',
+                flowchart: {
+                    useMaxWidth: true,
+                    htmlLabels: true,
+                    curve: 'basis'
+                },
+                sequence: {
+                    useMaxWidth: true,
+                    wrap: true
+                }
+            });
+        };
+        initMermaid();
+
+        // Re-render on theme change
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.attributeName === 'class') {
+                    initMermaid();
+                    document.querySelectorAll('.mermaid').forEach(el => {
+                        const code = el.getAttribute('data-mermaid-src');
+                        if (code) {
+                            el.innerHTML = code;
+                            el.removeAttribute('data-processed');
+                        }
+                    });
+                    mermaid.init(undefined, '.mermaid');
+                }
+            });
+        });
+        observer.observe(document.documentElement, { attributes: true });
+    </script>
+
     <!-- Dark Mode Script -->
     <script>
         // Check for dark mode preference

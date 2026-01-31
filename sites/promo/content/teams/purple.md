@@ -5,6 +5,7 @@ weight = 4
 color = "purple"
 agent_count = 4
 commander = "purple-coordinator"
+role = "Synthesis & Closure"
 description = "Synthesis & closure, Red-Blue loop coordination"
 +++
 

@@ -5,6 +5,7 @@ weight = 3
 color = "blue"
 agent_count = 4
 commander = "blue-commander"
+role = "Epistemic Defense"
 description = "Defensive posture, signal aggregation, drift detection"
 +++
 

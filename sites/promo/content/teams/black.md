@@ -5,6 +5,8 @@ weight = 6
 color = "black"
 agent_count = 2
 commander = "black-theorist-commander"
+role = "Theoretical Threat Modeling"
+isolated = true
 description = "Theoretical threat modeling, abstract risk assessment (ISOLATED)"
 +++
 
