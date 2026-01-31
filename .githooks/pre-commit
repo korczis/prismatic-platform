@@ -177,9 +177,53 @@ else
 fi
 
 # =============================================================================
-# PHASE 5: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# PHASE 5: REGRESSION TEST ENFORCEMENT (MANDATORY - P0 ABSOLUTE)
 # =============================================================================
-echo -e "\n${YELLOW}🔒 PHASE 5: SECURITY CHECK${NC}"
+echo -e "\n${YELLOW}🧪 PHASE 5: REGRESSION TEST ENFORCEMENT${NC}"
+echo "────────────────────────────────────────────────"
+
+# Run regression test enforcement hook
+if [ -x "$SCRIPT_DIR/pre-commit-regression-test-enforcement" ]; then
+    if "$SCRIPT_DIR/pre-commit-regression-test-enforcement" 2>&1; then
+        check_result "Regression Tests" "PASS" "Bug fix compliance verified"
+    else
+        EXIT_CODE=$?
+        check_result "Regression Tests" "FAIL" "Bug fix without regression test - BLOCKED"
+        echo -e "${RED}    MANDATORY: Every bug fix MUST include regression tests${NC}"
+        echo -e "${RED}    Authority: ABSOLUTE SUPREME (P0 - NON-BYPASSABLE)${NC}"
+    fi
+else
+    # Inline fallback check if hook script not available
+    COMMIT_MSG=""
+    if [ -f ".git/COMMIT_EDITMSG" ]; then
+        COMMIT_MSG=$(head -1 .git/COMMIT_EDITMSG 2>/dev/null || echo "")
+    fi
+
+    # Check if this is a bug fix commit
+    IS_BUG_FIX=0
+    if echo "$COMMIT_MSG" | grep -qiE "^fix:|^fix\(|^bugfix:|^hotfix:|fixes #|closes #|resolves #"; then
+        IS_BUG_FIX=1
+    fi
+
+    if [ $IS_BUG_FIX -eq 1 ]; then
+        # Check for test files in staged changes
+        STAGED_TESTS=$(git diff --cached --name-only --diff-filter=ACMR | grep -E "_test\.exs$|_test\.ex$|\.test\.ts$|\.test\.js$" || true)
+        if [ -z "$STAGED_TESTS" ]; then
+            check_result "Regression Tests" "FAIL" "Bug fix commit without test files staged"
+            echo -e "${RED}    MANDATORY: Bug fixes require regression tests${NC}"
+            VIOLATIONS=$((VIOLATIONS + 1))
+        else
+            check_result "Regression Tests" "PASS" "Bug fix includes test files"
+        fi
+    else
+        check_result "Regression Tests" "PASS" "Not a bug fix commit"
+    fi
+fi
+
+# =============================================================================
+# PHASE 6: SECURITY QUICK CHECK (Critical vulnerabilities only)
+# =============================================================================
+echo -e "\n${YELLOW}🔒 PHASE 6: SECURITY CHECK${NC}"
 echo "────────────────────────────────────────────────"
 
 # Run security pre-commit hook if available
@@ -220,11 +264,11 @@ fi
 # SKIPPED CHECKS (Deferred to pre-push)
 # =============================================================================
 echo -e "\n${BLUE}ℹ️  DEFERRED TO PRE-PUSH:${NC}"
-echo "   • Dialyzer type checking (2+ min)"
-echo "   • Full quality.gates analysis"
-echo "   • Full security scan"
-echo "   • Trinity Bridge verification"
-echo "   • Full test suite"
+echo "   - Dialyzer type checking (2+ min)"
+echo "   - Full quality.gates analysis"
+echo "   - Full security scan"
+echo "   - Trinity Bridge verification"
+echo "   - Full test suite"
 
 # =============================================================================
 # FINAL DECISION

@@ -1,0 +1,498 @@
+#!/bin/bash
+# =============================================================================
+# MANDATORY REGRESSION TEST ENFORCEMENT PRE-COMMIT HOOK
+# =============================================================================
+#
+# Authority: ABSOLUTE SUPREME (P0 - NON-BYPASSABLE)
+# Doctrine: NO MERCY, NO DOUBTS
+# Classification: MANDATORY REGRESSION TEST PROTOCOL
+#
+# This hook enforces the MANDATORY REGRESSION TEST PROTOCOL from CLAUDE.md:
+# Every bug fix operation MUST:
+# 1. BEFORE fixing: Identify the bug's root cause and failure mode
+# 2. CREATE regression test(s) that would have caught this bug
+# 3. VERIFY test fails with unfixed code (proves test validity)
+# 4. APPLY the fix to the codebase
+# 5. VERIFY test passes with fixed code (proves fix works)
+# 6. REPORT completion to user with brief summary
+#
+# Violation Consequences:
+# - Bug fix without regression test: BLOCKED - Commit rejected
+# - Missing test validation: BLOCKED - Fix incomplete
+#
+# ENFORCEMENT: NON-BYPASSABLE | ALWAYS ACTIVE | NO EXCEPTIONS
+# =============================================================================
+
+set -euo pipefail
+
+# =============================================================================
+# CONFIGURATION
+# =============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+# Bug fix detection patterns (commit message patterns)
+BUG_FIX_PATTERNS=(
+    "^fix:"
+    "^fix\("
+    "^bugfix:"
+    "^bugfix\("
+    "^hotfix:"
+    "^hotfix\("
+    "fixes #[0-9]"
+    "fixes: #[0-9]"
+    "closes #[0-9]"
+    "resolves #[0-9]"
+    "fixed bug"
+    "bug fix"
+    "^patch:"
+    "^revert:.*fix"
+)
+
+# Bug fix detection patterns (file path patterns - only match dedicated fix directories)
+BUG_FIX_FILE_PATTERNS=(
+    "/bugfix/"
+    "/hotfix/"
+)
+
+# Test file patterns to look for
+TEST_FILE_PATTERNS=(
+    "_test.exs"
+    "_test.ex"
+    "test.exs"
+    ".test.ts"
+    ".test.js"
+    ".spec.ts"
+    ".spec.js"
+    "_spec.rb"
+    "test_*.py"
+    "*_test.py"
+    "*_test.go"
+)
+
+# =============================================================================
+# UTILITY FUNCTIONS
+# =============================================================================
+
+log_header() {
+    echo ""
+    echo -e "${BOLD}${CYAN}===============================================================================${NC}"
+    echo -e "${BOLD}${CYAN}  MANDATORY REGRESSION TEST ENFORCEMENT${NC}"
+    echo -e "${BOLD}${CYAN}  Authority: ABSOLUTE SUPREME (P0 - NON-BYPASSABLE)${NC}"
+    echo -e "${BOLD}${CYAN}===============================================================================${NC}"
+    echo ""
+}
+
+log_pass() {
+    echo -e "${GREEN}[PASS]${NC} $1"
+}
+
+log_fail() {
+    echo -e "${RED}[FAIL]${NC} $1"
+}
+
+log_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+log_info() {
+    echo -e "${CYAN}[INFO]${NC} $1"
+}
+
+log_block() {
+    echo ""
+    echo -e "${RED}${BOLD}===============================================================================${NC}"
+    echo -e "${RED}${BOLD}  COMMIT BLOCKED - REGRESSION TEST MISSING${NC}"
+    echo -e "${RED}${BOLD}===============================================================================${NC}"
+    echo ""
+    echo -e "${RED}$1${NC}"
+    echo ""
+    echo -e "${YELLOW}Required Actions:${NC}"
+    echo -e "  1. Create regression test(s) that would have caught this bug"
+    echo -e "  2. Verify test fails with unfixed code"
+    echo -e "  3. Apply the fix"
+    echo -e "  4. Verify test passes with fixed code"
+    echo -e "  5. Stage both fix and test files"
+    echo ""
+    echo -e "${CYAN}Doctrine: NO MERCY, NO DOUBTS${NC}"
+    echo -e "${CYAN}Bypass: NONE | Exceptions: NONE${NC}"
+    echo ""
+}
+
+# =============================================================================
+# DETECTION FUNCTIONS
+# =============================================================================
+
+# Check if commit message indicates a bug fix
+is_bug_fix_commit_message() {
+    local commit_msg="$1"
+    local commit_msg_lower
+    commit_msg_lower=$(echo "$commit_msg" | tr '[:upper:]' '[:lower:]')
+
+    for pattern in "${BUG_FIX_PATTERNS[@]}"; do
+        if echo "$commit_msg_lower" | grep -qE "$pattern"; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+# Check if any staged file paths indicate a bug fix
+has_bug_fix_file_paths() {
+    local staged_files="$1"
+
+    for file in $staged_files; do
+        local file_lower
+        file_lower=$(echo "$file" | tr '[:upper:]' '[:lower:]')
+        for pattern in "${BUG_FIX_FILE_PATTERNS[@]}"; do
+            if echo "$file_lower" | grep -qE "$pattern"; then
+                return 0
+            fi
+        done
+    done
+
+    return 1
+}
+
+# Check if staged files include test files
+has_test_files_staged() {
+    local staged_files="$1"
+
+    for file in $staged_files; do
+        for pattern in "${TEST_FILE_PATTERNS[@]}"; do
+            if [[ "$file" == *${pattern}* ]] || [[ "$file" == ${pattern} ]]; then
+                return 0
+            fi
+        done
+    done
+
+    return 1
+}
+
+# Get staged test files
+get_staged_test_files() {
+    local staged_files="$1"
+    local test_files=""
+
+    for file in $staged_files; do
+        for pattern in "${TEST_FILE_PATTERNS[@]}"; do
+            if [[ "$file" == *${pattern}* ]] || [[ "$file" == ${pattern} ]]; then
+                test_files="$test_files $file"
+                break
+            fi
+        done
+    done
+
+    echo "$test_files" | xargs
+}
+
+# Get staged source files (non-test files)
+get_staged_source_files() {
+    local staged_files="$1"
+    local source_files=""
+    local is_test
+
+    for file in $staged_files; do
+        is_test=0
+        for pattern in "${TEST_FILE_PATTERNS[@]}"; do
+            if [[ "$file" == *${pattern}* ]] || [[ "$file" == ${pattern} ]]; then
+                is_test=1
+                break
+            fi
+        done
+        if [[ $is_test -eq 0 ]]; then
+            source_files="$source_files $file"
+        fi
+    done
+
+    echo "$source_files" | xargs
+}
+
+# Analyze git diff for bug fix indicators
+analyze_diff_for_bug_fix() {
+    local diff_output
+    diff_output=$(git diff --cached --unified=0 2>/dev/null || echo "")
+
+    # Diff analysis disabled - too many false positives with general code patterns.
+    # Bug fix detection relies on commit message and file path patterns only.
+    # This function now always returns non-bug-fix.
+    return 1
+
+    local bug_fix_diff_patterns=(
+        "off.by.one"           # Off-by-one fixes
+        "race.condition"       # Race condition fixes
+        "deadlock"             # Deadlock fixes
+        "memory.leak"          # Memory leak fixes
+    )
+
+    for pattern in "${bug_fix_diff_patterns[@]}"; do
+        if echo "$diff_output" | grep -qiE "$pattern"; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+# Validate test file contains regression test markers
+validate_regression_test_content() {
+    local test_file="$1"
+
+    if [[ ! -f "$test_file" ]]; then
+        return 1
+    fi
+
+    # Look for regression test indicators in the test file
+    local regression_markers=(
+        "regression"
+        "bug"
+        "fix"
+        "issue"
+        "reproduces"
+        "prevents"
+        "ensures"
+        "validates"
+        "covers"
+    )
+
+    local test_content
+    test_content=$(git diff --cached -- "$test_file" 2>/dev/null || cat "$test_file" 2>/dev/null || echo "")
+    local test_content_lower
+    test_content_lower=$(echo "$test_content" | tr '[:upper:]' '[:lower:]')
+
+    for marker in "${regression_markers[@]}"; do
+        if echo "$test_content_lower" | grep -q "$marker"; then
+            return 0
+        fi
+    done
+
+    # If no markers found, check if any new test was added
+    if echo "$test_content" | grep -qE "^\\+.*test.*do|^\\+.*it.*do|^\\+.*describe|^\\+.*def test_"; then
+        return 0
+    fi
+
+    return 1
+}
+
+# Count new tests in staged test files
+count_new_tests() {
+    local test_files="$1"
+    local count=0
+
+    for file in $test_files; do
+        if [[ -f "$file" ]]; then
+            # Count new test definitions in staged changes
+            local new_tests
+            new_tests=$(git diff --cached -- "$file" 2>/dev/null | grep -cE "^\\+.*test.*do|^\\+.*it.*do|^\\+.*def test_" || echo "0")
+            count=$((count + new_tests))
+        fi
+    done
+
+    echo "$count"
+}
+
+# =============================================================================
+# ELIXIR INTEGRATION
+# =============================================================================
+
+# Call Elixir regression test enforcer if available
+call_elixir_enforcer() {
+    local staged_files="$1"
+    local commit_msg="$2"
+
+    if command -v mix >/dev/null 2>&1; then
+        cd "$PROJECT_ROOT"
+
+        # Try to call the Elixir enforcer
+        local result
+        result=$(mix run -e "
+        try do
+          staged_files = ~w(${staged_files})
+          commit_msg = \"${commit_msg}\"
+
+          case Prismatic.Safety.RegressionTestEnforcer.validate_commit(staged_files, commit_msg) do
+            :ok ->
+              IO.puts(\"ENFORCER_PASS\")
+            {:error, reason} ->
+              IO.puts(\"ENFORCER_FAIL: #{inspect(reason)}\")
+            _ ->
+              IO.puts(\"ENFORCER_SKIP\")
+          end
+        rescue
+          e -> IO.puts(\"ENFORCER_ERROR: #{Exception.message(e)}\")
+        end
+        " 2>/dev/null || echo "ENFORCER_UNAVAILABLE")
+
+        echo "$result"
+    else
+        echo "ENFORCER_UNAVAILABLE"
+    fi
+}
+
+# =============================================================================
+# MAIN ENFORCEMENT LOGIC
+# =============================================================================
+
+main() {
+    log_header
+
+    # Get staged files
+    local staged_files
+    staged_files=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null || echo "")
+
+    if [[ -z "$staged_files" ]]; then
+        log_info "No files staged for commit"
+        exit 0
+    fi
+
+    log_info "Analyzing staged files for bug fix patterns..."
+
+    # Get the commit message if available (from COMMIT_EDITMSG or prepare-commit-msg)
+    local commit_msg=""
+    if [[ -f "$PROJECT_ROOT/.git/COMMIT_EDITMSG" ]]; then
+        commit_msg=$(head -1 "$PROJECT_ROOT/.git/COMMIT_EDITMSG" 2>/dev/null || echo "")
+    fi
+
+    # Detection Phase
+    local is_bug_fix=0
+    local detection_reasons=""
+
+    # Check 1: Commit message patterns
+    if [[ -n "$commit_msg" ]] && is_bug_fix_commit_message "$commit_msg"; then
+        is_bug_fix=1
+        detection_reasons="${detection_reasons}Commit message indicates bug fix. "
+    fi
+
+    # Check 2: File path patterns
+    if has_bug_fix_file_paths "$staged_files"; then
+        is_bug_fix=1
+        detection_reasons="${detection_reasons}File paths contain bug fix indicators. "
+    fi
+
+    # Check 3: Diff content analysis
+    if analyze_diff_for_bug_fix; then
+        is_bug_fix=1
+        detection_reasons="${detection_reasons}Diff content suggests bug fix patterns. "
+    fi
+
+    # If not detected as bug fix, pass through
+    if [[ $is_bug_fix -eq 0 ]]; then
+        log_pass "No bug fix patterns detected - commit proceeds normally"
+        exit 0
+    fi
+
+    log_warn "Bug fix commit detected!"
+    log_info "Detection reasons: $detection_reasons"
+    echo ""
+
+    # Enforcement Phase
+    log_info "Enforcing MANDATORY REGRESSION TEST PROTOCOL..."
+
+    # Check for staged test files
+    if ! has_test_files_staged "$staged_files"; then
+        log_block "Bug fix detected but NO TEST FILES are staged.
+
+Detected as bug fix because:
+  $detection_reasons
+
+Staged source files:
+$(get_staged_source_files "$staged_files" | sed 's/^/  - /')
+
+MANDATORY REQUIREMENT: Every bug fix MUST include regression tests.
+
+The regression test should:
+  - Reproduce the bug scenario
+  - Fail when the bug exists
+  - Pass when the bug is fixed
+  - Be clearly documented"
+
+        exit 1
+    fi
+
+    # Get test files for validation
+    local test_files
+    test_files=$(get_staged_test_files "$staged_files")
+    log_info "Staged test files: $test_files"
+
+    # Count new tests
+    local new_test_count
+    new_test_count=$(count_new_tests "$test_files")
+
+    if [[ "$new_test_count" -eq 0 ]]; then
+        # Check if existing tests were modified in a meaningful way
+        local has_valid_regression=0
+
+        for test_file in $test_files; do
+            if validate_regression_test_content "$test_file"; then
+                has_valid_regression=1
+                break
+            fi
+        done
+
+        if [[ $has_valid_regression -eq 0 ]]; then
+            log_block "Bug fix detected but staged test files do not contain regression tests.
+
+Detected as bug fix because:
+  $detection_reasons
+
+Staged test files:
+$(echo "$test_files" | sed 's/^/  - /')
+
+ISSUE: No new tests or regression-specific content found in staged test files.
+
+REQUIREMENTS:
+  1. Add at least one new test that specifically reproduces the bug
+  2. The test should clearly document what bug it prevents
+  3. Include regression markers (describe, test name, or comments)"
+
+            exit 1
+        fi
+    fi
+
+    # Try Elixir enforcer for additional validation
+    local elixir_result
+    elixir_result=$(call_elixir_enforcer "$staged_files" "$commit_msg")
+
+    if echo "$elixir_result" | grep -q "ENFORCER_FAIL"; then
+        local failure_reason
+        failure_reason=$(echo "$elixir_result" | sed 's/ENFORCER_FAIL: //')
+        log_block "Elixir Regression Test Enforcer validation failed.
+
+Reason: $failure_reason
+
+Please ensure your regression tests meet all requirements."
+        exit 1
+    fi
+
+    # All checks passed
+    echo ""
+    echo -e "${GREEN}${BOLD}===============================================================================${NC}"
+    echo -e "${GREEN}${BOLD}  REGRESSION TEST ENFORCEMENT: PASSED${NC}"
+    echo -e "${GREEN}${BOLD}===============================================================================${NC}"
+    echo ""
+    log_pass "Bug fix commit includes regression tests"
+    log_pass "New tests detected: $new_test_count"
+    log_pass "Test files validated: $test_files"
+    echo ""
+    log_info "Reminder: Ensure your tests fail before the fix and pass after!"
+    echo ""
+
+    exit 0
+}
+
+# =============================================================================
+# EXECUTION
+# =============================================================================
+
+# Run main function
+main "$@"
