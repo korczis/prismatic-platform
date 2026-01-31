@@ -53,6 +53,10 @@ defmodule PrismaticClaude.Application do
       PrismaticClaude.Blackboard,
       # Launcher: Agent run lifecycle management (depends on TaskSup)
       PrismaticClaude.Launcher,
+      # Stack-Based Conversation Mode: P0 ABSOLUTE ENFORCEMENT
+      PrismaticClaude.StackConversation,
+      # Session Lifecycle: Universal Autonomous Evolution Protocol
+      PrismaticClaude.SessionLifecycle,
       # MCP Auto-Loader: Automatic MCP server discovery and loading
       PrismaticClaude.McpAutoLoader,
       # MCP Connector: Bidirectional bridge to Prismatic MCP server
@@ -75,6 +79,9 @@ defmodule PrismaticClaude.Application do
 
     # Attach Launcher telemetry handler
     attach_launcher_telemetry()
+
+    # Attach Session Lifecycle telemetry handler
+    attach_session_lifecycle_telemetry()
 
     result
   end
@@ -171,6 +178,112 @@ defmodule PrismaticClaude.Application do
   end
 
   def handle_launcher_event(_event, _measurements, _metadata, _config) do
+    :ok
+  end
+
+  defp attach_session_lifecycle_telemetry do
+    events = [
+      [:prismatic_claude, :session_lifecycle, :started],
+      [:prismatic_claude, :session_lifecycle, :hook, :start],
+      [:prismatic_claude, :session_lifecycle, :hook, :stop],
+      [:prismatic_claude, :session_lifecycle, :hook, :exception],
+      [:prismatic_claude, :session_lifecycle, :event, :triggered],
+      [:prismatic_claude, :session_lifecycle, :circuit_breaker, :opened],
+      [:prismatic_claude, :session_lifecycle, :circuit_breaker, :closed],
+      [:prismatic_claude, :session_lifecycle, :circuit_breaker, :half_open]
+    ]
+
+    :telemetry.attach_many(
+      "prismatic-claude-session-lifecycle-handler",
+      events,
+      &__MODULE__.handle_session_lifecycle_event/4,
+      nil
+    )
+  end
+
+  @spec handle_session_lifecycle_event(list(atom()), term(), term(), term()) :: :ok
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :started],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.info("[SessionLifecycle] Session started: #{Map.get(metadata, :session_id, "unknown")}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :hook, :start],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.debug("[SessionLifecycle] Hook #{metadata.hook_id} starting for #{metadata.event}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :hook, :stop],
+        measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    duration = Map.get(measurements, :duration_ms, 0)
+    Logger.debug("[SessionLifecycle] Hook #{metadata.hook_id} completed in #{duration}ms")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :hook, :exception],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.warning("[SessionLifecycle] Hook #{metadata.hook_id} failed: #{metadata.error}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :event, :triggered],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.debug("[SessionLifecycle] Event #{metadata.event} triggered for session #{metadata.session_id}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :circuit_breaker, :opened],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.warning("[SessionLifecycle] Circuit breaker OPENED for hook #{metadata.hook_id}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :circuit_breaker, :closed],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.info("[SessionLifecycle] Circuit breaker closed for hook #{metadata.hook_id}")
+  end
+
+  def handle_session_lifecycle_event(
+        [:prismatic_claude, :session_lifecycle, :circuit_breaker, :half_open],
+        _measurements,
+        metadata,
+        _config
+      ) do
+    require Logger
+    Logger.debug("[SessionLifecycle] Circuit breaker half-open for hook #{metadata.hook_id}")
+  end
+
+  def handle_session_lifecycle_event(_event, _measurements, _metadata, _config) do
     :ok
   end
 end
