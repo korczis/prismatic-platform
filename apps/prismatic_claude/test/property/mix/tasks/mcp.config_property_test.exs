@@ -1,6 +1,6 @@
-defmodule Mix.Tasks.Mcp.configPropertyTest do
+defmodule Mix.Tasks.Mcp.ConfigPropertyTest do
   @moduledoc """
-  Property-based tests for Mix.Tasks.Mcp.config.
+  Property-based tests for Mix.Tasks.Mcp.Config.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Mcp.configPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Mcp.config
+  alias Mix.Tasks.Mcp.Config
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
