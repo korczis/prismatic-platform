@@ -53,6 +53,21 @@ Validation: Verified (fails before fix, passes after)
 
 All enforcement modules use OTP GenServer patterns with ETS persistence, telemetry integration, and circuit breaker protection.
 
+### Session Discipline Enforcement (2026-01-31 - SUPREME DIRECTIVE)
+
+**ALL SESSIONS MUST COMPLY** - NO EXCEPTIONS
+
+| Requirement | Enforcement |
+|-------------|-------------|
+| **GitLab Issue Tracking** | Session MUST have GitLab issues created |
+| **Continuous Commits** | Průběžné commitování vždy - commit immediately |
+| **Push to Remote** | ALL commits pushed to origin |
+| **Local Testing** | Všechny změny otestovány before commit |
+| **All Hooks Pass** | NO BYPASS (--no-verify FORBIDDEN) |
+| **Guard Rails Active** | All safe-guards enforced |
+
+**Forbidden**: `--no-verify`, batched commits, unpushed work, sessions without tickets
+
 ---
 
 ## 🎯 Quick Navigation

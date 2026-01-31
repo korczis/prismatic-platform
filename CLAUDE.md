@@ -245,6 +245,66 @@ Coverage: [what scenarios the test covers]
 
 ---
 
+## ⚠️ MANDATORY SESSION DISCIPLINE PROTOCOL (P0 - ABSOLUTE)
+
+**ENFORCEMENT LEVEL**: NON-BYPASSABLE | ALL SESSIONS | NO EXCEPTIONS
+**ADDED**: 2026-01-31 | **Authority**: User Supreme Directive
+
+### Session Requirements (KAŽDÁ SESSION MUSÍ)
+
+| Requirement | Description | Enforcement |
+|-------------|-------------|-------------|
+| **GitLab Issue Tracking** | Session MUST have GitLab issues/tickets created | ❌ BLOCKED without tickets |
+| **Continuous Commits** | Průběžné commitování - commit frequently during work | ❌ NO BATCHING allowed |
+| **Push to Remote** | ALL commits MUST be pushed to origin | ❌ BLOCKED - unpushed work = incomplete |
+| **Local Testing** | Všechny změny otestovány lokálně before commit | ❌ BLOCKED - untested = rejected |
+| **All Hooks Pass** | Pre-commit, commit-msg, pre-push hooks MUST pass | ❌ NO BYPASS flags (--no-verify FORBIDDEN) |
+| **Guard Rails Active** | All safe-guards and guard-rails enforced | ❌ NO EXCEPTIONS |
+
+### Execution Flow (MANDATORY)
+
+```
+1. Session Start
+   └─> Create GitLab issue(s) for work items
+   └─> Load context from .claude/session-context/
+
+2. During Session
+   └─> Work on feature/fix
+   └─> Run local tests: mix test <changed_files>
+   └─> Commit IMMEDIATELY when tests pass
+   └─> Push to remote IMMEDIATELY after commit
+   └─> Update GitLab issue with progress
+
+3. Session End
+   └─> Ensure ALL commits pushed
+   └─> Save session context to .claude/session-context/
+   └─> Close/update GitLab issues
+```
+
+### Forbidden Actions
+
+| Action | Status |
+|--------|--------|
+| `git commit --no-verify` | ❌ **ABSOLUTELY FORBIDDEN** |
+| `git push --no-verify` | ❌ **ABSOLUTELY FORBIDDEN** |
+| Batching multiple changes in one commit | ❌ **FORBIDDEN** - atomic commits only |
+| Committing without local test verification | ❌ **FORBIDDEN** |
+| Working without GitLab ticket | ❌ **FORBIDDEN** |
+| Session end without push | ❌ **FORBIDDEN** |
+
+### Violation Consequences
+
+| Violation | Action |
+|-----------|--------|
+| Session without GitLab ticket | L3 REJECTION - Create tickets first |
+| Unpushed commits at session end | L2 BLOCK - Push required |
+| --no-verify usage | L4 SUPREME REVIEW - Immediate escalation |
+| Failed hooks bypassed | L4 SUPREME REVIEW - Platform integrity threat |
+
+**NO MERCY, NO DOUBTS, NO EXCEPTIONS, NO BYPASS**
+
+---
+
 ## Extra Mile Infrastructure
 
 ### Systems
