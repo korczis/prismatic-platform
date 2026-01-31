@@ -90,6 +90,112 @@ enforcement:
 
 ---
 
+## Color-Team Security Operations
+
+**20 agents** across **6 color teams** | Epistemic security through adversarial-defensive synthesis
+**Authorization**: CTF challenges, defensive security research, authorized penetration testing ONLY
+**Context**: All operations simulation-only with synthetic data. No production access. No malicious use.
+
+### Team Overview
+
+| Team | Role | Agents | Commander | Domain |
+|------|------|--------|-----------|--------|
+| **Gray** | Boundary Exploration | 3 | gray-explorer-commander | Ambiguity detection, edge case discovery, affordance drift |
+| **Red** | Adversarial Simulation | 4 | red-commander | Epistemic attacks (simulation-only), hypothesis generation |
+| **Blue** | Epistemic Defense | 4 | blue-commander | Defensive posture, signal aggregation, drift detection |
+| **Purple** | Synthesis & Closure | 4 | purple-coordinator | Red-Blue loop closure, regression monitoring, blind spot detection |
+| **White** | Constructive Verification | 3 | white-verifier-commander | Formal proofs, contract validation, invariant verification |
+| **Black** | Theoretical Threat Modeling | 2 | black-theorist-commander | Abstract threat models, weaponization risk assessment (MAXIMUM isolation) |
+
+### Signal Flow Architecture
+
+```
+Gray (boundary seeds) --> Red (adversarial scenarios) --> Purple (synthesis) --> Blue (defense)
+                                    ^                          |       ^           |
+                                    |                          v       |           v
+                               Black (threat models)     White (proofs)    Platform Defense
+```
+
+### Gray Team -- Boundary Exploration (3 agents)
+
+Read-only exploration of specification gaps, edge cases, and affordance drift. Surfaces ambiguity without resolving it. All operations enforce zero state changes.
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `gray-explorer-commander` | L3 Strategic Commander | Orchestrates Gray campaigns, routes findings to Red/Blue/Purple |
+| `gray-edge-finder` | L4 Specialist | Boundary value analysis, specification gap identification |
+| `gray-escalation-guard` | L4 Safety-Critical | Prevents Gray-to-Black escalation, override authority to halt any Gray operation |
+
+### Red Team -- Adversarial Simulation (4 agents)
+
+Simulates epistemic attacks using five primitives (truth distortion, confidence manipulation, signal poisoning, drift induction, salience hijacking). All execution sandboxed with synthetic data only.
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `red-commander` | L3 Strategic Commander | Orchestrates adversarial scenarios, emits findings to Purple/Blue |
+| `red-epistemic-attacker` | L2 Tactical Specialist | Truth distortion and source poisoning simulation |
+| `red-drift-inducer` | L2 Tactical Specialist | Sub-threshold drift attacks, cascade propagation analysis |
+| `red-scenario-generator` | L2 Tactical Specialist | Composes multi-technique scenarios from 329-entry taxonomy |
+
+### Blue Team -- Epistemic Defense (4 agents)
+
+Defensive posture assessment through evidence synthesis. Produces structured evidence, not alerts. Grounded in NABLA axioms.
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `blue-commander` | L3 Strategic Commander | Synthesizes evidence from specialists into unified defensive posture |
+| `blue-auth-sentinel` | L2 Operational Specialist | Authentication boundary monitoring, privilege escalation detection |
+| `blue-drift-detector` | L2 Operational Specialist | Behavioral, configuration, dependency, and performance drift detection |
+| `blue-signal-aggregator` | L2 Operational Specialist | Cross-domain signal correlation with NABLA plurality enforcement |
+
+### Purple Team -- Synthesis & Closure (4 agents)
+
+Central hub for Red-Blue loop closure. Sole authority for closure state transitions. "Purple is the property of the system when it stops lying to itself."
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `purple-coordinator` | L3 Strategic Commander | Synthesis hub, closure authority, anti-metric enforcement |
+| `purple-mapper` | L4 Operational Specialist | Bidirectional Red finding to Blue defense mapping |
+| `purple-closure-analyst` | L4 Operational Specialist | 4-condition closure evaluation, false closure detection |
+| `purple-regression-guard` | L4 Safety-Critical | Regression trap management, deployment gate enforcement |
+
+### White Team -- Constructive Verification (3 agents)
+
+Proves systems hold through progressive methodology (L0-L5). Produces evidence artifacts, never modifies targets. All output passes Trinity Gate.
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `white-verifier-commander` | L3 Strategic Commander | Orchestrates verification campaigns, composite proof construction |
+| `white-contract-validator` | L4 Operational Specialist | Interface contract testing, behaviour/protocol/API validation |
+| `white-invariant-prover` | L4 Operational Specialist | Property-based testing, formal Lean4 proofs, fault injection analysis |
+
+### Black Team -- Theoretical Threat Modeling (2 agents)
+
+MAXIMUM isolation domain. Pure epistemic simulation of worst-case adversarial optimization. Produces abstract threat models only. Never produces executable content.
+
+| Agent | Role | Key Capability |
+|-------|------|----------------|
+| `black-theorist-commander` | L3 Strategic Commander (ISOLATED) | Abstract threat models, malicious optimization analysis |
+| `black-abstraction-enforcer` | L3 Safety-Critical (ISOLATED) | L1-L4 output abstraction enforcement, executable content detection |
+
+### Safety Protocols
+
+| Protocol | Enforcement |
+|----------|-------------|
+| **Sandbox Isolation** | All Red/Black operations execute in PrismaticDark.Sandbox only |
+| **Synthetic Data Only** | No real data, no PII, no production state in any simulation |
+| **No Network Access** | Zero network connectivity for Red/Black operations |
+| **Ethics Checks** | Automated validation every 10-15 seconds across all teams |
+| **Escalation Guards** | Gray Escalation Guard and Black Abstraction Enforcer prevent scope creep |
+| **Audit Logging** | Immutable audit trail for every operation across all teams |
+| **No Executable Output** | Black domain never produces executable code or exploit instructions |
+| **Abstraction Filtering** | All Black output filtered through L1-L4 AbstractionFilter |
+
+**Commands**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`
+**Docs**: [Color-Team Agents](.aiad/agents/) | [Red Team Safety](.aiad/policies/red-team-safety.policy.md)
+
+---
+
 ## ⚠️ MANDATORY REGRESSION TEST PROTOCOL (P0 - ABSOLUTE)
 
 **ENFORCEMENT LEVEL**: NON-BYPASSABLE | ALWAYS ACTIVE | NO EXCEPTIONS
@@ -456,6 +562,7 @@ External Attack Surface Management competing with BitSight, Black Kite, Security
 **Evolution (HARDCODED)**: `/autoheal.baseline`, `/autoheal.cycle`, `/autoevolve.status`, `/autoevolve.mega`, `/quality.gates.check`
 **Intelligence**: `/investigate`, `/email-osint`, `/google-hacking`, `/ghost-recon`, `/delta-force`, `/navy-seal`
 **Perimeter**: `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, `/perimeter/easm`
+**Color-Team Security**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`, `/white-verify`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
 

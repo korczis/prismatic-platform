@@ -3,6 +3,7 @@
 **Agent System Statistics** (Verified 2026-01-31):
 - **Total AIAD Agents**: 403 agent definitions across 16 specialized domains
 - **Runtime Agents**: 433 (includes dynamically registered agents)
+- **Color-Team Security Agents**: 20 agents across 6 color teams (Gray: 3, Red: 4, Blue: 4, Purple: 4, White: 3, Black: 2)
 - **AIAD Commands**: 209 command definitions (212 including runtime)
 - **Generation**: 18 (Full Autonomy + Mathematical Safety Proofs)
 - **Apex Fitness**: 0.999 (highest evolutionary achievement)
@@ -96,11 +97,89 @@ All enforcement modules use OTP GenServer patterns with ETS persistence, telemet
 - **Capabilities**: Feature development, bug fixes, performance optimization
 - **Integration**: IDE integration, CI/CD automation, quality gates
 
-#### 4. 🛡️ Security Operations (23 agents)
-**Domain**: Ethical hacking, penetration testing, security analysis
+#### 4. 🛡️ Security Operations (43 agents)
+**Domain**: Ethical hacking, penetration testing, security analysis, epistemic security
 - **Elite**: ethical-hacking-commander, security-audit-specialist
 - **Capabilities**: Vulnerability assessment, compliance validation, threat modeling
 - **Authorization**: CTF challenges, defensive security, authorized testing only
+- **Color-Team System**: 20 specialized agents across 6 color teams (see below)
+
+##### Color-Team Security Architecture (20 agents)
+
+Epistemic security operations through adversarial-defensive synthesis. All color-team operations are simulation-only with synthetic data, no production access, and no malicious use permitted.
+
+**Signal Flow**: Gray (boundary seeds) -> Red (adversarial scenarios) -> Purple (synthesis) -> Blue (defense), with White (proofs) and Black (threat models) feeding into the loop.
+
+###### Gray Team -- Boundary Exploration (3 agents)
+**Mission**: Read-only exploration of specification gaps, edge cases, and affordance drift. Surfaces ambiguity without resolving it. Zero state changes enforced.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `gray-explorer-commander` | L3-STRATEGIC | Supreme commander for Gray Hacking boundary exploration; orchestrates campaigns, routes findings to Red/Blue/Purple teams |
+| `gray-edge-finder` | L4-SPECIALIST | Boundary value analysis, edge case detection, specification gap identification through read-only observation |
+| `gray-escalation-guard` | L4-SPECIALIST (SAFETY-CRITICAL) | Prevents Gray-to-Black escalation; override authority to halt any Gray operation; cannot be disabled by Gray agents |
+
+###### Red Team -- Adversarial Simulation (4 agents)
+**Mission**: Simulates epistemic attacks using five primitives (truth distortion, confidence manipulation, signal poisoning, drift induction, salience hijacking). All execution sandboxed, synthetic data only, zero network access.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `red-commander` | L3-STRATEGIC | Strategic authority for adversarial epistemics; orchestrates scenarios from 329-entry taxonomy; emits RedFinding artifacts |
+| `red-epistemic-attacker` | L2-TACTICAL | Simulates truth distortion and source poisoning against synthetic epistemic systems; measures integrity degradation |
+| `red-drift-inducer` | L2-TACTICAL | Simulates sub-threshold epistemic drift attacks; tests detection gap size and cascade propagation across belief networks |
+| `red-scenario-generator` | L2-TACTICAL | Composes multi-technique adversarial scenarios; instantiates hypothesis templates with concrete parameters for testing |
+
+###### Blue Team -- Epistemic Defense (4 agents)
+**Mission**: Defensive posture assessment through evidence synthesis. Produces structured evidence grounded in NABLA axioms. Does not make access control decisions -- observes and reports.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `blue-commander` | L3-STRATEGIC | Strategic coordinator for defensive operations; synthesizes evidence from specialists into unified posture assessment |
+| `blue-auth-sentinel` | L2-OPERATIONAL | Monitors authentication boundaries, token lifecycle, RBAC denials, and privilege escalation attempts |
+| `blue-drift-detector` | L2-OPERATIONAL | Detects behavioral, configuration, dependency, performance, and quality DNA drift against established baselines |
+| `blue-signal-aggregator` | L2-OPERATIONAL | Cross-domain signal correlation engine; enforces NABLA signal plurality and contradiction preservation |
+
+###### Purple Team -- Synthesis & Closure (4 agents)
+**Mission**: Central hub for Red-Blue loop closure. Sole authority for closure state transitions. Tracks finding closure rate, mean time to closure, regression rate, and blind spot count.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `purple-coordinator` | L3-STRATEGIC | Synthesis hub; maps Red findings to Blue defenses; enforces honest closure; owns anti-metric enforcement |
+| `purple-mapper` | L4-OPERATIONAL | Maintains bidirectional index between Red findings and Blue controls; detects blind spots and orphaned defenses |
+| `purple-closure-analyst` | L4-OPERATIONAL | Evaluates 4-condition closure (control exists, metric proves, test validates, alert prevents regression); detects false closures |
+| `purple-regression-guard` | L4-OPERATIONAL (SAFETY-CRITICAL) | Monitors closed findings with regression traps; deployment gate authority; blocks deploys on safety-critical regression |
+
+###### White Team -- Constructive Verification (3 agents)
+**Mission**: Proves systems hold through progressive methodology (L0: review, L1: load/fault, L2: contract, L3: property, L4: model check, L5: formal proof). Evidence-only output, never modifies targets.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `white-verifier-commander` | L3-STRATEGIC | Orchestrates verification campaigns; delegates to specialists; aggregates composite proofs through Trinity Gate |
+| `white-contract-validator` | L4-OPERATIONAL | Verifies behaviour callbacks, protocol implementations, API contracts, adapter contracts, and typespec coverage |
+| `white-invariant-prover` | L4-OPERATIONAL | Property-based testing (StreamData), formal proof construction (Lean4/QEVE), fault injection, state consistency verification |
+
+###### Black Team -- Theoretical Threat Modeling (2 agents)
+**Mission**: MAXIMUM isolation domain. Pure epistemic simulation of worst-case adversarial optimization. Abstract threat models only. Never produces executable content. Five containment layers enforced.
+
+| Agent | Classification | Role |
+|-------|---------------|------|
+| `black-theorist-commander` | L3-STRATEGIC (ISOLATED) | Conducts abstract threat modeling; malicious optimization analysis; all output filtered through AbstractionFilter |
+| `black-abstraction-enforcer` | L3-SPECIALIST (ISOLATED, SAFETY-CRITICAL) | Enforces L1-L4 output abstraction; detects executable content; last line of defense for Black domain containment |
+
+##### Color-Team Safety Protocols
+
+| Protocol | Scope | Enforcement |
+|----------|-------|-------------|
+| Sandbox Isolation | Red, Black | All execution via PrismaticDark.Sandbox |
+| Synthetic Data Only | All teams | No real data, no PII, no production state |
+| No Network Access | Red, Black | Zero network connectivity |
+| Ethics Checks | All teams | Automated validation every 10-15 seconds |
+| Escalation Guards | Gray, Black | gray-escalation-guard, black-abstraction-enforcer |
+| Audit Logging | All teams | Immutable trail for every operation |
+| No Executable Output | Black | Absolute prohibition, no override |
+| Abstraction Filtering | Black | All output passes L1-L4 AbstractionFilter |
+| Read-Only Probing | Gray | Zero state changes enforced |
+| Deployment Blocking | Purple | purple-regression-guard blocks on safety-critical regression |
 
 #### 5. 🧬 Evolution Framework (31 agents)
 **Domain**: Genetic algorithms, auto-healing, platform improvement
@@ -365,7 +444,7 @@ mix ecto.reset         # Reset database and re-run migrations
 
 **Prismatic Platform** is an Elixir umbrella application with 89 apps implementing:
 - **Event-sourced orchestration** with multi-backend storage abstraction
-- **403 AIAD agents** (433 runtime) across 16 specialized domains
+- **403 AIAD agents** (433 runtime) across 16 specialized domains, including 20 color-team security agents
 - **Real-time LiveView dashboards** with TailwindCSS/Flowbite components
 - **Multi-LLM integration** (Claude, GPT, Gemini, local Ollama)
 - **Quality gates enforcement** with 100/100 quality score achievement
