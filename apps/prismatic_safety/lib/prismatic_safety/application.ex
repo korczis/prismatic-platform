@@ -7,6 +7,7 @@ defmodule PrismaticSafety.Application do
   - Autonomous Evolution Engine with safety bounds
   - Consciousness Pipeline with epistemic validation
   - Quality Floor Guardian for 100/100 preservation
+  - Quality Prediction Engine for proactive quality intelligence
   - NMND Coordinator for doctrine enforcement
 
   DOCTRINE: NO MERCY, NO DOUBTS
@@ -47,7 +48,10 @@ defmodule PrismaticSafety.Application do
       {Prismatic.Safety.Gen16ConsciousnessPipeline, []},
 
       # L6: Autonomous Evolution Engine - Self-directed evolution with safety bounds
-      {Prismatic.Safety.Gen16AutonomousEvolutionEngine, []}
+      {Prismatic.Safety.Gen16AutonomousEvolutionEngine, []},
+
+      # L7: Quality Prediction Engine - ML-based quality forecasting and early warning
+      {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
     ]
 
     Logger.info("[PrismaticSafety] Starting #{length(children)} safety systems...")
@@ -76,14 +80,13 @@ defmodule PrismaticSafety.Application do
           "[PrismaticSafety] Full supervision tree failed, starting minimal safety: #{inspect(reason)}"
         )
 
-        # Fallback to maximal-available safety supervision
-        # Try to start as many safety systems as possible
+        # Fallback to core safety supervision without complex dependencies
+        # Quality Floor Guardian + Quality Prediction Engine are the essentials
         fallback_children = [
           {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
           {Prismatic.Safety.SafetyAuditLog, []},
           {Prismatic.Safety.QualityFloorGuardian, []},
-          {Prismatic.Safety.NMNDCoordinator, []},
-          {Prismatic.Safety.MycelialSafetyBrake, []}
+          {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
         ]
 
         fallback_opts = [
@@ -102,11 +105,12 @@ defmodule PrismaticSafety.Application do
             {:ok, pid}
 
           {:error, _} ->
-            # Last resort: just the Quality Floor Guardian
+            # Last resort: minimal prediction-capable setup
             minimal = [
               {Task.Supervisor, name: Prismatic.Safety.TaskSupervisor},
               {Prismatic.Safety.SafetyAuditLog, []},
-              {Prismatic.Safety.QualityFloorGuardian, []}
+              {Prismatic.Safety.QualityFloorGuardian, []},
+              {Prismatic.Safety.Prediction.QualityPredictionEngine, []}
             ]
 
             Supervisor.start_link(minimal,
