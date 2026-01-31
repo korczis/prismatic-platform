@@ -23,9 +23,16 @@ defmodule PrismaticPerimeterWeb.MixProject do
   end
 
   def application do
+    mod =
+      if System.get_env("STANDALONE") == "true" do
+        {PrismaticPerimeterWeb.ApplicationStandalone, []}
+      else
+        {PrismaticPerimeterWeb.Application, []}
+      end
+
     [
       extra_applications: [:logger, :runtime_tools],
-      mod: {PrismaticPerimeterWeb.Application, []}
+      mod: mod
     ]
   end
 
@@ -35,11 +42,11 @@ defmodule PrismaticPerimeterWeb.MixProject do
   defp deps do
     [
       # Umbrella dependencies
-      {:prismatic_perimeter_core, in_umbrella: true},
-      {:prismatic_compliance, in_umbrella: true},
-      {:prismatic_osint_sources, in_umbrella: true},
-      {:prismatic_osint_network, in_umbrella: true},
-      {:prismatic_storage_core, in_umbrella: true},
+      {:prismatic_perimeter_core, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
+      {:prismatic_compliance, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
+      {:prismatic_osint_sources, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
+      {:prismatic_osint_network, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
+      {:prismatic_storage_core, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
 
       # Phoenix for standalone web server
       {:phoenix, "~> 1.8.3"},

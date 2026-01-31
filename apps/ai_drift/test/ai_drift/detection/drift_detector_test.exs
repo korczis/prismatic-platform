@@ -32,7 +32,7 @@ defmodule AiDrift.Detection.DriftDetectorAlgorithmsTest do
 
     test "drift threshold is at 0.05" do
       result = Algorithms.kolmogorov_smirnov(%{}, %{})
-      assert result.drift == (result.score > 0.05)
+      assert result.drift == result.score > 0.05
     end
   end
 
@@ -65,7 +65,7 @@ defmodule AiDrift.Detection.DriftDetectorAlgorithmsTest do
 
     test "drift threshold is at 0.25" do
       result = Algorithms.population_stability_index(%{}, %{})
-      assert result.drift == (result.score > 0.25)
+      assert result.drift == result.score > 0.25
     end
   end
 
@@ -88,7 +88,7 @@ defmodule AiDrift.Detection.DriftDetectorAlgorithmsTest do
 
     test "drift threshold is at 0.1" do
       result = Algorithms.jensen_shannon_divergence(%{}, %{})
-      assert result.drift == (result.score > 0.1)
+      assert result.drift == result.score > 0.1
     end
 
     test "normalized equals score" do

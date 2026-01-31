@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RzpPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Rzp
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

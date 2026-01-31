@@ -122,12 +122,14 @@ defmodule AiDrift.Ingestion.API do
   def handle_call({:ingest_bulk, events}, _from, state) do
     {accepted, rejected, new_buffer} = process_bulk_events(events, state.buffer)
 
-    new_state = %{state |
-      buffer: new_buffer,
-      buffer_size: length(new_buffer),
-      stats: state.stats
-        |> Map.update!(:events_received, &(&1 + length(events)))
-        |> Map.update!(:events_rejected, &(&1 + rejected))
+    new_state = %{
+      state
+      | buffer: new_buffer,
+        buffer_size: length(new_buffer),
+        stats:
+          state.stats
+          |> Map.update!(:events_received, &(&1 + length(events)))
+          |> Map.update!(:events_rejected, &(&1 + rejected))
     }
 
     final_state = maybe_flush_buffer(new_state)
@@ -137,10 +139,12 @@ defmodule AiDrift.Ingestion.API do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    stats = Map.merge(state.stats, %{
-      buffer_size: state.buffer_size,
-      uptime_ms: System.monotonic_time(:millisecond)
-    })
+    stats =
+      Map.merge(state.stats, %{
+        buffer_size: state.buffer_size,
+        uptime_ms: System.monotonic_time(:millisecond)
+      })
+
     {:reply, stats, state}
   end
 
@@ -162,6 +166,7 @@ defmodule AiDrift.Ingestion.API do
     if state.buffer_size > 0 do
       flush_buffer(state)
     end
+
     :ok
   end
 
@@ -176,7 +181,8 @@ defmodule AiDrift.Ingestion.API do
   end
 
   defp enrich_event(event) do
-    enriched = event
+    enriched =
+      event
       |> Map.put_new(:timestamp, DateTime.utc_now())
       |> Map.update(:metadata, %{}, fn meta ->
         Map.merge(meta, %{
@@ -190,32 +196,37 @@ defmodule AiDrift.Ingestion.API do
   end
 
   defp add_to_buffer(event, %{buffer: buffer, stats: stats} = state) do
-    %{state |
-      buffer: [event | buffer],
-      buffer_size: state.buffer_size + 1,
-      stats: Map.update!(stats, :events_received, &(&1 + 1))
+    %{
+      state
+      | buffer: [event | buffer],
+        buffer_size: state.buffer_size + 1,
+        stats: Map.update!(stats, :events_received, &(&1 + 1))
     }
   end
 
   defp maybe_flush_buffer(%{buffer_size: size} = state) when size >= @max_buffer_size do
     flush_buffer(state)
   end
+
   defp maybe_flush_buffer(state), do: state
 
   defp flush_buffer(%{buffer: [], buffer_size: 0} = state), do: state
+
   defp flush_buffer(%{buffer: buffer, stats: stats} = state) do
     batch_size = min(length(buffer), @max_batch_size)
     {batch, remaining} = Enum.split(buffer, batch_size)
 
     {:ok, processed_count} = BatchProcessor.process_batch(Enum.reverse(batch))
 
-    %{state |
-      buffer: remaining,
-      buffer_size: length(remaining),
-      stats: stats
-        |> Map.update!(:events_processed, &(&1 + processed_count))
-        |> Map.update!(:batches_flushed, &(&1 + 1))
-        |> Map.put(:last_flush, DateTime.utc_now())
+    %{
+      state
+      | buffer: remaining,
+        buffer_size: length(remaining),
+        stats:
+          stats
+          |> Map.update!(:events_processed, &(&1 + processed_count))
+          |> Map.update!(:batches_flushed, &(&1 + 1))
+          |> Map.put(:last_flush, DateTime.utc_now())
     }
   end
 
@@ -224,6 +235,7 @@ defmodule AiDrift.Ingestion.API do
       case validate_and_enrich(event) do
         {:ok, validated} ->
           {accepted + 1, rejected, [validated | acc_buffer]}
+
         {:error, _} ->
           {accepted, rejected + 1, acc_buffer}
       end

@@ -260,12 +260,18 @@ defmodule AiDrift.Features.ExtractorTest do
 
     test "analyzes confidence distribution" do
       events = [
-        %{confidence: 0.2},   # low
-        %{confidence: 0.3},   # low
-        %{confidence: 0.5},   # medium
-        %{confidence: 0.6},   # medium
-        %{confidence: 0.8},   # high
-        %{confidence: 0.9}    # high
+        # low
+        %{confidence: 0.2},
+        # low
+        %{confidence: 0.3},
+        # medium
+        %{confidence: 0.5},
+        # medium
+        %{confidence: 0.6},
+        # high
+        %{confidence: 0.8},
+        # high
+        %{confidence: 0.9}
       ]
 
       features = Extractor.extract_features(events)
@@ -340,9 +346,12 @@ defmodule AiDrift.Features.ExtractorTest do
     test "calculates temporal variance" do
       events = [
         %{timestamp: ~U[2024-01-01 12:00:00Z]},
-        %{timestamp: ~U[2024-01-01 12:00:05Z]},  # 5s interval
-        %{timestamp: ~U[2024-01-01 12:00:15Z]},  # 10s interval
-        %{timestamp: ~U[2024-01-01 12:00:20Z]}   # 5s interval
+        # 5s interval
+        %{timestamp: ~U[2024-01-01 12:00:05Z]},
+        # 10s interval
+        %{timestamp: ~U[2024-01-01 12:00:15Z]},
+        # 5s interval
+        %{timestamp: ~U[2024-01-01 12:00:20Z]}
       ]
 
       features = Extractor.extract_features(events)
@@ -355,10 +364,14 @@ defmodule AiDrift.Features.ExtractorTest do
     test "detects increasing trend" do
       events = [
         %{timestamp: ~U[2024-01-01 12:00:00Z]},
-        %{timestamp: ~U[2024-01-01 12:00:01Z]},  # 1s interval
-        %{timestamp: ~U[2024-01-01 12:00:03Z]},  # 2s interval
-        %{timestamp: ~U[2024-01-01 12:00:07Z]},  # 4s interval
-        %{timestamp: ~U[2024-01-01 12:00:15Z]}   # 8s interval
+        # 1s interval
+        %{timestamp: ~U[2024-01-01 12:00:01Z]},
+        # 2s interval
+        %{timestamp: ~U[2024-01-01 12:00:03Z]},
+        # 4s interval
+        %{timestamp: ~U[2024-01-01 12:00:07Z]},
+        # 8s interval
+        %{timestamp: ~U[2024-01-01 12:00:15Z]}
       ]
 
       features = Extractor.extract_features(events)
@@ -370,10 +383,14 @@ defmodule AiDrift.Features.ExtractorTest do
     test "detects decreasing trend" do
       events = [
         %{timestamp: ~U[2024-01-01 12:00:00Z]},
-        %{timestamp: ~U[2024-01-01 12:00:08Z]},  # 8s interval
-        %{timestamp: ~U[2024-01-01 12:00:12Z]},  # 4s interval
-        %{timestamp: ~U[2024-01-01 12:00:14Z]},  # 2s interval
-        %{timestamp: ~U[2024-01-01 12:00:15Z]}   # 1s interval
+        # 8s interval
+        %{timestamp: ~U[2024-01-01 12:00:08Z]},
+        # 4s interval
+        %{timestamp: ~U[2024-01-01 12:00:12Z]},
+        # 2s interval
+        %{timestamp: ~U[2024-01-01 12:00:14Z]},
+        # 1s interval
+        %{timestamp: ~U[2024-01-01 12:00:15Z]}
       ]
 
       features = Extractor.extract_features(events)
@@ -536,8 +553,10 @@ defmodule AiDrift.Features.ExtractorTest do
       assert importance.content_entropy == 0.10
 
       # Verify scores sum to 1.0
-      total = importance.mean + importance.std + importance.confidence_avg +
-               importance.temporal_variance + importance.content_entropy
+      total =
+        importance.mean + importance.std + importance.confidence_avg +
+          importance.temporal_variance + importance.content_entropy
+
       assert_in_delta total, 1.0, 0.001
     end
 
@@ -554,11 +573,13 @@ defmodule AiDrift.Features.ExtractorTest do
 
   describe "edge cases" do
     test "handles large number of events" do
-      events = for i <- 1..1000, do: %{
-        payload: %{value: i},
-        confidence: :rand.uniform(),
-        timestamp: DateTime.add(~U[2024-01-01 00:00:00Z], i, :second)
-      }
+      events =
+        for i <- 1..1000,
+            do: %{
+              payload: %{value: i},
+              confidence: :rand.uniform(),
+              timestamp: DateTime.add(~U[2024-01-01 00:00:00Z], i, :second)
+            }
 
       features = Extractor.extract_features(events)
 
@@ -613,7 +634,8 @@ defmodule AiDrift.Features.ExtractorTest do
       # extract_numerical_values matches first pattern (value: v), so extracts 42
       assert_in_delta features.statistical.mean, 42.0, 0.01
       assert_in_delta features.confidence.avg, 0.99, 0.001
-      assert features.temporal.rate == 0  # Same timestamps
+      # Same timestamps
+      assert features.temporal.rate == 0
     end
   end
 end

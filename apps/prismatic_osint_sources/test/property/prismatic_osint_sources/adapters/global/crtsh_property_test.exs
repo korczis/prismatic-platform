@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtshPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Crtsh
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

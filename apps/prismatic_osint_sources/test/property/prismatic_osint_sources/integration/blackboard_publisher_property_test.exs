@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisherPropertyTest do
 
   alias PrismaticOsintSources.Integration.BlackboardPublisher
 
-
   @tag :property
   property "get_investigation_frames/2 satisfies properties" do
     check all(

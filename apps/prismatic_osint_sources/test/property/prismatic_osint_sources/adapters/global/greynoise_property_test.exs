@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GreynoisePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Greynoise
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

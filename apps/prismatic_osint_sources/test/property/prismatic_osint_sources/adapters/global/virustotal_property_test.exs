@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.VirustotalPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Virustotal
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

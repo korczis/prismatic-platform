@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailrepPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Emailrep
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

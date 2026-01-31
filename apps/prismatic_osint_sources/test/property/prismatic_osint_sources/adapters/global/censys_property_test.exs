@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Censys
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

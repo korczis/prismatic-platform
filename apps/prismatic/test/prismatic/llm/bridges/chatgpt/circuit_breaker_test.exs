@@ -12,15 +12,16 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreakerTest do
     name = :"circuit_breaker_#{:rand.uniform(1_000_000)}"
     ets_table = :"circuit_breaker_ets_#{:rand.uniform(1_000_000)}"
 
-    start_supervised!({CircuitBreaker,
-      name: name,
-      ets_table: ets_table,
-      failure_threshold: 3,
-      success_threshold: 2,
-      timeout_ms: 100,
-      half_open_max_requests: 2,
-      fallback_chain: ["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"]
-    })
+    start_supervised!(
+      {CircuitBreaker,
+       name: name,
+       ets_table: ets_table,
+       failure_threshold: 3,
+       success_threshold: 2,
+       timeout_ms: 100,
+       half_open_max_requests: 2,
+       fallback_chain: ["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"]}
+    )
 
     {:ok, name: name}
   end

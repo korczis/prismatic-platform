@@ -415,7 +415,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPTState do
 
   @impl GenServer
   def handle_cast({:record_cost, cost}, state) do
-    {:noreply, %{state | daily_spent: state.daily_spent + cost, total_cost: state.total_cost + cost}}
+    {:noreply,
+     %{state | daily_spent: state.daily_spent + cost, total_cost: state.total_cost + cost}}
   end
 
   @impl GenServer

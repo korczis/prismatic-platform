@@ -168,7 +168,8 @@ defmodule AiDrift.Core.EventSchemaTest do
       attrs = %{
         event_type: :inference,
         system_id: "model_v1",
-        tenant_id: "t",  # Single character should be valid
+        # Single character should be valid
+        tenant_id: "t",
         timestamp: DateTime.utc_now(),
         payload: %{data: "test"}
       }
@@ -222,9 +223,12 @@ defmodule AiDrift.Core.EventSchemaTest do
 
       valid_timestamps = [
         now,
-        DateTime.add(now, -6 * 24 * 60 * 60, :second),  # 6 days ago
-        DateTime.add(now, 30, :second),                  # 30 seconds in future
-        DateTime.add(now, -60, :second)                  # 1 minute ago
+        # 6 days ago
+        DateTime.add(now, -6 * 24 * 60 * 60, :second),
+        # 30 seconds in future
+        DateTime.add(now, 30, :second),
+        # 1 minute ago
+        DateTime.add(now, -60, :second)
       ]
 
       for timestamp <- valid_timestamps do
@@ -279,16 +283,17 @@ defmodule AiDrift.Core.EventSchemaTest do
       features = %{feature1: 1.5, feature2: "category_a"}
       metadata = %{version: "1.0", region: "us-east-1"}
 
-      event = EventSchema.inference_event(
-        "model_v2",
-        "tenant_456",
-        %{output: 0.95},
-        timestamp: timestamp,
-        features: features,
-        confidence: 0.85,
-        metadata: metadata,
-        baseline_version: "v2.1.0"
-      )
+      event =
+        EventSchema.inference_event(
+          "model_v2",
+          "tenant_456",
+          %{output: 0.95},
+          timestamp: timestamp,
+          features: features,
+          confidence: 0.85,
+          metadata: metadata,
+          baseline_version: "v2.1.0"
+        )
 
       assert event.event_type == :inference
       assert event.system_id == "model_v2"
@@ -331,15 +336,16 @@ defmodule AiDrift.Core.EventSchemaTest do
       payload = %{prediction: 0.8, actual: 1.0}
       metadata = %{source: "batch_process", job_id: "job_789"}
 
-      event = EventSchema.feedback_event(
-        "model_v2",
-        "tenant_456",
-        "positive",
-        timestamp: timestamp,
-        payload: payload,
-        metadata: metadata,
-        baseline_version: "v2.0.0"
-      )
+      event =
+        EventSchema.feedback_event(
+          "model_v2",
+          "tenant_456",
+          "positive",
+          timestamp: timestamp,
+          payload: payload,
+          metadata: metadata,
+          baseline_version: "v2.0.0"
+        )
 
       assert event.event_type == :feedback
       assert event.system_id == "model_v2"
@@ -401,22 +407,25 @@ defmodule AiDrift.Core.EventSchemaTest do
 
     test "creates drift event with custom options" do
       timestamp = DateTime.utc_now()
+
       drift_details = %{
         drift_type: "concept_drift",
         severity: "critical",
         affected_features: ["feature_1", "feature_3"]
       }
+
       metadata = %{alert_sent: true, notification_channels: ["email", "slack"]}
 
-      event = EventSchema.drift_event(
-        "model_v2",
-        "tenant_456",
-        drift_details,
-        timestamp: timestamp,
-        confidence: 0.92,
-        metadata: metadata,
-        baseline_version: "v1.5.0"
-      )
+      event =
+        EventSchema.drift_event(
+          "model_v2",
+          "tenant_456",
+          drift_details,
+          timestamp: timestamp,
+          confidence: 0.92,
+          metadata: metadata,
+          baseline_version: "v1.5.0"
+        )
 
       assert event.event_type == :drift
       assert event.system_id == "model_v2"

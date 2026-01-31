@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Ip2locationPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Ip2location
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -339,7 +339,8 @@ defmodule PrismaticSafety.AtomSafety do
       {:error, {:not_allowed, "invalid"}}
 
   """
-  @spec safe_to_atom(String.t(), atom()) :: {:ok, atom()} | {:error, {:not_allowed, String.t()} | {:unknown_domain, atom()}}
+  @spec safe_to_atom(String.t(), atom()) ::
+          {:ok, atom()} | {:error, {:not_allowed, String.t()} | {:unknown_domain, atom()}}
   def safe_to_atom(string, domain) when is_binary(string) and is_atom(domain) do
     case get_allowlist(domain) do
       {:ok, allowlist} ->
@@ -438,7 +439,8 @@ defmodule PrismaticSafety.AtomSafety do
       true
 
   """
-  @spec get_allowlist(atom()) :: {:ok, %{String.t() => atom()}} | {:error, {:unknown_domain, atom()}}
+  @spec get_allowlist(atom()) ::
+          {:ok, %{String.t() => atom()}} | {:error, {:unknown_domain, atom()}}
   def get_allowlist(domain) when is_atom(domain) do
     case Map.fetch(allowlists(), domain) do
       {:ok, allowlist} -> {:ok, allowlist}

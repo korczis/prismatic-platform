@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassivetotalPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Passivetotal
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

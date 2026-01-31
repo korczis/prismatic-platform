@@ -380,8 +380,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
 
     summary =
       Enum.reduce(circuits, %{healthy: 0, unhealthy: 0, recovering: 0, by_model: %{}}, fn {model,
-                                                                                            circuit},
-                                                                                           acc ->
+                                                                                           circuit},
+                                                                                          acc ->
         {healthy, unhealthy, recovering} =
           case circuit.state do
             :closed -> {acc.healthy + 1, acc.unhealthy, acc.recovering}
@@ -391,7 +391,13 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CircuitBreaker do
 
         by_model = Map.put(acc.by_model, model, circuit.state)
 
-        %{acc | healthy: healthy, unhealthy: unhealthy, recovering: recovering, by_model: by_model}
+        %{
+          acc
+          | healthy: healthy,
+            unhealthy: unhealthy,
+            recovering: recovering,
+            by_model: by_model
+        }
       end)
 
     {:reply, summary, state}

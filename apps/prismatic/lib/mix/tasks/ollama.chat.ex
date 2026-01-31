@@ -172,7 +172,9 @@ defmodule Mix.Tasks.Ollama.Chat do
         end
 
       {:ok, %{status: status, body: body}} ->
-        IO.puts("#{IO.ANSI.red()}Error: API returned status #{status}: #{inspect(body)}#{IO.ANSI.reset()}")
+        IO.puts(
+          "#{IO.ANSI.red()}Error: API returned status #{status}: #{inspect(body)}#{IO.ANSI.reset()}"
+        )
 
       {:error, reason} ->
         IO.puts("#{IO.ANSI.red()}Error: #{inspect(reason)}#{IO.ANSI.reset()}")
@@ -224,7 +226,11 @@ defmodule Mix.Tasks.Ollama.Chat do
     model = opts[:model] || @default_model
 
     IO.puts("\n#{IO.ANSI.cyan()}🦙 Ollama Interactive Mode#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.faint()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}")
+
+    IO.puts(
+      "#{IO.ANSI.faint()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}"
+    )
+
     IO.puts("#{IO.ANSI.faint()}Model: #{model}#{IO.ANSI.reset()}\n")
 
     system_prompt = opts[:system]
@@ -243,7 +249,10 @@ defmodule Mix.Tasks.Ollama.Chat do
       "clear" ->
         IO.puts("#{IO.ANSI.yellow()}Conversation cleared.#{IO.ANSI.reset()}\n")
         system_prompt = opts[:system]
-        initial_messages = if system_prompt, do: [%{role: "system", content: system_prompt}], else: []
+
+        initial_messages =
+          if system_prompt, do: [%{role: "system", content: system_prompt}], else: []
+
         interactive_loop(initial_messages, opts)
 
       "" ->
@@ -273,7 +282,10 @@ defmodule Mix.Tasks.Ollama.Chat do
             interactive_loop(final_messages, opts)
 
           {:ok, %{status: status, body: error_body}} ->
-            IO.puts("#{IO.ANSI.red()}Error: API returned #{status}: #{inspect(error_body)}#{IO.ANSI.reset()}\n")
+            IO.puts(
+              "#{IO.ANSI.red()}Error: API returned #{status}: #{inspect(error_body)}#{IO.ANSI.reset()}\n"
+            )
+
             interactive_loop(messages, opts)
 
           {:error, reason} ->
@@ -352,7 +364,10 @@ defmodule Mix.Tasks.Ollama.Chat do
 
     if eval_duration > 0 do
       tokens_per_sec = eval_count / (eval_duration / 1_000_000_000)
-      IO.puts("#{IO.ANSI.faint()}Speed: #{Float.round(tokens_per_sec, 1)} tokens/s#{IO.ANSI.reset()}")
+
+      IO.puts(
+        "#{IO.ANSI.faint()}Speed: #{Float.round(tokens_per_sec, 1)} tokens/s#{IO.ANSI.reset()}"
+      )
     end
 
     IO.puts("#{IO.ANSI.faint()}Latency: #{latency_ms}ms#{IO.ANSI.reset()}")

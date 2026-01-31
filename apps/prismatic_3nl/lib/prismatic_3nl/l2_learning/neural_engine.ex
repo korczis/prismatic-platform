@@ -245,10 +245,12 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   """
   @spec gpu_available?() :: boolean()
   def gpu_available? do
-    case Code.ensure_loaded(EXLA) do
-      {:module, EXLA} ->
+    exla_nif = Module.concat([:EXLA, :NIF])
+
+    case Code.ensure_loaded(exla_nif) do
+      {:module, mod} ->
         try do
-          EXLA.NIF.get_supported_platforms()
+          apply(mod, :get_supported_platforms, [])
           |> Enum.any?(fn {name, _} -> name in [:cuda, :rocm] end)
         rescue
           _ -> false
@@ -788,9 +790,11 @@ defmodule Prismatic3NL.L2Learning.NeuralEngine do
   end
 
   defp list_devices do
-    if Code.ensure_loaded?(EXLA) do
+    exla_nif = Module.concat([:EXLA, :NIF])
+
+    if Code.ensure_loaded?(exla_nif) do
       try do
-        EXLA.NIF.get_supported_platforms()
+        apply(exla_nif, :get_supported_platforms, [])
         |> Enum.map(fn {name, count} -> %{platform: name, devices: count} end)
       rescue
         _ -> []

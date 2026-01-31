@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Uk.CompaniesHousePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Uk.CompaniesHouse
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

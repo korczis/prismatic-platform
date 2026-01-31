@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicwwwPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Publicwww
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

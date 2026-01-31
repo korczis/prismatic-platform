@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AlienvaultOtxPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.AlienvaultOtx
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.NpmRegistry
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

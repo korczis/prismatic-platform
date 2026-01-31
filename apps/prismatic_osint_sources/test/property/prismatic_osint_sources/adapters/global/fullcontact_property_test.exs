@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullcontactPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Fullcontact
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

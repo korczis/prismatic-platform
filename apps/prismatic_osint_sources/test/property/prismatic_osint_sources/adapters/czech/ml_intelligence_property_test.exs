@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MlIntelligencePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.MlIntelligence
 
-
   @tag :property
   property "route_query/2 satisfies properties" do
     check all(

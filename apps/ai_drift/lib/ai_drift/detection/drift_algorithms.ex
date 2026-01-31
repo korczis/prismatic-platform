@@ -41,8 +41,9 @@ defmodule AiDrift.Detection.DriftAlgorithms do
 
   @spec jensen_shannon_divergence(list(float()), list(float())) :: float()
   def jensen_shannon_divergence(p_dist, q_dist) do
-    m_dist = Enum.zip(p_dist, q_dist)
-             |> Enum.map(fn {p, q} -> (p + q) / 2 end)
+    m_dist =
+      Enum.zip(p_dist, q_dist)
+      |> Enum.map(fn {p, q} -> (p + q) / 2 end)
 
     (kl_divergence(p_dist, m_dist) + kl_divergence(q_dist, m_dist)) / 2
   end

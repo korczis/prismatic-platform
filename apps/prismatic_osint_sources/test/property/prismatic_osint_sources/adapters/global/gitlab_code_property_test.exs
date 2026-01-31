@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitlabCodePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.GitlabCode
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

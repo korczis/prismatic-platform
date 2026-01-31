@@ -67,8 +67,11 @@ defmodule AiDrift.Statistics.CramerVonMisesTest do
 
   describe "test/3 input validation" do
     test "rejects empty samples" do
-      assert {:error, "Samples cannot be empty"} = CramerVonMises.test([], [1.0, 2.0, 3.0, 4.0, 5.0])
-      assert {:error, "Samples cannot be empty"} = CramerVonMises.test([1.0, 2.0, 3.0, 4.0, 5.0], [])
+      assert {:error, "Samples cannot be empty"} =
+               CramerVonMises.test([], [1.0, 2.0, 3.0, 4.0, 5.0])
+
+      assert {:error, "Samples cannot be empty"} =
+               CramerVonMises.test([1.0, 2.0, 3.0, 4.0, 5.0], [])
     end
 
     test "rejects samples smaller than 5" do

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatuPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.HlidacStatu
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

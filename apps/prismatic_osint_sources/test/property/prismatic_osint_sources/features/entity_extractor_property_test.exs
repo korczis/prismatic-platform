@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractorPropertyTest do
 
   alias PrismaticOsintSources.Features.EntityExtractor
 
-
   @tag :property
   property "extract_features/1 satisfies properties" do
     check all(entity <- StreamData.term()) do

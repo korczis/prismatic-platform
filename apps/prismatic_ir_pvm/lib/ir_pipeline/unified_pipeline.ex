@@ -433,10 +433,11 @@ defmodule IRPipeline.UnifiedPipeline do
     Enum.each([:mir, :lir, :pvm, :results], fn stage ->
       key = "#{workflow_id}:#{stage}"
 
-      try do
-        Prismatic.MCP.Blackboard.delete(frame, key)
-      catch
-        _, _ -> :ok
+      case PrismaticKernel.MCPSafe.blackboard_delete(frame, key) do
+        :ok -> :ok
+        {:error, :mcp_disabled} -> :ok
+        {:error, :blackboard_not_running} -> :ok
+        {:error, _reason} -> :ok
       end
     end)
 
@@ -450,9 +451,15 @@ defmodule IRPipeline.UnifiedPipeline do
   def stats(opts \\ []) do
     frame = Keyword.get(opts, :blackboard_frame, "ir_pipeline")
 
-    case Prismatic.MCP.Blackboard.frame_stats(frame) do
+    case PrismaticKernel.MCPSafe.blackboard_frame_stats(frame) do
       {:ok, stats} ->
         stats
+
+      {:error, :mcp_disabled} ->
+        %{frame: frame, count: 0, status: :mcp_disabled}
+
+      {:error, :blackboard_not_running} ->
+        %{frame: frame, count: 0, status: :blackboard_not_running}
 
       {:error, _} ->
         %{frame: frame, count: 0, status: :unknown}
@@ -467,11 +474,16 @@ defmodule IRPipeline.UnifiedPipeline do
     frame = Keyword.get(opts, :blackboard_frame, "ir_pipeline")
     key = "#{workflow_id}:#{stage}"
 
-    try do
-      Prismatic.MCP.Blackboard.put(frame, key, artifact, ttl: 7200)
-    catch
-      _, _ ->
-        Logger.debug("[UnifiedPipeline] Failed to cache artifact: #{key}")
+    case PrismaticKernel.MCPSafe.blackboard_put(frame, key, artifact, ttl: 7200) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} ->
+        Logger.debug("[UnifiedPipeline] Skipping artifact cache (MCP disabled): #{key}")
+        :ok
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[UnifiedPipeline] Skipping artifact cache (Blackboard down): #{key}")
+        :ok
+      {:error, reason} ->
+        Logger.debug("[UnifiedPipeline] Failed to cache artifact: #{key} - #{inspect(reason)}")
         :ok
     end
   end
@@ -480,11 +492,16 @@ defmodule IRPipeline.UnifiedPipeline do
     frame = Keyword.get(opts, :blackboard_frame, "ir_pipeline")
     key = "#{workflow_id}:results"
 
-    try do
-      Prismatic.MCP.Blackboard.put(frame, key, results, ttl: 7200)
-    catch
-      _, _ ->
-        Logger.debug("[UnifiedPipeline] Failed to cache results: #{key}")
+    case PrismaticKernel.MCPSafe.blackboard_put(frame, key, results, ttl: 7200) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} ->
+        Logger.debug("[UnifiedPipeline] Skipping results cache (MCP disabled): #{key}")
+        :ok
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[UnifiedPipeline] Skipping results cache (Blackboard down): #{key}")
+        :ok
+      {:error, reason} ->
+        Logger.debug("[UnifiedPipeline] Failed to cache results: #{key} - #{inspect(reason)}")
         :ok
     end
   end
@@ -492,12 +509,14 @@ defmodule IRPipeline.UnifiedPipeline do
   defp get_cached_artifact(workflow_id, stage, frame) do
     key = "#{workflow_id}:#{stage}"
 
-    case Prismatic.MCP.Blackboard.get(frame, key) do
+    case PrismaticKernel.MCPSafe.blackboard_get(frame, key) do
       {:ok, %{value: artifact}} -> {:ok, artifact}
-      _ -> {:error, :not_found}
+      {:ok, artifact} -> {:ok, artifact}  # Handle direct value return
+      {:error, :not_found} -> {:error, :not_found}
+      {:error, :mcp_disabled} -> {:error, :not_found}
+      {:error, :blackboard_not_running} -> {:error, :not_found}
+      {:error, _reason} -> {:error, :not_found}
     end
-  catch
-    _, _ -> {:error, :not_found}
   end
 
   # ============================================================================

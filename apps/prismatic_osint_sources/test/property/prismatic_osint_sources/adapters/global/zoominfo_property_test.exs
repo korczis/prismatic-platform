@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoominfoPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Zoominfo
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

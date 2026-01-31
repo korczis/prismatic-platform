@@ -165,7 +165,8 @@ defmodule AiDrift.Security.SecurityTest do
 
     test "consistent cutoff times for same retention period" do
       {:ok, %{cutoff: cutoff1}} = DataRetention.enforce_ttl("tenant_a", 30)
-      Process.sleep(100) # Small delay
+      # Small delay
+      Process.sleep(100)
       {:ok, %{cutoff: cutoff2}} = DataRetention.enforce_ttl("tenant_b", 30)
 
       # Cutoffs should be very close (within 1 second)
@@ -216,9 +217,15 @@ defmodule AiDrift.Security.SecurityTest do
 
     test "handles various tenant ID formats" do
       assert DataRetention.ensure_zero_training("123") == {:ok, :zero_training_enforced}
-      assert DataRetention.ensure_zero_training("tenant-with-dashes") == {:ok, :zero_training_enforced}
-      assert DataRetention.ensure_zero_training("tenant_with_underscores") == {:ok, :zero_training_enforced}
-      assert DataRetention.ensure_zero_training("UPPERCASE_TENANT") == {:ok, :zero_training_enforced}
+
+      assert DataRetention.ensure_zero_training("tenant-with-dashes") ==
+               {:ok, :zero_training_enforced}
+
+      assert DataRetention.ensure_zero_training("tenant_with_underscores") ==
+               {:ok, :zero_training_enforced}
+
+      assert DataRetention.ensure_zero_training("UPPERCASE_TENANT") ==
+               {:ok, :zero_training_enforced}
     end
 
     test "multiple calls for different tenants" do
@@ -227,8 +234,8 @@ defmodule AiDrift.Security.SecurityTest do
       results = Enum.map(tenants, &DataRetention.ensure_zero_training/1)
 
       assert Enum.all?(results, fn result ->
-        result == {:ok, :zero_training_enforced}
-      end)
+               result == {:ok, :zero_training_enforced}
+             end)
     end
   end
 
@@ -275,7 +282,7 @@ defmodule AiDrift.Security.SecurityTest do
           in_list = permission in role_permissions
 
           assert has_perm == in_list,
-            "Inconsistency for role #{role}, permission #{permission}: has_permission? returned #{has_perm}, but in list: #{in_list}"
+                 "Inconsistency for role #{role}, permission #{permission}: has_permission? returned #{has_perm}, but in list: #{in_list}"
         end
       end
     end
@@ -323,9 +330,10 @@ defmodule AiDrift.Security.SecurityTest do
     test "zero training is idempotent" do
       tenant_id = "idempotent_tenant"
 
-      results = for _ <- 1..10 do
-        DataRetention.ensure_zero_training(tenant_id)
-      end
+      results =
+        for _ <- 1..10 do
+          DataRetention.ensure_zero_training(tenant_id)
+        end
 
       assert Enum.all?(results, fn r -> r == {:ok, :zero_training_enforced} end)
     end

@@ -95,7 +95,10 @@ defmodule PrismaticSafety.Application do
 
         case Supervisor.start_link(fallback_children, fallback_opts) do
           {:ok, pid} ->
-            Logger.warning("[PrismaticSafety] Running in degraded mode with #{length(fallback_children)} safety systems")
+            Logger.warning(
+              "[PrismaticSafety] Running in degraded mode with #{length(fallback_children)} safety systems"
+            )
+
             {:ok, pid}
 
           {:error, _} ->
@@ -105,7 +108,11 @@ defmodule PrismaticSafety.Application do
               {Prismatic.Safety.SafetyAuditLog, []},
               {Prismatic.Safety.QualityFloorGuardian, []}
             ]
-            Supervisor.start_link(minimal, [strategy: :one_for_one, name: PrismaticSafety.Supervisor])
+
+            Supervisor.start_link(minimal,
+              strategy: :one_for_one,
+              name: PrismaticSafety.Supervisor
+            )
         end
     end
   end

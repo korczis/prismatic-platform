@@ -316,7 +316,9 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Cache do
     # Schedule cleanup
     cleanup_timer = schedule_cleanup(config.ttl_seconds)
 
-    Logger.info("[ChatGPT.Cache] Started with TTL: #{config.ttl_seconds}s, max entries: #{config.max_entries}")
+    Logger.info(
+      "[ChatGPT.Cache] Started with TTL: #{config.ttl_seconds}s, max entries: #{config.max_entries}"
+    )
 
     {:ok,
      %__MODULE__{
@@ -493,9 +495,17 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Cache do
     %{
       enabled: Keyword.get(opts, :enabled, Keyword.get(app_config, :enabled, true)),
       ttl_seconds:
-        Keyword.get(opts, :ttl_seconds, Keyword.get(app_config, :ttl_seconds, @default_ttl_seconds)),
+        Keyword.get(
+          opts,
+          :ttl_seconds,
+          Keyword.get(app_config, :ttl_seconds, @default_ttl_seconds)
+        ),
       max_entries:
-        Keyword.get(opts, :max_entries, Keyword.get(app_config, :max_entries, @default_max_entries)),
+        Keyword.get(
+          opts,
+          :max_entries,
+          Keyword.get(app_config, :max_entries, @default_max_entries)
+        ),
       semantic_enabled:
         Keyword.get(opts, :semantic_enabled, Keyword.get(app_config, :semantic_enabled, false)),
       similarity_threshold:

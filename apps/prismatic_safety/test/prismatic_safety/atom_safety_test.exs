@@ -70,9 +70,14 @@ defmodule PrismaticSafety.AtomSafetyTest do
     end
 
     test "converts known evo parameter strings" do
-      assert {:ok, :mutation_rate} = AtomSafety.safe_to_atom("mutation_rate", :evo_parameter_names)
-      assert {:ok, :crossover_rate} = AtomSafety.safe_to_atom("crossover_rate", :evo_parameter_names)
-      assert {:ok, :population_size} = AtomSafety.safe_to_atom("population_size", :evo_parameter_names)
+      assert {:ok, :mutation_rate} =
+               AtomSafety.safe_to_atom("mutation_rate", :evo_parameter_names)
+
+      assert {:ok, :crossover_rate} =
+               AtomSafety.safe_to_atom("crossover_rate", :evo_parameter_names)
+
+      assert {:ok, :population_size} =
+               AtomSafety.safe_to_atom("population_size", :evo_parameter_names)
     end
 
     test "converts known evil JSON key strings" do
@@ -87,7 +92,9 @@ defmodule PrismaticSafety.AtomSafetyTest do
       assert {:ok, :ares} = AtomSafety.safe_to_atom("ares", :osint_adapter_names)
       assert {:ok, :cnb} = AtomSafety.safe_to_atom("cnb", :osint_adapter_names)
       assert {:ok, :court_cases} = AtomSafety.safe_to_atom("court_cases", :osint_adapter_names)
-      assert {:ok, :commercial_register} = AtomSafety.safe_to_atom("commercial_register", :osint_adapter_names)
+
+      assert {:ok, :commercial_register} =
+               AtomSafety.safe_to_atom("commercial_register", :osint_adapter_names)
     end
 
     test "converts known knowledge domain strings" do
@@ -98,8 +105,12 @@ defmodule PrismaticSafety.AtomSafetyTest do
 
     test "converts known evaluator type strings" do
       assert {:ok, :performance} = AtomSafety.safe_to_atom("performance", :evaluator_types)
-      assert {:ok, :risk_optimization} = AtomSafety.safe_to_atom("risk_optimization", :evaluator_types)
-      assert {:ok, :multi_objective} = AtomSafety.safe_to_atom("multi_objective", :evaluator_types)
+
+      assert {:ok, :risk_optimization} =
+               AtomSafety.safe_to_atom("risk_optimization", :evaluator_types)
+
+      assert {:ok, :multi_objective} =
+               AtomSafety.safe_to_atom("multi_objective", :evaluator_types)
     end
 
     test "converts known sort field strings" do
@@ -139,17 +150,24 @@ defmodule PrismaticSafety.AtomSafetyTest do
     end
 
     test "rejects unknown strings in compliance_frameworks" do
-      assert {:error, {:not_allowed, "hipaa"}} = AtomSafety.safe_to_atom("hipaa", :compliance_frameworks)
-      assert {:error, {:not_allowed, "unknown_framework"}} = AtomSafety.safe_to_atom("unknown_framework", :compliance_frameworks)
+      assert {:error, {:not_allowed, "hipaa"}} =
+               AtomSafety.safe_to_atom("hipaa", :compliance_frameworks)
+
+      assert {:error, {:not_allowed, "unknown_framework"}} =
+               AtomSafety.safe_to_atom("unknown_framework", :compliance_frameworks)
     end
 
     test "rejects unknown strings in runtime_env" do
-      assert {:error, {:not_allowed, "production"}} = AtomSafety.safe_to_atom("production", :runtime_env)
-      assert {:error, {:not_allowed, "development"}} = AtomSafety.safe_to_atom("development", :runtime_env)
+      assert {:error, {:not_allowed, "production"}} =
+               AtomSafety.safe_to_atom("production", :runtime_env)
+
+      assert {:error, {:not_allowed, "development"}} =
+               AtomSafety.safe_to_atom("development", :runtime_env)
     end
 
     test "rejects unknown domain" do
-      assert {:error, {:unknown_domain, :nonexistent_domain}} = AtomSafety.safe_to_atom("test", :nonexistent_domain)
+      assert {:error, {:unknown_domain, :nonexistent_domain}} =
+               AtomSafety.safe_to_atom("test", :nonexistent_domain)
     end
 
     test "rejects nil input" do
@@ -157,9 +175,14 @@ defmodule PrismaticSafety.AtomSafetyTest do
     end
 
     test "rejects non-string input" do
-      assert {:error, {:not_allowed, "non_string_input"}} = AtomSafety.safe_to_atom(123, :export_formats)
-      assert {:error, {:not_allowed, "non_string_input"}} = AtomSafety.safe_to_atom(:atom, :export_formats)
-      assert {:error, {:not_allowed, "non_string_input"}} = AtomSafety.safe_to_atom([], :export_formats)
+      assert {:error, {:not_allowed, "non_string_input"}} =
+               AtomSafety.safe_to_atom(123, :export_formats)
+
+      assert {:error, {:not_allowed, "non_string_input"}} =
+               AtomSafety.safe_to_atom(:atom, :export_formats)
+
+      assert {:error, {:not_allowed, "non_string_input"}} =
+               AtomSafety.safe_to_atom([], :export_formats)
     end
 
     test "rejects empty string" do
@@ -176,13 +199,17 @@ defmodule PrismaticSafety.AtomSafetyTest do
 
     test "rejects very long strings without crashing" do
       long_string = String.duplicate("a", 10_000)
-      assert {:error, {:not_allowed, ^long_string}} = AtomSafety.safe_to_atom(long_string, :export_formats)
+
+      assert {:error, {:not_allowed, ^long_string}} =
+               AtomSafety.safe_to_atom(long_string, :export_formats)
     end
 
     test "rejects unicode strings not in allowlist" do
-      assert {:error, {:not_allowed, _}} = AtomSafety.safe_to_atom("json", :export_formats) |> then(fn _ ->
-        AtomSafety.safe_to_atom("jsn", :export_formats)
-      end)
+      assert {:error, {:not_allowed, _}} =
+               AtomSafety.safe_to_atom("json", :export_formats)
+               |> then(fn _ ->
+                 AtomSafety.safe_to_atom("jsn", :export_formats)
+               end)
     end
   end
 
@@ -521,8 +548,11 @@ defmodule PrismaticSafety.AtomSafetyTest do
 
     test "domain-specific string is rejected in wrong domain" do
       # "mutation_rate" is in evo_parameter_names but not in export_formats
-      assert {:ok, :mutation_rate} = AtomSafety.safe_to_atom("mutation_rate", :evo_parameter_names)
-      assert {:error, {:not_allowed, "mutation_rate"}} = AtomSafety.safe_to_atom("mutation_rate", :export_formats)
+      assert {:ok, :mutation_rate} =
+               AtomSafety.safe_to_atom("mutation_rate", :evo_parameter_names)
+
+      assert {:error, {:not_allowed, "mutation_rate"}} =
+               AtomSafety.safe_to_atom("mutation_rate", :export_formats)
     end
   end
 

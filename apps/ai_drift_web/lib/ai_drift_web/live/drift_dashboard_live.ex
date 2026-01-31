@@ -9,19 +9,21 @@ defmodule AiDriftWeb.DriftDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket), do: :timer.send_interval(5000, self(), :update)
 
-    {:ok, assign(socket,
-      drift_metrics: fetch_drift_metrics(),
-      alerts: fetch_alerts(),
-      confidence_trend: fetch_confidence_trend()
-    )}
+    {:ok,
+     assign(socket,
+       drift_metrics: fetch_drift_metrics(),
+       alerts: fetch_alerts(),
+       confidence_trend: fetch_confidence_trend()
+     )}
   end
 
   @impl true
   def handle_info(:update, socket) do
-    {:noreply, assign(socket,
-      drift_metrics: fetch_drift_metrics(),
-      alerts: fetch_alerts()
-    )}
+    {:noreply,
+     assign(socket,
+       drift_metrics: fetch_drift_metrics(),
+       alerts: fetch_alerts()
+     )}
   end
 
   @impl true

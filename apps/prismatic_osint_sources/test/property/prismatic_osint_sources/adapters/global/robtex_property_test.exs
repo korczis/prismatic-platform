@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RobtexPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Robtex
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

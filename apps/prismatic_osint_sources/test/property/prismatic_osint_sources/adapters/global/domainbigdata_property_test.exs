@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainbigdataPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Domainbigdata
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

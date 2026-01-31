@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.EtherscanPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Etherscan
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

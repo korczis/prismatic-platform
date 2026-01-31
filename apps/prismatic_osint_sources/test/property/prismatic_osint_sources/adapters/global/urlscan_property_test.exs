@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.UrlscanPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Urlscan
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

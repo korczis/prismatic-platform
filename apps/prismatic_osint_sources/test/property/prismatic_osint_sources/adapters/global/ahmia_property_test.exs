@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AhmiaPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Ahmia
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

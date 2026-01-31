@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistryPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.OrRegistry
 
-
   @tag :property
   property "search_enhanced/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.ValidationPropertyTest do
 
   alias PrismaticOsintSources.Validation
 
-
   @tag :property
   property "validate_osint_data/1 satisfies properties" do
     check all(data <- StreamData.term()) do

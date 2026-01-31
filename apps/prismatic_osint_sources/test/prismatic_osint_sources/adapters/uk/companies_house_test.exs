@@ -167,7 +167,8 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouseTest do
           risk_level: :low,
           confidence: 0.95,
           source_type: :legal_filing,
-          source_ref: "https://find-and-update.company-information.service.gov.uk/company/00445790",
+          source_ref:
+            "https://find-and-update.company-information.service.gov.uk/company/00445790",
           metadata: %{
             provider: "companies_house",
             company_number: "00445790",

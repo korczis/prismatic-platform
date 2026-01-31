@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DehashedPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Dehashed
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

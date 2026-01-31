@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CnbPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Cnb
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

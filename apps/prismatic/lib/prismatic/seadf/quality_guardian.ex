@@ -778,10 +778,11 @@ defmodule Prismatic.SEADF.QualityGuardian do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "seadf:emergency", notification)
 
     # MCP Blackboard for real-time alerts
-    try do
-      Prismatic.MCP.Blackboard.put("seadf", "quality_emergency", notification)
-    rescue
-      _ -> :ok
+    case PrismaticKernel.MCPSafe.blackboard_put("seadf", "quality_emergency", notification) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} -> :ok
+      {:error, :blackboard_not_running} -> :ok
+      {:error, _reason} -> :ok
     end
 
     Logger.error("[SEADF.QualityGuardian] HUMAN NOTIFICATION SENT: Quality emergency #{level}")

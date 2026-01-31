@@ -13,7 +13,8 @@ defmodule AiDriftWeb.DashboardLive do
   # alias AiDrift.Risk.RiskScorer
   # alias AiDriftWeb.Components.{Charts, Metrics, Alerts}
 
-  @refresh_interval 5000 # 5 seconds
+  # 5 seconds
+  @refresh_interval 5000
 
   @impl true
   def mount(_params, session, socket) do
@@ -23,7 +24,8 @@ defmodule AiDriftWeb.DashboardLive do
 
     tenant_id = session["tenant_id"] || "default"
 
-    socket = socket
+    socket =
+      socket
       |> assign(:tenant_id, tenant_id)
       |> assign(:selected_system, nil)
       |> assign(:time_range, "24h")
@@ -152,12 +154,13 @@ defmodule AiDriftWeb.DashboardLive do
   end
 
   defp metric_card(assigns) do
-    color_classes = case assigns[:color] do
-      "warning" -> "text-yellow-600 bg-yellow-50"
-      "danger" -> "text-red-600 bg-red-50"
-      "success" -> "text-green-600 bg-green-50"
-      _ -> "text-blue-600 bg-blue-50"
-    end
+    color_classes =
+      case assigns[:color] do
+        "warning" -> "text-yellow-600 bg-yellow-50"
+        "danger" -> "text-red-600 bg-red-50"
+        "success" -> "text-green-600 bg-green-50"
+        _ -> "text-blue-600 bg-blue-50"
+      end
 
     assigns = assign(assigns, :color_classes, color_classes)
 
@@ -245,15 +248,17 @@ defmodule AiDriftWeb.DashboardLive do
   end
 
   defp risk_badge(assigns) do
-    {bg_color, text_color} = case risk_level(assigns.score) do
-      :critical -> {"bg-red-100", "text-red-800"}
-      :high -> {"bg-orange-100", "text-orange-800"}
-      :medium -> {"bg-yellow-100", "text-yellow-800"}
-      :low -> {"bg-blue-100", "text-blue-800"}
-      _ -> {"bg-gray-100", "text-gray-800"}
-    end
+    {bg_color, text_color} =
+      case risk_level(assigns.score) do
+        :critical -> {"bg-red-100", "text-red-800"}
+        :high -> {"bg-orange-100", "text-orange-800"}
+        :medium -> {"bg-yellow-100", "text-yellow-800"}
+        :low -> {"bg-blue-100", "text-blue-800"}
+        _ -> {"bg-gray-100", "text-gray-800"}
+      end
 
-    assigns = assigns
+    assigns =
+      assigns
       |> assign(:bg_color, bg_color)
       |> assign(:text_color, text_color)
 
@@ -355,7 +360,8 @@ defmodule AiDriftWeb.DashboardLive do
 
   @impl true
   def handle_event("change_time_range", %{"value" => time_range}, socket) do
-    socket = socket
+    socket =
+      socket
       |> assign(:time_range, time_range)
       |> load_metrics()
       |> load_recent_drifts()
@@ -365,7 +371,8 @@ defmodule AiDriftWeb.DashboardLive do
 
   @impl true
   def handle_event("select_system", %{"system" => system_id}, socket) do
-    socket = socket
+    socket =
+      socket
       |> assign(:selected_system, system_id)
       |> load_metrics()
       |> load_recent_drifts()
@@ -380,7 +387,8 @@ defmodule AiDriftWeb.DashboardLive do
 
   @impl true
   def handle_info(:refresh, socket) do
-    socket = socket
+    socket =
+      socket
       |> load_metrics()
       |> load_recent_drifts()
       |> load_risk_summary()

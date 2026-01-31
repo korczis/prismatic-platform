@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.DatoveSchrankyPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.DatoveSchranky
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

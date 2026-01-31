@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.ExecutorsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Executors
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletexplorerPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Walletexplorer
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGeneratorPropertyTest do
 
   alias PrismaticOsintSources.Benchmark.ReportGenerator
 
-
   @tag :property
   property "generate_markdown/2 satisfies properties" do
     check all(

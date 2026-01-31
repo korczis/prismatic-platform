@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinatorPropertyTest do
 
   alias PrismaticOsintSources.Mycelial.CzechLegalCoordinator
 
-
   @tag :property
   property "get_adapter_status/1 satisfies properties" do
     check all(adapter_id <- StreamData.string(:alphanumeric, min_length: 1)) do

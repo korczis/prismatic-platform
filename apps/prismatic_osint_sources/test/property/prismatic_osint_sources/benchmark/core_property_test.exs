@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Benchmark.CorePropertyTest do
 
   alias PrismaticOsintSources.Benchmark.Core
 
-
   @tag :property
   property "run_all/1 satisfies properties" do
     check all(opts <- StreamData.keyword_of(StreamData.term())) do

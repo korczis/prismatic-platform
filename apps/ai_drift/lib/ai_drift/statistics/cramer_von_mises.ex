@@ -139,7 +139,8 @@ defmodule AiDrift.Statistics.CramerVonMises do
         0.025 -> 0.616
         0.05 -> 0.461
         0.10 -> 0.347
-        _ -> 0.461  # Default to 0.05 level
+        # Default to 0.05 level
+        _ -> 0.461
       end
 
     # Adjust for sample size

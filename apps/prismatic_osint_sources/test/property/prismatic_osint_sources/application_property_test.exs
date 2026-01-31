@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.ApplicationPropertyTest do
 
   alias PrismaticOsintSources.Application
 
-
   @tag :property
   property "start/2 satisfies properties" do
     check all(

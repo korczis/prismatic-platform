@@ -25,7 +25,8 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
       refute_raise(KeyError, fn ->
         report_type = Map.get(params, :report_type) || Map.get(params, "report_type") || :executive
 
-        assert report_type == :executive  # Default value
+        # Default value
+        assert report_type == :executive
       end)
     end
 
@@ -39,7 +40,8 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
       refute_raise(KeyError, fn ->
         scope = Map.get(params, :scope) || Map.get(params, "scope") || :full
 
-        assert scope == :full  # Default value
+        # Default value
+        assert scope == :full
       end)
     end
 
@@ -75,16 +77,18 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
 
     test "handles mixed atom and string key parameters" do
       params = %{
-        report_type: :executive,  # Atom key
-        "scope" => :summary       # String key
+        "scope" => :summary,
+        report_type: :executive
       }
 
       # Should handle mixed key types correctly
       report_type = Map.get(params, :report_type) || Map.get(params, "report_type") || :executive
       scope = Map.get(params, :scope) || Map.get(params, "scope") || :full
 
-      assert report_type == :executive  # From atom key
-      assert scope == :summary           # From string key
+      # From atom key
+      assert report_type == :executive
+      # From string key
+      assert scope == :summary
     end
 
     test "verifies Map.get/2 vs unsafe bracket access behavior" do
@@ -108,8 +112,10 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
   describe "parameter precedence and fallback logic" do
     test "atom keys take precedence over string keys when both present" do
       params = %{
-        report_type: :priority_value,     # Atom key (should win)
-        "report_type" => "fallback_value" # String key
+        # String key
+        "report_type" => "fallback_value",
+        # Atom key (should win)
+        report_type: :priority_value
       }
 
       # Atom key should be found first in the || chain
@@ -119,7 +125,8 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
 
     test "string keys used when atom keys missing" do
       params = %{
-        "report_type" => "string_value",  # Only string key present
+        # Only string key present
+        "report_type" => "string_value",
         "scope" => "partial"
       }
 
@@ -173,8 +180,8 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
 
     test "handles params with nil values" do
       params = %{
-        report_type: nil,
-        "scope" => nil
+        "scope" => nil,
+        report_type: nil
       }
 
       # nil values should trigger fallback to defaults
@@ -243,20 +250,24 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
     test "handles API gateway params (mixed keys)" do
       # Simulate params from API gateway that might transform keys
       gateway_params = %{
-        "report_type" => :executive,  # Mixed: string key, atom value
-        scope: "full",                # Mixed: atom key, string value
+        # Mixed: string key, atom value
+        "report_type" => :executive,
         "metadata" => %{
           "source" => "api_gateway",
           version: "1.0"
-        }
+        },
+        # Mixed: atom key, string value
+        scope: "full"
       }
 
       refute_raise(KeyError, fn ->
         report_type = Map.get(gateway_params, :report_type) || Map.get(gateway_params, "report_type") || :executive
         scope = Map.get(gateway_params, :scope) || Map.get(gateway_params, "scope") || :full
 
-        assert report_type == :executive  # From string key
-        assert scope == "full"             # From atom key
+        # From string key
+        assert report_type == :executive
+        # From atom key
+        assert scope == "full"
       end)
     end
 
@@ -267,7 +278,7 @@ defmodule Prismatic.SEADF.AutonomousReporterUnsafeMapRegressionTest do
       system_override = %{report_type: :security}
 
       # Merge configurations (system > user > base)
-      merged = Map.merge(base_config, user_override) |> Map.merge(system_override)
+      merged = base_config |> Map.merge(user_override) |> Map.merge(system_override)
 
       refute_raise(KeyError, fn ->
         report_type = Map.get(merged, :report_type) || Map.get(merged, "report_type") || :executive

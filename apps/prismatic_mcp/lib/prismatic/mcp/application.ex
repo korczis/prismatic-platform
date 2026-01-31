@@ -19,7 +19,36 @@ defmodule Prismatic.MCP.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
-  def start(_type, _args) do
+  def start(type, args) do
+    require Logger
+
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:prismatic_mcp) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[Prismatic.MCP] Skipping Prismatic MCP startup - Running in #{mode}")
+      Logger.info("[Prismatic.MCP] Starting noop supervisor to satisfy OTP Application contract")
+
+      {:ok, pid} =
+        Supervisor.start_link([], strategy: :one_for_one, name: Prismatic.MCP.NoopSupervisor)
+
+      {:ok, pid}
+    else
+      do_start(type, args)
+    end
+  end
+
+  @doc """
+  Check if the application should run in standalone mode.
+  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
+  """
+  def standalone_mode? do
+    # Delegate to ProductGate for backward compatibility
+    PrismaticKernel.ProductGate.standalone_mode?()
+  end
+
+  defp do_start(_type, _args) do
     # Note: :fuse is an Erlang application, not a supervisor child.
     # It's started via application dependencies, not as a supervisor child.
     # Circuit breakers are created via :fuse.install/2 calls, not via start_link.

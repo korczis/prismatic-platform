@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Pulsedive
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtilsPropertyTest do
 
   alias PrismaticOsintSources.Mycelial.CzechParsingUtils
 
-
   @tag :property
   property "parse_czech_date/1 satisfies properties" do
     check all(arg <- StreamData.atom(:alphanumeric)) do

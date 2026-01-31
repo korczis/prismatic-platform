@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Uohs
 
-
   defp valid_case_type do
     StreamData.member_of([:competition, :merger, :procurement, :all])
   end

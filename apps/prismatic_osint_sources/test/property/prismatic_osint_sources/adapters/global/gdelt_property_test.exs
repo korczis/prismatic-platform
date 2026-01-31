@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GdeltPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Gdelt
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

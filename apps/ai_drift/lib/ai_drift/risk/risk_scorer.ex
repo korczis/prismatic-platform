@@ -80,7 +80,8 @@ defmodule AiDrift.Risk.RiskScorer do
       thresholds: load_default_thresholds(),
       history: [],
       config: %{
-        accumulation_window: 3600_000, # 1 hour in ms
+        # 1 hour in ms
+        accumulation_window: 3600_000,
         max_history_size: 1000,
         decay_factor: 0.95
       }
@@ -161,10 +162,11 @@ defmodule AiDrift.Risk.RiskScorer do
   @impl true
   def handle_info(:decay_risks, state) do
     # Apply decay to all accumulators
-    new_accumulators = Enum.map(state.accumulators, fn {key, acc} ->
-      {key, apply_decay(acc, state.config.decay_factor)}
-    end)
-    |> Map.new()
+    new_accumulators =
+      Enum.map(state.accumulators, fn {key, acc} ->
+        {key, apply_decay(acc, state.config.decay_factor)}
+      end)
+      |> Map.new()
 
     schedule_decay()
     {:noreply, %{state | accumulators: new_accumulators}}
@@ -185,13 +187,14 @@ defmodule AiDrift.Risk.RiskScorer do
   defp calculate_drift_magnitude(drift_event) do
     base_score = Map.get(drift_event, :confidence, 0.5)
 
-    multiplier = case Map.get(drift_event, :drift_type) do
-      :ensemble -> 1.5
-      :ks_test -> 1.2
-      :psi -> 1.3
-      :js_divergence -> 1.1
-      _ -> 1.0
-    end
+    multiplier =
+      case Map.get(drift_event, :drift_type) do
+        :ensemble -> 1.5
+        :ks_test -> 1.2
+        :psi -> 1.3
+        :js_divergence -> 1.1
+        _ -> 1.0
+      end
 
     min(base_score * multiplier, 1.0)
   end
@@ -257,55 +260,67 @@ defmodule AiDrift.Risk.RiskScorer do
   end
 
   defp generate_recommendations(components, severity) do
-    base_recommendations = case severity do
-      :critical -> [
-        "Immediate investigation required",
-        "Consider rolling back recent changes",
-        "Alert stakeholders immediately"
-      ]
-      :high -> [
-        "Schedule urgent review",
-        "Increase monitoring frequency",
-        "Prepare rollback plan"
-      ]
-      :medium -> [
-        "Monitor closely for further drift",
-        "Review recent model changes",
-        "Update baseline if intentional"
-      ]
-      :low -> [
-        "Continue standard monitoring",
-        "Document for trend analysis"
-      ]
-      :negligible -> [
-        "No action required"
-      ]
-    end
+    base_recommendations =
+      case severity do
+        :critical ->
+          [
+            "Immediate investigation required",
+            "Consider rolling back recent changes",
+            "Alert stakeholders immediately"
+          ]
+
+        :high ->
+          [
+            "Schedule urgent review",
+            "Increase monitoring frequency",
+            "Prepare rollback plan"
+          ]
+
+        :medium ->
+          [
+            "Monitor closely for further drift",
+            "Review recent model changes",
+            "Update baseline if intentional"
+          ]
+
+        :low ->
+          [
+            "Continue standard monitoring",
+            "Document for trend analysis"
+          ]
+
+        :negligible ->
+          [
+            "No action required"
+          ]
+      end
 
     # Add component-specific recommendations
-    component_recommendations = components
-    |> Enum.filter(fn {_k, v} -> v > 0.7 end)
-    |> Enum.map(fn {component, _} ->
-      case component do
-        :drift_magnitude -> "Significant distribution shift detected"
-        :confidence_impact -> "Model confidence significantly affected"
-        :temporal_risk -> "Sudden change pattern detected"
-        :business_impact -> "High business impact expected"
-        :data_quality -> "Data quality concerns identified"
-        _ -> nil
-      end
-    end)
-    |> Enum.filter(& &1)
+    component_recommendations =
+      components
+      |> Enum.filter(fn {_k, v} -> v > 0.7 end)
+      |> Enum.map(fn {component, _} ->
+        case component do
+          :drift_magnitude -> "Significant distribution shift detected"
+          :confidence_impact -> "Model confidence significantly affected"
+          :temporal_risk -> "Sudden change pattern detected"
+          :business_impact -> "High business impact expected"
+          :data_quality -> "Data quality concerns identified"
+          _ -> nil
+        end
+      end)
+      |> Enum.filter(& &1)
 
     base_recommendations ++ component_recommendations
   end
 
   defp update_accumulator(state, key, risk_score) do
-    current = Map.get(state.accumulators, key, %{
-      cumulative_score: 0.0,
-      event_count: 0,
-      last_update: nil
-    })
+    current =
+      Map.get(state.accumulators, key, %{
+        cumulative_score: 0.0,
+        event_count: 0,
+        last_update: nil
+      })
 
     updated = %{
       cumulative_score: current.cumulative_score * 0.9 + risk_score.score * 0.1,
@@ -318,7 +333,9 @@ defmodule AiDrift.Risk.RiskScorer do
 
     # Add to history
     history_entry = Map.put(risk_score, :key, key)
-    new_history = [history_entry | state.history]
+
+    new_history =
+      [history_entry | state.history]
       |> Enum.take(state.config.max_history_size)
 
     %{state | accumulators: new_accumulators, history: new_history}
@@ -347,7 +364,8 @@ defmodule AiDrift.Risk.RiskScorer do
   end
 
   defp schedule_decay do
-    Process.send_after(self(), :decay_risks, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :decay_risks, 60_000)
   end
 end
 

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouterPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.SmartRouter
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

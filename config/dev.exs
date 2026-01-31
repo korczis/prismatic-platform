@@ -105,6 +105,32 @@ config :prismatic, Prismatic.Repo,
     tcp_keepalives_count: "3"
   ]
 
+# AI Drift database configuration
+config :ai_drift, AiDrift.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "ai_drift_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "ai_drift_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# Configure AI Drift with ecto_repos for migrations
+config :ai_drift,
+  ecto_repos: [AiDrift.Repo]
+
 config :prismatic, :chaos,
   # Enabled in development for testing
   enabled?: true,
@@ -259,28 +285,6 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
     tcp_keepalives_count: "3"
   ]
 
-# Sparkline database configuration
-config :sparkline, Sparkline.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "sparkline_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "sparkline_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
 config :prismatic_kernel,
   # Operating mode: :manual (default) or :auto (self-healing enabled)
   mode: :auto,
@@ -412,10 +416,44 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ]
   ]
 
-# ============================================================================
-# LLM CONFIGURATION (DEVELOPMENT)
-# ============================================================================
-# Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
+# Sparkline database configuration
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "sparkline_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  # STANDALONE mode - disable endpoints to prevent port conflicts in perimeter-only mode
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    # Disable Hawkeye endpoint (port 4001) in STANDALONE mode to free up port for perimeter
+    application_name: "sparkline_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+if System.get_env("STANDALONE") == "true" do
+  config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint, server: false
+
+  # Disable PrismaticWeb endpoint (port 4000) in STANDALONE mode
+  config :prismatic_web, PrismaticWeb.Endpoint, server: false
+
+  # Disable Sparkline endpoint (port 4002) in STANDALONE mode
+  # ============================================================================
+  # LLM CONFIGURATION (DEVELOPMENT)
+  # ============================================================================
+  # Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
+  config :sparkline, SparklineWeb.Endpoint, server: false
+end
+
 config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
 
 # Enable for testing

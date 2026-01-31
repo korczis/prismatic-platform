@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputationPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.PhoneReputation
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

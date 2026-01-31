@@ -841,8 +841,10 @@ defmodule Prismatic.Mycelium.Coordinator do
             store_in_ets_fallback(frame, key, data)
 
           _pid ->
-            case Prismatic.MCP.Blackboard.put(frame, key, data) do
+            case PrismaticKernel.MCPSafe.blackboard_put(frame, key, data) do
               {:ok, _} -> :ok
+              {:error, :mcp_disabled} -> store_in_ets_fallback(frame, key, data)
+              {:error, :blackboard_not_running} -> store_in_ets_fallback(frame, key, data)
               {:error, reason} -> {:error, reason}
             end
         end

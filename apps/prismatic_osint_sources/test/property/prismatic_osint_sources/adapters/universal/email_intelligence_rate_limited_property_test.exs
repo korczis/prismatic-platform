@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimitedP
 
   alias PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

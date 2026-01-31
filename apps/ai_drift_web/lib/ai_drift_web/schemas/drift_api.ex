@@ -81,7 +81,11 @@ defmodule AiDriftWeb.Schemas.DriftApi do
           type: :string,
           enum: [:ks_test, :psi, :jensen_shannon, :wasserstein, :anderson_darling, :auto]
         },
-        baseline_id: %Schema{type: :string, format: :uuid, description: "Baseline to compare against"},
+        baseline_id: %Schema{
+          type: :string,
+          format: :uuid,
+          description: "Baseline to compare against"
+        },
         window_size: %Schema{type: :integer, description: "Number of recent events to analyze"}
       },
       required: [:system_id, :tenant_id],

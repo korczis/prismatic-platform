@@ -482,13 +482,6 @@ config :prismatic_core, :rbac,
   # Cache permissions for performance
   cache_permissions: true
 
-# ============================================================================
-# PRISMATIC DARK CONFIGURATION
-# ============================================================================
-# Educational surveillance simulation system with strict ethical constraints.
-# Default environment type for all environments (override in test.exs/dev.exs as needed)
-config :prismatic_dark, :environment_type, :synthetic_educational
-
 # Configure PrismaticDarkWeb Phoenix endpoint
 config :prismatic_dark, PrismaticDarkWeb.Endpoint,
   url: [host: "localhost"],
@@ -500,6 +493,13 @@ config :prismatic_dark, PrismaticDarkWeb.Endpoint,
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "prismatic_dark_edu_signing_salt"],
   secret_key_base: "prismatic_dark_educational_secret_key_base_for_development_only_replace_in_production"
+
+# ============================================================================
+# PRISMATIC DARK CONFIGURATION
+# ============================================================================
+# Educational surveillance simulation system with strict ethical constraints.
+# Default environment type for all environments (override in test.exs/dev.exs as needed)
+config :prismatic_dark, :environment_type, :synthetic_educational
 
 # Configure IR/PVM Ecto repository
 config :prismatic_ir_pvm,
@@ -561,6 +561,21 @@ config :prismatic_osint_core, :circuit_breaker,
   redis_enabled: true,
   # ETS cache TTL for local circuit state (ms)
   ets_cache_ttl: 5_000
+
+# ============================================================================
+# PRISMATIC PERIMETER CONFIGURATION
+# ============================================================================
+# External Attack Surface Management (EASM) configuration
+config :prismatic_perimeter,
+  sandbox_enabled: true,
+  sandbox: [
+    isolation_level: :standard,
+    rate_limit: 100,
+    rate_window_ms: 60_000,
+    memory_limit_mb: 512,
+    cpu_limit_percent: 80,
+    max_operations: 1000
+  ]
 
 # Configure Prismatic Storage adapters
 config :prismatic_storage,
@@ -931,21 +946,6 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
   # OPS Panel configuration
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
-
-# ============================================================================
-# PRISMATIC PERIMETER CONFIGURATION
-# ============================================================================
-# External Attack Surface Management (EASM) configuration
-config :prismatic_perimeter,
-  sandbox_enabled: true,
-  sandbox: [
-    isolation_level: :standard,
-    rate_limit: 100,
-    rate_window_ms: 60_000,
-    memory_limit_mb: 512,
-    cpu_limit_percent: 80,
-    max_operations: 1000
-  ]
 
 # PrismaticApi - Auto-introspecting REST API
 config :prismatic_api, PrismaticApi.Endpoint,

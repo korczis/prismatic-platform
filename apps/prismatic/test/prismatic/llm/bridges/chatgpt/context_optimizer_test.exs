@@ -161,10 +161,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "user", content: "Hello!"}
       ]
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4o",
-        strategy: :sliding_window
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4o",
+          strategy: :sliding_window
+        )
 
       assert length(optimized) == 2
     end
@@ -176,11 +177,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
           %{role: "user", content: "Message #{i}: #{String.duplicate("test ", 100)}"}
         end
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4",
-        max_tokens: 4096,
-        strategy: :sliding_window
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4",
+          max_tokens: 4096,
+          strategy: :sliding_window
+        )
 
       # Should have fewer messages
       assert length(optimized) < 100
@@ -198,11 +200,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "user", content: "Final question"}
       ]
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4",
-        max_tokens: 2000,
-        strategy: :sliding_window
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4",
+          max_tokens: 2000,
+          strategy: :sliding_window
+        )
 
       # System message should be preserved
       system_messages = Enum.filter(optimized, fn m -> m.role == "system" end)
@@ -215,12 +218,13 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
           %{role: "user", content: "Message #{i}: #{String.duplicate("test ", 500)}"}
         end
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4",
-        max_tokens: 4096,
-        strategy: :sliding_window,
-        min_recent_messages: 5
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4",
+          max_tokens: 4096,
+          strategy: :sliding_window,
+          min_recent_messages: 5
+        )
 
       # Should keep at least 5 messages
       assert length(optimized) >= 5
@@ -234,11 +238,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
           %{role: "user", content: "Message #{i}: #{String.duplicate("test ", 200)}"}
         end
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4",
-        max_tokens: 4096,
-        strategy: :truncate_middle
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4",
+          max_tokens: 4096,
+          strategy: :truncate_middle
+        )
 
       # Should have first and last messages
       first_opt = List.first(optimized)
@@ -258,10 +263,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "user", content: "Highest priority", metadata: %{priority: 100}}
       ]
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4o",
-        strategy: :priority
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4o",
+          strategy: :priority
+        )
 
       # All should fit, but high priority should be included
       contents = Enum.map(optimized, & &1.content)
@@ -276,10 +282,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "user", content: String.duplicate("test ", 10000)}
       ]
 
-      result = ContextOptimizer.optimize(messages,
-        model: "gpt-4",
-        strategy: :summarize
-      )
+      result =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4",
+          strategy: :summarize
+        )
 
       assert {:error, :summarize_requires_api_call} = result
     end
@@ -308,10 +315,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "user", content: "Hello!"}
       ]
 
-      budget = ContextOptimizer.calculate_budget(messages,
-        model: "gpt-4o",
-        desired_output: 1000
-      )
+      budget =
+        ContextOptimizer.calculate_budget(messages,
+          model: "gpt-4o",
+          desired_output: 1000
+        )
 
       assert budget.completion_tokens == 1000
       assert budget.available_prompt_tokens == 128_000 - 1000
@@ -382,10 +390,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.ContextOptimizerTest do
         %{role: "system", content: "You are a helpful assistant."}
       ]
 
-      {:ok, optimized} = ContextOptimizer.optimize(messages,
-        model: "gpt-4o",
-        strategy: :sliding_window
-      )
+      {:ok, optimized} =
+        ContextOptimizer.optimize(messages,
+          model: "gpt-4o",
+          strategy: :sliding_window
+        )
 
       assert length(optimized) == 1
     end

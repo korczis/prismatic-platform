@@ -14,6 +14,8 @@ defmodule AiDrift.Detection.DriftDetector do
 
   alias AiDrift.Detection.{Algorithms, BaselineManager, WindowManager}
   alias AiDrift.Features.Extractor
+  alias AiDrift.Storage.DriftDetectionStore
+  alias AiDrift.Core.DriftDetection
 
   @type detection_result :: %{
           drift_detected: boolean(),
@@ -53,7 +55,8 @@ defmodule AiDrift.Detection.DriftDetector do
       iex> DriftDetector.detect(events, "model_v1", "tenant_123")
       {:ok, %{drift_detected: false, confidence: 0.12}}
   """
-  @spec detect(list(map()), String.t(), String.t()) :: {:ok, detection_result()} | {:error, term()}
+  @spec detect(list(map()), String.t(), String.t()) ::
+          {:ok, detection_result()} | {:error, term()}
   def detect(events, system_id, tenant_id) do
     GenServer.call(__MODULE__, {:detect, events, system_id, tenant_id})
   end
@@ -61,7 +64,7 @@ defmodule AiDrift.Detection.DriftDetector do
   @doc """
   Updates the baseline for a system.
   """
-  @spec update_baseline(String.t(), String.t(), list(map())) :: :ok | {:error, term()}
+  @spec update_baseline(String.t(), String.t(), list(map())) :: {:ok, map()} | {:error, term()}
   def update_baseline(system_id, tenant_id, baseline_data) do
     GenServer.call(__MODULE__, {:update_baseline, system_id, tenant_id, baseline_data})
   end
@@ -108,8 +111,32 @@ defmodule AiDrift.Detection.DriftDetector do
 
       baseline ->
         result = perform_detection(events, baseline, state.config)
-        new_state = update_detection_stats(state, result)
-        {:reply, {:ok, result}, new_state}
+
+        # Store detection result in database
+        detection_attrs = %{
+          system_id: system_id,
+          tenant_id: tenant_id,
+          drift_type: to_string(result.drift_type),
+          confidence: result.confidence,
+          severity: to_string(DriftDetection.calculate_severity(result.confidence)),
+          detected_at: result.timestamp,
+          metrics: result.metrics,
+          features: Map.get(result, :features, %{}),
+          metadata: Map.get(result, :metadata, %{})
+        }
+
+        case DriftDetectionStore.store_detection(detection_attrs) do
+          {:ok, stored_detection} ->
+            Logger.debug("Stored drift detection: #{stored_detection.id}")
+            result_with_id = Map.put(result, :detection_id, stored_detection.id)
+            new_state = update_detection_stats(state, result_with_id)
+            {:reply, {:ok, result_with_id}, new_state}
+
+          {:error, reason} ->
+            Logger.error("Failed to store drift detection: #{inspect(reason)}")
+            new_state = update_detection_stats(state, result)
+            {:reply, {:ok, result}, new_state}
+        end
     end
   end
 
@@ -121,7 +148,7 @@ defmodule AiDrift.Detection.DriftDetector do
       {:ok, baseline} ->
         new_baselines = Map.put(state.baselines, key, baseline)
         new_stats = Map.update!(state.stats, :baselines_updated, &(&1 + 1))
-        {:reply, :ok, %{state | baselines: new_baselines, stats: new_stats}}
+        {:reply, {:ok, baseline}, %{state | baselines: new_baselines, stats: new_stats}}
 
       error ->
         {:reply, error, state}
@@ -140,9 +167,10 @@ defmodule AiDrift.Detection.DriftDetector do
     features = Extractor.extract_features(events)
 
     # Run detection algorithms
-    detection_results = Enum.map(config.algorithms, fn algorithm ->
-      {algorithm, run_algorithm(algorithm, features, baseline)}
-    end)
+    detection_results =
+      Enum.map(config.algorithms, fn algorithm ->
+        {algorithm, run_algorithm(algorithm, features, baseline)}
+      end)
 
     # Aggregate results
     aggregate_detections(detection_results)
@@ -190,11 +218,13 @@ defmodule AiDrift.Detection.DriftDetector do
   end
 
   defp update_detection_stats(state, result) do
-    %{state |
-      stats: state.stats
-        |> Map.update!(:detections_performed, &(&1 + 1))
-        |> Map.update!(:drifts_detected, &(if result.drift_detected, do: &1 + 1, else: &1))
-        |> Map.put(:last_detection, DateTime.utc_now())
+    %{
+      state
+      | stats:
+          state.stats
+          |> Map.update!(:detections_performed, &(&1 + 1))
+          |> Map.update!(:drifts_detected, &if(result.drift_detected, do: &1 + 1, else: &1))
+          |> Map.put(:last_detection, DateTime.utc_now())
     }
   end
 end

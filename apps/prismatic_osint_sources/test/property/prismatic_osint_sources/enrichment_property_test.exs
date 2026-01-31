@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.EnrichmentPropertyTest do
 
   alias PrismaticOsintSources.Enrichment
 
-
   @tag :property
   property "batch_enrich/2 satisfies properties" do
     check all(

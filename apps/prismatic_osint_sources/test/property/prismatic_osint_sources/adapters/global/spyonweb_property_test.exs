@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyonwebPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Spyonweb
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

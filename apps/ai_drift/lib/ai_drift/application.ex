@@ -7,14 +7,60 @@ defmodule AiDrift.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      # Starts a worker by calling: AiDrift.Worker.start_link(arg)
-      # {AiDrift.Worker, arg}
-    ]
+    require Logger
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
-    opts = [strategy: :one_for_one, name: AiDrift.Supervisor]
-    Supervisor.start_link(children, opts)
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:ai_drift) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[AiDrift] Skipping AI Drift startup - Running in #{mode}")
+      Logger.info("[AiDrift] Starting noop supervisor to satisfy OTP Application contract")
+      {:ok, pid} = Supervisor.start_link([], strategy: :one_for_one, name: AiDrift.NoopSupervisor)
+      {:ok, pid}
+    else
+      children = [
+        # Database
+        AiDrift.Repo,
+
+        # PubSub for real-time updates
+        {Phoenix.PubSub, name: AiDrift.PubSub},
+
+        # Resilience layer
+        AiDrift.Resilience.Supervisor,
+
+        # Core services with restart strategies
+        {AiDrift.Security.MultiTenant,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Detection.BaselineManager,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Detection.DriftDetector,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Ingestion.EventProcessor,
+         restart: :permanent,
+         shutdown: 10_000},
+
+        {AiDrift.Risk.RiskScorer,
+         restart: :permanent,
+         shutdown: 5_000},
+
+        {AiDrift.Integrations.WebhookNotifier,
+         restart: :permanent,
+         shutdown: 5_000}
+      ]
+
+      opts = [
+        strategy: :one_for_one,
+        name: AiDrift.Supervisor,
+        max_restarts: 10,
+        max_seconds: 60
+      ]
+
+      Supervisor.start_link(children, opts)
+    end
   end
 end

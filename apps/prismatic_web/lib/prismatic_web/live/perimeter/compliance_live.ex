@@ -28,7 +28,12 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
   @impl true
   def handle_event("select_framework", %{"framework" => framework}, socket) do
     # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
-    {:noreply, assign(socket, :selected_framework, PrismaticSafety.AtomSafety.safe_to_atom!(framework, :compliance_frameworks, :nis2))}
+    {:noreply,
+     assign(
+       socket,
+       :selected_framework,
+       PrismaticSafety.AtomSafety.safe_to_atom!(framework, :compliance_frameworks, :nis2)
+     )}
   end
 
   @impl true

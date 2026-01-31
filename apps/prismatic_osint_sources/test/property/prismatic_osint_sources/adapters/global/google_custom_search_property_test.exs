@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleCustomSearchPropertyTest d
 
   alias PrismaticOsintSources.Adapters.Global.GoogleCustomSearch
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

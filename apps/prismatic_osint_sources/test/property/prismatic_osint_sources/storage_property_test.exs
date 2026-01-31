@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.StoragePropertyTest do
 
   alias PrismaticOsintSources.Storage
 
-
   @tag :property
   property "batch_insert/2 satisfies properties" do
     check all(

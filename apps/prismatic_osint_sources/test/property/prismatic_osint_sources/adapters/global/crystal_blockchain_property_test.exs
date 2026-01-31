@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchainPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.CrystalBlockchain
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

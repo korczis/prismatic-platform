@@ -11,6 +11,17 @@ is_prod =
     _ -> true
   end
 
+# Environment configuration (replaces Mix.env() for production compatibility)
+# Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
+env_value =
+  case System.get_env("MIX_ENV", "prod") do
+    "prod" -> :prod
+    "dev" -> :dev
+    "test" -> :test
+    "staging" -> :staging
+    _other -> :prod
+  end
+
 # High-level cache configuration with automatic JSON serialization
 config :prismatic, Prismatic.Cache,
   default_ttl: to_timeout(hour: 1),
@@ -32,17 +43,6 @@ config :prismatic, Prismatic.Cache.Redis,
   socket_opts: [],
   sync_connect: false,
   exit_on_disconnection: false
-
-# Environment configuration (replaces Mix.env() for production compatibility)
-# Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
-env_value =
-  case System.get_env("MIX_ENV", "prod") do
-    "prod" -> :prod
-    "dev" -> :dev
-    "test" -> :test
-    "staging" -> :staging
-    _other -> :prod
-  end
 
 config :prismatic, env: env_value
 
@@ -295,6 +295,52 @@ if is_prod do
         }
       ]
     end
+
+  # ============================================================================
+  # AI DRIFT REPO CONFIGURATION
+  # ============================================================================
+  # AI Drift uses dedicated database for drift detection data isolation
+  ai_drift_db_config =
+    if db_host do
+      # Use explicit configuration for IPv6 support (same as main repos but different DB)
+      [
+        hostname: db_host,
+        port: String.to_integer(db_port || "5432"),
+        username: db_user || "postgres",
+        password: db_pass,
+        database: System.get_env("AI_DRIFT_DB_NAME", "ai_drift_prod"),
+        pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
+        # IPv6 socket options for Fly.io private networking
+        socket_options: [:inet6]
+      ]
+    else
+      # Use DATABASE_URL if available (typical for Heroku/Fly.io)
+      db_url = System.get_env("AI_DRIFT_DATABASE_URL")
+      if db_url do
+        [
+          url: db_url,
+          pool_size: String.to_integer(System.get_env("AI_DRIFT_DB_POOL_SIZE") || "10"),
+          # IPv6 socket options for Fly.io private networking
+          socket_options: [:inet6]
+        ]
+      else
+        # Default to local PostgreSQL (development fallback)
+        [
+          hostname: "localhost",
+          port: 5432,
+          username: "postgres",
+          password: "postgres",
+          database: "ai_drift_prod",
+          pool_size: 10
+        ]
+      end
+    end
+
+  config :ai_drift, AiDrift.Repo, ai_drift_db_config
+
+  # Configure AI Drift with ecto_repos for migrations
+  config :ai_drift,
+    ecto_repos: [AiDrift.Repo]
 
   # ============================================================================
   # HAWKEYE REPO CONFIGURATION

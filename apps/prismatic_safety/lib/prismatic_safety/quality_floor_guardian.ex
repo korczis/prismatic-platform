@@ -563,7 +563,6 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     end
   end
 
-
   @spec count_warnings(String.t()) :: non_neg_integer()
   defp count_warnings(output) when is_binary(output) do
     output
@@ -598,10 +597,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     Logger.warning("Quality score in WARNING range: #{quality_result.score}/100")
     Logger.warning("Consider running `/autoevolve` to address quality degradation")
 
-    audit_log(:warning, :quality_warning, "Quality score in warning range: #{quality_result.score}/100", %{
-      score: quality_result.score,
-      details: quality_result.details
-    })
+    audit_log(
+      :warning,
+      :quality_warning,
+      "Quality score in warning range: #{quality_result.score}/100",
+      %{
+        score: quality_result.score,
+        details: quality_result.details
+      }
+    )
 
     state
   end
@@ -610,11 +614,16 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     Logger.error("Quality score CRITICAL: #{quality_result.score}/100")
     Logger.error("Triggering auto-evolution to restore quality...")
 
-    audit_log(:critical, :quality_critical, "Quality score critical: #{quality_result.score}/100 - auto-evolution triggered", %{
-      score: quality_result.score,
-      auto_evolution_count: state.auto_evolution_count + 1,
-      details: quality_result.details
-    })
+    audit_log(
+      :critical,
+      :quality_critical,
+      "Quality score critical: #{quality_result.score}/100 - auto-evolution triggered",
+      %{
+        score: quality_result.score,
+        auto_evolution_count: state.auto_evolution_count + 1,
+        details: quality_result.details
+      }
+    )
 
     # Trigger auto-evolution (would integrate with real autoevolve system)
     trigger_auto_evolution(state, quality_result)
@@ -625,10 +634,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp take_enforcement_action(state, :emergency, quality_result) do
     Logger.critical("Quality score EMERGENCY: #{quality_result.score}/100 - BLOCKING COMMITS")
 
-    audit_log(:emergency, :quality_emergency, "Quality score emergency: #{quality_result.score}/100 - blocking commits", %{
-      score: quality_result.score,
-      details: quality_result.details
-    })
+    audit_log(
+      :emergency,
+      :quality_emergency,
+      "Quality score emergency: #{quality_result.score}/100 - blocking commits",
+      %{
+        score: quality_result.score,
+        details: quality_result.details
+      }
+    )
 
     case activate_emergency_block(
            state,
@@ -721,9 +735,14 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
           %{reason: reason}
         )
 
-        audit_log(:emergency, :emergency_block_activated, "Emergency block activated: #{reason}", %{
-          reason: reason
-        })
+        audit_log(
+          :emergency,
+          :emergency_block_activated,
+          "Emergency block activated: #{reason}",
+          %{
+            reason: reason
+          }
+        )
 
         new_state = %{
           state
@@ -1045,9 +1064,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       discrepancies = check_entity_counts(discrepancies)
 
       if length(discrepancies) > 0 do
-        audit_log(:warning, :discrepancy_detected,
+        audit_log(
+          :warning,
+          :discrepancy_detected,
           "Platform discrepancies detected: #{length(discrepancies)}",
-          %{discrepancies: discrepancies})
+          %{discrepancies: discrepancies}
+        )
       end
 
       {:ok, discrepancies}
@@ -1067,9 +1089,12 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
       # Compare with CLAUDE.md claims (would need to parse CLAUDE.md)
       # For now, log the real counts for monitoring
-      audit_log(:info, :file_count_check,
+      audit_log(
+        :info,
+        :file_count_check,
         "Real file counts: #{real_total_count} total, #{real_elixir_count} Elixir",
-        %{elixir_files: real_elixir_count, total_files: real_total_count})
+        %{elixir_files: real_elixir_count, total_files: real_total_count}
+      )
 
       discrepancies
     rescue
@@ -1085,18 +1110,22 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       # Run actual quality check (simplified)
       {result, _exit_code} = System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true)
 
-      memory_violations = if String.contains?(result, "No String.to_atom violations found"), do: 0, else: 1
+      memory_violations =
+        if String.contains?(result, "No String.to_atom violations found"), do: 0, else: 1
 
       claimed_score = Map.get(dna_state, "quality_score", 100)
       actual_violations = memory_violations
 
       if actual_violations > 0 and claimed_score == 100 do
-        discrepancies ++ [%{
-          type: :quality_consistency,
-          claimed: claimed_score,
-          actual: "has violations",
-          severity: :high
-        }]
+        discrepancies ++
+          [
+            %{
+              type: :quality_consistency,
+              claimed: claimed_score,
+              actual: "has violations",
+              severity: :high
+            }
+          ]
       else
         discrepancies
       end
@@ -1112,11 +1141,16 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       {commands_result, 0} = System.cmd("find", [".", "-name", "*.cmd.md", "-type", "f"])
 
       actual_agents = agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-      actual_commands = commands_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
 
-      audit_log(:info, :entity_count_check,
+      actual_commands =
+        commands_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+
+      audit_log(
+        :info,
+        :entity_count_check,
         "Actual entity counts: #{actual_agents} agents, #{actual_commands} commands",
-        %{agents: actual_agents, commands: actual_commands})
+        %{agents: actual_agents, commands: actual_commands}
+      )
 
       discrepancies
     rescue
@@ -1140,5 +1174,4 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       _ -> %{}
     end
   end
-
 end

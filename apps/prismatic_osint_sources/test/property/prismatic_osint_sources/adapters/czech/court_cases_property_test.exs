@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCasesPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.CourtCases
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

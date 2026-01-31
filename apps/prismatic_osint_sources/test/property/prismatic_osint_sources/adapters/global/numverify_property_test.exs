@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NumverifyPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Numverify
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

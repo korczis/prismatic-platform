@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.VerejneZakazkyPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.VerejneZakazky
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxmindPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Maxmind
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

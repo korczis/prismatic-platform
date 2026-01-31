@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.OrchestratorPropertyTest do
 
   alias PrismaticOsintSources.Orchestrator
 
-
   @tag :property
   property "run/3 satisfies properties" do
     check all(

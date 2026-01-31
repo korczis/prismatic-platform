@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishtankPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Phishtank
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

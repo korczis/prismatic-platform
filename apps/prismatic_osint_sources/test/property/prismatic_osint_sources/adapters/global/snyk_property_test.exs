@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SnykPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Snyk
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

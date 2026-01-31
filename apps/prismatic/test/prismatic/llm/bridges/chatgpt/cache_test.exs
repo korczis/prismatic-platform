@@ -13,13 +13,10 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CacheTest do
     ets_table = :"cache_ets_#{:rand.uniform(1_000_000)}"
     ets_stats = :"cache_stats_#{:rand.uniform(1_000_000)}"
 
-    start_supervised!({Cache,
-      name: name,
-      ets_table: ets_table,
-      ets_stats: ets_stats,
-      ttl_seconds: 60,
-      max_entries: 100
-    })
+    start_supervised!(
+      {Cache,
+       name: name, ets_table: ets_table, ets_stats: ets_stats, ttl_seconds: 60, max_entries: 100}
+    )
 
     {:ok, name: name, ets_table: ets_table}
   end
@@ -216,8 +213,10 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CacheTest do
   describe "warm/1" do
     test "pre-populates cache" do
       entries = [
-        {[%{role: "user", content: "Hello"}], "Hi there!", model: "gpt-4o", tokens: 5, cost: 0.001},
-        {[%{role: "user", content: "Help"}], "How can I help?", model: "gpt-4o", tokens: 10, cost: 0.002},
+        {[%{role: "user", content: "Hello"}], "Hi there!",
+         model: "gpt-4o", tokens: 5, cost: 0.001},
+        {[%{role: "user", content: "Help"}], "How can I help?",
+         model: "gpt-4o", tokens: 10, cost: 0.002},
         {[%{role: "user", content: "Bye"}], "Goodbye!", model: "gpt-4o", tokens: 3, cost: 0.0005}
       ]
 
@@ -241,12 +240,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.CacheTest do
       short_ets = :"short_ets_#{:rand.uniform(1_000_000)}"
       short_stats = :"short_stats_#{:rand.uniform(1_000_000)}"
 
-      start_supervised!({Cache,
-        name: short_cache_name,
-        ets_table: short_ets,
-        ets_stats: short_stats,
-        ttl_seconds: 1
-      }, id: short_cache_name)
+      start_supervised!(
+        {Cache,
+         name: short_cache_name, ets_table: short_ets, ets_stats: short_stats, ttl_seconds: 1},
+        id: short_cache_name
+      )
 
       messages = [%{role: "user", content: "Expiring"}]
 

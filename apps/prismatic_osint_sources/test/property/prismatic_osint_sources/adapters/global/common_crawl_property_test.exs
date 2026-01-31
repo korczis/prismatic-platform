@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawlPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.CommonCrawl
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

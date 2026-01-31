@@ -64,7 +64,6 @@ defmodule AiDrift.Statistics.AndersonDarling do
          significance_level <- Keyword.get(opts, :significance_level, 0.05),
          tail_weight <- Keyword.get(opts, :tail_weight, :standard),
          k_samples <- Keyword.get(opts, :k_samples, false) do
-
       if k_samples do
         k_sample_test(baseline, current, significance_level, tail_weight)
       else
@@ -142,7 +141,8 @@ defmodule AiDrift.Statistics.AndersonDarling do
         :math.exp(1.2937 - 5.709 * adjusted + 0.0186 * adjusted * adjusted)
 
       true ->
-        0.0  # Extremely significant
+        # Extremely significant
+        0.0
     end
   end
 
@@ -164,7 +164,8 @@ defmodule AiDrift.Statistics.AndersonDarling do
         0.05 -> 3.857
         0.10 -> 2.732
         0.15 -> 2.193
-        _ -> 3.857  # Default to 0.05
+        # Default to 0.05
+        _ -> 3.857
       end
 
     # Finite sample correction
@@ -274,7 +275,7 @@ defmodule AiDrift.Statistics.AndersonDarling do
           rank = Map.get(ranks, x, 0)
           weight = calculate_weight(rank, n, tail_weight)
 
-          inner_acc + weight * :math.pow(rank - (i * n / nj), 2)
+          inner_acc + weight * :math.pow(rank - i * n / nj, 2)
         end)
 
       acc + sum_stat / nj

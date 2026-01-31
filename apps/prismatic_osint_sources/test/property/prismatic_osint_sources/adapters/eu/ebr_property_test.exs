@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Eu.EbrPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Eu.Ebr
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

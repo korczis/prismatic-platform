@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrunchbasePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Crunchbase
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

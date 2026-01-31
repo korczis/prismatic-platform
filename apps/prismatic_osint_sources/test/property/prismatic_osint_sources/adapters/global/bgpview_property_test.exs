@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BgpviewPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Bgpview
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

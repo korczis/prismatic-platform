@@ -15,12 +15,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Eru
 
-
   defp valid_opts do
     StreamData.keyword_of(
       StreamData.tuple({
         StreamData.member_of([:limit, :offset, :type]),
-        StreamData.one_of([StreamData.positive_integer(), StreamData.string(:alphanumeric, min_length: 1)])
+        StreamData.one_of([
+          StreamData.positive_integer(),
+          StreamData.string(:alphanumeric, min_length: 1)
+        ])
       })
     )
   end

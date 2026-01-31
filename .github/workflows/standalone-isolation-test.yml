@@ -1,0 +1,105 @@
+name: STANDALONE Isolation Tests
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/sparkline/lib/sparkline/application.ex'
+      - 'apps/prismatic_mcp/lib/prismatic/mcp/application.ex'
+      - 'test/**/*standalone*.exs'
+      - 'scripts/test-standalone-isolation.sh'
+      - '.github/workflows/standalone-isolation-test.yml'
+  pull_request:
+    paths:
+      - 'apps/sparkline/lib/sparkline/application.ex'
+      - 'apps/prismatic_mcp/lib/prismatic/mcp/application.ex'
+      - 'test/**/*standalone*.exs'
+      - 'scripts/test-standalone-isolation.sh'
+
+jobs:
+  test-standalone:
+    name: Test STANDALONE Isolation
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        elixir: ['1.17', '1.16']
+        otp: ['26', '25']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+
+      - name: Cache dependencies
+        uses: actions/cache@v3
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('**/mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mix-${{ matrix.elixir }}-${{ matrix.otp }}-
+
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+
+      - name: Compile project
+        run: mix compile --warnings-as-errors
+
+      - name: Run STANDALONE isolation tests
+        run: |
+          echo "Testing STANDALONE isolation feature..."
+          ./scripts/test-standalone-isolation.sh
+
+      - name: Test matrix - STANDALONE values
+        run: |
+          # Test with STANDALONE=true
+          export STANDALONE=true
+          echo "Testing with STANDALONE=true"
+          mix test test/standalone_umbrella_integration_test.exs
+
+          # Test with STANDALONE=false
+          export STANDALONE=false
+          echo "Testing with STANDALONE=false"
+          mix test test/standalone_umbrella_integration_test.exs
+
+          # Test without STANDALONE
+          unset STANDALONE
+          echo "Testing without STANDALONE"
+          mix test test/standalone_umbrella_integration_test.exs
+
+      - name: Performance test
+        run: |
+          echo "Running performance tests..."
+          mix test test/ci/standalone_test_suite.exs --only performance
+
+      - name: Generate test report
+        if: always()
+        run: |
+          echo "## STANDALONE Isolation Test Report" > test-report.md
+          echo "" >> test-report.md
+          echo "### Test Environment" >> test-report.md
+          echo "- Elixir: ${{ matrix.elixir }}" >> test-report.md
+          echo "- OTP: ${{ matrix.otp }}" >> test-report.md
+          echo "- OS: ${{ runner.os }}" >> test-report.md
+          echo "" >> test-report.md
+          echo "### Test Results" >> test-report.md
+          echo "Tests completed at: $(date)" >> test-report.md
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: standalone-test-results-${{ matrix.elixir }}-${{ matrix.otp }}
+          path: test-report.md

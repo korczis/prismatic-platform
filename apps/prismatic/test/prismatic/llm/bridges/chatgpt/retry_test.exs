@@ -11,10 +11,11 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "returns success immediately on first try" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(fn ->
-        :counters.add(attempts, 1, 1)
-        {:ok, "success"}
-      end)
+      result =
+        Retry.with_retry(fn ->
+          :counters.add(attempts, 1, 1)
+          {:ok, "success"}
+        end)
 
       assert result == {:ok, "success"}
       assert :counters.get(attempts, 1) == 1
@@ -23,20 +24,21 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "retries on retryable errors" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(
-        fn ->
-          count = :counters.get(attempts, 1)
-          :counters.add(attempts, 1, 1)
+      result =
+        Retry.with_retry(
+          fn ->
+            count = :counters.get(attempts, 1)
+            :counters.add(attempts, 1, 1)
 
-          if count < 2 do
-            {:error, :timeout}
-          else
-            {:ok, "success after retry"}
-          end
-        end,
-        max_attempts: 3,
-        initial_delay_ms: 1
-      )
+            if count < 2 do
+              {:error, :timeout}
+            else
+              {:ok, "success after retry"}
+            end
+          end,
+          max_attempts: 3,
+          initial_delay_ms: 1
+        )
 
       assert result == {:ok, "success after retry"}
       assert :counters.get(attempts, 1) == 3
@@ -45,14 +47,15 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "fails after max attempts" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(
-        fn ->
-          :counters.add(attempts, 1, 1)
-          {:error, :timeout}
-        end,
-        max_attempts: 3,
-        initial_delay_ms: 1
-      )
+      result =
+        Retry.with_retry(
+          fn ->
+            :counters.add(attempts, 1, 1)
+            {:error, :timeout}
+          end,
+          max_attempts: 3,
+          initial_delay_ms: 1
+        )
 
       assert {:error, {:error, :timeout}, attempts: 3} = result
       assert :counters.get(attempts, 1) == 3
@@ -61,14 +64,15 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "does not retry non-retryable errors" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(
-        fn ->
-          :counters.add(attempts, 1, 1)
-          {:error, :invalid_api_key}
-        end,
-        max_attempts: 3,
-        initial_delay_ms: 1
-      )
+      result =
+        Retry.with_retry(
+          fn ->
+            :counters.add(attempts, 1, 1)
+            {:error, :invalid_api_key}
+          end,
+          max_attempts: 3,
+          initial_delay_ms: 1
+        )
 
       assert {:error, {:error, :invalid_api_key}, attempts: 1} = result
       assert :counters.get(attempts, 1) == 1
@@ -108,18 +112,19 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "uses custom error classifier" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(
-        fn ->
-          :counters.add(attempts, 1, 1)
-          {:error, :custom_retryable}
-        end,
-        max_attempts: 3,
-        initial_delay_ms: 1,
-        classify_error: fn
-          {:error, :custom_retryable} -> {:retry, :custom}
-          _ -> :no_retry
-        end
-      )
+      result =
+        Retry.with_retry(
+          fn ->
+            :counters.add(attempts, 1, 1)
+            {:error, :custom_retryable}
+          end,
+          max_attempts: 3,
+          initial_delay_ms: 1,
+          classify_error: fn
+            {:error, :custom_retryable} -> {:retry, :custom}
+            _ -> :no_retry
+          end
+        )
 
       assert {:error, _, attempts: 3} = result
       assert :counters.get(attempts, 1) == 3
@@ -128,20 +133,21 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "handles exceptions as retryable" do
       attempts = :counters.new(1, [:atomics])
 
-      result = Retry.with_retry(
-        fn ->
-          count = :counters.get(attempts, 1)
-          :counters.add(attempts, 1, 1)
+      result =
+        Retry.with_retry(
+          fn ->
+            count = :counters.get(attempts, 1)
+            :counters.add(attempts, 1, 1)
 
-          if count < 2 do
-            raise "simulated error"
-          else
-            {:ok, "recovered"}
-          end
-        end,
-        max_attempts: 3,
-        initial_delay_ms: 1
-      )
+            if count < 2 do
+              raise "simulated error"
+            else
+              {:ok, "recovered"}
+            end
+          end,
+          max_attempts: 3,
+          initial_delay_ms: 1
+        )
 
       assert {:ok, "recovered"} = result
       assert :counters.get(attempts, 1) == 3
@@ -151,7 +157,9 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
   describe "classify_error/1" do
     test "classifies rate limit errors as retryable" do
       assert {:retry, :rate_limit} = Retry.classify_error({:error, :rate_limit})
-      assert {:retry, :rate_limit, 60000} = Retry.classify_error({:error, :rate_limit, %{retry_after: 60}})
+
+      assert {:retry, :rate_limit, 60000} =
+               Retry.classify_error({:error, :rate_limit, %{retry_after: 60}})
     end
 
     test "classifies timeout errors as retryable" do
@@ -161,15 +169,21 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
 
     test "classifies server errors as retryable" do
       assert {:retry, :server_error} = Retry.classify_error({:error, :server_error})
-      assert {:retry, :server_error} = Retry.classify_error({:error, {:server_error, 500, "body"}})
-      assert {:retry, :server_error} = Retry.classify_error({:error, {:api_error, 502, "bad gateway"}})
+
+      assert {:retry, :server_error} =
+               Retry.classify_error({:error, {:server_error, 500, "body"}})
+
+      assert {:retry, :server_error} =
+               Retry.classify_error({:error, {:api_error, 502, "bad gateway"}})
     end
 
     test "classifies connection errors as retryable" do
       assert {:retry, :connection_error} = Retry.classify_error({:error, :connection_error})
       assert {:retry, :connection_closed} = Retry.classify_error({:error, :closed})
       assert {:retry, :connection_error} = Retry.classify_error({:error, :econnrefused})
-      assert {:retry, :connection_error} = Retry.classify_error({:error, {:network_error, :econnrefused}})
+
+      assert {:retry, :connection_error} =
+               Retry.classify_error({:error, {:network_error, :econnrefused}})
     end
 
     test "classifies API key errors as non-retryable" do
@@ -213,26 +227,29 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.RetryTest do
     test "respects max delay" do
       delay = Retry.calculate_delay(20, max_delay_ms: 5000)
 
-      assert delay <= 6250  # 5000 + 25% jitter max
+      # 5000 + 25% jitter max
+      assert delay <= 6250
     end
 
     test "uses custom parameters" do
-      delay = Retry.calculate_delay(1,
-        initial_delay_ms: 100,
-        multiplier: 1.5,
-        jitter_factor: 0
-      )
+      delay =
+        Retry.calculate_delay(1,
+          initial_delay_ms: 100,
+          multiplier: 1.5,
+          jitter_factor: 0
+        )
 
       assert delay == 100
     end
 
     test "adds jitter" do
-      delays = for _ <- 1..10 do
-        Retry.calculate_delay(1,
-          initial_delay_ms: 1000,
-          jitter_factor: 0.25
-        )
-      end
+      delays =
+        for _ <- 1..10 do
+          Retry.calculate_delay(1,
+            initial_delay_ms: 1000,
+            jitter_factor: 0.25
+          )
+        end
 
       # With jitter, not all delays should be identical
       unique_delays = Enum.uniq(delays)

@@ -9,6 +9,35 @@ defmodule Sparkline.Application do
   def start(_type, _args) do
     require Logger
 
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:sparkline) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[Sparkline] Skipping Sparkline startup - Running in #{mode}")
+
+      # Return a minimal supervision tree instead of :ignore to satisfy Mix
+      # This prevents "Could not start application" errors
+      children = []
+      opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
+      Supervisor.start_link(children, opts)
+    else
+      do_start(nil, nil)
+    end
+  end
+
+  @doc """
+  Check if the application should run in standalone mode.
+  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
+  """
+  def standalone_mode? do
+    # Delegate to ProductGate for backward compatibility
+    PrismaticKernel.ProductGate.standalone_mode?()
+  end
+
+  defp do_start(_type, _args) do
+    require Logger
+
     # Skip Sparkline entirely in HAWKEYE mode
     if System.get_env("PRISMATIC_MODE") == "hawkeye" do
       Logger.info("[Sparkline] Skipping in HAWKEYE mode - not needed")

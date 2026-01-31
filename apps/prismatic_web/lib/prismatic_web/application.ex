@@ -12,179 +12,188 @@ defmodule PrismaticWeb.Application do
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do
-    # HAWKEYE MODES: Check runtime mode
-    prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
-    hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
-    ui_preview? = System.get_env("UI_PREVIEW") == "true"
+    # Use new ProductGate for application gating
+    if PrismaticKernel.ProductGate.should_start?(:prismatic_web) do
+      # HAWKEYE MODES: Check runtime mode
+      prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
+      hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
+      ui_preview? = System.get_env("UI_PREVIEW") == "true"
 
-    # ARCHER SUPREME HAWKEYE_MODE: Lightweight runtime for Visitor Intelligence
-    hawkeye_mode? = prismatic_mode == "hawkeye"
+      # ARCHER SUPREME HAWKEYE_MODE: Lightweight runtime for Visitor Intelligence
+      hawkeye_mode? = prismatic_mode == "hawkeye"
 
-    # Validate critical secrets are configured in production (skip for lightweight modes)
-    if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
-      validate_secrets!()
-    end
-
-    # Store startup time for uptime calculation
-    Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
-
-    # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
-    # Ensures table exists before any supervision tree starts
-    # This guarantees FeatureFlags.enabled?/2 never crashes even if supervisor fails
-    Prismatic.FeatureFlags.init_table()
-    Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
-
-    # Initialize ETS tables only if not in lightweight modes
-    if !hawkeye_only_dashboard? and !hawkeye_mode? and !ui_preview? do
-      create_ets_table(:performance_metrics)
-      create_ets_table(:route_statistics)
-      create_ets_table(:apps_cache)
-      create_ets_table(:system_health)
-
-      # Initialize Flowbite knowledge cache for LLM-powered UI generation
-      PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
-
-      # Initialize ETS tables for MCP inter-instance communication
-      create_ets_table(:mcp_instances)
-      create_ets_table(:mcp_subscriptions)
-
-      # Initialize Ops subsystem ETS tables
-      PrismaticWeb.Ops.CommandBroker.init()
-      PrismaticWeb.Ops.AuditStore.init()
-    end
-
-    children =
-      cond do
-        hawkeye_only_dashboard? ->
-          Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
-
-          [
-            PrismaticWeb.Telemetry,
-            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-            # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-            # Start to serve requests (dashboard endpoint at /dashboard/visitors)
-            PrismaticWeb.Endpoint
-          ]
-
-        hawkeye_mode? ->
-          Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
-          Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
-
-          Logger.info(
-            "STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001"
-          )
-
-          children = [
-            PrismaticWeb.Telemetry,
-            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-            # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-            # Rate limiting ETS table for beacon endpoints
-            RateLimitStore
-            # HTTP server DISABLED for static HTML mode - PrismaticHawkeyeWeb.Endpoint serves on port 4001
-            # PrismaticWeb.Endpoint
-          ]
-
-          # Boot-time validation: Ensure required components will start
-          validate_hawkeye_requirements()
-          children
-
-        ui_preview? ->
-          Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
-          Logger.info("UI PREVIEW: No database, no auth - just static landing page visual")
-
-          [
-            # Minimal infrastructure for landing page
-            PrismaticWeb.Telemetry,
-            {Phoenix.PubSub, name: Prismatic.PubSub},
-
-            # HTTP server for landing page
-            PrismaticWeb.Endpoint
-          ]
-
-        true ->
-          # FULL APPLICATION MODE: Start all services
-          [
-            PrismaticWeb.Telemetry,
-            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
-            # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-            # Phoenix.PubSub already started by prismatic app - reuse it
-            # {Phoenix.PubSub, name: Prismatic.PubSub},
-            # Session Collaboration Presence tracking
-            PrismaticWeb.SessionCollaborationPresence,
-            # Redis connection pool for caching and session storage (PLAT-2040)
-            PrismaticWeb.Redis,
-            # User authentication ETS cache (10x performance improvement)
-            PrismaticWeb.Accounts.UserCache,
-            # Token cleanup background job (prevents DB bloat)
-            PrismaticWeb.Accounts.TokenCleanup,
-            # JWT token blacklist for logout/revocation (PLAT-2001)
-            PrismaticWeb.Auth.TokenBlacklist,
-            # Rate Limiting ETS table manager
-            # Authentication rate limiter (brute-force prevention)
-            PrismaticWeb.Security.AuthRateLimiter,
-            RateLimitStore,
-            # Finch HTTP client for LLM providers
-            {Finch,
-             name: PrismaticWeb.Finch,
-             pools: %{
-               :default => [size: 50, count: 2],
-               "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
-               "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
-             }},
-            # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
-            PrismaticWeb.LLM.ProviderDetector,
-            # LLM Token Pool Manager (multi-account support with intelligent routing)
-            PrismaticWeb.LLM.TokenPool,
-            # Task.Supervisor for async LLM operations (non-blocking chat requests)
-            {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
-            # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
-            PrismaticWeb.LLM.Gateway,
-            # LLM Rate Limiter (production-grade per-user/per-IP limits)
-            PrismaticWeb.LLM.RateLimiter,
-            # LLM Client Circuit Breaker for fail-fast behavior
-            PrismaticWeb.LLM.Client.CircuitBreaker,
-            # Landing AI Rate Limiter (prevent AI assistant abuse)
-            PrismaticWeb.LandingAI.RateLimiter,
-            # Sync Manager for synchronization operations
-            PrismaticWeb.SyncManager,
-            # Apps Registry with ETS caching
-            PrismaticWeb.Apps.Registry,
-            # Cross-Domain Integration Components
-            # PrismaticWeb.CrossDomainTelemetry,
-            PrismaticWeb.CrossDomainPubSub,
-            PrismaticWeb.CrossDomainCoordinator,
-            # Link Analysis Case Store
-            Prismatic.LinkAnalysis.CaseStore.DevImpl,
-            # Block B - Observability/Telemetry/Alerts
-            # HistoryManager for persistent metrics with 3NL + AIAD integration
-            PrismaticWeb.Metrics.HistoryManager,
-            PrismaticWeb.Metrics.Collector,
-            PrismaticWeb.Alerts.Engine,
-            # Dashboard metrics tracker (peak ops, best latency)
-            PrismaticWeb.Telemetry.DashboardMetrics,
-            # Block D - Documentation Health Validator
-            PrismaticWeb.Docs.HealthChecker,
-            # Intelligence Export System - Archer Supreme Intelligence Operations
-            PrismaticWeb.Intelligence.Exporter,
-            # Billing Subsystem - Stripe integration with fault tolerance
-            PrismaticWeb.Billing.Supervisor,
-            # Revenue Engine - Revenue optimization and lifecycle management
-            PrismaticWeb.RevenueEngine,
-            # Lead Storage for product landing pages (customer acquisition)
-            PrismaticWeb.Leads.LeadStore,
-            # Golden Path Analytics - Business intelligence for core product demo flow
-            PrismaticWeb.Analytics.GoldenPathAnalytics,
-            # Start to serve requests, typically the last entry
-            PrismaticWeb.Endpoint
-          ]
+      # Validate critical secrets are configured in production (skip for lightweight modes)
+      if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
+        validate_secrets!()
       end
 
-    # End of runtime mode conditional (hawkeye_only_dashboard, hawkeye_mode, full)
+      # Store startup time for uptime calculation
+      Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
-    opts = [strategy: :one_for_one, name: PrismaticWeb.Supervisor]
-    Supervisor.start_link(children, opts)
+      # ARCHER SUPREME FIX: Initialize FeatureFlags ETS table immediately at startup
+      # Ensures table exists before any supervision tree starts
+      # This guarantees FeatureFlags.enabled?/2 never crashes even if supervisor fails
+      Prismatic.FeatureFlags.init_table()
+      Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
+
+      # Initialize ETS tables only if not in lightweight modes
+      if !hawkeye_only_dashboard? and !hawkeye_mode? and !ui_preview? do
+        create_ets_table(:performance_metrics)
+        create_ets_table(:route_statistics)
+        create_ets_table(:apps_cache)
+        create_ets_table(:system_health)
+
+        # Initialize Flowbite knowledge cache for LLM-powered UI generation
+        PrismaticWeb.LLM.FlowbiteKnowledge.start_link()
+
+        # Initialize ETS tables for MCP inter-instance communication
+        create_ets_table(:mcp_instances)
+        create_ets_table(:mcp_subscriptions)
+
+        # Initialize Ops subsystem ETS tables
+        PrismaticWeb.Ops.CommandBroker.init()
+        PrismaticWeb.Ops.AuditStore.init()
+      end
+
+      children =
+        cond do
+          hawkeye_only_dashboard? ->
+            Logger.info("🎯 HAWKEYE DASHBOARD MODE: Starting minimal web infrastructure with database")
+
+            [
+              PrismaticWeb.Telemetry,
+              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
+              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
+              # Start to serve requests (dashboard endpoint at /dashboard/visitors)
+              PrismaticWeb.Endpoint
+            ]
+
+          hawkeye_mode? ->
+            Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
+            Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
+
+            Logger.info(
+              "STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001"
+            )
+
+            children = [
+              PrismaticWeb.Telemetry,
+              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
+              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
+              # Rate limiting ETS table for beacon endpoints
+              RateLimitStore
+              # HTTP server DISABLED for static HTML mode - PrismaticHawkeyeWeb.Endpoint serves on port 4001
+              # PrismaticWeb.Endpoint
+            ]
+
+            # Boot-time validation: Ensure required components will start
+            validate_hawkeye_requirements()
+            children
+
+          ui_preview? ->
+            Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
+            Logger.info("UI PREVIEW: No database, no auth - just static landing page visual")
+
+            [
+              # Minimal infrastructure for landing page
+              PrismaticWeb.Telemetry,
+              {Phoenix.PubSub, name: Prismatic.PubSub},
+
+              # HTTP server for landing page
+              PrismaticWeb.Endpoint
+            ]
+
+          true ->
+            # FULL APPLICATION MODE: Start all services
+            [
+              PrismaticWeb.Telemetry,
+              # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
+              # NOTE: FeatureFlagsServer starts in :prismatic app, not here
+              # Phoenix.PubSub already started by prismatic app - reuse it
+              # {Phoenix.PubSub, name: Prismatic.PubSub},
+              # Session Collaboration Presence tracking
+              PrismaticWeb.SessionCollaborationPresence,
+              # Redis connection pool for caching and session storage (PLAT-2040)
+              PrismaticWeb.Redis,
+              # User authentication ETS cache (10x performance improvement)
+              PrismaticWeb.Accounts.UserCache,
+              # Token cleanup background job (prevents DB bloat)
+              PrismaticWeb.Accounts.TokenCleanup,
+              # JWT token blacklist for logout/revocation (PLAT-2001)
+              PrismaticWeb.Auth.TokenBlacklist,
+              # Rate Limiting ETS table manager
+              # Authentication rate limiter (brute-force prevention)
+              PrismaticWeb.Security.AuthRateLimiter,
+              RateLimitStore,
+              # Finch HTTP client for LLM providers
+              {Finch,
+               name: PrismaticWeb.Finch,
+               pools: %{
+                 :default => [size: 50, count: 2],
+                 "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
+                 "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
+               }},
+              # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
+              PrismaticWeb.LLM.ProviderDetector,
+              # LLM Token Pool Manager (multi-account support with intelligent routing)
+              PrismaticWeb.LLM.TokenPool,
+              # Task.Supervisor for async LLM operations (non-blocking chat requests)
+              {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
+              # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
+              PrismaticWeb.LLM.Gateway,
+              # LLM Rate Limiter (production-grade per-user/per-IP limits)
+              PrismaticWeb.LLM.RateLimiter,
+              # LLM Client Circuit Breaker for fail-fast behavior
+              PrismaticWeb.LLM.Client.CircuitBreaker,
+              # Landing AI Rate Limiter (prevent AI assistant abuse)
+              PrismaticWeb.LandingAI.RateLimiter,
+              # Sync Manager for synchronization operations
+              PrismaticWeb.SyncManager,
+              # Apps Registry with ETS caching
+              PrismaticWeb.Apps.Registry,
+              # Cross-Domain Integration Components
+              # PrismaticWeb.CrossDomainTelemetry,
+              PrismaticWeb.CrossDomainPubSub,
+              PrismaticWeb.CrossDomainCoordinator,
+              # Link Analysis Case Store
+              Prismatic.LinkAnalysis.CaseStore.DevImpl,
+              # Block B - Observability/Telemetry/Alerts
+              # HistoryManager for persistent metrics with 3NL + AIAD integration
+              PrismaticWeb.Metrics.HistoryManager,
+              PrismaticWeb.Metrics.Collector,
+              PrismaticWeb.Alerts.Engine,
+              # Dashboard metrics tracker (peak ops, best latency)
+              PrismaticWeb.Telemetry.DashboardMetrics,
+              # Block D - Documentation Health Validator
+              PrismaticWeb.Docs.HealthChecker,
+              # Intelligence Export System - Archer Supreme Intelligence Operations
+              PrismaticWeb.Intelligence.Exporter,
+              # Billing Subsystem - Stripe integration with fault tolerance
+              PrismaticWeb.Billing.Supervisor,
+              # Revenue Engine - Revenue optimization and lifecycle management
+              PrismaticWeb.RevenueEngine,
+              # Lead Storage for product landing pages (customer acquisition)
+              PrismaticWeb.Leads.LeadStore,
+              # Golden Path Analytics - Business intelligence for core product demo flow
+              PrismaticWeb.Analytics.GoldenPathAnalytics,
+              # Start to serve requests, typically the last entry
+              PrismaticWeb.Endpoint
+            ]
+        end
+
+      # End of runtime mode conditional (hawkeye_only_dashboard, hawkeye_mode, full)
+
+      # See https://hexdocs.pm/elixir/Supervisor.html
+      # for other strategies and supported options
+      opts = [strategy: :one_for_one, name: PrismaticWeb.Supervisor]
+      Supervisor.start_link(children, opts)
+    else
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[PrismaticWeb] Skipping PrismaticWeb startup - Running in #{mode}")
+      Logger.info("[PrismaticWeb] Starting noop supervisor to satisfy OTP Application contract")
+      {:ok, pid} = Supervisor.start_link([], strategy: :one_for_one, name: PrismaticWeb.NoopSupervisor)
+      {:ok, pid}
+    end
   end
 
   # Tell Phoenix to update the endpoint configuration
@@ -335,5 +344,16 @@ defmodule PrismaticWeb.Application do
       Logger.error("HAWKEYE SELF-CHECK: ❌ Failed checks: #{inspect(failed)}")
       {:error, {:unhealthy, failed}}
     end
+  end
+
+  @doc """
+  Check if the application should run in standalone mode.
+  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
+  """
+  def standalone_mode? do
+    # Delegate to ProductGate for backward compatibility
+    PrismaticKernel.ProductGate.standalone_mode?()
   end
 end

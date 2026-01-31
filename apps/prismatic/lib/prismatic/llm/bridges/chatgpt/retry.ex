@@ -137,7 +137,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
         end
       )
   """
-  @spec with_retry((() -> term()), retry_opts()) :: retry_result()
+  @spec with_retry((-> term()), retry_opts()) :: retry_result()
   def with_retry(fun, opts \\ []) when is_function(fun, 0) do
     config = build_config(opts)
     execute_with_retry(fun, config, 1)
@@ -167,7 +167,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
       classify_error({:error, :rate_limit, %{retry_after: 60}})
       # => {:retry, :rate_limit, 60000}
   """
-  @spec classify_error(term()) :: :no_retry | {:retry, atom()} | {:retry, atom(), non_neg_integer()}
+  @spec classify_error(term()) ::
+          :no_retry | {:retry, atom()} | {:retry, atom(), non_neg_integer()}
   def classify_error(error) do
     case error do
       # Rate limit with retry-after
@@ -310,7 +311,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
       parse_retry_after("Wed, 21 Oct 2025 07:28:00 GMT")
       # => {:ok, delay_until_that_time}
   """
-  @spec parse_retry_after(String.t() | integer()) :: {:ok, non_neg_integer()} | {:error, :invalid_format}
+  @spec parse_retry_after(String.t() | integer()) ::
+          {:ok, non_neg_integer()} | {:error, :invalid_format}
   def parse_retry_after(value) when is_integer(value) do
     {:ok, value * 1000}
   end
@@ -408,9 +410,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
   end
 
   defp do_retry(fun, config, attempt, error_type, delay, error) do
-    Logger.debug(
-      "[Retry] Attempt #{attempt} failed with #{error_type}, retrying in #{delay}ms"
-    )
+    Logger.debug("[Retry] Attempt #{attempt} failed with #{error_type}, retrying in #{delay}ms")
 
     # Call on_retry callback if provided
     if config.on_retry do
@@ -441,8 +441,18 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
     # Try to parse as HTTP-date format: "Wed, 21 Oct 2025 07:28:00 GMT"
     # Using simple regex-based parsing to avoid Timex dependency
     month_map = %{
-      "Jan" => 1, "Feb" => 2, "Mar" => 3, "Apr" => 4, "May" => 5, "Jun" => 6,
-      "Jul" => 7, "Aug" => 8, "Sep" => 9, "Oct" => 10, "Nov" => 11, "Dec" => 12
+      "Jan" => 1,
+      "Feb" => 2,
+      "Mar" => 3,
+      "Apr" => 4,
+      "May" => 5,
+      "Jun" => 6,
+      "Jul" => 7,
+      "Aug" => 8,
+      "Sep" => 9,
+      "Oct" => 10,
+      "Nov" => 11,
+      "Dec" => 12
     }
 
     regex = ~r/^\w{3}, (\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/
@@ -450,10 +460,15 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Retry do
     case Regex.run(regex, date_string) do
       [_, day, month_abbr, year, hour, minute, second] ->
         with month when is_integer(month) <- Map.get(month_map, month_abbr),
-             {:ok, datetime} <- DateTime.new(
-               Date.new!(String.to_integer(year), month, String.to_integer(day)),
-               Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second))
-             ) do
+             {:ok, datetime} <-
+               DateTime.new(
+                 Date.new!(String.to_integer(year), month, String.to_integer(day)),
+                 Time.new!(
+                   String.to_integer(hour),
+                   String.to_integer(minute),
+                   String.to_integer(second)
+                 )
+               ) do
           now = DateTime.utc_now()
           diff_seconds = DateTime.diff(datetime, now, :second)
           delay_ms = max(0, diff_seconds * 1000)

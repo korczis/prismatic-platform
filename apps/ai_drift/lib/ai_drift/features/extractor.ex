@@ -83,7 +83,7 @@ defmodule AiDrift.Features.Extractor do
   end
 
   defp extract_content_features(events) do
-    payloads = Enum.map(events, & &1[:payload])
+    payloads = Enum.map(events, &get_field(&1, :payload))
 
     %{
       unique_values: count_unique_values(payloads),
@@ -94,8 +94,9 @@ defmodule AiDrift.Features.Extractor do
   end
 
   defp extract_confidence_features(events) do
-    confidences = events
-      |> Enum.map(& &1[:confidence])
+    confidences =
+      events
+      |> Enum.map(&get_field(&1, :confidence))
       |> Enum.filter(& &1)
 
     if Enum.empty?(confidences) do
@@ -112,8 +113,9 @@ defmodule AiDrift.Features.Extractor do
   end
 
   defp extract_temporal_features(events) do
-    timestamps = events
-      |> Enum.map(& &1[:timestamp])
+    timestamps =
+      events
+      |> Enum.map(&get_field(&1, :timestamp))
       |> Enum.filter(& &1)
       |> Enum.sort()
 
@@ -136,7 +138,11 @@ defmodule AiDrift.Features.Extractor do
   defp extract_numerical_values(events) do
     events
     |> Enum.flat_map(fn event ->
-      case event[:payload] do
+      payload = get_field(event, :payload)
+      case payload do
+        %{"value" => v} when is_number(v) -> [v]
+        %{"prediction" => p} when is_number(p) -> [p]
+        %{"score" => s} when is_number(s) -> [s]
         %{value: v} when is_number(v) -> [v]
         %{prediction: p} when is_number(p) -> [p]
         %{score: s} when is_number(s) -> [s]
@@ -145,14 +151,21 @@ defmodule AiDrift.Features.Extractor do
     end)
   end
 
+  # Helper to get field from either a map or struct
+  defp get_field(%{__struct__: _} = struct, field), do: Map.get(struct, field)
+  defp get_field(map, field) when is_map(map), do: Map.get(map, field, Map.get(map, to_string(field)))
+
   defp calculate_mean([]), do: nil
+
   defp calculate_mean(values) do
     Enum.sum(values) / length(values)
   end
 
   defp calculate_std(values) do
     mean = calculate_mean(values)
-    variance = values
+
+    variance =
+      values
       |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
       |> Enum.sum()
       |> Kernel./(length(values))
@@ -162,6 +175,7 @@ defmodule AiDrift.Features.Extractor do
 
   defp calculate_variance(values) do
     mean = calculate_mean(values)
+
     values
     |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
     |> Enum.sum()
@@ -229,7 +243,8 @@ defmodule AiDrift.Features.Extractor do
 
   defp calculate_entropy(payloads) do
     # Shannon entropy calculation
-    frequencies = payloads
+    frequencies =
+      payloads
       |> Enum.map(&Jason.encode!/1)
       |> Enum.frequencies()
 
@@ -252,6 +267,7 @@ defmodule AiDrift.Features.Extractor do
   end
 
   defp estimate_depth(nil), do: 0
+
   defp estimate_depth(map) when is_map(map) do
     if map_size(map) == 0 do
       0
@@ -259,6 +275,7 @@ defmodule AiDrift.Features.Extractor do
       1 + (map |> Map.values() |> Enum.map(&estimate_depth/1) |> Enum.max())
     end
   end
+
   defp estimate_depth(list) when is_list(list) do
     if Enum.empty?(list) do
       0
@@ -266,6 +283,7 @@ defmodule AiDrift.Features.Extractor do
       1 + (list |> Enum.map(&estimate_depth/1) |> Enum.max())
     end
   end
+
   defp estimate_depth(_), do: 0
 
   defp detect_patterns(_payloads) do
@@ -280,9 +298,9 @@ defmodule AiDrift.Features.Extractor do
 
   defp analyze_confidence_distribution(confidences) do
     %{
-      low: Enum.count(confidences, & &1 < 0.33),
-      medium: Enum.count(confidences, & &1 >= 0.33 and &1 < 0.67),
-      high: Enum.count(confidences, & &1 >= 0.67)
+      low: Enum.count(confidences, &(&1 < 0.33)),
+      medium: Enum.count(confidences, &(&1 >= 0.33 and &1 < 0.67)),
+      high: Enum.count(confidences, &(&1 >= 0.67))
     }
   end
 
@@ -298,6 +316,7 @@ defmodule AiDrift.Features.Extractor do
 
   defp calculate_event_rate([]), do: 0
   defp calculate_event_rate([_]), do: 0
+
   defp calculate_event_rate(timestamps) do
     first = List.first(timestamps)
     last = List.last(timestamps)

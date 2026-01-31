@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.UrlhausPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Urlhaus
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

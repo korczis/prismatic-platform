@@ -729,7 +729,8 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnTest do
         case result do
           {:ok, screening} ->
             assert Map.has_key?(screening, :match)
-            # Likely to have matches for major sanctioned entities
+
+          # Likely to have matches for major sanctioned entities
 
           {:error, _} ->
             assert true

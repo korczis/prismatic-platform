@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Domains.CzechLegalPropertyTest do
 
   alias PrismaticOsintSources.Domains.CzechLegal
 
-
   @tag :property
   property "get_company_profile/2 satisfies properties" do
     check all(

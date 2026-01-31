@@ -9,7 +9,9 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
   describe "kl_divergence/2" do
     test "returns 0.0 for identical distributions" do
-      assert DriftAlgorithms.kl_divergence([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]) == 0.0
+      assert DriftAlgorithms.kl_divergence([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]) ==
+               0.0
+
       assert DriftAlgorithms.kl_divergence([0.1, 0.9], [0.1, 0.9]) == 0.0
       assert DriftAlgorithms.kl_divergence([1.0], [1.0]) == 0.0
     end
@@ -19,7 +21,9 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
       q = [0.3, 0.4, 0.3]
       result = DriftAlgorithms.kl_divergence(p, q)
       # KL(P||Q) = 0.5*log(0.5/0.3) + 0.3*log(0.3/0.4) + 0.2*log(0.2/0.3)
-      expected = 0.5 * :math.log(0.5 / 0.3) + 0.3 * :math.log(0.3 / 0.4) + 0.2 * :math.log(0.2 / 0.3)
+      expected =
+        0.5 * :math.log(0.5 / 0.3) + 0.3 * :math.log(0.3 / 0.4) + 0.2 * :math.log(0.2 / 0.3)
+
       assert approximately_equal(result, expected)
     end
 
@@ -133,7 +137,8 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
       distance = DriftAlgorithms.wasserstein_distance(normal, skewed)
       assert distance > 0
-      assert distance < 10  # Reasonable bound for our data
+      # Reasonable bound for our data
+      assert distance < 10
     end
 
     test "handles large distributions efficiently" do
@@ -143,13 +148,20 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
       result = DriftAlgorithms.wasserstein_distance(p, q)
       assert result > 0
-      assert result < 1  # Small shift should give small distance
+      # Small shift should give small distance
+      assert result < 1
     end
   end
 
   describe "population_stability_index/2" do
     test "returns 0.0 for identical populations" do
-      assert DriftAlgorithms.population_stability_index([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]) == 0.0
+      assert DriftAlgorithms.population_stability_index([0.25, 0.25, 0.25, 0.25], [
+               0.25,
+               0.25,
+               0.25,
+               0.25
+             ]) == 0.0
+
       assert DriftAlgorithms.population_stability_index([0.1, 0.9], [0.1, 0.9]) == 0.0
       assert DriftAlgorithms.population_stability_index([1.0], [1.0]) == 0.0
     end
@@ -159,9 +171,11 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
       expected = [0.2, 0.5, 0.3]
       result = DriftAlgorithms.population_stability_index(actual, expected)
       # PSI = sum((actual - expected) * ln(actual/expected))
-      expected_psi = (0.3 - 0.2) * :math.log(0.3 / 0.2) +
-                     (0.4 - 0.5) * :math.log(0.4 / 0.5) +
-                     (0.3 - 0.3) * :math.log(0.3 / 0.3)
+      expected_psi =
+        (0.3 - 0.2) * :math.log(0.3 / 0.2) +
+          (0.4 - 0.5) * :math.log(0.4 / 0.5) +
+          (0.3 - 0.3) * :math.log(0.3 / 0.3)
+
       assert approximately_equal(result, expected_psi)
     end
 
@@ -171,8 +185,10 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
       expected = [0.2, 0.4, 0.4]
       result = DriftAlgorithms.population_stability_index(actual, expected)
       # Only non-zero terms contribute
-      expected_psi = (0.5 - 0.4) * :math.log(0.5 / 0.4) +
-                     (0.5 - 0.4) * :math.log(0.5 / 0.4)
+      expected_psi =
+        (0.5 - 0.4) * :math.log(0.5 / 0.4) +
+          (0.5 - 0.4) * :math.log(0.5 / 0.4)
+
       assert approximately_equal(result, expected_psi)
     end
 
@@ -221,7 +237,13 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
   describe "jensen_shannon_divergence/2" do
     test "returns 0.0 for identical distributions" do
-      assert DriftAlgorithms.jensen_shannon_divergence([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]) == 0.0
+      assert DriftAlgorithms.jensen_shannon_divergence([0.25, 0.25, 0.25, 0.25], [
+               0.25,
+               0.25,
+               0.25,
+               0.25
+             ]) == 0.0
+
       assert DriftAlgorithms.jensen_shannon_divergence([0.1, 0.9], [0.1, 0.9]) == 0.0
       assert DriftAlgorithms.jensen_shannon_divergence([1.0], [1.0]) == 0.0
     end
@@ -272,7 +294,8 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
         q = generate_probability_distribution(size)
         js = DriftAlgorithms.jensen_shannon_divergence(p, q)
         assert js >= 0.0
-        assert js <= max_js + 0.0001  # Small tolerance for floating point
+        # Small tolerance for floating point
+        assert js <= max_js + 0.0001
       end
     end
 
@@ -326,7 +349,8 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
         kl_qp = DriftAlgorithms.kl_divergence(q, p)
 
         # JS should be less than or equal to the average of KL divergences
-        assert js <= (kl_pq + kl_qp) / 2 + 0.0001  # Small tolerance
+        # Small tolerance
+        assert js <= (kl_pq + kl_qp) / 2 + 0.0001
       end
     end
   end
@@ -350,8 +374,10 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
     test "detects covariate shift in feature distributions" do
       # Simulate feature value distributions
-      training_features = [0.1, 0.15, 0.25, 0.25, 0.15, 0.1]  # Bell-shaped
-      production_features = [0.05, 0.1, 0.15, 0.3, 0.25, 0.15]  # Right-shifted
+      # Bell-shaped
+      training_features = [0.1, 0.15, 0.25, 0.25, 0.15, 0.1]
+      # Right-shifted
+      production_features = [0.05, 0.1, 0.15, 0.3, 0.25, 0.15]
 
       kl = DriftAlgorithms.kl_divergence(production_features, training_features)
       js = DriftAlgorithms.jensen_shannon_divergence(production_features, training_features)
@@ -406,12 +432,16 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
 
       # Calculate Wasserstein for the actual values (using bin centers)
       bin_centers = [30.0, 40.0, 45.0, 50.0, 55.0, 60.0, 70.0]
-      original_samples = Enum.flat_map(Enum.zip(bin_centers, original_bins), fn {center, prob} ->
-        List.duplicate(center, round(prob * 100))
-      end)
-      drifted_samples = Enum.flat_map(Enum.zip(bin_centers, drifted_bins), fn {center, prob} ->
-        List.duplicate(center, round(prob * 100))
-      end)
+
+      original_samples =
+        Enum.flat_map(Enum.zip(bin_centers, original_bins), fn {center, prob} ->
+          List.duplicate(center, round(prob * 100))
+        end)
+
+      drifted_samples =
+        Enum.flat_map(Enum.zip(bin_centers, drifted_bins), fn {center, prob} ->
+          List.duplicate(center, round(prob * 100))
+        end)
 
       wasserstein = DriftAlgorithms.wasserstein_distance(original_samples, drifted_samples)
 
@@ -519,7 +549,8 @@ defmodule AiDrift.Detection.DriftAlgorithmsTest do
       assert is_float(psi)
 
       # Ensure they are finite values
-      assert kl == kl  # NaN != NaN
+      # NaN != NaN
+      assert kl == kl
       assert js == js
       assert psi == psi
     end

@@ -7,14 +7,43 @@ defmodule AiDriftWeb.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      # Starts a worker by calling: AiDriftWeb.Worker.start_link(arg)
-      # {AiDriftWeb.Worker, arg}
-    ]
+    require Logger
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
-    opts = [strategy: :one_for_one, name: AiDriftWeb.Supervisor]
-    Supervisor.start_link(children, opts)
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:ai_drift_web) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[AiDriftWeb] Skipping AiDriftWeb startup - Running in #{mode}")
+      Logger.info("[AiDriftWeb] Starting noop supervisor to satisfy OTP Application contract")
+
+      {:ok, pid} =
+        Supervisor.start_link([], strategy: :one_for_one, name: AiDriftWeb.NoopSupervisor)
+
+      {:ok, pid}
+    else
+      children = [
+        # Start the Telemetry supervisor
+        AiDriftWeb.Telemetry,
+        # Start the Endpoint (http/https)
+        AiDriftWeb.Endpoint
+        # Start a worker by calling: AiDriftWeb.Worker.start_link(arg)
+        # {AiDriftWeb.Worker, arg}
+      ]
+
+      # See https://hexdocs.pm/elixir/Supervisor.html
+      # for other strategies and supported options
+      opts = [strategy: :one_for_one, name: AiDriftWeb.Supervisor]
+      Supervisor.start_link(children, opts)
+    end
+  end
+
+  @doc """
+  Check if the application should run in standalone mode.
+  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
+  """
+  def standalone_mode? do
+    # Delegate to ProductGate for backward compatibility
+    PrismaticKernel.ProductGate.standalone_mode?()
   end
 end

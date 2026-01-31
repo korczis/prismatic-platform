@@ -1,1 +1,8 @@
-{"status":"valid","total_issues":0,"issues":[],"issues_by_severity":{},"validated_at":"2026-01-30T17:30:31.553787Z","trinity_bridge_compliance":"enforced"}
+{
+  "status": "valid",
+  "total_issues": 0,
+  "issues": [],
+  "issues_by_severity": {},
+  "validated_at": "2026-01-30T17:30:31.553787Z",
+  "trinity_bridge_compliance": "enforced"
+}

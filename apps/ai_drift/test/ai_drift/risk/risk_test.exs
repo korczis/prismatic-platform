@@ -11,6 +11,7 @@ defmodule AiDrift.Risk.RiskTest do
         confidence: 0.8,
         sample_size: 100
       }
+
       context = %{
         system_criticality: :high,
         tenant_id: "tenant_123"
@@ -66,8 +67,10 @@ defmodule AiDrift.Risk.RiskTest do
     end
 
     property "always returns valid impact map structure" do
-      check all drift_event <- drift_event_generator(),
-                context <- context_generator() do
+      check all(
+              drift_event <- drift_event_generator(),
+              context <- context_generator()
+            ) do
         result = ImpactAnalyzer.analyze_impact(drift_event, context)
 
         assert is_map(result)
@@ -125,10 +128,11 @@ defmodule AiDrift.Risk.RiskTest do
       event2 = %{id: 2, score: 0.7}
       event3 = %{id: 3, score: 0.9}
 
-      result = accumulator
-      |> RiskAccumulator.add_event(event1)
-      |> RiskAccumulator.add_event(event2)
-      |> RiskAccumulator.add_event(event3)
+      result =
+        accumulator
+        |> RiskAccumulator.add_event(event1)
+        |> RiskAccumulator.add_event(event2)
+        |> RiskAccumulator.add_event(event3)
 
       # Most recent event should be first
       assert match?([{_timestamp, %{id: 3}}, {_, %{id: 2}}, {_, %{id: 1}}], result.window_1h)
@@ -150,9 +154,10 @@ defmodule AiDrift.Risk.RiskTest do
     test "handles multiple events in succession" do
       accumulator = RiskAccumulator.new()
 
-      result = Enum.reduce(1..10, accumulator, fn i, acc ->
-        RiskAccumulator.add_event(acc, %{event_id: i})
-      end)
+      result =
+        Enum.reduce(1..10, accumulator, fn i, acc ->
+          RiskAccumulator.add_event(acc, %{event_id: i})
+        end)
 
       assert length(result.window_1h) == 10
       assert length(result.window_24h) == 10
@@ -173,9 +178,10 @@ defmodule AiDrift.Risk.RiskTest do
       accumulator = RiskAccumulator.new()
 
       # Add events with different sizes to verify windows are independent
-      result = Enum.reduce(1..5, accumulator, fn i, acc ->
-        RiskAccumulator.add_event(acc, %{id: i})
-      end)
+      result =
+        Enum.reduce(1..5, accumulator, fn i, acc ->
+          RiskAccumulator.add_event(acc, %{id: i})
+        end)
 
       # All windows should have same events initially
       assert length(result.window_1h) == 5
@@ -192,12 +198,13 @@ defmodule AiDrift.Risk.RiskTest do
     end
 
     property "always maintains three windows" do
-      check all events <- list_of(drift_event_generator(), min_length: 1, max_length: 20) do
+      check all(events <- list_of(drift_event_generator(), min_length: 1, max_length: 20)) do
         accumulator = RiskAccumulator.new()
 
-        result = Enum.reduce(events, accumulator, fn event, acc ->
-          RiskAccumulator.add_event(acc, event)
-        end)
+        result =
+          Enum.reduce(events, accumulator, fn event, acc ->
+            RiskAccumulator.add_event(acc, event)
+          end)
 
         assert is_map(result)
         assert Map.has_key?(result, :window_1h)
@@ -210,12 +217,13 @@ defmodule AiDrift.Risk.RiskTest do
     end
 
     property "event count never exceeds number of additions" do
-      check all events <- list_of(drift_event_generator(), min_length: 0, max_length: 50) do
+      check all(events <- list_of(drift_event_generator(), min_length: 0, max_length: 50)) do
         accumulator = RiskAccumulator.new()
 
-        result = Enum.reduce(events, accumulator, fn event, acc ->
-          RiskAccumulator.add_event(acc, event)
-        end)
+        result =
+          Enum.reduce(events, accumulator, fn event, acc ->
+            RiskAccumulator.add_event(acc, event)
+          end)
 
         event_count = length(events)
         assert length(result.window_1h) <= event_count
@@ -233,6 +241,7 @@ defmodule AiDrift.Risk.RiskTest do
         medium: 0.5,
         low: 0.3
       }
+
       historical_data = []
 
       result = ThresholdManager.adjust_thresholds(current_thresholds, historical_data)
@@ -254,6 +263,7 @@ defmodule AiDrift.Risk.RiskTest do
         low: 0.4,
         custom: 0.25
       }
+
       historical_data = [%{score: 0.5}, %{score: 0.7}]
 
       result = ThresholdManager.adjust_thresholds(thresholds, historical_data)
@@ -285,8 +295,10 @@ defmodule AiDrift.Risk.RiskTest do
     end
 
     property "always returns map with same keys as input" do
-      check all thresholds <- threshold_map_generator(),
-                historical_data <- list_of(historical_event_generator(), max_length: 10) do
+      check all(
+              thresholds <- threshold_map_generator(),
+              historical_data <- list_of(historical_event_generator(), max_length: 10)
+            ) do
         result = ThresholdManager.adjust_thresholds(thresholds, historical_data)
 
         assert is_map(result)
@@ -302,7 +314,8 @@ defmodule AiDrift.Risk.RiskTest do
 
       # Create events with different ages
       recent_event = {now, %{id: "recent"}}
-      old_event = {now - 3_700_000, %{id: "old"}}  # > 1 hour old
+      # > 1 hour old
+      old_event = {now - 3_700_000, %{id: "old"}}
 
       # Manually construct accumulator with old and recent events
       test_accumulator = %{
@@ -319,7 +332,8 @@ defmodule AiDrift.Risk.RiskTest do
 
       # We expect to see "new" and "recent", but not "old" in 1h window
       assert "new" in window_1h_ids
-      assert length(result.window_1h) <= 2  # new + recent (old should be filtered)
+      # new + recent (old should be filtered)
+      assert length(result.window_1h) <= 2
     end
   end
 
@@ -370,18 +384,20 @@ defmodule AiDrift.Risk.RiskTest do
       accumulator = RiskAccumulator.new()
 
       # Simulate rapid event generation
-      events = Enum.map(1..100, fn i ->
-        %{
-          event_id: i,
-          timestamp: System.monotonic_time(:millisecond),
-          score: :rand.uniform()
-        }
-      end)
+      events =
+        Enum.map(1..100, fn i ->
+          %{
+            event_id: i,
+            timestamp: System.monotonic_time(:millisecond),
+            score: :rand.uniform()
+          }
+        end)
 
       # Process all events
-      final_accumulator = Enum.reduce(events, accumulator, fn event, acc ->
-        RiskAccumulator.add_event(acc, event)
-      end)
+      final_accumulator =
+        Enum.reduce(events, accumulator, fn event, acc ->
+          RiskAccumulator.add_event(acc, event)
+        end)
 
       # Verify all events are captured
       assert length(final_accumulator.window_1h) == 100
@@ -402,9 +418,10 @@ defmodule AiDrift.Risk.RiskTest do
       ]
 
       # Add all events
-      final_accumulator = Enum.reduce(tenant_events, accumulator, fn event, acc ->
-        RiskAccumulator.add_event(acc, event)
-      end)
+      final_accumulator =
+        Enum.reduce(tenant_events, accumulator, fn event, acc ->
+          RiskAccumulator.add_event(acc, event)
+        end)
 
       # Verify all tenant events are present
       all_events = Enum.map(final_accumulator.window_1h, fn {_, event} -> event end)
@@ -419,11 +436,13 @@ defmodule AiDrift.Risk.RiskTest do
 
   # Property-based testing generators
   defp drift_event_generator do
-    gen all drift_type <- member_of([:ensemble, :ks_test, :psi, :js_divergence, :unknown]),
-            confidence <- float(min: 0.0, max: 1.0),
-            confidence_delta <- float(min: -1.0, max: 1.0),
-            sample_size <- positive_integer(),
-            business_impact <- float(min: 0.0, max: 1.0) do
+    gen all(
+          drift_type <- member_of([:ensemble, :ks_test, :psi, :js_divergence, :unknown]),
+          confidence <- float(min: 0.0, max: 1.0),
+          confidence_delta <- float(min: -1.0, max: 1.0),
+          sample_size <- positive_integer(),
+          business_impact <- float(min: 0.0, max: 1.0)
+        ) do
       %{
         drift_type: drift_type,
         confidence: confidence,
@@ -435,9 +454,11 @@ defmodule AiDrift.Risk.RiskTest do
   end
 
   defp context_generator do
-    gen all system_criticality <- member_of([:critical, :high, :medium, :low]),
-            environment <- member_of([:production, :staging, :development]),
-            tenant_id <- string(:alphanumeric) do
+    gen all(
+          system_criticality <- member_of([:critical, :high, :medium, :low]),
+          environment <- member_of([:production, :staging, :development]),
+          tenant_id <- string(:alphanumeric)
+        ) do
       %{
         system_criticality: system_criticality,
         environment: environment,
@@ -447,10 +468,12 @@ defmodule AiDrift.Risk.RiskTest do
   end
 
   defp threshold_map_generator do
-    gen all critical <- float(min: 0.8, max: 1.0),
-            high <- float(min: 0.6, max: 0.79),
-            medium <- float(min: 0.4, max: 0.59),
-            low <- float(min: 0.0, max: 0.39) do
+    gen all(
+          critical <- float(min: 0.8, max: 1.0),
+          high <- float(min: 0.6, max: 0.79),
+          medium <- float(min: 0.4, max: 0.59),
+          low <- float(min: 0.0, max: 0.39)
+        ) do
       %{
         critical: critical,
         high: high,
@@ -461,8 +484,10 @@ defmodule AiDrift.Risk.RiskTest do
   end
 
   defp historical_event_generator do
-    gen all score <- float(min: 0.0, max: 1.0),
-            timestamp <- positive_integer() do
+    gen all(
+          score <- float(min: 0.0, max: 1.0),
+          timestamp <- positive_integer()
+        ) do
       %{
         score: score,
         timestamp: timestamp

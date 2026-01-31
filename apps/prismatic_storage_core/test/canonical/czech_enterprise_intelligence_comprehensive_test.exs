@@ -433,7 +433,9 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligenceComprehensiv
       score_with_values = CzechEnterpriseIntelligence.calculate_consolidation_score(profile)
 
       profile_with_nils = %{profile | verification_confidence: nil, intelligence_reliability: nil}
-      score_with_nils = CzechEnterpriseIntelligence.calculate_consolidation_score(profile_with_nils)
+
+      score_with_nils =
+        CzechEnterpriseIntelligence.calculate_consolidation_score(profile_with_nils)
 
       assert is_float(score_with_nils)
       assert score_with_nils >= 0.0

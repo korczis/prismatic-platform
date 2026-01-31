@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdnPropertyTest do
 
   @moduletag :property
 
-
   setup do
     # Initialize circuit breaker ETS table
     unless :ets.whereis(:circuit_breaker_cache) != :undefined do

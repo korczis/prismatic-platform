@@ -481,7 +481,9 @@ defmodule Sparkline.Perimeter.Monitoring.Performance.ChangeCache do
         Enum.map(chunk, fn {key, value, metadata} ->
           {key, value, metadata || %{}}
         end)
-      end, max_concurrency: System.schedulers_online())
+      end,
+      max_concurrency: System.schedulers_online()
+    )
     |> Enum.reduce(state, fn {:ok, chunk}, acc_state ->
       Enum.reduce(chunk, acc_state, fn {key, value, metadata}, s ->
         store_item(s, key, value, metadata)

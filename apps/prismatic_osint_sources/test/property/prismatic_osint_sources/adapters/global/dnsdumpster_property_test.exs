@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DnsdumpsterPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Dnsdumpster
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

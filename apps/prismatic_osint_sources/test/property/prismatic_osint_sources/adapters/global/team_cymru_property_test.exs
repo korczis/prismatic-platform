@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymruPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.TeamCymru
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

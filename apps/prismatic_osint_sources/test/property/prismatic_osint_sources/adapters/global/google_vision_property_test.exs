@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVisionPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.GoogleVision
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseipdbPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Abuseipdb
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

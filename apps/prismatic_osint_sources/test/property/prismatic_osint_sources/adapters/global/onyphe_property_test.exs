@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OnyphePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Onyphe
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

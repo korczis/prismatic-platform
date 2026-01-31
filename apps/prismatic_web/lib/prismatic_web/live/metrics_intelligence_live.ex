@@ -87,7 +87,10 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       |> assign(:selected_metric, PrismaticSafety.AtomSafety.safe_to_atom!(metric_name, :metric_names, :unknown_metric))
       |> assign(:loading, true)
 
-    send(self(), {:analyze_metric, PrismaticSafety.AtomSafety.safe_to_atom!(metric_name, :metric_names, :unknown_metric)})
+    send(
+      self(),
+      {:analyze_metric, PrismaticSafety.AtomSafety.safe_to_atom!(metric_name, :metric_names, :unknown_metric)}
+    )
 
     {:noreply, socket}
   end

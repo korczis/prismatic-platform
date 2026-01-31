@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatcrowdPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Threatcrowd
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

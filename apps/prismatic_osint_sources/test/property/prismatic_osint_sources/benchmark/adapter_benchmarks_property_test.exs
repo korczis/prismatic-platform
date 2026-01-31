@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarksPropertyTest do
 
   alias PrismaticOsintSources.Benchmark.AdapterBenchmarks
 
-
   @tag :property
   property "run_category/2 satisfies properties" do
     check all(

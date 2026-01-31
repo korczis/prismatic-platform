@@ -30,7 +30,7 @@ defmodule AiDrift.Utils.HyperLogLog do
     bucket = hash >>> (32 - p)
 
     # Count leading zeros in the remaining bits
-    remaining_bits = hash &&& ((1 <<< (32 - p)) - 1)
+    remaining_bits = hash &&& (1 <<< (32 - p)) - 1
     leading_zeros = count_leading_zeros(remaining_bits, 32 - p) + 1
 
     # Update the register if this value is larger
@@ -61,13 +61,14 @@ defmodule AiDrift.Utils.HyperLogLog do
       raw_estimate <= 2.5 * m ->
         # Small range correction
         zeros = Enum.count(0..(m - 1), fn i -> Map.get(regs, i, 0) == 0 end)
+
         if zeros != 0 do
           m * :math.log(m / zeros)
         else
           raw_estimate
         end
 
-      raw_estimate <= (1/30) * :math.pow(2, 32) ->
+      raw_estimate <= 1 / 30 * :math.pow(2, 32) ->
         # No correction
         raw_estimate
 
@@ -96,6 +97,7 @@ defmodule AiDrift.Utils.HyperLogLog do
   # Private functions
 
   defp count_leading_zeros(0, _width), do: 32
+
   defp count_leading_zeros(n, width) do
     width - (:math.log2(n) |> floor()) - 1
   end

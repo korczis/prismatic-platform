@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NvdPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Nvd
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

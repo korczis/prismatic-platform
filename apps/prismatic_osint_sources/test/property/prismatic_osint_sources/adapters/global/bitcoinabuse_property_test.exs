@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinabusePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Bitcoinabuse
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

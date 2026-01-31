@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltwithPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Builtwith
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

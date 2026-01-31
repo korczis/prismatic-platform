@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsvsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Isvs
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatcePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.NespolehlivyPlatce
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

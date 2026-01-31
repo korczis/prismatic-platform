@@ -297,7 +297,10 @@ defmodule Sparkline.QATeamComprehensiveTest do
           |> Task.async_stream(
             fn domain ->
               UnifiedScorer.calculate_risk(domain, evidence)
-            end, max_concurrency: 10, timeout: 5000)
+            end,
+            max_concurrency: 10,
+            timeout: 5000
+          )
           |> Enum.to_list()
         end)
 

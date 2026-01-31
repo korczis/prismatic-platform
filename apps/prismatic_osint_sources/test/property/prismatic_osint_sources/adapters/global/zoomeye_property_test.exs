@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomeyePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Zoomeye
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

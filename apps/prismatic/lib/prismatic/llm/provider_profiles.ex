@@ -538,9 +538,12 @@ defmodule Prismatic.LLM.ProviderProfiles do
       error: if(match?({:error, _}, result), do: elem(result, 1), else: nil)
     }
 
-    # Use MCP blackboard if available
-    if function_exported?(Prismatic.MCP.Blackboard, :put, 3) do
-      Prismatic.MCP.Blackboard.put("llm_runs", run_id, entry)
+    # Use MCP blackboard via safe wrapper
+    case PrismaticKernel.MCPSafe.blackboard_put("llm_runs", run_id, entry) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} -> :ok
+      {:error, :blackboard_not_running} -> :ok
+      {:error, _reason} -> :ok
     end
   rescue
     _ -> :ok

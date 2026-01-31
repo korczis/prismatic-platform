@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Telemetry.OrAdapterTelemetryPropertyTest do
 
   alias PrismaticOsintSources.Telemetry.OrAdapterTelemetry
 
-
   @tag :property
   property "get_metrics/1 satisfies properties" do
     check all(opts <- StreamData.keyword_of(StreamData.term())) do

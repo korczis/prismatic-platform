@@ -276,7 +276,8 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
         IO.puts("\#{model}: \#{stats.avg_latency_ms}ms avg latency")
       end)
   """
-  @spec compare_models(benchmark_id()) :: {:ok, %{String.t() => model_stats()}} | {:error, :not_found}
+  @spec compare_models(benchmark_id()) ::
+          {:ok, %{String.t() => model_stats()}} | {:error, :not_found}
   def compare_models(benchmark_id) do
     case get_stats(benchmark_id) do
       {:ok, stats} -> {:ok, stats.by_model}
@@ -574,7 +575,7 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.Benchmarks do
 
   defp percentile(sorted_list, p) when is_list(sorted_list) and length(sorted_list) > 0 do
     len = length(sorted_list)
-    k = Float.floor((p / 100) * (len - 1))
+    k = Float.floor(p / 100 * (len - 1))
     idx = trunc(k)
     Enum.at(sorted_list, idx)
   end

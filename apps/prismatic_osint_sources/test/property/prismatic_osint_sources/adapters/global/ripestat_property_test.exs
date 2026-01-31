@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RipestatPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Ripestat
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

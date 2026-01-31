@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryedgePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Binaryedge
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

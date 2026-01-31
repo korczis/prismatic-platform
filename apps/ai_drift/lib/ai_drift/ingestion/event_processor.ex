@@ -102,6 +102,7 @@ defmodule AiDrift.Ingestion.EventProcessor do
       processing_rate: state.processing_rate,
       buffer_size: length(state.batch_buffer)
     }
+
     {:reply, stats, state}
   end
 
@@ -122,10 +123,11 @@ defmodule AiDrift.Ingestion.EventProcessor do
     time_diff = now - state.last_batch_time
     rate = if time_diff > 0, do: state.processed_count * 1000 / time_diff, else: 0.0
 
-    new_state = %{state |
-      processing_rate: Float.round(rate, 2),
-      last_batch_time: now,
-      processed_count: 0
+    new_state = %{
+      state
+      | processing_rate: Float.round(rate, 2),
+        last_batch_time: now,
+        processed_count: 0
     }
 
     # Schedule next calculation
@@ -175,6 +177,7 @@ defmodule AiDrift.Ingestion.EventProcessor do
 
       {:error, reason} ->
         Logger.error("Batch processing failed: #{inspect(reason)}")
+
         update_stats(state, 0, length(events))
         |> Map.put(:batch_buffer, [])
         |> Map.put(:batch_timer, nil)
@@ -186,7 +189,6 @@ defmodule AiDrift.Ingestion.EventProcessor do
          {:ok, tenant_isolated} <- apply_tenant_isolation(validated_events),
          {:ok, stored_events} <- store_events(tenant_isolated),
          {:ok, _features} <- extract_features(stored_events) do
-
       # Broadcast to detection pipeline
       broadcast_to_detection(stored_events)
 
@@ -196,14 +198,16 @@ defmodule AiDrift.Ingestion.EventProcessor do
 
   defp validate_events(events) do
     # EventSchema validation
-    results = Enum.map(events, fn event ->
-      changeset = EventSchema.changeset(%EventSchema{}, event)
-      if changeset.valid? do
-        {:ok, event}
-      else
-        {:error, changeset}
-      end
-    end)
+    results =
+      Enum.map(events, fn event ->
+        changeset = EventSchema.changeset(%EventSchema{}, event)
+
+        if changeset.valid? do
+          {:ok, event}
+        else
+          {:error, changeset}
+        end
+      end)
 
     errors = Enum.filter(results, &match?({:error, _}, &1))
 
@@ -225,24 +229,16 @@ defmodule AiDrift.Ingestion.EventProcessor do
   end
 
   defp extract_features(events) do
-    # Extract features in parallel for performance
-    Task.async_stream(events, &Extractor.extract_features/1,
-      max_concurrency: System.schedulers_online(),
-      timeout: 5000
-    )
-    |> Enum.to_list()
-    |> handle_extraction_results()
+    # Extract features for the batch of events
+    # Extractor expects a list, not individual events
+    case Extractor.extract_features(events) do
+      features when is_map(features) ->
+        {:ok, features}
+      _ ->
+        {:ok, %{}}
+    end
   end
 
-  defp handle_extraction_results(results) do
-    features = Enum.map(results, fn
-      {:ok, {:ok, feature}} -> feature
-      _ -> nil
-    end)
-    |> Enum.reject(&is_nil/1)
-
-    {:ok, features}
-  end
 
   defp broadcast_to_detection(events) do
     Phoenix.PubSub.broadcast(
@@ -253,9 +249,10 @@ defmodule AiDrift.Ingestion.EventProcessor do
   end
 
   defp update_stats(state, success_count, error_count) do
-    %{state |
-      processed_count: state.processed_count + success_count,
-      error_count: state.error_count + error_count
+    %{
+      state
+      | processed_count: state.processed_count + success_count,
+        error_count: state.error_count + error_count
     }
   end
 end

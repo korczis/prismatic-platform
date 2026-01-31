@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearchPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.BingVisualSearch
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

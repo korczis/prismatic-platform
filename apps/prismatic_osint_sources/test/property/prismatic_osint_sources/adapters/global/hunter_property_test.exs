@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.HunterPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Hunter
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WhoisologyPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Whoisology
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

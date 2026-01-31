@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcherPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.SocialSearcher
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

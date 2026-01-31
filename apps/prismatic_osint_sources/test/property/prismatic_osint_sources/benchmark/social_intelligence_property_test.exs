@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligencePropertyTest do
 
   alias PrismaticOsintSources.Benchmark.SocialIntelligence
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all(opts <- StreamData.keyword_of(StreamData.term())) do

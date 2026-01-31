@@ -9,7 +9,12 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.BenchmarksTest do
 
   setup do
     # Start a fresh benchmarks process for each test
-    start_supervised!({Benchmarks, name: :"benchmarks_#{:rand.uniform(1_000_000)}", ets_table: :"benchmarks_ets_#{:rand.uniform(1_000_000)}"})
+    start_supervised!(
+      {Benchmarks,
+       name: :"benchmarks_#{:rand.uniform(1_000_000)}",
+       ets_table: :"benchmarks_ets_#{:rand.uniform(1_000_000)}"}
+    )
+
     :ok
   end
 
@@ -157,8 +162,21 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.BenchmarksTest do
     end
 
     test "returns stats for all benchmarks" do
-      Benchmarks.record(:benchmark_a, %{latency_ms: 100, input_tokens: 50, output_tokens: 100, model: "gpt-4o", success: true})
-      Benchmarks.record(:benchmark_b, %{latency_ms: 200, input_tokens: 50, output_tokens: 100, model: "gpt-4o", success: true})
+      Benchmarks.record(:benchmark_a, %{
+        latency_ms: 100,
+        input_tokens: 50,
+        output_tokens: 100,
+        model: "gpt-4o",
+        success: true
+      })
+
+      Benchmarks.record(:benchmark_b, %{
+        latency_ms: 200,
+        input_tokens: 50,
+        output_tokens: 100,
+        model: "gpt-4o",
+        success: true
+      })
 
       Process.sleep(50)
 
@@ -171,7 +189,13 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.BenchmarksTest do
 
   describe "reset/1" do
     test "resets a specific benchmark" do
-      Benchmarks.record(:to_reset, %{latency_ms: 100, input_tokens: 50, output_tokens: 100, model: "gpt-4o", success: true})
+      Benchmarks.record(:to_reset, %{
+        latency_ms: 100,
+        input_tokens: 50,
+        output_tokens: 100,
+        model: "gpt-4o",
+        success: true
+      })
 
       Process.sleep(50)
 
@@ -185,8 +209,21 @@ defmodule Prismatic.LLM.Bridges.ChatGPT.BenchmarksTest do
 
   describe "reset_all/0" do
     test "resets all benchmarks" do
-      Benchmarks.record(:reset_a, %{latency_ms: 100, input_tokens: 50, output_tokens: 100, model: "gpt-4o", success: true})
-      Benchmarks.record(:reset_b, %{latency_ms: 200, input_tokens: 50, output_tokens: 100, model: "gpt-4o", success: true})
+      Benchmarks.record(:reset_a, %{
+        latency_ms: 100,
+        input_tokens: 50,
+        output_tokens: 100,
+        model: "gpt-4o",
+        success: true
+      })
+
+      Benchmarks.record(:reset_b, %{
+        latency_ms: 200,
+        input_tokens: 50,
+        output_tokens: 100,
+        model: "gpt-4o",
+        success: true
+      })
 
       Process.sleep(50)
 

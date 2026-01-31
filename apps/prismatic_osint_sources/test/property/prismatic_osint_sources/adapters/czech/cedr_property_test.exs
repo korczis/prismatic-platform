@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CedrPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Cedr
 
-
   defp valid_opts do
     StreamData.keyword_of(
       StreamData.tuple({

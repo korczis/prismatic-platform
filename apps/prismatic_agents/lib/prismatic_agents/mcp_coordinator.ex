@@ -426,59 +426,78 @@ defmodule PrismaticAgents.McpCoordinator do
   # MCP Blackboard Helper Functions
 
   defp store_in_mcp_blackboard(frame, key, data) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.put(frame, key, data, ttl: 86400) do
-        {:ok, _entry} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:error, :mcp_blackboard_not_available}
+    case PrismaticKernel.MCPSafe.blackboard_put(frame, key, data, ttl: 86400) do
+      {:ok, _entry} -> :ok
+      {:error, :mcp_disabled} -> {:error, :mcp_disabled}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}
+      {:error, reason} -> {:error, reason}
     end
   end
 
   defp get_from_mcp_blackboard(frame, key) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.get(frame, key) do
-        {:ok, entry} -> {:ok, entry.value}
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:error, :mcp_blackboard_not_available}
+    case PrismaticKernel.MCPSafe.blackboard_get(frame, key) do
+      {:ok, entry} when is_map(entry) and is_map_key(entry, :value) ->
+        {:ok, entry.value}
+      {:ok, value} ->
+        {:ok, value}
+      {:error, :mcp_disabled} -> {:error, :mcp_disabled}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}
+      {:error, reason} -> {:error, reason}
     end
   end
 
   defp list_from_mcp_blackboard(frame) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.query(frame, limit: 1000) do
-        {:ok, entries} -> {:ok, Enum.map(entries, & &1.value)}
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:error, :mcp_blackboard_not_available}
+    case PrismaticKernel.MCPSafe.blackboard_query(frame, %{limit: 1000}) do
+      {:ok, entries} when is_list(entries) ->
+        values = Enum.map(entries, fn
+          %{value: value} -> value
+          entry -> entry
+        end)
+        {:ok, values}
+      {:ok, entries} ->
+        {:ok, entries}
+      {:error, :mcp_disabled} -> {:error, :mcp_disabled}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}
+      {:error, reason} -> {:error, reason}
     end
   end
 
   defp update_in_mcp_blackboard(frame, key, updates) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.update(frame, key, fn data ->
-        Map.merge(data, updates)
-      end) do
-        {:ok, _entry} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:error, :mcp_blackboard_not_available}
+    # Implement update as get-modify-put pattern using safe wrapper
+    case PrismaticKernel.MCPSafe.blackboard_get(frame, key) do
+      {:ok, %{value: current_data}} ->
+        updated_data = Map.merge(current_data, updates)
+        case PrismaticKernel.MCPSafe.blackboard_put(frame, key, updated_data) do
+          {:ok, _} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:ok, current_data} when is_map(current_data) ->
+        updated_data = Map.merge(current_data, updates)
+        case PrismaticKernel.MCPSafe.blackboard_put(frame, key, updated_data) do
+          {:ok, _} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:error, :not_found} ->
+        # Key doesn't exist, create with updates
+        case PrismaticKernel.MCPSafe.blackboard_put(frame, key, updates) do
+          {:ok, _} -> :ok
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:error, :mcp_disabled} -> {:error, :mcp_disabled}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}
+      {:error, reason} -> {:error, reason}
     end
   end
 
   defp remove_from_mcp_blackboard(frame, key) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.delete(frame, key) do
-        {:ok, _} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:error, :mcp_blackboard_not_available}
+    case PrismaticKernel.MCPSafe.blackboard_delete(frame, key) do
+      :ok -> :ok
+      {:error, :mcp_disabled} -> {:error, :mcp_disabled}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_running}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -487,26 +506,20 @@ defmodule PrismaticAgents.McpCoordinator do
   end
 
   defp get_mcp_blackboard_health do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      try do
-        _stats = Prismatic.MCP.Blackboard.stats()
-        :healthy
-      rescue
-        _ -> :unhealthy
-      end
-    else
-      :not_available
+    case PrismaticKernel.MCPSafe.blackboard_stats() do
+      {:ok, _stats} -> :healthy
+      {:error, :mcp_disabled} -> :mcp_disabled
+      {:error, :blackboard_not_running} -> :not_available
+      {:error, _reason} -> :unhealthy
     end
   end
 
   defp get_frame_count(frame) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.frame_stats(frame) do
-        {:ok, stats} -> Map.get(stats, :count, 0)
-        {:error, _} -> 0
-      end
-    else
-      0
+    case PrismaticKernel.MCPSafe.blackboard_frame_stats(frame) do
+      {:ok, stats} -> Map.get(stats, :count, 0)
+      {:error, :mcp_disabled} -> 0
+      {:error, :blackboard_not_running} -> 0
+      {:error, _reason} -> 0
     end
   end
 end

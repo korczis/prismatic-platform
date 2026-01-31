@@ -135,7 +135,11 @@ defmodule Mix.Tasks.Chatgpt.Chat do
     alias Prismatic.LLM.Bridges.ChatGPTBridge
 
     IO.puts("\n#{IO.ANSI.cyan()}🤖 ChatGPT Interactive Mode#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.faint()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}")
+
+    IO.puts(
+      "#{IO.ANSI.faint()}Type 'exit' to quit, 'clear' to reset conversation#{IO.ANSI.reset()}"
+    )
+
     IO.puts("#{IO.ANSI.faint()}Model: #{opts[:model] || "gpt-4o"}#{IO.ANSI.reset()}\n")
 
     session_opts = build_opts(opts)
@@ -151,7 +155,10 @@ defmodule Mix.Tasks.Chatgpt.Chat do
 
     case prompt do
       "exit" ->
-        IO.puts("\n#{IO.ANSI.cyan()}Session cost: $#{Float.round(session.total_cost, 4)}#{IO.ANSI.reset()}")
+        IO.puts(
+          "\n#{IO.ANSI.cyan()}Session cost: $#{Float.round(session.total_cost, 4)}#{IO.ANSI.reset()}"
+        )
+
         IO.puts("#{IO.ANSI.faint()}Total tokens: #{session.total_tokens}#{IO.ANSI.reset()}")
 
       "clear" ->
@@ -220,7 +227,11 @@ defmodule Mix.Tasks.Chatgpt.Chat do
   defp print_metadata(result) do
     IO.puts("\n#{IO.ANSI.faint()}---#{IO.ANSI.reset()}")
     IO.puts("#{IO.ANSI.faint()}Model: #{result.model}#{IO.ANSI.reset()}")
-    IO.puts("#{IO.ANSI.faint()}Tokens: #{result.usage.total_tokens} (in: #{result.usage.input_tokens}, out: #{result.usage.output_tokens})#{IO.ANSI.reset()}")
+
+    IO.puts(
+      "#{IO.ANSI.faint()}Tokens: #{result.usage.total_tokens} (in: #{result.usage.input_tokens}, out: #{result.usage.output_tokens})#{IO.ANSI.reset()}"
+    )
+
     IO.puts("#{IO.ANSI.faint()}Cost: $#{result.cost}#{IO.ANSI.reset()}")
     IO.puts("#{IO.ANSI.faint()}Latency: #{result.latency_ms}ms#{IO.ANSI.reset()}")
   end

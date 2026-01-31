@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifToolPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.ExifTool
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

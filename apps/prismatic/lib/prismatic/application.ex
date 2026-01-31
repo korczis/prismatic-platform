@@ -106,6 +106,9 @@ defmodule Prismatic.Application do
     Prismatic.FeatureFlags.init_table()
     Logger.info("[Prismatic.Application] FeatureFlags ETS table pre-initialized")
 
+    # Log ProductGate configuration for PRISMATIC_PRODUCT framework
+    PrismaticKernel.ProductGate.log_startup_configuration()
+
     # Determine application mode
     prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
     dashboard_mode = Application.get_env(:prismatic, :dashboard_mode, false)

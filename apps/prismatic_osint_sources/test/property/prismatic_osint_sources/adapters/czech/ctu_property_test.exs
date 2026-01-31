@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CtuPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Ctu
 
-
   defp valid_opts do
     StreamData.keyword_of(
       StreamData.tuple({

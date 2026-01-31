@@ -177,9 +177,21 @@ defmodule Prismatic.MCP.Exec do
       frame = Map.fetch!(args, "frame")
       key = Map.fetch!(args, "key")
 
-      case Prismatic.MCP.Blackboard.get(frame, key) do
-        {:ok, message} -> {:ok, message}
-        {:error, :not_found} -> {:error, %{type: "not_found", message: "Message not found"}}
+      case PrismaticKernel.MCPSafe.blackboard_get(frame, key) do
+        {:ok, message} ->
+          {:ok, message}
+
+        {:error, :not_found} ->
+          {:error, %{type: "not_found", message: "Message not found"}}
+
+        {:error, :mcp_disabled} ->
+          {:error, %{type: "mcp_disabled", message: "MCP is disabled"}}
+
+        {:error, :blackboard_not_running} ->
+          {:error, %{type: "blackboard_not_running", message: "MCP Blackboard is not running"}}
+
+        {:error, reason} ->
+          {:error, %{type: "blackboard_error", reason: reason}}
       end
     end
   end
@@ -196,9 +208,18 @@ defmodule Prismatic.MCP.Exec do
       value = Map.fetch!(args, "value")
       priority = Map.get(args, "priority", :normal) |> String.to_existing_atom()
 
-      case Prismatic.MCP.Blackboard.put(frame, key, value, priority: priority) do
-        {:ok, message} -> {:ok, message}
-        {:error, reason} -> {:error, %{type: "blackboard_error", reason: reason}}
+      case PrismaticKernel.MCPSafe.blackboard_put(frame, key, value, priority: priority) do
+        {:ok, message} ->
+          {:ok, message}
+
+        {:error, :mcp_disabled} ->
+          {:error, %{type: "mcp_disabled", message: "MCP is disabled"}}
+
+        {:error, :blackboard_not_running} ->
+          {:error, %{type: "blackboard_not_running", message: "MCP Blackboard is not running"}}
+
+        {:error, reason} ->
+          {:error, %{type: "blackboard_error", reason: reason}}
       end
     end
   end

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ClearbitPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Clearbit
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewdnsPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Viewdns
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

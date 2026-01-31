@@ -7,27 +7,31 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     test "creates HLL with default precision 14" do
       hll = HyperLogLog.new()
       assert hll.precision == 14
-      assert hll.m == 16384  # 2^14
+      # 2^14
+      assert hll.m == 16384
       assert hll.registers == %{}
     end
 
     test "creates HLL with custom precision" do
       hll = HyperLogLog.new(10)
       assert hll.precision == 10
-      assert hll.m == 1024  # 2^10
+      # 2^10
+      assert hll.m == 1024
       assert hll.registers == %{}
     end
 
     test "accepts minimum precision 4" do
       hll = HyperLogLog.new(4)
       assert hll.precision == 4
-      assert hll.m == 16  # 2^4
+      # 2^4
+      assert hll.m == 16
     end
 
     test "accepts maximum precision 16" do
       hll = HyperLogLog.new(16)
       assert hll.precision == 16
-      assert hll.m == 65536  # 2^16
+      # 2^16
+      assert hll.m == 65536
     end
 
     test "raises error for precision < 4" do
@@ -110,9 +114,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll = HyperLogLog.new()
 
       # Add same element multiple times
-      hll = Enum.reduce(1..100, hll, fn _, acc ->
-        HyperLogLog.add(acc, "duplicate")
-      end)
+      hll =
+        Enum.reduce(1..100, hll, fn _, acc ->
+          HyperLogLog.add(acc, "duplicate")
+        end)
 
       card = HyperLogLog.cardinality(hll)
 
@@ -124,9 +129,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     test "estimates cardinality for small set" do
       hll = HyperLogLog.new()
 
-      hll = Enum.reduce(1..10, hll, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll =
+        Enum.reduce(1..10, hll, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       card = HyperLogLog.cardinality(hll)
 
@@ -151,13 +157,15 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll2 = HyperLogLog.new(10)
 
       # Add different elements to each
-      hll1 = Enum.reduce(1..50, hll1, fn i, acc ->
-        HyperLogLog.add(acc, "set1_#{i}")
-      end)
+      hll1 =
+        Enum.reduce(1..50, hll1, fn i, acc ->
+          HyperLogLog.add(acc, "set1_#{i}")
+        end)
 
-      hll2 = Enum.reduce(1..50, hll2, fn i, acc ->
-        HyperLogLog.add(acc, "set2_#{i}")
-      end)
+      hll2 =
+        Enum.reduce(1..50, hll2, fn i, acc ->
+          HyperLogLog.add(acc, "set2_#{i}")
+        end)
 
       merged = HyperLogLog.merge(hll1, hll2)
       merged_card = HyperLogLog.cardinality(merged)
@@ -172,13 +180,15 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll2 = HyperLogLog.new(10)
 
       # Add overlapping elements
-      hll1 = Enum.reduce(1..50, hll1, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll1 =
+        Enum.reduce(1..50, hll1, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
-      hll2 = Enum.reduce(25..75, hll2, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll2 =
+        Enum.reduce(25..75, hll2, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       merged = HyperLogLog.merge(hll1, hll2)
       merged_card = HyperLogLog.cardinality(merged)
@@ -201,13 +211,15 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll1 = HyperLogLog.new(10)
       hll2 = HyperLogLog.new(10)
 
-      hll1 = Enum.reduce(1..30, hll1, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll1 =
+        Enum.reduce(1..30, hll1, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
-      hll2 = Enum.reduce(20..50, hll2, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll2 =
+        Enum.reduce(20..50, hll2, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       merged1 = HyperLogLog.merge(hll1, hll2)
       merged2 = HyperLogLog.merge(hll2, hll1)
@@ -221,9 +233,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     test "estimates 100 unique elements within expected error bounds" do
       hll = HyperLogLog.new(14)
 
-      hll = Enum.reduce(1..100, hll, fn i, acc ->
-        HyperLogLog.add(acc, "element_#{i}")
-      end)
+      hll =
+        Enum.reduce(1..100, hll, fn i, acc ->
+          HyperLogLog.add(acc, "element_#{i}")
+        end)
 
       card = HyperLogLog.cardinality(hll)
       error_rate = abs(card - 100) / 100
@@ -236,9 +249,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     test "estimates 1000 unique elements within expected error bounds" do
       hll = HyperLogLog.new(14)
 
-      hll = Enum.reduce(1..1000, hll, fn i, acc ->
-        HyperLogLog.add(acc, "element_#{i}")
-      end)
+      hll =
+        Enum.reduce(1..1000, hll, fn i, acc ->
+          HyperLogLog.add(acc, "element_#{i}")
+        end)
 
       card = HyperLogLog.cardinality(hll)
       error_rate = abs(card - 1000) / 1000
@@ -251,9 +265,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     test "estimates 10000 unique elements within expected error bounds" do
       hll = HyperLogLog.new(14)
 
-      hll = Enum.reduce(1..10000, hll, fn i, acc ->
-        HyperLogLog.add(acc, "element_#{i}")
-      end)
+      hll =
+        Enum.reduce(1..10000, hll, fn i, acc ->
+          HyperLogLog.add(acc, "element_#{i}")
+        end)
 
       card = HyperLogLog.cardinality(hll)
       error_rate = abs(card - 10000) / 10000
@@ -268,16 +283,22 @@ defmodule AiDrift.Utils.HyperLogLogTest do
 
       # Test precision 10
       hll10 = HyperLogLog.new(10)
-      hll10 = Enum.reduce(1..actual, hll10, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+
+      hll10 =
+        Enum.reduce(1..actual, hll10, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
+
       error10 = abs(HyperLogLog.cardinality(hll10) - actual) / actual
 
       # Test precision 14
       hll14 = HyperLogLog.new(14)
-      hll14 = Enum.reduce(1..actual, hll14, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+
+      hll14 =
+        Enum.reduce(1..actual, hll14, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
+
       error14 = abs(HyperLogLog.cardinality(hll14) - actual) / actual
 
       # Higher precision should generally have lower error
@@ -295,13 +316,15 @@ defmodule AiDrift.Utils.HyperLogLogTest do
 
         # Add random number of random elements
         num_elements = Enum.random(0..100)
-        hll = if num_elements > 0 do
-          Enum.reduce(1..num_elements, hll, fn _, acc ->
-            HyperLogLog.add(acc, :rand.uniform(10000))
-          end)
-        else
-          hll
-        end
+
+        hll =
+          if num_elements > 0 do
+            Enum.reduce(1..num_elements, hll, fn _, acc ->
+              HyperLogLog.add(acc, :rand.uniform(10000))
+            end)
+          else
+            hll
+          end
 
         assert HyperLogLog.cardinality(hll) >= 0
       end
@@ -311,16 +334,17 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll = HyperLogLog.new(12)
       previous_card = HyperLogLog.cardinality(hll)
 
-      {_hll, _} = Enum.reduce(1..100, {hll, previous_card}, fn i, {acc, prev_card} ->
-        new_hll = HyperLogLog.add(acc, "unique_#{i}")
-        current_card = HyperLogLog.cardinality(new_hll)
+      {_hll, _} =
+        Enum.reduce(1..100, {hll, previous_card}, fn i, {acc, prev_card} ->
+          new_hll = HyperLogLog.add(acc, "unique_#{i}")
+          current_card = HyperLogLog.cardinality(new_hll)
 
-        # Cardinality should never decrease
-        assert current_card >= prev_card,
-               "Cardinality decreased from #{prev_card} to #{current_card}"
+          # Cardinality should never decrease
+          assert current_card >= prev_card,
+                 "Cardinality decreased from #{prev_card} to #{current_card}"
 
-        {new_hll, current_card}
-      end)
+          {new_hll, current_card}
+        end)
     end
 
     test "adding same element multiple times doesn't increase cardinality" do
@@ -330,9 +354,11 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       card1 = HyperLogLog.cardinality(hll)
 
       # Add same element 100 more times
-      hll = Enum.reduce(1..100, hll, fn _, acc ->
-        HyperLogLog.add(acc, "same_element")
-      end)
+      hll =
+        Enum.reduce(1..100, hll, fn _, acc ->
+          HyperLogLog.add(acc, "same_element")
+        end)
+
       card2 = HyperLogLog.cardinality(hll)
 
       # Cardinality should be the same
@@ -346,14 +372,16 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll_union = HyperLogLog.new(12)
 
       # Set 1: 1..60
-      {hll1, hll_union} = Enum.reduce(1..60, {hll1, hll_union}, fn i, {acc1, acc_u} ->
-        {HyperLogLog.add(acc1, i), HyperLogLog.add(acc_u, i)}
-      end)
+      {hll1, hll_union} =
+        Enum.reduce(1..60, {hll1, hll_union}, fn i, {acc1, acc_u} ->
+          {HyperLogLog.add(acc1, i), HyperLogLog.add(acc_u, i)}
+        end)
 
       # Set 2: 40..100 (overlap 40..60)
-      {hll2, hll_union} = Enum.reduce(40..100, {hll2, hll_union}, fn i, {acc2, acc_u} ->
-        {HyperLogLog.add(acc2, i), HyperLogLog.add(acc_u, i)}
-      end)
+      {hll2, hll_union} =
+        Enum.reduce(40..100, {hll2, hll_union}, fn i, {acc2, acc_u} ->
+          {HyperLogLog.add(acc2, i), HyperLogLog.add(acc_u, i)}
+        end)
 
       merged = HyperLogLog.merge(hll1, hll2)
 
@@ -375,11 +403,13 @@ defmodule AiDrift.Utils.HyperLogLogTest do
 
   describe "edge cases" do
     test "handles very small precision" do
-      hll = HyperLogLog.new(4)  # Only 16 registers
+      # Only 16 registers
+      hll = HyperLogLog.new(4)
 
-      hll = Enum.reduce(1..100, hll, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll =
+        Enum.reduce(1..100, hll, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       card = HyperLogLog.cardinality(hll)
       # With low precision, error will be high but should still be reasonable
@@ -388,11 +418,13 @@ defmodule AiDrift.Utils.HyperLogLogTest do
     end
 
     test "handles maximum precision" do
-      hll = HyperLogLog.new(16)  # 65536 registers
+      # 65536 registers
+      hll = HyperLogLog.new(16)
 
-      hll = Enum.reduce(1..1000, hll, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll =
+        Enum.reduce(1..1000, hll, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       card = HyperLogLog.cardinality(hll)
       error_rate = abs(card - 1000) / 1000
@@ -423,13 +455,15 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       large_numbers = [
         999_999_999_999,
         -999_999_999_999,
-        1 <<< 60,  # 2^60
+        # 2^60
+        1 <<< 60,
         -(1 <<< 60)
       ]
 
-      hll = Enum.reduce(large_numbers, hll, fn num, acc ->
-        HyperLogLog.add(acc, num)
-      end)
+      hll =
+        Enum.reduce(large_numbers, hll, fn num, acc ->
+          HyperLogLog.add(acc, num)
+        end)
 
       card = HyperLogLog.cardinality(hll)
       assert card >= 3
@@ -447,9 +481,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
         "αβγδε"
       ]
 
-      hll = Enum.reduce(unicode_strings, hll, fn str, acc ->
-        HyperLogLog.add(acc, str)
-      end)
+      hll =
+        Enum.reduce(unicode_strings, hll, fn str, acc ->
+          HyperLogLog.add(acc, str)
+        end)
 
       card = HyperLogLog.cardinality(hll)
       assert card >= 4
@@ -465,9 +500,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       # Add 100k unique elements
       start_time = System.monotonic_time(:millisecond)
 
-      hll = Enum.reduce(1..100_000, hll, fn i, acc ->
-        HyperLogLog.add(acc, "element_#{i}")
-      end)
+      hll =
+        Enum.reduce(1..100_000, hll, fn i, acc ->
+          HyperLogLog.add(acc, "element_#{i}")
+        end)
 
       elapsed = System.monotonic_time(:millisecond) - start_time
 
@@ -487,9 +523,10 @@ defmodule AiDrift.Utils.HyperLogLogTest do
       hll = HyperLogLog.new(10)
 
       # Add 1 million elements
-      hll = Enum.reduce(1..1_000_000, hll, fn i, acc ->
-        HyperLogLog.add(acc, i)
-      end)
+      hll =
+        Enum.reduce(1..1_000_000, hll, fn i, acc ->
+          HyperLogLog.add(acc, i)
+        end)
 
       # Check register count is bounded
       register_count = map_size(hll.registers)
@@ -497,7 +534,8 @@ defmodule AiDrift.Utils.HyperLogLogTest do
 
       # Estimate should still be reasonable
       card = HyperLogLog.cardinality(hll)
-      assert card > 500_000  # Allow for high error with low precision
+      # Allow for high error with low precision
+      assert card > 500_000
     end
   end
 end

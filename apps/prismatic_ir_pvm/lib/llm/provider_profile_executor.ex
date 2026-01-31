@@ -193,15 +193,15 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
   """
   @spec get_workflow_runs(String.t()) :: list(run_envelope())
   def get_workflow_runs(workflow_id) do
-    # Query blackboard for runs with this workflow_id
-    case Prismatic.MCP.Blackboard.query("llm_runs", fn entry ->
-           entry.workflow_id == workflow_id
-         end) do
+    # Query blackboard for runs with this workflow_id using safe wrapper
+    filters = %{workflow_id: workflow_id}
+
+    case PrismaticKernel.MCPSafe.blackboard_query("llm_runs", filters) do
       {:ok, runs} -> runs
-      _ -> []
+      {:error, :mcp_disabled} -> []
+      {:error, :blackboard_not_running} -> []
+      {:error, _reason} -> []
     end
-  rescue
-    _ -> []
   end
 
   @doc """
@@ -406,11 +406,12 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
   end
 
   defp safe_blackboard_put(namespace, key, value) do
-    if function_exported?(Prismatic.MCP.Blackboard, :put, 3) do
-      Prismatic.MCP.Blackboard.put(namespace, key, value)
+    case PrismaticKernel.MCPSafe.blackboard_put(namespace, key, value) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} -> :ok
+      {:error, :blackboard_not_running} -> :ok
+      {:error, _reason} -> :ok
     end
-  rescue
-    _ -> :ok
   end
 
   defp generate_run_id do

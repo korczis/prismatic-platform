@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Justice
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(
@@ -440,7 +439,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.JusticePropertyTest do
           ) do
       # Type preservation: function returns without crashing
       result =
-        PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(owners, share_capital)
+        PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(
+          owners,
+          share_capital
+        )
 
       assert result != nil or is_nil(result)
     end

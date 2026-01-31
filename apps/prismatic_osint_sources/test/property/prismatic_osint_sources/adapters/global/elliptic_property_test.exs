@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.EllipticPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Elliptic
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

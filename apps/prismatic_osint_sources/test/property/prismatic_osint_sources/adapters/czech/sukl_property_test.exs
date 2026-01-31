@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SuklPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.Sukl
 
-
   defp valid_opts do
     StreamData.keyword_of(
       StreamData.tuple({

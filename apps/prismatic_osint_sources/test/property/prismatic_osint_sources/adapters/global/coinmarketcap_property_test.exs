@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinmarketcapPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Coinmarketcap
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

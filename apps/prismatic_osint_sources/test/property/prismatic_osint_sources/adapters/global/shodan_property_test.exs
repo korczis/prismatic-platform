@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ShodanPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Shodan
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

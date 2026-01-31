@@ -41,12 +41,20 @@ defmodule PrismaticAgents.Application do
   @impl true
   @spec start(term(), term()) :: term()
   def start(_type, _args) do
-    # ARCHER SUPREME HAWKEYE_MODE: Skip agent system in lightweight mode
-    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
-      Logger.info("HAWKEYE_MODE: Skipping PrismaticAgents - not needed for Visitor Intelligence")
-      # Return minimal supervisor instead of :ignore to keep Mix happy
-      Supervisor.start_link([], strategy: :one_for_one, name: PrismaticAgents.Supervisor)
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:prismatic_agents) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[PrismaticAgents] Skipping PrismaticAgents startup - Running in #{mode}")
+      Logger.info("[PrismaticAgents] Starting noop supervisor to satisfy OTP Application contract")
+      {:ok, pid} = Supervisor.start_link([], strategy: :one_for_one, name: PrismaticAgents.NoopSupervisor)
+      {:ok, pid}
     else
+      # ARCHER SUPREME HAWKEYE_MODE: Additional check for backward compatibility
+      if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+        Logger.info("HAWKEYE_MODE: Skipping PrismaticAgents - not needed for Visitor Intelligence")
+        # Return minimal supervisor instead of :ignore to keep Mix happy
+        Supervisor.start_link([], strategy: :one_for_one, name: PrismaticAgents.Supervisor)
+      else
       Logger.info("Starting Prismatic Agents system with Horde distributed ecosystem...")
 
     children = [
@@ -108,6 +116,7 @@ defmodule PrismaticAgents.Application do
         {:error, reason} ->
           Logger.error("Failed to start Prismatic Agents system: #{inspect(reason)}")
           {:error, reason}
+      end
       end
     end
   end

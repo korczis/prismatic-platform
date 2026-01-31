@@ -218,10 +218,12 @@ defmodule Prismatic3NL.L2Learning do
   end
 
   defp gpu_available? do
-    case Code.ensure_loaded(EXLA) do
-      {:module, EXLA} ->
+    exla_nif = Module.concat([:EXLA, :NIF])
+
+    case Code.ensure_loaded(exla_nif) do
+      {:module, mod} ->
         try do
-          EXLA.NIF.get_supported_platforms()
+          apply(mod, :get_supported_platforms, [])
           |> Enum.any?(fn {name, _} -> name in [:cuda, :rocm] end)
         rescue
           _ -> false

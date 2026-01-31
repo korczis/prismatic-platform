@@ -52,6 +52,7 @@ defmodule AiDrift.MixProject do
   defp deps do
     [
       # Core umbrella dependencies
+      {:prismatic_kernel, in_umbrella: true},
       {:prismatic_core, in_umbrella: true},
       {:prismatic_storage_core, in_umbrella: true},
       {:prismatic_storage_ecto, in_umbrella: true},
@@ -61,6 +62,7 @@ defmodule AiDrift.MixProject do
       {:ecto_sql, "~> 3.9"},
       {:postgrex, "~> 0.16"},
       {:jason, "~> 1.2"},
+      {:phoenix_pubsub, "~> 2.1"},
 
       # Data processing
       {:nimble_csv, "~> 1.2"},

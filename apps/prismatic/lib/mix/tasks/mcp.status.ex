@@ -131,20 +131,38 @@ defmodule Mix.Tasks.Mcp.Status do
   end
 
   defp get_blackboard_status do
-    if Process.whereis(Prismatic.MCP.Blackboard) do
-      stats = Prismatic.MCP.Blackboard.stats()
-      frames = Prismatic.MCP.Blackboard.list_frames()
+    case PrismaticKernel.MCPSafe.blackboard_stats() do
+      {:ok, stats} ->
+        case PrismaticKernel.MCPSafe.blackboard_list_frames() do
+          {:ok, frames} ->
+            %{
+              status: :running,
+              total_entries: stats.total_entries,
+              total_frames: stats.total_frames,
+              frames: frames,
+              memory_bytes: stats.memory_bytes,
+              uptime_seconds: stats.uptime_seconds
+            }
 
-      %{
-        status: :running,
-        total_entries: stats.total_entries,
-        total_frames: stats.total_frames,
-        frames: frames,
-        memory_bytes: stats.memory_bytes,
-        uptime_seconds: stats.uptime_seconds
-      }
-    else
-      %{status: :not_running}
+          {:error, _} ->
+            %{
+              status: :running,
+              total_entries: stats.total_entries,
+              total_frames: stats.total_frames,
+              frames: [],
+              memory_bytes: stats.memory_bytes,
+              uptime_seconds: stats.uptime_seconds
+            }
+        end
+
+      {:error, :mcp_disabled} ->
+        %{status: :mcp_disabled}
+
+      {:error, :blackboard_not_running} ->
+        %{status: :not_running}
+
+      {:error, _} ->
+        %{status: :error}
     end
   end
 

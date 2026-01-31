@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ChainalysisPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Chainalysis
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

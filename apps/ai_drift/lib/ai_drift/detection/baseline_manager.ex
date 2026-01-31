@@ -81,9 +81,13 @@ defmodule AiDrift.Detection.BaselineManager do
   defp do_calculate_mean(data) when is_list(data), do: Enum.sum(data) / length(data)
 
   defp do_calculate_std([]), do: 0.0
+
   defp do_calculate_std(data) when is_list(data) do
     mean = do_calculate_mean(data)
-    variance = Enum.map(data, fn x -> :math.pow(x - mean, 2) end) |> Enum.sum() |> Kernel./(length(data))
+
+    variance =
+      Enum.map(data, fn x -> :math.pow(x - mean, 2) end) |> Enum.sum() |> Kernel./(length(data))
+
     :math.sqrt(variance)
   end
 
@@ -148,9 +152,10 @@ defmodule AiDrift.Detection.BaselineManager do
   @impl true
   def handle_info(:update_baselines, state) do
     # Update all active baselines
-    new_state = Enum.reduce(Map.keys(state.baselines), state, fn tenant_id, acc_state ->
-      update_tenant_baselines(acc_state, tenant_id)
-    end)
+    new_state =
+      Enum.reduce(Map.keys(state.baselines), state, fn tenant_id, acc_state ->
+        update_tenant_baselines(acc_state, tenant_id)
+      end)
 
     # Schedule next update
     Process.send_after(self(), :update_baselines, :timer.minutes(5))
@@ -164,7 +169,6 @@ defmodule AiDrift.Detection.BaselineManager do
     with {:ok, events} <- EventStore.get_events(tenant_id, start_time, end_time, limit: 100_000),
          {:ok, statistics} <- compute_statistics(events),
          {:ok, sketches} <- build_sketches(events) do
-
       baseline = %{
         tenant_id: tenant_id,
         start_time: start_time,
@@ -180,7 +184,7 @@ defmodule AiDrift.Detection.BaselineManager do
   end
 
   defp compute_statistics(events) do
-    confidence_scores = Enum.map(events, & &1.ai_confidence) |> Enum.filter(&(&1))
+    confidence_scores = Enum.map(events, & &1.ai_confidence) |> Enum.filter(& &1)
 
     stats = %{
       mean: calculate_mean(confidence_scores),
@@ -198,28 +202,34 @@ defmodule AiDrift.Detection.BaselineManager do
     t_digest = build_t_digest_sketch(events)
 
     # Build HyperLogLog for cardinality
-    hll = AiDrift.Utils.HyperLogLog.new(14)  # 14-bit precision
-    hll = Enum.reduce(events, hll, fn event, acc ->
-      AiDrift.Utils.HyperLogLog.add(acc, event.decision_id)
-    end)
+    # 14-bit precision
+    hll = AiDrift.Utils.HyperLogLog.new(14)
+
+    hll =
+      Enum.reduce(events, hll, fn event, acc ->
+        AiDrift.Utils.HyperLogLog.add(acc, event.decision_id)
+      end)
 
     # Build Count-Min Sketch for frequency
     cms = create_count_min_sketch()
+
     Enum.each(events, fn event ->
       update_count_min_sketch(cms, event.decision_type)
     end)
 
-    {:ok, %{
-      t_digest: serialize_t_digest(t_digest),
-      hyperloglog: serialize_hll(hll),
-      count_min_sketch: serialize_cms(cms)
-    }}
+    {:ok,
+     %{
+       t_digest: serialize_t_digest(t_digest),
+       hyperloglog: serialize_hll(hll),
+       count_min_sketch: serialize_cms(cms)
+     }}
   end
 
   defp build_t_digest_sketch(events) do
     # Placeholder for T-Digest implementation
     # For now, store raw confidence values
-    confidence_values = events
+    confidence_values =
+      events
       |> Enum.map(& &1.ai_confidence)
       |> Enum.filter(& &1)
       |> Enum.sort()
@@ -232,18 +242,21 @@ defmodule AiDrift.Detection.BaselineManager do
 
   defp update_rolling_baseline_internal(state, tenant_id, new_events) do
     # Get or create rolling window data
-    window_data = get_in(state, [:baselines, tenant_id, :rolling]) || %{
-      events: [],
-      window_size: @rolling_window_days
-    }
+    window_data =
+      get_in(state, [:baselines, tenant_id, :rolling]) ||
+        %{
+          events: [],
+          window_size: @rolling_window_days
+        }
 
     # Add new events and trim old ones
     cutoff_time = DateTime.utc_now() |> DateTime.add(-@rolling_window_days, :day)
 
-    updated_events = (window_data.events ++ new_events)
-                     |> Enum.filter(fn event ->
-                       DateTime.compare(event.timestamp, cutoff_time) == :gt
-                     end)
+    updated_events =
+      (window_data.events ++ new_events)
+      |> Enum.filter(fn event ->
+        DateTime.compare(event.timestamp, cutoff_time) == :gt
+      end)
 
     # Recompute statistics
     {:ok, statistics} = compute_statistics(updated_events)
@@ -283,10 +296,11 @@ defmodule AiDrift.Detection.BaselineManager do
 
   defp detect_patterns(weekly_groups) do
     # Simple pattern detection - would use more sophisticated methods in production
-    weekly_stats = Enum.map(weekly_groups, fn {week, events} ->
-      {:ok, stats} = compute_statistics(events)
-      {week, stats}
-    end)
+    weekly_stats =
+      Enum.map(weekly_groups, fn {week, events} ->
+        {:ok, stats} = compute_statistics(events)
+        {week, stats}
+      end)
 
     %{
       weekly_patterns: weekly_stats,
@@ -297,7 +311,8 @@ defmodule AiDrift.Detection.BaselineManager do
 
   defp detect_periodicity(_weekly_stats) do
     # Simplified - would use FFT or autocorrelation in production
-    4  # Default to 4-week cycle
+    # Default to 4-week cycle
+    4
   end
 
   defp calculate_seasonality_strength(_weekly_stats) do
@@ -324,7 +339,9 @@ defmodule AiDrift.Detection.BaselineManager do
   defp update_tenant_baselines(state, tenant_id) do
     # Check if rolling baseline needs update
     case get_in(state, [:baselines, tenant_id, :rolling, :last_updated]) do
-      nil -> state
+      nil ->
+        state
+
       last_updated ->
         if DateTime.diff(DateTime.utc_now(), last_updated, :minute) > 5 do
           # Fetch recent events and update
@@ -334,6 +351,7 @@ defmodule AiDrift.Detection.BaselineManager do
           case EventStore.get_events(tenant_id, start_time, end_time) do
             {:ok, events} when is_list(events) and length(events) > 0 ->
               update_rolling_baseline_internal(state, tenant_id, events)
+
             _ ->
               state
           end
@@ -346,11 +364,13 @@ defmodule AiDrift.Detection.BaselineManager do
   # Statistical Calculations
 
   defp calculate_mean([]), do: 0.0
+
   defp calculate_mean(values) do
     Enum.sum(values) / length(values)
   end
 
   defp calculate_median([]), do: 0.0
+
   defp calculate_median(values) do
     sorted = Enum.sort(values)
     mid = div(length(sorted), 2)
@@ -363,15 +383,20 @@ defmodule AiDrift.Detection.BaselineManager do
   end
 
   defp calculate_std_dev([]), do: 0.0
+
   defp calculate_std_dev(values) do
     mean = calculate_mean(values)
-    variance = values
-               |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
-               |> calculate_mean()
+
+    variance =
+      values
+      |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
+      |> calculate_mean()
+
     :math.sqrt(variance)
   end
 
   defp calculate_percentiles([]), do: %{}
+
   defp calculate_percentiles(values) do
     sorted = Enum.sort(values)
 

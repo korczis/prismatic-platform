@@ -971,7 +971,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
         "knowledge" in parts ->
           idx = Enum.find_index(parts, &(&1 == "knowledge"))
           # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
-        parts |> Enum.at(idx + 1, "general") |> then(&PrismaticSafety.AtomSafety.safe_to_atom!(&1, :knowledge_domains, :general))
+          parts |> Enum.at(idx + 1, "general") |> PrismaticSafety.AtomSafety.safe_to_atom!(:knowledge_domains, :general)
 
         "docs" in parts ->
           :documentation

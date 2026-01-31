@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligencePropertyTest do
 
   alias PrismaticOsintSources.Benchmark.ThreatIntelligence
 
-
   @tag :property
   property "run/1 satisfies properties" do
     check all(opts <- StreamData.keyword_of(StreamData.term())) do

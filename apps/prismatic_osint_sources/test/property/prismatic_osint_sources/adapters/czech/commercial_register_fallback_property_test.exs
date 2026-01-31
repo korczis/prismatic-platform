@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallbackPropert
 
   alias PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

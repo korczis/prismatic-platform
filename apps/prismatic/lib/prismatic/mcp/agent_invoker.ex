@@ -257,18 +257,30 @@ defmodule Prismatic.MCP.AgentInvoker do
     )
 
     # Store invocation in Blackboard for visibility
-    Prismatic.MCP.Blackboard.put(
-      "agents",
-      invocation.invocation_id,
-      %{
-        agent_type: invocation.agent_type,
-        task: invocation.task,
-        status: :executing,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      },
-      priority: invocation.priority,
-      tags: ["agent_invocation", invocation.agent_type]
-    )
+    case PrismaticKernel.MCPSafe.blackboard_put(
+           "agents",
+           invocation.invocation_id,
+           %{
+             agent_type: invocation.agent_type,
+             task: invocation.task,
+             status: :executing,
+             started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           },
+           priority: invocation.priority,
+           tags: ["agent_invocation", invocation.agent_type]
+         ) do
+      {:ok, _} ->
+        Logger.debug("[AgentInvoker] Invocation stored in blackboard")
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("[AgentInvoker] MCP disabled, skipping blackboard storage")
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[AgentInvoker] Blackboard not running, skipping storage")
+
+      {:error, reason} ->
+        Logger.warning("[AgentInvoker] Failed to store invocation: #{inspect(reason)}")
+    end
 
     # Simulate agent execution (in production, this would call actual agents)
     # For now, we return a success message indicating the agent would be invoked
@@ -285,19 +297,31 @@ defmodule Prismatic.MCP.AgentInvoker do
     duration = System.monotonic_time() - start_time
 
     # Update Blackboard with result
-    Prismatic.MCP.Blackboard.put(
-      "agents",
-      invocation.invocation_id,
-      %{
-        agent_type: invocation.agent_type,
-        task: invocation.task,
-        status: :completed,
-        result: result,
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      },
-      priority: invocation.priority,
-      tags: ["agent_invocation", invocation.agent_type, "completed"]
-    )
+    case PrismaticKernel.MCPSafe.blackboard_put(
+           "agents",
+           invocation.invocation_id,
+           %{
+             agent_type: invocation.agent_type,
+             task: invocation.task,
+             status: :completed,
+             result: result,
+             completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           },
+           priority: invocation.priority,
+           tags: ["agent_invocation", invocation.agent_type, "completed"]
+         ) do
+      {:ok, _} ->
+        Logger.debug("[AgentInvoker] Result stored in blackboard")
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("[AgentInvoker] MCP disabled, skipping result storage")
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[AgentInvoker] Blackboard not running, skipping result storage")
+
+      {:error, reason} ->
+        Logger.warning("[AgentInvoker] Failed to store result: #{inspect(reason)}")
+    end
 
     # Emit telemetry
     :telemetry.execute(

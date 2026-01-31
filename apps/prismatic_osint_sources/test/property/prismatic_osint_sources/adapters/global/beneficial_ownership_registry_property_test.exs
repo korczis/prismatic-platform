@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistryPrope
 
   alias PrismaticOsintSources.Adapters.Global.BeneficialOwnershipRegistry
 
-
   @tag :property
   property "search/2 satisfies properties" do
     check all(

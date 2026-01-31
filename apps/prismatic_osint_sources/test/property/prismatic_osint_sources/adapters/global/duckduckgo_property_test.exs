@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckduckgoPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Duckduckgo
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

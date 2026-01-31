@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFiremPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Czech.RejstrikFirem
 
-
   @tag :property
   property "get_company/1 satisfies properties" do
     check all(ico <- StreamData.term()) do

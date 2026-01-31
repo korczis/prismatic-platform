@@ -44,6 +44,8 @@ defmodule Sparkline.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      # Umbrella Dependencies
+      {:prismatic_kernel, in_umbrella: true},
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},

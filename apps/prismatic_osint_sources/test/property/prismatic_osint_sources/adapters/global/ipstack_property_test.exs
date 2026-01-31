@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IpstackPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Ipstack
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

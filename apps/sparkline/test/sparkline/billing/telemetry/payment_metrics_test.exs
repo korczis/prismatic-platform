@@ -59,9 +59,12 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
           assert Process.alive?(existing_pid)
           # Verify handlers are attached (the regression test condition)
           handlers = :telemetry.list_handlers(@webhook_counter)
-          payment_handlers = Enum.filter(handlers, fn h ->
-            String.contains?(h.id, "PaymentMetrics")
-          end)
+
+          payment_handlers =
+            Enum.filter(handlers, fn h ->
+              String.contains?(h.id, "PaymentMetrics")
+            end)
+
           assert length(payment_handlers) >= 1
       end
     end
@@ -147,18 +150,22 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
           # Handlers should be detached
           handlers_after = :telemetry.list_handlers(@webhook_counter)
-          payment_handlers = Enum.filter(handlers_after, fn h ->
-            String.contains?(h.id, "PaymentMetrics")
-          end)
+
+          payment_handlers =
+            Enum.filter(handlers_after, fn h ->
+              String.contains?(h.id, "PaymentMetrics")
+            end)
 
           assert payment_handlers == []
 
         _pid ->
           # Application manages the process - verify handlers are attached
           handlers = :telemetry.list_handlers(@webhook_counter)
-          payment_handlers = Enum.filter(handlers, fn h ->
-            String.contains?(h.id, "PaymentMetrics")
-          end)
+
+          payment_handlers =
+            Enum.filter(handlers, fn h ->
+              String.contains?(h.id, "PaymentMetrics")
+            end)
 
           assert length(payment_handlers) >= 1
       end
@@ -196,9 +203,11 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
       for event <- expected_events do
         handlers = :telemetry.list_handlers(event)
-        payment_handlers = Enum.filter(handlers, fn h ->
-          String.contains?(h.id, "PaymentMetrics")
-        end)
+
+        payment_handlers =
+          Enum.filter(handlers, fn h ->
+            String.contains?(h.id, "PaymentMetrics")
+          end)
 
         assert length(payment_handlers) == 1,
                "Expected exactly 1 PaymentMetrics handler for #{inspect(event)}, got #{length(payment_handlers)}"
@@ -207,9 +216,11 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "handler function format is valid (anonymous function, not MFA tuple)" do
       handlers = :telemetry.list_handlers(@webhook_counter)
-      payment_handler = Enum.find(handlers, fn h ->
-        String.contains?(h.id, "PaymentMetrics")
-      end)
+
+      payment_handler =
+        Enum.find(handlers, fn h ->
+          String.contains?(h.id, "PaymentMetrics")
+        end)
 
       assert payment_handler != nil
       # Handler function should be a function, not a tuple
@@ -237,7 +248,13 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "webhook counter events are recorded correctly" do
       before_count = PaymentMetrics.get_metrics().webhook_count
-      :telemetry.execute(@webhook_counter, %{count: 1}, %{event_type: "payment", provider: "stripe", status: :success})
+
+      :telemetry.execute(@webhook_counter, %{count: 1}, %{
+        event_type: "payment",
+        provider: "stripe",
+        status: :success
+      })
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -257,7 +274,11 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "credit applied events track credits correctly" do
       before_count = PaymentMetrics.get_metrics().credits_applied
-      :telemetry.execute(@credit_applied, %{count: 1, credits: 100, balance: 500.0}, %{workspace_id: "ws_123"})
+
+      :telemetry.execute(@credit_applied, %{count: 1, credits: 100, balance: 500.0}, %{
+        workspace_id: "ws_123"
+      })
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -266,7 +287,12 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "credit failed events increment failure count" do
       before_count = PaymentMetrics.get_metrics().credits_failed
-      :telemetry.execute(@credit_failed, %{count: 1}, %{workspace_id: "ws_123", reason: "insufficient"})
+
+      :telemetry.execute(@credit_failed, %{count: 1}, %{
+        workspace_id: "ws_123",
+        reason: "insufficient"
+      })
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -275,7 +301,9 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "payment intent created events are tracked" do
       before_count = PaymentMetrics.get_metrics().payment_intents_created
+
       :telemetry.execute(@payment_intent_created, %{count: 1, credits: 50}, %{intent_id: "pi_123"})
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -284,7 +312,11 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "payment intent credited events are tracked" do
       before_count = PaymentMetrics.get_metrics().payment_intents_credited
-      :telemetry.execute(@payment_intent_credited, %{count: 1, credits: 50, duration_ms: 100}, %{intent_id: "pi_123"})
+
+      :telemetry.execute(@payment_intent_credited, %{count: 1, credits: 50, duration_ms: 100}, %{
+        intent_id: "pi_123"
+      })
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -293,7 +325,12 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
     test "payment intent failed events are tracked" do
       before_count = PaymentMetrics.get_metrics().payment_intents_failed
-      :telemetry.execute(@payment_intent_failed, %{count: 1}, %{intent_id: "pi_123", reason: "card_declined"})
+
+      :telemetry.execute(@payment_intent_failed, %{count: 1}, %{
+        intent_id: "pi_123",
+        reason: "card_declined"
+      })
+
       Process.sleep(50)
 
       metrics = PaymentMetrics.get_metrics()
@@ -306,7 +343,11 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
       # Fire multiple events
       for _ <- 1..5 do
-        :telemetry.execute(@webhook_counter, %{count: 1}, %{event_type: "payment", provider: "stripe", status: :success})
+        :telemetry.execute(@webhook_counter, %{count: 1}, %{
+          event_type: "payment",
+          provider: "stripe",
+          status: :success
+        })
       end
 
       for _ <- 1..3 do
@@ -455,7 +496,9 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
 
       # Verify health check returns error (may already be in error from accumulated errors)
       result = PaymentMetrics.health_check()
-      assert match?({:error, _}, result), "Expected health_check to return error with #{after_errors} webhook errors"
+
+      assert match?({:error, _}, result),
+             "Expected health_check to return error with #{after_errors} webhook errors"
     end
 
     test "health_check/0 detects credit failures" do
@@ -492,13 +535,22 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
             {existing_pid, false}
         end
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
 
       # Spawn a different process to emit telemetry events
-      task = Task.async(fn ->
-        :telemetry.execute(@webhook_counter, %{count: 1}, %{event_type: "test", provider: "test", status: :success})
-        :telemetry.execute(@credit_applied, %{count: 1, credits: 50, balance: 100.0}, %{workspace_id: "ws_test"})
-      end)
+      task =
+        Task.async(fn ->
+          :telemetry.execute(@webhook_counter, %{count: 1}, %{
+            event_type: "test",
+            provider: "test",
+            status: :success
+          })
+
+          :telemetry.execute(@credit_applied, %{count: 1, credits: 50, balance: 100.0}, %{
+            workspace_id: "ws_test"
+          })
+        end)
 
       Task.await(task)
       Process.sleep(100)
@@ -524,13 +576,18 @@ defmodule Sparkline.Billing.Telemetry.PaymentMetricsTest do
             {existing_pid, false}
         end
 
-      _ = pid  # Suppress unused variable warning
+      # Suppress unused variable warning
+      _ = pid
 
       # Spawn 10 tasks each emitting events
       tasks =
         for i <- 1..10 do
           Task.async(fn ->
-            :telemetry.execute(@webhook_counter, %{count: 1}, %{event_type: "task_#{i}", provider: "test", status: :success})
+            :telemetry.execute(@webhook_counter, %{count: 1}, %{
+              event_type: "task_#{i}",
+              provider: "test",
+              status: :success
+            })
           end)
         end
 

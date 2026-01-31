@@ -267,31 +267,46 @@ defmodule Prismatic.Transcendence.MCPIntegration do
     metrics = build_mcp_metrics()
 
     try do
-      # Publish to MCP Blackboard
+      # Publish to MCP Blackboard using safe wrapper
       publish_result =
-        try do
-          Prismatic.MCP.Blackboard.put(@blackboard_namespace, "current_score", %{
-            total: metrics.metrics.transcendence_score.total,
-            timestamp: metrics.timestamp
-          })
-
-          Prismatic.MCP.Blackboard.put(@blackboard_namespace, "components", %{
-            innovation_velocity: metrics.metrics.transcendence_score.innovation_velocity,
-            emergence_complexity: metrics.metrics.transcendence_score.emergence_complexity,
-            meta_intelligence: metrics.metrics.transcendence_score.meta_intelligence,
-            cross_domain_synthesis: metrics.metrics.transcendence_score.cross_domain_synthesis
-          })
-
-          Prismatic.MCP.Blackboard.put(@blackboard_namespace, "full_metrics", metrics)
-
+        with {:ok, _} <-
+               PrismaticKernel.MCPSafe.blackboard_put(@blackboard_namespace, "current_score", %{
+                 total: metrics.metrics.transcendence_score.total,
+                 timestamp: metrics.timestamp
+               }),
+             {:ok, _} <-
+               PrismaticKernel.MCPSafe.blackboard_put(@blackboard_namespace, "components", %{
+                 innovation_velocity: metrics.metrics.transcendence_score.innovation_velocity,
+                 emergence_complexity: metrics.metrics.transcendence_score.emergence_complexity,
+                 meta_intelligence: metrics.metrics.transcendence_score.meta_intelligence,
+                 cross_domain_synthesis:
+                   metrics.metrics.transcendence_score.cross_domain_synthesis
+               }),
+             {:ok, _} <-
+               PrismaticKernel.MCPSafe.blackboard_put(
+                 @blackboard_namespace,
+                 "full_metrics",
+                 metrics
+               ) do
           :ok
-        rescue
-          _ -> :error
+        else
+          {:error, :mcp_disabled} -> :disabled
+          {:error, :blackboard_not_running} -> :disabled
+          {:error, _reason} -> :error
         end
 
       case publish_result do
         :ok ->
           Logger.debug("[Transcendence.MCPIntegration] Published metrics to blackboard")
+
+          %{
+            state
+            | last_publish: DateTime.utc_now() |> DateTime.truncate(:second),
+              publish_count: state.publish_count + 1
+          }
+
+        :disabled ->
+          Logger.debug("[Transcendence.MCPIntegration] MCP disabled, skipping blackboard publish")
 
           %{
             state

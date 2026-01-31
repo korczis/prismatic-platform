@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafebrowsingPropertyTest d
 
   alias PrismaticOsintSources.Adapters.Global.GoogleSafebrowsing
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

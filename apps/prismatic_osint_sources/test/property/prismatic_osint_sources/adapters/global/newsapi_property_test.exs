@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsapiPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Newsapi
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

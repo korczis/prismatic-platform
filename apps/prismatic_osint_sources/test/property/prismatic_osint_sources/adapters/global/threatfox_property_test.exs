@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatfoxPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Threatfox
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

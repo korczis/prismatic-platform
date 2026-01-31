@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PiplPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Pipl
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

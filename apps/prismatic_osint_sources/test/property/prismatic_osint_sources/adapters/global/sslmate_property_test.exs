@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SslmatePropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Sslmate
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

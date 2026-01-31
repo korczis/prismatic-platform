@@ -718,15 +718,22 @@ defmodule Prismatic.ADR.Triggers do
       metadata: adr.metadata
     }
 
-    # Use MCP Blackboard API to create entry
-    case Prismatic.MCP.Blackboard.put("adr_decisions", blackboard_key, entry_data) do
-      :ok ->
+    # Use safe wrapper for MCP Blackboard API
+    case PrismaticKernel.MCPSafe.blackboard_put("adr_decisions", blackboard_key, entry_data) do
+      {:ok, _} ->
         Logger.debug("[ADR Triggers] Created Blackboard entry: #{blackboard_key}")
+        :ok
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("[ADR Triggers] MCP disabled, skipping Blackboard entry")
+        :ok
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[ADR Triggers] MCP Blackboard not running, skipping entry")
         :ok
 
       {:error, reason} ->
         Logger.warning("[ADR Triggers] Failed to create Blackboard entry: #{inspect(reason)}")
-
         :ok
     end
   end

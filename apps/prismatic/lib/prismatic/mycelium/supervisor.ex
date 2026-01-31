@@ -253,14 +253,22 @@ defmodule Prismatic.Mycelium.Supervisor do
   end
 
   defp check_blackboard_availability do
-    try do
-      # Try to access blackboard
-      case Prismatic.MCP.Blackboard.stats() do
-        stats when is_map(stats) -> {:ok, :blackboard_available}
-        _ -> {:warning, :blackboard_limited}
-      end
-    rescue
-      _ -> {:warning, :blackboard_not_available}
+    # Use safe wrapper to prevent crashes when MCP disabled
+    case PrismaticKernel.MCPSafe.blackboard_stats() do
+      {:ok, stats} when is_map(stats) ->
+        {:ok, :blackboard_available}
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("🧬 MCP disabled via ProductGate - using fallback mode")
+        {:warning, :mcp_not_available}
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("🧬 MCP Blackboard process not running - using fallback mode")
+        {:warning, :blackboard_not_available}
+
+      {:error, reason} ->
+        Logger.warning("🧬 MCP Blackboard check failed: #{inspect(reason)}")
+        {:warning, :blackboard_not_available}
     end
   end
 
@@ -284,9 +292,17 @@ defmodule Prismatic.Mycelium.Supervisor do
         integrated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      case Prismatic.MCP.Blackboard.put("system", "mycelial_network", mycelium_metadata) do
+      case PrismaticKernel.MCPSafe.blackboard_put("system", "mycelial_network", mycelium_metadata) do
         {:ok, _} ->
           Logger.debug("🧬 Successfully registered with MCP infrastructure")
+          :ok
+
+        {:error, :mcp_disabled} ->
+          Logger.debug("🧬 MCP disabled via ProductGate - skipping registration")
+          :ok
+
+        {:error, :blackboard_not_running} ->
+          Logger.debug("🧬 MCP Blackboard not running - skipping registration")
           :ok
 
         {:error, reason} ->
@@ -313,12 +329,16 @@ defmodule Prismatic.Mycelium.Supervisor do
 
     frame_results =
       Enum.map(mycelial_frames, fn frame ->
-        case Prismatic.MCP.Blackboard.put(frame, "initialized", %{
+        case PrismaticKernel.MCPSafe.blackboard_put(frame, "initialized", %{
                frame: frame,
                purpose: get_frame_purpose(frame),
                initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
              }) do
           {:ok, _} -> :ok
+          # Graceful degradation when MCP disabled
+          {:error, :mcp_disabled} -> :ok
+          # Graceful degradation when Blackboard down
+          {:error, :blackboard_not_running} -> :ok
           {:error, reason} -> {:error, {frame, reason}}
         end
       end)
@@ -494,24 +514,20 @@ defmodule Prismatic.Mycelium.Supervisor do
   end
 
   defp check_mcp_integration do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      case Prismatic.MCP.Blackboard.get("system", "mycelial_network") do
-        {:ok, _} -> :healthy
-        {:error, _} -> :degraded
-      end
-    else
-      :unavailable
+    case PrismaticKernel.MCPSafe.blackboard_get("system", "mycelial_network") do
+      {:ok, _} -> :healthy
+      {:error, :mcp_disabled} -> :disabled
+      {:error, :blackboard_not_running} -> :degraded
+      {:error, _} -> :degraded
     end
   end
 
   defp check_blackboard_integration do
-    try do
-      case Prismatic.MCP.Blackboard.frame_stats("mycelium_signals") do
-        {:ok, _} -> :healthy
-        {:error, _} -> :degraded
-      end
-    rescue
-      _ -> :unavailable
+    case PrismaticKernel.MCPSafe.blackboard_frame_stats("mycelium_signals") do
+      {:ok, _} -> :healthy
+      {:error, :mcp_disabled} -> :disabled
+      {:error, :blackboard_not_running} -> :degraded
+      {:error, _} -> :degraded
     end
   end
 

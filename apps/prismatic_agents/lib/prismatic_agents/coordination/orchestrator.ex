@@ -596,55 +596,60 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   # MCP Blackboard Integration
   defp register_in_mcp_blackboard(orchestrator_id) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      orchestrator_data = %{
-        type: "coordination_orchestrator",
-        status: :active,
-        capabilities: ["multi_agent_coordination", "task_routing", "performance_monitoring"],
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        active_coordinations: 0,
-        total_coordinations: 0
-      }
+    orchestrator_data = %{
+      type: "coordination_orchestrator",
+      status: :active,
+      capabilities: ["multi_agent_coordination", "task_routing", "performance_monitoring"],
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      active_coordinations: 0,
+      total_coordinations: 0
+    }
 
-      case Prismatic.MCP.Blackboard.put("agents", orchestrator_id, orchestrator_data, ttl: 86400) do
-        {:ok, _entry} ->
-          Logger.debug("Orchestrator registered in MCP Blackboard: #{orchestrator_id}")
+    case PrismaticKernel.MCPSafe.blackboard_put("agents", orchestrator_id, orchestrator_data, ttl: 86400) do
+      {:ok, _entry} ->
+        Logger.debug("Orchestrator registered in MCP Blackboard: #{orchestrator_id}")
 
-        {:error, reason} ->
-          Logger.warning("Failed to register orchestrator in MCP Blackboard: #{inspect(reason)}")
-      end
-    else
-      Logger.debug("MCP Blackboard not available, skipping registration")
+      {:error, :mcp_disabled} ->
+        Logger.debug("MCP disabled, skipping orchestrator registration")
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("MCP Blackboard not running, skipping orchestrator registration")
+
+      {:error, reason} ->
+        Logger.warning("Failed to register orchestrator in MCP Blackboard: #{inspect(reason)}")
     end
   end
 
   defp store_coordination_in_blackboard(coordination_id, agent_types, params) do
-    if Code.ensure_loaded?(Prismatic.MCP.Blackboard) do
-      coordination_data = %{
-        coordination_id: coordination_id,
-        agent_types: agent_types,
-        task: Map.get(params, :task),
-        strategy: Map.get(params, :strategy, :parallel),
-        priority: Map.get(params, :priority, :normal),
-        timeout: Map.get(params, :timeout, :timer.minutes(10)),
-        status: :coordinating,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-        agent_results: %{},
-        errors: []
-      }
+    coordination_data = %{
+      coordination_id: coordination_id,
+      agent_types: agent_types,
+      task: Map.get(params, :task),
+      strategy: Map.get(params, :strategy, :parallel),
+      priority: Map.get(params, :priority, :normal),
+      timeout: Map.get(params, :timeout, :timer.minutes(10)),
+      status: :coordinating,
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      agent_results: %{},
+      errors: []
+    }
 
-      case Prismatic.MCP.Blackboard.put("coordinations", coordination_id, coordination_data, ttl: 3600) do
-        {:ok, _entry} ->
-          Logger.debug("Coordination stored in MCP Blackboard: #{coordination_id}")
-          :ok
+    case PrismaticKernel.MCPSafe.blackboard_put("coordinations", coordination_id, coordination_data, ttl: 3600) do
+      {:ok, _entry} ->
+        Logger.debug("Coordination stored in MCP Blackboard: #{coordination_id}")
+        :ok
 
-        {:error, reason} ->
-          Logger.warning("Failed to store coordination in MCP Blackboard: #{inspect(reason)}")
-          :error
-      end
-    else
-      Logger.debug("MCP Blackboard not available, coordination not stored")
-      :ok
+      {:error, :mcp_disabled} ->
+        Logger.debug("MCP disabled, skipping coordination storage")
+        :ok
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("MCP Blackboard not running, skipping coordination storage")
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("Failed to store coordination in MCP Blackboard: #{inspect(reason)}")
+        :error
     end
   end
 

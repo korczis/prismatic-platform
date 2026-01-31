@@ -146,6 +146,23 @@ config :prismatic, :mcp,
   heartbeat_interval_ms: 1_000
 
 # ============================================================================
+# AI DRIFT TEST CONFIGURATION
+# ============================================================================
+config :ai_drift, AiDrift.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: System.schedulers_online() * 2,
+  ownership_timeout: 120_000,
+  timeout: 60_000
+
+# Configure AI Drift with ecto_repos for migrations
+config :ai_drift,
+  ecto_repos: [AiDrift.Repo]
+
+# ============================================================================
 # MEILISEARCH TEST CONFIGURATION
 # ============================================================================
 # Configure Meilisearch for testing (matches GitHub Actions service config)

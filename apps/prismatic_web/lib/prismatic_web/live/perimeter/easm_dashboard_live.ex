@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Perimeter.EasmDashboardLive do
   @impl true
   def handle_params(params, _uri, socket) do
     # Memory Safety: Use bounded allowlist instead of unbounded String.to_atom/1
-    tab = params |> Map.get("tab", "overview") |> then(&PrismaticSafety.AtomSafety.safe_to_atom!(&1, :dashboard_tabs, :overview))
+    tab = params |> Map.get("tab", "overview") |> PrismaticSafety.AtomSafety.safe_to_atom!(:dashboard_tabs, :overview)
     {:noreply, assign(socket, :selected_tab, tab)}
   end
 

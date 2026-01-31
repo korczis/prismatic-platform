@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedinSalesNavigatorPropertyTe
 
   alias PrismaticOsintSources.Adapters.Global.LinkedinSalesNavigator
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(

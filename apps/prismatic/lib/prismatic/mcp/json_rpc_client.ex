@@ -222,10 +222,18 @@ defmodule Prismatic.MCP.JsonRpcClient do
         stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
-    case Prismatic.MCP.Blackboard.put("artifacts", artifact_id, artifact_data) do
+    case PrismaticKernel.MCPSafe.blackboard_put("artifacts", artifact_id, artifact_data) do
       {:ok, _} ->
         emit_telemetry(:artifact_stored, %{artifact_id: artifact_id})
         {:ok, artifact_id}
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("[JsonRpcClient] MCP disabled, artifact storage unavailable")
+        {:error, :mcp_disabled}
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[JsonRpcClient] MCP Blackboard not running, artifact storage unavailable")
+        {:error, :blackboard_not_running}
 
       {:error, reason} ->
         {:error, reason}
@@ -241,10 +249,18 @@ defmodule Prismatic.MCP.JsonRpcClient do
   """
   @spec get_artifact(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_artifact(artifact_id) do
-    case Prismatic.MCP.Blackboard.get("artifacts", artifact_id) do
+    case PrismaticKernel.MCPSafe.blackboard_get("artifacts", artifact_id) do
       {:ok, blackboard_message} ->
         # Extract artifact data from blackboard message value
         {:ok, blackboard_message.value}
+
+      {:error, :mcp_disabled} ->
+        Logger.debug("[JsonRpcClient] MCP disabled, artifact retrieval unavailable")
+        {:error, :mcp_disabled}
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[JsonRpcClient] MCP Blackboard not running, artifact retrieval unavailable")
+        {:error, :blackboard_not_running}
 
       {:error, reason} ->
         {:error, reason}
@@ -260,13 +276,25 @@ defmodule Prismatic.MCP.JsonRpcClient do
   """
   @spec list_session_artifacts(String.t()) :: {:ok, [map()]}
   def list_session_artifacts(session_id) do
-    # Query Blackboard for artifacts with matching session_id (always returns {:ok, _})
-    {:ok, blackboard_messages} =
-      Prismatic.MCP.Blackboard.query("artifacts", tags: [session_id], limit: 100)
+    # Query Blackboard for artifacts with matching session_id
+    case PrismaticKernel.MCPSafe.blackboard_query("artifacts", %{tags: [session_id], limit: 100}) do
+      {:ok, blackboard_messages} ->
+        # Extract artifact data from blackboard messages
+        artifacts = Enum.map(blackboard_messages, & &1.value)
+        {:ok, artifacts}
 
-    # Extract artifact data from blackboard messages
-    artifacts = Enum.map(blackboard_messages, & &1.value)
-    {:ok, artifacts}
+      {:error, :mcp_disabled} ->
+        Logger.debug("[JsonRpcClient] MCP disabled, artifact listing unavailable")
+        {:ok, []}
+
+      {:error, :blackboard_not_running} ->
+        Logger.debug("[JsonRpcClient] MCP Blackboard not running, artifact listing unavailable")
+        {:ok, []}
+
+      {:error, reason} ->
+        Logger.warning("[JsonRpcClient] Failed to list session artifacts: #{inspect(reason)}")
+        {:ok, []}
+    end
   end
 
   ## Private Functions

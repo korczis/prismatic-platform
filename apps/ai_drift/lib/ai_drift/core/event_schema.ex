@@ -35,18 +35,17 @@ defmodule AiDrift.Core.EventSchema do
   @timestamps_opts [type: :utc_datetime_usec]
 
   schema "ai_drift_events" do
-    field :event_type, Ecto.Enum,
-      values: [:inference, :decision, :feedback, :baseline, :drift]
+    field(:event_type, Ecto.Enum, values: [:inference, :decision, :feedback, :baseline, :drift])
 
-    field :system_id, :string
-    field :tenant_id, :string
-    field :timestamp, :utc_datetime_usec
-    field :payload, :map
-    field :features, :map
-    field :metadata, :map, default: %{}
-    field :confidence, :float
-    field :outcome, :string
-    field :baseline_version, :string
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:timestamp, :utc_datetime_usec)
+    field(:payload, :map)
+    field(:features, :map)
+    field(:metadata, :map, default: %{})
+    field(:confidence, :float)
+    field(:outcome, :string)
+    field(:baseline_version, :string)
 
     timestamps(updated_at: false)
   end

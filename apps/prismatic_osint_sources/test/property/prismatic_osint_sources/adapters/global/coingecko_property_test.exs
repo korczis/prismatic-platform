@@ -15,7 +15,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoingeckoPropertyTest do
 
   alias PrismaticOsintSources.Adapters.Global.Coingecko
 
-
   @tag :property
   property "run/2 satisfies properties" do
     check all(
