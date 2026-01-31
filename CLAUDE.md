@@ -719,6 +719,92 @@ Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :functi
 
 ---
 
+## Prismatic Promo Site - Public Landing Page
+
+**Status**: Live | **URL**: https://korczis.github.io/prismatic-promo | **Source**: [GitHub](https://github.com/korczis/prismatic-promo)
+
+Public promotional website hosted on GitHub Pages (separate from private codebase).
+
+| Component | Technology |
+|-----------|------------|
+| **Generator** | Zola 0.19.2 |
+| **Styling** | TailwindCSS + Flowbite |
+| **Hosting** | GitHub Pages |
+| **CI/CD** | GitHub Actions |
+
+### Deployment Workflow (Reproducible)
+
+```bash
+# 1. Create GitHub repo (requires gh CLI authenticated)
+gh repo create prismatic-promo --public --description "Prismatic Platform Promo"
+
+# 2. Copy source files (NO private code, NO secrets)
+mkdir -p /tmp/prismatic-promo
+cp -r sites/promo/{config.toml,content,templates} /tmp/prismatic-promo/
+
+# 3. Update base_url in config.toml
+sed -i '' 's|gitlab.io/prismatic-platform|github.io/prismatic-promo|' /tmp/prismatic-promo/config.toml
+
+# 4. Add GitHub Actions workflow
+mkdir -p /tmp/prismatic-promo/.github/workflows
+cat > /tmp/prismatic-promo/.github/workflows/deploy.yml << 'EOF'
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: zola@0.19.2
+      - run: zola build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+EOF
+
+# 5. Initialize, commit, push
+cd /tmp/prismatic-promo
+git init && git add . && git commit -m "Initial commit"
+git remote add origin git@github.com:korczis/prismatic-promo.git
+git push -u origin main
+
+# 6. Enable GitHub Pages via API
+gh api repos/korczis/prismatic-promo/pages --method POST -f build_type=workflow
+```
+
+### Security Notes
+
+- **NO source code** from main platform is exposed
+- **NO secrets** or API keys in promo site
+- **Separate repository** - complete isolation from private codebase
+- Templates contain only public marketing content
+
+**Local Development**:
+
+```bash
+cd sites/promo
+zola serve  # http://127.0.0.1:1111
+```
+
+---
+
 ## Key Commands
 
 **Development**: `/orchestrate`, `/code`, `/fix`, `/test`, `/refactor`, `/optimize`, `/svihadlo`, `/lean`
