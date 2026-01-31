@@ -1,329 +1,218 @@
 defmodule PrismaticKernel.ProductConfig do
   @moduledoc """
-  Central product configuration registry for the Prismatic Platform.
+  Product configuration management for the Prismatic Platform.
 
-  Defines which applications are included in each product mode and their dependencies.
+  Provides configuration access and validation for different product modes.
 
   ## Product Modes
 
-  - `perimeter` - Prismatic Perimeter (EASM) only
-  - `ai_drift` - AI Drift detection only
-  - `sparkline` - Sparkline content analysis only
-  - `prismatic_web` - Main web interface only
-  - `nil` (default) - Full umbrella mode with all applications
+  - `nil` - Full platform (all features)
+  - `:perimeter` - External Attack Surface Management
+  - `:sparkline` - Contract verification and formal methods
+  - `:ai_drift` - AI model drift detection
+  - `:prismatic_web` - Web interface only
 
   ## Usage
 
       # Get configuration for current product
-      config = Prismatic.ProductConfig.get_product_config()
+      config = PrismaticKernel.ProductConfig.get_product_config(nil)
 
-      # Check specific product configuration
-      config = Prismatic.ProductConfig.get_product_config(:perimeter)
+      # Check if app is enabled
+      PrismaticKernel.ProductConfig.app_enabled?(:sparkline)
+
+      # List all products
+      products = PrismaticKernel.ProductConfig.list_products()
   """
 
-  require Logger
+  @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
 
-  @type product :: :perimeter | :ai_drift | :sparkline | :prismatic_web | nil
-  @type app_category :: :core | :required | :optional | :disabled
   @type product_config :: %{
-    name: String.t(),
-    description: String.t(),
-    port: integer(),
-    apps: %{
-      core: [atom()],
-      required: [atom()],
-      optional: [atom()],
-      disabled: [atom()]
-    }
-  }
-
-  # Product registry with comprehensive app categorization
-  @products %{
-    perimeter: %{
-      name: "Prismatic Perimeter",
-      description: "External Attack Surface Management (EASM)",
-      port: 4001,
-      apps: %{
-        core: [:prismatic_perimeter, :prismatic_perimeter_web],
-        required: [
-          :prismatic,
-          :prismatic_web,
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto,
-          :prismatic_compliance,
-          :prismatic_osint_sources
-        ],
-        optional: [
-          :prismatic_storage_meilisearch,
-          :prismatic_storage_kuzudb
-        ],
-        disabled: [
-          :sparkline,
-          :sparkline_web,
-          :ai_drift,
-          :ai_drift_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser
-        ]
-      }
-    },
-
-    ai_drift: %{
-      name: "AI Drift",
-      description: "AI Model Drift Detection and Monitoring",
-      port: 4003,
-      apps: %{
-        core: [:ai_drift, :ai_drift_web],
-        required: [
-          :prismatic,
-          :prismatic_web,
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto
-        ],
-        optional: [
-          :prismatic_ml,
-          :prismatic_analytics
-        ],
-        disabled: [
-          :sparkline,
-          :sparkline_web,
-          :prismatic_perimeter,
-          :prismatic_perimeter_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser,
-          :prismatic_osint_sources
-        ]
-      }
-    },
-
-    sparkline: %{
-      name: "Sparkline",
-      description: "Content Virality and Engagement Analysis",
-      port: 4002,
-      apps: %{
-        core: [:sparkline, :sparkline_web],
-        required: [
-          :prismatic,
-          :prismatic_web,
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto
-        ],
-        optional: [
-          :prismatic_compliance,
-          :prismatic_perimeter
-        ],
-        disabled: [
-          :ai_drift,
-          :ai_drift_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser,
-          :prismatic_osint_sources
-        ]
-      }
-    },
-
-    prismatic_web: %{
-      name: "Prismatic Web",
-      description: "Main Prismatic Web Interface",
-      port: 4000,
-      apps: %{
-        core: [:prismatic, :prismatic_web],
-        required: [
-          :prismatic_storage_core,
-          :prismatic_storage_ets,
-          :prismatic_storage_ecto,
-          :prismatic_kernel
-        ],
-        optional: [
-          :prismatic_storage_meilisearch,
-          :prismatic_storage_kuzudb
-        ],
-        disabled: [
-          :sparkline,
-          :sparkline_web,
-          :ai_drift,
-          :ai_drift_web,
-          :prismatic_perimeter,
-          :prismatic_perimeter_web,
-          :prismatic_mcp,
-          :prismatic_agents,
-          :prismatic_visitor_intelligence,
-          :social_agents,
-          :prismatic_browser,
-          :prismatic_osint_sources
-        ]
-      }
-    }
-  }
-
-  @doc """
-  Get the current product mode from environment.
-
-  Returns nil if no product mode is set (full umbrella mode).
-  """
-  @spec current_product() :: product()
-  def current_product do
-    case System.get_env("PRISMATIC_PRODUCT") do
-      nil -> nil
-      "" -> nil
-      value ->
-        normalized = value |> String.trim() |> String.downcase() |> String.to_atom()
-        if Map.has_key?(@products, normalized) do
-          normalized
-        else
-          Logger.warning("[ProductConfig] Unknown PRISMATIC_PRODUCT value: #{value}, defaulting to full mode")
-          nil
-        end
-    end
-  end
-
-  @doc """
-  Get configuration for a specific product or the current product.
-  """
-  @spec get_product_config(product()) :: product_config() | nil
-  def get_product_config(product \\ nil) do
-    product = product || current_product()
-
-    case product do
-      nil ->
-        # Full umbrella mode - all apps enabled
-        %{
-          name: "Prismatic Platform (Full)",
-          description: "Complete Prismatic Platform with all applications",
-          port: 4000,
+          name: atom() | nil,
+          description: String.t(),
           apps: %{
-            core: all_applications(),
-            required: [],
-            optional: [],
-            disabled: []
-          }
+            core: [atom()],
+            required: [atom()],
+            optional: [atom()],
+            disabled: [atom()]
+          },
+          default_port: pos_integer(),
+          features: [atom()]
         }
-      product ->
-        Map.get(@products, product)
-    end
-  end
+
+  # Product configurations
+  @products %{
+    nil => %{
+      name: nil,
+      description: "Full Prismatic Platform",
+      apps: %{
+        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+        required: [],
+        optional: [],
+        disabled: []
+      },
+      default_port: 4000,
+      features: [:all]
+    },
+    perimeter: %{
+      name: :perimeter,
+      description: "Prismatic Perimeter - External Attack Surface Management",
+      apps: %{
+        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+        required: [:prismatic_perimeter, :prismatic_web],
+        optional: [:prismatic_auth, :prismatic_telemetry],
+        disabled: [:sparkline, :prismatic_mcp, :ai_drift]
+      },
+      default_port: 4005,
+      features: [:easm, :security_ratings, :compliance]
+    },
+    sparkline: %{
+      name: :sparkline,
+      description: "Sparkline - Contract Verification",
+      apps: %{
+        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+        required: [:sparkline],
+        optional: [:prismatic_web],
+        disabled: [:prismatic_mcp, :ai_drift, :prismatic_perimeter]
+      },
+      default_port: 4006,
+      features: [:contracts, :formal_verification, :lean4]
+    },
+    ai_drift: %{
+      name: :ai_drift,
+      description: "AI Drift - Model Drift Detection",
+      apps: %{
+        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+        required: [:ai_drift, :prismatic_web],
+        optional: [:prismatic_auth, :prismatic_telemetry],
+        disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter]
+      },
+      default_port: 4007,
+      features: [:drift_detection, :monitoring, :alerts]
+    },
+    prismatic_web: %{
+      name: :prismatic_web,
+      description: "Prismatic Web - User Interface Only",
+      apps: %{
+        core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+        required: [:prismatic_web],
+        optional: [:prismatic_auth, :prismatic_telemetry],
+        disabled: [:sparkline, :prismatic_mcp, :ai_drift]
+      },
+      default_port: 4000,
+      features: [:web_ui, :dashboard]
+    }
+  }
 
   @doc """
-  Get all registered products.
+  Lists all available product modes.
+
+  Returns a list of product atoms (excluding nil for full mode).
   """
-  @spec list_products() :: [product()]
+  @spec list_products() :: [atom()]
   def list_products do
-    Map.keys(@products)
-  end
-
-  @doc """
-  Get all applications across all products.
-  """
-  @spec all_applications() :: [atom()]
-  def all_applications do
     @products
-    |> Map.values()
-    |> Enum.flat_map(fn config ->
-      config.apps
-      |> Map.values()
-      |> List.flatten()
-    end)
-    |> Enum.uniq()
+    |> Map.keys()
+    |> Enum.reject(&is_nil/1)
     |> Enum.sort()
   end
 
   @doc """
-  Get the port for a product.
+  Gets the configuration for a specific product.
+
+  ## Examples
+
+      iex> PrismaticKernel.ProductConfig.get_product_config(:perimeter)
+      %{name: :perimeter, description: "...", apps: %{...}}
   """
-  @spec get_product_port(product()) :: integer()
-  def get_product_port(product \\ nil) do
-    config = get_product_config(product)
-    config[:port] || 4000
+  @spec get_product_config(product()) :: product_config() | nil
+  def get_product_config(product) do
+    Map.get(@products, product)
   end
 
   @doc """
-  Check if an application should be started for the current product.
+  Checks if an application is enabled for the current product mode.
+
+  An app is enabled if it's not in the disabled list.
   """
   @spec app_enabled?(atom()) :: boolean()
-  def app_enabled?(app_name) do
-    config = get_product_config()
+  def app_enabled?(app) when is_atom(app) do
+    product = PrismaticKernel.ProductGate.current_product()
+    config = get_product_config(product)
 
-    cond do
-      app_name in (config[:apps][:core] || []) -> true
-      app_name in (config[:apps][:required] || []) -> true
-      app_name in (config[:apps][:optional] || []) -> true
-      app_name in (config[:apps][:disabled] || []) -> false
-      true ->
-        # In full mode, all apps are enabled
-        current_product() == nil
+    case config do
+      nil ->
+        true
+
+      %{apps: %{disabled: disabled}} ->
+        app not in disabled
+
+      _ ->
+        true
     end
   end
 
   @doc """
-  Get dependency chain for a product.
-  """
-  @spec get_dependencies(product()) :: [atom()]
-  def get_dependencies(product \\ nil) do
-    config = get_product_config(product)
+  Validates that all dependencies for a product are available.
 
-    (config[:apps][:core] || []) ++
-    (config[:apps][:required] || []) ++
-    (config[:apps][:optional] || [])
-  end
-
-  @doc """
-  Validate that required apps are available for a product.
+  Returns `:ok` if all required apps can be loaded, or
+  `{:error, missing_apps}` with a list of unavailable apps.
   """
   @spec validate_product_dependencies(product()) :: :ok | {:error, [atom()]}
-  def validate_product_dependencies(product \\ nil) do
+  def validate_product_dependencies(product) do
     config = get_product_config(product)
-    required_apps = (config[:apps][:core] || []) ++ (config[:apps][:required] || [])
 
-    available_apps = Application.loaded_applications()
-    |> Enum.map(fn {app, _, _} -> app end)
+    case config do
+      nil ->
+        :ok
 
-    missing_apps = required_apps -- available_apps
+      %{apps: %{required: required}} ->
+        missing =
+          Enum.filter(required, fn app ->
+            not application_available?(app)
+          end)
 
-    if missing_apps == [] do
-      :ok
-    else
-      {:error, missing_apps}
+        if Enum.empty?(missing) do
+          :ok
+        else
+          {:error, missing}
+        end
+
+      _ ->
+        :ok
     end
   end
 
   @doc """
-  Log current product configuration.
+  Returns the default port for a product.
   """
-  @spec log_configuration() :: :ok
-  def log_configuration do
-    product = current_product()
-    config = get_product_config(product)
+  @spec get_default_port(product()) :: pos_integer()
+  def get_default_port(product) do
+    case get_product_config(product) do
+      nil -> 4000
+      %{default_port: port} -> port
+      _ -> 4000
+    end
+  end
 
-    mode = if product, do: "#{product}", else: "full"
+  @doc """
+  Returns the features enabled for a product.
+  """
+  @spec get_features(product()) :: [atom()]
+  def get_features(product) do
+    case get_product_config(product) do
+      nil -> [:all]
+      %{features: features} -> features
+      _ -> []
+    end
+  end
 
-    Logger.info("""
+  # Private functions
 
-    =====================================
-    PRISMATIC PRODUCT CONFIGURATION
-    =====================================
-    Mode: #{mode}
-    Name: #{config[:name]}
-    Port: #{config[:port]}
-
-    Core Apps: #{inspect(config[:apps][:core], pretty: true)}
-    Required Apps: #{inspect(config[:apps][:required], pretty: true)}
-    Optional Apps: #{inspect(config[:apps][:optional], pretty: true)}
-    Disabled Apps: #{inspect(config[:apps][:disabled], pretty: true)}
-    =====================================
-    """)
-
-    :ok
+  defp application_available?(app) do
+    case Application.load(app) do
+      :ok -> true
+      {:error, {:already_loaded, _}} -> true
+      {:error, _} -> false
+    end
   end
 end

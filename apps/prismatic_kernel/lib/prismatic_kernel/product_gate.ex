@@ -1,237 +1,171 @@
 defmodule PrismaticKernel.ProductGate do
   @moduledoc """
-  Universal gating logic for the Prismatic Platform product modes.
+  Product gating system for the Prismatic Platform.
 
-  Provides a unified interface for checking whether applications and features
-  should be enabled based on the current product mode.
+  Controls which applications should start based on the configured product mode.
+  Supports multiple product configurations:
 
-  ## Features
+  - `nil` (full mode) - All applications enabled
+  - `:perimeter` - External Attack Surface Management
+  - `:sparkline` - Contract verification
+  - `:ai_drift` - AI drift detection
+  - `:prismatic_web` - Web interface only
 
-  - Application startup gating
-  - Product mode detection with backward compatibility
-  - Port configuration per product
-  - Feature flag integration
+  ## Environment Variables
 
-  ## Backward Compatibility
-
-  Supports both new PRISMATIC_PRODUCT and legacy STANDALONE environment variables:
-  - STANDALONE=true → Minimal mode (similar to perimeter-only)
-  - PRISMATIC_PRODUCT takes precedence over STANDALONE
+  - `PRISMATIC_PRODUCT` - Set product mode (perimeter, ai_drift, sparkline, prismatic_web)
+  - `STANDALONE` - Legacy standalone mode (backward compatibility)
+  - `PRISMATIC_MODE` - Legacy mode setting
 
   ## Usage
 
-      # In application.ex
-      if ProductGate.should_start?(:sparkline) do
-        start_application()
-      else
-        :ignore
+      # Check if an app should start
+      if PrismaticKernel.ProductGate.should_start?(:sparkline) do
+        # Start sparkline
       end
 
-      # Check current product
-      product = ProductGate.current_product()
-
-      # Get port for current product
-      port = ProductGate.get_product_port()
+      # Get current product
+      product = PrismaticKernel.ProductGate.current_product()
   """
 
-  require Logger
-  alias PrismaticKernel.ProductConfig
+  @type product :: :perimeter | :sparkline | :ai_drift | :prismatic_web | nil
+
+  # Apps that should be disabled in standalone mode
+  @standalone_disabled_apps [:sparkline, :prismatic_mcp, :ai_drift]
+
+  # Product-specific app configurations
+  @product_apps %{
+    perimeter: %{
+      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+      required: [:prismatic_perimeter, :prismatic_web],
+      optional: [:prismatic_auth, :prismatic_telemetry],
+      disabled: [:sparkline, :prismatic_mcp, :ai_drift]
+    },
+    sparkline: %{
+      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+      required: [:sparkline],
+      optional: [:prismatic_web],
+      disabled: [:prismatic_mcp, :ai_drift, :prismatic_perimeter]
+    },
+    ai_drift: %{
+      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+      required: [:ai_drift, :prismatic_web],
+      optional: [:prismatic_auth, :prismatic_telemetry],
+      disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter]
+    },
+    prismatic_web: %{
+      core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
+      required: [:prismatic_web],
+      optional: [:prismatic_auth, :prismatic_telemetry],
+      disabled: [:sparkline, :prismatic_mcp, :ai_drift]
+    }
+  }
 
   @doc """
-  Check if an application should start based on current product mode.
+  Returns the currently configured product mode.
 
-  Handles backward compatibility with STANDALONE environment variable.
+  Returns `nil` for full mode (all apps enabled).
+  """
+  @spec current_product() :: product()
+  def current_product do
+    case System.get_env("PRISMATIC_PRODUCT") do
+      nil -> nil
+      "" -> nil
+      product -> String.to_existing_atom(product)
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  @doc """
+  Returns a human-readable description of the current product mode.
+  """
+  @spec mode_description() :: String.t()
+  def mode_description do
+    case current_product() do
+      nil -> "full (all applications)"
+      :perimeter -> "Prismatic Perimeter (EASM)"
+      :sparkline -> "Sparkline (Contract Verification)"
+      :ai_drift -> "AI Drift (Drift Detection)"
+      :prismatic_web -> "Prismatic Web (UI Only)"
+      product -> "#{product}"
+    end
+  end
+
+  @doc """
+  Returns the default port for the current product.
+  """
+  @spec get_product_port() :: pos_integer()
+  def get_product_port do
+    case current_product() do
+      :perimeter -> 4005
+      :sparkline -> 4006
+      :ai_drift -> 4007
+      :prismatic_web -> 4000
+      nil -> 4000
+      _ -> 4000
+    end
+  end
+
+  @doc """
+  Determines if an application should start based on current product configuration.
+
+  ## Examples
+
+      iex> PrismaticKernel.ProductGate.should_start?(:sparkline)
+      true  # In full mode
+
+      iex> PrismaticKernel.ProductGate.should_start?(:sparkline)
+      false # In perimeter mode
   """
   @spec should_start?(atom()) :: boolean()
-  def should_start?(app_name) do
+  def should_start?(app) when is_atom(app) do
     cond do
-      # New PRISMATIC_PRODUCT takes precedence
-      System.get_env("PRISMATIC_PRODUCT") != nil ->
-        ProductConfig.app_enabled?(app_name)
-
-      # Legacy STANDALONE mode (backward compatibility)
+      # Standalone mode takes precedence
       standalone_mode?() ->
-        # In standalone mode, disable non-essential apps
-        app_name not in [:sparkline, :sparkline_web, :prismatic_mcp, :social_agents,
-                         :prismatic_browser, :prismatic_agents, :prismatic_visitor_intelligence]
+        app not in @standalone_disabled_apps
 
-      # Legacy PRISMATIC_MODE=hawkeye
-      System.get_env("PRISMATIC_MODE") == "hawkeye" ->
-        # In hawkeye mode, only specific apps are enabled
-        app_name in [:prismatic, :prismatic_web, :prismatic_hawkeye,
-                    :prismatic_visitor_intelligence]
+      # Check product-specific configuration
+      product = current_product() ->
+        product_should_start?(product, app)
 
-      # Default: all apps start
+      # Full mode - everything starts
       true ->
         true
     end
   end
 
   @doc """
-  Get the current product mode.
+  Checks if running in legacy standalone mode.
 
-  Returns nil for full umbrella mode.
-  """
-  @spec current_product() :: PrismaticKernel.ProductConfig.product()
-  def current_product do
-    cond do
-      # New PRISMATIC_PRODUCT environment variable
-      System.get_env("PRISMATIC_PRODUCT") != nil ->
-        ProductConfig.current_product()
-
-      # Legacy STANDALONE mode maps to minimal perimeter-like mode
-      standalone_mode?() ->
-        :perimeter
-
-      # Legacy PRISMATIC_MODE=hawkeye maps to hawkeye product
-      System.get_env("PRISMATIC_MODE") == "hawkeye" ->
-        :hawkeye
-
-      # Default: full mode
-      true ->
-        nil
-    end
-  end
-
-  @doc """
-  Check if a specific product is enabled.
-  """
-  @spec product_enabled?(atom()) :: boolean()
-  def product_enabled?(product_name) do
-    current_product() == product_name
-  end
-
-  @doc """
-  Get the port for the current product.
-  """
-  @spec get_product_port() :: integer()
-  def get_product_port do
-    # Allow PORT env var to override
-    case System.get_env("PORT") do
-      nil ->
-        ProductConfig.get_product_port(current_product())
-      port ->
-        String.to_integer(port)
-    end
-  end
-
-  @doc """
-  Check if running in standalone mode (legacy compatibility).
-
-  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+  Standalone mode is enabled when `STANDALONE=true` environment variable is set.
   """
   @spec standalone_mode?() :: boolean()
   def standalone_mode? do
-    case System.get_env("STANDALONE") do
-      nil -> false
-      "" -> false
-      value ->
-        normalized = value |> String.trim() |> String.downcase()
-        normalized in ["true", "1", "yes"]
-    end
+    System.get_env("STANDALONE") == "true"
   end
 
-  @doc """
-  Get a human-readable description of the current mode.
-  """
-  @spec mode_description() :: String.t()
-  def mode_description do
-    case current_product() do
-      nil -> "Full Umbrella Mode (all applications)"
-      :perimeter -> "Perimeter Mode (EASM only)"
-      :ai_drift -> "AI Drift Mode (drift detection only)"
-      :sparkline -> "Sparkline Mode (content analysis only)"
-      :prismatic_web -> "Prismatic Web Mode (main interface only)"
-      :hawkeye -> "Hawkeye Mode (visitor intelligence)"
-      product -> "#{product} Mode"
-    end
-  end
+  # Private functions
 
-  @doc """
-  Log the current product gate configuration at startup.
-  """
-  @spec log_startup_configuration() :: :ok
-  def log_startup_configuration do
-    product = current_product()
-    mode = mode_description()
-    port = get_product_port()
+  defp product_should_start?(product, app) do
+    case Map.get(@product_apps, product) do
+      nil ->
+        # Unknown product, allow everything
+        true
 
-    # Detect configuration source
-    source = cond do
-      System.get_env("PRISMATIC_PRODUCT") != nil ->
-        "PRISMATIC_PRODUCT=#{System.get_env("PRISMATIC_PRODUCT")}"
-      standalone_mode?() ->
-        "STANDALONE=#{System.get_env("STANDALONE")} (legacy)"
-      System.get_env("PRISMATIC_MODE") == "hawkeye" ->
-        "PRISMATIC_MODE=hawkeye (legacy)"
-      true ->
-        "default"
-    end
+      config ->
+        core = Map.get(config, :core, [])
+        required = Map.get(config, :required, [])
+        optional = Map.get(config, :optional, [])
+        disabled = Map.get(config, :disabled, [])
 
-    Logger.info("""
-
-    ╔══════════════════════════════════════════════════╗
-    ║         PRISMATIC PRODUCT GATE ACTIVE           ║
-    ╠══════════════════════════════════════════════════╣
-    ║ Mode: #{String.pad_trailing(mode, 42)} ║
-    ║ Port: #{String.pad_trailing(to_string(port), 42)} ║
-    ║ Source: #{String.pad_trailing(source, 40)} ║
-    ╚══════════════════════════════════════════════════╝
-    """)
-
-    # Log detailed configuration if not in full mode
-    if product != nil do
-      ProductConfig.log_configuration()
-    end
-
-    :ok
-  end
-
-  @doc """
-  Check if the system is running in minimal/optimized mode.
-
-  Returns true if running with any product restriction.
-  """
-  @spec minimal_mode?() :: boolean()
-  def minimal_mode? do
-    current_product() != nil
-  end
-
-  @doc """
-  Get list of disabled applications for current mode.
-  """
-  @spec disabled_apps() :: [atom()]
-  def disabled_apps do
-    config = ProductConfig.get_product_config(current_product())
-    config[:apps][:disabled] || []
-  end
-
-  @doc """
-  Get list of enabled applications for current mode.
-  """
-  @spec enabled_apps() :: [atom()]
-  def enabled_apps do
-    config = ProductConfig.get_product_config(current_product())
-
-    (config[:apps][:core] || []) ++
-    (config[:apps][:required] || []) ++
-    (config[:apps][:optional] || [])
-  end
-
-  @doc """
-  Validate that the current product configuration is valid.
-  """
-  @spec validate_configuration() :: :ok | {:error, term()}
-  def validate_configuration do
-    product = current_product()
-
-    with :ok <- ProductConfig.validate_product_dependencies(product) do
-      Logger.info("[ProductGate] Configuration validated successfully for #{inspect(product)}")
-      :ok
-    else
-      {:error, missing_apps} ->
-        Logger.error("[ProductGate] Missing required applications: #{inspect(missing_apps)}")
-        {:error, {:missing_apps, missing_apps}}
+        cond do
+          app in disabled -> false
+          app in core -> true
+          app in required -> true
+          app in optional -> true
+          true -> true
+        end
     end
   end
 end
