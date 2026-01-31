@@ -112,7 +112,7 @@ defmodule AiDrift.Repo.Migrations.CreateAiDriftTables do
     create index(:ai_drift_alerts, [:tenant_id, :system_id])
     create index(:ai_drift_alerts, [:status])
     create index(:ai_drift_alerts, [:severity])
-    create index(:ai_drift_alerts, [:created_at])
+    create index(:ai_drift_alerts, [:inserted_at])
 
     # Create audit trail table
     create table(:ai_drift_audit_trail, primary_key: false) do
@@ -176,22 +176,18 @@ defmodule AiDrift.Repo.Migrations.CreateAiDriftTables do
     EXECUTE FUNCTION enforce_ttl();
     """, "DROP TRIGGER IF EXISTS enforce_ttl_trigger ON ai_drift_events;"
 
-    # Create partitioning for events table (monthly partitions)
-    execute """
-    -- Enable partitioning extension if available
-    CREATE EXTENSION IF NOT EXISTS pg_partman;
-    """, ""
+    # Partitioning note: pg_partman extension requires separate installation
+    # In production, install pg_partman for automatic partitioning
+    # CREATE EXTENSION IF NOT EXISTS pg_partman;
 
-    # Add comment documentation
-    execute """
-    COMMENT ON TABLE ai_drift_events IS 'Main event storage for all AI system events with TTL policy';
-    COMMENT ON TABLE ai_drift_baselines IS 'Computed baselines for drift detection';
-    COMMENT ON TABLE ai_drift_detections IS 'Detected drift events with severity and metrics';
-    COMMENT ON TABLE ai_drift_risk_scores IS 'Calculated risk scores for drift events';
-    COMMENT ON TABLE ai_drift_alerts IS 'Generated alerts from drift detection';
-    COMMENT ON TABLE ai_drift_audit_trail IS 'Complete audit trail for compliance';
-    COMMENT ON TABLE ai_drift_lineage IS 'System lineage and change tracking for governance';
-    """, ""
+    # Add comment documentation (each must be separate statement)
+    execute "COMMENT ON TABLE ai_drift_events IS 'Main event storage for all AI system events with TTL policy'", ""
+    execute "COMMENT ON TABLE ai_drift_baselines IS 'Computed baselines for drift detection'", ""
+    execute "COMMENT ON TABLE ai_drift_detections IS 'Detected drift events with severity and metrics'", ""
+    execute "COMMENT ON TABLE ai_drift_risk_scores IS 'Calculated risk scores for drift events'", ""
+    execute "COMMENT ON TABLE ai_drift_alerts IS 'Generated alerts from drift detection'", ""
+    execute "COMMENT ON TABLE ai_drift_audit_trail IS 'Complete audit trail for compliance'", ""
+    execute "COMMENT ON TABLE ai_drift_lineage IS 'System lineage and change tracking for governance'", ""
   end
 
   def down do
