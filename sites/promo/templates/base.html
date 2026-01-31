@@ -46,10 +46,14 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Custom Prose Styles for Markdown -->
+    <link rel="stylesheet" href="{{ config.base_url }}/css/prose.css">
 
     <style>
         body { font-family: 'Inter', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
         .gradient-text {
             background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #10b981 100%);
             -webkit-background-clip: text;
@@ -66,10 +70,20 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
                     },
                 }
             }
         }
+    </script>
+
+    <!-- Prevent dark mode flash -->
+    <script>
+        (function() {
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 </head>
 <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white antialiased">
@@ -189,54 +203,13 @@
     <!-- Flowbite JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/{{ config.extra.flowbite_version }}/flowbite.min.js"></script>
 
-    <!-- Mermaid.js for Diagrams -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script>
-        // Initialize Mermaid with dark mode support
-        const initMermaid = () => {
-            const isDark = document.documentElement.classList.contains('dark');
-            mermaid.initialize({
-                startOnLoad: true,
-                theme: isDark ? 'dark' : 'default',
-                securityLevel: 'loose',
-                fontFamily: 'Inter, sans-serif',
-                flowchart: {
-                    useMaxWidth: true,
-                    htmlLabels: true,
-                    curve: 'basis'
-                },
-                sequence: {
-                    useMaxWidth: true,
-                    wrap: true
-                }
-            });
-        };
-        initMermaid();
-
-        // Re-render on theme change
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.attributeName === 'class') {
-                    initMermaid();
-                    document.querySelectorAll('.mermaid').forEach(el => {
-                        const code = el.getAttribute('data-mermaid-src');
-                        if (code) {
-                            el.innerHTML = code;
-                            el.removeAttribute('data-processed');
-                        }
-                    });
-                    mermaid.init(undefined, '.mermaid');
-                }
-            });
-        });
-        observer.observe(document.documentElement, { attributes: true });
-    </script>
+    <!-- Mermaid.js Initialization (on-demand) -->
+    <script src="{{ config.base_url }}/js/mermaid-init.js" defer></script>
 
     <!-- Dark Mode Script -->
     <script>
-        // Check for dark mode preference
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
+        // Set initial icon state
+        if (document.documentElement.classList.contains('dark')) {
             document.getElementById('theme-toggle-light-icon').classList.remove('hidden');
         } else {
             document.getElementById('theme-toggle-dark-icon').classList.remove('hidden');

@@ -28,7 +28,7 @@
             </ol>
         </nav>
 
-        <!-- Header Card with Animation -->
+        <!-- Header Card -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
              x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
             <div class="p-8">
@@ -39,8 +39,8 @@
                      x-transition:enter-end="opacity-100 transform translate-y-0">
                     <!-- App Icon -->
                     <div class="flex-shrink-0">
-                        <div class="w-28 h-28 bg-gradient-to-br from-cyan-400 via-cyan-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-                            <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-24 h-24 bg-gradient-to-br from-cyan-400 via-cyan-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
                         </div>
@@ -49,24 +49,11 @@
                     <!-- Title & Description -->
                     <div class="flex-grow">
                         <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white font-mono mb-3">{{ page.title }}</h1>
-                        <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- App Stats -->
-            <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-6 border-t border-gray-200 dark:border-gray-700">
-                <div class="flex flex-wrap items-center gap-6">
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                        <span class="text-sm text-gray-600 dark:text-gray-400">
-                            <span class="font-semibold text-gray-900 dark:text-white">{{ page.extra.files }}</span> files
-                        </span>
-                    </div>
-                    <div class="px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-lg text-sm font-medium">
-                        {{ page.extra.category }}
+                        <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+                        <div class="mt-4 flex items-center gap-4 text-sm">
+                            <span class="text-gray-500"><strong>{{ page.extra.files }}</strong> files</span>
+                            <span class="px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-lg">{{ page.extra.category }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -77,102 +64,16 @@
 <!-- Content Section -->
 <section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="flex flex-col lg:flex-row gap-12">
-            <!-- Main Content -->
-            <article class="lg:w-3/4 prose prose-lg dark:prose-invert max-w-none
-                prose-headings:font-bold prose-headings:text-gray-900 dark:prose-headings:text-white
-                prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-gray-200 dark:prose-h2:border-gray-700
-                prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-h3:text-gray-800 dark:prose-h3:text-gray-200
-                prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-p:leading-relaxed
-                prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
-                prose-strong:text-gray-900 dark:prose-strong:text-white prose-strong:font-semibold
-                prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:text-pink-500 dark:prose-code:text-pink-400 prose-code:px-2 prose-code:py-1 prose-code:rounded-md prose-code:text-sm prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
-                prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:rounded-xl prose-pre:shadow-2xl prose-pre:border prose-pre:border-gray-700 prose-pre:overflow-x-auto
-                prose-table:border-collapse prose-table:w-full prose-table:rounded-xl prose-table:overflow-hidden prose-table:shadow-lg
-                prose-thead:bg-gray-100 dark:prose-thead:bg-gray-800
-                prose-th:p-4 prose-th:text-left prose-th:font-semibold prose-th:text-gray-900 dark:prose-th:text-white prose-th:border-b prose-th:border-gray-200 dark:prose-th:border-gray-700
-                prose-td:p-4 prose-td:border-b prose-td:border-gray-100 dark:prose-td:border-gray-800 prose-td:text-gray-600 dark:prose-td:text-gray-400
-                prose-tr:hover:bg-gray-50 dark:prose-tr:hover:bg-gray-800/50 prose-tr:transition-colors
-                prose-ul:space-y-2 prose-li:text-gray-600 dark:prose-li:text-gray-400
-                prose-ol:space-y-2
-                prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-gray-700 dark:prose-blockquote:text-gray-300
-                prose-hr:border-gray-200 dark:prose-hr:border-gray-700">
+        <div class="max-w-4xl">
+            <!-- Main Content with Prose -->
+            <article class="prose">
                 {{ page.content | safe }}
             </article>
-
-            <!-- Sidebar -->
-            <aside class="lg:w-1/4">
-                <div class="sticky top-24 space-y-6">
-                    <!-- Quick Stats Card -->
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-                        <div class="bg-gradient-to-r from-cyan-500 to-cyan-600 px-6 py-4">
-                            <h3 class="text-sm font-semibold text-white uppercase tracking-wider">App Stats</h3>
-                        </div>
-                        <div class="p-6 space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-gray-600 dark:text-gray-400 flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                    </svg>
-                                    Files
-                                </span>
-                                <span class="text-2xl font-bold text-gray-900 dark:text-white">{{ page.extra.files }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-gray-600 dark:text-gray-400 flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                                    </svg>
-                                    Category
-                                </span>
-                                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ page.extra.category }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Navigation Card -->
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Explore</h3>
-                        <ul class="space-y-3">
-                            <li>
-                                <a href="{{ config.base_url }}/apps/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-cyan-200 dark:group-hover:bg-cyan-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium">All Applications</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ config.base_url }}/agents/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium">Agent Ecosystem</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ config.base_url }}/architecture/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-emerald-200 dark:group-hover:bg-emerald-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium">Architecture</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </aside>
         </div>
 
         <!-- Back Button -->
-        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/apps/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-cyan-600 to-cyan-700 rounded-xl hover:from-cyan-700 hover:to-cyan-800 focus:ring-4 focus:ring-cyan-300 dark:focus:ring-cyan-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700 max-w-4xl">
+            <a href="{{ config.base_url }}/apps/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-cyan-600 to-cyan-700 rounded-xl hover:from-cyan-700 hover:to-cyan-800 focus:ring-4 focus:ring-cyan-300 dark:focus:ring-cyan-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

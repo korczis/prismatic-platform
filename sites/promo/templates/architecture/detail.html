@@ -28,7 +28,7 @@
             </ol>
         </nav>
 
-        <!-- Header Card with Animation -->
+        <!-- Header Card -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
              x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
             <div class="p-8">
@@ -40,26 +40,26 @@
                     <!-- Icon Badge -->
                     <div class="flex-shrink-0">
                         {% if page.extra.icon == "lightning" %}
-                        <div class="w-28 h-28 bg-gradient-to-br from-purple-400 via-purple-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-                            <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-24 h-24 bg-gradient-to-br from-purple-400 via-purple-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                             </svg>
                         </div>
                         {% elif page.extra.icon == "database" %}
-                        <div class="w-28 h-28 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-                            <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-24 h-24 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
                             </svg>
                         </div>
                         {% elif page.extra.icon == "cpu" %}
-                        <div class="w-28 h-28 bg-gradient-to-br from-blue-400 via-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-                            <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-24 h-24 bg-gradient-to-br from-blue-400 via-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
                             </svg>
                         </div>
                         {% else %}
-                        <div class="w-28 h-28 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-                            <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-24 h-24 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
                         </div>
@@ -69,24 +69,10 @@
                     <!-- Title & Description -->
                     <div class="flex-grow">
                         <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">{{ page.title }}</h1>
-                        <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+                        <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
                     </div>
                 </div>
             </div>
-
-            <!-- Tech Tags -->
-            {% if page.extra.tech_stack %}
-            <div class="bg-gray-50 dark:bg-gray-900/50 px-8 py-6 border-t border-gray-200 dark:border-gray-700">
-                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Tech Stack</h3>
-                <div class="flex flex-wrap gap-2">
-                    {% for tech in page.extra.tech_stack %}
-                    <span class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg dark:bg-gray-700 dark:text-gray-300 inline-flex items-center hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-                        {{ tech }}
-                    </span>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
         </div>
     </div>
 </section>
@@ -94,112 +80,16 @@
 <!-- Content Section -->
 <section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="flex flex-col lg:flex-row gap-12">
-            <!-- Main Content -->
-            <article class="lg:w-3/4 prose prose-lg dark:prose-invert max-w-none
-                prose-headings:font-bold prose-headings:text-gray-900 dark:prose-headings:text-white
-                prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-gray-200 dark:prose-h2:border-gray-700
-                prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-h3:text-gray-800 dark:prose-h3:text-gray-200
-                prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-p:leading-relaxed
-                prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
-                prose-strong:text-gray-900 dark:prose-strong:text-white prose-strong:font-semibold
-                prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:text-pink-500 dark:prose-code:text-pink-400 prose-code:px-2 prose-code:py-1 prose-code:rounded-md prose-code:text-sm prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
-                prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:rounded-xl prose-pre:shadow-2xl prose-pre:border prose-pre:border-gray-700 prose-pre:overflow-x-auto
-                prose-table:border-collapse prose-table:w-full prose-table:rounded-xl prose-table:overflow-hidden prose-table:shadow-lg
-                prose-thead:bg-gray-100 dark:prose-thead:bg-gray-800
-                prose-th:p-4 prose-th:text-left prose-th:font-semibold prose-th:text-gray-900 dark:prose-th:text-white prose-th:border-b prose-th:border-gray-200 dark:prose-th:border-gray-700
-                prose-td:p-4 prose-td:border-b prose-td:border-gray-100 dark:prose-td:border-gray-800 prose-td:text-gray-600 dark:prose-td:text-gray-400
-                prose-tr:hover:bg-gray-50 dark:prose-tr:hover:bg-gray-800/50 prose-tr:transition-colors
-                prose-ul:space-y-2 prose-li:text-gray-600 dark:prose-li:text-gray-400
-                prose-ol:space-y-2
-                prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-gray-700 dark:prose-blockquote:text-gray-300
-                prose-hr:border-gray-200 dark:prose-hr:border-gray-700">
+        <div class="max-w-4xl">
+            <!-- Main Content with Prose -->
+            <article class="prose">
                 {{ page.content | safe }}
             </article>
-
-            <!-- Sidebar -->
-            <aside class="lg:w-1/4">
-                <div class="sticky top-24 space-y-6">
-                    <!-- Key Features Card -->
-                    {% if page.extra.features %}
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-                        {% if page.extra.icon == "lightning" %}
-                        <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4">
-                        {% elif page.extra.icon == "database" %}
-                        <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 px-6 py-4">
-                        {% elif page.extra.icon == "cpu" %}
-                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4">
-                        {% else %}
-                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
-                        {% endif %}
-                            <h3 class="text-sm font-semibold text-white uppercase tracking-wider">Key Features</h3>
-                        </div>
-                        <div class="p-6">
-                            <ul class="space-y-3">
-                                {% for feature in page.extra.features %}
-                                <li class="flex items-start">
-                                    <svg class="w-5 h-5 mr-3 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    <span class="text-sm text-gray-600 dark:text-gray-400">{{ feature }}</span>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Navigation Card -->
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Architecture</h3>
-                        <ul class="space-y-3">
-                            <li>
-                                <a href="{{ config.base_url }}/architecture/phoenix-liveview/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-purple-200 dark:group-hover:bg-purple-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium text-sm">Phoenix LiveView</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ config.base_url }}/architecture/postgresql-kuzudb/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-emerald-200 dark:group-hover:bg-emerald-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium text-sm">PostgreSQL + KuzuDB</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ config.base_url }}/architecture/ollama/" class="flex items-center p-3 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
-                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/50 transition-colors">
-                                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
-                                        </svg>
-                                    </div>
-                                    <span class="font-medium text-sm">Local AI (Ollama)</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </aside>
         </div>
 
         <!-- Back Button -->
-        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
-            {% if page.extra.icon == "lightning" %}
-            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-purple-700 rounded-xl hover:from-purple-700 hover:to-purple-800 focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-            {% elif page.extra.icon == "database" %}
-            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-xl hover:from-emerald-700 hover:to-emerald-800 focus:ring-4 focus:ring-emerald-300 dark:focus:ring-emerald-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-            {% elif page.extra.icon == "cpu" %}
-            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-            {% else %}
-            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-            {% endif %}
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700 max-w-4xl">
+            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
