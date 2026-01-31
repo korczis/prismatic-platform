@@ -1,0 +1,66 @@
++++
+title = "Strategic Command Agents"
+weight = 1
+[extra]
+icon = "command"
+color = "purple"
+agent_count = 47
+commands = ["/orchestrate", "/archer-supreme", "/coordinate"]
+description = "Supreme orchestration and multi-domain coordination"
++++
+
+## Overview
+
+Strategic Command agents form the apex of the Prismatic agent hierarchy. These L3-L5 agents coordinate complex multi-agent operations, manage mission-critical decisions, and maintain platform-wide coherence.
+
+## Agent Roster
+
+| Agent | Level | Role | Specialization |
+|-------|-------|------|----------------|
+| **supreme-commander** | L5 | Platform Authority | Cross-domain strategic decisions |
+| **archer-supreme** | L4 | Crisis Commander | Impossible missions, zero-error requirements |
+| **strategic-command** | L4 | Mission Planner | Multi-phase operation coordination |
+| **archer-command-center** | L4 | Tactical Hub | Real-time mission control |
+| **tactical-command** | L3 | Field Operations | Domain-specific tactical execution |
+
+## Key Capabilities
+
+### Multi-Agent Orchestration
+- Spawn and coordinate up to 12 parallel agents
+- Dynamic resource allocation based on mission parameters
+- Real-time progress monitoring and course correction
+- Automatic escalation on failure conditions
+
+### Decision Authority
+- L5: Platform-wide strategic changes
+- L4: Cross-domain operational decisions
+- L3: Domain-specific tactical choices
+
+### Command Interface
+
+```elixir
+# Supreme orchestration
+{:ok, result} = Prismatic.Orchestrate.run("investigate target company")
+
+# ARCHER SUPREME activation
+{:ok, mission} = Prismatic.ArcherSupreme.execute(%{
+  objective: "complete security audit",
+  constraints: [:zero_errors, :time_bound],
+  max_agents: 12
+})
+```
+
+## Integration Points
+
+- **Quality Gates**: All strategic decisions pass Trinity Gate verification
+- **Epistemic Framework**: NABLA Infinity 7-axiom compliance
+- **Audit Trail**: Immutable decision logging with provenance
+
+## Commands
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/orchestrate` | Multi-agent task orchestration | L3+ |
+| `/archer-supreme` | Crisis/impossible mission activation | L4 |
+| `/coordinate` | Cross-domain coordination | L3+ |
+| `/emergency` | Emergency response protocol | L4 |

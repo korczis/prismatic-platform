@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="bg-white dark:bg-gray-900 py-16 lg:py-24">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-16">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 rounded-full uppercase">
+                Enterprise Grade
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-4">
+                {{ section.title }}
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                {{ section.content | safe }}
+            </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for page in section.pages %}
+            <a href="{{ page.permalink }}" class="group block p-8 bg-gradient-to-br from-{{ page.extra.color }}-50 to-{{ page.extra.color }}-100 dark:from-{{ page.extra.color }}-900/20 dark:to-{{ page.extra.color }}-800/20 rounded-3xl border border-{{ page.extra.color }}-200 dark:border-{{ page.extra.color }}-800 hover:shadow-xl hover:shadow-{{ page.extra.color }}-500/10 transition-all duration-300">
+                <div class="w-14 h-14 bg-{{ page.extra.color }}-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {% if page.extra.icon == "x-circle" %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        {% elif page.extra.icon == "check-circle" %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        {% endif %}
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-{{ page.extra.color }}-600 transition-colors">{{ page.title }}</h3>
+                <p class="text-gray-600 dark:text-gray-400">{{ page.extra.description }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock content %}

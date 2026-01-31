@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="bg-white dark:bg-gray-900 py-16 lg:py-24">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="mb-8">
+            <ol class="flex items-center space-x-2 text-sm">
+                <li><a href="{{ config.base_url }}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Home</a></li>
+                <li><span class="text-gray-400">/</span></li>
+                <li><a href="{{ config.base_url }}/architecture/" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Architecture</a></li>
+                <li><span class="text-gray-400">/</span></li>
+                <li><span class="text-gray-900 dark:text-white font-medium">{{ page.title }}</span></li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="mb-12">
+            <div class="flex items-center gap-6 mb-6">
+                <div class="w-20 h-20 bg-{{ page.extra.color }}-100 dark:bg-{{ page.extra.color }}-900/30 rounded-2xl flex items-center justify-center">
+                    <svg class="w-10 h-10 text-{{ page.extra.color }}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {% if page.extra.icon == "lightning" %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        {% elif page.extra.icon == "database" %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+                        {% elif page.extra.icon == "cpu" %}
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                        {% endif %}
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white">{{ page.title }}</h1>
+                    <p class="text-lg text-gray-600 dark:text-gray-400">{{ page.extra.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <article class="prose prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-table:border-collapse prose-td:border prose-td:border-gray-200 dark:prose-td:border-gray-700 prose-td:p-3 prose-th:border prose-th:border-gray-200 dark:prose-th:border-gray-700 prose-th:p-3 prose-th:bg-gray-50 dark:prose-th:bg-gray-800 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-pre:bg-gray-900 prose-pre:text-gray-100">
+            {{ page.content | safe }}
+        </article>
+
+        <!-- Back Link -->
+        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center text-{{ page.extra.color }}-600 hover:text-{{ page.extra.color }}-700 font-medium">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Back to Architecture
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

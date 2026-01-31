@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="bg-white dark:bg-gray-900 py-16 lg:py-24">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-16">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-cyan-600 dark:text-cyan-400 bg-cyan-100 dark:bg-cyan-900/30 rounded-full uppercase">
+                90 Umbrella Apps
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-4">
+                {{ section.title }}
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                {{ section.content | safe }}
+            </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for page in section.pages %}
+            <a href="{{ page.permalink }}" class="group block p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-{{ page.extra.color }}-300 dark:hover:border-{{ page.extra.color }}-700 transition-all duration-300">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-{{ page.extra.color }}-600 transition-colors font-mono">{{ page.title }}</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ page.extra.description }}</p>
+                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-500">
+                    <span>{{ page.extra.files }} files</span>
+                    <span class="px-2 py-1 bg-{{ page.extra.color }}-100 dark:bg-{{ page.extra.color }}-900/30 text-{{ page.extra.color }}-700 dark:text-{{ page.extra.color }}-300 rounded">{{ page.extra.category }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock content %}

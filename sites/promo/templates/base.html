@@ -5,19 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ config.title }}{% endblock %}</title>
     <meta name="description" content="{{ config.description }}">
-    <meta name="keywords" content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents">
+    <meta name="keywords" content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents, Phoenix LiveView, enterprise AI, self-evolving systems">
     <meta name="author" content="Prismatic Platform Team">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ config.base_url }}/">
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="{{ config.title }}">
-    <meta property="og:description" content="{{ config.description }}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ config.base_url }}/favicon.svg">
+    <link rel="apple-touch-icon" href="{{ config.base_url }}/images/apple-touch-icon.png">
+
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ config.base_url }}">
+    <meta property="og:url" content="{{ config.base_url }}/">
+    <meta property="og:title" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
+    <meta property="og:description" content="{{ config.description }}">
+    <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="Prismatic Platform">
+    <meta property="og:locale" content="en_US">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ config.title }}">
+    <meta name="twitter:url" content="{{ config.base_url }}/">
+    <meta name="twitter:title" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
     <meta name="twitter:description" content="{{ config.description }}">
+    <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+    <meta name="twitter:creator" content="@korczis">
+
+    <!-- Additional Meta -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <!-- Flowbite + Tailwind -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/{{ config.extra.flowbite_version }}/flowbite.min.css" rel="stylesheet" />
@@ -77,14 +96,6 @@
                     </svg>
                 </button>
 
-                <a href="https://gitlab.com/korczis/prismatic-platform" target="_blank"
-                   class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-300 transition-all duration-300">
-                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/>
-                    </svg>
-                    GitLab
-                </a>
-
                 <!-- Mobile menu button -->
                 <button data-collapse-toggle="navbar-menu" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600">
                     <span class="sr-only">Open main menu</span>
@@ -97,13 +108,16 @@
             <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-menu">
                 <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-gray-100 rounded-lg bg-gray-50 md:space-x-8 md:flex-row md:mt-0 md:border-0 md:bg-transparent dark:bg-gray-800 md:dark:bg-transparent dark:border-gray-700">
                     <li>
-                        <a href="#capabilities" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Capabilities</a>
+                        <a href="{{ config.base_url }}/agents/" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Agents</a>
                     </li>
                     <li>
-                        <a href="https://gitlab.com/korczis/prismatic-platform/-/blob/main/docs/architecture/README.md" target="_blank" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Docs</a>
+                        <a href="{{ config.base_url }}/architecture/" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Architecture</a>
                     </li>
                     <li>
-                        <a href="https://gitlab.com/korczis/prismatic-platform/-/blob/main/AGENTS.md" target="_blank" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Agents</a>
+                        <a href="{{ config.base_url }}/teams/" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Color Teams</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/capabilities/" class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent">Doctrine</a>
                     </li>
                 </ul>
             </div>
@@ -137,14 +151,14 @@
                     </p>
                 </div>
 
-                <!-- Links -->
+                <!-- Platform -->
                 <div>
-                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Resources</h3>
+                    <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
                     <ul class="space-y-3">
-                        <li><a href="https://gitlab.com/korczis/prismatic-platform" target="_blank" class="text-gray-400 hover:text-white transition-colors">GitLab Repository</a></li>
-                        <li><a href="https://gitlab.com/korczis/prismatic-platform/-/blob/main/docs/architecture/README.md" target="_blank" class="text-gray-400 hover:text-white transition-colors">Documentation</a></li>
-                        <li><a href="https://gitlab.com/korczis/prismatic-platform/-/blob/main/AGENTS.md" target="_blank" class="text-gray-400 hover:text-white transition-colors">Agent Registry</a></li>
-                        <li><a href="https://gitlab.com/korczis/prismatic-platform/-/blob/main/CHANGELOG.md" target="_blank" class="text-gray-400 hover:text-white transition-colors">Changelog</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-gray-400 hover:text-white transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-gray-400 hover:text-white transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/teams/" class="text-gray-400 hover:text-white transition-colors">Color Teams</a></li>
+                        <li><a href="{{ config.base_url }}/capabilities/" class="text-gray-400 hover:text-white transition-colors">Doctrine</a></li>
                     </ul>
                 </div>
 
@@ -152,9 +166,9 @@
                 <div>
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Built With</h3>
                     <ul class="space-y-3">
-                        <li><span class="text-gray-400">Elixir/OTP</span></li>
-                        <li><span class="text-gray-400">Phoenix LiveView</span></li>
-                        <li><span class="text-gray-400">PostgreSQL + KuzuDB</span></li>
+                        <li><a href="{{ config.base_url }}/architecture/phoenix-liveview/" class="text-gray-400 hover:text-white transition-colors">Phoenix LiveView</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/postgresql-kuzudb/" class="text-gray-400 hover:text-white transition-colors">PostgreSQL + KuzuDB</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/ollama/" class="text-gray-400 hover:text-white transition-colors">Local AI (Ollama)</a></li>
                         <li><span class="text-gray-400">TailwindCSS + Flowbite</span></li>
                     </ul>
                 </div>
@@ -162,7 +176,7 @@
 
             <div class="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
                 <p class="text-sm text-gray-500">
-                    &copy; 2026 Prismatic Platform. Built with NO MERCY, NO DOUBTS.
+                    &copy; 2026 Prismatic Platform. Built with <a href="{{ config.base_url }}/capabilities/no-mercy/" class="text-red-500 hover:text-red-400">NO MERCY</a>, <a href="{{ config.base_url }}/capabilities/no-doubts/" class="text-blue-500 hover:text-blue-400">NO DOUBTS</a>.
                 </p>
                 <div class="flex items-center space-x-4 mt-4 md:mt-0">
                     <span class="text-sm text-gray-500">v7.5.0</span>
