@@ -129,9 +129,9 @@ defmodule PrismaticPerimeter.Security.Authentication do
 
   @impl true
   def init(_opts) do
-    # Initialize ETS tables for token/key storage
-    :ets.new(:api_keys, [:set, :named_table, :public])
-    :ets.new(:revoked_tokens, [:set, :named_table, :public])
+    # Initialize ETS tables for token/key storage (with unique prefixed names)
+    create_table_if_not_exists(:prismatic_perimeter_api_keys)
+    create_table_if_not_exists(:prismatic_perimeter_revoked_tokens)
 
     # Schedule cleanup of expired tokens
     schedule_cleanup()
@@ -150,7 +150,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   @impl true
   def handle_call({:revoke, token}, _from, state) do
     new_state = %{state | revoked_tokens: MapSet.put(state.revoked_tokens, token)}
-    :ets.insert(:revoked_tokens, {token, DateTime.utc_now()})
+    :ets.insert(:prismatic_perimeter_revoked_tokens, {token, DateTime.utc_now()})
     Logger.info("Token revoked: #{String.slice(token, 0..10)}...")
     {:reply, :ok, new_state}
   end
@@ -197,7 +197,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   end
 
   defp validate_credentials(token, :api_key, _opts) do
-    case :ets.lookup(:api_keys, token) do
+    case :ets.lookup(:prismatic_perimeter_api_keys, token) do
       [{^token, service_info}] ->
         build_auth_context(service_info, :api_key)
       [] ->
@@ -211,7 +211,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   end
 
   defp token_revoked?(token) do
-    case :ets.lookup(:revoked_tokens, token) do
+    case :ets.lookup(:prismatic_perimeter_revoked_tokens, token) do
       [{^token, _}] -> true
       [] -> false
     end
@@ -273,7 +273,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
       roles: Keyword.get(opts, :roles, ["service"]),
       tenant_id: Keyword.get(opts, :tenant_id, "default")
     }
-    :ets.insert(:api_keys, {key, info})
+    :ets.insert(:prismatic_perimeter_api_keys, {key, info})
   end
 
   defp audit_auth_attempt(context, status, reason \\ nil) do
@@ -289,7 +289,7 @@ defmodule PrismaticPerimeter.Security.Authentication do
   defp cleanup_expired_tokens do
     cutoff = DateTime.add(DateTime.utc_now(), -24, :hour)
 
-    :ets.select_delete(:revoked_tokens, [
+    :ets.select_delete(:prismatic_perimeter_revoked_tokens, [
       {
         {:"$1", :"$2"},
         [{:<, :"$2", cutoff}],
@@ -298,5 +298,12 @@ defmodule PrismaticPerimeter.Security.Authentication do
     ])
 
     Logger.debug("Cleaned up expired revoked tokens")
+  end
+
+  defp create_table_if_not_exists(table_name) do
+    case :ets.whereis(table_name) do
+      :undefined -> :ets.new(table_name, [:set, :named_table, :public])
+      _ref -> table_name
+    end
   end
 end

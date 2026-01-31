@@ -17,7 +17,7 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
   require Logger
 
 
-  @table_name :rate_limiter_buckets
+  @table_name :prismatic_perimeter_rate_limiter_buckets
   @cleanup_interval :timer.minutes(5)
   @default_ttl :timer.hours(1)
 
@@ -134,14 +134,19 @@ defmodule PrismaticPerimeter.Security.RateLimiter do
 
   @impl true
   def init(_opts) do
-    # Create ETS table for buckets
-    :ets.new(@table_name, [
-      :set,
-      :named_table,
-      :public,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Create ETS table for buckets (with existence check)
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ets.new(@table_name, [
+          :set,
+          :named_table,
+          :public,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+      _ref ->
+        @table_name
+    end
 
     # Schedule periodic cleanup
     schedule_cleanup()
