@@ -359,9 +359,6 @@ defmodule Prismatic.Issues.CommitLinker do
     }
 
     case publish_to_mcp_blackboard(blackboard_data) do
-      {:ok, _} ->
-        Logger.debug("[CommitLinker] Published state to Blackboard")
-
       :ok ->
         Logger.debug("[CommitLinker] Published state to Blackboard")
 
@@ -898,18 +895,12 @@ defmodule Prismatic.Issues.CommitLinker do
   end
 
   defp publish_to_mcp_blackboard(data) do
-    # Try to publish via MCP Blackboard if available
-    try do
-      case Code.ensure_loaded(Prismatic.MCP.Blackboard) do
-        {:module, _} ->
-          # Blackboard.put requires (frame, key, value) format
-          Prismatic.MCP.Blackboard.put("coordination", @blackboard_key, data)
-
-        {:error, _} ->
-          {:error, :blackboard_not_available}
-      end
-    rescue
-      _ -> {:error, :blackboard_error}
+    # Use safe wrapper for MCP Blackboard access
+    case PrismaticKernel.MCPSafe.blackboard_put("coordination", @blackboard_key, data) do
+      {:ok, _} -> :ok
+      {:error, :mcp_disabled} -> {:error, :blackboard_not_available}
+      {:error, :blackboard_not_running} -> {:error, :blackboard_not_available}
+      {:error, reason} -> {:error, reason}
     end
   end
 

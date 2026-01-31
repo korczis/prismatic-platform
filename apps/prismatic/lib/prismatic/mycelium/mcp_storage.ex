@@ -95,7 +95,8 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
   require Logger
 
-  alias Prismatic.MCP.Blackboard
+  # Use MCPSafe wrapper for optional MCP dependency
+  alias PrismaticKernel.MCPSafe
 
   # Frame names for pattern organization
   @frame_osint "mycelium:patterns:osint"
@@ -173,12 +174,12 @@ defmodule Prismatic.Mycelium.MCPStorage do
       }
     }
 
-    # Store in domain-specific frame
-    case Blackboard.put(frame, pattern_id, storage_value) do
+    # Store in domain-specific frame using MCPSafe wrapper
+    case MCPSafe.blackboard_put(frame, pattern_id, storage_value) do
       {:ok, _metadata} ->
         # Also store in global frame if fitness >= persistence threshold
         if fitness_score >= @persistence_threshold do
-          Blackboard.put(@frame_global, pattern_id, storage_value)
+          MCPSafe.blackboard_put(@frame_global, pattern_id, storage_value)
         end
 
         # Emit telemetry
@@ -193,6 +194,15 @@ defmodule Prismatic.Mycelium.MCPStorage do
           domain: domain,
           fitness: fitness_score,
           frame: frame
+        )
+
+        {:ok, pattern_id}
+
+      {:error, :mcp_disabled} ->
+        # Graceful degradation: Return success but log that MCP is disabled
+        Logger.debug("MCP disabled - pattern not persisted to Blackboard",
+          pattern_id: pattern_id,
+          domain: domain
         )
 
         {:ok, pattern_id}
@@ -240,7 +250,7 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     patterns =
       Enum.flat_map(frames, fn frame ->
-        case Blackboard.query(frame) do
+        case MCPSafe.blackboard_query(frame) do
           {:ok, items} ->
             items
             |> Enum.map(fn %{value: pattern} -> pattern end)
@@ -248,6 +258,10 @@ defmodule Prismatic.Mycelium.MCPStorage do
               fitness = Map.get(pattern, :fitness_score, 0.0)
               fitness >= fitness_threshold
             end)
+
+          {:error, :mcp_disabled} ->
+            # Graceful degradation: Return empty results when MCP disabled
+            []
 
           {:error, _reason} ->
             []
@@ -287,11 +301,11 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     result =
       Enum.find_value(frames, {:error, :not_found}, fn frame ->
-        case Blackboard.get(frame, pattern_id) do
+        case MCPSafe.blackboard_get(frame, pattern_id) do
           {:ok, %{value: pattern}} ->
             updated_pattern = %{pattern | fitness_score: new_score}
 
-            case Blackboard.put(frame, pattern_id, updated_pattern) do
+            case MCPSafe.blackboard_put(frame, pattern_id, updated_pattern) do
               {:ok, _metadata} ->
                 # Emit telemetry
                 :telemetry.execute(
@@ -308,9 +322,17 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
                 :ok
 
+              {:error, :mcp_disabled} ->
+                # MCP disabled during update - return not found
+                nil
+
               {:error, reason} ->
                 {:error, reason}
             end
+
+          {:error, :mcp_disabled} ->
+            # MCP disabled - try next frame
+            nil
 
           {:error, _} ->
             nil
@@ -340,14 +362,14 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     result =
       Enum.find_value(frames, {:error, :not_found}, fn frame ->
-        case Blackboard.get(frame, pattern_id) do
+        case MCPSafe.blackboard_get(frame, pattern_id) do
           {:ok, %{value: pattern}} ->
             updated_pattern = %{
               pattern
               | lineage: Map.merge(pattern.lineage || %{}, evolution_data)
             }
 
-            case Blackboard.put(frame, pattern_id, updated_pattern) do
+            case MCPSafe.blackboard_put(frame, pattern_id, updated_pattern) do
               {:ok, _metadata} ->
                 Logger.info("Pattern evolution archived",
                   pattern_id: pattern_id,
@@ -357,9 +379,17 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
                 :ok
 
+              {:error, :mcp_disabled} ->
+                # MCP disabled during update - return not found
+                nil
+
               {:error, reason} ->
                 {:error, reason}
             end
+
+          {:error, :mcp_disabled} ->
+            # MCP disabled - try next frame
+            nil
 
           {:error, _} ->
             nil
@@ -378,7 +408,7 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     result =
       Enum.find_value(frames, {:error, :not_found}, fn frame ->
-        case Blackboard.get(frame, pattern_id) do
+        case MCPSafe.blackboard_get(frame, pattern_id) do
           {:ok, %{value: pattern}} ->
             updated_pattern = %{
               pattern
@@ -386,10 +416,15 @@ defmodule Prismatic.Mycelium.MCPStorage do
                 propagation_count: (pattern.propagation_count || 0) + 1
             }
 
-            case Blackboard.put(frame, pattern_id, updated_pattern) do
+            case MCPSafe.blackboard_put(frame, pattern_id, updated_pattern) do
               {:ok, _metadata} -> :ok
+              {:error, :mcp_disabled} -> nil
               {:error, reason} -> {:error, reason}
             end
+
+          {:error, :mcp_disabled} ->
+            # MCP disabled - try next frame
+            nil
 
           {:error, _} ->
             nil
@@ -407,7 +442,11 @@ defmodule Prismatic.Mycelium.MCPStorage do
     frames = [@frame_osint, @frame_nabla, @frame_catch, @frame_societies, @frame_global]
 
     Enum.each(frames, fn frame ->
-      Blackboard.delete(frame, pattern_id)
+      case MCPSafe.blackboard_delete(frame, pattern_id) do
+        {:ok, _} -> :ok
+        {:error, :mcp_disabled} -> :ok
+        {:error, _reason} -> :ok
+      end
     end)
 
     :ok
@@ -426,9 +465,12 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     stats =
       Enum.map(frames, fn frame ->
-        case Blackboard.frame_stats(frame) do
+        case MCPSafe.blackboard_frame_stats(frame) do
           {:ok, frame_stats} ->
             {frame, frame_stats}
+
+          {:error, :mcp_disabled} ->
+            {frame, %{count: 0, size_bytes: 0}}
 
           {:error, _} ->
             {frame, %{count: 0, size_bytes: 0}}
@@ -449,7 +491,7 @@ defmodule Prismatic.Mycelium.MCPStorage do
 
     deleted_count =
       Enum.reduce(frames, 0, fn frame, acc ->
-        case Blackboard.query(frame) do
+        case MCPSafe.blackboard_query(frame) do
           {:ok, items} ->
             poor_patterns =
               Enum.filter(items, fn item ->
@@ -464,10 +506,14 @@ defmodule Prismatic.Mycelium.MCPStorage do
             Enum.each(poor_patterns, fn item ->
               pattern = Map.get(item, :value)
               pattern_id = Map.get(pattern, :pattern_id)
-              Blackboard.delete(frame, pattern_id)
+              MCPSafe.blackboard_delete(frame, pattern_id)
             end)
 
             acc + length(poor_patterns)
+
+          {:error, :mcp_disabled} ->
+            # MCP disabled - skip this frame
+            acc
 
           {:error, _} ->
             acc
