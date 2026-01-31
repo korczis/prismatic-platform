@@ -299,10 +299,14 @@ defmodule PrismaticApi.Cache.CacheManager do
 
   @impl true
   def handle_cast({:invalidate_namespace, namespace}, state) do
-    # Delete all keys starting with namespace from L2
-    match_spec = [{{{{namespace, :_}, :_}}, [], [true]}]
-    :ets.select_delete(@l2_table, match_spec)
-    :ets.select_delete(@l2_meta_table, match_spec)
+    # Delete all keys with matching namespace from L2
+    # L2 table format: {{namespace, key}, value, compressed}
+    # L2 meta format: {{namespace, key}, expires_at}
+    match_spec_l2 = [{{{namespace, :_}, :_, :_}, [], [true]}]
+    match_spec_meta = [{{{namespace, :_}, :_}, [], [true]}]
+
+    :ets.select_delete(@l2_table, match_spec_l2)
+    :ets.select_delete(@l2_meta_table, match_spec_meta)
     {:noreply, state}
   end
 
@@ -367,7 +371,23 @@ defmodule PrismaticApi.Cache.CacheManager do
   defp get_l2(key) do
     case :ets.lookup(@l2_table, key) do
       [{^key, value, compressed}] ->
-        {:ok, maybe_decompress(value, compressed)}
+        # Check if entry has expired
+        case :ets.lookup(@l2_meta_table, key) do
+          [{^key, expires_at}] ->
+            now = System.monotonic_time(:second)
+
+            if now < expires_at do
+              {:ok, maybe_decompress(value, compressed)}
+            else
+              # Entry expired - delete it
+              delete_l2(key)
+              :miss
+            end
+
+          [] ->
+            # No TTL metadata, return value
+            {:ok, maybe_decompress(value, compressed)}
+        end
 
       [] ->
         :miss
