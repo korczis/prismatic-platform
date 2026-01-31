@@ -13,10 +13,10 @@ defmodule PrismaticLabs.SessionManager do
   require Logger
 
   alias PrismaticLabs.{SandboxManager, ResourceMonitor, Telemetry}
-  alias PrismaticWeb.Schemas.{LabSession, LabExecution}
+  alias PrismaticLabs.Schemas.{LabSession, LabExecution}
 
   defp labs_context do
-    Application.get_env(:prismatic_labs, :labs_context, PrismaticWeb.Contexts.LabsContext)
+    Application.get_env(:prismatic_labs, :labs_context, PrismaticLabs.Context)
   end
 
   # Client API

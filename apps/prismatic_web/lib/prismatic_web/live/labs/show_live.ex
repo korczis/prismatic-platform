@@ -12,6 +12,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
   """
 
   use PrismaticWeb, :live_view
+  
+  alias PrismaticLabs
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -34,7 +36,14 @@ defmodule PrismaticWeb.Labs.ShowLive do
       |> assign(:loading, true)
       |> assign(:error, nil)
       |> assign(:show_experiment_modal, false)
-      |> load_initial_data()
+      |> assign_async(:lab_data, fn -> load_lab_data(lab_id) end)
+      |> assign(:running_experiments, [])
+      |> assign(:running_experiments_count, 0)
+      |> assign(:total_experiments, 0)
+      |> assign(:completed_experiments, 0)
+      |> assign(:failed_experiments, 0)
+      |> assign(:success_rate, 0)
+      |> assign(:resource_usage, %{cpu: 0, memory: 0, storage: 0})
 
     {:ok, socket}
   end
@@ -55,32 +64,60 @@ defmodule PrismaticWeb.Labs.ShowLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_experiment", %{"experiment" => experiment_params}, socket) do
-    experiment_id = "exp_#{System.unique_integer()}"
-
-    # Mock experiment start
-    new_experiment = %{
-      id: experiment_id,
-      name: experiment_params["name"],
-      type: experiment_params["type"],
-      status: :running,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
-      progress: 0,
-      estimated_duration: 3600
+    execution_data = %{
+      execution_type: experiment_params["type"],
+      input_data: %{
+        name: experiment_params["name"],
+        # Pass other params from form
+      }
     }
 
-    socket =
-      socket
-      |> put_flash(:info, "Experiment started: #{experiment_id}")
-      |> assign(:show_experiment_modal, false)
-      |> update(:running_experiments, fn experiments -> [new_experiment | experiments] end)
+    case PrismaticLabs.execute_in_session(socket.assigns.lab_id, execution_data) do
+      {:ok, execution} ->
+        # execution is the LabExecution struct
+        # We might want to convert it to the format expected by UI or use it directly
+        # For now, let's just create a map that matches what UI expects or trigger a refresh
+        
+        # Trigger immediate refresh of data
+        send(self(), :update_lab_metrics)
 
-    {:noreply, socket}
+        socket =
+          socket
+          |> put_flash(:info, "Experiment started successfully")
+          |> assign(:show_experiment_modal, false)
+          # Ideally we append to running_experiments list here but let's rely on refresh for now?
+          # Or mocking the addition for immediate feedback:
+          |> update(:running_experiments, fn experiments -> 
+              [%{
+                id: execution.id, 
+                name: experiment_params["name"], 
+                type: experiment_params["type"], 
+                status: :running, 
+                progress: 0, 
+                started_at: DateTime.utc_now(), 
+                estimated_duration: 60 # Default
+               } | experiments] 
+             end)
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+         socket = put_flash(socket, :error, "Failed to start experiment: #{inspect(reason)}")
+         {:noreply, socket}
+    end
   end
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_data", _params, socket) do
-    {:noreply, load_initial_data(socket)}
+    # Reload lab data
+    lab_id = socket.assigns.lab_id
+    socket = assign_async(socket, :lab_data, fn -> load_lab_data(lab_id) end)
+    
+    # Also trigger metrics update
+    send(self(), :update_lab_metrics)
+    
+    {:noreply, socket}
   end
 
   @impl true
@@ -406,64 +443,46 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   # Helper Functions
 
-  defp load_initial_data(socket) do
-    socket
-    |> assign(:loading, false)
-    |> assign(:error, nil)
-    |> load_lab_data()
-    |> load_experiments()
-    |> load_resource_usage()
+  defp load_lab_data(lab_id) do
+    case PrismaticLabs.get_session(lab_id) do
+      {:ok, session_info} ->
+        session = session_info.session
+        config = session.config || %{}
+        
+        lab_data = %{
+          id: session.id,
+          name: config["name"] || "Untitled Lab",
+          description: config["description"],
+          domain: config["domain"],
+          model_type: session.lab_type,
+          priority: config["priority"],
+          status: String.to_atom(session.status),
+          created_at: session.inserted_at
+        }
+        {:ok, %{lab_data: lab_data, loading: false}}
+
+      {:error, _} ->
+        {:error, "Lab not found"}
+    end
   end
 
-  defp load_lab_data(socket) do
-    # Mock lab data
-    lab_data = %{
-      id: socket.assigns.lab_id,
-      name: "Advanced OSINT Cognitive Model",
-      description: "Experimental lab for developing advanced OSINT analysis capabilities",
-      domain: "OSINT & Intelligence",
-      model_type: "transformer",
-      priority: "high",
-      status: :active,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400 * 3, :second)
-    }
+  # defp load_experiments(socket, _lab_id) do
+  #   socket
+  # end
 
-    assign(socket, :lab_data, lab_data)
+  # defp load_resource_usage(socket) do
+  #   socket
+  # end
+  
+  defp update_lab_metrics(socket) do
+    case PrismaticLabs.get_session(socket.assigns.lab_id) do
+      {:ok, session_info} ->
+        usage = PrismaticLabs.get_resource_usage(session_info.sandbox_pid)
+        assign(socket, :resource_usage, usage)
+      _ ->
+        socket
+    end
   end
-
-  defp load_experiments(socket) do
-    running_experiments = [
-      %{
-        id: "exp_001",
-        name: "OSINT Entity Recognition Training",
-        type: "training",
-        status: :running,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
-        progress: 45,
-        estimated_duration: 7200
-      }
-    ]
-
-    socket
-    |> assign(:running_experiments, running_experiments)
-    |> assign(:running_experiments_count, length(running_experiments))
-    |> assign(:total_experiments, 12)
-    |> assign(:completed_experiments, 8)
-    |> assign(:failed_experiments, 3)
-    |> assign(:success_rate, 72.7)
-  end
-
-  defp load_resource_usage(socket) do
-    resource_usage = %{
-      cpu: 67,
-      memory: 45,
-      storage: 23
-    }
-
-    assign(socket, :resource_usage, resource_usage)
-  end
-
-  defp update_lab_metrics(socket), do: socket
 
   defp update_experiment_progress(socket) do
     # Update progress for running experiments

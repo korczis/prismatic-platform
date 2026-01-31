@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
+  alias PrismaticLabs
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -62,16 +63,47 @@ defmodule PrismaticWeb.Labs.NewLive do
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
-  def handle_event("create_lab", %{"lab" => _lab_params}, socket) do
-    # Mock lab creation
-    lab_id = "lab_#{System.unique_integer()}"
+  def handle_event("create_lab", %{"lab" => lab_params_json}, socket) do
+    lab_params = Jason.decode!(lab_params_json)
+    
+    # Map UI params to backend schema
+    attrs = %{
+      user_id: socket.assigns.current_user.id,
+      lab_type: map_model_to_lab_type(lab_params["model"]),
+      classification_level: "public",
+      config: %{
+        name: lab_params["name"],
+        description: lab_params["description"],
+        domain: lab_params["domain"],
+        priority: lab_params["priority"],
+        experiment_type: lab_params["experiment_type"],
+        resources: %{
+          cpu_cores: lab_params["cpu_cores"],
+          memory_gb: lab_params["memory_gb"],
+          storage: lab_params["storage"],
+          duration: lab_params["duration"]
+        },
+        model_params: %{
+          learning_rate: lab_params["learning_rate"],
+          batch_size: lab_params["batch_size"]
+        }
+      }
+    }
 
-    socket =
-      socket
-      |> put_flash(:success, "Lab created successfully: #{lab_id}")
-      |> push_navigate(to: "/labs/#{lab_id}")
+    case PrismaticLabs.create_session(attrs) do
+      {:ok, session} ->
+        socket =
+          socket
+          |> put_flash(:success, "Lab created successfully")
+          |> push_navigate(to: "/labs/#{session.id}")
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Handle error
+        socket = put_flash(socket, :error, "Failed to create lab: #{inspect(reason)}")
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -79,6 +111,11 @@ defmodule PrismaticWeb.Labs.NewLive do
   def handle_event("cancel_creation", _params, socket) do
     {:noreply, push_navigate(socket, to: "/labs")}
   end
+
+  defp map_model_to_lab_type("reinforcement"), do: "playbook"
+  defp map_model_to_lab_type("lean_prover"), do: "lean4"
+  defp map_model_to_lab_type("smalltalk"), do: "smalltalk"
+  defp map_model_to_lab_type(_), do: "blackboard"
 
   @impl true
   @spec render(term()) :: term()

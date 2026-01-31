@@ -33,7 +33,7 @@ defmodule PrismaticLabs.MixProject do
       {:ecto, "~> 3.11"},
 
       # Umbrella dependencies
-      {:prismatic_web, in_umbrella: true},
+      {:prismatic, in_umbrella: true},
 
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
