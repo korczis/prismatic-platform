@@ -14,19 +14,8 @@ defmodule PrismaticOllama.HttpClient.Default do
     url = build_url(path)
     timeout = Keyword.get(opts, :timeout, default_timeout())
 
-    case Req.post(url, json: body, receive_timeout: timeout) do
-      {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
-        {:ok, body}
-
-      {:ok, %Req.Response{status: status, body: body}} ->
-        {:error, {:http_error, status, body}}
-
-      {:error, %Req.TransportError{reason: reason}} ->
-        {:error, {:connection_error, reason}}
-
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+    Req.post(url, json: body, receive_timeout: timeout)
+    |> handle_response()
   end
 
   @impl true
@@ -35,19 +24,28 @@ defmodule PrismaticOllama.HttpClient.Default do
     url = build_url(path)
     timeout = Keyword.get(opts, :timeout, default_timeout())
 
-    case Req.get(url, receive_timeout: timeout) do
-      {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
-        {:ok, body}
+    Req.get(url, receive_timeout: timeout)
+    |> handle_response()
+  end
 
-      {:ok, %Req.Response{status: status, body: body}} ->
-        {:error, {:http_error, status, body}}
+  @doc false
+  @spec handle_response({:ok, Req.Response.t()} | {:error, term()}) ::
+          {:ok, map()} | {:error, term()}
+  def handle_response({:ok, %Req.Response{status: status, body: body}})
+      when status in 200..299 do
+    {:ok, body}
+  end
 
-      {:error, %Req.TransportError{reason: reason}} ->
-        {:error, {:connection_error, reason}}
+  def handle_response({:ok, %Req.Response{status: status, body: body}}) do
+    {:error, {:http_error, status, body}}
+  end
 
-      {:error, reason} ->
-        {:error, {:request_failed, reason}}
-    end
+  def handle_response({:error, %Req.TransportError{reason: reason}}) do
+    {:error, {:connection_error, reason}}
+  end
+
+  def handle_response({:error, reason}) do
+    {:error, {:request_failed, reason}}
   end
 
   defp build_url(path) do

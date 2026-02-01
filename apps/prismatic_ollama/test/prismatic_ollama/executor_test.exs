@@ -123,6 +123,38 @@ defmodule PrismaticOllama.ExecutorTest do
       {:error, reason} = Executor.execute(%{"operation" => "unknown_op"}, %{})
       assert reason == "Unsupported operation: unknown_op"
     end
+
+    test "chat operation propagates error from underlying module" do
+      input = %{"operation" => "chat", "prompt" => "Hello", "model" => "__error__"}
+      {:error, reason} = Executor.execute(input, %{})
+      assert reason == "mock_error"
+    end
+
+    test "generate operation propagates error from underlying module" do
+      input = %{"operation" => "generate", "prompt" => "Hello", "model" => "__error__"}
+      {:error, reason} = Executor.execute(input, %{})
+      assert reason == "mock_error"
+    end
+
+    test "embed operation propagates error from underlying module" do
+      Process.put(:mock_embed_mode, :error)
+
+      input = %{"operation" => "embed", "text" => "test"}
+      {:error, reason} = Executor.execute(input, %{})
+      assert reason == "mock_error"
+    after
+      Process.delete(:mock_embed_mode)
+    end
+
+    test "list_models operation propagates error from underlying module" do
+      Process.put(:mock_get_mode, :error)
+
+      input = %{"operation" => "list_models"}
+      {:error, reason} = Executor.execute(input, %{})
+      assert reason == "mock_error"
+    after
+      Process.delete(:mock_get_mode)
+    end
   end
 
   # ── update_state/3 (direct unit test) ───────────────────────────────

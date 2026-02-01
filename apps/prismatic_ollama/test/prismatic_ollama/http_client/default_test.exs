@@ -208,6 +208,57 @@ defmodule PrismaticOllama.HttpClient.DefaultTest do
     end
   end
 
+  # ── Generic error fallback ─────────────────────────────────────────
+
+  # ── handle_response/1 (direct unit tests) ─────────────────────────
+
+  describe "handle_response/1" do
+    test "returns {:ok, body} for 200 response" do
+      response = {:ok, %Req.Response{status: 200, body: %{"data" => "value"}}}
+      assert Default.handle_response(response) == {:ok, %{"data" => "value"}}
+    end
+
+    test "returns {:ok, body} for 201 response" do
+      response = {:ok, %Req.Response{status: 201, body: %{"created" => true}}}
+      assert Default.handle_response(response) == {:ok, %{"created" => true}}
+    end
+
+    test "returns {:error, {:http_error, status, body}} for 400" do
+      response = {:ok, %Req.Response{status: 400, body: %{"error" => "bad"}}}
+      assert Default.handle_response(response) == {:error, {:http_error, 400, %{"error" => "bad"}}}
+    end
+
+    test "returns {:error, {:http_error, status, body}} for 500" do
+      response = {:ok, %Req.Response{status: 500, body: "server error"}}
+      assert Default.handle_response(response) == {:error, {:http_error, 500, "server error"}}
+    end
+
+    test "returns {:error, {:connection_error, reason}} for TransportError" do
+      error = {:error, %Req.TransportError{reason: :econnrefused}}
+      assert Default.handle_response(error) == {:error, {:connection_error, :econnrefused}}
+    end
+
+    test "returns {:error, {:connection_error, reason}} for timeout TransportError" do
+      error = {:error, %Req.TransportError{reason: :timeout}}
+      assert Default.handle_response(error) == {:error, {:connection_error, :timeout}}
+    end
+
+    test "returns {:error, {:request_failed, reason}} for generic errors" do
+      error = {:error, %RuntimeError{message: "unexpected"}}
+
+      assert Default.handle_response(error) ==
+               {:error, {:request_failed, %RuntimeError{message: "unexpected"}}}
+    end
+
+    test "returns {:error, {:request_failed, reason}} for atom errors" do
+      assert Default.handle_response({:error, :nxdomain}) == {:error, {:request_failed, :nxdomain}}
+    end
+
+    test "returns {:error, {:request_failed, reason}} for string errors" do
+      assert Default.handle_response({:error, "unknown"}) == {:error, {:request_failed, "unknown"}}
+    end
+  end
+
   # ── Options handling ───────────────────────────────────────────────
 
   describe "option handling" do
