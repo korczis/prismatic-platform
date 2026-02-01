@@ -287,7 +287,14 @@ defmodule PrismaticApi.Discovery.Scanner do
     found_names =
       Regex.scan(param_pattern, doc)
       # Parameter names from module docs are trusted, bounded content
-      |> Enum.map(fn [_, name] -> String.to_atom(name) end)
+      # Use to_existing_atom for memory safety (avoid atom table exhaustion)
+      |> Enum.map(fn [_, name] ->
+        try do
+          String.to_existing_atom(name)
+        rescue
+          ArgumentError -> :"param_#{name}"
+        end
+      end)
       |> Enum.take(count)
 
     # Pad with generic names if not enough found

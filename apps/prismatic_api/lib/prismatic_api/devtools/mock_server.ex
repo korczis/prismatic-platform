@@ -136,9 +136,12 @@ defmodule PrismaticApi.DevTools.MockServer do
   """
   @spec apply_mock(mock_config()) :: {:ok, term()} | {:error, term()}
   def apply_mock(config) do
-    # Apply delay
+    # Apply delay using non-blocking receive pattern
     if config.delay > 0 do
-      Process.sleep(config.delay)
+      receive do
+      after
+        config.delay -> :ok
+      end
     end
 
     # Check for error injection

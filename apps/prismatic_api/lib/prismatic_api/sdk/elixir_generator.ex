@@ -715,12 +715,12 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
         case Tesla.run(env, next) do
           {:ok, %{status: status} = response} when status in @retryable_statuses ->
             delay = calculate_delay(attempt, initial_delay, max_delay, response)
-            Process.sleep(delay)
+            receive do after delay -> :ok end
             do_retry(env, next, attempt + 1, max_attempts, initial_delay, max_delay)
 
           {:error, reason} when reason in [:timeout, :econnrefused] ->
             delay = calculate_delay(attempt, initial_delay, max_delay, nil)
-            Process.sleep(delay)
+            receive do after delay -> :ok end
             do_retry(env, next, attempt + 1, max_attempts, initial_delay, max_delay)
 
           result ->

@@ -202,7 +202,17 @@ defmodule PrismaticApi.GraphQL.TypeTranslator do
 
   def openapi_to_graphql(%{enum: values}) when is_list(values) do
     # Enum types
-    {:enum, "GeneratedEnum", Enum.map(values, &String.to_atom/1)}
+    # Use to_existing_atom for memory safety (avoid atom table exhaustion)
+    safe_values =
+      Enum.map(values, fn v ->
+        try do
+          String.to_existing_atom(v)
+        rescue
+          ArgumentError -> :"enum_#{v}"
+        end
+      end)
+
+    {:enum, "GeneratedEnum", safe_values}
   end
 
   def openapi_to_graphql(%{nullable: true} = schema) do

@@ -251,7 +251,11 @@ defmodule PrismaticApi.Errors.RetryHandler do
               "Retry attempt #{attempt}/#{max_attempts} after #{delay}ms: #{inspect(reason)}"
             )
 
-            Process.sleep(delay)
+            # Non-blocking delay using receive pattern
+            receive do
+            after
+              delay -> :ok
+            end
 
             do_retry(fun, opts, attempt + 1, all_errors)
           else
