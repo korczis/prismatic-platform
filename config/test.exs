@@ -364,3 +364,9 @@ config :wallaby,
 
 # Disable PrismaticOsintMonitoring in test environment
 config :prismatic_osint_monitoring, enabled: false
+
+# PrismaticOllama - Use mock HTTP client in tests
+config :prismatic_ollama,
+  http_client: PrismaticOllama.HttpClient.Mock,
+  base_url: "http://localhost:0",
+  timeout_ms: 5_000

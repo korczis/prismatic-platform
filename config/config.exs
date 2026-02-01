@@ -958,6 +958,13 @@ config :prismatic_api,
   allowed_modules: nil,
   rescan_interval_ms: 0
 
+# PrismaticOllama - Local AI Integration
+config :prismatic_ollama,
+  base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+  default_model: System.get_env("OLLAMA_DEFAULT_MODEL", "qwen2.5-coder:7b"),
+  embedding_model: "bge-m3",
+  timeout_ms: 120_000
+
 import_config "reference_data.exs"
 import_config "ops.exs"
 
