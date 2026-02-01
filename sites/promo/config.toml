@@ -1,15 +1,20 @@
-base_url = "https://prismatic-reality.com/"
+base_url = "https://prismatic-reality.com"
 title = "Prismatic Platform"
 description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
 default_language = "en"
 compile_sass = false
 build_search_index = false
 generate_feeds = false
+ignored_content = ["node_modules/**", "*.json", "*.js", "*.py"]
 
 [extra]
 flowbite_version = "2.3.0"
 alpine_js_version = "3.13.5"
 author = "Prismatic Platform Team"
+enable_search = true
+enable_analytics = false
+enable_comments = false
+build_timestamp = ""
 
 [markdown]
 render_emoji = true
