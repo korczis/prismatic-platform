@@ -77,6 +77,19 @@ defmodule PrismaticOllama.ChatTest do
         Chat.chat(123)
       end
     end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      {:error, reason} = Chat.chat("Hello", model: "__error__")
+      assert reason == "mock_error"
+    end
+
+    test "returns {:error, {:unexpected_response, _}} for unexpected response format" do
+      {:error, {:unexpected_response, unexpected}} =
+        Chat.chat("Hello", model: "__unexpected__")
+
+      assert is_map(unexpected)
+      assert Map.has_key?(unexpected, "wrong_key")
+    end
   end
 
   # ── generate/2 ───────────────────────────────────────────────────────
@@ -123,6 +136,19 @@ defmodule PrismaticOllama.ChatTest do
       assert_raise FunctionClauseError, fn ->
         Chat.generate(nil)
       end
+    end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      {:error, reason} = Chat.generate("Hello", model: "__error__")
+      assert reason == "mock_error"
+    end
+
+    test "returns {:error, {:unexpected_response, _}} for unexpected response format" do
+      {:error, {:unexpected_response, unexpected}} =
+        Chat.generate("Hello", model: "__unexpected__")
+
+      assert is_map(unexpected)
+      assert Map.has_key?(unexpected, "wrong_key")
     end
   end
 

@@ -212,8 +212,9 @@ defmodule PrismaticOllama.Executor do
     end)
   end
 
+  @doc false
   @spec update_state(map(), map(), map()) :: map()
-  defp update_state(state, execution, result) do
+  def update_state(state, execution, result) do
     history_entry = %{
       execution_id: execution.id,
       input: execution.input_data,

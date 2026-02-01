@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Glossary - Prismatic Platform{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Comprehensive terminology reference for the Prismatic Platform">
+<meta property="og:title" content="Glossary - Prismatic Platform">
+<meta property="og:description" content="200+ terms covering architecture, doctrine, agents, OSINT, security, and epistemic frameworks">
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 py-16 lg:py-20 border-b border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-teal-400 bg-teal-900/30 rounded-full uppercase border border-teal-700/50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                Reference
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+                Platform <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-cyan-400 to-blue-400">Glossary</span>
+            </h1>
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                {{ section.content | safe }}
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex flex-wrap justify-center gap-8 mt-12">
+            <div class="text-center">
+                <div class="text-4xl font-black text-teal-400">{{ section.pages | length }}</div>
+                <div class="text-sm text-gray-500 uppercase tracking-wider">Terms</div>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl font-black text-cyan-400">12</div>
+                <div class="text-sm text-gray-500 uppercase tracking-wider">Categories</div>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl font-black text-blue-400">90</div>
+                <div class="text-sm text-gray-500 uppercase tracking-wider">Apps Referenced</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search and Filter -->
+<section class="bg-white dark:bg-gray-900 py-8 border-b border-gray-200 dark:border-gray-800 sticky top-16 z-40 backdrop-blur-lg bg-white/90 dark:bg-gray-900/90" x-data="glossaryFilter()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="flex flex-col md:flex-row gap-4 items-center">
+            <!-- Search -->
+            <div class="relative flex-1 w-full">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text" x-model="search" placeholder="Search terms..." class="block w-full pl-10 pr-4 py-3 text-sm text-gray-900 border border-gray-300 rounded-xl bg-gray-50 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-teal-500 dark:focus:border-teal-500">
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-wrap gap-2">
+                <button @click="category = ''" :class="category === '' ? 'bg-teal-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">All</button>
+                <button @click="category = 'doctrine'" :class="category === 'doctrine' ? 'bg-red-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Doctrine</button>
+                <button @click="category = 'architecture'" :class="category === 'architecture' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Architecture</button>
+                <button @click="category = 'agents'" :class="category === 'agents' ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Agents</button>
+                <button @click="category = 'security'" :class="category === 'security' ? 'bg-amber-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Security</button>
+                <button @click="category = 'osint'" :class="category === 'osint' ? 'bg-cyan-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">OSINT</button>
+                <button @click="category = 'epistemic'" :class="category === 'epistemic' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Epistemic</button>
+                <button @click="category = 'elixir'" :class="category === 'elixir' ? 'bg-violet-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Elixir/OTP</button>
+                <button @click="category = 'storage'" :class="category === 'storage' ? 'bg-green-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Storage</button>
+                <button @click="category = 'quality'" :class="category === 'quality' ? 'bg-yellow-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Quality</button>
+                <button @click="category = 'evolution'" :class="category === 'evolution' ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'" class="px-3 py-2 text-xs font-medium rounded-lg transition-colors">Evolution</button>
+            </div>
+        </div>
+
+        <!-- Alphabet Navigation -->
+        <div class="flex flex-wrap gap-1 mt-4 justify-center">
+            {% set letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+            {% for letter in letters | split(pat="") %}
+            <a href="#letter-{{ letter }}" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-gray-500 hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded transition-colors">{{ letter }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Terms Grid -->
+<section class="bg-white dark:bg-gray-900 py-12">
+    <div class="max-w-screen-xl px-4 mx-auto" x-data="glossaryFilter()">
+        {% set defined_letters = [] %}
+        {% for page in section.pages %}
+            {% set first_letter = page.title | upper | truncate(length=1, end="") %}
+            {% if first_letter not in defined_letters %}
+                {% set_global defined_letters = defined_letters | concat(with=[first_letter]) %}
+            {% endif %}
+        {% endfor %}
+
+        {% set all_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" | split(pat="") %}
+        {% for letter in all_letters %}
+            {% set has_terms = false %}
+            {% for page in section.pages %}
+                {% set first_letter = page.title | upper | truncate(length=1, end="") %}
+                {% if first_letter == letter %}
+                    {% set_global has_terms = true %}
+                {% endif %}
+            {% endfor %}
+
+            {% if has_terms %}
+            <div id="letter-{{ letter }}" class="mb-10" x-show="matchesFilter('{{ letter }}')">
+                <div class="flex items-center gap-4 mb-6">
+                    <span class="text-4xl font-black text-teal-500 dark:text-teal-400 font-mono">{{ letter }}</span>
+                    <div class="flex-1 h-px bg-gradient-to-r from-teal-500/50 to-transparent"></div>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {% for page in section.pages %}
+                        {% set first_letter = page.title | upper | truncate(length=1, end="") %}
+                        {% if first_letter == letter %}
+                        <a href="{{ page.permalink }}"
+                           class="group block p-5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300"
+                           x-show="matchesTerm('{{ page.title | lower }}', '{{ page.extra.category | default(value='') | lower }}')">
+                            <div class="flex items-start justify-between mb-2">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors font-mono">{{ page.title }}</h3>
+                                {% if page.extra.category %}
+                                <span class="shrink-0 ml-2 px-2 py-0.5 text-xs font-medium rounded
+                                    {% if page.extra.category == 'doctrine' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300
+                                    {% elif page.extra.category == 'architecture' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300
+                                    {% elif page.extra.category == 'agents' %}bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300
+                                    {% elif page.extra.category == 'security' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300
+                                    {% elif page.extra.category == 'osint' %}bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300
+                                    {% elif page.extra.category == 'epistemic' %}bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300
+                                    {% elif page.extra.category == 'elixir' %}bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300
+                                    {% elif page.extra.category == 'storage' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300
+                                    {% elif page.extra.category == 'quality' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300
+                                    {% elif page.extra.category == 'evolution' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300
+                                    {% else %}bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300
+                                    {% endif %}
+                                ">{{ page.extra.category }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{{ page.extra.description | default(value="") }}</p>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+function glossaryFilter() {
+    return {
+        search: '',
+        category: '',
+        matchesTerm(title, cat) {
+            const s = this.search.toLowerCase();
+            const matchSearch = !s || title.includes(s);
+            const matchCat = !this.category || cat === this.category;
+            return matchSearch && matchCat;
+        },
+        matchesFilter(letter) {
+            return true;
+        }
+    }
+}
+</script>
+{% endblock content %}

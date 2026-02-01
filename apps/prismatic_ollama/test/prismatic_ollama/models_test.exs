@@ -54,6 +54,24 @@ defmodule PrismaticOllama.ModelsTest do
       assert second.name == "llama3:8b"
       assert second.size == 4_600_000_000
     end
+
+    test "returns {:error, {:unexpected_response, _}} for unexpected response format" do
+      Process.put(:mock_get_mode, :tags_unexpected)
+
+      {:error, {:unexpected_response, unexpected}} = Models.list()
+      assert is_map(unexpected)
+    after
+      Process.delete(:mock_get_mode)
+    end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      Process.put(:mock_get_mode, :error)
+
+      {:error, reason} = Models.list()
+      assert reason == "mock_error"
+    after
+      Process.delete(:mock_get_mode)
+    end
   end
 
   # ── info/1 ───────────────────────────────────────────────────────────
@@ -100,6 +118,11 @@ defmodule PrismaticOllama.ModelsTest do
         Models.info(:not_a_string)
       end
     end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      {:error, reason} = Models.info("__error__")
+      assert reason == "mock_error"
+    end
   end
 
   # ── pull/1 ───────────────────────────────────────────────────────────
@@ -125,6 +148,16 @@ defmodule PrismaticOllama.ModelsTest do
       assert_raise FunctionClauseError, fn ->
         Models.pull(123)
       end
+    end
+
+    test "returns {:error, {:unexpected_response, _}} for unexpected response format" do
+      {:error, {:unexpected_response, unexpected}} = Models.pull("__unexpected__")
+      assert is_map(unexpected)
+    end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      {:error, reason} = Models.pull("__error__")
+      assert reason == "mock_error"
     end
   end
 

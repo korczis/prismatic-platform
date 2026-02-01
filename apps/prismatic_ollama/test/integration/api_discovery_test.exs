@@ -50,7 +50,7 @@ defmodule PrismaticOllama.Integration.ApiDiscoveryTest do
             false
         end)
 
-      assert length(function_docs) > 0,
+      assert function_docs != [],
              "PrismaticOllama should have at least one documented function"
     end
 
@@ -58,7 +58,7 @@ defmodule PrismaticOllama.Integration.ApiDiscoveryTest do
       specs = Code.Typespec.fetch_specs(PrismaticOllama)
       assert specs != :error, "PrismaticOllama should have @spec annotations"
       {:ok, spec_list} = specs
-      assert length(spec_list) > 0
+      assert spec_list != []
     end
 
     test "all public functions have specs (full-arity entries)" do

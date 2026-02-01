@@ -55,5 +55,35 @@ defmodule PrismaticOllama.EmbeddingsTest do
         Embeddings.embed(42)
       end
     end
+
+    test "handles single embedding format (embedding key instead of embeddings)" do
+      Process.put(:mock_embed_mode, :single_embedding)
+
+      {:ok, embedding} = Embeddings.embed("test single")
+      assert is_list(embedding)
+      assert length(embedding) == 5
+      assert embedding == [0.1, 0.2, 0.3, 0.4, 0.5]
+    after
+      Process.delete(:mock_embed_mode)
+    end
+
+    test "returns {:error, {:unexpected_response, _}} for unexpected format" do
+      Process.put(:mock_embed_mode, :unexpected)
+
+      {:error, {:unexpected_response, unexpected}} = Embeddings.embed("test unexpected")
+      assert is_map(unexpected)
+      assert Map.has_key?(unexpected, "wrong_key")
+    after
+      Process.delete(:mock_embed_mode)
+    end
+
+    test "returns {:error, reason} when HTTP client returns error" do
+      Process.put(:mock_embed_mode, :error)
+
+      {:error, reason} = Embeddings.embed("test error")
+      assert reason == "mock_error"
+    after
+      Process.delete(:mock_embed_mode)
+    end
   end
 end

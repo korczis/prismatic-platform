@@ -13,6 +13,7 @@ defmodule PrismaticOllama.HttpClientTest do
     test "returns a module that implements the behaviour" do
       client = HttpClient.client()
       assert is_atom(client)
+      Code.ensure_loaded!(client)
       assert function_exported?(client, :post, 3)
       assert function_exported?(client, :get, 2)
     end

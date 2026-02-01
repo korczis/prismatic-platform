@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} - Prismatic Platform Glossary{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ page.extra.description | default(value='Prismatic Platform glossary term') }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
+<meta property="og:title" content="{{ page.title }} - Prismatic Platform Glossary">
+<meta property="og:description" content="{{ page.extra.description | default(value='Prismatic Platform glossary term') }}">
+<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
+<meta property="og:site_name" content="Prismatic Platform">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Glossary">
+<meta name="twitter:description" content="{{ page.extra.description | default(value='Prismatic Platform glossary term') }}">
+<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+{% endblock meta %}
+
+{% block content %}
+<article class="bg-white dark:bg-gray-900 py-12">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- Main Content -->
+            <div class="flex-1 max-w-3xl">
+                <!-- Breadcrumbs -->
+                <nav class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
+                    <a href="{{ config.base_url }}/" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Home</a>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                    <a href="{{ config.base_url }}/glossary/" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Glossary</a>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                    <span class="text-gray-900 dark:text-white font-medium">{{ page.title }}</span>
+                </nav>
+
+                <!-- Term Header -->
+                <div class="mb-8">
+                    <div class="flex items-center gap-3 mb-4">
+                        {% if page.extra.category %}
+                        <span class="px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider
+                            {% if page.extra.category == 'doctrine' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300
+                            {% elif page.extra.category == 'architecture' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300
+                            {% elif page.extra.category == 'agents' %}bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300
+                            {% elif page.extra.category == 'security' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300
+                            {% elif page.extra.category == 'osint' %}bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300
+                            {% elif page.extra.category == 'epistemic' %}bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300
+                            {% elif page.extra.category == 'elixir' %}bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300
+                            {% elif page.extra.category == 'storage' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300
+                            {% elif page.extra.category == 'quality' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300
+                            {% elif page.extra.category == 'evolution' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300
+                            {% else %}bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300
+                            {% endif %}
+                        ">{{ page.extra.category }}</span>
+                        {% endif %}
+                        {% if page.extra.abbreviation %}
+                        <span class="px-3 py-1 text-xs font-mono font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full">{{ page.extra.abbreviation }}</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4 font-mono">{{ page.title }}</h1>
+                    {% if page.extra.description %}
+                    <p class="text-lg text-gray-600 dark:text-gray-400">{{ page.extra.description }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Content -->
+                <div class="prose prose-lg dark:prose-invert prose-headings:font-mono prose-headings:font-bold prose-a:text-teal-600 dark:prose-a:text-teal-400 prose-code:text-teal-600 dark:prose-code:text-teal-400 prose-pre:bg-gray-900 dark:prose-pre:bg-gray-800 max-w-none">
+                    {{ page.content | safe }}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="lg:w-72 shrink-0">
+                <div class="sticky top-28 space-y-6">
+                    <!-- Term Info Card -->
+                    <div class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Term Info</h3>
+                        <dl class="space-y-3 text-sm">
+                            {% if page.extra.category %}
+                            <div>
+                                <dt class="text-gray-500 dark:text-gray-400">Category</dt>
+                                <dd class="font-medium text-gray-900 dark:text-white capitalize">{{ page.extra.category }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if page.extra.abbreviation %}
+                            <div>
+                                <dt class="text-gray-500 dark:text-gray-400">Abbreviation</dt>
+                                <dd class="font-mono font-bold text-gray-900 dark:text-white">{{ page.extra.abbreviation }}</dd>
+                            </div>
+                            {% endif %}
+                            {% if page.extra.related_app %}
+                            <div>
+                                <dt class="text-gray-500 dark:text-gray-400">Related App</dt>
+                                <dd><a href="{{ config.base_url }}/apps/{{ page.extra.related_app }}/" class="text-teal-600 dark:text-teal-400 hover:underline">{{ page.extra.related_app }}</a></dd>
+                            </div>
+                            {% endif %}
+                        </dl>
+                    </div>
+
+                    <!-- Related Terms -->
+                    {% if page.extra.related_terms %}
+                    <div class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Related Terms</h3>
+                        <div class="flex flex-wrap gap-2">
+                            {% for term in page.extra.related_terms %}
+                            <a href="{{ config.base_url }}/glossary/{{ term }}/" class="px-3 py-1 text-xs font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-full hover:bg-teal-200 dark:hover:bg-teal-800/50 transition-colors">{{ term | replace(from="-", to=" ") | title }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Back to Glossary -->
+                    <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 p-4 bg-teal-50 dark:bg-teal-900/20 rounded-xl text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/40 transition-colors text-sm font-medium">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        Back to Glossary
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</article>
+{% endblock content %}

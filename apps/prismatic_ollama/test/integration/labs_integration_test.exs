@@ -21,10 +21,12 @@ defmodule PrismaticOllama.Integration.LabsIntegrationTest do
     end
 
     test "Executor exposes run_loop/1" do
+      Code.ensure_loaded!(PrismaticOllama.Executor)
       assert function_exported?(PrismaticOllama.Executor, :run_loop, 1)
     end
 
     test "Executor exposes execute/2" do
+      Code.ensure_loaded!(PrismaticOllama.Executor)
       assert function_exported?(PrismaticOllama.Executor, :execute, 2)
     end
 

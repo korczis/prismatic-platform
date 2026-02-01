@@ -125,6 +125,52 @@ defmodule PrismaticOllama.ExecutorTest do
     end
   end
 
+  # ── update_state/3 (direct unit test) ───────────────────────────────
+
+  describe "update_state/3" do
+    test "increments execution_count" do
+      state = %{execution_count: 0, history: []}
+      execution = %{id: "exec-1", input_data: %{"operation" => "health"}}
+      result = %{"status" => "healthy"}
+
+      updated = Executor.update_state(state, execution, result)
+      assert updated.execution_count == 1
+    end
+
+    test "prepends history entry" do
+      state = %{execution_count: 0, history: []}
+      execution = %{id: "exec-1", input_data: %{"operation" => "chat"}}
+      result = %{"content" => "hello"}
+
+      updated = Executor.update_state(state, execution, result)
+      assert length(updated.history) == 1
+
+      [entry] = updated.history
+      assert entry.execution_id == "exec-1"
+      assert entry.input == %{"operation" => "chat"}
+      assert entry.result == %{"content" => "hello"}
+      assert %DateTime{} = entry.timestamp
+    end
+
+    test "accumulates history over multiple updates" do
+      state = %{execution_count: 0, history: []}
+
+      state =
+        Executor.update_state(state, %{id: "e1", input_data: %{"op" => "a"}}, %{"r" => 1})
+
+      state =
+        Executor.update_state(state, %{id: "e2", input_data: %{"op" => "b"}}, %{"r" => 2})
+
+      state =
+        Executor.update_state(state, %{id: "e3", input_data: %{"op" => "c"}}, %{"r" => 3})
+
+      assert state.execution_count == 3
+      assert length(state.history) == 3
+      # History is prepended, so newest first
+      assert hd(state.history).execution_id == "e3"
+    end
+  end
+
   # ── run_loop/1 (message-based execution) ────────────────────────────
 
   describe "run_loop/1 - execution loop" do
@@ -306,6 +352,59 @@ defmodule PrismaticOllama.ExecutorTest do
       # Third execution
       send(pid, {:execute, %{id: "m3", input_data: %{"operation" => "chat", "prompt" => "Hi"}, reply_to: test_pid}})
       assert_receive {:execution_result, {:ok, _}}, 5_000
+
+      send(pid, :terminate)
+    end
+
+    test "state is updated after successful execution (update_state coverage)" do
+      config = %{session_id: "test-session-state", config: %{}}
+      test_pid = self()
+
+      pid =
+        spawn(fn ->
+          Executor.run_loop(config)
+        end)
+
+      # Execute multiple successful operations to exercise update_state
+      for i <- 1..3 do
+        execution = %{
+          id: "state-exec-#{i}",
+          input_data: %{"operation" => "health"},
+          reply_to: test_pid
+        }
+
+        send(pid, {:execute, execution})
+        assert_receive {:execution_result, {:ok, _}}, 5_000
+      end
+
+      # Verify the process is still alive (state updated 3 times)
+      assert Process.alive?(pid)
+      send(pid, :terminate)
+    end
+
+    test "update_state accumulates history with chat operations" do
+      config = %{session_id: "test-session-history", config: %{}}
+      test_pid = self()
+
+      pid =
+        spawn(fn ->
+          Executor.run_loop(config)
+        end)
+
+      # First: chat
+      send(pid, {:execute, %{id: "h1", input_data: %{"operation" => "chat", "prompt" => "A"}, reply_to: test_pid}})
+      assert_receive {:execution_result, {:ok, r1}}, 5_000
+      assert r1["operation"] == "chat"
+
+      # Second: generate
+      send(pid, {:execute, %{id: "h2", input_data: %{"operation" => "generate", "prompt" => "B"}, reply_to: test_pid}})
+      assert_receive {:execution_result, {:ok, r2}}, 5_000
+      assert r2["operation"] == "generate"
+
+      # Third: embed
+      send(pid, {:execute, %{id: "h3", input_data: %{"operation" => "embed", "text" => "C"}, reply_to: test_pid}})
+      assert_receive {:execution_result, {:ok, r3}}, 5_000
+      assert r3["operation"] == "embed"
 
       send(pid, :terminate)
     end
