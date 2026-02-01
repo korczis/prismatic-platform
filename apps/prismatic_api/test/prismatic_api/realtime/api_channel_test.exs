@@ -135,7 +135,7 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
       {:reply, {:error, %{ref: ref}}, _socket} = result
       assert is_binary(ref)
-      assert String.length(ref) > 0
+      assert ref != ""
     end
   end
 
@@ -233,7 +233,7 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
       {:reply, {:ok, %{endpoints: endpoints}}, _socket} = ApiChannel.handle_in("list_endpoints", %{}, socket)
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = List.first(endpoints)
         assert Map.has_key?(endpoint, :app)
         assert Map.has_key?(endpoint, :action)

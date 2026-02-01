@@ -71,7 +71,7 @@ defmodule PrismaticApi.Spec.OperationBuilderTest do
 
       operation = OperationBuilder.build_operation(endpoint)
 
-      assert length(operation.security) > 0
+      assert operation.security != []
       security_schemes = Enum.flat_map(operation.security, &Map.keys/1)
       assert "BearerAuth" in security_schemes
     end
@@ -295,7 +295,7 @@ defmodule PrismaticApi.Spec.OperationBuilderTest do
       }
 
       requirements = OperationBuilder.build_security_requirements(endpoint)
-      assert length(requirements) > 0
+      assert requirements != []
     end
   end
 end

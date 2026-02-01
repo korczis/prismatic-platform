@@ -455,7 +455,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
       codes = ErrorCatalog.all_codes()
 
       assert is_list(codes)
-      assert length(codes) > 0
+      assert codes != []
       assert Enum.all?(codes, &is_binary/1)
     end
 
@@ -513,7 +513,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
       Enum.each(domains, fn domain ->
         codes = ErrorCatalog.codes_in_domain(domain)
-        assert length(codes) > 0, "Expected domain #{domain} to have codes"
+        assert codes != [], "Expected domain #{domain} to have codes"
       end)
     end
   end

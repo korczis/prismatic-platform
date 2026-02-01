@@ -119,7 +119,7 @@ defmodule PrismaticApi.ExtraMile2.ErrorsTest do
       codes = ErrorCatalog.all_codes()
 
       assert is_list(codes)
-      assert length(codes) > 0
+      assert codes != []
       assert Enum.all?(codes, &is_binary/1)
     end
   end

@@ -59,7 +59,7 @@ defmodule PrismaticApi.Spec.ApiSpecTest do
 
       spec = ApiSpec.spec()
 
-      assert length(spec.security) > 0
+      assert spec.security != []
     end
 
     test "has external documentation link" do

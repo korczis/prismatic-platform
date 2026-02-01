@@ -620,7 +620,7 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
       assert is_list(log)
       # Log should have at least one entry (from this or previous tests)
       # Since tests run async, we just verify structure
-      if length(log) > 0 do
+      if log != [] do
         entry = hd(log)
         assert Map.has_key?(entry, :id)
         assert Map.has_key?(entry, :timestamp)

@@ -190,7 +190,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
       # This depends on endpoint implementation
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
 
         conn =
@@ -217,7 +217,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
       response = json_response(conn, 404)
 
       assert is_binary(response["error"])
-      assert String.length(response["error"]) > 0
+      assert response["error"] != ""
     end
   end
 
@@ -244,7 +244,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
     test "serializes atoms to strings", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         conn = get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}")
 
@@ -276,7 +276,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
         # Make a request to a real endpoint
         endpoints = Registry.all_endpoints()
 
-        if length(endpoints) > 0 do
+        if endpoints != [] do
           endpoint = hd(endpoints)
           conn = build_conn()
           get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}")

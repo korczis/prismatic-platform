@@ -203,7 +203,7 @@ defmodule PrismaticApi.Integration.HttpIntegrationTest do
       # Get first available endpoint from registry
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = List.first(endpoints)
 
         conn =

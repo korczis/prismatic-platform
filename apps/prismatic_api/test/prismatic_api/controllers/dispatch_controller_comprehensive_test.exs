@@ -695,7 +695,7 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
       try do
         endpoints = Registry.all_endpoints()
 
-        if length(endpoints) > 0 do
+        if endpoints != [] do
           endpoint = hd(endpoints)
           conn = build_conn()
           get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}")

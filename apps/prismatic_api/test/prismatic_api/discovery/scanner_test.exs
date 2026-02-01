@@ -87,7 +87,7 @@ defmodule PrismaticApi.Discovery.ScannerTest do
       # Based on implementation, it trims Prismatic prefix
       Enum.each(endpoints, fn ep ->
         assert is_binary(ep.app_name)
-        assert String.length(ep.app_name) > 0
+        assert ep.app_name != ""
       end)
     end
 
@@ -158,7 +158,7 @@ defmodule PrismaticApi.Discovery.ScannerTest do
 
       assert is_list(endpoints)
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         assert Enum.all?(endpoints, &match?(%EndpointDef{}, &1))
       end
     end

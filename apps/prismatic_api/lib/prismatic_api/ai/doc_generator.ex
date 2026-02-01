@@ -177,7 +177,7 @@ defmodule PrismaticApi.AI.DocGenerator do
 
   defp generate_summary(endpoint) do
     cond do
-      endpoint.doc && String.length(endpoint.doc) > 0 ->
+      endpoint.doc && endpoint.doc != "" ->
         endpoint.doc
         |> String.split("\n")
         |> List.first()
@@ -235,7 +235,7 @@ defmodule PrismaticApi.AI.DocGenerator do
 
   defp generate_description(endpoint) do
     base_description =
-      if endpoint.doc && String.length(endpoint.doc) > 0 do
+      if endpoint.doc && endpoint.doc != "" do
         endpoint.doc
       else
         generate_inferred_description(endpoint)

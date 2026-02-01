@@ -46,7 +46,7 @@ defmodule PrismaticApi.Discovery.RegistryTest do
       # This test depends on actual discovered endpoints
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         first = hd(endpoints)
         result = Registry.lookup(first.app_name, first.action_name)
 
@@ -67,7 +67,7 @@ defmodule PrismaticApi.Discovery.RegistryTest do
     test "returns {:error, :not_found} for wrong app name" do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         first = hd(endpoints)
         result = Registry.lookup("wrong_app", first.action_name)
 
@@ -78,7 +78,7 @@ defmodule PrismaticApi.Discovery.RegistryTest do
     test "returns {:error, :not_found} for wrong action name" do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         first = hd(endpoints)
         result = Registry.lookup(first.app_name, "wrong_action")
 
@@ -89,7 +89,7 @@ defmodule PrismaticApi.Discovery.RegistryTest do
     test "lookup is case-sensitive" do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         first = hd(endpoints)
         # Try uppercase version
         result = Registry.lookup(String.upcase(first.app_name), first.action_name)
@@ -241,7 +241,7 @@ defmodule PrismaticApi.Discovery.RegistryTest do
     test "handles concurrent lookups" do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         first = hd(endpoints)
 
         tasks =

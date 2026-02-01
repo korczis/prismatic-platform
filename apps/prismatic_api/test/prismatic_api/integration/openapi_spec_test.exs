@@ -75,7 +75,7 @@ defmodule PrismaticApi.Integration.OpenApiSpecTest do
 
         Enum.each(operations, fn op ->
           assert is_binary(op.operationId)
-          assert String.length(op.operationId) > 0
+          assert op.operationId != ""
         end)
       end)
     end

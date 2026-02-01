@@ -411,7 +411,7 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
         conn(:get, "/api/vplug_dep/resource")
         |> VersionPlug.call([])
 
-      assert length(get_resp_header(conn, "x-api-deprecation-warning")) > 0
+      assert get_resp_header(conn, "x-api-deprecation-warning") != []
       assert get_resp_header(conn, "x-api-version") == ["plug_dep"]
       refute conn.halted
     end

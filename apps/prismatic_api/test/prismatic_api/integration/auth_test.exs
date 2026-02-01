@@ -70,7 +70,7 @@ defmodule PrismaticApi.Integration.AuthTest do
     test "accepts application/json content type", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -130,7 +130,7 @@ defmodule PrismaticApi.Integration.AuthTest do
     test "handles malformed JSON gracefully", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -147,7 +147,7 @@ defmodule PrismaticApi.Integration.AuthTest do
     test "handles empty body for POST", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -169,7 +169,7 @@ defmodule PrismaticApi.Integration.AuthTest do
     test "dispatched endpoints are accessible", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -186,7 +186,7 @@ defmodule PrismaticApi.Integration.AuthTest do
     test "endpoints with bearer token", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 

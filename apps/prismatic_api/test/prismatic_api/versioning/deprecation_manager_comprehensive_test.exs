@@ -112,9 +112,9 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
 
       assert get_resp_header(result_conn, "deprecation") == ["true"]
       assert get_resp_header(result_conn, "x-api-replacement") == ["new_endpoint"]
-      assert length(get_resp_header(result_conn, "x-api-sunset")) > 0
-      assert length(get_resp_header(result_conn, "x-api-deprecation-date")) > 0
-      assert length(get_resp_header(result_conn, "x-api-deprecation-message")) > 0
+      assert get_resp_header(result_conn, "x-api-sunset") != []
+      assert get_resp_header(result_conn, "x-api-deprecation-date") != []
+      assert get_resp_header(result_conn, "x-api-deprecation-message") != []
     end
 
     test "adds migration guide link header when URL provided" do
@@ -127,7 +127,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
       {:ok, result_conn} = DeprecationManager.check_deprecation(conn, :with_guide)
 
       link_header = get_resp_header(result_conn, "link")
-      assert length(link_header) > 0
+      assert link_header != []
       assert hd(link_header) =~ "deprecation"
     end
 
@@ -140,7 +140,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
       {:error, :sunset, result_conn} = DeprecationManager.check_deprecation(conn, :sunset_feature)
 
       assert result_conn.status == 410
-      assert length(get_resp_header(result_conn, "x-api-sunset")) > 0
+      assert get_resp_header(result_conn, "x-api-sunset") != []
     end
 
     test "records usage on check" do

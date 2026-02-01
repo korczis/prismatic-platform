@@ -70,7 +70,7 @@ defmodule PrismaticApi.Plugs.TelemetryPlugTest do
       result_conn = TelemetryPlug.call(conn, [])
 
       # Check that before_send callbacks were registered in private
-      assert length(result_conn.private.before_send) > 0
+      assert result_conn.private.before_send != []
     end
 
     test "emits stop event with duration when response is sent" do

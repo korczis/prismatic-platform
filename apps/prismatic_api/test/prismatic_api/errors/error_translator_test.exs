@@ -49,7 +49,7 @@ defmodule PrismaticApi.Errors.ErrorTranslatorTest do
     test "returns user-friendly message" do
       result = ErrorTranslator.user_message("UNAUTHORIZED", :en)
       assert is_binary(result)
-      assert String.length(result) > 0
+      assert result != ""
     end
 
     test "returns message in specified language" do

@@ -89,7 +89,7 @@ defmodule PrismaticApi.E2E.FullApiTest do
       # Get an endpoint to test
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         # Find a simple GET endpoint
         simple_endpoint =
           Enum.find(endpoints, fn ep ->
@@ -160,7 +160,7 @@ defmodule PrismaticApi.E2E.FullApiTest do
 
       endpoint_with_params =
         Enum.find(endpoints, fn ep ->
-          length(ep.param_specs) > 0 and
+          ep.param_specs != [] and
             Enum.any?(ep.param_specs, fn p -> p.required end)
         end)
 

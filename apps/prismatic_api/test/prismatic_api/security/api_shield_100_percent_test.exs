@@ -377,7 +377,7 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
 
       log = APIShield.threat_log(10)
 
-      if length(log) > 0 do
+      if log != [] do
         entry = hd(log)
         assert Map.has_key?(entry, :id)
         assert Map.has_key?(entry, :timestamp)

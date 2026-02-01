@@ -201,7 +201,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
         assert schema.type == :array
 
         {:type, _, :tuple, items} = ast
-        if length(items) > 0 do
+        if items != [] do
           assert Map.has_key?(schema, :minItems)
           assert Map.has_key?(schema, :maxItems)
           assert schema.minItems == length(items)

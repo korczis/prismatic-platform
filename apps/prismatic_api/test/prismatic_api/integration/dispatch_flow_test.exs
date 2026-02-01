@@ -47,7 +47,7 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
     test "registry lookup returns correct endpoint structure" do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = List.first(endpoints)
         {:ok, found} = Registry.lookup(endpoint.app_name, endpoint.action_name)
 

@@ -37,7 +37,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
     test "dispatches to real discovered endpoint", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         # Find an endpoint that's likely to work (0 or 1 arity, GET)
         endpoint =
           Enum.find(endpoints, fn ep ->
@@ -98,7 +98,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
     test "handles empty request body", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -117,7 +117,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
     test "response is valid JSON", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
         conn = get(conn, path)
@@ -199,7 +199,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
     test "accepts application/json requests", %{conn: conn} do
       endpoints = Registry.all_endpoints()
 
-      if length(endpoints) > 0 do
+      if endpoints != [] do
         endpoint = hd(endpoints)
         path = "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}"
 
@@ -269,7 +269,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
       endpoints = Registry.all_endpoints()
       test_endpoints = Enum.take(endpoints, 5)
 
-      if length(test_endpoints) > 0 do
+      if test_endpoints != [] do
         tasks =
           for endpoint <- test_endpoints do
             Task.async(fn ->
@@ -315,7 +315,7 @@ defmodule PrismaticApi.Integration.FullDispatchTest do
       try do
         endpoints = Registry.all_endpoints()
 
-        if length(endpoints) > 0 do
+        if endpoints != [] do
           endpoint = hd(endpoints)
           conn = build_conn()
           get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}")
