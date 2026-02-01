@@ -88,7 +88,6 @@ defmodule PrismaticWeb.Tenants.Tenant do
           metadata: map(),
           created_by_id: binary() | nil,
           updated_by_id: binary() | nil,
-          users: list() | Ecto.Association.NotLoaded.t(),
           inserted_at: NaiveDateTime.t() | nil,
           updated_at: NaiveDateTime.t() | nil
         }
@@ -167,8 +166,10 @@ defmodule PrismaticWeb.Tenants.Tenant do
     field(:updated_by_id, :binary_id)
 
     # Associations
-    # PLAT-2090: ✅ IMPLEMENTED - Multi-tenancy user association
-    has_many(:users, PrismaticWeb.Accounts.User)
+    # PLAT-2090: Multi-tenancy user association
+    # Note: tenant_id is currently a virtual field on User.
+    # When persisted tenant_id column is added to users table,
+    # uncomment: has_many(:users, PrismaticWeb.Accounts.User)
 
     timestamps()
   end
