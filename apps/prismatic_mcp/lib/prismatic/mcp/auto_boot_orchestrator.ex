@@ -186,7 +186,7 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
     health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
 
     result = load_server_config(config_path)
-    is_test_env = Mix.env() == :test
+    is_test_env = System.get_env("MIX_ENV") == "test"
 
     # In test environment, gracefully degrade if config is missing
     {config, init_warning} =

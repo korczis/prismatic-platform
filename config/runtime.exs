@@ -494,6 +494,30 @@ if is_prod do
     max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),
     primary_key: "id"
 
+  # ============================================================================
+  # PRISMATIC API CONFIGURATION (AUTO-INTROSPECTING REST GATEWAY)
+  # ============================================================================
+  if System.get_env("API_SERVICE_ENABLED") == "true" do
+    api_port = String.to_integer(System.get_env("API_PORT") || "4004")
+
+    config :prismatic_api, PrismaticApi.Endpoint,
+      url: [host: System.get_env("API_HOST", "localhost"), port: 443, scheme: "https"],
+      http: [port: api_port, ip: {0, 0, 0, 0}],
+      secret_key_base:
+        System.get_env("SECRET_KEY_BASE") || "api-secret-key-base-change-in-production-must-be-64-chars-minimum",
+      check_origin: false,
+      server: true
+
+    config :prismatic_api,
+      auto_scan_on_start: System.get_env("AUTO_SCAN_ON_START", "true") == "true",
+      rescan_interval_ms: String.to_integer(System.get_env("RESCAN_INTERVAL_MS") || "300000"),
+      swagger_ui_enabled: System.get_env("SWAGGER_UI_ENABLED", "true") == "true",
+      api_cors_origins: System.get_env("API_CORS_ORIGINS", "*"),
+      api_rate_limit: String.to_integer(System.get_env("API_RATE_LIMIT") || "1000"),
+      dispatch_timeout: String.to_integer(System.get_env("API_DISPATCH_TIMEOUT") || "30000"),
+      cache_ttl: String.to_integer(System.get_env("API_CACHE_TTL") || "300")
+  end
+
   # Multi-layer caching configuration for visitor intelligence
   config :prismatic_visitor_intelligence, :cache,
     redis: [

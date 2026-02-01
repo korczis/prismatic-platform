@@ -289,3 +289,155 @@ deploy:rollback:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual  # Manual trigger for safety
   allow_failure: true
+
+# =============================================================================
+# Prismatic API Deployments (Auto-Introspecting REST Gateway)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# API Staging Deployment
+# -----------------------------------------------------------------------------
+# Deploys API service to staging after merge to main
+# Port: 4004 | Swagger UI: /api/swaggerui | OpenAPI: /api/openapi
+# -----------------------------------------------------------------------------
+deploy:api:staging:
+  stage: deploy
+  image: flyio/flyctl:latest
+  interruptible: false
+  variables:
+    FLY_APP: "prismatic-api-staging"
+    FLY_CONFIG: "fly-api.staging.tmp"
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+    - |
+      if [ -z "$FLY_API_TOKEN" ]; then
+        echo "❌ ERROR: FLY_API_TOKEN is not set"
+        exit 1
+      fi
+      echo "✅ FLY_API_TOKEN is configured"
+  script:
+    - echo "🚀 Deploying Prismatic API to Staging..."
+    - |
+      # Deploy API service
+      if flyctl deploy \
+        --app $FLY_APP \
+        --config $FLY_CONFIG \
+        --remote-only \
+        --strategy immediate \
+        --wait-timeout 600s; then
+        echo "✅ API staging deployment succeeded"
+      else
+        echo "❌ API staging deployment failed"
+        exit 1
+      fi
+
+      # Health checks
+      echo "Verifying API health..."
+      HEALTH_OK=false
+      for i in $(seq 1 30); do
+        if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/v1/health; then
+          echo "✅ API staging healthy after ${i}0 seconds"
+          HEALTH_OK=true
+          break
+        fi
+        echo "⏳ Health check ${i}/30..."
+        sleep 10
+      done
+
+      if [ "$HEALTH_OK" = "false" ]; then
+        echo "❌ API staging health checks failed"
+        exit 1
+      fi
+
+      # Verify Swagger UI accessibility
+      echo "Verifying Swagger UI..."
+      if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/swaggerui | grep -q "Swagger UI"; then
+        echo "✅ Swagger UI is accessible"
+      else
+        echo "⚠️ Swagger UI check inconclusive"
+      fi
+
+      # Verify OpenAPI spec
+      echo "Verifying OpenAPI spec..."
+      if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/openapi | jq -e '.openapi' > /dev/null; then
+        echo "✅ OpenAPI spec is valid"
+      else
+        echo "⚠️ OpenAPI spec check inconclusive"
+      fi
+  environment:
+    name: api-staging
+    url: https://prismatic-api-staging.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs:
+    - job: "quality:check"
+    - job: "test:unit:1"
+      optional: true
+
+# -----------------------------------------------------------------------------
+# API Production Deployment
+# -----------------------------------------------------------------------------
+# Deploys API service to production after staging verification
+# Custom domain: api.prismatic-reality.com
+# -----------------------------------------------------------------------------
+deploy:api:production:
+  stage: deploy
+  image: flyio/flyctl:latest
+  interruptible: false
+  variables:
+    FLY_APP: "prismatic-api"
+    FLY_CONFIG: "fly-api.toml"
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+    - |
+      if [ -z "$FLY_API_TOKEN" ]; then
+        echo "❌ ERROR: FLY_API_TOKEN is not set"
+        exit 1
+      fi
+  script:
+    - echo "🚀 Deploying Prismatic API to Production..."
+    - |
+      # Deploy API service
+      if flyctl deploy \
+        --app $FLY_APP \
+        --config $FLY_CONFIG \
+        --remote-only \
+        --strategy immediate \
+        --wait-timeout 600s; then
+        echo "✅ API production deployment succeeded"
+      else
+        echo "❌ API production deployment failed"
+        exit 1
+      fi
+
+      # Health checks
+      echo "Monitoring API production health..."
+      HEALTH_PASS_COUNT=0
+      for i in $(seq 1 20); do
+        if curl -sf --max-time 10 https://api.prismatic-reality.com/api/v1/health || \
+           curl -sf --max-time 10 https://prismatic-api.fly.dev/api/v1/health; then
+          HEALTH_PASS_COUNT=$((HEALTH_PASS_COUNT + 1))
+          echo "✅ Health check $i/20 passed (${HEALTH_PASS_COUNT} consecutive)"
+        else
+          echo "⚠️ Health check $i/20 failed"
+          HEALTH_PASS_COUNT=0
+        fi
+        sleep 10
+      done
+
+      if [ $HEALTH_PASS_COUNT -lt 3 ]; then
+        echo "❌ Not enough consecutive health checks passed"
+        exit 1
+      fi
+
+      echo "✅ API production deployment complete"
+  environment:
+    name: api-production
+    url: https://api.prismatic-reality.com
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["deploy:api:staging"]
