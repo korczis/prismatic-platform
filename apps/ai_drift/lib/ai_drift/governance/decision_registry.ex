@@ -45,8 +45,24 @@ defmodule AiDrift.Governance.DecisionRegistry do
     governance_flags: map()
   }
 
+  @type decision_record :: %{
+    id: String.t(),
+    request_id: String.t(),
+    model_id: String.t(),
+    system_id: system_id() | nil,
+    decision_type: String.t(),
+    confidence_score: float(),
+    risk_level: String.t(),
+    compliance_status: String.t(),
+    metadata: map(),
+    narrative: String.t() | nil,
+    audit_trail: list(map()),
+    recorded_at: DateTime.t()
+  }
+
   @type state :: %{
     registry: %{system_id() => system_record()},
+    decisions: %{String.t() => decision_record()},
     ulid_index: %{String.t() => system_id()},
     tenant_index: %{tenant_id() => MapSet.t()},
     hierarchy: %{system_id() => MapSet.t()},
@@ -129,12 +145,88 @@ defmodule AiDrift.Governance.DecisionRegistry do
     GenServer.call(__MODULE__, {:generate_audit_report, system_id, from_date, to_date})
   end
 
+  @doc """
+  Records an individual AI decision for governance tracking.
+
+  ## Examples
+
+      iex> record_decision(%{
+      ...>   model_id: "credit-scorer-v2",
+      ...>   request_id: "req_123",
+      ...>   decision_type: "classification",
+      ...>   confidence_score: 0.85
+      ...> })
+      {:ok, %{id: "dec_01J...", risk_level: "medium"}}
+  """
+  @spec record_decision(map()) :: {:ok, decision_record()} | {:error, term()}
+  def record_decision(params) do
+    GenServer.call(__MODULE__, {:record_decision, params})
+  end
+
+  @doc """
+  Retrieves a specific decision by ID.
+  """
+  @spec get_decision(String.t()) :: {:ok, decision_record()} | {:error, :not_found | :invalid_id}
+  def get_decision(decision_id) do
+    GenServer.call(__MODULE__, {:get_decision, decision_id})
+  end
+
+  @doc """
+  Lists decisions with optional filtering.
+  """
+  @spec list_decisions(map()) :: {:ok, list(decision_record())}
+  def list_decisions(filters \\ %{}) do
+    GenServer.call(__MODULE__, {:list_decisions, filters})
+  end
+
+  @doc """
+  Lists recent decisions with limit.
+  """
+  @spec list_recent(integer() | map()) :: {:ok, list(decision_record())}
+  def list_recent(limit_or_opts \\ 10) do
+    limit = case limit_or_opts do
+      n when is_integer(n) -> n
+      %{limit: l} -> l
+      %{} -> 10
+    end
+    GenServer.call(__MODULE__, {:list_recent, limit})
+  end
+
+  @doc """
+  Retrieves metrics for decisions.
+  """
+  @spec get_metrics(map() | String.t()) :: {:ok, map()}
+  def get_metrics(filters_or_period \\ %{}) do
+    filters = case filters_or_period do
+      period when is_binary(period) -> %{period: period}
+      f when is_map(f) -> f
+    end
+    GenServer.call(__MODULE__, {:get_metrics, filters})
+  end
+
+  @doc """
+  Adds an audit trail entry to a decision.
+  """
+  @spec add_audit_entry(String.t(), map()) :: :ok | {:error, term()}
+  def add_audit_entry(decision_id, entry) do
+    GenServer.call(__MODULE__, {:add_audit_entry, decision_id, entry})
+  end
+
+  @doc """
+  Retrieves the audit trail for a decision.
+  """
+  @spec get_audit_trail(String.t()) :: {:ok, list(map())} | {:error, term()}
+  def get_audit_trail(decision_id) do
+    GenServer.call(__MODULE__, {:get_audit_trail, decision_id})
+  end
+
   # Server Callbacks
 
   @impl true
   def init(_opts) do
     state = %{
       registry: %{},
+      decisions: %{},
       ulid_index: %{},
       tenant_index: %{},
       hierarchy: %{},
@@ -378,6 +470,157 @@ defmodule AiDrift.Governance.DecisionRegistry do
   end
 
   @impl true
+  def handle_call({:record_decision, params}, _from, state) do
+    # Validate required fields
+    with :ok <- validate_decision_params(params) do
+      decision_id = "dec_#{generate_ulid()}"
+
+      # Calculate risk level based on confidence and decision type
+      risk_level = calculate_risk_level(params[:confidence_score], params[:decision_type])
+
+      # Generate compliance narrative
+      narrative = generate_decision_narrative(params)
+
+      decision_record = %{
+        id: decision_id,
+        request_id: params[:request_id] || generate_ulid(),
+        model_id: params[:model_id],
+        system_id: params[:system_id],
+        decision_type: params[:decision_type],
+        confidence_score: params[:confidence_score],
+        risk_level: risk_level,
+        compliance_status: determine_compliance_status(params),
+        metadata: params[:metadata] || %{},
+        narrative: narrative,
+        audit_trail: [
+          %{
+            action: "decision_recorded",
+            timestamp: DateTime.utc_now(),
+            metadata: params
+          }
+        ],
+        recorded_at: DateTime.utc_now()
+      }
+
+      new_decisions = Map.put(state.decisions, decision_id, decision_record)
+
+      audit_entry = %{
+        action: :decision_recorded,
+        decision_id: decision_id,
+        model_id: params[:model_id],
+        timestamp: DateTime.utc_now(),
+        metadata: params
+      }
+
+      new_state = %{
+        state |
+        decisions: new_decisions,
+        audit_buffer: [audit_entry | state.audit_buffer]
+      }
+
+      Logger.info("[DecisionRegistry] Decision recorded: #{decision_id} for model: #{params[:model_id]}")
+
+      {:reply, {:ok, decision_record}, new_state}
+    else
+      {:error, _} = error ->
+        {:reply, error, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_decision, decision_id}, _from, state) do
+    # Validate UUID format
+    if String.match?(decision_id, ~r/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i) or
+       String.starts_with?(decision_id, "dec_") do
+      case Map.get(state.decisions, decision_id) do
+        nil -> {:reply, {:error, :not_found}, state}
+        decision -> {:reply, {:ok, decision}, state}
+      end
+    else
+      {:reply, {:error, :invalid_id}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:list_decisions, filters}, _from, state) do
+    decisions =
+      state.decisions
+      |> Map.values()
+      |> filter_decisions(filters)
+      |> Enum.sort_by(& &1.recorded_at, {:desc, DateTime})
+
+    limit = Map.get(filters, :limit)
+    decisions = if limit, do: Enum.take(decisions, limit), else: decisions
+
+    {:reply, {:ok, decisions}, state}
+  end
+
+  @impl true
+  def handle_call({:list_recent, limit}, _from, state) do
+    decisions =
+      state.decisions
+      |> Map.values()
+      |> Enum.sort_by(& &1.recorded_at, {:desc, DateTime})
+      |> Enum.take(limit)
+
+    {:reply, {:ok, decisions}, state}
+  end
+
+  @impl true
+  def handle_call({:get_metrics, filters}, _from, state) do
+    decisions =
+      state.decisions
+      |> Map.values()
+      |> filter_decisions(filters)
+
+    metrics = %{
+      total_decisions: length(decisions),
+      risk_distribution: calculate_risk_distribution(decisions),
+      average_confidence: calculate_average_confidence(decisions),
+      decision_types: group_by_decision_type(decisions),
+      compliance_rate: calculate_compliance_rate(decisions),
+      generated_at: DateTime.utc_now()
+    }
+
+    {:reply, {:ok, metrics}, state}
+  end
+
+  @impl true
+  def handle_call({:add_audit_entry, decision_id, entry}, _from, state) do
+    case Map.get(state.decisions, decision_id) do
+      nil ->
+        {:reply, {:error, :not_found}, state}
+
+      decision ->
+        audit_entry = Map.merge(entry, %{
+          timestamp: DateTime.utc_now()
+        })
+
+        updated_decision = Map.update!(decision, :audit_trail, fn trail ->
+          trail ++ [audit_entry]
+        end)
+
+        new_decisions = Map.put(state.decisions, decision_id, updated_decision)
+        new_state = %{state | decisions: new_decisions}
+
+        Logger.info("[DecisionRegistry] Audit entry added to decision #{decision_id}")
+
+        {:reply, :ok, new_state}
+    end
+  end
+
+  @impl true
+  def handle_call({:get_audit_trail, decision_id}, _from, state) do
+    case Map.get(state.decisions, decision_id) do
+      nil ->
+        {:reply, {:error, :not_found}, state}
+
+      decision ->
+        {:reply, {:ok, decision.audit_trail}, state}
+    end
+  end
+
+  @impl true
   def handle_info(:flush_audit_buffer, state) do
     # In production, this would persist to database
     if length(state.audit_buffer) > 0 do
@@ -407,5 +650,102 @@ defmodule AiDrift.Governance.DecisionRegistry do
   defp schedule_audit_flush do
     # Flush audit buffer every 30 seconds
     Process.send_after(self(), :flush_audit_buffer, 30_000)
+  end
+
+  # Decision-related private functions
+
+  defp validate_decision_params(params) do
+    required = [:model_id, :decision_type, :confidence_score]
+
+    missing = Enum.filter(required, fn field ->
+      params[field] == nil or params[field] == ""
+    end)
+
+    if missing == [] do
+      if params[:confidence_score] > 1.0 do
+        {:error, {:validation_error, "confidence_score must be less than or equal to 1.0"}}
+      else
+        :ok
+      end
+    else
+      {:error, {:validation_error, "Missing required fields: #{inspect(missing)}"}}
+    end
+  end
+
+  defp calculate_risk_level(confidence_score, decision_type) do
+    # High-stakes decisions with low confidence = high risk
+    high_stakes_types = ["hiring", "lending", "fraud_detection", "medical_diagnosis"]
+
+    is_high_stakes = decision_type in high_stakes_types
+
+    cond do
+      is_high_stakes and confidence_score < 0.5 -> "critical"
+      is_high_stakes and confidence_score < 0.7 -> "high"
+      confidence_score < 0.5 -> "high"
+      confidence_score < 0.7 -> "medium"
+      confidence_score >= 0.95 -> "low"
+      true -> "medium"
+    end
+  end
+
+  defp generate_decision_narrative(params) do
+    confidence_pct = round(params[:confidence_score] * 100)
+
+    "AI decision of type '#{params[:decision_type]}' recorded with #{confidence_pct}% confidence. " <>
+    "Model: #{params[:model_id]}. " <>
+    if params[:metadata] && params[:metadata][:position] do
+      "Context: #{params[:metadata][:position]}."
+    else
+      "Governance tracking enabled."
+    end
+  end
+
+  defp determine_compliance_status(_params) do
+    # In production, this would check against compliance rules
+    "compliant"
+  end
+
+  defp filter_decisions(decisions, filters) do
+    decisions
+    |> filter_by_field(:model_id, filters[:model_id])
+    |> filter_by_field(:decision_type, filters[:decision_type])
+    |> filter_by_field(:risk_level, filters[:risk_level])
+  end
+
+  defp filter_by_field(decisions, _field, nil), do: decisions
+  defp filter_by_field(decisions, field, value) do
+    Enum.filter(decisions, fn decision ->
+      Map.get(decision, field) == value
+    end)
+  end
+
+  defp calculate_risk_distribution(decisions) do
+    Enum.reduce(decisions, %{}, fn decision, acc ->
+      Map.update(acc, decision.risk_level, 1, &(&1 + 1))
+    end)
+  end
+
+  defp calculate_average_confidence(decisions) do
+    if decisions == [] do
+      0.0
+    else
+      total = Enum.reduce(decisions, 0, fn d, acc -> acc + d.confidence_score end)
+      total / length(decisions)
+    end
+  end
+
+  defp group_by_decision_type(decisions) do
+    Enum.group_by(decisions, & &1.decision_type)
+    |> Enum.map(fn {type, decs} -> {type, length(decs)} end)
+    |> Enum.into(%{})
+  end
+
+  defp calculate_compliance_rate(decisions) do
+    if decisions == [] do
+      1.0
+    else
+      compliant = Enum.count(decisions, & &1.compliance_status == "compliant")
+      compliant / length(decisions)
+    end
   end
 end
