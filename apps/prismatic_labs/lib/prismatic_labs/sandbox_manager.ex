@@ -188,6 +188,7 @@ defmodule PrismaticLabs.SandboxManager do
       "blackboard" -> spawn_blackboard_sandbox(config, spawn_opts)
       "lean4" -> spawn_lean4_sandbox(config, spawn_opts)
       "smalltalk" -> spawn_smalltalk_sandbox(config, spawn_opts)
+      "ollama" -> spawn_ollama_sandbox(config, spawn_opts)
       _ -> {:error, :unsupported_lab_type}
     end
   end
@@ -233,6 +234,18 @@ defmodule PrismaticLabs.SandboxManager do
       :erlang.spawn_opt(
         fn ->
           PrismaticLabs.Executors.SmalltalkExecutor.run_loop(config)
+        end,
+        spawn_opts
+      )
+
+    {:ok, pid}
+  end
+
+  defp spawn_ollama_sandbox(config, spawn_opts) do
+    {pid, _ref} =
+      :erlang.spawn_opt(
+        fn ->
+          PrismaticOllama.Executor.run_loop(config)
         end,
         spawn_opts
       )

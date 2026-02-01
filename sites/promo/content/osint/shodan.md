@@ -92,6 +92,8 @@ The Prismatic adapter provides:
 
 ## Related Sources
 
-- **Censys** - Similar internet scanning platform
-- **BinaryEdge** - European alternative
-- **ZoomEye** - Chinese internet device search
+- [Censys](/osint/censys/) - Internet-wide scanning with certificate intelligence
+- [GreyNoise](/osint/greynoise/) - Distinguish scanners from targeted attacks
+- [AbuseIPDB](/osint/abuseipdb/) - IP reputation and abuse reporting
+- [Spyse](/osint/spyse/) - Internet assets search engine
+- [VirusTotal](/osint/virustotal/) - Multi-engine threat analysis

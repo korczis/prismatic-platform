@@ -14,7 +14,7 @@ defmodule PrismaticLabs.Schemas.LabSession do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
-  @lab_types ~w(playbook blackboard lean4 smalltalk)
+  @lab_types ~w(playbook blackboard lean4 smalltalk ollama)
   @classification_levels ~w(public internal confidential secret top_secret)
   @statuses ~w(active paused completed expired terminated)
 

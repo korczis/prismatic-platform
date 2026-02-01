@@ -412,6 +412,12 @@ defmodule PrismaticWeb.Router do
     # Real-time Intelligence Dashboard - Live intelligence from RealtimeIntelligenceGenerator
     live "/intelligence", IntelligenceDashboardLive, :index
 
+    # Intelligence Dashboards - Quality Prediction, Debt Monitor, Integration Health, Self-Healing
+    live "/intelligence/quality", IntelligenceLive.QualityLive, :index
+    live "/intelligence/debt", IntelligenceLive.DebtLive, :index
+    live "/intelligence/integration", IntelligenceLive.IntegrationLive, :index
+    live "/intelligence/healing", IntelligenceLive.HealingLive, :index
+
     # Investigation Pipeline - Due Diligence AIAD Pipeline (ARCHER SUPREME)
     live "/investigation-pipeline", InvestigationPipelineLive, :index
 

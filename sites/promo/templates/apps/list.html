@@ -243,12 +243,12 @@ function appsRegistry() {
         items: [
             {% for page in section.pages %}
             {
-                title: "{{ page.title }}",
-                url: "{{ page.permalink }}",
-                description: "{{ page.extra.description | default(value='') }}",
+                title: "{{ page.title | safe }}",
+                url: "{{ page.permalink | safe }}",
+                description: "{{ page.extra.description | default(value='') | safe }}",
                 files: {{ page.extra.files | default(value=0) }},
-                category: "{{ page.extra.category | default(value='core') }}",
-                color: "{{ page.extra.color | default(value='cyan') }}"
+                category: "{{ page.extra.category | default(value='core') | safe }}",
+                color: "{{ page.extra.color | default(value='cyan') | safe }}"
             }{% if not loop.last %},{% endif %}
             {% endfor %}
         ],

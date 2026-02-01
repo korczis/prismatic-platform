@@ -248,11 +248,11 @@ function architectureRegistry() {
         items: [
             {% for page in section.pages %}
             {
-                title: "{{ page.title }}",
-                url: "{{ page.permalink }}",
-                description: "{{ page.extra.description | default(value='') }}",
-                icon: "{{ page.extra.icon | default(value='cpu') }}",
-                color: "{{ page.extra.color | default(value='emerald') }}"
+                title: "{{ page.title | safe }}",
+                url: "{{ page.permalink | safe }}",
+                description: "{{ page.extra.description | default(value='') | safe }}",
+                icon: "{{ page.extra.icon | default(value='cpu') | safe }}",
+                color: "{{ page.extra.color | default(value='emerald') | safe }}"
             }{% if not loop.last %},{% endif %}
             {% endfor %}
         ],

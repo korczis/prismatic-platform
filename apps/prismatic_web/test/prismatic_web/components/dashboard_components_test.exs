@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Components.DashboardComponentsTest do
   """
   use PrismaticWeb.ConnCase, async: true
 
+  import Phoenix.Component
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.DashboardComponents
 

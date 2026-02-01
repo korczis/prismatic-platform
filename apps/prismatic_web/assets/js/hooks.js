@@ -1,4 +1,11 @@
 import Chart from 'chart.js/auto';
+import {
+  QualityPredictionChart,
+  DebtVelocityChart,
+  IntegrationMapChart,
+  LatencyHeatmapChart,
+  HealingTimelineChart
+} from './hooks/intelligence-charts.js';
 import { OSINTCharts } from './osint-charts.js';
 import { FinancialIntelligenceCharts } from './financial-intelligence-charts.js';
 import { EnterpriseHooks, ChartUtils } from './enterprise-hooks.js';
@@ -3200,6 +3207,15 @@ Object.assign(Hooks, {
 Object.assign(Hooks, {
   MycelialHeartbeatChart,
   Download
+});
+
+// Intelligence Dashboard chart hooks (Quality, Debt, Integration, Healing)
+Object.assign(Hooks, {
+  QualityPredictionChart,
+  DebtVelocityChart,
+  IntegrationMapChart,
+  LatencyHeatmapChart,
+  HealingTimelineChart
 });
 
 // Generic Chart Hook for Flowbite Chart Container Component

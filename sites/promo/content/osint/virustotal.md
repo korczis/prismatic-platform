@@ -114,6 +114,8 @@ content:"password"
 
 ## Related Sources
 
-- **Hybrid Analysis** - Sandbox execution
-- **Any.Run** - Interactive malware analysis
-- **MalwareBazaar** - Malware sample sharing
+- [URLScan](/osint/urlscan/) - URL scanning with screenshots and DOM analysis
+- [AbuseIPDB](/osint/abuseipdb/) - IP reputation for infrastructure analysis
+- [Shodan](/osint/shodan/) - Internet device search for host context
+- [Have I Been Pwned](/osint/haveibeenpwned/) - Breach data correlation
+- [GreyNoise](/osint/greynoise/) - Internet noise and scanner identification

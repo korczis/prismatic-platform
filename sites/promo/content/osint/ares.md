@@ -105,6 +105,8 @@ end
 
 ## Related Sources
 
-- **Justice.cz** - Commercial Register with detailed filings
-- **RZP** - Trade Licensing Register
-- **Hlidac Statu** - Contracts and subsidies
+- [Justice.cz](/osint/justice-cz/) - Commercial Register with detailed filings
+- [RZP](/osint/rzp/) - Trade Licensing Register
+- [Insolvency Register](/osint/insolvencni-rejstrik/) - Czech insolvency proceedings
+- [VR.cz](/osint/vr-cz/) - Czech Business Registry with beneficial owners
+- [EU Sanctions](/osint/eu-sanctions/) - EU sanctions list for entity screening

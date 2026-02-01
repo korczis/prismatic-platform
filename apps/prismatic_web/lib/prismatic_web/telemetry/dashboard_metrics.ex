@@ -43,10 +43,12 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   @doc """
   Update operations per second metric and track peak.
 
+  Returns `{:ok, map}` with the current and peak ops values.
+
   ## Examples
 
-      iex> DashboardMetrics.update_ops(1500)
-      {:ok, %{peak_ops_today: 1500, current_ops: 1500}}
+      PrismaticWeb.Telemetry.DashboardMetrics.update_ops(1500)
+      #=> {:ok, %{peak_ops_today: 1500, current_ops: 1500, updated_peak: true}}
   """
   @spec update_ops(non_neg_integer()) :: {:ok, map()}
   def update_ops(current_ops) when is_integer(current_ops) and current_ops >= 0 do
@@ -56,10 +58,12 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   @doc """
   Update latency metric and track best (lowest).
 
+  Returns `{:ok, map}` with the current latency, best latency, and trend direction.
+
   ## Examples
 
-      iex> DashboardMetrics.update_latency(25)
-      {:ok, %{best_latency_today: 25, current_latency: 25, trend: :down}}
+      PrismaticWeb.Telemetry.DashboardMetrics.update_latency(25)
+      #=> {:ok, %{best_latency_today: 25, current_latency: 25, trend: :stable, updated_best: true}}
   """
   @spec update_latency(non_neg_integer()) :: {:ok, map()}
   def update_latency(current_latency) when is_integer(current_latency) and current_latency >= 0 do
@@ -69,15 +73,18 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   @doc """
   Get current tracked metrics.
 
+  Returns a map with peak ops, best latency, trend, and reset timestamp for the current day.
+
   ## Examples
 
-      iex> DashboardMetrics.get_metrics()
-      %{
-        peak_ops_today: 1500,
-        best_latency_today: 25,
-        latency_trend: :down,
-        last_reset: ~U[2025-10-26 00:00:00Z]
-      }
+      PrismaticWeb.Telemetry.DashboardMetrics.get_metrics()
+      #=> %{
+      #=>   peak_ops_today: 1500,
+      #=>   best_latency_today: 25,
+      #=>   latency_trend: :down,
+      #=>   last_reset: ~U[2025-10-26 00:00:00Z],
+      #=>   current_date: ~D[2025-10-26]
+      #=> }
   """
   @spec get_metrics() :: map()
   def get_metrics do

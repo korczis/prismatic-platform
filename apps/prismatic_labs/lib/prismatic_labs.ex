@@ -10,7 +10,7 @@ defmodule PrismaticLabs do
   - Process isolation with resource limits
   - Session lifecycle management
   - Real-time resource monitoring
-  - Multiple lab types (playbook, blackboard, lean4, smalltalk)
+  - Multiple lab types (playbook, blackboard, lean4, smalltalk, ollama)
   - Comprehensive audit trail
 
   ## Usage
@@ -162,7 +162,7 @@ defmodule PrismaticLabs do
   """
   @spec supported_lab_types() :: [atom()]
   def supported_lab_types do
-    [:playbook, :blackboard, :lean4, :smalltalk]
+    [:playbook, :blackboard, :lean4, :smalltalk, :ollama]
   end
 
   @doc """

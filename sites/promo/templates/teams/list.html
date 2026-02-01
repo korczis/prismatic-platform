@@ -236,12 +236,12 @@ function teamsRegistry() {
         items: [
             {% for page in section.pages %}
             {
-                title: "{{ page.title }}",
-                url: "{{ page.permalink }}",
-                description: "{{ page.extra.description | default(value='') }}",
+                title: "{{ page.title | safe }}",
+                url: "{{ page.permalink | safe }}",
+                description: "{{ page.extra.description | default(value='') | safe }}",
                 agent_count: {{ page.extra.agent_count | default(value=0) }},
-                commander: "{{ page.extra.commander | default(value='') }}",
-                color: "{{ page.extra.color | default(value='red') }}"
+                commander: "{{ page.extra.commander | default(value='') | safe }}",
+                color: "{{ page.extra.color | default(value='red') | safe }}"
             }{% if not loop.last %},{% endif %}
             {% endfor %}
         ],
