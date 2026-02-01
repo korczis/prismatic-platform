@@ -4,17 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ config.title }}{% endblock %}</title>
+
+    {% block meta %}
     <meta name="description" content="{{ config.description }}">
-    <meta name="keywords" content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents, Phoenix LiveView, enterprise AI, self-evolving systems">
-    <meta name="author" content="Prismatic Platform Team">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ config.base_url }}/">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{{ config.base_url }}/favicon.svg">
-    <link rel="apple-touch-icon" href="{{ config.base_url }}/images/apple-touch-icon.png">
-
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ config.base_url }}/">
     <meta property="og:title" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
@@ -24,14 +16,22 @@
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="Prismatic Platform">
     <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ config.base_url }}/">
     <meta name="twitter:title" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
     <meta name="twitter:description" content="{{ config.description }}">
     <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
     <meta name="twitter:creator" content="@korczis">
+    {% endblock meta %}
+
+    <meta name="keywords" content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents, Phoenix LiveView, enterprise AI, self-evolving systems">
+    <meta name="author" content="Prismatic Platform Team">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ config.base_url }}/">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ config.base_url }}/favicon.svg">
+    <link rel="apple-touch-icon" href="{{ config.base_url }}/images/apple-touch-icon.png">
 
     <!-- Additional Meta -->
     <meta name="theme-color" content="#3b82f6">
@@ -76,6 +76,12 @@
             }
         }
     </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
     <!-- Prevent dark mode flash -->
     <script>
@@ -186,9 +192,11 @@
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
                     <ul class="space-y-3">
                         <li><a href="{{ config.base_url }}/agents/" class="text-gray-400 hover:text-white transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="text-gray-400 hover:text-white transition-colors">Applications</a></li>
                         <li><a href="{{ config.base_url }}/architecture/" class="text-gray-400 hover:text-white transition-colors">Architecture</a></li>
                         <li><a href="{{ config.base_url }}/teams/" class="text-gray-400 hover:text-white transition-colors">Color Teams</a></li>
                         <li><a href="{{ config.base_url }}/capabilities/" class="text-gray-400 hover:text-white transition-colors">Doctrine</a></li>
+                        <li><a href="{{ config.base_url }}/osint/" class="text-gray-400 hover:text-white transition-colors">OSINT Sources</a></li>
                     </ul>
                 </div>
 

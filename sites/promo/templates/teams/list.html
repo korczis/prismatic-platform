@@ -1,34 +1,337 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="bg-white dark:bg-gray-900 py-16 lg:py-24">
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-gray-900 via-red-900 to-gray-900 py-16 lg:py-20 border-b border-red-800">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="text-center mb-16">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30 rounded-full uppercase">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-red-400 bg-red-900/50 rounded-full uppercase border border-red-700/50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
                 Security Operations
             </div>
-            <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-4">
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
-            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 {{ section.content | safe }}
             </p>
         </div>
+    </div>
+</section>
 
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {% for page in section.pages %}
-            {% set bg_class = "bg-" ~ page.extra.color ~ "-50 dark:bg-" ~ page.extra.color ~ "-900/20" %}
-            {% set border_class = "border-" ~ page.extra.color ~ "-500" %}
-            <a href="{{ page.permalink }}" class="group block p-6 {{ bg_class }} rounded-2xl border-l-4 {{ border_class }} hover:shadow-xl transition-all duration-300">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white group-hover:text-{{ page.extra.color }}-600 transition-colors">{{ page.title }}</h3>
-                    <span class="px-2 py-1 text-xs font-semibold bg-{{ page.extra.color }}-200 dark:bg-{{ page.extra.color }}-800 text-{{ page.extra.color }}-800 dark:text-{{ page.extra.color }}-200 rounded">{{ page.extra.agent_count }} agents</span>
+<!-- Registry Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16" x-data="teamsRegistry()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+
+        <!-- Stats Summary -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800 text-center">
+                <div class="text-3xl font-black text-red-600 dark:text-red-400" x-text="items.length">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Color Teams</div>
+            </div>
+            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
+                <div class="text-3xl font-black text-blue-600 dark:text-blue-400" x-text="totalAgents">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Agents</div>
+            </div>
+            <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
+                <div class="text-3xl font-black text-purple-600 dark:text-purple-400" x-text="uniqueCommanders">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Commanders</div>
+            </div>
+            <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
+                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
+            </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search -->
+                <div class="flex-1">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text"
+                               x-model="searchTerm"
+                               @input="currentPage = 1"
+                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-red-500 dark:focus:border-red-500"
+                               placeholder="Search teams, commanders, descriptions...">
+                    </div>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">{{ page.extra.description }}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-500">Commander: <span class="font-mono">{{ page.extra.commander }}</span></p>
-            </a>
-            {% endfor %}
+
+                <!-- Sort -->
+                <div class="w-full lg:w-48">
+                    <select x-model="sortField"
+                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <option value="title">Sort: Name</option>
+                        <option value="agent_count">Sort: Agent Count</option>
+                        <option value="commander">Sort: Commander</option>
+                    </select>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
+                    <button @click="viewMode = 'cards'"
+                            :class="viewMode === 'cards' ? 'bg-red-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                            class="px-3 py-2.5 text-sm font-medium transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                    </button>
+                    <button @click="viewMode = 'table'"
+                            :class="viewMode === 'table' ? 'bg-red-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                            class="px-3 py-2.5 text-sm font-medium transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Reset -->
+                <button @click="searchTerm = ''; sortField = 'title'; currentPage = 1"
+                        class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                    Reset
+                </button>
+            </div>
+
+            <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                Showing <span class="font-semibold text-red-600 dark:text-red-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> teams
+            </div>
+        </div>
+
+        <!-- Card View -->
+        <div x-show="viewMode === 'cards'" x-transition class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <template x-for="item in paginatedItems" :key="item.title">
+                <a :href="item.url" class="group block p-6 rounded-2xl border-l-4 hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                   :class="getCardClasses(item.color)">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-gray-900 dark:text-white group-hover:opacity-80 transition-opacity text-lg" x-text="item.title"></h3>
+                        <span class="px-2 py-1 text-xs font-semibold rounded"
+                              :class="getBadgeClasses(item.color)"
+                              x-text="item.agent_count + ' agents'"></span>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2" x-text="item.description"></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-500">Commander: <span class="font-mono font-medium" x-text="item.commander"></span></p>
+                </a>
+            </template>
+        </div>
+
+        <!-- Table View -->
+        <div x-show="viewMode === 'table'" x-transition class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-800 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="toggleSort('title')">
+                            <div class="flex items-center gap-2">
+                                Team
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'title' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4">Description</th>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="toggleSort('agent_count')">
+                            <div class="flex items-center gap-2">
+                                Agents
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'agent_count' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="toggleSort('commander')">
+                            <div class="flex items-center gap-2">
+                                Commander
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'commander' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </th>
+                        <th scope="col" class="px-6 py-4 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="item in paginatedItems" :key="item.title">
+                        <tr class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                         :class="getAvatarBg(item.color)">
+                                        <span x-text="item.title.substring(0,2).toUpperCase()"></span>
+                                    </div>
+                                    <span class="font-semibold text-gray-900 dark:text-white" x-text="item.title"></span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 max-w-xs">
+                                <p class="truncate" x-text="item.description"></p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2.5 py-1 text-xs font-bold rounded-full"
+                                      :class="getBadgeClasses(item.color)"
+                                      x-text="item.agent_count"></span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="font-mono text-xs" x-text="item.commander"></span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a :href="item.url" class="font-medium text-red-600 dark:text-red-400 hover:underline">View</a>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="filteredItems.length === 0" class="text-center py-16">
+            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">No teams match your search criteria.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button @click="currentPage = Math.max(1, currentPage - 1)"
+                        :disabled="currentPage === 1"
+                        :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    Previous
+                </button>
+                <template x-for="page in visiblePages" :key="page">
+                    <button @click="currentPage = page"
+                            :class="currentPage === page ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
+                            class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                            x-text="page">
+                    </button>
+                </template>
+                <button @click="currentPage = Math.min(totalPages, currentPage + 1)"
+                        :disabled="currentPage === totalPages"
+                        :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    Next
+                </button>
+            </div>
         </div>
     </div>
 </section>
+
+<script>
+function teamsRegistry() {
+    return {
+        searchTerm: '',
+        sortField: 'title',
+        sortDesc: false,
+        viewMode: 'cards',
+        currentPage: 1,
+        perPage: 12,
+        items: [
+            {% for page in section.pages %}
+            {
+                title: "{{ page.title }}",
+                url: "{{ page.permalink }}",
+                description: "{{ page.extra.description | default(value='') }}",
+                agent_count: {{ page.extra.agent_count | default(value=0) }},
+                commander: "{{ page.extra.commander | default(value='') }}",
+                color: "{{ page.extra.color | default(value='red') }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+
+        get totalAgents() {
+            return this.items.reduce((sum, i) => sum + i.agent_count, 0);
+        },
+        get uniqueCommanders() {
+            return [...new Set(this.items.map(i => i.commander).filter(c => c))].length;
+        },
+        get filteredItems() {
+            let result = [...this.items];
+            if (this.searchTerm) {
+                const q = this.searchTerm.toLowerCase();
+                result = result.filter(i =>
+                    i.title.toLowerCase().includes(q) ||
+                    i.description.toLowerCase().includes(q) ||
+                    i.commander.toLowerCase().includes(q)
+                );
+            }
+            result.sort((a, b) => {
+                let av = a[this.sortField], bv = b[this.sortField];
+                if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+                if (this.sortDesc) return bv > av ? 1 : bv < av ? -1 : 0;
+                return av > bv ? 1 : av < bv ? -1 : 0;
+            });
+            return result;
+        },
+        get paginatedItems() {
+            const start = (this.currentPage - 1) * this.perPage;
+            return this.filteredItems.slice(start, start + this.perPage);
+        },
+        get totalPages() {
+            return Math.ceil(this.filteredItems.length / this.perPage) || 1;
+        },
+        get visiblePages() {
+            const pages = [];
+            const total = this.totalPages;
+            const current = this.currentPage;
+            let start = Math.max(1, current - 2);
+            let end = Math.min(total, current + 2);
+            if (end - start < 4) {
+                if (start === 1) end = Math.min(total, 5);
+                else start = Math.max(1, total - 4);
+            }
+            for (let i = start; i <= end; i++) pages.push(i);
+            return pages;
+        },
+        toggleSort(field) {
+            if (this.sortField === field) this.sortDesc = !this.sortDesc;
+            else { this.sortField = field; this.sortDesc = false; }
+            this.currentPage = 1;
+        },
+        getCardClasses(color) {
+            const map = {
+                red: 'bg-red-50 dark:bg-red-900/20 border-red-500',
+                blue: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500',
+                purple: 'bg-purple-50 dark:bg-purple-900/20 border-purple-500',
+                gray: 'bg-gray-50 dark:bg-gray-800/50 border-gray-500',
+                white: 'bg-gray-50 dark:bg-gray-800/50 border-gray-400',
+                black: 'bg-gray-100 dark:bg-gray-800 border-gray-800 dark:border-gray-500',
+                yellow: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500',
+                emerald: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-500',
+                cyan: 'bg-cyan-50 dark:bg-cyan-900/20 border-cyan-500'
+            };
+            return map[color] || 'bg-gray-50 dark:bg-gray-800/50 border-gray-500';
+        },
+        getBadgeClasses(color) {
+            const map = {
+                red: 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200',
+                blue: 'bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200',
+                purple: 'bg-purple-200 dark:bg-purple-800 text-purple-800 dark:text-purple-200',
+                gray: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200',
+                white: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200',
+                black: 'bg-gray-800 dark:bg-gray-600 text-white dark:text-gray-200',
+                yellow: 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200',
+                emerald: 'bg-emerald-200 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200',
+                cyan: 'bg-cyan-200 dark:bg-cyan-800 text-cyan-800 dark:text-cyan-200'
+            };
+            return map[color] || 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200';
+        },
+        getAvatarBg(color) {
+            const map = {
+                red: 'bg-red-600', blue: 'bg-blue-600', purple: 'bg-purple-600',
+                gray: 'bg-gray-600', white: 'bg-gray-400', black: 'bg-gray-900',
+                yellow: 'bg-yellow-600', emerald: 'bg-emerald-600', cyan: 'bg-cyan-600'
+            };
+            return map[color] || 'bg-gray-600';
+        }
+    };
+}
+</script>
 {% endblock content %}

@@ -1,5 +1,26 @@
 {% extends "base.html" %}
 
+{% block title %}{{ page.title }} - Prismatic Platform Applications{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ page.extra.description }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
+<meta property="og:title" content="{{ page.title }} - Prismatic Platform Applications">
+<meta property="og:description" content="{{ page.extra.description }}">
+<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
+<meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Applications">
+<meta name="twitter:description" content="{{ page.extra.description }}">
+<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+<meta name="twitter:creator" content="@korczis">
+{% endblock meta %}
+
 {% block content %}
 <!-- Hero Header -->
 <section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
@@ -64,15 +85,124 @@
 <!-- Content Section -->
 <section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="max-w-4xl">
-            <!-- Main Content with Prose -->
-            <article class="prose">
-                {{ page.content | safe }}
-            </article>
+        <div class="grid gap-8 lg:grid-cols-3">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <article class="prose">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Info Card -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">App Info</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Files</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.files }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Category</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.category }}</dd>
+                        </div>
+                        {% if page.extra.status %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Status</dt>
+                            <dd class="font-medium text-emerald-600 dark:text-emerald-400">{{ page.extra.status }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.port %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Port</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white font-mono">{{ page.extra.port }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <!-- Chart -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Codebase Share</h3>
+                    <canvas id="appChart" width="300" height="200"></canvas>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            if (typeof Chart !== 'undefined') {
+                                var ctx = document.getElementById('appChart');
+                                if (ctx) {
+                                    var files = parseInt('{{ page.extra.files | default(value=0) }}') || 0;
+                                    new Chart(ctx, {
+                                        type: 'doughnut',
+                                        data: {
+                                            labels: ['This App', 'Other Apps'],
+                                            datasets: [{
+                                                data: [files, Math.max(0, 6652 - files)],
+                                                backgroundColor: ['#06b6d4', '#e5e7eb'],
+                                                borderWidth: 0
+                                            }]
+                                        },
+                                        options: {
+                                            responsive: true,
+                                            plugins: {
+                                                legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 11 } } }
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    </script>
+                </div>
+
+                <!-- In This Section -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">In This Section</h3>
+                    <ul class="space-y-2">
+                        {% set section = get_section(path="apps/_index.md") %}
+                        {% for sibling in section.pages %}
+                        <li>
+                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-cyan-600 dark:text-cyan-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400{% endif %} transition-colors">
+                                {{ sibling.title }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Related Sections -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sections</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/osint/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">OSINT Sources</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Content -->
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Related Content</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <a href="{{ config.base_url }}/architecture/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Architecture</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Deterministic event-sourced architecture built on Elixir/OTP and BEAM VM.</p>
+                </a>
+                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Agent Ecosystem</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">404 autonomous agents across 14 specialized domains.</p>
+                </a>
+                <a href="{{ config.base_url }}/capabilities/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Doctrine</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">NO MERCY, NO DOUBTS - the universal doctrine governing all operations.</p>
+                </a>
+            </div>
         </div>
 
         <!-- Back Button -->
-        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700 max-w-4xl">
+        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
             <a href="{{ config.base_url }}/apps/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-cyan-600 to-cyan-700 rounded-xl hover:from-cyan-700 hover:to-cyan-800 focus:ring-4 focus:ring-cyan-300 dark:focus:ring-cyan-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
