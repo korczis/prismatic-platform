@@ -138,7 +138,7 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
         {:ok, topic: topic}
       end,
       trigger: [
-        endpoint.action_name |> String.to_atom()
+        endpoint.action_name |> String.to_existing_atom()
       ],
       resolve: fn payload, _args, _resolution ->
         {:ok, payload}

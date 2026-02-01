@@ -148,7 +148,7 @@ defmodule AiDrift.Alerting.AlertManager do
     updated_alert =
       Enum.reduce(updates, alert, fn {key, value}, acc ->
         if key in allowed_fields do
-          Map.put(acc, String.to_atom(key), value)
+          Map.put(acc, String.to_existing_atom(key), value)
         else
           acc
         end
@@ -176,7 +176,7 @@ defmodule AiDrift.Alerting.AlertManager do
   defp validate_threshold(%Alert{threshold: threshold}, detection_data) do
     meets_threshold =
       Enum.all?(threshold, fn {metric, expected_value} ->
-        actual_value = get_in(detection_data, [String.to_atom(metric)])
+        actual_value = get_in(detection_data, [String.to_existing_atom(metric)])
         compare_values(actual_value, expected_value, metric)
       end)
 

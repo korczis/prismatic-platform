@@ -293,7 +293,7 @@ defmodule AiDriftWeb.EventController do
   end
 
   defp try_to_atom(string, expected_atoms) do
-    atom = String.to_atom(string)
+    atom = String.to_existing_atom(string)
 
     if atom in expected_atoms do
       atom

@@ -198,9 +198,9 @@ defmodule AiDriftWeb.RiskController do
     detection = Enum.find(detections, &(&1.system_id == system_id)) || List.first(detections)
 
     %{
-      drift_type: String.to_atom(detection.drift_type || "none"),
+      drift_type: String.to_existing_atom(detection.drift_type || "none"),
       confidence: detection.confidence || 0.0,
-      severity: String.to_atom(detection.severity || "negligible"),
+      severity: String.to_existing_atom(detection.severity || "negligible"),
       sample_size: detection.metrics["sample_size"] || 100,
       confidence_delta: detection.metrics["confidence_delta"] || 0.0,
       temporal_pattern: detect_temporal_pattern(detections),

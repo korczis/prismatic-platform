@@ -254,7 +254,7 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   """
   @spec permission_for_endpoint(String.t(), String.t()) :: permission() | nil
   def permission_for_endpoint(app_name, action_name) do
-    resource = String.to_atom(app_name)
+    resource = String.to_existing_atom(app_name)
     action = infer_action(action_name)
     {resource, action}
   end

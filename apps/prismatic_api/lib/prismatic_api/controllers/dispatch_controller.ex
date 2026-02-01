@@ -410,7 +410,12 @@ defmodule PrismaticApi.Controllers.DispatchController do
   end
 
   defp to_atom_safe(key) when is_atom(key), do: key
-  defp to_atom_safe(key) when is_binary(key), do: String.to_atom(key)
+
+  defp to_atom_safe(key) when is_binary(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> key
+  end
 
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason) when is_atom(reason), do: Atom.to_string(reason)

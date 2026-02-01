@@ -187,7 +187,7 @@ defmodule PrismaticKernel.ProductConfig do
       nil -> nil
       "" -> nil
       value ->
-        normalized = value |> String.trim() |> String.downcase() |> String.to_atom()
+        normalized = value |> String.trim() |> String.downcase() |> String.to_existing_atom()
         if Map.has_key?(@products, normalized) do
           normalized
         else

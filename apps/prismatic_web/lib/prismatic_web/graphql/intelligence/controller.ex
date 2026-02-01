@@ -206,7 +206,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
     |> Enum.reduce(%{}, fn arg_pair, acc ->
       case String.split(arg_pair, ":", parts: 2) do
         [key, value] ->
-          Map.put(acc, String.trim(key) |> String.to_atom(), parse_value(String.trim(value)))
+          Map.put(acc, String.trim(key), parse_value(String.trim(value)))
 
         _ ->
           acc
