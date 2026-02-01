@@ -969,18 +969,19 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   @doc """
-  Get all Elixir source files as Credo.SourceFile structs.
+  Get Elixir source files as Credo.SourceFile structs.
+
+  Only parses production code under apps/*/lib/ and lib/ to avoid OOM
+  from parsing all ~37K files. The Credo checks themselves handle their
+  own path exclusions (test/, config/, deps/, etc.).
   """
   defp get_source_files do
-    # Get all .ex and .exs files
     files =
-      (Path.wildcard("apps/**/*.{ex,exs}") ++
-       Path.wildcard("lib/**/*.{ex,exs}") ++
-       Path.wildcard("test/**/*.{ex,exs}"))
+      (Path.wildcard("apps/*/lib/**/*.ex") ++
+       Path.wildcard("lib/**/*.ex"))
       |> Enum.uniq()
       |> Enum.filter(&File.exists?/1)
 
-    # Convert to SourceFile structs
     Enum.map(files, fn filename ->
       try do
         content = File.read!(filename)
@@ -993,8 +994,7 @@ defmodule Mix.Tasks.Quality.Gates do
           ast: ast
         }
       rescue
-        e ->
-          # For files that can't be parsed, create a minimal struct
+        _e ->
           %Credo.SourceFile{
             filename: filename,
             status: :invalid,
