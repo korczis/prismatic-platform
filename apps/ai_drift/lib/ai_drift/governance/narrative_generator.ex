@@ -565,9 +565,14 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   end
 
   defp analyze_category_events(events) do
+    magnitudes =
+      events
+      |> Enum.map(& &1[:magnitude])
+      |> Enum.filter(&is_number/1)
+
     %{
       count: length(events),
-      average_magnitude: calculate_average_magnitude(Enum.map(events, & &1[:magnitude])),
+      average_magnitude: calculate_average_magnitude(magnitudes),
       time_span: calculate_time_span(events)
     }
   end
@@ -584,13 +589,13 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   defp extract_drift_magnitudes(events) do
     events
     |> Enum.map(& &1[:magnitude])
-    |> Enum.filter(& &1)
+    |> Enum.filter(&is_number/1)
   end
 
   defp extract_confidence_levels(events) do
     events
     |> Enum.map(& &1[:confidence])
-    |> Enum.filter(& &1)
+    |> Enum.filter(&is_number/1)
   end
 
   defp extract_key_findings(events) do

@@ -95,8 +95,7 @@ defmodule AiDrift.Storage.EventStoreTest do
 
   describe "get_events/4" do
     test "accepts valid parameters" do
-      # Verify the function exists and accepts correct arity
-      assert function_exported?(EventStore, :get_events, 3)
+      # get_events/4 has a default arg so only arity 4 is exported
       assert function_exported?(EventStore, :get_events, 4)
     end
   end

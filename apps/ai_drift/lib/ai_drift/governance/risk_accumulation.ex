@@ -430,7 +430,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
         true -> 1.0
       end
 
-    Float.round(min(compound * velocity_modifier, 1.0), 4)
+    compound_score = Float.round(min(compound * velocity_modifier, 1.0), 4)
+    %{accumulator | compound_score: compound_score}
   end
 
   defp determine_trend(accumulator) do
