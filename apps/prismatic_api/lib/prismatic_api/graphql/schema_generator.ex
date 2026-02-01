@@ -376,7 +376,9 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
       fields =
         (type.fields || [])
         |> Enum.map(fn field ->
-          field_desc = if field.description, do: ~s(  """\n  #{field.description}\n  """\n), else: ""
+          field_desc =
+            if field.description, do: ~s(  """\n  #{field.description}\n  """\n), else: ""
+
           "#{field_desc}  #{field.name}: #{TypeTranslator.type_to_sdl(field.type)}"
         end)
         |> Enum.join("\n")
@@ -411,7 +413,12 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
       queries
       |> Enum.map(fn query ->
         args = format_args_sdl(query.args)
-        desc = if query.description, do: ~s(  """\n  #{String.slice(query.description || "", 0..100)}\n  """\n), else: ""
+
+        desc =
+          if query.description,
+            do: ~s(  """\n  #{String.slice(query.description || "", 0..100)}\n  """\n),
+            else: ""
+
         "#{desc}  #{query.name}#{args}: #{query.type}"
       end)
       |> Enum.join("\n")
@@ -426,7 +433,12 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
       mutations
       |> Enum.map(fn mutation ->
         args = format_args_sdl(mutation.args)
-        desc = if mutation.description, do: ~s(  """\n  #{String.slice(mutation.description || "", 0..100)}\n  """\n), else: ""
+
+        desc =
+          if mutation.description,
+            do: ~s(  """\n  #{String.slice(mutation.description || "", 0..100)}\n  """\n),
+            else: ""
+
         "#{desc}  #{mutation.name}#{args}: #{mutation.type}"
       end)
       |> Enum.join("\n")
@@ -514,12 +526,20 @@ defmodule PrismaticApi.GraphQL.SchemaGenerator do
         (type.fields || [])
         |> Enum.map(fn field ->
           type_code = absinthe_type_code(field.type)
-          desc = if field.description, do: ~s(description "#{String.replace(field.description, "\"", "\\\"")}"\\n      ), else: ""
+
+          desc =
+            if field.description,
+              do: ~s(description "#{String.replace(field.description, "\"", "\\\"")}"\\n      ),
+              else: ""
+
           "    field :#{String.replace(field.name, "-", "_")}, #{type_code} do\\n      #{desc}end"
         end)
         |> Enum.join("\n")
 
-      desc = if type.description, do: ~s(@desc "#{String.replace(type.description, "\"", "\\\"")}"\n  ), else: ""
+      desc =
+        if type.description,
+          do: ~s(@desc "#{String.replace(type.description, "\"", "\\\"")}"\n  ),
+          else: ""
 
       """
       #{desc}object :#{String.downcase(type.name)} do

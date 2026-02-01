@@ -27,71 +27,71 @@ defmodule AiDrift.Governance.AlertRouter do
   require Logger
 
   @type role ::
-    :executive
-    | :compliance_officer
-    | :risk_manager
-    | :technical_lead
-    | :data_scientist
-    | :auditor
-    | :operations
+          :executive
+          | :compliance_officer
+          | :risk_manager
+          | :technical_lead
+          | :data_scientist
+          | :auditor
+          | :operations
 
   @type alert :: %{
-    id: String.t(),
-    type: atom(),
-    severity: :critical | :high | :medium | :low,
-    title: String.t(),
-    content: String.t(),
-    system_id: String.t(),
-    created_at: DateTime.t(),
-    metadata: map()
-  }
+          id: String.t(),
+          type: atom(),
+          severity: :critical | :high | :medium | :low,
+          title: String.t(),
+          content: String.t(),
+          system_id: String.t(),
+          created_at: DateTime.t(),
+          metadata: map()
+        }
 
   @type routing_rule :: %{
-    id: String.t(),
-    role: role(),
-    conditions: list(map()),
-    channels: list(channel()),
-    escalation_policy: escalation_policy(),
-    active: boolean()
-  }
+          id: String.t(),
+          role: role(),
+          conditions: list(map()),
+          channels: list(channel()),
+          escalation_policy: escalation_policy(),
+          active: boolean()
+        }
 
   @type channel ::
-    {:email, String.t()}
-    | {:webhook, String.t()}
-    | {:slack, String.t()}
-    | {:dashboard, nil}
+          {:email, String.t()}
+          | {:webhook, String.t()}
+          | {:slack, String.t()}
+          | {:dashboard, nil}
 
   @type escalation_policy :: %{
-    timeout_minutes: integer(),
-    escalate_to: role() | nil,
-    max_escalations: integer()
-  }
+          timeout_minutes: integer(),
+          escalate_to: role() | nil,
+          max_escalations: integer()
+        }
 
   @type delivery :: %{
-    alert_id: String.t(),
-    recipient_role: role(),
-    channel: channel(),
-    delivered_at: DateTime.t() | nil,
-    acknowledged_at: DateTime.t() | nil,
-    status: :pending | :delivered | :failed | :acknowledged
-  }
+          alert_id: String.t(),
+          recipient_role: role(),
+          channel: channel(),
+          delivered_at: DateTime.t() | nil,
+          acknowledged_at: DateTime.t() | nil,
+          status: :pending | :delivered | :failed | :acknowledged
+        }
 
   @type state :: %{
-    routing_rules: list(routing_rule()),
-    role_registry: %{role() => role_config()},
-    pending_alerts: list(alert()),
-    delivery_log: list(delivery()),
-    escalation_queue: list(map()),
-    config: map()
-  }
+          routing_rules: list(routing_rule()),
+          role_registry: %{role() => role_config()},
+          pending_alerts: list(alert()),
+          delivery_log: list(delivery()),
+          escalation_queue: list(map()),
+          config: map()
+        }
 
   @type role_config :: %{
-    name: String.t(),
-    description: String.t(),
-    contacts: list(map()),
-    preferences: map(),
-    active: boolean()
-  }
+          name: String.t(),
+          description: String.t(),
+          contacts: list(map()),
+          preferences: map(),
+          active: boolean()
+        }
 
   # Client API
 
@@ -207,10 +207,10 @@ defmodule AiDrift.Governance.AlertRouter do
     new_escalation_queue = escalation_entries ++ state.escalation_queue
 
     new_state = %{
-      state |
-      pending_alerts: new_pending,
-      delivery_log: new_delivery_log,
-      escalation_queue: new_escalation_queue
+      state
+      | pending_alerts: new_pending,
+        delivery_log: new_delivery_log,
+        escalation_queue: new_escalation_queue
     }
 
     # Simulate delivery (in production, would use actual delivery mechanisms)
@@ -231,9 +231,9 @@ defmodule AiDrift.Governance.AlertRouter do
 
       delivery ->
         acknowledged_delivery = %{
-          delivery |
-          acknowledged_at: DateTime.utc_now(),
-          status: :acknowledged
+          delivery
+          | acknowledged_at: DateTime.utc_now(),
+            status: :acknowledged
         }
 
         new_delivery_log = update_delivery_log(state.delivery_log, acknowledged_delivery)
@@ -245,9 +245,9 @@ defmodule AiDrift.Governance.AlertRouter do
           end)
 
         new_state = %{
-          state |
-          delivery_log: new_delivery_log,
-          escalation_queue: new_escalation_queue
+          state
+          | delivery_log: new_delivery_log,
+            escalation_queue: new_escalation_queue
         }
 
         Logger.info("[AlertRouter] Alert #{alert_id} acknowledged by #{role}")
@@ -292,9 +292,9 @@ defmodule AiDrift.Governance.AlertRouter do
       |> Enum.take(state.config.max_log_size)
 
     new_state = %{
-      state |
-      delivery_log: new_delivery_log,
-      escalation_queue: remaining
+      state
+      | delivery_log: new_delivery_log,
+        escalation_queue: remaining
     }
 
     escalation_count = length(escalation_deliveries)
@@ -368,7 +368,9 @@ defmodule AiDrift.Governance.AlertRouter do
     roles
     |> Enum.flat_map(fn role ->
       case Map.get(role_registry, role) do
-        nil -> []
+        nil ->
+          []
+
         role_config when role_config.active ->
           channels = determine_delivery_channels(alert, role, role_config)
 
@@ -382,7 +384,9 @@ defmodule AiDrift.Governance.AlertRouter do
               status: :pending
             }
           end)
-        _ -> []
+
+        _ ->
+          []
       end
     end)
   end
@@ -391,9 +395,14 @@ defmodule AiDrift.Governance.AlertRouter do
     # Priority-based channel selection
     severity_channels =
       case alert.severity do
-        :critical -> [{:email, get_contact_email(role_config)}, {:webhook, get_webhook_url(role_config)}]
-        :high -> [{:email, get_contact_email(role_config)}]
-        _ -> [{:dashboard, nil}]
+        :critical ->
+          [{:email, get_contact_email(role_config)}, {:webhook, get_webhook_url(role_config)}]
+
+        :high ->
+          [{:email, get_contact_email(role_config)}]
+
+        _ ->
+          [{:dashboard, nil}]
       end
 
     # Add role-specific preferences
@@ -451,7 +460,9 @@ defmodule AiDrift.Governance.AlertRouter do
 
   defp simulate_delivery(delivery) do
     # In production, would actually send email/webhook/etc
-    Logger.debug("[AlertRouter] Simulated delivery to #{delivery.recipient_role} via #{elem(delivery.channel, 0)}")
+    Logger.debug(
+      "[AlertRouter] Simulated delivery to #{delivery.recipient_role} via #{elem(delivery.channel, 0)}"
+    )
   end
 
   defp find_delivery(delivery_log, alert_id, role) do
@@ -463,7 +474,7 @@ defmodule AiDrift.Governance.AlertRouter do
   defp update_delivery_log(delivery_log, updated_delivery) do
     Enum.map(delivery_log, fn delivery ->
       if delivery.alert_id == updated_delivery.alert_id &&
-         delivery.recipient_role == updated_delivery.recipient_role do
+           delivery.recipient_role == updated_delivery.recipient_role do
         updated_delivery
       else
         delivery
@@ -503,7 +514,8 @@ defmodule AiDrift.Governance.AlertRouter do
           %{field: :severity, operator: :eq, value: :critical}
         ],
         channels: [:email, :webhook],
-        escalation_policy: nil,  # No escalation for executives
+        # No escalation for executives
+        escalation_policy: nil,
         active: true
       },
 
@@ -559,7 +571,8 @@ defmodule AiDrift.Governance.AlertRouter do
       %{
         id: "rule_audit_all",
         role: :auditor,
-        conditions: [],  # All events
+        # All events
+        conditions: [],
         channels: [:dashboard],
         escalation_policy: nil,
         active: true
@@ -678,6 +691,7 @@ defmodule AiDrift.Governance.AlertRouter do
   end
 
   defp calculate_acknowledgment_rate([]), do: 0.0
+
   defp calculate_acknowledgment_rate(delivery_log) do
     acknowledged = Enum.count(delivery_log, &(&1.status == :acknowledged))
     total = length(delivery_log)

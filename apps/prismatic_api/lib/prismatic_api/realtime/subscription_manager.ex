@@ -356,8 +356,13 @@ defmodule PrismaticApi.Realtime.SubscriptionManager do
 
   defp do_pattern_match([], []), do: true
   defp do_pattern_match(["*"], _topic_rest), do: true
-  defp do_pattern_match(["*" | pattern_rest], [_topic_head | topic_rest]), do: do_pattern_match(pattern_rest, topic_rest)
-  defp do_pattern_match([head | pattern_rest], [head | topic_rest]), do: do_pattern_match(pattern_rest, topic_rest)
+
+  defp do_pattern_match(["*" | pattern_rest], [_topic_head | topic_rest]),
+    do: do_pattern_match(pattern_rest, topic_rest)
+
+  defp do_pattern_match([head | pattern_rest], [head | topic_rest]),
+    do: do_pattern_match(pattern_rest, topic_rest)
+
   defp do_pattern_match(_, _), do: false
 
   defp emit_subscription_telemetry(action, pattern, pid) do

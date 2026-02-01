@@ -70,7 +70,8 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
       "lib/#{opts.package_name}/error.ex" => generate_error(module_prefix),
       "lib/#{opts.package_name}/response.ex" => generate_response(module_prefix),
       "lib/#{opts.package_name}/middleware/auth.ex" => generate_auth_middleware(module_prefix),
-      "lib/#{opts.package_name}/middleware/telemetry.ex" => generate_telemetry_middleware(module_prefix),
+      "lib/#{opts.package_name}/middleware/telemetry.ex" =>
+        generate_telemetry_middleware(module_prefix),
       "lib/#{opts.package_name}/middleware/retry.ex" => generate_retry_middleware(module_prefix),
       "mix.exs" => generate_mix_exs(opts),
       "README.md" => generate_readme(opts, module_prefix)
@@ -803,10 +804,11 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
       params_args = build_params_args(endpoint.parameters)
       params_build = build_params_map(endpoint.parameters)
 
-      {"#{params_spec}", "#{params_args}", """
-      params = #{params_build}
-          Client.get("#{path}", params: params)
-      """}
+      {"#{params_spec}", "#{params_args}",
+       """
+       params = #{params_build}
+           Client.get("#{path}", params: params)
+       """}
     end
   end
 
@@ -821,10 +823,11 @@ defmodule PrismaticApi.SDK.ElixirGenerator do
       params_args = build_params_args(params)
       params_build = build_params_map(params)
 
-      {"#{params_spec}", "#{params_args}", """
-      body = #{params_build}
-          Client.#{method_name}("#{path}", body)
-      """}
+      {"#{params_spec}", "#{params_args}",
+       """
+       body = #{params_build}
+           Client.#{method_name}("#{path}", body)
+       """}
     end
   end
 

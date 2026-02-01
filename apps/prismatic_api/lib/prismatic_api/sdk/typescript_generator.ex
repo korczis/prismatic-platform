@@ -76,7 +76,8 @@ defmodule PrismaticApi.SDK.TypeScriptGenerator do
     # Generate per-module endpoint files
     module_files =
       for {module_name, module_endpoints} <- by_module, into: %{} do
-        {"src/endpoints/#{module_name}.ts", generate_module_endpoints(module_name, module_endpoints)}
+        {"src/endpoints/#{module_name}.ts",
+         generate_module_endpoints(module_name, module_endpoints)}
       end
 
     all_files = Map.merge(files, module_files)

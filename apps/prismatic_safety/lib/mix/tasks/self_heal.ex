@@ -156,7 +156,10 @@ defmodule Mix.Tasks.SelfHeal do
       health_color = health_level_color(status.health_level)
 
       table_data = [
-        ["Health Level", "#{health_color}#{String.upcase(to_string(status.health_level))}#{color(:reset)}"],
+        [
+          "Health Level",
+          "#{health_color}#{String.upcase(to_string(status.health_level))}#{color(:reset)}"
+        ],
         ["Health Score", "#{Float.round(status.health_score * 100, 1)}%"],
         ["Healing Mode", to_string(status.healing_mode)],
         ["Active Healings", to_string(status.active_healings)],
@@ -191,7 +194,10 @@ defmodule Mix.Tasks.SelfHeal do
 
       health_color = health_level_color(health.level)
 
-      Mix.shell().info("#{color(:bold)}Overall Health: #{health_color}#{String.upcase(to_string(health.level))}#{color(:reset)} (#{Float.round(health.score * 100, 1)}%)")
+      Mix.shell().info(
+        "#{color(:bold)}Overall Health: #{health_color}#{String.upcase(to_string(health.level))}#{color(:reset)} (#{Float.round(health.score * 100, 1)}%)"
+      )
+
       Mix.shell().info("")
 
       # Components
@@ -199,6 +205,7 @@ defmodule Mix.Tasks.SelfHeal do
         Mix.shell().info("#{color(:cyan)}Components:#{color(:reset)}")
 
         components = Map.to_list(health.components)
+
         for {name, comp} <- components do
           status_color = if comp[:score] >= 0.9, do: color(:green), else: color(:yellow)
           score = Float.round((comp[:score] || 1.0) * 100, 1)
@@ -210,13 +217,19 @@ defmodule Mix.Tasks.SelfHeal do
 
       # Active healings
       if health.active_healings > 0 do
-        Mix.shell().info("#{color(:yellow)}Active Healings: #{health.active_healings}#{color(:reset)}")
+        Mix.shell().info(
+          "#{color(:yellow)}Active Healings: #{health.active_healings}#{color(:reset)}"
+        )
+
         Mix.shell().info("")
       end
 
       # Pending issues summary
       if length(health.pending_issues) > 0 do
-        Mix.shell().info("#{color(:red)}Pending Issues: #{length(health.pending_issues)}#{color(:reset)}")
+        Mix.shell().info(
+          "#{color(:red)}Pending Issues: #{length(health.pending_issues)}#{color(:reset)}"
+        )
+
         Mix.shell().info("Use --pending to see details.")
       end
     end
@@ -238,7 +251,11 @@ defmodule Mix.Tasks.SelfHeal do
       health_color = health_level_color(health.level)
       Mix.shell().info("")
       Mix.shell().info("#{color(:green)}Health check complete.#{color(:reset)}")
-      Mix.shell().info("Level: #{health_color}#{String.upcase(to_string(health.level))}#{color(:reset)}")
+
+      Mix.shell().info(
+        "Level: #{health_color}#{String.upcase(to_string(health.level))}#{color(:reset)}"
+      )
+
       Mix.shell().info("Score: #{Float.round(health.score * 100, 1)}%")
     end
   end
@@ -383,15 +400,19 @@ defmodule Mix.Tasks.SelfHeal do
     else
       print_header("Circuit Breaker Status")
 
-      status_color = case summary[:status] do
-        :healthy -> color(:green)
-        :recovering -> color(:yellow)
-        :degraded -> color(:yellow)
-        :critical -> color(:red)
-        _ -> color(:reset)
-      end
+      status_color =
+        case summary[:status] do
+          :healthy -> color(:green)
+          :recovering -> color(:yellow)
+          :degraded -> color(:yellow)
+          :critical -> color(:red)
+          _ -> color(:reset)
+        end
 
-      Mix.shell().info("#{color(:bold)}Overall: #{status_color}#{String.upcase(to_string(summary[:status]))}#{color(:reset)}")
+      Mix.shell().info(
+        "#{color(:bold)}Overall: #{status_color}#{String.upcase(to_string(summary[:status]))}#{color(:reset)}"
+      )
+
       Mix.shell().info("Health: #{summary[:health_percentage]}%")
       Mix.shell().info("")
 
@@ -401,11 +422,12 @@ defmodule Mix.Tasks.SelfHeal do
         table_data =
           circuits
           |> Enum.map(fn c ->
-            state_color = case c.state do
-              :closed -> color(:green)
-              :half_open -> color(:yellow)
-              :open -> color(:red)
-            end
+            state_color =
+              case c.state do
+                :closed -> color(:green)
+                :half_open -> color(:yellow)
+                :open -> color(:red)
+              end
 
             [
               to_string(c.name),
@@ -465,7 +487,10 @@ defmodule Mix.Tasks.SelfHeal do
     case Coordinator.activate_emergency_mode(reason) do
       :ok ->
         unless opts[:quiet] do
-          Mix.shell().info("#{color(:red)}#{color(:bold)}EMERGENCY MODE ACTIVATED#{color(:reset)}")
+          Mix.shell().info(
+            "#{color(:red)}#{color(:bold)}EMERGENCY MODE ACTIVATED#{color(:reset)}"
+          )
+
           Mix.shell().info("Reason: #{reason}")
         end
 
@@ -569,12 +594,14 @@ defmodule Mix.Tasks.SelfHeal do
 
   defp maybe_stringify_datetimes(map) when is_map(map) do
     Enum.reduce(map, %{}, fn {k, v}, acc ->
-      new_v = case v do
-        %DateTime{} = dt -> DateTime.to_iso8601(dt)
-        m when is_map(m) -> maybe_stringify_datetimes(m)
-        l when is_list(l) -> Enum.map(l, &maybe_stringify_datetimes/1)
-        other -> other
-      end
+      new_v =
+        case v do
+          %DateTime{} = dt -> DateTime.to_iso8601(dt)
+          m when is_map(m) -> maybe_stringify_datetimes(m)
+          l when is_list(l) -> Enum.map(l, &maybe_stringify_datetimes/1)
+          other -> other
+        end
+
       Map.put(acc, k, new_v)
     end)
   end

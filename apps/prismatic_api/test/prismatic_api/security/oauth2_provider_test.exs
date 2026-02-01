@@ -94,7 +94,9 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
         code_verifier: nil
       }
 
-      {:ok, tokens} = OAuth2Provider.token(token_request, {client.client_id, client.client_secret})
+      {:ok, tokens} =
+        OAuth2Provider.token(token_request, {client.client_id, client.client_secret})
+
       assert tokens.access_token != nil
       assert tokens.token_type == "Bearer"
     end
@@ -196,7 +198,9 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
         refresh_token: nil
       }
 
-      {:ok, tokens} = OAuth2Provider.token(token_request, {client.client_id, client.client_secret})
+      {:ok, tokens} =
+        OAuth2Provider.token(token_request, {client.client_id, client.client_secret})
+
       assert tokens.access_token != nil
       refute Map.has_key?(tokens, :refresh_token)
     end
@@ -214,7 +218,14 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
 
       {:ok, tokens} =
         OAuth2Provider.token(
-          %{grant_type: "client_credentials", scope: "read", code: nil, redirect_uri: nil, code_verifier: nil, refresh_token: nil},
+          %{
+            grant_type: "client_credentials",
+            scope: "read",
+            code: nil,
+            redirect_uri: nil,
+            code_verifier: nil,
+            refresh_token: nil
+          },
           {client.client_id, client.client_secret}
         )
 
@@ -237,15 +248,30 @@ defmodule PrismaticApi.Security.OAuth2ProviderTest do
           allowed_grant_types: [:authorization_code, :refresh_token]
         })
 
-      {:ok, code} = OAuth2Provider.authorize(
-        %{response_type: "code", client_id: client.client_id, redirect_uri: "http://localhost/cb", scope: nil, state: "rev", code_challenge: nil, code_challenge_method: nil},
-        "revoke_user"
-      )
+      {:ok, code} =
+        OAuth2Provider.authorize(
+          %{
+            response_type: "code",
+            client_id: client.client_id,
+            redirect_uri: "http://localhost/cb",
+            scope: nil,
+            state: "rev",
+            code_challenge: nil,
+            code_challenge_method: nil
+          },
+          "revoke_user"
+        )
 
-      {:ok, tokens} = OAuth2Provider.token(
-        %{grant_type: "authorization_code", code: code, redirect_uri: "http://localhost/cb", code_verifier: nil},
-        {client.client_id, client.client_secret}
-      )
+      {:ok, tokens} =
+        OAuth2Provider.token(
+          %{
+            grant_type: "authorization_code",
+            code: code,
+            redirect_uri: "http://localhost/cb",
+            code_verifier: nil
+          },
+          {client.client_id, client.client_secret}
+        )
 
       assert :ok = OAuth2Provider.revoke(tokens.refresh_token, "refresh_token")
     end

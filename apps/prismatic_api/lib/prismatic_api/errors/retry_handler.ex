@@ -87,7 +87,7 @@ defmodule PrismaticApi.Errors.RetryHandler do
       iex> with_retry(fn -> {:error, :timeout} end, max_attempts: 2)
       {:error, :timeout, [:timeout]}
   """
-  @spec with_retry((() -> term()), retry_opts()) :: retry_result()
+  @spec with_retry((-> term()), retry_opts()) :: retry_result()
   def with_retry(fun, opts \\ []) when is_function(fun, 0) do
     opts = Keyword.merge(@default_opts, opts)
     do_retry(fun, opts, 1, [])
@@ -112,7 +112,7 @@ defmodule PrismaticApi.Errors.RetryHandler do
         on_failure: fn error -> log_error(error) end
       )
   """
-  @spec with_retry_async((() -> term()), retry_opts()) :: Task.t()
+  @spec with_retry_async((-> term()), retry_opts()) :: Task.t()
   def with_retry_async(fun, opts \\ []) when is_function(fun, 0) do
     on_success = Keyword.get(opts, :on_success, & &1)
     on_failure = Keyword.get(opts, :on_failure, & &1)
@@ -158,7 +158,8 @@ defmodule PrismaticApi.Errors.RetryHandler do
       iex> calculate_delay(3, :exponential, 1000, 30000)
       4000
   """
-  @spec calculate_delay(pos_integer(), retry_strategy(), pos_integer(), pos_integer()) :: pos_integer()
+  @spec calculate_delay(pos_integer(), retry_strategy(), pos_integer(), pos_integer()) ::
+          pos_integer()
   def calculate_delay(attempt, strategy, base_delay, max_delay) do
     delay = raw_delay(attempt, strategy, base_delay)
     min(delay, max_delay)
@@ -167,7 +168,13 @@ defmodule PrismaticApi.Errors.RetryHandler do
   @doc """
   Calculates delay with jitter applied.
   """
-  @spec calculate_delay_with_jitter(pos_integer(), retry_strategy(), pos_integer(), pos_integer(), float()) :: pos_integer()
+  @spec calculate_delay_with_jitter(
+          pos_integer(),
+          retry_strategy(),
+          pos_integer(),
+          pos_integer(),
+          float()
+        ) :: pos_integer()
   def calculate_delay_with_jitter(attempt, strategy, base_delay, max_delay, jitter_factor) do
     base = calculate_delay(attempt, strategy, base_delay, max_delay)
     jitter_range = round(base * jitter_factor)
@@ -240,7 +247,10 @@ defmodule PrismaticApi.Errors.RetryHandler do
             invoke_on_retry(opts[:on_retry], attempt, reason)
             emit_retry_telemetry(attempt, reason, delay)
 
-            Logger.debug("Retry attempt #{attempt}/#{max_attempts} after #{delay}ms: #{inspect(reason)}")
+            Logger.debug(
+              "Retry attempt #{attempt}/#{max_attempts} after #{delay}ms: #{inspect(reason)}"
+            )
+
             Process.sleep(delay)
 
             do_retry(fun, opts, attempt + 1, all_errors)

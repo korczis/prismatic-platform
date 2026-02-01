@@ -50,7 +50,8 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
         system_id: system_id,
         tenant_id: tenant_id,
         drift_type: "ks_test",
-        confidence: 1.5,  # Invalid: > 1.0
+        # Invalid: > 1.0
+        confidence: 1.5,
         severity: "high",
         detected_at: DateTime.utc_now(),
         metrics: %{}
@@ -78,12 +79,15 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       other_system = "other-system-#{System.unique_integer()}"
 
       # Store detections for multiple systems
-      {:ok, detection1} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
-      )
-      {:ok, _detection2} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, other_system, "psi", 0.65)
-      )
+      {:ok, detection1} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
+        )
+
+      {:ok, _detection2} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, other_system, "psi", 0.65)
+        )
 
       # Filter by system_id
       {:ok, detections} = DriftDetectionStore.get_detections(tenant_id, system_id: system_id)
@@ -94,12 +98,15 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
 
     test "filters by drift_detected status", %{tenant_id: tenant_id, system_id: system_id} do
       # Store detections with and without drift
-      {:ok, drift_detection} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
-      )
-      {:ok, _no_drift} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "none", 0.15)
-      )
+      {:ok, drift_detection} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
+        )
+
+      {:ok, _no_drift} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "none", 0.15)
+        )
 
       # Get only drift detections
       {:ok, detections} = DriftDetectionStore.get_detections(tenant_id, drift_detected: true)
@@ -122,7 +129,9 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       assert length(limited) == 2
 
       # Get with offset
-      {:ok, offset_detections} = DriftDetectionStore.get_detections(tenant_id, limit: 2, offset: 2)
+      {:ok, offset_detections} =
+        DriftDetectionStore.get_detections(tenant_id, limit: 2, offset: 2)
+
       assert length(offset_detections) == 2
 
       # Ensure different results
@@ -168,11 +177,12 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       assert detection.acknowledged == false
 
       # Acknowledge it
-      {:ok, ack_detection} = DriftDetectionStore.acknowledge_detection(
-        detection.id,
-        tenant_id,
-        "test-user"
-      )
+      {:ok, ack_detection} =
+        DriftDetectionStore.acknowledge_detection(
+          detection.id,
+          tenant_id,
+          "test-user"
+        )
 
       assert ack_detection.acknowledged == true
       assert ack_detection.acknowledged_by == "test-user"
@@ -182,11 +192,12 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
     test "returns error for non-existent detection", %{tenant_id: tenant_id} do
       non_existent_id = Ecto.UUID.generate()
 
-      assert {:error, :not_found} = DriftDetectionStore.acknowledge_detection(
-        non_existent_id,
-        tenant_id,
-        "test-user"
-      )
+      assert {:error, :not_found} =
+               DriftDetectionStore.acknowledge_detection(
+                 non_existent_id,
+                 tenant_id,
+                 "test-user"
+               )
     end
   end
 
@@ -196,9 +207,11 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       DriftDetectionStore.store_detection(
         build_detection_attrs(tenant_id, system_id, "ks_test", 0.95, "critical")
       )
+
       DriftDetectionStore.store_detection(
         build_detection_attrs(tenant_id, system_id, "psi", 0.75, "high")
       )
+
       DriftDetectionStore.store_detection(
         build_detection_attrs(tenant_id, system_id, "none", 0.15, "negligible")
       )
@@ -206,8 +219,10 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       {:ok, stats} = DriftDetectionStore.get_statistics(tenant_id)
 
       assert stats.total_detections == 3
-      assert stats.drift_detected_count == 2  # ks_test and psi
-      assert stats.drift_rate == 66.67  # 2/3 * 100, rounded
+      # ks_test and psi
+      assert stats.drift_detected_count == 2
+      # 2/3 * 100, rounded
+      assert stats.drift_rate == 66.67
       assert is_float(stats.avg_confidence)
       assert stats.severity_breakdown.critical == 1
       assert stats.severity_breakdown.high == 1
@@ -229,6 +244,7 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       DriftDetectionStore.store_detection(
         build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
       )
+
       DriftDetectionStore.store_detection(
         build_detection_attrs(tenant_id, other_system, "psi", 0.65)
       )
@@ -243,15 +259,20 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
   describe "get_recent_detections/2" do
     test "retrieves recent drift detections", %{tenant_id: tenant_id, system_id: system_id} do
       # Store detections
-      {:ok, _} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
-      )
-      {:ok, _} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "psi", 0.65)
-      )
-      {:ok, _} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "none", 0.15)
-      )
+      {:ok, _} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
+        )
+
+      {:ok, _} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "psi", 0.65)
+        )
+
+      {:ok, _} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "none", 0.15)
+        )
 
       {:ok, recent} = DriftDetectionStore.get_recent_detections(tenant_id, 10)
 
@@ -264,15 +285,17 @@ defmodule AiDrift.Storage.DriftDetectionStoreTest do
       now = DateTime.utc_now()
 
       # Store detections with different timestamps
-      {:ok, newer} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
-        |> Map.put(:detected_at, now)
-      )
+      {:ok, newer} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "ks_test", 0.85)
+          |> Map.put(:detected_at, now)
+        )
 
-      {:ok, older} = DriftDetectionStore.store_detection(
-        build_detection_attrs(tenant_id, system_id, "psi", 0.65)
-        |> Map.put(:detected_at, DateTime.add(now, -3600, :second))
-      )
+      {:ok, older} =
+        DriftDetectionStore.store_detection(
+          build_detection_attrs(tenant_id, system_id, "psi", 0.65)
+          |> Map.put(:detected_at, DateTime.add(now, -3600, :second))
+        )
 
       {:ok, recent} = DriftDetectionStore.get_recent_detections(tenant_id, 10)
 

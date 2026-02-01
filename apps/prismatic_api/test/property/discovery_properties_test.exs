@@ -21,7 +21,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
   Generator for module names that should be allowed.
   """
   def allowed_module_name do
-    gen all suffix <- string(:alphanumeric, min_length: 3, max_length: 20) do
+    gen all(suffix <- string(:alphanumeric, min_length: 3, max_length: 20)) do
       String.to_atom("Elixir.Prismatic#{String.capitalize(suffix)}")
     end
   end
@@ -32,13 +32,17 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
   def excluded_module_name do
     one_of([
       # Internal modules
-      gen(all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
-        String.to_atom("Elixir.PrismaticFoo.Internal.#{String.capitalize(base)}")
-      end),
+      gen(
+        all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
+          String.to_atom("Elixir.PrismaticFoo.Internal.#{String.capitalize(base)}")
+        end
+      ),
       # Impl modules
-      gen(all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
-        String.to_atom("Elixir.PrismaticBar.Impl.#{String.capitalize(base)}")
-      end),
+      gen(
+        all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
+          String.to_atom("Elixir.PrismaticBar.Impl.#{String.capitalize(base)}")
+        end
+      ),
       # Non-Prismatic modules
       constant(Enum),
       constant(String),
@@ -78,9 +82,11 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
       constant(:handle_info),
       constant(:terminate),
       constant(:code_change),
-      gen(all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
-        String.to_atom("_#{base}")
-      end)
+      gen(
+        all base <- string(:alphanumeric, min_length: 3, max_length: 10) do
+          String.to_atom("_#{base}")
+        end
+      )
     ])
   end
 
@@ -108,6 +114,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
 
       # These modules have documented public functions so allowed? returns true
       stdlib_modules = [Enum, Map, List]
+
       for module <- stdlib_modules do
         result = ModuleFilter.allowed?(module)
         # Result depends on whether they have documented functions
@@ -163,7 +170,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
         :__changeset__
       ]
 
-      check all fun <- member_of(dunder_functions), max_runs: 10 do
+      check all(fun <- member_of(dunder_functions), max_runs: 10) do
         refute FunctionFilter.should_expose?(fun, 0, [], [])
         refute FunctionFilter.should_expose?(fun, 1, [], [])
         refute FunctionFilter.should_expose?(fun, 2, [], [])
@@ -182,13 +189,13 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
         {:code_change, 3}
       ]
 
-      check all {fun, arity} <- member_of(otp_callbacks), max_runs: 10 do
+      check all({fun, arity} <- member_of(otp_callbacks), max_runs: 10) do
         refute FunctionFilter.should_expose?(fun, arity, [], [])
       end
     end
 
     property "functions starting with underscore are filtered out" do
-      check all suffix <- string(:alphanumeric, min_length: 3, max_length: 10), max_runs: 20 do
+      check all(suffix <- string(:alphanumeric, min_length: 3, max_length: 10), max_runs: 20) do
         fun = String.to_atom("_#{suffix}")
         refute FunctionFilter.should_expose?(fun, 0, [], [])
       end
@@ -206,6 +213,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
       docs = [
         {{:function, :my_function, 1}, [], [], false, %{}}
       ]
+
       refute FunctionFilter.should_expose?(:my_function, 1, spec, docs)
     end
 
@@ -218,13 +226,16 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
     test "functions with pid parameters are filtered out" do
       # Spec containing pid type
       spec_with_pid = [
-        {{:send_to, 2}, [
-          {:type, 0, :fun, [
-            {:type, 0, :product, [{:type, 0, :pid, []}, {:type, 0, :any, []}]},
-            {:type, 0, :ok, []}
-          ]}
-        ]}
+        {{:send_to, 2},
+         [
+           {:type, 0, :fun,
+            [
+              {:type, 0, :product, [{:type, 0, :pid, []}, {:type, 0, :any, []}]},
+              {:type, 0, :ok, []}
+            ]}
+         ]}
       ]
+
       docs = [{{:function, :send_to, 2}, [], [], %{"en" => "doc"}, %{}}]
 
       refute FunctionFilter.should_expose?(:send_to, 2, spec_with_pid, docs)
@@ -279,9 +290,18 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
       endpoints = Scanner.scan_module(PrismaticApi.TestFacade)
 
       # Filter out endpoints that have pid params or are filtered
-      exposed_functions = [:get_item, :create_item, :list_items, :update_item,
-                           :delete_item, :count_items, :get_stats, :process_items,
-                           :get_mixed_data, :failing_operation]
+      exposed_functions = [
+        :get_item,
+        :create_item,
+        :list_items,
+        :update_item,
+        :delete_item,
+        :count_items,
+        :get_stats,
+        :process_items,
+        :get_mixed_data,
+        :failing_operation
+      ]
 
       endpoint_names = Enum.map(endpoints, & &1.function)
 
@@ -309,7 +329,7 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
     property "0-2 simple params use GET" do
       param_counts = [0, 1, 2]
 
-      check all count <- member_of(param_counts), max_runs: 10 do
+      check all(count <- member_of(param_counts), max_runs: 10) do
         params =
           if count == 0 do
             []
@@ -325,9 +345,10 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
     end
 
     test "3+ params use POST" do
-      params = Enum.map(1..3, fn i ->
-        %{name: :"arg#{i}", type: :string, type_schema: %{type: :string}, required: true}
-      end)
+      params =
+        Enum.map(1..3, fn i ->
+          %{name: :"arg#{i}", type: :string, type_schema: %{type: :string}, required: true}
+        end)
 
       method = Scanner.determine_http_method(params, false)
       assert method == :post
@@ -365,25 +386,31 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
 
   describe "Scanner.has_opts_param?/1 properties" do
     test "detects keyword list opts" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :keyword, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :keyword, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       assert Scanner.has_opts_param?(spec_ast)
     end
 
     test "no opts with simple types" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :integer, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :integer, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       refute Scanner.has_opts_param?(spec_ast)
     end
@@ -391,13 +418,16 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
 
   describe "Scanner.parse_param_specs/2 properties" do
     test "extracts parameters from spec" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :integer, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :integer, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       params = Scanner.parse_param_specs(spec_ast, nil)
       assert length(params) == 2
@@ -411,13 +441,16 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
     end
 
     test "extracts param names from documentation" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :map, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :map, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       doc = """
       Creates an item.
@@ -435,10 +468,12 @@ defmodule PrismaticApi.Property.DiscoveryPropertiesTest do
 
   describe "Scanner.extract_return_spec/1 properties" do
     test "extracts return type from function spec" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, []},
-        {:type, 0, :map, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, []},
+           {:type, 0, :map, []}
+         ]}
 
       return_spec = Scanner.extract_return_spec(spec_ast)
       assert return_spec == {:type, 0, :map, []}

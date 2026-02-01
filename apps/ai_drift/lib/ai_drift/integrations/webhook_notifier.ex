@@ -48,11 +48,12 @@ defmodule AiDrift.Integrations.WebhookNotifier do
     Logger.debug("Webhook body: #{String.slice(body, 0, 200)}...")
 
     # Simulate success
-    {:ok, %{
-      status: 200,
-      body: "OK",
-      headers: [],
-      url: webhook_url
-    }}
+    {:ok,
+     %{
+       status: 200,
+       body: "OK",
+       headers: [],
+       url: webhook_url
+     }}
   end
 end

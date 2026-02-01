@@ -271,14 +271,11 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
       total_failures: 0,
       last_health_check: nil,
       config: %{
-        default_error_threshold:
-          Keyword.get(opts, :error_threshold, @default_error_threshold),
+        default_error_threshold: Keyword.get(opts, :error_threshold, @default_error_threshold),
         default_success_threshold:
           Keyword.get(opts, :success_threshold, @default_success_threshold),
-        default_reset_timeout:
-          Keyword.get(opts, :reset_timeout_ms, @default_reset_timeout_ms),
-        default_volume_threshold:
-          Keyword.get(opts, :volume_threshold, @default_volume_threshold),
+        default_reset_timeout: Keyword.get(opts, :reset_timeout_ms, @default_reset_timeout_ms),
+        default_volume_threshold: Keyword.get(opts, :volume_threshold, @default_volume_threshold),
         enable_auto_tune: Keyword.get(opts, :auto_tune, true)
       }
     }
@@ -546,12 +543,10 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
       last_failure_time: nil,
       last_state_change: DateTime.utc_now(),
       config: %{
-        error_threshold:
-          Keyword.get(config, :error_threshold, defaults.default_error_threshold),
+        error_threshold: Keyword.get(config, :error_threshold, defaults.default_error_threshold),
         success_threshold:
           Keyword.get(config, :success_threshold, defaults.default_success_threshold),
-        reset_timeout_ms:
-          Keyword.get(config, :reset_timeout_ms, defaults.default_reset_timeout),
+        reset_timeout_ms: Keyword.get(config, :reset_timeout_ms, defaults.default_reset_timeout),
         volume_threshold:
           Keyword.get(config, :volume_threshold, defaults.default_volume_threshold),
         auto_tune: Keyword.get(config, :auto_tune, true)
@@ -678,7 +673,10 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistry do
       :closed ->
         if should_open_circuit?(updated) do
           # Transition to open
-          Logger.warning("[CircuitBreakerRegistry] Circuit #{circuit.name} opened due to failures")
+          Logger.warning(
+            "[CircuitBreakerRegistry] Circuit #{circuit.name} opened due to failures"
+          )
+
           emit_state_change_telemetry(circuit.name, :closed, :open)
 
           # Schedule half-open check

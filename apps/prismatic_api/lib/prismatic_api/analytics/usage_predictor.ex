@@ -422,7 +422,8 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
           metric: :requests_per_minute,
           value: m.requests_per_minute,
           expected_range: {mean - 2 * std_dev, mean + 2 * std_dev},
-          severity: if(abs(m.requests_per_minute - mean) > 4 * std_dev, do: :critical, else: :warning)
+          severity:
+            if(abs(m.requests_per_minute - mean) > 4 * std_dev, do: :critical, else: :warning)
         }
       end)
     else
@@ -515,7 +516,7 @@ defmodule PrismaticApi.Analytics.UsagePredictor do
     last = List.last(values)
 
     if first != 0 do
-      ((last - first) / first) * 100
+      (last - first) / first * 100
     else
       0.0
     end

@@ -104,6 +104,7 @@ defmodule PrismaticApi.Plugs.TelemetryPlugTest do
         |> send_resp(404, "not found")
 
       assert_receive {:telemetry_event, [:prismatic_api, :dispatch, :start], _, _}
+
       assert_receive {:telemetry_event, [:prismatic_api, :dispatch, :error], measurements,
                       metadata}
 
@@ -120,6 +121,7 @@ defmodule PrismaticApi.Plugs.TelemetryPlugTest do
         |> send_resp(500, "internal error")
 
       assert_receive {:telemetry_event, [:prismatic_api, :dispatch, :start], _, _}
+
       assert_receive {:telemetry_event, [:prismatic_api, :dispatch, :error], measurements,
                       metadata}
 

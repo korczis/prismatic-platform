@@ -28,40 +28,40 @@ defmodule AiDrift.Governance.IntentClassifier do
   require Logger
 
   @type intent_category ::
-    :routine_maintenance
-    | :performance_optimization
-    | :policy_change
-    | :emergency_response
-    | :regulatory_compliance
-    | :data_distribution_shift
-    | :experimental_update
-    | :unclassified
+          :routine_maintenance
+          | :performance_optimization
+          | :policy_change
+          | :emergency_response
+          | :regulatory_compliance
+          | :data_distribution_shift
+          | :experimental_update
+          | :unclassified
 
   @type classification_result :: %{
-    category: intent_category(),
-    confidence: float(),
-    sub_category: String.t() | nil,
-    evidence: list(map()),
-    governance_tags: list(String.t()),
-    notification_priority: :low | :medium | :high | :critical,
-    requires_review: boolean()
-  }
+          category: intent_category(),
+          confidence: float(),
+          sub_category: String.t() | nil,
+          evidence: list(map()),
+          governance_tags: list(String.t()),
+          notification_priority: :low | :medium | :high | :critical,
+          requires_review: boolean()
+        }
 
   @type state :: %{
-    rules: list(classification_rule()),
-    patterns: map(),
-    classification_history: list(map()),
-    confidence_threshold: float()
-  }
+          rules: list(classification_rule()),
+          patterns: map(),
+          classification_history: list(map()),
+          confidence_threshold: float()
+        }
 
   @type classification_rule :: %{
-    id: String.t(),
-    name: String.t(),
-    conditions: list(map()),
-    category: intent_category(),
-    confidence_boost: float(),
-    tags: list(String.t())
-  }
+          id: String.t(),
+          name: String.t(),
+          conditions: list(map()),
+          category: intent_category(),
+          confidence_boost: float(),
+          tags: list(String.t())
+        }
 
   # Client API
 
@@ -155,11 +155,13 @@ defmodule AiDrift.Governance.IntentClassifier do
     }
 
     new_state = %{
-      state |
-      classification_history: [history_entry | Enum.take(state.classification_history, 999)]
+      state
+      | classification_history: [history_entry | Enum.take(state.classification_history, 999)]
     }
 
-    Logger.info("[IntentClassifier] Classified drift as #{classification.category} with confidence #{classification.confidence}")
+    Logger.info(
+      "[IntentClassifier] Classified drift as #{classification.category} with confidence #{classification.confidence}"
+    )
 
     {:reply, {:ok, classification}, new_state}
   end
@@ -184,7 +186,7 @@ defmodule AiDrift.Governance.IntentClassifier do
       state.classification_history
       |> Enum.filter(fn entry ->
         DateTime.compare(entry.timestamp, from_date) != :lt &&
-        DateTime.compare(entry.timestamp, to_date) != :gt
+          DateTime.compare(entry.timestamp, to_date) != :gt
       end)
 
     report = %{
@@ -294,7 +296,9 @@ defmodule AiDrift.Governance.IntentClassifier do
   defp calculate_pattern_score(features, pattern_def) do
     pattern_def.weights
     |> Enum.map(fn {feature, weight} ->
-      feature_match = calculate_feature_match(Map.get(features, feature), pattern_def.expected[feature])
+      feature_match =
+        calculate_feature_match(Map.get(features, feature), pattern_def.expected[feature])
+
       feature_match * weight
     end)
     |> Enum.sum()
@@ -303,9 +307,11 @@ defmodule AiDrift.Governance.IntentClassifier do
 
   defp calculate_feature_match(nil, _expected), do: 0.0
   defp calculate_feature_match(actual, expected) when actual == expected, do: 1.0
+
   defp calculate_feature_match(actual, expected) when is_number(actual) and is_number(expected) do
     1.0 - min(abs(actual - expected) / max(abs(expected), 1.0), 1.0)
   end
+
   defp calculate_feature_match(_actual, _expected), do: 0.0
 
   defp combine_classification_results(rule_results, pattern_results) do
@@ -357,6 +363,7 @@ defmodule AiDrift.Governance.IntentClassifier do
       true -> "general_maintenance"
     end
   end
+
   defp determine_sub_category(_category, _evidence), do: nil
 
   defp collect_governance_tags(evidence) do
@@ -532,10 +539,11 @@ defmodule AiDrift.Governance.IntentClassifier do
     history
     |> Enum.group_by(& &1.classification.category)
     |> Enum.map(fn {category, entries} ->
-      {category, %{
-        count: length(entries),
-        percentage: Float.round(length(entries) / length(history) * 100, 1)
-      }}
+      {category,
+       %{
+         count: length(entries),
+         percentage: Float.round(length(entries) / length(history) * 100, 1)
+       }}
     end)
     |> Map.new()
   end
@@ -556,6 +564,7 @@ defmodule AiDrift.Governance.IntentClassifier do
   end
 
   defp calculate_median(list) when length(list) == 0, do: 0.0
+
   defp calculate_median(list) do
     sorted = Enum.sort(list)
     mid = div(length(sorted), 2)
@@ -569,7 +578,7 @@ defmodule AiDrift.Governance.IntentClassifier do
 
   defp filter_high_priority(history) do
     history
-    |> Enum.filter(& &1.classification.notification_priority in [:high, :critical])
+    |> Enum.filter(&(&1.classification.notification_priority in [:high, :critical]))
     |> Enum.map(fn entry ->
       %{
         timestamp: entry.timestamp,
@@ -584,8 +593,10 @@ defmodule AiDrift.Governance.IntentClassifier do
   defp generate_governance_insights(history) do
     %{
       requires_review_count: Enum.count(history, & &1.classification.requires_review),
-      emergency_responses: Enum.count(history, & &1.classification.category == :emergency_response),
-      compliance_related: Enum.count(history, & &1.classification.category == :regulatory_compliance),
+      emergency_responses:
+        Enum.count(history, &(&1.classification.category == :emergency_response)),
+      compliance_related:
+        Enum.count(history, &(&1.classification.category == :regulatory_compliance)),
       unclassified_percentage: calculate_unclassified_percentage(history)
     }
   end
@@ -594,7 +605,7 @@ defmodule AiDrift.Governance.IntentClassifier do
     if Enum.empty?(history) do
       0.0
     else
-      unclassified = Enum.count(history, & &1.classification.category == :unclassified)
+      unclassified = Enum.count(history, &(&1.classification.category == :unclassified))
       Float.round(unclassified / length(history) * 100, 1)
     end
   end

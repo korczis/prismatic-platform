@@ -55,7 +55,7 @@ defmodule PrismaticApi.Errors.ErrorTranslatorTest do
     test "returns message in specified language" do
       result_en = ErrorTranslator.user_message("NOT_FOUND", :en)
       result_cs = ErrorTranslator.user_message("NOT_FOUND", :cs)
-      
+
       # Both should be strings (may or may not be different depending on translations)
       assert is_binary(result_en)
       assert is_binary(result_cs)

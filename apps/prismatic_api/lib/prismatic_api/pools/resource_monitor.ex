@@ -354,7 +354,7 @@ defmodule PrismaticApi.Pools.ResourceMonitor do
 
       # Resources normalized - try to close circuit
       state.circuit_state == :half_open and
-          memory_info.total_mb < state.config.memory_threshold_mb * 0.8 and
+        memory_info.total_mb < state.config.memory_threshold_mb * 0.8 and
           cpu_info.percent < state.config.cpu_threshold_percent * 0.8 ->
         new_successes = state.half_open_successes + 1
 

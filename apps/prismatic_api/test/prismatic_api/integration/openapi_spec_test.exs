@@ -143,8 +143,11 @@ defmodule PrismaticApi.Integration.OpenApiSpecTest do
 
         test_conn =
           case method do
-            :get -> get(build_conn(), path)
-            :post -> post(build_conn() |> put_req_header("content-type", "application/json"), path, %{})
+            :get ->
+              get(build_conn(), path)
+
+            :post ->
+              post(build_conn() |> put_req_header("content-type", "application/json"), path, %{})
           end
 
         # Should get a response (not a routing error)

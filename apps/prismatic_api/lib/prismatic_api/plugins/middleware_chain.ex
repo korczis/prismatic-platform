@@ -39,7 +39,10 @@ defmodule PrismaticApi.Plugins.MiddlewareChain do
   ```
   """
 
-  @type middleware :: module() | {module(), keyword()} | (Plug.Conn.t() -> {:ok, Plug.Conn.t()} | {:error, term()})
+  @type middleware ::
+          module()
+          | {module(), keyword()}
+          | (Plug.Conn.t() -> {:ok, Plug.Conn.t()} | {:error, term()})
   @type chain :: %__MODULE__{
           middlewares: [middleware_entry()],
           error_handler: error_handler(),
@@ -182,8 +185,11 @@ defmodule PrismaticApi.Plugins.MiddlewareChain do
   @spec execute!(chain(), Plug.Conn.t()) :: Plug.Conn.t() | no_return()
   def execute!(%__MODULE__{} = chain, conn) do
     case execute(chain, conn) do
-      {:ok, conn} -> conn
-      {:error, {middleware, reason}} -> raise "Middleware #{middleware} failed: #{inspect(reason)}"
+      {:ok, conn} ->
+        conn
+
+      {:error, {middleware, reason}} ->
+        raise "Middleware #{middleware} failed: #{inspect(reason)}"
     end
   end
 

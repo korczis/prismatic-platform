@@ -21,8 +21,7 @@ config :prismatic_api, PrismaticApi.Cache.ResponseCache,
   max_entries: 100,
   default_ttl: 10
 
-config :prismatic_api, PrismaticApi.Cache.RegistryCache,
-  warm_on_start: false
+config :prismatic_api, PrismaticApi.Cache.RegistryCache, warm_on_start: false
 
 # Minimal worker pool for tests
 config :prismatic_api, PrismaticApi.Pools.WorkerPool,
@@ -45,8 +44,7 @@ config :prismatic_api, PrismaticApi.Monitoring.HealthChecker,
   timeout_ms: 1_000
 
 # Disable metrics in tests unless explicitly needed
-config :prismatic_api, PrismaticApi.Monitoring.PrometheusMetrics,
-  enabled: false
+config :prismatic_api, PrismaticApi.Monitoring.PrometheusMetrics, enabled: false
 
 # Minimal performance tracking in tests
 config :prismatic_api, PrismaticApi.Monitoring.PerformanceTracker,

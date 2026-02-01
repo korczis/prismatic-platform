@@ -28,40 +28,40 @@ defmodule AiDrift.Governance.RiskAccumulation do
   @type risk_window :: :window_1h | :window_24h | :window_7d | :window_30d
 
   @type accumulated_risk :: %{
-    window_1h: risk_window_data(),
-    window_24h: risk_window_data(),
-    window_7d: risk_window_data(),
-    window_30d: risk_window_data(),
-    velocity: float(),
-    acceleration: float(),
-    compound_score: float(),
-    trend: :increasing | :stable | :decreasing
-  }
+          window_1h: risk_window_data(),
+          window_24h: risk_window_data(),
+          window_7d: risk_window_data(),
+          window_30d: risk_window_data(),
+          velocity: float(),
+          acceleration: float(),
+          compound_score: float(),
+          trend: :increasing | :stable | :decreasing
+        }
 
   @type risk_window_data :: %{
-    events: list(risk_event()),
-    cumulative_score: float(),
-    decayed_score: float(),
-    peak_score: float(),
-    event_count: integer(),
-    last_update: DateTime.t() | nil
-  }
+          events: list(risk_event()),
+          cumulative_score: float(),
+          decayed_score: float(),
+          peak_score: float(),
+          event_count: integer(),
+          last_update: DateTime.t() | nil
+        }
 
   @type risk_event :: %{
-    id: String.t(),
-    score: float(),
-    timestamp: DateTime.t(),
-    decay_weight: float(),
-    metadata: map()
-  }
+          id: String.t(),
+          score: float(),
+          timestamp: DateTime.t(),
+          decay_weight: float(),
+          metadata: map()
+        }
 
   @type state :: %{
-    accumulators: %{String.t() => accumulated_risk()},
-    thresholds: map(),
-    decay_rates: map(),
-    history: list(map()),
-    config: map()
-  }
+          accumulators: %{String.t() => accumulated_risk()},
+          thresholds: map(),
+          decay_rates: map(),
+          history: list(map()),
+          config: map()
+        }
 
   # Time windows in milliseconds
   @window_1h 3_600_000
@@ -140,8 +140,10 @@ defmodule AiDrift.Governance.RiskAccumulation do
       config: %{
         max_events_per_window: 1000,
         max_history_size: 10000,
-        decay_interval_ms: 60_000,  # Apply decay every minute
-        velocity_window_ms: 3_600_000  # 1 hour for velocity calculation
+        # Apply decay every minute
+        decay_interval_ms: 60_000,
+        # 1 hour for velocity calculation
+        velocity_window_ms: 3_600_000
       }
     }
 
@@ -159,7 +161,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
       id: risk_data[:event_id] || generate_event_id(),
       score: risk_data[:score] || 0.5,
       timestamp: timestamp,
-      decay_weight: 1.0,  # Initial weight before decay
+      # Initial weight before decay
+      decay_weight: 1.0,
       metadata: risk_data[:metadata] || %{}
     }
 
@@ -173,7 +176,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
     updated_accumulator = calculate_dynamics(updated_accumulator)
 
     # Calculate compound score
-    updated_accumulator_with_score = calculate_compound_score(updated_accumulator, state.decay_rates)
+    updated_accumulator_with_score =
+      calculate_compound_score(updated_accumulator, state.decay_rates)
 
     # Determine trend
     updated_accumulator = determine_trend(updated_accumulator_with_score)
@@ -193,12 +197,14 @@ defmodule AiDrift.Governance.RiskAccumulation do
     new_history = [history_entry | Enum.take(state.history, state.config.max_history_size - 1)]
 
     new_state = %{
-      state |
-      accumulators: new_accumulators,
-      history: new_history
+      state
+      | accumulators: new_accumulators,
+        history: new_history
     }
 
-    Logger.info("[RiskAccumulation] Added risk event for #{system_id}: score=#{risk_event.score}, compound=#{Float.round(updated_accumulator.compound_score, 3)}")
+    Logger.info(
+      "[RiskAccumulation] Added risk event for #{system_id}: score=#{risk_event.score}, compound=#{Float.round(updated_accumulator.compound_score, 3)}"
+    )
 
     {:reply, {:ok, updated_accumulator}, new_state}
   end
@@ -244,8 +250,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
       state.history
       |> Enum.filter(fn entry ->
         entry.system_id == system_id &&
-        DateTime.compare(entry.timestamp, from_date) != :lt &&
-        DateTime.compare(entry.timestamp, to_date) != :gt
+          DateTime.compare(entry.timestamp, from_date) != :lt &&
+          DateTime.compare(entry.timestamp, to_date) != :gt
       end)
 
     report = %{
@@ -313,11 +319,11 @@ defmodule AiDrift.Governance.RiskAccumulation do
     now = System.monotonic_time(:millisecond)
 
     %{
-      accumulator |
-      window_1h: add_to_window(accumulator.window_1h, risk_event, now, @window_1h, state),
-      window_24h: add_to_window(accumulator.window_24h, risk_event, now, @window_24h, state),
-      window_7d: add_to_window(accumulator.window_7d, risk_event, now, @window_7d, state),
-      window_30d: add_to_window(accumulator.window_30d, risk_event, now, @window_30d, state)
+      accumulator
+      | window_1h: add_to_window(accumulator.window_1h, risk_event, now, @window_1h, state),
+        window_24h: add_to_window(accumulator.window_24h, risk_event, now, @window_24h, state),
+        window_7d: add_to_window(accumulator.window_7d, risk_event, now, @window_7d, state),
+        window_30d: add_to_window(accumulator.window_30d, risk_event, now, @window_30d, state)
     }
   end
 
@@ -355,7 +361,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
     events
     |> Enum.map(fn event ->
       age_hours = DateTime.diff(now, event.timestamp, :hour)
-      decay_factor = :math.exp(-0.1 * age_hours)  # Exponential decay
+      # Exponential decay
+      decay_factor = :math.exp(-0.1 * age_hours)
       event.score * event.decay_weight * decay_factor
     end)
     |> Enum.sum()
@@ -370,9 +377,9 @@ defmodule AiDrift.Governance.RiskAccumulation do
     acceleration = calculate_acceleration(accumulator, velocity)
 
     %{
-      accumulator |
-      velocity: velocity,
-      acceleration: acceleration
+      accumulator
+      | velocity: velocity,
+        acceleration: acceleration
     }
   end
 
@@ -397,7 +404,8 @@ defmodule AiDrift.Governance.RiskAccumulation do
     # Acceleration calculation would require velocity history
     # For MVP, using simplified calculation
     if accumulator.window_1h.event_count >= 3 do
-      current_velocity * 0.1  # Simplified
+      # Simplified
+      current_velocity * 0.1
     else
       0.0
     end
@@ -435,22 +443,23 @@ defmodule AiDrift.Governance.RiskAccumulation do
   end
 
   defp determine_trend(accumulator) do
-    trend = cond do
-      accumulator.velocity > 0.1 and accumulator.acceleration > 0 -> :increasing
-      accumulator.velocity < -0.1 and accumulator.acceleration < 0 -> :decreasing
-      true -> :stable
-    end
+    trend =
+      cond do
+        accumulator.velocity > 0.1 and accumulator.acceleration > 0 -> :increasing
+        accumulator.velocity < -0.1 and accumulator.acceleration < 0 -> :decreasing
+        true -> :stable
+      end
 
     %{accumulator | trend: trend}
   end
 
   defp apply_decay_to_accumulator(accumulator, decay_rates) do
     %{
-      accumulator |
-      window_1h: apply_window_decay(accumulator.window_1h, decay_rates.window_1h),
-      window_24h: apply_window_decay(accumulator.window_24h, decay_rates.window_24h),
-      window_7d: apply_window_decay(accumulator.window_7d, decay_rates.window_7d),
-      window_30d: apply_window_decay(accumulator.window_30d, decay_rates.window_30d)
+      accumulator
+      | window_1h: apply_window_decay(accumulator.window_1h, decay_rates.window_1h),
+        window_24h: apply_window_decay(accumulator.window_24h, decay_rates.window_24h),
+        window_7d: apply_window_decay(accumulator.window_7d, decay_rates.window_7d),
+        window_30d: apply_window_decay(accumulator.window_30d, decay_rates.window_30d)
     }
     |> calculate_dynamics()
     |> calculate_compound_score(decay_rates)
@@ -465,9 +474,9 @@ defmodule AiDrift.Governance.RiskAccumulation do
       end)
 
     %{
-      window_data |
-      events: decayed_events,
-      decayed_score: calculate_decayed_score(decayed_events)
+      window_data
+      | events: decayed_events,
+        decayed_score: calculate_decayed_score(decayed_events)
     }
   end
 
@@ -514,10 +523,14 @@ defmodule AiDrift.Governance.RiskAccumulation do
 
   defp configure_decay_rates do
     %{
-      window_1h: 0.99,   # 1% decay per interval
-      window_24h: 0.98,  # 2% decay per interval
-      window_7d: 0.97,   # 3% decay per interval
-      window_30d: 0.95   # 5% decay per interval
+      # 1% decay per interval
+      window_1h: 0.99,
+      # 2% decay per interval
+      window_24h: 0.98,
+      # 3% decay per interval
+      window_7d: 0.97,
+      # 5% decay per interval
+      window_30d: 0.95
     }
   end
 
@@ -531,6 +544,7 @@ defmodule AiDrift.Governance.RiskAccumulation do
   end
 
   defp format_accumulator(nil), do: %{status: "No data"}
+
   defp format_accumulator(accumulator) do
     %{
       compound_score: accumulator.compound_score,
@@ -558,6 +572,7 @@ defmodule AiDrift.Governance.RiskAccumulation do
   end
 
   defp calculate_peak_risk([]), do: 0.0
+
   defp calculate_peak_risk(history) do
     history
     |> Enum.map(& &1.compound_score)
@@ -565,6 +580,7 @@ defmodule AiDrift.Governance.RiskAccumulation do
   end
 
   defp calculate_average_risk([]), do: 0.0
+
   defp calculate_average_risk(history) do
     scores = Enum.map(history, & &1.compound_score)
     Float.round(Enum.sum(scores) / length(scores), 3)

@@ -43,16 +43,17 @@ defmodule AiDriftWeb.BaselineController do
       })
     else
       # Compute baseline based on type
-      result = case baseline_type do
-        "initial" ->
-          compute_initial_baseline(tenant_id, system_id)
+      result =
+        case baseline_type do
+          "initial" ->
+            compute_initial_baseline(tenant_id, system_id)
 
-        "seasonal" ->
-          compute_seasonal_baseline(tenant_id, system_id)
+          "seasonal" ->
+            compute_seasonal_baseline(tenant_id, system_id)
 
-        _ ->
-          compute_rolling_baseline(tenant_id, system_id, params)
-      end
+          _ ->
+            compute_rolling_baseline(tenant_id, system_id, params)
+        end
 
       case result do
         {:ok, baseline} ->
@@ -319,5 +320,6 @@ defmodule AiDriftWeb.BaselineController do
     |> Enum.filter(& &1)
     |> Enum.filter(&(&1 >= 0.0 && &1 <= 1.0))
   end
+
   defp extract_values(_), do: []
 end

@@ -23,7 +23,9 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
   setup do
     # Stop any existing APIShield
     case GenServer.whereis(APIShield) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         GenServer.stop(pid, :normal, 5000)
         Process.sleep(100)
@@ -58,9 +60,10 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
     test "blocks request and returns 403 in block mode" do
       APIShield.update_config(%{mode: :block})
 
-      conn = build_conn_with_query_params(%{"id" => "1' OR '1'='1"})
-      |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApiWeb.Endpoint)
-      |> Map.put(:state, :unset)
+      conn =
+        build_conn_with_query_params(%{"id" => "1' OR '1'='1"})
+        |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApiWeb.Endpoint)
+        |> Map.put(:state, :unset)
 
       result = APIShield.protect(conn)
 
@@ -83,10 +86,12 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
       APIShield.update_config(%{mode: :strict})
 
       ip = "198.51.100.#{:rand.uniform(254)}"
-      conn = build_conn_with_ip(ip)
-      |> Map.put(:query_params, %{"id" => "1' OR '1'='1"})
-      |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApiWeb.Endpoint)
-      |> Map.put(:state, :unset)
+
+      conn =
+        build_conn_with_ip(ip)
+        |> Map.put(:query_params, %{"id" => "1' OR '1'='1"})
+        |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticApiWeb.Endpoint)
+        |> Map.put(:state, :unset)
 
       result = APIShield.protect(conn)
 
@@ -127,18 +132,19 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
       Process.sleep(100)
 
       # Start with custom config
-      {:ok, _pid} = GenServer.start_link(
-        APIShield,
-        [
-          mode: :strict,
-          max_request_size: 5_000_000,
-          max_parameter_length: 5_000,
-          blocked_ips: ["192.168.1.1"],
-          whitelist_ips: ["10.0.0.1"],
-          custom_rules: []
-        ],
-        name: APIShield
-      )
+      {:ok, _pid} =
+        GenServer.start_link(
+          APIShield,
+          [
+            mode: :strict,
+            max_request_size: 5_000_000,
+            max_parameter_length: 5_000,
+            blocked_ips: ["192.168.1.1"],
+            whitelist_ips: ["10.0.0.1"],
+            custom_rules: []
+          ],
+          name: APIShield
+        )
 
       config = APIShield.get_config()
       assert config.mode == :strict
@@ -222,27 +228,31 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
 
   describe "analyze_value edge cases" do
     test "handles deeply nested maps" do
-      conn = build_conn_with_body_params(%{
-        "level1" => %{
-          "level2" => %{
-            "level3" => %{
-              "level4" => "' OR '1'='1"
+      conn =
+        build_conn_with_body_params(%{
+          "level1" => %{
+            "level2" => %{
+              "level3" => %{
+                "level4" => "' OR '1'='1"
+              }
             }
           }
-        }
-      })
+        })
+
       assert {:threat, :sql_injection, _} = APIShield.analyze_request(conn)
     end
 
     test "handles mixed nested structures" do
-      conn = build_conn_with_body_params(%{
-        "data" => %{
-          "items" => [
-            %{"name" => "safe"},
-            %{"name" => "<script>alert(1)</script>"}
-          ]
-        }
-      })
+      conn =
+        build_conn_with_body_params(%{
+          "data" => %{
+            "items" => [
+              %{"name" => "safe"},
+              %{"name" => "<script>alert(1)</script>"}
+            ]
+          }
+        })
+
       assert {:threat, :xss, _} = APIShield.analyze_request(conn)
     end
 
@@ -371,8 +381,10 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
 
     test "threat_log entries have all required fields" do
       # Generate a threat
-      conn = build_conn_with_query_params(%{"id" => "DROP TABLE users"})
-      |> Map.put(:req_headers, [{"user-agent", "TestAgent/1.0"}])
+      conn =
+        build_conn_with_query_params(%{"id" => "DROP TABLE users"})
+        |> Map.put(:req_headers, [{"user-agent", "TestAgent/1.0"}])
+
       APIShield.analyze_request(conn)
 
       log = APIShield.threat_log(10)
@@ -472,12 +484,13 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
 
   describe "concurrent access" do
     test "handles concurrent threat analysis" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          conn = build_conn_with_query_params(%{"id" => "#{i}' OR '1'='1"})
-          APIShield.analyze_request(conn)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            conn = build_conn_with_query_params(%{"id" => "#{i}' OR '1'='1"})
+            APIShield.analyze_request(conn)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, fn r -> match?({:threat, :sql_injection, _}, r) end)
@@ -486,12 +499,13 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
     test "handles concurrent IP blocking" do
       ips = for i <- 1..10, do: "10.0.#{:rand.uniform(254)}.#{i}"
 
-      tasks = for ip <- ips do
-        Task.async(fn ->
-          APIShield.block_ip(ip, 3600)
-          APIShield.ip_blocked?(ip)
-        end)
-      end
+      tasks =
+        for ip <- ips do
+          Task.async(fn ->
+            APIShield.block_ip(ip, 3600)
+            APIShield.ip_blocked?(ip)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, & &1)
@@ -501,11 +515,12 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
     end
 
     test "handles concurrent config reads" do
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          APIShield.get_config()
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            APIShield.get_config()
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
       assert Enum.all?(results, &is_map/1)
@@ -556,20 +571,24 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
     end
 
     test "handles multiple headers" do
-      conn = build_conn_with_headers([
-        {"x-custom-1", "value1"},
-        {"x-custom-2", "value2"},
-        {"x-custom-3", "value3"}
-      ])
+      conn =
+        build_conn_with_headers([
+          {"x-custom-1", "value1"},
+          {"x-custom-2", "value2"},
+          {"x-custom-3", "value3"}
+        ])
+
       assert :safe = APIShield.analyze_request(conn)
     end
 
     test "detects injection in last header of many" do
-      conn = build_conn_with_headers([
-        {"x-custom-1", "safe1"},
-        {"x-custom-2", "safe2"},
-        {"x-custom-3", "value\r\nSet-Cookie: evil=true"}
-      ])
+      conn =
+        build_conn_with_headers([
+          {"x-custom-1", "safe1"},
+          {"x-custom-2", "safe2"},
+          {"x-custom-3", "value\r\nSet-Cookie: evil=true"}
+        ])
+
       assert {:threat, :header_injection, _} = APIShield.analyze_request(conn)
     end
   end
@@ -589,6 +608,7 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
         method: "GET",
         host: "localhost"
       }
+
       assert :safe = APIShield.analyze_request(conn)
     end
 
@@ -598,10 +618,12 @@ defmodule PrismaticApi.Security.APIShield100PercentTest do
     end
 
     test "detects threat in second parameter" do
-      conn = build_conn_with_query_params(%{
-        "safe_param" => "safe_value",
-        "unsafe_param" => "' DROP TABLE users--"
-      })
+      conn =
+        build_conn_with_query_params(%{
+          "safe_param" => "safe_value",
+          "unsafe_param" => "' DROP TABLE users--"
+        })
+
       assert {:threat, :sql_injection, _} = APIShield.analyze_request(conn)
     end
   end

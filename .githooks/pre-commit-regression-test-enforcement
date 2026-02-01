@@ -293,7 +293,7 @@ count_new_tests() {
         if [[ -f "$file" ]]; then
             # Count new test definitions in staged changes
             local new_tests
-            new_tests=$(git diff --cached -- "$file" 2>/dev/null | grep -cE "^\\+.*test.*do|^\\+.*it.*do|^\\+.*def test_" || echo "0")
+            new_tests=$(git diff --cached -- "$file" 2>/dev/null | grep -cE "^\\+.*test.*do|^\\+.*it.*do|^\\+.*def test_") || new_tests=0
             count=$((count + new_tests))
         fi
     done

@@ -37,9 +37,10 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
     end
 
     test "liveness responds quickly" do
-      {time, result} = :timer.tc(fn ->
-        HealthChecker.liveness()
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          HealthChecker.liveness()
+        end)
 
       assert result == true
       # Should respond in under 1 second
@@ -69,9 +70,10 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
     end
 
     test "readiness responds within timeout" do
-      {time, result} = :timer.tc(fn ->
-        HealthChecker.readiness()
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          HealthChecker.readiness()
+        end)
 
       assert is_boolean(result)
       # Should respond in under 5 seconds (the timeout)
@@ -306,8 +308,9 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
       if Map.has_key?(result.checks, :registry) do
         registry_check = result.checks.registry
         assert registry_check.status in [:healthy, :degraded, :unhealthy]
+
         assert Map.has_key?(registry_check.details, :endpoint_count) or
-               Map.has_key?(registry_check.details, :error)
+                 Map.has_key?(registry_check.details, :error)
       end
     end
 
@@ -349,6 +352,7 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
 
       # Register a failing check
       unique_name = :"fail_track_#{System.unique_integer([:positive])}"
+
       HealthChecker.register_check(unique_name, fn ->
         %{status: :unhealthy, latency_ms: 0, details: %{}}
       end)
@@ -399,9 +403,10 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
 
   describe "concurrent access" do
     test "handles concurrent liveness checks" do
-      tasks = Enum.map(1..50, fn _ ->
-        Task.async(fn -> HealthChecker.liveness() end)
-      end)
+      tasks =
+        Enum.map(1..50, fn _ ->
+          Task.async(fn -> HealthChecker.liveness() end)
+        end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -410,9 +415,10 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
     end
 
     test "handles concurrent readiness checks" do
-      tasks = Enum.map(1..50, fn _ ->
-        Task.async(fn -> HealthChecker.readiness() end)
-      end)
+      tasks =
+        Enum.map(1..50, fn _ ->
+          Task.async(fn -> HealthChecker.readiness() end)
+        end)
 
       results = Task.await_many(tasks, 10_000)
 
@@ -421,41 +427,44 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
     end
 
     test "handles concurrent status checks" do
-      tasks = Enum.map(1..20, fn _ ->
-        Task.async(fn -> HealthChecker.status() end)
-      end)
+      tasks =
+        Enum.map(1..20, fn _ ->
+          Task.async(fn -> HealthChecker.status() end)
+        end)
 
       results = Task.await_many(tasks, 10_000)
 
       # All should return valid status maps
       assert Enum.all?(results, fn status ->
-        is_map(status) and
-        Map.has_key?(status, :status) and
-        status.status in [:healthy, :degraded, :unhealthy, :unknown]
-      end)
+               is_map(status) and
+                 Map.has_key?(status, :status) and
+                 status.status in [:healthy, :degraded, :unhealthy, :unknown]
+             end)
     end
 
     test "handles concurrent deep checks" do
-      tasks = Enum.map(1..5, fn _ ->
-        Task.async(fn -> HealthChecker.deep_check() end)
-      end)
+      tasks =
+        Enum.map(1..5, fn _ ->
+          Task.async(fn -> HealthChecker.deep_check() end)
+        end)
 
       results = Task.await_many(tasks, 60_000)
 
       # All should return valid results
       assert Enum.all?(results, fn result ->
-        is_map(result) and
-        Map.has_key?(result, :status) and
-        Map.has_key?(result, :checks)
-      end)
+               is_map(result) and
+                 Map.has_key?(result, :status) and
+                 Map.has_key?(result, :checks)
+             end)
     end
   end
 
   describe "edge cases and error scenarios" do
     test "handles rapid health check requests" do
-      results = Enum.map(1..100, fn _ ->
-        HealthChecker.liveness()
-      end)
+      results =
+        Enum.map(1..100, fn _ ->
+          HealthChecker.liveness()
+        end)
 
       # All should succeed
       assert Enum.all?(results, &(&1 == true))
@@ -473,6 +482,7 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
     test "health checker survives custom check registration" do
       Enum.each(1..10, fn i ->
         name = :"stability_check_#{i}"
+
         HealthChecker.register_check(name, fn ->
           %{status: :healthy, latency_ms: 1, details: %{}}
         end)
@@ -507,11 +517,12 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
   describe "performance characteristics" do
     @tag :benchmark
     test "liveness check is very fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          HealthChecker.liveness()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            HealthChecker.liveness()
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 2000, "Liveness should be fast, got #{avg_time_us}us average"
@@ -519,11 +530,12 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
 
     @tag :benchmark
     test "readiness check is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..50, fn _ ->
-          HealthChecker.readiness()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..50, fn _ ->
+            HealthChecker.readiness()
+          end)
         end)
-      end)
 
       avg_time_us = time / 50
       assert avg_time_us < 10_000, "Readiness should be reasonable, got #{avg_time_us}us average"
@@ -531,11 +543,12 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
 
     @tag :benchmark
     test "status retrieval is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          HealthChecker.status()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            HealthChecker.status()
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 2000, "Status should be fast, got #{avg_time_us}us average"
@@ -543,11 +556,12 @@ defmodule PrismaticApi.Monitoring.HealthCheckerComprehensiveTest do
 
     @tag :benchmark
     test "overall_status is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          HealthChecker.overall_status()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            HealthChecker.overall_status()
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 2000, "Overall status should be fast, got #{avg_time_us}us average"

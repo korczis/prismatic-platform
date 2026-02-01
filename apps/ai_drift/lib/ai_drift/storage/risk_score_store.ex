@@ -113,16 +113,11 @@ defmodule AiDrift.Storage.RiskScoreStore do
           total_assessments: count(r.id),
           avg_risk_score: avg(r.score) |> coalesce(0.0),
           max_risk_score: max(r.score) |> coalesce(0.0),
-          critical_count:
-            fragment("COUNT(CASE WHEN ? = 'critical' THEN 1 END)", r.severity),
-          high_count:
-            fragment("COUNT(CASE WHEN ? = 'high' THEN 1 END)", r.severity),
-          medium_count:
-            fragment("COUNT(CASE WHEN ? = 'medium' THEN 1 END)", r.severity),
-          low_count:
-            fragment("COUNT(CASE WHEN ? = 'low' THEN 1 END)", r.severity),
-          negligible_count:
-            fragment("COUNT(CASE WHEN ? = 'negligible' THEN 1 END)", r.severity)
+          critical_count: fragment("COUNT(CASE WHEN ? = 'critical' THEN 1 END)", r.severity),
+          high_count: fragment("COUNT(CASE WHEN ? = 'high' THEN 1 END)", r.severity),
+          medium_count: fragment("COUNT(CASE WHEN ? = 'medium' THEN 1 END)", r.severity),
+          low_count: fragment("COUNT(CASE WHEN ? = 'low' THEN 1 END)", r.severity),
+          negligible_count: fragment("COUNT(CASE WHEN ? = 'negligible' THEN 1 END)", r.severity)
         }
       )
 
@@ -189,25 +184,31 @@ defmodule AiDrift.Storage.RiskScoreStore do
   # Private Functions
 
   defp filter_by_system_id(query, nil), do: query
+
   defp filter_by_system_id(query, system_id) do
     where(query, [r], r.system_id == ^system_id)
   end
 
   defp filter_by_severity(query, nil), do: query
+
   defp filter_by_severity(query, severity) when is_binary(severity) do
     where(query, [r], r.severity == ^severity)
   end
+
   defp filter_by_severity(query, severity) when is_atom(severity) do
     where(query, [r], r.severity == ^to_string(severity))
   end
 
   defp filter_by_time_range(query, nil, nil), do: query
+
   defp filter_by_time_range(query, start_time, nil) do
     where(query, [r], r.calculated_at >= ^start_time)
   end
+
   defp filter_by_time_range(query, nil, end_time) do
     where(query, [r], r.calculated_at <= ^end_time)
   end
+
   defp filter_by_time_range(query, start_time, end_time) do
     where(query, [r], r.calculated_at >= ^start_time and r.calculated_at <= ^end_time)
   end

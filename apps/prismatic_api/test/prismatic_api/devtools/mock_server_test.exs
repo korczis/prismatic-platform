@@ -52,26 +52,32 @@ defmodule PrismaticApi.DevTools.MockServerTest do
 
   describe "add_mock/3" do
     test "adds mock response" do
-      result = MockServer.add_mock("test_app", "test_action", %{
-        response: %{success: true},
-        status: 200
-      })
+      result =
+        MockServer.add_mock("test_app", "test_action", %{
+          response: %{success: true},
+          status: 200
+        })
+
       assert result == :ok
     end
 
     test "adds mock with delay" do
-      result = MockServer.add_mock("delayed_app", "action", %{
-        response: %{data: "test"},
-        delay: 100
-      })
+      result =
+        MockServer.add_mock("delayed_app", "action", %{
+          response: %{data: "test"},
+          delay: 100
+        })
+
       assert result == :ok
     end
 
     test "adds mock with error injection" do
-      result = MockServer.add_mock("error_app", "action", %{
-        response: %{},
-        error: :simulated_error
-      })
+      result =
+        MockServer.add_mock("error_app", "action", %{
+          response: %{},
+          error: :simulated_error
+        })
+
       assert result == :ok
     end
   end

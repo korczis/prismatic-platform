@@ -48,7 +48,8 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorTest do
     end
 
     test "translates array type with items" do
-      assert {:list, :string} = TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "string"}})
+      assert {:list, :string} =
+               TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "string"}})
     end
   end
 

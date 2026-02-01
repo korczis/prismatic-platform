@@ -42,9 +42,11 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistryTest do
   setup do
     # Clean up circuits between tests
     {:ok, circuits} = CircuitBreakerRegistry.get_all_circuits()
+
     for circuit <- circuits do
       CircuitBreakerRegistry.unregister_circuit(circuit.name)
     end
+
     :ok
   end
 
@@ -90,12 +92,13 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistryTest do
     end
 
     test "registers circuit with custom config" do
-      {:ok, circuit} = CircuitBreakerRegistry.register_circuit(
-        :custom_service,
-        error_threshold: 10,
-        success_threshold: 5,
-        reset_timeout_ms: 60_000
-      )
+      {:ok, circuit} =
+        CircuitBreakerRegistry.register_circuit(
+          :custom_service,
+          error_threshold: 10,
+          success_threshold: 5,
+          reset_timeout_ms: 60_000
+        )
 
       assert circuit.config.error_threshold == 10
       assert circuit.config.success_threshold == 5
@@ -150,15 +153,21 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistryTest do
     end
 
     test "returns error for open circuit" do
-      {:ok, _} = CircuitBreakerRegistry.register_circuit(:open_call_test, error_threshold: 1, volume_threshold: 1)
+      {:ok, _} =
+        CircuitBreakerRegistry.register_circuit(:open_call_test,
+          error_threshold: 1,
+          volume_threshold: 1
+        )
 
       # Force circuit open by recording failures
       CircuitBreakerRegistry.record_failure(:open_call_test)
       CircuitBreakerRegistry.record_failure(:open_call_test)
 
       {:ok, circuit} = CircuitBreakerRegistry.get_circuit(:open_call_test)
+
       if circuit.state == :open do
-        {:error, :circuit_open} = CircuitBreakerRegistry.call(:open_call_test, fn -> :should_not_run end)
+        {:error, :circuit_open} =
+          CircuitBreakerRegistry.call(:open_call_test, fn -> :should_not_run end)
       end
     end
 
@@ -208,11 +217,12 @@ defmodule Prismatic.Safety.SelfHealing.CircuitBreakerRegistryTest do
     end
 
     test "circuit opens after reaching error threshold" do
-      {:ok, _} = CircuitBreakerRegistry.register_circuit(
-        :threshold_test,
-        error_threshold: 3,
-        volume_threshold: 3
-      )
+      {:ok, _} =
+        CircuitBreakerRegistry.register_circuit(
+          :threshold_test,
+          error_threshold: 3,
+          volume_threshold: 3
+        )
 
       # Record successes to meet volume threshold
       :ok = CircuitBreakerRegistry.record_success(:threshold_test)

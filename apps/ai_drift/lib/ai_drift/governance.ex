@@ -67,7 +67,6 @@ defmodule AiDrift.Governance do
          {:ok, narrative} <- generate_governance_narrative(drift_event, classification, risk),
          {:ok, schedule} <- schedule_governance_notification(drift_event, classification),
          {:ok, routing} <- route_governance_alert(drift_event, classification, risk) do
-
       result = %{
         drift_event_id: drift_event[:id],
         classification: classification.category,
@@ -78,7 +77,9 @@ defmodule AiDrift.Governance do
         processed_at: DateTime.utc_now()
       }
 
-      Logger.info("[Governance] Processed drift event #{drift_event[:id]}: #{classification.category}, Risk: #{result.risk_level}")
+      Logger.info(
+        "[Governance] Processed drift event #{drift_event[:id]}: #{classification.category}, Risk: #{result.risk_level}"
+      )
 
       {:ok, result}
     else
@@ -109,11 +110,12 @@ defmodule AiDrift.Governance do
       # Set up default governance configuration
       configure_system_governance(system.system_id)
 
-      {:ok, %{
-        system_id: system.system_id,
-        ulid: system.ulid,
-        registered: true
-      }}
+      {:ok,
+       %{
+         system_id: system.system_id,
+         ulid: system.ulid,
+         registered: true
+       }}
     end
   end
 
@@ -129,18 +131,21 @@ defmodule AiDrift.Governance do
         compliance_status: :compliant
       }}
   """
-  @spec generate_governance_report(String.t(), Date.t(), Date.t()) :: {:ok, map()} | {:error, term()}
+  @spec generate_governance_report(String.t(), Date.t(), Date.t()) ::
+          {:ok, map()} | {:error, term()}
   def generate_governance_report(system_id, from_date, to_date) do
     from_datetime = DateTime.new!(from_date, ~T[00:00:00], "Etc/UTC")
     to_datetime = DateTime.new!(to_date, ~T[23:59:59], "Etc/UTC")
 
     with {:ok, system} <- DecisionRegistry.get_system(system_id),
-         {:ok, audit_report} <- DecisionRegistry.generate_audit_report(system_id, from_datetime, to_datetime),
-         {:ok, risk_report} <- RiskAccumulation.generate_risk_report(system_id, from_datetime, to_datetime),
-         {:ok, classification_report} <- IntentClassifier.generate_classification_report(from_datetime, to_datetime),
+         {:ok, audit_report} <-
+           DecisionRegistry.generate_audit_report(system_id, from_datetime, to_datetime),
+         {:ok, risk_report} <-
+           RiskAccumulation.generate_risk_report(system_id, from_datetime, to_datetime),
+         {:ok, classification_report} <-
+           IntentClassifier.generate_classification_report(from_datetime, to_datetime),
          {:ok, compliance_report} <- NonConclusionRegistry.generate_compliance_report(),
          {:ok, routing_stats} <- AlertRouter.get_routing_statistics() do
-
       report = %{
         system: system,
         period: %{from: from_date, to: to_date},
@@ -170,7 +175,9 @@ defmodule AiDrift.Governance do
   @spec check_analysis_boundary(map()) :: :ok | {:error, :boundary_violation}
   def check_analysis_boundary(request) do
     case NonConclusionRegistry.check_boundary(request) do
-      {:ok, %{allowed: true}} -> :ok
+      {:ok, %{allowed: true}} ->
+        :ok
+
       {:ok, %{allowed: false, reason: reason}} ->
         Logger.warning("[Governance] Boundary violation: #{reason}")
         {:error, :boundary_violation}
@@ -225,7 +232,6 @@ defmodule AiDrift.Governance do
          {:ok, classification_stats} <- IntentClassifier.get_statistics(nil),
          {:ok, routing_stats} <- AlertRouter.get_routing_statistics(),
          {:ok, compliance_report} <- NonConclusionRegistry.generate_compliance_report() do
-
       metrics = %{
         systems_registered: registry_stats.total_systems,
         systems_active: registry_stats.active_systems,
@@ -275,10 +281,12 @@ defmodule AiDrift.Governance do
   end
 
   defp generate_governance_narrative(drift_event, classification, risk) do
-    events = [Map.merge(drift_event, %{
-      category: classification.category,
-      risk_score: risk.compound_score
-    })]
+    events = [
+      Map.merge(drift_event, %{
+        category: classification.category,
+        risk_score: risk.compound_score
+      })
+    ]
 
     context = %{
       classification: classification,
@@ -357,10 +365,11 @@ defmodule AiDrift.Governance do
   defp get_registry_statistics do
     # Would query DecisionRegistry for statistics
     # For now, return mock data
-    {:ok, %{
-      total_systems: 42,
-      active_systems: 38
-    }}
+    {:ok,
+     %{
+       total_systems: 42,
+       active_systems: 38
+     }}
   end
 
   defp summarize_audit(audit_report) do
@@ -405,9 +414,16 @@ defmodule AiDrift.Governance do
   defp build_contacts(config) do
     contacts = []
 
-    contacts = if config[:email], do: [%{type: :email, value: config[:email]} | contacts], else: contacts
-    contacts = if config[:webhook], do: [%{type: :webhook, value: config[:webhook]} | contacts], else: contacts
-    contacts = if config[:slack], do: [%{type: :slack, value: config[:slack]} | contacts], else: contacts
+    contacts =
+      if config[:email], do: [%{type: :email, value: config[:email]} | contacts], else: contacts
+
+    contacts =
+      if config[:webhook],
+        do: [%{type: :webhook, value: config[:webhook]} | contacts],
+        else: contacts
+
+    contacts =
+      if config[:slack], do: [%{type: :slack, value: config[:slack]} | contacts], else: contacts
 
     contacts
   end

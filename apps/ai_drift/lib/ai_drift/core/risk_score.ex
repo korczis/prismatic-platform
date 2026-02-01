@@ -13,16 +13,16 @@ defmodule AiDrift.Core.RiskScore do
   @foreign_key_type :binary_id
 
   schema "ai_drift_risk_scores" do
-    field :system_id, :string
-    field :tenant_id, :string
-    field :score, :float
-    field :severity, :string
-    field :components, :map
-    field :recommendations, {:array, :string}, default: []
-    field :calculated_at, :utc_datetime_usec
-    field :metadata, :map, default: %{}
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:score, :float)
+    field(:severity, :string)
+    field(:components, :map)
+    field(:recommendations, {:array, :string}, default: [])
+    field(:calculated_at, :utc_datetime_usec)
+    field(:metadata, :map, default: %{})
 
-    belongs_to :detection, AiDrift.Core.DriftDetection
+    belongs_to(:detection, AiDrift.Core.DriftDetection)
 
     timestamps(type: :utc_datetime_usec)
   end

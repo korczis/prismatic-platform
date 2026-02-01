@@ -112,7 +112,8 @@ defmodule PrismaticApi.E2E.OpenApiComplianceTest do
             has_success = Enum.any?(success_codes, fn code -> Map.has_key?(responses, code) end)
 
             # Or at least "default" response
-            assert has_success or Map.has_key?(responses, "default") or Map.has_key?(responses, :default)
+            assert has_success or Map.has_key?(responses, "default") or
+                     Map.has_key?(responses, :default)
           end
         end
       end
@@ -129,7 +130,7 @@ defmodule PrismaticApi.E2E.OpenApiComplianceTest do
 
         # Path should exist (with or without trailing slash normalization)
         assert Map.has_key?(spec.paths, expected_path) or
-               Map.has_key?(spec.paths, String.trim_trailing(expected_path, "/"))
+                 Map.has_key?(spec.paths, String.trim_trailing(expected_path, "/"))
       end
     end
 
@@ -192,7 +193,17 @@ defmodule PrismaticApi.E2E.OpenApiComplianceTest do
               if is_map(param) do
                 assert Map.has_key?(param, :name)
                 assert Map.has_key?(param, :in)
-                assert param.in in ["path", "query", "header", "cookie", :path, :query, :header, :cookie]
+
+                assert param.in in [
+                         "path",
+                         "query",
+                         "header",
+                         "cookie",
+                         :path,
+                         :query,
+                         :header,
+                         :cookie
+                       ]
               end
             end
           end

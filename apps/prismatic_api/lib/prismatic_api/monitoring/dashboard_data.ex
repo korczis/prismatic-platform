@@ -108,7 +108,10 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec record_request(String.t(), String.t(), pos_integer(), atom()) :: :ok
   def record_request(app, action, duration_us, status) do
-    GenServer.cast(__MODULE__, {:record_request, app, action, duration_us, status, System.os_time(:second)})
+    GenServer.cast(
+      __MODULE__,
+      {:record_request, app, action, duration_us, status, System.os_time(:second)}
+    )
   end
 
   @doc """
@@ -116,7 +119,10 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   """
   @spec record_error(String.t(), String.t(), pos_integer()) :: :ok
   def record_error(error_code, app \\ "unknown", http_status \\ 500) do
-    GenServer.cast(__MODULE__, {:record_error, error_code, app, http_status, System.os_time(:second)})
+    GenServer.cast(
+      __MODULE__,
+      {:record_error, error_code, app, http_status, System.os_time(:second)}
+    )
   end
 
   # Server callbacks
@@ -371,10 +377,10 @@ defmodule PrismaticApi.Monitoring.DashboardData do
 
     %{
       memory: %{
-        total_mb: memory[:total] / 1_048_576 |> Float.round(2),
-        processes_mb: memory[:processes] / 1_048_576 |> Float.round(2),
-        ets_mb: memory[:ets] / 1_048_576 |> Float.round(2),
-        binary_mb: memory[:binary] / 1_048_576 |> Float.round(2)
+        total_mb: (memory[:total] / 1_048_576) |> Float.round(2),
+        processes_mb: (memory[:processes] / 1_048_576) |> Float.round(2),
+        ets_mb: (memory[:ets] / 1_048_576) |> Float.round(2),
+        binary_mb: (memory[:binary] / 1_048_576) |> Float.round(2)
       },
       processes: %{
         count: :erlang.system_info(:process_count),
@@ -427,7 +433,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
         new_data = %{
           data
           | requests: data.requests + 1,
-            errors: data.errors + (if status in [:error, :internal_error], do: 1, else: 0),
+            errors: data.errors + if(status in [:error, :internal_error], do: 1, else: 0),
             total_duration: data.total_duration + duration_us,
             avg_duration: (data.total_duration + duration_us) / (data.requests + 1)
         }
@@ -464,7 +470,7 @@ defmodule PrismaticApi.Monitoring.DashboardData do
   defp time_window(:all_time), do: :infinity
 
   defp safe_avg([]), do: 0
-  defp safe_avg(list), do: Enum.sum(list) / length(list) |> Float.round(2)
+  defp safe_avg(list), do: (Enum.sum(list) / length(list)) |> Float.round(2)
 
   defp safe_min([]), do: 0
   defp safe_min(list), do: Enum.min(list)
@@ -507,7 +513,12 @@ defmodule PrismaticApi.Monitoring.DashboardData do
     )
   end
 
-  defp handle_telemetry_event([:prismatic_api, :dispatch, status], %{duration: duration}, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :dispatch, status],
+         %{duration: duration},
+         metadata,
+         _config
+       ) do
     app = Map.get(metadata, :app_name, "unknown")
     action = Map.get(metadata, :action_name, "unknown")
     record_request(app, action, duration, status)

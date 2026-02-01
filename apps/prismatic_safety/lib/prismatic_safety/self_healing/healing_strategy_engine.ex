@@ -304,9 +304,7 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
       }
     }
 
-    Logger.info(
-      "[HealingStrategyEngine] Initialized with #{map_size(strategies)} strategies"
-    )
+    Logger.info("[HealingStrategyEngine] Initialized with #{map_size(strategies)} strategies")
 
     {:ok, state}
   end
@@ -472,7 +470,13 @@ defmodule Prismatic.Safety.SelfHealing.HealingStrategyEngine do
         prerequisites: [:process_exists],
         actions: [
           %{type: :stop_process, target: :dynamic, params: %{}, timeout_ms: 5000, retry_count: 0},
-          %{type: :start_process, target: :dynamic, params: %{}, timeout_ms: 10_000, retry_count: 2}
+          %{
+            type: :start_process,
+            target: :dynamic,
+            params: %{},
+            timeout_ms: 10_000,
+            retry_count: 2
+          }
         ],
         rollback_actions: [],
         success_criteria: %{process_running: true, health_check: :pass},

@@ -168,7 +168,9 @@ defmodule PrismaticApi.Discovery.FunctionFilter do
   end
 
   # Extract parameter types from a function spec and check only those
-  defp spec_params_contain_unserializable?({:type, _, :fun, [{:type, _, :product, param_types}, _return]}) do
+  defp spec_params_contain_unserializable?(
+         {:type, _, :fun, [{:type, _, :product, param_types}, _return]}
+       ) do
     Enum.any?(param_types, &type_contains_unserializable?/1)
   end
 

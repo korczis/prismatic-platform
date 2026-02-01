@@ -75,7 +75,10 @@ defmodule PrismaticApi.Enterprise.RateLimitTiersTest do
 
     test "allows unlimited tier without limit" do
       client_id = "unlimited_#{:rand.uniform(10000)}"
-      results = Enum.map(1..100, fn _ -> RateLimitTiers.check_rate_limit(client_id, :unlimited, 1) end)
+
+      results =
+        Enum.map(1..100, fn _ -> RateLimitTiers.check_rate_limit(client_id, :unlimited, 1) end)
+
       assert Enum.all?(results, &(&1 == :ok))
     end
   end

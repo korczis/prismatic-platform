@@ -46,8 +46,7 @@ config :prismatic_api, PrismaticApi.Monitoring.HealthChecker,
   timeout_ms: 5_000
 
 # Lower slow request threshold for development
-config :prismatic_api, PrismaticApi.Monitoring.PerformanceTracker,
-  slow_request_threshold_ms: 500
+config :prismatic_api, PrismaticApi.Monitoring.PerformanceTracker, slow_request_threshold_ms: 500
 
 # Enable Swagger UI in development
 config :prismatic_api,

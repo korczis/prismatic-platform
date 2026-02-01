@@ -230,7 +230,9 @@ defmodule PrismaticApi.Discovery.FunctionFilterTest do
 
     test "handles multiple specs for same function" do
       # Multiple spec variants
-      spec1 = {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :integer, []}]}, {:atom, 0, :ok}]}
+      spec1 =
+        {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :integer, []}]}, {:atom, 0, :ok}]}
+
       spec2 = {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :binary, []}]}, {:atom, 0, :ok}]}
 
       specs = [{{:multi_spec, 1}, [spec1, spec2]}]
@@ -285,10 +287,13 @@ defmodule PrismaticApi.Discovery.FunctionFilterTest do
       # A properly specified function should be exposed
       # Note: We avoid fun types in parameters as they are unserializable
       # @spec process(list(), String.t()) :: list()
-      spec = {:type, 0, :fun, [
-        {:type, 0, :product, [{:type, 0, :list, []}, {:type, 0, :binary, []}]},
-        {:type, 0, :list, []}
-      ]}
+      spec =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, [{:type, 0, :list, []}, {:type, 0, :binary, []}]},
+           {:type, 0, :list, []}
+         ]}
+
       specs = [{{:process, 2}, [spec]}]
       docs = []
 

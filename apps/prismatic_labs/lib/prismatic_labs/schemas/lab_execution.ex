@@ -157,7 +157,11 @@ defmodule PrismaticLabs.Schemas.LabExecution do
     if Enum.empty?(missing_fields) do
       changeset
     else
-      add_error(changeset, :input_data, "missing required fields: #{Enum.join(missing_fields, ", ")}")
+      add_error(
+        changeset,
+        :input_data,
+        "missing required fields: #{Enum.join(missing_fields, ", ")}"
+      )
     end
   end
 

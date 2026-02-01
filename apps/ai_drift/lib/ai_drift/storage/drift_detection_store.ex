@@ -114,18 +114,13 @@ defmodule AiDrift.Storage.DriftDetectionStore do
       from(d in base_query,
         select: %{
           total_detections: count(d.id),
-          drift_detected_count:
-            fragment("COUNT(CASE WHEN ? != 'none' THEN 1 END)", d.drift_type),
+          drift_detected_count: fragment("COUNT(CASE WHEN ? != 'none' THEN 1 END)", d.drift_type),
           avg_confidence: avg(d.confidence) |> coalesce(0.0),
           max_confidence: max(d.confidence) |> coalesce(0.0),
-          critical_count:
-            fragment("COUNT(CASE WHEN ? = 'critical' THEN 1 END)", d.severity),
-          high_count:
-            fragment("COUNT(CASE WHEN ? = 'high' THEN 1 END)", d.severity),
-          medium_count:
-            fragment("COUNT(CASE WHEN ? = 'medium' THEN 1 END)", d.severity),
-          low_count:
-            fragment("COUNT(CASE WHEN ? = 'low' THEN 1 END)", d.severity)
+          critical_count: fragment("COUNT(CASE WHEN ? = 'critical' THEN 1 END)", d.severity),
+          high_count: fragment("COUNT(CASE WHEN ? = 'high' THEN 1 END)", d.severity),
+          medium_count: fragment("COUNT(CASE WHEN ? = 'medium' THEN 1 END)", d.severity),
+          low_count: fragment("COUNT(CASE WHEN ? = 'low' THEN 1 END)", d.severity)
         }
       )
 
@@ -142,7 +137,8 @@ defmodule AiDrift.Storage.DriftDetectionStore do
   @doc """
   Gets recent drift detections for dashboard display.
   """
-  @spec get_recent_detections(String.t(), integer()) :: {:ok, [DriftDetection.t()]} | {:error, term()}
+  @spec get_recent_detections(String.t(), integer()) ::
+          {:ok, [DriftDetection.t()]} | {:error, term()}
   def get_recent_detections(tenant_id, limit \\ 10) do
     query =
       from(d in DriftDetection,
@@ -163,33 +159,41 @@ defmodule AiDrift.Storage.DriftDetectionStore do
   # Private Functions
 
   defp filter_by_system_id(query, nil), do: query
+
   defp filter_by_system_id(query, system_id) do
     where(query, [d], d.system_id == ^system_id)
   end
 
   defp filter_by_drift_detected(query, nil), do: query
+
   defp filter_by_drift_detected(query, true) do
     where(query, [d], d.drift_type != "none")
   end
+
   defp filter_by_drift_detected(query, false) do
     where(query, [d], d.drift_type == "none")
   end
 
   defp filter_by_severity(query, nil), do: query
+
   defp filter_by_severity(query, severity) when is_binary(severity) do
     where(query, [d], d.severity == ^severity)
   end
+
   defp filter_by_severity(query, severity) when is_atom(severity) do
     where(query, [d], d.severity == ^to_string(severity))
   end
 
   defp filter_by_time_range(query, nil, nil), do: query
+
   defp filter_by_time_range(query, start_time, nil) do
     where(query, [d], d.detected_at >= ^start_time)
   end
+
   defp filter_by_time_range(query, nil, end_time) do
     where(query, [d], d.detected_at <= ^end_time)
   end
+
   defp filter_by_time_range(query, start_time, end_time) do
     where(query, [d], d.detected_at >= ^start_time and d.detected_at <= ^end_time)
   end
@@ -230,7 +234,8 @@ defmodule AiDrift.Storage.DriftDetectionStore do
         high: stats.high_count || 0,
         medium: stats.medium_count || 0,
         low: stats.low_count || 0,
-        negligible: 0  # Calculate if needed
+        # Calculate if needed
+        negligible: 0
       }
     }
   end

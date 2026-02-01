@@ -31,7 +31,6 @@ defmodule AiDriftWeb.DriftController do
          {:ok, events} <- fetch_events_for_analysis(validated_params),
          {:ok, _baseline} <- ensure_baseline(validated_params),
          {:ok, detection_result} <- perform_drift_detection(events, validated_params) do
-
       # Format response according to OpenAPI spec
       response = %{
         detection: %{
@@ -70,28 +69,35 @@ defmodule AiDriftWeb.DriftController do
     required_fields = ["system_id", "tenant_id"]
 
     if Enum.all?(required_fields, &Map.has_key?(params, &1)) do
-      {:ok, %{
-        system_id: params["system_id"],
-        tenant_id: params["tenant_id"],
-        algorithm: params["algorithm"] || "auto",
-        start_time: parse_time(params["start_time"]),
-        end_time: parse_time(params["end_time"]) || DateTime.utc_now(),
-        min_confidence: Map.get(params, "min_confidence", 0.0)
-      }}
+      {:ok,
+       %{
+         system_id: params["system_id"],
+         tenant_id: params["tenant_id"],
+         algorithm: params["algorithm"] || "auto",
+         start_time: parse_time(params["start_time"]),
+         end_time: parse_time(params["end_time"]) || DateTime.utc_now(),
+         min_confidence: Map.get(params, "min_confidence", 0.0)
+       }}
     else
       {:error, :missing_required_fields}
     end
   end
 
-  defp fetch_events_for_analysis(%{tenant_id: tenant_id, start_time: start_time, end_time: end_time}) do
+  defp fetch_events_for_analysis(%{
+         tenant_id: tenant_id,
+         start_time: start_time,
+         end_time: end_time
+       }) do
     # Default to last 24 hours if no start_time specified
     actual_start = start_time || DateTime.add(end_time, -24 * 3600, :second)
 
     case EventStore.get_events(tenant_id, actual_start, end_time, limit: 1000) do
       {:ok, events} when length(events) >= 100 ->
         {:ok, events}
+
       {:ok, _events} ->
         {:error, :insufficient_data}
+
       error ->
         error
     end
@@ -103,8 +109,10 @@ defmodule AiDriftWeb.DriftController do
       {:ok, nil} ->
         # Try to create initial baseline
         BaselineManager.compute_initial_baseline(tenant_id)
+
       {:ok, baseline} ->
         {:ok, baseline}
+
       error ->
         error
     end
@@ -151,12 +159,14 @@ defmodule AiDriftWeb.DriftController do
   end
 
   defp parse_time(nil), do: nil
+
   defp parse_time(time_string) when is_binary(time_string) do
     case DateTime.from_iso8601(time_string) do
       {:ok, datetime, _offset} -> datetime
       _ -> nil
     end
   end
+
   defp parse_time(datetime), do: datetime
 
   defp format_error(reason) when is_binary(reason), do: reason
@@ -228,33 +238,38 @@ defmodule AiDriftWeb.DriftController do
 
     opts = if params["system_id"], do: [{:system_id, params["system_id"]} | opts], else: opts
 
-    opts = case params["detected"] do
-      "true" -> [{:drift_detected, true} | opts]
-      "false" -> [{:drift_detected, false} | opts]
-      _ -> opts
-    end
+    opts =
+      case params["detected"] do
+        "true" -> [{:drift_detected, true} | opts]
+        "false" -> [{:drift_detected, false} | opts]
+        _ -> opts
+      end
 
     opts = if params["severity"], do: [{:severity, params["severity"]} | opts], else: opts
 
-    opts = case parse_time(params["start_time"]) do
-      nil -> opts
-      time -> [{:start_time, time} | opts]
-    end
+    opts =
+      case parse_time(params["start_time"]) do
+        nil -> opts
+        time -> [{:start_time, time} | opts]
+      end
 
-    opts = case parse_time(params["end_time"]) do
-      nil -> opts
-      time -> [{:end_time, time} | opts]
-    end
+    opts =
+      case parse_time(params["end_time"]) do
+        nil -> opts
+        time -> [{:end_time, time} | opts]
+      end
 
-    opts = case Integer.parse(params["limit"] || "100") do
-      {limit, _} when limit > 0 and limit <= 1000 -> [{:limit, limit} | opts]
-      _ -> [{:limit, 100} | opts]
-    end
+    opts =
+      case Integer.parse(params["limit"] || "100") do
+        {limit, _} when limit > 0 and limit <= 1000 -> [{:limit, limit} | opts]
+        _ -> [{:limit, 100} | opts]
+      end
 
-    opts = case Integer.parse(params["offset"] || "0") do
-      {offset, _} when offset >= 0 -> [{:offset, offset} | opts]
-      _ -> opts
-    end
+    opts =
+      case Integer.parse(params["offset"] || "0") do
+        {offset, _} when offset >= 0 -> [{:offset, offset} | opts]
+        _ -> opts
+      end
 
     opts
   end

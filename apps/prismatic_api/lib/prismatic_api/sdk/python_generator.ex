@@ -76,7 +76,8 @@ defmodule PrismaticApi.SDK.PythonGenerator do
     # Generate per-module endpoint files
     module_files =
       for {module_name, module_endpoints} <- by_module, into: %{} do
-        {"prismatic_api/endpoints/#{module_name}.py", generate_module_endpoints(module_name, module_endpoints)}
+        {"prismatic_api/endpoints/#{module_name}.py",
+         generate_module_endpoints(module_name, module_endpoints)}
       end
 
     all_files = Map.merge(files, module_files)
@@ -151,7 +152,9 @@ defmodule PrismaticApi.SDK.PythonGenerator do
       by_module
       |> Map.keys()
       |> Enum.sort()
-      |> Enum.map(fn name -> "from prismatic_api.endpoints.#{name} import #{to_class_name(name)}Endpoints" end)
+      |> Enum.map(fn name ->
+        "from prismatic_api.endpoints.#{name} import #{to_class_name(name)}Endpoints"
+      end)
       |> Enum.join("\n")
 
     exports =

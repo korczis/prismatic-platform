@@ -50,7 +50,11 @@ defmodule PrismaticApi.SDK.Publisher do
   @doc """
   Publishes SDKs to all registries.
   """
-  @spec publish_all(publish_options()) :: %{npm: publish_result(), pypi: publish_result(), hex: publish_result()}
+  @spec publish_all(publish_options()) :: %{
+          npm: publish_result(),
+          pypi: publish_result(),
+          hex: publish_result()
+        }
   def publish_all(options \\ %{}) do
     opts = Map.merge(@default_options, options)
 
@@ -323,7 +327,10 @@ defmodule PrismaticApi.SDK.Publisher do
       npmrc_path = Path.join(build_dir, ".npmrc")
       File.write!(npmrc_path, "//registry.npmjs.org/:_authToken=#{token}\n")
 
-      case System.cmd("npm", ["publish", "--access", "public"], cd: build_dir, stderr_to_stdout: true) do
+      case System.cmd("npm", ["publish", "--access", "public"],
+             cd: build_dir,
+             stderr_to_stdout: true
+           ) do
         {output, 0} -> {:ok, %{status: :published, output: output}}
         {output, _} -> {:error, "NPM publish failed: #{output}"}
       end

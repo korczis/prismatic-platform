@@ -644,8 +644,17 @@ defmodule PrismaticApi.Plugins.Plugin do
   @callback hooks() :: [atom()]
   @callback handle_hook(hook :: atom(), data :: term(), state :: term()) ::
               {:ok, term(), term()} | {:ok, term()} | {:error, term()} | :skip
-  @callback handle_conn_hook(hook :: atom(), conn :: Plug.Conn.t(), context :: term(), state :: term()) ::
-              {:ok, Plug.Conn.t(), term()} | {:ok, Plug.Conn.t()} | {:halt, Plug.Conn.t()} | {:error, term()} | :skip
+  @callback handle_conn_hook(
+              hook :: atom(),
+              conn :: Plug.Conn.t(),
+              context :: term(),
+              state :: term()
+            ) ::
+              {:ok, Plug.Conn.t(), term()}
+              | {:ok, Plug.Conn.t()}
+              | {:halt, Plug.Conn.t()}
+              | {:error, term()}
+              | :skip
   @callback health_check(state :: term()) :: :ok | {:ok, term()} | {:error, term()}
 
   @optional_callbacks terminate: 1, handle_hook: 3, handle_conn_hook: 4, health_check: 1
@@ -674,7 +683,12 @@ defmodule PrismaticApi.Plugins.Plugin do
       def handle_conn_hook(_hook, conn, _context, state), do: {:ok, conn, state}
       def health_check(_state), do: :ok
 
-      defoverridable init: 1, terminate: 1, hooks: 0, handle_hook: 3, handle_conn_hook: 4, health_check: 1
+      defoverridable init: 1,
+                     terminate: 1,
+                     hooks: 0,
+                     handle_hook: 3,
+                     handle_conn_hook: 4,
+                     health_check: 1
     end
   end
 end

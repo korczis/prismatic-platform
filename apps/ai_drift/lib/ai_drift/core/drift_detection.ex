@@ -13,19 +13,19 @@ defmodule AiDrift.Core.DriftDetection do
   @foreign_key_type :binary_id
 
   schema "ai_drift_detections" do
-    field :system_id, :string
-    field :tenant_id, :string
-    field :drift_type, :string
-    field :confidence, :float
-    field :severity, :string
-    field :detected_at, :utc_datetime_usec
-    field :baseline_version, :string
-    field :metrics, :map
-    field :features, :map
-    field :acknowledged, :boolean, default: false
-    field :acknowledged_by, :string
-    field :acknowledged_at, :utc_datetime_usec
-    field :metadata, :map, default: %{}
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:drift_type, :string)
+    field(:confidence, :float)
+    field(:severity, :string)
+    field(:detected_at, :utc_datetime_usec)
+    field(:baseline_version, :string)
+    field(:metrics, :map)
+    field(:features, :map)
+    field(:acknowledged, :boolean, default: false)
+    field(:acknowledged_by, :string)
+    field(:acknowledged_at, :utc_datetime_usec)
+    field(:metadata, :map, default: %{})
 
     timestamps(type: :utc_datetime_usec)
   end

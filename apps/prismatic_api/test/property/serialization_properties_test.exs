@@ -48,9 +48,11 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for Date values.
   """
   def date_value do
-    gen all year <- integer(2000..2030),
-            month <- integer(1..12),
-            day <- integer(1..28) do
+    gen all(
+          year <- integer(2000..2030),
+          month <- integer(1..12),
+          day <- integer(1..28)
+        ) do
       Date.new!(year, month, day)
     end
   end
@@ -59,9 +61,11 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for Time values.
   """
   def time_value do
-    gen all hour <- integer(0..23),
-            minute <- integer(0..59),
-            second <- integer(0..59) do
+    gen all(
+          hour <- integer(0..23),
+          minute <- integer(0..59),
+          second <- integer(0..59)
+        ) do
       Time.new!(hour, minute, second)
     end
   end
@@ -70,12 +74,14 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for DateTime values.
   """
   def datetime_value do
-    gen all year <- integer(2000..2030),
-            month <- integer(1..12),
-            day <- integer(1..28),
-            hour <- integer(0..23),
-            minute <- integer(0..59),
-            second <- integer(0..59) do
+    gen all(
+          year <- integer(2000..2030),
+          month <- integer(1..12),
+          day <- integer(1..28),
+          hour <- integer(0..23),
+          minute <- integer(0..59),
+          second <- integer(0..59)
+        ) do
       DateTime.new!(Date.new!(year, month, day), Time.new!(hour, minute, second))
     end
   end
@@ -84,12 +90,14 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for NaiveDateTime values.
   """
   def naive_datetime_value do
-    gen all year <- integer(2000..2030),
-            month <- integer(1..12),
-            day <- integer(1..28),
-            hour <- integer(0..23),
-            minute <- integer(0..59),
-            second <- integer(0..59) do
+    gen all(
+          year <- integer(2000..2030),
+          month <- integer(1..12),
+          day <- integer(1..28),
+          hour <- integer(0..23),
+          minute <- integer(0..59),
+          second <- integer(0..59)
+        ) do
       NaiveDateTime.new!(year, month, day, hour, minute, second)
     end
   end
@@ -98,7 +106,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for atoms.
   """
   def atom_value do
-    gen all str <- string(:alphanumeric, min_length: 1, max_length: 20) do
+    gen all(str <- string(:alphanumeric, min_length: 1, max_length: 20)) do
       String.to_atom(str)
     end
   end
@@ -107,7 +115,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for tuples.
   """
   def tuple_value do
-    gen all elements <- list_of(json_primitive(), min_length: 1, max_length: 5) do
+    gen all(elements <- list_of(json_primitive(), min_length: 1, max_length: 5)) do
       List.to_tuple(elements)
     end
   end
@@ -116,10 +124,13 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for keyword lists.
   """
   def keyword_value do
-    gen all pairs <- list_of(
+    gen all(
+          pairs <-
+            list_of(
               {atom(:alphanumeric), json_primitive()},
               max_length: 5
-            ) do
+            )
+        ) do
       pairs
     end
   end
@@ -128,7 +139,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for MapSet values.
   """
   def mapset_value do
-    gen all elements <- list_of(json_primitive(), max_length: 5) do
+    gen all(elements <- list_of(json_primitive(), max_length: 5)) do
       MapSet.new(elements)
     end
   end
@@ -137,8 +148,10 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
   Generator for structs (using a simple struct).
   """
   def struct_value do
-    gen all name <- string(:alphanumeric, min_length: 1, max_length: 10),
-            value <- integer() do
+    gen all(
+          name <- string(:alphanumeric, min_length: 1, max_length: 10),
+          value <- integer()
+        ) do
       %{__struct__: TestStruct, name: name, value: value}
     end
   end
@@ -166,7 +179,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
 
   describe "JSON-safe serialization properties" do
     property "all JSON primitives serialize to themselves" do
-      check all value <- json_primitive(), max_runs: 100 do
+      check all(value <- json_primitive(), max_runs: 100) do
         serialized = Serializer.serialize(value)
 
         case value do
@@ -180,7 +193,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "serialization produces JSON-encodable values" do
-      check all value <- json_safe_value(), max_runs: 100 do
+      check all(value <- json_safe_value(), max_runs: 100) do
         serialized = Serializer.serialize(value)
 
         # Should be encodable to JSON without error
@@ -189,7 +202,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "serialization is idempotent for JSON-safe primitives" do
-      check all value <- json_primitive(), max_runs: 100 do
+      check all(value <- json_primitive(), max_runs: 100) do
         once = Serializer.serialize(value)
         twice = Serializer.serialize(once)
 
@@ -200,7 +213,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
 
   describe "Date/Time serialization properties" do
     property "Date values serialize to ISO8601 strings" do
-      check all date <- date_value(), max_runs: 50 do
+      check all(date <- date_value(), max_runs: 50) do
         serialized = Serializer.serialize(date)
 
         assert is_binary(serialized)
@@ -210,7 +223,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "Time values serialize to ISO8601 strings" do
-      check all time <- time_value(), max_runs: 50 do
+      check all(time <- time_value(), max_runs: 50) do
         serialized = Serializer.serialize(time)
 
         assert is_binary(serialized)
@@ -220,7 +233,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "DateTime values serialize to ISO8601 strings" do
-      check all datetime <- datetime_value(), max_runs: 50 do
+      check all(datetime <- datetime_value(), max_runs: 50) do
         serialized = Serializer.serialize(datetime)
 
         assert is_binary(serialized)
@@ -231,7 +244,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "NaiveDateTime values serialize to ISO8601 strings" do
-      check all naive <- naive_datetime_value(), max_runs: 50 do
+      check all(naive <- naive_datetime_value(), max_runs: 50) do
         serialized = Serializer.serialize(naive)
 
         assert is_binary(serialized)
@@ -244,7 +257,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
 
   describe "Atom serialization properties" do
     property "atoms serialize to strings" do
-      check all atom <- atom_value(), max_runs: 50 do
+      check all(atom <- atom_value(), max_runs: 50) do
         serialized = Serializer.serialize(atom)
 
         assert is_binary(serialized)
@@ -264,7 +277,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
 
   describe "Collection serialization properties" do
     property "tuples serialize to lists" do
-      check all tuple <- tuple_value(), max_runs: 50 do
+      check all(tuple <- tuple_value(), max_runs: 50) do
         serialized = Serializer.serialize(tuple)
 
         assert is_list(serialized)
@@ -275,9 +288,11 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     property "non-empty keyword lists serialize to maps" do
       # Note: Empty keyword lists serialize to empty lists, not maps
       # so we filter to non-empty keyword lists
-      check all kw <- keyword_value(),
-                kw != [],
-                max_runs: 50 do
+      check all(
+              kw <- keyword_value(),
+              kw != [],
+              max_runs: 50
+            ) do
         serialized = Serializer.serialize(kw)
 
         assert is_map(serialized)
@@ -298,7 +313,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
 
     property "MapSets serialize as struct maps" do
       # MapSet is a struct, so it serializes as a map with its internal structure
-      check all mapset <- mapset_value(), max_runs: 50 do
+      check all(mapset <- mapset_value(), max_runs: 50) do
         serialized = Serializer.serialize(mapset)
 
         # MapSet struct serializes to map with its internal fields
@@ -309,7 +324,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "lists serialize element-by-element" do
-      check all list <- list_of(elixir_value(), max_length: 10), max_runs: 50 do
+      check all(list <- list_of(elixir_value(), max_length: 10), max_runs: 50) do
         serialized = Serializer.serialize(list)
 
         assert is_list(serialized)
@@ -323,7 +338,7 @@ defmodule PrismaticApi.Property.SerializationPropertiesTest do
     end
 
     property "maps serialize with string keys and serialized values" do
-      check all map <- map_of(atom(:alphanumeric), elixir_value(), max_length: 5), max_runs: 50 do
+      check all(map <- map_of(atom(:alphanumeric), elixir_value(), max_length: 5), max_runs: 50) do
         serialized = Serializer.serialize(map)
 
         assert is_map(serialized)

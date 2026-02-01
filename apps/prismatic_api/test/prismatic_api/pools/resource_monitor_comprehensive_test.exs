@@ -424,7 +424,7 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
       # If stats1 had last_check, stats2 should be different
       if stats1.last_check != nil do
         assert stats2.last_check != stats1.last_check or
-               DateTime.compare(stats2.last_check, stats1.last_check) in [:eq, :gt]
+                 DateTime.compare(stats2.last_check, stats1.last_check) in [:eq, :gt]
       end
     end
   end
@@ -598,16 +598,17 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
 
     test "stats remain valid under load" do
       # Spawn multiple processes querying stats
-      tasks = Enum.map(1..20, fn _ ->
-        Task.async(fn ->
-          Enum.map(1..10, fn _ ->
-            stats = ResourceMonitor.stats()
-            assert is_map(stats)
-            assert stats.memory_mb > 0
-            :ok
+      tasks =
+        Enum.map(1..20, fn _ ->
+          Task.async(fn ->
+            Enum.map(1..10, fn _ ->
+              stats = ResourceMonitor.stats()
+              assert is_map(stats)
+              assert stats.memory_mb > 0
+              :ok
+            end)
           end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
       assert length(results) == 20
@@ -615,17 +616,19 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
 
     test "circuit breaker state is consistent under concurrent access" do
       # Multiple processes toggling circuit
-      tasks = Enum.map(1..5, fn i ->
-        Task.async(fn ->
-          if rem(i, 2) == 0 do
-            ResourceMonitor.trip_circuit(:concurrent)
-          else
-            ResourceMonitor.reset_circuit()
-          end
-          Process.sleep(50)
-          ResourceMonitor.circuit_state()
+      tasks =
+        Enum.map(1..5, fn i ->
+          Task.async(fn ->
+            if rem(i, 2) == 0 do
+              ResourceMonitor.trip_circuit(:concurrent)
+            else
+              ResourceMonitor.reset_circuit()
+            end
+
+            Process.sleep(50)
+            ResourceMonitor.circuit_state()
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5_000)
 
@@ -640,11 +643,12 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
   describe "performance characteristics" do
     @tag :benchmark
     test "can_accept_work? is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          ResourceMonitor.can_accept_work?()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            ResourceMonitor.can_accept_work?()
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 500, "can_accept_work? should be fast, got #{avg_time_us}us average"
@@ -652,11 +656,12 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
 
     @tag :benchmark
     test "circuit_state is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          ResourceMonitor.circuit_state()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            ResourceMonitor.circuit_state()
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 500, "circuit_state should be fast, got #{avg_time_us}us average"
@@ -664,11 +669,12 @@ defmodule PrismaticApi.Pools.ResourceMonitorComprehensiveTest do
 
     @tag :benchmark
     test "stats retrieval is reasonable" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          ResourceMonitor.stats()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            ResourceMonitor.stats()
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 2000, "stats should be reasonable, got #{avg_time_us}us average"

@@ -35,7 +35,9 @@ defmodule PrismaticApi.Enterprise.MultiTenantTest do
     test "rejects duplicate tenant ID" do
       tenant_id = "duplicate_#{:rand.uniform(10000)}"
       {:ok, _} = MultiTenant.create_tenant(%{id: tenant_id, name: "First"})
-      assert {:error, :already_exists} = MultiTenant.create_tenant(%{id: tenant_id, name: "Second"})
+
+      assert {:error, :already_exists} =
+               MultiTenant.create_tenant(%{id: tenant_id, name: "Second"})
     end
   end
 
@@ -93,9 +95,11 @@ defmodule PrismaticApi.Enterprise.MultiTenantTest do
 
   describe "with_tenant/2" do
     test "executes function in tenant context" do
-      result = MultiTenant.with_tenant("context_tenant", fn ->
-        MultiTenant.get_current_tenant()
-      end)
+      result =
+        MultiTenant.with_tenant("context_tenant", fn ->
+          MultiTenant.get_current_tenant()
+        end)
+
       assert result == "context_tenant"
     end
 
@@ -135,7 +139,10 @@ defmodule PrismaticApi.Enterprise.MultiTenantTest do
   describe "get_limits/1" do
     test "returns tenant-specific limits" do
       tenant_id = "limits_#{:rand.uniform(10000)}"
-      {:ok, _} = MultiTenant.create_tenant(%{id: tenant_id, name: "Limits", limits: %{rate_limit: 2000}})
+
+      {:ok, _} =
+        MultiTenant.create_tenant(%{id: tenant_id, name: "Limits", limits: %{rate_limit: 2000}})
+
       limits = MultiTenant.get_limits(tenant_id)
       assert limits.rate_limit == 2000
     end

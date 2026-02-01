@@ -169,11 +169,14 @@ defmodule PrismaticApi.E2E.FullApiTest do
 
         conn =
           case endpoint_with_params.http_method do
-            :get -> get(conn, path)
+            :get ->
+              get(conn, path)
+
             :post ->
               conn
               |> put_req_header("content-type", "application/json")
               |> post(path, Jason.encode!(%{}))
+
             _ ->
               get(conn, path)
           end

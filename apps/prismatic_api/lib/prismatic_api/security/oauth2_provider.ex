@@ -472,7 +472,10 @@ defmodule PrismaticApi.Security.OAuth2Provider do
   defp validate_pkce_verifier(%{code_challenge: nil}, _), do: :ok
   defp validate_pkce_verifier(_, nil), do: {:error, {:invalid_grant, "code_verifier required"}}
 
-  defp validate_pkce_verifier(%{code_challenge: challenge, code_challenge_method: method}, verifier) do
+  defp validate_pkce_verifier(
+         %{code_challenge: challenge, code_challenge_method: method},
+         verifier
+       ) do
     computed_challenge =
       case method do
         "S256" ->

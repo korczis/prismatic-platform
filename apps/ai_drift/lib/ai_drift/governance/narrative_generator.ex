@@ -27,43 +27,43 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   require Logger
 
   @type narrative_type ::
-    :executive_summary
-    | :technical_report
-    | :compliance_documentation
-    | :incident_report
-    | :trend_analysis
+          :executive_summary
+          | :technical_report
+          | :compliance_documentation
+          | :incident_report
+          | :trend_analysis
 
   @type narrative :: %{
-    id: String.t(),
-    type: narrative_type(),
-    title: String.t(),
-    sections: list(narrative_section()),
-    metadata: map(),
-    evidence_references: list(String.t()),
-    generated_at: DateTime.t(),
-    confidence_statement: String.t(),
-    limitations: list(String.t())
-  }
+          id: String.t(),
+          type: narrative_type(),
+          title: String.t(),
+          sections: list(narrative_section()),
+          metadata: map(),
+          evidence_references: list(String.t()),
+          generated_at: DateTime.t(),
+          confidence_statement: String.t(),
+          limitations: list(String.t())
+        }
 
   @type narrative_section :: %{
-    heading: String.t(),
-    content: String.t(),
-    evidence_ids: list(String.t()),
-    confidence: float()
-  }
+          heading: String.t(),
+          content: String.t(),
+          evidence_ids: list(String.t()),
+          confidence: float()
+        }
 
   @type state :: %{
-    templates: %{narrative_type() => template()},
-    generation_history: list(map()),
-    config: map()
-  }
+          templates: %{narrative_type() => template()},
+          generation_history: list(map()),
+          config: map()
+        }
 
   @type template :: %{
-    structure: list(String.t()),
-    tone: atom(),
-    max_length: integer(),
-    required_sections: list(String.t())
-  }
+          structure: list(String.t()),
+          tone: atom(),
+          max_length: integer(),
+          required_sections: list(String.t())
+        }
 
   # Client API
 
@@ -88,7 +88,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
       }}
   """
   @spec generate_narrative(narrative_type(), list(map()), map()) ::
-    {:ok, narrative()} | {:error, term()}
+          {:ok, narrative()} | {:error, term()}
   def generate_narrative(type, events, context) do
     GenServer.call(__MODULE__, {:generate_narrative, type, events, context}, 30_000)
   end
@@ -97,7 +97,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   Generates a comparison narrative between two time periods.
   """
   @spec generate_comparison(DateTime.t(), DateTime.t(), list(map())) ::
-    {:ok, narrative()} | {:error, term()}
+          {:ok, narrative()} | {:error, term()}
   def generate_comparison(period1_start, period2_start, events) do
     GenServer.call(__MODULE__, {:generate_comparison, period1_start, period2_start, events})
   end
@@ -154,11 +154,16 @@ defmodule AiDrift.Governance.NarrativeGenerator do
         }
 
         new_state = %{
-          state |
-          generation_history: [history_entry | Enum.take(state.generation_history, state.config.max_history_size - 1)]
+          state
+          | generation_history: [
+              history_entry
+              | Enum.take(state.generation_history, state.config.max_history_size - 1)
+            ]
         }
 
-        Logger.info("[NarrativeGenerator] Generated #{type} narrative with #{length(narrative.sections)} sections")
+        Logger.info(
+          "[NarrativeGenerator] Generated #{type} narrative with #{length(narrative.sections)} sections"
+        )
 
         {:reply, {:ok, narrative}, new_state}
 
@@ -534,18 +539,23 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   defp generate_title(:executive_summary, _context, _analysis) do
     "AI System Drift Executive Summary - #{format_date(DateTime.utc_now())}"
   end
+
   defp generate_title(:technical_report, _context, analysis) do
     "Technical Drift Analysis Report - #{analysis.total_events} Events"
   end
+
   defp generate_title(:compliance_documentation, context, _analysis) do
     "Compliance Documentation - #{context[:compliance_framework] || "General"}"
   end
+
   defp generate_title(:incident_report, _context, analysis) do
     "Incident Report - #{Map.get(analysis.severity_distribution, :critical, 0)} Critical Events"
   end
+
   defp generate_title(:trend_analysis, _context, _analysis) do
     "Trend Analysis Report - #{format_date(DateTime.utc_now())}"
   end
+
   defp generate_title(_type, _context, _analysis) do
     "AI Drift Analysis Report"
   end
@@ -600,7 +610,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
 
   defp extract_key_findings(events) do
     events
-    |> Enum.filter(& &1[:severity] in [:critical, :high])
+    |> Enum.filter(&(&1[:severity] in [:critical, :high]))
     |> Enum.take(10)
     |> Enum.map(fn event ->
       %{
@@ -640,7 +650,10 @@ defmodule AiDrift.Governance.NarrativeGenerator do
 
     limitations =
       if length(events) < 10 do
-        ["Limited sample size (#{length(events)} events) may affect statistical reliability" | limitations]
+        [
+          "Limited sample size (#{length(events)} events) may affect statistical reliability"
+          | limitations
+        ]
       else
         limitations
       end
@@ -668,8 +681,11 @@ defmodule AiDrift.Governance.NarrativeGenerator do
 
   defp add_legal_disclaimer(narrative, config) do
     if config.legal_disclaimer do
-      Map.put(narrative, :legal_disclaimer,
-        "This narrative is generated automatically based on statistical analysis and should not be considered as definitive assessment. Human review is recommended for critical decisions.")
+      Map.put(
+        narrative,
+        :legal_disclaimer,
+        "This narrative is generated automatically based on statistical analysis and should not be considered as definitive assessment. Human review is recommended for critical decisions."
+      )
     else
       narrative
     end
@@ -709,7 +725,8 @@ defmodule AiDrift.Governance.NarrativeGenerator do
     %{
       id: generate_narrative_id(),
       type: :comparison,
-      title: "Comparative Analysis: #{format_date(period1_start)} vs #{format_date(period2_start)}",
+      title:
+        "Comparative Analysis: #{format_date(period1_start)} vs #{format_date(period2_start)}",
       sections: [
         %{
           heading: "Period Comparison",
@@ -742,6 +759,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   end
 
   defp calculate_percentage_change(old_value, _new_value) when old_value == 0, do: 100
+
   defp calculate_percentage_change(old_value, new_value) do
     Float.round((new_value - old_value) / old_value * 100, 1)
   end
@@ -755,13 +773,25 @@ defmodule AiDrift.Governance.NarrativeGenerator do
         required_sections: ["Overview", "Key Findings"]
       },
       technical_report: %{
-        structure: ["Technical Summary", "Drift Analysis", "Statistical Metrics", "System Impact", "Technical Details"],
+        structure: [
+          "Technical Summary",
+          "Drift Analysis",
+          "Statistical Metrics",
+          "System Impact",
+          "Technical Details"
+        ],
         tone: :technical,
         max_length: 5000,
         required_sections: ["Technical Summary", "Drift Analysis"]
       },
       compliance_documentation: %{
-        structure: ["Compliance Summary", "Regulatory Context", "Evidence Chain", "Audit Trail", "Attestation"],
+        structure: [
+          "Compliance Summary",
+          "Regulatory Context",
+          "Evidence Chain",
+          "Audit Trail",
+          "Attestation"
+        ],
         tone: :formal,
         max_length: 10000,
         required_sections: ["Compliance Summary", "Evidence Chain", "Audit Trail"]
@@ -784,21 +814,25 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   # Utility functions for calculations
 
   defp calculate_average_magnitude([]), do: 0.0
+
   defp calculate_average_magnitude(magnitudes) do
     Float.round(Enum.sum(magnitudes) / length(magnitudes) * 100, 1)
   end
 
   defp calculate_peak_magnitude([]), do: 0.0
+
   defp calculate_peak_magnitude(magnitudes) do
     Float.round(Enum.max(magnitudes) * 100, 1)
   end
 
   defp calculate_mean(values) when length(values) == 0, do: 0.0
+
   defp calculate_mean(values) do
     Float.round(Enum.sum(values) / length(values), 3)
   end
 
   defp calculate_median([]), do: 0.0
+
   defp calculate_median(values) do
     sorted = Enum.sort(values)
     mid = div(length(sorted), 2)
@@ -811,6 +845,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   end
 
   defp calculate_std_dev([]), do: 0.0
+
   defp calculate_std_dev(values) do
     mean = calculate_mean(values)
 
@@ -824,6 +859,7 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   end
 
   defp calculate_percentile([], _percentile), do: 0.0
+
   defp calculate_percentile(values, percentile) do
     sorted = Enum.sort(values)
     index = round(length(sorted) * percentile / 100)
@@ -848,16 +884,19 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   end
 
   defp format_time_range(nil), do: "Undefined"
+
   defp format_time_range(%{start: start, end: end_time}) do
     "#{format_date(start)} to #{format_date(end_time)}"
   end
 
   defp format_date(nil), do: "N/A"
+
   defp format_date(datetime) do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M UTC")
   end
 
   defp format_confidence_range([]), do: "N/A"
+
   defp format_confidence_range(confidence_levels) do
     min_conf = Enum.min(confidence_levels)
     max_conf = Enum.max(confidence_levels)
@@ -879,8 +918,10 @@ defmodule AiDrift.Governance.NarrativeGenerator do
     cond do
       critical > 0 ->
         "⚠️ #{critical} critical severity events require immediate attention."
+
       high > 0 ->
         "#{high} high severity events have been identified for review."
+
       true ->
         "No critical or high severity events detected during this period."
     end
@@ -939,21 +980,48 @@ defmodule AiDrift.Governance.NarrativeGenerator do
   # Additional section builders (stubs for remaining sections)
 
   defp assess_system_impact(_analysis), do: "System impact assessment pending detailed analysis."
-  defp provide_technical_details(_analysis), do: "Technical implementation details available upon request."
-  defp build_compliance_summary(_analysis), do: "All monitored systems operating within compliance parameters."
-  defp provide_regulatory_context(_analysis), do: "Analysis conducted in accordance with HRAiME governance framework."
-  defp document_evidence_chain(_analysis), do: "Complete evidence chain maintained with cryptographic integrity."
+
+  defp provide_technical_details(_analysis),
+    do: "Technical implementation details available upon request."
+
+  defp build_compliance_summary(_analysis),
+    do: "All monitored systems operating within compliance parameters."
+
+  defp provide_regulatory_context(_analysis),
+    do: "Analysis conducted in accordance with HRAiME governance framework."
+
+  defp document_evidence_chain(_analysis),
+    do: "Complete evidence chain maintained with cryptographic integrity."
+
   defp generate_audit_trail(_analysis), do: "Full audit trail available in system logs."
-  defp generate_compliance_attestation(_analysis), do: "System compliance attested based on available evidence."
-  defp build_incident_summary(_analysis), do: "Incident detected and documented per governance protocols."
+
+  defp generate_compliance_attestation(_analysis),
+    do: "System compliance attested based on available evidence."
+
+  defp build_incident_summary(_analysis),
+    do: "Incident detected and documented per governance protocols."
+
   defp build_incident_timeline(_analysis), do: "Detailed timeline construction in progress."
-  defp assess_incident_impact(_analysis), do: "Impact assessment based on severity and scope metrics."
-  defp perform_root_cause_analysis(_analysis), do: "Root cause analysis requires additional investigation."
-  defp document_response_actions(_analysis), do: "Response actions logged and tracked in incident management system."
-  defp build_trend_overview(_analysis), do: "Trend analysis indicates patterns consistent with expectations."
+
+  defp assess_incident_impact(_analysis),
+    do: "Impact assessment based on severity and scope metrics."
+
+  defp perform_root_cause_analysis(_analysis),
+    do: "Root cause analysis requires additional investigation."
+
+  defp document_response_actions(_analysis),
+    do: "Response actions logged and tracked in incident management system."
+
+  defp build_trend_overview(_analysis),
+    do: "Trend analysis indicates patterns consistent with expectations."
+
   defp analyze_patterns(_analysis), do: "Pattern recognition algorithms applied to event stream."
-  defp analyze_statistical_trends(_analysis), do: "Statistical trend analysis using time-series methods."
-  defp generate_projections(_analysis), do: "Projections based on current trend continuation (confidence limited)."
+
+  defp analyze_statistical_trends(_analysis),
+    do: "Statistical trend analysis using time-series methods."
+
+  defp generate_projections(_analysis),
+    do: "Projections based on current trend continuation (confidence limited)."
 
   defp group_by_type(history) do
     history

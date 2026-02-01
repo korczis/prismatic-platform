@@ -392,7 +392,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
 
   describe "property-based testing" do
     property "pattern_matches? is reflexive for non-wildcard patterns" do
-      check all pattern <- StreamData.string(:alphanumeric, min_length: 1, max_length: 20) do
+      check all(pattern <- StreamData.string(:alphanumeric, min_length: 1, max_length: 20)) do
         # Non-wildcard patterns should match themselves
         if not String.contains?(pattern, "*") do
           assert SubscriptionManager.pattern_matches?(pattern, pattern)
@@ -401,7 +401,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
     end
 
     property "subscription operations never crash" do
-      check all pattern <- StreamData.string(:alphanumeric, min_length: 1, max_length: 50) do
+      check all(pattern <- StreamData.string(:alphanumeric, min_length: 1, max_length: 50)) do
         # These operations should never crash
         SubscriptionManager.subscribe(self(), pattern)
         SubscriptionManager.unsubscribe(self(), pattern)
@@ -409,7 +409,7 @@ defmodule PrismaticApi.Realtime.SubscriptionManagerTest do
     end
 
     property "count is always non-negative" do
-      check all _ <- StreamData.constant(:ok) do
+      check all(_ <- StreamData.constant(:ok)) do
         count = SubscriptionManager.subscription_count()
         assert count >= 0
       end

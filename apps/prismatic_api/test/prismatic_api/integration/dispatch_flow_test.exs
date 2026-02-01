@@ -443,7 +443,8 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
             assert is_integer(measurements.duration)
             assert metadata.status == :ok
         after
-          100 -> :ok  # Timeout is acceptable if endpoint failed
+          # Timeout is acceptable if endpoint failed
+          100 -> :ok
         end
       end
 
@@ -467,7 +468,9 @@ defmodule PrismaticApi.Integration.DispatchFlowTest do
       |> put_req_header("authorization", "Bearer test_token")
       |> get("/api/v1/totally_fake/not_real")
 
-      assert_receive {:telemetry, [:prismatic_api, :dispatch, :not_found], measurements, metadata}, 1000
+      assert_receive {:telemetry, [:prismatic_api, :dispatch, :not_found], measurements,
+                      metadata},
+                     1000
 
       assert is_integer(measurements.duration)
       assert metadata.status == :not_found

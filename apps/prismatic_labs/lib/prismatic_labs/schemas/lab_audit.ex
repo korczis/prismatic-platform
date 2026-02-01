@@ -113,7 +113,11 @@ defmodule PrismaticLabs.Schemas.LabAudit do
     if action in security_actions do
       changeset
     else
-      add_error(changeset, :action, "must be a security-related action for security audit entries")
+      add_error(
+        changeset,
+        :action,
+        "must be a security-related action for security audit entries"
+      )
     end
   end
 
@@ -125,7 +129,8 @@ defmodule PrismaticLabs.Schemas.LabAudit do
       changeset
     else
       # Allow execution actions as they're also session-related
-      execution_actions = ~w(execution_started execution_completed execution_failed execution_timeout)
+      execution_actions =
+        ~w(execution_started execution_completed execution_failed execution_timeout)
 
       if action in execution_actions do
         changeset
@@ -183,7 +188,11 @@ defmodule PrismaticLabs.Schemas.LabAudit do
     if Enum.empty?(missing_fields) do
       changeset
     else
-      add_error(changeset, :metadata, "missing required fields: #{Enum.join(missing_fields, ", ")}")
+      add_error(
+        changeset,
+        :metadata,
+        "missing required fields: #{Enum.join(missing_fields, ", ")}"
+      )
     end
   end
 
@@ -229,7 +238,11 @@ defmodule PrismaticLabs.Schemas.LabAudit do
       action: action,
       resource_type: "session",
       resource_id: session.id,
-      metadata: Map.merge(%{lab_type: session.lab_type, classification_level: session.classification_level}, metadata),
+      metadata:
+        Map.merge(
+          %{lab_type: session.lab_type, classification_level: session.classification_level},
+          metadata
+        ),
       classification_level: session.classification_level
     })
   end
@@ -245,7 +258,11 @@ defmodule PrismaticLabs.Schemas.LabAudit do
       action: action,
       resource_type: "execution",
       resource_id: execution.id,
-      metadata: Map.merge(%{execution_id: execution.id, execution_type: execution.execution_type}, metadata)
+      metadata:
+        Map.merge(
+          %{execution_id: execution.id, execution_type: execution.execution_type},
+          metadata
+        )
     })
   end
 

@@ -163,7 +163,9 @@ defmodule PrismaticApi.Security.RBACEnforcerTest do
       }
 
       assert :ok = RBACEnforcer.add_role(:custom_tester, role_def)
-      assert [{:custom_resource, :read}, {:custom_resource, :write}] = RBACEnforcer.get_role_permissions(:custom_tester)
+
+      assert [{:custom_resource, :read}, {:custom_resource, :write}] =
+               RBACEnforcer.get_role_permissions(:custom_tester)
     end
   end
 
@@ -183,7 +185,8 @@ defmodule PrismaticApi.Security.RBACEnforcerTest do
     end
 
     test "returns error for non-existent role" do
-      assert {:error, :role_not_found} = RBACEnforcer.add_permission_to_role(:nonexistent, {:test, :read})
+      assert {:error, :role_not_found} =
+               RBACEnforcer.add_permission_to_role(:nonexistent, {:test, :read})
     end
   end
 

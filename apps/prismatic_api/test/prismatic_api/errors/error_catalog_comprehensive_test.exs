@@ -643,6 +643,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
       Enum.each(codes, fn code ->
         entry = ErrorCatalog.get(code)
+
         assert entry.http_status >= 400 and entry.http_status < 600,
                "#{code} has invalid http_status #{entry.http_status}"
       end)
@@ -653,6 +654,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
       Enum.each(codes, fn code ->
         entry = ErrorCatalog.get(code)
+
         assert entry.severity in [:info, :warning, :error, :critical],
                "#{code} has invalid severity #{entry.severity}"
       end)
@@ -663,6 +665,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
       Enum.each(codes, fn code ->
         entry = ErrorCatalog.get(code)
+
         assert is_boolean(entry.retryable),
                "#{code} has non-boolean retryable #{entry.retryable}"
       end)
@@ -671,7 +674,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
   describe "property-based tests" do
     property "all_codes returns same codes consistently" do
-      check all _iteration <- integer() do
+      check all(_iteration <- integer()) do
         codes1 = ErrorCatalog.all_codes()
         codes2 = ErrorCatalog.all_codes()
         assert codes1 == codes2
@@ -681,7 +684,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
     property "get and get! are consistent for valid codes" do
       codes = ErrorCatalog.all_codes()
 
-      check all code <- member_of(codes) do
+      check all(code <- member_of(codes)) do
         entry_get = ErrorCatalog.get(code)
         entry_get! = ErrorCatalog.get!(code)
         assert entry_get == entry_get!
@@ -691,7 +694,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
     property "format_error always returns valid structure" do
       codes = ErrorCatalog.all_codes()
 
-      check all code <- member_of(codes) do
+      check all(code <- member_of(codes)) do
         result = ErrorCatalog.format_error(code)
         assert result.ok == false
         assert is_binary(result.error)
@@ -702,7 +705,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
     property "http_status returns valid HTTP status for known codes" do
       codes = ErrorCatalog.all_codes()
 
-      check all code <- member_of(codes) do
+      check all(code <- member_of(codes)) do
         status = ErrorCatalog.http_status(code)
         assert is_integer(status)
         assert status >= 400 and status < 600
@@ -713,7 +716,7 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
       domains = ErrorCatalog.domains()
       all = ErrorCatalog.all_codes()
 
-      check all domain <- member_of(domains) do
+      check all(domain <- member_of(domains)) do
         domain_codes = ErrorCatalog.codes_in_domain(domain)
         assert Enum.all?(domain_codes, &(&1 in all))
       end
@@ -725,12 +728,13 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
     test "get is fast" do
       codes = ErrorCatalog.all_codes()
 
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          code = Enum.random(codes)
-          ErrorCatalog.get(code)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            code = Enum.random(codes)
+            ErrorCatalog.get(code)
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 100, "get should be very fast, got #{avg_time_us}us average"
@@ -740,12 +744,13 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
     test "format_error is fast" do
       codes = ErrorCatalog.all_codes()
 
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          code = Enum.random(codes)
-          ErrorCatalog.format_error(code)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            code = Enum.random(codes)
+            ErrorCatalog.format_error(code)
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 200, "format_error should be fast, got #{avg_time_us}us average"
@@ -753,11 +758,12 @@ defmodule PrismaticApi.Errors.ErrorCatalogComprehensiveTest do
 
     @tag :benchmark
     test "all_codes is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          ErrorCatalog.all_codes()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            ErrorCatalog.all_codes()
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 100, "all_codes should be very fast, got #{avg_time_us}us average"

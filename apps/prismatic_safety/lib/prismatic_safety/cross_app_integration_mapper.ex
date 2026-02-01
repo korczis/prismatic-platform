@@ -827,8 +827,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapper do
       runtime_dependencies: runtime_deps,
       data_dependencies: data_deps,
       average_coupling: Float.round(avg_coupling, 3),
-      dependency_density:
-        Float.round(total_deps / max(length(apps) * length(apps), 1), 3),
+      dependency_density: Float.round(total_deps / max(length(apps) * length(apps), 1), 3),
       calculated_at: DateTime.utc_now()
     }
   end
@@ -1135,8 +1134,7 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapper do
             name: to_string(app),
             outDegree: deps_out,
             inDegree: deps_in,
-            couplingScore:
-              Float.round((deps_out + deps_in) / max(length(state.apps), 1), 3),
+            couplingScore: Float.round((deps_out + deps_in) / max(length(state.apps), 1), 3),
             isHotspot: Enum.any?(hotspots, &(&1.app == app)),
             inCycle: Enum.any?(cycles, &(app in &1))
           }

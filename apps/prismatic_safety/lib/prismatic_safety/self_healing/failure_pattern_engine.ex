@@ -181,7 +181,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
   Detection result with matched patterns, predictions, and recommendations.
   """
-  @spec analyze_failure(failure_event(), keyword()) :: {:ok, detection_result()} | {:error, term()}
+  @spec analyze_failure(failure_event(), keyword()) ::
+          {:ok, detection_result()} | {:error, term()}
   def analyze_failure(event, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_failure, event, opts}, 30_000)
   end
@@ -315,9 +316,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     # Register built-in patterns
     register_builtin_patterns()
 
-    Logger.info(
-      "[FailurePatternEngine] Initialized with #{state.pattern_count} known patterns"
-    )
+    Logger.info("[FailurePatternEngine] Initialized with #{state.pattern_count} known patterns")
 
     {:ok, state}
   end
@@ -739,7 +738,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     # Check if this component has unusual failure frequency
     component = event[:component]
 
-    component_rate = baseline.component_failure_rates[component] || %{mean: 0, std_dev: 1, samples: 0}
+    component_rate =
+      baseline.component_failure_rates[component] || %{mean: 0, std_dev: 1, samples: 0}
 
     if component_rate.samples > 5 do
       recent_component_failures = count_recent_component_failures(component, 300)
@@ -1170,6 +1170,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
       events_by_minute =
         Enum.group_by(events, fn e ->
           timestamp = e[:timestamp] || DateTime.utc_now()
+
           DateTime.truncate(timestamp, :second)
           |> Map.update!(:second, &div(&1, 60))
         end)

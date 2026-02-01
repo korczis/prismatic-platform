@@ -93,31 +93,39 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
   describe "handle_in call" do
     test "rejects call from anonymous user" do
-      socket = build_socket(%{
-        user_context: %{anonymous: true, roles: [:viewer]}
-      })
+      socket =
+        build_socket(%{
+          user_context: %{anonymous: true, roles: [:viewer]}
+        })
+
       payload = %{"app" => "storage", "action" => "get", "params" => %{}}
 
       result = ApiChannel.handle_in("call", payload, socket)
 
-      assert {:reply, {:error, %{ref: _, ok: false, error: "authentication_required"}}, _socket} = result
+      assert {:reply, {:error, %{ref: _, ok: false, error: "authentication_required"}}, _socket} =
+               result
     end
 
     test "returns error for non-existent endpoint" do
-      socket = build_socket(%{
-        user_context: %{anonymous: false, roles: [:user]}
-      })
+      socket =
+        build_socket(%{
+          user_context: %{anonymous: false, roles: [:user]}
+        })
+
       payload = %{"app" => "nonexistent", "action" => "unknown", "params" => %{}}
 
       result = ApiChannel.handle_in("call", payload, socket)
 
-      assert {:reply, {:error, %{ref: _, ok: false, error: "endpoint_not_found"}}, _socket} = result
+      assert {:reply, {:error, %{ref: _, ok: false, error: "endpoint_not_found"}}, _socket} =
+               result
     end
 
     test "includes ref in response" do
-      socket = build_socket(%{
-        user_context: %{anonymous: false, roles: [:user]}
-      })
+      socket =
+        build_socket(%{
+          user_context: %{anonymous: false, roles: [:user]}
+        })
+
       payload = %{"app" => "test", "action" => "test", "ref" => "custom-ref-123", "params" => %{}}
 
       result = ApiChannel.handle_in("call", payload, socket)
@@ -126,9 +134,11 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
     end
 
     test "generates ref when not provided" do
-      socket = build_socket(%{
-        user_context: %{anonymous: false, roles: [:user]}
-      })
+      socket =
+        build_socket(%{
+          user_context: %{anonymous: false, roles: [:user]}
+        })
+
       payload = %{"app" => "test", "action" => "test", "params" => %{}}
 
       result = ApiChannel.handle_in("call", payload, socket)
@@ -231,7 +241,8 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
     test "endpoint entries have required fields" do
       socket = build_socket()
 
-      {:reply, {:ok, %{endpoints: endpoints}}, _socket} = ApiChannel.handle_in("list_endpoints", %{}, socket)
+      {:reply, {:ok, %{endpoints: endpoints}}, _socket} =
+        ApiChannel.handle_in("list_endpoints", %{}, socket)
 
       if endpoints != [] do
         endpoint = List.first(endpoints)
@@ -270,7 +281,8 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
       result = ApiChannel.handle_in("unknown_event", %{}, socket)
 
-      assert {:reply, {:error, %{error: "unknown_event", event: "unknown_event"}}, _socket} = result
+      assert {:reply, {:error, %{error: "unknown_event", event: "unknown_event"}}, _socket} =
+               result
     end
 
     test "includes event name in error" do
@@ -338,7 +350,10 @@ defmodule PrismaticApi.Realtime.ApiChannelTest do
 
     test "accepts patterns with underscores" do
       socket = build_socket(%{subscriptions: MapSet.new()})
-      result = ApiChannel.handle_in("subscribe_pattern", %{"pattern" => "api:my_app:get_data"}, socket)
+
+      result =
+        ApiChannel.handle_in("subscribe_pattern", %{"pattern" => "api:my_app:get_data"}, socket)
+
       assert {:reply, {:ok, _}, _} = result
     end
 

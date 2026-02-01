@@ -789,7 +789,11 @@ defmodule PrismaticApi.Plugins.PluginManagerComprehensiveTest do
 
       # All should complete successfully
       results = Task.await_many(tasks)
-      assert Enum.all?(results, fn {:ok, _} -> true; _ -> false end)
+
+      assert Enum.all?(results, fn
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "handles large plugin state" do

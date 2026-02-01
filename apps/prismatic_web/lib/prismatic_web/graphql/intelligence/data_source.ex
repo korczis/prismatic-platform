@@ -290,7 +290,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
       failure_engine: results[:failure_engine],
       system_health_score: health_score,
       active_alerts_count: active_alerts,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     {:ok, overview}
@@ -309,23 +309,17 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
         apply(module, function, args)
       rescue
         e ->
-          Logger.warning(
-            "[Intelligence.DataSource] #{inspect(module)}.#{function} raised: #{Exception.message(e)}"
-          )
+          Logger.warning("[Intelligence.DataSource] #{inspect(module)}.#{function} raised: #{Exception.message(e)}")
 
           {:error, {:exception, Exception.message(e)}}
       catch
         :exit, {:timeout, _} ->
-          Logger.warning(
-            "[Intelligence.DataSource] #{inspect(module)}.#{function} timed out after #{timeout}ms"
-          )
+          Logger.warning("[Intelligence.DataSource] #{inspect(module)}.#{function} timed out after #{timeout}ms")
 
           {:error, :timeout}
 
         :exit, reason ->
-          Logger.warning(
-            "[Intelligence.DataSource] #{inspect(module)}.#{function} exited: #{inspect(reason)}"
-          )
+          Logger.warning("[Intelligence.DataSource] #{inspect(module)}.#{function} exited: #{inspect(reason)}")
 
           {:error, {:exit, reason}}
       end
@@ -344,9 +338,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.DataSource do
         {:ok, result}
       rescue
         e ->
-          Logger.warning(
-            "[Intelligence.DataSource] #{inspect(module)}.#{function} raised: #{Exception.message(e)}"
-          )
+          Logger.warning("[Intelligence.DataSource] #{inspect(module)}.#{function} raised: #{Exception.message(e)}")
 
           {:error, {:exception, Exception.message(e)}}
       catch

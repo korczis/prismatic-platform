@@ -139,6 +139,7 @@ defmodule AiDrift.Features.Extractor do
     events
     |> Enum.flat_map(fn event ->
       payload = get_field(event, :payload)
+
       case payload do
         %{"value" => v} when is_number(v) -> [v]
         %{"prediction" => p} when is_number(p) -> [p]
@@ -153,7 +154,9 @@ defmodule AiDrift.Features.Extractor do
 
   # Helper to get field from either a map or struct
   defp get_field(%{__struct__: _} = struct, field), do: Map.get(struct, field)
-  defp get_field(map, field) when is_map(map), do: Map.get(map, field, Map.get(map, to_string(field)))
+
+  defp get_field(map, field) when is_map(map),
+    do: Map.get(map, field, Map.get(map, to_string(field)))
 
   defp calculate_mean([]), do: nil
 

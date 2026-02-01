@@ -21,9 +21,10 @@ defmodule AiDrift.RepoTest do
       }
 
       # Insert event
-      {:ok, inserted} = %Event{}
-                        |> Event.changeset(event_data)
-                        |> Repo.insert()
+      {:ok, inserted} =
+        %Event{}
+        |> Event.changeset(event_data)
+        |> Repo.insert()
 
       assert inserted.id
       assert inserted.event_type == "inference"

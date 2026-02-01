@@ -12,7 +12,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetricsTest do
 
     test "includes metric lines" do
       # Record some data first
-      PrometheusMetrics.inc_counter(:test_counter, [label: "value"])
+      PrometheusMetrics.inc_counter(:test_counter, label: "value")
       PrometheusMetrics.set_gauge(:test_gauge, [label: "value"], 42)
 
       output = PrometheusMetrics.export()
@@ -36,7 +36,7 @@ defmodule PrismaticApi.Monitoring.PrometheusMetricsTest do
   describe "inc_counter/2" do
     test "increments counter" do
       name = :test_inc_counter
-      PrometheusMetrics.inc_counter(name, [test: "true"])
+      PrometheusMetrics.inc_counter(name, test: "true")
 
       # Allow time for async cast
       :timer.sleep(50)

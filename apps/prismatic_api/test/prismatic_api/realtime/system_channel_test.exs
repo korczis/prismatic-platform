@@ -111,10 +111,13 @@ defmodule PrismaticApi.Realtime.SystemChannelTest do
       {:ok, socket} = SystemChannel.join("system:metrics", %{}, socket)
 
       # Subscribe first
-      {:reply, {:ok, _}, socket} = SystemChannel.handle_in("subscribe_metric", %{"metric" => "request_count"}, socket)
+      {:reply, {:ok, _}, socket} =
+        SystemChannel.handle_in("subscribe_metric", %{"metric" => "request_count"}, socket)
 
       # Then unsubscribe
-      result = SystemChannel.handle_in("unsubscribe_metric", %{"metric" => "request_count"}, socket)
+      result =
+        SystemChannel.handle_in("unsubscribe_metric", %{"metric" => "request_count"}, socket)
+
       assert {:reply, {:ok, %{unsubscribed: "request_count"}}, updated_socket} = result
       refute "request_count" in (updated_socket.assigns[:subscribed_metrics] || MapSet.new())
     end
@@ -172,7 +175,14 @@ defmodule PrismaticApi.Realtime.SystemChannelTest do
 
     test "handles config_changed message" do
       socket = build_socket()
-      {:ok, socket} = SystemChannel.join("system:config", %{}, Map.put(socket, :assigns, Map.put(socket.assigns, :user_context, %{roles: [:admin]})))
+
+      {:ok, socket} =
+        SystemChannel.join(
+          "system:config",
+          %{},
+          Map.put(socket, :assigns, Map.put(socket.assigns, :user_context, %{roles: [:admin]}))
+        )
+
       # Mark socket as joined and set topic/join_ref for push/3 to work
       socket = %{socket | joined: true, topic: "system:config", join_ref: "1"}
 

@@ -376,8 +376,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
         feature_extraction_interval:
           Keyword.get(opts, :feature_extraction_interval, @feature_extraction_interval),
         prediction_interval: Keyword.get(opts, :prediction_interval, @prediction_interval),
-        model_update_interval:
-          Keyword.get(opts, :model_update_interval, @model_update_interval),
+        model_update_interval: Keyword.get(opts, :model_update_interval, @model_update_interval),
         ewma_alpha: Keyword.get(opts, :ewma_alpha, @ewma_alpha),
         alert_thresholds: Keyword.get(opts, :alert_thresholds, @alert_thresholds),
         enable_alerts: Keyword.get(opts, :enable_alerts, true),
@@ -622,7 +621,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     alert_level = score_to_alert_level(adjusted_prediction)
 
     # Generate recommendations
-    recommendations = generate_recommendations(adjusted_prediction, alert_level, horizon, features)
+    recommendations =
+      generate_recommendations(adjusted_prediction, alert_level, horizon, features)
 
     %{
       id: generate_prediction_id(),
@@ -654,7 +654,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     seasonal_factor = Enum.at(model.seasonal_factors, seasonal_index, 1.0)
 
     # Ensure forecast stays in valid range
-    base_forecast * seasonal_factor
+    (base_forecast * seasonal_factor)
     |> max(0.0)
     |> min(100.0)
   end
@@ -847,7 +847,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
             %{
               type: :emergency_intervention,
               priority: :critical,
-              message: "Predicted score below 80 within #{horizon_to_string(horizon)}. Immediate intervention required.",
+              message:
+                "Predicted score below 80 within #{horizon_to_string(horizon)}. Immediate intervention required.",
               action: :trigger_emergency_evolution
             }
             | recommendations
@@ -886,7 +887,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{
             type: :address_violations,
             priority: :high,
-            message: "#{features.violation_count} quality violations detected. Address before they impact score.",
+            message:
+              "#{features.violation_count} quality violations detected. Address before they impact score.",
             action: :run_quality_gates
           }
           | recommendations
@@ -901,7 +903,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{
             type: :integration_health,
             priority: :medium,
-            message: "Integration health at #{Float.round(features.integration_health * 100, 1)}%. Review coupling hotspots.",
+            message:
+              "Integration health at #{Float.round(features.integration_health * 100, 1)}%. Review coupling hotspots.",
             action: :review_integrations
           }
           | recommendations
@@ -916,7 +919,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
           %{
             type: :failure_rate,
             priority: :high,
-            message: "Elevated failure rate detected (#{Float.round(features.failure_rate * 100, 1)}%). Investigate root causes.",
+            message:
+              "Elevated failure rate detected (#{Float.round(features.failure_rate * 100, 1)}%). Investigate root causes.",
             action: :investigate_failures
           }
           | recommendations
@@ -1308,9 +1312,7 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     old_level = state.current_alert_level
 
     if new_level != old_level do
-      Logger.info(
-        "[QualityPredictionEngine] Alert level changed: #{old_level} -> #{new_level}"
-      )
+      Logger.info("[QualityPredictionEngine] Alert level changed: #{old_level} -> #{new_level}")
 
       # Emit alert change telemetry
       :telemetry.execute(
@@ -1409,7 +1411,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "quality:prediction_alert",
-      {:quality_alert, %{severity: severity, predictions: predictions, timestamp: DateTime.utc_now()}}
+      {:quality_alert,
+       %{severity: severity, predictions: predictions, timestamp: DateTime.utc_now()}}
     )
   end
 
@@ -1499,7 +1502,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
             alert_level: p.alert_level,
             trend: p.trend,
             confidence_95:
-              Enum.find(p.confidence_intervals, &(&1.confidence == 0.95)) || %{lower: 0, upper: 100}
+              Enum.find(p.confidence_intervals, &(&1.confidence == 0.95)) ||
+                %{lower: 0, upper: 100}
           }
         end),
       features: %{
@@ -1545,7 +1549,8 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
       simulated_score: score,
       alert_level: alert_level,
       recommendations: recommendations,
-      would_trigger_evolution: alert_level in [:critical, :emergency] and state.config.enable_auto_evolution,
+      would_trigger_evolution:
+        alert_level in [:critical, :emergency] and state.config.enable_auto_evolution,
       confidence_intervals: calculate_confidence_intervals(score, :hour_1, state)
     }
   end

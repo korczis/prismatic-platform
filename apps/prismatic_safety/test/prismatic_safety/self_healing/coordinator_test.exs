@@ -37,9 +37,16 @@ defmodule Prismatic.Safety.SelfHealing.CoordinatorTest do
 
   setup do
     # Stop any existing processes
-    for module <- [Coordinator, FailurePatternEngine, HealingStrategyEngine, CircuitBreakerRegistry] do
+    for module <- [
+          Coordinator,
+          FailurePatternEngine,
+          HealingStrategyEngine,
+          CircuitBreakerRegistry
+        ] do
       case Process.whereis(module) do
-        nil -> :ok
+        nil ->
+          :ok
+
         pid ->
           try do
             GenServer.stop(pid, :normal, 1000)
@@ -71,9 +78,16 @@ defmodule Prismatic.Safety.SelfHealing.CoordinatorTest do
     Process.sleep(200)
 
     on_exit(fn ->
-      for module <- [Coordinator, HealingStrategyEngine, CircuitBreakerRegistry, FailurePatternEngine] do
+      for module <- [
+            Coordinator,
+            HealingStrategyEngine,
+            CircuitBreakerRegistry,
+            FailurePatternEngine
+          ] do
         case Process.whereis(module) do
-          nil -> :ok
+          nil ->
+            :ok
+
           pid ->
             try do
               GenServer.stop(pid, :normal, 500)
@@ -99,7 +113,11 @@ defmodule Prismatic.Safety.SelfHealing.CoordinatorTest do
       assert Process.whereis(Coordinator) == coord_pid
     end
 
-    test "all supporting components are running", %{pattern_engine: pe, circuit_registry: cr, strategy_engine: se} do
+    test "all supporting components are running", %{
+      pattern_engine: pe,
+      circuit_registry: cr,
+      strategy_engine: se
+    } do
       assert Process.alive?(pe)
       assert Process.alive?(cr)
       assert Process.alive?(se)

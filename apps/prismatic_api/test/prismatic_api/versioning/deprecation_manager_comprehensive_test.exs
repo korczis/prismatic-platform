@@ -36,29 +36,35 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
     end
 
     test "deprecates with all options" do
-      result = DeprecationManager.deprecate(:full_opts_feature, %{
-        sunset_date: Date.add(Date.utc_today(), 90),
-        warning_date: Date.add(Date.utc_today(), 30),
-        replacement: :new_feature,
-        message: "Please use new_feature instead",
-        migration_guide_url: "https://docs.example.com/migration"
-      })
+      result =
+        DeprecationManager.deprecate(:full_opts_feature, %{
+          sunset_date: Date.add(Date.utc_today(), 90),
+          warning_date: Date.add(Date.utc_today(), 30),
+          replacement: :new_feature,
+          message: "Please use new_feature instead",
+          migration_guide_url: "https://docs.example.com/migration"
+        })
+
       assert result == :ok
     end
 
     test "deprecates with string replacement" do
-      result = DeprecationManager.deprecate(:str_replacement_feature, %{
-        sunset_date: Date.add(Date.utc_today(), 60),
-        replacement: "/api/v2/new-endpoint"
-      })
+      result =
+        DeprecationManager.deprecate(:str_replacement_feature, %{
+          sunset_date: Date.add(Date.utc_today(), 60),
+          replacement: "/api/v2/new-endpoint"
+        })
+
       assert result == :ok
     end
 
     test "deprecates with past warning date triggers warning status" do
-      result = DeprecationManager.deprecate(:past_warning_feature, %{
-        sunset_date: Date.add(Date.utc_today(), 60),
-        warning_date: Date.add(Date.utc_today(), -5)
-      })
+      result =
+        DeprecationManager.deprecate(:past_warning_feature, %{
+          sunset_date: Date.add(Date.utc_today(), 60),
+          warning_date: Date.add(Date.utc_today(), -5)
+        })
+
       assert result == :ok
 
       {:ok, dep} = DeprecationManager.get_deprecation(:past_warning_feature)
@@ -66,9 +72,11 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
     end
 
     test "deprecates with past sunset date triggers sunset status" do
-      result = DeprecationManager.deprecate(:past_sunset_feature, %{
-        sunset_date: Date.add(Date.utc_today(), -1)
-      })
+      result =
+        DeprecationManager.deprecate(:past_sunset_feature, %{
+          sunset_date: Date.add(Date.utc_today(), -1)
+        })
+
       assert result == :ok
 
       {:ok, dep} = DeprecationManager.get_deprecation(:past_sunset_feature)
@@ -76,10 +84,12 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
     end
 
     test "deprecates with future dates triggers announced status" do
-      result = DeprecationManager.deprecate(:future_feature, %{
-        sunset_date: Date.add(Date.utc_today(), 180),
-        warning_date: Date.add(Date.utc_today(), 90)
-      })
+      result =
+        DeprecationManager.deprecate(:future_feature, %{
+          sunset_date: Date.add(Date.utc_today(), 180),
+          warning_date: Date.add(Date.utc_today(), 90)
+        })
+
       assert result == :ok
 
       {:ok, dep} = DeprecationManager.get_deprecation(:future_feature)
@@ -145,6 +155,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
 
     test "records usage on check" do
       feature_id = :"usage_track_#{:erlang.unique_integer([:positive])}"
+
       DeprecationManager.deprecate(feature_id, %{
         sunset_date: Date.add(Date.utc_today(), 30)
       })
@@ -287,6 +298,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
         replacement: :new_feature,
         message: "Test deprecation"
       })
+
       DeprecationManager.deprecate(:report_sunset, %{
         sunset_date: Date.add(Date.utc_today(), -1)
       })
@@ -329,6 +341,7 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
 
     test "formats usage stats table" do
       feature = :"stats_format_#{:erlang.unique_integer([:positive])}"
+
       DeprecationManager.deprecate(feature, %{
         sunset_date: Date.add(Date.utc_today(), 30)
       })
@@ -381,13 +394,14 @@ defmodule PrismaticApi.Versioning.DeprecationManagerComprehensiveTest do
 
   describe "edge cases" do
     test "handles concurrent deprecations" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          DeprecationManager.deprecate(:"concurrent_#{i}", %{
-            sunset_date: Date.add(Date.utc_today(), 30 + i)
-          })
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            DeprecationManager.deprecate(:"concurrent_#{i}", %{
+              sunset_date: Date.add(Date.utc_today(), 30 + i)
+            })
+          end)
+        end
 
       results = Task.await_many(tasks)
       assert Enum.all?(results, &(&1 == :ok))

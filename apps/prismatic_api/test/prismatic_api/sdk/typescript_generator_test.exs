@@ -15,6 +15,7 @@ defmodule PrismaticApi.SDK.TypeScriptGeneratorTest do
         "package.json" => "{}",
         "README.md" => "# Test"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "ts_sdk_test_#{:rand.uniform(10000)}")
 
       try do
@@ -33,6 +34,7 @@ defmodule PrismaticApi.SDK.TypeScriptGeneratorTest do
       files = %{
         "src/endpoints/storage.ts" => "export {}"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "ts_sdk_nested_#{:rand.uniform(10000)}")
 
       try do

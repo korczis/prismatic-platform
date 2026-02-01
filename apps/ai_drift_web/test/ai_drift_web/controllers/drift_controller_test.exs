@@ -23,7 +23,11 @@ defmodule AiDriftWeb.DriftControllerTest do
       assert response["detections"] == []
     end
 
-    test "returns drift detections for tenant", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "returns drift detections for tenant", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create a detection directly in the database
       detection_attrs = %{
         system_id: system_id,
@@ -175,7 +179,11 @@ defmodule AiDriftWeb.DriftControllerTest do
       assert response["error"] != nil
     end
 
-    test "handles analyze request with minimal params", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "handles analyze request with minimal params", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Note: This will fail with "no baseline" error, which is expected
       # without proper setup of events and baselines
       params = %{

@@ -285,7 +285,10 @@ defmodule PrismaticApi.Cache.RegistryCache do
       state.stats
       |> Map.put(:ets_entries, ets_size)
       |> Map.put(:hot_set_entries, hot_set_size)
-      |> Map.put(:ets_memory_bytes, :ets.info(@ets_table, :memory) * :erlang.system_info(:wordsize))
+      |> Map.put(
+        :ets_memory_bytes,
+        :ets.info(@ets_table, :memory) * :erlang.system_info(:wordsize)
+      )
 
     {:reply, stats, state}
   end

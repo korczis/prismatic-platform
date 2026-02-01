@@ -104,11 +104,12 @@ defmodule Prismatic.Application do
 
     # Check if we should start based on product isolation
     if not should_start?() do
-      mode = if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
-        PrismaticKernel.ProductGate.mode_description()
-      else
-        "product-specific"
-      end
+      mode =
+        if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+          PrismaticKernel.ProductGate.mode_description()
+        else
+          "product-specific"
+        end
 
       Logger.info("[Prismatic.Application] Skipping startup - Running in #{mode}")
 
@@ -126,9 +127,12 @@ defmodule Prismatic.Application do
     else
       # Fallback: Check environment directly
       case System.get_env("PRISMATIC_PRODUCT") do
-        "perimeter" -> false  # Don't start in perimeter-only mode
-        "ai_drift" -> false   # Don't start in ai_drift mode
-        "sparkline" -> false  # Don't start in sparkline mode
+        # Don't start in perimeter-only mode
+        "perimeter" -> false
+        # Don't start in ai_drift mode
+        "ai_drift" -> false
+        # Don't start in sparkline mode
+        "sparkline" -> false
         _ -> true
       end
     end

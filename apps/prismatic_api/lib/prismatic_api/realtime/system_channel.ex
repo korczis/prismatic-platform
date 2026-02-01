@@ -118,13 +118,17 @@ defmodule PrismaticApi.Realtime.SystemChannel do
   end
 
   def handle_in("subscribe_metric", %{"metric" => metric_name}, socket) do
-    subscribed_metrics = MapSet.put(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+    subscribed_metrics =
+      MapSet.put(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+
     socket = assign(socket, :subscribed_metrics, subscribed_metrics)
     {:reply, {:ok, %{subscribed: metric_name}}, socket}
   end
 
   def handle_in("unsubscribe_metric", %{"metric" => metric_name}, socket) do
-    subscribed_metrics = MapSet.delete(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+    subscribed_metrics =
+      MapSet.delete(socket.assigns[:subscribed_metrics] || MapSet.new(), metric_name)
+
     socket = assign(socket, :subscribed_metrics, subscribed_metrics)
     {:reply, {:ok, %{unsubscribed: metric_name}}, socket}
   end
@@ -222,7 +226,7 @@ defmodule PrismaticApi.Realtime.SystemChannel do
         by_method: count_by_method()
       },
       system: %{
-        memory_mb: :erlang.memory(:total) / 1_048_576 |> Float.round(2),
+        memory_mb: (:erlang.memory(:total) / 1_048_576) |> Float.round(2),
         process_count: :erlang.system_info(:process_count),
         scheduler_count: :erlang.system_info(:schedulers)
       },

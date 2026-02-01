@@ -45,22 +45,23 @@ defmodule AiDriftWeb.RiskController do
       })
     else
       # Check for existing risk score or calculate new one
-      result = case RiskScoreStore.get_current_risk(tenant_id, system_id) do
-        {:ok, nil} ->
-          # No existing risk score, calculate new one
-          calculate_and_store_risk(tenant_id, system_id)
-
-        {:ok, risk_score} ->
-          # Check if risk score is recent (within last hour)
-          if is_recent?(risk_score.calculated_at) do
-            {:ok, risk_score}
-          else
+      result =
+        case RiskScoreStore.get_current_risk(tenant_id, system_id) do
+          {:ok, nil} ->
+            # No existing risk score, calculate new one
             calculate_and_store_risk(tenant_id, system_id)
-          end
 
-        error ->
-          error
-      end
+          {:ok, risk_score} ->
+            # Check if risk score is recent (within last hour)
+            if is_recent?(risk_score.calculated_at) do
+              {:ok, risk_score}
+            else
+              calculate_and_store_risk(tenant_id, system_id)
+            end
+
+          error ->
+            error
+        end
 
       case result do
         {:ok, risk_score} ->
@@ -208,6 +209,7 @@ defmodule AiDriftWeb.RiskController do
   end
 
   defp detect_temporal_pattern(detections) when length(detections) < 2, do: :unknown
+
   defp detect_temporal_pattern(detections) do
     # Simple pattern detection based on time intervals
     timestamps = Enum.map(detections, & &1.detected_at)
@@ -287,6 +289,7 @@ defmodule AiDriftWeb.RiskController do
       }
     end)
   end
+
   defp format_components_response(_), do: []
 
   defp get_component_weight(name) do
@@ -297,6 +300,7 @@ defmodule AiDriftWeb.RiskController do
       "business_impact" => 0.15,
       "data_quality" => 0.10
     }
+
     weights[name] || 0.0
   end
 
@@ -304,8 +308,10 @@ defmodule AiDriftWeb.RiskController do
     cond do
       score < 0.3 ->
         [evidence_for_low_risk(name)]
+
       score < 0.7 ->
         [evidence_for_medium_risk(name)]
+
       true ->
         [evidence_for_high_risk(name)]
     end
@@ -337,6 +343,7 @@ defmodule AiDriftWeb.RiskController do
   end
 
   defp parse_datetime(nil), do: nil
+
   defp parse_datetime(datetime_str) do
     case DateTime.from_iso8601(datetime_str) do
       {:ok, datetime, _} -> datetime

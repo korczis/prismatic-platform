@@ -41,27 +41,28 @@ defmodule AiDriftWeb.RiskControllerTest do
       conn = get(conn, "/api/v1/risk")
 
       assert %{
-        "error" => %{
-          "code" => "missing_params",
-          "message" => "tenant_id and system_id are required"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "missing_params",
+                 "message" => "tenant_id and system_id are required"
+               }
+             } = json_response(conn, 400)
     end
 
     test "uses recent risk score if available", %{conn: conn} do
       # Store a recent risk score
-      {:ok, _risk_score} = RiskScoreStore.store_risk_score(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        score: 0.75,
-        severity: "high",
-        components: %{
-          "drift_magnitude" => 0.8,
-          "confidence_impact" => 0.7
-        },
-        recommendations: ["Immediate review required"],
-        calculated_at: DateTime.utc_now()
-      })
+      {:ok, _risk_score} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          score: 0.75,
+          severity: "high",
+          components: %{
+            "drift_magnitude" => 0.8,
+            "confidence_impact" => 0.7
+          },
+          recommendations: ["Immediate review required"],
+          calculated_at: DateTime.utc_now()
+        })
 
       conn =
         conn
@@ -76,18 +77,20 @@ defmodule AiDriftWeb.RiskControllerTest do
     test "recalculates risk for old scores", %{conn: conn} do
       # Store an old risk score (2 hours ago)
       old_time = DateTime.add(DateTime.utc_now(), -2, :hour)
-      {:ok, _risk_score} = RiskScoreStore.store_risk_score(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        score: 0.95,
-        severity: "critical",
-        components: %{
-          "drift_magnitude" => 0.9,
-          "confidence_impact" => 0.95
-        },
-        recommendations: ["Old assessment"],
-        calculated_at: old_time
-      })
+
+      {:ok, _risk_score} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          score: 0.95,
+          severity: "critical",
+          components: %{
+            "drift_magnitude" => 0.9,
+            "confidence_impact" => 0.95
+          },
+          recommendations: ["Old assessment"],
+          calculated_at: old_time
+        })
 
       conn =
         conn
@@ -103,18 +106,19 @@ defmodule AiDriftWeb.RiskControllerTest do
   describe "index/2" do
     test "lists risk score history", %{conn: conn} do
       # Store some risk scores
-      {:ok, _} = RiskScoreStore.store_risk_score(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        score: 0.5,
-        severity: "medium",
-        components: %{
-          "drift_magnitude" => 0.5,
-          "confidence_impact" => 0.5
-        },
-        recommendations: ["Monitor closely"],
-        calculated_at: DateTime.utc_now()
-      })
+      {:ok, _} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          score: 0.5,
+          severity: "medium",
+          components: %{
+            "drift_magnitude" => 0.5,
+            "confidence_impact" => 0.5
+          },
+          recommendations: ["Monitor closely"],
+          calculated_at: DateTime.utc_now()
+        })
 
       conn =
         conn
@@ -122,9 +126,9 @@ defmodule AiDriftWeb.RiskControllerTest do
         |> get("/api/v1/risk/history")
 
       assert %{
-        "risk_scores" => risk_scores,
-        "statistics" => stats
-      } = json_response(conn, 200)
+               "risk_scores" => risk_scores,
+               "statistics" => stats
+             } = json_response(conn, 200)
 
       assert is_list(risk_scores)
       assert is_map(stats)
@@ -132,25 +136,27 @@ defmodule AiDriftWeb.RiskControllerTest do
 
     test "filters by system_id", %{conn: conn} do
       # Store risk scores for different systems
-      {:ok, _} = RiskScoreStore.store_risk_score(%{
-        system_id: "system-1",
-        tenant_id: "tenant-123",
-        score: 0.3,
-        severity: "low",
-        components: %{"drift_magnitude" => 0.3, "confidence_impact" => 0.3},
-        recommendations: [],
-        calculated_at: DateTime.utc_now()
-      })
+      {:ok, _} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "system-1",
+          tenant_id: "tenant-123",
+          score: 0.3,
+          severity: "low",
+          components: %{"drift_magnitude" => 0.3, "confidence_impact" => 0.3},
+          recommendations: [],
+          calculated_at: DateTime.utc_now()
+        })
 
-      {:ok, _} = RiskScoreStore.store_risk_score(%{
-        system_id: "system-2",
-        tenant_id: "tenant-123",
-        score: 0.7,
-        severity: "high",
-        components: %{"drift_magnitude" => 0.7, "confidence_impact" => 0.7},
-        recommendations: [],
-        calculated_at: DateTime.utc_now()
-      })
+      {:ok, _} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "system-2",
+          tenant_id: "tenant-123",
+          score: 0.7,
+          severity: "high",
+          components: %{"drift_magnitude" => 0.7, "confidence_impact" => 0.7},
+          recommendations: [],
+          calculated_at: DateTime.utc_now()
+        })
 
       conn =
         conn
@@ -163,25 +169,27 @@ defmodule AiDriftWeb.RiskControllerTest do
 
     test "filters by severity", %{conn: conn} do
       # Store risk scores with different severities
-      {:ok, _} = RiskScoreStore.store_risk_score(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        score: 0.9,
-        severity: "critical",
-        components: %{"drift_magnitude" => 0.9, "confidence_impact" => 0.9},
-        recommendations: ["Immediate action required"],
-        calculated_at: DateTime.utc_now()
-      })
+      {:ok, _} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          score: 0.9,
+          severity: "critical",
+          components: %{"drift_magnitude" => 0.9, "confidence_impact" => 0.9},
+          recommendations: ["Immediate action required"],
+          calculated_at: DateTime.utc_now()
+        })
 
-      {:ok, _} = RiskScoreStore.store_risk_score(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        score: 0.2,
-        severity: "low",
-        components: %{"drift_magnitude" => 0.2, "confidence_impact" => 0.2},
-        recommendations: [],
-        calculated_at: DateTime.add(DateTime.utc_now(), -1, :hour)
-      })
+      {:ok, _} =
+        RiskScoreStore.store_risk_score(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          score: 0.2,
+          severity: "low",
+          components: %{"drift_magnitude" => 0.2, "confidence_impact" => 0.2},
+          recommendations: [],
+          calculated_at: DateTime.add(DateTime.utc_now(), -1, :hour)
+        })
 
       conn =
         conn
@@ -196,11 +204,11 @@ defmodule AiDriftWeb.RiskControllerTest do
       conn = get(conn, "/api/v1/risk/history")
 
       assert %{
-        "error" => %{
-          "code" => "missing_tenant",
-          "message" => "tenant_id is required"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "missing_tenant",
+                 "message" => "tenant_id is required"
+               }
+             } = json_response(conn, 400)
     end
 
     test "supports date range filtering", %{conn: conn} do
@@ -256,18 +264,19 @@ defmodule AiDriftWeb.RiskControllerTest do
 
     test "provides appropriate evidence based on risk level", %{conn: conn} do
       # Create a high-risk detection to trigger high-risk assessment
-      {:ok, _} = DriftDetectionStore.store_detection(%{
-        system_id: "high-risk-system",
-        tenant_id: "tenant-123",
-        drift_type: "ks_test",
-        confidence: 0.95,
-        severity: "critical",
-        detected_at: DateTime.utc_now(),
-        metrics: %{
-          "sample_size" => 1000,
-          "confidence_delta" => 0.4
-        }
-      })
+      {:ok, _} =
+        DriftDetectionStore.store_detection(%{
+          system_id: "high-risk-system",
+          tenant_id: "tenant-123",
+          drift_type: "ks_test",
+          confidence: 0.95,
+          severity: "critical",
+          detected_at: DateTime.utc_now(),
+          metrics: %{
+            "sample_size" => 1000,
+            "confidence_delta" => 0.4
+          }
+        })
 
       conn =
         conn

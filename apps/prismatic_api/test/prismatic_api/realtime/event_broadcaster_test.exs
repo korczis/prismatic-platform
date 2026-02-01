@@ -37,12 +37,28 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "broadcasts with user_id" do
-      result = EventBroadcaster.broadcast_api_call("storage", "get", %{key: "test"}, {:ok, "value"}, "user_123")
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "storage",
+          "get",
+          %{key: "test"},
+          {:ok, "value"},
+          "user_123"
+        )
+
       assert result == :ok
     end
 
     test "broadcasts error results" do
-      result = EventBroadcaster.broadcast_api_call("auth", "validate", %{}, {:error, :invalid}, "user_123")
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "auth",
+          "validate",
+          %{},
+          {:error, :invalid},
+          "user_123"
+        )
+
       assert result == :ok
     end
 
@@ -57,32 +73,74 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "sanitizes password params" do
-      result = EventBroadcaster.broadcast_api_call("auth", "login", %{password: "secret123"}, {:ok, %{}}, "user123")
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "auth",
+          "login",
+          %{password: "secret123"},
+          {:ok, %{}},
+          "user123"
+        )
+
       assert result == :ok
     end
 
     test "sanitizes token params" do
-      result = EventBroadcaster.broadcast_api_call("auth", "refresh", %{token: "abc123"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "auth",
+          "refresh",
+          %{token: "abc123"},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 
     test "sanitizes api_key params" do
-      result = EventBroadcaster.broadcast_api_call("api", "call", %{api_key: "sk-123"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call("api", "call", %{api_key: "sk-123"}, {:ok, %{}}, nil)
+
       assert result == :ok
     end
 
     test "sanitizes secret params" do
-      result = EventBroadcaster.broadcast_api_call("config", "set", %{secret: "mysecret"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "config",
+          "set",
+          %{secret: "mysecret"},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 
     test "sanitizes credentials params" do
-      result = EventBroadcaster.broadcast_api_call("db", "connect", %{credentials: %{user: "x", pass: "y"}}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "db",
+          "connect",
+          %{credentials: %{user: "x", pass: "y"}},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 
     test "preserves non-sensitive params" do
-      result = EventBroadcaster.broadcast_api_call("storage", "set", %{key: "test", value: "data"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "storage",
+          "set",
+          %{key: "test", value: "data"},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 
@@ -93,7 +151,15 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "handles empty params" do
-      result = EventBroadcaster.broadcast_api_call("health", "check", %{}, {:ok, %{status: "healthy"}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "health",
+          "check",
+          %{},
+          {:ok, %{status: "healthy"}},
+          nil
+        )
+
       assert result == :ok
     end
 
@@ -119,7 +185,12 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "broadcasts config_changed event" do
-      result = EventBroadcaster.broadcast_system_event(:config_changed, %{key: "setting", value: "new_value"})
+      result =
+        EventBroadcaster.broadcast_system_event(:config_changed, %{
+          key: "setting",
+          value: "new_value"
+        })
+
       assert result == :ok
     end
 
@@ -133,6 +204,7 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
         changes: [%{type: :added, app: "storage"}, %{type: :removed, app: "legacy"}],
         metadata: %{triggered_by: "rescan", timestamp: DateTime.utc_now()}
       }
+
       result = EventBroadcaster.broadcast_system_event(:registry_changed, payload)
       assert result == :ok
     end
@@ -171,6 +243,7 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
           }
         }
       }
+
       result = EventBroadcaster.broadcast("test:topic", "nested", payload)
       assert result == :ok
     end
@@ -192,7 +265,9 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "broadcasts error with atom reason" do
-      result = EventBroadcaster.broadcast_error("DB-001", :connection_failed, %{host: "localhost"})
+      result =
+        EventBroadcaster.broadcast_error("DB-001", :connection_failed, %{host: "localhost"})
+
       assert result == :ok
     end
 
@@ -212,6 +287,7 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
         user_id: "user-456",
         endpoint: "/api/v1/test"
       }
+
       result = EventBroadcaster.broadcast_error("API-500", "Internal error", context)
       assert result == :ok
     end
@@ -238,7 +314,9 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "broadcasts metric with float value" do
-      result = EventBroadcaster.broadcast_metric("response_time_ms", 45.5, %{endpoint: "/api/v1/health"})
+      result =
+        EventBroadcaster.broadcast_metric("response_time_ms", 45.5, %{endpoint: "/api/v1/health"})
+
       assert result == :ok
     end
 
@@ -275,6 +353,7 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
         priority: :high,
         data: %{title: "Important", body: "Check this out"}
       }
+
       result = EventBroadcaster.broadcast_to_user("admin_1", "alert", payload)
       assert result == :ok
     end
@@ -293,6 +372,7 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
         function: :get,
         arity: 2
       }
+
       result = EventBroadcaster.broadcast_endpoint_update(endpoint)
       assert result == :ok
     end
@@ -396,12 +476,28 @@ defmodule PrismaticApi.Realtime.EventBroadcasterTest do
     end
 
     test "handles atom keys in params map" do
-      result = EventBroadcaster.broadcast_api_call("test", "action", %{atom_key: "value"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "test",
+          "action",
+          %{atom_key: "value"},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 
     test "handles string keys in params map" do
-      result = EventBroadcaster.broadcast_api_call("test", "action", %{"string_key" => "value"}, {:ok, %{}}, nil)
+      result =
+        EventBroadcaster.broadcast_api_call(
+          "test",
+          "action",
+          %{"string_key" => "value"},
+          {:ok, %{}},
+          nil
+        )
+
       assert result == :ok
     end
 

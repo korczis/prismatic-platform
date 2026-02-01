@@ -950,7 +950,9 @@ defmodule PrismaticApi.Controllers.FallbackControllerComprehensiveTest do
       result = FallbackController.call(conn, {:error, :validation_error, details})
       response = json_response(result, 422)
 
-      assert get_in(response["details"], ["nested", "deeply", "very", "deep"]) == ["error at bottom"]
+      assert get_in(response["details"], ["nested", "deeply", "very", "deep"]) == [
+               "error at bottom"
+             ]
     end
 
     test "handles array in error details" do

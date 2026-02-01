@@ -224,7 +224,9 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
     end
 
     test "detects style tag" do
-      conn = build_conn_with_query_params(%{"content" => "<style>body{background:url(evil)}</style>"})
+      conn =
+        build_conn_with_query_params(%{"content" => "<style>body{background:url(evil)}</style>"})
+
       assert {:threat, :xss, _} = APIShield.analyze_request(conn)
     end
   end
@@ -722,18 +724,22 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
     end
 
     test "analyzes nested body params" do
-      conn = build_conn_with_body_params(%{
-        "user" => %{
-          "name" => "<script>alert(1)</script>"
-        }
-      })
+      conn =
+        build_conn_with_body_params(%{
+          "user" => %{
+            "name" => "<script>alert(1)</script>"
+          }
+        })
+
       assert {:threat, :xss, _} = APIShield.analyze_request(conn)
     end
 
     test "analyzes list values in body" do
-      conn = build_conn_with_body_params(%{
-        "tags" => ["safe", "<script>evil</script>", "normal"]
-      })
+      conn =
+        build_conn_with_body_params(%{
+          "tags" => ["safe", "<script>evil</script>", "normal"]
+        })
+
       assert {:threat, :xss, _} = APIShield.analyze_request(conn)
     end
 
@@ -752,6 +758,7 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
         method: "GET",
         host: "localhost"
       }
+
       assert :safe = APIShield.analyze_request(conn)
     end
   end
@@ -762,11 +769,13 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
 
   describe "safe requests" do
     test "allows safe query parameters" do
-      conn = build_conn_with_query_params(%{
-        "id" => "12345",
-        "name" => "John Doe",
-        "email" => "john@example.com"
-      })
+      conn =
+        build_conn_with_query_params(%{
+          "id" => "12345",
+          "name" => "John Doe",
+          "email" => "john@example.com"
+        })
+
       assert :safe = APIShield.analyze_request(conn)
     end
 
@@ -776,10 +785,12 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
     end
 
     test "allows safe headers" do
-      conn = build_conn_with_headers([
-        {"content-type", "application/json"},
-        {"authorization", "Bearer token123"}
-      ])
+      conn =
+        build_conn_with_headers([
+          {"content-type", "application/json"},
+          {"authorization", "Bearer token123"}
+        ])
+
       assert :safe = APIShield.analyze_request(conn)
     end
 
@@ -793,6 +804,7 @@ defmodule PrismaticApi.Security.APIShieldComprehensiveTest do
         method: "GET",
         host: "localhost"
       }
+
       assert :safe = APIShield.analyze_request(conn)
     end
   end

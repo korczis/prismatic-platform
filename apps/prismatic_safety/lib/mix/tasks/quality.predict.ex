@@ -319,16 +319,20 @@ defmodule Mix.Tasks.Quality.Predict do
       alert_color = alert_level_color(prediction.alert_level)
       trend_symbol = trend_symbol(prediction.trend)
 
-      IO.puts("#{alert_color}#{String.pad_trailing(to_string(prediction.horizon), 10)}#{IO.ANSI.reset()} | " <>
-              "Score: #{format_score(prediction.predicted_score)} | " <>
-              "Alert: #{format_alert_level(prediction.alert_level)} | " <>
-              "Trend: #{trend_symbol}")
+      IO.puts(
+        "#{alert_color}#{String.pad_trailing(to_string(prediction.horizon), 10)}#{IO.ANSI.reset()} | " <>
+          "Score: #{format_score(prediction.predicted_score)} | " <>
+          "Alert: #{format_alert_level(prediction.alert_level)} | " <>
+          "Trend: #{trend_symbol}"
+      )
 
       if opts[:verbose] do
         IO.puts("    Target: #{DateTime.to_string(prediction.target_time)}")
 
         for interval <- prediction.confidence_intervals do
-          IO.puts("    #{Float.round(interval.confidence * 100, 0)}% CI: [#{interval.lower}, #{interval.upper}]")
+          IO.puts(
+            "    #{Float.round(interval.confidence * 100, 0)}% CI: [#{interval.lower}, #{interval.upper}]"
+          )
         end
 
         if length(prediction.recommendations) > 0 do
@@ -356,7 +360,9 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Confidence Intervals:")
 
     for interval <- prediction.confidence_intervals do
-      IO.puts("  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]")
+      IO.puts(
+        "  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]"
+      )
     end
 
     IO.puts("")
@@ -384,7 +390,9 @@ defmodule Mix.Tasks.Quality.Predict do
       IO.puts("Critical Predictions:")
 
       for pred <- status.critical_predictions do
-        IO.puts("  - #{pred.horizon}: #{format_score(pred.predicted_score)} (#{pred.alert_level})")
+        IO.puts(
+          "  - #{pred.horizon}: #{format_score(pred.predicted_score)} (#{pred.alert_level})"
+        )
       end
 
       IO.puts("")
@@ -430,10 +438,12 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Predictions:")
 
     for pred <- metrics.predictions do
-      IO.puts("  #{String.pad_trailing(to_string(pred.horizon), 10)} | " <>
-              "#{format_score(pred.predicted_score)} | " <>
-              "#{format_alert_level(pred.alert_level)} | " <>
-              "#{trend_symbol(pred.trend)}")
+      IO.puts(
+        "  #{String.pad_trailing(to_string(pred.horizon), 10)} | " <>
+          "#{format_score(pred.predicted_score)} | " <>
+          "#{format_alert_level(pred.alert_level)} | " <>
+          "#{trend_symbol(pred.trend)}"
+      )
     end
 
     IO.puts("")
@@ -476,12 +486,18 @@ defmodule Mix.Tasks.Quality.Predict do
   defp print_compact_features(features) do
     IO.puts("")
     IO.puts("Features:")
-    IO.puts("  Score: #{features.quality_score || "N/A"} | " <>
-            "Violations: #{features.violation_count} | " <>
-            "Trend: #{features.trend_direction}")
-    IO.puts("  Health: #{Float.round(features.integration_health * 100, 1)}% | " <>
-            "Failures: #{Float.round(features.failure_rate * 100, 1)}% | " <>
-            "Memory: #{Float.round(features.memory_usage * 100, 1)}%")
+
+    IO.puts(
+      "  Score: #{features.quality_score || "N/A"} | " <>
+        "Violations: #{features.violation_count} | " <>
+        "Trend: #{features.trend_direction}"
+    )
+
+    IO.puts(
+      "  Health: #{Float.round(features.integration_health * 100, 1)}% | " <>
+        "Failures: #{Float.round(features.failure_rate * 100, 1)}% | " <>
+        "Memory: #{Float.round(features.memory_usage * 100, 1)}%"
+    )
   end
 
   defp print_simulation_result(result) do
@@ -493,7 +509,9 @@ defmodule Mix.Tasks.Quality.Predict do
     IO.puts("Confidence Intervals (1h horizon):")
 
     for interval <- result.confidence_intervals do
-      IO.puts("  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]")
+      IO.puts(
+        "  #{Float.round(interval.confidence * 100, 0)}%: [#{interval.lower}, #{interval.upper}]"
+      )
     end
 
     if length(result.recommendations) > 0 do

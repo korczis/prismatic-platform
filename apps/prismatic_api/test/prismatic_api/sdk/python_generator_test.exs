@@ -15,6 +15,7 @@ defmodule PrismaticApi.SDK.PythonGeneratorTest do
         "pyproject.toml" => "[project]",
         "README.md" => "# Test"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "py_sdk_test_#{:rand.uniform(10000)}")
 
       try do
@@ -33,6 +34,7 @@ defmodule PrismaticApi.SDK.PythonGeneratorTest do
       files = %{
         "prismatic_api/endpoints/__init__.py" => "# endpoints init"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "py_sdk_nested_#{:rand.uniform(10000)}")
 
       try do

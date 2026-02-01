@@ -341,7 +341,13 @@ defmodule PrismaticApi.Controllers.FallbackControllerTest do
     test "401 for authentication errors" do
       conn = build_conn()
 
-      auth_errors = [:unauthorized, :invalid_token, :token_expired, :token_revoked, :missing_token]
+      auth_errors = [
+        :unauthorized,
+        :invalid_token,
+        :token_expired,
+        :token_revoked,
+        :missing_token
+      ]
 
       for error <- auth_errors do
         result = FallbackController.call(conn, {:error, error})

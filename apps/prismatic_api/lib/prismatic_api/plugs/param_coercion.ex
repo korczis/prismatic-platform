@@ -80,7 +80,10 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
     build_args_from_arity(endpoint_def, params)
   end
 
-  def build_function_args(%EndpointDef{param_specs: param_specs, has_opts_param: has_opts}, params) do
+  def build_function_args(
+        %EndpointDef{param_specs: param_specs, has_opts_param: has_opts},
+        params
+      ) do
     {regular_params, opts_param} = split_params(param_specs, has_opts)
 
     with {:ok, regular_args} <- coerce_regular_params(regular_params, params),
@@ -209,7 +212,9 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   end
 
   def coerce_to_type(value, :atom) when is_atom(value), do: {:ok, value}
-  def coerce_to_type(value, :atom) when is_binary(value), do: {:ok, String.to_existing_atom(value)}
+
+  def coerce_to_type(value, :atom) when is_binary(value),
+    do: {:ok, String.to_existing_atom(value)}
 
   def coerce_to_type(value, :list) when is_list(value), do: {:ok, value}
 

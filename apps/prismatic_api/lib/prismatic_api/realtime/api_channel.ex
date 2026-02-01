@@ -86,7 +86,13 @@ defmodule PrismaticApi.Realtime.ApiChannel do
             }
 
             # Broadcast to subscribers
-            EventBroadcaster.broadcast_api_call(app, action, params, data, socket.assigns[:user_id])
+            EventBroadcaster.broadcast_api_call(
+              app,
+              action,
+              params,
+              data,
+              socket.assigns[:user_id]
+            )
 
             {:reply, {:ok, response}, socket}
 
@@ -246,7 +252,11 @@ defmodule PrismaticApi.Realtime.ApiChannel do
       "*" ->
         # Send all endpoints for wildcard
         endpoints = Registry.all_endpoints()
-        push(socket, "endpoint_list", %{endpoints: format_endpoints(endpoints), count: length(endpoints)})
+
+        push(socket, "endpoint_list", %{
+          endpoints: format_endpoints(endpoints),
+          count: length(endpoints)
+        })
 
       app when is_binary(app) ->
         # Send endpoints for specific app (filter out patterns with ":")
@@ -255,7 +265,10 @@ defmodule PrismaticApi.Realtime.ApiChannel do
             Registry.all_endpoints()
             |> Enum.filter(fn ep -> ep.app_name == app end)
 
-          push(socket, "endpoint_list", %{endpoints: format_endpoints(endpoints), count: length(endpoints)})
+          push(socket, "endpoint_list", %{
+            endpoints: format_endpoints(endpoints),
+            count: length(endpoints)
+          })
         else
           :ok
         end

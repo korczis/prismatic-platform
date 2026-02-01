@@ -79,6 +79,7 @@ defmodule AiDrift.Core.Event do
         attrs
         |> Map.put(to_key, Map.get(attrs, to_key, value))
         |> Map.delete(from_key)
+
       _ ->
         attrs
     end

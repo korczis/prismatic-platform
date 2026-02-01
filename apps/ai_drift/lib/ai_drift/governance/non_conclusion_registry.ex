@@ -27,38 +27,38 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
   require Logger
 
   @type non_conclusion_category ::
-    :behavioral
-    | :performance
-    | :intent
-    | :predictive
-    | :causal
-    | :evaluative
-    | :discriminative
+          :behavioral
+          | :performance
+          | :intent
+          | :predictive
+          | :causal
+          | :evaluative
+          | :discriminative
 
   @type non_conclusion :: %{
-    id: String.t(),
-    category: non_conclusion_category(),
-    statement: String.t(),
-    rationale: String.t(),
-    examples: list(String.t()),
-    legal_reference: String.t() | nil,
-    active: boolean(),
-    created_at: DateTime.t(),
-    updated_at: DateTime.t()
-  }
+          id: String.t(),
+          category: non_conclusion_category(),
+          statement: String.t(),
+          rationale: String.t(),
+          examples: list(String.t()),
+          legal_reference: String.t() | nil,
+          active: boolean(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t()
+        }
 
   @type boundary_check :: %{
-    allowed: boolean(),
-    reason: String.t(),
-    applicable_non_conclusions: list(String.t())
-  }
+          allowed: boolean(),
+          reason: String.t(),
+          applicable_non_conclusions: list(String.t())
+        }
 
   @type state :: %{
-    registry: %{String.t() => non_conclusion()},
-    categories: %{non_conclusion_category() => MapSet.t()},
-    boundary_checks: list(map()),
-    config: map()
-  }
+          registry: %{String.t() => non_conclusion()},
+          categories: %{non_conclusion_category() => MapSet.t()},
+          boundary_checks: list(map()),
+          config: map()
+        }
 
   # Client API
 
@@ -82,7 +82,7 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       {:ok, %{id: "nc_001", category: :behavioral, ...}}
   """
   @spec register_non_conclusion(non_conclusion_category(), map()) ::
-    {:ok, non_conclusion()} | {:error, term()}
+          {:ok, non_conclusion()} | {:error, term()}
   def register_non_conclusion(category, attrs) do
     GenServer.call(__MODULE__, {:register_non_conclusion, category, attrs})
   end
@@ -179,9 +179,9 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       end)
 
     new_state = %{
-      state |
-      registry: new_registry,
-      categories: new_categories
+      state
+      | registry: new_registry,
+        categories: new_categories
     }
 
     Logger.info("[NonConclusionRegistry] Registered non-conclusion #{id} in category #{category}")
@@ -218,8 +218,10 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       }
 
       new_state = %{
-        state |
-        boundary_checks: [check_record | Enum.take(state.boundary_checks, state.config.max_check_history - 1)]
+        state
+        | boundary_checks: [
+            check_record | Enum.take(state.boundary_checks, state.config.max_check_history - 1)
+          ]
       }
 
       {:reply, {:ok, boundary_check}, new_state}
@@ -328,8 +330,10 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_behavioral_001",
         category: :behavioral,
-        statement: "The system does NOT analyze, evaluate, or draw conclusions about individual human behavior patterns",
-        rationale: "HRAiME compliance requires non-interventionist monitoring without behavioral analytics",
+        statement:
+          "The system does NOT analyze, evaluate, or draw conclusions about individual human behavior patterns",
+        rationale:
+          "HRAiME compliance requires non-interventionist monitoring without behavioral analytics",
         examples: [
           "No tracking of individual work patterns",
           "No analysis of personal productivity rhythms",
@@ -343,8 +347,10 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_behavioral_002",
         category: :behavioral,
-        statement: "The system does NOT correlate timing patterns with individual performance or capability",
-        rationale: "Timing data is used solely for administrative scheduling, not performance assessment",
+        statement:
+          "The system does NOT correlate timing patterns with individual performance or capability",
+        rationale:
+          "Timing data is used solely for administrative scheduling, not performance assessment",
         examples: [
           "Response time is not interpreted as skill level",
           "Decision timing is not used for capability assessment",
@@ -392,7 +398,8 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_intent_001",
         category: :intent,
-        statement: "The system does NOT infer human intent, motivation, or purpose from detected patterns",
+        statement:
+          "The system does NOT infer human intent, motivation, or purpose from detected patterns",
         rationale: "Intent inference would violate non-interventionist principles",
         examples: [
           "Drift patterns are not interpreted as intentional manipulation",
@@ -409,7 +416,8 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_predictive_001",
         category: :predictive,
-        statement: "The system does NOT make predictions about individual future behavior or outcomes",
+        statement:
+          "The system does NOT make predictions about individual future behavior or outcomes",
         rationale: "Predictive analytics limited to technical system drift, not human factors",
         examples: [
           "No prediction of individual decision-making",
@@ -426,7 +434,8 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_causal_001",
         category: :causal,
-        statement: "The system does NOT establish causal relationships between human actions and system outcomes",
+        statement:
+          "The system does NOT establish causal relationships between human actions and system outcomes",
         rationale: "Correlation tracking only, no causation claims",
         examples: [
           "Drift is not attributed to specific user actions",
@@ -460,7 +469,8 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       %{
         id: "nc_discriminative_001",
         category: :discriminative,
-        statement: "The system does NOT differentiate, profile, or categorize based on protected characteristics",
+        statement:
+          "The system does NOT differentiate, profile, or categorize based on protected characteristics",
         rationale: "Anti-discrimination compliance and ethical AI principles",
         examples: [
           "No analysis based on demographics",
@@ -503,8 +513,12 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       violation_triggers
       |> Enum.flat_map(fn {keywords, category} ->
         if Enum.any?(keywords, &String.contains?(String.downcase(request_text), &1)) do
-          Map.get(registry, Map.get(build_category_index(registry), category, MapSet.new())
-          |> Enum.at(0), %{})
+          Map.get(
+            registry,
+            Map.get(build_category_index(registry), category, MapSet.new())
+            |> Enum.at(0),
+            %{}
+          )
           |> List.wrap()
         else
           []
@@ -513,7 +527,8 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
       |> Enum.filter(& &1[:active])
 
     # In strict mode, also check for ambiguous requests
-    if config.strict_mode && String.contains?(request_text, ["individual", "person", "employee", "user"]) do
+    if config.strict_mode &&
+         String.contains?(request_text, ["individual", "person", "employee", "user"]) do
       violations ++ [Map.get(registry, "nc_behavioral_001")]
     else
       violations
@@ -526,12 +541,15 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
     |> Enum.map(&to_string/1)
     |> Enum.join(" ")
   end
+
   defp stringify_request(request), do: to_string(request)
 
   defp format_violation_reason([]), do: "No violations"
+
   defp format_violation_reason([violation]) do
     "Violates non-conclusion: #{violation.statement}"
   end
+
   defp format_violation_reason(violations) do
     "Violates #{length(violations)} non-conclusions including: #{List.first(violations).statement}"
   end
@@ -561,9 +579,13 @@ defmodule AiDrift.Governance.NonConclusionRegistry do
 
   defp generate_compliance_statement(state) do
     active_count = count_active(state.registry)
+
     violation_rate =
       if length(state.boundary_checks) > 0 do
-        Float.round(count_violations(state.boundary_checks) / length(state.boundary_checks) * 100, 1)
+        Float.round(
+          count_violations(state.boundary_checks) / length(state.boundary_checks) * 100,
+          1
+        )
       else
         0.0
       end

@@ -43,8 +43,7 @@ defmodule PrismaticApi.Plugs.ApiVersion do
   @spec init(keyword()) :: opts()
   def init(opts) do
     %{
-      supported_versions:
-        Keyword.get(opts, :supported_versions, @default_supported_versions),
+      supported_versions: Keyword.get(opts, :supported_versions, @default_supported_versions),
       default_version: Keyword.get(opts, :default_version, @default_version)
     }
   end

@@ -44,7 +44,7 @@ defmodule AiDriftWeb.EventControllerTest do
       assert response["errors"] == []
 
       # Verify events were actually stored
-      stored_events = Repo.all(from e in Event, where: e.tenant_id == ^tenant_id)
+      stored_events = Repo.all(from(e in Event, where: e.tenant_id == ^tenant_id))
       assert length(stored_events) == 2
     end
 
@@ -81,7 +81,9 @@ defmodule AiDriftWeb.EventControllerTest do
 
     test "enforces confidence bounds validation", %{conn: conn} do
       event_with_invalid_confidence = %{
-        @valid_event | "confidence" => 1.5  # Out of bounds
+        @valid_event
+        | # Out of bounds
+          "confidence" => 1.5
       }
 
       conn = post(conn, "/api/v1/events", %{"events" => [event_with_invalid_confidence]})
@@ -100,6 +102,7 @@ defmodule AiDriftWeb.EventControllerTest do
 
       # Create event with different tenant
       other_tenant_id = "other-tenant"
+
       conn2 =
         build_conn()
         |> Plug.Conn.put_req_header("x-tenant-id", other_tenant_id)
@@ -108,8 +111,8 @@ defmodule AiDriftWeb.EventControllerTest do
       assert json_response(conn2, 200)
 
       # Verify tenant isolation
-      tenant1_events = Repo.all(from e in Event, where: e.tenant_id == ^tenant_id)
-      tenant2_events = Repo.all(from e in Event, where: e.tenant_id == ^other_tenant_id)
+      tenant1_events = Repo.all(from(e in Event, where: e.tenant_id == ^tenant_id))
+      tenant2_events = Repo.all(from(e in Event, where: e.tenant_id == ^other_tenant_id))
 
       assert length(tenant1_events) == 1
       assert length(tenant2_events) == 1
@@ -123,17 +126,18 @@ defmodule AiDriftWeb.EventControllerTest do
       # Create test events
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      events = for i <- 1..25 do
-        %{
-          event_type: rem(i, 2) == 0 && "inference" || "decision",
-          system_id: "system-#{rem(i, 3)}",
-          tenant_id: tenant_id,
-          timestamp: DateTime.add(now, -i * 3600, :second),
-          payload: %{index: i},
-          confidence: :rand.uniform(),
-          inserted_at: now
-        }
-      end
+      events =
+        for i <- 1..25 do
+          %{
+            event_type: (rem(i, 2) == 0 && "inference") || "decision",
+            system_id: "system-#{rem(i, 3)}",
+            tenant_id: tenant_id,
+            timestamp: DateTime.add(now, -i * 3600, :second),
+            payload: %{index: i},
+            confidence: :rand.uniform(),
+            inserted_at: now
+          }
+        end
 
       # Insert events
       {25, _} = Repo.insert_all(Event, events)
@@ -188,19 +192,21 @@ defmodule AiDriftWeb.EventControllerTest do
     end
 
     test "combines multiple filters", %{conn: conn} do
-      conn = get(conn, "/api/v1/events", %{
-        "system_id" => "system-0",
-        "event_type" => "inference",
-        "per_page" => "5"
-      })
+      conn =
+        get(conn, "/api/v1/events", %{
+          "system_id" => "system-0",
+          "event_type" => "inference",
+          "per_page" => "5"
+        })
 
       assert json_response(conn, 200)
       response = json_response(conn, 200)
 
       assert length(response["events"]) <= 5
+
       assert Enum.all?(response["events"], fn event ->
-        event["system_id"] == "system-0" && event["event_type"] == "inference"
-      end)
+               event["system_id"] == "system-0" && event["event_type"] == "inference"
+             end)
     end
 
     test "orders events by timestamp descending", %{conn: conn} do
@@ -216,6 +222,7 @@ defmodule AiDriftWeb.EventControllerTest do
     test "enforces tenant isolation in listing", %{conn: conn, tenant_id: tenant_id} do
       # Create event for another tenant
       other_tenant_id = "other-tenant"
+
       Repo.insert!(%Event{
         event_type: "inference",
         system_id: "other-system",
@@ -230,10 +237,11 @@ defmodule AiDriftWeb.EventControllerTest do
 
       # Should only see events for the current tenant
       assert response["meta"]["total"] == 25
+
       assert Enum.all?(response["events"], fn event ->
-        # Events in response don't show tenant_id, but we can verify count
-        true
-      end)
+               # Events in response don't show tenant_id, but we can verify count
+               true
+             end)
     end
 
     test "handles invalid page numbers gracefully", %{conn: conn} do
@@ -260,18 +268,19 @@ defmodule AiDriftWeb.EventControllerTest do
   describe "show/2" do
     setup %{conn: conn, tenant_id: tenant_id} do
       # Create a test event
-      event = Repo.insert!(%Event{
-        event_type: "inference",
-        system_id: "test-system",
-        tenant_id: tenant_id,
-        timestamp: DateTime.utc_now(),
-        payload: %{"test" => "data"},
-        features: %{"feature1" => 0.5},
-        metadata: %{"source" => "test"},
-        confidence: 0.95,
-        outcome: "success",
-        baseline_version: "v1"
-      })
+      event =
+        Repo.insert!(%Event{
+          event_type: "inference",
+          system_id: "test-system",
+          tenant_id: tenant_id,
+          timestamp: DateTime.utc_now(),
+          payload: %{"test" => "data"},
+          features: %{"feature1" => 0.5},
+          metadata: %{"source" => "test"},
+          confidence: 0.95,
+          outcome: "success",
+          baseline_version: "v1"
+        })
 
       {:ok, conn: conn, event: event, tenant_id: tenant_id}
     end
@@ -331,6 +340,7 @@ defmodule AiDriftWeb.EventControllerTest do
   describe "tenant extraction" do
     test "uses x-tenant-id header when present", %{conn: conn} do
       tenant_id = "header-tenant"
+
       conn =
         conn
         |> Plug.Conn.put_req_header("x-tenant-id", tenant_id)
@@ -339,12 +349,13 @@ defmodule AiDriftWeb.EventControllerTest do
       assert json_response(conn, 200)
 
       # Verify event was stored with correct tenant
-      [event] = Repo.all(from e in Event, where: e.tenant_id == ^tenant_id)
+      [event] = Repo.all(from(e in Event, where: e.tenant_id == ^tenant_id))
       assert event.tenant_id == tenant_id
     end
 
     test "falls back to assigns when no header", %{conn: _conn} do
       tenant_id = "assigned-tenant"
+
       conn =
         build_conn()
         |> Plug.Conn.assign(:tenant_id, tenant_id)
@@ -353,7 +364,7 @@ defmodule AiDriftWeb.EventControllerTest do
       assert json_response(conn, 200)
 
       # Verify event was stored with correct tenant
-      [event] = Repo.all(from e in Event, where: e.tenant_id == ^tenant_id)
+      [event] = Repo.all(from(e in Event, where: e.tenant_id == ^tenant_id))
       assert event.tenant_id == tenant_id
     end
 
@@ -365,7 +376,7 @@ defmodule AiDriftWeb.EventControllerTest do
       assert json_response(conn, 200)
 
       # Verify event was stored with default tenant
-      [event] = Repo.all(from e in Event, where: e.tenant_id == "default-tenant")
+      [event] = Repo.all(from(e in Event, where: e.tenant_id == "default-tenant"))
       assert event.tenant_id == "default-tenant"
     end
   end

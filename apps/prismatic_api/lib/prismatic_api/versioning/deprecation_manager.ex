@@ -276,7 +276,12 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
   def handle_call({:update_sunset_date, feature_id, new_date}, _from, state) do
     case :ets.lookup(@deprecations_table, feature_id) do
       [{^feature_id, deprecation}] ->
-        updated = %{deprecation | sunset_date: new_date, status: determine_status(new_date, deprecation.warning_date)}
+        updated = %{
+          deprecation
+          | sunset_date: new_date,
+            status: determine_status(new_date, deprecation.warning_date)
+        }
+
         :ets.insert(@deprecations_table, {feature_id, updated})
         {:reply, :ok, state}
 
@@ -365,7 +370,11 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
       end
 
     if deprecation.migration_guide_url do
-      Plug.Conn.put_resp_header(conn, "link", "<#{deprecation.migration_guide_url}>; rel=\"deprecation\"")
+      Plug.Conn.put_resp_header(
+        conn,
+        "link",
+        "<#{deprecation.migration_guide_url}>; rel=\"deprecation\""
+      )
     else
       conn
     end
@@ -401,6 +410,8 @@ defmodule PrismaticApi.Versioning.DeprecationManager do
     stats
     |> Enum.sort_by(fn {_, count} -> -count end)
     |> Enum.map(fn {feature, count} -> "| `#{feature}` | #{count} |" end)
-    |> then(fn rows -> "| Feature | Usage Count |\n|---------|-------------|\n" <> Enum.join(rows, "\n") end)
+    |> then(fn rows ->
+      "| Feature | Usage Count |\n|---------|-------------|\n" <> Enum.join(rows, "\n")
+    end)
   end
 end

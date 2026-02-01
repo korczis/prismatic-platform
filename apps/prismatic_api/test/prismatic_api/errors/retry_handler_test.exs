@@ -534,8 +534,10 @@ defmodule PrismaticApi.Errors.RetryHandlerTest do
       elapsed = end_time - start_time
 
       assert {:error, :permanent_error, errors} = result
-      assert length(errors) == 1  # Should stop on non-retryable error
-      assert elapsed < 1000  # Should be fast
+      # Should stop on non-retryable error
+      assert length(errors) == 1
+      # Should be fast
+      assert elapsed < 1000
     end
 
     test "handles complex error structures" do
@@ -554,7 +556,8 @@ defmodule PrismaticApi.Errors.RetryHandlerTest do
         )
 
       assert {:error, ^complex_error, errors} = result
-      assert length(errors) == 1  # Should not retry complex non-standard errors
+      # Should not retry complex non-standard errors
+      assert length(errors) == 1
     end
   end
 end

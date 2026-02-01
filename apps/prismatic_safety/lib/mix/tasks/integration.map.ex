@@ -139,7 +139,10 @@ defmodule Mix.Tasks.Integration.Map do
 
       unless opts[:quiet] do
         Mix.shell().info("")
-        Mix.shell().info("Use --full, --cycles, --hotspots, --health, or --impact <app> for detailed analysis.")
+
+        Mix.shell().info(
+          "Use --full, --cycles, --hotspots, --health, or --impact <app> for detailed analysis."
+        )
       end
     end
   end
@@ -164,7 +167,9 @@ defmodule Mix.Tasks.Integration.Map do
       end)
 
       # Dependencies summary
-      Mix.shell().info("\n#{color(:cyan)}Dependencies (#{length(map.dependencies)}):#{color(:reset)}")
+      Mix.shell().info(
+        "\n#{color(:cyan)}Dependencies (#{length(map.dependencies)}):#{color(:reset)}"
+      )
 
       deps_by_type = Enum.group_by(map.dependencies, & &1.type)
 
@@ -204,7 +209,9 @@ defmodule Mix.Tasks.Integration.Map do
       if Enum.empty?(cycles) do
         Mix.shell().info("#{color(:green)}No circular dependencies detected.#{color(:reset)}")
       else
-        Mix.shell().info("#{color(:red)}#{length(cycles)} circular dependencies detected:#{color(:reset)}\n")
+        Mix.shell().info(
+          "#{color(:red)}#{length(cycles)} circular dependencies detected:#{color(:reset)}\n"
+        )
 
         cycles
         |> Enum.with_index(1)
@@ -214,7 +221,10 @@ defmodule Mix.Tasks.Integration.Map do
         end)
 
         Mix.shell().info("")
-        Mix.shell().info("#{color(:red)}ACTION REQUIRED:#{color(:reset)} Break cycles by introducing interfaces or dependency inversion.")
+
+        Mix.shell().info(
+          "#{color(:red)}ACTION REQUIRED:#{color(:reset)} Break cycles by introducing interfaces or dependency inversion."
+        )
       end
     end
   end
@@ -319,7 +329,9 @@ defmodule Mix.Tasks.Integration.Map do
           :healthy -> color(:green)
         end
 
-      Mix.shell().info("#{color(:bold)}Overall Health: #{health_color}#{String.upcase(to_string(report.overall_health))}#{color(:reset)}\n")
+      Mix.shell().info(
+        "#{color(:bold)}Overall Health: #{health_color}#{String.upcase(to_string(report.overall_health))}#{color(:reset)}\n"
+      )
 
       table_data = [
         ["Total Apps", to_string(report.total_apps)],

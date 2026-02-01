@@ -99,9 +99,10 @@ defmodule PrismaticApi.ExtraMile2.EnterpriseTest do
 
   describe "MultiTenant.with_tenant/2" do
     test "sets tenant context during execution" do
-      result = MultiTenant.with_tenant("test_tenant", fn ->
-        MultiTenant.get_current_tenant()
-      end)
+      result =
+        MultiTenant.with_tenant("test_tenant", fn ->
+          MultiTenant.get_current_tenant()
+        end)
 
       assert result == "test_tenant"
     end

@@ -151,17 +151,20 @@ defmodule AiDrift.Storage.BaselineStore do
   end
 
   defp filter_by_system_id(query, nil), do: query
+
   defp filter_by_system_id(query, system_id) do
     where(query, [b], b.system_id == ^system_id)
   end
 
   defp filter_by_baseline_type(query, nil), do: query
+
   defp filter_by_baseline_type(query, baseline_type) do
     # Baseline type is stored in metadata
     where(query, [b], fragment("?->>'baseline_type' = ?", b.metadata, ^baseline_type))
   end
 
   defp filter_by_active(query, false), do: query
+
   defp filter_by_active(query, true) do
     where(query, [b], b.active == true)
   end

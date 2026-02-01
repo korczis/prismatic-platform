@@ -152,7 +152,10 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
     endpoint = {Map.get(attrs, :app_name, "unknown"), Map.get(attrs, :action_name, "unknown")}
     latency_ms = Map.get(attrs, :latency_ms, 0)
     status = Map.get(attrs, :status, :ok)
-    is_error = status in [:error, :internal_error, :function_error] or (is_integer(status) and status >= 400)
+
+    is_error =
+      status in [:error, :internal_error, :function_error] or
+        (is_integer(status) and status >= 400)
 
     # Update current bucket
     bucket_index = state.current_bucket_index
@@ -170,7 +173,8 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
         state.slow_requests
       end
 
-    {:noreply, %{state | buckets: buckets, endpoint_stats: endpoint_stats, slow_requests: slow_requests}}
+    {:noreply,
+     %{state | buckets: buckets, endpoint_stats: endpoint_stats, slow_requests: slow_requests}}
   end
 
   @impl true
@@ -225,7 +229,9 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
     state = maybe_alert_throughput(state)
 
     # Schedule next rotation
-    schedule_bucket_rotation(div(state.config.window_size_seconds * 1000, state.config.bucket_count))
+    schedule_bucket_rotation(
+      div(state.config.window_size_seconds * 1000, state.config.bucket_count)
+    )
 
     {:noreply, %{state | buckets: buckets, current_bucket_index: next_index}}
   end
@@ -249,7 +255,12 @@ defmodule PrismaticApi.Monitoring.PerformanceTracker do
     )
   end
 
-  defp handle_telemetry_event([:prismatic_api, :dispatch, status], measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :dispatch, status],
+         measurements,
+         metadata,
+         _config
+       ) do
     attrs = %{
       app_name: Map.get(metadata, :app_name, "unknown"),
       action_name: Map.get(metadata, :action_name, "unknown"),

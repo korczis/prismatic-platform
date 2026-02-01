@@ -6,7 +6,8 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   header management, and performance. NO MERCY, NO DOUBTS - 100% COVERAGE MANDATORY.
   """
 
-  use ExUnit.Case, async: false  # Not async due to shared ETS tables
+  # Not async due to shared ETS tables
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticApi.Cache.ResponseCache
@@ -53,15 +54,17 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     test "returns :miss for requests with no-cache header" do
-      conn = build_conn("GET", "/api/v1/test/action")
-      |> Conn.put_req_header("cache-control", "no-cache")
+      conn =
+        build_conn("GET", "/api/v1/test/action")
+        |> Conn.put_req_header("cache-control", "no-cache")
 
       assert :miss = ResponseCache.get_cached_response(conn)
     end
 
     test "returns :miss for requests with authorization header" do
-      conn = build_conn("GET", "/api/v1/test/action")
-      |> Conn.put_req_header("authorization", "Bearer token123")
+      conn =
+        build_conn("GET", "/api/v1/test/action")
+        |> Conn.put_req_header("authorization", "Bearer token123")
 
       assert :miss = ResponseCache.get_cached_response(conn)
     end
@@ -74,8 +77,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
     test "returns cached response on hit" do
       # First, create a cached response
-      conn = build_conn("GET", "/api/v1/test/get_data")
-      |> put_response_data(200, "application/json", ~s({"result": "cached"}))
+      conn =
+        build_conn("GET", "/api/v1/test/get_data")
+        |> put_response_data(200, "application/json", ~s({"result": "cached"}))
 
       # Cache the response
       ResponseCache.cache_response(conn)
@@ -99,15 +103,17 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
     test "handles ETag validation correctly" do
       # Cache a response
-      conn = build_conn("GET", "/api/v1/test/etag_test")
-      |> put_response_data(200, "application/json", ~s({"data": "test"}))
+      conn =
+        build_conn("GET", "/api/v1/test/etag_test")
+        |> put_response_data(200, "application/json", ~s({"data": "test"}))
 
       conn_with_cache = ResponseCache.cache_response(conn)
       etag = hd(get_resp_header(conn_with_cache, "etag"))
 
       # Request with matching ETag should get 304
-      new_conn = build_conn("GET", "/api/v1/test/etag_test")
-      |> Conn.put_req_header("if-none-match", etag)
+      new_conn =
+        build_conn("GET", "/api/v1/test/etag_test")
+        |> Conn.put_req_header("if-none-match", etag)
 
       case ResponseCache.get_cached_response(new_conn) do
         {:ok, cached_conn} ->
@@ -122,8 +128,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
     test "respects TTL expiration" do
       # This test is challenging due to timing, but we can test the logic
-      conn = build_conn("GET", "/api/v1/test/ttl_test")
-      |> put_response_data(200, "application/json", ~s({"data": "ttl"}))
+      conn =
+        build_conn("GET", "/api/v1/test/ttl_test")
+        |> put_response_data(200, "application/json", ~s({"data": "ttl"}))
 
       # Cache with very short TTL
       ResponseCache.cache_response(conn, ttl: 1)
@@ -138,8 +145,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
   describe "cache_response/2" do
     test "caches successful GET responses" do
-      conn = build_conn("GET", "/api/v1/test/cache_me")
-      |> put_response_data(200, "application/json", ~s({"success": true}))
+      conn =
+        build_conn("GET", "/api/v1/test/cache_me")
+        |> put_response_data(200, "application/json", ~s({"success": true}))
 
       cached_conn = ResponseCache.cache_response(conn)
 
@@ -152,12 +160,14 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       [etag] = get_resp_header(cached_conn, "etag")
       assert String.starts_with?(etag, "\"")
       assert String.ends_with?(etag, "\"")
-      assert String.length(etag) == 34  # "32-char-md5-hash"
+      # "32-char-md5-hash"
+      assert String.length(etag) == 34
     end
 
     test "does not cache non-GET requests" do
-      conn = build_conn("POST", "/api/v1/test/no_cache")
-      |> put_response_data(200, "application/json", ~s({"created": true}))
+      conn =
+        build_conn("POST", "/api/v1/test/no_cache")
+        |> put_response_data(200, "application/json", ~s({"created": true}))
 
       cached_conn = ResponseCache.cache_response(conn)
 
@@ -167,8 +177,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     test "does not cache error responses" do
-      conn = build_conn("GET", "/api/v1/test/error")
-      |> put_response_data(500, "application/json", ~s({"error": "internal"}))
+      conn =
+        build_conn("GET", "/api/v1/test/error")
+        |> put_response_data(500, "application/json", ~s({"error": "internal"}))
 
       cached_conn = ResponseCache.cache_response(conn)
 
@@ -178,8 +189,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     test "respects custom TTL" do
-      conn = build_conn("GET", "/api/v1/test/custom_ttl")
-      |> put_response_data(200, "application/json", ~s({"data": "custom"}))
+      conn =
+        build_conn("GET", "/api/v1/test/custom_ttl")
+        |> put_response_data(200, "application/json", ~s({"data": "custom"}))
 
       cached_conn = ResponseCache.cache_response(conn, ttl: 600)
 
@@ -193,11 +205,13 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     test "generates consistent ETags for identical content" do
       content = ~s({"consistent": "data"})
 
-      conn1 = build_conn("GET", "/api/v1/test/etag1")
-      |> put_response_data(200, "application/json", content)
+      conn1 =
+        build_conn("GET", "/api/v1/test/etag1")
+        |> put_response_data(200, "application/json", content)
 
-      conn2 = build_conn("GET", "/api/v1/test/etag2")
-      |> put_response_data(200, "application/json", content)
+      conn2 =
+        build_conn("GET", "/api/v1/test/etag2")
+        |> put_response_data(200, "application/json", content)
 
       cached1 = ResponseCache.cache_response(conn1)
       cached2 = ResponseCache.cache_response(conn2)
@@ -209,11 +223,13 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     test "generates different ETags for different content" do
-      conn1 = build_conn("GET", "/api/v1/test/diff1")
-      |> put_response_data(200, "application/json", ~s({"data": 1}))
+      conn1 =
+        build_conn("GET", "/api/v1/test/diff1")
+        |> put_response_data(200, "application/json", ~s({"data": 1}))
 
-      conn2 = build_conn("GET", "/api/v1/test/diff2")
-      |> put_response_data(200, "application/json", ~s({"data": 2}))
+      conn2 =
+        build_conn("GET", "/api/v1/test/diff2")
+        |> put_response_data(200, "application/json", ~s({"data": 2}))
 
       cached1 = ResponseCache.cache_response(conn1)
       cached2 = ResponseCache.cache_response(conn2)
@@ -228,8 +244,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       # Large response (> 1MB default limit)
       large_content = String.duplicate("x", 2_000_000)
 
-      conn = build_conn("GET", "/api/v1/test/large")
-      |> put_response_data(200, "text/plain", large_content)
+      conn =
+        build_conn("GET", "/api/v1/test/large")
+        |> put_response_data(200, "text/plain", large_content)
 
       cached_conn = ResponseCache.cache_response(conn)
 
@@ -242,14 +259,17 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   describe "invalidate/2" do
     test "invalidates specific app/action" do
       # Cache some responses
-      conn1 = build_conn("GET", "/api/v1/test/action1")
-      |> put_response_data(200, "application/json", ~s({"data": 1}))
+      conn1 =
+        build_conn("GET", "/api/v1/test/action1")
+        |> put_response_data(200, "application/json", ~s({"data": 1}))
 
-      conn2 = build_conn("GET", "/api/v1/test/action2")
-      |> put_response_data(200, "application/json", ~s({"data": 2}))
+      conn2 =
+        build_conn("GET", "/api/v1/test/action2")
+        |> put_response_data(200, "application/json", ~s({"data": 2}))
 
-      conn3 = build_conn("GET", "/api/v1/other/action1")
-      |> put_response_data(200, "application/json", ~s({"data": 3}))
+      conn3 =
+        build_conn("GET", "/api/v1/other/action1")
+        |> put_response_data(200, "application/json", ~s({"data": 3}))
 
       ResponseCache.cache_response(conn1)
       ResponseCache.cache_response(conn2)
@@ -266,8 +286,10 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     test "invalidates with wildcard patterns" do
       # Cache multiple responses
       Enum.each(1..3, fn i ->
-        conn = build_conn("GET", "/api/v1/test/action#{i}")
-        |> put_response_data(200, "application/json", ~s({"data": #{i}}))
+        conn =
+          build_conn("GET", "/api/v1/test/action#{i}")
+          |> put_response_data(200, "application/json", ~s({"data": #{i}}))
+
         ResponseCache.cache_response(conn)
       end)
 
@@ -283,11 +305,13 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
     test "invalidate all with double wildcard" do
       # Cache responses from different apps
-      test_conn = build_conn("GET", "/api/v1/test/get_data")
-      |> put_response_data(200, "application/json", ~s({"app": "test"}))
+      test_conn =
+        build_conn("GET", "/api/v1/test/get_data")
+        |> put_response_data(200, "application/json", ~s({"app": "test"}))
 
-      other_conn = build_conn("GET", "/api/v1/other/get_data")
-      |> put_response_data(200, "application/json", ~s({"app": "other"}))
+      other_conn =
+        build_conn("GET", "/api/v1/other/get_data")
+        |> put_response_data(200, "application/json", ~s({"app": "other"}))
 
       ResponseCache.cache_response(test_conn)
       ResponseCache.cache_response(other_conn)
@@ -297,15 +321,18 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
       # All should be invalidated
       assert :miss = ResponseCache.get_cached_response(build_conn("GET", "/api/v1/test/get_data"))
-      assert :miss = ResponseCache.get_cached_response(build_conn("GET", "/api/v1/other/get_data"))
+
+      assert :miss =
+               ResponseCache.get_cached_response(build_conn("GET", "/api/v1/other/get_data"))
     end
   end
 
   describe "invalidate_namespace/1" do
     test "namespace invalidation is a no-op for response cache" do
       # Cache a response
-      conn = build_conn("GET", "/api/v1/test/namespace_test")
-      |> put_response_data(200, "application/json", ~s({"data": "test"}))
+      conn =
+        build_conn("GET", "/api/v1/test/namespace_test")
+        |> put_response_data(200, "application/json", ~s({"data": "test"}))
 
       ResponseCache.cache_response(conn)
 
@@ -314,7 +341,8 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
       # Response should still be there (namespace invalidation not implemented for response cache)
       # This tests that the function exists and doesn't crash
-      assert :ok == :ok  # Function call succeeded
+      # Function call succeeded
+      assert :ok == :ok
     end
   end
 
@@ -322,8 +350,10 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     test "clears all cached responses" do
       # Cache multiple responses
       Enum.each(1..3, fn i ->
-        conn = build_conn("GET", "/api/v1/test/clear#{i}")
-        |> put_response_data(200, "application/json", ~s({"data": #{i}}))
+        conn =
+          build_conn("GET", "/api/v1/test/clear#{i}")
+          |> put_response_data(200, "application/json", ~s({"data": #{i}}))
+
         ResponseCache.cache_response(conn)
       end)
 
@@ -367,8 +397,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       initial_stats = ResponseCache.stats()
 
       # Cache a response
-      conn = build_conn("GET", "/api/v1/test/stats_test")
-      |> put_response_data(200, "application/json", ~s({"data": "stats"}))
+      conn =
+        build_conn("GET", "/api/v1/test/stats_test")
+        |> put_response_data(200, "application/json", ~s({"data": "stats"}))
 
       ResponseCache.cache_response(conn)
 
@@ -396,8 +427,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
       try do
         # Cache a response
-        conn = build_conn("GET", "/api/v1/test/telemetry_hit")
-        |> put_response_data(200, "application/json", ~s({"data": "hit"}))
+        conn =
+          build_conn("GET", "/api/v1/test/telemetry_hit")
+          |> put_response_data(200, "application/json", ~s({"data": "hit"}))
 
         ResponseCache.cache_response(conn)
 
@@ -464,8 +496,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       )
 
       try do
-        conn = build_conn("GET", "/api/v1/test/telemetry_store")
-        |> put_response_data(200, "application/json", ~s({"data": "store"}))
+        conn =
+          build_conn("GET", "/api/v1/test/telemetry_store")
+          |> put_response_data(200, "application/json", ~s({"data": "store"}))
 
         ResponseCache.cache_response(conn)
 
@@ -497,8 +530,9 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
       try do
         # Cache some responses first
-        conn = build_conn("GET", "/api/v1/test/telemetry_invalidate")
-        |> put_response_data(200, "application/json", ~s({"data": "inv"}))
+        conn =
+          build_conn("GET", "/api/v1/test/telemetry_invalidate")
+          |> put_response_data(200, "application/json", ~s({"data": "inv"}))
 
         ResponseCache.cache_response(conn)
 
@@ -545,22 +579,33 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       conn1 = build_conn("GET", "/api/v1/test/search?q=hello")
       conn2 = build_conn("GET", "/api/v1/test/search?q=world")
 
-      ResponseCache.cache_response(put_response_data(conn1, 200, "application/json", ~s({"q": "hello"})))
-      ResponseCache.cache_response(put_response_data(conn2, 200, "application/json", ~s({"q": "world"})))
+      ResponseCache.cache_response(
+        put_response_data(conn1, 200, "application/json", ~s({"q": "hello"}))
+      )
+
+      ResponseCache.cache_response(
+        put_response_data(conn2, 200, "application/json", ~s({"q": "world"}))
+      )
 
       # Different query params should result in different cache keys
-      assert :miss = ResponseCache.get_cached_response(build_conn("GET", "/api/v1/test/search?q=different"))
+      assert :miss =
+               ResponseCache.get_cached_response(
+                 build_conn("GET", "/api/v1/test/search?q=different")
+               )
     end
   end
 
   describe "header handling" do
     test "preserves cacheable headers" do
-      conn = build_conn("GET", "/api/v1/test/headers")
-      |> Conn.put_resp_header("content-type", "application/json")
-      |> Conn.put_resp_header("content-encoding", "gzip")
-      |> Conn.put_resp_header("vary", "Accept")
-      |> Conn.put_resp_header("x-custom", "should-not-cache")  # Not in cacheable list
-      |> put_response_data(200, nil, ~s({"data": "headers"}))  # Don't override content-type
+      conn =
+        build_conn("GET", "/api/v1/test/headers")
+        |> Conn.put_resp_header("content-type", "application/json")
+        |> Conn.put_resp_header("content-encoding", "gzip")
+        |> Conn.put_resp_header("vary", "Accept")
+        # Not in cacheable list
+        |> Conn.put_resp_header("x-custom", "should-not-cache")
+        # Don't override content-type
+        |> put_response_data(200, nil, ~s({"data": "headers"}))
 
       cached_conn = ResponseCache.cache_response(conn)
 
@@ -573,8 +618,10 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     test "handles missing response body gracefully" do
-      conn = build_conn("GET", "/api/v1/test/empty")
-      |> Conn.put_status(200)
+      conn =
+        build_conn("GET", "/api/v1/test/empty")
+        |> Conn.put_status(200)
+
       # No response body set
 
       cached_conn = ResponseCache.cache_response(conn)
@@ -583,31 +630,35 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
       assert get_resp_header(cached_conn, "etag") != []
       [etag] = get_resp_header(cached_conn, "etag")
       # ETag for empty body should be consistent
-      assert etag == ~s("d41d8cd98f00b204e9800998ecf8427e")  # MD5 of empty string
+      # MD5 of empty string
+      assert etag == ~s("d41d8cd98f00b204e9800998ecf8427e")
     end
   end
 
   describe "TTL and expiration" do
     test "uses app-specific default TTL" do
       # Storage app should have 60s TTL
-      storage_conn = build_conn("GET", "/api/v1/storage/list")
-      |> put_response_data(200, "application/json", ~s({"items": []}))
+      storage_conn =
+        build_conn("GET", "/api/v1/storage/list")
+        |> put_response_data(200, "application/json", ~s({"items": []}))
 
       cached_storage = ResponseCache.cache_response(storage_conn)
       [storage_ttl] = get_resp_header(cached_storage, "x-cache-ttl")
       assert storage_ttl == "60"
 
       # Labs app should have 30s TTL
-      labs_conn = build_conn("GET", "/api/v1/labs/list_sessions")
-      |> put_response_data(200, "application/json", ~s({"sessions": []}))
+      labs_conn =
+        build_conn("GET", "/api/v1/labs/list_sessions")
+        |> put_response_data(200, "application/json", ~s({"sessions": []}))
 
       cached_labs = ResponseCache.cache_response(labs_conn)
       [labs_ttl] = get_resp_header(cached_labs, "x-cache-ttl")
       assert labs_ttl == "30"
 
       # Unknown app should have default 300s TTL
-      unknown_conn = build_conn("GET", "/api/v1/unknown/action")
-      |> put_response_data(200, "application/json", ~s({"data": "unknown"}))
+      unknown_conn =
+        build_conn("GET", "/api/v1/unknown/action")
+        |> put_response_data(200, "application/json", ~s({"data": "unknown"}))
 
       cached_unknown = ResponseCache.cache_response(unknown_conn)
       [unknown_ttl] = get_resp_header(cached_unknown, "x-cache-ttl")
@@ -618,15 +669,18 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   # Property-based tests
   describe "property-based caching behavior" do
     property "ETag generation is deterministic" do
-      check all content <- string(:ascii),
-                app <- string(:alphanumeric, min_length: 1, max_length: 10),
-                action <- string(:alphanumeric, min_length: 1, max_length: 10) do
+      check all(
+              content <- string(:ascii),
+              app <- string(:alphanumeric, min_length: 1, max_length: 10),
+              action <- string(:alphanumeric, min_length: 1, max_length: 10)
+            ) do
+        conn1 =
+          build_conn("GET", "/api/v1/#{app}/#{action}")
+          |> put_response_data(200, "application/json", content)
 
-        conn1 = build_conn("GET", "/api/v1/#{app}/#{action}")
-        |> put_response_data(200, "application/json", content)
-
-        conn2 = build_conn("GET", "/api/v1/#{app}/#{action}")
-        |> put_response_data(200, "application/json", content)
+        conn2 =
+          build_conn("GET", "/api/v1/#{app}/#{action}")
+          |> put_response_data(200, "application/json", content)
 
         cached1 = ResponseCache.cache_response(conn1)
         cached2 = ResponseCache.cache_response(conn2)
@@ -642,19 +696,22 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     end
 
     property "only GET requests are cached" do
-      check all method <- member_of(["GET", "POST", "PUT", "DELETE", "PATCH"]),
-                app <- string(:alphanumeric, min_length: 1, max_length: 10),
-                action <- string(:alphanumeric, min_length: 1, max_length: 10) do
-
-        conn = build_conn(method, "/api/v1/#{app}/#{action}")
-        |> put_response_data(200, "application/json", ~s({"method": "#{method}"}))
+      check all(
+              method <- member_of(["GET", "POST", "PUT", "DELETE", "PATCH"]),
+              app <- string(:alphanumeric, min_length: 1, max_length: 10),
+              action <- string(:alphanumeric, min_length: 1, max_length: 10)
+            ) do
+        conn =
+          build_conn(method, "/api/v1/#{app}/#{action}")
+          |> put_response_data(200, "application/json", ~s({"method": "#{method}"}))
 
         cached_conn = ResponseCache.cache_response(conn)
 
         if method == "GET" do
           # Should have cache headers
+          # Might not cache due to other reasons
           assert get_resp_header(cached_conn, "etag") != [] or
-                 get_resp_header(cached_conn, "x-cache") != []  # Might not cache due to other reasons
+                   get_resp_header(cached_conn, "x-cache") != []
         else
           # Should not have cache headers
           assert get_resp_header(cached_conn, "etag") == []
@@ -668,18 +725,20 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     @tag :benchmark
     test "cache lookup performance" do
       # Cache a response
-      conn = build_conn("GET", "/api/v1/test/perf_lookup")
-      |> put_response_data(200, "application/json", ~s({"perf": "test"}))
+      conn =
+        build_conn("GET", "/api/v1/test/perf_lookup")
+        |> put_response_data(200, "application/json", ~s({"perf": "test"}))
 
       ResponseCache.cache_response(conn)
 
       # Measure lookup performance
-      {time, _result} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ ->
-          new_conn = build_conn("GET", "/api/v1/test/perf_lookup")
-          ResponseCache.get_cached_response(new_conn)
+      {time, _result} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ ->
+            new_conn = build_conn("GET", "/api/v1/test/perf_lookup")
+            ResponseCache.get_cached_response(new_conn)
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 500, "Cache lookup should be fast, got #{avg_time_us}μs average"
@@ -689,30 +748,36 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     test "cache storage performance" do
       content = String.duplicate("x", 10_000)
 
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn i ->
-          conn = build_conn("GET", "/api/v1/test/perf_store_#{i}")
-          |> put_response_data(200, "text/plain", content)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn i ->
+            conn =
+              build_conn("GET", "/api/v1/test/perf_store_#{i}")
+              |> put_response_data(200, "text/plain", content)
 
-          ResponseCache.cache_response(conn)
+            ResponseCache.cache_response(conn)
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
-      assert avg_time_us < 10_000, "Cache storage should be reasonable, got #{avg_time_us}μs average"
+
+      assert avg_time_us < 10_000,
+             "Cache storage should be reasonable, got #{avg_time_us}μs average"
     end
 
     test "handles concurrent cache operations" do
       # Spawn multiple processes doing cache operations
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
-          conn = build_conn("GET", "/api/v1/test/concurrent_#{i}")
-          |> put_response_data(200, "application/json", ~s({"id": #{i}}))
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            conn =
+              build_conn("GET", "/api/v1/test/concurrent_#{i}")
+              |> put_response_data(200, "application/json", ~s({"id": #{i}}))
 
-          ResponseCache.cache_response(conn)
-          ResponseCache.get_cached_response(build_conn("GET", "/api/v1/test/concurrent_#{i}"))
+            ResponseCache.cache_response(conn)
+            ResponseCache.get_cached_response(build_conn("GET", "/api/v1/test/concurrent_#{i}"))
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks)
 
@@ -722,8 +787,10 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
 
     test "handles very long URLs" do
       long_query = String.duplicate("param=value&", 1000)
-      conn = build_conn("GET", "/api/v1/test/long_url?#{long_query}")
-      |> put_response_data(200, "application/json", ~s({"url": "long"}))
+
+      conn =
+        build_conn("GET", "/api/v1/test/long_url?#{long_query}")
+        |> put_response_data(200, "application/json", ~s({"url": "long"}))
 
       # Should not crash
       cached_conn = ResponseCache.cache_response(conn)
@@ -743,10 +810,8 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
     # Parse the path to extract app and action
     case String.split(path, "/") do
       ["", "api", "v1", app, action | _] ->
-        %{conn |
-          method: method,
-          path_params: %{"app" => app, "action" => action}
-        }
+        %{conn | method: method, path_params: %{"app" => app, "action" => action}}
+
       _ ->
         %{conn | method: method}
     end
@@ -763,7 +828,8 @@ defmodule PrismaticApi.Cache.ResponseCacheTest do
   end
 
   defp get_resp_header(conn, header_name) do
-    for {name, value} <- conn.resp_headers, String.downcase(name) == String.downcase(header_name) do
+    for {name, value} <- conn.resp_headers,
+        String.downcase(name) == String.downcase(header_name) do
       value
     end
   end

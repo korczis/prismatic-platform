@@ -224,7 +224,11 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
 
   defp build_function_args(_args, %EndpointDef{arity: 0}), do: {:ok, []}
 
-  defp build_function_args(args, %EndpointDef{param_specs: param_specs, arity: arity, has_opts_param: has_opts}) do
+  defp build_function_args(args, %EndpointDef{
+         param_specs: param_specs,
+         arity: arity,
+         has_opts_param: has_opts
+       }) do
     if Enum.empty?(param_specs) do
       # No param specs - use positional args
       positional = Enum.take(Map.values(args), arity)
@@ -281,7 +285,11 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
     :telemetry.execute(
       [:prismatic_api, :graphql, :resolve],
       %{duration: duration},
-      %{module: module, function: function, success: match?({:ok, _}, result) or not match?({:error, _}, result)}
+      %{
+        module: module,
+        function: function,
+        success: match?({:ok, _}, result) or not match?({:error, _}, result)
+      }
     )
 
     normalize_result(result)
@@ -311,7 +319,10 @@ defmodule PrismaticApi.GraphQL.ResolverBuilder do
 
   defp generate_args_code(%EndpointDef{param_specs: [], arity: arity}) do
     arg_names = Enum.map(1..arity, &"arg#{&1}")
-    extracts = Enum.map_join(arg_names, "\n    ", fn name -> "#{name} = Map.get(args, :#{name})" end)
+
+    extracts =
+      Enum.map_join(arg_names, "\n    ", fn name -> "#{name} = Map.get(args, :#{name})" end)
+
     list = Enum.join(arg_names, ", ")
     "#{extracts}\n    function_args = [#{list}]"
   end

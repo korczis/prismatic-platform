@@ -460,7 +460,8 @@ defmodule PrismaticApi.AI.DocGenerator do
         generate_example_value(inner)
 
       {:type, _, :union, types} ->
-        ok_type = Enum.find(types, fn t -> match?({:type, _, :tuple, [{:atom, _, :ok}, _]}, t) end)
+        ok_type =
+          Enum.find(types, fn t -> match?({:type, _, :tuple, [{:atom, _, :ok}, _]}, t) end)
 
         if ok_type do
           {:type, _, :tuple, [{:atom, _, :ok}, inner]} = ok_type
@@ -625,8 +626,14 @@ defmodule PrismaticApi.AI.DocGenerator do
     |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
     |> String.replace(~r/_(.+?)_/, "<em>\\1</em>")
     |> String.replace(~r/`(.+?)`/, "<code>\\1</code>")
-    |> String.replace(~r/```json\n([\s\S]+?)\n```/, "<pre><code class=\"language-json\">\\1</code></pre>")
-    |> String.replace(~r/```elixir\n([\s\S]+?)\n```/, "<pre><code class=\"language-elixir\">\\1</code></pre>")
+    |> String.replace(
+      ~r/```json\n([\s\S]+?)\n```/,
+      "<pre><code class=\"language-json\">\\1</code></pre>"
+    )
+    |> String.replace(
+      ~r/```elixir\n([\s\S]+?)\n```/,
+      "<pre><code class=\"language-elixir\">\\1</code></pre>"
+    )
     |> String.replace(~r/^- (.+)$/m, "<li>\\1</li>")
     |> wrap_html()
   end

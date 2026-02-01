@@ -84,7 +84,8 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
     end
 
     test "translates nested list types" do
-      assert {:list, {:list, :string}} = TypeTranslator.elixir_to_graphql({:list, {:list, :string}})
+      assert {:list, {:list, :string}} =
+               TypeTranslator.elixir_to_graphql({:list, {:list, :string}})
     end
 
     test "translates {:map, key_type, value_type}" do
@@ -102,7 +103,9 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
 
     test "translates {:struct, module_name}" do
       assert {:object, "User"} = TypeTranslator.elixir_to_graphql({:struct, User})
-      assert {:object, "MyModule"} = TypeTranslator.elixir_to_graphql({:struct, Some.Namespace.MyModule})
+
+      assert {:object, "MyModule"} =
+               TypeTranslator.elixir_to_graphql({:struct, Some.Namespace.MyModule})
     end
 
     test "handles unknown tuple patterns as :json" do
@@ -205,15 +208,18 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
 
   describe "openapi_to_graphql/1 - array types" do
     test "translates array type with string items" do
-      assert {:list, :string} = TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "string"}})
+      assert {:list, :string} =
+               TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "string"}})
     end
 
     test "translates array type with integer items" do
-      assert {:list, :integer} = TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "integer"}})
+      assert {:list, :integer} =
+               TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "integer"}})
     end
 
     test "translates array type with boolean items" do
-      assert {:list, :boolean} = TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "boolean"}})
+      assert {:list, :boolean} =
+               TypeTranslator.openapi_to_graphql(%{type: "array", items: %{type: "boolean"}})
     end
 
     test "translates nested array types" do
@@ -267,7 +273,9 @@ defmodule PrismaticApi.GraphQL.TypeTranslatorComprehensiveTest do
 
     test "handles complex $ref paths" do
       assert {:object, "DeepSchema"} =
-               TypeTranslator.openapi_to_graphql(%{"$ref" => "#/definitions/nested/path/DeepSchema"})
+               TypeTranslator.openapi_to_graphql(%{
+                 "$ref" => "#/definitions/nested/path/DeepSchema"
+               })
     end
   end
 

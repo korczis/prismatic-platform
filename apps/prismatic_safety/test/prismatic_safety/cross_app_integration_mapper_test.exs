@@ -33,7 +33,11 @@ defmodule Prismatic.Safety.CrossAppIntegrationMapperTest do
     end
 
     # Clean up any stale ETS tables
-    for table <- [:cross_app_dependency_graph, :cross_app_data_flow, :cross_app_integration_metrics] do
+    for table <- [
+          :cross_app_dependency_graph,
+          :cross_app_data_flow,
+          :cross_app_integration_metrics
+        ] do
       try do
         :ets.delete(table)
       rescue

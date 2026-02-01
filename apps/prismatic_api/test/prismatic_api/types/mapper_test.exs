@@ -60,7 +60,7 @@ defmodule PrismaticApi.Types.MapperTest do
     end
 
     test "converts nil type" do
-      type_ast = {:type, 0, :nil, []}
+      type_ast = {:type, 0, nil, []}
       {:ok, schema} = Mapper.to_schema(type_ast)
       assert %Schema{type: :null} = schema
     end
@@ -164,7 +164,7 @@ defmodule PrismaticApi.Types.MapperTest do
 
     test "converts nullable pattern (t | nil) to nullable schema" do
       type_ast =
-        {:type, 0, :union, [{:type, 0, :binary, []}, {:type, 0, :nil, []}]}
+        {:type, 0, :union, [{:type, 0, :binary, []}, {:type, 0, nil, []}]}
 
       {:ok, schema} = Mapper.to_schema(type_ast)
       assert %Schema{type: :string, nullable: true} = schema

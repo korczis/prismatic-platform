@@ -58,10 +58,12 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
     end
 
     test "registers deprecated version" do
-      assert :ok = VersionRouter.register_version("deprecated1", %{
-        status: :deprecated,
-        sunset_date: ~D[2025-06-01]
-      })
+      assert :ok =
+               VersionRouter.register_version("deprecated1", %{
+                 status: :deprecated,
+                 sunset_date: ~D[2025-06-01]
+               })
+
       {:ok, registered} = VersionRouter.get_version("deprecated1")
       assert registered.status == :deprecated
     end
@@ -77,10 +79,11 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
     test "updates existing version fields" do
       VersionRouter.register_version("update_test", %{status: :active})
 
-      assert :ok = VersionRouter.update_version("update_test", %{
-        status: :deprecated,
-        sunset_date: ~D[2025-06-01]
-      })
+      assert :ok =
+               VersionRouter.update_version("update_test", %{
+                 status: :deprecated,
+                 sunset_date: ~D[2025-06-01]
+               })
 
       {:ok, updated} = VersionRouter.get_version("update_test")
       assert updated.status == :deprecated
@@ -88,7 +91,8 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
     end
 
     test "returns error for non-existent version" do
-      assert {:error, :not_found} = VersionRouter.update_version("nonexistent", %{status: :active})
+      assert {:error, :not_found} =
+               VersionRouter.update_version("nonexistent", %{status: :active})
     end
 
     test "preserves unupdated fields" do
@@ -449,11 +453,12 @@ defmodule PrismaticApi.Versioning.VersionRouterComprehensiveTest do
 
   describe "edge cases" do
     test "handles concurrent version registrations" do
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          VersionRouter.register_version("concurrent_v#{i}", %{status: :active})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            VersionRouter.register_version("concurrent_v#{i}", %{status: :active})
+          end)
+        end
 
       results = Task.await_many(tasks)
       assert Enum.all?(results, &(&1 == :ok))

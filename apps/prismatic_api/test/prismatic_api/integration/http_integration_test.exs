@@ -44,14 +44,17 @@ defmodule PrismaticApi.Integration.HttpIntegrationTest do
       conn = get(conn, "/api/v1/health")
 
       assert conn.status == 200
-      assert json_response(conn, 200) == %{
-               "ok" => true,
-               "status" => "healthy",
-               "version" => "1.0.0"
-             } |> Map.merge(%{
-               "timestamp" => json_response(conn, 200)["timestamp"],
-               "endpoints" => json_response(conn, 200)["endpoints"]
-             })
+
+      assert json_response(conn, 200) ==
+               %{
+                 "ok" => true,
+                 "status" => "healthy",
+                 "version" => "1.0.0"
+               }
+               |> Map.merge(%{
+                 "timestamp" => json_response(conn, 200)["timestamp"],
+                 "endpoints" => json_response(conn, 200)["endpoints"]
+               })
 
       response = json_response(conn, 200)
       assert response["ok"] == true
@@ -432,7 +435,9 @@ defmodule PrismaticApi.Integration.HttpIntegrationTest do
         |> put_req_header("authorization", "Bearer test_token")
         |> get("/api/v1/nonexistent/endpoint")
 
-      assert_receive {:telemetry, [:prismatic_api, :dispatch, :not_found], measurements, metadata}, 1000
+      assert_receive {:telemetry, [:prismatic_api, :dispatch, :not_found], measurements,
+                      metadata},
+                     1000
 
       assert is_integer(measurements.duration)
       assert measurements.duration >= 0
@@ -518,8 +523,12 @@ defmodule PrismaticApi.Integration.HttpIntegrationTest do
             conn = build_conn()
 
             case rem(i, 3) do
-              0 -> get(conn, "/api/v1/health")
-              1 -> get(conn, "/api/v1/endpoints")
+              0 ->
+                get(conn, "/api/v1/health")
+
+              1 ->
+                get(conn, "/api/v1/endpoints")
+
               2 ->
                 conn
                 |> put_req_header("authorization", "Bearer test_token")

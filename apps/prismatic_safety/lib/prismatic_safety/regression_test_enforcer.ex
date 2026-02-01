@@ -89,17 +89,28 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
 
   # Bug fix patterns in code diff
   @bug_fix_code_patterns [
-    ~r/\|\|\s*\[\]/,           # Adding default empty lists
-    ~r/\|\|\s*%\{\}/,          # Adding default empty maps
-    ~r/\?\?/,                  # Null coalescing
-    ~r/rescue/,                # Adding rescue blocks
-    ~r/when\s+is_/,            # Adding type guards
-    ~r/boundary/i,             # Boundary conditions
-    ~r/edge\s*case/i,          # Edge cases
-    ~r/off.by.one/i,           # Off-by-one fixes
-    ~r/race.condition/i,       # Race condition fixes
-    ~r/nil\s*check/i,          # Nil checks
-    ~r/empty\s*check/i         # Empty checks
+    # Adding default empty lists
+    ~r/\|\|\s*\[\]/,
+    # Adding default empty maps
+    ~r/\|\|\s*%\{\}/,
+    # Null coalescing
+    ~r/\?\?/,
+    # Adding rescue blocks
+    ~r/rescue/,
+    # Adding type guards
+    ~r/when\s+is_/,
+    # Boundary conditions
+    ~r/boundary/i,
+    # Edge cases
+    ~r/edge\s*case/i,
+    # Off-by-one fixes
+    ~r/off.by.one/i,
+    # Race condition fixes
+    ~r/race.condition/i,
+    # Nil checks
+    ~r/nil\s*check/i,
+    # Empty checks
+    ~r/empty\s*check/i
   ]
 
   # Test file patterns
@@ -157,7 +168,8 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
       {:error, :missing_regression_test}
   """
   @spec validate_commit(list(String.t()), String.t()) :: validation_result()
-  def validate_commit(staged_files, commit_msg) when is_list(staged_files) and is_binary(commit_msg) do
+  def validate_commit(staged_files, commit_msg)
+      when is_list(staged_files) and is_binary(commit_msg) do
     with {:ok, is_bug_fix, reasons} <- detect_bug_fix(staged_files, commit_msg),
          :ok <- validate_bug_fix_commit(is_bug_fix, staged_files, reasons) do
       :ok
@@ -175,7 +187,8 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
     - `{:ok, false, []}` if not a bug fix
     - `{:error, reason}` on error
   """
-  @spec detect_bug_fix(list(String.t()), String.t()) :: {:ok, boolean(), list(String.t())} | {:error, term()}
+  @spec detect_bug_fix(list(String.t()), String.t()) ::
+          {:ok, boolean(), list(String.t())} | {:error, term()}
   def detect_bug_fix(staged_files, commit_msg) do
     reasons = []
 
@@ -317,10 +330,12 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
       String.replace(source_file, "/lib/", "/test/") |> String.replace(".ex", "_test.exs"),
 
       # Property tests
-      String.replace(dir_name, "/lib/", "/test/property/") <> "/" <> base_name <> "_property_test.exs",
+      String.replace(dir_name, "/lib/", "/test/property/") <>
+        "/" <> base_name <> "_property_test.exs",
 
       # Integration tests
-      String.replace(dir_name, "/lib/", "/test/integration/") <> "/" <> base_name <> "_integration_test.exs"
+      String.replace(dir_name, "/lib/", "/test/integration/") <>
+        "/" <> base_name <> "_integration_test.exs"
     ]
 
     Enum.filter(potential_tests, &File.exists?/1)
@@ -348,7 +363,8 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
   # Private Functions
   # ==========================================================================
 
-  @spec validate_bug_fix_commit(boolean(), list(String.t()), list(String.t())) :: validation_result()
+  @spec validate_bug_fix_commit(boolean(), list(String.t()), list(String.t())) ::
+          validation_result()
   defp validate_bug_fix_commit(false, _staged_files, _reasons) do
     # Not a bug fix, no validation needed
     :ok
@@ -364,11 +380,13 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
         source_files: source_files
       })
 
-      {:error, {:missing_regression_test, %{
-        reasons: reasons,
-        source_files: source_files,
-        message: "Bug fix detected but no test files are staged"
-      }}}
+      {:error,
+       {:missing_regression_test,
+        %{
+          reasons: reasons,
+          source_files: source_files,
+          message: "Bug fix detected but no test files are staged"
+        }}}
     else
       case validate_test_files(test_files) do
         :ok ->
@@ -410,10 +428,12 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
     if valid_tests != [] do
       :ok
     else
-      {:error, {:no_valid_regression_tests, %{
-        test_files: test_files,
-        message: "Test files staged but no regression test content found"
-      }}}
+      {:error,
+       {:no_valid_regression_tests,
+        %{
+          test_files: test_files,
+          message: "Test files staged but no regression test content found"
+        }}}
     end
   end
 
@@ -484,6 +504,7 @@ defmodule Prismatic.Safety.RegressionTestEnforcer do
 
   @spec calculate_test_ratio(list(String.t()), list(String.t())) :: float()
   defp calculate_test_ratio([], _test_files), do: 1.0
+
   defp calculate_test_ratio(source_files, test_files) do
     Float.round(length(test_files) / length(source_files), 2)
   end

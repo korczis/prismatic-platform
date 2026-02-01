@@ -226,10 +226,11 @@ defmodule PrismaticApi.ExtraMile2.ErrorsTest do
 
     test "returns error after exhausting retries for non-retryable error" do
       # :always_fails is not in retryable reasons, so only 1 attempt is made
-      result = RetryHandler.with_retry(
-        fn -> {:error, :always_fails} end,
-        max_attempts: 3
-      )
+      result =
+        RetryHandler.with_retry(
+          fn -> {:error, :always_fails} end,
+          max_attempts: 3
+        )
 
       # Non-retryable errors are not retried
       assert {:error, :always_fails, errors} = result
@@ -237,11 +238,12 @@ defmodule PrismaticApi.ExtraMile2.ErrorsTest do
     end
 
     test "returns error after exhausting retries for retryable error" do
-      result = RetryHandler.with_retry(
-        fn -> {:error, :timeout} end,
-        max_attempts: 2,
-        base_delay: 1
-      )
+      result =
+        RetryHandler.with_retry(
+          fn -> {:error, :timeout} end,
+          max_attempts: 2,
+          base_delay: 1
+        )
 
       # Retryable errors are retried until max_attempts
       assert {:error, :timeout, errors} = result
@@ -251,21 +253,22 @@ defmodule PrismaticApi.ExtraMile2.ErrorsTest do
     test "succeeds after retry" do
       counter = :counters.new(1, [])
 
-      result = RetryHandler.with_retry(
-        fn ->
-          count = :counters.get(counter, 1)
-          :counters.add(counter, 1, 1)
+      result =
+        RetryHandler.with_retry(
+          fn ->
+            count = :counters.get(counter, 1)
+            :counters.add(counter, 1, 1)
 
-          if count < 2 do
-            # Use a retryable error reason
-            {:error, :timeout}
-          else
-            {:ok, "success after retry"}
-          end
-        end,
-        max_attempts: 5,
-        base_delay: 1
-      )
+            if count < 2 do
+              # Use a retryable error reason
+              {:error, :timeout}
+            else
+              {:ok, "success after retry"}
+            end
+          end,
+          max_attempts: 5,
+          base_delay: 1
+        )
 
       assert {:ok, "success after retry"} = result
     end

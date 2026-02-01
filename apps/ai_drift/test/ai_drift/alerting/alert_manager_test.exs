@@ -171,7 +171,8 @@ defmodule AiDrift.Alerting.AlertManagerTest do
                })
 
       assert updated.status == "acknowledged"
-      assert updated.name == "Original Name"  # Unchanged
+      # Unchanged
+      assert updated.name == "Original Name"
     end
 
     test "updates multiple fields", %{alert: alert} do
@@ -195,9 +196,12 @@ defmodule AiDrift.Alerting.AlertManagerTest do
       }
 
       assert {:ok, updated} = AlertManager.update_alert(alert.id, alert.tenant_id, updates)
-      assert updated.id == alert.id  # Unchanged
-      assert updated.tenant_id == alert.tenant_id  # Unchanged
-      assert updated.name == "Valid Update"  # Changed
+      # Unchanged
+      assert updated.id == alert.id
+      # Unchanged
+      assert updated.tenant_id == alert.tenant_id
+      # Changed
+      assert updated.name == "Valid Update"
     end
 
     test "returns error for non-existent alert" do
@@ -259,7 +263,8 @@ defmodule AiDrift.Alerting.AlertManagerTest do
     test "skips alert when threshold is not met", %{alert: alert} do
       detection_data = %{
         tenant_id: alert.tenant_id,
-        confidence: 0.5,  # Below threshold
+        # Below threshold
+        confidence: 0.5,
         drift_type: "minor_shift"
       }
 
@@ -299,7 +304,8 @@ defmodule AiDrift.Alerting.AlertManagerTest do
     } do
       detection_results = %{
         tenant_id: tenant_id,
-        confidence: 0.75  # Will trigger alerts with threshold <= 0.75
+        # Will trigger alerts with threshold <= 0.75
+        confidence: 0.75
       }
 
       assert {:ok, results} = AlertManager.check_alerts(system_id, tenant_id, detection_results)

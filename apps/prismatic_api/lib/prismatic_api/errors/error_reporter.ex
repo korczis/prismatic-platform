@@ -261,7 +261,12 @@ defmodule PrismaticApi.Errors.ErrorReporter do
   def handle_info(:reset_rate_limit, state) do
     schedule_rate_limit_reset(state.config.rate_limit_period)
 
-    {:noreply, %{state | rate_limit_counter: 0, rate_limit_reset_at: System.monotonic_time(:millisecond) + state.config.rate_limit_period}}
+    {:noreply,
+     %{
+       state
+       | rate_limit_counter: 0,
+         rate_limit_reset_at: System.monotonic_time(:millisecond) + state.config.rate_limit_period
+     }}
   end
 
   # Private functions

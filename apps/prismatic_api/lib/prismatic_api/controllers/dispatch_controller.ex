@@ -161,7 +161,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
   If pagination parameters (page, page_size) are present, they are included
   in the opts keyword list as `pagination: %{page: N, page_size: M}`.
   """
-  @spec build_args(EndpointDef.t(), map(), Plug.Conn.t()) :: {:ok, [term()]} | {:error, String.t()}
+  @spec build_args(EndpointDef.t(), map(), Plug.Conn.t()) ::
+          {:ok, [term()]} | {:error, String.t()}
   def build_args(%EndpointDef{arity: 0}, _params, _conn), do: {:ok, []}
 
   def build_args(%EndpointDef{param_specs: param_specs} = endpoint_def, _params, conn)
@@ -250,7 +251,11 @@ defmodule PrismaticApi.Controllers.DispatchController do
   defp normalize_result(value) when is_tuple(value), do: {:ok, Tuple.to_list(value)}
   defp normalize_result(value), do: {:ok, value}
 
-  defp build_args_from_arity(%EndpointDef{arity: arity, has_opts_param: has_opts}, params, pagination) do
+  defp build_args_from_arity(
+         %EndpointDef{arity: arity, has_opts_param: has_opts},
+         params,
+         pagination
+       ) do
     case arity do
       0 ->
         []
@@ -307,7 +312,19 @@ defmodule PrismaticApi.Controllers.DispatchController do
   end
 
   defp ordered_param_keys(params, count) do
-    priority_keys = ["id", "key", "name", "domain", "adapter", "query", "type", "arg1", "arg2", "arg3"]
+    priority_keys = [
+      "id",
+      "key",
+      "name",
+      "domain",
+      "adapter",
+      "query",
+      "type",
+      "arg1",
+      "arg2",
+      "arg3"
+    ]
+
     available = Map.keys(params)
 
     priority_matches = Enum.filter(priority_keys, &(&1 in available))

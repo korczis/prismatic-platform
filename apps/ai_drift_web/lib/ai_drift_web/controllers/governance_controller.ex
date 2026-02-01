@@ -7,7 +7,7 @@ defmodule AiDriftWeb.GovernanceController do
   use Phoenix.Controller, formats: [:json]
   alias AiDrift.Governance
 
-  action_fallback AiDriftWeb.FallbackController
+  action_fallback(AiDriftWeb.FallbackController)
 
   @doc """
   List registered decision systems
@@ -72,7 +72,10 @@ defmodule AiDriftWeb.GovernanceController do
   Classify intent for a drift event
   """
   def classify_intent(conn, params) do
-    case Governance.IntentClassifier.classify_intent(params["event_data"], params["context"] || %{}) do
+    case Governance.IntentClassifier.classify_intent(
+           params["event_data"],
+           params["context"] || %{}
+         ) do
       {:ok, classification} ->
         json(conn, %{data: classification})
 
@@ -109,10 +112,10 @@ defmodule AiDriftWeb.GovernanceController do
   """
   def generate_narrative(conn, params) do
     case Governance.NarrativeGenerator.generate_narrative(
-      params["event_data"],
-      params["narrative_type"] || :executive,
-      params["context"] || %{}
-    ) do
+           params["event_data"],
+           params["narrative_type"] || :executive,
+           params["context"] || %{}
+         ) do
       {:ok, narrative} ->
         json(conn, %{data: narrative})
 

@@ -29,45 +29,45 @@ defmodule AiDrift.Governance.DecisionRegistry do
   @type tenant_id :: String.t()
 
   @type system_record :: %{
-    system_id: system_id(),
-    ulid: String.t(),
-    tenant_id: tenant_id(),
-    name: String.t(),
-    description: String.t(),
-    version: String.t(),
-    owner: String.t(),
-    status: :active | :inactive | :decommissioned,
-    compliance_metadata: map(),
-    parent_system_id: system_id() | nil,
-    registered_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    deactivated_at: DateTime.t() | nil,
-    governance_flags: map()
-  }
+          system_id: system_id(),
+          ulid: String.t(),
+          tenant_id: tenant_id(),
+          name: String.t(),
+          description: String.t(),
+          version: String.t(),
+          owner: String.t(),
+          status: :active | :inactive | :decommissioned,
+          compliance_metadata: map(),
+          parent_system_id: system_id() | nil,
+          registered_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          deactivated_at: DateTime.t() | nil,
+          governance_flags: map()
+        }
 
   @type decision_record :: %{
-    id: String.t(),
-    request_id: String.t(),
-    model_id: String.t(),
-    system_id: system_id() | nil,
-    decision_type: String.t(),
-    confidence_score: float(),
-    risk_level: String.t(),
-    compliance_status: String.t(),
-    metadata: map(),
-    narrative: String.t() | nil,
-    audit_trail: list(map()),
-    recorded_at: DateTime.t()
-  }
+          id: String.t(),
+          request_id: String.t(),
+          model_id: String.t(),
+          system_id: system_id() | nil,
+          decision_type: String.t(),
+          confidence_score: float(),
+          risk_level: String.t(),
+          compliance_status: String.t(),
+          metadata: map(),
+          narrative: String.t() | nil,
+          audit_trail: list(map()),
+          recorded_at: DateTime.t()
+        }
 
   @type state :: %{
-    registry: %{system_id() => system_record()},
-    decisions: %{String.t() => decision_record()},
-    ulid_index: %{String.t() => system_id()},
-    tenant_index: %{tenant_id() => MapSet.t()},
-    hierarchy: %{system_id() => MapSet.t()},
-    audit_buffer: list(map())
-  }
+          registry: %{system_id() => system_record()},
+          decisions: %{String.t() => decision_record()},
+          ulid_index: %{String.t() => system_id()},
+          tenant_index: %{tenant_id() => MapSet.t()},
+          hierarchy: %{system_id() => MapSet.t()},
+          audit_buffer: list(map())
+        }
 
   # Client API
 
@@ -184,11 +184,13 @@ defmodule AiDrift.Governance.DecisionRegistry do
   """
   @spec list_recent(integer() | map()) :: {:ok, list(decision_record())}
   def list_recent(limit_or_opts \\ 10) do
-    limit = case limit_or_opts do
-      n when is_integer(n) -> n
-      %{limit: l} -> l
-      %{} -> 10
-    end
+    limit =
+      case limit_or_opts do
+        n when is_integer(n) -> n
+        %{limit: l} -> l
+        %{} -> 10
+      end
+
     GenServer.call(__MODULE__, {:list_recent, limit})
   end
 
@@ -197,10 +199,12 @@ defmodule AiDrift.Governance.DecisionRegistry do
   """
   @spec get_metrics(map() | String.t()) :: {:ok, map()}
   def get_metrics(filters_or_period \\ %{}) do
-    filters = case filters_or_period do
-      period when is_binary(period) -> %{period: period}
-      f when is_map(f) -> f
-    end
+    filters =
+      case filters_or_period do
+        period when is_binary(period) -> %{period: period}
+        f when is_map(f) -> f
+      end
+
     GenServer.call(__MODULE__, {:get_metrics, filters})
   end
 
@@ -285,11 +289,11 @@ defmodule AiDrift.Governance.DecisionRegistry do
     }
 
     new_state = %{
-      state |
-      registry: new_registry,
-      ulid_index: new_ulid_index,
-      tenant_index: new_tenant_index,
-      audit_buffer: [audit_entry | state.audit_buffer]
+      state
+      | registry: new_registry,
+        ulid_index: new_ulid_index,
+        tenant_index: new_tenant_index,
+        audit_buffer: [audit_entry | state.audit_buffer]
     }
 
     Logger.info("[DecisionRegistry] System registered: #{system_id} for tenant: #{tenant_id}")
@@ -319,9 +323,9 @@ defmodule AiDrift.Governance.DecisionRegistry do
         }
 
         new_state = %{
-          state |
-          registry: new_registry,
-          audit_buffer: [audit_entry | state.audit_buffer]
+          state
+          | registry: new_registry,
+            audit_buffer: [audit_entry | state.audit_buffer]
         }
 
         Logger.info("[DecisionRegistry] System updated: #{system_id}")
@@ -353,9 +357,9 @@ defmodule AiDrift.Governance.DecisionRegistry do
         }
 
         new_state = %{
-          state |
-          registry: new_registry,
-          audit_buffer: [audit_entry | state.audit_buffer]
+          state
+          | registry: new_registry,
+            audit_buffer: [audit_entry | state.audit_buffer]
         }
 
         Logger.warning("[DecisionRegistry] System deactivated: #{system_id}, Reason: #{reason}")
@@ -420,10 +424,10 @@ defmodule AiDrift.Governance.DecisionRegistry do
         }
 
         new_state = %{
-          state |
-          registry: new_registry,
-          hierarchy: new_hierarchy,
-          audit_buffer: [audit_entry | state.audit_buffer]
+          state
+          | registry: new_registry,
+            hierarchy: new_hierarchy,
+            audit_buffer: [audit_entry | state.audit_buffer]
         }
 
         Logger.info("[DecisionRegistry] Systems linked: #{parent_id} -> #{child_id}")
@@ -444,8 +448,8 @@ defmodule AiDrift.Governance.DecisionRegistry do
           state.audit_buffer
           |> Enum.filter(fn entry ->
             entry[:system_id] == system_id &&
-            DateTime.compare(entry.timestamp, from_date) != :lt &&
-            DateTime.compare(entry.timestamp, to_date) != :gt
+              DateTime.compare(entry.timestamp, from_date) != :lt &&
+              DateTime.compare(entry.timestamp, to_date) != :gt
           end)
           |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
 
@@ -513,12 +517,14 @@ defmodule AiDrift.Governance.DecisionRegistry do
       }
 
       new_state = %{
-        state |
-        decisions: new_decisions,
-        audit_buffer: [audit_entry | state.audit_buffer]
+        state
+        | decisions: new_decisions,
+          audit_buffer: [audit_entry | state.audit_buffer]
       }
 
-      Logger.info("[DecisionRegistry] Decision recorded: #{decision_id} for model: #{params[:model_id]}")
+      Logger.info(
+        "[DecisionRegistry] Decision recorded: #{decision_id} for model: #{params[:model_id]}"
+      )
 
       {:reply, {:ok, decision_record}, new_state}
     else
@@ -530,8 +536,11 @@ defmodule AiDrift.Governance.DecisionRegistry do
   @impl true
   def handle_call({:get_decision, decision_id}, _from, state) do
     # Validate UUID format
-    if String.match?(decision_id, ~r/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i) or
-       String.starts_with?(decision_id, "dec_") do
+    if String.match?(
+         decision_id,
+         ~r/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+       ) or
+         String.starts_with?(decision_id, "dec_") do
       case Map.get(state.decisions, decision_id) do
         nil -> {:reply, {:error, :not_found}, state}
         decision -> {:reply, {:ok, decision}, state}
@@ -592,13 +601,15 @@ defmodule AiDrift.Governance.DecisionRegistry do
         {:reply, {:error, :not_found}, state}
 
       decision ->
-        audit_entry = Map.merge(entry, %{
-          timestamp: DateTime.utc_now()
-        })
+        audit_entry =
+          Map.merge(entry, %{
+            timestamp: DateTime.utc_now()
+          })
 
-        updated_decision = Map.update!(decision, :audit_trail, fn trail ->
-          trail ++ [audit_entry]
-        end)
+        updated_decision =
+          Map.update!(decision, :audit_trail, fn trail ->
+            trail ++ [audit_entry]
+          end)
 
         new_decisions = Map.put(state.decisions, decision_id, updated_decision)
         new_state = %{state | decisions: new_decisions}
@@ -657,9 +668,10 @@ defmodule AiDrift.Governance.DecisionRegistry do
   defp validate_decision_params(params) do
     required = [:model_id, :decision_type, :confidence_score]
 
-    missing = Enum.filter(required, fn field ->
-      params[field] == nil or params[field] == ""
-    end)
+    missing =
+      Enum.filter(required, fn field ->
+        params[field] == nil or params[field] == ""
+      end)
 
     if missing == [] do
       if params[:confidence_score] > 1.0 do
@@ -692,12 +704,12 @@ defmodule AiDrift.Governance.DecisionRegistry do
     confidence_pct = round(params[:confidence_score] * 100)
 
     "AI decision of type '#{params[:decision_type]}' recorded with #{confidence_pct}% confidence. " <>
-    "Model: #{params[:model_id]}. " <>
-    if params[:metadata] && params[:metadata][:position] do
-      "Context: #{params[:metadata][:position]}."
-    else
-      "Governance tracking enabled."
-    end
+      "Model: #{params[:model_id]}. " <>
+      if params[:metadata] && params[:metadata][:position] do
+        "Context: #{params[:metadata][:position]}."
+      else
+        "Governance tracking enabled."
+      end
   end
 
   defp determine_compliance_status(_params) do
@@ -713,6 +725,7 @@ defmodule AiDrift.Governance.DecisionRegistry do
   end
 
   defp filter_by_field(decisions, _field, nil), do: decisions
+
   defp filter_by_field(decisions, field, value) do
     Enum.filter(decisions, fn decision ->
       Map.get(decision, field) == value
@@ -744,7 +757,7 @@ defmodule AiDrift.Governance.DecisionRegistry do
     if decisions == [] do
       1.0
     else
-      compliant = Enum.count(decisions, & &1.compliance_status == "compliant")
+      compliant = Enum.count(decisions, &(&1.compliance_status == "compliant"))
       compliant / length(decisions)
     end
   end

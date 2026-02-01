@@ -42,7 +42,8 @@ defmodule AiDrift.Resilience.CircuitBreaker do
   @doc """
   Executes a function through the circuit breaker.
   """
-  @spec call(circuit_name(), function(), timeout()) :: {:ok, any()} | {:error, :circuit_open} | {:error, any()}
+  @spec call(circuit_name(), function(), timeout()) ::
+          {:ok, any()} | {:error, :circuit_open} | {:error, any()}
   def call(circuit_name, fun, timeout \\ 5000) do
     GenServer.call(via_tuple(circuit_name), {:call, fun}, timeout)
   catch
@@ -177,10 +178,11 @@ defmodule AiDrift.Resilience.CircuitBreaker do
     if failure_count >= state.config.failure_threshold do
       Logger.error("Circuit breaker #{state.name} opened after #{failure_count} failures")
 
-      %{state |
-        state: :open,
-        failure_count: failure_count,
-        last_failure_time: System.monotonic_time(:millisecond)
+      %{
+        state
+        | state: :open,
+          failure_count: failure_count,
+          last_failure_time: System.monotonic_time(:millisecond)
       }
     else
       %{state | failure_count: failure_count}

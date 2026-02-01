@@ -27,6 +27,7 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
       GenServer.stop(pid, :normal)
       # Wait for process to fully terminate
       ref = Process.monitor(pid)
+
       receive do
         {:DOWN, ^ref, :process, ^pid, _} -> :ok
       after
@@ -112,7 +113,8 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
       logs =
         capture_log(fn ->
           ErrorReporter.report_error("INT-501", context)
-          :timer.sleep(50)  # Allow async processing
+          # Allow async processing
+          :timer.sleep(50)
         end)
 
       assert logs =~ "user_id"
@@ -378,8 +380,10 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
 
       assert logs =~ "sess-123"
       assert logs =~ "req-789"
-      assert logs =~ "tenant-updated"  # Should be updated
-      assert logs =~ "operation"      # Should merge with report context
+      # Should be updated
+      assert logs =~ "tenant-updated"
+      # Should merge with report context
+      assert logs =~ "operation"
     end
 
     test "report context takes precedence over global context" do
@@ -391,9 +395,12 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
           :timer.sleep(50)
         end)
 
-      assert logs =~ "report_value"  # Report context wins
-      assert logs =~ "global_only"   # Global context preserved
-      assert logs =~ "report_only"   # Report context added
+      # Report context wins
+      assert logs =~ "report_value"
+      # Global context preserved
+      assert logs =~ "global_only"
+      # Report context added
+      assert logs =~ "report_only"
     end
 
     test "options context takes precedence over global context" do
@@ -401,12 +408,17 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
 
       logs =
         capture_log(fn ->
-          ErrorReporter.report_error("INT-501", %{}, extra: %{priority: "high", urgency: "critical"})
+          ErrorReporter.report_error("INT-501", %{},
+            extra: %{priority: "high", urgency: "critical"}
+          )
+
           :timer.sleep(50)
         end)
 
-      assert logs =~ "high"        # Options override global
-      assert logs =~ "critical"    # Options add new fields
+      # Options override global
+      assert logs =~ "high"
+      # Options add new fields
+      assert logs =~ "critical"
     end
   end
 
@@ -507,7 +519,9 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
       :timer.sleep(100)
 
       assert_receive {:telemetry_event, [:prismatic_api, :error_reporter, :error_reported], _, _}
-      assert_receive {:telemetry_event, [:prismatic_api, :error_reporter, :exception_reported], _, _}
+
+      assert_receive {:telemetry_event, [:prismatic_api, :error_reporter, :exception_reported], _,
+                      _}
 
       :telemetry.detach(handler_id)
     end
@@ -531,7 +545,8 @@ defmodule PrismaticApi.Errors.ErrorReporterTest do
         end
 
       Task.await_many(tasks)
-      :timer.sleep(100)  # Allow processing
+      # Allow processing
+      :timer.sleep(100)
 
       stats = ErrorReporter.stats()
       assert stats.reported > 0

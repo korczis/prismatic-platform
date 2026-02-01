@@ -33,7 +33,14 @@ defmodule Mix.Tasks.Quality.Debt do
           verbose: :boolean,
           threshold: :float
         ],
-        aliases: [f: :full, m: :module, t: :trend, c: :check_commit, r: :recommendations, v: :verbose]
+        aliases: [
+          f: :full,
+          m: :module,
+          t: :trend,
+          c: :check_commit,
+          r: :recommendations,
+          v: :verbose
+        ]
       )
 
     Mix.shell().info("")
@@ -227,8 +234,11 @@ defmodule Mix.Tasks.Quality.Debt do
 
   defp analyze_trend do
     case get_trend_data() do
-      {:ok, trend} -> trend
-      {:error, _} -> %{error: true, message: "Trend data not available", trend: :unknown, data_points: 0}
+      {:ok, trend} ->
+        trend
+
+      {:error, _} ->
+        %{error: true, message: "Trend data not available", trend: :unknown, data_points: 0}
     end
   end
 
@@ -252,7 +262,11 @@ defmodule Mix.Tasks.Quality.Debt do
         high = results |> Enum.filter(&(Map.get(&1, :debt_score, 0) > 0.7)) |> Enum.map(& &1.file)
 
         if high == [] do
-          Map.merge(agg, %{status: :pass, message: "No high debt introduced", files_checked: length(files)})
+          Map.merge(agg, %{
+            status: :pass,
+            message: "No high debt introduced",
+            files_checked: length(files)
+          })
         else
           Map.merge(agg, %{
             status: :fail,
@@ -287,7 +301,10 @@ defmodule Mix.Tasks.Quality.Debt do
 
         src ->
           file = to_string(src)
-          if File.exists?(file), do: analyze_file(file), else: %{error: true, message: "File not found: #{file}"}
+
+          if File.exists?(file),
+            do: analyze_file(file),
+            else: %{error: true, message: "File not found: #{file}"}
       end
     else
       %{error: true, message: "Module not found: #{name}"}
@@ -318,7 +335,11 @@ defmodule Mix.Tasks.Quality.Debt do
 
   defp analyze_module_via_genserver(name) do
     try do
-      case GenServer.call(Prismatic.Safety.ArchitectureDebtDetector, {:analyze_module, name}, 30_000) do
+      case GenServer.call(
+             Prismatic.Safety.ArchitectureDebtDetector,
+             {:analyze_module, name},
+             30_000
+           ) do
         {:ok, r} -> {:ok, r}
         _ -> {:error, :failed}
       end

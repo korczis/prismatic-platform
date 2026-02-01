@@ -246,7 +246,8 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
       |> Map.update({:http_requests_total, Enum.sort(labels)}, 1, &(&1 + 1))
 
     # Update histograms
-    duration_key = {:http_request_duration_seconds, Enum.sort(Keyword.take(labels, [:method, :path]))}
+    duration_key =
+      {:http_request_duration_seconds, Enum.sort(Keyword.take(labels, [:method, :path]))}
 
     histogram =
       Map.get(state.histograms, duration_key, %{
@@ -266,8 +267,14 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     # Update gauges for sizes
     gauges =
       state.gauges
-      |> Map.put({:http_request_size_bytes, Enum.sort(Keyword.take(labels, [:method, :path]))}, request_size)
-      |> Map.put({:http_response_size_bytes, Enum.sort(Keyword.take(labels, [:method, :path]))}, response_size)
+      |> Map.put(
+        {:http_request_size_bytes, Enum.sort(Keyword.take(labels, [:method, :path]))},
+        request_size
+      )
+      |> Map.put(
+        {:http_response_size_bytes, Enum.sort(Keyword.take(labels, [:method, :path]))},
+        response_size
+      )
 
     {:noreply, %{state | counters: counters, histograms: histograms, gauges: gauges}}
   end
@@ -324,7 +331,12 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     )
   end
 
-  defp handle_telemetry_event([:prismatic_api, :dispatch, status], measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :dispatch, status],
+         measurements,
+         metadata,
+         _config
+       ) do
     labels = [
       app_name: Map.get(metadata, :app_name, "unknown"),
       action_name: Map.get(metadata, :action_name, "unknown"),
@@ -335,25 +347,50 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
 
     if Map.has_key?(measurements, :duration) do
       duration_seconds = measurements.duration / 1_000_000
-      observe_histogram(:dispatch_duration_seconds, Keyword.take(labels, [:app_name, :action_name]), duration_seconds)
+
+      observe_histogram(
+        :dispatch_duration_seconds,
+        Keyword.take(labels, [:app_name, :action_name]),
+        duration_seconds
+      )
     end
   end
 
-  defp handle_telemetry_event([:prismatic_api, :cache, operation], _measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :cache, operation],
+         _measurements,
+         metadata,
+         _config
+       ) do
     labels = [level: Map.get(metadata, :level, :unknown)]
     record_cache(:cache_manager, operation, labels)
   end
 
-  defp handle_telemetry_event([:prismatic_api, :response_cache, operation], _measurements, _metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :response_cache, operation],
+         _measurements,
+         _metadata,
+         _config
+       ) do
     record_cache(:response_cache, operation, [])
   end
 
-  defp handle_telemetry_event([:prismatic_api, :registry_cache, operation], _measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :registry_cache, operation],
+         _measurements,
+         metadata,
+         _config
+       ) do
     labels = [level: Map.get(metadata, :level, :unknown)]
     record_cache(:registry_cache, operation, labels)
   end
 
-  defp handle_telemetry_event([:prismatic_api, :worker_pool, :execute, status], measurements, _metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :worker_pool, :execute, status],
+         measurements,
+         _metadata,
+         _config
+       ) do
     inc_counter(:worker_pool_executed_total, status: status)
 
     if Map.has_key?(measurements, :duration) do
@@ -363,7 +400,12 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     end
   end
 
-  defp handle_telemetry_event([:prismatic_api, :resource_monitor, :circuit, action], _measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic_api, :resource_monitor, :circuit, action],
+         _measurements,
+         metadata,
+         _config
+       ) do
     reason = Map.get(metadata, :reason, :unknown)
     inc_counter(:circuit_breaker_events_total, action: action, reason: reason)
   end
@@ -412,7 +454,10 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
 
       gauges
       |> Map.put({:cache_size, [cache: :cache_manager]}, Map.get(cache_stats, :l2_size, 0))
-      |> Map.put({:cache_memory_bytes, [cache: :cache_manager]}, Map.get(cache_stats, :l2_memory_bytes, 0))
+      |> Map.put(
+        {:cache_memory_bytes, [cache: :cache_manager]},
+        Map.get(cache_stats, :l2_memory_bytes, 0)
+      )
     rescue
       _ -> gauges
     end
@@ -461,7 +506,12 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
         bucket_lines =
           Enum.map(histogram.buckets, fn {le, count} ->
             le_str = if le == :inf, do: "+Inf", else: format_number(le)
-            bucket_labels = if labels == [], do: "{le=\"#{le_str}\"}", else: String.replace(base_labels, "}", ",le=\"#{le_str}\"}")
+
+            bucket_labels =
+              if labels == [],
+                do: "{le=\"#{le_str}\"}",
+                else: String.replace(base_labels, "}", ",le=\"#{le_str}\"}")
+
             "#{metric_name}_bucket#{bucket_labels} #{count}"
           end)
 
@@ -528,7 +578,10 @@ defmodule PrismaticApi.Monitoring.PrometheusMetrics do
     # Normalize dynamic path segments to reduce cardinality
     path
     |> String.replace(~r/\/\d+/, "/:id")
-    |> String.replace(~r/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, "/:uuid")
+    |> String.replace(
+      ~r/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+      "/:uuid"
+    )
   end
 
   defp status_bucket(status) when is_integer(status) do

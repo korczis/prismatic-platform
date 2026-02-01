@@ -52,7 +52,7 @@ defmodule PrismaticApi.Enterprise.ApiKeyManagerTest do
 
     test "rejects invalid scopes" do
       assert {:error, :invalid_scopes} =
-        ApiKeyManager.generate_key(%{name: "Test", owner_id: "user", scopes: [:invalid]})
+               ApiKeyManager.generate_key(%{name: "Test", owner_id: "user", scopes: [:invalid]})
     end
   end
 
@@ -112,7 +112,10 @@ defmodule PrismaticApi.Enterprise.ApiKeyManagerTest do
 
     test "excludes revoked keys by default" do
       owner_id = "revoked_list_#{:rand.uniform(10000)}"
-      {:ok, %{key: _, data: data}} = ApiKeyManager.generate_key(%{name: "Revoked", owner_id: owner_id})
+
+      {:ok, %{key: _, data: data}} =
+        ApiKeyManager.generate_key(%{name: "Revoked", owner_id: owner_id})
+
       ApiKeyManager.generate_key(%{name: "Active", owner_id: owner_id})
       ApiKeyManager.revoke_key(data.id)
 

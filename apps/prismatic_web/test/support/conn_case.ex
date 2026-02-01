@@ -38,7 +38,6 @@ defmodule PrismaticWeb.ConnCase do
     if !Map.get(tags, :skip_db) do
       if repo_available?(Prismatic.Repo) do
         Prismatic.DataCase.setup_sandbox(tags)
-
       end
     end
 

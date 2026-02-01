@@ -362,7 +362,9 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
 
     test "handles arity 1 with opts", %{conn: conn} do
       endpoints = Registry.all_endpoints()
-      one_arity_opts = Enum.find(endpoints, fn ep -> ep.arity == 1 and ep.has_opts_param == true end)
+
+      one_arity_opts =
+        Enum.find(endpoints, fn ep -> ep.arity == 1 and ep.has_opts_param == true end)
 
       if one_arity_opts do
         conn =
@@ -393,7 +395,9 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
 
     test "handles arity 2 with opts", %{conn: conn} do
       endpoints = Registry.all_endpoints()
-      two_arity_opts = Enum.find(endpoints, fn ep -> ep.arity == 2 and ep.has_opts_param == true end)
+
+      two_arity_opts =
+        Enum.find(endpoints, fn ep -> ep.arity == 2 and ep.has_opts_param == true end)
 
       if two_arity_opts do
         conn =
@@ -767,7 +771,9 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
       endpoint = Enum.find(endpoints, fn ep -> ep.arity >= 1 end)
 
       if endpoint do
-        conn = get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?key=mykey&other=456")
+        conn =
+          get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?key=mykey&other=456")
+
         assert conn.status in [200, 422, 500]
       end
     end
@@ -778,7 +784,10 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
 
       if endpoint do
         conn =
-          get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?domain=test.com&other=x")
+          get(
+            conn,
+            "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?domain=test.com&other=x"
+          )
 
         assert conn.status in [200, 422, 500]
       end
@@ -859,7 +868,10 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
 
       if endpoint do
         conn =
-          get(conn, "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?name=%E4%B8%AD%E6%96%87")
+          get(
+            conn,
+            "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}?name=%E4%B8%AD%E6%96%87"
+          )
 
         assert conn.status in [200, 422, 500]
       end

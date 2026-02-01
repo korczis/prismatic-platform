@@ -24,7 +24,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
   end
 
   describe "POST /api/v1/drift/analyze" do
-    test "analyzes drift when baseline and sufficient events exist", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "analyzes drift when baseline and sufficient events exist", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create test events
       events = create_test_events(tenant_id, system_id, 150)
       {:ok, _} = EventStore.batch_insert(events)
@@ -52,7 +56,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert is_list(response["recommendations"])
     end
 
-    test "returns error when no baseline exists", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "returns error when no baseline exists", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       params = %{
         "system_id" => system_id,
         "tenant_id" => tenant_id
@@ -67,7 +75,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert response["error"] =~ "baseline"
     end
 
-    test "returns error with insufficient data", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "returns error with insufficient data", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create only a few events (less than minimum)
       events = create_test_events(tenant_id, system_id, 50)
       {:ok, _} = EventStore.batch_insert(events)
@@ -115,7 +127,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert response["detections"] == []
     end
 
-    test "returns list of drift detections", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "returns list of drift detections", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create test detections
       detection_attrs = %{
         system_id: system_id,
@@ -150,7 +166,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert first_detection["confidence"] == 0.85
     end
 
-    test "filters detections by system_id", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "filters detections by system_id", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create detections for multiple systems
       other_system = "other-system-#{System.unique_integer()}"
 
@@ -166,7 +186,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert List.first(response["detections"])["system_id"] == system_id
     end
 
-    test "filters detections by detected status", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "filters detections by detected status", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create detections with drift and without
       create_detection(tenant_id, system_id, "ks_test", 0.85)
       create_detection(tenant_id, system_id, "none", 0.15)
@@ -180,7 +204,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert List.first(response["detections"])["drift_type"] == "ks_test"
     end
 
-    test "paginates results with limit and offset", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "paginates results with limit and offset", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create multiple detections
       for i <- 1..5 do
         create_detection(tenant_id, system_id, "ks_test", 0.5 + i * 0.1)
@@ -217,7 +245,11 @@ defmodule AiDriftWeb.DriftControllerIntegrationTest do
       assert response["error"] =~ "tenant_id is required"
     end
 
-    test "uses tenant_id from header when available", %{conn: conn, tenant_id: tenant_id, system_id: system_id} do
+    test "uses tenant_id from header when available", %{
+      conn: conn,
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create a detection
       create_detection(tenant_id, system_id, "ks_test", 0.75)
 

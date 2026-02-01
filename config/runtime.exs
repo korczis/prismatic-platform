@@ -316,6 +316,7 @@ if is_prod do
     else
       # Use DATABASE_URL if available (typical for Heroku/Fly.io)
       db_url = System.get_env("AI_DRIFT_DATABASE_URL")
+
       if db_url do
         [
           url: db_url,
@@ -335,12 +336,6 @@ if is_prod do
         ]
       end
     end
-
-  config :ai_drift, AiDrift.Repo, ai_drift_db_config
-
-  # Configure AI Drift with ecto_repos for migrations
-  config :ai_drift,
-    ecto_repos: [AiDrift.Repo]
 
   # ============================================================================
   # HAWKEYE REPO CONFIGURATION
@@ -408,6 +403,12 @@ if is_prod do
   # Sparkline Web Endpoint Configuration
   sparkline_port = String.to_integer(System.get_env("SPARKLINE_PORT") || "4002")
   sparkline_host = System.get_env("SPARKLINE_HOST") || host
+
+  config :ai_drift, AiDrift.Repo, ai_drift_db_config
+
+  # Configure AI Drift with ecto_repos for migrations
+  config :ai_drift,
+    ecto_repos: [AiDrift.Repo]
 
   config :geolix, databases: geolix_databases
 

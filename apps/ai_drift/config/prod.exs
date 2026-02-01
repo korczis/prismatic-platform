@@ -13,7 +13,8 @@ config :ai_drift,
 
   # Risk scoring
   risk_decay_factor: 0.98,
-  accumulation_window: 7_200_000,  # 2 hours
+  # 2 hours
+  accumulation_window: 7_200_000,
 
   # Performance
   parallel_processing: true,

@@ -83,9 +83,10 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
     end
 
     test "handles function that performs computation" do
-      result = WorkerPool.async(fn ->
-        Enum.sum(1..1000)
-      end)
+      result =
+        WorkerPool.async(fn ->
+          Enum.sum(1..1000)
+        end)
 
       assert {:ok, 500_500} = result
     end
@@ -189,24 +190,27 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
     end
 
     test "returns :ok immediately" do
-      {time, result} = :timer.tc(fn ->
-        WorkerPool.cast(fn ->
-          Process.sleep(500)
+      {time, result} =
+        :timer.tc(fn ->
+          WorkerPool.cast(fn ->
+            Process.sleep(500)
+          end)
         end)
-      end)
 
       assert result == :ok
-      assert time < 100_000  # Should return in under 100ms
+      # Should return in under 100ms
+      assert time < 100_000
     end
 
     test "executes multiple casts concurrently" do
       parent = self()
 
-      tasks = Enum.map(1..5, fn i ->
-        ref = make_ref()
-        :ok = WorkerPool.cast(fn -> send(parent, {:cast_done, ref, i}) end)
-        ref
-      end)
+      tasks =
+        Enum.map(1..5, fn i ->
+          ref = make_ref()
+          :ok = WorkerPool.cast(fn -> send(parent, {:cast_done, ref, i}) end)
+          ref
+        end)
 
       # All should complete
       Enum.each(tasks, fn ref ->
@@ -302,7 +306,8 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
         end)
       end)
 
-      Process.sleep(50)  # Let the task start
+      # Let the task start
+      Process.sleep(50)
 
       # Drain should wait for completion
       result = WorkerPool.drain(5_000)
@@ -321,13 +326,17 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
     test "respects timeout parameter" do
       # Start a long-running task
       Task.start(fn ->
-        WorkerPool.async(fn ->
-          Process.sleep(10_000)
-          :never_completes
-        end, timeout: 15_000)
+        WorkerPool.async(
+          fn ->
+            Process.sleep(10_000)
+            :never_completes
+          end,
+          timeout: 15_000
+        )
       end)
 
-      Process.sleep(50)  # Let task start
+      # Let task start
+      Process.sleep(50)
 
       # Drain with short timeout
       result = WorkerPool.drain(100)
@@ -342,24 +351,25 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
       stats_before = WorkerPool.stats()
 
       # Start enough tasks to potentially queue some
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
-          WorkerPool.async(fn ->
-            Process.sleep(50)
-            i
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            WorkerPool.async(fn ->
+              Process.sleep(50)
+              i
+            end)
           end)
         end)
-      end)
 
       # Wait for all to complete
       results = Task.await_many(tasks, 10_000)
 
       # All should succeed (either immediately or after queue)
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        {:error, :queue_full} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               {:error, :queue_full} -> true
+               _ -> false
+             end)
 
       stats_after = WorkerPool.stats()
       assert stats_after.total_executed >= stats_before.total_executed
@@ -368,19 +378,21 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
 
   describe "concurrent operations" do
     test "handles many concurrent async calls" do
-      tasks = Enum.map(1..50, fn i ->
-        Task.async(fn ->
-          WorkerPool.async(fn -> i * 2 end, timeout: 10_000)
+      tasks =
+        Enum.map(1..50, fn i ->
+          Task.async(fn ->
+            WorkerPool.async(fn -> i * 2 end, timeout: 10_000)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 30_000)
 
       # Count successes
-      successes = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successes =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       # Most should succeed
       assert successes > 40
@@ -390,38 +402,41 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
       parent = self()
 
       # Mix of async and cast
-      tasks = Enum.map(1..20, fn i ->
-        if rem(i, 2) == 0 do
-          Task.async(fn -> WorkerPool.async(fn -> i end) end)
-        else
-          ref = make_ref()
-          WorkerPool.cast(fn -> send(parent, {:cast, ref, i}) end)
-          {:cast, ref}
-        end
-      end)
+      tasks =
+        Enum.map(1..20, fn i ->
+          if rem(i, 2) == 0 do
+            Task.async(fn -> WorkerPool.async(fn -> i end) end)
+          else
+            ref = make_ref()
+            WorkerPool.cast(fn -> send(parent, {:cast, ref, i}) end)
+            {:cast, ref}
+          end
+        end)
 
       # Collect async results
-      async_results = tasks
-      |> Enum.filter(&match?(%Task{}, &1))
-      |> Task.await_many(10_000)
+      async_results =
+        tasks
+        |> Enum.filter(&match?(%Task{}, &1))
+        |> Task.await_many(10_000)
 
       # All async should succeed
       assert Enum.all?(async_results, fn
-        {:ok, _} -> true
-        {:error, :queue_full} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               {:error, :queue_full} -> true
+               _ -> false
+             end)
 
       # Receive some cast confirmations
-      cast_count = tasks
-      |> Enum.filter(&match?({:cast, _}, &1))
-      |> Enum.count(fn {:cast, ref} ->
-        receive do
-          {:cast, ^ref, _} -> true
-        after
-          2_000 -> false
-        end
-      end)
+      cast_count =
+        tasks
+        |> Enum.filter(&match?({:cast, _}, &1))
+        |> Enum.count(fn {:cast, ref} ->
+          receive do
+            {:cast, ^ref, _} -> true
+          after
+            2_000 -> false
+          end
+        end)
 
       assert cast_count > 0
     end
@@ -514,7 +529,7 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
 
   describe "edge cases and error scenarios" do
     test "handles empty function result" do
-      result = WorkerPool.async(fn -> end)
+      result = WorkerPool.async(fn -> nil end)
       # Function with no return value returns nil
       assert {:ok, nil} = result
     end
@@ -523,10 +538,11 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
       parent = self()
       ref = make_ref()
 
-      result = WorkerPool.async(fn ->
-        send(parent, {:side_effect, ref})
-        # No explicit return
-      end)
+      result =
+        WorkerPool.async(fn ->
+          send(parent, {:side_effect, ref})
+          # No explicit return
+        end)
 
       assert {:ok, nil} = result
       assert_receive {:side_effect, ^ref}
@@ -550,14 +566,16 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
     end
 
     test "pool handles rapid fire requests" do
-      results = Enum.map(1..100, fn i ->
-        WorkerPool.async(fn -> i end, timeout: 10_000)
-      end)
+      results =
+        Enum.map(1..100, fn i ->
+          WorkerPool.async(fn -> i end, timeout: 10_000)
+        end)
 
-      success_count = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      success_count =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       # Most should succeed
       assert success_count > 80
@@ -567,11 +585,12 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
   describe "performance characteristics" do
     @tag :benchmark
     test "async overhead is minimal" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          WorkerPool.async(fn -> :ok end)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            WorkerPool.async(fn -> :ok end)
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 10_000, "Average async time should be under 10ms, got #{avg_time_us}us"
@@ -579,11 +598,12 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
 
     @tag :benchmark
     test "cast overhead is minimal" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          WorkerPool.cast(fn -> :ok end)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            WorkerPool.cast(fn -> :ok end)
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 5_000, "Average cast time should be under 5ms, got #{avg_time_us}us"
@@ -591,11 +611,12 @@ defmodule PrismaticApi.Pools.WorkerPoolComprehensiveTest do
 
     @tag :benchmark
     test "stats retrieval is fast" do
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..100, fn _ ->
-          WorkerPool.stats()
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..100, fn _ ->
+            WorkerPool.stats()
+          end)
         end)
-      end)
 
       avg_time_us = time / 100
       assert avg_time_us < 1_000, "Average stats time should be under 1ms, got #{avg_time_us}us"

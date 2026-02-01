@@ -32,8 +32,16 @@ defmodule PrismaticApi.GraphQL.Router do
   alias PrismaticApi.GraphQL.SchemaGenerator
 
   # Configurable options
-  @playground_enabled Application.compile_env(:prismatic_api, [:graphql, :playground_enabled], true)
-  @introspection_enabled Application.compile_env(:prismatic_api, [:graphql, :introspection_enabled], true)
+  @playground_enabled Application.compile_env(
+                        :prismatic_api,
+                        [:graphql, :playground_enabled],
+                        true
+                      )
+  @introspection_enabled Application.compile_env(
+                           :prismatic_api,
+                           [:graphql, :introspection_enabled],
+                           true
+                         )
 
   pipeline :graphql do
     plug :accepts, ["json"]
@@ -173,7 +181,8 @@ defmodule PrismaticApi.GraphQL.Controller do
       __schema: %{
         queryType: %{name: "Query"},
         mutationType: %{name: "Mutation"},
-        subscriptionType: if(Enum.empty?(schema.subscriptions), do: nil, else: %{name: "Subscription"}),
+        subscriptionType:
+          if(Enum.empty?(schema.subscriptions), do: nil, else: %{name: "Subscription"}),
         types: build_introspection_types(schema),
         directives: default_directives()
       }
@@ -427,19 +436,29 @@ defmodule PrismaticApi.GraphQL.Controller do
         name: "skip",
         description: "Skip this field if the argument is true",
         locations: ["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"],
-        args: [%{name: "if", type: %{kind: "NON_NULL", ofType: %{kind: "SCALAR", name: "Boolean"}}}]
+        args: [
+          %{name: "if", type: %{kind: "NON_NULL", ofType: %{kind: "SCALAR", name: "Boolean"}}}
+        ]
       },
       %{
         name: "include",
         description: "Include this field if the argument is true",
         locations: ["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"],
-        args: [%{name: "if", type: %{kind: "NON_NULL", ofType: %{kind: "SCALAR", name: "Boolean"}}}]
+        args: [
+          %{name: "if", type: %{kind: "NON_NULL", ofType: %{kind: "SCALAR", name: "Boolean"}}}
+        ]
       },
       %{
         name: "deprecated",
         description: "Marks an element as deprecated",
         locations: ["FIELD_DEFINITION", "ENUM_VALUE"],
-        args: [%{name: "reason", type: %{kind: "SCALAR", name: "String"}, defaultValue: "No longer supported"}]
+        args: [
+          %{
+            name: "reason",
+            type: %{kind: "SCALAR", name: "String"},
+            defaultValue: "No longer supported"
+          }
+        ]
       }
     ]
   end

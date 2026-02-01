@@ -234,11 +234,11 @@ defmodule AiDrift.Ingestion.EventProcessor do
     case Extractor.extract_features(events) do
       features when is_map(features) ->
         {:ok, features}
+
       _ ->
         {:ok, %{}}
     end
   end
-
 
   defp broadcast_to_detection(events) do
     Phoenix.PubSub.broadcast(

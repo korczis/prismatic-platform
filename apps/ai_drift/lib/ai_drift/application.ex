@@ -28,58 +28,21 @@ defmodule AiDrift.Application do
         AiDrift.Resilience.Supervisor,
 
         # Core services with restart strategies
-        {AiDrift.Security.MultiTenant,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Detection.BaselineManager,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Detection.DriftDetector,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Ingestion.EventProcessor,
-         restart: :permanent,
-         shutdown: 10_000},
-
-        {AiDrift.Risk.RiskScorer,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Integrations.WebhookNotifier,
-         restart: :permanent,
-         shutdown: 5_000},
+        {AiDrift.Security.MultiTenant, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Detection.BaselineManager, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Detection.DriftDetector, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Ingestion.EventProcessor, restart: :permanent, shutdown: 10_000},
+        {AiDrift.Risk.RiskScorer, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Integrations.WebhookNotifier, restart: :permanent, shutdown: 5_000},
 
         # Governance Framework (GitLab #1396-#1402)
-        {AiDrift.Governance.DecisionRegistry,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Governance.IntentClassifier,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Governance.TimingContext,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Governance.NarrativeGenerator,
-         restart: :permanent,
-         shutdown: 10_000},
-
-        {AiDrift.Governance.NonConclusionRegistry,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Governance.RiskAccumulation,
-         restart: :permanent,
-         shutdown: 5_000},
-
-        {AiDrift.Governance.AlertRouter,
-         restart: :permanent,
-         shutdown: 5_000}
+        {AiDrift.Governance.DecisionRegistry, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Governance.IntentClassifier, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Governance.TimingContext, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Governance.NarrativeGenerator, restart: :permanent, shutdown: 10_000},
+        {AiDrift.Governance.NonConclusionRegistry, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Governance.RiskAccumulation, restart: :permanent, shutdown: 5_000},
+        {AiDrift.Governance.AlertRouter, restart: :permanent, shutdown: 5_000}
       ]
 
       opts = [

@@ -12,8 +12,6 @@ defmodule PrismaticWeb.Labs.ShowLive do
   """
 
   use PrismaticWeb, :live_view
-  
-  alias PrismaticLabs
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -67,7 +65,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
     execution_data = %{
       execution_type: experiment_params["type"],
       input_data: %{
-        name: experiment_params["name"],
+        name: experiment_params["name"]
         # Pass other params from form
       }
     }
@@ -77,7 +75,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
         # execution is the LabExecution struct
         # We might want to convert it to the format expected by UI or use it directly
         # For now, let's just create a map that matches what UI expects or trigger a refresh
-        
+
         # Trigger immediate refresh of data
         send(self(), :update_lab_metrics)
 
@@ -87,23 +85,27 @@ defmodule PrismaticWeb.Labs.ShowLive do
           |> assign(:show_experiment_modal, false)
           # Ideally we append to running_experiments list here but let's rely on refresh for now?
           # Or mocking the addition for immediate feedback:
-          |> update(:running_experiments, fn experiments -> 
-              [%{
-                id: execution.id, 
-                name: experiment_params["name"], 
-                type: experiment_params["type"], 
-                status: :running, 
-                progress: 0, 
-                started_at: DateTime.utc_now(), 
-                estimated_duration: 60 # Default
-               } | experiments] 
-             end)
+          |> update(:running_experiments, fn experiments ->
+            [
+              %{
+                id: execution.id,
+                name: experiment_params["name"],
+                type: experiment_params["type"],
+                status: :running,
+                progress: 0,
+                started_at: DateTime.utc_now(),
+                # Default
+                estimated_duration: 60
+              }
+              | experiments
+            ]
+          end)
 
         {:noreply, socket}
 
       {:error, reason} ->
-         socket = put_flash(socket, :error, "Failed to start experiment: #{inspect(reason)}")
-         {:noreply, socket}
+        socket = put_flash(socket, :error, "Failed to start experiment: #{inspect(reason)}")
+        {:noreply, socket}
     end
   end
 
@@ -113,10 +115,10 @@ defmodule PrismaticWeb.Labs.ShowLive do
     # Reload lab data
     lab_id = socket.assigns.lab_id
     socket = assign_async(socket, :lab_data, fn -> load_lab_data(lab_id) end)
-    
+
     # Also trigger metrics update
     send(self(), :update_lab_metrics)
-    
+
     {:noreply, socket}
   end
 
@@ -448,7 +450,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       {:ok, session_info} ->
         session = session_info.session
         config = session.config || %{}
-        
+
         lab_data = %{
           id: session.id,
           name: config["name"] || "Untitled Lab",
@@ -459,6 +461,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
           status: String.to_atom(session.status),
           created_at: session.inserted_at
         }
+
         {:ok, %{lab_data: lab_data, loading: false}}
 
       {:error, _} ->
@@ -473,12 +476,13 @@ defmodule PrismaticWeb.Labs.ShowLive do
   # defp load_resource_usage(socket) do
   #   socket
   # end
-  
+
   defp update_lab_metrics(socket) do
     case PrismaticLabs.get_session(socket.assigns.lab_id) do
       {:ok, session_info} ->
         usage = PrismaticLabs.get_resource_usage(session_info.sandbox_pid)
         assign(socket, :resource_usage, usage)
+
       _ ->
         socket
     end

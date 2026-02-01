@@ -164,7 +164,8 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
     }
   end
 
-  defp param_type_to_schema(%{type_schema: schema}) when is_map(schema) and map_size(schema) > 0 do
+  defp param_type_to_schema(%{type_schema: schema})
+       when is_map(schema) and map_size(schema) > 0 do
     schema_to_openapi(schema)
   end
 
@@ -239,9 +240,17 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
             type: :object,
             properties: %{
               "ok" => %Schema{type: :boolean, enum: [false]},
-              "error" => %Schema{type: :string, description: "Error message", example: error_message},
+              "error" => %Schema{
+                type: :string,
+                description: "Error message",
+                example: error_message
+              },
               "code" => %Schema{type: :string, description: "Error code"},
-              "details" => %Schema{type: :object, additionalProperties: true, description: "Additional error details"}
+              "details" => %Schema{
+                type: :object,
+                additionalProperties: true,
+                description: "Additional error details"
+              }
             },
             required: ["ok", "error"]
           }

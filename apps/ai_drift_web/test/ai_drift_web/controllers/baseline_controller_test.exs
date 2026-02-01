@@ -23,9 +23,9 @@ defmodule AiDriftWeb.BaselineControllerTest do
         |> post("/api/v1/baselines", params)
 
       assert %{
-        "baseline" => baseline,
-        "message" => "Baseline created successfully"
-      } = json_response(conn, 200)
+               "baseline" => baseline,
+               "message" => "Baseline created successfully"
+             } = json_response(conn, 200)
 
       assert baseline["system_id"] == "test-system"
       assert baseline["tenant_id"] == "tenant-123"
@@ -44,11 +44,11 @@ defmodule AiDriftWeb.BaselineControllerTest do
         |> post("/api/v1/baselines", params)
 
       assert %{
-        "error" => %{
-          "code" => "missing_params",
-          "message" => "tenant_id and system_id are required"
-        }
-      } = json_response(conn, 422)
+               "error" => %{
+                 "code" => "missing_params",
+                 "message" => "tenant_id and system_id are required"
+               }
+             } = json_response(conn, 422)
     end
 
     test "creates initial baseline type", %{conn: conn} do
@@ -64,9 +64,9 @@ defmodule AiDriftWeb.BaselineControllerTest do
         |> post("/api/v1/baselines", params)
 
       assert %{
-        "baseline" => baseline,
-        "message" => "Baseline created successfully"
-      } = json_response(conn, 200)
+               "baseline" => baseline,
+               "message" => "Baseline created successfully"
+             } = json_response(conn, 200)
 
       assert baseline["baseline_type"] == "initial"
     end
@@ -84,9 +84,9 @@ defmodule AiDriftWeb.BaselineControllerTest do
         |> post("/api/v1/baselines", params)
 
       assert %{
-        "baseline" => baseline,
-        "message" => "Baseline created successfully"
-      } = json_response(conn, 200)
+               "baseline" => baseline,
+               "message" => "Baseline created successfully"
+             } = json_response(conn, 200)
 
       assert baseline["baseline_type"] == "seasonal"
     end
@@ -95,14 +95,15 @@ defmodule AiDriftWeb.BaselineControllerTest do
   describe "index/2" do
     test "lists baselines for tenant", %{conn: conn} do
       # Create a baseline first
-      {:ok, _baseline} = BaselineStore.store_baseline(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        version: "v1",
-        computed_at: DateTime.utc_now(),
-        statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
-        sample_size: 100
-      })
+      {:ok, _baseline} =
+        BaselineStore.store_baseline(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          version: "v1",
+          computed_at: DateTime.utc_now(),
+          statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
+          sample_size: 100
+        })
 
       conn =
         conn
@@ -115,23 +116,25 @@ defmodule AiDriftWeb.BaselineControllerTest do
 
     test "filters baselines by system_id", %{conn: conn} do
       # Create baselines for different systems
-      {:ok, _} = BaselineStore.store_baseline(%{
-        system_id: "system-1",
-        tenant_id: "tenant-123",
-        version: "v1",
-        computed_at: DateTime.utc_now(),
-        statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
-        sample_size: 100
-      })
+      {:ok, _} =
+        BaselineStore.store_baseline(%{
+          system_id: "system-1",
+          tenant_id: "tenant-123",
+          version: "v1",
+          computed_at: DateTime.utc_now(),
+          statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
+          sample_size: 100
+        })
 
-      {:ok, _} = BaselineStore.store_baseline(%{
-        system_id: "system-2",
-        tenant_id: "tenant-123",
-        version: "v1",
-        computed_at: DateTime.utc_now(),
-        statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
-        sample_size: 100
-      })
+      {:ok, _} =
+        BaselineStore.store_baseline(%{
+          system_id: "system-2",
+          tenant_id: "tenant-123",
+          version: "v1",
+          computed_at: DateTime.utc_now(),
+          statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
+          sample_size: 100
+        })
 
       conn =
         conn
@@ -146,11 +149,11 @@ defmodule AiDriftWeb.BaselineControllerTest do
       conn = get(conn, "/api/v1/baselines")
 
       assert %{
-        "error" => %{
-          "code" => "missing_tenant",
-          "message" => "tenant_id is required"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "missing_tenant",
+                 "message" => "tenant_id is required"
+               }
+             } = json_response(conn, 400)
     end
 
     test "supports pagination", %{conn: conn} do
@@ -165,14 +168,15 @@ defmodule AiDriftWeb.BaselineControllerTest do
 
   describe "show/2" do
     test "returns baseline by id", %{conn: conn} do
-      {:ok, baseline} = BaselineStore.store_baseline(%{
-        system_id: "test-system",
-        tenant_id: "tenant-123",
-        version: "v1",
-        computed_at: DateTime.utc_now(),
-        statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
-        sample_size: 100
-      })
+      {:ok, baseline} =
+        BaselineStore.store_baseline(%{
+          system_id: "test-system",
+          tenant_id: "tenant-123",
+          version: "v1",
+          computed_at: DateTime.utc_now(),
+          statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
+          sample_size: 100
+        })
 
       conn =
         conn
@@ -193,11 +197,11 @@ defmodule AiDriftWeb.BaselineControllerTest do
         |> get("/api/v1/baselines/#{fake_id}")
 
       assert %{
-        "error" => %{
-          "code" => "not_found",
-          "message" => "Baseline not found"
-        }
-      } = json_response(conn, 404)
+               "error" => %{
+                 "code" => "not_found",
+                 "message" => "Baseline not found"
+               }
+             } = json_response(conn, 404)
     end
 
     test "returns error for missing tenant_id", %{conn: conn} do
@@ -205,11 +209,11 @@ defmodule AiDriftWeb.BaselineControllerTest do
       conn = get(conn, "/api/v1/baselines/#{fake_id}")
 
       assert %{
-        "error" => %{
-          "code" => "missing_tenant",
-          "message" => "tenant_id is required"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "missing_tenant",
+                 "message" => "tenant_id is required"
+               }
+             } = json_response(conn, 400)
     end
   end
 end

@@ -346,6 +346,7 @@ defmodule PrismaticApi.DevTools.MockServer do
               recordings
               |> Enum.map(fn rec ->
                 key = {rec.app, rec.action}
+
                 mock = %{
                   response: rec.response,
                   status: 200,
@@ -355,6 +356,7 @@ defmodule PrismaticApi.DevTools.MockServer do
                   times: :infinity,
                   hit_count: 0
                 }
+
                 {key, mock}
               end)
               |> Map.new()
@@ -383,9 +385,12 @@ defmodule PrismaticApi.DevTools.MockServer do
       |> Map.put(:recording, state.recording)
       |> Map.put(:mock_count, map_size(state.mocks))
       |> Map.put(:recording_count, length(state.recordings))
-      |> Map.put(:mocks, Enum.map(state.mocks, fn {{app, action}, config} ->
-        %{app: app, action: action, hit_count: config.hit_count}
-      end))
+      |> Map.put(
+        :mocks,
+        Enum.map(state.mocks, fn {{app, action}, config} ->
+          %{app: app, action: action, hit_count: config.hit_count}
+        end)
+      )
 
     {:reply, stats, state}
   end

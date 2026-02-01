@@ -50,7 +50,9 @@ defmodule PrismaticApi.ExtraMile2.GraphQLTest do
     end
 
     test "maps format specifiers" do
-      assert TypeTranslator.openapi_to_graphql(%{type: "string", format: "date-time"}) == :datetime
+      assert TypeTranslator.openapi_to_graphql(%{type: "string", format: "date-time"}) ==
+               :datetime
+
       assert TypeTranslator.openapi_to_graphql(%{type: "string", format: "uuid"}) == :uuid
     end
   end

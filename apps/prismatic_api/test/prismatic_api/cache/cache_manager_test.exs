@@ -6,7 +6,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
   compression, telemetry, and performance. NO MERCY, NO DOUBTS - 100% COVERAGE MANDATORY.
   """
 
-  use ExUnit.Case, async: false  # Not async due to shared ETS tables
+  # Not async due to shared ETS tables
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias PrismaticApi.Cache.CacheManager
@@ -19,6 +20,7 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       nil ->
         # Start the CacheManager if not running
         {:ok, _pid} = CacheManager.start_link([])
+
       _pid ->
         :ok
     end
@@ -53,7 +55,10 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
       # Tables should be accessible
       :ets.insert(:prismatic_api_l2_cache, {{:test, :key}, "test", false})
-      assert :ets.lookup(:prismatic_api_l2_cache, {:test, :key}) == [{{:test, :key}, "test", false}]
+
+      assert :ets.lookup(:prismatic_api_l2_cache, {:test, :key}) == [
+               {{:test, :key}, "test", false}
+             ]
 
       # Clean up
       :ets.delete(:prismatic_api_l2_cache, {:test, :key})
@@ -97,6 +102,7 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
     test "supports complex data structures" do
       key = {:complex, :erlang.unique_integer()}
+
       complex_data = %{
         user: %{id: 123, name: "Alice"},
         items: [1, 2, 3],
@@ -132,7 +138,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     test "put with custom TTL" do
       key = {:ttl_test, :erlang.unique_integer()}
 
-      CacheManager.put(key, "value", ttl: 1)  # 1 second
+      # 1 second
+      CacheManager.put(key, "value", ttl: 1)
       assert {:ok, "value"} = CacheManager.get(key)
 
       # Wait for expiration
@@ -150,7 +157,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     test "TTL defaults to configured value" do
       key = {:default_ttl, :erlang.unique_integer()}
 
-      CacheManager.put(key, "value")  # No TTL specified
+      # No TTL specified
+      CacheManager.put(key, "value")
 
       # Should use default TTL (3600s in default config)
       assert {:ok, "value"} = CacheManager.get(key)
@@ -241,12 +249,14 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
       # Check if stored compressed in L2
       full_key = {:default, key}
+
       case :ets.lookup(:prismatic_api_l2_cache, full_key) do
         [{^full_key, stored_value, compressed}] ->
           assert compressed == true
           # Stored value should be different (compressed binary)
           assert stored_value != large_value
           assert is_binary(stored_value)
+
         [] ->
           flunk("Value not found in L2 cache")
       end
@@ -263,10 +273,12 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       CacheManager.put(key, small_value)
 
       full_key = {:default, key}
+
       case :ets.lookup(:prismatic_api_l2_cache, full_key) do
         [{^full_key, stored_value, compressed}] ->
           assert compressed == false
           assert stored_value == small_value
+
         [] ->
           flunk("Value not found in L2 cache")
       end
@@ -281,14 +293,20 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       CacheManager.put(key_force, value, compress: true)
 
       full_key_force = {:default, key_force}
-      [{^full_key_force, _stored, compressed1}] = :ets.lookup(:prismatic_api_l2_cache, full_key_force)
+
+      [{^full_key_force, _stored, compressed1}] =
+        :ets.lookup(:prismatic_api_l2_cache, full_key_force)
+
       assert compressed1 == true
 
       # Prevent compression
       CacheManager.put(key_no, value, compress: false)
 
       full_key_no = {:default, key_no}
-      [{^full_key_no, stored_value, compressed2}] = :ets.lookup(:prismatic_api_l2_cache, full_key_no)
+
+      [{^full_key_no, stored_value, compressed2}] =
+        :ets.lookup(:prismatic_api_l2_cache, full_key_no)
+
       assert compressed2 == false
       assert stored_value == value
     end
@@ -334,14 +352,14 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       # Second call should use cache
       result2 = CacheManager.fetch(key, compute_fn)
       assert result2 == "computed"
-      assert Agent.get(counter, & &1) == 1  # Not incremented again
+      # Not incremented again
+      assert Agent.get(counter, & &1) == 1
     end
 
     test "passes options to fetch" do
       key = {:fetch_ns, :erlang.unique_integer()}
 
-      result = CacheManager.fetch(key, fn -> "namespaced_computed" end,
-                                  namespace: :test, ttl: 30)
+      result = CacheManager.fetch(key, fn -> "namespaced_computed" end, namespace: :test, ttl: 30)
 
       assert result == "namespaced_computed"
       assert {:ok, "namespaced_computed"} = CacheManager.get(key, namespace: :test)
@@ -475,8 +493,10 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       CacheManager.put(key, "value")
 
       # Get operations should be tracked
-      assert {:ok, "value"} = CacheManager.get(key)  # L1 hit
-      assert :miss = CacheManager.get({:nonexistent, :erlang.unique_integer()})  # Miss
+      # L1 hit
+      assert {:ok, "value"} = CacheManager.get(key)
+      # Miss
+      assert :miss = CacheManager.get({:nonexistent, :erlang.unique_integer()})
 
       final_stats = CacheManager.stats()
 
@@ -507,7 +527,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       {time, result} = :timer.tc(fn -> CacheManager.warm() end)
 
       assert result == :ok
-      assert time < 10_000  # Should return in under 10ms
+      # Should return in under 10ms
+      assert time < 10_000
     end
   end
 
@@ -528,7 +549,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       try do
         key = {:telemetry_l1, :erlang.unique_integer()}
         CacheManager.put(key, "value")
-        CacheManager.get(key)  # Should be L1 hit
+        # Should be L1 hit
+        CacheManager.get(key)
 
         receive do
           {:hit_event, ^ref, measurements, metadata} ->
@@ -563,12 +585,17 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
         # Put directly in L2
         :ets.insert(:prismatic_api_l2_cache, {full_key, "value", false})
-        :ets.insert(:prismatic_api_l2_cache_meta, {full_key, System.monotonic_time(:second) + 3600})
+
+        :ets.insert(
+          :prismatic_api_l2_cache_meta,
+          {full_key, System.monotonic_time(:second) + 3600}
+        )
 
         # Clear L1
         Process.delete({:prismatic_api_l1_cache, full_key})
 
-        CacheManager.get(key)  # Should be L2 hit
+        # Should be L2 hit
+        CacheManager.get(key)
 
         receive do
           {:hit_event, ^ref, measurements, metadata} ->
@@ -597,7 +624,8 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
       try do
         key = {:telemetry_miss, :erlang.unique_integer()}
-        CacheManager.get(key)  # Should be miss
+        # Should be miss
+        CacheManager.get(key)
 
         receive do
           {:miss_event, ^ref, measurements, metadata} ->
@@ -618,27 +646,29 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       CacheManager.put(key, "value")
 
       # Spawn multiple concurrent get operations
-      tasks = Enum.map(1..20, fn _i ->
-        Task.async(fn -> CacheManager.get(key) end)
-      end)
+      tasks =
+        Enum.map(1..20, fn _i ->
+          Task.async(fn -> CacheManager.get(key) end)
+        end)
 
       results = Task.await_many(tasks)
 
       # All should succeed with same value
       assert Enum.all?(results, fn result ->
-        result == {:ok, "value"}
-      end)
+               result == {:ok, "value"}
+             end)
     end
 
     test "concurrent puts are safe" do
       # Spawn multiple concurrent put operations with unique keys
-      tasks = Enum.map(1..20, fn i ->
-        Task.async(fn ->
-          key = {:concurrent_put, i}
-          CacheManager.put(key, "value_#{i}")
-          {key, "value_#{i}"}
+      tasks =
+        Enum.map(1..20, fn i ->
+          Task.async(fn ->
+            key = {:concurrent_put, i}
+            CacheManager.put(key, "value_#{i}")
+            {key, "value_#{i}"}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks)
       assert length(results) == 20
@@ -675,16 +705,18 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
     test "concurrent invalidations are safe" do
       # Pre-populate cache
-      keys = Enum.map(1..10, fn i ->
-        key = {:concurrent_invalidate, i}
-        CacheManager.put(key, "value#{i}")
-        key
-      end)
+      keys =
+        Enum.map(1..10, fn i ->
+          key = {:concurrent_invalidate, i}
+          CacheManager.put(key, "value#{i}")
+          key
+        end)
 
       # Spawn concurrent invalidations
-      tasks = Enum.map(keys, fn key ->
-        Task.async(fn -> CacheManager.invalidate(key) end)
-      end)
+      tasks =
+        Enum.map(keys, fn key ->
+          Task.async(fn -> CacheManager.invalidate(key) end)
+        end)
 
       results = Task.await_many(tasks)
 
@@ -709,9 +741,10 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
   # Property-based tests
   describe "property-based behavior" do
     property "put then get returns same value for any data" do
-      check all key_suffix <- integer(),
-                value <- term() do
-
+      check all(
+              key_suffix <- integer(),
+              value <- term()
+            ) do
         key = {:property_test, key_suffix}
 
         CacheManager.put(key, value)
@@ -725,14 +758,15 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     end
 
     property "namespaces properly isolate values" do
-      check all key_suffix <- integer(),
-                value1 <- term(),
-                value2 <- term(),
-                value1 != value2,
-                ns1 <- atom(:alphanumeric),
-                ns2 <- atom(:alphanumeric),
-                ns1 != ns2 do
-
+      check all(
+              key_suffix <- integer(),
+              value1 <- term(),
+              value2 <- term(),
+              value1 != value2,
+              ns1 <- atom(:alphanumeric),
+              ns2 <- atom(:alphanumeric),
+              ns1 != ns2
+            ) do
         key = {:namespace_isolation, key_suffix}
 
         CacheManager.put(key, value1, namespace: ns1)
@@ -744,9 +778,10 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     end
 
     property "invalidate always removes value" do
-      check all key_suffix <- integer(),
-                value <- term() do
-
+      check all(
+              key_suffix <- integer(),
+              value <- term()
+            ) do
         key = {:invalidate_property, key_suffix}
 
         CacheManager.put(key, value)
@@ -758,9 +793,11 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     end
 
     property "fetch computes exactly once per key" do
-      check all key_suffix <- integer(),  # Use unique suffixes
-                computed_value <- term() do
-
+      # Use unique suffixes
+      check all(
+              key_suffix <- integer(),
+              computed_value <- term()
+            ) do
         # Use unique integer to avoid key collisions with previous iterations
         unique_id = :erlang.unique_integer([:positive])
         key = {:fetch_property, key_suffix, unique_id}
@@ -802,9 +839,10 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
       Enum.each(1..10, fn _ -> CacheManager.get(key) end)
 
       # Measure performance
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn _ -> CacheManager.get(key) end)
-      end)
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn _ -> CacheManager.get(key) end)
+        end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 50, "L1 hit should be very fast, got #{avg_time_us}μs average"
@@ -813,12 +851,13 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
     @tag :benchmark
     test "put operation performance" do
       # Measure put performance
-      {time, _} = :timer.tc(fn ->
-        Enum.each(1..1000, fn i ->
-          key = {:perf_put, i}
-          CacheManager.put(key, "value_#{i}")
+      {time, _} =
+        :timer.tc(fn ->
+          Enum.each(1..1000, fn i ->
+            key = {:perf_put, i}
+            CacheManager.put(key, "value_#{i}")
+          end)
         end)
-      end)
 
       avg_time_us = time / 1000
       assert avg_time_us < 500, "Put should be reasonably fast, got #{avg_time_us}μs average"
@@ -834,13 +873,15 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
       key = {:perf_compress, :erlang.unique_integer()}
 
-      {put_time, _} = :timer.tc(fn ->
-        CacheManager.put(key, large_data, compress: true)
-      end)
+      {put_time, _} =
+        :timer.tc(fn ->
+          CacheManager.put(key, large_data, compress: true)
+        end)
 
-      {get_time, _} = :timer.tc(fn ->
-        CacheManager.get(key)
-      end)
+      {get_time, _} =
+        :timer.tc(fn ->
+          CacheManager.get(key)
+        end)
 
       assert put_time < 50_000, "Compression should be reasonable, got #{put_time}μs"
       assert get_time < 10_000, "Decompression should be fast, got #{get_time}μs"
@@ -848,31 +889,35 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
     test "handles many keys without degradation" do
       # Insert many keys
-      keys = Enum.map(1..1000, fn i ->
-        key = {:stress_test, i}
-        CacheManager.put(key, "value_#{i}")
-        key
-      end)
+      keys =
+        Enum.map(1..1000, fn i ->
+          key = {:stress_test, i}
+          CacheManager.put(key, "value_#{i}")
+          key
+        end)
 
       # All should be retrievable
       start_time = System.monotonic_time(:microsecond)
 
-      results = Enum.map(keys, fn key ->
-        CacheManager.get(key)
-      end)
+      results =
+        Enum.map(keys, fn key ->
+          CacheManager.get(key)
+        end)
 
       end_time = System.monotonic_time(:microsecond)
       total_time = end_time - start_time
 
       # All gets should succeed
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        :miss -> false
-      end)
+               {:ok, _} -> true
+               :miss -> false
+             end)
 
       # Performance should not degrade significantly
       avg_time_per_get = total_time / length(keys)
-      assert avg_time_per_get < 1000, "Average get time should be under 1000μs, got #{avg_time_per_get}μs"
+
+      assert avg_time_per_get < 1000,
+             "Average get time should be under 1000μs, got #{avg_time_per_get}μs"
     end
   end
 
@@ -887,6 +932,7 @@ defmodule PrismaticApi.Cache.CacheManagerTest do
 
     test "handles very large values" do
       key = {:huge_value, :erlang.unique_integer()}
+
       huge_value = %{
         data: String.duplicate("x", 100_000),
         numbers: Enum.to_list(1..10_000)

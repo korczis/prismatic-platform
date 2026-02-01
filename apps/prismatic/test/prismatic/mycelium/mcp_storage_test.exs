@@ -101,9 +101,10 @@ defmodule Prismatic.Mycelium.MCPStorageTest do
         pattern_type: :workflow
       }
 
-      log = capture_log(fn ->
-        MCPStorage.store_pattern(pattern, 0.5)
-      end)
+      log =
+        capture_log(fn ->
+          MCPStorage.store_pattern(pattern, 0.5)
+        end)
 
       # Should either log MCP disabled or store successfully
       assert is_binary(log)
@@ -230,10 +231,11 @@ defmodule Prismatic.Mycelium.MCPStorageTest do
   describe "REGRESSION TRAPS - No direct Blackboard calls" do
     test "module uses MCPSafe alias, not Prismatic.MCP.Blackboard" do
       # Read source code and verify no direct Blackboard alias
-      source_path = Path.join([
-        File.cwd!(),
-        "lib/prismatic/mycelium/mcp_storage.ex"
-      ])
+      source_path =
+        Path.join([
+          File.cwd!(),
+          "lib/prismatic/mycelium/mcp_storage.ex"
+        ])
 
       {:ok, source} = File.read(source_path)
 
@@ -270,10 +272,11 @@ defmodule Prismatic.Mycelium.MCPStorageTest do
     end
 
     test "all MCPSafe calls handle :mcp_disabled error" do
-      source_path = Path.join([
-        File.cwd!(),
-        "lib/prismatic/mycelium/mcp_storage.ex"
-      ])
+      source_path =
+        Path.join([
+          File.cwd!(),
+          "lib/prismatic/mycelium/mcp_storage.ex"
+        ])
 
       {:ok, source} = File.read(source_path)
 

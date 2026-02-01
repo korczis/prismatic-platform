@@ -22,11 +22,12 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
       if System.get_env("RUN_LONG_LOAD_TESTS") != "true" do
         :ok
       else
-        results = run_sustained_test(
-          concurrency: 10,
-          duration_seconds: 60,
-          sample_interval_ms: 1_000
-        )
+        results =
+          run_sustained_test(
+            concurrency: 10,
+            duration_seconds: 60,
+            sample_interval_ms: 1_000
+          )
 
         # Performance should remain stable
         assert results.total_requests > 500, "Expected at least 500 requests in 60s"
@@ -41,11 +42,12 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
     @tag :load_test
     @tag timeout: 60_000
     test "maintains performance under 20 concurrent requests for 30 seconds" do
-      results = run_sustained_test(
-        concurrency: 20,
-        duration_seconds: 30,
-        sample_interval_ms: 1_000
-      )
+      results =
+        run_sustained_test(
+          concurrency: 20,
+          duration_seconds: 30,
+          sample_interval_ms: 1_000
+        )
 
       assert results.total_requests > 200, "Expected at least 200 requests in 30s"
       assert results.error_rate < 0.05, "Expected error rate under 5%"
@@ -56,12 +58,13 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
     @tag :load_test
     @tag timeout: 90_000
     test "handles gradual increase from 5 to 50 concurrent requests" do
-      results = run_ramp_up_test(
-        start_concurrency: 5,
-        end_concurrency: 50,
-        ramp_duration_seconds: 30,
-        hold_duration_seconds: 10
-      )
+      results =
+        run_ramp_up_test(
+          start_concurrency: 5,
+          end_concurrency: 50,
+          ramp_duration_seconds: 30,
+          hold_duration_seconds: 10
+        )
 
       # System should handle the ramp up
       assert results.peak_rps > 50, "Expected peak RPS > 50"
@@ -74,15 +77,19 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
     @tag :load_test
     @tag timeout: 60_000
     test "ETS memory remains bounded under sustained load" do
-      initial_ets_memory = :ets.info(:prismatic_api_registry, :memory) * :erlang.system_info(:wordsize)
+      initial_ets_memory =
+        :ets.info(:prismatic_api_registry, :memory) * :erlang.system_info(:wordsize)
 
-      _results = run_sustained_test(
-        concurrency: 10,
-        duration_seconds: 20,
-        sample_interval_ms: 500
-      )
+      _results =
+        run_sustained_test(
+          concurrency: 10,
+          duration_seconds: 20,
+          sample_interval_ms: 500
+        )
 
-      final_ets_memory = :ets.info(:prismatic_api_registry, :memory) * :erlang.system_info(:wordsize)
+      final_ets_memory =
+        :ets.info(:prismatic_api_registry, :memory) * :erlang.system_info(:wordsize)
+
       memory_growth = (final_ets_memory - initial_ets_memory) / 1_048_576
 
       assert memory_growth < 10, "ETS memory growth should be under 10MB"
@@ -341,7 +348,8 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
     else
       {successful, latencies} =
         Enum.reduce(requests, {0, []}, fn
-          {status, latency}, {succ, lats} when is_integer(status) and status >= 200 and status < 300 ->
+          {status, latency}, {succ, lats}
+          when is_integer(status) and status >= 200 and status < 300 ->
             {succ + 1, [latency | lats]}
 
           {_status, latency}, {succ, lats} ->
@@ -349,7 +357,11 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
         end)
 
       avg_latency = Enum.sum(latencies) / length(latencies)
-      variance = Enum.sum(Enum.map(latencies, fn l -> :math.pow(l - avg_latency, 2) end)) / length(latencies)
+
+      variance =
+        Enum.sum(Enum.map(latencies, fn l -> :math.pow(l - avg_latency, 2) end)) /
+          length(latencies)
+
       std_dev = :math.sqrt(variance)
       cv = if avg_latency > 0, do: std_dev / avg_latency, else: 0
 
@@ -375,7 +387,10 @@ defmodule PrismaticApi.Load.SustainedLoadTest do
         recovery_successful: recovery_successful
       }
     else
-      successful = Enum.count(requests, fn {status, _} -> is_integer(status) and status >= 200 and status < 300 end)
+      successful =
+        Enum.count(requests, fn {status, _} ->
+          is_integer(status) and status >= 200 and status < 300
+        end)
 
       %{
         total_requests: total,

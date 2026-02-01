@@ -57,7 +57,9 @@ defmodule PrismaticWeb.Telemetry.DashboardMetricsTest do
 
   defp wait_for_name_unregistered(name, retries) do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       _pid ->
         Process.sleep(10)
         wait_for_name_unregistered(name, retries - 1)

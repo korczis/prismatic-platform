@@ -223,7 +223,10 @@ defmodule PrismaticApi.Pools.WorkerPool do
       |> Map.put(:current_queue_size, queue_size(state))
       |> Map.put(:pool_size, state.config.size)
       |> Map.put(:max_overflow, state.config.max_overflow)
-      |> Map.put(:available, max(0, state.config.size + state.config.max_overflow - map_size(state.active_tasks)))
+      |> Map.put(
+        :available,
+        max(0, state.config.size + state.config.max_overflow - map_size(state.active_tasks))
+      )
 
     {:reply, stats, state}
   end
@@ -340,15 +343,33 @@ defmodule PrismaticApi.Pools.WorkerPool do
       case :queue.out(state.queue) do
         {{:value, {:async, fun, opts, from}}, queue} ->
           task = start_task(fun, opts, state)
-          active_tasks = Map.put(state.active_tasks, task.ref, {from, task, System.monotonic_time()})
+
+          active_tasks =
+            Map.put(state.active_tasks, task.ref, {from, task, System.monotonic_time()})
+
           new_stats = update_stats(state.stats, :task_started)
-          maybe_process_queue(%{state | active_tasks: active_tasks, queue: queue, stats: new_stats})
+
+          maybe_process_queue(%{
+            state
+            | active_tasks: active_tasks,
+              queue: queue,
+              stats: new_stats
+          })
 
         {{:value, {:cast, fun, opts}}, queue} ->
           task = start_task(fun, opts, state)
-          active_tasks = Map.put(state.active_tasks, task.ref, {:cast, task, System.monotonic_time()})
+
+          active_tasks =
+            Map.put(state.active_tasks, task.ref, {:cast, task, System.monotonic_time()})
+
           new_stats = update_stats(state.stats, :task_started)
-          maybe_process_queue(%{state | active_tasks: active_tasks, queue: queue, stats: new_stats})
+
+          maybe_process_queue(%{
+            state
+            | active_tasks: active_tasks,
+              queue: queue,
+              stats: new_stats
+          })
 
         {:empty, _} ->
           state

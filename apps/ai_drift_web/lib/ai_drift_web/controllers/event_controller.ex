@@ -68,10 +68,12 @@ defmodule AiDriftWeb.EventController do
           processed: 0,
           failed: length(events),
           event_ids: [],
-          errors: [%{
-            code: "processing_error",
-            message: format_error(reason)
-          }]
+          errors: [
+            %{
+              code: "processing_error",
+              message: format_error(reason)
+            }
+          ]
         })
     end
   end
@@ -277,12 +279,14 @@ defmodule AiDriftWeb.EventController do
 
   defp atomize_keys(map) do
     # Pre-register the atoms we expect
-    expected_atoms = ~w(event_type system_id tenant_id timestamp payload features metadata confidence outcome baseline_version)a
+    expected_atoms =
+      ~w(event_type system_id tenant_id timestamp payload features metadata confidence outcome baseline_version)a
 
     Map.new(map, fn
       {key, value} when is_binary(key) ->
         atom_key = try_to_atom(key, expected_atoms)
         {atom_key, value}
+
       {key, value} ->
         {key, value}
     end)
@@ -290,6 +294,7 @@ defmodule AiDriftWeb.EventController do
 
   defp try_to_atom(string, expected_atoms) do
     atom = String.to_atom(string)
+
     if atom in expected_atoms do
       atom
     else
@@ -316,11 +321,12 @@ defmodule AiDriftWeb.EventController do
   end
 
   defp format_changeset_errors(%Ecto.Changeset{} = changeset) do
-    errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-      Enum.reduce(opts, msg, fn {key, value}, acc ->
-        String.replace(acc, "%{#{key}}", to_string(value))
+    errors =
+      Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+        Enum.reduce(opts, msg, fn {key, value}, acc ->
+          String.replace(acc, "%{#{key}}", to_string(value))
+        end)
       end)
-    end)
 
     errors
     |> Enum.map(fn {field, field_errors} ->

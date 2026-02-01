@@ -21,7 +21,11 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngineTest do
     end
 
     # Clean up ETS tables
-    for table <- [:self_healing_failure_history, :self_healing_pattern_library, :self_healing_prediction_cache] do
+    for table <- [
+          :self_healing_failure_history,
+          :self_healing_pattern_library,
+          :self_healing_prediction_cache
+        ] do
       try do
         :ets.delete(table)
       rescue
@@ -168,7 +172,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngineTest do
       {:ok, patterns} = FailurePatternEngine.get_pattern_library()
 
       assert is_list(patterns)
-      assert length(patterns) >= 6  # Builtin patterns
+      # Builtin patterns
+      assert length(patterns) >= 6
 
       for pattern <- patterns do
         assert Map.has_key?(pattern, :id)
@@ -208,6 +213,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngineTest do
           severity: :info,
           component: :history_test
         }
+
         FailurePatternEngine.record_failure(event)
       end
 
@@ -315,7 +321,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngineTest do
 
       # Confidence should have changed (increased for success)
       assert updated_pattern.confidence >= initial_confidence or
-             abs(updated_pattern.confidence - initial_confidence) < 0.03
+               abs(updated_pattern.confidence - initial_confidence) < 0.03
     end
   end
 end

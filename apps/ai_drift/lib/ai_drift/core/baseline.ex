@@ -12,15 +12,15 @@ defmodule AiDrift.Core.Baseline do
   @primary_key {:id, :binary_id, autogenerate: true}
 
   schema "ai_drift_baselines" do
-    field :system_id, :string
-    field :tenant_id, :string
-    field :version, :string
-    field :computed_at, :utc_datetime_usec
-    field :statistics, :map
-    field :distribution, :map
-    field :sample_size, :integer
-    field :active, :boolean, default: true
-    field :metadata, :map, default: %{}
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:version, :string)
+    field(:computed_at, :utc_datetime_usec)
+    field(:statistics, :map)
+    field(:distribution, :map)
+    field(:sample_size, :integer)
+    field(:active, :boolean, default: true)
+    field(:metadata, :map, default: %{})
 
     timestamps(type: :utc_datetime_usec)
   end

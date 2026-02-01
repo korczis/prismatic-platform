@@ -494,12 +494,13 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngineTest do
       if length(result.recommendations) > 1 do
         priorities = Enum.map(result.recommendations, & &1.priority)
 
-        priority_values = Enum.map(priorities, fn
-          :critical -> 0
-          :high -> 1
-          :medium -> 2
-          :low -> 3
-        end)
+        priority_values =
+          Enum.map(priorities, fn
+            :critical -> 0
+            :high -> 1
+            :medium -> 2
+            :low -> 3
+          end)
 
         # Should be sorted (non-decreasing)
         assert priority_values == Enum.sort(priority_values)

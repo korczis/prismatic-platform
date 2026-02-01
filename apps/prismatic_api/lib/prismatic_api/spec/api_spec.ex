@@ -258,7 +258,10 @@ defmodule PrismaticApi.Spec.ApiSpec do
         type: :object,
         properties: %{
           "ok" => %OpenApiSpex.Schema{type: :boolean},
-          "status" => %OpenApiSpex.Schema{type: :string, enum: ["healthy", "degraded", "unhealthy"]},
+          "status" => %OpenApiSpex.Schema{
+            type: :string,
+            enum: ["healthy", "degraded", "unhealthy"]
+          },
           "timestamp" => %OpenApiSpex.Schema{type: :string, format: "date-time"},
           "version" => %OpenApiSpex.Schema{type: :string},
           "endpoints" => %OpenApiSpex.Schema{type: :integer}

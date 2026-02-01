@@ -451,14 +451,16 @@ defmodule PrismaticApi.Discovery.FunctionFilterComprehensiveTest do
       specs = [{{:_private, 0}, [mock_spec()]}]
       docs = []
 
-      assert FunctionFilter.filter_reason(:_private, 0, specs, docs) == {:rejected, :underscore_prefixed}
+      assert FunctionFilter.filter_reason(:_private, 0, specs, docs) ==
+               {:rejected, :underscore_prefixed}
     end
 
     test "returns {:rejected, :excessive_arity} for high arity" do
       specs = [{{:many_args, 15}, [mock_spec_arity(15)]}]
       docs = []
 
-      assert FunctionFilter.filter_reason(:many_args, 15, specs, docs) == {:rejected, :excessive_arity}
+      assert FunctionFilter.filter_reason(:many_args, 15, specs, docs) ==
+               {:rejected, :excessive_arity}
     end
 
     test "returns {:rejected, :unserializable_param} for pid param" do
@@ -466,7 +468,8 @@ defmodule PrismaticApi.Discovery.FunctionFilterComprehensiveTest do
       specs = [{{:with_pid, 1}, [spec]}]
       docs = []
 
-      assert FunctionFilter.filter_reason(:with_pid, 1, specs, docs) == {:rejected, :unserializable_param}
+      assert FunctionFilter.filter_reason(:with_pid, 1, specs, docs) ==
+               {:rejected, :unserializable_param}
     end
 
     test "returns {:rejected, :doc_hidden} for hidden docs" do

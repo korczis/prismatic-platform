@@ -180,13 +180,27 @@ defmodule PrismaticApi.SDK.PublisherTest do
     end
 
     test "dry run includes changelog when enabled" do
-      result = Publisher.publish(:npm, %{dry_run: true, skip_tests: true, skip_build: true, changelog: true})
+      result =
+        Publisher.publish(:npm, %{
+          dry_run: true,
+          skip_tests: true,
+          skip_build: true,
+          changelog: true
+        })
+
       assert {:ok, publish_result} = result
       assert publish_result.changelog != nil
     end
 
     test "dry run excludes changelog when disabled" do
-      result = Publisher.publish(:npm, %{dry_run: true, skip_tests: true, skip_build: true, changelog: false})
+      result =
+        Publisher.publish(:npm, %{
+          dry_run: true,
+          skip_tests: true,
+          skip_build: true,
+          changelog: false
+        })
+
       assert {:ok, publish_result} = result
       assert publish_result.changelog == nil
     end

@@ -20,21 +20,24 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
   setup do
     # Ensure clean state
     case GenServer.whereis(JWTManager) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         GenServer.stop(pid, :normal, 5000)
         Process.sleep(100)
     end
 
     # Start with known configuration
-    {:ok, _pid} = start_supervised!(
-      {JWTManager,
-       secret: "test_secret_key_32_bytes_long_!!",
-       algorithm: :hs256,
-       issuer: "test-issuer",
-       audience: "test-audience",
-       default_ttl: 3600}
-    )
+    {:ok, _pid} =
+      start_supervised!(
+        {JWTManager,
+         secret: "test_secret_key_32_bytes_long_!!",
+         algorithm: :hs256,
+         issuer: "test-issuer",
+         audience: "test-audience",
+         default_ttl: 3600}
+      )
 
     :ok
   end
@@ -94,10 +97,11 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
     end
 
     test "generates unique tokens rapidly" do
-      tokens = for _ <- 1..100 do
-        {:ok, token} = JWTManager.generate_token(%{"sub" => "user123"})
-        token
-      end
+      tokens =
+        for _ <- 1..100 do
+          {:ok, token} = JWTManager.generate_token(%{"sub" => "user123"})
+          token
+        end
 
       # All tokens should be unique
       assert length(Enum.uniq(tokens)) == 100
@@ -117,11 +121,12 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
     test "verifies token with all verification options disabled" do
       {:ok, token} = JWTManager.generate_token(%{"sub" => "user123"})
 
-      {:ok, claims} = JWTManager.verify_token(token,
-        verify_aud: false,
-        verify_iss: false,
-        check_revocation: false
-      )
+      {:ok, claims} =
+        JWTManager.verify_token(token,
+          verify_aud: false,
+          verify_iss: false,
+          check_revocation: false
+        )
 
       assert claims["sub"] == "user123"
     end
@@ -129,7 +134,13 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
     test "handles token with missing exp claim gracefully" do
       # Create a manually crafted token without exp
       header = %{"alg" => "HS256", "typ" => "JWT", "kid" => JWTManager.current_key_id()}
-      payload = %{"sub" => "user123", "iss" => "test-issuer", "aud" => "test-audience", "iat" => System.system_time(:second)}
+
+      payload = %{
+        "sub" => "user123",
+        "iss" => "test-issuer",
+        "aud" => "test-audience",
+        "iat" => System.system_time(:second)
+      }
 
       header_b64 = Jason.encode!(header) |> Base.url_encode64(padding: false)
       payload_b64 = Jason.encode!(payload) |> Base.url_encode64(padding: false)
@@ -436,11 +447,12 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
 
   describe "concurrent access" do
     test "handles concurrent token generation" do
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          JWTManager.generate_token(%{"sub" => "user#{i}"})
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            JWTManager.generate_token(%{"sub" => "user#{i}"})
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, fn r -> match?({:ok, _}, r) end)
@@ -453,11 +465,12 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
     test "handles concurrent verification" do
       {:ok, token} = JWTManager.generate_token(%{"sub" => "user123"})
 
-      tasks = for _ <- 1..50 do
-        Task.async(fn ->
-          JWTManager.verify_token(token)
-        end)
-      end
+      tasks =
+        for _ <- 1..50 do
+          Task.async(fn ->
+            JWTManager.verify_token(token)
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, fn r -> match?({:ok, _}, r) end)
@@ -467,11 +480,12 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
       {:ok, token} = JWTManager.generate_token(%{"sub" => "user123"})
       JWTManager.revoke_token(token)
 
-      tasks = for _ <- 1..50 do
-        Task.async(fn ->
-          JWTManager.revoked?(token)
-        end)
-      end
+      tasks =
+        for _ <- 1..50 do
+          Task.async(fn ->
+            JWTManager.revoked?(token)
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, & &1)
@@ -479,11 +493,12 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
 
     test "handles concurrent key rotations" do
       # This is a stress test
-      tasks = for _ <- 1..5 do
-        Task.async(fn ->
-          JWTManager.rotate_key(3600)
-        end)
-      end
+      tasks =
+        for _ <- 1..5 do
+          Task.async(fn ->
+            JWTManager.rotate_key(3600)
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
       assert Enum.all?(results, fn r -> match?({:ok, _}, r) end)
@@ -574,7 +589,8 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
       modified_token = "#{header_b64}.#{payload_b64}.fakesig"
 
       # Will fail signature verification
-      assert {:error, :invalid_signature} = JWTManager.verify_token(modified_token, verify_iss: true)
+      assert {:error, :invalid_signature} =
+               JWTManager.verify_token(modified_token, verify_iss: true)
     end
   end
 
@@ -592,7 +608,8 @@ defmodule PrismaticApi.Security.JWTManager100PercentTest do
       modified_token = "#{header_b64}.#{payload_b64}.fakesig"
 
       # Will fail signature verification
-      assert {:error, :invalid_signature} = JWTManager.verify_token(modified_token, verify_aud: true)
+      assert {:error, :invalid_signature} =
+               JWTManager.verify_token(modified_token, verify_aud: true)
     end
   end
 end

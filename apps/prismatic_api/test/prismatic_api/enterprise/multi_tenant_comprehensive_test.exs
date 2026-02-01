@@ -88,14 +88,23 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
 
     test "creates tenant with custom settings", %{unique_id: unique_id} do
       custom_settings = %{feature_flag: true, tier: "enterprise"}
-      {:ok, tenant} = MultiTenant.create_tenant(%{id: unique_id, name: "Settings", settings: custom_settings})
+
+      {:ok, tenant} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Settings", settings: custom_settings})
 
       assert tenant.settings == custom_settings
     end
 
     test "creates tenant with custom limits", %{unique_id: unique_id} do
-      custom_limits = %{rate_limit: 5000, daily_quota: 500_000, max_endpoints: 2000, max_storage_mb: 5000}
-      {:ok, tenant} = MultiTenant.create_tenant(%{id: unique_id, name: "Limits", limits: custom_limits})
+      custom_limits = %{
+        rate_limit: 5000,
+        daily_quota: 500_000,
+        max_endpoints: 2000,
+        max_storage_mb: 5000
+      }
+
+      {:ok, tenant} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Limits", limits: custom_limits})
 
       assert tenant.limits.rate_limit == 5000
       assert tenant.limits.daily_quota == 500_000
@@ -128,7 +137,8 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
     test "rejects duplicate tenant ID", %{unique_id: unique_id} do
       {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "First"})
 
-      assert {:error, :already_exists} = MultiTenant.create_tenant(%{id: unique_id, name: "Second"})
+      assert {:error, :already_exists} =
+               MultiTenant.create_tenant(%{id: unique_id, name: "Second"})
     end
   end
 
@@ -146,7 +156,9 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
     end
 
     test "returns all tenant fields", %{unique_id: unique_id} do
-      {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "Fields", settings: %{key: "value"}})
+      {:ok, _} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Fields", settings: %{key: "value"}})
+
       {:ok, tenant} = MultiTenant.get_tenant(unique_id)
 
       assert Map.has_key?(tenant, :id)
@@ -182,7 +194,13 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
     end
 
     test "updates tenant settings", %{unique_id: unique_id} do
-      {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "Settings Update", settings: %{old: "value"}})
+      {:ok, _} =
+        MultiTenant.create_tenant(%{
+          id: unique_id,
+          name: "Settings Update",
+          settings: %{old: "value"}
+        })
+
       {:ok, updated} = MultiTenant.update_tenant(unique_id, %{settings: %{new: "setting"}})
 
       assert updated.settings == %{new: "setting"}
@@ -206,19 +224,28 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
     end
 
     test "preserves unchanged fields", %{unique_id: unique_id} do
-      {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "Preserve", settings: %{preserved: true}})
+      {:ok, _} =
+        MultiTenant.create_tenant(%{
+          id: unique_id,
+          name: "Preserve",
+          settings: %{preserved: true}
+        })
+
       {:ok, updated} = MultiTenant.update_tenant(unique_id, %{name: "New Name"})
 
       assert updated.settings == %{preserved: true}
     end
 
     test "returns error for non-existent tenant" do
-      assert {:error, :not_found} = MultiTenant.update_tenant("nonexistent_update", %{name: "Test"})
+      assert {:error, :not_found} =
+               MultiTenant.update_tenant("nonexistent_update", %{name: "Test"})
     end
 
     test "ignores unrecognized fields", %{unique_id: unique_id} do
       {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "Ignore Fields"})
-      {:ok, updated} = MultiTenant.update_tenant(unique_id, %{unknown_field: "ignored", name: "Valid"})
+
+      {:ok, updated} =
+        MultiTenant.update_tenant(unique_id, %{unknown_field: "ignored", name: "Valid"})
 
       assert updated.name == "Valid"
       refute Map.has_key?(updated, :unknown_field)
@@ -651,8 +678,15 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
 
   describe "get_limits/1" do
     test "returns tenant-specific limits", %{unique_id: unique_id} do
-      custom_limits = %{rate_limit: 3000, daily_quota: 300_000, max_endpoints: 500, max_storage_mb: 2000}
-      {:ok, _} = MultiTenant.create_tenant(%{id: unique_id, name: "Custom Limits", limits: custom_limits})
+      custom_limits = %{
+        rate_limit: 3000,
+        daily_quota: 300_000,
+        max_endpoints: 500,
+        max_storage_mb: 2000
+      }
+
+      {:ok, _} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Custom Limits", limits: custom_limits})
 
       limits = MultiTenant.get_limits(unique_id)
 
@@ -841,7 +875,8 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
     end
 
     test "handles empty settings map", %{unique_id: unique_id} do
-      {:ok, tenant} = MultiTenant.create_tenant(%{id: unique_id, name: "Empty Settings", settings: %{}})
+      {:ok, tenant} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Empty Settings", settings: %{}})
 
       assert tenant.settings == %{}
     end
@@ -856,7 +891,8 @@ defmodule PrismaticApi.Enterprise.MultiTenantComprehensiveTest do
         features: ["a", "b", "c"]
       }
 
-      {:ok, tenant} = MultiTenant.create_tenant(%{id: unique_id, name: "Complex", settings: complex_settings})
+      {:ok, tenant} =
+        MultiTenant.create_tenant(%{id: unique_id, name: "Complex", settings: complex_settings})
 
       assert tenant.settings == complex_settings
     end

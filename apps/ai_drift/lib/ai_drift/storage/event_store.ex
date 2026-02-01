@@ -85,8 +85,14 @@ defmodule AiDrift.Storage.EventStore do
   # Helper to ensure required fields are present for batch insert
   defp ensure_required_fields(event) do
     event
-    |> Map.put_new(:system_id, Map.get(event, :system_id) || Map.get(event, :decision_id) || "unknown-system")
-    |> Map.put_new(:event_type, Map.get(event, :event_type) || Map.get(event, :decision_type) || "inference")
+    |> Map.put_new(
+      :system_id,
+      Map.get(event, :system_id) || Map.get(event, :decision_id) || "unknown-system"
+    )
+    |> Map.put_new(
+      :event_type,
+      Map.get(event, :event_type) || Map.get(event, :decision_type) || "inference"
+    )
     |> Map.put_new(:payload, Map.get(event, :payload) || Map.get(event, :raw_data) || %{})
     |> Map.put_new(:metadata, Map.get(event, :metadata) || %{})
   end
@@ -106,6 +112,7 @@ defmodule AiDrift.Storage.EventStore do
         event
         |> Map.put(to_key, Map.get(event, to_key, value))
         |> Map.delete(from_key)
+
       _ ->
         event
     end
@@ -119,13 +126,14 @@ defmodule AiDrift.Storage.EventStore do
     offset = Keyword.get(opts, :offset, 0)
 
     query =
-      from e in Event,
+      from(e in Event,
         where: e.tenant_id == ^tenant_id,
         where: e.timestamp >= ^start_time,
         where: e.timestamp <= ^end_time,
         order_by: [desc: e.timestamp],
         limit: ^limit,
         offset: ^offset
+      )
 
     events = Repo.all(query)
     {:ok, events}
@@ -136,7 +144,7 @@ defmodule AiDrift.Storage.EventStore do
   """
   def calculate_statistics(tenant_id, start_time, end_time) do
     query =
-      from e in Event,
+      from(e in Event,
         where: e.tenant_id == ^tenant_id,
         where: e.timestamp >= ^start_time,
         where: e.timestamp <= ^end_time,
@@ -146,6 +154,7 @@ defmodule AiDrift.Storage.EventStore do
           max_confidence: max(e.confidence) |> coalesce(0.0),
           min_confidence: min(e.confidence) |> coalesce(0.0)
         }
+      )
 
     case Repo.one(query) do
       nil ->
@@ -160,14 +169,16 @@ defmodule AiDrift.Storage.EventStore do
   Enforces TTL by deleting expired events.
   """
   def cleanup_expired_events do
-    cutoff_date = DateTime.utc_now()
-                 |> DateTime.add(-@raw_event_ttl_days * 24 * 3600, :second)
-                 |> DateTime.truncate(:second)
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.add(-@raw_event_ttl_days * 24 * 3600, :second)
+      |> DateTime.truncate(:second)
 
     query =
-      from e in "ai_drift_events",
+      from(e in "ai_drift_events",
         where: e.inserted_at < ^cutoff_date,
         select: e.id
+      )
 
     {deleted_count, _} = Repo.delete_all(query)
     Logger.info("Cleaned up #{deleted_count} expired events older than #{cutoff_date}")

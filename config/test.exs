@@ -2,8 +2,22 @@ import Config
 
 alias Ecto.Adapters.SQL.Sandbox
 
-# Set environment to test
-config :prismatic, env: :test
+# ============================================================================
+# AI DRIFT TEST CONFIGURATION
+# ============================================================================
+config :ai_drift, AiDrift.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: System.schedulers_online() * 2,
+  ownership_timeout: 120_000,
+  timeout: 60_000
+
+# Configure AI Drift with ecto_repos for migrations
+config :ai_drift,
+  ecto_repos: [AiDrift.Repo]
 
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 config :chromic_pdf,
@@ -146,23 +160,6 @@ config :prismatic, :mcp,
   heartbeat_interval_ms: 1_000
 
 # ============================================================================
-# AI DRIFT TEST CONFIGURATION
-# ============================================================================
-config :ai_drift, AiDrift.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "ai_drift_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: System.schedulers_online() * 2,
-  ownership_timeout: 120_000,
-  timeout: 60_000
-
-# Configure AI Drift with ecto_repos for migrations
-config :ai_drift,
-  ecto_repos: [AiDrift.Repo]
-
-# ============================================================================
 # MEILISEARCH TEST CONFIGURATION
 # ============================================================================
 # Configure Meilisearch for testing (matches GitHub Actions service config)
@@ -178,6 +175,9 @@ config :prismatic, :meilisearch,
   timeout: 5_000,
   max_retries: 2,
   retry_delay: 500
+
+# Set environment to test
+config :prismatic, env: :test
 
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,
@@ -255,6 +255,15 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
 
 # Configure IR/PVM environment for testing (used by Application module)
 config :prismatic_ir_pvm, :env, :test
+
+# PrismaticOllama - Use mock HTTP client in tests
+config :prismatic_ollama,
+  http_client: PrismaticOllama.HttpClient.Mock,
+  base_url: "http://localhost:0",
+  timeout_ms: 5_000
+
+# Disable PrismaticOsintMonitoring in test environment
+config :prismatic_osint_monitoring, enabled: false
 
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
@@ -361,12 +370,3 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
-
-# Disable PrismaticOsintMonitoring in test environment
-config :prismatic_osint_monitoring, enabled: false
-
-# PrismaticOllama - Use mock HTTP client in tests
-config :prismatic_ollama,
-  http_client: PrismaticOllama.HttpClient.Mock,
-  base_url: "http://localhost:0",
-  timeout_ms: 5_000

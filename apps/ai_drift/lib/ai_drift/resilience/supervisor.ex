@@ -24,16 +24,11 @@ defmodule AiDrift.Resilience.Supervisor do
          half_open_requests: 3},
         id: :circuit_breaker_webhook
       ),
-
       Supervisor.child_spec(
         {AiDrift.Resilience.CircuitBreaker,
-         name: :external_api,
-         failure_threshold: 3,
-         reset_timeout: 30_000,
-         half_open_requests: 2},
+         name: :external_api, failure_threshold: 3, reset_timeout: 30_000, half_open_requests: 2},
         id: :circuit_breaker_api
       ),
-
       Supervisor.child_spec(
         {AiDrift.Resilience.CircuitBreaker,
          name: :database_write,

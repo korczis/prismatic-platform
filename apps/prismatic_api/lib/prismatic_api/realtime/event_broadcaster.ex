@@ -49,6 +49,7 @@ defmodule PrismaticApi.Realtime.EventBroadcaster do
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
+
   @api_topic_prefix "api:"
   @system_topic_prefix "system:"
 

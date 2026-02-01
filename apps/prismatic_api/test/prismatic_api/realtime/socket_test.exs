@@ -157,6 +157,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "extracts user_id from session" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{}
+
       connect_info = %{
         session: %{"user_id" => "session_user_123"},
         peer_data: %{address: {127, 0, 0, 1}}
@@ -172,6 +173,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "session nil user_id falls back to anonymous" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{}
+
       connect_info = %{
         session: %{"user_id" => nil},
         peer_data: %{address: {127, 0, 0, 1}}
@@ -191,6 +193,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "extracts IP from x-forwarded-for header" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         x_headers: [{"x-forwarded-for", "203.0.113.50, 70.41.3.18, 150.172.238.178"}],
         peer_data: %{address: {127, 0, 0, 1}}
@@ -204,6 +207,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "trims whitespace from x-forwarded-for" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         x_headers: [{"x-forwarded-for", "  10.0.0.1  , 20.0.0.1"}],
         peer_data: %{address: {127, 0, 0, 1}}
@@ -217,6 +221,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "falls back to peer_data when no x-forwarded-for" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         x_headers: [],
         peer_data: %{address: {192, 168, 1, 50}}
@@ -250,6 +255,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "handles IPv6 address format" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         peer_data: %{address: {0, 0, 0, 0, 0, 0, 0, 1}}
       }
@@ -370,6 +376,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "handles nil in x_headers list" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         x_headers: [{"other-header", "value"}],
         peer_data: %{address: {127, 0, 0, 1}}
@@ -383,6 +390,7 @@ defmodule PrismaticApi.Realtime.SocketTest do
     test "token takes precedence over session" do
       socket = %Phoenix.Socket{assigns: %{}}
       params = %{"token" => "test_token"}
+
       connect_info = %{
         session: %{"user_id" => "session_user"},
         peer_data: %{address: {127, 0, 0, 1}}

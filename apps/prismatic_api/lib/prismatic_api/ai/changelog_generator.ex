@@ -179,7 +179,8 @@ defmodule PrismaticApi.AI.ChangelogGenerator do
   defp endpoint_to_entry(endpoint) do
     %{
       type: :added,
-      summary: "Endpoint `#{endpoint.http_method |> to_string() |> String.upcase()} /api/v1/#{endpoint.app_name}/#{endpoint.action_name}`",
+      summary:
+        "Endpoint `#{endpoint.http_method |> to_string() |> String.upcase()} /api/v1/#{endpoint.app_name}/#{endpoint.action_name}`",
       details: endpoint.doc,
       endpoint: "/api/v1/#{endpoint.app_name}/#{endpoint.action_name}",
       breaking: :none,
@@ -358,7 +359,8 @@ defmodule PrismaticApi.AI.ChangelogGenerator do
         [
           %{
             type: :changed,
-            summary: "Parameter count changed for `#{key}`: #{baseline.arity} -> #{current.arity}",
+            summary:
+              "Parameter count changed for `#{key}`: #{baseline.arity} -> #{current.arity}",
             details: "The number of parameters has changed",
             endpoint: key,
             breaking: :major,
@@ -376,11 +378,13 @@ defmodule PrismaticApi.AI.ChangelogGenerator do
         [
           %{
             type: :changed,
-            summary: "HTTP method changed for `#{key}`: #{baseline.http_method} -> #{current.http_method}",
+            summary:
+              "HTTP method changed for `#{key}`: #{baseline.http_method} -> #{current.http_method}",
             details: "The HTTP method has changed",
             endpoint: key,
             breaking: :major,
-            migration: "Update your API client to use #{current.http_method |> to_string() |> String.upcase()} method"
+            migration:
+              "Update your API client to use #{current.http_method |> to_string() |> String.upcase()} method"
           }
           | changes
         ]

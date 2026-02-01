@@ -15,6 +15,7 @@ defmodule PrismaticApi.SDK.ElixirGeneratorTest do
         "mix.exs" => "# mix.exs content",
         "README.md" => "# Test Client"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "elixir_sdk_test_#{:rand.uniform(10000)}")
 
       try do
@@ -33,6 +34,7 @@ defmodule PrismaticApi.SDK.ElixirGeneratorTest do
       files = %{
         "lib/client/middleware/auth.ex" => "defmodule Auth do\nend"
       }
+
       temp_dir = Path.join(System.tmp_dir!(), "elixir_sdk_nested_#{:rand.uniform(10000)}")
 
       try do

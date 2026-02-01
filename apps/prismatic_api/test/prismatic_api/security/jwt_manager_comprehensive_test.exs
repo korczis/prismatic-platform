@@ -351,7 +351,11 @@ defmodule PrismaticApi.Security.JWTManagerComprehensiveTest do
     end
 
     test "returns error for token with invalid base64 payload" do
-      header = %{"alg" => "HS256", "typ" => "JWT"} |> Jason.encode!() |> Base.url_encode64(padding: false)
+      header =
+        %{"alg" => "HS256", "typ" => "JWT"}
+        |> Jason.encode!()
+        |> Base.url_encode64(padding: false)
+
       result = JWTManager.decode_token("#{header}.!!!.sig")
       # May return :error or {:error, _} depending on implementation
       assert result == :error or match?({:error, _}, result)

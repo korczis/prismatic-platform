@@ -319,8 +319,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
       last_deep_analysis: nil,
       component_health: %{},
       config: %{
-        health_check_interval:
-          Keyword.get(opts, :health_check_interval, @health_check_interval),
+        health_check_interval: Keyword.get(opts, :health_check_interval, @health_check_interval),
         deep_analysis_interval:
           Keyword.get(opts, :deep_analysis_interval, @deep_analysis_interval),
         auto_heal: Keyword.get(opts, :auto_heal, true),
@@ -340,7 +339,10 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     setup_telemetry_handlers()
 
     Logger.info("[SelfHealingCoordinator] Platform self-healing system OPERATIONAL")
-    Logger.info("[SelfHealingCoordinator] Mode: #{state.healing_mode}, Auto-heal: #{state.config.auto_heal}")
+
+    Logger.info(
+      "[SelfHealingCoordinator] Mode: #{state.healing_mode}, Auto-heal: #{state.config.auto_heal}"
+    )
 
     {:ok, state}
   end
@@ -575,11 +577,15 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
         [:prismatic, :self_healing, :circuit_breaker, :state_change] ->
           if metadata[:to_state] == :open do
-            send(coordinator_pid, {:telemetry_failure, %{
-              category: :circuit_breaker_opened,
-              component: metadata[:circuit],
-              severity: :warning
-            }})
+            send(
+              coordinator_pid,
+              {:telemetry_failure,
+               %{
+                 category: :circuit_breaker_opened,
+                 component: metadata[:circuit],
+                 severity: :warning
+               }}
+            )
           end
 
         _ ->
@@ -745,9 +751,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   end
 
   defp initiate_healing(failure_event, analysis, state) do
-    Logger.info(
-      "[SelfHealingCoordinator] Initiating healing for #{failure_event[:component]}"
-    )
+    Logger.info("[SelfHealingCoordinator] Initiating healing for #{failure_event[:component]}")
 
     # Build healing context
     context = %{
@@ -844,7 +848,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     # Update component health
     new_component_health =
       Enum.reduce(component_scores[:components] || [], state.component_health, fn {comp, score},
-                                                                                   acc ->
+                                                                                  acc ->
         existing = Map.get(acc, comp, %{})
 
         updated = %{
@@ -1010,9 +1014,10 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     if Process.whereis(Prismatic.Safety.QualityFloorGuardian) do
       try do
         # Use short timeout to prevent blocking health checks
-        task = Task.async(fn ->
-          Prismatic.Safety.QualityFloorGuardian.get_status()
-        end)
+        task =
+          Task.async(fn ->
+            Prismatic.Safety.QualityFloorGuardian.get_status()
+          end)
 
         case Task.yield(task, 1000) || Task.shutdown(task, :brutal_kill) do
           {:ok, %{quality_score: score}} when is_number(score) -> %{score: score / 100}

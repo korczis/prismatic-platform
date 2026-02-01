@@ -82,7 +82,9 @@ defmodule PrismaticLabs.Context do
     case get_session(user, session_id) do
       {:ok, session} ->
         session_with_executions =
-          Repo.preload(session, executions: from(e in LabExecution, order_by: [desc: e.inserted_at]))
+          Repo.preload(session,
+            executions: from(e in LabExecution, order_by: [desc: e.inserted_at])
+          )
 
         {:ok, session_with_executions}
 
@@ -415,7 +417,9 @@ defmodule PrismaticLabs.Context do
     if session.terminated_at do
       DateTime.diff(session.terminated_at, session.inserted_at, :second)
     else
-      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(session.inserted_at, :second)
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.diff(session.inserted_at, :second)
     end
   end
 

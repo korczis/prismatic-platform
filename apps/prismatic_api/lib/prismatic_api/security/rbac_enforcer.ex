@@ -135,7 +135,8 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   @doc """
   Checks authorization and returns the result with reason.
   """
-  @spec check_authorization(authorization_context(), resource(), action()) :: authorization_result()
+  @spec check_authorization(authorization_context(), resource(), action()) ::
+          authorization_result()
   def check_authorization(context, resource, action) do
     # Check if any role grants the permission
     permission = {resource, action}
@@ -164,7 +165,8 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   @doc """
   Enforces authorization, raising an exception on failure.
   """
-  @spec enforce!(Plug.Conn.t() | authorization_context(), resource(), action()) :: :ok | no_return()
+  @spec enforce!(Plug.Conn.t() | authorization_context(), resource(), action()) ::
+          :ok | no_return()
   def enforce!(%Plug.Conn{} = conn, resource, action) do
     context = build_context_from_conn(conn)
     enforce!(context, resource, action)
@@ -223,7 +225,8 @@ defmodule PrismaticApi.Security.RBACEnforcer do
   @doc """
   Adds a custom authorization rule.
   """
-  @spec add_rule(atom(), (authorization_context(), resource(), action() -> authorization_result())) :: :ok
+  @spec add_rule(atom(), (authorization_context(), resource(), action() -> authorization_result())) ::
+          :ok
   def add_rule(rule_name, rule_fn) do
     GenServer.call(__MODULE__, {:add_rule, rule_name, rule_fn})
   end

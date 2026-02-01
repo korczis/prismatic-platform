@@ -399,7 +399,10 @@ defmodule PrismaticApi.GraphQL.TypeTranslator do
   defp translate_param_type(%{type: :integer}), do: :integer
   defp translate_param_type(%{type: :float}), do: :float
   defp translate_param_type(%{type: :boolean}), do: :boolean
-  defp translate_param_type(%{type: :list, type_schema: %{items: items}}), do: {:list, translate_param_type(items)}
+
+  defp translate_param_type(%{type: :list, type_schema: %{items: items}}),
+    do: {:list, translate_param_type(items)}
+
   defp translate_param_type(%{type: type}) when is_atom(type), do: elixir_to_graphql(type)
   defp translate_param_type(_), do: :json
 

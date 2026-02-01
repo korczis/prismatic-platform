@@ -22,36 +22,51 @@ defmodule PrismaticApi.Spec.TagBuilder do
   alias PrismaticApi.Discovery.EndpointDef
 
   @tag_descriptions %{
-    "storage" => "PrismaticStorage operations for multi-adapter data persistence. " <>
-                  "Includes ETS cache, PostgreSQL, Meilisearch, and KuzuDB backends.",
-    "perimeter" => "PrismaticPerimeter External Attack Surface Management (EASM). " <>
-                    "Asset discovery, security ratings, and compliance assessment.",
-    "labs" => "PrismaticLabs sandboxed code execution environments. " <>
-               "Create isolated sessions for safe code evaluation and experimentation.",
-    "agents" => "PrismaticAgents multi-agent AI coordination system. " <>
-                 "Manage and orchestrate 400+ specialized AI agents.",
-    "compliance" => "PrismaticCompliance regulatory compliance operations. " <>
-                     "CER, NIS2, ZKB assessments and reporting.",
-    "auth" => "PrismaticAuth authentication and authorization. " <>
-               "User management, sessions, API tokens, and RBAC.",
-    "claude" => "PrismaticClaude AI assistant integration. " <>
-                 "Session management, stack-based conversations, and lifecycle hooks.",
-    "osint" => "PrismaticOsint open source intelligence operations. " <>
-                "27,000+ data sources, multi-engine searches, and entity analysis.",
-    "web" => "PrismaticWeb interface operations. " <>
-              "Dashboard, LiveView components, and frontend integration.",
-    "billing" => "PrismaticBilling payment and subscription management. " <>
-                  "Credits, invoices, and payment processing.",
-    "safety" => "PrismaticSafety quality and safety monitoring. " <>
-                 "Quality gates, autoheal, and evolution tracking.",
-    "telemetry" => "PrismaticTelemetry observability and metrics. " <>
-                    "Event collection, dashboards, and performance monitoring.",
-    "mcp" => "PrismaticMcp Model Context Protocol integration. " <>
-              "Tool execution, state management, and Claude Code support.",
-    "visitor_intelligence" => "PrismaticVisitorIntelligence (HAWKEYE). " <>
-                               "Website visitor tracking and analytics.",
-    "core" => "Prismatic core operations. " <>
-               "Central coordination and shared functionality."
+    "storage" =>
+      "PrismaticStorage operations for multi-adapter data persistence. " <>
+        "Includes ETS cache, PostgreSQL, Meilisearch, and KuzuDB backends.",
+    "perimeter" =>
+      "PrismaticPerimeter External Attack Surface Management (EASM). " <>
+        "Asset discovery, security ratings, and compliance assessment.",
+    "labs" =>
+      "PrismaticLabs sandboxed code execution environments. " <>
+        "Create isolated sessions for safe code evaluation and experimentation.",
+    "agents" =>
+      "PrismaticAgents multi-agent AI coordination system. " <>
+        "Manage and orchestrate 400+ specialized AI agents.",
+    "compliance" =>
+      "PrismaticCompliance regulatory compliance operations. " <>
+        "CER, NIS2, ZKB assessments and reporting.",
+    "auth" =>
+      "PrismaticAuth authentication and authorization. " <>
+        "User management, sessions, API tokens, and RBAC.",
+    "claude" =>
+      "PrismaticClaude AI assistant integration. " <>
+        "Session management, stack-based conversations, and lifecycle hooks.",
+    "osint" =>
+      "PrismaticOsint open source intelligence operations. " <>
+        "27,000+ data sources, multi-engine searches, and entity analysis.",
+    "web" =>
+      "PrismaticWeb interface operations. " <>
+        "Dashboard, LiveView components, and frontend integration.",
+    "billing" =>
+      "PrismaticBilling payment and subscription management. " <>
+        "Credits, invoices, and payment processing.",
+    "safety" =>
+      "PrismaticSafety quality and safety monitoring. " <>
+        "Quality gates, autoheal, and evolution tracking.",
+    "telemetry" =>
+      "PrismaticTelemetry observability and metrics. " <>
+        "Event collection, dashboards, and performance monitoring.",
+    "mcp" =>
+      "PrismaticMcp Model Context Protocol integration. " <>
+        "Tool execution, state management, and Claude Code support.",
+    "visitor_intelligence" =>
+      "PrismaticVisitorIntelligence (HAWKEYE). " <>
+        "Website visitor tracking and analytics.",
+    "core" =>
+      "Prismatic core operations. " <>
+        "Central coordination and shared functionality."
   }
 
   @doc """

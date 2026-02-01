@@ -51,30 +51,29 @@ defmodule PrismaticWeb.Accounts.User do
   schema "users" do
     field(:email, :string)
     field(:password, :string, virtual: true, redact: true)
-    field(:password_hash, :string)
     field(:hashed_password, :string)
-    field(:confirmed_at, :utc_datetime)
-    field(:username, :string)
-    field(:role, :string, default: "user")
-    field(:tenant_id, :binary_id)
-    field(:clearance, :string)
-    field(:role_bindings, {:array, :map}, default: [])
-    field(:avatar_url, :string)
+    field(:confirmed_at, :naive_datetime)
 
-    # MFA fields
+    # MFA fields from migration
     field(:mfa_enabled, :boolean, default: false)
-    field(:mfa_secret, :string)
-    field(:encrypted_backup_codes, :string)
+    field(:mfa_secret, :binary)
     field(:mfa_backup_codes, {:array, :string}, default: [])
+    field(:mfa_backup_codes_generated_at, :utc_datetime)
+    field(:mfa_enabled_at, :utc_datetime)
 
-    # Billing fields
-    field(:credits, :integer, default: 0)
-
-    # Account lockout fields
-    field(:locked_at, :utc_datetime)
-    field(:locked_until, :utc_datetime)
-    field(:failed_login_attempts, :integer, default: 0)
-    field(:last_failed_login_at, :utc_datetime)
+    # Virtual fields for additional data not in DB
+    field(:username, :string, virtual: true)
+    field(:role, :string, virtual: true, default: "user")
+    field(:tenant_id, :binary_id, virtual: true)
+    field(:clearance, :string, virtual: true)
+    field(:role_bindings, {:array, :map}, virtual: true, default: [])
+    field(:avatar_url, :string, virtual: true)
+    field(:encrypted_backup_codes, :string, virtual: true)
+    field(:credits, :integer, virtual: true, default: 0)
+    field(:locked_at, :utc_datetime, virtual: true)
+    field(:locked_until, :utc_datetime, virtual: true)
+    field(:failed_login_attempts, :integer, virtual: true, default: 0)
+    field(:last_failed_login_at, :utc_datetime, virtual: true)
 
     timestamps(type: :utc_datetime)
   end
@@ -176,12 +175,6 @@ defmodule PrismaticWeb.Accounts.User do
   def valid_password?(%__MODULE__{hashed_password: hashed_password}, password)
       when is_binary(hashed_password) and byte_size(password) > 0 do
     Bcrypt.verify_pass(password, hashed_password)
-  end
-
-  # Fallback for password_hash field (legacy)
-  def valid_password?(%__MODULE__{password_hash: password_hash}, password)
-      when is_binary(password_hash) and byte_size(password) > 0 do
-    Bcrypt.verify_pass(password, password_hash)
   end
 
   def valid_password?(_, _) do

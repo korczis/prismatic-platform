@@ -17,7 +17,9 @@ defmodule AiDrift.Governance.GovernanceIntegrationTest do
         owner: "HR Team"
       }
 
-      assert {:ok, system} = Governance.DecisionRegistry.register_system("test_tenant", system_params)
+      assert {:ok, system} =
+               Governance.DecisionRegistry.register_system("test_tenant", system_params)
+
       assert system.name == "HR Screening Model"
       assert system.status == :active
 
@@ -28,12 +30,21 @@ defmodule AiDrift.Governance.GovernanceIntegrationTest do
 
     test "lists systems for tenant" do
       # Register multiple systems
-      {:ok, _sys1} = Governance.DecisionRegistry.register_system("test_tenant", %{
-        name: "System 1", description: "Test", version: "v1", owner: "Owner1"
-      })
-      {:ok, _sys2} = Governance.DecisionRegistry.register_system("test_tenant", %{
-        name: "System 2", description: "Test", version: "v1", owner: "Owner2"
-      })
+      {:ok, _sys1} =
+        Governance.DecisionRegistry.register_system("test_tenant", %{
+          name: "System 1",
+          description: "Test",
+          version: "v1",
+          owner: "Owner1"
+        })
+
+      {:ok, _sys2} =
+        Governance.DecisionRegistry.register_system("test_tenant", %{
+          name: "System 2",
+          description: "Test",
+          version: "v1",
+          owner: "Owner2"
+        })
 
       # List systems
       assert {:ok, systems} = Governance.DecisionRegistry.list_systems("test_tenant")
@@ -58,12 +69,19 @@ defmodule AiDrift.Governance.GovernanceIntegrationTest do
         deployment_stage: :production
       }
 
-      assert {:ok, classification} = Governance.IntentClassifier.classify_intent(drift_event, system_context)
+      assert {:ok, classification} =
+               Governance.IntentClassifier.classify_intent(drift_event, system_context)
+
       assert classification.category in [
-        :routine_maintenance, :performance_optimization, :policy_change,
-        :emergency_response, :regulatory_compliance, :data_distribution_shift,
-        :unclassified
-      ]
+               :routine_maintenance,
+               :performance_optimization,
+               :policy_change,
+               :emergency_response,
+               :regulatory_compliance,
+               :data_distribution_shift,
+               :unclassified
+             ]
+
       assert is_float(classification.confidence)
     end
   end
@@ -79,7 +97,8 @@ defmodule AiDrift.Governance.GovernanceIntegrationTest do
         metadata: %{algorithm: :ks_test, magnitude: 0.3}
       }
 
-      assert {:ok, _accumulator} = Governance.RiskAccumulation.accumulate_risk(system_id, risk_data)
+      assert {:ok, _accumulator} =
+               Governance.RiskAccumulation.accumulate_risk(system_id, risk_data)
 
       # Now retrieve accumulated risk
       assert {:ok, risk_metrics} = Governance.RiskAccumulation.get_accumulated_risk(system_id)
@@ -104,9 +123,13 @@ defmodule AiDrift.Governance.GovernanceIntegrationTest do
         }
       ]
 
-      assert {:ok, narrative} = Governance.NarrativeGenerator.generate_narrative(
-        :executive, events, %{}
-      )
+      assert {:ok, narrative} =
+               Governance.NarrativeGenerator.generate_narrative(
+                 :executive,
+                 events,
+                 %{}
+               )
+
       assert narrative.type == :executive
       assert is_list(narrative.sections)
       assert is_binary(narrative.title)

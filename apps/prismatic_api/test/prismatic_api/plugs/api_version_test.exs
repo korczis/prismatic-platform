@@ -136,7 +136,9 @@ defmodule PrismaticApi.Plugs.ApiVersionTest do
         conn(:get, "/api/v5/endpoint")
         |> ApiVersion.call(ApiVersion.init([]))
 
-      assert Plug.Conn.get_resp_header(conn, "content-type") == ["application/json; charset=utf-8"]
+      assert Plug.Conn.get_resp_header(conn, "content-type") == [
+               "application/json; charset=utf-8"
+             ]
     end
   end
 

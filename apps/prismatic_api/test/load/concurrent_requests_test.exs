@@ -112,7 +112,9 @@ defmodule PrismaticApi.Load.ConcurrentRequestsTest do
       tasks
       |> Task.yield_many(30_000)
       |> Enum.map(fn
-        {_task, {:ok, result}} -> result
+        {_task, {:ok, result}} ->
+          result
+
         {task, nil} ->
           Task.shutdown(task, :brutal_kill)
           {:timeout, 30_000_000}
@@ -197,7 +199,9 @@ defmodule PrismaticApi.Load.ConcurrentRequestsTest do
       tasks
       |> Task.yield_many(30_000)
       |> Enum.map(fn
-        {_task, {:ok, result}} -> result
+        {_task, {:ok, result}} ->
+          result
+
         {task, nil} ->
           Task.shutdown(task, :brutal_kill)
           {:timeout, 30_000_000}
@@ -216,7 +220,8 @@ defmodule PrismaticApi.Load.ConcurrentRequestsTest do
 
     {successful, latencies} =
       Enum.reduce(results, {0, []}, fn
-        {status, latency}, {succ, lats} when is_integer(status) and status >= 200 and status < 300 ->
+        {status, latency}, {succ, lats}
+        when is_integer(status) and status >= 200 and status < 300 ->
           {succ + 1, [latency | lats]}
 
         {_status, latency}, {succ, lats} ->
@@ -246,7 +251,8 @@ defmodule PrismaticApi.Load.ConcurrentRequestsTest do
     else
       {successful, latencies} =
         Enum.reduce(results, {0, []}, fn
-          {status, latency}, {succ, lats} when is_integer(status) and status >= 200 and status < 300 ->
+          {status, latency}, {succ, lats}
+          when is_integer(status) and status >= 200 and status < 300 ->
             {succ + 1, [latency | lats]}
 
           {_status, latency}, {succ, lats} ->

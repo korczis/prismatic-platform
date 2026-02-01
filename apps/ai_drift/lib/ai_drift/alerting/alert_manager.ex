@@ -19,6 +19,7 @@ defmodule AiDrift.Alerting.AlertManager do
     else
       {:error, %Ecto.Changeset{} = changeset} ->
         {:error, changeset}
+
       error ->
         error
     end
@@ -220,9 +221,10 @@ defmodule AiDrift.Alerting.AlertManager do
         # WebhookNotifier currently always returns {:ok, _} in the mock implementation
         # In production, this would handle errors properly
         case WebhookNotifier.send_notification(alert.webhook_url, notification_data) do
-          {:ok, _} -> {:webhook, :sent}
-          # This clause is for future production implementation when HTTP errors are possible
-          # {:error, reason} -> {:webhook, {:failed, reason}}
+          {:ok, _} ->
+            {:webhook, :sent}
+            # This clause is for future production implementation when HTTP errors are possible
+            # {:error, reason} -> {:webhook, {:failed, reason}}
         end
       end
 

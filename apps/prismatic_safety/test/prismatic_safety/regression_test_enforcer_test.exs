@@ -21,24 +21,27 @@ defmodule Prismatic.Safety.RegressionTestEnforcerTest do
 
   describe "validate_commit/2" do
     test "returns :ok for non-bug-fix commits" do
-      assert :ok = RegressionTestEnforcer.validate_commit(
-        ["lib/feature.ex"],
-        "feat: add new feature"
-      )
+      assert :ok =
+               RegressionTestEnforcer.validate_commit(
+                 ["lib/feature.ex"],
+                 "feat: add new feature"
+               )
     end
 
     test "returns :ok for bug fix with test files" do
-      assert :ok = RegressionTestEnforcer.validate_commit(
-        ["lib/fix.ex", "test/fix_test.exs"],
-        "fix: resolve nil error"
-      )
+      assert :ok =
+               RegressionTestEnforcer.validate_commit(
+                 ["lib/fix.ex", "test/fix_test.exs"],
+                 "fix: resolve nil error"
+               )
     end
 
     test "returns error for bug fix without test files" do
-      result = RegressionTestEnforcer.validate_commit(
-        ["lib/fix.ex"],
-        "fix: resolve nil error"
-      )
+      result =
+        RegressionTestEnforcer.validate_commit(
+          ["lib/fix.ex"],
+          "fix: resolve nil error"
+        )
 
       assert {:error, {:missing_regression_test, details}} = result
       assert is_map(details)
@@ -58,62 +61,77 @@ defmodule Prismatic.Safety.RegressionTestEnforcerTest do
     end
 
     test "returns error for invalid arguments" do
-      assert {:error, :invalid_arguments} = RegressionTestEnforcer.validate_commit("not a list", "msg")
-      assert {:error, :invalid_arguments} = RegressionTestEnforcer.validate_commit([], :not_a_string)
+      assert {:error, :invalid_arguments} =
+               RegressionTestEnforcer.validate_commit("not a list", "msg")
+
+      assert {:error, :invalid_arguments} =
+               RegressionTestEnforcer.validate_commit([], :not_a_string)
     end
   end
 
   describe "detect_bug_fix/2" do
     test "detects fix: prefix in commit message" do
-      assert {:ok, true, reasons} = RegressionTestEnforcer.detect_bug_fix([], "fix: resolve issue")
+      assert {:ok, true, reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "fix: resolve issue")
+
       assert length(reasons) > 0
       assert Enum.any?(reasons, &String.contains?(&1, "Commit message"))
     end
 
     test "detects fix() prefix with scope" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "fix(auth): resolve login issue")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "fix(auth): resolve login issue")
     end
 
     test "detects bugfix: prefix" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "bugfix: memory leak")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "bugfix: memory leak")
     end
 
     test "detects hotfix: prefix" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "hotfix: critical security patch")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "hotfix: critical security patch")
     end
 
     test "detects 'fixes #123' pattern" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "update handler, fixes #123")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "update handler, fixes #123")
     end
 
     test "detects 'closes #456' pattern" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "refactor code, closes #456")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "refactor code, closes #456")
     end
 
     test "detects 'resolves #789' pattern" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix([], "improve logic, resolves #789")
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix([], "improve logic, resolves #789")
     end
 
     test "detects bug fix file paths" do
-      assert {:ok, true, reasons} = RegressionTestEnforcer.detect_bug_fix(
-        ["lib/bugfix/handler.ex"],
-        "feat: new feature"
-      )
+      assert {:ok, true, reasons} =
+               RegressionTestEnforcer.detect_bug_fix(
+                 ["lib/bugfix/handler.ex"],
+                 "feat: new feature"
+               )
+
       assert Enum.any?(reasons, &String.contains?(&1, "File paths"))
     end
 
     test "detects hotfix in file path" do
-      assert {:ok, true, _reasons} = RegressionTestEnforcer.detect_bug_fix(
-        ["lib/hotfix_security.ex"],
-        "chore: update deps"
-      )
+      assert {:ok, true, _reasons} =
+               RegressionTestEnforcer.detect_bug_fix(
+                 ["lib/hotfix_security.ex"],
+                 "chore: update deps"
+               )
     end
 
     test "returns false for non-bug-fix commits" do
-      assert {:ok, false, []} = RegressionTestEnforcer.detect_bug_fix(
-        ["lib/feature.ex"],
-        "feat: add new feature"
-      )
+      assert {:ok, false, []} =
+               RegressionTestEnforcer.detect_bug_fix(
+                 ["lib/feature.ex"],
+                 "feat: add new feature"
+               )
     end
 
     test "returns false for empty input" do
@@ -288,7 +306,11 @@ defmodule Prismatic.Safety.RegressionTestEnforcerTest do
   describe "find_corresponding_tests/1" do
     test "finds test files for source file" do
       # This test may return empty list if files don't exist, which is fine
-      result = RegressionTestEnforcer.find_corresponding_tests("lib/prismatic_safety/regression_test_enforcer.ex")
+      result =
+        RegressionTestEnforcer.find_corresponding_tests(
+          "lib/prismatic_safety/regression_test_enforcer.ex"
+        )
+
       assert is_list(result)
     end
 

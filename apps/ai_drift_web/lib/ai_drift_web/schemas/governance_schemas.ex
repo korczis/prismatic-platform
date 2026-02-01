@@ -124,7 +124,12 @@ defmodule AiDriftWeb.Schemas.GovernanceSchemas do
         model_id: %Schema{type: :string},
         uncertainty_type: %Schema{
           type: :string,
-          enum: ["low_confidence", "ambiguous_input", "conflicting_signals", "out_of_distribution"]
+          enum: [
+            "low_confidence",
+            "ambiguous_input",
+            "conflicting_signals",
+            "out_of_distribution"
+          ]
         },
         uncertainty_score: %Schema{type: :number, minimum: 0, maximum: 1},
         missing_context: %Schema{type: :array, items: %Schema{type: :string}},

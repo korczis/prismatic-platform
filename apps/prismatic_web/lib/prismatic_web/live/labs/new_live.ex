@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Labs.NewLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
-  alias PrismaticLabs
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -65,7 +64,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_lab", %{"lab" => lab_params_json}, socket) do
     lab_params = Jason.decode!(lab_params_json)
-    
+
     # Map UI params to backend schema
     attrs = %{
       user_id: socket.assigns.current_user.id,

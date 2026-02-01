@@ -1,85 +1,45 @@
-#!/usr/bin/env elixir
+IO.puts("====================")
+IO.puts("PERIMETER ISOLATION TEST")
+IO.puts("====================\n")
 
-# Test script to verify which applications are loaded under PRISMATIC_PRODUCT=perimeter
+# Test 1: Check which applications are loaded
+IO.puts("TEST 1: Loaded applications")
+IO.puts("--------------------------")
+loaded_apps = :application.loaded_applications() 
+              |> Enum.map(fn {app, _desc, _version} -> app end)
+              |> Enum.sort()
 
-IO.puts("\n========================================")
-IO.puts("PRISMATIC_PRODUCT=#{System.get_env("PRISMATIC_PRODUCT") || "not set"}")
-IO.puts("========================================\n")
+prismatic_apps = loaded_apps |> Enum.filter(&(String.contains?(Atom.to_string(&1), "prismatic")))
+IO.puts("Prismatic apps loaded: #{inspect(prismatic_apps)}")
 
-# Wait for applications to load
-Process.sleep(2000)
-
-# Get all loaded applications
-loaded = Application.loaded_applications()
-
-# Separate perimeter and non-perimeter apps
-perimeter_apps = loaded |> Enum.filter(fn {app, _, _} ->
-  app |> to_string() |> String.contains?("perimeter")
-end)
-
-prismatic_apps = loaded |> Enum.filter(fn {app, _, _} ->
-  app_str = app |> to_string()
-  String.starts_with?(app_str, "prismatic") and not String.contains?(app_str, "perimeter")
-end)
-
-ai_drift_apps = loaded |> Enum.filter(fn {app, _, _} ->
-  app |> to_string() |> String.contains?("ai_drift")
-end)
-
-sparkline_apps = loaded |> Enum.filter(fn {app, _, _} ->
-  app |> to_string() |> String.contains?("sparkline")
-end)
-
-# Display results
-IO.puts("PERIMETER APPS (#{length(perimeter_apps)}):")
-perimeter_apps |> Enum.each(fn {app, desc, _version} ->
-  IO.puts("  ✓ #{app} - #{desc}")
-end)
-
-IO.puts("\nOTHER PRISMATIC APPS (#{length(prismatic_apps)}):")
-prismatic_apps |> Enum.each(fn {app, desc, _version} ->
-  IO.puts("  • #{app} - #{desc}")
-end)
-
-if length(ai_drift_apps) > 0 do
-  IO.puts("\n⚠️  AI DRIFT APPS (should be disabled in perimeter mode):")
-  ai_drift_apps |> Enum.each(fn {app, desc, _version} ->
-    IO.puts("  ✗ #{app} - #{desc}")
-  end)
+# Test 2: Check ProductGate if available
+IO.puts("\nTEST 2: ProductGate status")
+IO.puts("--------------------------")
+if Code.ensure_loaded?(PrismaticKernel.ProductGate) do
+  IO.puts("ProductGate loaded: YES")
+  IO.puts("Current product: #{inspect(PrismaticKernel.ProductGate.current_product())}")
+  IO.puts("Should start prismatic_claude: #{PrismaticKernel.ProductGate.should_start?(:prismatic_claude)}")
+  IO.puts("Should start prismatic_perimeter: #{PrismaticKernel.ProductGate.should_start?(:prismatic_perimeter)}")
+  IO.puts("Should start prismatic: #{PrismaticKernel.ProductGate.should_start?(:prismatic)}")
+else
+  IO.puts("ProductGate loaded: NO")
 end
 
-if length(sparkline_apps) > 0 do
-  IO.puts("\n⚠️  SPARKLINE APPS (should be disabled in perimeter mode):")
-  sparkline_apps |> Enum.each(fn {app, desc, _version} ->
-    IO.puts("  ✗ #{app} - #{desc}")
-  end)
+# Test 3: Check if McpAutoLoader would start
+IO.puts("\nTEST 3: MCP auto-loading")
+IO.puts("--------------------------") 
+if Code.ensure_loaded?(PrismaticClaude.McpAutoLoader) do
+  IO.puts("McpAutoLoader module: AVAILABLE")
+else
+  IO.puts("McpAutoLoader module: NOT AVAILABLE")
 end
 
-# Check which applications are actually started
-IO.puts("\n========================================")
-IO.puts("STARTED APPLICATIONS:")
-IO.puts("========================================")
+# Test 4: Check MCP configuration
+IO.puts("\nTEST 4: MCP configuration")
+IO.puts("--------------------------")
+mcp_config = Application.get_env(:prismatic, :mcp, [])
+IO.puts("MCP enabled: #{Keyword.get(mcp_config, :enabled, true)}")
 
-started = Application.started_applications()
-started_perimeter = started |> Enum.filter(fn {app, _, _} ->
-  app |> to_string() |> String.contains?("perimeter")
-end)
-
-started_other_prismatic = started |> Enum.filter(fn {app, _, _} ->
-  app_str = app |> to_string()
-  String.starts_with?(app_str, "prismatic") and not String.contains?(app_str, "perimeter")
-end)
-
-IO.puts("\nSTARTED PERIMETER APPS (#{length(started_perimeter)}):")
-started_perimeter |> Enum.each(fn {app, desc, _version} ->
-  IO.puts("  ✓ #{app} - #{desc}")
-end)
-
-IO.puts("\nSTARTED OTHER PRISMATIC APPS (#{length(started_other_prismatic)}):")
-started_other_prismatic |> Enum.each(fn {app, desc, _version} ->
-  IO.puts("  • #{app} - #{desc}")
-end)
-
-IO.puts("\n========================================")
-IO.puts("EVIDENCE: Application isolation test complete")
-IO.puts("========================================\n")
+IO.puts("\n====================")
+IO.puts("TEST COMPLETE")
+IO.puts("====================")

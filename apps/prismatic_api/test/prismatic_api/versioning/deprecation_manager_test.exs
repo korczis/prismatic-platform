@@ -19,11 +19,13 @@ defmodule PrismaticApi.Versioning.DeprecationManagerTest do
 
   describe "deprecate/2" do
     test "deprecates a feature" do
-      result = DeprecationManager.deprecate(:test_feature, %{
-        sunset_date: Date.add(Date.utc_today(), 90),
-        replacement: :new_feature,
-        message: "Use new_feature instead"
-      })
+      result =
+        DeprecationManager.deprecate(:test_feature, %{
+          sunset_date: Date.add(Date.utc_today(), 90),
+          replacement: :new_feature,
+          message: "Use new_feature instead"
+        })
+
       assert result == :ok
     end
   end

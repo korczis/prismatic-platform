@@ -28,28 +28,28 @@ defmodule AiDrift.Governance.TimingContext do
   require Logger
 
   @type timing_pattern :: %{
-    business_hours: map(),
-    maintenance_windows: list(map()),
-    peak_periods: list(map()),
-    quiet_periods: list(map()),
-    timezone: String.t(),
-    notification_preferences: map()
-  }
+          business_hours: map(),
+          maintenance_windows: list(map()),
+          peak_periods: list(map()),
+          quiet_periods: list(map()),
+          timezone: String.t(),
+          notification_preferences: map()
+        }
 
   @type notification_schedule :: %{
-    immediate: boolean(),
-    scheduled_time: DateTime.t() | nil,
-    batch_with: list(String.t()),
-    priority_override: atom() | nil,
-    reason: String.t()
-  }
+          immediate: boolean(),
+          scheduled_time: DateTime.t() | nil,
+          batch_with: list(String.t()),
+          priority_override: atom() | nil,
+          reason: String.t()
+        }
 
   @type state :: %{
-    patterns: %{String.t() => timing_pattern()},
-    pending_notifications: list(map()),
-    batch_windows: map(),
-    global_config: map()
-  }
+          patterns: %{String.t() => timing_pattern()},
+          pending_notifications: list(map()),
+          batch_windows: map(),
+          global_config: map()
+        }
 
   # Client API
 
@@ -124,7 +124,8 @@ defmodule AiDrift.Governance.TimingContext do
         business_hours: %{
           start: 9,
           end: 18,
-          days: [1, 2, 3, 4, 5]  # Monday through Friday
+          # Monday through Friday
+          days: [1, 2, 3, 4, 5]
         },
         batch_delay_minutes: 15,
         quiet_hours: %{
@@ -188,7 +189,9 @@ defmodule AiDrift.Governance.TimingContext do
         state
       end
 
-    Logger.info("[TimingContext] Scheduled notification for event #{event[:id]}: #{schedule.reason}")
+    Logger.info(
+      "[TimingContext] Scheduled notification for event #{event[:id]}: #{schedule.reason}"
+    )
 
     {:reply, {:ok, schedule}, new_state}
   end
@@ -219,7 +222,9 @@ defmodule AiDrift.Governance.TimingContext do
 
     new_state = %{state | pending_notifications: remaining}
 
-    Logger.info("[TimingContext] Processing #{length(ready)} notifications in #{map_size(batched)} batches")
+    Logger.info(
+      "[TimingContext] Processing #{length(ready)} notifications in #{map_size(batched)} batches"
+    )
 
     {:reply, {:ok, batched}, new_state}
   end
@@ -262,6 +267,7 @@ defmodule AiDrift.Governance.TimingContext do
       # During quiet hours and not critical: delay to business hours
       is_quiet_hours?(now, config) and priority != :high ->
         next_business = next_business_hours_start(now, config)
+
         %{
           immediate: false,
           scheduled_time: next_business,
@@ -273,6 +279,7 @@ defmodule AiDrift.Governance.TimingContext do
       # Low priority during business hours: batch
       priority == :low and is_business_hours?(now, config) ->
         batch_time = next_batch_window(now, pattern.notification_preferences)
+
         %{
           immediate: false,
           scheduled_time: batch_time,
@@ -284,6 +291,7 @@ defmodule AiDrift.Governance.TimingContext do
       # During maintenance window: delay notification
       in_maintenance_window?(now, pattern.maintenance_windows) ->
         end_time = maintenance_window_end(now, pattern.maintenance_windows)
+
         %{
           immediate: false,
           scheduled_time: end_time,
@@ -296,6 +304,7 @@ defmodule AiDrift.Governance.TimingContext do
       true ->
         delay_minutes = config.batch_delay_minutes
         scheduled_time = DateTime.add(now, delay_minutes * 60, :second)
+
         %{
           immediate: false,
           scheduled_time: scheduled_time,
@@ -341,7 +350,9 @@ defmodule AiDrift.Governance.TimingContext do
           %{next_day | hour: config.business_hours.start, minute: 0, second: 0}
         else
           # Find next business day
-          days_to_add = days_until_business_day(Date.day_of_week(next_day), config.business_hours.days)
+          days_to_add =
+            days_until_business_day(Date.day_of_week(next_day), config.business_hours.days)
+
           DateTime.add(next_day, days_to_add * 86_400, :second)
           |> Map.put(:hour, config.business_hours.start)
           |> Map.put(:minute, 0)
@@ -386,7 +397,8 @@ defmodule AiDrift.Governance.TimingContext do
     if current_window do
       %{timestamp | hour: current_window.end_hour, minute: 0, second: 0}
     else
-      DateTime.add(timestamp, 3600, :second)  # Default 1 hour
+      # Default 1 hour
+      DateTime.add(timestamp, 3600, :second)
     end
   end
 
@@ -425,7 +437,8 @@ defmodule AiDrift.Governance.TimingContext do
         },
         maintenance_windows: [
           %{
-            day_of_week: 7,  # Sunday
+            # Sunday
+            day_of_week: 7,
             start_hour: 2,
             end_hour: 6,
             name: "Weekly Maintenance"
@@ -488,6 +501,7 @@ defmodule AiDrift.Governance.TimingContext do
   end
 
   defp find_oldest_pending([]), do: nil
+
   defp find_oldest_pending(notifications) do
     notifications
     |> Enum.min_by(& &1.added_at, DateTime, fn -> nil end)

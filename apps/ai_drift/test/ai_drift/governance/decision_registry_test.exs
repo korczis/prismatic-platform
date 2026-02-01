@@ -61,7 +61,8 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
       params = %{
         model_id: "test",
         decision_type: "screening",
-        confidence_score: 1.5,  # Invalid: > 1.0
+        # Invalid: > 1.0
+        confidence_score: 1.5,
         request_id: Ecto.UUID.generate()
       }
 
@@ -104,12 +105,13 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
 
   describe "get_decision/1" do
     setup do
-      {:ok, decision} = DecisionRegistry.record_decision(%{
-        model_id: "test-model",
-        request_id: Ecto.UUID.generate(),
-        decision_type: "classification",
-        confidence_score: 0.90
-      })
+      {:ok, decision} =
+        DecisionRegistry.record_decision(%{
+          model_id: "test-model",
+          request_id: Ecto.UUID.generate(),
+          decision_type: "classification",
+          confidence_score: 0.90
+        })
 
       {:ok, decision: decision}
     end
@@ -138,7 +140,7 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
           model_id: "model-#{rem(i, 2)}",
           request_id: Ecto.UUID.generate(),
           decision_type: if(rem(i, 2) == 0, do: "hiring", else: "screening"),
-          confidence_score: 0.5 + (i * 0.1)
+          confidence_score: 0.5 + i * 0.1
         })
       end
 
@@ -152,17 +154,17 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
 
     test "filters by model_id" do
       assert {:ok, decisions} = DecisionRegistry.list_decisions(%{model_id: "model-0"})
-      assert Enum.all?(decisions, & &1.model_id == "model-0")
+      assert Enum.all?(decisions, &(&1.model_id == "model-0"))
     end
 
     test "filters by decision_type" do
       assert {:ok, decisions} = DecisionRegistry.list_decisions(%{decision_type: "hiring"})
-      assert Enum.all?(decisions, & &1.decision_type == "hiring")
+      assert Enum.all?(decisions, &(&1.decision_type == "hiring"))
     end
 
     test "filters by risk_level" do
       assert {:ok, decisions} = DecisionRegistry.list_decisions(%{risk_level: "low"})
-      assert Enum.all?(decisions, & &1.risk_level == "low")
+      assert Enum.all?(decisions, &(&1.risk_level == "low"))
     end
 
     test "respects limit parameter" do
@@ -171,15 +173,16 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
     end
 
     test "combines multiple filters" do
-      assert {:ok, decisions} = DecisionRegistry.list_decisions(%{
-        model_id: "model-0",
-        decision_type: "hiring",
-        limit: 10
-      })
+      assert {:ok, decisions} =
+               DecisionRegistry.list_decisions(%{
+                 model_id: "model-0",
+                 decision_type: "hiring",
+                 limit: 10
+               })
 
       assert Enum.all?(decisions, fn d ->
-        d.model_id == "model-0" && d.decision_type == "hiring"
-      end)
+               d.model_id == "model-0" && d.decision_type == "hiring"
+             end)
     end
   end
 
@@ -191,7 +194,8 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
           model_id: "metrics-test",
           request_id: Ecto.UUID.generate(),
           decision_type: "screening",
-          confidence_score: 0.95  # Low risk
+          # Low risk
+          confidence_score: 0.95
         })
       end
 
@@ -200,7 +204,8 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
           model_id: "metrics-test",
           request_id: Ecto.UUID.generate(),
           decision_type: "hiring",
-          confidence_score: 0.45  # High risk
+          # High risk
+          confidence_score: 0.45
         })
       end
 
@@ -233,17 +238,21 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
   describe "list_recent/1" do
     test "returns most recent decisions in order" do
       # Create decisions with slight time delays
-      ids = for i <- 1..3 do
-        {:ok, decision} = DecisionRegistry.record_decision(%{
-          model_id: "recent-test",
-          request_id: Ecto.UUID.generate(),
-          decision_type: "classification",
-          confidence_score: 0.8,
-          metadata: %{order: i}
-        })
-        Process.sleep(10)  # Small delay to ensure different timestamps
-        decision.id
-      end
+      ids =
+        for i <- 1..3 do
+          {:ok, decision} =
+            DecisionRegistry.record_decision(%{
+              model_id: "recent-test",
+              request_id: Ecto.UUID.generate(),
+              decision_type: "classification",
+              confidence_score: 0.8,
+              metadata: %{order: i}
+            })
+
+          # Small delay to ensure different timestamps
+          Process.sleep(10)
+          decision.id
+        end
 
       {:ok, recent} = DecisionRegistry.list_recent(3)
       recent_ids = Enum.map(recent, & &1.id)
@@ -271,12 +280,13 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
 
   describe "get_audit_trail/1" do
     test "returns complete audit trail for decision" do
-      {:ok, decision} = DecisionRegistry.record_decision(%{
-        model_id: "audit-test",
-        request_id: Ecto.UUID.generate(),
-        decision_type: "hiring",
-        confidence_score: 0.70
-      })
+      {:ok, decision} =
+        DecisionRegistry.record_decision(%{
+          model_id: "audit-test",
+          request_id: Ecto.UUID.generate(),
+          decision_type: "hiring",
+          confidence_score: 0.70
+        })
 
       # Add some audit events
       DecisionRegistry.add_audit_entry(decision.id, %{
@@ -292,7 +302,8 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
       })
 
       assert {:ok, trail} = DecisionRegistry.get_audit_trail(decision.id)
-      assert length(trail) >= 3  # Initial + 2 added
+      # Initial + 2 added
+      assert length(trail) >= 3
 
       actions = Enum.map(trail, & &1.action)
       assert "decision_recorded" in actions
@@ -331,11 +342,12 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
       # Ensures all expected APIs exist and work together
 
       # 1. Record a decision
-      {:ok, decision} = DecisionRegistry.record_decision(%{
-        model_id: "api-test",
-        decision_type: "screening",
-        confidence_score: 0.75
-      })
+      {:ok, decision} =
+        DecisionRegistry.record_decision(%{
+          model_id: "api-test",
+          decision_type: "screening",
+          confidence_score: 0.75
+        })
 
       # 2. Retrieve it
       assert {:ok, retrieved} = DecisionRegistry.get_decision(decision.id)
@@ -343,7 +355,7 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
 
       # 3. List decisions
       assert {:ok, decisions} = DecisionRegistry.list_decisions(%{})
-      assert Enum.any?(decisions, & &1.id == decision.id)
+      assert Enum.any?(decisions, &(&1.id == decision.id))
 
       # 4. Get recent
       assert {:ok, recent} = DecisionRegistry.list_recent(10)
@@ -354,15 +366,16 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
       assert metrics.total_decisions > 0
 
       # 6. Add audit entry
-      assert :ok = DecisionRegistry.add_audit_entry(decision.id, %{
-        action: "regression_test",
-        user: "test_suite"
-      })
+      assert :ok =
+               DecisionRegistry.add_audit_entry(decision.id, %{
+                 action: "regression_test",
+                 user: "test_suite"
+               })
 
       # 7. Get audit trail
       assert {:ok, trail} = DecisionRegistry.get_audit_trail(decision.id)
-      assert length(trail) >= 2  # Original + added
+      # Original + added
+      assert length(trail) >= 2
     end
   end
-
 end

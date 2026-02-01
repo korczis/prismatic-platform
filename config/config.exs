@@ -431,6 +431,17 @@ config :prismatic,
     connection_pool_size: 10
   ]
 
+# PrismaticApi - Auto-introspecting REST API
+config :prismatic_api, PrismaticApi.Endpoint,
+  url: [host: "localhost"],
+  render_errors: [formats: [json: PrismaticApi.ErrorJSON], layout: false],
+  pubsub_server: Prismatic.PubSub
+
+config :prismatic_api,
+  blocked_modules: [],
+  allowed_modules: nil,
+  rescan_interval_ms: 0
+
 # Configure PrismaticAudio - Real-time Speech-to-Text System
 config :prismatic_audio,
   # Enable cloud providers (WhisperLocal will be added in Phase 8)
@@ -544,6 +555,13 @@ config :prismatic_kernel,
     # ADR storage directory
     storage_dir: "docs/adrs"
   ]
+
+# PrismaticOllama - Local AI Integration
+config :prismatic_ollama,
+  base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+  default_model: System.get_env("OLLAMA_DEFAULT_MODEL", "qwen2.5-coder:7b"),
+  embedding_model: "bge-m3",
+  timeout_ms: 120_000
 
 # ============================================================================
 # OSINT CORE CIRCUIT BREAKER CONFIGURATION
@@ -946,24 +964,6 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
   # OPS Panel configuration
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
-
-# PrismaticApi - Auto-introspecting REST API
-config :prismatic_api, PrismaticApi.Endpoint,
-  url: [host: "localhost"],
-  render_errors: [formats: [json: PrismaticApi.ErrorJSON], layout: false],
-  pubsub_server: Prismatic.PubSub
-
-config :prismatic_api,
-  blocked_modules: [],
-  allowed_modules: nil,
-  rescan_interval_ms: 0
-
-# PrismaticOllama - Local AI Integration
-config :prismatic_ollama,
-  base_url: System.get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
-  default_model: System.get_env("OLLAMA_DEFAULT_MODEL", "qwen2.5-coder:7b"),
-  embedding_model: "bge-m3",
-  timeout_ms: 120_000
 
 import_config "reference_data.exs"
 import_config "ops.exs"

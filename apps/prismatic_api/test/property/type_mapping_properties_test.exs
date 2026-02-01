@@ -35,7 +35,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
       constant({:type, 0, :non_neg_integer, []}),
       constant({:type, 0, :neg_integer, []}),
       constant({:type, 0, :number, []}),
-      constant({:type, 0, :nil, []})
+      constant({:type, 0, nil, []})
     ])
   end
 
@@ -59,7 +59,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
   Generator for list type ASTs.
   """
   def list_type_ast do
-    gen all inner <- basic_type_ast() do
+    gen all(inner <- basic_type_ast()) do
       {:type, 0, :list, [inner]}
     end
   end
@@ -71,10 +71,12 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     one_of([
       constant({:type, 0, :map, []}),
       constant({:type, 0, :map, :any}),
-      gen(all key <- atom(:alphanumeric),
-              value <- basic_type_ast() do
-        {:type, 0, :map, [{:type, 0, :map_field_exact, [{:atom, 0, key}, value]}]}
-      end)
+      gen(
+        all key <- atom(:alphanumeric),
+            value <- basic_type_ast() do
+          {:type, 0, :map, [{:type, 0, :map_field_exact, [{:atom, 0, key}, value]}]}
+        end
+      )
     ])
   end
 
@@ -82,8 +84,10 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
   Generator for tuple type ASTs.
   """
   def tuple_type_ast do
-    gen all size <- integer(0..4),
-            types <- list_of(basic_type_ast(), length: size) do
+    gen all(
+          size <- integer(0..4),
+          types <- list_of(basic_type_ast(), length: size)
+        ) do
       {:type, 0, :tuple, types}
     end
   end
@@ -92,7 +96,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
   Generator for union type ASTs.
   """
   def union_type_ast do
-    gen all types <- list_of(basic_type_ast(), min_length: 2, max_length: 4) do
+    gen all(types <- list_of(basic_type_ast(), min_length: 2, max_length: 4)) do
       {:type, 0, :union, types}
     end
   end
@@ -101,7 +105,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
   Generator for literal atom ASTs.
   """
   def literal_atom_ast do
-    gen all atom_value <- atom(:alphanumeric) do
+    gen all(atom_value <- atom(:alphanumeric)) do
       {:atom, 0, atom_value}
     end
   end
@@ -125,12 +129,15 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
   Generator for ok/error union types.
   """
   def ok_error_union_ast do
-    gen all ok_type <- basic_type_ast(),
-            error_type <- basic_type_ast() do
-      {:type, 0, :union, [
-        {:type, 0, :tuple, [{:atom, 0, :ok}, ok_type]},
-        {:type, 0, :tuple, [{:atom, 0, :error}, error_type]}
-      ]}
+    gen all(
+          ok_type <- basic_type_ast(),
+          error_type <- basic_type_ast()
+        ) do
+      {:type, 0, :union,
+       [
+         {:type, 0, :tuple, [{:atom, 0, :ok}, ok_type]},
+         {:type, 0, :tuple, [{:atom, 0, :error}, error_type]}
+       ]}
     end
   end
 
@@ -153,7 +160,8 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
       constant({:type, 0, :neg_integer, []}),
       constant({:type, 0, :number, []})
     ]
-    gen all inner <- one_of(non_nil_basic_types) do
+
+    gen all(inner <- one_of(non_nil_basic_types)) do
       {:type, 0, :union, [inner, {:atom, 0, nil}]}
     end
   end
@@ -164,7 +172,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "type resolution properties" do
     property "all basic types resolve to valid OpenAPI schemas" do
-      check all ast <- basic_type_ast(), max_runs: 100 do
+      check all(ast <- basic_type_ast(), max_runs: 100) do
         schema = Mapper.resolve_type(ast)
         assert is_map(schema)
         assert Map.has_key?(schema, :type)
@@ -173,7 +181,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "all remote types resolve to valid OpenAPI schemas" do
-      check all ast <- remote_type_ast(), max_runs: 50 do
+      check all(ast <- remote_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert is_map(schema)
         assert Map.has_key?(schema, :type)
@@ -181,7 +189,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "list types resolve to arrays" do
-      check all ast <- list_type_ast(), max_runs: 50 do
+      check all(ast <- list_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert schema.type == :array
         assert Map.has_key?(schema, :items)
@@ -189,18 +197,19 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "map types resolve to objects" do
-      check all ast <- map_type_ast(), max_runs: 50 do
+      check all(ast <- map_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert schema.type == :object
       end
     end
 
     property "tuple types resolve to arrays with fixed length" do
-      check all ast <- tuple_type_ast(), max_runs: 50 do
+      check all(ast <- tuple_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert schema.type == :array
 
         {:type, _, :tuple, items} = ast
+
         if items != [] do
           assert Map.has_key?(schema, :minItems)
           assert Map.has_key?(schema, :maxItems)
@@ -211,18 +220,18 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "union types resolve to oneOf or simplified schemas" do
-      check all ast <- union_type_ast(), max_runs: 50 do
+      check all(ast <- union_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert is_map(schema)
         # Union can resolve to oneOf, enum, or simplified type
         assert Map.has_key?(schema, :oneOf) or
-               Map.has_key?(schema, :enum) or
-               Map.has_key?(schema, :type)
+                 Map.has_key?(schema, :enum) or
+                 Map.has_key?(schema, :type)
       end
     end
 
     property "ok/error unions unwrap to the success type" do
-      check all ast <- ok_error_union_ast(), max_runs: 50 do
+      check all(ast <- ok_error_union_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert is_map(schema)
         # Should not have the tuple structure, just the inner type
@@ -231,14 +240,14 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "nullable types have nullable: true" do
-      check all ast <- nullable_type_ast(), max_runs: 50 do
+      check all(ast <- nullable_type_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert schema.nullable == true
       end
     end
 
     property "literal atoms resolve to string enums" do
-      check all ast <- literal_atom_ast(), max_runs: 50 do
+      check all(ast <- literal_atom_ast(), max_runs: 50) do
         schema = Mapper.resolve_type(ast)
         assert schema.type == :string
         assert Map.has_key?(schema, :enum)
@@ -249,7 +258,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "type resolution determinism" do
     property "same input always produces same output" do
-      check all ast <- any_type_ast(), max_runs: 100 do
+      check all(ast <- any_type_ast(), max_runs: 100) do
         result1 = Mapper.resolve_type(ast)
         result2 = Mapper.resolve_type(ast)
         assert result1 == result2
@@ -257,7 +266,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "caching does not affect correctness" do
-      check all ast <- any_type_ast(), max_runs: 50 do
+      check all(ast <- any_type_ast(), max_runs: 50) do
         # Clear cache
         TypeCache.clear()
 
@@ -274,7 +283,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "contains_pid? function" do
     property "basic types do not contain pid" do
-      check all ast <- basic_type_ast(), max_runs: 50 do
+      check all(ast <- basic_type_ast(), max_runs: 50) do
         refute Mapper.contains_pid?(ast)
       end
     end
@@ -301,11 +310,13 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "unwrap_ok_error function" do
     property "unwraps ok/error unions correctly" do
-      check all ok_type <- basic_type_ast(), max_runs: 50 do
-        ast = {:type, 0, :union, [
-          {:type, 0, :tuple, [{:atom, 0, :ok}, ok_type]},
-          {:type, 0, :tuple, [{:atom, 0, :error}, {:type, 0, :atom, []}]}
-        ]}
+      check all(ok_type <- basic_type_ast(), max_runs: 50) do
+        ast =
+          {:type, 0, :union,
+           [
+             {:type, 0, :tuple, [{:atom, 0, :ok}, ok_type]},
+             {:type, 0, :tuple, [{:atom, 0, :error}, {:type, 0, :atom, []}]}
+           ]}
 
         unwrapped = Mapper.unwrap_ok_error(ast)
         assert unwrapped == ok_type
@@ -313,7 +324,7 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     property "non-ok/error unions pass through unchanged" do
-      check all ast <- basic_type_ast(), max_runs: 50 do
+      check all(ast <- basic_type_ast(), max_runs: 50) do
         unwrapped = Mapper.unwrap_ok_error(ast)
         assert unwrapped == ast
       end
@@ -322,14 +333,14 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "to_schema functions" do
     property "to_schema returns {:ok, schema} for valid types" do
-      check all ast <- any_type_ast(), max_runs: 50 do
+      check all(ast <- any_type_ast(), max_runs: 50) do
         result = Mapper.to_schema(ast)
         assert {:ok, %OpenApiSpex.Schema{}} = result
       end
     end
 
     property "to_schema! returns schema directly" do
-      check all ast <- any_type_ast(), max_runs: 50 do
+      check all(ast <- any_type_ast(), max_runs: 50) do
         schema = Mapper.to_schema!(ast)
         assert %OpenApiSpex.Schema{} = schema
       end
@@ -338,13 +349,16 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "parse_params function" do
     test "parses function spec with parameters" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :integer, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :integer, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       params = Mapper.parse_params(spec_ast)
       assert length(params) == 2
@@ -353,10 +367,12 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     test "parses empty product" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, []},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, []},
+           {:type, 0, :atom, []}
+         ]}
 
       params = Mapper.parse_params(spec_ast)
       assert params == []
@@ -367,13 +383,16 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
     end
 
     test "handles bounded_fun with constraints" do
-      spec_ast = {:type, 0, :bounded_fun, [
-        {:type, 0, :fun, [
-          {:type, 0, :product, [{:type, 0, :binary, []}]},
-          {:type, 0, :atom, []}
-        ]},
-        []
-      ]}
+      spec_ast =
+        {:type, 0, :bounded_fun,
+         [
+           {:type, 0, :fun,
+            [
+              {:type, 0, :product, [{:type, 0, :binary, []}]},
+              {:type, 0, :atom, []}
+            ]},
+           []
+         ]}
 
       params = Mapper.parse_params(spec_ast)
       assert length(params) == 1
@@ -382,23 +401,28 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "parse_return_type function" do
     test "extracts return type from function spec" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [{:type, 0, :binary, []}]},
-        {:type, 0, :integer, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, [{:type, 0, :binary, []}]},
+           {:type, 0, :integer, []}
+         ]}
 
       return_schema = Mapper.parse_return_type(spec_ast)
       assert return_schema.type == :integer
     end
 
     test "unwraps ok/error return types" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, []},
-        {:type, 0, :union, [
-          {:type, 0, :tuple, [{:atom, 0, :ok}, {:type, 0, :map, []}]},
-          {:type, 0, :tuple, [{:atom, 0, :error}, {:type, 0, :atom, []}]}
-        ]}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, []},
+           {:type, 0, :union,
+            [
+              {:type, 0, :tuple, [{:atom, 0, :ok}, {:type, 0, :map, []}]},
+              {:type, 0, :tuple, [{:atom, 0, :error}, {:type, 0, :atom, []}]}
+            ]}
+         ]}
 
       return_schema = Mapper.parse_return_type(spec_ast)
       assert return_schema.type == :object
@@ -411,37 +435,46 @@ defmodule PrismaticApi.Property.TypeMappingPropertiesTest do
 
   describe "has_opts_param? function" do
     test "detects keyword list as last param" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :keyword, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :keyword, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       assert Mapper.has_opts_param?(spec_ast)
     end
 
     test "detects Keyword.t() as last param" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:remote_type, 0, [{:atom, 0, Keyword}, {:atom, 0, :t}, []]}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:remote_type, 0, [{:atom, 0, Keyword}, {:atom, 0, :t}, []]}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       assert Mapper.has_opts_param?(spec_ast)
     end
 
     test "returns false for non-opts last param" do
-      spec_ast = {:type, 0, :fun, [
-        {:type, 0, :product, [
-          {:type, 0, :binary, []},
-          {:type, 0, :integer, []}
-        ]},
-        {:type, 0, :atom, []}
-      ]}
+      spec_ast =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product,
+            [
+              {:type, 0, :binary, []},
+              {:type, 0, :integer, []}
+            ]},
+           {:type, 0, :atom, []}
+         ]}
 
       refute Mapper.has_opts_param?(spec_ast)
     end

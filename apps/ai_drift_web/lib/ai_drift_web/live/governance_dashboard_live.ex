@@ -7,7 +7,8 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
   use AiDriftWeb, :live_view
   alias Phoenix.PubSub
 
-  @refresh_interval 5_000  # 5 seconds
+  # 5 seconds
+  @refresh_interval 5_000
   @pubsub_topic "governance:updates"
 
   def mount(_params, _session, socket) do
@@ -277,12 +278,13 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
   end
 
   defp risk_badge(assigns) do
-    color = case assigns.level do
-      "critical" -> "red"
-      "high" -> "orange"
-      "medium" -> "yellow"
-      _ -> "green"
-    end
+    color =
+      case assigns.level do
+        "critical" -> "red"
+        "high" -> "orange"
+        "medium" -> "yellow"
+        _ -> "green"
+      end
 
     assigns = assign(assigns, :color, color)
 
@@ -294,12 +296,13 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
   end
 
   defp status_badge(assigns) do
-    {color, text} = case assigns.status do
-      :healthy -> {"green", "Healthy"}
-      :warning -> {"yellow", "Warning"}
-      :critical -> {"red", "Critical"}
-      _ -> {"gray", "Unknown"}
-    end
+    {color, text} =
+      case assigns.status do
+        :healthy -> {"green", "Healthy"}
+        :warning -> {"yellow", "Warning"}
+        :critical -> {"red", "Critical"}
+        _ -> {"gray", "Unknown"}
+      end
 
     assigns = assign(assigns, color: color, text: text)
 
@@ -344,7 +347,7 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
 
   def handle_event("dismiss_alert", %{"id" => id}, socket) do
     # Dismiss alert
-    alerts = Enum.reject(socket.assigns.active_alerts, & &1.id == id)
+    alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == id))
     {:noreply, assign(socket, :active_alerts, alerts)}
   end
 
@@ -364,24 +367,25 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
 
   def handle_info({:governance_update, update}, socket) do
     # Handle real-time updates via PubSub
-    socket = case update.type do
-      :new_decision ->
-        socket
-        |> load_governance_metrics()
-        |> load_recent_decisions()
+    socket =
+      case update.type do
+        :new_decision ->
+          socket
+          |> load_governance_metrics()
+          |> load_recent_decisions()
 
-      :new_non_conclusion ->
-        socket
-        |> load_governance_metrics()
-        |> load_non_conclusions()
+        :new_non_conclusion ->
+          socket
+          |> load_governance_metrics()
+          |> load_non_conclusions()
 
-      :risk_alert ->
-        alerts = [update.alert | socket.assigns.active_alerts]
-        assign(socket, :active_alerts, alerts)
+        :risk_alert ->
+          alerts = [update.alert | socket.assigns.active_alerts]
+          assign(socket, :active_alerts, alerts)
 
-      _ ->
-        socket
-    end
+        _ ->
+          socket
+      end
 
     {:noreply, socket}
   end
@@ -417,15 +421,27 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
       total_decisions: 150,
       high_risk_decisions: 12
     }
+
     assign(socket, :metrics, metrics)
   end
 
   defp load_recent_decisions(socket) do
     # Mock recent decisions
     decisions = [
-      %{id: "sys_001", name: "HR Screening Model v2.1", risk_level: :medium, timestamp: DateTime.utc_now()},
-      %{id: "sys_002", name: "Promotion Engine v1.3", risk_level: :low, timestamp: DateTime.utc_now()}
+      %{
+        id: "sys_001",
+        name: "HR Screening Model v2.1",
+        risk_level: :medium,
+        timestamp: DateTime.utc_now()
+      },
+      %{
+        id: "sys_002",
+        name: "Promotion Engine v1.3",
+        risk_level: :low,
+        timestamp: DateTime.utc_now()
+      }
     ]
+
     assign(socket, :recent_decisions, decisions)
   end
 
@@ -435,6 +451,7 @@ defmodule AiDriftWeb.GovernanceDashboardLive do
       %{id: 1, text: "This system does not analyze individual behavior", status: :active},
       %{id: 2, text: "This system does not evaluate performance", status: :active}
     ]
+
     assign(socket, :non_conclusions, non_conclusions)
   end
 

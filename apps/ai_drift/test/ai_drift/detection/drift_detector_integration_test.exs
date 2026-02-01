@@ -22,7 +22,10 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
   end
 
   describe "detect/3 integration" do
-    test "detects drift and stores result in database", %{tenant_id: tenant_id, system_id: system_id} do
+    test "detects drift and stores result in database", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create baseline
       baseline_data = for _ <- 1..100, do: :rand.uniform()
       {:ok, _} = DriftDetector.update_baseline(system_id, tenant_id, baseline_data)
@@ -43,7 +46,9 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
 
       # If drift was detected, verify it was stored
       if Map.get(result, :detection_id) do
-        assert {:ok, stored_detection} = DriftDetectionStore.get_detection(result.detection_id, tenant_id)
+        assert {:ok, stored_detection} =
+                 DriftDetectionStore.get_detection(result.detection_id, tenant_id)
+
         assert stored_detection.system_id == system_id
         assert stored_detection.tenant_id == tenant_id
         assert stored_detection.confidence == result.confidence
@@ -56,7 +61,10 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
       assert {:error, :no_baseline} = DriftDetector.detect(events, system_id, tenant_id)
     end
 
-    test "updates detection statistics after detection", %{tenant_id: tenant_id, system_id: system_id} do
+    test "updates detection statistics after detection", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create baseline
       baseline_data = for _ <- 1..100, do: :rand.uniform()
       {:ok, _} = DriftDetector.update_baseline(system_id, tenant_id, baseline_data)
@@ -78,7 +86,10 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
       assert updated_stats.last_detection != nil
     end
 
-    test "handles ensemble detection with multiple algorithms", %{tenant_id: tenant_id, system_id: system_id} do
+    test "handles ensemble detection with multiple algorithms", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Create baseline
       baseline_data = for _ <- 1..100, do: :rand.uniform()
       {:ok, _} = DriftDetector.update_baseline(system_id, tenant_id, baseline_data)
@@ -123,7 +134,10 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
       assert detection.confidence == 0.95
     end
 
-    test "filters detections by drift_detected status", %{tenant_id: tenant_id, system_id: system_id} do
+    test "filters detections by drift_detected status", %{
+      tenant_id: tenant_id,
+      system_id: system_id
+    } do
       # Store detections with and without drift
       drift_attrs = %{
         system_id: system_id,
@@ -149,12 +163,16 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
       {:ok, _} = DriftDetectionStore.store_detection(no_drift_attrs)
 
       # Get only drift detections
-      {:ok, drift_detections} = DriftDetectionStore.get_detections(tenant_id, drift_detected: true)
+      {:ok, drift_detections} =
+        DriftDetectionStore.get_detections(tenant_id, drift_detected: true)
+
       assert length(drift_detections) == 1
       assert List.first(drift_detections).drift_type == "ks_test"
 
       # Get only non-drift detections
-      {:ok, no_drift_detections} = DriftDetectionStore.get_detections(tenant_id, drift_detected: false)
+      {:ok, no_drift_detections} =
+        DriftDetectionStore.get_detections(tenant_id, drift_detected: false)
+
       assert length(no_drift_detections) == 1
       assert List.first(no_drift_detections).drift_type == "none"
     end
@@ -201,11 +219,12 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
       assert detection.acknowledged == false
 
       # Acknowledge it
-      {:ok, ack_detection} = DriftDetectionStore.acknowledge_detection(
-        detection.id,
-        tenant_id,
-        "test-user"
-      )
+      {:ok, ack_detection} =
+        DriftDetectionStore.acknowledge_detection(
+          detection.id,
+          tenant_id,
+          "test-user"
+        )
 
       assert ack_detection.acknowledged == true
       assert ack_detection.acknowledged_by == "test-user"
@@ -244,7 +263,8 @@ defmodule AiDrift.Detection.DriftDetectorIntegrationTest do
           # Shifted distribution to simulate drift
           "value" => :rand.normal(0.8, 0.15)
         },
-        confidence: :rand.uniform() * 0.7 + 0.3,  # Higher confidence values
+        # Higher confidence values
+        confidence: :rand.uniform() * 0.7 + 0.3,
         metadata: %{}
       }
     end

@@ -1,5 +1,31 @@
 import Config
 
+# AI Drift database configuration
+config :ai_drift, AiDrift.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "ai_drift_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  log: false,
+  pool_size: 10,
+  queue_target: 500,
+  queue_interval: 5000,
+  timeout: 30_000,
+  ownership_timeout: 60_000,
+  prepare: :named,
+  parameters: [
+    application_name: "ai_drift_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# Configure AI Drift with ecto_repos for migrations
+config :ai_drift,
+  ecto_repos: [AiDrift.Repo]
+
 # ✨ Console backend configuration with rich metadata
 config :logger, :console,
   format: "[$level] $message $metadata\n",
@@ -104,32 +130,6 @@ config :prismatic, Prismatic.Repo,
     tcp_keepalives_interval: "30",
     tcp_keepalives_count: "3"
   ]
-
-# AI Drift database configuration
-config :ai_drift, AiDrift.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "ai_drift_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  log: false,
-  pool_size: 10,
-  queue_target: 500,
-  queue_interval: 5000,
-  timeout: 30_000,
-  ownership_timeout: 60_000,
-  prepare: :named,
-  parameters: [
-    application_name: "ai_drift_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
-# Configure AI Drift with ecto_repos for migrations
-config :ai_drift,
-  ecto_repos: [AiDrift.Repo]
 
 config :prismatic, :chaos,
   # Enabled in development for testing
@@ -433,9 +433,15 @@ config :sparkline, Sparkline.Repo,
   ownership_timeout: 60_000,
   prepare: :named,
   parameters: [
+    # Disable PrismaticWeb endpoint (port 4000) in STANDALONE mode
     # Disable Hawkeye endpoint (port 4001) in STANDALONE mode to free up port for perimeter
     application_name: "sparkline_dev",
     tcp_keepalives_idle: "600",
+    # Disable Sparkline endpoint (port 4002) in STANDALONE mode
+    # ============================================================================
+    # LLM CONFIGURATION (DEVELOPMENT)
+    # ============================================================================
+    # Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
     tcp_keepalives_interval: "30",
     tcp_keepalives_count: "3"
   ]
@@ -443,16 +449,36 @@ config :sparkline, Sparkline.Repo,
 if System.get_env("STANDALONE") == "true" do
   config :prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint, server: false
 
-  # Disable PrismaticWeb endpoint (port 4000) in STANDALONE mode
   config :prismatic_web, PrismaticWeb.Endpoint, server: false
 
-  # Disable Sparkline endpoint (port 4002) in STANDALONE mode
-  # ============================================================================
-  # LLM CONFIGURATION (DEVELOPMENT)
-  # ============================================================================
-  # Configure LLM RoomLive to use Gateway client (production mode with Ollama/LMStudio)
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
+
+# PrismaticApi development endpoint
+config :prismatic_api, PrismaticApi.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4004],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
+
+# PRISMATIC PERIMETER ENDPOINT CONFIGURATION (DEVELOPMENT)
+# Primary Perimeter endpoint (business logic)
+# DEDICATED PORT 4005 to avoid conflicts with Hawkeye (4001)
+config :prismatic_perimeter, PerimeterWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_PORT") || "4005")],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "perimeter-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
+  server: true
+
+# Perimeter Web endpoint (web interface) - NOT REGISTERED IN MIX.EXS
+# Legacy app directory - kept for reference but should not start
+config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PORT") || "4006")],
+  check_origin: false,
+  debug_errors: true,
+  secret_key_base: "perimeter-web-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
+  server: true
 
 config :prismatic_web, PrismaticWeb.LLM.RoomLive, llm_client: PrismaticWeb.LLM.Client.Gateway
 
@@ -653,32 +679,6 @@ config :stripity_stripe,
 # Enable Swoosh mailbox preview in development
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
-
-# PrismaticApi development endpoint
-config :prismatic_api, PrismaticApi.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4004],
-  check_origin: false,
-  debug_errors: true,
-  secret_key_base: "prismatic-api-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security"
-
-# PRISMATIC PERIMETER ENDPOINT CONFIGURATION (DEVELOPMENT)
-# Primary Perimeter endpoint (business logic)
-# DEDICATED PORT 4005 to avoid conflicts with Hawkeye (4001)
-config :prismatic_perimeter, PerimeterWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_PORT") || "4005")],
-  check_origin: false,
-  debug_errors: true,
-  secret_key_base: "perimeter-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
-  server: true
-
-# Perimeter Web endpoint (web interface) - NOT REGISTERED IN MIX.EXS
-# Legacy app directory - kept for reference but should not start
-config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PERIMETER_WEB_PORT") || "4006")],
-  check_origin: false,
-  debug_errors: true,
-  secret_key_base: "perimeter-web-dev-secret-key-base-must-be-at-least-64-bytes-long-for-phoenix-security",
-  server: true
 
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,

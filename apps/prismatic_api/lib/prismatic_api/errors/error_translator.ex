@@ -208,8 +208,10 @@ defmodule PrismaticApi.Errors.ErrorTranslator do
     "RATE-601" => %{
       "en" => "You've made too many requests. Please wait before trying again.",
       "cs" => "Odeslali jste prilis mnoho pozadavku. Pockejte prosim, nez to zkusite znovu.",
-      "de" => "Sie haben zu viele Anfragen gestellt. Bitte warten Sie, bevor Sie es erneut versuchen.",
-      "es" => "Ha realizado demasiadas solicitudes. Por favor, espere antes de intentarlo de nuevo.",
+      "de" =>
+        "Sie haben zu viele Anfragen gestellt. Bitte warten Sie, bevor Sie es erneut versuchen.",
+      "es" =>
+        "Ha realizado demasiadas solicitudes. Por favor, espere antes de intentarlo de nuevo.",
       "fr" => "Vous avez fait trop de requetes. Veuillez patienter avant de reessayer."
     }
   }

@@ -43,7 +43,8 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Resolvers do
   returns structured error objects rather than null data.
   """
 
-  alias PrismaticWeb.GraphQL.Intelligence.{DataSource, Serializer}
+  alias PrismaticWeb.GraphQL.Intelligence.DataSource
+  alias PrismaticWeb.GraphQL.Intelligence.Serializer
 
   require Logger
 

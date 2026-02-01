@@ -79,7 +79,9 @@ defmodule PrismaticApi.Realtime.Socket do
 
       emit_connect_telemetry(socket, duration, :success)
 
-      Logger.debug("WebSocket connected: user_id=#{user_context.user_id}, ip=#{socket.assigns.client_ip}")
+      Logger.debug(
+        "WebSocket connected: user_id=#{user_context.user_id}, ip=#{socket.assigns.client_ip}"
+      )
 
       {:ok, socket}
     else
@@ -121,7 +123,8 @@ defmodule PrismaticApi.Realtime.Socket do
     case get_in(connect_info, [:session, "user_id"]) do
       nil ->
         # Allow anonymous connections with limited capabilities
-        {:ok, %{user_id: "anonymous:#{generate_anonymous_id()}", roles: [:viewer], anonymous: true}}
+        {:ok,
+         %{user_id: "anonymous:#{generate_anonymous_id()}", roles: [:viewer], anonymous: true}}
 
       user_id ->
         {:ok, %{user_id: user_id, roles: [:user], anonymous: false}}
@@ -134,7 +137,8 @@ defmodule PrismaticApi.Realtime.Socket do
       String.starts_with?(token, "prism_") ->
         # Validate API token
         # In a real implementation, this would check against the token store
-        {:ok, %{user_id: "api_user:#{String.slice(token, 6..13)}", roles: [:api], anonymous: false}}
+        {:ok,
+         %{user_id: "api_user:#{String.slice(token, 6..13)}", roles: [:api], anonymous: false}}
 
       String.starts_with?(token, "test_") ->
         # Test token for development

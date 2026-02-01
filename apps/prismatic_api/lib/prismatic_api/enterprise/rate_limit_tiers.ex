@@ -43,7 +43,8 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
           features: [atom()]
         }
 
-  @type rate_limit_result :: :ok | {:error, :rate_limited, pos_integer()} | {:error, :quota_exceeded}
+  @type rate_limit_result ::
+          :ok | {:error, :rate_limited, pos_integer()} | {:error, :quota_exceeded}
 
   # ETS tables
   @rate_limit_table :prismatic_api_rate_limits
@@ -73,7 +74,16 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
       burst_capacity: 1_000,
       daily_quota: :unlimited,
       concurrent_requests: 500,
-      features: [:rest_api, :openapi_spec, :graphql, :webhooks, :realtime, :sla, :dedicated_support, :custom_limits]
+      features: [
+        :rest_api,
+        :openapi_spec,
+        :graphql,
+        :webhooks,
+        :realtime,
+        :sla,
+        :dedicated_support,
+        :custom_limits
+      ]
     },
     unlimited: %{
       name: :unlimited,
@@ -394,7 +404,8 @@ defmodule PrismaticApi.Enterprise.RateLimitTiers do
     end
   end
 
-  defp check_window_limit(_client_id, %{requests_per_minute: :unlimited}, _window_start, _cost), do: :ok
+  defp check_window_limit(_client_id, %{requests_per_minute: :unlimited}, _window_start, _cost),
+    do: :ok
 
   defp check_window_limit(client_id, tier_config, window_start, cost) do
     key = {client_id, window_start}

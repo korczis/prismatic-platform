@@ -143,7 +143,7 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
     end
 
     test "resolves nil type" do
-      ast = {:type, 0, :nil, []}
+      ast = {:type, 0, nil, []}
       result = Mapper.resolve_type(ast)
 
       assert result == %{type: :null}
@@ -295,7 +295,8 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
     test "resolves map with exact fields" do
       # %{name: String.t(), age: integer()}
       name_field =
-        {:type, 0, :map_field_exact, [{:atom, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
+        {:type, 0, :map_field_exact,
+         [{:atom, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
 
       age_field = {:type, 0, :map_field_exact, [{:atom, 0, :age}, {:type, 0, :integer, []}]}
 
@@ -311,7 +312,8 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
 
     test "resolves map with assoc fields (optional)" do
       # %{optional(:key) => value}
-      assoc_field = {:type, 0, :map_field_assoc, [{:atom, 0, :optional_key}, {:type, 0, :binary, []}]}
+      assoc_field =
+        {:type, 0, :map_field_assoc, [{:atom, 0, :optional_key}, {:type, 0, :binary, []}]}
 
       ast = {:type, 0, :map, [assoc_field]}
       result = Mapper.resolve_type(ast)
@@ -359,7 +361,7 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
 
   describe "resolve_type/1 - union types" do
     test "resolves nullable pattern (T | nil)" do
-      ast = {:type, 0, :union, [{:type, 0, :binary, []}, {:type, 0, :nil, []}]}
+      ast = {:type, 0, :union, [{:type, 0, :binary, []}, {:type, 0, nil, []}]}
       result = Mapper.resolve_type(ast)
 
       assert result[:type] == :string
@@ -574,7 +576,10 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
   describe "resolve_type/1 - special forms" do
     test "resolves annotated type" do
       # {name :: String.t()}
-      ast = {:ann_type, 0, [{:var, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
+      ast =
+        {:ann_type, 0,
+         [{:var, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
+
       result = Mapper.resolve_type(ast)
 
       assert result == %{type: :string}
@@ -670,7 +675,8 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
     test "extracts parameter names from annotations" do
       # @spec greet(name :: String.t()) :: :ok
       ann_param =
-        {:ann_type, 0, [{:var, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
+        {:ann_type, 0,
+         [{:var, 0, :name}, {:remote_type, 0, [{:atom, 0, String}, {:atom, 0, :t}, []]}]}
 
       spec = {:type, 0, :fun, [{:type, 0, :product, [ann_param]}, {:atom, 0, :ok}]}
 
@@ -760,15 +766,22 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
 
   describe "has_opts_param?/1" do
     test "returns true for keyword list last param" do
-      keyword_type = {:type, 0, :list, [{:type, 0, :tuple, [{:type, 0, :atom, []}, {:type, 0, :any, []}]}]}
-      spec = {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :binary, []}, keyword_type]}, {:atom, 0, :ok}]}
+      keyword_type =
+        {:type, 0, :list, [{:type, 0, :tuple, [{:type, 0, :atom, []}, {:type, 0, :any, []}]}]}
+
+      spec =
+        {:type, 0, :fun,
+         [{:type, 0, :product, [{:type, 0, :binary, []}, keyword_type]}, {:atom, 0, :ok}]}
 
       assert Mapper.has_opts_param?(spec)
     end
 
     test "returns true for Keyword.t() last param" do
       keyword_type = {:remote_type, 0, [{:atom, 0, Keyword}, {:atom, 0, :t}, []]}
-      spec = {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :binary, []}, keyword_type]}, {:atom, 0, :ok}]}
+
+      spec =
+        {:type, 0, :fun,
+         [{:type, 0, :product, [{:type, 0, :binary, []}, keyword_type]}, {:atom, 0, :ok}]}
 
       assert Mapper.has_opts_param?(spec)
     end
@@ -781,7 +794,12 @@ defmodule PrismaticApi.Types.MapperComprehensiveTest do
     end
 
     test "returns false for non-keyword last param" do
-      spec = {:type, 0, :fun, [{:type, 0, :product, [{:type, 0, :binary, []}, {:type, 0, :integer, []}]}, {:atom, 0, :ok}]}
+      spec =
+        {:type, 0, :fun,
+         [
+           {:type, 0, :product, [{:type, 0, :binary, []}, {:type, 0, :integer, []}]},
+           {:atom, 0, :ok}
+         ]}
 
       refute Mapper.has_opts_param?(spec)
     end

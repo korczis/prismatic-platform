@@ -141,7 +141,8 @@ defmodule PrismaticApi.Types.Mapper do
   @spec has_opts_param?(term()) :: boolean()
   def has_opts_param?(nil), do: false
 
-  def has_opts_param?({:type, _, :fun, [{:type, _, :product, params}, _return]}) when is_list(params) and params != [] do
+  def has_opts_param?({:type, _, :fun, [{:type, _, :product, params}, _return]})
+      when is_list(params) and params != [] do
     case List.last(params) do
       {:type, _, :list, [{:type, _, :tuple, [{:type, _, :atom, []}, _]}]} -> true
       {:remote_type, _, [{:atom, _, Keyword}, {:atom, _, :t}, _]} -> true
@@ -176,12 +177,17 @@ defmodule PrismaticApi.Types.Mapper do
   defp do_resolve_type({:type, _, :term, []}), do: %{type: :object, additionalProperties: true}
   defp do_resolve_type({:type, _, :no_return, []}), do: %{type: :object}
   defp do_resolve_type({:type, _, :none, []}), do: %{type: :object}
-  defp do_resolve_type({:type, _, :nil, []}), do: %{type: :null}
+  defp do_resolve_type({:type, _, nil, []}), do: %{type: :null}
 
   # Pid - should be skipped but if we get here, mark it
-  defp do_resolve_type({:type, _, :pid, []}), do: %{type: :string, format: "pid", x_skip_api: true}
-  defp do_resolve_type({:type, _, :port, []}), do: %{type: :string, format: "port", x_skip_api: true}
-  defp do_resolve_type({:type, _, :reference, []}), do: %{type: :string, format: "reference", x_skip_api: true}
+  defp do_resolve_type({:type, _, :pid, []}),
+    do: %{type: :string, format: "pid", x_skip_api: true}
+
+  defp do_resolve_type({:type, _, :port, []}),
+    do: %{type: :string, format: "port", x_skip_api: true}
+
+  defp do_resolve_type({:type, _, :reference, []}),
+    do: %{type: :string, format: "reference", x_skip_api: true}
 
   # Map types
   defp do_resolve_type({:type, _, :map, :any}), do: %{type: :object, additionalProperties: true}
@@ -202,18 +208,27 @@ defmodule PrismaticApi.Types.Mapper do
 
   # List types
   defp do_resolve_type({:type, _, :list, []}), do: %{type: :array, items: %{type: :object}}
-  defp do_resolve_type({:type, _, :list, [item_type]}), do: %{type: :array, items: resolve_type(item_type)}
-  defp do_resolve_type({:type, _, :nonempty_list, [item_type]}), do: %{type: :array, items: resolve_type(item_type), minItems: 1}
+
+  defp do_resolve_type({:type, _, :list, [item_type]}),
+    do: %{type: :array, items: resolve_type(item_type)}
+
+  defp do_resolve_type({:type, _, :nonempty_list, [item_type]}),
+    do: %{type: :array, items: resolve_type(item_type), minItems: 1}
+
   defp do_resolve_type({:type, _, :maybe_improper_list, _}), do: %{type: :array}
 
   # Keyword list (list of tuples with atom keys)
-  defp do_resolve_type({:type, _, :list, [{:type, _, :tuple, [{:type, _, :atom, []}, value_type]}]}) do
+  defp do_resolve_type(
+         {:type, _, :list, [{:type, _, :tuple, [{:type, _, :atom, []}, value_type]}]}
+       ) do
     %{type: :object, additionalProperties: resolve_type(value_type)}
   end
 
   # Keyword types
   defp do_resolve_type({:type, _, :keyword, []}), do: %{type: :object, additionalProperties: true}
-  defp do_resolve_type({:type, _, :keyword, [value_type]}), do: %{type: :object, additionalProperties: resolve_type(value_type)}
+
+  defp do_resolve_type({:type, _, :keyword, [value_type]}),
+    do: %{type: :object, additionalProperties: resolve_type(value_type)}
 
   # Tuple types
   defp do_resolve_type({:type, _, :tuple, :any}), do: %{type: :array}
@@ -265,6 +280,7 @@ defmodule PrismaticApi.Types.Mapper do
 
   # Literal atoms (for atom enums)
   defp do_resolve_type({:atom, _, nil}), do: %{type: :null}
+
   defp do_resolve_type({:atom, _, value}) when is_atom(value) do
     %{type: :string, enum: [Atom.to_string(value)]}
   end
@@ -313,12 +329,18 @@ defmodule PrismaticApi.Types.Mapper do
   defp resolve_remote_type(URI, :t, []), do: %{type: :string, format: "uri"}
 
   defp resolve_remote_type(Keyword, :t, []), do: %{type: :object, additionalProperties: true}
-  defp resolve_remote_type(Keyword, :t, [value_type]), do: %{type: :object, additionalProperties: resolve_type(value_type)}
+
+  defp resolve_remote_type(Keyword, :t, [value_type]),
+    do: %{type: :object, additionalProperties: resolve_type(value_type)}
 
   defp resolve_remote_type(MapSet, :t, []), do: %{type: :array, uniqueItems: true}
-  defp resolve_remote_type(MapSet, :t, [item_type]), do: %{type: :array, items: resolve_type(item_type), uniqueItems: true}
 
-  defp resolve_remote_type(Range, :t, []), do: %{type: :object, properties: %{first: %{type: :integer}, last: %{type: :integer}}}
+  defp resolve_remote_type(MapSet, :t, [item_type]),
+    do: %{type: :array, items: resolve_type(item_type), uniqueItems: true}
+
+  defp resolve_remote_type(Range, :t, []),
+    do: %{type: :object, properties: %{first: %{type: :integer}, last: %{type: :integer}}}
+
   defp resolve_remote_type(Regex, :t, []), do: %{type: :string, format: "regex"}
 
   defp resolve_remote_type(Access, :key, []), do: %{type: :string}
@@ -330,7 +352,9 @@ defmodule PrismaticApi.Types.Mapper do
 
   defp resolve_remote_type(Ecto.UUID, :t, []), do: %{type: :string, format: "uuid"}
 
-  defp resolve_remote_type(GenServer, :server, []), do: %{type: :string, format: "pid", x_skip_api: true}
+  defp resolve_remote_type(GenServer, :server, []),
+    do: %{type: :string, format: "pid", x_skip_api: true}
+
   defp resolve_remote_type(GenServer, :from, []), do: %{type: :object, x_skip_api: true}
   defp resolve_remote_type(GenServer, :on_start, []), do: %{type: :object}
 
@@ -339,7 +363,8 @@ defmodule PrismaticApi.Types.Mapper do
   defp resolve_remote_type(Task, :t, []), do: %{type: :object, x_skip_api: true}
 
   # Erlang pid type
-  defp resolve_remote_type(:erlang, :pid, []), do: %{type: :string, format: "pid", x_skip_api: true}
+  defp resolve_remote_type(:erlang, :pid, []),
+    do: %{type: :string, format: "pid", x_skip_api: true}
 
   # Struct types - resolve to object with struct name reference
   defp resolve_remote_type(module, :t, []) when is_atom(module) do
@@ -426,7 +451,7 @@ defmodule PrismaticApi.Types.Mapper do
   defp error_tuple?(_), do: false
 
   defp nil_type?({:atom, _, nil}), do: true
-  defp nil_type?({:type, _, :nil, []}), do: true
+  defp nil_type?({:type, _, nil, []}), do: true
   defp nil_type?(_), do: false
 
   defp is_nullable_union?(types) do
@@ -468,8 +493,12 @@ defmodule PrismaticApi.Types.Mapper do
   defp map_field?({:type, _, :map_field_assoc, _}), do: true
   defp map_field?(_), do: false
 
-  defp extract_map_field({:type, _, :map_field_exact, [{:atom, _, key}, value_type]}), do: {key, value_type}
-  defp extract_map_field({:type, _, :map_field_assoc, [{:atom, _, key}, value_type]}), do: {key, value_type}
+  defp extract_map_field({:type, _, :map_field_exact, [{:atom, _, key}, value_type]}),
+    do: {key, value_type}
+
+  defp extract_map_field({:type, _, :map_field_assoc, [{:atom, _, key}, value_type]}),
+    do: {key, value_type}
+
   defp extract_map_field(_), do: nil
 
   defp extract_required_fields(fields) do
@@ -529,7 +558,9 @@ defmodule PrismaticApi.Types.Mapper do
   defp optional_type?({:atom, _, nil}), do: true
   defp optional_type?(_), do: false
 
-  defp has_opts_param_type?({:type, _, :list, [{:type, _, :tuple, [{:type, _, :atom, []}, _]}]}), do: true
+  defp has_opts_param_type?({:type, _, :list, [{:type, _, :tuple, [{:type, _, :atom, []}, _]}]}),
+    do: true
+
   defp has_opts_param_type?({:remote_type, _, [{:atom, _, Keyword}, {:atom, _, :t}, _]}), do: true
   defp has_opts_param_type?({:type, _, :keyword, _}), do: true
   defp has_opts_param_type?(_), do: false
@@ -683,7 +714,7 @@ defmodule PrismaticApi.Types.Mapper do
     %Schema{type: :string, format: "port"}
   end
 
-  defp convert_type({:type, _, :nil, _}) do
+  defp convert_type({:type, _, nil, _}) do
     %Schema{type: :null}
   end
 
@@ -939,7 +970,7 @@ defmodule PrismaticApi.Types.Mapper do
     end)
   end
 
-  defp is_nil_type?({:type, _, :nil, _}), do: true
+  defp is_nil_type?({:type, _, nil, _}), do: true
   defp is_nil_type?({:atom, _, nil}), do: true
   defp is_nil_type?(_), do: false
 end

@@ -424,7 +424,8 @@ defmodule PrismaticApi.Discovery.ModuleFilterComprehensiveTest do
       stats = ModuleFilter.stats()
 
       # Core blocklist has specific modules
-      assert stats.core_blocklist_size >= 8  # At least the 8 core blocked modules
+      # At least the 8 core blocked modules
+      assert stats.core_blocklist_size >= 8
     end
 
     test "blocked_by_reason groups correctly" do

@@ -223,7 +223,8 @@ defmodule PrismaticApi.AI.ExampleGenerator do
         "\"\""
       end
 
-    headers = ~s([{"Authorization", "Bearer prism_your_api_token"}, {"Content-Type", "application/json"}])
+    headers =
+      ~s([{"Authorization", "Bearer prism_your_api_token"}, {"Content-Type", "application/json"}])
 
     """
     # Using HTTPoison
@@ -589,10 +590,18 @@ defmodule PrismaticApi.AI.ExampleGenerator do
         generate_resource_example(action)
 
       String.starts_with?(action, "create_") ->
-        Map.put(generate_resource_example(action), "created_at", DateTime.utc_now() |> DateTime.to_iso8601())
+        Map.put(
+          generate_resource_example(action),
+          "created_at",
+          DateTime.utc_now() |> DateTime.to_iso8601()
+        )
 
       String.starts_with?(action, "update_") ->
-        Map.put(generate_resource_example(action), "updated_at", DateTime.utc_now() |> DateTime.to_iso8601())
+        Map.put(
+          generate_resource_example(action),
+          "updated_at",
+          DateTime.utc_now() |> DateTime.to_iso8601()
+        )
 
       String.starts_with?(action, "delete_") ->
         %{"deleted" => true, "id" => generate_uuid()}
@@ -615,7 +624,8 @@ defmodule PrismaticApi.AI.ExampleGenerator do
       "id" => generate_prefixed_id(subject),
       "name" => "Example #{String.capitalize(subject)}",
       "status" => Enum.random(["active", "pending", "completed"]),
-      "created_at" => DateTime.utc_now() |> DateTime.add(-86400, :second) |> DateTime.to_iso8601(),
+      "created_at" =>
+        DateTime.utc_now() |> DateTime.add(-86400, :second) |> DateTime.to_iso8601(),
       "updated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
     }
   end

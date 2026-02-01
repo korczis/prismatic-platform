@@ -74,9 +74,12 @@ defmodule AiDrift.Monitoring.HealthCheck do
     start_time = System.monotonic_time()
 
     status =
-      case Repo.query("SELECT COUNT(*) FROM ai_drift_events WHERE inserted_at > NOW() - INTERVAL '1 minute'") do
+      case Repo.query(
+             "SELECT COUNT(*) FROM ai_drift_events WHERE inserted_at > NOW() - INTERVAL '1 minute'"
+           ) do
         {:ok, %{rows: [[_count]]}} ->
-          latency = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+          latency =
+            System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
           if latency < 100 do
             :healthy
@@ -93,7 +96,8 @@ defmodule AiDrift.Monitoring.HealthCheck do
       status: status,
       details: %{
         pool_size: get_pool_size(),
-        connection_latency: System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+        connection_latency:
+          System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
       }
     }
   end
@@ -153,7 +157,8 @@ defmodule AiDrift.Monitoring.HealthCheck do
   defp check_memory do
     memory = :erlang.memory()
     total_mb = div(memory[:total], 1_048_576)
-    limit_mb = 4096  # 4GB limit
+    # 4GB limit
+    limit_mb = 4096
 
     status =
       cond do
@@ -183,7 +188,9 @@ defmodule AiDrift.Monitoring.HealthCheck do
     max_depth =
       Enum.reduce(processes, 0, fn {process, _name}, acc ->
         case Process.whereis(process) do
-          nil -> acc
+          nil ->
+            acc
+
           pid ->
             {:message_queue_len, len} = Process.info(pid, :message_queue_len)
             max(len, acc)
@@ -225,7 +232,9 @@ defmodule AiDrift.Monitoring.HealthCheck do
   end
 
   defp calculate_events_per_second do
-    case Repo.query("SELECT COUNT(*) FROM ai_drift_events WHERE inserted_at > NOW() - INTERVAL '10 seconds'") do
+    case Repo.query(
+           "SELECT COUNT(*) FROM ai_drift_events WHERE inserted_at > NOW() - INTERVAL '10 seconds'"
+         ) do
       {:ok, %{rows: [[count]]}} -> count / 10
       _ -> 0
     end
@@ -234,11 +243,11 @@ defmodule AiDrift.Monitoring.HealthCheck do
   defp get_detection_latency do
     # Get average detection latency from last 100 detections
     case Repo.query("""
-      SELECT AVG(EXTRACT(EPOCH FROM (updated_at - inserted_at)) * 1000) as latency_ms
-      FROM ai_drift_detections
-      WHERE inserted_at > NOW() - INTERVAL '1 hour'
-      LIMIT 100
-    """) do
+           SELECT AVG(EXTRACT(EPOCH FROM (updated_at - inserted_at)) * 1000) as latency_ms
+           FROM ai_drift_detections
+           WHERE inserted_at > NOW() - INTERVAL '1 hour'
+           LIMIT 100
+         """) do
       {:ok, %{rows: [[latency]]}} when not is_nil(latency) ->
         Float.round(latency, 2)
 
@@ -249,10 +258,10 @@ defmodule AiDrift.Monitoring.HealthCheck do
 
   defp count_active_tenants do
     case Repo.query("""
-      SELECT COUNT(DISTINCT tenant_id)
-      FROM ai_drift_events
-      WHERE inserted_at > NOW() - INTERVAL '1 hour'
-    """) do
+           SELECT COUNT(DISTINCT tenant_id)
+           FROM ai_drift_events
+           WHERE inserted_at > NOW() - INTERVAL '1 hour'
+         """) do
       {:ok, %{rows: [[count]]}} -> count
       _ -> 0
     end
@@ -291,6 +300,7 @@ defmodule AiDrift.Monitoring.HealthCheck do
     memory = :erlang.memory()
     total_mb = div(memory[:total], 1_048_576)
 
-    if total_mb < 3686, do: :ok, else: {:error, :memory_exhausted}  # 90% of 4GB
+    # 90% of 4GB
+    if total_mb < 3686, do: :ok, else: {:error, :memory_exhausted}
   end
 end

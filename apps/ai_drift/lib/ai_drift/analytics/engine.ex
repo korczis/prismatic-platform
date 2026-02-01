@@ -9,11 +9,13 @@ defmodule AiDrift.Analytics.Engine do
   Calculate trend data for a metric over time
   """
   @spec calculate_trends(map()) :: {:ok, map()} | {:error, term()}
-  def calculate_trends(%{
-        "system_id" => system_id,
-        "tenant_id" => tenant_id,
-        "metric" => metric
-      } = params) do
+  def calculate_trends(
+        %{
+          "system_id" => system_id,
+          "tenant_id" => tenant_id,
+          "metric" => metric
+        } = params
+      ) do
     with {:ok, start_date} <- parse_date(params["start_date"], days_ago: 30),
          {:ok, end_date} <- parse_date(params["end_date"], days_ago: 0),
          {:ok, events} <- get_events_in_range(system_id, tenant_id, start_date, end_date),
@@ -93,6 +95,7 @@ defmodule AiDrift.Analytics.Engine do
         # Filter by system_id
         filtered = Enum.filter(events, &(&1.system_id == system_id))
         {:ok, filtered}
+
       error ->
         error
     end
@@ -131,7 +134,6 @@ defmodule AiDrift.Analytics.Engine do
     # Extract directly from payload since that's where our test data is
     extract_from_data(event.payload, metric)
   end
-
 
   defp extract_from_data(data, metric) do
     case get_in(data, String.split(metric, ".")) do
