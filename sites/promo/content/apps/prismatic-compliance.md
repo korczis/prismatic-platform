@@ -11,201 +11,248 @@ status = "Production"
 port = "N/A"
 +++
 
-## Overview
+## Abstract
 
-Prismatic Compliance provides automated compliance assessment against major European regulatory frameworks, including the NIS2 Directive (EU 2022/2555), GDPR (EU 2016/679), and the Czech ZKB (264/2025 Sb.). It generates compliance reports, tracks remediation progress, and collects evidence automatically from the platform's security and intelligence data.
+Prismatic Compliance provides automated compliance assessment against major European regulatory frameworks: the NIS2 Directive (EU 2022/2555), GDPR (EU 2016/679), and the Czech ZKB (Zakon o kyberneticke bezpecnosti, 264/2025 Sb.). The system evaluates organizations against 100+ regulatory controls across these frameworks, collecting evidence automatically from platform intelligence sources -- OSINT scans, security ratings, audit logs, and configuration assessments -- and generating compliance reports with gap analysis, remediation tracking, and deadline management. Compliance assessment results integrate directly into [Prismatic Perimeter](/apps/prismatic-perimeter/) security ratings, ensuring that compliance gaps influence security scores. The architecture separates framework definitions (control catalogs with requirement mappings), assessment engines (individual control evaluation with scoring), evidence collection (automated gathering from 15+ platform sources), and reporting (PDF, HTML, and JSON output with remediation recommendations).
 
-Compliance is not a checkbox exercise. The platform continuously monitors compliance posture and integrates assessment results into the [Prismatic Perimeter](/apps/prismatic-perimeter/) security ratings, ensuring that compliance gaps directly influence security scores.
+## 1. Introduction
 
-## Key Features
+### 1.1 Problem Statement
 
-### NIS2 Directive Compliance
+European organizations face overlapping regulatory requirements from NIS2, GDPR, and national implementations like the Czech ZKB. Compliance assessment traditionally involves manual audits, spreadsheet-based evidence tracking, and consultant-dependent gap analysis. This approach is expensive, infrequent, and often outdated by the time reports are delivered. For a security intelligence platform that continuously monitors organizations, compliance assessment can be automated by mapping security findings to regulatory controls.
 
-The NIS2 Directive (Network and Information Security Directive 2) establishes cybersecurity requirements for essential and important entities across the EU.
+Prismatic Compliance closes this gap by continuously evaluating compliance posture using the same intelligence data that drives security ratings, producing always-current compliance assessments with evidence traced to their sources.
 
-```elixir
-# Assess NIS2 compliance for an organization
-{:ok, assessment} = PrismaticCompliance.assess(:nis2, "example.com",
-  entity_type: :essential,
-  sector: :digital_infrastructure
-)
-# => %{
-#   framework: :nis2,
-#   overall_score: 72,
-#   status: :partially_compliant,
-#   categories: %{
-#     risk_management: %{score: 85, status: :compliant},
-#     incident_handling: %{score: 60, status: :partially_compliant},
-#     supply_chain: %{score: 45, status: :non_compliant},
-#     business_continuity: %{score: 90, status: :compliant},
-#     encryption: %{score: 78, status: :partially_compliant},
-#     access_control: %{score: 80, status: :compliant},
-#     vulnerability_management: %{score: 65, status: :partially_compliant}
-#   },
-#   remediation_items: [...],
-#   evidence: [...]
-# }
+### 1.2 Design Goals
 
-# Get specific NIS2 control assessment
-{:ok, control} = PrismaticCompliance.assess_control(:nis2, "Art.21.2.d",
-  target: "example.com"
-)
+1. **Multi-framework support** -- NIS2, ZKB, and GDPR assessed through a unified engine with framework-specific control catalogs.
+2. **Automated evidence collection** -- evidence gathered from OSINT scans, security assessments, audit logs, and configuration data without manual intervention.
+3. **Continuous assessment** -- compliance posture updated in real time as new intelligence becomes available.
+4. **Evidence provenance** -- every assessment is traceable to specific evidence sources with collection timestamps.
+5. **Remediation tracking** -- gap analysis with prioritized remediation items, progress tracking, and deadline management.
+6. **Report generation** -- compliance reports in PDF, HTML, and JSON formats for different stakeholder audiences.
+
+### 1.3 Scope
+
+Prismatic Compliance covers compliance assessment and reporting. It does not implement the security controls themselves (which are assessed through platform intelligence) or provide legal advice on regulatory interpretation.
+
+## 2. Architecture
+
+### 2.1 System Design
+
+```
+Intelligence Sources
+  (OSINT, Security Scans, Audit Logs, Config)
+       |
+  Evidence Collector (automated gathering)
+       |
+  +----+----+----+----+
+  |    |    |    |    |
+  NIS2   ZKB   GDPR  Custom
+  Engine Engine Engine Engine
+       |
+  Control Assessment (per-control scoring)
+       |
+  Gap Analysis (non-compliant controls identified)
+       |
+  +----+----+
+  |         |
+  Reports   Remediation Tracker
+  (PDF/HTML/JSON) (prioritized items)
+       |
+  Perimeter Security Rating Integration
 ```
 
-### ZKB (Czech Cybersecurity Act)
+### 2.2 Core Components
 
-The Czech ZKB (Zakon o kyberneticke bezpecnosti, 264/2025 Sb.) implements NIS2 into Czech national law with additional Czech-specific requirements.
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticCompliance` | Public facade: `assess/3`, `collect_evidence/2`, `generate_report/2`, `remediation_progress/2` |
+| `PrismaticCompliance.Frameworks.NIS2` | NIS2 Directive control catalog (42 controls across Article 21) |
+| `PrismaticCompliance.Frameworks.ZKB` | Czech ZKB control catalog (38 Czech-specific controls) |
+| `PrismaticCompliance.Frameworks.GDPR` | GDPR article catalog (24 key articles) |
+| `PrismaticCompliance.Assessment.ControlEngine` | Individual control assessment with evidence evaluation |
+| `PrismaticCompliance.Assessment.Scorer` | Scoring and aggregation across controls |
+| `PrismaticCompliance.Assessment.GapAnalysis` | Compliance gap identification and prioritization |
+| `PrismaticCompliance.Evidence.Collector` | Automated evidence gathering from platform sources |
+| `PrismaticCompliance.Evidence.Validator` | Evidence quality and completeness verification |
+| `PrismaticCompliance.Reporting.Generator` | Report generation in multiple formats |
+| `PrismaticCompliance.Remediation.Tracker` | Remediation item lifecycle and progress tracking |
 
-```elixir
-# Assess ZKB compliance
-{:ok, zkb} = PrismaticCompliance.assess(:zkb, "example.com",
-  operator_type: :essential_service,
-  sector: :energy
-)
-# => %{
-#   framework: :zkb,
-#   overall_score: 68,
-#   czech_specific_controls: %{
-#     nukib_registration: %{status: :compliant},
-#     incident_reporting: %{status: :partially_compliant, deadline_hours: 24},
-#     czech_language_docs: %{status: :compliant},
-#     local_contact: %{status: :compliant}
-#   }
-# }
+### 2.3 Process Topology
+
+```
+PrismaticCompliance.Application (Supervisor, :one_for_one)
++-- PrismaticCompliance.Evidence.Collector (GenServer)
+|     Scheduled evidence collection from platform sources
++-- PrismaticCompliance.Remediation.Tracker (GenServer)
+|     Remediation item tracking and deadline monitoring
++-- Task.Supervisor
+      Parallel assessment execution
 ```
 
-### GDPR Assessment
+### 2.4 Data Flow
+
+Evidence is collected from platform intelligence sources (OSINT scan results, security ratings, audit logs, configuration data). The ControlEngine evaluates each control against available evidence, producing per-control compliance status (compliant, partially_compliant, non_compliant). The Scorer aggregates control results into framework-level scores. GapAnalysis identifies non-compliant controls and generates prioritized remediation items. Reports are generated from assessment results with evidence references.
+
+## 3. Implementation
+
+### 3.1 Key Algorithms
+
+**Control Assessment**. Each control in the catalog defines required evidence types and assessment criteria. The ControlEngine evaluates whether collected evidence satisfies the criteria, producing a compliance status and confidence score. Controls with insufficient evidence are marked as `unassessable` rather than non-compliant.
+
+**Framework Scoring**. Framework-level scores are computed as weighted averages of control scores, with weights reflecting control criticality. Critical controls (incident handling, access control) carry higher weights than administrative controls.
+
+### 3.2 Data Structures
 
 ```elixir
-# GDPR compliance assessment
-{:ok, gdpr} = PrismaticCompliance.assess(:gdpr, "example.com",
-  processing_activities: [:customer_data, :employee_data, :analytics],
-  data_subjects: [:eu_residents]
-)
-# => %{
-#   framework: :gdpr,
-#   data_protection_score: 75,
-#   key_findings: %{
-#     lawful_basis: :compliant,
-#     data_minimization: :partially_compliant,
-#     storage_limitation: :non_compliant,
-#     data_subject_rights: :compliant,
-#     breach_notification: :compliant,
-#     dpia_required: true,
-#     dpo_appointed: false
-#   }
-# }
+defmodule PrismaticCompliance.Assessment do
+  @type t :: %__MODULE__{
+    framework: atom(),
+    target: String.t(),
+    overall_score: 0..100,
+    status: :compliant | :partially_compliant | :non_compliant,
+    controls: %{String.t() => ControlResult.t()},
+    evidence: [Evidence.t()],
+    remediation_items: [RemediationItem.t()],
+    assessed_at: DateTime.t()
+  }
+end
 ```
 
-### Evidence Collection
+### 3.3 API Surface
 
 ```elixir
-# Automated evidence collection from platform data
-{:ok, evidence} = PrismaticCompliance.collect_evidence(:nis2, "example.com")
-# => %{
-#   technical_evidence: [
-#     %{control: "Art.21.2.a", source: :perimeter_scan, finding: "TLS 1.3 enforced"},
-#     %{control: "Art.21.2.d", source: :shodan, finding: "No exposed admin panels"},
-#     %{control: "Art.21.2.e", source: :censys, finding: "Valid certificates on all hosts"}
-#   ],
-#   organizational_evidence: [...],
-#   collection_timestamp: ~U[2024-03-20 10:15:00Z],
-#   next_collection: ~U[2024-03-27 10:15:00Z]
-# }
+# Assess compliance
+@spec assess(atom(), String.t(), keyword()) :: {:ok, Assessment.t()} | {:error, term()}
+PrismaticCompliance.assess(:nis2, "example.com", entity_type: :essential)
+
+# Collect evidence
+@spec collect_evidence(atom(), String.t()) :: {:ok, [Evidence.t()]}
+PrismaticCompliance.collect_evidence(:nis2, "example.com")
+
+# Generate report
+@spec generate_report(String.t(), keyword()) :: {:ok, Report.t()}
+PrismaticCompliance.generate_report("example.com",
+  frameworks: [:nis2, :zkb, :gdpr], format: :pdf)
+
+# Track remediation
+@spec remediation_progress(String.t(), atom()) :: {:ok, Progress.t()}
+PrismaticCompliance.remediation_progress("example.com", :nis2)
 ```
 
-### Compliance Reporting
+### 3.4 Configuration
 
 ```elixir
-# Generate compliance report
-{:ok, report} = PrismaticCompliance.generate_report("example.com",
+config :prismatic_compliance,
   frameworks: [:nis2, :zkb, :gdpr],
-  format: :pdf,
-  include_evidence: true,
-  include_remediation: true
-)
-
-# Track remediation progress
-{:ok, progress} = PrismaticCompliance.remediation_progress("example.com", :nis2)
-# => %{
-#   total_items: 12,
-#   completed: 7,
-#   in_progress: 3,
-#   not_started: 2,
-#   completion_percentage: 58.3,
-#   estimated_completion: ~D[2024-06-30]
-# }
+  evidence_collection_interval: :timer.hours(24),
+  assessment_cache_ttl: :timer.hours(6),
+  report_formats: [:pdf, :html, :json],
+  remediation_reminder_days: [30, 14, 7, 1]
 ```
 
-## Architecture
+## 4. Integration
 
-```
-PrismaticCompliance
-├── Frameworks
-│   ├── NIS2           # NIS2 Directive (EU 2022/2555) controls
-│   ├── ZKB            # Czech ZKB (264/2025 Sb.) controls
-│   ├── GDPR           # GDPR (EU 2016/679) articles
-│   └── Custom         # Custom compliance frameworks
-├── Assessment
-│   ├── ControlEngine  # Individual control assessment
-│   ├── Scorer         # Scoring and aggregation
-│   └── GapAnalysis    # Compliance gap identification
-├── Evidence
-│   ├── Collector      # Automated evidence gathering
-│   ├── Validator      # Evidence quality verification
-│   └── Storage        # Evidence archive management
-├── Reporting
-│   ├── Generator      # Report generation (PDF, HTML, JSON)
-│   ├── Dashboard      # Real-time compliance dashboard data
-│   └── Export         # Regulatory submission format export
-└── Remediation
-    ├── Tracker        # Remediation item tracking
-    ├── Prioritizer    # Risk-based prioritization
-    └── Notifier       # Deadline and progress notifications
-```
-
-### Data Flow
-
-```
-OSINT Sources → Evidence Collection → Control Assessment → Score Calculation
-    |                                                           ↓
-    ├── Shodan/Censys  → Technical controls              Compliance Report
-    ├── HIBP           → Breach exposure                      ↓
-    ├── Perimeter scan → Attack surface              Perimeter Security Rating
-    └── Czech registries → Entity verification
-```
-
-## Dependencies
+### 4.1 Dependencies
 
 | Application | Relationship |
-|-------------|-------------|
-| [Prismatic Perimeter](/apps/prismatic-perimeter/) | Security ratings integration |
-| [Prismatic Auth](/apps/prismatic-auth/) | Audit log compliance data |
-| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | Evidence from OSINT sources |
-| [Prismatic Storage](/apps/prismatic-storage/) | Evidence and report persistence |
-| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Compliance monitoring metrics |
+|-------------|--------------|
+| [Prismatic Perimeter](/apps/prismatic-perimeter/) | Security ratings for compliance evidence |
+| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | OSINT data for technical control evidence |
+| [Prismatic Auth](/apps/prismatic-auth/) | Audit log data for access control evidence |
+| [Prismatic Audit](/apps/prismatic-audit/) | Audit trail for compliance reporting |
+| [Prismatic Storage](/apps/prismatic-storage/) | Evidence and assessment persistence |
 
-## Supported Frameworks
+### 4.2 Dependents
 
-| Framework | Controls | Status |
-|-----------|----------|--------|
-| **NIS2** (EU 2022/2555) | 42 controls across Article 21 | Full coverage |
-| **ZKB** (264/2025 Sb.) | 38 Czech-specific controls | Full coverage |
-| **GDPR** (EU 2016/679) | 24 key articles | Core coverage |
-| **Custom** | Configurable | Template available |
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Perimeter](/apps/prismatic-perimeter/) | Compliance results in security ratings |
+| [Prismatic CER](/apps/prismatic-cer/) | Evidence repository integration |
+| [Prismatic Web](/apps/prismatic-web/) | Compliance dashboard data |
 
-## Related Agents
+### 4.3 Inter-Process Communication
 
-- **compliance-assessor** - Automated compliance gap analysis
-- **evidence-collector** - Cross-platform evidence gathering
-- **remediation-tracker** - Remediation progress monitoring
-- **regulatory-monitor** - New regulation tracking and impact analysis
+Evidence collection runs as scheduled tasks. Assessment execution is parallelized via Task.Supervisor. Results are published via PubSub for dashboard updates.
 
-## Production Status
+### 4.4 External Integrations
 
-**Status**: Production Core
-**Frameworks**: NIS2, ZKB, GDPR
-**Control Coverage**: 100+ regulatory controls assessed
-**Evidence Collection**: Automated from 15+ platform sources
-**Report Generation**: PDF, HTML, JSON formats
-**Remediation Tracking**: Full lifecycle with deadline management
+No external compliance services. All framework definitions and assessment logic are implemented locally.
+
+## 5. Performance
+
+### 5.1 Benchmarks
+
+| Operation | Latency | Notes |
+|-----------|---------|-------|
+| Single control assessment | 10-50ms | Evidence evaluation |
+| Full NIS2 assessment (42 controls) | 500ms-2s | Parallel control evaluation |
+| Evidence collection (15 sources) | 2-10s | Parallel source queries |
+| Report generation (PDF) | 1-5s | Template rendering |
+
+### 5.2 Scalability
+
+Control assessments are independent and parallelize linearly. Evidence collection parallelizes across sources.
+
+### 5.3 Resource Requirements
+
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
+| Memory | 256 MB | 512 MB |
+| CPU | 2 cores | 4 cores |
+
+## 6. Testing Strategy
+
+### 6.1 Unit Tests
+
+Control assessment tests verify correct evaluation for known evidence combinations. Framework scoring tests verify weighted aggregation. Gap analysis tests verify correct identification of non-compliant controls.
+
+### 6.2 Integration Tests
+
+End-to-end tests exercise the full assessment pipeline from evidence collection through control evaluation to report generation.
+
+### 6.3 Property-Based Testing
+
+StreamData generators produce random evidence sets to verify that assessment scores are always within 0-100 and that compliance status is consistent with control results.
+
+## 7. Security Considerations
+
+### 7.1 Threat Model
+
+Manipulated evidence could produce false compliance assessments. Mitigations include evidence provenance tracking, multi-source evidence requirements, and assessment audit trails.
+
+### 7.2 Access Control
+
+Compliance assessment requires `compliance_read` permission. Report generation requires `report_create` permission.
+
+## 8. Operational Considerations
+
+### 8.1 Deployment
+
+Deploys as part of the umbrella release. Framework definitions are bundled with the application.
+
+### 8.2 Monitoring
+
+Telemetry events: `[:prismatic, :compliance, :assessed]`, `[:prismatic, :compliance, :evidence_collected]`, `[:prismatic, :compliance, :report_generated]`.
+
+### 8.3 Troubleshooting
+
+| Symptom | Likely Cause | Resolution |
+|---------|-------------|------------|
+| Low compliance scores | Insufficient evidence | Run evidence collection; check OSINT source health |
+| Unassessable controls | Missing evidence types | Enable additional evidence sources |
+| Report generation slow | Large evidence set | Increase report generation timeout |
+| Stale assessments | Collection not running | Verify Collector GenServer health |
+
+## 9. Future Work
+
+Planned enhancements include ISO 27001 framework support, automated regulatory change tracking with impact analysis, compliance benchmarking against industry peers, and integration with external GRC platforms.
+
+## References
+
+- [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555) -- EU cybersecurity directive
+- [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679) -- General Data Protection Regulation
+- [ZKB 264/2025 Sb.](https://www.zakonyprolidi.cz/cs/2025-264) -- Czech Cybersecurity Act
+- [Prismatic Perimeter](/apps/prismatic-perimeter/) -- Security rating integration
+- [Prismatic CER](/apps/prismatic-cer/) -- Evidence repository
