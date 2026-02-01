@@ -83,7 +83,7 @@ defmodule PrismaticWeb.LandingLiveEnhancedTest do
       )
 
       # View should handle the broadcast without crashing
-      refute view_crashed?(view)
+      assert Process.alive?(view.pid)
     end
 
     test "broadcasts carousel navigation events", %{conn: conn} do
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.LandingLiveEnhancedTest do
       |> render_click()
 
       # Should not crash
-      refute view_crashed?(view)
+      assert Process.alive?(view.pid)
 
       # Should stay on valid slide
       assert view.assigns.current_slide in 0..5

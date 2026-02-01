@@ -1,10 +1,10 @@
-defmodule PrismaticWebWeb.AuthRegistrationRegressionTest do
+defmodule PrismaticWeb.AuthRegistrationRegressionTest do
   @moduledoc """
   Regression test for auth registration endpoints.
 
   Prevents recurrence of UndefinedFunctionError: function PrismaticWeb.AuthController.register_user/2 is undefined or private
   """
-  use PrismaticWebWeb.ConnCase, async: true
+  use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.HTML
 
@@ -151,11 +151,12 @@ defmodule PrismaticWebWeb.AuthRegistrationRegressionTest do
   defp assert_raise_not_match(exception_type, fun) do
     fun.()
   rescue
-    ^exception_type ->
-      flunk("Expected function not to raise #{exception_type}, but it did")
+    e ->
+      if e.__struct__ == exception_type do
+        flunk("Expected function not to raise #{inspect(exception_type)}, but it did: #{Exception.message(e)}")
+      end
 
-    _other ->
-      # Other exceptions are fine, we just don't want UndefinedFunctionError
+      # Other exceptions are fine, we just don't want the specific one
       :ok
   else
     _result ->
