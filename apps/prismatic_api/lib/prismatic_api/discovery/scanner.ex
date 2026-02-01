@@ -286,6 +286,7 @@ defmodule PrismaticApi.Discovery.Scanner do
 
     found_names =
       Regex.scan(param_pattern, doc)
+      # Parameter names from module docs are trusted, bounded content
       |> Enum.map(fn [_, name] -> String.to_atom(name) end)
       |> Enum.take(count)
 
