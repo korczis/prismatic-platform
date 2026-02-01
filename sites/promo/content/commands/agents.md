@@ -1,0 +1,61 @@
++++
+title = "/agents"
+weight = 860
+[extra]
+category = "Operations"
+description = "List and manage agent ecosystem with status monitoring"
+syntax = "/agents [options]"
+authority = "L2+"
+agent = "supreme-coordinator"
+status = "Production"
+usage = "medium"
++++
+
+## Overview
+
+**/agents** is a production command in the **Operations** category of the Prismatic Platform. List and manage agent ecosystem with status monitoring
+
+This command operates under the **L2+** authority level and is executed by the `supreme-coordinator` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+
+## Usage
+
+```bash
+/agents [options]
+```
+
+## Authority & Access
+
+| Property | Value |
+|----------|-------|
+| **Authority Level** | L2+ |
+| **Executing Agent** | `supreme-coordinator` |
+| **Status** | Production |
+| **Usage Frequency** | Medium |
+| **Category** | Operations |
+
+## Integration
+
+This command integrates with the following platform components:
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Executed by `supreme-coordinator` agent |
+| AIAD Registry | Command specification and discovery |
+| Quality Gates | Pre/post execution quality validation |
+| Telemetry | Command execution metrics and event tracking |
+
+## Doctrine Compliance
+
+All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations
+- **NO DOUBTS**: Full investigation before action, evidence-based results
+
+## Related Commands
+
+- [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+- [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
+- [/livebook](@/commands/livebook.md) - Livebook integration for interactive Elixir notebooks
+- [/code](@/commands/code.md) - Core coding implementation and feature development
+- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory regression tests
+- [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee

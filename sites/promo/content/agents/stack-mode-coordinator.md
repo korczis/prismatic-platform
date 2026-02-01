@@ -1,0 +1,47 @@
++++
+title = "stack-mode-coordinator"
+weight = 381
+[extra]
+domain = "epistemic"
+level = "L3"
+description = "The Stack Mode Coordinator is a Generation 18 agent with full autonomy responsible for managing"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["nabla-infinity", "trinity-gate", "3nl", "aiad", "color-teams", "lean4", "property-based-testing", "no-doubts", "seadf", "telemetry"]
+domain_normalized = "epistemic"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 144
+quality_score = 31
++++
+
+## Overview
+
+stack-mode-coordinator is a L3 agent operating in the **epistemic** domain of the Prismatic Platform. The Stack Mode Coordinator is a Generation 18 agent with full autonomy responsible for managing
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the epistemic domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L3** - Strategic Command - Multi-domain coordination
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **epistemic** domain work together to provide comprehensive coverage of their operational area.

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} - Prismatic Platform Technologies{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ page.extra.description }}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{ config.base_url }}{{ current_path }}">
+<meta property="og:title" content="{{ page.title }} - Prismatic Platform Technologies">
+<meta property="og:description" content="{{ page.extra.description }}">
+<meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prismatic Platform">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="{{ config.base_url }}{{ current_path }}">
+<meta name="twitter:title" content="{{ page.title }} - Prismatic Platform Technologies">
+<meta name="twitter:description" content="{{ page.extra.description }}">
+<meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
+<meta name="twitter:creator" content="@korczis">
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gradient-to-br from-gray-900 via-teal-900 to-gray-900 py-12 lg:py-16 border-b border-teal-800">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <a href="{{ config.base_url }}/technologies/" class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Technologies</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header Card -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 overflow-hidden"
+             x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 100)">
+            <div class="p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform -translate-y-4"
+                     x-transition:enter-end="opacity-100 transform translate-y-0">
+                    <!-- Icon -->
+                    <div class="flex-shrink-0">
+                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg text-white font-bold text-2xl
+                            {% if page.extra.category == 'language' %}
+                            bg-gradient-to-br from-purple-500 to-purple-600
+                            {% elif page.extra.category == 'web-framework' %}
+                            bg-gradient-to-br from-blue-500 to-blue-600
+                            {% elif page.extra.category == 'frontend' %}
+                            bg-gradient-to-br from-cyan-500 to-cyan-600
+                            {% elif page.extra.category == 'database' %}
+                            bg-gradient-to-br from-emerald-500 to-emerald-600
+                            {% elif page.extra.category == 'ai-ml' %}
+                            bg-gradient-to-br from-yellow-500 to-yellow-600
+                            {% elif page.extra.category == 'infrastructure' %}
+                            bg-gradient-to-br from-orange-500 to-orange-600
+                            {% elif page.extra.category == 'testing' %}
+                            bg-gradient-to-br from-red-500 to-red-600
+                            {% elif page.extra.category == 'protocol' %}
+                            bg-gradient-to-br from-indigo-500 to-indigo-600
+                            {% elif page.extra.category == 'security' %}
+                            bg-gradient-to-br from-rose-500 to-rose-600
+                            {% elif page.extra.category == 'tools' %}
+                            bg-gradient-to-br from-teal-500 to-teal-600
+                            {% else %}
+                            bg-gradient-to-br from-teal-500 to-teal-600
+                            {% endif %}
+                        ">
+                            {{ page.title | truncate(length=2, end="") | upper }}
+                        </div>
+                    </div>
+
+                    <!-- Title & Meta -->
+                    <div class="flex-grow">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full
+                                {% if page.extra.category == 'language' %}
+                                bg-purple-900/50 text-purple-400 border border-purple-700
+                                {% elif page.extra.category == 'web-framework' %}
+                                bg-blue-900/50 text-blue-400 border border-blue-700
+                                {% elif page.extra.category == 'frontend' %}
+                                bg-cyan-900/50 text-cyan-400 border border-cyan-700
+                                {% elif page.extra.category == 'database' %}
+                                bg-emerald-900/50 text-emerald-400 border border-emerald-700
+                                {% elif page.extra.category == 'ai-ml' %}
+                                bg-yellow-900/50 text-yellow-400 border border-yellow-700
+                                {% elif page.extra.category == 'infrastructure' %}
+                                bg-orange-900/50 text-orange-400 border border-orange-700
+                                {% elif page.extra.category == 'testing' %}
+                                bg-red-900/50 text-red-400 border border-red-700
+                                {% elif page.extra.category == 'protocol' %}
+                                bg-indigo-900/50 text-indigo-400 border border-indigo-700
+                                {% elif page.extra.category == 'security' %}
+                                bg-rose-900/50 text-rose-400 border border-rose-700
+                                {% elif page.extra.category == 'tools' %}
+                                bg-teal-900/50 text-teal-400 border border-teal-700
+                                {% else %}
+                                bg-teal-900/50 text-teal-400 border border-teal-700
+                                {% endif %}
+                            ">
+                                {{ page.extra.category }}
+                            </span>
+                            {% if page.extra.version %}
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-gray-700/50 text-gray-300 rounded-full border border-gray-600">
+                                v{{ page.extra.version }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.extra.description }}</p>
+
+                        <!-- Quick Info -->
+                        <div class="mt-4 flex flex-wrap gap-4">
+                            {% if page.extra.version %}
+                            <div class="text-sm text-gray-500">
+                                <span class="font-semibold text-gray-300">Version:</span>
+                                <span class="ml-1 px-2 py-0.5 bg-gray-700 rounded">{{ page.extra.version }}</span>
+                            </div>
+                            {% endif %}
+                            {% if page.extra.url %}
+                            <div class="text-sm">
+                                <a href="{{ page.extra.url }}" target="_blank" rel="noopener" class="text-teal-400 hover:text-teal-300 hover:underline">
+                                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                    Official Website
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-3">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <article class="prose prose-lg dark:prose-invert max-w-none
+                    prose-headings:text-gray-900 dark:prose-headings:text-white
+                    prose-p:text-gray-600 dark:prose-p:text-gray-300
+                    prose-a:text-teal-600 dark:prose-a:text-teal-400
+                    prose-strong:text-gray-900 dark:prose-strong:text-white
+                    prose-code:text-teal-600 dark:prose-code:text-teal-400
+                    prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
+                    prose-table:text-gray-600 dark:prose-table:text-gray-300
+                    prose-th:text-gray-900 dark:prose-th:text-white
+                    prose-td:border-gray-200 dark:prose-td:border-gray-700">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Stats -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Technology Info</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Category</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.category | replace(from="-", to=" ") | title }}</dd>
+                        </div>
+                        {% if page.extra.version %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Version</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.version }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.url %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Website</dt>
+                            <dd class="font-medium">
+                                <a href="{{ page.extra.url }}" target="_blank" rel="noopener" class="text-teal-600 dark:text-teal-400 hover:underline text-sm">Visit</a>
+                            </dd>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.color %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Theme</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.color | title }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <!-- Technology Distribution Chart -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Tech by Category</h3>
+                    <canvas id="techChart" width="300" height="200"></canvas>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            if (typeof Chart !== 'undefined') {
+                                var ctx = document.getElementById('techChart');
+                                if (ctx) {
+                                    new Chart(ctx, {
+                                        type: 'doughnut',
+                                        data: {
+                                            labels: ['Language', 'Web', 'Frontend', 'Database', 'AI/ML', 'Infra', 'Testing', 'Protocol', 'Security', 'Tools'],
+                                            datasets: [{
+                                                data: [3, 5, 6, 6, 4, 4, 4, 6, 3, 3],
+                                                backgroundColor: ['#a855f7', '#3b82f6', '#06b6d4', '#10b981', '#eab308', '#f97316', '#ef4444', '#6366f1', '#f43f5e', '#14b8a6'],
+                                                borderWidth: 0
+                                            }]
+                                        },
+                                        options: {
+                                            responsive: true,
+                                            plugins: {
+                                                legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 10 } } }
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    </script>
+                </div>
+
+                <!-- In This Section -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">In This Section</h3>
+                    <ul class="space-y-2">
+                        {% set section = get_section(path="technologies/_index.md") %}
+                        {% for sibling in section.pages %}
+                        <li>
+                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-teal-600 dark:text-teal-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400{% endif %} transition-colors">
+                                {{ sibling.title }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Related Sections -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sections</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Applications</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Agent Ecosystem</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Content -->
+        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Related Content</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <a href="{{ config.base_url }}/architecture/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Architecture</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Platform architecture and system design documentation.</p>
+                </a>
+                <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Applications</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">90 umbrella apps powering the Prismatic Platform ecosystem.</p>
+                </a>
+                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Agent Ecosystem</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">404 autonomous agents across 14 operational domains.</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ config.base_url }}/technologies/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-teal-600 to-cyan-600 rounded-xl hover:from-teal-700 hover:to-cyan-700 focus:ring-4 focus:ring-teal-300 dark:focus:ring-teal-800 transition-all shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to Technologies
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

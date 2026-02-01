@@ -1,0 +1,47 @@
++++
+title = "ramon-mode-guardian"
+weight = 333
+[extra]
+domain = "security-operations"
+level = "L4"
+description = "5 Core Lean4 theorems guaranteeing safe evolution"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["easm", "attack-surface", "rbac", "color-teams", "trinity-gate", "aiad", "nabla-infinity", "nis2", "zkb", "no-doubts"]
+domain_normalized = "security"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 137
+quality_score = 31
++++
+
+## Overview
+
+ramon-mode-guardian is a L4 agent operating in the **security-operations** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the security-operations domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L4** - Domain Authority - Specialized domain expertise
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **security-operations** domain work together to provide comprehensive coverage of their operational area.

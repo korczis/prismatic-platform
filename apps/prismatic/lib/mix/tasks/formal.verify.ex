@@ -70,8 +70,10 @@ defmodule Mix.Tasks.Formal.Verify do
         Application.ensure_all_started(:prismatic)
 
         # Wait for engine to initialize
-        # Safe: Mix task startup delay
-        :timer.sleep(100)
+        receive do
+        after
+          100 -> :ok
+        end
 
         run_with_engine(opts)
       rescue

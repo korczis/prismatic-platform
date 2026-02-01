@@ -1,0 +1,61 @@
++++
+title = "/goto"
+weight = 1040
+[extra]
+category = "Stack Mode"
+description = "Restore conversation to named checkpoint"
+syntax = "/goto [options]"
+authority = "State Control"
+agent = "stack-conversation-manager"
+status = "Production"
+usage = "low"
++++
+
+## Overview
+
+**/goto** is a production command in the **Stack Mode** category of the Prismatic Platform. Restore conversation to named checkpoint
+
+This command operates under the **State Control** authority level and is executed by the `stack-conversation-manager` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+
+## Usage
+
+```bash
+/goto [options]
+```
+
+## Authority & Access
+
+| Property | Value |
+|----------|-------|
+| **Authority Level** | State Control |
+| **Executing Agent** | `stack-conversation-manager` |
+| **Status** | Production |
+| **Usage Frequency** | Low |
+| **Category** | Stack Mode |
+
+## Integration
+
+This command integrates with the following platform components:
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Executed by `stack-conversation-manager` agent |
+| AIAD Registry | Command specification and discovery |
+| Quality Gates | Pre/post execution quality validation |
+| Telemetry | Command execution metrics and event tracking |
+
+## Doctrine Compliance
+
+All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations
+- **NO DOUBTS**: Full investigation before action, evidence-based results
+
+## Related Commands
+
+- [/stack](@/commands/stack.md) - Display complete conversation stack with all frames
+- [/frame](@/commands/frame.md) - Inspect specific conversation frame by ID
+- [/pop](@/commands/pop.md) - Remove last N frames from conversation stack (DESTRUCTIVE)
+- [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
+- [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
+- [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers

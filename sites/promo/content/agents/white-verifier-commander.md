@@ -1,0 +1,47 @@
++++
+title = "white-verifier-commander"
+weight = 416
+[extra]
+domain = "verification"
+level = "L3"
+description = "Completed proof artifact after Trinity Gate validation"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["trinity-gate", "lean4", "property-based-testing", "nabla-infinity", "aiad", "no-mercy", "no-doubts", "seadf", "telemetry"]
+domain_normalized = "verification"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 136
+quality_score = 31
++++
+
+## Overview
+
+white-verifier-commander is a L3 agent operating in the **verification** domain of the Prismatic Platform. Completed proof artifact after [Trinity Gate](@/capabilities/trinity-gate.md) validation
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the verification domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L3** - Strategic Command - Multi-domain coordination
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **verification** domain work together to provide comprehensive coverage of their operational area.

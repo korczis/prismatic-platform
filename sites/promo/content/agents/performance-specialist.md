@@ -1,0 +1,47 @@
++++
+title = "performance-specialist"
+weight = 299
+[extra]
+domain = "development"
+level = "L3"
+description = "Performance optimization through profiling, bottleneck identification, and systematic tuning"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ecto", "phoenix", "liveview", "aiad", "ets", "hot-code-reload"]
+domain_normalized = "development"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 138
+quality_score = 31
++++
+
+## Overview
+
+performance-specialist is a L3 agent operating in the **development** domain of the Prismatic Platform. Performance optimization through profiling, bottleneck identification, and systematic tuning
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the development domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L3** - Strategic Command - Multi-domain coordination
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **development** domain work together to provide comprehensive coverage of their operational area.

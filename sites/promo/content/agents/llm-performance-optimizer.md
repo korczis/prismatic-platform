@@ -1,0 +1,47 @@
++++
+title = "llm-performance-optimizer"
+weight = 228
+[extra]
+domain = "aiad-enhanced"
+level = "L3"
+description = "Performance monitoring and optimization specialist for LLM routing and execution"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["aiad", "seadf", "no-mercy", "no-doubts", "trinity-gate", "nabla-infinity", "otp", "genserver", "telemetry"]
+domain_normalized = "aiad"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 139
+quality_score = 31
++++
+
+## Overview
+
+llm-performance-optimizer is a L3 agent operating in the **aiad-enhanced** domain of the Prismatic Platform. Performance monitoring and optimization specialist for LLM routing and execution
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the aiad-enhanced domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L3** - Strategic Command - Multi-domain coordination
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **aiad-enhanced** domain work together to provide comprehensive coverage of their operational area.

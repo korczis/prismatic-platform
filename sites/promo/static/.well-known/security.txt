@@ -1,0 +1,10 @@
+Contact: mailto:security@prismatic-platform.com
+Expires: 2026-12-31T23:59:59.000Z
+Acknowledgments: https://korczis.github.io/prismatic-promo/security/acknowledgments
+Preferred-Languages: en, cs
+Canonical: https://korczis.github.io/prismatic-promo/.well-known/security.txt
+
+Policy: https://korczis.github.io/prismatic-promo/security/policy
+
+# This is a promotional/demo site for the Prismatic Platform
+# For actual security issues with the main platform, contact security@prismatic-platform.com

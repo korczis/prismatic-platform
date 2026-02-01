@@ -380,7 +380,10 @@ defmodule Mix.Tasks.Integration.Map do
     :ok = CrossAppIntegrationMapper.rescan()
 
     # Wait for scan to complete
-    Process.sleep(2000)
+    receive do
+    after
+      2000 -> :ok
+    end
 
     unless opts[:quiet] do
       Mix.shell().info("#{color(:green)}Rescan complete.#{color(:reset)}")

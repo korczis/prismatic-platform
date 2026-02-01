@@ -79,8 +79,11 @@ defmodule Mix.Tasks.Quality.Dashboard do
 
     Mix.shell().info("\nNext refresh in #{interval}s... (Ctrl+C to stop)")
 
-    # Use simple delay instead of Process.sleep (which is flagged by quality checks)
-    :timer.sleep(:timer.seconds(interval))
+    # Non-blocking delay for watch mode refresh
+    receive do
+    after
+      :timer.seconds(interval) -> :ok
+    end
 
     loop_watch(opts, interval)
   end

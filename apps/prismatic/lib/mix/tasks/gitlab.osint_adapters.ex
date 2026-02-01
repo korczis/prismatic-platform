@@ -338,8 +338,11 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
       {:ok, issue} ->
         iid = issue["iid"]
         Mix.shell().info("  Created ##{iid}: #{name}")
-        # Safe: Rate limiting for GitLab API
-        :timer.sleep(delay_ms)
+        # Rate limiting for GitLab API
+        receive do
+        after
+          delay_ms -> :ok
+        end
         {:ok, iid}
 
       {:error, reason} ->

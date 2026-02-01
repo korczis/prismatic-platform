@@ -1,0 +1,47 @@
++++
+title = "session-to-issue-automator"
+weight = 373
+[extra]
+domain = "aiad-automation-specialist"
+level = "L4"
+description = "5 Core Lean4 theorems guaranteeing safe evolution"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["aiad", "seadf", "no-mercy", "no-doubts", "trinity-gate", "nabla-infinity", "otp", "genserver", "telemetry", "lean4"]
+domain_normalized = "aiad"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 137
+quality_score = 31
++++
+
+## Overview
+
+session-to-issue-automator is a L4 agent operating in the **aiad-automation-specialist** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the aiad-automation-specialist domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L4** - Domain Authority - Specialized domain expertise
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **aiad-automation-specialist** domain work together to provide comprehensive coverage of their operational area.

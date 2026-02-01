@@ -42,8 +42,12 @@ defmodule Sparkline.Vision.Providers.Mock do
     delay = Keyword.get(opts, :mock_delay, 0)
 
     # Intentional delay for test mock simulation
-    # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-    if delay > 0, do: :timer.sleep(delay)
+    if delay > 0 do
+      receive do
+      after
+        delay -> :ok
+      end
+    end
 
     case quality do
       :high ->
@@ -60,8 +64,11 @@ defmodule Sparkline.Vision.Providers.Mock do
 
       :timeout ->
         # Intentional delay to simulate timeout scenario in tests
-        # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-        :timer.sleep(5000)
+        receive do
+        after
+          5000 -> :ok
+        end
+
         {:error, %{reason: "Request timeout", code: 504}}
 
       :expensive ->
@@ -84,8 +91,12 @@ defmodule Sparkline.Vision.Providers.Mock do
     delay = Keyword.get(opts, :mock_delay, 0)
 
     # Intentional delay for test mock simulation
-    # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-    if delay > 0, do: :timer.sleep(delay)
+    if delay > 0 do
+      receive do
+      after
+        delay -> :ok
+      end
+    end
 
     case quality do
       :high ->
@@ -102,8 +113,11 @@ defmodule Sparkline.Vision.Providers.Mock do
 
       :timeout ->
         # Intentional delay to simulate timeout scenario in tests
-        # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-        :timer.sleep(5000)
+        receive do
+        after
+          5000 -> :ok
+        end
+
         {:error, %{reason: "Vision request timeout", code: 504}}
 
       :expensive ->

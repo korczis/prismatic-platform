@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Registry - {{ config.title }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Complete registry of all agents and commands in the Prismatic Platform ecosystem">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ config.base_url }}/registry/">
+<meta property="og:title" content="Platform Registry - {{ config.title }}">
+<meta property="og:description" content="Browse 494 agents and 212 commands across the Prismatic Platform">
+{% endblock meta %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-gray-900 via-indigo-900 to-gray-900 py-16 lg:py-20 border-b border-indigo-800">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-indigo-400 bg-indigo-900/50 rounded-full uppercase border border-indigo-700/50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                </svg>
+                Platform Registry
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
+                {{ section.title }}
+            </h1>
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                {{ section.content | safe }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Platform Stats -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+
+        <!-- Aggregate Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+            <div class="p-6 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-900/10 rounded-2xl border border-purple-200 dark:border-purple-800 text-center">
+                <div class="text-4xl font-black text-purple-600 dark:text-purple-400">494</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Autonomous Agents</div>
+            </div>
+            <div class="p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-900/10 rounded-2xl border border-blue-200 dark:border-blue-800 text-center">
+                <div class="text-4xl font-black text-blue-600 dark:text-blue-400">212</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Slash Commands</div>
+            </div>
+            <div class="p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-900/10 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-center">
+                <div class="text-4xl font-black text-emerald-600 dark:text-emerald-400">14</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Agent Domains</div>
+            </div>
+            <div class="p-6 bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-900/10 rounded-2xl border border-amber-200 dark:border-amber-800 text-center">
+                <div class="text-4xl font-black text-amber-600 dark:text-amber-400">Gen 18</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Evolution Generation</div>
+            </div>
+        </div>
+
+        <!-- Registry Cards -->
+        <div class="grid gap-8 md:grid-cols-2">
+            {% for page in section.pages %}
+            <a href="{{ page.permalink }}" class="group block p-8 bg-gradient-to-br {% if loop.index == 1 %}from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border-purple-200 dark:border-purple-800 hover:shadow-purple-500/10{% else %}from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-blue-200 dark:border-blue-800 hover:shadow-blue-500/10{% endif %} rounded-3xl border hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-br {% if loop.index == 1 %}from-purple-600 to-indigo-600{% else %}from-blue-600 to-cyan-600{% endif %} rounded-2xl flex items-center justify-center shadow-lg">
+                        {% if loop.index == 1 %}
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        {% else %}
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-gray-900 dark:text-white group-hover:{% if loop.index == 1 %}text-purple-600{% else %}text-blue-600{% endif %} transition-colors">{{ page.title }}</h2>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ page.description }}</span>
+                    </div>
+                </div>
+                <div class="flex items-center {% if loop.index == 1 %}text-purple-600 dark:text-purple-400{% else %}text-blue-600 dark:text-blue-400{% endif %} font-semibold group-hover:gap-3 gap-2 transition-all">
+                    Browse {{ page.title }}
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Domain Chart -->
+        <div class="mt-12 p-8 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">Agent Domain Distribution</h2>
+            <div class="max-w-2xl mx-auto">
+                <canvas id="registryDomainChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Cross-Links -->
+        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Related Sections</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Agent Ecosystem</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Browse agents by operational domain.</p>
+                </a>
+                <a href="{{ config.base_url }}/teams/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Color Teams</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">6 adversarial-defensive security teams.</p>
+                </a>
+                <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Applications</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">90 umbrella applications.</p>
+                </a>
+                <a href="{{ config.base_url }}/capabilities/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Doctrine</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">NO MERCY, NO DOUBTS governance.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart !== 'undefined') {
+        var ctx = document.getElementById('registryDomainChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Quality','OSINT','Security','Development','Strategic','M&A','Integration','Evolution','Mycelial','Infrastructure','Performance','Documentation','Crisis'],
+                    datasets: [{
+                        label: 'Agents',
+                        data: [45,62,48,55,35,42,38,28,24,22,30,15,10],
+                        backgroundColor: ['rgba(16,185,129,0.7)','rgba(245,158,11,0.7)','rgba(239,68,68,0.7)','rgba(59,130,246,0.7)','rgba(139,92,246,0.7)','rgba(236,72,153,0.7)','rgba(6,182,212,0.7)','rgba(34,197,94,0.7)','rgba(168,85,247,0.7)','rgba(249,115,22,0.7)','rgba(14,165,233,0.7)','rgba(132,204,22,0.7)','rgba(220,38,38,0.7)'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(107,114,128,0.1)' }, ticks: { color: '#9ca3af' } },
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 }, maxRotation: 45 } }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock content %}

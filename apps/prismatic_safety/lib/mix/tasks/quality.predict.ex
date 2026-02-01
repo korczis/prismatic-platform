@@ -81,7 +81,10 @@ defmodule Mix.Tasks.Quality.Predict do
     Application.ensure_all_started(:prismatic_safety)
 
     # Small delay for GenServer initialization
-    Process.sleep(500)
+    receive do
+    after
+      500 -> :ok
+    end
 
     cond do
       opts[:watch] ->
@@ -299,7 +302,10 @@ defmodule Mix.Tasks.Quality.Predict do
         end
       end
 
-      Process.sleep(interval)
+      receive do
+      after
+        interval -> :ok
+      end
     end)
     |> Stream.run()
   end

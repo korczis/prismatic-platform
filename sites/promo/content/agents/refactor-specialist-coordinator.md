@@ -1,0 +1,47 @@
++++
+title = "refactor-specialist-coordinator"
+weight = 344
+[extra]
+domain = "development"
+level = "L2"
+description = "Specialized coordinator for code refactoring and architectural improvement"
+category = "agent"
+status = "Active"
+agent_count = 1
+academic_tier = "overview"
+glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ecto", "phoenix", "liveview", "aiad", "ets", "hot-code-reload"]
+domain_normalized = "development"
+content_version = "1.0.0"
+last_enhanced = "2026-02-01"
+word_count = 138
+quality_score = 31
++++
+
+## Overview
+
+refactor-specialist-coordinator is a L2 agent operating in the **development** domain of the Prismatic Platform. Specialized coordinator for code refactoring and architectural improvement
+
+This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+
+## Capabilities
+
+- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the development domain
+- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
+- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
+- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+
+## Authority Level
+
+**L2** - Tactical Operations - Domain-specific tactical execution
+
+## Integration
+
+| Component | Relationship |
+|-----------|-------------|
+| Prismatic Agents | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance metrics and event tracking |
+| AIAD Registry | Agent specification and discovery |
+
+## Related Agents
+
+Agents in the **development** domain work together to provide comprehensive coverage of their operational area.
