@@ -5,12 +5,22 @@ defmodule PrismaticApi.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      PrismaticApi.Telemetry,
-      PrismaticApi.Discovery.Registry,
-      PrismaticApi.Types.TypeCache,
-      PrismaticApi.Endpoint
-    ]
+    # Stub mode - skip heavy components in production
+    stub_mode = System.get_env("STUB_MODE", "false") == "true"
+
+    children =
+      if stub_mode do
+        [
+          PrismaticApi.Endpoint
+        ]
+      else
+        [
+          PrismaticApi.Telemetry,
+          PrismaticApi.Discovery.Registry,
+          PrismaticApi.Types.TypeCache,
+          PrismaticApi.Endpoint
+        ]
+      end
 
     opts = [strategy: :rest_for_one, name: PrismaticApi.Supervisor]
     Supervisor.start_link(children, opts)

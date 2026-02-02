@@ -572,6 +572,26 @@ defmodule Prismatic.Umbrella.MixProject do
         config_providers: [
           {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
         ]
+      ],
+      prismatic_api: [
+        include_executables_for: [:unix],
+        applications: [
+          prismatic_api: :permanent
+        ],
+        version: "0.3.0",
+        steps: [:assemble, :tar],
+
+        # Runtime configuration
+        include_erts: true,
+        strip_beams: Mix.env() == :prod,
+
+        # Cookie for distributed Erlang (should be set via env var in production)
+        cookie: "${RELEASE_COOKIE}",
+
+        # Pre/post start hooks
+        config_providers: [
+          {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
+        ]
       ]
     ]
   end
