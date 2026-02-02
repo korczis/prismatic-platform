@@ -175,8 +175,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Subscriptions do
       %{
         name: "intelligenceHeartbeat",
         type: {:object, "IntelligenceHeartbeat"},
-        description:
-          "Periodic heartbeat with current system health summary. Emitted every 30 seconds.",
+        description: "Periodic heartbeat with current system health summary. Emitted every 30 seconds.",
         args: []
       }
     ]
@@ -196,7 +195,9 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Subscriptions do
     # Schedule periodic heartbeat
     schedule_heartbeat()
 
-    Logger.info("[Intelligence.Subscriptions] Subscription server started, listening on #{length(@pubsub_topics)} topics")
+    Logger.info(
+      "[Intelligence.Subscriptions] Subscription server started, listening on #{length(@pubsub_topics)} topics"
+    )
 
     {:ok, %{event_count: 0, started_at: DateTime.utc_now()}}
   end
@@ -306,7 +307,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Subscriptions do
       "eventType" => "HEARTBEAT",
       "eventCount" => state.event_count,
       "uptimeSeconds" => uptime,
-      "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -325,10 +326,10 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Subscriptions do
 
   @spec schedule_heartbeat() :: reference()
   defp schedule_heartbeat do
-    Process.send_after(self(), :heartbeat, :timer.seconds(30))
+    Process.send_after(self(), :heartbeat, to_timeout(second: 30))
   end
 
   @spec serialize_event_timestamp(DateTime.t() | nil) :: String.t()
   defp serialize_event_timestamp(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
-  defp serialize_event_timestamp(_), do: DateTime.utc_now() |> DateTime.to_iso8601()
+  defp serialize_event_timestamp(_), do: DateTime.to_iso8601(DateTime.utc_now())
 end

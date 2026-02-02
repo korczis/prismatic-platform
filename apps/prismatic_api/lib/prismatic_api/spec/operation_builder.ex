@@ -39,12 +39,42 @@ defmodule PrismaticApi.Spec.OperationBuilder do
   """
   @spec build_operation(EndpointDef.t()) :: Operation.t()
   def build_operation(%EndpointDef{} = endpoint) do
+    # Check implementation status to provide accurate documentation
+    impl_status = PrismaticApi.ImplementationStatus.check_endpoint(
+      endpoint.app_name,
+      endpoint.action_name
+    )
+
+    impl_details = PrismaticApi.ImplementationStatus.get_implementation_details(
+      endpoint.app_name,
+      endpoint.action_name
+    )
+
+    # Add implementation warning to summary if not implemented
+    summary =
+      case impl_status do
+        :not_implemented ->
+          "[NOT IMPLEMENTED] " <> extract_summary(endpoint)
+        _ ->
+          extract_summary(endpoint)
+      end
+
+    # Add implementation details to description
+    description =
+      case impl_status do
+        :not_implemented ->
+          build_description(endpoint) <> "\n\n⚠️ **NOT IMPLEMENTED**: " <> impl_details.message <>
+          "\n\n**Planned for**: " <> (impl_details[:planned_phase] || "Future Release")
+        _ ->
+          build_description(endpoint)
+      end
+
     %Operation{
       operationId: build_operation_id(endpoint),
-      summary: extract_summary(endpoint),
-      description: build_description(endpoint),
+      summary: summary,
+      description: description,
       tags: [TagBuilder.tag_name_for_endpoint(endpoint)],
-      deprecated: is_deprecated?(endpoint),
+      deprecated: is_deprecated?(endpoint) || impl_status == :not_implemented,
       parameters: SchemaBuilder.build_query_parameters(endpoint),
       requestBody: SchemaBuilder.build_request_body(endpoint),
       responses: SchemaBuilder.build_responses(endpoint),

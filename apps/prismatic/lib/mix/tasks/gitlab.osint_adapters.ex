@@ -343,6 +343,7 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
         after
           delay_ms -> :ok
         end
+
         {:ok, iid}
 
       {:error, reason} ->

@@ -42,7 +42,8 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
 
   use Phoenix.Controller, formats: [:json, :html]
 
-  alias PrismaticWeb.GraphQL.Intelligence.{Schema, Subscriptions}
+  alias PrismaticWeb.GraphQL.Intelligence.Schema
+  alias PrismaticWeb.GraphQL.Intelligence.Subscriptions
 
   require Logger
 
@@ -174,7 +175,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
     resolution = %{context: context, variables: variables}
 
     results =
-      Enum.map(selections, fn selection ->
+      Map.new(selections, fn selection ->
         args = merge_variables(selection.args, variables)
 
         case Schema.resolve_query(selection.name, args, resolution) do
@@ -185,7 +186,6 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
             {selection.name, %{"__error" => reason}}
         end
       end)
-      |> Map.new()
 
     {:ok, results}
   end
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Controller do
   defp build_context(conn) do
     %{
       current_user: conn.assigns[:current_user],
-      request_id: Plug.Conn.get_req_header(conn, "x-request-id") |> List.first(),
+      request_id: conn |> Plug.Conn.get_req_header("x-request-id") |> List.first(),
       remote_ip: conn.remote_ip |> Tuple.to_list() |> Enum.join(".")
     }
   end

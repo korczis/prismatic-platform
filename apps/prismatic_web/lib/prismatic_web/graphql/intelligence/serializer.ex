@@ -120,7 +120,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Serializer do
     %{
       "enabledFeatures" => features,
       "featureCount" => length(features),
-      "lastUpdated" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "lastUpdated" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 

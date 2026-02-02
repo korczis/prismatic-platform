@@ -169,7 +169,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.SchemaTest do
       schema = Schema.schema()
       query = Enum.find(schema.queries, &(&1.name == "qualityPrediction"))
 
-      assert query != nil
+      assert query
       assert length(query.args) == 1
 
       horizon_arg = List.first(query.args)
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.SchemaTest do
       schema = Schema.schema()
       query = Enum.find(schema.queries, &(&1.name == "failurePredictions"))
 
-      assert query != nil
+      assert query
       assert length(query.args) == 1
 
       component_arg = List.first(query.args)
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.SchemaTest do
       schema = Schema.schema()
       query = Enum.find(schema.queries, &(&1.name == "predictionHistory"))
 
-      assert query != nil
+      assert query
       assert length(query.args) == 2
 
       arg_names = Enum.map(query.args, & &1.name)

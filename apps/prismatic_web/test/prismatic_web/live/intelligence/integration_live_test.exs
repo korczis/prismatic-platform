@@ -159,10 +159,15 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLiveTest do
     test "handles integration update", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/integration")
 
-      PubSub.broadcast(Prismatic.PubSub, "integration:health", {:integration_update, %{
-        health: 95,
-        connections: 25
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "integration:health",
+        {:integration_update,
+         %{
+           health: 95,
+           connections: 25
+         }}
+      )
 
       assert render(view) =~ "Integration Health Map"
     end
@@ -170,12 +175,17 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLiveTest do
     test "handles integration alert", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/integration")
 
-      PubSub.broadcast(Prismatic.PubSub, "integration:health", {:integration_alert, %{
-        title: "Test Alert",
-        description: "Test alert description",
-        severity: "warning",
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "integration:health",
+        {:integration_alert,
+         %{
+           title: "Test Alert",
+           description: "Test alert description",
+           severity: "warning",
+           detected_at: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
+      )
 
       assert render(view) =~ "Integration Health Map"
     end

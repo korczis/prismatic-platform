@@ -1,0 +1,112 @@
+# =============================================================================
+# PRISMATIC API DOCKERFILE - Auto-Introspecting OpenAPI REST Gateway
+# =============================================================================
+# Optimized for:
+# - Minimal image size for API gateway service
+# - Fast startup with pre-cached endpoint discovery
+# - Swagger UI included for interactive documentation
+# - Fly.io deployment with health checks
+# =============================================================================
+
+ARG BUILDER_IMAGE="hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim"
+ARG RUNNER_IMAGE="debian:trixie-slim"
+
+# =============================================================================
+# STAGE 1: Build Dependencies
+# =============================================================================
+FROM ${BUILDER_IMAGE} AS deps
+
+# Install build dependencies
+RUN apt-get update -y && apt-get install -y \
+    build-essential \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set build environment
+WORKDIR /app
+ENV MIX_ENV="prod"
+
+# Install hex + rebar
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+# Copy mix files
+COPY mix.exs mix.lock ./
+COPY escript/build/mix_helpers.exs escript/build/
+COPY config/config.exs config/prod.exs config/runtime.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/reference_data.exs config/ops.exs config/
+COPY config/hardcoded_extraction/ config/hardcoded_extraction/
+
+# Copy all apps for dependency resolution (mix.exs files and minimal structure)
+# Use a more sophisticated .dockerignore pattern instead of complex scripting
+COPY apps/ apps/
+
+# Fetch dependencies
+RUN mix deps.get --only $MIX_ENV
+
+# =============================================================================
+# STAGE 2: Build Application
+# =============================================================================
+FROM deps AS build
+
+# Copy all application code
+COPY apps/ apps/
+COPY lib/ lib/
+COPY priv/ priv/
+COPY .aiad/ .aiad/
+
+# Compile dependencies
+RUN mix deps.compile
+
+# Compile applications (focus on prismatic_api and its dependencies)
+RUN mix compile
+
+# Create release for prismatic_api
+RUN mix release prismatic_api
+
+# =============================================================================
+# STAGE 3: Runtime Image
+# =============================================================================
+FROM ${RUNNER_IMAGE} AS runtime
+
+# Install runtime dependencies
+RUN apt-get update -y && \
+    apt-get install -y \
+    libstdc++6 \
+    openssl \
+    libncurses6 \
+    locales \
+    ca-certificates \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set locale
+RUN locale-gen en_US.UTF-8
+ENV LANG=en_US.UTF-8 \
+    LANGUAGE=en_US:en \
+    LC_ALL=en_US.UTF-8
+
+# Create app user
+RUN useradd -m -u 1001 -s /bin/bash app
+
+# Copy release from build stage
+COPY --from=build --chown=app:app /app/_build/prod/rel/prismatic_api /app
+
+# Create data directory for cache/telemetry
+RUN mkdir -p /app/data && chown -R app:app /app/data
+
+# Switch to app user
+USER app
+
+# Set working directory
+WORKDIR /app
+
+# Expose API port
+EXPOSE 4004
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:4004/api/v1/health || exit 1
+
+# Start command
+CMD ["/app/bin/prismatic_api", "start"]

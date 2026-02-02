@@ -75,7 +75,7 @@ defmodule PrismaticPerimeterWeb.Schemas.RiskScoringApi do
         confidence: %Schema{type: :number, minimum: 0.0, maximum: 1.0},
         factors: %Schema{
           type: :array,
-          items: RiskFactor
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/RiskFactor"}
         },
         trend: %Schema{
           type: :string,
@@ -112,7 +112,7 @@ defmodule PrismaticPerimeterWeb.Schemas.RiskScoringApi do
       type: :object,
       properties: %{
         target: %Schema{type: :string},
-        risk_score: RiskScore
+        risk_score: %OpenApiSpex.Reference{"$ref": "#/components/schemas/RiskScore"}
       },
       required: [:target, :risk_score],
       example: %{

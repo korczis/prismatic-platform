@@ -18,6 +18,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @pubsub_topic "integration:health"
@@ -28,7 +30,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   # ============================================================================
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
@@ -50,8 +52,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     app = Map.get(params, "app")
 
@@ -75,8 +77,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   # ============================================================================
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -152,7 +154,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   # ============================================================================
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-integration-live">
@@ -201,8 +203,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </div>
         </div>
       </div>
-
-      <!-- Summary Cards -->
+      
+    <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-500 dark:text-gray-400">Overall Health</div>
@@ -221,8 +223,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <div class={"text-3xl font-bold mt-1 #{latency_color(@summary.avg_latency_ms)}"}>{@summary.avg_latency_ms}ms</div>
         </div>
       </div>
-
-      <!-- Integration Map / Channel View / Latency View -->
+      
+    <!-- Integration Map / Channel View / Latency View -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <%= if @view_mode == :overview do %>
@@ -298,8 +300,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Application Connections -->
+      
+    <!-- Application Connections -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -341,8 +343,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Integration Alerts -->
+      
+    <!-- Integration Alerts -->
       <%= if length(@alerts) > 0 do %>
         <div class="mb-8">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
@@ -368,8 +370,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Navigation -->
+      
+    <!-- Navigation -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
@@ -456,14 +458,62 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
 
   defp load_app_connections(socket) do
     connections = [
-      %{source: "prismatic_web", target: "prismatic_agents", status: "healthy", latency_ms: 8, connection_type: "PubSub"},
-      %{source: "prismatic_web", target: "prismatic_storage", status: "healthy", latency_ms: 12, connection_type: "GenServer"},
-      %{source: "prismatic_api", target: "prismatic_agents", status: "healthy", latency_ms: 7, connection_type: "PubSub"},
-      %{source: "prismatic_api", target: "prismatic_storage", status: "healthy", latency_ms: 10, connection_type: "GenServer"},
-      %{source: "prismatic_agents", target: "prismatic_claude", status: "healthy", latency_ms: 15, connection_type: "GenServer"},
-      %{source: "prismatic_agents", target: "prismatic_storage", status: "healthy", latency_ms: 6, connection_type: "ETS"},
-      %{source: "prismatic_web", target: "prismatic_perimeter", status: "healthy", latency_ms: 10, connection_type: "PubSub"},
-      %{source: "prismatic_perimeter", target: "prismatic_storage", status: "degraded", latency_ms: 25, connection_type: "GenServer"}
+      %{
+        source: "prismatic_web",
+        target: "prismatic_agents",
+        status: "healthy",
+        latency_ms: 8,
+        connection_type: "PubSub"
+      },
+      %{
+        source: "prismatic_web",
+        target: "prismatic_storage",
+        status: "healthy",
+        latency_ms: 12,
+        connection_type: "GenServer"
+      },
+      %{
+        source: "prismatic_api",
+        target: "prismatic_agents",
+        status: "healthy",
+        latency_ms: 7,
+        connection_type: "PubSub"
+      },
+      %{
+        source: "prismatic_api",
+        target: "prismatic_storage",
+        status: "healthy",
+        latency_ms: 10,
+        connection_type: "GenServer"
+      },
+      %{
+        source: "prismatic_agents",
+        target: "prismatic_claude",
+        status: "healthy",
+        latency_ms: 15,
+        connection_type: "GenServer"
+      },
+      %{
+        source: "prismatic_agents",
+        target: "prismatic_storage",
+        status: "healthy",
+        latency_ms: 6,
+        connection_type: "ETS"
+      },
+      %{
+        source: "prismatic_web",
+        target: "prismatic_perimeter",
+        status: "healthy",
+        latency_ms: 10,
+        connection_type: "PubSub"
+      },
+      %{
+        source: "prismatic_perimeter",
+        target: "prismatic_storage",
+        status: "degraded",
+        latency_ms: 25,
+        connection_type: "GenServer"
+      }
     ]
 
     assign(socket, :connections, connections)
@@ -491,7 +541,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
         title: "Elevated latency on perimeter connection",
         description: "prismatic_perimeter -> prismatic_storage latency exceeds 20ms threshold",
         severity: "warning",
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
 
@@ -511,26 +561,19 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   defp latency_color(ms) when ms <= 25, do: "text-yellow-600 dark:text-yellow-400"
   defp latency_color(_), do: "text-red-600 dark:text-red-400"
 
-  defp status_class("healthy"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp status_class("degraded"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class("degraded"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp status_class("unhealthy"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class("unhealthy"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp status_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp severity_badge_class("critical"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp severity_badge_class("warning"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_badge_class("warning"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp severity_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp alert_border_color("critical"), do: "border-red-500 bg-red-50 dark:bg-red-900/10"
   defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 dark:bg-yellow-900/10"

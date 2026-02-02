@@ -55,7 +55,8 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   @health_check_interval 30_000
 
   @type phase ::
-          :idle
+          :dormant
+          | :idle
           | :foundation
           | :priority_servers
           | :external_servers
@@ -164,10 +165,12 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
 
   @doc """
   Returns true if the orchestrator is ready and all essential servers are healthy.
+  Returns false if MCP is disabled (dormant state).
   """
   @spec ready?() :: boolean()
   def ready? do
     case get_status() do
+      %{phase: :dormant} -> false
       %{phase: :ready, essential_healthy: true} -> true
       _ -> false
     end
@@ -181,53 +184,76 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   def init(opts) do
     Process.flag(:trap_exit, true)
 
-    config_path = Keyword.get(opts, :config_path, @mcp_servers_config_path)
-    _startup_timeout = Keyword.get(opts, :startup_timeout, @startup_timeout)
-    health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
+    # PHASE 2 STRICT FIX: Check if MCP is disabled via environment variable
+    if System.get_env("PRISMATIC_MCP_DISABLED") == "true" do
+      Logger.info("[MCP.AutoBootOrchestrator] MCP is disabled via PRISMATIC_MCP_DISABLED=true, entering dormant state")
 
-    result = load_server_config(config_path)
-    is_test_env = System.get_env("MIX_ENV") == "test"
+      # Return a minimal dormant state with no servers and no health checks
+      state = %State{
+        phase: :dormant,
+        servers: %{},
+        health_check_ref: nil,
+        startup_ref: nil,
+        config: %{"mcpServers" => %{}},
+        started_at: nil,
+        errors: [{:mcp_disabled, "MCP disabled via environment variable"}]
+      }
 
-    # In test environment, gracefully degrade if config is missing
-    {config, init_warning} =
-      case {result, is_test_env} do
-        {{:ok, config}, _} ->
-          {config, nil}
+      {:ok, state}
+    else
+      config_path = Keyword.get(opts, :config_path, @mcp_servers_config_path)
+      _startup_timeout = Keyword.get(opts, :startup_timeout, @startup_timeout)
+      health_check_interval = Keyword.get(opts, :health_check_interval, @health_check_interval)
 
-        {{:error, reason}, true} ->
-          Logger.warning(
-            "[MCP.AutoBootOrchestrator] Config not found in test env, using empty config: #{inspect(reason)}"
-          )
+      result = load_server_config(config_path)
+      is_test_env = System.get_env("MIX_ENV") == "test"
 
-          {%{"mcpServers" => %{}}, {:degraded, reason}}
+      # In test environment, gracefully degrade if config is missing
+      {config, init_warning} =
+        case {result, is_test_env} do
+          {{:ok, config}, _} ->
+            {config, nil}
 
-        {{:error, reason}, false} ->
-          Logger.error("[MCP.AutoBootOrchestrator] Failed to load config: #{inspect(reason)}")
-          throw({:config_error, reason})
-      end
+          {{:error, reason}, true} ->
+            Logger.warning(
+              "[MCP.AutoBootOrchestrator] Config not found in test env, using empty config: #{inspect(reason)}"
+            )
 
-    state = %State{
-      phase: :idle,
-      servers: initialize_server_states(config),
-      health_check_ref: nil,
-      startup_ref: nil,
-      config: config,
-      started_at: nil,
-      errors: if(init_warning, do: [init_warning], else: [])
-    }
+            {%{"mcpServers" => %{}}, {:degraded, reason}}
 
-    Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
+          {{:error, reason}, false} ->
+            Logger.error("[MCP.AutoBootOrchestrator] Failed to load config: #{inspect(reason)}")
+            throw({:config_error, reason})
+        end
 
-    # Schedule periodic health checks
-    health_ref = schedule_health_check(health_check_interval)
+      state = %State{
+        phase: :idle,
+        servers: initialize_server_states(config),
+        health_check_ref: nil,
+        startup_ref: nil,
+        config: config,
+        started_at: nil,
+        errors: if(init_warning, do: [init_warning], else: [])
+      }
 
-    {:ok, %{state | health_check_ref: health_ref}}
+      Logger.info("[MCP.AutoBootOrchestrator] Initialized with #{map_size(state.servers)} servers")
+
+      # Schedule periodic health checks
+      health_ref = schedule_health_check(health_check_interval)
+
+      {:ok, %{state | health_check_ref: health_ref}}
+    end
   catch
     {:config_error, reason} ->
       {:stop, {:config_error, reason}}
   end
 
   @impl true
+  def handle_call(:start_all_servers, _from, %State{phase: :dormant} = state) do
+    Logger.warning("[MCP.AutoBootOrchestrator] Cannot start servers - MCP is disabled via PRISMATIC_MCP_DISABLED=true")
+    {:reply, {:error, :mcp_disabled}, state}
+  end
+
   def handle_call(:start_all_servers, _from, %State{phase: :idle} = state) do
     Logger.info("[MCP.AutoBootOrchestrator] Starting all servers...")
 
@@ -341,6 +367,11 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
   end
 
   @impl true
+  def handle_info(:health_check, %State{phase: :dormant} = state) do
+    # Skip health checks when MCP is disabled
+    {:noreply, state}
+  end
+
   def handle_info(:health_check, state) do
     # Perform health check and update server states
     updated_servers = update_server_health(state.servers)

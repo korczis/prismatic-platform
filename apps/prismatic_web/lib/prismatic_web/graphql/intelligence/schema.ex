@@ -59,7 +59,9 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Schema do
   - GET requests for schema introspection
   """
 
-  alias PrismaticWeb.GraphQL.Intelligence.{Types, Resolvers, Subscriptions}
+  alias PrismaticWeb.GraphQL.Intelligence.Resolvers
+  alias PrismaticWeb.GraphQL.Intelligence.Subscriptions
+  alias PrismaticWeb.GraphQL.Intelligence.Types
 
   # ==========================================================================
   # Schema Assembly
@@ -76,8 +78,9 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Schema do
       mutations: [],
       subscriptions: Subscriptions.subscription_definitions(),
       scalars: scalar_definitions(),
-      description: "Intelligence Systems GraphQL API for real-time quality prediction, " <>
-        "quality monitoring, self-healing, and failure pattern analysis."
+      description:
+        "Intelligence Systems GraphQL API for real-time quality prediction, " <>
+          "quality monitoring, self-healing, and failure pattern analysis."
     }
   end
 
@@ -140,96 +143,107 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Schema do
   defp query_definitions do
     [
       # Unified overview
-      query_field("intelligenceOverview", {:object, "IntelligenceOverview"},
+      query_field(
+        "intelligenceOverview",
+        {:object, "IntelligenceOverview"},
         "Unified intelligence overview aggregating all four subsystem dashboards",
-        []),
+        []
+      ),
 
       # Quality Prediction Engine
-      query_field("qualityPredictions", {:list, {:object, "QualityPrediction"}},
+      query_field(
+        "qualityPredictions",
+        {:list, {:object, "QualityPrediction"}},
         "Quality predictions for all time horizons (1h, 4h, 24h, 7d)",
-        []),
-
-      query_field("qualityPrediction", {:object, "QualityPrediction"},
+        []
+      ),
+      query_field(
+        "qualityPrediction",
+        {:object, "QualityPrediction"},
         "Quality prediction for a specific time horizon",
-        [arg("horizon", {:non_null, :string}, "Time horizon: HOUR_1, HOUR_4, HOUR_24, DAY_7")]),
-
-      query_field("predictionDashboard", {:object, "PredictionDashboard"},
+        [arg("horizon", {:non_null, :string}, "Time horizon: HOUR_1, HOUR_4, HOUR_24, DAY_7")]
+      ),
+      query_field(
+        "predictionDashboard",
+        {:object, "PredictionDashboard"},
         "Complete prediction dashboard data optimized for visualization",
-        []),
-
-      query_field("alertStatus", :json,
-        "Current alert status based on quality predictions",
-        []),
-
-      query_field("currentFeatures", {:object, "FeatureSet"},
+        []
+      ),
+      query_field("alertStatus", :json, "Current alert status based on quality predictions", []),
+      query_field(
+        "currentFeatures",
+        {:object, "FeatureSet"},
         "Current system feature values used for ML predictions",
-        []),
-
-      query_field("modelStatus", {:object, "ModelStatus"},
-        "ML model training status and accuracy metrics",
-        []),
-
-      query_field("predictionHistory", {:list, {:object, "QualityPrediction"}},
+        []
+      ),
+      query_field("modelStatus", {:object, "ModelStatus"}, "ML model training status and accuracy metrics", []),
+      query_field(
+        "predictionHistory",
+        {:list, {:object, "QualityPrediction"}},
         "Historical predictions with optional filtering",
         [
           arg("limit", :integer, "Maximum entries to return (default: 100)"),
           arg("horizon", :string, "Filter by prediction horizon")
-        ]),
+        ]
+      ),
 
       # Quality Floor Guardian
-      query_field("qualityGuardianStatus", {:object, "QualityGuardianStatus"},
+      query_field(
+        "qualityGuardianStatus",
+        {:object, "QualityGuardianStatus"},
         "Quality Floor Guardian current operational status",
-        []),
-
-      query_field("qualityDashboard", {:object, "QualityDashboardMetrics"},
+        []
+      ),
+      query_field(
+        "qualityDashboard",
+        {:object, "QualityDashboardMetrics"},
         "Comprehensive quality dashboard metrics including trends and alerts",
-        []),
-
-      query_field("trendAnalysis", {:object, "TrendAnalysis"},
+        []
+      ),
+      query_field(
+        "trendAnalysis",
+        {:object, "TrendAnalysis"},
         "Quality trend analysis with regression risk assessment",
-        []),
-
-      query_field("domainHealth", :json,
-        "Per-domain quality health status across all quality domains",
-        []),
+        []
+      ),
+      query_field("domainHealth", :json, "Per-domain quality health status across all quality domains", []),
 
       # Self-Healing Coordinator
-      query_field("healingStatus", {:object, "HealingStatus"},
+      query_field(
+        "healingStatus",
+        {:object, "HealingStatus"},
         "Self-Healing Coordinator comprehensive status and statistics",
-        []),
-
-      query_field("healthStatus", :json,
-        "Current platform health status from the coordinator",
-        []),
-
-      query_field("healingHistory", {:list, {:object, "HealingEvent"}},
-        "Self-healing event history",
-        [arg("limit", :integer, "Maximum entries to return (default: 50)")]),
-
-      query_field("pendingIssues", {:list, :json},
-        "Issues awaiting resolution by the self-healing system",
-        []),
+        []
+      ),
+      query_field("healthStatus", :json, "Current platform health status from the coordinator", []),
+      query_field("healingHistory", {:list, {:object, "HealingEvent"}}, "Self-healing event history", [
+        arg("limit", :integer, "Maximum entries to return (default: 50)")
+      ]),
+      query_field("pendingIssues", {:list, :json}, "Issues awaiting resolution by the self-healing system", []),
 
       # Failure Pattern Engine
-      query_field("failureEngineStatus", {:object, "FailureEngineStatus"},
+      query_field(
+        "failureEngineStatus",
+        {:object, "FailureEngineStatus"},
         "Failure Pattern Engine operational status",
-        []),
-
-      query_field("failurePatterns", {:list, {:object, "FailurePattern"}},
+        []
+      ),
+      query_field(
+        "failurePatterns",
+        {:list, {:object, "FailurePattern"}},
         "Known failure patterns from the ML pattern library",
-        []),
-
-      query_field("failurePredictions", {:list, {:object, "FailurePrediction"}},
+        []
+      ),
+      query_field(
+        "failurePredictions",
+        {:list, {:object, "FailurePrediction"}},
         "Predicted failures with probabilities and prevention recommendations",
-        [arg("component", :string, "Optional component name to filter predictions")]),
-
-      query_field("anomalies", {:list, {:object, "Anomaly"}},
-        "Detected anomalies in system behavior patterns",
-        []),
-
-      query_field("failureHistory", {:list, :json},
-        "Recent failure event history",
-        [arg("limit", :integer, "Maximum entries to return (default: 100)")])
+        [arg("component", :string, "Optional component name to filter predictions")]
+      ),
+      query_field("anomalies", {:list, {:object, "Anomaly"}}, "Detected anomalies in system behavior patterns", []),
+      query_field("failureHistory", {:list, :json}, "Recent failure event history", [
+        arg("limit", :integer, "Maximum entries to return (default: 100)")
+      ])
     ]
   end
 

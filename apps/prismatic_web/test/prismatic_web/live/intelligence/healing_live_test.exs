@@ -135,14 +135,19 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLiveTest do
     test "handles healing operation started", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/healing")
 
-      PubSub.broadcast(Prismatic.PubSub, "healing:operations", {:healing_operation_started, %{
-        id: "HEAL-999",
-        level: 2,
-        issue: "Test healing operation",
-        status: "in_progress",
-        duration_sec: 0,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "healing:operations",
+        {:healing_operation_started,
+         %{
+           id: "HEAL-999",
+           level: 2,
+           issue: "Test healing operation",
+           status: "in_progress",
+           duration_sec: 0,
+           started_at: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
+      )
 
       assert render(view) =~ "Self-Healing Status"
     end
@@ -150,12 +155,17 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLiveTest do
     test "handles healing operation completed", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/healing")
 
-      PubSub.broadcast(Prismatic.PubSub, "healing:operations", {:healing_operation_completed, %{
-        id: "HEAL-154",
-        success: true,
-        status: "completed",
-        duration_sec: 22
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "healing:operations",
+        {:healing_operation_completed,
+         %{
+           id: "HEAL-154",
+           success: true,
+           status: "completed",
+           duration_sec: 22
+         }}
+      )
 
       assert render(view) =~ "Self-Healing Status"
     end

@@ -1689,6 +1689,9 @@ defmodule PrismaticWeb.Router do
 
     # Interactive Swagger UI
     get "/docs", PrismaticWeb.PerimeterDocsController, :index
+    # Aliases for backward compatibility and documentation consistency
+    get "/swagger", PrismaticWeb.PerimeterDocsController, :index
+    get "/swaggerui", PrismaticWeb.PerimeterDocsController, :index
   end
 
   scope "/api/perimeter" do

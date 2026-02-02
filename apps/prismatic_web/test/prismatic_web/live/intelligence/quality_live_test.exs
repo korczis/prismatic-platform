@@ -131,12 +131,17 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLiveTest do
     test "handles quality prediction update", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/quality")
 
-      PubSub.broadcast(Prismatic.PubSub, "quality:predictions", {:quality_prediction_update, %{
-        score: 98,
-        predicted_score: 97,
-        confidence: 0.92,
-        trend: :stable
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "quality:predictions",
+        {:quality_prediction_update,
+         %{
+           score: 98,
+           predicted_score: 97,
+           confidence: 0.92,
+           trend: :stable
+         }}
+      )
 
       html = render(view)
       assert html =~ "Quality Prediction Engine"
@@ -145,12 +150,17 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLiveTest do
     test "handles quality anomaly detection", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/quality")
 
-      PubSub.broadcast(Prismatic.PubSub, "quality:predictions", {:quality_anomaly_detected, %{
-        domain: :compilation,
-        severity: "critical",
-        description: "Sudden quality drop in compilation domain",
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "quality:predictions",
+        {:quality_anomaly_detected,
+         %{
+           domain: :compilation,
+           severity: "critical",
+           description: "Sudden quality drop in compilation domain",
+           detected_at: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
+      )
 
       html = render(view)
       # Anomaly should appear if any exist

@@ -144,10 +144,15 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLiveTest do
     test "handles debt update messages", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/intelligence/debt")
 
-      PubSub.broadcast(Prismatic.PubSub, "architecture:debt", {:debt_update, %{
-        total: 8,
-        new_item: %{category: :coupling, severity: "high"}
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        "architecture:debt",
+        {:debt_update,
+         %{
+           total: 8,
+           new_item: %{category: :coupling, severity: "high"}
+         }}
+      )
 
       assert render(view) =~ "Architecture Debt Monitor"
     end

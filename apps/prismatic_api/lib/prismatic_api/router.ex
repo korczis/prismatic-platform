@@ -55,6 +55,15 @@ defmodule PrismaticApi.Router do
     get "/endpoints", PrismaticApi.Controllers.DispatchController, :list_endpoints
   end
 
+  # Asset Discovery endpoints (Phase 2 - synchronous discovery)
+  scope "/api/v1" do
+    pipe_through [:api, :authenticated]
+
+    # Synchronous asset discovery
+    post "/asset-discovery", PrismaticApi.Controllers.AssetDiscoveryController, :create
+    get "/asset-discovery/:id", PrismaticApi.Controllers.AssetDiscoveryController, :show
+  end
+
   # Auto-discovered endpoints (auth required)
   scope "/api/v1" do
     pipe_through [:api, :authenticated]

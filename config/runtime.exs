@@ -497,6 +497,7 @@ if is_prod do
   # ============================================================================
   # PRISMATIC API CONFIGURATION (AUTO-INTROSPECTING REST GATEWAY)
   # ============================================================================
+
   if System.get_env("API_SERVICE_ENABLED") == "true" do
     api_port = String.to_integer(System.get_env("API_PORT") || "4004")
 

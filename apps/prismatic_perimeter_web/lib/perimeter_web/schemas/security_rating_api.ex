@@ -9,6 +9,8 @@ defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
   defmodule SecurityRatingRequest do
     @moduledoc "Request schema for security rating assessment"
 
+    require OpenApiSpex
+
     OpenApiSpex.schema(%{
       title: "SecurityRatingRequest",
       description: "Request to assess security rating for a domain",
@@ -17,7 +19,8 @@ defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
         domain: %Schema{
           type: :string,
           description: "Domain to assess (e.g., example.com)",
-          pattern: ~r/^[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,}$/
+          # Regex patterns are not supported in JSON Schema - use string format
+          format: :hostname
         },
         include_history: %Schema{
           type: :boolean,
@@ -123,11 +126,11 @@ defmodule PrismaticPerimeterWeb.Schemas.SecurityRatingApi do
       type: :object,
       properties: %{
         domain: %Schema{type: :string, description: "Assessed domain"},
-        rating: SecurityRating,
+        rating: %OpenApiSpex.Reference{"$ref": "#/components/schemas/SecurityRating"},
         history: %Schema{
           type: :array,
           description: "Historical ratings (if requested)",
-          items: RatingTrend,
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/RatingTrend"},
           nullable: true
         }
       },

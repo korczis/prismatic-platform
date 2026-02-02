@@ -18,6 +18,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @pubsub_topic "quality:predictions"
@@ -30,7 +32,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   # ============================================================================
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
@@ -54,8 +56,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     domain =
       case Map.get(params, "domain") do
@@ -86,8 +88,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   # ============================================================================
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -199,7 +201,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   # ============================================================================
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-quality-live">
@@ -237,8 +239,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-
-      <!-- Overall Score + Prediction -->
+      
+    <!-- Overall Score + Prediction -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Current Score</h2>
@@ -308,8 +310,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-
-      <!-- Quality Trend Chart -->
+      
+    <!-- Quality Trend Chart -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -328,8 +330,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       </div>
-
-      <!-- Domain Scores Grid -->
+      
+    <!-- Domain Scores Grid -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Domain Scores</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -371,8 +373,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Anomalies -->
+      
+    <!-- Anomalies -->
       <%= if length(@anomalies) > 0 do %>
         <div class="mb-8">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
@@ -410,8 +412,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Navigation Links -->
+      
+    <!-- Navigation Links -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/debt"
@@ -571,8 +573,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   end
 
   defp count_domains_at_risk do
-    @quality_domains
-    |> Enum.count(fn domain -> fetch_domain_score(domain) < 90 end)
+    Enum.count(@quality_domains, fn domain -> fetch_domain_score(domain) < 90 end)
   end
 
   defp detect_quality_anomalies do
@@ -583,7 +584,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
         domain: domain,
         severity: if(fetch_domain_score(domain) < 60, do: "critical", else: "warning"),
         description: "Score below threshold for #{format_domain_name(domain)}",
-        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -645,7 +646,10 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp update_from_prediction(socket, data) do
     socket
     |> assign(:overall_score, Map.get(data, :score, socket.assigns.overall_score))
-    |> assign(:prediction, Map.merge(socket.assigns.prediction, Map.take(data, [:predicted_score, :confidence, :trend])))
+    |> assign(
+      :prediction,
+      Map.merge(socket.assigns.prediction, Map.take(data, [:predicted_score, :confidence, :trend]))
+    )
   end
 
   defp push_chart_events(socket) do
@@ -694,14 +698,12 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp score_badge_class(score) when score >= 95,
     do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp score_badge_class(score) when score >= 80,
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
   defp score_badge_class(score) when score >= 60,
     do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp score_badge_class(_),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp score_badge_class(_), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
   defp score_bar_color(score) when score >= 95, do: "bg-green-600"
   defp score_bar_color(score) when score >= 80, do: "bg-blue-600"
@@ -733,14 +735,11 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp risk_color(:high), do: "text-red-600 dark:text-red-400"
   defp risk_color(_), do: "text-gray-600 dark:text-gray-400"
 
-  defp severity_class("critical"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp severity_class("warning"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_class("warning"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp severity_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp safe_to_existing_atom(str) when is_binary(str) do
     String.to_existing_atom(str)

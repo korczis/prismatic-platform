@@ -230,6 +230,7 @@ defmodule Mix.Tasks.Hawkeye.Simulate do
     after
       interval_ms -> :ok
     end
+
     simulation_loop(rate, company_filter, quiet)
   end
 

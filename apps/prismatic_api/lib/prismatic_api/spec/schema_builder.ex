@@ -93,7 +93,13 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   def build_responses(%EndpointDef{return_spec: return_spec} = endpoint) do
     success_schema = build_success_schema(return_spec, endpoint)
 
-    %{
+    # Check if this endpoint is actually implemented
+    impl_status = PrismaticApi.ImplementationStatus.check_endpoint(
+      endpoint.app_name,
+      endpoint.action_name
+    )
+
+    base_responses = %{
       200 => %Response{
         description: "Successful operation",
         content: %{
@@ -114,9 +120,20 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
       403 => build_error_response("Forbidden", "Insufficient permissions"),
       404 => build_error_response("Not Found", "Resource or endpoint not found"),
       422 => build_error_response("Unprocessable Entity", "Validation error"),
+      428 => build_error_response("Precondition Required", "Required preconditions not met"),
       429 => build_error_response("Too Many Requests", "Rate limit exceeded"),
-      500 => build_error_response("Internal Server Error", "Unexpected server error")
+      500 => build_error_response("Internal Server Error", "Unexpected server error"),
+      501 => build_not_implemented_response(endpoint),
+      503 => build_error_response("Service Unavailable", "Service temporarily unavailable"),
+      424 => build_error_response("Failed Dependency", "Dependent service failed")
     }
+
+    # If endpoint is not implemented, emphasize the 501 response
+    if impl_status == :not_implemented do
+      Map.put(base_responses, :default, base_responses[501])
+    else
+      base_responses
+    end
   end
 
   @doc """
@@ -253,6 +270,67 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
               }
             },
             required: ["ok", "error"]
+          }
+        }
+      }
+    }
+  end
+
+  defp build_not_implemented_response(endpoint) do
+    details = PrismaticApi.ImplementationStatus.get_implementation_details(
+      endpoint.app_name,
+      endpoint.action_name
+    )
+
+    %Response{
+      description: "Not Implemented - This endpoint is not yet functional",
+      content: %{
+        "application/json" => %MediaType{
+          schema: %Schema{
+            type: :object,
+            properties: %{
+              "ok" => %Schema{type: :boolean, enum: [false]},
+              "error" => %Schema{
+                type: :string,
+                description: "Implementation status message",
+                example: details.message
+              },
+              "code" => %Schema{
+                type: :string,
+                enum: ["NOT_IMPLEMENTED"],
+                description: "Error code indicating endpoint is not implemented"
+              },
+              "details" => %Schema{
+                type: :object,
+                properties: %{
+                  "endpoint" => %Schema{
+                    type: :string,
+                    example: "#{endpoint.app_name}/#{endpoint.action_name}"
+                  },
+                  "planned_phase" => %Schema{
+                    type: :string,
+                    example: details[:planned_phase] || "Future Release"
+                  },
+                  "alternatives" => %Schema{
+                    type: :array,
+                    items: %Schema{type: :string},
+                    description: "Alternative approaches or endpoints"
+                  }
+                },
+                description: "Details about why endpoint is not implemented"
+              }
+            },
+            required: ["ok", "error", "code"],
+            example: %{
+              "ok" => false,
+              "error" => details.message,
+              "code" => "NOT_IMPLEMENTED",
+              "details" => %{
+                "endpoint" => "#{endpoint.app_name}/#{endpoint.action_name}",
+                "planned_phase" => details[:planned_phase] || "Future Release",
+                "alternatives" => details[:alternatives] || []
+              }
+            }
           }
         }
       }

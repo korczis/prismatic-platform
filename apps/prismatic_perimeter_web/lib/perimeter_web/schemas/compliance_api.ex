@@ -91,7 +91,7 @@ defmodule PrismaticPerimeterWeb.Schemas.ComplianceApi do
         compliance_percentage: %Schema{type: :number, minimum: 0.0, maximum: 100.0},
         gaps: %Schema{
           type: :array,
-          items: ComplianceGap
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComplianceGap"}
         }
       },
       required: [:framework, :overall_score, :compliant_requirements, :total_requirements],
@@ -126,7 +126,7 @@ defmodule PrismaticPerimeterWeb.Schemas.ComplianceApi do
         assessed_at: %Schema{type: :string, format: :datetime},
         frameworks: %Schema{
           type: :array,
-          items: ComplianceStatus
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/ComplianceStatus"}
         },
         overall_compliance: %Schema{
           type: :number,

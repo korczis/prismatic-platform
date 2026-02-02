@@ -34,12 +34,39 @@ defmodule PrismaticApi.Controllers.DispatchController do
   @doc "Health check endpoint"
   @spec health(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def health(conn, _params) do
+    # Get implementation statistics for truthful reporting
+    implementation_stats = PrismaticApi.ImplementationStatus.list_by_status()
+
     json(conn, %{
       ok: true,
       status: "healthy",
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
       version: "1.0.0",
-      endpoints: Registry.count()
+      endpoints: Registry.count(),
+      capabilities: %{
+        discovery: %{
+          status: "available",
+          implementation: "implemented",
+          phase: "Phase 2 Complete"
+        },
+        rating: %{
+          status: "available",
+          implementation: "not_implemented",
+          phase: "Phase 3"
+        },
+        persistence: %{
+          status: "available",
+          implementation: "not_implemented",
+          phase: "Phase 4"
+        }
+      },
+      implementation_summary: %{
+        total_endpoints: implementation_stats.statistics.total,
+        implemented: implementation_stats.statistics.implemented,
+        not_implemented: implementation_stats.statistics.not_implemented,
+        completion_percentage: implementation_stats.statistics.completion_percentage,
+        message: "API is operational but business functions are not yet implemented. See individual endpoint responses for details."
+      }
     })
   end
 
@@ -49,6 +76,10 @@ defmodule PrismaticApi.Controllers.DispatchController do
     endpoints =
       Registry.all_endpoints()
       |> Enum.map(fn ep ->
+        # Get implementation status for each endpoint
+        impl_status = PrismaticApi.ImplementationStatus.check_endpoint(ep.app_name, ep.action_name)
+        impl_details = PrismaticApi.ImplementationStatus.get_implementation_details(ep.app_name, ep.action_name)
+
         %{
           app: ep.app_name,
           action: ep.action_name,
@@ -56,11 +87,28 @@ defmodule PrismaticApi.Controllers.DispatchController do
           path: "/api/v1/#{ep.app_name}/#{ep.action_name}",
           module: inspect(ep.module),
           function: "#{ep.function}/#{ep.arity}",
-          doc: ep.doc && String.split(ep.doc, "\n") |> List.first()
+          doc: ep.doc && String.split(ep.doc, "\n") |> List.first(),
+          implementation_status: impl_status,
+          available: impl_details.available,
+          implementation_message: impl_details.message,
+          planned_phase: impl_details[:planned_phase]
         }
       end)
 
-    json(conn, %{ok: true, data: endpoints, count: length(endpoints)})
+    # Group endpoints by implementation status for clarity
+    grouped = Enum.group_by(endpoints, & &1.implementation_status)
+
+    json(conn, %{
+      ok: true,
+      data: endpoints,
+      count: length(endpoints),
+      summary: %{
+        implemented: length(Map.get(grouped, :implemented, [])),
+        partial: length(Map.get(grouped, :partial, [])),
+        not_implemented: length(Map.get(grouped, :not_implemented, [])),
+        message: "Most business endpoints are not yet implemented. Check individual endpoint status for details."
+      }
+    })
   end
 
   @doc """
@@ -87,16 +135,45 @@ defmodule PrismaticApi.Controllers.DispatchController do
   def dispatch(conn, %{"app" => app_name, "action" => action_name} = params) do
     start_time = System.monotonic_time(:microsecond)
 
+    # Check implementation status FIRST for API truthfulness
+    case PrismaticApi.ImplementationStatus.check_endpoint(app_name, action_name) do
+      :not_implemented ->
+        # Return honest 501 Not Implemented response
+        details = PrismaticApi.ImplementationStatus.get_implementation_details(app_name, action_name)
+        emit_telemetry(nil, start_time, :not_implemented)
+
+        conn
+        |> put_status(501)
+        |> json(%{
+          ok: false,
+          error: details.message,
+          code: "NOT_IMPLEMENTED",
+          details: %{
+            endpoint: "#{app_name}/#{action_name}",
+            planned_phase: details.planned_phase,
+            alternatives: details.alternatives
+          }
+        })
+
+      :implemented ->
+        # Fully implemented, proceed normally
+        dispatch_with_implementation_check(conn, app_name, action_name, params, start_time, :implemented)
+    end
+  end
+
+  defp dispatch_with_implementation_check(conn, app_name, action_name, params, start_time, _implementation_status) do
     with {:ok, endpoint_def} <- Registry.lookup(app_name, action_name),
          conn <- Plug.Conn.assign(conn, :endpoint_def, endpoint_def),
          {:ok, args} <- build_args(endpoint_def, params, conn),
          {:ok, result} <- safe_apply(endpoint_def.module, endpoint_def.function, args) do
       emit_telemetry(endpoint_def, start_time, :ok)
-      serialized = serialize_result(result)
+
+      # Serialize and return result
+      response_data = serialize_result(result)
 
       conn
       |> put_status(200)
-      |> json(%{ok: true, data: serialized})
+      |> json(%{ok: true, data: response_data})
     else
       {:error, :not_found} ->
         emit_telemetry(nil, start_time, :not_found)

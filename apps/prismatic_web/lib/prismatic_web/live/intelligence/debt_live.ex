@@ -17,6 +17,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @pubsub_topic "architecture:debt"
@@ -29,7 +31,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   # ============================================================================
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
@@ -52,8 +54,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     category =
       case Map.get(params, "category") do
@@ -69,8 +71,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   # ============================================================================
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -149,7 +151,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   # ============================================================================
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-debt-live">
@@ -173,8 +175,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </button>
         </div>
       </div>
-
-      <!-- Summary Cards -->
+      
+    <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-500 dark:text-gray-400">Total Debt Items</div>
@@ -208,8 +210,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Velocity Chart -->
+      
+    <!-- Velocity Chart -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -228,8 +230,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Category Breakdown + App Impact -->
+      
+    <!-- Category Breakdown + App Impact -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Category Breakdown -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
@@ -260,8 +262,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <% end %>
           </div>
         </div>
-
-        <!-- App Impact -->
+        
+    <!-- App Impact -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Impact by Application
@@ -291,8 +293,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Debt Items Table -->
+      
+    <!-- Debt Items Table -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -363,8 +365,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Links -->
+      
+    <!-- Navigation Links -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
@@ -419,8 +421,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   defp load_debt_items(socket) do
     items =
-      generate_debt_inventory()
-      |> sort_items(socket.assigns[:sort_by] || :severity, socket.assigns[:sort_dir] || :desc)
+      sort_items(generate_debt_inventory(), socket.assigns[:sort_by] || :severity, socket.assigns[:sort_dir] || :desc)
 
     socket
     |> assign(:debt_items, items)
@@ -599,20 +600,15 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   defp debt_score_color(score) when score <= 30, do: "text-yellow-600 dark:text-yellow-400"
   defp debt_score_color(_), do: "text-red-600 dark:text-red-400"
 
-  defp severity_class("critical"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp severity_class("high"),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp severity_class("high"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  defp severity_class("medium"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_class("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp severity_class("low"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp severity_class("low"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp severity_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp impact_color(impact) when impact >= 8, do: "text-red-600 dark:text-red-400"
   defp impact_color(impact) when impact >= 5, do: "text-yellow-600 dark:text-yellow-400"

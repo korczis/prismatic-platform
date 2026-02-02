@@ -39,13 +39,15 @@ defmodule PrismaticPerimeterWeb.Router do
 
     # OpenAPI spec endpoint
     get "/openapi.json", PrismaticPerimeterWeb.OpenAPIController, :spec
-    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+    get "/openapi", PrismaticPerimeterWeb.Plugs.RenderOpenAPISpec, []
   end
 
   scope "/" do
     pipe_through :browser
 
     get "/api/perimeter/swagger", OpenApiSpex.Plug.SwaggerUI, path: "/api/perimeter/openapi"
+    # Alias to handle legacy/incorrect documentation references
+    get "/api/perimeter/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/perimeter/openapi"
   end
 
   # EASM API v1 Endpoints
@@ -56,10 +58,15 @@ defmodule PrismaticPerimeterWeb.Router do
     post "/security-ratings", SecurityRatingController, :create
     get "/security-ratings/:domain", SecurityRatingController, :show
 
-    # Asset Discovery
+    # Asset Discovery (Legacy - Mock Implementation)
     post "/asset-discovery", AssetDiscoveryController, :create
     get "/asset-discovery/:discovery_id", AssetDiscoveryController, :show
     get "/assets", AssetDiscoveryController, :index
+
+    # Discovery API (Phase 2 - STRICT Atomic Implementation)
+    post "/discovery", DiscoveryController, :create
+    get "/discovery/:discovery_id", DiscoveryController, :show
+    get "/discoveries", DiscoveryController, :index
 
     # Compliance Assessment
     post "/compliance", ComplianceController, :create

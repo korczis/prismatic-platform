@@ -18,6 +18,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @pubsub_topic "healing:operations"
@@ -28,7 +30,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   # ============================================================================
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, @pubsub_topic)
@@ -50,8 +52,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(params, _url, socket) do
     level =
       case Map.get(params, "level") do
@@ -67,8 +69,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   # ============================================================================
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("refresh", _params, socket) do
     socket =
       socket
@@ -152,7 +154,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   # ============================================================================
 
   @impl true
-  @spec render(Phoenix.LiveView.Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
+  @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-healing-live">
@@ -191,8 +193,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
-      <!-- Summary Cards -->
+      
+    <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <div class="text-sm text-gray-500 dark:text-gray-400">Total Operations</div>
@@ -217,8 +219,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.avg_duration_sec}s</div>
         </div>
       </div>
-
-      <!-- Healing Timeline Chart -->
+      
+    <!-- Healing Timeline Chart -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -237,8 +239,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
-      <!-- Healing Levels + Agents -->
+      
+    <!-- Healing Levels + Agents -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 5-Level Healing Hierarchy -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
@@ -274,8 +276,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
             <% end %>
           </div>
         </div>
-
-        <!-- Active Healing Agents -->
+        
+    <!-- Active Healing Agents -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Healing Agents
@@ -296,16 +298,15 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
                     </div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">healed</div>
                   </div>
-                  <span class={"inline-flex w-3 h-3 rounded-full #{agent_status_dot(agent.status)}"}>
-                  </span>
+                  <span class={"inline-flex w-3 h-3 rounded-full #{agent_status_dot(agent.status)}"}></span>
                 </div>
               </div>
             <% end %>
           </div>
         </div>
       </div>
-
-      <!-- Operations Log -->
+      
+    <!-- Operations Log -->
       <div class="mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -352,8 +353,8 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation -->
+      
+    <!-- Navigation -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
@@ -405,7 +406,13 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
 
   defp load_healing_agents(socket) do
     agents = [
-      %{name: "QualityFloorGuardian", level: 1, specialization: "Quality monitoring", healed_count: 45, status: :active},
+      %{
+        name: "QualityFloorGuardian",
+        level: 1,
+        specialization: "Quality monitoring",
+        healed_count: 45,
+        status: :active
+      },
       %{name: "CompilationHealer", level: 2, specialization: "Warning elimination", healed_count: 38, status: :active},
       %{name: "CredoEnforcer", level: 2, specialization: "Code style healing", healed_count: 31, status: :idle},
       %{name: "TypespecGenerator", level: 3, specialization: "Missing spec repair", healed_count: 22, status: :active},
@@ -428,19 +435,89 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   end
 
   defp load_operations_log(socket) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     operations = [
-      %{id: "HEAL-156", level: 2, issue: "Compilation warning in router.ex", status: "completed", duration_sec: 8, started_at: DateTime.add(now, -120, :second)},
-      %{id: "HEAL-155", level: 1, issue: "Quality score dip detected", status: "completed", duration_sec: 3, started_at: DateTime.add(now, -300, :second)},
-      %{id: "HEAL-154", level: 3, issue: "Missing @spec for public function", status: "in_progress", duration_sec: 0, started_at: DateTime.add(now, -45, :second)},
-      %{id: "HEAL-153", level: 2, issue: "Credo strict mode violation", status: "completed", duration_sec: 15, started_at: DateTime.add(now, -600, :second)},
-      %{id: "HEAL-152", level: 3, issue: "Unsafe map access pattern", status: "in_progress", duration_sec: 0, started_at: DateTime.add(now, -30, :second)},
-      %{id: "HEAL-151", level: 1, issue: "Memory safety violation flagged", status: "completed", duration_sec: 5, started_at: DateTime.add(now, -900, :second)},
-      %{id: "HEAL-150", level: 4, issue: "Module coupling threshold exceeded", status: "queued", duration_sec: 0, started_at: DateTime.add(now, -10, :second)},
-      %{id: "HEAL-149", level: 2, issue: "Process.sleep in lib/ detected", status: "completed", duration_sec: 11, started_at: DateTime.add(now, -1200, :second)},
-      %{id: "HEAL-148", level: 1, issue: "Test coverage drop below threshold", status: "completed", duration_sec: 4, started_at: DateTime.add(now, -1800, :second)},
-      %{id: "HEAL-147", level: 5, issue: "Supervision tree restructuring", status: "completed", duration_sec: 45, started_at: DateTime.add(now, -3600, :second)}
+      %{
+        id: "HEAL-156",
+        level: 2,
+        issue: "Compilation warning in router.ex",
+        status: "completed",
+        duration_sec: 8,
+        started_at: DateTime.add(now, -120, :second)
+      },
+      %{
+        id: "HEAL-155",
+        level: 1,
+        issue: "Quality score dip detected",
+        status: "completed",
+        duration_sec: 3,
+        started_at: DateTime.add(now, -300, :second)
+      },
+      %{
+        id: "HEAL-154",
+        level: 3,
+        issue: "Missing @spec for public function",
+        status: "in_progress",
+        duration_sec: 0,
+        started_at: DateTime.add(now, -45, :second)
+      },
+      %{
+        id: "HEAL-153",
+        level: 2,
+        issue: "Credo strict mode violation",
+        status: "completed",
+        duration_sec: 15,
+        started_at: DateTime.add(now, -600, :second)
+      },
+      %{
+        id: "HEAL-152",
+        level: 3,
+        issue: "Unsafe map access pattern",
+        status: "in_progress",
+        duration_sec: 0,
+        started_at: DateTime.add(now, -30, :second)
+      },
+      %{
+        id: "HEAL-151",
+        level: 1,
+        issue: "Memory safety violation flagged",
+        status: "completed",
+        duration_sec: 5,
+        started_at: DateTime.add(now, -900, :second)
+      },
+      %{
+        id: "HEAL-150",
+        level: 4,
+        issue: "Module coupling threshold exceeded",
+        status: "queued",
+        duration_sec: 0,
+        started_at: DateTime.add(now, -10, :second)
+      },
+      %{
+        id: "HEAL-149",
+        level: 2,
+        issue: "Process.sleep in lib/ detected",
+        status: "completed",
+        duration_sec: 11,
+        started_at: DateTime.add(now, -1200, :second)
+      },
+      %{
+        id: "HEAL-148",
+        level: 1,
+        issue: "Test coverage drop below threshold",
+        status: "completed",
+        duration_sec: 4,
+        started_at: DateTime.add(now, -1800, :second)
+      },
+      %{
+        id: "HEAL-147",
+        level: 5,
+        issue: "Supervision tree restructuring",
+        status: "completed",
+        duration_sec: 45,
+        started_at: DateTime.add(now, -3600, :second)
+      }
     ]
 
     assign(socket, :operations, operations)
@@ -495,29 +572,21 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   defp backlog_color(count) when count <= 5, do: "text-yellow-600 dark:text-yellow-400"
   defp backlog_color(_), do: "text-red-600 dark:text-red-400"
 
-  defp operation_status_class("completed"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp operation_status_class("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp operation_status_class("in_progress"),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp operation_status_class("in_progress"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
-  defp operation_status_class("queued"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp operation_status_class("queued"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp operation_status_class("failed"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp operation_status_class("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp operation_status_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp operation_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp level_status_class("active"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp level_status_class("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp level_status_class("standby"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp level_status_class("standby"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp level_status_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp level_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp agent_status_dot(:active), do: "bg-green-500"
   defp agent_status_dot(:idle), do: "bg-yellow-500"

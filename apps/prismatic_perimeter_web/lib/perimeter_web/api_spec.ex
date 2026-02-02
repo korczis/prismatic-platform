@@ -15,6 +15,7 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
   alias PrismaticPerimeterWeb.Schemas.{
     SecurityRatingApi,
     AssetDiscoveryApi,
+    DiscoveryApi,
     ComplianceApi,
     RiskScoringApi,
     VulnerabilityApi,
@@ -90,41 +91,7 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
             """
           }
         },
-        schemas: %{
-          # Common schemas
-          "ErrorResponse" => Common.ErrorResponse.schema(),
-          "PaginationMeta" => Common.PaginationMeta.schema(),
-
-          # Security Rating schemas
-          "SecurityRatingRequest" => SecurityRatingApi.SecurityRatingRequest.schema(),
-          "SecurityRatingResponse" => SecurityRatingApi.SecurityRatingResponse.schema(),
-          "SecurityRating" => SecurityRatingApi.SecurityRating.schema(),
-          "RatingTrend" => SecurityRatingApi.RatingTrend.schema(),
-
-          # Asset Discovery schemas
-          "AssetDiscoveryRequest" => AssetDiscoveryApi.AssetDiscoveryRequest.schema(),
-          "AssetDiscoveryResponse" => AssetDiscoveryApi.AssetDiscoveryResponse.schema(),
-          "Asset" => AssetDiscoveryApi.Asset.schema(),
-          "AssetList" => AssetDiscoveryApi.AssetList.schema(),
-          "AssetDetails" => AssetDiscoveryApi.AssetDetails.schema(),
-
-          # Compliance schemas
-          "ComplianceAssessmentRequest" => ComplianceApi.ComplianceAssessmentRequest.schema(),
-          "ComplianceAssessmentResponse" => ComplianceApi.ComplianceAssessmentResponse.schema(),
-          "ComplianceStatus" => ComplianceApi.ComplianceStatus.schema(),
-          "ComplianceGap" => ComplianceApi.ComplianceGap.schema(),
-
-          # Risk Scoring schemas
-          "RiskScoreRequest" => RiskScoringApi.RiskScoreRequest.schema(),
-          "RiskScoreResponse" => RiskScoringApi.RiskScoreResponse.schema(),
-          "RiskScore" => RiskScoringApi.RiskScore.schema(),
-          "RiskFactor" => RiskScoringApi.RiskFactor.schema(),
-
-          # Vulnerability schemas
-          "VulnerabilityListResponse" => VulnerabilityApi.VulnerabilityListResponse.schema(),
-          "Vulnerability" => VulnerabilityApi.Vulnerability.schema(),
-          "VulnerabilityDetails" => VulnerabilityApi.VulnerabilityDetails.schema()
-        }
+        schemas: get_schemas()
       },
       tags: [
         %{
@@ -134,6 +101,10 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
         %{
           name: "Asset Discovery",
           description: "Asset discovery and inventory management"
+        },
+        %{
+          name: "Discovery",
+          description: "STRICT atomic discovery with all-or-nothing persistence"
         },
         %{
           name: "Compliance",
@@ -159,5 +130,52 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
         variables: %{}
       }
     ]
+  end
+
+  defp get_schemas do
+    # Return the schema modules directly - OpenApiSpex will resolve them
+    # This is the proper way to reference schema modules in OpenApiSpex
+    %{
+      # Common schemas
+      "ErrorResponse" => Common.ErrorResponse,
+      "PaginationMeta" => Common.PaginationMeta,
+
+      # Security Rating schemas
+      "SecurityRatingRequest" => SecurityRatingApi.SecurityRatingRequest,
+      "SecurityRatingResponse" => SecurityRatingApi.SecurityRatingResponse,
+      "SecurityRating" => SecurityRatingApi.SecurityRating,
+      "RatingTrend" => SecurityRatingApi.RatingTrend,
+
+      # Asset Discovery schemas (Legacy)
+      "AssetDiscoveryRequest" => AssetDiscoveryApi.AssetDiscoveryRequest,
+      "AssetDiscoveryResponse" => AssetDiscoveryApi.AssetDiscoveryResponse,
+      "Asset" => AssetDiscoveryApi.Asset,
+      "AssetList" => AssetDiscoveryApi.AssetList,
+      "AssetDetails" => AssetDiscoveryApi.AssetDetails,
+
+      # Discovery schemas (Phase 2 - STRICT Atomic)
+      "DiscoveryRequest" => DiscoveryApi.DiscoveryRequest,
+      "DiscoveryResponse" => DiscoveryApi.DiscoveryResponse,
+      "DiscoveryAsset" => DiscoveryApi.DiscoveryAsset,
+      "DiscoveryList" => DiscoveryApi.DiscoveryList,
+      "DiscoveryErrorResponse" => DiscoveryApi.DiscoveryErrorResponse,
+
+      # Compliance schemas
+      "ComplianceAssessmentRequest" => ComplianceApi.ComplianceAssessmentRequest,
+      "ComplianceAssessmentResponse" => ComplianceApi.ComplianceAssessmentResponse,
+      "ComplianceStatus" => ComplianceApi.ComplianceStatus,
+      "ComplianceGap" => ComplianceApi.ComplianceGap,
+
+      # Risk Scoring schemas
+      "RiskScoreRequest" => RiskScoringApi.RiskScoreRequest,
+      "RiskScoreResponse" => RiskScoringApi.RiskScoreResponse,
+      "RiskScore" => RiskScoringApi.RiskScore,
+      "RiskFactor" => RiskScoringApi.RiskFactor,
+
+      # Vulnerability schemas
+      "VulnerabilityListResponse" => VulnerabilityApi.VulnerabilityListResponse,
+      "Vulnerability" => VulnerabilityApi.Vulnerability,
+      "VulnerabilityDetails" => VulnerabilityApi.VulnerabilityDetails
+    }
   end
 end

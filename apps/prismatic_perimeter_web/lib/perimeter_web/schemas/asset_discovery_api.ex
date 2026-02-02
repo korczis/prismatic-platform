@@ -97,7 +97,7 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
       description: "Detailed information about an asset",
       type: :object,
       properties: %{
-        asset: Asset,
+        asset: %OpenApiSpex.Reference{"$ref": "#/components/schemas/Asset"},
         vulnerabilities: %Schema{
           type: :array,
           description: "Associated vulnerabilities",
@@ -148,9 +148,9 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
       properties: %{
         assets: %Schema{
           type: :array,
-          items: Asset
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/Asset"}
         },
-        meta: PrismaticPerimeterWeb.Schemas.Common.PaginationMeta
+        meta: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaginationMeta"}
       },
       required: [:assets, :meta],
       example: %{
@@ -192,7 +192,7 @@ defmodule PrismaticPerimeterWeb.Schemas.AssetDiscoveryApi do
         assets: %Schema{
           type: :array,
           description: "Discovered assets",
-          items: Asset
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/Asset"}
         },
         started_at: %Schema{type: :string, format: :datetime},
         completed_at: %Schema{type: :string, format: :datetime, nullable: true}

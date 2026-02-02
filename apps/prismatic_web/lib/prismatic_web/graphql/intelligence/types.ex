@@ -282,240 +282,275 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Types do
   def schema_definitions do
     [
       # Enum types
-      enum_type("PredictionHorizon", ~w(HOUR_1 HOUR_4 HOUR_24 DAY_7),
-        "Time horizon for quality predictions"
-      ),
-      enum_type("AlertLevel", ~w(OPTIMAL WATCH WARNING CRITICAL EMERGENCY),
-        "Alert severity classification"
-      ),
-      enum_type("TrendDirection", ~w(IMPROVING STABLE DEGRADING CRITICAL),
-        "Direction of quality score movement"
-      ),
-      enum_type("EnforcementLevel", ~w(OPTIMAL WARNING CRITICAL EMERGENCY),
-        "Quality enforcement severity"
-      ),
-      enum_type("HealthLevel", ~w(OPTIMAL HEALTHY DEGRADED CRITICAL EMERGENCY),
-        "System health classification"
-      ),
-      enum_type("HealingMode", ~w(AUTONOMOUS SUPERVISED MANUAL EMERGENCY),
-        "Self-healing automation level"
-      ),
-      enum_type("SeverityLevel", ~w(LOW MEDIUM HIGH CRITICAL),
-        "Generic severity classification"
-      ),
-      enum_type("FailureCategory",
+      enum_type("PredictionHorizon", ~w(HOUR_1 HOUR_4 HOUR_24 DAY_7), "Time horizon for quality predictions"),
+      enum_type("AlertLevel", ~w(OPTIMAL WATCH WARNING CRITICAL EMERGENCY), "Alert severity classification"),
+      enum_type("TrendDirection", ~w(IMPROVING STABLE DEGRADING CRITICAL), "Direction of quality score movement"),
+      enum_type("EnforcementLevel", ~w(OPTIMAL WARNING CRITICAL EMERGENCY), "Quality enforcement severity"),
+      enum_type("HealthLevel", ~w(OPTIMAL HEALTHY DEGRADED CRITICAL EMERGENCY), "System health classification"),
+      enum_type("HealingMode", ~w(AUTONOMOUS SUPERVISED MANUAL EMERGENCY), "Self-healing automation level"),
+      enum_type("SeverityLevel", ~w(LOW MEDIUM HIGH CRITICAL), "Generic severity classification"),
+      enum_type(
+        "FailureCategory",
         ~w(PROCESS_CRASH MEMORY_PRESSURE TIMEOUT CONNECTION CASCADE DEGRADATION),
         "Failure event categorization"
       ),
 
       # Object types
-      object_type("ConfidenceInterval", [
-        field("lower", :float, "Lower bound of the confidence interval"),
-        field("upper", :float, "Upper bound of the confidence interval"),
-        field("confidence", :float, "Confidence level (0.90, 0.95, 0.99)")
-      ], "Statistical confidence interval for a prediction"),
-
-      object_type("Recommendation", [
-        field("type", :string, "Recommendation category"),
-        field("priority", :string, "Priority level"),
-        field("message", :string, "Human-readable recommendation"),
-        field("action", :string, "Suggested automated action")
-      ], "Actionable recommendation from intelligence analysis"),
-
-      object_type("QualityPrediction", [
-        field("id", {:non_null, :id}, "Unique prediction identifier"),
-        field("horizon", :string, "Prediction time horizon"),
-        field("horizonSeconds", :integer, "Horizon duration in seconds"),
-        field("predictedScore", :float, "Predicted quality score (0-100)"),
-        field("confidenceIntervals", {:list, {:object, "ConfidenceInterval"}},
-          "Statistical confidence intervals"),
-        field("trend", :string, "Quality trend direction"),
-        field("featuresUsed", {:list, :string}, "Features contributing to prediction"),
-        field("modelType", :string, "ML model used for prediction"),
-        field("predictionTime", :string, "When the prediction was generated (ISO 8601)"),
-        field("targetTime", :string, "When the prediction targets (ISO 8601)"),
-        field("alertLevel", :string, "Predicted alert level"),
-        field("recommendations", {:list, {:object, "Recommendation"}},
-          "Actionable recommendations")
-      ], "ML-based quality score prediction for a specific time horizon"),
-
-      object_type("FeatureSet", [
-        field("timestamp", :string, "Feature extraction timestamp (ISO 8601)"),
-        field("qualityScore", :float, "Current quality score"),
-        field("violationCount", :integer, "Active quality violations"),
-        field("trendDirection", :string, "Current trend direction"),
-        field("integrationHealth", :float, "Cross-app integration health (0-1)"),
-        field("couplingScore", :float, "Component coupling score (0-1)"),
-        field("healingRate", :float, "Self-healing success rate (0-1)"),
-        field("failureRate", :float, "System failure rate (0-1)"),
-        field("memoryUsage", :float, "Memory utilization ratio (0-1)"),
-        field("processCount", :integer, "BEAM process count")
-      ], "Current system feature values used for ML predictions"),
-
-      object_type("ModelStatus", [
-        field("ewmaLevel", :float, "Exponentially weighted moving average level"),
-        field("ewmaTrend", :float, "EWMA trend component"),
-        field("lastUpdate", :string, "Last model update timestamp (ISO 8601)"),
-        field("trainingSamples", :integer, "Number of training data points"),
-        field("modelAccuracy", :float, "Model accuracy score (0-1)"),
-        field("parameters", :json, "Model hyperparameters")
-      ], "ML model training status and accuracy metrics"),
-
-      object_type("ScoreHistoryEntry", [
-        field("timestamp", :string, "Observation timestamp (ISO 8601)"),
-        field("score", :float, "Quality score at this point")
-      ], "Historical quality score data point"),
-
-      object_type("PredictionStatistics", [
-        field("predictionCount", :integer, "Total predictions generated"),
-        field("alertCount", :integer, "Total alerts triggered"),
-        field("uptimeHours", :float, "Engine uptime in hours")
-      ], "Prediction engine operational statistics"),
-
-      object_type("PredictionDashboard", [
-        field("currentAlertLevel", :string, "Current overall alert level"),
-        field("predictions", {:list, {:object, "QualityPrediction"}},
-          "Predictions for all horizons"),
-        field("features", {:object, "FeatureSet"}, "Current feature values"),
-        field("scoreHistory", {:list, {:object, "ScoreHistoryEntry"}},
-          "Recent quality score history"),
-        field("model", {:object, "ModelStatus"}, "ML model status"),
-        field("statistics", {:object, "PredictionStatistics"}, "Engine statistics"),
-        field("timestamp", :string, "Dashboard data timestamp (ISO 8601)")
-      ], "Complete prediction dashboard data for visualization"),
-
-      object_type("PredictiveAlert", [
-        field("type", :string, "Alert type identifier"),
-        field("severity", :string, "Alert severity level"),
-        field("message", :string, "Human-readable alert description"),
-        field("detectedAt", :string, "Detection timestamp (ISO 8601)")
-      ], "Predictive quality alert from trend analysis"),
-
-      object_type("QualityGuardianStatus", [
-        field("score", :integer, "Current quality score (0-100)"),
-        field("level", :string, "Current enforcement level"),
-        field("lastCheck", :string, "Last quality check timestamp (ISO 8601)"),
-        field("checkCount", :integer, "Total quality checks performed"),
-        field("emergencyActive", :boolean, "Whether emergency blocks are active"),
-        field("autoEvolutions", :integer, "Auto-evolution triggers count"),
-        field("historyCount", :integer, "Quality history entries count")
-      ], "Quality Floor Guardian current status"),
-
-      object_type("QualityDashboardMetrics", [
-        field("qualityScore", :integer, "Current quality score"),
-        field("enforcementLevel", :string, "Current enforcement level"),
-        field("lastCheck", :string, "Last check timestamp (ISO 8601)"),
-        field("checkCount", :integer, "Total checks performed"),
-        field("emergencyActive", :boolean, "Emergency blocks active"),
-        field("autoEvolutions", :integer, "Auto-evolution count"),
-        field("violationTrend", {:list, :integer}, "Recent violation counts"),
-        field("qualityCeiling", :integer, "Maximum acceptable violations"),
-        field("regressionRiskScore", :float, "Regression risk (0-1)"),
-        field("domainHealth", :json, "Per-domain health status"),
-        field("lastViolationCount", :integer, "Most recent violation count"),
-        field("trendDirection", :string, "Current trend direction"),
-        field("predictiveAlerts", {:list, {:object, "PredictiveAlert"}},
-          "Active predictive alerts"),
-        field("ceilingMargin", :integer, "Margin to quality ceiling"),
-        field("healthStatus", :string, "Computed health status"),
-        field("qualityTrajectory", :string, "Quality trajectory direction"),
-        field("alertCount", :integer, "Active alert count")
-      ], "Comprehensive quality dashboard metrics"),
-
-      object_type("TrendAnalysis", [
-        field("trendDirection", :string, "Trend direction"),
-        field("regressionRiskScore", :float, "Regression risk score (0-1)"),
-        field("violationHistory", {:list, :integer}, "Recent violation counts"),
-        field("predictiveAlerts", {:list, {:object, "PredictiveAlert"}},
-          "Predictive alerts"),
-        field("recommendation", :string, "Actionable recommendation")
-      ], "Quality trend analysis with regression risk assessment"),
-
-      object_type("ComponentHealth", [
-        field("name", :string, "Component identifier"),
-        field("status", :string, "Health status"),
-        field("score", :float, "Health score (0-1)"),
-        field("lastCheck", :string, "Last health check (ISO 8601)"),
-        field("issues", {:list, :string}, "Active issues")
-      ], "Individual component health assessment"),
-
-      object_type("HealingEvent", [
-        field("id", {:non_null, :id}, "Event identifier"),
-        field("type", :string, "Healing event type"),
-        field("status", :string, "Event status"),
-        field("startedAt", :string, "Start timestamp (ISO 8601)"),
-        field("completedAt", :string, "Completion timestamp (ISO 8601)"),
-        field("details", :json, "Event details")
-      ], "Self-healing event record"),
-
-      object_type("HealingStatus", [
-        field("healthLevel", :string, "Overall platform health level"),
-        field("healthScore", :float, "Numeric health score (0-1)"),
-        field("healingMode", :string, "Current healing automation mode"),
-        field("activeHealings", :integer, "In-progress healing operations"),
-        field("pendingIssuesCount", :integer, "Issues awaiting resolution"),
-        field("healingCount", :integer, "Total healing operations"),
-        field("successCount", :integer, "Successful healings"),
-        field("failureCount", :integer, "Failed healings"),
-        field("successRate", :float, "Healing success rate (0-1)"),
-        field("lastHealthCheck", :string, "Last health check (ISO 8601)"),
-        field("componentHealth", {:list, {:object, "ComponentHealth"}},
-          "Per-component health"),
-        field("uptimeSeconds", :integer, "Coordinator uptime in seconds")
-      ], "Self-Healing Coordinator comprehensive status"),
-
-      object_type("FailurePattern", [
-        field("id", {:non_null, :id}, "Pattern identifier"),
-        field("name", :string, "Pattern name"),
-        field("category", :string, "Failure category"),
-        field("frequency", :integer, "Occurrence count"),
-        field("lastSeen", :string, "Last occurrence (ISO 8601)"),
-        field("confidence", :float, "Pattern match confidence (0-1)"),
-        field("recoveryStrategy", :string, "Recommended recovery strategy"),
-        field("causes", {:list, :string}, "Known causes"),
-        field("effects", {:list, :string}, "Known effects")
-      ], "Recognized failure pattern with ML-detected signature"),
-
-      object_type("FailurePrediction", [
-        field("patternId", :string, "Associated pattern identifier"),
-        field("probability", :float, "Failure probability (0-1)"),
-        field("estimatedTime", :string, "Estimated failure time (ISO 8601)"),
-        field("confidence", :float, "Prediction confidence (0-1)"),
-        field("recommendedAction", :string, "Recommended preventive action"),
-        field("preventionPossible", :boolean, "Whether prevention is feasible")
-      ], "Predicted failure event with probability and prevention options"),
-
-      object_type("Anomaly", [
-        field("type", :string, "Anomaly classification"),
-        field("severity", :string, "Anomaly severity"),
-        field("description", :string, "Human-readable description"),
-        field("detectedAt", :string, "Detection timestamp (ISO 8601)"),
-        field("deviationScore", :float, "Statistical deviation from baseline")
-      ], "Detected anomaly in system behavior patterns"),
-
-      object_type("FailureEngineStatus", [
-        field("eventCount", :integer, "Total failure events recorded"),
-        field("patternCount", :integer, "Known failure patterns"),
-        field("predictionCount", :integer, "Predictions generated"),
-        field("lastAnalysis", :string, "Last analysis timestamp (ISO 8601)"),
-        field("uptimeSeconds", :integer, "Engine uptime in seconds")
-      ], "Failure Pattern Engine operational status"),
-
-      object_type("IntelligenceOverview", [
-        field("qualityPrediction", {:object, "PredictionDashboard"},
-          "Quality Prediction Engine dashboard data"),
-        field("qualityGuardian", {:object, "QualityDashboardMetrics"},
-          "Quality Floor Guardian metrics"),
-        field("selfHealing", {:object, "HealingStatus"},
-          "Self-Healing Coordinator status"),
-        field("failureEngine", {:object, "FailureEngineStatus"},
-          "Failure Pattern Engine status"),
-        field("systemHealthScore", :float,
-          "Composite system health score (0-1)"),
-        field("activeAlertsCount", :integer,
-          "Total active alerts across all systems"),
-        field("timestamp", :string, "Overview timestamp (ISO 8601)")
-      ], "Unified intelligence overview aggregating all subsystem data")
+      object_type(
+        "ConfidenceInterval",
+        [
+          field("lower", :float, "Lower bound of the confidence interval"),
+          field("upper", :float, "Upper bound of the confidence interval"),
+          field("confidence", :float, "Confidence level (0.90, 0.95, 0.99)")
+        ],
+        "Statistical confidence interval for a prediction"
+      ),
+      object_type(
+        "Recommendation",
+        [
+          field("type", :string, "Recommendation category"),
+          field("priority", :string, "Priority level"),
+          field("message", :string, "Human-readable recommendation"),
+          field("action", :string, "Suggested automated action")
+        ],
+        "Actionable recommendation from intelligence analysis"
+      ),
+      object_type(
+        "QualityPrediction",
+        [
+          field("id", {:non_null, :id}, "Unique prediction identifier"),
+          field("horizon", :string, "Prediction time horizon"),
+          field("horizonSeconds", :integer, "Horizon duration in seconds"),
+          field("predictedScore", :float, "Predicted quality score (0-100)"),
+          field("confidenceIntervals", {:list, {:object, "ConfidenceInterval"}}, "Statistical confidence intervals"),
+          field("trend", :string, "Quality trend direction"),
+          field("featuresUsed", {:list, :string}, "Features contributing to prediction"),
+          field("modelType", :string, "ML model used for prediction"),
+          field("predictionTime", :string, "When the prediction was generated (ISO 8601)"),
+          field("targetTime", :string, "When the prediction targets (ISO 8601)"),
+          field("alertLevel", :string, "Predicted alert level"),
+          field("recommendations", {:list, {:object, "Recommendation"}}, "Actionable recommendations")
+        ],
+        "ML-based quality score prediction for a specific time horizon"
+      ),
+      object_type(
+        "FeatureSet",
+        [
+          field("timestamp", :string, "Feature extraction timestamp (ISO 8601)"),
+          field("qualityScore", :float, "Current quality score"),
+          field("violationCount", :integer, "Active quality violations"),
+          field("trendDirection", :string, "Current trend direction"),
+          field("integrationHealth", :float, "Cross-app integration health (0-1)"),
+          field("couplingScore", :float, "Component coupling score (0-1)"),
+          field("healingRate", :float, "Self-healing success rate (0-1)"),
+          field("failureRate", :float, "System failure rate (0-1)"),
+          field("memoryUsage", :float, "Memory utilization ratio (0-1)"),
+          field("processCount", :integer, "BEAM process count")
+        ],
+        "Current system feature values used for ML predictions"
+      ),
+      object_type(
+        "ModelStatus",
+        [
+          field("ewmaLevel", :float, "Exponentially weighted moving average level"),
+          field("ewmaTrend", :float, "EWMA trend component"),
+          field("lastUpdate", :string, "Last model update timestamp (ISO 8601)"),
+          field("trainingSamples", :integer, "Number of training data points"),
+          field("modelAccuracy", :float, "Model accuracy score (0-1)"),
+          field("parameters", :json, "Model hyperparameters")
+        ],
+        "ML model training status and accuracy metrics"
+      ),
+      object_type(
+        "ScoreHistoryEntry",
+        [
+          field("timestamp", :string, "Observation timestamp (ISO 8601)"),
+          field("score", :float, "Quality score at this point")
+        ],
+        "Historical quality score data point"
+      ),
+      object_type(
+        "PredictionStatistics",
+        [
+          field("predictionCount", :integer, "Total predictions generated"),
+          field("alertCount", :integer, "Total alerts triggered"),
+          field("uptimeHours", :float, "Engine uptime in hours")
+        ],
+        "Prediction engine operational statistics"
+      ),
+      object_type(
+        "PredictionDashboard",
+        [
+          field("currentAlertLevel", :string, "Current overall alert level"),
+          field("predictions", {:list, {:object, "QualityPrediction"}}, "Predictions for all horizons"),
+          field("features", {:object, "FeatureSet"}, "Current feature values"),
+          field("scoreHistory", {:list, {:object, "ScoreHistoryEntry"}}, "Recent quality score history"),
+          field("model", {:object, "ModelStatus"}, "ML model status"),
+          field("statistics", {:object, "PredictionStatistics"}, "Engine statistics"),
+          field("timestamp", :string, "Dashboard data timestamp (ISO 8601)")
+        ],
+        "Complete prediction dashboard data for visualization"
+      ),
+      object_type(
+        "PredictiveAlert",
+        [
+          field("type", :string, "Alert type identifier"),
+          field("severity", :string, "Alert severity level"),
+          field("message", :string, "Human-readable alert description"),
+          field("detectedAt", :string, "Detection timestamp (ISO 8601)")
+        ],
+        "Predictive quality alert from trend analysis"
+      ),
+      object_type(
+        "QualityGuardianStatus",
+        [
+          field("score", :integer, "Current quality score (0-100)"),
+          field("level", :string, "Current enforcement level"),
+          field("lastCheck", :string, "Last quality check timestamp (ISO 8601)"),
+          field("checkCount", :integer, "Total quality checks performed"),
+          field("emergencyActive", :boolean, "Whether emergency blocks are active"),
+          field("autoEvolutions", :integer, "Auto-evolution triggers count"),
+          field("historyCount", :integer, "Quality history entries count")
+        ],
+        "Quality Floor Guardian current status"
+      ),
+      object_type(
+        "QualityDashboardMetrics",
+        [
+          field("qualityScore", :integer, "Current quality score"),
+          field("enforcementLevel", :string, "Current enforcement level"),
+          field("lastCheck", :string, "Last check timestamp (ISO 8601)"),
+          field("checkCount", :integer, "Total checks performed"),
+          field("emergencyActive", :boolean, "Emergency blocks active"),
+          field("autoEvolutions", :integer, "Auto-evolution count"),
+          field("violationTrend", {:list, :integer}, "Recent violation counts"),
+          field("qualityCeiling", :integer, "Maximum acceptable violations"),
+          field("regressionRiskScore", :float, "Regression risk (0-1)"),
+          field("domainHealth", :json, "Per-domain health status"),
+          field("lastViolationCount", :integer, "Most recent violation count"),
+          field("trendDirection", :string, "Current trend direction"),
+          field("predictiveAlerts", {:list, {:object, "PredictiveAlert"}}, "Active predictive alerts"),
+          field("ceilingMargin", :integer, "Margin to quality ceiling"),
+          field("healthStatus", :string, "Computed health status"),
+          field("qualityTrajectory", :string, "Quality trajectory direction"),
+          field("alertCount", :integer, "Active alert count")
+        ],
+        "Comprehensive quality dashboard metrics"
+      ),
+      object_type(
+        "TrendAnalysis",
+        [
+          field("trendDirection", :string, "Trend direction"),
+          field("regressionRiskScore", :float, "Regression risk score (0-1)"),
+          field("violationHistory", {:list, :integer}, "Recent violation counts"),
+          field("predictiveAlerts", {:list, {:object, "PredictiveAlert"}}, "Predictive alerts"),
+          field("recommendation", :string, "Actionable recommendation")
+        ],
+        "Quality trend analysis with regression risk assessment"
+      ),
+      object_type(
+        "ComponentHealth",
+        [
+          field("name", :string, "Component identifier"),
+          field("status", :string, "Health status"),
+          field("score", :float, "Health score (0-1)"),
+          field("lastCheck", :string, "Last health check (ISO 8601)"),
+          field("issues", {:list, :string}, "Active issues")
+        ],
+        "Individual component health assessment"
+      ),
+      object_type(
+        "HealingEvent",
+        [
+          field("id", {:non_null, :id}, "Event identifier"),
+          field("type", :string, "Healing event type"),
+          field("status", :string, "Event status"),
+          field("startedAt", :string, "Start timestamp (ISO 8601)"),
+          field("completedAt", :string, "Completion timestamp (ISO 8601)"),
+          field("details", :json, "Event details")
+        ],
+        "Self-healing event record"
+      ),
+      object_type(
+        "HealingStatus",
+        [
+          field("healthLevel", :string, "Overall platform health level"),
+          field("healthScore", :float, "Numeric health score (0-1)"),
+          field("healingMode", :string, "Current healing automation mode"),
+          field("activeHealings", :integer, "In-progress healing operations"),
+          field("pendingIssuesCount", :integer, "Issues awaiting resolution"),
+          field("healingCount", :integer, "Total healing operations"),
+          field("successCount", :integer, "Successful healings"),
+          field("failureCount", :integer, "Failed healings"),
+          field("successRate", :float, "Healing success rate (0-1)"),
+          field("lastHealthCheck", :string, "Last health check (ISO 8601)"),
+          field("componentHealth", {:list, {:object, "ComponentHealth"}}, "Per-component health"),
+          field("uptimeSeconds", :integer, "Coordinator uptime in seconds")
+        ],
+        "Self-Healing Coordinator comprehensive status"
+      ),
+      object_type(
+        "FailurePattern",
+        [
+          field("id", {:non_null, :id}, "Pattern identifier"),
+          field("name", :string, "Pattern name"),
+          field("category", :string, "Failure category"),
+          field("frequency", :integer, "Occurrence count"),
+          field("lastSeen", :string, "Last occurrence (ISO 8601)"),
+          field("confidence", :float, "Pattern match confidence (0-1)"),
+          field("recoveryStrategy", :string, "Recommended recovery strategy"),
+          field("causes", {:list, :string}, "Known causes"),
+          field("effects", {:list, :string}, "Known effects")
+        ],
+        "Recognized failure pattern with ML-detected signature"
+      ),
+      object_type(
+        "FailurePrediction",
+        [
+          field("patternId", :string, "Associated pattern identifier"),
+          field("probability", :float, "Failure probability (0-1)"),
+          field("estimatedTime", :string, "Estimated failure time (ISO 8601)"),
+          field("confidence", :float, "Prediction confidence (0-1)"),
+          field("recommendedAction", :string, "Recommended preventive action"),
+          field("preventionPossible", :boolean, "Whether prevention is feasible")
+        ],
+        "Predicted failure event with probability and prevention options"
+      ),
+      object_type(
+        "Anomaly",
+        [
+          field("type", :string, "Anomaly classification"),
+          field("severity", :string, "Anomaly severity"),
+          field("description", :string, "Human-readable description"),
+          field("detectedAt", :string, "Detection timestamp (ISO 8601)"),
+          field("deviationScore", :float, "Statistical deviation from baseline")
+        ],
+        "Detected anomaly in system behavior patterns"
+      ),
+      object_type(
+        "FailureEngineStatus",
+        [
+          field("eventCount", :integer, "Total failure events recorded"),
+          field("patternCount", :integer, "Known failure patterns"),
+          field("predictionCount", :integer, "Predictions generated"),
+          field("lastAnalysis", :string, "Last analysis timestamp (ISO 8601)"),
+          field("uptimeSeconds", :integer, "Engine uptime in seconds")
+        ],
+        "Failure Pattern Engine operational status"
+      ),
+      object_type(
+        "IntelligenceOverview",
+        [
+          field("qualityPrediction", {:object, "PredictionDashboard"}, "Quality Prediction Engine dashboard data"),
+          field("qualityGuardian", {:object, "QualityDashboardMetrics"}, "Quality Floor Guardian metrics"),
+          field("selfHealing", {:object, "HealingStatus"}, "Self-Healing Coordinator status"),
+          field("failureEngine", {:object, "FailureEngineStatus"}, "Failure Pattern Engine status"),
+          field("systemHealthScore", :float, "Composite system health score (0-1)"),
+          field("activeAlertsCount", :integer, "Total active alerts across all systems"),
+          field("timestamp", :string, "Overview timestamp (ISO 8601)")
+        ],
+        "Unified intelligence overview aggregating all subsystem data"
+      )
     ]
   end
 
