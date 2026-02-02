@@ -3,7 +3,7 @@ defmodule PrismaticPerimeterWeb.OpenAPIController do
   OpenAPI specification endpoint for Perimeter.
   """
 
-  import Phoenix.Controller
+  use Phoenix.Controller, formats: [:json]
 
   def init(opts), do: opts
 

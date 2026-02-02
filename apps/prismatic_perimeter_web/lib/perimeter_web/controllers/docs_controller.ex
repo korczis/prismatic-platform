@@ -5,7 +5,7 @@ defmodule PrismaticPerimeterWeb.DocsController do
   Provides interactive API documentation at /api/perimeter/docs
   """
 
-  import Phoenix.Controller
+  use Phoenix.Controller, formats: [:html]
 
   def init(opts), do: opts
 
