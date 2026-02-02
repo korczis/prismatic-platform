@@ -168,4 +168,4 @@ jobs:
       - name: Run deployment tests
         run: |
           chmod +x scripts/test-deployment.sh
-          ./scripts/test-deployment.sh https://korczis.github.io/prismatic-promo
+          ./scripts/test-deployment.sh https://korczis.gitlab.io/prismatic-platform

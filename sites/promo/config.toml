@@ -1,4 +1,4 @@
-base_url = "https://prismatic-reality.com"
+base_url = "https://korczis.gitlab.io/prismatic-platform"
 title = "Prismatic Platform"
 description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
 default_language = "en"
@@ -15,6 +15,11 @@ enable_search = true
 enable_analytics = false
 enable_comments = false
 build_timestamp = ""
+# Centralized platform counts - update here, reference via config.extra in templates
+agent_count = 430
+command_count = 212
+app_count = 89
+loc_millions = "2.8"
 
 [markdown]
 render_emoji = true

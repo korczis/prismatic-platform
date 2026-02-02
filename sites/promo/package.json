@@ -1,22 +1,23 @@
 {
-  "name": "prismatic-promo",
+  "name": "prismatic-platform-promo",
   "version": "1.0.0",
-  "description": "",
+  "description": "Promotional site for Prismatic Platform",
   "main": "debug-generate.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/korczis/prismatic-promo.git"
+    "url": "git+https://gitlab.com/korczis/prismatic-platform.git",
+    "directory": "sites/promo"
   },
   "keywords": [],
-  "author": "",
+  "author": "Prismatic Platform Team",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/korczis/prismatic-promo/issues"
+    "url": "https://gitlab.com/korczis/prismatic-platform/-/issues"
   },
-  "homepage": "https://github.com/korczis/prismatic-promo#readme",
+  "homepage": "https://korczis.gitlab.io/prismatic-platform",
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.19",
     "autoprefixer": "^10.4.24",

@@ -1,11 +1,19 @@
-name: Deploy Promo Site
+name: Deploy Promo Site (DISABLED - GitLab Pages is primary)
+
+# =============================================================================
+# DEPLOYMENT NOTE:
+# The promo site deploys via GitLab Pages (see sites/promo/.gitlab-ci.yml).
+# Target: https://korczis.gitlab.io/prismatic-platform
+# This GitHub workflow is retained for manual/emergency use only.
+# =============================================================================
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'sites/promo/**'
+  # Disabled automatic deployment - GitLab Pages is the canonical deployment
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - 'sites/promo/**'
   workflow_dispatch:
 
 permissions:

@@ -166,7 +166,7 @@
                         <span class="text-xl font-bold text-white">Prismatic Platform</span>
                     </a>
                     <p class="text-gray-400 max-w-md">
-                        Enterprise-grade AI orchestration platform. 404 autonomous agents. 90 umbrella apps.
+                        Enterprise-grade AI orchestration platform. {{ config.extra.agent_count }} autonomous agents. {{ config.extra.app_count }} umbrella apps.
                         Self-evolving, deterministic, unstoppable.
                     </p>
                 </div>
@@ -175,9 +175,9 @@
                 <div>
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Platform</h3>
                     <ul class="space-y-3">
-                        <li><a href="{{ config.base_url }}/apps/" class="text-gray-400 hover:text-white transition-colors">Applications (90+)</a></li>
-                        <li><a href="{{ config.base_url }}/agents/" class="text-gray-400 hover:text-white transition-colors">Agents (422)</a></li>
-                        <li><a href="{{ config.base_url }}/commands/" class="text-gray-400 hover:text-white transition-colors">Commands (211)</a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="text-gray-400 hover:text-white transition-colors">Applications ({{ config.extra.app_count }}+)</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-gray-400 hover:text-white transition-colors">Agents ({{ config.extra.agent_count }})</a></li>
+                        <li><a href="{{ config.base_url }}/commands/" class="text-gray-400 hover:text-white transition-colors">Commands ({{ config.extra.command_count }})</a></li>
                         <li><a href="{{ config.base_url }}/osint/" class="text-gray-400 hover:text-white transition-colors">OSINT Sources (121+)</a></li>
                         <li><a href="{{ config.base_url }}/technologies/" class="text-gray-400 hover:text-white transition-colors">Technologies (44)</a></li>
                     </ul>

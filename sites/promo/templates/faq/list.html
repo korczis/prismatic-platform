@@ -252,7 +252,7 @@ function faqApp() {
             {
                 id: 1,
                 question: 'What is the Prismatic Platform?',
-                answer: 'Prismatic is an <strong>enterprise-grade AI-orchestrated intelligence and development platform</strong> built with Elixir/OTP. It features <strong>404 autonomous agents</strong>, <strong>90 umbrella applications</strong>, <strong>121+ OSINT source integrations</strong>, and a self-evolving architecture achieving Generation 18 with a <strong>0.999 fitness score</strong>.',
+                answer: 'Prismatic is an <strong>enterprise-grade AI-orchestrated intelligence and development platform</strong> built with Elixir/OTP. It features <strong>{{ config.extra.agent_count }} autonomous agents</strong>, <strong>{{ config.extra.app_count }} umbrella applications</strong>, <strong>121+ OSINT source integrations</strong>, and a self-evolving architecture achieving Generation 18 with a <strong>0.999 fitness score</strong>.',
                 category: 'general',
                 tags: ['platform', 'overview', 'elixir', 'agents']
             },
@@ -273,7 +273,7 @@ function faqApp() {
             {
                 id: 4,
                 question: 'How many applications does the platform have?',
-                answer: '<strong>90 umbrella applications</strong> organized in a monorepo structure under the <code>apps/</code> directory. Each application has a specific domain responsibility, from storage adapters to OSINT integration to AI orchestration.',
+                answer: '<strong>{{ config.extra.app_count }} umbrella applications</strong> organized in a monorepo structure under the <code>apps/</code> directory. Each application has a specific domain responsibility, from storage adapters to OSINT integration to AI orchestration.',
                 category: 'general',
                 tags: ['applications', 'umbrella', 'monorepo', 'structure']
             },
@@ -294,7 +294,7 @@ function faqApp() {
             {
                 id: 7,
                 question: 'What is the AIAD standard?',
-                answer: '<strong>AI Agent Definition (AIAD)</strong> is the platform\'s standard format for defining agents, commands, pipelines, and policies. All 404 agents follow this specification with YAML frontmatter defining capabilities, tools, authority levels, and behavioral rules.',
+                answer: '<strong>AI Agent Definition (AIAD)</strong> is the platform\'s standard format for defining agents, commands, pipelines, and policies. All {{ config.extra.agent_count }} agents follow this specification with YAML frontmatter defining capabilities, tools, authority levels, and behavioral rules.',
                 category: 'general',
                 tags: ['aiad', 'agents', 'standard', 'yaml', 'specification']
             },
