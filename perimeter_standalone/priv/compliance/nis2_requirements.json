@@ -1,0 +1,234 @@
+{
+  "framework": {
+    "id": "nis2",
+    "name": "NIS2 Directive",
+    "version": "2022/2555",
+    "effective_date": "2024-10-17",
+    "description": "EU Directive on measures for a high common level of cybersecurity"
+  },
+  "requirements": [
+    {
+      "id": "NIS2-21.1",
+      "article": "21",
+      "section": "1",
+      "name": "Risk Management Measures",
+      "category": "risk_management",
+      "priority": "critical",
+      "description": "Implement appropriate technical, operational and organizational measures to manage risks",
+      "controls": [
+        {
+          "id": "NIS2-21.1.a",
+          "name": "Risk Analysis",
+          "description": "Policies on risk analysis and information system security",
+          "verification": "Document risk assessment methodology and results"
+        },
+        {
+          "id": "NIS2-21.1.b",
+          "name": "Incident Handling",
+          "description": "Incident handling procedures and response",
+          "verification": "Documented incident response plan with defined roles"
+        },
+        {
+          "id": "NIS2-21.1.c",
+          "name": "Business Continuity",
+          "description": "Business continuity and crisis management",
+          "verification": "BCP/DRP documentation and testing records"
+        },
+        {
+          "id": "NIS2-21.1.d",
+          "name": "Supply Chain Security",
+          "description": "Supply chain security including security-related aspects",
+          "verification": "Vendor risk assessments and security requirements"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-21.2",
+      "article": "21",
+      "section": "2",
+      "name": "Technical Security Measures",
+      "category": "technical_security",
+      "priority": "critical",
+      "description": "Technical and organizational measures based on state of the art",
+      "controls": [
+        {
+          "id": "NIS2-21.2.a",
+          "name": "Network Security",
+          "description": "Security of network and information systems",
+          "verification": "Network segmentation, firewalls, IDS/IPS deployment"
+        },
+        {
+          "id": "NIS2-21.2.b",
+          "name": "Physical Security",
+          "description": "Physical and environmental security",
+          "verification": "Data center security controls and access logs"
+        },
+        {
+          "id": "NIS2-21.2.c",
+          "name": "Endpoint Security",
+          "description": "Security of endpoints and workstations",
+          "verification": "EDR deployment, patch management, antivirus"
+        },
+        {
+          "id": "NIS2-21.2.d",
+          "name": "Access Control",
+          "description": "Access control and asset management",
+          "verification": "Identity management, MFA, privileged access management"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-21.3",
+      "article": "21",
+      "section": "3",
+      "name": "Cryptography and Encryption",
+      "category": "cryptography",
+      "priority": "high",
+      "description": "Use of cryptography and encryption",
+      "controls": [
+        {
+          "id": "NIS2-21.3.a",
+          "name": "Encryption at Rest",
+          "description": "Encryption of data at rest",
+          "verification": "Database and file system encryption enabled"
+        },
+        {
+          "id": "NIS2-21.3.b",
+          "name": "Encryption in Transit",
+          "description": "Encryption of data in transit",
+          "verification": "TLS 1.2+ for all communications"
+        },
+        {
+          "id": "NIS2-21.3.c",
+          "name": "Key Management",
+          "description": "Cryptographic key management",
+          "verification": "HSM usage, key rotation policies"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-21.4",
+      "article": "21",
+      "section": "4",
+      "name": "Human Resources Security",
+      "category": "hr_security",
+      "priority": "high",
+      "description": "Human resources security and awareness training",
+      "controls": [
+        {
+          "id": "NIS2-21.4.a",
+          "name": "Security Training",
+          "description": "Cybersecurity training and awareness",
+          "verification": "Training records and completion rates"
+        },
+        {
+          "id": "NIS2-21.4.b",
+          "name": "Background Checks",
+          "description": "Personnel security and vetting",
+          "verification": "Background check procedures and records"
+        },
+        {
+          "id": "NIS2-21.4.c",
+          "name": "Security Policies",
+          "description": "Security policies and procedures",
+          "verification": "Published and acknowledged security policies"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-21.5",
+      "article": "21",
+      "section": "5",
+      "name": "Multi-Factor Authentication",
+      "category": "authentication",
+      "priority": "critical",
+      "description": "Use of multi-factor authentication",
+      "controls": [
+        {
+          "id": "NIS2-21.5.a",
+          "name": "MFA Implementation",
+          "description": "Multi-factor authentication for all critical systems",
+          "verification": "MFA enabled on all admin and sensitive accounts"
+        },
+        {
+          "id": "NIS2-21.5.b",
+          "name": "Authentication Methods",
+          "description": "Strong authentication methods",
+          "verification": "FIDO2, TOTP, or hardware tokens in use"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-23",
+      "article": "23",
+      "section": "1",
+      "name": "Incident Reporting",
+      "category": "incident_reporting",
+      "priority": "critical",
+      "description": "Report significant incidents without undue delay",
+      "controls": [
+        {
+          "id": "NIS2-23.1",
+          "name": "Early Warning",
+          "description": "Early warning within 24 hours",
+          "verification": "Incident detection and alerting capabilities"
+        },
+        {
+          "id": "NIS2-23.2",
+          "name": "Incident Notification",
+          "description": "Incident notification within 72 hours",
+          "verification": "Documented notification procedures"
+        },
+        {
+          "id": "NIS2-23.3",
+          "name": "Final Report",
+          "description": "Final report within one month",
+          "verification": "Incident report templates and processes"
+        }
+      ]
+    },
+    {
+      "id": "NIS2-25",
+      "article": "25",
+      "section": "1",
+      "name": "Vulnerability Handling",
+      "category": "vulnerability_management",
+      "priority": "high",
+      "description": "Vulnerability handling and disclosure",
+      "controls": [
+        {
+          "id": "NIS2-25.1",
+          "name": "Vulnerability Assessment",
+          "description": "Regular vulnerability assessments",
+          "verification": "Vulnerability scan reports and remediation tracking"
+        },
+        {
+          "id": "NIS2-25.2",
+          "name": "Patch Management",
+          "description": "Timely application of patches",
+          "verification": "Patch management policy and deployment records"
+        },
+        {
+          "id": "NIS2-25.3",
+          "name": "Responsible Disclosure",
+          "description": "Coordinated vulnerability disclosure",
+          "verification": "Vulnerability disclosure policy and bug bounty program"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "compliant": {
+      "score_range": [90, 100],
+      "description": "Fully compliant with NIS2 requirements"
+    },
+    "partial": {
+      "score_range": [60, 89],
+      "description": "Partially compliant, improvements needed"
+    },
+    "non_compliant": {
+      "score_range": [0, 59],
+      "description": "Non-compliant, significant gaps identified"
+    }
+  }
+}
