@@ -67,10 +67,7 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
         Logger.debug("[NetworkAnalyzer] DNS #{type} query for #{domain}: #{inspect(formatted)}")
         formatted
     end
-  rescue
-    exception ->
-      Logger.debug("[NetworkAnalyzer] DNS #{type} query failed for #{domain}: #{inspect(exception)}")
-      []
+    # ALPINE PATCH: Remove rescue clause - DNS failures must propagate
   end
 
   @doc """
@@ -126,26 +123,10 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
         Logger.info("[NetworkAnalyzer] ✅ HTTP analysis complete for #{domain}: status #{response.status}")
         {:ok, http_data}
 
-      {:error, _reason} ->
-        # Fallback to HTTP if HTTPS fails
-        case perform_http_request("http://#{domain}") do
-          {:ok, response} ->
-            http_data = %{
-              status_code: response.status,
-              headers: format_http_headers(response.headers),
-              server: extract_server_header(response.headers),
-              content_length: extract_content_length(response.headers),
-              redirects: [],
-              analyzed_at: DateTime.utc_now()
-            }
-
-            Logger.info("[NetworkAnalyzer] ✅ HTTP analysis complete for #{domain} (HTTP fallback): status #{response.status}")
-            {:ok, http_data}
-
-          {:error, reason} ->
-            Logger.warning("[NetworkAnalyzer] ❌ HTTP analysis failed for #{domain}: #{inspect(reason)}")
-            {:error, :http_failed}
-        end
+      {:error, reason} ->
+        # ALPINE PATCH: Remove HTTP fallback - HTTPS failure must fail
+        Logger.warning("[NetworkAnalyzer] ❌ HTTP analysis failed for #{domain}: #{inspect(reason)}")
+        {:error, :http_failed}
       end
   end
 
@@ -175,18 +156,18 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
     # Start :ssl application if not started
     :ssl.start()
 
-    host = String.to_charlist(domain)
+    # Modern OTP :ssl.connect accepts binary strings directly
     port = 443
 
-    # TLS connection options
+    # TLS connection options (timeout is separate 4th parameter, not in opts)
     opts = [
       {:verify, :verify_none},  # For MVP - in production should verify certs
       {:active, false},
-      {:packet, 0},
-      {:timeout, @tls_timeout}
+      {:packet, 0}
     ]
 
-    case :ssl.connect(host, port, opts) do
+    # Use 4-argument version with timeout as separate parameter
+    case :ssl.connect(to_charlist(domain), port, opts, @tls_timeout) do
       {:ok, socket} ->
         tls_data = extract_tls_info(socket)
         :ssl.close(socket)
@@ -275,11 +256,8 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
 
   @spec valid_dns_data?(map()) :: boolean()
   defp valid_dns_data?(dns_data) do
-    # Must have at least one type of record
-    dns_data[:a_records] != [] or
-    dns_data[:aaaa_records] != [] or
-    dns_data[:mx_records] != [] or
-    dns_data[:ns_records] != []
+    # ALPINE PATCH: Require A or AAAA records - domain must resolve to IP
+    dns_data[:a_records] != [] or dns_data[:aaaa_records] != []
   end
 
   @spec discover_real_subdomains(String.t(), atom()) :: [String.t()]

@@ -133,7 +133,7 @@ defmodule PerimeterStandalone.SecurityRatingService do
   defp calculate_asset_factor(assets) do
     # Higher diversity and confidence of discovered assets = better visibility = higher score
     asset_types = assets |> Enum.map(& &1.type) |> Enum.uniq() |> length()
-    avg_confidence = assets |> Enum.map(& &1.confidence) |> Enum.sum() |> div(length(assets))
+    avg_confidence = (assets |> Enum.map(& &1.confidence) |> Enum.sum()) / length(assets)
 
     diversity_factor = min(asset_types * 0.2, 0.6)  # Max 0.6 for diversity
     confidence_factor = avg_confidence * 0.4        # Max 0.4 for confidence
