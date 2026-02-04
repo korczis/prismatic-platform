@@ -13,5 +13,20 @@ config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
     layout: false
   ]
 
+# Configure Geolix for MaxMind GeoIP databases
+config :geolix,
+  databases: [
+    %{
+      id: :city,
+      adapter: Geolix.Adapter.MMDB2,
+      source: "priv/geoip/GeoLite2-City.mmdb"
+    },
+    %{
+      id: :asn,
+      adapter: Geolix.Adapter.MMDB2,
+      source: "priv/geoip/GeoLite2-ASN.mmdb"
+    }
+  ]
+
 # Import environment specific config
 import_config "#{config_env()}.exs"
