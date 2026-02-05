@@ -22,6 +22,26 @@ defmodule AiDriftWeb.Router do
   pipeline :api do
     plug(:accepts, ["json"])
     plug(OpenApiSpex.Plug.PutApiSpec, module: AiDriftWeb.ApiSpec)
+
+    # Security plugs
+    plug(AiDriftWeb.Plugs.APIAuth)
+    plug(AiDriftWeb.Plugs.RateLimiter,
+      requests_per_minute: 60,
+      burst_size: 10,
+      key_type: :combined
+    )
+  end
+
+  # Separate pipeline for high-rate endpoints
+  pipeline :api_high_rate do
+    plug(:accepts, ["json"])
+    plug(OpenApiSpex.Plug.PutApiSpec, module: AiDriftWeb.ApiSpec)
+    plug(AiDriftWeb.Plugs.APIAuth)
+    plug(AiDriftWeb.Plugs.RateLimiter,
+      requests_per_minute: 300,
+      burst_size: 50,
+      key_type: :combined
+    )
   end
 
   # Health check endpoint
@@ -38,11 +58,11 @@ defmodule AiDriftWeb.Router do
     get("/docs", OpenApiSpex.Plug.SwaggerUI, path: "/api/drift/openapi")
   end
 
-  scope "/api/drift" do
+  scope "/api/drift", AiDriftWeb do
     pipe_through(:api)
 
-    # OpenAPI spec endpoint
-    get("/openapi", OpenApiSpex.Plug.RenderSpec, [])
+    # OpenAPI spec endpoint with schema reference fixes
+    get("/openapi", OpenApiController, :spec)
   end
 
   # AI Drift API v1 Endpoints
@@ -102,6 +122,8 @@ defmodule AiDriftWeb.Router do
 
     live("/drift", DashboardLive)
     live("/drift/analysis", DriftDashboardLive)
+    live("/drift/alerts", AlertDashboardLive)
     live("/drift/governance", GovernanceDashboardLive)
+    live("/drift/jobs", JobsLive)
   end
 end

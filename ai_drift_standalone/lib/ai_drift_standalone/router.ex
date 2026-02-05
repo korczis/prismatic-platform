@@ -41,11 +41,11 @@ defmodule AiDriftStandalone.Router do
     get "/docs", OpenApiSpex.Plug.SwaggerUI, path: "/api/drift/openapi"
   end
 
-  scope "/api/drift" do
+  scope "/api/drift", AiDriftStandalone do
     pipe_through :api
 
-    # OpenAPI spec endpoint
-    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+    # OpenAPI spec endpoint with schema reference fixes
+    get "/openapi", OpenApiController, :spec
   end
 
   # AI Drift API v1 Endpoints
