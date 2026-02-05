@@ -4,15 +4,28 @@ defmodule AiDriftWeb.GovernanceController do
   Provides endpoints for decision registry, risk management, and compliance.
   """
 
-  use Phoenix.Controller, formats: [:json]
+  use AiDriftWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
   alias AiDrift.Governance
+  alias AiDriftWeb.Schemas.GovernanceSchemas
 
   action_fallback(AiDriftWeb.FallbackController)
 
+  tags(["Governance"])
+
+  operation(:list_decisions,
+    summary: "List governance decisions",
+    responses: [
+      ok: {"Decision list", "application/json", GovernanceSchemas.DecisionList}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
-  List registered decision systems
+  List governance decisions
   """
-  def list_systems(conn, params) do
+  def list_decisions(conn, params) do
     tenant_id = params["tenant_id"] || "default"
 
     case Governance.DecisionRegistry.list_systems(tenant_id) do
@@ -29,10 +42,19 @@ defmodule AiDriftWeb.GovernanceController do
     end
   end
 
+  operation(:create_decision,
+    summary: "Create a governance decision",
+    request_body: {"Decision input", "application/json", GovernanceSchemas.DecisionInput},
+    responses: [
+      created: {"Decision created", "application/json", GovernanceSchemas.Decision}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
-  Register a new decision system
+  Create a governance decision
   """
-  def create_system(conn, params) do
+  def create_decision(conn, params) do
     tenant_id = params["tenant_id"] || "default"
 
     case Governance.DecisionRegistry.register_system(tenant_id, params) do
@@ -48,11 +70,22 @@ defmodule AiDriftWeb.GovernanceController do
     end
   end
 
+  operation(:get_decision,
+    summary: "Get a governance decision",
+    parameters: [
+      id: [in: :path, description: "Decision ID", type: :string]
+    ],
+    responses: [
+      ok: {"Decision details", "application/json", GovernanceSchemas.DecisionDetails}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
-  Get a specific decision system
+  Get a governance decision
   """
-  def get_system(conn, %{"id" => system_id}) do
-    case Governance.DecisionRegistry.get_system(system_id) do
+  def get_decision(conn, %{"id" => decision_id}) do
+    case Governance.DecisionRegistry.get_system(decision_id) do
       {:ok, system} ->
         json(conn, %{data: system})
 
@@ -67,6 +100,70 @@ defmodule AiDriftWeb.GovernanceController do
         |> json(%{error: reason})
     end
   end
+
+  operation(:list_non_conclusions,
+    summary: "List non-conclusive outputs",
+    responses: [
+      ok: {"Non-conclusions list", "application/json", GovernanceSchemas.NonConclusionList}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
+  @doc """
+  List non-conclusive outputs
+  """
+  def list_non_conclusions(conn, params) do
+    case Governance.NonConclusionRegistry.list_non_conclusions(params) do
+      {:ok, non_conclusions} ->
+        json(conn, %{
+          data: non_conclusions,
+          meta: %{count: length(non_conclusions)}
+        })
+
+      {:error, reason} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: reason})
+    end
+  end
+
+  operation(:create_non_conclusion,
+    summary: "Create non-conclusion record",
+    request_body: {"Non-conclusion input", "application/json", GovernanceSchemas.NonConclusionInput},
+    responses: [
+      created: {"Non-conclusion created", "application/json", GovernanceSchemas.NonConclusion}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
+  @doc """
+  Create non-conclusion record
+  """
+  def create_non_conclusion(conn, params) do
+    category = Map.get(params, "category", "unclassified") |> String.to_existing_atom()
+    attrs = Map.drop(params, ["category"])
+
+    case Governance.NonConclusionRegistry.register_non_conclusion(category, attrs) do
+      {:ok, non_conclusion} ->
+        conn
+        |> put_status(:created)
+        |> json(%{data: non_conclusion})
+
+      {:error, reason} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{error: reason})
+    end
+  end
+
+  operation(:classify_intent,
+    summary: "Classify decision intent",
+    request_body: {"Intent classification input", "application/json", GovernanceSchemas.IntentClassificationInput},
+    responses: [
+      ok: {"Intent classification", "application/json", GovernanceSchemas.IntentClassification}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
 
   @doc """
   Classify intent for a drift event
@@ -85,6 +182,18 @@ defmodule AiDriftWeb.GovernanceController do
         |> json(%{error: reason})
     end
   end
+
+  operation(:get_risk_accumulation,
+    summary: "Get accumulated risk metrics",
+    parameters: [
+      system_id: [in: :query, description: "System ID", type: :string],
+      time_window: [in: :query, description: "Time window (e.g., 24h)", type: :string]
+    ],
+    responses: [
+      ok: {"Risk accumulation", "application/json", GovernanceSchemas.RiskAccumulation}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
 
   @doc """
   Get accumulated risk metrics
@@ -107,6 +216,41 @@ defmodule AiDriftWeb.GovernanceController do
     end
   end
 
+  operation(:get_timing_context,
+    summary: "Get timing context for decision",
+    parameters: [
+      decision_id: [in: :path, description: "Decision ID", type: :string]
+    ],
+    responses: [
+      ok: {"Timing context", "application/json", GovernanceSchemas.TimingContext}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
+  @doc """
+  Get timing context for decision
+  """
+  def get_timing_context(conn, %{"decision_id" => _decision_id}) do
+    case Governance.TimingContext.get_queue_status() do
+      {:ok, timing_context} ->
+        json(conn, %{data: timing_context})
+
+      {:error, reason} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: reason})
+    end
+  end
+
+  operation(:generate_narrative,
+    summary: "Generate governance narrative",
+    request_body: {"Narrative input", "application/json", GovernanceSchemas.NarrativeInput},
+    responses: [
+      ok: {"Narrative response", "application/json", GovernanceSchemas.NarrativeResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
   Generate governance narrative
   """
@@ -126,22 +270,27 @@ defmodule AiDriftWeb.GovernanceController do
     end
   end
 
+  operation(:route_alert,
+    summary: "Route governance alert",
+    request_body: {"Alert routing input", "application/json", GovernanceSchemas.AlertRoutingInput},
+    responses: [
+      ok: {"Alert routing response", "application/json", GovernanceSchemas.AlertRoutingResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
-  Get governance status overview
+  Route governance alert
   """
-  def status(conn, _params) do
-    json(conn, %{
-      status: "active",
-      modules: [
-        "DecisionRegistry",
-        "IntentClassifier",
-        "RiskAccumulation",
-        "TimingContext",
-        "NarrativeGenerator",
-        "NonConclusionRegistry",
-        "AlertRouter"
-      ],
-      version: "1.0.0"
-    })
+  def route_alert(conn, params) do
+    case Governance.AlertRouter.route_alert(params) do
+      {:ok, routing_result} ->
+        json(conn, %{data: routing_result})
+
+      {:error, reason} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: reason})
+    end
   end
 end
