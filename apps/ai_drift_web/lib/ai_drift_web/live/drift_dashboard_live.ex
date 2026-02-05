@@ -6,11 +6,21 @@ defmodule AiDriftWeb.DriftDashboardLive do
   use Phoenix.LiveView
 
   @impl true
-  def mount(_params, _session, socket) do
-    if connected?(socket), do: :timer.send_interval(5000, self(), :update)
+  def mount(_params, session, socket) do
+    tenant_id = session["tenant_id"] || "default"
+
+    if connected?(socket) do
+      # Subscribe to PubSub for real-time updates
+      Phoenix.PubSub.subscribe(AiDriftWeb.PubSub, "drift:#{tenant_id}")
+      Phoenix.PubSub.subscribe(AiDriftWeb.PubSub, "drift:metrics:#{tenant_id}")
+
+      # Keep periodic updates as fallback
+      :timer.send_interval(5000, self(), :update)
+    end
 
     {:ok,
      assign(socket,
+       tenant_id: tenant_id,
        drift_metrics: fetch_drift_metrics(),
        alerts: fetch_alerts(),
        confidence_trend: fetch_confidence_trend()
@@ -24,6 +34,29 @@ defmodule AiDriftWeb.DriftDashboardLive do
        drift_metrics: fetch_drift_metrics(),
        alerts: fetch_alerts()
      )}
+  end
+
+  @impl true
+  def handle_info({:drift_detected, drift_event}, socket) do
+    # Real-time drift detection - update metrics immediately
+    {:noreply,
+     assign(socket,
+       drift_metrics: fetch_drift_metrics(),
+       alerts: fetch_alerts(),
+       last_drift: drift_event
+     )}
+  end
+
+  @impl true
+  def handle_info({:drift_metrics_updated, metrics}, socket) do
+    # Direct metrics update via PubSub
+    {:noreply, assign(socket, :drift_metrics, metrics)}
+  end
+
+  @impl true
+  def handle_info({:confidence_trend_updated, trend}, socket) do
+    # Real-time confidence trend update
+    {:noreply, assign(socket, :confidence_trend, trend)}
   end
 
   @impl true

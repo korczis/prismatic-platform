@@ -26,9 +26,27 @@ defmodule AiDriftWeb.EventController do
   """
   def create(conn, %{"events" => events}) do
     alias AiDrift.Ingestion.EventProcessor
+    alias AiDrift.Auth.RBAC
+    alias AiDrift.Audit.Logger, as: AuditLogger
+
+    # Check authorization
+    user_context = get_user_context(conn)
+    RBAC.enforce_resource!(user_context, "events", :write)
 
     # Extract tenant_id from the connection (could be from auth headers)
     tenant_id = get_tenant_id(conn)
+
+    # Log the API call
+    AuditLogger.log_api_call(%{
+      user: user_context.user,
+      tenant_id: tenant_id,
+      action: "create_events",
+      resource: "events",
+      request_id: Logger.metadata()[:request_id],
+      ip_address: get_client_ip(conn),
+      user_agent: get_req_header(conn, "user-agent") |> List.first(),
+      metadata: %{event_count: length(events)}
+    })
 
     # Prepare events with tenant_id and timestamps
     prepared_events = prepare_events(events, tenant_id)
@@ -252,6 +270,46 @@ defmodule AiDriftWeb.EventController do
     |> case do
       [tenant_id | _] -> tenant_id
       [] -> conn.assigns[:tenant_id] || "default-tenant"
+    end
+  end
+
+  defp get_user_context(conn) do
+    # Build user context from conn.assigns (set by APIAuth plug)
+    alias AiDrift.Auth.RBAC
+
+    user = Map.get(conn.assigns, :current_user, "anonymous")
+    tenant_id = get_tenant_id(conn)
+
+    # Determine role from API scopes
+    role = determine_role_from_scopes(conn.assigns[:api_scopes] || [])
+
+    RBAC.create_user_context(user, role, tenant_id)
+  end
+
+  defp determine_role_from_scopes(scopes) do
+    cond do
+      :admin in scopes -> :admin
+      :write in scopes -> :operator
+      :analyze in scopes -> :analyst
+      :audit in scopes -> :auditor
+      true -> :viewer
+    end
+  end
+
+  defp get_client_ip(conn) do
+    # Check X-Forwarded-For header first (for proxies)
+    case get_req_header(conn, "x-forwarded-for") do
+      [forwarded | _] ->
+        forwarded
+        |> String.split(",")
+        |> List.first()
+        |> String.trim()
+
+      [] ->
+        # Fall back to remote_ip
+        conn.remote_ip
+        |> :inet.ntoa()
+        |> to_string()
     end
   end
 

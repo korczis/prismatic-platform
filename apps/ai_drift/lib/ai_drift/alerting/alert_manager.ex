@@ -230,6 +230,9 @@ defmodule AiDrift.Alerting.AlertManager do
 
     results = if webhook_result, do: [webhook_result | results], else: results
 
+    # Broadcast alert via PubSub for real-time dashboard updates
+    broadcast_alert_event(notification_data)
+
     # Here you could add email and Slack notifications
     # For now, we'll just return the webhook result
 
@@ -278,5 +281,24 @@ defmodule AiDrift.Alerting.AlertManager do
       {:threshold_not_met, _} ->
         %{alert_id: alert.id, triggered: false, reason: "threshold_not_met"}
     end
+  end
+
+  defp broadcast_alert_event(notification_data) do
+    # Broadcast to tenant-specific alert channel
+    Phoenix.PubSub.broadcast(
+      AiDrift.PubSub,
+      "alerts:#{notification_data.tenant_id}",
+      {:alert_triggered, notification_data}
+    )
+
+    # Also broadcast to general drift channel for visibility
+    Phoenix.PubSub.broadcast(
+      AiDrift.PubSub,
+      "drift:#{notification_data.tenant_id}",
+      {:alert_triggered, notification_data}
+    )
+
+    require Logger
+    Logger.info("Broadcast alert for system #{notification_data.system_id}, tenant #{notification_data.tenant_id}")
   end
 end

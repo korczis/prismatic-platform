@@ -361,4 +361,25 @@ defmodule AiDriftWeb.Schemas.GovernanceSchemas do
       }
     })
   end
+
+  # Schema aliases for controller usage
+  defmodule IntentClassificationInput do
+    defdelegate schema(), to: IntentInput
+  end
+
+  defmodule NarrativeInput do
+    defdelegate schema(), to: NarrativeRequest
+  end
+
+  defmodule NarrativeResponse do
+    defdelegate schema(), to: Narrative
+  end
+
+  defmodule AlertRoutingInput do
+    defdelegate schema(), to: AlertInput
+  end
+
+  defmodule AlertRoutingResponse do
+    defdelegate schema(), to: AlertRoute
+  end
 end

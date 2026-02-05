@@ -179,14 +179,25 @@ defmodule AiDrift.Storage.BaselineStore do
   end
 
   defp format_statistics(stats) do
+    avg_size =
+      case stats.avg_sample_size do
+        nil -> 0
+        val when is_float(val) -> round(val)
+        val when is_integer(val) -> val
+        _ -> 0
+      end
+
+    total = stats.total_baselines || 0
+    active = stats.active_count || 0
+
     %{
-      total_baselines: stats.total_baselines || 0,
-      active_count: stats.active_count || 0,
-      avg_sample_size: round(stats.avg_sample_size || 0),
+      total_baselines: total,
+      active_count: active,
+      avg_sample_size: avg_size,
       systems_count: stats.systems_count || 0,
       active_rate:
-        if stats.total_baselines > 0 do
-          Float.round((stats.active_count || 0) / stats.total_baselines * 100, 1)
+        if total > 0 do
+          Float.round(active / total * 100, 1)
         else
           0.0
         end

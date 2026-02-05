@@ -76,6 +76,39 @@ config :prismatic_web, Oban,
     playbooks: [limit: 3, paused: false]
   ]
 
+# Configure Oban for ai_drift (AI Drift Detection Jobs)
+# Background maintenance, cleanup, and monitoring jobs
+config :ai_drift, Oban,
+  repo: AiDrift.Repo,
+  plugins: [
+    # Error handling and retries
+    {Lifeline, rescue_after: to_timeout.(minute: 30)},
+
+    # Pruning old jobs (keep 7 days of completed jobs)
+    {Pruner, max_age: 60 * 60 * 24 * 7},
+
+    # Periodic jobs with cron schedule
+    {Oban.Plugins.Cron,
+     crontab: [
+       # TTL cleanup job - runs daily at 2 AM
+       {"0 2 * * *", AiDrift.Jobs.TTLCleanup},
+       # Baseline recomputation - runs every hour
+       {"0 * * * *", AiDrift.Jobs.BaselineComputer},
+       # Partition management - runs monthly on the 1st at 3 AM
+       {"0 3 1 * *", AiDrift.Jobs.PartitionManager}
+     ]}
+  ],
+  queues: [
+    # Default queue for general jobs
+    default: [limit: 10, paused: false],
+
+    # Maintenance queue for cleanup and partition jobs
+    maintenance: [limit: 5, paused: false],
+
+    # Critical queue for high-priority jobs
+    critical: [limit: 20, paused: false]
+  ]
+
 # Development-specific overrides
 if config_env() == :dev do
   # Reduce concurrency in development
@@ -94,6 +127,13 @@ if config_env() == :dev do
       operations: [limit: 2],
       playbooks: [limit: 1]
     ]
+
+  config :ai_drift, Oban,
+    queues: [
+      default: [limit: 3],
+      maintenance: [limit: 2],
+      critical: [limit: 5]
+    ]
 end
 
 # Test environment overrides
@@ -108,6 +148,11 @@ if config_env() == :test do
   config :prismatic_web, Oban,
     name: PrismaticWeb.Oban,
     repo: Prismatic.Repo,
+    testing: :manual
+
+  config :ai_drift, Oban,
+    name: AiDrift.Oban,
+    repo: AiDrift.Repo,
     testing: :manual
 end
 
@@ -128,5 +173,12 @@ if config_env() == :prod do
       strategic_ops: [limit: 5],
       operations: [limit: 10],
       playbooks: [limit: 5]
+    ]
+
+  config :ai_drift, Oban,
+    queues: [
+      default: [limit: 15],
+      maintenance: [limit: 8],
+      critical: [limit: 25]
     ]
 end

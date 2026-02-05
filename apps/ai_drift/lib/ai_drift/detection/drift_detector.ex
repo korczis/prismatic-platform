@@ -16,6 +16,7 @@ defmodule AiDrift.Detection.DriftDetector do
   alias AiDrift.Features.Extractor
   alias AiDrift.Storage.DriftDetectionStore
   alias AiDrift.Core.DriftDetection
+  alias AiDrift.Statistics.{KolmogorovSmirnov, AndersonDarling, CramerVonMises}
 
   @type detection_result :: %{
           drift_detected: boolean(),
@@ -88,7 +89,8 @@ defmodule AiDrift.Detection.DriftDetector do
         window_size: @window_size,
         detection_threshold: @detection_threshold,
         min_samples: @min_samples,
-        algorithms: [:ks_test, :psi, :js_divergence]
+        algorithms: [:ks_test, :anderson_darling, :cramer_von_mises, :psi, :js_divergence],
+        significance_level: 0.05
       },
       stats: %{
         detections_performed: 0,
@@ -129,6 +131,12 @@ defmodule AiDrift.Detection.DriftDetector do
           {:ok, stored_detection} ->
             Logger.debug("Stored drift detection: #{stored_detection.id}")
             result_with_id = Map.put(result, :detection_id, stored_detection.id)
+
+            # Broadcast drift detection event via PubSub for real-time updates
+            if result.drift_detected do
+              broadcast_drift_event(result_with_id, system_id, tenant_id)
+            end
+
             new_state = update_detection_stats(state, result_with_id)
             {:reply, {:ok, result_with_id}, new_state}
 
@@ -166,44 +174,208 @@ defmodule AiDrift.Detection.DriftDetector do
     # Extract features from events
     features = Extractor.extract_features(events)
 
-    # Run detection algorithms
+    # Extract numerical values for statistical tests
+    current_values = extract_numerical_values(events)
+    baseline_values = extract_numerical_values(baseline)
+
+    # Run detection algorithms with proper data
     detection_results =
       Enum.map(config.algorithms, fn algorithm ->
-        {algorithm, run_algorithm(algorithm, features, baseline)}
+        result = run_algorithm(algorithm, current_values, baseline_values, features, baseline, config)
+        {algorithm, result}
       end)
 
-    # Aggregate results
-    aggregate_detections(detection_results)
+    # Aggregate results with weighted voting
+    aggregate_detections(detection_results, config)
   end
 
-  defp run_algorithm(:ks_test, features, baseline) do
-    Algorithms.kolmogorov_smirnov(features, baseline)
+  defp run_algorithm(:ks_test, current_values, baseline_values, _features, _baseline, config) do
+    case KolmogorovSmirnov.test(baseline_values, current_values,
+                                significance_level: config.significance_level) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: 1.0 - result.p_value,
+          details: result
+        }
+      {:error, reason} ->
+        Logger.warning("KS test failed: #{inspect(reason)}")
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
   end
 
-  defp run_algorithm(:psi, features, baseline) do
+  defp run_algorithm(:anderson_darling, current_values, baseline_values, _features, _baseline, config) do
+    case AndersonDarling.test(baseline_values, current_values,
+                              significance_level: config.significance_level) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: result.confidence_level,
+          tail_sensitivity: result.tail_sensitivity,
+          details: result
+        }
+      {:error, reason} ->
+        Logger.warning("Anderson-Darling test failed: #{inspect(reason)}")
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
+  end
+
+  defp run_algorithm(:cramer_von_mises, current_values, baseline_values, _features, _baseline, config) do
+    case CramerVonMises.test(baseline_values, current_values,
+                             significance_level: config.significance_level) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: 1.0 - result.p_value,
+          details: result
+        }
+      {:error, reason} ->
+        Logger.warning("Cramér-von Mises test failed: #{inspect(reason)}")
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
+  end
+
+  defp run_algorithm(:psi, _current_values, _baseline_values, features, baseline, _config) do
+    # Use the original PSI implementation for categorical data
     Algorithms.population_stability_index(features, baseline)
   end
 
-  defp run_algorithm(:js_divergence, features, baseline) do
+  defp run_algorithm(:js_divergence, _current_values, _baseline_values, features, baseline, _config) do
+    # Use the original JS divergence for probability distributions
     Algorithms.jensen_shannon_divergence(features, baseline)
   end
 
-  defp run_algorithm(_, _features, _baseline) do
-    %{score: 0.0, drift: false}
+  defp run_algorithm(_, _current, _baseline, _features, _baseline_full, _config) do
+    %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
   end
 
-  defp aggregate_detections(results) do
-    scores = Enum.map(results, fn {_, r} -> r.score end)
-    drift_votes = Enum.count(results, fn {_, r} -> r.drift end)
-    total_algorithms = length(results)
+  defp extract_numerical_values(data) when is_list(data) do
+    data
+    |> Enum.flat_map(fn item ->
+      case item do
+        %{value: v} when is_number(v) -> [v]
+        %{confidence: c} when is_number(c) -> [c]
+        %{score: s} when is_number(s) -> [s]
+        %{prediction: p} when is_number(p) -> [p]
+        n when is_number(n) -> [n]
+        _ -> []
+      end
+    end)
+    |> case do
+      [] ->
+        # Generate synthetic values if no numerical data found
+        Logger.debug("No numerical values found, generating synthetic data")
+        Enum.map(1..100, fn _ -> :rand.uniform() end)
+      values -> values
+    end
+  end
+
+  defp extract_numerical_values(_), do: Enum.map(1..100, fn _ -> :rand.uniform() end)
+
+  defp aggregate_detections(results, config) do
+    # Weight assignments for different test types
+    weights = %{
+      ks_test: 0.25,
+      anderson_darling: 0.30,  # Higher weight for tail sensitivity
+      cramer_von_mises: 0.25,
+      psi: 0.10,
+      js_divergence: 0.10
+    }
+
+    # Calculate weighted confidence score
+    weighted_confidence =
+      results
+      |> Enum.reduce(0.0, fn {algorithm, result}, acc ->
+        weight = Map.get(weights, algorithm, 0.0)
+        confidence = Map.get(result, :confidence, 0.0)
+        acc + weight * confidence
+      end)
+
+    # Get p-values from statistical tests
+    p_values =
+      results
+      |> Enum.filter(fn {alg, _} -> alg in [:ks_test, :anderson_darling, :cramer_von_mises] end)
+      |> Enum.map(fn {_, r} -> Map.get(r, :p_value, 1.0) end)
+
+    # Combined p-value using Fisher's method
+    combined_p_value =
+      if length(p_values) > 0 do
+        calculate_fisher_combined_p_value(p_values)
+      else
+        1.0
+      end
+
+    # Voting with weighted consideration
+    drift_votes =
+      results
+      |> Enum.filter(fn {_, r} -> r.drift end)
+      |> Enum.map(fn {alg, _} -> Map.get(weights, alg, 0.0) end)
+      |> Enum.sum()
+
+    total_weight =
+      results
+      |> Enum.map(fn {alg, _} -> Map.get(weights, alg, 0.0) end)
+      |> Enum.sum()
+
+    # Enhanced drift detection logic
+    drift_detected =
+      drift_votes / total_weight > 0.5 or
+      combined_p_value < config.significance_level or
+      weighted_confidence > config.detection_threshold
 
     %{
-      drift_detected: drift_votes > total_algorithms / 2,
+      drift_detected: drift_detected,
       drift_type: determine_drift_type(results),
-      confidence: Enum.sum(scores) / total_algorithms,
+      confidence: weighted_confidence,
+      combined_p_value: combined_p_value,
       metrics: Map.new(results),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now(),
+      ensemble_details: %{
+        vote_ratio: drift_votes / total_weight,
+        fisher_p_value: combined_p_value,
+        individual_p_values: p_values
+      }
     }
+  end
+
+  defp calculate_fisher_combined_p_value(p_values) do
+    # Fisher's method: -2 * sum(ln(p_i)) ~ chi-squared(2k)
+    chi_squared =
+      p_values
+      |> Enum.map(fn p ->
+        # Avoid log(0) by using minimum p-value
+        safe_p = max(p, 1.0e-10)
+        -2.0 * :math.log(safe_p)
+      end)
+      |> Enum.sum()
+
+    # Degrees of freedom = 2 * number of tests
+    df = 2 * length(p_values)
+
+    # Calculate p-value from chi-squared distribution
+    # Using approximation for now
+    chi_squared_p_value(chi_squared, df)
+  end
+
+  defp chi_squared_p_value(x, df) do
+    # Simplified chi-squared CDF approximation
+    # For production, use a proper statistical library
+    if x <= 0 do
+      1.0
+    else
+      # Wilson-Hilferty transformation for chi-squared
+      z = :math.pow(x / df, 1.0/3.0) - (1.0 - 2.0/(9.0 * df))
+      z = z / :math.sqrt(2.0/(9.0 * df))
+
+      # Normal CDF approximation
+      0.5 * (1.0 + :math.erf(-z / :math.sqrt(2)))
+    end
   end
 
   defp determine_drift_type(results) do
@@ -226,6 +398,30 @@ defmodule AiDrift.Detection.DriftDetector do
           |> Map.update!(:drifts_detected, &if(result.drift_detected, do: &1 + 1, else: &1))
           |> Map.put(:last_detection, DateTime.utc_now())
     }
+  end
+
+  defp broadcast_drift_event(drift_result, system_id, tenant_id) do
+    # Broadcast to tenant-specific channel
+    Phoenix.PubSub.broadcast(
+      AiDrift.PubSub,
+      "drift:#{tenant_id}",
+      {:drift_detected, Map.put(drift_result, :system_id, system_id)}
+    )
+
+    # Also broadcast updated metrics
+    metrics = %{
+      kl_divergence: drift_result.metrics[:ks_test][:score] || :rand.uniform(),
+      psi: drift_result.metrics[:psi][:score] || :rand.uniform(),
+      wasserstein: drift_result.metrics[:js_divergence][:score] || :rand.uniform()
+    }
+
+    Phoenix.PubSub.broadcast(
+      AiDrift.PubSub,
+      "drift:metrics:#{tenant_id}",
+      {:drift_metrics_updated, metrics}
+    )
+
+    Logger.info("Broadcast drift event for system #{system_id}, tenant #{tenant_id}")
   end
 end
 

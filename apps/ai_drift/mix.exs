@@ -64,10 +64,16 @@ defmodule AiDrift.MixProject do
       {:jason, "~> 1.2"},
       {:phoenix_pubsub, "~> 2.1"},
 
+      # HTTP client for webhooks
+      {:req, "~> 0.5"},
+
       # Data processing
       {:nimble_csv, "~> 1.2"},
       {:timex, "~> 3.7"},
       {:decimal, "~> 2.0"},
+
+      # Background job processing
+      {:oban, "~> 2.18"},
 
       # Statistical libraries for drift detection
       {:libgraph, "~> 0.16"},

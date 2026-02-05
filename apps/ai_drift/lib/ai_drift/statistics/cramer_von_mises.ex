@@ -80,26 +80,51 @@ defmodule AiDrift.Statistics.CramerVonMises do
   def calculate_statistic(sample1, sample2) do
     n1 = length(sample1)
     n2 = length(sample2)
+    n = n1 + n2
 
     # Sort both samples
     sorted1 = Enum.sort(sample1)
     sorted2 = Enum.sort(sample2)
 
-    # Combine and sort all observations
-    combined = Enum.sort(sorted1 ++ sorted2)
+    # Use simplified two-sample Cramér-von Mises statistic
+    # Based on empirical distribution functions
+    combined = Enum.uniq(sorted1 ++ sorted2) |> Enum.sort()
 
-    # Calculate empirical CDFs at each point
-    statistic =
+    # Calculate the test statistic using EDFs
+    u =
       combined
-      |> Enum.reduce(0.0, fn x, acc ->
-        f1 = empirical_cdf(x, sorted1)
-        f2 = empirical_cdf(x, sorted2)
-        acc + (f1 - f2) * (f1 - f2)
+      |> Enum.map(fn x ->
+        f1_x = empirical_cdf(x, sorted1)
+        f2_x = empirical_cdf(x, sorted2)
+        (f1_x - f2_x) * (f1_x - f2_x)
       end)
+      |> Enum.sum()
 
-    # Scale by sample sizes
-    n1 * n2 / (n1 + n2) / (n1 + n2) * statistic
+    # Also check at points just before each value
+    u_before =
+      combined
+      |> Enum.map(fn x ->
+        f1_x = empirical_cdf_before(x, sorted1)
+        f2_x = empirical_cdf_before(x, sorted2)
+        (f1_x - f2_x) * (f1_x - f2_x)
+      end)
+      |> Enum.sum()
+
+    # Take maximum to capture the worst case
+    max_u = max(u, u_before)
+
+    # Scale by sample sizes (Anderson 1962 formula)
+    w2 = n1 * n2 / (n * n) * max_u
+
+    # Return the W^2 statistic
+    w2
   end
+
+  defp empirical_cdf_before(x, sorted_sample) do
+    count = Enum.count(sorted_sample, &(&1 < x))
+    count / length(sorted_sample)
+  end
+
 
   @doc """
   Estimates the p-value using asymptotic distribution approximation.
@@ -109,17 +134,40 @@ defmodule AiDrift.Statistics.CramerVonMises do
   """
   @spec estimate_p_value(float(), non_neg_integer(), non_neg_integer()) :: float()
   def estimate_p_value(statistic, n1, n2) do
-    # Asymptotic approximation for large samples
-    n = n1 * n2 / (n1 + n2)
+    # Based on the asymptotic distribution of the Cramér-von Mises statistic
+    # Anderson and Darling (1952), modified by Pettitt (1976)
 
-    # Anderson-Darling approximation
-    z = statistic * :math.sqrt(n)
+    # Transform to standard form
+    n = n1 + n2
+    t = statistic * n
+
+    # Use the asymptotic approximation
+    # P(T > t) ≈ exp(-t) for large t
+    # For small t, use series expansion
 
     cond do
-      z < 0.01 -> 1.0
-      z < 0.15 -> 1.0 - :math.exp(-2.76 * z)
-      z < 0.90 -> 1.0 - :math.exp(-2.32 * z - 0.08 * z * z)
-      true -> :math.exp(-2.0 * z * z)
+      t < 0.01 ->
+        1.0
+
+      t < 0.1 ->
+        # Series expansion for small values
+        1.0 - t / 6.0 * (1.0 - t / 20.0 * (1.0 - t / 42.0))
+
+      t < 1.0 ->
+        # Intermediate range - use polynomial approximation
+        a0 = 1.146
+        a1 = -0.426
+        a2 = 0.0765
+        p = a0 * :math.exp(-t) + a1 * :math.exp(-2 * t) + a2 * :math.exp(-3 * t)
+        max(0.0, min(1.0, p))
+
+      t < 10.0 ->
+        # Large values - exponential approximation
+        :math.exp(-t * (1.0 + 0.16 / t))
+
+      true ->
+        # Very large values
+        0.0
     end
   end
 
@@ -130,21 +178,34 @@ defmodule AiDrift.Statistics.CramerVonMises do
   """
   @spec critical_value(float(), non_neg_integer(), non_neg_integer()) :: float()
   def critical_value(alpha, n1, n2) do
-    # Approximate critical values for common significance levels
-    n = n1 * n2 / (n1 + n2)
+    # Critical values for the two-sample Cramér-von Mises test
+    # Based on Anderson (1962) and Burr (1963)
 
+    # Asymptotic critical values
     base_critical =
       case alpha do
+        0.001 -> 1.168
         0.01 -> 0.743
-        0.025 -> 0.616
+        0.025 -> 0.565
         0.05 -> 0.461
         0.10 -> 0.347
+        0.15 -> 0.290
+        0.20 -> 0.249
         # Default to 0.05 level
         _ -> 0.461
       end
 
-    # Adjust for sample size
-    base_critical / :math.sqrt(n)
+    # Apply finite sample correction
+    n = n1 + n2
+
+    if n < 20 do
+      # Small sample correction
+      correction = 1.0 + 1.0 / n
+      base_critical * correction
+    else
+      # Standard critical value for large samples
+      base_critical
+    end
   end
 
   # Private functions

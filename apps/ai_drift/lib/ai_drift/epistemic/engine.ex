@@ -212,7 +212,7 @@ defmodule AiDrift.Epistemic.Engine do
     }
 
     State.changeset(%State{}, attrs)
-    |> apply_action(:validate)
+    |> Ecto.Changeset.apply_action(:validate)
   end
 
   defp calculate_confidence(prev_confidence, evidence_summary, event) do

@@ -21,7 +21,8 @@ defmodule AiDriftWeb.ApiSpec do
     RiskApi,
     AnalyticsApi,
     AlertApi,
-    Common
+    Common,
+    GovernanceSchemas
   }
 
   @behaviour OpenApi
@@ -128,7 +129,24 @@ defmodule AiDriftWeb.ApiSpec do
           # Alert schemas
           "AlertRequest" => AlertApi.AlertRequest.schema(),
           "AlertResponse" => AlertApi.AlertResponse.schema(),
-          "Alert" => AlertApi.Alert.schema()
+          "Alert" => AlertApi.Alert.schema(),
+
+          # Governance schemas
+          "Decision" => GovernanceSchemas.Decision.schema(),
+          "DecisionInput" => GovernanceSchemas.DecisionInput.schema(),
+          "DecisionList" => GovernanceSchemas.DecisionList.schema(),
+          "DecisionDetails" => GovernanceSchemas.DecisionDetails.schema(),
+          "NonConclusion" => GovernanceSchemas.NonConclusion.schema(),
+          "NonConclusionInput" => GovernanceSchemas.NonConclusionInput.schema(),
+          "NonConclusionList" => GovernanceSchemas.NonConclusionList.schema(),
+          "RiskAccumulation" => GovernanceSchemas.RiskAccumulation.schema(),
+          "IntentClassification" => GovernanceSchemas.IntentClassification.schema(),
+          "IntentClassificationInput" => GovernanceSchemas.IntentClassificationInput.schema(),
+          "TimingContext" => GovernanceSchemas.TimingContext.schema(),
+          "NarrativeInput" => GovernanceSchemas.NarrativeInput.schema(),
+          "NarrativeResponse" => GovernanceSchemas.NarrativeResponse.schema(),
+          "AlertRoutingInput" => GovernanceSchemas.AlertRoutingInput.schema(),
+          "AlertRoutingResponse" => GovernanceSchemas.AlertRoutingResponse.schema()
         }
       },
       tags: [
@@ -155,6 +173,10 @@ defmodule AiDriftWeb.ApiSpec do
         %{
           name: "Alerts",
           description: "Alert configuration and management"
+        },
+        %{
+          name: "Governance",
+          description: "AI governance, compliance, and decision tracking for HRAiME compliance"
         }
       ]
     }

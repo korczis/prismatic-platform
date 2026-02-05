@@ -18,11 +18,17 @@ defmodule AiDriftWeb.DashboardLive do
 
   @impl true
   def mount(_params, session, socket) do
+    tenant_id = session["tenant_id"] || "default"
+
     if connected?(socket) do
+      # Subscribe to PubSub topics for real-time updates
+      Phoenix.PubSub.subscribe(AiDriftWeb.PubSub, "drift:#{tenant_id}")
+      Phoenix.PubSub.subscribe(AiDriftWeb.PubSub, "alerts:#{tenant_id}")
+      Phoenix.PubSub.subscribe(AiDriftWeb.PubSub, "risk:#{tenant_id}")
+
+      # Schedule periodic refresh for non-critical updates
       schedule_refresh()
     end
-
-    tenant_id = session["tenant_id"] || "default"
 
     socket =
       socket
@@ -394,6 +400,47 @@ defmodule AiDriftWeb.DashboardLive do
       |> load_risk_summary()
 
     schedule_refresh()
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:drift_detected, drift_event}, socket) do
+    # Real-time drift detection update
+    socket =
+      socket
+      |> load_recent_drifts()
+      |> load_metrics()
+      |> put_flash(:info, "New drift detected in #{drift_event.system_id}")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:alert_triggered, alert}, socket) do
+    # Real-time alert update
+    socket =
+      socket
+      |> load_risk_summary()
+      |> put_flash(:warning, "Alert: #{alert.message}")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:risk_updated, risk_data}, socket) do
+    # Real-time risk score update
+    socket =
+      socket
+      |> load_risk_summary()
+      |> assign(:latest_risk, risk_data)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:metrics_updated, metrics}, socket) do
+    # Real-time metrics update
+    socket = assign(socket, :metrics, metrics)
     {:noreply, socket}
   end
 

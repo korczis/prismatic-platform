@@ -24,8 +24,17 @@ defmodule AiDrift.Application do
         # PubSub for real-time updates
         {Phoenix.PubSub, name: AiDrift.PubSub},
 
+        # Background job processing
+        {Oban, oban_config()},
+
         # Resilience layer
         AiDrift.Resilience.Supervisor,
+
+        # Security services
+        {AiDrift.Audit.Logger, restart: :permanent, shutdown: 5_000},
+
+        # Analytics subsystem (includes Epistemic Engine)
+        AiDrift.Analytics.Supervisor,
 
         # Core services with restart strategies
         {AiDrift.Security.MultiTenant, restart: :permanent, shutdown: 5_000},
@@ -54,5 +63,31 @@ defmodule AiDrift.Application do
 
       Supervisor.start_link(children, opts)
     end
+  end
+
+  defp oban_config do
+    Application.get_env(:ai_drift, Oban) ||
+      [
+        repo: AiDrift.Repo,
+        plugins: [
+          # Prune old jobs
+          {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},
+          # Periodic jobs with cron schedule
+          {Oban.Plugins.Cron,
+           crontab: [
+             # TTL cleanup job - runs daily at 2 AM
+             {"0 2 * * *", AiDrift.Jobs.TTLCleanup},
+             # Baseline recomputation - runs every hour
+             {"0 * * * *", AiDrift.Jobs.BaselineComputer},
+             # Partition management - runs monthly on the 1st at 3 AM
+             {"0 3 1 * *", AiDrift.Jobs.PartitionManager}
+           ]}
+        ],
+        queues: [
+          default: 10,
+          maintenance: 5,
+          critical: 20
+        ]
+      ]
   end
 end

@@ -59,6 +59,27 @@ defmodule AiDrift.Detection.BaselineManager do
   end
 
   @doc """
+  Updates baseline for a specific type (used by job workers).
+  """
+  def update_baseline(system_id, tenant_id, baseline_type, baseline) do
+    GenServer.cast(__MODULE__, {:update_baseline, system_id, tenant_id, baseline_type, baseline})
+  end
+
+  @doc """
+  Refreshes all baselines for a system (used by job workers).
+  """
+  def refresh_baselines(system_id, tenant_id) do
+    GenServer.cast(__MODULE__, {:refresh_baselines, system_id, tenant_id})
+  end
+
+  @doc """
+  Gets baseline statistics for a system (used by job workers).
+  """
+  def get_baseline_stats(system_id, tenant_id) do
+    GenServer.call(__MODULE__, {:get_baseline_stats, system_id, tenant_id})
+  end
+
+  @doc """
   Computes a baseline from raw data.
 
   This is a synchronous function that computes statistical baseline
@@ -144,8 +165,34 @@ defmodule AiDrift.Detection.BaselineManager do
   end
 
   @impl true
+  def handle_call({:get_baseline_stats, system_id, tenant_id}, _from, state) do
+    key = {system_id, tenant_id}
+    stats = %{
+      baselines: Map.get(state.baselines, key, %{}),
+      last_updated: DateTime.utc_now(),
+      active_types: Map.keys(Map.get(state.baselines, key, %{}))
+    }
+    {:reply, {:ok, stats}, state}
+  end
+
+  @impl true
   def handle_cast({:update_rolling, tenant_id, events}, state) do
     new_state = update_rolling_baseline_internal(state, tenant_id, events)
+    {:noreply, new_state}
+  end
+
+  @impl true
+  def handle_cast({:update_baseline, system_id, tenant_id, baseline_type, baseline}, state) do
+    key = {system_id, tenant_id}
+    new_state = store_baseline(state, key, baseline_type, baseline)
+    {:noreply, new_state}
+  end
+
+  @impl true
+  def handle_cast({:refresh_baselines, system_id, tenant_id}, state) do
+    # Trigger baseline refresh for the system
+    key = {system_id, tenant_id}
+    new_state = update_tenant_baselines(state, key)
     {:noreply, new_state}
   end
 

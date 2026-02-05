@@ -28,7 +28,7 @@ config :ai_drift_standalone, AiDriftStandalone.Endpoint,
   check_origin: false,
   code_reloader: true,
   debug_errors: true,
-  secret_key_base: "ai_drift_dev_secret_key_base_not_used_in_production",
+  secret_key_base: "ai_drift_dev_secret_key_base_not_used_in_production_minimum_64_bytes_required",
   watchers: []
 
 # Watch static and templates for browser reloading.

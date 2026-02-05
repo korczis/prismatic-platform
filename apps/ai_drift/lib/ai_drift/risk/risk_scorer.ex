@@ -121,6 +121,9 @@ defmodule AiDrift.Risk.RiskScorer do
     # Update accumulator
     new_state = update_accumulator(state, key, risk_score)
 
+    # Broadcast risk score update via PubSub
+    broadcast_risk_update(risk_score, system_id, tenant_id)
+
     {:reply, {:ok, risk_score}, new_state}
   end
 
@@ -366,6 +369,28 @@ defmodule AiDrift.Risk.RiskScorer do
   defp schedule_decay do
     # Every minute
     Process.send_after(self(), :decay_risks, 60_000)
+  end
+
+  defp broadcast_risk_update(risk_score, system_id, tenant_id) do
+    risk_data = Map.put(risk_score, :system_id, system_id)
+
+    # Broadcast to tenant-specific risk channel
+    Phoenix.PubSub.broadcast(
+      AiDrift.PubSub,
+      "risk:#{tenant_id}",
+      {:risk_updated, risk_data}
+    )
+
+    # Also broadcast critical risks to the main drift channel
+    if risk_score.severity in [:critical, :high] do
+      Phoenix.PubSub.broadcast(
+        AiDrift.PubSub,
+        "drift:#{tenant_id}",
+        {:risk_updated, risk_data}
+      )
+    end
+
+    Logger.info("Broadcast risk update: #{risk_score.severity} for system #{system_id}")
   end
 end
 

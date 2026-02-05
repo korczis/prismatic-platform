@@ -25,6 +25,9 @@ defmodule AiDrift.Governance.DecisionRegistry do
   use GenServer
   require Logger
 
+  alias AiDrift.Repo
+  alias AiDrift.Schemas.Decision
+
   @type system_id :: String.t()
   @type tenant_id :: String.t()
 
@@ -506,6 +509,35 @@ defmodule AiDrift.Governance.DecisionRegistry do
         recorded_at: DateTime.utc_now()
       }
 
+      # Persist decision to database
+      db_attrs = %{
+        decision_id: decision_id,
+        request_id: decision_record.request_id,
+        model_id: decision_record.model_id,
+        system_id: decision_record.system_id,
+        tenant_id: params[:tenant_id],
+        decision_type: decision_record.decision_type,
+        confidence_score: decision_record.confidence_score,
+        risk_level: decision_record.risk_level,
+        compliance_status: decision_record.compliance_status,
+        metadata: decision_record.metadata,
+        narrative: decision_record.narrative,
+        audit_trail: decision_record.audit_trail,
+        recorded_at: decision_record.recorded_at
+      }
+
+      case Repo.insert(Decision.changeset(%Decision{}, db_attrs)) do
+        {:ok, _db_decision} ->
+          Logger.info(
+            "[DecisionRegistry] Decision persisted to database: #{decision_id}"
+          )
+
+        {:error, changeset} ->
+          Logger.error(
+            "[DecisionRegistry] Failed to persist decision: #{inspect(changeset)}"
+          )
+      end
+
       new_decisions = Map.put(state.decisions, decision_id, decision_record)
 
       audit_entry = %{
@@ -633,12 +665,12 @@ defmodule AiDrift.Governance.DecisionRegistry do
 
   @impl true
   def handle_info(:flush_audit_buffer, state) do
-    # In production, this would persist to database
+    # Persist audit entries to database
     if length(state.audit_buffer) > 0 do
       Logger.debug("[DecisionRegistry] Flushing #{length(state.audit_buffer)} audit entries")
 
-      # TODO: Persist to AiDrift.Repo
-      # Enum.each(state.audit_buffer, &persist_audit_entry/1)
+      # Persist each audit entry to the ai_drift_audit_trail table
+      Enum.each(state.audit_buffer, &persist_audit_entry/1)
     end
 
     schedule_audit_flush()
@@ -759,6 +791,68 @@ defmodule AiDrift.Governance.DecisionRegistry do
     else
       compliant = Enum.count(decisions, &(&1.compliance_status == "compliant"))
       compliant / length(decisions)
+    end
+  end
+
+  defp persist_audit_entry(entry) do
+    # Build the SQL insert for ai_drift_audit_trail table
+    # We map the generic audit entry to the expected table columns
+    tenant_id = entry[:tenant_id] || "system"
+    action = to_string(entry[:action])
+    actor = entry[:actor] || "system"
+
+    # Determine resource type and ID from the entry
+    {resource_type, resource_id} =
+      cond do
+        entry[:system_id] -> {"system", entry[:system_id]}
+        entry[:decision_id] -> {"decision", entry[:decision_id]}
+        entry[:parent_id] -> {"hierarchy", entry[:parent_id]}
+        true -> {"unknown", generate_ulid()}
+      end
+
+    # Build the audit record
+    audit_attrs = %{
+      tenant_id: tenant_id,
+      action: action,
+      actor: actor,
+      resource_type: resource_type,
+      resource_id: resource_id,
+      changes: Map.drop(entry, [:action, :timestamp, :tenant_id, :actor]),
+      metadata: entry[:metadata] || %{},
+      timestamp: entry[:timestamp] || DateTime.utc_now()
+    }
+
+    # Use Ecto.Adapters.SQL.query to insert directly
+    # This avoids needing a schema for the audit_trail table
+    sql = """
+    INSERT INTO ai_drift_audit_trail
+      (id, tenant_id, action, actor, resource_type, resource_id, changes, metadata, timestamp)
+    VALUES
+      (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8)
+    """
+
+    case Ecto.Adapters.SQL.query(
+           Repo,
+           sql,
+           [
+             audit_attrs.tenant_id,
+             audit_attrs.action,
+             audit_attrs.actor,
+             audit_attrs.resource_type,
+             audit_attrs.resource_id,
+             audit_attrs.changes,
+             audit_attrs.metadata,
+             audit_attrs.timestamp
+           ]
+         ) do
+      {:ok, _result} ->
+        :ok
+
+      {:error, error} ->
+        Logger.error(
+          "[DecisionRegistry] Failed to persist audit entry: #{inspect(error)}"
+        )
+        :error
     end
   end
 end
