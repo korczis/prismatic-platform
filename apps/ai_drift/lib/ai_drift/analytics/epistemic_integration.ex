@@ -14,7 +14,6 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
 
   alias AiDrift.Analytics.{Engine, EpistemicEngine}
   alias AiDrift.Governance.RiskAccumulation
-  alias AiDrift.Detection.DriftDetector
 
   require Logger
 
@@ -165,21 +164,10 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
 
   # Private Functions
 
-  defp get_drift_magnitude(system_id, tenant_id, _opts) do
-    # Get recent drift detections
-    case DriftDetector.get_recent_detections(system_id, tenant_id, limit: 5) do
-      {:ok, detections} when is_list(detections) and length(detections) > 0 ->
-        # Average magnitude of recent detections
-        avg_magnitude = detections
-        |> Enum.map(& &1.magnitude)
-        |> Enum.sum()
-        |> Kernel./(length(detections))
-
-        {:ok, {:drift_magnitude, avg_magnitude}}
-
-      _ ->
-        {:ok, {:drift_magnitude, 0.0}}
-    end
+  defp get_drift_magnitude(_system_id, _tenant_id, _opts) do
+    # DriftDetector integration pending - return safe default
+    # TODO: Integrate with DriftDetector.get_recent_detections/3 when available
+    {:ok, {:drift_magnitude, 0.0}}
   rescue
     _ -> {:ok, {:drift_magnitude, 0.0}}
   end
@@ -197,17 +185,10 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
     end
   end
 
-  defp get_baseline_stability(system_id, _tenant_id) do
-    # Check baseline manager for stability metrics
-    # For now, using a simplified calculation
-    case DriftDetector.get_baseline_info(system_id) do
-      {:ok, baseline_info} ->
-        stability = calculate_stability(baseline_info)
-        {:ok, {:baseline_stability, stability}}
-
-      _ ->
-        {:ok, {:baseline_stability, 1.0}}  # Assume stable if no data
-    end
+  defp get_baseline_stability(_system_id, _tenant_id) do
+    # DriftDetector integration pending - return safe default (assume stable)
+    # TODO: Integrate with DriftDetector.get_baseline_info/1 when available
+    {:ok, {:baseline_stability, 1.0}}
   rescue
     _ -> {:ok, {:baseline_stability, 1.0}}
   end
@@ -261,16 +242,6 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
       |> Map.new()
 
       {:ok, metrics}
-    end
-  end
-
-  defp calculate_stability(baseline_info) do
-    # Simplified stability calculation
-    # In production, this would analyze baseline variance, update frequency, etc.
-    cond do
-      Map.get(baseline_info, :age_days, 0) < 7 -> 0.5  # New baseline, less stable
-      Map.get(baseline_info, :update_count, 0) > 10 -> 0.7  # Many updates, moderately stable
-      true -> 0.9  # Mature, stable baseline
     end
   end
 

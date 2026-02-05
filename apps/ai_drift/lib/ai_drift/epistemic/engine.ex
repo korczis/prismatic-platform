@@ -9,7 +9,6 @@ defmodule AiDrift.Epistemic.Engine do
   alias AiDrift.Repo
   alias AiDrift.Epistemic.{State, BifurcationWindow, Evidence, PersistenceWindow}
   alias AiDrift.Core.Event
-  alias AiDrift.Detection.DriftDetector
   import Ecto.Query
 
   require Logger
