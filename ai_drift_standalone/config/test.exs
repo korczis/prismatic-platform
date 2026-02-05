@@ -25,6 +25,19 @@ config :ai_drift_standalone, AiDriftStandalone.Endpoint,
   server: false,
   code_reloader: false
 
+# Configure the AiDriftWeb.Endpoint for controller tests
+config :ai_drift_web, AiDriftWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  secret_key_base: "test_secret_key_base_at_least_64_bytes_long_for_testing_purposes_only_never_use_in_production",
+  server: false,
+  code_reloader: false,
+  pubsub_server: AiDrift.PubSub,
+  live_view: [signing_salt: "ai_drift_test_salt"],
+  render_errors: [
+    formats: [json: AiDriftWeb.ErrorJSON, html: AiDriftWeb.ErrorHTML],
+    layout: false
+  ]
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

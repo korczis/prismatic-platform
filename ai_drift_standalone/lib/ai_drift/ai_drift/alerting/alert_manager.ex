@@ -109,16 +109,22 @@ defmodule AiDrift.Alerting.AlertManager do
       tenant_id: params["tenant_id"],
       alert_type: params["alert_type"],
       severity: params["severity"],
-      name: params["name"] || "Alert for #{params["system_id"]}",
-      description: params["description"],
-      threshold: params["threshold"] || default_threshold(params["alert_type"]),
-      conditions: params["conditions"] || %{},
-      webhook_url: params["webhook_url"],
-      email_recipients: params["email_recipients"] || [],
-      slack_channel: params["slack_channel"],
-      enabled: Map.get(params, "enabled", true),
-      status: "active",
-      metadata: params["metadata"] || %{}
+      # Map name -> title, description -> message for schema compatibility
+      title: params["name"] || params["title"] || "Alert for #{params["system_id"]}",
+      message: params["description"] || params["message"] || "Alert notification",
+      # Map active -> open for schema compatibility
+      status: if(params["status"] == "active", do: "open", else: params["status"] || "open"),
+      metadata: Map.merge(
+        params["metadata"] || %{},
+        %{
+          threshold: params["threshold"] || default_threshold(params["alert_type"]),
+          conditions: params["conditions"] || %{},
+          webhook_url: params["webhook_url"],
+          email_recipients: params["email_recipients"] || [],
+          slack_channel: params["slack_channel"],
+          enabled: Map.get(params, "enabled", true)
+        }
+      )
     }
   end
 
@@ -173,17 +179,25 @@ defmodule AiDrift.Alerting.AlertManager do
     end
   end
 
-  defp validate_threshold(%Alert{threshold: threshold}, detection_data) do
-    meets_threshold =
-      Enum.all?(threshold, fn {metric, expected_value} ->
-        actual_value = get_in(detection_data, [String.to_existing_atom(metric)])
-        compare_values(actual_value, expected_value, metric)
-      end)
+  defp validate_threshold(%Alert{metadata: metadata}, detection_data) do
+    # Use metadata field to store threshold configuration
+    threshold = Map.get(metadata || %{}, "threshold", %{})
 
-    if meets_threshold do
+    if map_size(threshold) == 0 do
+      # No threshold configured, always trigger
       :ok
     else
-      {:threshold_not_met, threshold}
+      meets_threshold =
+        Enum.all?(threshold, fn {metric, expected_value} ->
+          actual_value = get_in(detection_data, [String.to_existing_atom(metric)])
+          compare_values(actual_value, expected_value, metric)
+        end)
+
+      if meets_threshold do
+        :ok
+      else
+        {:threshold_not_met, threshold}
+      end
     end
   end
 
@@ -215,12 +229,14 @@ defmodule AiDrift.Alerting.AlertManager do
 
     results = []
 
-    # Send webhook notification
+    # Send webhook notification if configured in metadata
+    webhook_url = get_in(alert.metadata, ["webhook_url"])
+
     webhook_result =
-      if alert.webhook_url do
+      if webhook_url do
         # WebhookNotifier currently always returns {:ok, _} in the mock implementation
         # In production, this would handle errors properly
-        case WebhookNotifier.send_notification(alert.webhook_url, notification_data) do
+        case WebhookNotifier.send_notification(webhook_url, notification_data) do
           {:ok, _} ->
             {:webhook, :sent}
             # This clause is for future production implementation when HTTP errors are possible
@@ -238,7 +254,7 @@ defmodule AiDrift.Alerting.AlertManager do
 
   defp format_alert_message(alert, detection_data) do
     """
-    Alert: #{alert.name}
+    Alert: #{alert.title}
     Type: #{alert.alert_type}
     Severity: #{alert.severity}
     System: #{alert.system_id}
@@ -262,8 +278,7 @@ defmodule AiDrift.Alerting.AlertManager do
     list_alerts(%{
       system_id: system_id,
       tenant_id: tenant_id,
-      enabled: true,
-      status: "active"
+      status: "open"
     })
   end
 

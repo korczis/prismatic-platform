@@ -17,10 +17,27 @@ defmodule AiDrift.Application do
       {:ok, pid} = Supervisor.start_link([], strategy: :one_for_one, name: AiDrift.NoopSupervisor)
       {:ok, pid}
     else
+      # Initialize rate limiter ETS table
+      AiDrift.Ingestion.RateLimiter.init()
+
       children = [
-        # Start minimal services - only verified GenServers
-        # Most AI Drift modules are not GenServers but regular modules
-        # We'll start them when needed rather than as supervised processes
+        # Core processing
+        AiDrift.Ingestion.EventProcessor,
+        AiDrift.Ingestion.API,
+        AiDrift.Detection.DriftDetector,
+        AiDrift.Detection.BaselineManager,
+        AiDrift.Risk.RiskScorer,
+        # Governance framework
+        AiDrift.Governance.DecisionRegistry,
+        AiDrift.Governance.IntentClassifier,
+        AiDrift.Governance.RiskAccumulation,
+        AiDrift.Governance.TimingContext,
+        AiDrift.Governance.NarrativeGenerator,
+        AiDrift.Governance.NonConclusionRegistry,
+        AiDrift.Governance.AlertRouter,
+        # Integrations
+        AiDrift.Integrations.WebhookNotifier,
+        AiDrift.Security.MultiTenant
       ]
 
       opts = [

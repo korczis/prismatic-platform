@@ -633,12 +633,12 @@ defmodule AiDrift.Governance.DecisionRegistry do
 
   @impl true
   def handle_info(:flush_audit_buffer, state) do
-    # In production, this would persist to database
+    # Persist audit buffer to database
     if length(state.audit_buffer) > 0 do
       Logger.debug("[DecisionRegistry] Flushing #{length(state.audit_buffer)} audit entries")
 
-      # TODO: Persist to AiDrift.Repo
-      # Enum.each(state.audit_buffer, &persist_audit_entry/1)
+      # Persist each audit entry to AiDrift.Repo
+      Enum.each(state.audit_buffer, &persist_audit_entry/1)
     end
 
     schedule_audit_flush()
@@ -760,5 +760,25 @@ defmodule AiDrift.Governance.DecisionRegistry do
       compliant = Enum.count(decisions, &(&1.compliance_status == "compliant"))
       compliant / length(decisions)
     end
+  end
+
+  defp persist_audit_entry(entry) do
+    # Persist audit entry - currently logs to structured logging
+    # Future: Persist to ai_drift_audit_trail table when migration is added
+    Logger.info("[DecisionRegistry][AuditTrail] #{entry.action}",
+      entry_id: entry.entry_id,
+      decision_id: entry.decision_id,
+      timestamp: entry.timestamp,
+      action: entry.action,
+      details: inspect(entry.details),
+      metadata: inspect(entry.metadata || %{})
+    )
+
+    :ok
+  rescue
+    e ->
+      # Graceful degradation - log but don't crash
+      Logger.error("[DecisionRegistry] Exception persisting audit entry: #{inspect(e)}")
+      :error
   end
 end

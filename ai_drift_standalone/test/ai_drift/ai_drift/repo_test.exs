@@ -1,5 +1,5 @@
 defmodule AiDrift.RepoTest do
-  use ExUnit.Case
+  use AiDrift.DataCase, async: false
   alias AiDrift.Repo
   alias AiDrift.Core.Event
 
@@ -15,7 +15,7 @@ defmodule AiDrift.RepoTest do
         event_type: "inference",
         system_id: "test-system",
         tenant_id: "test-tenant",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:microsecond),
         payload: %{test: "data"},
         confidence: 0.95
       }

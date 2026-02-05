@@ -115,10 +115,16 @@ defmodule AiDrift.Storage.AlertStore do
   @spec record_trigger(String.t(), String.t()) :: {:ok, Alert.t()} | {:error, term()}
   def record_trigger(alert_id, tenant_id) do
     with {:ok, alert} <- get(alert_id, tenant_id) do
+      # Store trigger info in metadata since the fields don't exist in new schema
+      metadata = alert.metadata || %{}
+      trigger_count = Map.get(metadata, "trigger_count", 0)
+
       alert
       |> Alert.changeset(%{
-        last_triggered_at: DateTime.utc_now(),
-        trigger_count: (alert.trigger_count || 0) + 1
+        metadata: Map.merge(metadata, %{
+          "last_triggered_at" => DateTime.utc_now(),
+          "trigger_count" => trigger_count + 1
+        })
       })
       |> Repo.update()
     end
@@ -146,16 +152,12 @@ defmodule AiDrift.Storage.AlertStore do
     where(query, [a], a.status == ^value)
   end
 
-  defp apply_filter(query, :enabled, value) do
-    where(query, [a], a.enabled == ^value)
-  end
-
   defp apply_filter(query, :created_after, value) do
-    where(query, [a], a.created_at >= ^value)
+    where(query, [a], a.inserted_at >= ^value)
   end
 
   defp apply_filter(query, :created_before, value) do
-    where(query, [a], a.created_at <= ^value)
+    where(query, [a], a.inserted_at <= ^value)
   end
 
   defp apply_filter(query, _key, _value), do: query

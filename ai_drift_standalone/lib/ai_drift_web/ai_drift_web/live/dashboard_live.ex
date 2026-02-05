@@ -7,21 +7,25 @@ defmodule AiDriftWeb.DashboardLive do
 
   use AiDriftWeb, :live_view
 
-  # Aliases for future feature expansion
-  # alias AiDrift.Detection.DriftDetector
-  # alias AiDrift.Risk.RiskScorer
-  # alias AiDriftWeb.Components.{Charts, Metrics, Alerts}
+  import Ecto.Query, only: [from: 2]
+
+  alias AiDrift.Repo
+  alias AiDrift.Core.{EventSchema, DriftDetection, RiskScore}
+  alias AiDrift.Alerting.Alert
 
   # 5 seconds
   @refresh_interval 5000
 
   @impl true
   def mount(_params, session, socket) do
+    tenant_id = session["tenant_id"] || "default"
+
     if connected?(socket) do
       schedule_refresh()
+      # Subscribe to real-time updates
+      Phoenix.PubSub.subscribe(AiDrift.PubSub, "drift:#{tenant_id}")
+      Phoenix.PubSub.subscribe(AiDrift.PubSub, "alerts:#{tenant_id}")
     end
-
-    tenant_id = session["tenant_id"] || "default"
 
     socket =
       socket
@@ -396,93 +400,364 @@ defmodule AiDriftWeb.DashboardLive do
     {:noreply, socket}
   end
 
+  @impl true
+  def handle_info({:drift_detected, drift}, socket) do
+    # Handle real-time drift detection notification
+    socket =
+      socket
+      |> put_flash(:info, "New drift detected in #{drift.system_id}")
+      |> load_recent_drifts()
+      |> load_metrics()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:alert_created, alert}, socket) do
+    # Handle real-time alert creation
+    socket =
+      socket
+      |> put_flash(:warning, "New alert: #{alert.message}")
+      |> load_risk_summary()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:risk_score_updated, _risk_score}, socket) do
+    # Handle risk score update
+    socket =
+      socket
+      |> load_metrics()
+      |> load_risk_summary()
+
+    {:noreply, socket}
+  end
+
   # Private Functions
 
   defp load_systems(socket) do
-    systems = [
-      %{id: "model_v1", name: "Model v1", event_count: 15234},
-      %{id: "model_v2", name: "Model v2", event_count: 8921},
-      %{id: "decision_engine", name: "Decision Engine", event_count: 22150}
-    ]
+    tenant_id = socket.assigns.tenant_id
+
+    # Query distinct systems from events table with event counts
+    systems =
+      from(e in EventSchema,
+        where: e.tenant_id == ^tenant_id,
+        group_by: e.system_id,
+        select: %{
+          id: e.system_id,
+          name: e.system_id,  # Could be enhanced with a systems table
+          event_count: count(e.id)
+        },
+        order_by: [desc: count(e.id)]
+      )
+      |> Repo.all()
+      |> case do
+        [] ->
+          # Return empty list if no systems found
+          []
+        systems ->
+          # Format system names for display
+          Enum.map(systems, fn system ->
+            %{system | name: format_system_name(system.id)}
+          end)
+      end
 
     assign(socket, :systems, systems)
   end
 
+  defp format_system_name(system_id) do
+    # Format system ID for display (e.g., "model_v1" -> "Model v1")
+    system_id
+    |> String.replace("_", " ")
+    |> String.split(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
   defp load_metrics(socket) do
-    # In production, fetch from database
+    tenant_id = socket.assigns.tenant_id
+    selected_system = socket.assigns.selected_system
+    time_range = socket.assigns.time_range
+
+    # Calculate time window based on time_range
+    since = calculate_time_window(time_range)
+
+    # Build base query with optional system filter
+    base_query = if selected_system do
+      from(e in EventSchema,
+        where: e.tenant_id == ^tenant_id and e.system_id == ^selected_system)
+    else
+      from(e in EventSchema,
+        where: e.tenant_id == ^tenant_id)
+    end
+
+    # Get total event count (for potential future use)
+    _total_events =
+      base_query
+      |> Repo.aggregate(:count, :id)
+
+    # Get active systems count (systems with events in last 24 hours)
+    active_systems =
+      from(e in EventSchema,
+        where: e.tenant_id == ^tenant_id and
+               e.inserted_at > ^calculate_time_window("24h"),
+        select: e.system_id,
+        distinct: true
+      )
+      |> Repo.all()
+      |> length()
+
+    # Get drift detections in time window
+    drift_events_query = if selected_system do
+      from(d in DriftDetection,
+        where: d.tenant_id == ^tenant_id and
+               d.system_id == ^selected_system and
+               d.detected_at > ^since)
+    else
+      from(d in DriftDetection,
+        where: d.tenant_id == ^tenant_id and
+               d.detected_at > ^since)
+    end
+
+    drift_events_24h = Repo.aggregate(drift_events_query, :count, :id)
+
+    # Calculate average risk score
+    avg_risk_score =
+      from(r in RiskScore,
+        where: r.tenant_id == ^tenant_id and
+               r.calculated_at > ^since,
+        select: avg(r.score)
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.one()
+      |> case do
+        nil -> 0.0
+        score -> Float.round(score, 2)
+      end
+
+    # Count critical/high severity alerts
+    critical_alerts =
+      from(a in Alert,
+        where: a.tenant_id == ^tenant_id and
+               a.status in ["open", "acknowledged"] and
+               a.severity in ["critical", "high"]
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.aggregate(:count, :id)
+
     metrics = %{
-      active_systems: 3,
-      drift_events_24h: 47,
-      avg_risk_score: 0.42,
-      critical_alerts: 2
+      active_systems: active_systems,
+      drift_events_24h: drift_events_24h,
+      avg_risk_score: avg_risk_score,
+      critical_alerts: critical_alerts
     }
 
     socket
     |> assign(:metrics, metrics)
-    |> assign(:drift_timeline, generate_timeline_data())
-    |> assign(:risk_distribution, generate_distribution_data())
+    |> assign(:drift_timeline, load_timeline_data(tenant_id, selected_system, time_range))
+    |> assign(:risk_distribution, load_distribution_data(tenant_id, selected_system, time_range))
   end
 
+  defp maybe_filter_by_system(query, nil), do: query
+  defp maybe_filter_by_system(query, system_id) do
+    from(q in query, where: q.system_id == ^system_id)
+  end
+
+  defp calculate_time_window("1h"), do: DateTime.add(DateTime.utc_now(), -3600, :second)
+  defp calculate_time_window("24h"), do: DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+  defp calculate_time_window("7d"), do: DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
+  defp calculate_time_window("30d"), do: DateTime.add(DateTime.utc_now(), -30 * 24 * 3600, :second)
+  defp calculate_time_window(_), do: DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+
   defp load_recent_drifts(socket) do
-    # In production, fetch from database
-    drifts = [
-      %{
-        id: "drift_001",
-        system_id: "model_v1",
-        drift_type: :content,
-        confidence: 0.87,
-        risk_score: 0.72,
-        detected_at: DateTime.utc_now()
-      },
-      %{
-        id: "drift_002",
-        system_id: "model_v2",
-        drift_type: :confidence,
-        confidence: 0.65,
-        risk_score: 0.45,
-        detected_at: DateTime.add(DateTime.utc_now(), -3600, :second)
-      }
-    ]
+    tenant_id = socket.assigns.tenant_id
+    selected_system = socket.assigns.selected_system
+    time_range = socket.assigns.time_range
+    since = calculate_time_window(time_range)
+
+    # Query recent drift detections with associated risk scores
+    drifts_query =
+      from(d in DriftDetection,
+        where: d.tenant_id == ^tenant_id and
+               d.detected_at > ^since,
+        left_join: r in RiskScore,
+        on: r.detection_id == d.id,
+        select: %{
+          id: d.id,
+          system_id: d.system_id,
+          drift_type: d.drift_type,
+          confidence: d.confidence,
+          risk_score: coalesce(r.score, d.confidence),  # Use risk score or confidence
+          detected_at: d.detected_at,
+          severity: d.severity,
+          acknowledged: d.acknowledged
+        },
+        order_by: [desc: d.detected_at],
+        limit: 10
+      )
+      |> maybe_filter_by_system(selected_system)
+
+    drifts =
+      drifts_query
+      |> Repo.all()
+      |> Enum.map(fn drift ->
+        # Convert string drift_type to atom for display
+        %{drift | drift_type: String.to_atom(drift.drift_type)}
+      end)
 
     assign(socket, :recent_drifts, drifts)
   end
 
   defp load_risk_summary(socket) do
+    tenant_id = socket.assigns.tenant_id
+    selected_system = socket.assigns.selected_system
+
+    # Calculate overall risk score (average of recent risk scores)
+    total_risk =
+      from(r in RiskScore,
+        where: r.tenant_id == ^tenant_id and
+               r.calculated_at > ^calculate_time_window("24h"),
+        select: avg(r.score)
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.one()
+      |> case do
+        nil -> 0.0
+        score -> Float.round(score, 2)
+      end
+
+    # Determine trend by comparing with previous period
+    current_avg = total_risk
+    previous_avg =
+      from(r in RiskScore,
+        where: r.tenant_id == ^tenant_id and
+               r.calculated_at > ^calculate_time_window("48h") and
+               r.calculated_at <= ^calculate_time_window("24h"),
+        select: avg(r.score)
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.one()
+      |> case do
+        nil -> current_avg
+        score -> Float.round(score, 2)
+      end
+
+    trend = cond do
+      current_avg > previous_avg + 0.05 -> :increasing
+      current_avg < previous_avg - 0.05 -> :decreasing
+      true -> :stable
+    end
+
+    # Get top risk factors from recent high-severity detections
+    top_risks =
+      from(d in DriftDetection,
+        where: d.tenant_id == ^tenant_id and
+               d.severity in ["critical", "high"] and
+               d.detected_at > ^calculate_time_window("7d"),
+        select: fragment("? || ' in ' || ?", d.drift_type, d.system_id),
+        distinct: true,
+        limit: 5
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.all()
+      |> case do
+        [] -> ["No significant risks detected"]
+        risks -> risks
+      end
+
     summary = %{
-      total_risk: 0.58,
-      trend: :increasing,
-      top_risks: ["Model v1 drift", "Confidence degradation", "Data quality"]
+      total_risk: total_risk,
+      trend: trend,
+      top_risks: top_risks
     }
 
-    alerts = [
-      %{id: 1, severity: :high, message: "Model v1 showing significant drift", time: "5m ago"},
-      %{id: 2, severity: :medium, message: "Confidence threshold breached", time: "1h ago"}
-    ]
+    # Load active alerts
+    alerts =
+      from(a in Alert,
+        where: a.tenant_id == ^tenant_id and
+               a.status in ["open", "acknowledged"],
+        select: %{
+          id: a.id,
+          severity: a.severity,
+          message: a.message,
+          time: a.inserted_at
+        },
+        order_by: [desc: a.inserted_at],
+        limit: 5
+      )
+      |> maybe_filter_by_system(selected_system)
+      |> Repo.all()
+      |> Enum.map(fn alert ->
+        %{alert |
+          severity: String.to_atom(alert.severity),
+          time: format_time_ago(alert.time)
+        }
+      end)
 
     socket
     |> assign(:risk_summary, summary)
     |> assign(:active_alerts, alerts)
   end
 
-  defp generate_timeline_data do
-    # Generate sample timeline data
-    Enum.map(0..23, fn hour ->
-      %{
-        hour: hour,
-        drift_count: :rand.uniform(10),
-        risk_score: :rand.uniform() * 0.8
-      }
-    end)
+  defp load_timeline_data(tenant_id, selected_system, time_range) do
+    since = calculate_time_window(time_range)
+
+    # Determine appropriate time bucket based on time_range
+    {interval, _format} = case time_range do
+      "1h" -> {"5 minutes", "HH24:MI"}
+      "24h" -> {"1 hour", "HH24"}
+      "7d" -> {"6 hours", "DD HH24"}
+      _ -> {"1 day", "MM-DD"}
+    end
+
+    # Query drift counts over time buckets
+    query =
+      from(d in DriftDetection,
+        where: d.tenant_id == ^tenant_id and
+               d.detected_at > ^since,
+        group_by: fragment("date_trunc(?, ?)", ^interval, d.detected_at),
+        select: %{
+          time: fragment("date_trunc(?, ?)", ^interval, d.detected_at),
+          drift_count: count(d.id),
+          avg_confidence: avg(d.confidence)
+        },
+        order_by: fragment("date_trunc(?, ?)", ^interval, d.detected_at)
+      )
+      |> maybe_filter_by_system(selected_system)
+
+    Repo.all(query)
   end
 
-  defp generate_distribution_data do
-    # Generate sample distribution data
+  defp load_distribution_data(tenant_id, selected_system, time_range) do
+    since = calculate_time_window(time_range)
+
+    # Query risk score distribution
+    query =
+      from(r in RiskScore,
+        where: r.tenant_id == ^tenant_id and
+               r.calculated_at > ^since,
+        select: %{
+          severity: r.severity,
+          count: count(r.id)
+        },
+        group_by: r.severity
+      )
+      |> maybe_filter_by_system(selected_system)
+
+    # Convert to map with all severity levels
+    distribution = Repo.all(query)
+    |> Enum.map(fn %{severity: severity, count: count} ->
+      {String.to_atom(severity), count}
+    end)
+    |> Enum.into(%{})
+
+    # Ensure all severity levels are present
     %{
-      negligible: 45,
-      low: 25,
-      medium: 20,
-      high: 8,
-      critical: 2
+      negligible: Map.get(distribution, :negligible, 0),
+      low: Map.get(distribution, :low, 0),
+      medium: Map.get(distribution, :medium, 0),
+      high: Map.get(distribution, :high, 0),
+      critical: Map.get(distribution, :critical, 0)
     }
   end
 

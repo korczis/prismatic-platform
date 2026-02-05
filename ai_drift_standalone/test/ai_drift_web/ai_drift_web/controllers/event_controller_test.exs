@@ -124,7 +124,7 @@ defmodule AiDriftWeb.EventControllerTest do
   describe "index/2" do
     setup %{conn: conn, tenant_id: tenant_id} do
       # Create test events
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
       events =
         for i <- 1..25 do

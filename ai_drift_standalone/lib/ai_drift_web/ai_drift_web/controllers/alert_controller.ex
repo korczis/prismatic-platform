@@ -28,24 +28,7 @@ defmodule AiDriftWeb.AlertController do
     case AiDrift.Alerting.AlertManager.create_alert(params) do
       {:ok, alert} ->
         json(conn, %{
-          alert: %{
-            id: alert.id,
-            system_id: alert.system_id,
-            tenant_id: alert.tenant_id,
-            alert_type: alert.alert_type,
-            severity: alert.severity,
-            name: alert.name,
-            description: alert.description,
-            threshold: alert.threshold,
-            conditions: alert.conditions,
-            webhook_url: alert.webhook_url,
-            email_recipients: alert.email_recipients,
-            slack_channel: alert.slack_channel,
-            enabled: alert.enabled,
-            status: alert.status,
-            created_at: DateTime.to_iso8601(alert.inserted_at),
-            updated_at: DateTime.to_iso8601(alert.updated_at)
-          },
+          alert: format_alert_response(alert),
           message: "Alert configured successfully"
         })
 
@@ -104,23 +87,7 @@ defmodule AiDriftWeb.AlertController do
 
     case AiDrift.Alerting.AlertManager.list_alerts(filters) do
       {:ok, alerts} ->
-        formatted_alerts =
-          Enum.map(alerts, fn alert ->
-            %{
-              id: alert.id,
-              system_id: alert.system_id,
-              tenant_id: alert.tenant_id,
-              alert_type: alert.alert_type,
-              severity: alert.severity,
-              name: alert.name,
-              status: alert.status,
-              enabled: alert.enabled,
-              last_triggered_at:
-                if(alert.last_triggered_at, do: DateTime.to_iso8601(alert.last_triggered_at)),
-              trigger_count: alert.trigger_count,
-              created_at: DateTime.to_iso8601(alert.inserted_at)
-            }
-          end)
+        formatted_alerts = Enum.map(alerts, &format_alert_response/1)
 
         json(conn, %{alerts: formatted_alerts})
 
@@ -160,28 +127,7 @@ defmodule AiDriftWeb.AlertController do
     if tenant_id do
       case AiDrift.Alerting.AlertManager.get_alert(id, tenant_id) do
         {:ok, alert} ->
-          json(conn, %{
-            id: alert.id,
-            system_id: alert.system_id,
-            tenant_id: alert.tenant_id,
-            alert_type: alert.alert_type,
-            severity: alert.severity,
-            name: alert.name,
-            description: alert.description,
-            threshold: alert.threshold,
-            conditions: alert.conditions,
-            webhook_url: alert.webhook_url,
-            email_recipients: alert.email_recipients,
-            slack_channel: alert.slack_channel,
-            enabled: alert.enabled,
-            status: alert.status,
-            last_triggered_at:
-              if(alert.last_triggered_at, do: DateTime.to_iso8601(alert.last_triggered_at)),
-            trigger_count: alert.trigger_count,
-            metadata: alert.metadata,
-            created_at: DateTime.to_iso8601(alert.inserted_at),
-            updated_at: DateTime.to_iso8601(alert.updated_at)
-          })
+          json(conn, format_alert_response(alert))
 
         {:error, :not_found} ->
           conn
@@ -243,17 +189,7 @@ defmodule AiDriftWeb.AlertController do
       case AiDrift.Alerting.AlertManager.update_alert(id, tenant_id, updates) do
         {:ok, alert} ->
           json(conn, %{
-            alert: %{
-              id: alert.id,
-              system_id: alert.system_id,
-              tenant_id: alert.tenant_id,
-              alert_type: alert.alert_type,
-              severity: alert.severity,
-              name: alert.name,
-              status: alert.status,
-              enabled: alert.enabled,
-              updated_at: DateTime.to_iso8601(alert.updated_at)
-            },
+            alert: format_alert_response(alert),
             message: "Alert updated successfully"
           })
 
@@ -308,5 +244,31 @@ defmodule AiDriftWeb.AlertController do
         String.replace(acc, "%{#{key}}", to_string(value))
       end)
     end)
+  end
+
+  defp format_alert_response(alert) do
+    metadata = alert.metadata || %{}
+
+    %{
+      id: alert.id,
+      system_id: alert.system_id,
+      tenant_id: alert.tenant_id,
+      alert_type: alert.alert_type,
+      severity: alert.severity,
+      # Map schema fields back to API fields
+      name: alert.title,
+      description: alert.message,
+      # Extract from metadata
+      threshold: metadata["threshold"] || metadata[:threshold],
+      conditions: metadata["conditions"] || metadata[:conditions],
+      webhook_url: metadata["webhook_url"] || metadata[:webhook_url],
+      email_recipients: metadata["email_recipients"] || metadata[:email_recipients] || [],
+      slack_channel: metadata["slack_channel"] || metadata[:slack_channel],
+      enabled: metadata["enabled"] || metadata[:enabled] || true,
+      # Map schema status back - open -> active for backward compatibility
+      status: if(alert.status == "open", do: "active", else: alert.status),
+      created_at: DateTime.to_iso8601(alert.inserted_at),
+      updated_at: DateTime.to_iso8601(alert.updated_at)
+    }
   end
 end

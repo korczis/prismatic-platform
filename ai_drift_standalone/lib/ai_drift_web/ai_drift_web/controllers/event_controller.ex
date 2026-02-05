@@ -25,44 +25,79 @@ defmodule AiDriftWeb.EventController do
   Ingest one or more AI decision events
   """
   def create(conn, %{"events" => events}) do
-    alias AiDrift.Ingestion.EventProcessor
+    alias AiDrift.Ingestion.{BatchProcessor, RateLimiter}
 
-    # Extract tenant_id from the connection (could be from auth headers)
+    # Extract tenant_id and user_id from the connection
     tenant_id = get_tenant_id(conn)
+    user_id = get_user_id(conn)
 
-    # Prepare events with tenant_id and timestamps
-    prepared_events = prepare_events(events, tenant_id)
+    # Check rate limits first
+    rate_limit_opts = if user_id, do: [user_id: user_id], else: []
 
-    # Process events through the EventProcessor
-    case EventProcessor.process_batch(prepared_events) do
-      {:ok, stored_events} ->
-        event_ids = Enum.map(stored_events, & &1.id)
+    case RateLimiter.check_rate(tenant_id, rate_limit_opts) do
+      {:ok, :allowed} ->
+        # Prepare events with tenant_id and timestamps
+        prepared_events = prepare_events(events, tenant_id)
 
-        json(conn, %{
-          success: true,
-          processed: length(stored_events),
-          failed: 0,
-          event_ids: event_ids,
-          errors: []
-        })
+        # Process events through the new BatchProcessor with detailed results
+        case BatchProcessor.process_batch_with_details(prepared_events) do
+          {:ok, %{processed: processed, failed: failed, errors: errors, event_ids: event_ids}} ->
+            json(conn, %{
+              success: true,
+              processed: processed,
+              failed: failed,
+              event_ids: event_ids,
+              errors: errors
+            })
 
-      {:error, {:validation_failed, errors}} ->
-        # Extract validation errors for response
-        error_messages = format_validation_errors(errors)
+          {:error, {:all_failed, errors}} ->
+            conn
+            |> put_status(:unprocessable_entity)
+            |> json(%{
+              success: false,
+              processed: 0,
+              failed: length(events),
+              event_ids: [],
+              errors: errors
+            })
 
+          {:error, {:batch_too_large, max: max, actual: actual}} ->
+            conn
+            |> put_status(:payload_too_large)
+            |> json(%{
+              success: false,
+              processed: 0,
+              failed: actual,
+              event_ids: [],
+              errors: [
+                %{
+                  code: "batch_too_large",
+                  message: "Batch size #{actual} exceeds maximum allowed size of #{max}"
+                }
+              ]
+            })
+
+          {:error, reason} ->
+            conn
+            |> put_status(:internal_server_error)
+            |> json(%{
+              success: false,
+              processed: 0,
+              failed: length(events),
+              event_ids: [],
+              errors: [
+                %{
+                  code: "processing_error",
+                  message: format_error(reason)
+                }
+              ]
+            })
+        end
+
+      {:error, {:rate_limited, retry_after: retry_after}} ->
         conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{
-          success: false,
-          processed: 0,
-          failed: length(errors),
-          event_ids: [],
-          errors: error_messages
-        })
-
-      {:error, reason} ->
-        conn
-        |> put_status(:internal_server_error)
+        |> put_status(:too_many_requests)
+        |> put_resp_header("retry-after", to_string(retry_after))
         |> json(%{
           success: false,
           processed: 0,
@@ -70,8 +105,8 @@ defmodule AiDriftWeb.EventController do
           event_ids: [],
           errors: [
             %{
-              code: "processing_error",
-              message: format_error(reason)
+              code: "rate_limited",
+              message: "Rate limit exceeded. Please retry after #{retry_after} seconds."
             }
           ]
         })
@@ -252,6 +287,23 @@ defmodule AiDriftWeb.EventController do
     |> case do
       [tenant_id | _] -> tenant_id
       [] -> conn.assigns[:tenant_id] || "default-tenant"
+    end
+  end
+
+  defp get_user_id(conn) do
+    # Extract user_id from authentication context
+    # Returns nil if no authenticated user
+    case conn.assigns do
+      %{current_user: user_id} when not is_nil(user_id) ->
+        user_id
+      _ ->
+        # Check for user ID in headers (for API key auth with user context)
+        conn
+        |> get_req_header("x-user-id")
+        |> case do
+          [user_id | _] -> user_id
+          [] -> nil
+        end
     end
   end
 

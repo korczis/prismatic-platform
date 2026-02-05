@@ -4,8 +4,20 @@ defmodule AiDrift.Governance.DecisionRegistryTest do
   Tests HRAiME-compliant decision recording and retrieval.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   alias AiDrift.Governance.DecisionRegistry
+
+  setup do
+    # Ensure DecisionRegistry GenServer is started for tests
+    case GenServer.whereis(DecisionRegistry) do
+      nil ->
+        {:ok, _pid} = DecisionRegistry.start_link([])
+        :ok
+
+      _pid ->
+        :ok
+    end
+  end
 
   describe "record_decision/1" do
     test "records valid decision with all required fields" do
