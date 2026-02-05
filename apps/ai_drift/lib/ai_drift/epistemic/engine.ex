@@ -1,0 +1,534 @@
+defmodule AiDrift.Epistemic.Engine do
+  @moduledoc """
+  Main interface for the Epistemic Engine.
+
+  Provides high-level functions for epistemic state management,
+  bifurcation detection, and integration with the AI Drift platform.
+  """
+
+  alias AiDrift.Repo
+  alias AiDrift.Epistemic.{State, BifurcationWindow, Evidence, PersistenceWindow}
+  alias AiDrift.Core.Event
+  alias AiDrift.Detection.DriftDetector
+  import Ecto.Query
+
+  require Logger
+
+  # State type thresholds
+  @critical_confidence 0.3
+  @critical_uncertainty 0.8
+  @bifurcation_divergence 0.5
+  @stability_threshold 0.7
+
+  @doc """
+  Processes an AI Drift event and updates epistemic state.
+  """
+  @spec process_event(Event.t()) :: {:ok, State.t()} | {:error, term()}
+  def process_event(%Event{} = event) do
+    with {:ok, current_state} <- get_or_create_current_state(event.tenant_id, event.system_id),
+         {:ok, evidence} <- extract_evidence(event, current_state.state_id),
+         {:ok, new_state} <- calculate_new_state(current_state, evidence, event),
+         {:ok, saved_state} <- save_state(new_state),
+         :ok <- check_bifurcation(current_state, saved_state),
+         :ok <- update_persistence_windows(saved_state, event) do
+      {:ok, saved_state}
+    end
+  end
+
+  @doc """
+  Detects if system is entering a bifurcation state.
+  """
+  @spec detect_bifurcation(State.t(), State.t()) :: {:ok, BifurcationWindow.t() | nil} | {:error, term()}
+  def detect_bifurcation(%State{} = previous_state, %State{} = current_state) do
+    divergence = State.distance(previous_state, current_state)
+
+    cond do
+      # Check if we're entering bifurcation
+      divergence > @bifurcation_divergence and current_state.contradiction_count > 0 ->
+        open_bifurcation_window(current_state, divergence)
+
+      # Check if existing bifurcation should be closed
+      active_window = get_active_bifurcation(current_state.tenant_id, current_state.system_id) ->
+        maybe_close_bifurcation(active_window, current_state)
+
+      true ->
+        {:ok, nil}
+    end
+  end
+
+  @doc """
+  Retrieves current epistemic health status for a system.
+  """
+  @spec get_health(String.t(), String.t()) :: map()
+  def get_health(tenant_id, system_id) do
+    current_state = get_current_state(tenant_id, system_id)
+    active_bifurcations = get_active_bifurcations(tenant_id, system_id)
+    recent_evidence = get_recent_evidence(tenant_id, system_id, 100)
+
+    %{
+      current_state: summarize_state(current_state),
+      stability_score: if(current_state, do: State.stability_score(current_state), else: 0.0),
+      active_bifurcations: length(active_bifurcations),
+      critical_bifurcations: Enum.count(active_bifurcations, &BifurcationWindow.critical?/1),
+      evidence_health: analyze_evidence_health(recent_evidence),
+      requires_intervention: requires_intervention?(current_state, active_bifurcations),
+      recommendations: generate_recommendations(current_state, active_bifurcations)
+    }
+  end
+
+  @doc """
+  Forces resolution of an active bifurcation window.
+  """
+  @spec resolve_bifurcation(String.t(), String.t(), String.t(), map()) ::
+    {:ok, BifurcationWindow.t()} | {:error, term()}
+  def resolve_bifurcation(tenant_id, system_id, window_id, resolution_params) do
+    with {:ok, window} <- get_bifurcation_window(tenant_id, system_id, window_id),
+         :ok <- validate_resolution(window, resolution_params),
+         {:ok, resolved_window} <- close_bifurcation_window(window, resolution_params) do
+      Logger.info("Bifurcation window #{window_id} resolved for #{system_id}")
+      {:ok, resolved_window}
+    end
+  end
+
+  # Private functions
+
+  defp get_or_create_current_state(tenant_id, system_id) do
+    case get_current_state(tenant_id, system_id) do
+      nil -> create_initial_state(tenant_id, system_id)
+      state -> {:ok, state}
+    end
+  end
+
+  defp get_current_state(tenant_id, system_id) do
+    State
+    |> where([s], s.tenant_id == ^tenant_id and s.system_id == ^system_id)
+    |> order_by([s], desc: s.observed_at)
+    |> limit(1)
+    |> Repo.one()
+  end
+
+  defp create_initial_state(tenant_id, system_id) do
+    attrs = %{
+      tenant_id: tenant_id,
+      system_id: system_id,
+      state_id: generate_state_id(),
+      state_type: "nominal",
+      confidence: 1.0,
+      uncertainty: 0.0,
+      entropy: 0.0,
+      coherence: 1.0,
+      state_vector: List.duplicate(0.5, 128),  # Neutral initial state
+      state_dimensions: 128,
+      evidence_count: 1,
+      contradiction_count: 0,
+      signal_strength: 1.0,
+      observed_at: DateTime.utc_now()
+    }
+
+    %State{}
+    |> State.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp extract_evidence(event, state_id) do
+    evidence_items = [
+      # Extract metric evidence
+      if event.confidence do
+        %{
+          state_id: state_id,
+          system_id: event.system_id,
+          tenant_id: event.tenant_id,
+          evidence_type: "metric",
+          evidence_source: "event_confidence",
+          evidence_key: "confidence",
+          evidence_value: %{"confidence" => event.confidence},
+          confidence: 1.0,
+          weight: 1.0,
+          observed_at: event.timestamp
+        }
+      end,
+
+      # Extract feature evidence
+      if event.features do
+        Enum.map(event.features, fn {key, value} ->
+          %{
+            state_id: state_id,
+            system_id: event.system_id,
+            tenant_id: event.tenant_id,
+            evidence_type: "metric",
+            evidence_source: "event_features",
+            evidence_key: "feature_#{key}",
+            evidence_value: %{key => value},
+            confidence: 0.8,
+            weight: 0.8,
+            observed_at: event.timestamp
+          }
+        end)
+      end
+    ]
+    |> List.flatten()
+    |> Enum.reject(&is_nil/1)
+
+    # Insert evidence
+    {count, _} = Repo.insert_all(Evidence, evidence_items)
+    {:ok, evidence_items}
+  end
+
+  defp calculate_new_state(previous_state, evidence_items, event) do
+    # Aggregate evidence
+    evidence_summary = Evidence.aggregate(evidence_items)
+
+    # Calculate new epistemic values
+    new_confidence = calculate_confidence(previous_state.confidence, evidence_summary, event)
+    new_uncertainty = calculate_uncertainty(evidence_summary)
+    new_entropy = calculate_entropy(previous_state.entropy, evidence_summary)
+    new_coherence = calculate_coherence(evidence_summary)
+
+    # Update state vector (simplified - in practice would use ML model)
+    new_vector = update_state_vector(previous_state.state_vector, event)
+
+    # Determine state type
+    new_state_type = determine_state_type(new_confidence, new_uncertainty, new_coherence)
+
+    attrs = %{
+      tenant_id: previous_state.tenant_id,
+      system_id: previous_state.system_id,
+      state_id: generate_state_id(),
+      previous_state_id: previous_state.state_id,
+      state_type: new_state_type,
+      confidence: new_confidence,
+      uncertainty: new_uncertainty,
+      entropy: new_entropy,
+      coherence: new_coherence,
+      state_vector: new_vector,
+      state_dimensions: length(new_vector),
+      evidence_count: evidence_summary.count,
+      contradiction_count: evidence_summary.contradiction_count,
+      signal_strength: evidence_summary.average_confidence,
+      observed_at: DateTime.utc_now(),
+      transition_duration_ms: calculate_transition_duration(previous_state.observed_at),
+      metadata: event.metadata,
+      feature_snapshot: event.features
+    }
+
+    State.changeset(%State{}, attrs)
+    |> apply_action(:validate)
+  end
+
+  defp calculate_confidence(prev_confidence, evidence_summary, event) do
+    # Weighted average with decay
+    decay_factor = 0.9
+    event_weight = if event.confidence, do: 0.3, else: 0.1
+
+    new_confidence =
+      decay_factor * prev_confidence +
+      event_weight * (event.confidence || prev_confidence) +
+      (1 - decay_factor - event_weight) * evidence_summary.average_confidence
+
+    # Clamp to [0, 1]
+    max(0.0, min(1.0, new_confidence))
+  end
+
+  defp calculate_uncertainty(evidence_summary) do
+    # Higher contradictions = higher uncertainty
+    base_uncertainty = evidence_summary.contradiction_count / max(evidence_summary.count, 1)
+
+    # Low evidence count also increases uncertainty
+    evidence_penalty = if evidence_summary.count < 10, do: 0.2, else: 0.0
+
+    max(0.0, min(1.0, base_uncertainty + evidence_penalty))
+  end
+
+  defp calculate_entropy(prev_entropy, evidence_summary) do
+    # Entropy increases with contradictions and decreases with consistent evidence
+    change_rate = 0.1
+    direction = if evidence_summary.contradiction_count > 0, do: 1, else: -1
+
+    new_entropy = prev_entropy + (change_rate * direction)
+    max(0.0, new_entropy)  # No upper bound on entropy
+  end
+
+  defp calculate_coherence(evidence_summary) do
+    # Coherence is inverse of contradiction ratio
+    if evidence_summary.count > 0 do
+      1.0 - (evidence_summary.contradiction_count / evidence_summary.count)
+    else
+      0.5  # Neutral coherence when no evidence
+    end
+  end
+
+  defp update_state_vector(prev_vector, event) do
+    # Simple momentum update (in practice, use proper ML model)
+    momentum = 0.95
+    learning_rate = 0.05
+
+    # Generate perturbation from event
+    perturbation = prev_vector
+      |> Enum.with_index()
+      |> Enum.map(fn {val, idx} ->
+        # Use event features to perturb specific dimensions
+        feature_impact = if event.features do
+          feature_key = "dim_#{idx}"
+          Map.get(event.features, feature_key, 0.0)
+        else
+          0.0
+        end
+
+        noise = (:rand.uniform() - 0.5) * 0.01
+        val * momentum + learning_rate * (feature_impact + noise)
+      end)
+
+    # Normalize to unit sphere
+    magnitude = :math.sqrt(Enum.reduce(perturbation, 0, fn x, acc -> acc + x * x end))
+    if magnitude > 0 do
+      Enum.map(perturbation, &(&1 / magnitude))
+    else
+      perturbation
+    end
+  end
+
+  defp determine_state_type(confidence, uncertainty, coherence) do
+    cond do
+      confidence < @critical_confidence -> "critical"
+      uncertainty > @critical_uncertainty -> "bifurcating"
+      coherence < 0.3 -> "degraded"
+      confidence > 0.8 and uncertainty < 0.2 -> "stable"
+      confidence < 0.5 -> "recovering"
+      true -> "nominal"
+    end
+  end
+
+  defp calculate_transition_duration(previous_time) do
+    DateTime.diff(DateTime.utc_now(), previous_time, :millisecond)
+  end
+
+  defp save_state(changeset) do
+    Repo.insert(changeset)
+  end
+
+  defp check_bifurcation(previous_state, current_state) do
+    case detect_bifurcation(previous_state, current_state) do
+      {:ok, _window} -> :ok
+      {:error, reason} ->
+        Logger.warning("Bifurcation detection failed: #{inspect(reason)}")
+        :ok
+    end
+  end
+
+  defp open_bifurcation_window(state, divergence) do
+    attrs = %{
+      tenant_id: state.tenant_id,
+      system_id: state.system_id,
+      window_id: "bif-#{generate_state_id()}",
+      start_state_id: state.state_id,
+      started_at: DateTime.utc_now(),
+      bifurcation_type: classify_bifurcation(state, divergence),
+      branch_count: 2,  # Initially assume binary bifurcation
+      max_divergence: divergence,
+      status: "open",
+      requires_intervention: divergence > 0.8
+    }
+
+    %BifurcationWindow{}
+    |> BifurcationWindow.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp classify_bifurcation(state, divergence) do
+    cond do
+      state.entropy > 5.0 -> "chaotic"
+      state.coherence < 0.3 -> "unstable"
+      divergence > 0.7 -> "divergent"
+      true -> "oscillating"
+    end
+  end
+
+  defp maybe_close_bifurcation(nil, _), do: {:ok, nil}
+  defp maybe_close_bifurcation(window, current_state) do
+    if current_state.stability_score > @stability_threshold do
+      close_bifurcation_window(window, %{
+        resolution_type: "convergence",
+        resolved_to_state_id: current_state.state_id,
+        resolution_confidence: current_state.confidence
+      })
+    else
+      {:ok, window}
+    end
+  end
+
+  defp close_bifurcation_window(window, resolution_params) do
+    attrs = Map.merge(resolution_params, %{
+      end_state_id: resolution_params.resolved_to_state_id,
+      ended_at: DateTime.utc_now(),
+      status: "closed"
+    })
+
+    window
+    |> BifurcationWindow.changeset(attrs)
+    |> Repo.update()
+  end
+
+  defp get_active_bifurcation(tenant_id, system_id) do
+    BifurcationWindow
+    |> where([b], b.tenant_id == ^tenant_id and b.system_id == ^system_id)
+    |> where([b], b.status == "open")
+    |> order_by([b], desc: b.started_at)
+    |> limit(1)
+    |> Repo.one()
+  end
+
+  defp get_active_bifurcations(tenant_id, system_id) do
+    BifurcationWindow
+    |> where([b], b.tenant_id == ^tenant_id and b.system_id == ^system_id)
+    |> where([b], b.status == "open")
+    |> Repo.all()
+  end
+
+  defp get_bifurcation_window(tenant_id, system_id, window_id) do
+    window = Repo.get_by(BifurcationWindow,
+      tenant_id: tenant_id,
+      system_id: system_id,
+      window_id: window_id
+    )
+
+    if window, do: {:ok, window}, else: {:error, :not_found}
+  end
+
+  defp validate_resolution(_window, _params), do: :ok
+
+  defp update_persistence_windows(state, event) do
+    # Update relevant persistence windows (simplified)
+    metrics = ["confidence", "uncertainty", "entropy"]
+
+    Enum.each(metrics, fn metric ->
+      update_persistence_window(state.tenant_id, state.system_id, metric,
+        Map.get(state, String.to_existing_atom(metric)))
+    end)
+
+    :ok
+  end
+
+  defp update_persistence_window(tenant_id, system_id, metric_key, value) do
+    case get_or_create_persistence_window(tenant_id, system_id, metric_key) do
+      {:ok, window} ->
+        case PersistenceWindow.add_value(window, value) do
+          {:state_change, updated_window, new_state} ->
+            Repo.update(PersistenceWindow.changeset(updated_window, %{}))
+            Logger.info("Persistence window #{metric_key} changed to #{new_state}")
+          {:ok, updated_window} ->
+            Repo.update(PersistenceWindow.changeset(updated_window, %{}))
+        end
+      _ ->
+        :ok
+    end
+  end
+
+  defp get_or_create_persistence_window(tenant_id, system_id, metric_key) do
+    case Repo.get_by(PersistenceWindow,
+           tenant_id: tenant_id,
+           system_id: system_id,
+           metric_key: metric_key) do
+      nil ->
+        attrs = %{
+          tenant_id: tenant_id,
+          system_id: system_id,
+          metric_key: metric_key,
+          window_type: "smoothing",
+          window_size_ms: 1000,
+          minimum_samples: 10,
+          activation_threshold: 0.5,
+          current_state: "inactive"
+        }
+
+        %PersistenceWindow{}
+        |> PersistenceWindow.changeset(attrs)
+        |> Repo.insert()
+
+      window ->
+        {:ok, window}
+    end
+  end
+
+  defp get_recent_evidence(tenant_id, system_id, limit) do
+    Evidence
+    |> where([e], e.tenant_id == ^tenant_id and e.system_id == ^system_id)
+    |> order_by([e], desc: e.observed_at)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  defp summarize_state(nil), do: nil
+  defp summarize_state(state) do
+    %{
+      state_id: state.state_id,
+      state_type: state.state_type,
+      confidence: state.confidence,
+      uncertainty: state.uncertainty,
+      entropy: state.entropy,
+      coherence: state.coherence,
+      critical: State.critical?(state),
+      observed_at: state.observed_at
+    }
+  end
+
+  defp analyze_evidence_health(evidence_list) do
+    valid_count = Enum.count(evidence_list, &Evidence.valid?/1)
+    total_weight = evidence_list |> Enum.map(&Evidence.effective_weight/1) |> Enum.sum()
+
+    %{
+      total_evidence: length(evidence_list),
+      valid_evidence: valid_count,
+      validity_ratio: if(length(evidence_list) > 0, do: valid_count / length(evidence_list), else: 0),
+      total_weight: total_weight,
+      average_weight: if(length(evidence_list) > 0, do: total_weight / length(evidence_list), else: 0)
+    }
+  end
+
+  defp requires_intervention?(state, bifurcations) do
+    (state && State.critical?(state)) or
+    Enum.any?(bifurcations, &BifurcationWindow.critical?/1)
+  end
+
+  defp generate_recommendations(state, bifurcations) do
+    recommendations = []
+
+    recommendations = if state && state.confidence < 0.5 do
+      ["Investigate low confidence state" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if state && state.uncertainty > 0.7 do
+      ["High uncertainty detected - consider additional monitoring" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if length(bifurcations) > 0 do
+      ["#{length(bifurcations)} active bifurcation(s) require attention" | recommendations]
+    else
+      recommendations
+    end
+
+    recommendations = if Enum.any?(bifurcations, &(&1.requires_intervention)) do
+      ["CRITICAL: Manual intervention required for bifurcation" | recommendations]
+    else
+      recommendations
+    end
+
+    if length(recommendations) == 0 do
+      ["System operating within normal parameters"]
+    else
+      recommendations
+    end
+  end
+
+  defp generate_state_id do
+    UUID.uuid4()
+  end
+
+  # For compatibility
+  defp UUID.uuid4 do
+    Ecto.UUID.generate()
+  end
+end
