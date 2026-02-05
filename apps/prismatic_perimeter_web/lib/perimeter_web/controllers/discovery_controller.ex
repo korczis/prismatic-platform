@@ -37,13 +37,17 @@ defmodule PrismaticPerimeterWeb.DiscoveryController do
 
   def create(conn, params) do
     domain = params["domain"]
+    request_id = Logger.metadata()[:request_id]
 
-    Logger.info("[DiscoveryController] Discovery request for #{domain}")
+    Logger.info("[DiscoveryController] Discovery request for #{domain}",
+      request_id: request_id
+    )
 
     # Validate domain
     if valid_domain?(domain) do
       opts = [
-        depth: String.to_existing_atom(params["depth"] || "standard")
+        depth: String.to_existing_atom(params["depth"] || "standard"),
+        request_id: request_id
       ]
 
       case Orchestrator.discover(domain, opts) do

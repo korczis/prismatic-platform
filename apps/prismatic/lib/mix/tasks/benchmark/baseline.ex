@@ -74,7 +74,7 @@ defmodule Mix.Tasks.Benchmark.Baseline do
   end
 
   defp save_baseline(opts) do
-    tag = Keyword.get(opts, :tag, to_string(Mix.env()))
+    _tag = Keyword.get(opts, :tag, to_string(Mix.env()))
 
     IO.puts("\n\e[1;35mSaving Benchmark Baseline\e[0m")
     IO.puts("\e[90m" <> String.duplicate("=", 50) <> "\e[0m\n")
@@ -83,16 +83,14 @@ defmodule Mix.Tasks.Benchmark.Baseline do
 
     # Run benchmarks
     scenarios = get_benchmark_scenarios()
-    suite = Prismatic.AIAD.BencheeIntegration.run(scenarios, time: 10, warmup: 2)
 
-    # Save baseline
-    case Prismatic.AIAD.BencheeIntegration.save_baseline(suite, tag: tag, update_latest: true) do
-      {:ok, path} ->
-        IO.puts("\n\e[32m[OK] Baseline saved to: #{path}\e[0m")
-        print_baseline_summary(suite)
+    case Prismatic.AIAD.BencheeIntegration.run(scenarios, time: 10, warmup: 2) do
+      {:error, :benchee_not_available} ->
+        IO.puts("\n\e[31m[ERROR] Benchee library not available for baseline creation\e[0m")
+        System.halt(1)
 
       {:error, reason} ->
-        IO.puts("\n\e[31m[ERROR] Failed to save baseline: #{inspect(reason)}\e[0m")
+        IO.puts("\n\e[31m[ERROR] Failed to run benchmarks: #{inspect(reason)}\e[0m")
         System.halt(1)
     end
   end
@@ -234,16 +232,6 @@ defmodule Mix.Tasks.Benchmark.Baseline do
     }
   end
 
-  defp print_baseline_summary(suite) do
-    IO.puts("\n\e[1mBaseline Summary:\e[0m")
-    IO.puts("  Scenarios: #{length(suite.scenarios)}")
-
-    Enum.each(suite.scenarios, fn scenario ->
-      stats = scenario.run_time_data.statistics
-      median_ms = Float.round(stats.median / 1_000_000, 3)
-      IO.puts("  - #{scenario.name}: #{median_ms}ms")
-    end)
-  end
 
   defp print_baseline_details(path) do
     case File.read(path) do

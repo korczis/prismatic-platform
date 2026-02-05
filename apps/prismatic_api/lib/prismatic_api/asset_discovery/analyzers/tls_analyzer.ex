@@ -87,6 +87,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
         case elem(tbs_cert, 1) do
           serial when is_integer(serial) ->
             Integer.to_string(serial, 16)
+
           _ ->
             "unknown"
         end
@@ -154,16 +155,23 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
   defp parse_utc_time(time_str) do
     # Format: YYMMDDHHMMSSZ
     case time_str do
-      <<year::binary-size(2), month::binary-size(2), day::binary-size(2),
-        hour::binary-size(2), minute::binary-size(2), second::binary-size(2), "Z">> ->
+      <<year::binary-size(2), month::binary-size(2), day::binary-size(2), hour::binary-size(2),
+        minute::binary-size(2), second::binary-size(2), "Z">> ->
         year_int = String.to_integer(year)
         full_year = if year_int >= 50, do: 1900 + year_int, else: 2000 + year_int
 
-        {:ok, dt} = DateTime.new(
-          Date.new!(full_year, String.to_integer(month), String.to_integer(day)),
-          Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second))
-        )
+        {:ok, dt} =
+          DateTime.new(
+            Date.new!(full_year, String.to_integer(month), String.to_integer(day)),
+            Time.new!(
+              String.to_integer(hour),
+              String.to_integer(minute),
+              String.to_integer(second)
+            )
+          )
+
         DateTime.to_iso8601(dt)
+
       _ ->
         nil
     end
@@ -174,13 +182,20 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
   defp parse_generalized_time(time_str) do
     # Format: YYYYMMDDHHMMSSZ
     case time_str do
-      <<year::binary-size(4), month::binary-size(2), day::binary-size(2),
-        hour::binary-size(2), minute::binary-size(2), second::binary-size(2), "Z">> ->
-        {:ok, dt} = DateTime.new(
-          Date.new!(String.to_integer(year), String.to_integer(month), String.to_integer(day)),
-          Time.new!(String.to_integer(hour), String.to_integer(minute), String.to_integer(second))
-        )
+      <<year::binary-size(4), month::binary-size(2), day::binary-size(2), hour::binary-size(2),
+        minute::binary-size(2), second::binary-size(2), "Z">> ->
+        {:ok, dt} =
+          DateTime.new(
+            Date.new!(String.to_integer(year), String.to_integer(month), String.to_integer(day)),
+            Time.new!(
+              String.to_integer(hour),
+              String.to_integer(minute),
+              String.to_integer(second)
+            )
+          )
+
         DateTime.to_iso8601(dt)
+
       _ ->
         nil
     end
@@ -197,6 +212,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
     |> case do
       {:Extension, _, _, san_data} ->
         parse_san_data(san_data)
+
       _ ->
         []
     end

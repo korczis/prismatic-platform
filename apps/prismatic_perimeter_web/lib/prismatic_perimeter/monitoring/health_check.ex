@@ -252,17 +252,16 @@ defmodule PrismaticPerimeterWeb.Monitoring.HealthCheck do
 
   defp check_database do
     try do
-      # Attempt a simple database query
+      # Delegate to domain layer for database health check
       start_time = System.monotonic_time(:millisecond)
 
-      # This would be your actual database check
-      # For now, simulating with a process check
-      case Process.whereis(Ecto.Repo) do
-        nil ->
-          %{healthy: false, message: "Database connection pool not found"}
-        _pid ->
+      # Call domain service instead of directly checking Ecto.Repo
+      case Prismatic.Perimeter.HealthService.check_database_health() do
+        {:ok, :healthy} ->
           duration = System.monotonic_time(:millisecond) - start_time
           %{healthy: true, response_time_ms: duration}
+        {:error, reason} ->
+          %{healthy: false, message: reason}
       end
     rescue
       error ->

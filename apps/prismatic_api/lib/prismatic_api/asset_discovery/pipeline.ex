@@ -114,20 +114,23 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
          {:ok, http_data} <- http_result do
       Logger.info("All analyzers succeeded for domain: #{domain}")
 
-      {:ok, [
-        {:dns, dns_data},
-        {:tls, tls_data},
-        {:http, http_data}
-      ]}
+      {:ok,
+       [
+         {:dns, dns_data},
+         {:tls, tls_data},
+         {:http, http_data}
+       ]}
     else
       {:error, _reason} ->
         # Log which analyzer(s) failed
         if elem(dns_result, 0) == :error do
           Logger.warning("DNS analysis failed: #{inspect(elem(dns_result, 1))}")
         end
+
         if elem(tls_result, 0) == :error do
           Logger.warning("TLS analysis failed: #{inspect(elem(tls_result, 1))}")
         end
+
         if elem(http_result, 0) == :error do
           Logger.warning("HTTP analysis failed: #{inspect(elem(http_result, 1))}")
         end
@@ -149,30 +152,35 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
       |> Ecto.Multi.insert(:discovery, %Discovery{
         discovery_id: discovery_id,
         domain: domain,
-        status: :completed,  # STRICT: Only completed discoveries exist
+        # STRICT: Only completed discoveries exist
+        status: :completed,
         started_at: timestamp,
         completed_at: timestamp
       })
       |> Ecto.Multi.run(:assets, fn repo, %{discovery: discovery} ->
-        assets = Enum.map(analysis_results, fn {type, data} ->
-          %{
-            discovery_id: discovery.id,
-            type: type,
-            data: data,
-            discovered_at: timestamp,
-            inserted_at: timestamp,
-            updated_at: timestamp
-          }
-        end)
+        assets =
+          Enum.map(analysis_results, fn {type, data} ->
+            %{
+              discovery_id: discovery.id,
+              type: type,
+              data: data,
+              discovered_at: timestamp,
+              inserted_at: timestamp,
+              updated_at: timestamp
+            }
+          end)
 
         case repo.insert_all(Asset, assets) do
           {n, _} when n > 0 ->
             # Fetch the inserted assets for response
-            inserted_assets = repo.all(
-              from a in Asset,
-              where: a.discovery_id == ^discovery.id,
-              order_by: [asc: a.id]
-            )
+            inserted_assets =
+              repo.all(
+                from(a in Asset,
+                  where: a.discovery_id == ^discovery.id,
+                  order_by: [asc: a.id]
+                )
+              )
+
             {:ok, inserted_assets}
 
           _ ->

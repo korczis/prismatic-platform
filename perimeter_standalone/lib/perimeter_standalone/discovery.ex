@@ -21,6 +21,12 @@ defmodule PerimeterStandalone.Discovery do
     field :dns_analysis, :map, default: %{}
     field :tls_analysis, :map, default: %{}
     field :http_analysis, :map, default: %{}
+    # Phase 5 Enhanced Discovery Fields
+    field :certificate_transparency, :map, default: %{}
+    field :rdap_analysis, :map, default: %{}
+    field :asn_analysis, :map, default: %{}
+    field :geoip_analysis, :map, default: %{}
+    field :reverse_dns_analysis, :map, default: %{}
 
     has_many :assets, PerimeterStandalone.Asset,
       foreign_key: :discovery_id,
@@ -43,7 +49,13 @@ defmodule PerimeterStandalone.Discovery do
       :completed_at,
       :dns_analysis,
       :tls_analysis,
-      :http_analysis
+      :http_analysis,
+      # Phase 5 Enhanced Discovery Fields
+      :certificate_transparency,
+      :rdap_analysis,
+      :asn_analysis,
+      :geoip_analysis,
+      :reverse_dns_analysis
     ])
     |> validate_required([:discovery_id, :domain, :status])
     |> validate_inclusion(:status, ["pending", "running", "completed", "failed"])

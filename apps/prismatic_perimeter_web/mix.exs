@@ -42,6 +42,7 @@ defmodule PrismaticPerimeterWeb.MixProject do
   defp deps do
     [
       # Umbrella dependencies
+      {:prismatic, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
       {:prismatic_perimeter_core, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
       {:prismatic_compliance, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},
       {:prismatic_osint_sources, in_umbrella: true, runtime: System.get_env("STANDALONE") != "true"},

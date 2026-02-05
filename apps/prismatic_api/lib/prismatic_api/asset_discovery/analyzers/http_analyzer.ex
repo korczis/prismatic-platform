@@ -124,6 +124,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.HttpAnalyzer do
           list when is_list(list) -> Enum.join(list, ", ")
           val -> val
         end
+
       {String.downcase(key), normalized_value}
     end)
     |> Enum.into(%{})

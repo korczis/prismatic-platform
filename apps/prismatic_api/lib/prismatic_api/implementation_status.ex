@@ -30,7 +30,6 @@ defmodule PrismaticApi.ImplementationStatus do
       {"dispatch", "list_endpoints"} -> :implemented
       {"endpoints", _} -> :implemented
       {"health", _} -> :implemented
-
       # Perimeter endpoints - NOT YET IMPLEMENTED (Phase 2+)
       {"perimeter", "discover"} -> :not_implemented
       {"perimeter", "security_rating"} -> :not_implemented
@@ -51,16 +50,12 @@ defmodule PrismaticApi.ImplementationStatus do
       {"perimeter", "create_tenant"} -> :not_implemented
       {"perimeter", "list_organizations"} -> :not_implemented
       {"perimeter", "add_organization"} -> :not_implemented
-
       # Storage endpoints - NOT YET IMPLEMENTED
       {"storage", _} -> :not_implemented
-
       # Labs endpoints - NOT YET IMPLEMENTED
       {"labs", _} -> :not_implemented
-
       # Intelligence endpoints - NOT YET IMPLEMENTED
       {"intelligence", _} -> :not_implemented
-
       # Default: assume not implemented for safety
       _ -> :not_implemented
     end
@@ -94,7 +89,8 @@ defmodule PrismaticApi.ImplementationStatus do
     end
   end
 
-  defp get_not_implemented_message("perimeter", action) when action in ["discover", "get_attack_surface"] do
+  defp get_not_implemented_message("perimeter", action)
+       when action in ["discover", "get_attack_surface"] do
     "Asset discovery is not yet implemented. This will be available in Phase 2 of the MVP."
   end
 
@@ -102,11 +98,13 @@ defmodule PrismaticApi.ImplementationStatus do
     "Security rating calculation is not yet implemented. This will be available in Phase 3 of the MVP."
   end
 
-  defp get_not_implemented_message("perimeter", action) when action in ["assess_compliance", "nis2_compliance", "zkb_compliance"] do
+  defp get_not_implemented_message("perimeter", action)
+       when action in ["assess_compliance", "nis2_compliance", "zkb_compliance"] do
     "Compliance assessment is not yet implemented. This will be available in Phase 3 of the MVP."
   end
 
-  defp get_not_implemented_message("perimeter", action) when action in ["start_monitoring", "stop_monitoring"] do
+  defp get_not_implemented_message("perimeter", action)
+       when action in ["start_monitoring", "stop_monitoring"] do
     "Continuous monitoring requires persistent storage. This will be available in Phase 4 of the MVP."
   end
 
@@ -118,15 +116,18 @@ defmodule PrismaticApi.ImplementationStatus do
     "This endpoint is not yet implemented. It may be available in a future release."
   end
 
-  defp get_planned_phase("perimeter", action) when action in ["discover", "get_attack_surface", "discover_certificates"] do
+  defp get_planned_phase("perimeter", action)
+       when action in ["discover", "get_attack_surface", "discover_certificates"] do
     "Phase 2: Discovery Implementation"
   end
 
-  defp get_planned_phase("perimeter", action) when action in ["security_rating", "assess_risk", "assess_compliance"] do
+  defp get_planned_phase("perimeter", action)
+       when action in ["security_rating", "assess_risk", "assess_compliance"] do
     "Phase 3: Rating & Compliance"
   end
 
-  defp get_planned_phase("perimeter", action) when action in ["start_monitoring", "stop_monitoring", "dashboard_metrics"] do
+  defp get_planned_phase("perimeter", action)
+       when action in ["start_monitoring", "stop_monitoring", "dashboard_metrics"] do
     "Phase 4: Persistence & Monitoring"
   end
 

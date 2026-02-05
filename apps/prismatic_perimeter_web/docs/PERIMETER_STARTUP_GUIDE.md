@@ -7,6 +7,37 @@
 **Generated:** 2026-02-01
 
 ---
+
+## CANONICAL EXECUTION CONTRACT (LOCKED)
+
+**ENFORCEMENT LEVEL**: MANDATORY | NO DEVIATION | NO BYPASS
+
+This guide represents the **ONLY SUPPORTED METHOD** for starting Prismatic Perimeter in standalone mode.
+
+### Contract Requirements
+
+| Requirement | Value | Status | Consequence of Deviation |
+|-------------|-------|--------|--------------------------|
+| **Product Mode** | `PRISMATIC_PRODUCT=perimeter` | NON-NEGOTIABLE | Undefined behavior, Phase 2 tests invalid |
+| **MCP State** | `PRISMATIC_MCP_DISABLED=1` | NON-NEGOTIABLE | GenServer crashes, restart cascades |
+| **Port Binding** | `PORT=4001` | REQUIRED | Port conflicts, wrong endpoints |
+| **Mix Environment** | `MIX_ENV=dev` | REQUIRED | Production configs not validated |
+
+### Validation Scope
+
+**This Contract Guarantees:**
+- Phase 2 STRICT discovery testing capability
+- Swagger-based API verification
+- Local MVP validation
+- Frontend integration readiness
+
+**Deviating from this Contract:**
+- Invalidates ALL Phase 2 testing
+- Creates unsupported runtime configurations
+- Voids platform warranty for test results
+- Results in undefined/unrecoverable behavior
+
+---
 IMPORTANT — NOT A TEMPLATE
 
 This guide is the RESULT of Perimeter-specific fixes and historical failures.
@@ -42,17 +73,31 @@ Copying Perimeter startup logic into a new product is explicitly forbidden.
 
 ## WHY THIS GUIDE EXISTS
 
-Prismatic Perimeter standalone startup previously failed due to:
+Prismatic Perimeter standalone startup previously failed due to ROOT CAUSE issues that **DID NOT EXIST historically** in the codebase. These fixes are now **permanently implemented in code**:
 
 1. **MCP Blackboard Health Check Crashes** (Alpine Mode Iteration 6)
-   - GenServer.call to non-existent process causing task terminations
-   - Fixed: Environment variable guard in health.ex:276
+   - **ROOT CAUSE**: GenServer.call to non-existent process causing task terminations
+   - **FIXED IN CODE**: Environment variable guard in `apps/prismatic/lib/prismatic/health.ex:276`
+   - **Implementation**: Returns `{:unknown, "Blackboard disabled (MCP disabled)"}` when MCP disabled
+   - **Without this fix**: Phase 2 discovery testing crashes immediately
 
 2. **Self-Healing System Triggering Restarts** (Alpine Mode Iteration 7)
-   - WarningAggregator critical threshold exceeded caused supervision cascades
-   - Fixed: Product mode guard in warning_aggregator.ex:282
+   - **ROOT CAUSE**: WarningAggregator critical threshold exceeded caused supervision cascades
+   - **FIXED IN CODE**: Product mode guard in `apps/prismatic/lib/prismatic/healing/warning_aggregator.ex:282`
+   - **Implementation**: Skips self-healing with info log when PRISMATIC_PRODUCT=perimeter
+   - **Without this fix**: Phase 2 cannot maintain stable connections
 
 This guide codifies the fixes that achieved exactly 1 endpoint start from previous 4-5 restarts.
+
+### What This Guide Unblocks
+
+With these fixes permanently in code and this canonical execution contract, you can now:
+
+- **Execute Phase 2 STRICT Discovery** - HTTP API asset discovery with proper error handling
+- **Perform Swagger-Based Verification** - Interactive API testing via SwaggerUI
+- **Validate Local MVP Functionality** - All EASM features testable in isolation
+- **Enable Frontend Integration** - Stable backend for LiveView dashboards
+- **Run Compliance Assessment** - NIS2/ZKB framework validation
 
 ---
 
@@ -507,37 +552,70 @@ curl -s http://localhost:4003/api/drift/docs | grep -q "html" && echo "ISOLATION
 
 ---
 
-## 7. WHAT THIS GUIDE DOES NOT SOLVE
+## 7. KNOWN NON-GOALS (STILL BROKEN / NOT SUPPORTED)
 
-### Production Deploy
-- Release building and deployment strategies
-- Production environment configuration
-- SSL/TLS certificate management
-- Load balancing and reverse proxy setup
+This guide explicitly DOES NOT solve and DOES NOT claim to support:
 
-### Releases
-- Elixir release compilation
-- Release configuration and optimization
-- Deployment automation
-- Release rollback procedures
+### Production Deployment
+- **Status**: NOT WORKING
+- Release building fails with dependency conflicts
+- Production configs untested
+- Fly.io deployment broken
+- Docker builds incomplete
 
-### Scaling
-- Horizontal scaling across multiple nodes
-- Database clustering and replication
-- Load testing and capacity planning
-- Performance optimization
+### Release Builds
+- **Status**: COMPILATION FAILS
+- Mix release task errors out
+- Assets not properly bundled
+- Config providers misconfigured
+- Runtime.exs incomplete for releases
 
-### Monitoring
-- Production monitoring and alerting
-- Log aggregation and analysis
-- Performance metrics collection
-- Application performance monitoring (APM)
+### Horizontal Scaling
+- **Status**: NOT IMPLEMENTED
+- No clustering support
+- No distributed registry
+- Single-node only
+- Load balancing not configured
 
-### Security Hardening
-- Production security configuration
-- Authentication and authorization
-- Rate limiting and DDoS protection
-- Security vulnerability scanning
+### Database Persistence
+- **Status**: PARTIALLY WORKING
+- Ecto migrations exist but untested in standalone
+- Connection pooling not optimized
+- No backup/restore procedures
+- Schema may be incomplete
+
+### Background Jobs
+- **Status**: DISABLED IN STANDALONE
+- Oban not configured for Perimeter
+- Scheduled tasks disabled
+- Queue processing unavailable
+- Worker isolation incomplete
+
+### External Integrations
+- **Status**: MOCK MODE ONLY
+- OSINT sources return mock data
+- No real threat intelligence feeds
+- External API calls stubbed
+- Webhooks non-functional
+
+### Monitoring & Observability
+- **Status**: BASIC ONLY
+- No APM integration
+- Telemetry incomplete
+- Metrics not exported
+- Distributed tracing unavailable
+
+### Authentication & Authorization
+- **Status**: DEVELOPMENT MODE
+- No production auth configured
+- RBAC incomplete
+- API keys not implemented
+- Session management basic
+
+---
+
+**IMPORTANT**: These limitations are KNOWN and ACCEPTED for the MVP scope.
+The guide enables Phase 2 testing DESPITE these limitations, not because they're solved.
 
 ---
 

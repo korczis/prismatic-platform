@@ -194,8 +194,9 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
 
     test_data = generate_safe_candidate_test_data()
 
-    Benchee.run(
-      %{
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [
+        %{
         "SafeCandidate.validate_and_enrich/1 (simple)" => fn ->
           SafeCandidate.validate_and_enrich(test_data.simple)
         end,
@@ -213,7 +214,10 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         end
       },
       config
-    )
+      ])
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   # IntentExtractor Benchmarks
@@ -222,8 +226,9 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
 
     test_data = generate_intent_extractor_test_data()
 
-    Benchee.run(
-      %{
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [
+        %{
         "IntentExtractor.analyze_intent/1 (browsing)" => fn ->
           IntentExtractor.analyze_intent(test_data.browsing_user)
         end,
@@ -253,7 +258,10 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         end
       },
       config
-    )
+      ])
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   # FeatureControl Benchmarks
@@ -316,7 +324,11 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
       end
     }
 
-    Benchee.run(Map.merge(benchmark_jobs, load_test_jobs), config)
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [Map.merge(benchmark_jobs, load_test_jobs), config])
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   # Telemetry Benchmarks
@@ -325,8 +337,9 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
 
     event_data = generate_telemetry_test_data()
 
-    Benchee.run(
-      %{
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [
+        %{
         "Telemetry.emit_event/2 (simple)" => fn ->
           Telemetry.emit_event(:page_view, event_data.simple_event)
         end,
@@ -369,7 +382,10 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         end
       },
       config
-    )
+      ])
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   # Broadway Pipeline Benchmarks
@@ -378,8 +394,9 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
 
     pipeline_data = generate_broadway_test_data()
 
-    Benchee.run(
-      %{
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [
+        %{
         "Broadway.Ingest.process_visitor_data/1" => fn ->
           Ingest.process_visitor_data(pipeline_data.visitor_data)
         end,
@@ -423,7 +440,10 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         end
       },
       config
-    )
+      ])
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   # Comprehensive benchmarking of all components
@@ -527,7 +547,11 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
         %{}
       end
 
-    Benchee.run(Map.merge(benchmark_jobs, load_test_jobs), config)
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [Map.merge(benchmark_jobs, load_test_jobs), config])
+    else
+      {:error, :benchee_not_available}
+    end
 
     Mix.shell().info("")
     Mix.shell().info("✅ Benchmark suite completed successfully!")

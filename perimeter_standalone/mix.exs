@@ -80,8 +80,8 @@ defmodule PrismaticPerimeterWeb.MixProject do
       {:mox, "~> 1.0", only: :test},
 
       # Benchmarking
-      {:benchee, "~> 1.0", only: [:dev, :test]},
-      {:benchee_html, "~> 1.0", only: [:dev, :test]}
+      {:benchee, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:benchee_html, "~> 1.0", only: [:dev, :test], runtime: false}
     ]
   end
 

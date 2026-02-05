@@ -98,9 +98,17 @@ defmodule PrismaticMycelialNx.DependencyGraph.Benchmark do
     config = Keyword.merge(@default_config, opts)
 
     benchmarks = get_benchmarks(suite)
-    results = Benchee.run(benchmarks, config)
+    results =
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [benchmarks, config])
+      else
+        {:error, :benchee_not_available}
+      end
 
-    {:ok, extract_results(results)}
+    case results do
+      {:error, :benchee_not_available} = error -> error
+      _ -> {:ok, extract_results(results)}
+    end
   end
 
   @doc """

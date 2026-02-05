@@ -15,15 +15,16 @@ defmodule PrismaticApi.AssetDiscovery.Asset do
   @asset_types ~w(dns tls http)a
 
   schema "assets" do
-    field :discovery_id, :binary_id
-    field :type, Ecto.Enum, values: @asset_types
-    field :data, :map
-    field :discovered_at, :utc_datetime
+    field(:discovery_id, :binary_id)
+    field(:type, Ecto.Enum, values: @asset_types)
+    field(:data, :map)
+    field(:discovered_at, :utc_datetime)
 
-    belongs_to :discovery, PrismaticApi.AssetDiscovery.Discovery,
+    belongs_to(:discovery, PrismaticApi.AssetDiscovery.Discovery,
       foreign_key: :discovery_id,
       references: :id,
       define_field: false
+    )
 
     timestamps()
   end

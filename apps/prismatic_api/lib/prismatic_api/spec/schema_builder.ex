@@ -94,10 +94,11 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
     success_schema = build_success_schema(return_spec, endpoint)
 
     # Check if this endpoint is actually implemented
-    impl_status = PrismaticApi.ImplementationStatus.check_endpoint(
-      endpoint.app_name,
-      endpoint.action_name
-    )
+    impl_status =
+      PrismaticApi.ImplementationStatus.check_endpoint(
+        endpoint.app_name,
+        endpoint.action_name
+      )
 
     base_responses = %{
       200 => %Response{
@@ -277,10 +278,11 @@ defmodule PrismaticApi.Spec.SchemaBuilder do
   end
 
   defp build_not_implemented_response(endpoint) do
-    details = PrismaticApi.ImplementationStatus.get_implementation_details(
-      endpoint.app_name,
-      endpoint.action_name
-    )
+    details =
+      PrismaticApi.ImplementationStatus.get_implementation_details(
+        endpoint.app_name,
+        endpoint.action_name
+      )
 
     %Response{
       description: "Not Implemented - This endpoint is not yet functional",

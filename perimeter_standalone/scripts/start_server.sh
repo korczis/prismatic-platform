@@ -145,12 +145,32 @@ echo ""
 echo "[STEP 5] Clean Compilation"
 echo "Command: mix clean && mix compile --warnings-as-errors"
 
-if mix clean && mix compile --warnings-as-errors; then
-    echo "✓ Compilation successful with zero warnings"
-else
-    echo "✗ FAILED: Compilation failed or had warnings"
+# Capture compilation output to check for warnings
+COMPILE_OUTPUT=$(mix clean && mix compile --warnings-as-errors 2>&1)
+COMPILE_EXIT_CODE=$?
+
+echo "Exit code: $COMPILE_EXIT_CODE"
+
+# Check exit code first
+if [ $COMPILE_EXIT_CODE -ne 0 ]; then
+    echo "✗ FAILED: Compilation failed with exit code $COMPILE_EXIT_CODE"
+    echo "Compilation output:"
+    echo "$COMPILE_OUTPUT"
     exit 1
 fi
+
+# Check for any warning messages in output
+if echo "$COMPILE_OUTPUT" | grep -i "warning:" > /dev/null; then
+    echo "✗ FAILED: Compilation contained warnings"
+    echo "Warning lines found:"
+    echo "$COMPILE_OUTPUT" | grep -i "warning:"
+    echo ""
+    echo "Full compilation output:"
+    echo "$COMPILE_OUTPUT"
+    exit 1
+fi
+
+echo "✓ Compilation successful with zero warnings (verified)"
 
 echo ""
 

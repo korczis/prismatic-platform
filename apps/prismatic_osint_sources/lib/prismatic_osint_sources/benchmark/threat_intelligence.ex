@@ -65,21 +65,30 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
     suites = build_all_suites()
 
     result =
-      Benchee.run(
-        suites,
-        warmup: warmup,
-        time: time,
-        parallel: 1,
-        memory_time: 2,
-        formatters: [
-          Benchee.Formatters.Console,
-          {Benchee.Formatters.HTML,
-           file: "benchmarks/osint/threat_intelligence_benchmark.html", auto_open: true},
-          {Benchee.Formatters.JSON, file: "benchmarks/osint/threat_intelligence_benchmark.json"}
-        ]
-      )
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [
+          suites,
+          [
+            warmup: warmup,
+            time: time,
+            parallel: 1,
+            memory_time: 2,
+            formatters: [
+              Benchee.Formatters.Console,
+              {Benchee.Formatters.HTML,
+               file: "benchmarks/osint/threat_intelligence_benchmark.html", auto_open: true},
+              {Benchee.Formatters.JSON, file: "benchmarks/osint/threat_intelligence_benchmark.json"}
+            ]
+          ]
+        ])
+      else
+        {:error, :benchee_not_available}
+      end
 
-    {:ok, analyze_results(result)}
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      benchmark_result -> {:ok, analyze_results(benchmark_result)}
+    end
   end
 
   @doc """

@@ -21,6 +21,7 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
 
   require Logger
   alias PrismaticPerimeterWeb.Discovery.NetworkAnalyzer
+  alias PrismaticPerimeterWeb.Discovery.Enhanced.{CertificateTransparency, RDAP, ASNLookup, GeoIP, ReverseDNS}
 
   @type discovery_request :: %{
     domain: String.t(),
@@ -77,6 +78,12 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
         dns_analysis: network_data.dns,
         tls_analysis: network_data.tls,
         http_analysis: network_data.http,
+        # Phase 5 Enhanced Discovery Data
+        certificate_transparency: network_data.certificate_transparency,
+        rdap_analysis: network_data.rdap,
+        asn_analysis: network_data.asn,
+        geoip_analysis: network_data.geoip,
+        reverse_dns_analysis: network_data.reverse_dns,
         assets: build_assets_from_network_data(network_data, domain)
       ]) do
         {:ok, persisted_discovery} ->
@@ -159,16 +166,62 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
     {:ok, map()} | {:error, atom()}
   defp analyze_network_in_memory(domain, opts) do
     # Perform ALL analysis in memory without any persistence
+    # PHASE 5: Enhanced Discovery with Certificate Transparency, RDAP, ASN, GeoIP, Reverse DNS
     with {:ok, dns_data} <- NetworkAnalyzer.analyze_dns(domain, opts),
          {:ok, tls_data} <- NetworkAnalyzer.analyze_tls(domain, dns_data, opts),
-         {:ok, http_data} <- NetworkAnalyzer.analyze_http(domain, dns_data, opts) do
+         {:ok, http_data} <- NetworkAnalyzer.analyze_http(domain, dns_data, opts),
+         enhanced_data <- perform_enhanced_discovery(domain, dns_data, opts) do
 
       {:ok, %{
         dns: dns_data,
         tls: tls_data,
-        http: http_data
+        http: http_data,
+        # Phase 5 Enhanced Discovery
+        certificate_transparency: enhanced_data.ct,
+        rdap: enhanced_data.rdap,
+        asn: enhanced_data.asn,
+        geoip: enhanced_data.geoip,
+        reverse_dns: enhanced_data.reverse_dns
       }}
     end
+  end
+
+  # Phase 5: Enhanced Discovery Implementation
+  defp perform_enhanced_discovery(domain, dns_data, opts) do
+    # All Phase 5 modules return :ok or :error, but we collect all results
+    # If any individual service fails, we still proceed with others
+    ct_result = case CertificateTransparency.analyze_certificate_transparency(domain, opts) do
+      {:ok, ct_data} -> ct_data
+      {:error, _} -> %{error: "Certificate Transparency lookup failed", analyzed_at: DateTime.utc_now()}
+    end
+
+    rdap_result = case RDAP.analyze_rdap(domain, opts) do
+      {:ok, rdap_data} -> rdap_data
+      {:error, _} -> %{error: "RDAP lookup failed", analyzed_at: DateTime.utc_now()}
+    end
+
+    asn_result = case ASNLookup.analyze_asn(dns_data, opts) do
+      {:ok, asn_data} -> asn_data
+      {:error, _} -> %{error: "ASN lookup failed", analyzed_at: DateTime.utc_now()}
+    end
+
+    geoip_result = case GeoIP.analyze_geoip(dns_data, opts) do
+      {:ok, geoip_data} -> geoip_data
+      {:error, _} -> %{error: "GeoIP lookup failed", analyzed_at: DateTime.utc_now()}
+    end
+
+    reverse_dns_result = case ReverseDNS.analyze_reverse_dns(dns_data, opts) do
+      {:ok, reverse_dns_data} -> reverse_dns_data
+      {:error, _} -> %{error: "Reverse DNS lookup failed", analyzed_at: DateTime.utc_now()}
+    end
+
+    %{
+      ct: ct_result,
+      rdap: rdap_result,
+      asn: asn_result,
+      geoip: geoip_result,
+      reverse_dns: reverse_dns_result
+    }
   end
 
   @spec validate_network_data(map()) :: :ok | {:error, :validation_failed}

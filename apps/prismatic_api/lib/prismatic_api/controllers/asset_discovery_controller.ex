@@ -74,7 +74,8 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryController do
 
       {:error, :all_analyzers_failed} ->
         conn
-        |> put_status(424)  # Failed Dependency
+        # Failed Dependency
+        |> put_status(424)
         |> json(%{
           "error" => "upstream_dependency_failed",
           "message" => "All analysis components failed to retrieve data"

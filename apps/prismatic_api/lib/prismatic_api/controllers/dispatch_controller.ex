@@ -65,7 +65,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
         implemented: implementation_stats.statistics.implemented,
         not_implemented: implementation_stats.statistics.not_implemented,
         completion_percentage: implementation_stats.statistics.completion_percentage,
-        message: "API is operational but business functions are not yet implemented. See individual endpoint responses for details."
+        message:
+          "API is operational but business functions are not yet implemented. See individual endpoint responses for details."
       }
     })
   end
@@ -77,8 +78,14 @@ defmodule PrismaticApi.Controllers.DispatchController do
       Registry.all_endpoints()
       |> Enum.map(fn ep ->
         # Get implementation status for each endpoint
-        impl_status = PrismaticApi.ImplementationStatus.check_endpoint(ep.app_name, ep.action_name)
-        impl_details = PrismaticApi.ImplementationStatus.get_implementation_details(ep.app_name, ep.action_name)
+        impl_status =
+          PrismaticApi.ImplementationStatus.check_endpoint(ep.app_name, ep.action_name)
+
+        impl_details =
+          PrismaticApi.ImplementationStatus.get_implementation_details(
+            ep.app_name,
+            ep.action_name
+          )
 
         %{
           app: ep.app_name,
@@ -106,7 +113,8 @@ defmodule PrismaticApi.Controllers.DispatchController do
         implemented: length(Map.get(grouped, :implemented, [])),
         partial: length(Map.get(grouped, :partial, [])),
         not_implemented: length(Map.get(grouped, :not_implemented, [])),
-        message: "Most business endpoints are not yet implemented. Check individual endpoint status for details."
+        message:
+          "Most business endpoints are not yet implemented. Check individual endpoint status for details."
       }
     })
   end
@@ -139,7 +147,9 @@ defmodule PrismaticApi.Controllers.DispatchController do
     case PrismaticApi.ImplementationStatus.check_endpoint(app_name, action_name) do
       :not_implemented ->
         # Return honest 501 Not Implemented response
-        details = PrismaticApi.ImplementationStatus.get_implementation_details(app_name, action_name)
+        details =
+          PrismaticApi.ImplementationStatus.get_implementation_details(app_name, action_name)
+
         emit_telemetry(nil, start_time, :not_implemented)
 
         conn
@@ -157,11 +167,25 @@ defmodule PrismaticApi.Controllers.DispatchController do
 
       :implemented ->
         # Fully implemented, proceed normally
-        dispatch_with_implementation_check(conn, app_name, action_name, params, start_time, :implemented)
+        dispatch_with_implementation_check(
+          conn,
+          app_name,
+          action_name,
+          params,
+          start_time,
+          :implemented
+        )
     end
   end
 
-  defp dispatch_with_implementation_check(conn, app_name, action_name, params, start_time, _implementation_status) do
+  defp dispatch_with_implementation_check(
+         conn,
+         app_name,
+         action_name,
+         params,
+         start_time,
+         _implementation_status
+       ) do
     with {:ok, endpoint_def} <- Registry.lookup(app_name, action_name),
          conn <- Plug.Conn.assign(conn, :endpoint_def, endpoint_def),
          {:ok, args} <- build_args(endpoint_def, params, conn),

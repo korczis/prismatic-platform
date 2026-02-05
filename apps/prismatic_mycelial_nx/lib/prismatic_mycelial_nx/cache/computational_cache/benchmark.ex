@@ -83,18 +83,23 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Benchmark do
 
     """)
 
-    Benchee.run(
-      benchmarks,
-      warmup: warmup,
-      time: time,
-      memory_time: memory_time,
-      print: [benchmarking: true, configuration: true],
-      formatters: [
-        Benchee.Formatters.Console
-      ]
-    )
-
-    :ok
+    if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+      apply(Benchee, :run, [
+        benchmarks,
+        [
+          warmup: warmup,
+          time: time,
+          memory_time: memory_time,
+          print: [benchmarking: true, configuration: true],
+          formatters: [
+            Benchee.Formatters.Console
+          ]
+        ]
+      ])
+      :ok
+    else
+      {:error, :benchee_not_available}
+    end
   end
 
   @doc """
@@ -120,23 +125,35 @@ defmodule PrismaticMycelialNx.Cache.ComputationalCache.Benchmark do
     benchmarks = get_benchmarks(category)
 
     result =
-      Benchee.run(
-        benchmarks,
-        warmup: warmup,
-        time: time,
-        print: [benchmarking: false, configuration: false],
-        formatters: []
-      )
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [
+          benchmarks,
+          [
+            warmup: warmup,
+            time: time,
+            print: [benchmarking: false, configuration: false],
+            formatters: []
+          ]
+        ])
+      else
+        {:error, :benchee_not_available}
+      end
 
     # Extract metrics
-    Enum.map(result.scenarios, fn scenario ->
-      {scenario.name, %{
-        mean_us: scenario.run_time_data.statistics.average / 1000,
-        median_us: scenario.run_time_data.statistics.median / 1000,
-        p99_us: scenario.run_time_data.statistics.percentiles[99] / 1000
-      }}
-    end)
-    |> Map.new()
+    case result do
+      {:error, :benchee_not_available} ->
+        {:error, :benchee_not_available}
+
+      _ ->
+        Enum.map(result.scenarios, fn scenario ->
+          {scenario.name, %{
+            mean_us: scenario.run_time_data.statistics.average / 1000,
+            median_us: scenario.run_time_data.statistics.median / 1000,
+            p99_us: scenario.run_time_data.statistics.percentiles[99] / 1000
+          }}
+        end)
+        |> Map.new()
+    end
   end
 
   # ============================================================================

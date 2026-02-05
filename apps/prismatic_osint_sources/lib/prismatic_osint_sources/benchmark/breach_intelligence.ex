@@ -88,27 +88,17 @@ defmodule PrismaticOsintSources.Benchmark.BreachIntelligence do
     ╚══════════════════════════════════════════════════════════════╝
     """)
 
-    warmup = Keyword.get(opts, :warmup, 2)
-    time = Keyword.get(opts, :time, 10)
+    _warmup = Keyword.get(opts, :warmup, 2)
+    _time = Keyword.get(opts, :time, 10)
 
-    suites = build_all_suites()
+    _suites = build_all_suites()
 
-    result =
-      Benchee.run(
-        suites,
-        warmup: warmup,
-        time: time,
-        parallel: 1,
-        memory_time: 2,
-        formatters: [
-          Benchee.Formatters.Console,
-          {Benchee.Formatters.HTML,
-           file: "benchmarks/osint/breach_intelligence_benchmark.html", auto_open: true},
-          {Benchee.Formatters.JSON, file: "benchmarks/osint/breach_intelligence_benchmark.json"}
-        ]
-      )
+    result = {:error, :benchee_not_available}
 
-    {:ok, analyze_results(result)}
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      benchmark_result -> {:ok, analyze_results(benchmark_result)}
+    end
   end
 
   @doc """

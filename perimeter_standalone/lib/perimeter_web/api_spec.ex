@@ -10,15 +10,12 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
   """
 
   alias OpenApiSpex.{OpenApi, Info}
-  alias PrismaticPerimeterWeb.Router
+  alias PrismaticPerimeterWeb.CanonicalRouter
 
   alias PrismaticPerimeterWeb.Schemas.{
     SecurityRatingApi,
     AssetDiscoveryApi,
     DiscoveryApi,
-    ComplianceApi,
-    RiskScoringApi,
-    VulnerabilityApi,
     Common
   }
 
@@ -72,7 +69,7 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
         """
       },
       servers: servers_for_environment(),
-      paths: OpenApiSpex.Paths.from_router(Router),
+      paths: OpenApiSpex.Paths.from_router(CanonicalRouter),
       components: %OpenApiSpex.Components{
         securitySchemes: %{
           "ApiKeyAuth" => %OpenApiSpex.SecurityScheme{
@@ -95,6 +92,10 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
       },
       tags: [
         %{
+          name: "Health",
+          description: "Service health and dependency status"
+        },
+        %{
           name: "Security Ratings",
           description: "Security rating and scoring operations"
         },
@@ -105,18 +106,6 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
         %{
           name: "Discovery",
           description: "STRICT atomic discovery with all-or-nothing persistence"
-        },
-        %{
-          name: "Compliance",
-          description: "Compliance assessment and reporting"
-        },
-        %{
-          name: "Risk Scoring",
-          description: "Risk assessment and scoring"
-        },
-        %{
-          name: "Vulnerabilities",
-          description: "Vulnerability detection and tracking"
         }
       ]
     }
@@ -133,20 +122,20 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
   end
 
   defp get_schemas do
-    # Return the schema modules directly - OpenApiSpex will resolve them
-    # This is the proper way to reference schema modules in OpenApiSpex
+    # CANONICAL SCHEMAS ONLY - matching MVP specification
     %{
       # Common schemas
       "ErrorResponse" => Common.ErrorResponse,
+      "HealthResponse" => Common.HealthResponse,
       "PaginationMeta" => Common.PaginationMeta,
 
-      # Security Rating schemas
+      # Security Rating schemas (Phase 3)
       "SecurityRatingRequest" => SecurityRatingApi.SecurityRatingRequest,
       "SecurityRatingResponse" => SecurityRatingApi.SecurityRatingResponse,
       "SecurityRating" => SecurityRatingApi.SecurityRating,
       "RatingTrend" => SecurityRatingApi.RatingTrend,
 
-      # Asset Discovery schemas (Legacy)
+      # Asset Discovery schemas (Phase 2)
       "AssetDiscoveryRequest" => AssetDiscoveryApi.AssetDiscoveryRequest,
       "AssetDiscoveryResponse" => AssetDiscoveryApi.AssetDiscoveryResponse,
       "Asset" => AssetDiscoveryApi.Asset,
@@ -158,24 +147,7 @@ defmodule PrismaticPerimeterWeb.ApiSpec do
       "DiscoveryResponse" => DiscoveryApi.DiscoveryResponse,
       "DiscoveryAsset" => DiscoveryApi.DiscoveryAsset,
       "DiscoveryList" => DiscoveryApi.DiscoveryList,
-      "DiscoveryErrorResponse" => DiscoveryApi.DiscoveryErrorResponse,
-
-      # Compliance schemas
-      "ComplianceAssessmentRequest" => ComplianceApi.ComplianceAssessmentRequest,
-      "ComplianceAssessmentResponse" => ComplianceApi.ComplianceAssessmentResponse,
-      "ComplianceStatus" => ComplianceApi.ComplianceStatus,
-      "ComplianceGap" => ComplianceApi.ComplianceGap,
-
-      # Risk Scoring schemas
-      "RiskScoreRequest" => RiskScoringApi.RiskScoreRequest,
-      "RiskScoreResponse" => RiskScoringApi.RiskScoreResponse,
-      "RiskScore" => RiskScoringApi.RiskScore,
-      "RiskFactor" => RiskScoringApi.RiskFactor,
-
-      # Vulnerability schemas
-      "VulnerabilityListResponse" => VulnerabilityApi.VulnerabilityListResponse,
-      "Vulnerability" => VulnerabilityApi.Vulnerability,
-      "VulnerabilityDetails" => VulnerabilityApi.VulnerabilityDetails
+      "DiscoveryErrorResponse" => DiscoveryApi.DiscoveryErrorResponse
     }
   end
 end

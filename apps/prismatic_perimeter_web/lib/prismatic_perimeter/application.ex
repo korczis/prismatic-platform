@@ -45,6 +45,9 @@ defmodule PrismaticPerimeterWeb.Application do
       # Registry owned by prismatic_perimeter, NOT by prismatic_perimeter_web
       # {Registry, keys: :unique, name: PrismaticPerimeter.TenantRegistry},
 
+      # Memory Store for Phases 2-4 (before database layer)
+      PrismaticPerimeterWeb.MemoryStore,
+
       # Security Infrastructure (use web-specific modules)
       PrismaticPerimeterWeb.Security.Authentication,
       PrismaticPerimeterWeb.Security.RateLimiter,

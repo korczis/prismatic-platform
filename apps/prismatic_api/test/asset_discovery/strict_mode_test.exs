@@ -22,7 +22,7 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
       # Currently skipped as analyzers are not yet implemented
 
       # Query for non-completed statuses
-      pending = Repo.all(from d in Discovery, where: d.status == :pending)
+      pending = Repo.all(from(d in Discovery, where: d.status == :pending))
       assert pending == []
     end
 
@@ -32,13 +32,13 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
       # Currently skipped as analyzers are not yet implemented
 
       # Query for failed status
-      failed = Repo.all(from d in Discovery, where: d.status == :failed)
+      failed = Repo.all(from(d in Discovery, where: d.status == :failed))
       assert failed == []
     end
 
     test "database ONLY contains 'completed' status discoveries" do
       # Check all statuses in DB (should be empty or only completed)
-      all_statuses = Repo.all(from d in Discovery, select: d.status, distinct: true)
+      all_statuses = Repo.all(from(d in Discovery, select: d.status, distinct: true))
 
       # Either no discoveries exist, or only completed ones
       assert all_statuses == [] or all_statuses == [:completed]
@@ -58,7 +58,7 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
       # The actual implementation enforces this in the Repo.get_by call
 
       # Create a fake discovery ID
-      fake_id = "disc_test_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+      fake_id = ("disc_test_" <> :crypto.strong_rand_bytes(8)) |> Base.encode16(case: :lower)
 
       # Should not find anything with this fake ID
       assert {:error, :not_found} = Pipeline.get_discovery(fake_id)
@@ -75,7 +75,8 @@ defmodule PrismaticApi.AssetDiscovery.StrictModeTest do
         " ",
         "not a domain",
         "http://",
-        String.duplicate("a", 256)  # Too long
+        # Too long
+        String.duplicate("a", 256)
       ]
 
       Enum.each(invalid_domains, fn domain ->

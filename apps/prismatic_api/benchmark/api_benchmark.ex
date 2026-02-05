@@ -66,9 +66,17 @@ defmodule PrismaticApi.Benchmark.ApiBenchmark do
       "type_resolution" => fn -> benchmark_type_resolution() end
     }
 
-    Benchee.run(benchmarks, opts)
+    result =
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [benchmarks, opts])
+      else
+        {:error, :benchee_not_available}
+      end
 
-    :ok
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      _ -> :ok
+    end
   end
 
   @doc """

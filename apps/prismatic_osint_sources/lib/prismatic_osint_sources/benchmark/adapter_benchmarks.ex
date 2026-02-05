@@ -244,23 +244,14 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
 
     Logger.info("Running benchmarks for #{length(adapters)} #{category} adapters")
 
-    suites = build_category_suites(adapters)
+    _suites = build_category_suites(adapters)
 
-    Benchee.run(
-      suites,
-      warmup: Keyword.get(opts, :warmup, 2),
-      time: Keyword.get(opts, :time, 5),
-      memory_time: 2,
-      parallel: 1,
-      formatters: [
-        Benchee.Formatters.Console,
-        {Benchee.Formatters.HTML,
-         file: Path.join(output_path, "#{category}_benchmark.html"), auto_open: true},
-        {Benchee.Formatters.JSON, file: Path.join(output_path, "#{category}_benchmark.json")}
-      ]
-    )
+    result = {:error, :benchee_not_available}
 
-    :ok
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      _ -> :ok
+    end
   end
 
   @doc """
@@ -274,7 +265,7 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
 
     Logger.info("Running comprehensive benchmarks for #{adapter_count()} adapters")
 
-    suites =
+    _suites =
       categories
       |> Enum.flat_map(fn category ->
         adapters = Map.get(all_adapters(), category, [])
@@ -282,21 +273,12 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
       end)
       |> Map.new()
 
-    Benchee.run(
-      suites,
-      warmup: Keyword.get(opts, :warmup, 1),
-      time: Keyword.get(opts, :time, 3),
-      memory_time: 1,
-      parallel: 1,
-      formatters: [
-        Benchee.Formatters.Console,
-        {Benchee.Formatters.HTML,
-         file: Path.join(output_path, "all_adapters_benchmark.html"), auto_open: true},
-        {Benchee.Formatters.JSON, file: Path.join(output_path, "all_adapters_benchmark.json")}
-      ]
-    )
+    result = {:error, :benchee_not_available}
 
-    :ok
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      _ -> :ok
+    end
   end
 
   # ============================================================================

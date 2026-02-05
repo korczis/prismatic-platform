@@ -57,4 +57,36 @@ defmodule PrismaticPerimeterWeb.Schemas.Common do
       }
     })
   end
+
+  defmodule HealthResponse do
+    @moduledoc "Health check response schema"
+
+    OpenApiSpex.schema(%{
+      title: "HealthResponse",
+      description: "Service health status",
+      type: :object,
+      properties: %{
+        status: %Schema{
+          type: :string,
+          description: "Service status",
+          enum: ["healthy", "degraded"]
+        },
+        service: %Schema{type: :string, description: "Service name"},
+        database: %Schema{
+          type: :string,
+          description: "Database status",
+          enum: ["connected", "unavailable"]
+        },
+        timestamp: %Schema{type: :string, format: "date-time", description: "Check timestamp"},
+        error: %Schema{type: :string, description: "Error message if degraded", nullable: true}
+      },
+      required: [:status, :service, :database, :timestamp],
+      example: %{
+        "status" => "healthy",
+        "service" => "prismatic_perimeter",
+        "database" => "connected",
+        "timestamp" => "2026-02-04T12:00:00Z"
+      }
+    })
+  end
 end

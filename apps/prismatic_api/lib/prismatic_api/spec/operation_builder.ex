@@ -40,21 +40,24 @@ defmodule PrismaticApi.Spec.OperationBuilder do
   @spec build_operation(EndpointDef.t()) :: Operation.t()
   def build_operation(%EndpointDef{} = endpoint) do
     # Check implementation status to provide accurate documentation
-    impl_status = PrismaticApi.ImplementationStatus.check_endpoint(
-      endpoint.app_name,
-      endpoint.action_name
-    )
+    impl_status =
+      PrismaticApi.ImplementationStatus.check_endpoint(
+        endpoint.app_name,
+        endpoint.action_name
+      )
 
-    impl_details = PrismaticApi.ImplementationStatus.get_implementation_details(
-      endpoint.app_name,
-      endpoint.action_name
-    )
+    impl_details =
+      PrismaticApi.ImplementationStatus.get_implementation_details(
+        endpoint.app_name,
+        endpoint.action_name
+      )
 
     # Add implementation warning to summary if not implemented
     summary =
       case impl_status do
         :not_implemented ->
           "[NOT IMPLEMENTED] " <> extract_summary(endpoint)
+
         _ ->
           extract_summary(endpoint)
       end
@@ -63,8 +66,11 @@ defmodule PrismaticApi.Spec.OperationBuilder do
     description =
       case impl_status do
         :not_implemented ->
-          build_description(endpoint) <> "\n\n⚠️ **NOT IMPLEMENTED**: " <> impl_details.message <>
-          "\n\n**Planned for**: " <> (impl_details[:planned_phase] || "Future Release")
+          build_description(endpoint) <>
+            "\n\n⚠️ **NOT IMPLEMENTED**: " <>
+            impl_details.message <>
+            "\n\n**Planned for**: " <> (impl_details[:planned_phase] || "Future Release")
+
         _ ->
           build_description(endpoint)
       end

@@ -33,7 +33,7 @@ defmodule PrismaticPerimeterWeb.Router do
     pipe_through :api
 
     # CANONICAL OpenAPI spec at /api/openapi (Phase 1 DoD)
-    get "/api/openapi", PrismaticPerimeterWeb.OpenAPIController, :spec
+    get "/api/openapi", OpenApiSpex.Plug.RenderSpec, []
   end
 
   scope "/" do
@@ -43,34 +43,41 @@ defmodule PrismaticPerimeterWeb.Router do
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
   end
 
-  # EASM API v1 Endpoints
+  # CANONICAL API v1 Endpoints (MVP Specification ONLY)
   scope "/api/v1", PrismaticPerimeterWeb do
     pipe_through :api
 
     # CANONICAL Health endpoint (Phase 1 DoD)
     get "/health", HealthController, :index
 
-    # Security Ratings
+    # CANONICAL Security Ratings (Phase 3 DoD)
     post "/security-ratings", SecurityRatingController, :create
     get "/security-ratings/:domain", SecurityRatingController, :show
 
-    # Asset Discovery (Canonical endpoints)
+    # CANONICAL Asset Discovery (Phase 2 DoD)
     post "/asset-discovery", DiscoveryController, :create
     get "/asset-discovery/:discovery_id", DiscoveryController, :show
+
+    # CANONICAL Discovery List (Phase 4 DoD)
+    get "/discoveries", DiscoveryController, :index
+  end
+
+  # NON-CANONICAL API v1 Endpoints (Future Work - Excluded from OpenAPI)
+  scope "/api/v1", PrismaticPerimeterWeb do
+    pipe_through :api
 
     # Discovery API (Alias routes - kept for compatibility)
     post "/discovery", DiscoveryController, :create
     get "/discovery/:discovery_id", DiscoveryController, :show
-    get "/discoveries", DiscoveryController, :index
 
-    # Compliance Assessment
+    # Compliance Assessment (Future)
     post "/compliance", ComplianceController, :create
     get "/compliance/:assessment_id", ComplianceController, :show
 
-    # Risk Scoring
+    # Risk Scoring (Future)
     post "/risk-score", RiskScoringController, :create
 
-    # Vulnerabilities
+    # Vulnerabilities (Future)
     get "/vulnerabilities", VulnerabilityController, :index
     get "/vulnerabilities/:id", VulnerabilityController, :show
   end

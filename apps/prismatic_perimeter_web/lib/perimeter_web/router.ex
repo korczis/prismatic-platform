@@ -1,13 +1,19 @@
 defmodule PrismaticPerimeterWeb.Router do
   @moduledoc """
-  Router for Prismatic Perimeter standalone web server.
+  Phase-aware router for Prismatic Perimeter standalone web server.
 
-  Provides Swagger UI and API endpoints for External Attack Surface Management.
+  Routes are conditionally registered based on enabled phases:
+  - Phase 1: Health check only
+  - Phase 2: Asset discovery (network-only)
+  - Phase 3: Security ratings (compute-only)
+  - Phase 4: Query interface
+  - Phase 5: Full database-backed functionality
   """
 
   use Phoenix.Router
   import Plug.Conn
   import Phoenix.Controller
+  alias PrismaticPerimeterWeb.PhaseGuard
 
   pipeline :api do
     plug :accepts, ["json"]
@@ -19,21 +25,21 @@ defmodule PrismaticPerimeterWeb.Router do
     plug :fetch_session
   end
 
-  # Health check endpoint
+  # PHASE 1: Health check endpoint (ALWAYS ENABLED)
   scope "/", PrismaticPerimeterWeb do
     pipe_through :api
 
     get "/health", HealthController, :index
   end
 
-  # Swagger UI documentation
+  # Swagger UI documentation (Always enabled for API exploration)
   scope "/api/perimeter" do
     pipe_through :browser
 
     get "/docs", PrismaticPerimeterWeb.DocsController, :index
   end
 
-  # OpenAPI Spec and Swagger UI
+  # OpenAPI Spec and Swagger UI (Always enabled)
   scope "/api/perimeter" do
     pipe_through :api
 
@@ -50,33 +56,44 @@ defmodule PrismaticPerimeterWeb.Router do
     get "/api/perimeter/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/perimeter/openapi"
   end
 
-  # EASM API v1 Endpoints
-  scope "/api/v1", PrismaticPerimeterWeb do
-    pipe_through :api
+  # Phase-conditional API v1 Endpoints
+  if PhaseGuard.phase_enabled?(2) or PhaseGuard.phase_enabled?(3) or
+     PhaseGuard.phase_enabled?(4) or PhaseGuard.phase_enabled?(5) do
+    scope "/api/v1", PrismaticPerimeterWeb do
+      pipe_through :api
 
-    # Security Ratings
-    post "/security-ratings", SecurityRatingController, :create
-    get "/security-ratings/:domain", SecurityRatingController, :show
+      # PHASE 2: Asset Discovery (network-only, no database)
+      if PhaseGuard.phase_enabled?(2) do
+        # Asset Discovery (Canonical endpoints)
+        post "/asset-discovery", DiscoveryController, :create
+        get "/asset-discovery/:discovery_id", DiscoveryController, :show
 
-    # Asset Discovery (Legacy - Mock Implementation)
-    post "/asset-discovery", AssetDiscoveryController, :create
-    get "/asset-discovery/:discovery_id", AssetDiscoveryController, :show
-    get "/assets", AssetDiscoveryController, :index
+        # Discovery API (Alias routes - kept for compatibility)
+        post "/discovery", DiscoveryController, :create
+        get "/discovery/:discovery_id", DiscoveryController, :show
+      end
 
-    # Discovery API (Phase 2 - STRICT Atomic Implementation)
-    post "/discovery", DiscoveryController, :create
-    get "/discovery/:discovery_id", DiscoveryController, :show
-    get "/discoveries", DiscoveryController, :index
+      # PHASE 3: Security Ratings (compute-only, memory-based)
+      if PhaseGuard.phase_enabled?(3) do
+        post "/security-ratings", SecurityRatingController, :create
+        get "/security-ratings/:domain", SecurityRatingController, :show
+      end
 
-    # Compliance Assessment
-    post "/compliance", ComplianceController, :create
-    get "/compliance/:assessment_id", ComplianceController, :show
+      # PHASE 4: Query Interface (memory-based)
+      if PhaseGuard.phase_enabled?(4) do
+        get "/discoveries", DiscoveryController, :index
 
-    # Risk Scoring
-    post "/risk-score", RiskScoringController, :create
+        # Compliance Assessment
+        post "/compliance", ComplianceController, :create
+        get "/compliance/:assessment_id", ComplianceController, :show
 
-    # Vulnerabilities
-    get "/vulnerabilities", VulnerabilityController, :index
-    get "/vulnerabilities/:id", VulnerabilityController, :show
+        # Risk Scoring
+        post "/risk-score", RiskScoringController, :create
+
+        # Vulnerabilities
+        get "/vulnerabilities", VulnerabilityController, :index
+        get "/vulnerabilities/:id", VulnerabilityController, :show
+      end
+    end
   end
 end

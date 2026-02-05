@@ -141,7 +141,7 @@ if Code.ensure_loaded?(Benchee) do
       ]
 
       # Benchmark different model families
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "OpenAI GPT-4o (small)" => fn ->
             OpenRouterAdapter.token_estimate([small_message], %{model: "openai/gpt-4o"})
@@ -184,7 +184,7 @@ if Code.ensure_loaded?(Benchee) do
           {Console, extended_statistics: true},
           {HTML, file: "benchmarks/token_estimation.html"}
         ]
-      )
+      ])
 
       # Multi-message benchmark
       IO.puts("\n📈 Multi-message Token Estimation\n")
@@ -194,7 +194,7 @@ if Code.ensure_loaded?(Benchee) do
       conversation_10 = List.duplicate(small_message, 10)
       conversation_50 = List.duplicate(small_message, 50)
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "1 message" => fn ->
             OpenRouterAdapter.token_estimate(conversation_1, %{model: "openai/gpt-4o"})
@@ -214,7 +214,7 @@ if Code.ensure_loaded?(Benchee) do
         formatters: [
           {Console, extended_statistics: true}
         ]
-      )
+      ])
     end
 
     @doc """
@@ -239,7 +239,7 @@ if Code.ensure_loaded?(Benchee) do
       invalid_message_2 = %{role: :invalid_role, content: "Bad role"}
       invalid_message_3 = %{role: :user, content: nil}
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "Valid simple message" => fn ->
             Behaviour.validate_message(simple_message)
@@ -267,7 +267,7 @@ if Code.ensure_loaded?(Benchee) do
           {Console, extended_statistics: true},
           {HTML, file: "benchmarks/message_validation.html"}
         ]
-      )
+      ])
 
       # Batch validation benchmark
       IO.puts("\n📦 Batch Message Validation\n")
@@ -281,7 +281,7 @@ if Code.ensure_loaded?(Benchee) do
         |> List.duplicate(100)
         |> List.flatten()
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "10 simple messages" => fn ->
             validate_message_batch(batch_10)
@@ -301,7 +301,7 @@ if Code.ensure_loaded?(Benchee) do
         formatters: [
           {Console, extended_statistics: true}
         ]
-      )
+      ])
     end
 
     @doc """
@@ -314,7 +314,7 @@ if Code.ensure_loaded?(Benchee) do
       setup_minimal_config()
       setup_full_config()
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "Provider info (cached)" => fn ->
             OpenRouterAdapter.provider_info()
@@ -338,7 +338,7 @@ if Code.ensure_loaded?(Benchee) do
           {Console, extended_statistics: true},
           {HTML, file: "benchmarks/configuration.html"}
         ]
-      )
+      ])
     end
 
     @doc """
@@ -369,7 +369,7 @@ if Code.ensure_loaded?(Benchee) do
       # ~10MB total
       huge_conversation = List.duplicate(large_message, 100)
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "Large message token estimation" => fn ->
             OpenRouterAdapter.token_estimate([large_message], %{model: "openai/gpt-4o"})
@@ -396,7 +396,7 @@ if Code.ensure_loaded?(Benchee) do
           fast_warning: false,
           configuration: false
         ]
-      )
+      ])
     end
 
     @doc """
@@ -417,7 +417,7 @@ if Code.ensure_loaded?(Benchee) do
       # Configuration errors
       Application.delete_env(:prismatic_web, OpenRouterAdapter)
 
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           # Success path (baseline)
           "Valid token estimation" => fn ->
@@ -449,7 +449,7 @@ if Code.ensure_loaded?(Benchee) do
           {Console, extended_statistics: true},
           {HTML, file: "benchmarks/error_handling.html"}
         ]
-      )
+      ])
 
       # Restore configuration for subsequent tests
       setup_test_environment()
@@ -465,7 +465,7 @@ if Code.ensure_loaded?(Benchee) do
       opts = %{model: "openai/gpt-4o"}
 
       # Test different concurrency levels
-      Benchee.run(
+      apply(Benchee, :run, [
         %{
           "Sequential (1x)" => fn ->
             OpenRouterAdapter.token_estimate([message], opts)
@@ -511,7 +511,7 @@ if Code.ensure_loaded?(Benchee) do
           {Console, extended_statistics: true},
           {HTML, file: "benchmarks/concurrent_performance.html"}
         ]
-      )
+      ])
     end
 
     # Private helper functions

@@ -270,18 +270,23 @@ defmodule Prismatic.Health do
 
   # Blackboard health check
   defp check_blackboard(_timeout) do
-    # Check if Blackboard module exists
-    if Code.ensure_loaded?(Prismatic.Blackboard) do
-      try do
-        case Prismatic.Blackboard.ping() do
-          :ok -> :ok
-          {:error, reason} -> {:error, reason}
-        end
-      rescue
-        _ -> {:unknown, "Blackboard not available"}
-      end
+    # ALPINE MODE FIX #1: Skip Blackboard check if MCP disabled
+    if System.get_env("PRISMATIC_MCP_DISABLED") == "1" do
+      {:unknown, "Blackboard disabled (MCP disabled)"}
     else
-      {:unknown, "Blackboard not configured"}
+      # Check if Blackboard module exists
+      if Code.ensure_loaded?(Prismatic.Blackboard) do
+        try do
+          case Prismatic.Blackboard.ping() do
+            :ok -> :ok
+            {:error, reason} -> {:error, reason}
+          end
+        rescue
+          _ -> {:unknown, "Blackboard not available"}
+        end
+      else
+        {:unknown, "Blackboard not configured"}
+      end
     end
   end
 

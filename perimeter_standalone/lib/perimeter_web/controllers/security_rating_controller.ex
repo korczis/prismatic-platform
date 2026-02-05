@@ -116,6 +116,15 @@ defmodule PrismaticPerimeterWeb.SecurityRatingController do
         |> put_status(:ok)
         |> json(response)
 
+      {:error, :no_discovery} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{
+          error: "not_found",
+          message: "No security rating found for this domain",
+          domain: domain
+        })
+
       {:error, :not_found} ->
         conn
         |> put_status(:not_found)

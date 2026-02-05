@@ -139,7 +139,13 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
       Logger.info("[AIAD Benchee] Starting benchmark run with #{map_size(scenarios)} scenarios")
 
-      result = Benchee.run(scenarios, merged_config)
+      result =
+        if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+          apply(Benchee, :run, [scenarios, merged_config])
+        else
+          Logger.error("[AIAD Benchee] Benchee module not available")
+          {:error, :benchee_not_available}
+        end
 
       Logger.info("[AIAD Benchee] Benchmark run complete")
 
@@ -157,7 +163,12 @@ defmodule Prismatic.AIAD.BencheeIntegration do
 
       Logger.info("[AIAD Benchee] Starting full benchmark run with all formatters")
 
-      Benchee.run(scenarios, merged_config)
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [scenarios, merged_config])
+      else
+        Logger.error("[AIAD Benchee] Benchee module not available")
+        {:error, :benchee_not_available}
+      end
     end
 
     @doc """
@@ -587,13 +598,5 @@ defmodule Prismatic.AIAD.BencheeIntegration do
     def save_baseline(_suite, _opts \\ []), do: {:error, :benchee_not_available}
 
     def load_baseline(_filename \\ nil), do: {:error, :not_found}
-
-    defp get_budgets(), do: %{}
-
-    defp get_budget_for_scenario(_name, _budgets), do: 100.0
-
-    defp output_path(_filename), do: "/tmp/benchee"
-
-    defp ensure_baseline_dir(), do: :ok
   end
 end

@@ -52,9 +52,17 @@ defmodule PrismaticApi.Benchmark.DiscoveryBenchmark do
       "param_parsing" => fn -> benchmark_param_parsing() end
     }
 
-    Benchee.run(benchmarks, opts)
+    result =
+      if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
+        apply(Benchee, :run, [benchmarks, opts])
+      else
+        {:error, :benchee_not_available}
+      end
 
-    :ok
+    case result do
+      {:error, :benchee_not_available} = error -> error
+      _ -> :ok
+    end
   end
 
   @doc """

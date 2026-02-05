@@ -15,14 +15,14 @@ defmodule PrismaticApi.AssetDiscovery.Discovery do
   @statuses ~w(pending running completed failed)a
 
   schema "discoveries" do
-    field :discovery_id, :string
-    field :domain, :string
-    field :status, Ecto.Enum, values: @statuses
-    field :error_message, :string
-    field :started_at, :utc_datetime
-    field :completed_at, :utc_datetime
+    field(:discovery_id, :string)
+    field(:domain, :string)
+    field(:status, Ecto.Enum, values: @statuses)
+    field(:error_message, :string)
+    field(:started_at, :utc_datetime)
+    field(:completed_at, :utc_datetime)
 
-    has_many :assets, PrismaticApi.AssetDiscovery.Asset, foreign_key: :discovery_id
+    has_many(:assets, PrismaticApi.AssetDiscovery.Asset, foreign_key: :discovery_id)
 
     timestamps()
   end

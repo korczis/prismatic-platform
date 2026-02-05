@@ -6,8 +6,21 @@ defmodule PrismaticPerimeterWeb.HealthController do
   """
 
   use PrismaticPerimeterWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
   alias PerimeterStandalone.Repo
+  alias PrismaticPerimeterWeb.Schemas.Common
   require Logger
+
+  tags ["Health"]
+
+  operation :index,
+    summary: "Health check",
+    description: "Check service health and database connectivity",
+    responses: [
+      ok: {"Service healthy", "application/json", Common.HealthResponse},
+      service_unavailable: {"Service degraded", "application/json", Common.ErrorResponse}
+    ]
 
   def index(conn, _params) do
     # V5 requirement: Check database connectivity

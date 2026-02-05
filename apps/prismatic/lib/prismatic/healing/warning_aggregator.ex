@@ -280,55 +280,64 @@ defmodule Prismatic.Healing.WarningAggregator do
   end
 
   defp trigger_self_healing(category, reason, context_warnings) do
-    Logger.warning(
-      "[WarningAggregator] Triggering self-healing for category #{category}, reason: #{reason}"
-    )
+    # ALPINE MODE FIX #2: Skip self-healing in Perimeter standalone mode
+    if System.get_env("PRISMATIC_PRODUCT") == "perimeter" do
+      Logger.info(
+        "[WarningAggregator] Skipping self-healing in Perimeter mode (category: #{category}, reason: #{reason})"
+      )
 
-    case category do
-      :compile ->
-        # Trigger compile ingest healing (if available)
-        try do
-          CompileIngest.trigger_healing(:warning_threshold, %{
-            warnings: context_warnings,
-            trigger_reason: reason
-          })
-        rescue
-          UndefinedFunctionError ->
-            Logger.info(
-              "[WarningAggregator] CompileIngest.trigger_healing/2 not available - using fallback"
-            )
+      :skipped
+    else
+      Logger.warning(
+        "[WarningAggregator] Triggering self-healing for category #{category}, reason: #{reason}"
+      )
 
-            # Fallback compile healing actions
-            execute_compile_healing_fallback(context_warnings, reason)
-        end
+      case category do
+        :compile ->
+          # Trigger compile ingest healing (if available)
+          try do
+            CompileIngest.trigger_healing(:warning_threshold, %{
+              warnings: context_warnings,
+              trigger_reason: reason
+            })
+          rescue
+            UndefinedFunctionError ->
+              Logger.info(
+                "[WarningAggregator] CompileIngest.trigger_healing/2 not available - using fallback"
+              )
 
-      :performance ->
-        # Trigger performance healing
-        trigger_performance_healing(context_warnings, reason)
+              # Fallback compile healing actions
+              execute_compile_healing_fallback(context_warnings, reason)
+          end
 
-      :critical ->
-        # Trigger critical system healing
-        trigger_critical_healing(context_warnings, reason)
+        :performance ->
+          # Trigger performance healing
+          trigger_performance_healing(context_warnings, reason)
 
-      :database ->
-        # Trigger database healing
-        trigger_database_healing(context_warnings, reason)
+        :critical ->
+          # Trigger critical system healing
+          trigger_critical_healing(context_warnings, reason)
 
-      _ ->
-        # Generic healing trigger
-        trigger_generic_healing(category, context_warnings, reason)
-    end
+        :database ->
+          # Trigger database healing
+          trigger_database_healing(context_warnings, reason)
 
-    # Update health status (if available)
-    try do
-      Health.update_component_status(:self_healing, :healing, %{
-        category: category,
-        reason: reason,
-        triggered_at: DateTime.utc_now()
-      })
-    rescue
-      UndefinedFunctionError ->
-        Logger.info("[WarningAggregator] Health.update_component_status/3 not available")
+        _ ->
+          # Generic healing trigger
+          trigger_generic_healing(category, context_warnings, reason)
+      end
+
+      # Update health status (if available)
+      try do
+        Health.update_component_status(:self_healing, :healing, %{
+          category: category,
+          reason: reason,
+          triggered_at: DateTime.utc_now()
+        })
+      rescue
+        UndefinedFunctionError ->
+          Logger.info("[WarningAggregator] Health.update_component_status/3 not available")
+      end
     end
   end
 

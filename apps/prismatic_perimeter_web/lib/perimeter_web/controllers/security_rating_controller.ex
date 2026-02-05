@@ -3,49 +3,104 @@ defmodule PrismaticPerimeterWeb.SecurityRatingController do
   use OpenApiSpex.ControllerSpecs
 
   alias PrismaticPerimeterWeb.Schemas.{SecurityRatingApi, Common}
+  alias PrismaticPerimeterWeb.{PhaseGuard, MemoryStore}
+  alias PrismaticPerimeterWeb.SecurityRating.Calculator
+  alias Prismatic.Perimeter.SecurityRatingService
+  require Logger
 
   tags ["Security Ratings"]
 
   operation :create,
     summary: "Assess security rating",
-    description: "Calculate security rating for a domain",
+    description: "Calculate security rating for a domain (Phase 3)",
     request_body: {"Request body", "application/json", SecurityRatingApi.SecurityRatingRequest},
     responses: [
       ok: {"Security rating response", "application/json", SecurityRatingApi.SecurityRatingResponse},
       bad_request: {"Invalid request", "application/json", Common.ErrorResponse},
-      unauthorized: {"Unauthorized", "application/json", Common.ErrorResponse}
+      precondition_required: {"No discovery exists", "application/json", Common.ErrorResponse},
+      service_unavailable: {"Phase disabled", "application/json", Common.ErrorResponse}
     ],
     security: [%{"ApiKeyAuth" => []}]
 
   def create(conn, params) do
-    # TODO: Implement actual security rating logic
-    # For now, return mock data
     domain = params["domain"]
+    request_id = Logger.metadata()[:request_id]
 
-    response = %{
-      domain: domain,
-      rating: %{
-        grade: "B",
-        score: 780,
-        industry_percentile: 72,
-        confidence: 0.95,
-        factors: %{
-          network_security: 85,
-          application_security: 78,
-          endpoint_security: 90,
-          patching_cadence: 70
-        },
-        assessed_at: DateTime.utc_now() |> DateTime.to_iso8601()
-      },
-      history: if(params["include_history"], do: [
-        %{date: "2026-01-15", grade: "B", score: 770},
-        %{date: "2026-01-01", grade: "C", score: 750}
-      ], else: nil)
-    }
+    Logger.info("[SecurityRatingController] Security rating request for #{domain}",
+      request_id: request_id
+    )
 
-    conn
-    |> put_status(:ok)
-    |> json(response)
+    # Check if Phase 3 is enabled
+    if not PhaseGuard.phase_enabled?(3) do
+      conn
+      |> put_status(:service_unavailable)
+      |> json(%{
+        error: "phase_disabled",
+        message: "Security rating (Phase 3) is not enabled",
+        enabled_phases: PhaseGuard.enabled_phases()
+      })
+    else
+      # Phase-aware rating calculation
+      result = if PhaseGuard.phase_enabled?(5) do
+        # Phase 5: Use database service
+        SecurityRatingService.calculate_and_persist_rating(domain)
+      else
+        # Phase 3-4: Memory-based calculation
+        calculate_rating_from_memory(domain)
+      end
+
+      case result do
+        {:ok, rating} ->
+          # 200 - Rating calculated successfully
+          response = %{
+            domain: domain,
+            rating: %{
+              grade: rating.grade,
+              score: rating.score,
+              factors: rating.factors,
+              discovery_id: Map.get(rating, :discovery_id),
+              assessed_at: DateTime.to_iso8601(rating.calculated_at)
+            }
+          }
+
+          conn
+          |> put_status(:ok)
+          |> json(response)
+
+        {:error, :no_discovery} ->
+          # 428 - Precondition Required (no discovery exists)
+          Logger.warning("[SecurityRatingController] No discovery found for #{domain}")
+
+          conn
+          |> put_status(428)
+          |> json(%{
+            error: "precondition_required",
+            message: "No discovery data exists for this domain. Please run discovery first.",
+            domain: domain
+          })
+
+        {:error, :invalid_domain} ->
+          # 400 - Bad Request
+          conn
+          |> put_status(:bad_request)
+          |> json(%{
+            error: "invalid_domain",
+            message: "The provided domain format is invalid",
+            domain: domain
+          })
+
+        {:error, reason} ->
+          # 500 - Internal Server Error
+          Logger.error("[SecurityRatingController] Failed to calculate rating: #{inspect(reason)}")
+
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            error: "internal_error",
+            message: "Failed to calculate security rating"
+          })
+      end
+    end
   end
 
   operation :show,
@@ -61,24 +116,90 @@ defmodule PrismaticPerimeterWeb.SecurityRatingController do
     ],
     responses: [
       ok: {"Security rating", "application/json", SecurityRatingApi.SecurityRatingResponse},
-      not_found: {"Not found", "application/json", Common.ErrorResponse}
+      not_found: {"Not found", "application/json", Common.ErrorResponse},
+      service_unavailable: {"Phase disabled", "application/json", Common.ErrorResponse}
     ],
     security: [%{"ApiKeyAuth" => []}]
 
   def show(conn, %{"domain" => domain}) do
-    response = %{
-      domain: domain,
-      rating: %{
-        grade: "B",
-        score: 780,
-        industry_percentile: 72,
-        confidence: 0.95,
-        assessed_at: DateTime.utc_now() |> DateTime.to_iso8601()
-      }
-    }
+    # Check if Phase 3 is enabled
+    if not PhaseGuard.phase_enabled?(3) do
+      conn
+      |> put_status(:service_unavailable)
+      |> json(%{
+        error: "phase_disabled",
+        message: "Security rating (Phase 3) is not enabled",
+        enabled_phases: PhaseGuard.enabled_phases()
+      })
+    else
+      result = if PhaseGuard.phase_enabled?(5) do
+        # Phase 5: Get from database
+        SecurityRatingService.get_rating(domain)
+      else
+        # Phase 3-4: Get from memory store
+        MemoryStore.get_rating(domain)
+      end
 
-    conn
-    |> put_status(:ok)
-    |> json(response)
+      case result do
+        {:ok, rating} ->
+          response = %{
+            domain: domain,
+            rating: %{
+              grade: rating.grade,
+              score: rating.score,
+              factors: rating.factors,
+              discovery_id: Map.get(rating, :discovery_id),
+              assessed_at: DateTime.to_iso8601(rating.calculated_at)
+            }
+          }
+
+          conn
+          |> put_status(:ok)
+          |> json(response)
+
+        {:error, :not_found} ->
+          conn
+          |> put_status(:not_found)
+          |> json(%{
+            error: "not_found",
+            message: "No security rating found for this domain",
+            domain: domain
+          })
+      end
+    end
+  end
+
+  # Private helper for memory-based rating calculation
+  defp calculate_rating_from_memory(domain) do
+    # Find the most recent discovery for this domain
+    with discovery_ids when discovery_ids != [] <- MemoryStore.list_discoveries(),
+         discoveries <- Enum.map(discovery_ids, &MemoryStore.get_discovery/1),
+         domain_discoveries <- Enum.filter(discoveries, fn
+           {:ok, disc} -> disc.domain == domain
+           _ -> false
+         end),
+         {:ok, latest_discovery} <- (case domain_discoveries do
+           [] -> {:error, :no_discovery}
+           discs ->
+             latest = discs
+               |> Enum.map(fn {:ok, disc} -> disc end)
+               |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
+               |> List.first()
+             {:ok, latest}
+         end) do
+
+      # Calculate rating using pure computation
+      rating = Calculator.calculate(latest_discovery)
+
+      # Add discovery_id reference
+      rating_with_id = Map.put(rating, :discovery_id, latest_discovery.discovery_id)
+
+      # Store in memory
+      :ok = MemoryStore.store_rating(domain, rating_with_id)
+
+      {:ok, rating_with_id}
+    else
+      _ -> {:error, :no_discovery}
+    end
   end
 end

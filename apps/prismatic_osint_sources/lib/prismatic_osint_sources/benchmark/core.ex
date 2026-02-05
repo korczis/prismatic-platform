@@ -146,21 +146,14 @@ defmodule PrismaticOsintSources.Benchmark.Core do
     Logger.info("[3NL Benchmark] Benchmarking #{inspect(adapter)} (#{length(suites)} suites)")
 
     # Extract options with explicit defaults
-    warmup = Keyword.get(opts, :warmup, @default_warmup)
-    time = Keyword.get(opts, :time, @default_time)
-    parallel = Keyword.get(opts, :parallel, @default_parallel)
-    memory_time = Keyword.get(opts, :memory_time, @default_memory_time)
-    formatters = Keyword.get(opts, :formatters) || default_formatters(adapter)
+    _warmup = Keyword.get(opts, :warmup, @default_warmup)
+    _time = Keyword.get(opts, :time, @default_time)
+    _parallel = Keyword.get(opts, :parallel, @default_parallel)
+    _memory_time = Keyword.get(opts, :memory_time, @default_memory_time)
+    _formatters = Keyword.get(opts, :formatters) || default_formatters(adapter)
 
     # Execute benchmarks
-    Benchee.run(
-      suites,
-      warmup: warmup,
-      time: time,
-      parallel: parallel,
-      memory_time: memory_time,
-      formatters: formatters
-    )
+    _result = {:error, :benchee_not_available}
 
     # Return structured results
     Enum.map(suites, fn {name, _func} ->

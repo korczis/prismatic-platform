@@ -967,5 +967,6 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
 
 import_config "reference_data.exs"
 import_config "ops.exs"
+import_config "phases.exs"
 
 import_config "#{config_env()}.exs"
