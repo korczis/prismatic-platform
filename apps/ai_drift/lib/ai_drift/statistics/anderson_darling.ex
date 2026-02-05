@@ -87,31 +87,56 @@ defmodule AiDrift.Statistics.AndersonDarling do
     # Sort and combine samples
     sorted1 = Enum.sort(sample1)
     sorted2 = Enum.sort(sample2)
-    combined = Enum.sort(sorted1 ++ sorted2)
+    combined = Enum.sort(sorted1 ++ sorted2) |> Enum.uniq()
 
-    # Calculate weighted differences
-    {sum, _} =
+    # Calculate the k-sample Anderson-Darling statistic
+    # Based on Scholz and Stephens (1987)
+
+    # Build the rank map (not used in this algorithm variant)
+    _rank_map =
       combined
       |> Enum.with_index(1)
-      |> Enum.reduce({0.0, 0}, fn {x, i}, {acc, _} ->
-        f1 = empirical_cdf(x, sorted1)
-        f2 = empirical_cdf(x, sorted2)
+      |> Map.new(fn {val, idx} -> {val, idx} end)
 
-        # Weight based on position in distribution
-        weight = calculate_weight(i, n, tail_weight)
+    # Calculate H_ij for each distinct value
+    h_values =
+      combined
+      |> Enum.map(fn z ->
+        # Count how many values in each sample are <= z
+        c1 = Enum.count(sorted1, &(&1 <= z))
+        c2 = Enum.count(sorted2, &(&1 <= z))
 
-        # Anderson-Darling weighted difference
-        diff = (f1 - f2) * (f1 - f2)
-        weighted_diff = diff * weight
+        # Total count <= z
+        h_bar = (c1 + c2) / n
 
-        {acc + weighted_diff, i}
+        # Variance component for Anderson-Darling weight
+        variance = h_bar * (1.0 - h_bar)
+
+        if variance < 1.0e-10 do
+          0.0
+        else
+          # Anderson-Darling weight function
+          weight =
+            case tail_weight do
+              :heavy -> 1.0 / (variance * variance)
+              :light -> 1.0
+              :standard -> 1.0 / variance
+            end
+
+          # Contribution to test statistic
+          f1 = c1 / n1
+          f2 = c2 / n2
+          diff_squared = (f1 - f2) * (f1 - f2)
+
+          weight * diff_squared * n1 * n2 / n
+        end
       end)
 
-    # Scale by sample sizes
-    a_squared = n1 * n2 / n * sum
+    # Sum all contributions
+    a_squared = Enum.sum(h_values)
 
-    # Apply finite sample correction
-    correct_finite_sample(a_squared, n1, n2)
+    # Apply finite sample correction from Scholz-Stephens
+    correct_finite_sample_scholz(a_squared, n1, n2)
   end
 
   @doc """
@@ -302,11 +327,6 @@ defmodule AiDrift.Statistics.AndersonDarling do
     end
   end
 
-  defp empirical_cdf(x, sorted_sample) do
-    count = Enum.count(sorted_sample, &(&1 <= x))
-    count / length(sorted_sample)
-  end
-
   defp calculate_ranks(sorted_data) do
     sorted_data
     |> Enum.with_index(1)
@@ -315,12 +335,26 @@ defmodule AiDrift.Statistics.AndersonDarling do
     end)
   end
 
-  defp correct_finite_sample(statistic, n1, n2) do
-    # Finite sample correction factor
-    n = min(n1, n2)
-    correction = 1.0 - 0.75 / n - 2.25 / (n * n)
+  defp correct_finite_sample_scholz(statistic, n1, n2) do
+    # Scholz-Stephens (1987) finite sample correction for k-sample Anderson-Darling
+    n = n1 + n2
+    h = 1.0 / n1 + 1.0 / n2
+    g = (n - 1.0) / (n * n)
 
-    statistic * correction
+    # Variance stabilization
+    a = (4.0 - 25.0 / n) * h
+    b = (0.7 - 10.0 / n) / n
+    var_n = (1.0 + h) * (1.0 / 6.0 + g * (1.0 / 45.0 + g * 31.0 / 630.0))
+
+    # Standardized statistic (not used in final calculation)
+    _z = (statistic - 1.0) / :math.sqrt(var_n)
+
+    # Apply correction (avoid division by zero)
+    if statistic == 0 do
+      0.0
+    else
+      statistic * (1.0 + b - a / statistic)
+    end
   end
 
   defp validate_inputs(baseline, current) do
