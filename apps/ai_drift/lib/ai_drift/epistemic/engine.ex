@@ -170,7 +170,7 @@ defmodule AiDrift.Epistemic.Engine do
     |> Enum.reject(&is_nil/1)
 
     # Insert evidence
-    {count, _} = Repo.insert_all(Evidence, evidence_items)
+    {_count, _} = Repo.insert_all(Evidence, evidence_items)
     {:ok, evidence_items}
   end
 
@@ -396,7 +396,7 @@ defmodule AiDrift.Epistemic.Engine do
 
   defp validate_resolution(_window, _params), do: :ok
 
-  defp update_persistence_windows(state, event) do
+  defp update_persistence_windows(state, _event) do
     # Update relevant persistence windows (simplified)
     metrics = ["confidence", "uncertainty", "entropy"]
 
@@ -524,11 +524,6 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp generate_state_id do
-    UUID.uuid4()
-  end
-
-  # For compatibility
-  defp UUID.uuid4 do
     Ecto.UUID.generate()
   end
 end

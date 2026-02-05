@@ -238,7 +238,7 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
     _ -> {:ok, {:confidence_trend, nil}}
   end
 
-  defp get_human_timing_context(system_id) do
+  defp get_human_timing_context(_system_id) do
     # Get human interaction timing context if available
     # This would integrate with governance timing context
     {:ok, {:human_timing_context, nil}}

@@ -31,8 +31,9 @@ defmodule AiDrift.Analytics.EpistemicEngine do
   use GenServer
   require Logger
 
-  alias AiDrift.Analytics.Engine
-  alias AiDrift.Governance.RiskAccumulation
+  # Future integration aliases reserved
+  # alias AiDrift.Analytics.Engine
+  # alias AiDrift.Governance.RiskAccumulation
 
   @type epistemic_state :: :stable | :watch | :unstable | :unknown
 
@@ -115,7 +116,6 @@ defmodule AiDrift.Analytics.EpistemicEngine do
   @risk_threshold_watch 0.4
   @risk_threshold_unstable 0.7
   @baseline_stability_threshold 0.7
-  @confidence_trend_negative -0.1
   @unknown_data_threshold 0.2
 
   # Client API
@@ -517,7 +517,7 @@ defmodule AiDrift.Analytics.EpistemicEngine do
     end
   end
 
-  defp check_transition_conditions(metrics_history, conditions, current_persistence) do
+  defp check_transition_conditions(metrics_history, conditions, _current_persistence) do
     required_persistence = Map.get(conditions, :persistence_required, 1)
 
     # Need enough history
