@@ -11,7 +11,7 @@
 ## Quick Navigation
 
 **Access Points**: [AGENTS.md](AGENTS.md) | [Agent Registry](.claude/AGENT_REGISTRY.md) | [Commands](.claude/COMMAND_REGISTRY.md) | [Latest Session](.claude/session-context/LATEST_SESSION.md)
-**Standards**: [AIAD](.aiad/README.md) | [NM/ND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Knowledge Index](.claude/KNOWLEDGE_INDEX.md) | [Workflows](.claude/workflows/) | [GARDEN Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md) | [Code Names](.claude/PROJECT_CODE_NAMES.md)
+**Standards**: [AIAD](.aiad/README.md) | [NM/ND Doctrine](.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | [Addiction Preservation](.aiad/doctrine/addiction-preservation.doctrine.md) | [Knowledge Index](.claude/KNOWLEDGE_INDEX.md) | [Workflows](.claude/workflows/) | [GARDEN Guide](.aiad/guides/GARDEN-MASTER-INTEGRATION-GUIDE.md) | [Code Names](.claude/PROJECT_CODE_NAMES.md)
 **Active**: [HAWKEYE](apps/prismatic_visitor_intelligence/) - Visitor Intelligence | [PERIMETER](apps/prismatic_perimeter/) - External Attack Surface Management | [API](apps/prismatic_api/) - Auto-Introspecting REST API
 **Core**: [App Guides](apps/*/CLAUDE.md) | [Protocols](.claude/protocols/) | [Architecture](docs/architecture/)
 
@@ -372,47 +372,75 @@ Every response MUST track: Frame ID, User Input Summary (1-2 lines), Assistant O
 
 ---
 
-## ∇∞ NABLA INFINITY
+## ∇∞ NABLA INFINITY + ADDICTION PRESERVATION
 
-**Epistemic Framework** | 3NL Level 3 Integration
+**Epistemic Framework** | 3NL Level 3 Integration | COSMIC CLEARANCE
+**Core Principle**: Reality is not a democracy. Evidence is not optional. Contradictions are not embarrassments.
 
-### 7 Non-Negotiable Axioms
+### Addiction Preservation Foundation
 
-| Axiom | Enforcement |
-|-------|-------------|
-| Signal Plurality | HARD - Minimum 2 signals for belief |
-| Contradiction Evidence | HARD - Preserve both sides, never discard |
-| Absence Informative | SOFT - Missing signals tracked |
-| Time Decay | HARD - Mandatory timestamps |
-| Unknown Valid | HARD - "I don't know" is valid |
-| Source Independence | SOFT - Independent sources weighted |
-| Provenance Mandatory | HARD - All beliefs traceable |
+**Addiction preservation**: Platform's commitment to preserving contradictory signals, maintaining evidence plurality, and refusing to "smooth over" inconvenient truths. Like addiction recovery, this requires constant vigilance against human tendency to rationalize, dismiss, or cherry-pick evidence.
+
+### 7 Non-Negotiable Axioms (DNA LEVEL)
+
+| Axiom | Enforcement | Violation Response |
+|-------|-------------|-------------------|
+| Signal Plurality | HARD - Minimum 2 signals for belief | BLOCKED until additional signals |
+| Contradiction Preservation | HARD - Preserve both sides, never discard | BLOCKED until contradictions acknowledged |
+| Absence Informative | SOFT - Missing signals tracked as data | WARNING logged, investigation triggered |
+| Time Decay | HARD - Mandatory timestamps on beliefs | BLOCKED until timestamps provided |
+| Unknown Valid | HARD - "I don't know" is legitimate state | BLOCKED until uncertainty acknowledged |
+| Source Independence | SOFT - Independent sources weighted higher | WARNING logged, bias assessment required |
+| Provenance Mandatory | HARD - All beliefs must be traceable | BLOCKED until provenance provided |
 
 ### Trinity Gate (ALL 3 MUST PASS)
 
-1. Structural Consistency (Graph Theory)
-2. Logical Consistency (Rule-Based)
-3. Formal Necessity (Modal Logic + Lean4)
+**NO CLAIM ESTABLISHED WITHOUT TRINITY PASSAGE**
 
-### Confidence Thresholds
+1. **Structural Consistency** (Graph Theory) - Belief network forms valid DAG
+2. **Logical Consistency** (Rule-Based) - Propositions follow logical rules
+3. **Formal Necessity** (Modal Logic + Lean4) - Claims proven in formal systems
 
-| Context | τ |
-|---------|---|
-| Critical Decisions | 0.95 |
-| Standard Operations | 0.80 |
-| Exploratory Analysis | 0.60 |
-| Research Queries | 0.50 |
+### Confidence Thresholds + Trinity Gate Requirements
 
-### Enforcement Protocol
+| Context | τ | Trinity Gate |
+|---------|---|-------------|
+| Critical Decisions | 0.95 | MANDATORY |
+| Standard Operations | 0.80 | MANDATORY |
+| Exploratory Analysis | 0.60 | RECOMMENDED |
+| Research Queries | 0.50 | OPTIONAL |
 
-| Level | Action |
-|-------|--------|
-| **E1** | Agent epistemic violation → Warning + correction |
-| **E2** | Axiom breach → Block + rejection |
-| **E3** | Trinity Gate failure → Halt + review |
-| **E4** | Consciousness anomaly → Log + investigation |
+### Enforcement Protocol (NON-BYPASSABLE)
 
-Docs: [Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Guide](.aiad/guides/NABLA-AIAD-INTEGRATION-GUIDE.md)
+| Level | Trigger | Response | Authority |
+|-------|---------|----------|-----------|
+| **E1** | Single axiom soft violation | Warning + correction request | Agent |
+| **E2** | Single axiom hard violation | BLOCK + rejection | System |
+| **E3** | Trinity Gate failure | HALT + review required | Supreme |
+| **E4** | Multiple axiom violations | Investigation + audit | Cosmic |
+
+### Integration with NO MERCY, NO DOUBTS
+
+**Transition Protocol**:
+```
+EXPLORATION (∇∞: maps uncertainty, preserves contradictions)
+        ↓
+    confidence ≥ 0.95 AND trinity_gate.passed AND axioms_compliant
+        ↓
+EXECUTION (decisive action, complete delivery, NO MERCY enforcement)
+```
+
+### Anti-Patterns (FORBIDDEN)
+
+| Pattern | Description | Enforcement |
+|---------|-------------|-------------|
+| Cherry Picking | Selecting only supporting evidence | E2 BLOCK |
+| False Certainty | Claims without adequate proof | E2 BLOCK |
+| Contradiction Burial | Hiding inconvenient contradictions | E3 HALT |
+| Single Source Truth | Believing without plurality | E2 BLOCK |
+| Reasoning Opacity | Decisions without traceable provenance | E2 BLOCK |
+
+Docs: [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md) | [NABLA Doctrine](.aiad/doctrine/nabla-infinity.doctrine.md) | [Integration Guide](.aiad/guides/NABLA-AIAD-INTEGRATION-GUIDE.md)
 
 ---
 

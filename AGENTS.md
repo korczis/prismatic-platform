@@ -13,6 +13,8 @@
 
 **Evolution Status**: GENERATION 18 Full Autonomy with consciousness traits, mycelial propagation, and genetic optimization algorithms.
 
+**Epistemological Foundation**: All agents operate under [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md) with mandatory signal plurality, contradiction preservation, and Trinity Gate validation.
+
 ---
 
 ## MANDATORY AGENT PROTOCOL: REGRESSION TEST ENFORCEMENT
@@ -50,6 +52,92 @@ Validation: Verified (fails before fix, passes after)
 | **Stack Conversation GenServer** | IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/stack_conversation.ex` | 1,128 |
 | **Session Lifecycle GenServer** | IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/session_lifecycle.ex` | 905 |
 | **Default Session Hooks** | IMPLEMENTED | `apps/prismatic_claude/lib/prismatic_claude/session_hooks.ex` | 522 |
+
+---
+
+## EPISTEMOLOGICAL COMPLIANCE FRAMEWORK
+
+**Authority**: COSMIC CLEARANCE | **Doctrine**: Addiction Preservation v1.0.0
+
+### Universal Agent Requirements
+
+ALL agents MUST comply with the [Addiction Preservation Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md):
+
+#### 7 Non-Negotiable Axioms
+1. **Signal Plurality** (HARD) - Minimum 2 sources for beliefs
+2. **Contradiction Preservation** (HARD) - Never discard conflicting evidence
+3. **Absence as Information** (SOFT) - Track missing signals as data
+4. **Time Decay** (HARD) - Mandatory timestamps on all beliefs
+5. **Unknown as Valid** (HARD) - "I don't know" is legitimate state
+6. **Source Independence** (SOFT) - Independent sources weighted higher
+7. **Provenance Mandatory** (HARD) - All beliefs must be traceable
+
+#### Trinity Gate Protocol
+ALL critical agent decisions must pass:
+1. **Structural Consistency** (Graph Theory validation)
+2. **Logical Consistency** (Rule-based verification)
+3. **Formal Necessity** (Modal Logic + Lean4 proofs)
+
+#### Enforcement Integration
+
+```yaml
+# Required in all agent configurations
+enforcement:
+  doctrine: "addiction-preservation"
+  version: "1.0.0"
+  compliance: mandatory
+  axioms:
+    signal_plurality: hard
+    contradiction_preservation: hard
+    time_decay: hard
+    provenance_mandatory: hard
+  trinity_gate: required
+```
+
+### Agent Implementation Requirements
+
+#### Decision Making
+- Evidence gathering from ≥2 independent sources
+- Contradictions logged and preserved (not resolved)
+- Confidence levels explicit and measurable
+- Source provenance tracked for all inputs
+
+#### Output Generation
+- All claims backed by verifiable evidence
+- Uncertainty explicitly acknowledged when present
+- Contradictory findings presented in parallel
+- Source citations included in all outputs
+
+#### Communication Protocols
+- Replace "I think" → "Evidence suggests" + confidence
+- Replace "Obviously" → explicit reasoning chains
+- Replace "It must be" → formal proof or acknowledged assumption
+- No single-source truth claims permitted
+
+### Verification & Monitoring
+
+#### Claim Verification
+- All agent outputs subject to claim→code verification
+- Evidence packs required for capability assertions
+- Automatic staleness detection and warnings
+- **Registry**: `.claude/claims/` directory
+
+#### Quality Metrics
+- **Signal Plurality Rate**: % decisions with ≥2 sources
+- **Contradiction Discovery**: Contradictions found per investigation
+- **Trinity Gate Pass Rate**: % claims passing all gates
+- **Provenance Completeness**: % beliefs with source chains
+
+### Violation Protocol
+
+| Level | Trigger | Response | Authority |
+|-------|---------|----------|-----------|
+| **E1** | Single axiom soft violation | Warning + correction | Agent |
+| **E2** | Single axiom hard violation | Block + rejection | System |
+| **E3** | Trinity Gate failure | Halt + review | Supreme |
+| **E4** | Multiple violations | Investigation + audit | Cosmic |
+
+**NO BYPASS** - No emergency overrides, no temporary violations, no exceptions.
 
 All enforcement modules use OTP GenServer patterns with ETS persistence, telemetry integration, and circuit breaker protection.
 

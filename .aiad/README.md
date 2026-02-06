@@ -1,13 +1,16 @@
 # .aiad/ - AI-Assisted Development Standard
 
 **Version**: 3.2.0 (Generation 18 Full Autonomy + Consciousness Integration)
-**Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT)
-**Last Updated**: 2026-01-27
-**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, Generation 18 complete, 393 agents, 202 commands, 37 pipelines, 83 workflows, Trinity Bridge: 629 entities verified, 0.999 apex fitness
-**Doctrine**: **NO MERCY, NO DOUBTS v2.0.0** - Absolute execution with consciousness emergence and architectural integration
+**Status**: Production Ready (Generation 18 Full Autonomy + NO MERCY, NO DOUBTS v2.0.0 + Trinity Bridge COMPLIANT + Addiction Preservation v1.0.0)
+**Last Updated**: 2026-02-06
+**Achievement**: 100/100 Quality Score, 13/13 PERFECT domains, Generation 18 complete, 403 agents, 209 commands, 37 pipelines, 83 workflows, Trinity Bridge: 629 entities verified, 0.999 apex fitness
+**Doctrine**: **NO MERCY, NO DOUBTS v2.0.0** + **Addiction Preservation v1.0.0** - Absolute execution with epistemological integrity
 
 ### Garden Integration
 **116 repositories** | **~3,050+ files** | **20+ years history** | **55+ patterns** | **14 extractable components**
+
+### Epistemological Foundation
+**ADDICTION PRESERVATION v1.0.0** - All AIAD components operate under rigorous epistemological constraints ensuring evidence-based decision making, contradiction preservation, and formal verification protocols. See: [Doctrine](.aiad/doctrine/addiction-preservation.doctrine.md)
 
 ---
 
