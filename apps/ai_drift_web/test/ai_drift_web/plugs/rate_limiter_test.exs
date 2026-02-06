@@ -16,6 +16,7 @@ defmodule AiDriftWeb.Plugs.RateLimiterTest do
 
       on_exit(fn ->
         System.delete_env("AI_DRIFT_RATE_LIMITING")
+
         case :ets.whereis(:ai_drift_rate_limiter) do
           :undefined -> :ok
           _tid -> :ets.delete(:ai_drift_rate_limiter)
@@ -141,12 +142,13 @@ defmodule AiDriftWeb.Plugs.RateLimiterTest do
     end
 
     test "whitelists specified IPs" do
-      opts = RateLimiter.init(
-        requests_per_minute: 60,
-        burst_size: 1,
-        key_type: :ip,
-        whitelist: ["127.0.0.1"]
-      )
+      opts =
+        RateLimiter.init(
+          requests_per_minute: 60,
+          burst_size: 1,
+          key_type: :ip,
+          whitelist: ["127.0.0.1"]
+        )
 
       # Make many requests from whitelisted IP
       for _ <- 1..10 do

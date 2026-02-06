@@ -19,22 +19,26 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       system_id = "test_system_001"
 
       # First update - high drift
-      {:ok, result1} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.35,  # Above watch threshold (0.3)
-        cumulative_risk: 0.45,  # Above watch threshold (0.4)
-        baseline_stability: 0.8
-      })
+      {:ok, result1} =
+        EpistemicEngine.update_metrics(system_id, %{
+          # Above watch threshold (0.3)
+          drift_magnitude: 0.35,
+          # Above watch threshold (0.4)
+          cumulative_risk: 0.45,
+          baseline_stability: 0.8
+        })
 
       # Should remain stable (needs persistence)
       assert result1.state == :stable
       assert result1.persistence == 1
 
       # Second update - still high drift
-      {:ok, result2} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.38,
-        cumulative_risk: 0.48,
-        baseline_stability: 0.8
-      })
+      {:ok, result2} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.38,
+          cumulative_risk: 0.48,
+          baseline_stability: 0.8
+        })
 
       # Should transition to watch (persistence requirement met)
       assert result2.state == :watch
@@ -50,21 +54,25 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       force_to_watch_state(system_id)
 
       # First high-risk update
-      {:ok, result1} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.65,  # Above unstable threshold (0.6)
-        cumulative_risk: 0.75,  # Above unstable threshold (0.7)
-        baseline_stability: 0.7
-      })
+      {:ok, result1} =
+        EpistemicEngine.update_metrics(system_id, %{
+          # Above unstable threshold (0.6)
+          drift_magnitude: 0.65,
+          # Above unstable threshold (0.7)
+          cumulative_risk: 0.75,
+          baseline_stability: 0.7
+        })
 
       # Should remain in watch (needs persistence)
       assert result1.state == :watch
 
       # Second high-risk update
-      {:ok, result2} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.70,
-        cumulative_risk: 0.80,
-        baseline_stability: 0.7
-      })
+      {:ok, result2} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.70,
+          cumulative_risk: 0.80,
+          baseline_stability: 0.7
+        })
 
       # Should transition to unstable
       assert result2.state == :unstable
@@ -75,23 +83,27 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       system_id = "test_system_003"
 
       # Multiple updates with very low baseline stability
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.2,
-        cumulative_risk: 0.3,
-        baseline_stability: 0.1  # Below unknown threshold (0.2)
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.2,
+          cumulative_risk: 0.3,
+          # Below unknown threshold (0.2)
+          baseline_stability: 0.1
+        })
 
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.2,
-        cumulative_risk: 0.3,
-        baseline_stability: 0.1
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.2,
+          cumulative_risk: 0.3,
+          baseline_stability: 0.1
+        })
 
-      {:ok, result} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.2,
-        cumulative_risk: 0.3,
-        baseline_stability: 0.15
-      })
+      {:ok, result} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.2,
+          cumulative_risk: 0.3,
+          baseline_stability: 0.15
+        })
 
       # Should transition to unknown after persistence
       assert result.state == :unknown
@@ -138,16 +150,18 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
 
       # Need 5 consecutive stable readings to transition to stable
       stable_metrics = %{
-        drift_magnitude: 0.15,  # Well below thresholds
+        # Well below thresholds
+        drift_magnitude: 0.15,
         cumulative_risk: 0.20,
         baseline_stability: 0.85
       }
 
       # Apply stable metrics multiple times
-      results = for _ <- 1..5 do
-        {:ok, result} = EpistemicEngine.update_metrics(system_id, stable_metrics)
-        result
-      end
+      results =
+        for _ <- 1..5 do
+          {:ok, result} = EpistemicEngine.update_metrics(system_id, stable_metrics)
+          result
+        end
 
       # Should eventually transition to stable
       final_result = List.last(results)
@@ -181,25 +195,34 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       system_id = "test_system_007"
 
       # Stable, consistent metrics
-      stable_updates = for i <- 1..5 do
-        {:ok, result} = EpistemicEngine.update_metrics(system_id, %{
-          drift_magnitude: 0.2 + i * 0.01,  # Small variation
-          cumulative_risk: 0.25,
-          baseline_stability: 0.85
-        })
-        result
-      end
+      stable_updates =
+        for i <- 1..5 do
+          {:ok, result} =
+            EpistemicEngine.update_metrics(system_id, %{
+              # Small variation
+              drift_magnitude: 0.2 + i * 0.01,
+              cumulative_risk: 0.25,
+              baseline_stability: 0.85
+            })
+
+          result
+        end
 
       # Unstable, varying metrics
       system_id2 = "test_system_008"
-      unstable_updates = for i <- 1..5 do
-        {:ok, result} = EpistemicEngine.update_metrics(system_id2, %{
-          drift_magnitude: 0.2 + i * 0.15,  # Large variation
-          cumulative_risk: 0.25 + i * 0.1,
-          baseline_stability: 0.85 - i * 0.1
-        })
-        result
-      end
+
+      unstable_updates =
+        for i <- 1..5 do
+          {:ok, result} =
+            EpistemicEngine.update_metrics(system_id2, %{
+              # Large variation
+              drift_magnitude: 0.2 + i * 0.15,
+              cumulative_risk: 0.25 + i * 0.1,
+              baseline_stability: 0.85 - i * 0.1
+            })
+
+          result
+        end
 
       # Stable system should have higher confidence
       assert List.last(stable_updates).confidence > List.last(unstable_updates).confidence
@@ -214,21 +237,24 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       force_to_watch_state(system_id)
 
       # Trigger transition to unstable
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.72,
-        cumulative_risk: 0.78,
-        baseline_stability: 0.6
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.72,
+          cumulative_risk: 0.78,
+          baseline_stability: 0.6
+        })
 
-      {:ok, result} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.75,
-        cumulative_risk: 0.82,
-        baseline_stability: 0.6
-      })
+      {:ok, result} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.75,
+          cumulative_risk: 0.82,
+          baseline_stability: 0.6
+        })
 
       # Check evidence
       assert result.state == :unstable
-      assert length(result.evidence) <= 3  # Top 3 evidence
+      # Top 3 evidence
+      assert length(result.evidence) <= 3
       assert Enum.any?(result.evidence, &String.contains?(&1, "Drift magnitude"))
       assert Enum.any?(result.evidence, &String.contains?(&1, "Cumulative risk"))
 
@@ -281,11 +307,12 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
     test "get_state returns current state information" do
       system_id = "test_system_012"
 
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.25,
-        cumulative_risk: 0.35,
-        baseline_stability: 0.8
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.25,
+          cumulative_risk: 0.35,
+          baseline_stability: 0.8
+        })
 
       {:ok, state} = EpistemicEngine.get_state(system_id)
 
@@ -299,11 +326,12 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       system_id = "test_system_013"
 
       # Add some state
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.5,
-        cumulative_risk: 0.6,
-        baseline_stability: 0.7
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.5,
+          cumulative_risk: 0.6,
+          baseline_stability: 0.7
+        })
 
       {:ok, _state} = EpistemicEngine.get_state(system_id)
 
@@ -328,15 +356,17 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       ]
 
       # Apply same sequence to both systems
-      results1 = Enum.map(metrics_sequence, fn metrics ->
-        {:ok, result} = EpistemicEngine.update_metrics(system_id1, metrics)
-        result.state
-      end)
+      results1 =
+        Enum.map(metrics_sequence, fn metrics ->
+          {:ok, result} = EpistemicEngine.update_metrics(system_id1, metrics)
+          result.state
+        end)
 
-      results2 = Enum.map(metrics_sequence, fn metrics ->
-        {:ok, result} = EpistemicEngine.update_metrics(system_id2, metrics)
-        result.state
-      end)
+      results2 =
+        Enum.map(metrics_sequence, fn metrics ->
+          {:ok, result} = EpistemicEngine.update_metrics(system_id2, metrics)
+          result.state
+        end)
 
       # Should produce identical state sequences
       assert results1 == results2
@@ -346,26 +376,33 @@ defmodule AiDrift.Analytics.EpistemicEngineTest do
       system_id = "test_system_016"
 
       # Just below watch threshold
-      {:ok, r1} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.29,  # Below 0.3
-        cumulative_risk: 0.39,  # Below 0.4
-        baseline_stability: 0.8
-      })
+      {:ok, r1} =
+        EpistemicEngine.update_metrics(system_id, %{
+          # Below 0.3
+          drift_magnitude: 0.29,
+          # Below 0.4
+          cumulative_risk: 0.39,
+          baseline_stability: 0.8
+        })
 
       assert r1.state == :stable
 
       # Just above watch threshold
-      {:ok, _} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.31,  # Above 0.3
-        cumulative_risk: 0.41,  # Above 0.4
-        baseline_stability: 0.8
-      })
+      {:ok, _} =
+        EpistemicEngine.update_metrics(system_id, %{
+          # Above 0.3
+          drift_magnitude: 0.31,
+          # Above 0.4
+          cumulative_risk: 0.41,
+          baseline_stability: 0.8
+        })
 
-      {:ok, r2} = EpistemicEngine.update_metrics(system_id, %{
-        drift_magnitude: 0.32,
-        cumulative_risk: 0.42,
-        baseline_stability: 0.8
-      })
+      {:ok, r2} =
+        EpistemicEngine.update_metrics(system_id, %{
+          drift_magnitude: 0.32,
+          cumulative_risk: 0.42,
+          baseline_stability: 0.8
+        })
 
       # Should transition after persistence
       assert r2.state == :watch

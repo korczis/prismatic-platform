@@ -109,10 +109,11 @@ defmodule AiDrift.PubSubIntegrationTest do
       PubSub.subscribe(AiDrift.PubSub, "drift:#{tenant_id}")
 
       # Start another process that also subscribes
-      task = Task.async(fn ->
-        PubSub.subscribe(AiDrift.PubSub, "drift:#{tenant_id}")
-        assert_receive {:test_message, _}, 1000
-      end)
+      task =
+        Task.async(fn ->
+          PubSub.subscribe(AiDrift.PubSub, "drift:#{tenant_id}")
+          assert_receive {:test_message, _}, 1000
+        end)
 
       # Broadcast a message
       PubSub.broadcast(

@@ -224,8 +224,11 @@ defmodule AiDrift.IntegrationTestRunner do
 
         if Map.has_key?(suite, :metrics) do
           IO.puts("\nMetrics:")
+
           Enum.each(suite.metrics, fn {key, value} ->
-            formatted_key = key |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
+            formatted_key =
+              key |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
+
             IO.puts("  • #{formatted_key}: #{value}")
           end)
         end

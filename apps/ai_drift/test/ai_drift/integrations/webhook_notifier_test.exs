@@ -13,6 +13,7 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
     case start_supervised({WebhookNotifier, name: name}) do
       {:ok, pid} ->
         {:ok, %{notifier: name, pid: pid}}
+
       {:error, {:already_started, _pid}} ->
         # Use the global one if it's already started
         {:ok, %{notifier: WebhookNotifier, pid: Process.whereis(WebhookNotifier)}}
@@ -37,10 +38,11 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
       notification_data = %{event: "test", data: %{value: 123}}
 
       # Send notification
-      assert {:ok, result} = WebhookNotifier.send_notification(
-        webhook_url,
-        notification_data
-      )
+      assert {:ok, result} =
+               WebhookNotifier.send_notification(
+                 webhook_url,
+                 notification_data
+               )
 
       assert result.status == 200
       assert result.url == webhook_url
@@ -66,10 +68,11 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
       webhook_url = "http://localhost:#{bypass.port}/webhook"
       notification_data = %{event: "error_test"}
 
-      assert {:error, {:retrying, message}} = WebhookNotifier.send_notification(
-        webhook_url,
-        notification_data
-      )
+      assert {:error, {:retrying, message}} =
+               WebhookNotifier.send_notification(
+                 webhook_url,
+                 notification_data
+               )
 
       assert message =~ "HTTP 500"
 
@@ -83,12 +86,16 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
 
     test "marks as failed after max retries" do
       # Create a delivery that has already attempted max retries
-      {:ok, delivery} = Repo.insert(WebhookDelivery.changeset(%WebhookDelivery{}, %{
-        webhook_url: "http://localhost:9999/webhook",
-        payload: %{test: "data"},
-        status: "retrying",
-        attempts: 3  # Already at max
-      }))
+      {:ok, delivery} =
+        Repo.insert(
+          WebhookDelivery.changeset(%WebhookDelivery{}, %{
+            webhook_url: "http://localhost:9999/webhook",
+            payload: %{test: "data"},
+            status: "retrying",
+            # Already at max
+            attempts: 3
+          })
+        )
 
       # Simulate the final failure by updating the delivery
       updated_delivery = WebhookDelivery.failure_changeset(delivery, "Max retries exceeded")
@@ -105,12 +112,13 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
       url2 = "http://example.com/webhook2"
 
       # Use the actual module if notifier is WebhookNotifier
-      module = if is_atom(notifier) and notifier != WebhookNotifier do
-        # It's a named GenServer, use the global module
-        WebhookNotifier
-      else
-        notifier
-      end
+      module =
+        if is_atom(notifier) and notifier != WebhookNotifier do
+          # It's a named GenServer, use the global module
+          WebhookNotifier
+        else
+          notifier
+        end
 
       assert :ok = GenServer.call(module, {:add_webhook, url1})
       assert :ok = GenServer.call(module, {:add_webhook, url2})
@@ -127,14 +135,16 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
     test "prevents duplicate webhooks", %{notifier: notifier} do
       url = "http://example.com/webhook"
 
-      module = if is_atom(notifier) and notifier != WebhookNotifier do
-        WebhookNotifier
-      else
-        notifier
-      end
+      module =
+        if is_atom(notifier) and notifier != WebhookNotifier do
+          WebhookNotifier
+        else
+          notifier
+        end
 
       assert :ok = GenServer.call(module, {:add_webhook, url})
-      assert :ok = GenServer.call(module, {:add_webhook, url})  # Adding again
+      # Adding again
+      assert :ok = GenServer.call(module, {:add_webhook, url})
       assert {:ok, webhooks} = GenServer.call(module, :list_webhooks)
 
       # Should only appear once
@@ -157,11 +167,12 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
         Plug.Conn.resp(conn, 200, "OK")
       end)
 
-      module = if is_atom(notifier) and notifier != WebhookNotifier do
-        WebhookNotifier
-      else
-        notifier
-      end
+      module =
+        if is_atom(notifier) and notifier != WebhookNotifier do
+          WebhookNotifier
+        else
+          notifier
+        end
 
       # Add multiple webhooks
       GenServer.call(module, {:add_webhook, "http://localhost:#{bypass1.port}/"})
@@ -174,11 +185,12 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
       }
 
       # This is async, so we capture logs to verify
-      log = capture_log(fn ->
-        GenServer.cast(module, {:notify, drift_event})
-        # Wait a bit for async tasks
-        Process.sleep(200)
-      end)
+      log =
+        capture_log(fn ->
+          GenServer.cast(module, {:notify, drift_event})
+          # Wait a bit for async tasks
+          Process.sleep(200)
+        end)
 
       # Should have attempted to notify both webhooks
       assert log =~ "Successfully delivered webhook" or log =~ "Sending webhook"
@@ -187,19 +199,23 @@ defmodule AiDrift.Integrations.WebhookNotifierTest do
 
   describe "retry mechanism" do
     test "records retry information correctly" do
-      {:ok, delivery} = Repo.insert(WebhookDelivery.changeset(%WebhookDelivery{}, %{
-        webhook_url: "http://retry.com/webhook",
-        payload: %{test: "retry"},
-        status: "retrying",
-        attempts: 1
-      }))
+      {:ok, delivery} =
+        Repo.insert(
+          WebhookDelivery.changeset(%WebhookDelivery{}, %{
+            webhook_url: "http://retry.com/webhook",
+            payload: %{test: "retry"},
+            status: "retrying",
+            attempts: 1
+          })
+        )
 
       # Update with retry after time
       retry_time = DateTime.add(DateTime.utc_now(), 2, :second)
 
-      changeset = WebhookDelivery.changeset(delivery, %{
-        retry_after: retry_time
-      })
+      changeset =
+        WebhookDelivery.changeset(delivery, %{
+          retry_after: retry_time
+        })
 
       {:ok, updated_delivery} = Repo.update(changeset)
 

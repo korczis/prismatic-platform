@@ -56,7 +56,8 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
         model_id: "hiring-model",
         request_id: "req_456",
         decision_type: "hiring",
-        confidence_score: 0.45,  # Low confidence on high-stakes
+        # Low confidence on high-stakes
+        confidence_score: 0.45,
         tenant_id: "hr_tenant"
       }
 
@@ -74,15 +75,17 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
         model_id: "test-model",
         request_id: "req_789",
         decision_type: "classification",
-        confidence_score: 1.5,  # Invalid: > 1.0
+        # Invalid: > 1.0
+        confidence_score: 1.5,
         tenant_id: "tenant_123"
       }
 
-      log = capture_log(fn ->
-        result = DecisionRegistry.record_decision(invalid_params)
-        # Should fail validation
-        assert {:error, {:validation_error, _}} = result
-      end)
+      log =
+        capture_log(fn ->
+          result = DecisionRegistry.record_decision(invalid_params)
+          # Should fail validation
+          assert {:error, {:validation_error, _}} = result
+        end)
 
       assert log =~ "confidence_score must be less than or equal to 1.0"
     end
@@ -111,17 +114,20 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
   describe "audit_trail persistence" do
     test "audit entries are persisted to database on flush" do
       # Register a system first
-      {:ok, system} = DecisionRegistry.register_system("tenant_123", %{
-        name: "Test System",
-        description: "Test system for audit",
-        owner: "test@example.com"
-      })
+      {:ok, system} =
+        DecisionRegistry.register_system("tenant_123", %{
+          name: "Test System",
+          description: "Test system for audit",
+          owner: "test@example.com"
+        })
 
       # Force audit buffer flush
-      log = capture_log(fn ->
-        send(Process.whereis(DecisionRegistry), :flush_audit_buffer)
-        Process.sleep(100)  # Give it time to process
-      end)
+      log =
+        capture_log(fn ->
+          send(Process.whereis(DecisionRegistry), :flush_audit_buffer)
+          # Give it time to process
+          Process.sleep(100)
+        end)
 
       # Should log the flush
       assert log =~ "Flushing" or log == ""
@@ -133,7 +139,8 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
 
       case Ecto.Adapters.SQL.query(Repo, query, []) do
         {:ok, %{rows: [[count]]}} ->
-          assert count >= 0  # At least no error occurred
+          # At least no error occurred
+          assert count >= 0
 
         {:error, _} ->
           # Table might not exist in test environment
@@ -144,12 +151,13 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
 
     test "add_audit_entry updates decision's audit trail" do
       # First record a decision
-      {:ok, decision} = DecisionRegistry.record_decision(%{
-        model_id: "audit-test-model",
-        request_id: "req_audit",
-        decision_type: "classification",
-        confidence_score: 0.75
-      })
+      {:ok, decision} =
+        DecisionRegistry.record_decision(%{
+          model_id: "audit-test-model",
+          request_id: "req_audit",
+          decision_type: "classification",
+          confidence_score: 0.75
+        })
 
       # Add an audit entry
       audit_entry = %{
@@ -164,7 +172,8 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
       {:ok, updated_decision} = DecisionRegistry.get_decision(decision.id)
 
       # Check audit trail was updated
-      assert length(updated_decision.audit_trail) == 2  # Original + new entry
+      # Original + new entry
+      assert length(updated_decision.audit_trail) == 2
       last_entry = List.last(updated_decision.audit_trail)
       assert last_entry[:action] == "reviewed"
       assert last_entry[:actor] == "admin@example.com"
@@ -176,26 +185,30 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
   describe "decision retrieval and filtering" do
     setup do
       # Create some test decisions
-      {:ok, d1} = DecisionRegistry.record_decision(%{
-        model_id: "model-a",
-        request_id: "req_a1",
-        decision_type: "classification",
-        confidence_score: 0.9
-      })
+      {:ok, d1} =
+        DecisionRegistry.record_decision(%{
+          model_id: "model-a",
+          request_id: "req_a1",
+          decision_type: "classification",
+          confidence_score: 0.9
+        })
 
-      {:ok, d2} = DecisionRegistry.record_decision(%{
-        model_id: "model-b",
-        request_id: "req_b1",
-        decision_type: "regression",
-        confidence_score: 0.6
-      })
+      {:ok, d2} =
+        DecisionRegistry.record_decision(%{
+          model_id: "model-b",
+          request_id: "req_b1",
+          decision_type: "regression",
+          confidence_score: 0.6
+        })
 
-      {:ok, d3} = DecisionRegistry.record_decision(%{
-        model_id: "model-a",
-        request_id: "req_a2",
-        decision_type: "classification",
-        confidence_score: 0.4  # Low confidence
-      })
+      {:ok, d3} =
+        DecisionRegistry.record_decision(%{
+          model_id: "model-a",
+          request_id: "req_a2",
+          decision_type: "classification",
+          # Low confidence
+          confidence_score: 0.4
+        })
 
       {:ok, decisions: [d1, d2, d3]}
     end
@@ -204,6 +217,7 @@ defmodule AiDrift.Governance.DecisionRegistryPersistenceTest do
       {:ok, all_decisions} = DecisionRegistry.list_decisions(%{})
 
       decision_ids = Enum.map(all_decisions, & &1.id)
+
       for decision <- decisions do
         assert decision.id in decision_ids
       end

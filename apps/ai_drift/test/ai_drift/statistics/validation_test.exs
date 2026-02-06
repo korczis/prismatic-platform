@@ -13,7 +13,8 @@ defmodule AiDrift.Statistics.ValidationTest do
   describe "Kolmogorov-Smirnov test validation" do
     test "detects no drift between identical distributions" do
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = sample1  # Identical samples
+      # Identical samples
+      sample2 = sample1
 
       {:ok, result} = KolmogorovSmirnov.test(sample1, sample2)
 
@@ -24,7 +25,8 @@ defmodule AiDrift.Statistics.ValidationTest do
 
     test "detects drift between shifted distributions" do
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = generate_normal(100, 2.0, 1.0)  # Mean shifted by 2 std devs
+      # Mean shifted by 2 std devs
+      sample2 = generate_normal(100, 2.0, 1.0)
 
       {:ok, result} = KolmogorovSmirnov.test(sample1, sample2, significance_level: 0.05)
 
@@ -45,7 +47,8 @@ defmodule AiDrift.Statistics.ValidationTest do
 
     test "detects scale changes" do
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = generate_normal(100, 0.0, 3.0)  # Variance increased
+      # Variance increased
+      sample2 = generate_normal(100, 0.0, 3.0)
 
       {:ok, result} = KolmogorovSmirnov.test(sample1, sample2)
 
@@ -85,7 +88,8 @@ defmodule AiDrift.Statistics.ValidationTest do
     test "sensitive to tail differences" do
       # Normal vs heavy-tailed distribution
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = generate_t_distribution(100, 3)  # t-distribution with 3 df
+      # t-distribution with 3 df
+      sample2 = generate_t_distribution(100, 3)
 
       {:ok, result} = AndersonDarling.test(sample1, sample2, tail_weight: :heavy)
 
@@ -118,7 +122,8 @@ defmodule AiDrift.Statistics.ValidationTest do
   describe "Cramer-von Mises test validation" do
     test "detects no drift in similar distributions" do
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = generate_normal(100, 0.1, 1.0)  # Small shift
+      # Small shift
+      sample2 = generate_normal(100, 0.1, 1.0)
 
       {:ok, result} = CramerVonMises.test(sample1, sample2)
 
@@ -160,7 +165,8 @@ defmodule AiDrift.Statistics.ValidationTest do
   describe "ensemble drift detection" do
     test "combined tests provide higher confidence" do
       sample1 = generate_normal(100, 0.0, 1.0)
-      sample2 = generate_normal(100, 1.0, 1.5)  # Shift and scale change
+      # Shift and scale change
+      sample2 = generate_normal(100, 1.0, 1.5)
 
       {:ok, ks_result} = KolmogorovSmirnov.test(sample1, sample2)
       {:ok, ad_result} = AndersonDarling.test(sample1, sample2)
@@ -174,7 +180,7 @@ defmodule AiDrift.Statistics.ValidationTest do
       # Ensemble confidence should be high
       ensemble_confidence =
         (ks_result.confidence_level + ad_result.confidence_level +
-         (1.0 - cvm_result.p_value)) / 3.0
+           (1.0 - cvm_result.p_value)) / 3.0
 
       assert ensemble_confidence > 0.9
     end
@@ -265,10 +271,13 @@ defmodule AiDrift.Statistics.ValidationTest do
     # Student's t-distribution approximation
     Enum.map(1..n, fn _ ->
       z = generate_normal(1, 0.0, 1.0) |> List.first()
-      v = Enum.map(1..df, fn _ ->
-        x = generate_normal(1, 0.0, 1.0) |> List.first()
-        x * x
-      end) |> Enum.sum()
+
+      v =
+        Enum.map(1..df, fn _ ->
+          x = generate_normal(1, 0.0, 1.0) |> List.first()
+          x * x
+        end)
+        |> Enum.sum()
 
       z / :math.sqrt(v / df)
     end)

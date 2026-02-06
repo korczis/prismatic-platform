@@ -20,30 +20,32 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       now = DateTime.utc_now()
 
       # Old events (should be removed)
-      old_events = Enum.map(1..10, fn i ->
-        %{
-          "id" => "old-#{i}",
-          "timestamp" => DateTime.add(now, -35, :day) |> DateTime.to_iso8601(),
-          "model_name" => "ttl_test",
-          "features" => %{"value" => i},
-          "prediction" => 0.5,
-          "confidence" => 0.9,
-          "metadata" => %{"ttl_days" => 30}
-        }
-      end)
+      old_events =
+        Enum.map(1..10, fn i ->
+          %{
+            "id" => "old-#{i}",
+            "timestamp" => DateTime.add(now, -35, :day) |> DateTime.to_iso8601(),
+            "model_name" => "ttl_test",
+            "features" => %{"value" => i},
+            "prediction" => 0.5,
+            "confidence" => 0.9,
+            "metadata" => %{"ttl_days" => 30}
+          }
+        end)
 
       # Recent events (should be kept)
-      recent_events = Enum.map(1..10, fn i ->
-        %{
-          "id" => "recent-#{i}",
-          "timestamp" => DateTime.add(now, -5, :day) |> DateTime.to_iso8601(),
-          "model_name" => "ttl_test",
-          "features" => %{"value" => i},
-          "prediction" => 0.5,
-          "confidence" => 0.9,
-          "metadata" => %{"ttl_days" => 30}
-        }
-      end)
+      recent_events =
+        Enum.map(1..10, fn i ->
+          %{
+            "id" => "recent-#{i}",
+            "timestamp" => DateTime.add(now, -5, :day) |> DateTime.to_iso8601(),
+            "model_name" => "ttl_test",
+            "features" => %{"value" => i},
+            "prediction" => 0.5,
+            "confidence" => 0.9,
+            "metadata" => %{"ttl_days" => 30}
+          }
+        end)
 
       # Ingest all events
       Enum.each(old_events ++ recent_events, fn event ->
@@ -55,10 +57,11 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       assert initial_count == 20
 
       # Run TTL cleanup job
-      logs = capture_log(fn ->
-        {:ok, result} = TTLCleanup.perform(%{})
-        assert result.events_removed >= 10
-      end)
+      logs =
+        capture_log(fn ->
+          {:ok, result} = TTLCleanup.perform(%{})
+          assert result.events_removed >= 10
+        end)
 
       assert logs =~ "TTL cleanup"
       assert logs =~ "removed"
@@ -69,12 +72,14 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
 
       # Verify recent events still exist
       recent_ids = Enum.map(recent_events, & &1["id"])
+
       Enum.each(recent_ids, fn id ->
         assert {:ok, _} = EventStore.get_event(id)
       end)
 
       # Verify old events were removed
       old_ids = Enum.map(old_events, & &1["id"])
+
       Enum.each(old_ids, fn id ->
         assert {:error, :not_found} = EventStore.get_event(id)
       end)
@@ -84,30 +89,32 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       now = DateTime.utc_now()
 
       # Model A: 7 day TTL
-      model_a_events = Enum.map(1..5, fn i ->
-        %{
-          "id" => "model-a-#{i}",
-          "timestamp" => DateTime.add(now, -10, :day) |> DateTime.to_iso8601(),
-          "model_name" => "model_a",
-          "features" => %{"value" => i},
-          "prediction" => 0.5,
-          "confidence" => 0.9,
-          "metadata" => %{"ttl_days" => 7}
-        }
-      end)
+      model_a_events =
+        Enum.map(1..5, fn i ->
+          %{
+            "id" => "model-a-#{i}",
+            "timestamp" => DateTime.add(now, -10, :day) |> DateTime.to_iso8601(),
+            "model_name" => "model_a",
+            "features" => %{"value" => i},
+            "prediction" => 0.5,
+            "confidence" => 0.9,
+            "metadata" => %{"ttl_days" => 7}
+          }
+        end)
 
       # Model B: 30 day TTL
-      model_b_events = Enum.map(1..5, fn i ->
-        %{
-          "id" => "model-b-#{i}",
-          "timestamp" => DateTime.add(now, -10, :day) |> DateTime.to_iso8601(),
-          "model_name" => "model_b",
-          "features" => %{"value" => i},
-          "prediction" => 0.5,
-          "confidence" => 0.9,
-          "metadata" => %{"ttl_days" => 30}
-        }
-      end)
+      model_b_events =
+        Enum.map(1..5, fn i ->
+          %{
+            "id" => "model-b-#{i}",
+            "timestamp" => DateTime.add(now, -10, :day) |> DateTime.to_iso8601(),
+            "model_name" => "model_b",
+            "features" => %{"value" => i},
+            "prediction" => 0.5,
+            "confidence" => 0.9,
+            "metadata" => %{"ttl_days" => 30}
+          }
+        end)
 
       Enum.each(model_a_events ++ model_b_events, &EventIngestion.ingest/1)
 
@@ -128,29 +135,32 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       models = ["model_x", "model_y", "model_z"]
 
       Enum.each(models, fn model_name ->
-        events = Enum.map(1..100, fn i ->
-          %{
-            "id" => "#{model_name}-baseline-#{i}",
-            "timestamp" => DateTime.utc_now() |> DateTime.add(-i, :hour) |> DateTime.to_iso8601(),
-            "model_name" => model_name,
-            "features" => %{
-              "feature_1" => :rand.normal() * 10,
-              "feature_2" => :rand.uniform() * 100
-            },
-            "prediction" => :rand.uniform(),
-            "confidence" => 0.8 + :rand.uniform() * 0.2
-          }
-        end)
+        events =
+          Enum.map(1..100, fn i ->
+            %{
+              "id" => "#{model_name}-baseline-#{i}",
+              "timestamp" =>
+                DateTime.utc_now() |> DateTime.add(-i, :hour) |> DateTime.to_iso8601(),
+              "model_name" => model_name,
+              "features" => %{
+                "feature_1" => :rand.normal() * 10,
+                "feature_2" => :rand.uniform() * 100
+              },
+              "prediction" => :rand.uniform(),
+              "confidence" => 0.8 + :rand.uniform() * 0.2
+            }
+          end)
 
         Enum.each(events, &EventIngestion.ingest/1)
       end)
 
       # Run baseline recomputation
-      logs = capture_log(fn ->
-        {:ok, result} = BaselineRecomputation.perform(%{})
-        assert result.models_updated == 3
-        assert result.success == true
-      end)
+      logs =
+        capture_log(fn ->
+          {:ok, result} = BaselineRecomputation.perform(%{})
+          assert result.models_updated == 3
+          assert result.success == true
+        end)
 
       assert logs =~ "Baseline recomputation"
       assert logs =~ "model_x"
@@ -169,27 +179,30 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
 
     test "handles baseline computation failures gracefully" do
       # Create a model with invalid data
-      invalid_events = Enum.map(1..10, fn i ->
-        %{
-          "id" => "invalid-#{i}",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
-          "model_name" => "invalid_model",
-          "features" => %{
-            "bad_feature" => if(rem(i, 2) == 0, do: "string", else: 123)  # Mixed types
-          },
-          "prediction" => 0.5,
-          "confidence" => 0.9
-        }
-      end)
+      invalid_events =
+        Enum.map(1..10, fn i ->
+          %{
+            "id" => "invalid-#{i}",
+            "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+            "model_name" => "invalid_model",
+            "features" => %{
+              # Mixed types
+              "bad_feature" => if(rem(i, 2) == 0, do: "string", else: 123)
+            },
+            "prediction" => 0.5,
+            "confidence" => 0.9
+          }
+        end)
 
       Enum.each(invalid_events, &EventIngestion.ingest/1)
 
       # Should not crash
-      logs = capture_log(fn ->
-        {:ok, result} = BaselineRecomputation.perform(%{})
-        assert result.success == true
-        assert result.errors > 0
-      end)
+      logs =
+        capture_log(fn ->
+          {:ok, result} = BaselineRecomputation.perform(%{})
+          assert result.success == true
+          assert result.errors > 0
+        end)
 
       assert logs =~ "error" or logs =~ "failed"
     end
@@ -198,16 +211,19 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
   describe "Partition Manager Job" do
     test "creates new partitions for upcoming time periods" do
       # Run partition manager
-      logs = capture_log(fn ->
-        {:ok, result} = PartitionManager.perform(%{})
-        assert result.success == true
-      end)
+      logs =
+        capture_log(fn ->
+          {:ok, result} = PartitionManager.perform(%{})
+          assert result.success == true
+        end)
 
       assert logs =~ "Partition management"
 
       # Verify partitions exist for next month
       next_month = DateTime.utc_now() |> DateTime.add(30, :day)
-      partition_name = "events_#{next_month.year}_#{String.pad_leading(to_string(next_month.month), 2, "0")}"
+
+      partition_name =
+        "events_#{next_month.year}_#{String.pad_leading(to_string(next_month.month), 2, "0")}"
 
       # Check partition was created (implementation specific)
       # This assumes PostgreSQL partitioning
@@ -218,7 +234,9 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
     test "drops old partitions beyond retention period" do
       # Create old partition reference
       old_date = DateTime.utc_now() |> DateTime.add(-400, :day)
-      old_partition = "events_#{old_date.year}_#{String.pad_leading(to_string(old_date.month), 2, "0")}"
+
+      old_partition =
+        "events_#{old_date.year}_#{String.pad_leading(to_string(old_date.month), 2, "0")}"
 
       # Run partition manager with retention policy
       {:ok, result} = PartitionManager.perform(%{retention_months: 12})
@@ -260,15 +278,17 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       end)
 
       # Run digest job
-      logs = capture_log(fn ->
-        {:ok, result} = AlertDigest.perform(%{
-          recipients: ["admin@example.com", "ops@example.com"],
-          frequency: :daily
-        })
+      logs =
+        capture_log(fn ->
+          {:ok, result} =
+            AlertDigest.perform(%{
+              recipients: ["admin@example.com", "ops@example.com"],
+              frequency: :daily
+            })
 
-        assert result.alerts_included > 0
-        assert result.emails_sent == 2
-      end)
+          assert result.alerts_included > 0
+          assert result.emails_sent == 2
+        end)
 
       assert logs =~ "Alert digest"
       assert logs =~ "sent"
@@ -279,10 +299,11 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       last_sent = DateTime.utc_now() |> DateTime.add(-1, :hour)
 
       # Should not send if too recent (daily frequency)
-      {:ok, result} = AlertDigest.perform(%{
-        frequency: :daily,
-        last_sent: last_sent
-      })
+      {:ok, result} =
+        AlertDigest.perform(%{
+          frequency: :daily,
+          last_sent: last_sent
+        })
 
       assert result.skipped == true
       assert result.reason =~ "too recent"
@@ -290,10 +311,11 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       # Should send if enough time passed
       old_sent = DateTime.utc_now() |> DateTime.add(-25, :hour)
 
-      {:ok, result} = AlertDigest.perform(%{
-        frequency: :daily,
-        last_sent: old_sent
-      })
+      {:ok, result} =
+        AlertDigest.perform(%{
+          frequency: :daily,
+          last_sent: old_sent
+        })
 
       assert result.skipped == false
     end
@@ -317,11 +339,12 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
         end
       end
 
-      logs = capture_log(fn ->
-        # Job should retry and eventually succeed
-        result = FlakeyJob.run_with_retry(%{}, max_attempts: 3)
-        assert {:ok, %{success: true}} = result
-      end)
+      logs =
+        capture_log(fn ->
+          # Job should retry and eventually succeed
+          result = FlakeyJob.run_with_retry(%{}, max_attempts: 3)
+          assert {:ok, %{success: true}} = result
+        end)
 
       assert logs =~ "retry"
       assert logs =~ "attempt"
@@ -336,10 +359,11 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
         end
       end
 
-      logs = capture_log(fn ->
-        result = AlwaysFailJob.run_with_retry(%{}, max_attempts: 3)
-        assert {:error, _} = result
-      end)
+      logs =
+        capture_log(fn ->
+          result = AlwaysFailJob.run_with_retry(%{}, max_attempts: 3)
+          assert {:error, _} = result
+        end)
 
       assert logs =~ "max retries"
       assert logs =~ "failed permanently"
@@ -354,29 +378,31 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
         {AlertDigest, %{recipients: ["test@example.com"]}}
       ]
 
-      tasks = Enum.map(job_configs, fn {job_module, args} ->
-        Task.async(fn ->
-          job_module.perform(args)
+      tasks =
+        Enum.map(job_configs, fn {job_module, args} ->
+          Task.async(fn ->
+            job_module.perform(args)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 30_000)
 
       # All jobs should complete
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "job monitoring and metrics" do
       # Start job with monitoring
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, result} = TTLCleanup.perform(%{
-        monitor: true,
-        job_id: "test-job-#{System.unique_integer()}"
-      })
+      {:ok, result} =
+        TTLCleanup.perform(%{
+          monitor: true,
+          job_id: "test-job-#{System.unique_integer()}"
+        })
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -404,20 +430,23 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       models = ["integrated_a", "integrated_b"]
 
       Enum.each(models, fn model_name ->
-        events = Enum.map(1..50, fn i ->
-          age_days = if rem(i, 2) == 0, do: 40, else: 5
-          %{
-            "id" => "#{model_name}-#{i}",
-            "timestamp" => DateTime.utc_now() |> DateTime.add(-age_days, :day) |> DateTime.to_iso8601(),
-            "model_name" => model_name,
-            "features" => %{
-              "value" => :rand.uniform() * 100
-            },
-            "prediction" => :rand.uniform(),
-            "confidence" => :rand.uniform(),
-            "metadata" => %{"ttl_days" => 30}
-          }
-        end)
+        events =
+          Enum.map(1..50, fn i ->
+            age_days = if rem(i, 2) == 0, do: 40, else: 5
+
+            %{
+              "id" => "#{model_name}-#{i}",
+              "timestamp" =>
+                DateTime.utc_now() |> DateTime.add(-age_days, :day) |> DateTime.to_iso8601(),
+              "model_name" => model_name,
+              "features" => %{
+                "value" => :rand.uniform() * 100
+              },
+              "prediction" => :rand.uniform(),
+              "confidence" => :rand.uniform(),
+              "metadata" => %{"ttl_days" => 30}
+            }
+          end)
 
         Enum.each(events, &EventIngestion.ingest/1)
       end)
@@ -432,16 +461,17 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
 
       # All jobs should succeed
       assert Enum.all?(job_results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
 
       # Verify system state after all jobs
       Enum.each(models, fn model_name ->
         # Should have events (recent ones kept by TTL)
         count = EventStore.count_events(model_name)
         assert count > 0
-        assert count < 50  # Some removed by TTL
+        # Some removed by TTL
+        assert count < 50
 
         # Should have baselines computed
         baseline = BaselineManager.get_baseline(model_name)
@@ -452,10 +482,14 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
     test "job scheduling with cron expressions" do
       # Test cron-based scheduling
       cron_configs = [
-        %{job: TTLCleanup, cron: "0 2 * * *"},  # Daily at 2 AM
-        %{job: BaselineRecomputation, cron: "0 */6 * * *"},  # Every 6 hours
-        %{job: PartitionManager, cron: "0 0 1 * *"},  # Monthly
-        %{job: AlertDigest, cron: "0 9 * * 1-5"}  # Weekdays at 9 AM
+        # Daily at 2 AM
+        %{job: TTLCleanup, cron: "0 2 * * *"},
+        # Every 6 hours
+        %{job: BaselineRecomputation, cron: "0 */6 * * *"},
+        # Monthly
+        %{job: PartitionManager, cron: "0 0 1 * *"},
+        # Weekdays at 9 AM
+        %{job: AlertDigest, cron: "0 9 * * 1-5"}
       ]
 
       # Verify cron expressions are valid
@@ -466,16 +500,17 @@ defmodule AiDrift.Integration.BackgroundJobsTest do
       # Calculate next run times
       now = DateTime.utc_now()
 
-      next_runs = Enum.map(cron_configs, fn config ->
-        {:ok, cron} = Crontab.CronExpression.Parser.parse(config.cron)
-        next_run = Crontab.Scheduler.get_next_run_date(cron, now)
-        %{job: config.job, next_run: next_run}
-      end)
+      next_runs =
+        Enum.map(cron_configs, fn config ->
+          {:ok, cron} = Crontab.CronExpression.Parser.parse(config.cron)
+          next_run = Crontab.Scheduler.get_next_run_date(cron, now)
+          %{job: config.job, next_run: next_run}
+        end)
 
       # All jobs should have valid next run times
       assert Enum.all?(next_runs, fn %{next_run: next} ->
-        DateTime.compare(next, now) == :gt
-      end)
+               DateTime.compare(next, now) == :gt
+             end)
     end
   end
 end

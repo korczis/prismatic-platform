@@ -140,11 +140,13 @@ defmodule AiDrift.Storage.PersistenceTest do
       assert retrieved.threshold["value"] == 0.8
 
       # Update the alert
-      {:ok, updated} = AlertStore.update(%{
-        id: alert_id,
-        tenant_id: @tenant_id,
-        severity: "critical"
-      })
+      {:ok, updated} =
+        AlertStore.update(%{
+          id: alert_id,
+          tenant_id: @tenant_id,
+          severity: "critical"
+        })
+
       assert updated.severity == "critical"
 
       # Record trigger
@@ -239,12 +241,13 @@ defmodule AiDrift.Storage.PersistenceTest do
           tenant_id: @tenant_id,
           system_id: @system_id,
           score: min(0.1 * i, 1.0),
-          severity: cond do
-            i < 3 -> "low"
-            i < 6 -> "medium"
-            i < 8 -> "high"
-            true -> "critical"
-          end,
+          severity:
+            cond do
+              i < 3 -> "low"
+              i < 6 -> "medium"
+              i < 8 -> "high"
+              true -> "critical"
+            end,
           calculated_at: DateTime.add(now, -i, :hour),
           components: %{
             "drift_magnitude" => 0.1 * i,
@@ -276,7 +279,8 @@ defmodule AiDrift.Storage.PersistenceTest do
       detection_attrs = %{
         tenant_id: @tenant_id,
         system_id: @system_id,
-        drift_type: "ks_test",  # Must be one of valid drift types
+        # Must be one of valid drift types
+        drift_type: "ks_test",
         confidence: 0.95,
         severity: "high",
         detected_at: DateTime.utc_now(),
@@ -312,11 +316,13 @@ defmodule AiDrift.Storage.PersistenceTest do
       assert retrieved.metrics["magnitude"] == 0.6
 
       # Acknowledge detection
-      {:ok, acknowledged} = DriftDetectionStore.acknowledge_detection(
-        detection_id,
-        @tenant_id,
-        "test-user"
-      )
+      {:ok, acknowledged} =
+        DriftDetectionStore.acknowledge_detection(
+          detection_id,
+          @tenant_id,
+          "test-user"
+        )
+
       assert acknowledged.acknowledged == true
       assert acknowledged.acknowledged_by == "test-user"
       assert acknowledged.acknowledged_at != nil
@@ -368,64 +374,68 @@ defmodule AiDrift.Storage.PersistenceTest do
   describe "cross-table persistence" do
     test "all stores use real database with foreign key relationships" do
       # Create interrelated data
-      {:ok, baseline} = BaselineStore.store_baseline(%{
-        tenant_id: @tenant_id,
-        system_id: @system_id,
-        version: "v2.0.0",
-        active: true,
-        sample_size: 1000,
-        computed_at: DateTime.utc_now(),
-        statistics: %{
-          "mean" => 0.5,
-          "std" => 0.1,
-          "min" => 0.0,
-          "max" => 1.0
-        }
-      })
+      {:ok, baseline} =
+        BaselineStore.store_baseline(%{
+          tenant_id: @tenant_id,
+          system_id: @system_id,
+          version: "v2.0.0",
+          active: true,
+          sample_size: 1000,
+          computed_at: DateTime.utc_now(),
+          statistics: %{
+            "mean" => 0.5,
+            "std" => 0.1,
+            "min" => 0.0,
+            "max" => 1.0
+          }
+        })
 
-      {:ok, detection} = DriftDetectionStore.store_detection(%{
-        tenant_id: @tenant_id,
-        system_id: @system_id,
-        drift_type: "ks_test",
-        confidence: 0.9,
-        severity: "high",
-        detected_at: DateTime.utc_now(),
-        baseline_version: baseline.version,
-        metrics: %{
-          "magnitude" => 0.5,
-          "p_value" => 0.01,
-          "statistic" => 0.3
-        },
-        features: %{}
-      })
+      {:ok, detection} =
+        DriftDetectionStore.store_detection(%{
+          tenant_id: @tenant_id,
+          system_id: @system_id,
+          drift_type: "ks_test",
+          confidence: 0.9,
+          severity: "high",
+          detected_at: DateTime.utc_now(),
+          baseline_version: baseline.version,
+          metrics: %{
+            "magnitude" => 0.5,
+            "p_value" => 0.01,
+            "statistic" => 0.3
+          },
+          features: %{}
+        })
 
-      {:ok, risk_score} = RiskScoreStore.store_risk_score(%{
-        tenant_id: @tenant_id,
-        system_id: @system_id,
-        score: 0.8,
-        severity: "high",
-        calculated_at: DateTime.utc_now(),
-        detection_id: detection.id,
-        components: %{
-          "drift_magnitude" => 0.5,
-          "confidence_impact" => 0.3
-        }
-      })
-
-      {:ok, alert} = AlertStore.create(%{
-        tenant_id: @tenant_id,
-        system_id: @system_id,
-        name: "Cross-table Alert",
-        alert_type: "drift_detected",
-        severity: "high",
-        status: "triggered",
-        enabled: true,
-        threshold: %{value: 0.7},
-        metadata: %{
+      {:ok, risk_score} =
+        RiskScoreStore.store_risk_score(%{
+          tenant_id: @tenant_id,
+          system_id: @system_id,
+          score: 0.8,
+          severity: "high",
+          calculated_at: DateTime.utc_now(),
           detection_id: detection.id,
-          risk_score_id: risk_score.id
-        }
-      })
+          components: %{
+            "drift_magnitude" => 0.5,
+            "confidence_impact" => 0.3
+          }
+        })
+
+      {:ok, alert} =
+        AlertStore.create(%{
+          tenant_id: @tenant_id,
+          system_id: @system_id,
+          name: "Cross-table Alert",
+          alert_type: "drift_detected",
+          severity: "high",
+          status: "triggered",
+          enabled: true,
+          threshold: %{value: 0.7},
+          metadata: %{
+            detection_id: detection.id,
+            risk_score_id: risk_score.id
+          }
+        })
 
       # Verify all data persists and is queryable
       assert baseline.id != nil
@@ -450,27 +460,30 @@ defmodule AiDrift.Storage.PersistenceTest do
   describe "database transaction integrity" do
     test "rollback on error preserves data integrity" do
       # Start with a valid baseline
-      {:ok, baseline} = BaselineStore.store_baseline(%{
-        tenant_id: @tenant_id,
-        system_id: @system_id,
-        version: "v3.0.0",
-        active: true,
-        sample_size: 500,
-        computed_at: DateTime.utc_now(),
-        statistics: %{
-          "mean" => 0.3,
-          "std" => 0.1,
-          "min" => 0.0,
-          "max" => 1.0
-        }
-      })
+      {:ok, baseline} =
+        BaselineStore.store_baseline(%{
+          tenant_id: @tenant_id,
+          system_id: @system_id,
+          version: "v3.0.0",
+          active: true,
+          sample_size: 500,
+          computed_at: DateTime.utc_now(),
+          statistics: %{
+            "mean" => 0.3,
+            "std" => 0.1,
+            "min" => 0.0,
+            "max" => 1.0
+          }
+        })
 
       # Try to create an invalid risk score (should fail validation)
       invalid_attrs = %{
         tenant_id: @tenant_id,
         system_id: @system_id,
-        score: 1.5,  # Invalid: should be 0.0 to 1.0
-        severity: "invalid_severity",  # Invalid severity
+        # Invalid: should be 0.0 to 1.0
+        score: 1.5,
+        # Invalid severity
+        severity: "invalid_severity",
         calculated_at: DateTime.utc_now()
       }
 

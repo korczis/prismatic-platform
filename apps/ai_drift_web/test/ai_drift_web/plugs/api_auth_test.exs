@@ -7,7 +7,11 @@ defmodule AiDriftWeb.Plugs.APIAuthTest do
   describe "call/2" do
     setup do
       # Set up environment variables for testing
-      System.put_env("AI_DRIFT_API_KEYS", "test-key-1:user1:tenant1:read|write,test-key-2:user2:tenant2:read")
+      System.put_env(
+        "AI_DRIFT_API_KEYS",
+        "test-key-1:user1:tenant1:read|write,test-key-2:user2:tenant2:read"
+      )
+
       System.put_env("AI_DRIFT_REQUIRE_AUTH", "true")
 
       on_exit(fn ->

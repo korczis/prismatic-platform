@@ -84,7 +84,8 @@ defmodule AiDrift.Auth.RBACTest do
       viewer = RBAC.create_user_context("viewer", :viewer, "tenant1")
 
       assert RBAC.has_role?(admin, :admin)
-      assert RBAC.has_role?(admin, :viewer)  # Admin has all roles
+      # Admin has all roles
+      assert RBAC.has_role?(admin, :viewer)
 
       assert RBAC.has_role?(viewer, :viewer)
       refute RBAC.has_role?(viewer, :admin)
@@ -135,7 +136,9 @@ defmodule AiDrift.Auth.RBACTest do
     test "rejects invalid contexts" do
       assert {:error, _} = RBAC.validate_context(%{})
       assert {:error, _} = RBAC.validate_context(%{user: "user1"})
-      assert {:error, _} = RBAC.validate_context(%{user: "user1", role: :invalid_role, tenant_id: "t1"})
+
+      assert {:error, _} =
+               RBAC.validate_context(%{user: "user1", role: :invalid_role, tenant_id: "t1"})
     end
   end
 

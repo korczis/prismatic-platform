@@ -54,9 +54,12 @@ defmodule AiDrift.Integration.EndToEndTest do
         "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
         "model_name" => "test_model",
         "features" => %{
-          "temperature" => 999.0,  # Extreme value
-          "pressure" => -50.0,     # Negative outlier
-          "humidity" => 200.0      # Above normal range
+          # Extreme value
+          "temperature" => 999.0,
+          # Negative outlier
+          "pressure" => -50.0,
+          # Above normal range
+          "humidity" => 200.0
         },
         "prediction" => 1.0,
         "confidence" => 0.1,
@@ -67,51 +70,53 @@ defmodule AiDrift.Integration.EndToEndTest do
       }
 
       # Capture logs to verify audit trail
-      logs = capture_log(fn ->
-        # Step 3: Ingest the drifted event
-        assert {:ok, event} = EventIngestion.ingest(drifted_event)
+      logs =
+        capture_log(fn ->
+          # Step 3: Ingest the drifted event
+          assert {:ok, event} = EventIngestion.ingest(drifted_event)
 
-        # Step 4: Verify event was stored
-        assert {:ok, stored_event} = EventStore.get_event(event.id)
-        assert stored_event.model_name == "test_model"
+          # Step 4: Verify event was stored
+          assert {:ok, stored_event} = EventStore.get_event(event.id)
+          assert stored_event.model_name == "test_model"
 
-        # Step 5: Trigger drift detection
-        assert {:ok, detection_result} = DriftDetector.detect(event)
-        assert detection_result.drift_detected == true
-        assert detection_result.severity in [:high, :critical]
+          # Step 5: Trigger drift detection
+          assert {:ok, detection_result} = DriftDetector.detect(event)
+          assert detection_result.drift_detected == true
+          assert detection_result.severity in [:high, :critical]
 
-        # Step 6: Verify drift detection was stored
-        detections = DriftDetectionStore.get_recent_detections(event.model_name, 1)
-        assert length(detections) > 0
-        [latest_detection | _] = detections
-        assert latest_detection.drift_detected == true
+          # Step 6: Verify drift detection was stored
+          detections = DriftDetectionStore.get_recent_detections(event.model_name, 1)
+          assert length(detections) > 0
+          [latest_detection | _] = detections
+          assert latest_detection.drift_detected == true
 
-        # Step 7: Verify alert was triggered
-        Process.sleep(50)  # Give alert manager time to process
+          # Step 7: Verify alert was triggered
+          # Give alert manager time to process
+          Process.sleep(50)
 
-        alerts = AlertManager.get_active_alerts(event.model_name)
-        assert length(alerts) > 0
-        [latest_alert | _] = alerts
-        assert latest_alert.severity in [:high, :critical]
-        assert latest_alert.model_name == "test_model"
+          alerts = AlertManager.get_active_alerts(event.model_name)
+          assert length(alerts) > 0
+          [latest_alert | _] = alerts
+          assert latest_alert.severity in [:high, :critical]
+          assert latest_alert.model_name == "test_model"
 
-        # Step 8: Verify dashboard was updated
-        state = DashboardState.get_state()
-        assert state.total_events > 100
-        assert state.models_monitored > 0
-        assert state.active_alerts > 0
+          # Step 8: Verify dashboard was updated
+          state = DashboardState.get_state()
+          assert state.total_events > 100
+          assert state.models_monitored > 0
+          assert state.active_alerts > 0
 
-        # Step 9: Verify webhook was called (through mock)
-        expect(AiDrift.MockWebhookClient, :post, fn url, body, _headers ->
-          assert url =~ "webhook"
-          assert body["event_type"] == "drift_detected"
-          assert body["model_name"] == "test_model"
-          {:ok, %{status_code: 200}}
+          # Step 9: Verify webhook was called (through mock)
+          expect(AiDrift.MockWebhookClient, :post, fn url, body, _headers ->
+            assert url =~ "webhook"
+            assert body["event_type"] == "drift_detected"
+            assert body["model_name"] == "test_model"
+            {:ok, %{status_code: 200}}
+          end)
+
+          # Trigger webhook notification
+          WebhookNotifier.notify_drift(detection_result)
         end)
-
-        # Trigger webhook notification
-        WebhookNotifier.notify_drift(detection_result)
-      end)
 
       # Step 10: Verify audit logs were created
       assert logs =~ "Event ingested"
@@ -123,21 +128,23 @@ defmodule AiDrift.Integration.EndToEndTest do
       assert length(audit_entries) > 0
 
       assert Enum.any?(audit_entries, fn entry ->
-        entry.action == "event_ingestion" and entry.entity_id == drifted_event["id"]
-      end)
+               entry.action == "event_ingestion" and entry.entity_id == drifted_event["id"]
+             end)
 
       assert Enum.any?(audit_entries, fn entry ->
-        entry.action == "drift_detection" and entry.details["drift_detected"] == true
-      end)
+               entry.action == "drift_detection" and entry.details["drift_detected"] == true
+             end)
     end
 
     test "data persistence across restarts" do
       # Create test data
       events = generate_baseline_events(50)
-      event_ids = Enum.map(events, fn e ->
-        {:ok, event} = EventIngestion.ingest(e)
-        event.id
-      end)
+
+      event_ids =
+        Enum.map(events, fn e ->
+          {:ok, event} = EventIngestion.ingest(e)
+          event.id
+        end)
 
       # Store current state
       initial_state = %{
@@ -211,14 +218,15 @@ defmodule AiDrift.Integration.EndToEndTest do
         assert EventStore.count_events(model_name) == 20
 
         # Each model should have its own drift detection
-        {:ok, drift_event} = EventIngestion.ingest(%{
-          "id" => "drift-#{model_name}-#{System.unique_integer()}",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
-          "model_name" => model_name,
-          "features" => %{"anomaly" => 999.999},
-          "prediction" => 0.0,
-          "confidence" => 0.01
-        })
+        {:ok, drift_event} =
+          EventIngestion.ingest(%{
+            "id" => "drift-#{model_name}-#{System.unique_integer()}",
+            "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+            "model_name" => model_name,
+            "features" => %{"anomaly" => 999.999},
+            "prediction" => 0.0,
+            "confidence" => 0.01
+          })
 
         {:ok, detection} = AiDrift.Detection.DriftDetector.detect(drift_event)
         assert detection.model_name == model_name

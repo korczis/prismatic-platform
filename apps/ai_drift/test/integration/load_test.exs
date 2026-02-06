@@ -30,11 +30,14 @@ defmodule AiDrift.Integration.LoadTest do
     end
 
     @tag :load_test
-    @tag timeout: 120_000  # 2 minutes timeout
+    # 2 minutes timeout
+    @tag timeout: 120_000
     test "system handles 1000 events per second" do
       total_events = @target_events_per_second * @test_duration_seconds
 
-      IO.puts("\n📊 Starting load test: #{total_events} events over #{@test_duration_seconds} seconds")
+      IO.puts(
+        "\n📊 Starting load test: #{total_events} events over #{@test_duration_seconds} seconds"
+      )
 
       # Generate all events upfront to minimize generation overhead
       all_events = generate_events(total_events)
@@ -55,16 +58,18 @@ defmodule AiDrift.Integration.LoadTest do
       event_batches = Enum.chunk_every(all_events, events_per_worker)
 
       # Launch workers
-      tasks = Enum.map(event_batches, fn batch ->
-        Task.async(fn ->
-          process_batch(batch, latencies, errors, processed)
+      tasks =
+        Enum.map(event_batches, fn batch ->
+          Task.async(fn ->
+            process_batch(batch, latencies, errors, processed)
+          end)
         end)
-      end)
 
       # Monitor progress
-      monitor_task = Task.async(fn ->
-        monitor_progress(processed, errors, total_events, start_time)
-      end)
+      monitor_task =
+        Task.async(fn ->
+          monitor_progress(processed, errors, total_events, start_time)
+        end)
 
       # Wait for all workers to complete
       results = Task.await_many(tasks, 120_000)
@@ -81,9 +86,10 @@ defmodule AiDrift.Integration.LoadTest do
       total_errors = :atomics.get(errors, 1)
 
       # Latency percentiles
-      all_latencies = :ets.tab2list(latencies)
-                      |> Enum.map(fn {_, latency} -> latency end)
-                      |> Enum.sort()
+      all_latencies =
+        :ets.tab2list(latencies)
+        |> Enum.map(fn {_, latency} -> latency end)
+        |> Enum.sort()
 
       latency_stats = calculate_percentiles(all_latencies)
 
@@ -96,8 +102,15 @@ defmodule AiDrift.Integration.LoadTest do
       IO.puts(String.duplicate("=", 60))
       IO.puts("Duration: #{Float.round(duration_seconds, 2)} seconds")
       IO.puts("Total Events: #{total_processed}/#{total_events}")
-      IO.puts("Events/Second: #{Float.round(actual_eps, 2)} (target: #{@target_events_per_second})")
-      IO.puts("Errors: #{total_errors} (#{Float.round(total_errors / total_processed * 100, 2)}%)")
+
+      IO.puts(
+        "Events/Second: #{Float.round(actual_eps, 2)} (target: #{@target_events_per_second})"
+      )
+
+      IO.puts(
+        "Errors: #{total_errors} (#{Float.round(total_errors / total_processed * 100, 2)}%)"
+      )
+
       IO.puts("")
       IO.puts("Latency Percentiles (ms):")
       IO.puts("  p50: #{latency_stats.p50} ms")
@@ -138,42 +151,51 @@ defmodule AiDrift.Integration.LoadTest do
 
       # Normal traffic
       normal_events = generate_events(normal_rate)
+
       Enum.each(normal_events, fn event ->
         {:ok, _} = EventIngestion.ingest(event)
-        Process.sleep(10)  # 100 events/sec pace
+        # 100 events/sec pace
+        Process.sleep(10)
       end)
 
       # Sudden burst
       burst_start = System.monotonic_time(:millisecond)
       burst_events = generate_events(burst_size)
 
-      burst_tasks = Enum.chunk_every(burst_events, 500)
-                    |> Enum.map(fn chunk ->
-                      Task.async(fn ->
-                        Enum.map(chunk, fn event ->
-                          start = System.monotonic_time(:millisecond)
-                          result = EventIngestion.ingest(event)
-                          latency = System.monotonic_time(:millisecond) - start
-                          {result, latency}
-                        end)
-                      end)
-                    end)
+      burst_tasks =
+        Enum.chunk_every(burst_events, 500)
+        |> Enum.map(fn chunk ->
+          Task.async(fn ->
+            Enum.map(chunk, fn event ->
+              start = System.monotonic_time(:millisecond)
+              result = EventIngestion.ingest(event)
+              latency = System.monotonic_time(:millisecond) - start
+              {result, latency}
+            end)
+          end)
+        end)
 
-      burst_results = Task.await_many(burst_tasks, 30_000)
-                      |> List.flatten()
+      burst_results =
+        Task.await_many(burst_tasks, 30_000)
+        |> List.flatten()
 
       burst_duration = System.monotonic_time(:millisecond) - burst_start
 
       # Analyze burst handling
-      successful = Enum.count(burst_results, fn {result, _} ->
-        match?({:ok, _}, result)
-      end)
+      successful =
+        Enum.count(burst_results, fn {result, _} ->
+          match?({:ok, _}, result)
+        end)
 
       latencies = Enum.map(burst_results, fn {_, latency} -> latency end)
       avg_latency = Enum.sum(latencies) / length(latencies)
 
       IO.puts("Burst completed in #{burst_duration}ms")
-      IO.puts("Success rate: #{successful}/#{burst_size} (#{Float.round(successful/burst_size * 100, 2)}%)")
+
+      IO.puts(
+        "Success rate: #{successful}/#{burst_size} (#{Float.round(successful / burst_size * 100, 2)}%)"
+      )
+
       IO.puts("Average latency during burst: #{Float.round(avg_latency, 2)}ms")
 
       # System should handle at least 95% of burst
@@ -181,9 +203,11 @@ defmodule AiDrift.Integration.LoadTest do
 
       # Back to normal traffic
       post_burst_events = generate_events(normal_rate)
-      post_burst_results = Enum.map(post_burst_events, fn event ->
-        EventIngestion.ingest(event)
-      end)
+
+      post_burst_results =
+        Enum.map(post_burst_events, fn event ->
+          EventIngestion.ingest(event)
+        end)
 
       # System should recover quickly
       assert Enum.all?(post_burst_results, &match?({:ok, _}, &1))
@@ -200,28 +224,31 @@ defmodule AiDrift.Integration.LoadTest do
       start_time = System.monotonic_time(:millisecond)
 
       # Generate events for multiple models
-      tasks = Enum.map(models, fn model_name ->
-        Task.async(fn ->
-          events = generate_events(events_per_model, model_name)
+      tasks =
+        Enum.map(models, fn model_name ->
+          Task.async(fn ->
+            events = generate_events(events_per_model, model_name)
 
-          Enum.map(events, fn event ->
-            start = System.monotonic_time(:millisecond)
-            result = EventIngestion.ingest(event)
-            write_time = System.monotonic_time(:millisecond) - start
-            {result, write_time}
+            Enum.map(events, fn event ->
+              start = System.monotonic_time(:millisecond)
+              result = EventIngestion.ingest(event)
+              write_time = System.monotonic_time(:millisecond) - start
+              {result, write_time}
+            end)
           end)
         end)
-      end)
 
-      results = Task.await_many(tasks, 60_000)
-                |> List.flatten()
+      results =
+        Task.await_many(tasks, 60_000)
+        |> List.flatten()
 
       total_time = System.monotonic_time(:millisecond) - start_time
 
       # Calculate write performance
-      successful_writes = Enum.count(results, fn {result, _} ->
-        match?({:ok, _}, result)
-      end)
+      successful_writes =
+        Enum.count(results, fn {result, _} ->
+          match?({:ok, _}, result)
+        end)
 
       write_times = Enum.map(results, fn {_, time} -> time end)
       avg_write_time = Enum.sum(write_times) / length(write_times)
@@ -229,14 +256,15 @@ defmodule AiDrift.Integration.LoadTest do
       # Test read performance
       read_start = System.monotonic_time(:millisecond)
 
-      read_tasks = Enum.map(models, fn model_name ->
-        Task.async(fn ->
-          # Read recent events
-          events = EventStore.get_recent_events(model_name, 100)
-          count = EventStore.count_events(model_name)
-          {length(events), count}
+      read_tasks =
+        Enum.map(models, fn model_name ->
+          Task.async(fn ->
+            # Read recent events
+            events = EventStore.get_recent_events(model_name, 100)
+            count = EventStore.count_events(model_name)
+            {length(events), count}
+          end)
         end)
-      end)
 
       read_results = Task.await_many(read_tasks, 30_000)
       read_time = System.monotonic_time(:millisecond) - read_start
@@ -255,7 +283,8 @@ defmodule AiDrift.Integration.LoadTest do
 
       # Assertions
       assert successful_writes == length(results)
-      assert avg_write_time < 50  # Database writes should be fast
+      # Database writes should be fast
+      assert avg_write_time < 50
       assert total_count == length(models) * events_per_model
     end
 
@@ -268,18 +297,20 @@ defmodule AiDrift.Integration.LoadTest do
       # Assuming 100 requests per minute limit
       rate_limit = 100
 
-      events = generate_events(rate_limit * 2)  # Try to send 2x the limit
+      # Try to send 2x the limit
+      events = generate_events(rate_limit * 2)
 
-      results = Enum.map(events, fn event ->
-        # Add API key to event
-        event_with_auth = Map.put(event, "api_key", api_key)
+      results =
+        Enum.map(events, fn event ->
+          # Add API key to event
+          event_with_auth = Map.put(event, "api_key", api_key)
 
-        case EventIngestion.ingest(event_with_auth) do
-          {:ok, _} = success -> success
-          {:error, :rate_limited} = limited -> limited
-          other -> other
-        end
-      end)
+          case EventIngestion.ingest(event_with_auth) do
+            {:ok, _} = success -> success
+            {:error, :rate_limited} = limited -> limited
+            other -> other
+          end
+        end)
 
       successful = Enum.count(results, &match?({:ok, _}, &1))
       rate_limited = Enum.count(results, &match?({:error, :rate_limited}, &1))
@@ -291,7 +322,8 @@ defmodule AiDrift.Integration.LoadTest do
 
       # Should allow up to the rate limit
       assert successful <= rate_limit
-      assert rate_limited > 0  # Some requests should be rate limited
+      # Some requests should be rate limited
+      assert rate_limited > 0
     end
   end
 
@@ -302,7 +334,8 @@ defmodule AiDrift.Integration.LoadTest do
 
       case EventIngestion.ingest(event) do
         {:ok, _} ->
-          latency = (System.monotonic_time(:microsecond) - start_time) / 1000  # Convert to ms
+          # Convert to ms
+          latency = (System.monotonic_time(:microsecond) - start_time) / 1000
           :ets.insert(latencies_ets, {System.unique_integer(), latency})
           :atomics.add(processed_ref, 1, 1)
 
@@ -322,13 +355,21 @@ defmodule AiDrift.Integration.LoadTest do
       rate = if elapsed > 0, do: current / elapsed, else: 0
 
       progress = Float.round(current / total * 100, 1)
-      IO.write("\r⏳ Progress: #{current}/#{total} (#{progress}%) | Rate: #{Float.round(rate, 0)} eps | Errors: #{current_errors}    ")
+
+      IO.write(
+        "\r⏳ Progress: #{current}/#{total} (#{progress}%) | Rate: #{Float.round(rate, 0)} eps | Errors: #{current_errors}    "
+      )
     end)
   end
 
-  defp calculate_percentiles(sorted_latencies) when sorted_latencies == [], do: %{
-    p50: 0, p95: 0, p99: 0, p999: 0, max: 0
-  }
+  defp calculate_percentiles(sorted_latencies) when sorted_latencies == [],
+    do: %{
+      p50: 0,
+      p95: 0,
+      p99: 0,
+      p999: 0,
+      max: 0
+    }
 
   defp calculate_percentiles(sorted_latencies) do
     count = length(sorted_latencies)
