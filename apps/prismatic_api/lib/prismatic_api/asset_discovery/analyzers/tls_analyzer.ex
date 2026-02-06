@@ -18,6 +18,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.TlsAnalyzer do
   - not_after: Certificate validity end
   - san: Subject Alternative Names
   """
+  @spec analyze(String.t()) :: {:ok, map()} | {:error, term()}
   def analyze(domain) when is_binary(domain) do
     domain_charlist = String.to_charlist(domain)
     port = 443

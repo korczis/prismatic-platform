@@ -197,23 +197,23 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
       apply(Benchee, :run, [
         %{
-        "SafeCandidate.validate_and_enrich/1 (simple)" => fn ->
-          SafeCandidate.validate_and_enrich(test_data.simple)
-        end,
-        "SafeCandidate.validate_and_enrich/1 (complex)" => fn ->
-          SafeCandidate.validate_and_enrich(test_data.complex)
-        end,
-        "SafeCandidate.validate_and_enrich/1 (malicious)" => fn ->
-          SafeCandidate.validate_and_enrich(test_data.malicious)
-        end,
-        "SafeCandidate.validate_and_enrich/1 (batch_10)" => fn ->
-          Enum.map(test_data.batch_10, &SafeCandidate.validate_and_enrich/1)
-        end,
-        "SafeCandidate enrichment only" => fn ->
-          SafeCandidate.enrich_visitor_data(test_data.simple)
-        end
-      },
-      config
+          "SafeCandidate.validate_and_enrich/1 (simple)" => fn ->
+            SafeCandidate.validate_and_enrich(test_data.simple)
+          end,
+          "SafeCandidate.validate_and_enrich/1 (complex)" => fn ->
+            SafeCandidate.validate_and_enrich(test_data.complex)
+          end,
+          "SafeCandidate.validate_and_enrich/1 (malicious)" => fn ->
+            SafeCandidate.validate_and_enrich(test_data.malicious)
+          end,
+          "SafeCandidate.validate_and_enrich/1 (batch_10)" => fn ->
+            Enum.map(test_data.batch_10, &SafeCandidate.validate_and_enrich/1)
+          end,
+          "SafeCandidate enrichment only" => fn ->
+            SafeCandidate.enrich_visitor_data(test_data.simple)
+          end
+        },
+        config
       ])
     else
       {:error, :benchee_not_available}
@@ -229,35 +229,35 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
       apply(Benchee, :run, [
         %{
-        "IntentExtractor.analyze_intent/1 (browsing)" => fn ->
-          IntentExtractor.analyze_intent(test_data.browsing_user)
-        end,
-        "IntentExtractor.analyze_intent/1 (purchasing)" => fn ->
-          IntentExtractor.analyze_intent(test_data.purchasing_user)
-        end,
-        "IntentExtractor.analyze_intent/1 (research)" => fn ->
-          IntentExtractor.analyze_intent(test_data.research_user)
-        end,
-        "IntentExtractor 3NL fusion only" => fn ->
-          logic_result = %{intent: :browsing, confidence: 0.85}
-          neural_result = %{intent: :browsing, confidence: 0.90}
-          linguistic_result = %{intent: :browsing, confidence: 0.80}
-          IntentExtractor.fuse_3nl_results(logic_result, neural_result, linguistic_result, %{})
-        end,
-        "IntentExtractor batch processing (10 users)" => fn ->
-          Enum.map(test_data.batch_users, &IntentExtractor.analyze_intent/1)
-        end,
-        "IntentExtractor logic layer only" => fn ->
-          IntentExtractor.analyze_with_logic_layer(test_data.browsing_user, %{})
-        end,
-        "IntentExtractor neural layer only" => fn ->
-          IntentExtractor.analyze_with_neural_layer(test_data.browsing_user, %{})
-        end,
-        "IntentExtractor linguistic layer only" => fn ->
-          IntentExtractor.analyze_with_linguistic_layer(test_data.browsing_user, %{})
-        end
-      },
-      config
+          "IntentExtractor.analyze_intent/1 (browsing)" => fn ->
+            IntentExtractor.analyze_intent(test_data.browsing_user)
+          end,
+          "IntentExtractor.analyze_intent/1 (purchasing)" => fn ->
+            IntentExtractor.analyze_intent(test_data.purchasing_user)
+          end,
+          "IntentExtractor.analyze_intent/1 (research)" => fn ->
+            IntentExtractor.analyze_intent(test_data.research_user)
+          end,
+          "IntentExtractor 3NL fusion only" => fn ->
+            logic_result = %{intent: :browsing, confidence: 0.85}
+            neural_result = %{intent: :browsing, confidence: 0.90}
+            linguistic_result = %{intent: :browsing, confidence: 0.80}
+            IntentExtractor.fuse_3nl_results(logic_result, neural_result, linguistic_result, %{})
+          end,
+          "IntentExtractor batch processing (10 users)" => fn ->
+            Enum.map(test_data.batch_users, &IntentExtractor.analyze_intent/1)
+          end,
+          "IntentExtractor logic layer only" => fn ->
+            IntentExtractor.analyze_with_logic_layer(test_data.browsing_user, %{})
+          end,
+          "IntentExtractor neural layer only" => fn ->
+            IntentExtractor.analyze_with_neural_layer(test_data.browsing_user, %{})
+          end,
+          "IntentExtractor linguistic layer only" => fn ->
+            IntentExtractor.analyze_with_linguistic_layer(test_data.browsing_user, %{})
+          end
+        },
+        config
       ])
     else
       {:error, :benchee_not_available}
@@ -340,48 +340,48 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
       apply(Benchee, :run, [
         %{
-        "Telemetry.emit_event/2 (simple)" => fn ->
-          Telemetry.emit_event(:page_view, event_data.simple_event)
-        end,
-        "Telemetry.emit_event/2 (complex)" => fn ->
-          Telemetry.emit_event(:user_interaction, event_data.complex_event)
-        end,
-        "Telemetry.get_real_time_analytics/0" => fn ->
-          Telemetry.get_real_time_analytics()
-        end,
-        "Telemetry.get_behavioral_insights/1" => fn ->
-          Telemetry.get_behavioral_insights("benchmark_user")
-        end,
-        "Telemetry.get_performance_profile/1" => fn ->
-          Telemetry.get_performance_profile("benchmark_user")
-        end,
-        "Telemetry batch event emission (10 events)" => fn ->
-          for i <- 1..10 do
-            Telemetry.emit_event(:batch_event, %{
-              sequence: i,
-              timestamp: DateTime.utc_now(),
-              data: "batch_data_#{i}"
+          "Telemetry.emit_event/2 (simple)" => fn ->
+            Telemetry.emit_event(:page_view, event_data.simple_event)
+          end,
+          "Telemetry.emit_event/2 (complex)" => fn ->
+            Telemetry.emit_event(:user_interaction, event_data.complex_event)
+          end,
+          "Telemetry.get_real_time_analytics/0" => fn ->
+            Telemetry.get_real_time_analytics()
+          end,
+          "Telemetry.get_behavioral_insights/1" => fn ->
+            Telemetry.get_behavioral_insights("benchmark_user")
+          end,
+          "Telemetry.get_performance_profile/1" => fn ->
+            Telemetry.get_performance_profile("benchmark_user")
+          end,
+          "Telemetry batch event emission (10 events)" => fn ->
+            for i <- 1..10 do
+              Telemetry.emit_event(:batch_event, %{
+                sequence: i,
+                timestamp: DateTime.utc_now(),
+                data: "batch_data_#{i}"
+              })
+            end
+          end,
+          "Telemetry 3NL analytics pipeline" => fn ->
+            # Emit events that exercise all 3 layers
+            Telemetry.emit_event(:complex_analysis, %{
+              # Logic layer
+              logical_data: %{success: true, error_count: 0},
+              # Neural layer
+              numerical_data: %{response_time: 250, load: 0.75},
+              # Linguistic layer
+              textual_data: %{user_feedback: "Excellent performance"}
             })
+          end,
+          "Telemetry high-throughput emission (1000 events)" => fn ->
+            for i <- 1..1000 do
+              Telemetry.emit_event(:throughput_test, %{id: i, timestamp: DateTime.utc_now()})
+            end
           end
-        end,
-        "Telemetry 3NL analytics pipeline" => fn ->
-          # Emit events that exercise all 3 layers
-          Telemetry.emit_event(:complex_analysis, %{
-            # Logic layer
-            logical_data: %{success: true, error_count: 0},
-            # Neural layer
-            numerical_data: %{response_time: 250, load: 0.75},
-            # Linguistic layer
-            textual_data: %{user_feedback: "Excellent performance"}
-          })
-        end,
-        "Telemetry high-throughput emission (1000 events)" => fn ->
-          for i <- 1..1000 do
-            Telemetry.emit_event(:throughput_test, %{id: i, timestamp: DateTime.utc_now()})
-          end
-        end
-      },
-      config
+        },
+        config
       ])
     else
       {:error, :benchee_not_available}
@@ -397,49 +397,49 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     if Code.ensure_loaded?(Benchee) and function_exported?(Benchee, :run, 2) do
       apply(Benchee, :run, [
         %{
-        "Broadway.Ingest.process_visitor_data/1" => fn ->
-          Ingest.process_visitor_data(pipeline_data.visitor_data)
-        end,
-        "Broadway.EventProcessor.process_event/1" => fn ->
-          EventProcessor.process_event(pipeline_data.event_data)
-        end,
-        "Broadway.WebSocketProducer.send_stream/1" => fn ->
-          WebSocketProducer.send_stream(pipeline_data.stream_data)
-        end,
-        "Broadway.TelemetryReporter.report_metric/1" => fn ->
-          TelemetryReporter.report_metric(pipeline_data.metric_data)
-        end,
-        "Broadway end-to-end pipeline" => fn ->
-          with {:ok, processed} <- Ingest.process_visitor_data(pipeline_data.visitor_data),
-               {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-               {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
-               {:ok, features} <-
-                 FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
-            Telemetry.emit_event(:pipeline_complete, %{
-              visitor_id: processed.visitor_id,
-              intent: intent.primary_intent,
-              features_enabled: features.enabled
-            })
-          end
-        end,
-        "Broadway concurrent pipeline (5 streams)" => fn ->
-          tasks =
-            for i <- 1..5 do
-              Task.async(fn ->
-                data = %{pipeline_data.visitor_data | visitor_id: "concurrent_#{i}"}
-
-                with {:ok, processed} <- Ingest.process_visitor_data(data),
-                     {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
-                     {:ok, _intent} <- IntentExtractor.analyze_intent(safe_data) do
-                  :ok
-                end
-              end)
+          "Broadway.Ingest.process_visitor_data/1" => fn ->
+            Ingest.process_visitor_data(pipeline_data.visitor_data)
+          end,
+          "Broadway.EventProcessor.process_event/1" => fn ->
+            EventProcessor.process_event(pipeline_data.event_data)
+          end,
+          "Broadway.WebSocketProducer.send_stream/1" => fn ->
+            WebSocketProducer.send_stream(pipeline_data.stream_data)
+          end,
+          "Broadway.TelemetryReporter.report_metric/1" => fn ->
+            TelemetryReporter.report_metric(pipeline_data.metric_data)
+          end,
+          "Broadway end-to-end pipeline" => fn ->
+            with {:ok, processed} <- Ingest.process_visitor_data(pipeline_data.visitor_data),
+                 {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                 {:ok, intent} <- IntentExtractor.analyze_intent(safe_data),
+                 {:ok, features} <-
+                   FeatureControl.evaluate_feature(@test_workspace_id, :visitor_tracking) do
+              Telemetry.emit_event(:pipeline_complete, %{
+                visitor_id: processed.visitor_id,
+                intent: intent.primary_intent,
+                features_enabled: features.enabled
+              })
             end
+          end,
+          "Broadway concurrent pipeline (5 streams)" => fn ->
+            tasks =
+              for i <- 1..5 do
+                Task.async(fn ->
+                  data = %{pipeline_data.visitor_data | visitor_id: "concurrent_#{i}"}
 
-          Task.await_many(tasks, 5000)
-        end
-      },
-      config
+                  with {:ok, processed} <- Ingest.process_visitor_data(data),
+                       {:ok, safe_data} <- SafeCandidate.validate_and_enrich(processed),
+                       {:ok, _intent} <- IntentExtractor.analyze_intent(safe_data) do
+                    :ok
+                  end
+                end)
+              end
+
+            Task.await_many(tasks, 5000)
+          end
+        },
+        config
       ])
     else
       {:error, :benchee_not_available}

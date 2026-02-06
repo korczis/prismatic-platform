@@ -640,7 +640,8 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
   describe "serialize_result/1" do
     test "delegates to Serializer.serialize/1" do
       result = DispatchController.serialize_result(%{key: "value"})
-      assert result == %{key: "value"}
+      # Serializer converts atom keys to string keys for JSON compatibility
+      assert result == %{"key" => "value"}
     end
 
     test "serializes DateTime" do
@@ -651,7 +652,8 @@ defmodule PrismaticApi.Controllers.DispatchControllerComprehensiveTest do
 
     test "serializes nested structures" do
       result = DispatchController.serialize_result(%{nested: %{deep: [1, 2, 3]}})
-      assert result == %{nested: %{deep: [1, 2, 3]}}
+      # Serializer recursively converts atom keys to string keys for JSON compatibility
+      assert result == %{"nested" => %{"deep" => [1, 2, 3]}}
     end
   end
 

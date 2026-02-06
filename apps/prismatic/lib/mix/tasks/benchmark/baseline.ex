@@ -232,7 +232,6 @@ defmodule Mix.Tasks.Benchmark.Baseline do
     }
   end
 
-
   defp print_baseline_details(path) do
     case File.read(path) do
       {:ok, data} ->

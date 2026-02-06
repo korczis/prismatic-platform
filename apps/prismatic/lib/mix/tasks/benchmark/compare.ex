@@ -113,5 +113,4 @@ defmodule Mix.Tasks.Benchmark.Compare do
         end
     end
   end
-
 end

@@ -536,6 +536,77 @@ defmodule PrismaticMycelialNx do
   end
 
   # ============================================================================
+  # Evolution & Fusion Operations
+  # ============================================================================
+
+  @doc """
+  Executes a full evolution-mycelial fusion cycle.
+
+  Integrates dependency graph analysis, evolution strategy execution,
+  pattern extraction, and emergence detection into a single operation.
+
+  ## Options
+
+  - `:strategies` - Evolution strategies to apply (default: all)
+  - `:max_changes` - Maximum changes per cycle (default: 50)
+  - `:dry_run` - Analyze without applying (default: false)
+  - `:intelligence_level` - 1-10 depth of analysis (default: 5)
+
+  ## Returns
+
+  - `{:ok, fusion_result}` - Fusion cycle completed
+  - `{:error, reason}` - Fusion cycle failed
+
+  ## Examples
+
+      {:ok, result} = PrismaticMycelialNx.execute_fusion_cycle(dry_run: true)
+      result.intelligence_gain
+  """
+  @spec execute_fusion_cycle(keyword()) :: {:ok, map()} | {:error, term()}
+  def execute_fusion_cycle(opts \\ []) do
+    PrismaticMycelialNx.Evolution.Bridge.execute_fusion_cycle(opts)
+  end
+
+  @doc """
+  Returns the current status of the evolution-mycelial bridge.
+
+  ## Returns
+
+  Map containing bridge version, orchestrator status, and capabilities.
+
+  ## Examples
+
+      status = PrismaticMycelialNx.evolution_status()
+      status.bridge_version
+  """
+  @spec evolution_status() :: map()
+  def evolution_status do
+    PrismaticMycelialNx.Evolution.Bridge.status()
+  end
+
+  @doc """
+  Extracts propagatable patterns from evolution results.
+
+  Converts evolution changes into patterns that can be applied across domains.
+
+  ## Parameters
+
+  - `evolution_result` - Result map from an evolution cycle
+
+  ## Returns
+
+  - `{:ok, [pattern]}` - List of extracted patterns
+
+  ## Examples
+
+      {:ok, patterns} = PrismaticMycelialNx.extract_evolution_patterns(result)
+  """
+  @spec extract_evolution_patterns(map()) :: {:ok, list()}
+  def extract_evolution_patterns(evolution_result) do
+    PrismaticMycelialNx.Evolution.Bridge.extract_patterns(evolution_result)
+  end
+
+  # ============================================================================
   # Info and Status
   # ============================================================================
 
@@ -561,7 +632,8 @@ defmodule PrismaticMycelialNx do
       version: "0.1.0",
       schedulers: System.schedulers_online(),
       cache_backend: Application.get_env(:prismatic_mycelial_nx, :cache)[:backend],
-      started_at: Application.get_env(:prismatic_mycelial_nx, :started_at)
+      started_at: Application.get_env(:prismatic_mycelial_nx, :started_at),
+      evolution: evolution_status()
     }
   end
 end

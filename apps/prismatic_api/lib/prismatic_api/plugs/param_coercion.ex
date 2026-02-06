@@ -16,9 +16,11 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   @type coercion_result :: {:ok, [term()]} | {:error, String.t()}
 
   @impl true
+  @spec init(keyword()) :: keyword()
   def init(opts), do: opts
 
   @impl true
+  @spec call(Plug.Conn.t(), keyword()) :: Plug.Conn.t()
   def call(conn, _opts) do
     case extract_endpoint_info(conn) do
       {:ok, endpoint_def} ->

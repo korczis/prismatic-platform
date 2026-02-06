@@ -15,6 +15,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.DnsAnalyzer do
   - mx_records: Mail exchange servers
   - ns_records: Name servers
   """
+  @spec analyze(String.t()) :: {:ok, map()} | {:error, term()}
   def analyze(domain) when is_binary(domain) do
     domain_charlist = String.to_charlist(domain)
 

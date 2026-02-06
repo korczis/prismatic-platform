@@ -45,6 +45,7 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryController do
     - If DB unavailable -> 503, NOTHING persisted
     - Only 201 responses have persisted data
   """
+  @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def create(conn, %{"domain" => domain}) when is_binary(domain) do
     Logger.info("Asset discovery requested for domain: #{domain}")
 
@@ -123,6 +124,7 @@ defmodule PrismaticApi.Controllers.AssetDiscoveryController do
     - 503: Database unavailable
     - 500: Unexpected error
   """
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def show(conn, %{"id" => discovery_id}) when is_binary(discovery_id) do
     case Pipeline.get_discovery(discovery_id) do
       {:ok, discovery_data} ->

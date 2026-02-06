@@ -15,6 +15,7 @@ defmodule PrismaticApi.AssetDiscovery.Analyzers.HttpAnalyzer do
   - headers: Relevant security and server headers
   - redirects: Redirect chain if any
   """
+  @spec analyze(String.t()) :: {:ok, map()} | {:error, term()}
   def analyze(domain) when is_binary(domain) do
     url = build_url(domain)
 

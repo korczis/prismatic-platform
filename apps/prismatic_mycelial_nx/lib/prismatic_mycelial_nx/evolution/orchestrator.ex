@@ -85,6 +85,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
   require Logger
 
   alias PrismaticMycelialNx.DependencyGraph
+  alias PrismaticMycelialNx.Graph.DAG
   alias PrismaticMycelialNx.Cache.ComputationalCache
   alias PrismaticMycelialNx.Sync.Coordinator, as: SyncCoordinator
   alias PrismaticMycelialNx.Evolution.{
@@ -141,6 +142,17 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
     trinity_gate_enabled: true,
     nmnd_enforcement: true
   }
+
+  # Threshold constants for detection heuristics
+  @high_coupling_threshold 15
+  @high_fan_out_threshold 10
+  @bottleneck_centrality_threshold 0.1
+  @high_centrality_threshold 0.2
+  @genserver_dependents_threshold 3
+  @registry_dependents_threshold 8
+  @shared_deps_min_count 3
+  @bridge_domain_threshold 4
+  @recent_history_window 20
 
   # ============================================================================
   # Client API
@@ -616,7 +628,7 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
         ttl: state.config.cache_ttl_ms
       )
     else
-      {:ok, fun.()}
+      fun.()
     end
   end
 
@@ -804,34 +816,512 @@ defmodule PrismaticMycelialNx.Evolution.Orchestrator do
     {:ok, analysis}
   end
 
-  defp detect_urgent_issues(_state) do
-    # Detect critical issues requiring immediate attention
-    0
+  # ============================================================================
+  # Detection Functions - Urgent Issues
+  # ============================================================================
+
+  @spec detect_urgent_issues(orchestrator_state()) :: non_neg_integer()
+  defp detect_urgent_issues(%{dependency_graph: nil}), do: 0
+
+  defp detect_urgent_issues(%{dependency_graph: graph}) do
+    cycle_count = if DAG.has_cycle?(graph), do: 1, else: 0
+
+    high_coupling_count =
+      graph.nodes
+      |> Map.keys()
+      |> Enum.count(fn node_id ->
+        dep_count = length(DAG.dependencies(graph, node_id))
+        dependent_count = length(DAG.dependents(graph, node_id))
+        dep_count + dependent_count > @high_coupling_threshold
+      end)
+
+    cycle_count + high_coupling_count
   end
 
-  defp detect_quick_wins(_state) do
-    # Detect easy improvements with high impact
-    []
+  # ============================================================================
+  # Detection Functions - Quick Wins
+  # ============================================================================
+
+  @spec detect_quick_wins(orchestrator_state()) :: [
+          %{
+            type: atom(),
+            description: String.t(),
+            impact: :high | :medium | :low,
+            module: atom() | nil
+          }
+        ]
+  defp detect_quick_wins(%{dependency_graph: nil}), do: []
+
+  defp detect_quick_wins(%{dependency_graph: graph} = state) do
+    high_fan_out_wins = detect_high_fan_out_modules(graph)
+    untested_leaf_wins = detect_untested_leaf_modules(graph)
+    failed_evolution_wins = detect_retryable_failed_evolutions(state)
+
+    high_fan_out_wins ++ untested_leaf_wins ++ failed_evolution_wins
   end
 
-  defp detect_performance_opportunities(_state) do
-    # Analyze for performance bottlenecks
-    []
+  @spec detect_high_fan_out_modules(DAG.t()) :: [map()]
+  defp detect_high_fan_out_modules(graph) do
+    graph.nodes
+    |> Enum.flat_map(fn {node_id, _node} ->
+      outgoing = MapSet.size(Map.get(graph.edges, node_id, MapSet.new()))
+
+      if outgoing > @high_fan_out_threshold do
+        [
+          %{
+            type: :split_module,
+            description:
+              "Module #{inspect(node_id)} has #{outgoing} outgoing dependencies " <>
+                "- consider splitting into focused submodules",
+            impact: :high,
+            module: node_id
+          }
+        ]
+      else
+        []
+      end
+    end)
   end
 
-  defp detect_pattern_opportunities(_state) do
-    # Detect code pattern improvements
-    []
+  @spec detect_untested_leaf_modules(DAG.t()) :: [map()]
+  defp detect_untested_leaf_modules(graph) do
+    graph
+    |> DAG.leaves()
+    |> Enum.flat_map(fn node_id ->
+      case DAG.get_node(graph, node_id) do
+        {:ok, node} when is_map(node.metadata) ->
+          has_test = Map.get(node.metadata, :has_test, true)
+
+          if has_test do
+            []
+          else
+            [
+              %{
+                type: :add_test,
+                description:
+                  "Leaf module #{inspect(node_id)} has no associated test file",
+                impact: :medium,
+                module: node_id
+              }
+            ]
+          end
+
+        _ ->
+          []
+      end
+    end)
   end
 
-  defp detect_architecture_opportunities(_state) do
-    # Detect architectural improvements
-    []
+  @spec detect_retryable_failed_evolutions(orchestrator_state()) :: [map()]
+  defp detect_retryable_failed_evolutions(state) do
+    state.evolution_history
+    |> Enum.take(@recent_history_window)
+    |> Enum.flat_map(fn entry ->
+      case entry do
+        %{result: %{status: :failed, metrics: %{module: mod}}} ->
+          [
+            %{
+              type: :retry_evolution,
+              description:
+                "Module #{inspect(mod)} had a failed evolution recently " <>
+                  "- retry with adjusted strategy",
+              impact: :low,
+              module: mod
+            }
+          ]
+
+        _ ->
+          []
+      end
+    end)
+    |> Enum.uniq_by(& &1.module)
   end
 
-  defp generate_recommendations(_state) do
-    # Generate prioritized recommendations
-    []
+  # ============================================================================
+  # Detection Functions - Performance Opportunities
+  # ============================================================================
+
+  @spec detect_performance_opportunities(orchestrator_state()) :: [map()]
+  defp detect_performance_opportunities(%{dependency_graph: nil}), do: []
+
+  defp detect_performance_opportunities(%{dependency_graph: graph}) do
+    bottleneck_opportunities = find_bottleneck_modules(graph)
+    parallel_opportunities = find_parallel_execution_opportunities(graph)
+
+    bottleneck_opportunities ++ parallel_opportunities
+  end
+
+  @spec find_bottleneck_modules(DAG.t()) :: [map()]
+  defp find_bottleneck_modules(graph) do
+    total_nodes = max(DAG.node_count(graph), 1)
+
+    graph.nodes
+    |> Map.keys()
+    |> Enum.map(fn node_id ->
+      incoming = MapSet.size(Map.get(graph.reverse_edges, node_id, MapSet.new()))
+      outgoing = MapSet.size(Map.get(graph.edges, node_id, MapSet.new()))
+      centrality = (incoming + outgoing) / total_nodes
+
+      {node_id, incoming, outgoing, centrality}
+    end)
+    |> Enum.filter(fn {_id, _in, _out, centrality} ->
+      centrality > @bottleneck_centrality_threshold
+    end)
+    |> Enum.sort_by(fn {_id, _in, _out, centrality} -> centrality end, :desc)
+    |> Enum.take(10)
+    |> Enum.map(fn {node_id, incoming, outgoing, centrality} ->
+      impact = if centrality > @high_centrality_threshold, do: :high, else: :medium
+
+      %{
+        type: :bottleneck,
+        module: node_id,
+        description:
+          "Module #{inspect(node_id)} is a bottleneck with #{incoming} incoming " <>
+            "and #{outgoing} outgoing edges " <>
+            "(centrality: #{Float.round(centrality, 3)})",
+        incoming_count: incoming,
+        outgoing_count: outgoing,
+        centrality: Float.round(centrality, 3),
+        impact: impact,
+        suggestion:
+          "Consider introducing an interface/behaviour to decouple dependents"
+      }
+    end)
+  end
+
+  @spec find_parallel_execution_opportunities(DAG.t()) :: [map()]
+  defp find_parallel_execution_opportunities(graph) do
+    roots = DAG.roots(graph)
+
+    root_reachable_sets =
+      roots
+      |> Enum.map(fn root ->
+        {:ok, affected} = DAG.affected(graph, [root])
+        {root, MapSet.new([root | affected])}
+      end)
+
+    independent_groups = find_independent_groups(root_reachable_sets)
+
+    case independent_groups do
+      groups when length(groups) > 1 ->
+        [
+          %{
+            type: :parallel_execution,
+            description:
+              "Found #{length(groups)} independent subgraph groups that can be " <>
+                "processed in parallel",
+            groups:
+              Enum.map(groups, fn group ->
+                %{root_count: length(group), roots: Enum.take(group, 5)}
+              end),
+            impact: :high,
+            suggestion:
+              "Use Flow partitioning to process independent subgraphs concurrently"
+          }
+        ]
+
+      _ ->
+        []
+    end
+  end
+
+  @spec find_independent_groups([{DAG.node_id(), MapSet.t()}]) :: [[DAG.node_id()]]
+  defp find_independent_groups(root_sets) do
+    root_sets
+    |> Enum.reduce([], fn {root, reachable}, groups ->
+      {overlapping, independent} =
+        Enum.split_with(groups, fn group ->
+          Enum.any?(group, fn {_r, r_set} ->
+            MapSet.size(MapSet.intersection(reachable, r_set)) > 0
+          end)
+        end)
+
+      merged =
+        case overlapping do
+          [] -> [{root, reachable}]
+          _ -> [{root, reachable} | List.flatten(overlapping)]
+        end
+
+      [merged | independent]
+    end)
+    |> Enum.filter(fn group -> length(group) > 1 end)
+    |> Enum.map(fn group -> Enum.map(group, fn {root, _} -> root end) end)
+  end
+
+  # ============================================================================
+  # Detection Functions - Pattern Opportunities
+  # ============================================================================
+
+  @spec detect_pattern_opportunities(orchestrator_state()) :: [map()]
+  defp detect_pattern_opportunities(%{dependency_graph: nil}), do: []
+
+  defp detect_pattern_opportunities(%{dependency_graph: graph}) do
+    genserver_candidates = find_genserver_candidates(graph)
+    repeated_dep_patterns = find_repeated_dependency_patterns(graph)
+
+    genserver_candidates ++ repeated_dep_patterns
+  end
+
+  @spec find_genserver_candidates(DAG.t()) :: [map()]
+  defp find_genserver_candidates(graph) do
+    graph.nodes
+    |> Enum.flat_map(fn {node_id, node} ->
+      metadata = if is_map(node.metadata), do: node.metadata, else: %{}
+      module_type = Map.get(metadata, :type)
+      has_state = Map.get(metadata, :has_state, false)
+      dependents_count = length(DAG.dependents(graph, node_id))
+
+      cond do
+        has_state and module_type != :genserver and
+            dependents_count >= @genserver_dependents_threshold ->
+          [
+            %{
+              type: :genserver_pattern,
+              module: node_id,
+              description:
+                "Module #{inspect(node_id)} manages state and has " <>
+                  "#{dependents_count} dependents - consider GenServer pattern",
+              impact: :medium,
+              suggestion:
+                "Wrap stateful logic in a GenServer for supervised, " <>
+                  "concurrent access"
+            }
+          ]
+
+        dependents_count >= @registry_dependents_threshold and
+            module_type != :registry ->
+          [
+            %{
+              type: :registry_pattern,
+              module: node_id,
+              description:
+                "Module #{inspect(node_id)} is referenced by " <>
+                  "#{dependents_count} dependents - consider " <>
+                  "Registry-based discovery",
+              impact: :low,
+              suggestion:
+                "Use Registry or ProcessRegistry for dynamic lookup " <>
+                  "instead of direct references"
+            }
+          ]
+
+        true ->
+          []
+      end
+    end)
+  end
+
+  @spec find_repeated_dependency_patterns(DAG.t()) :: [map()]
+  defp find_repeated_dependency_patterns(graph) do
+    dep_signatures =
+      graph.nodes
+      |> Enum.map(fn {node_id, _node} ->
+        deps = DAG.dependencies(graph, node_id) |> Enum.sort()
+        {node_id, deps}
+      end)
+      |> Enum.filter(fn {_id, deps} -> length(deps) >= @shared_deps_min_count end)
+
+    dep_signatures
+    |> Enum.group_by(fn {_id, deps} -> deps end)
+    |> Enum.filter(fn {_deps, modules} ->
+      length(modules) >= @shared_deps_min_count
+    end)
+    |> Enum.map(fn {shared_deps, modules} ->
+      module_ids = Enum.map(modules, fn {id, _} -> id end)
+
+      %{
+        type: :shared_dependency_pattern,
+        modules: module_ids,
+        shared_dependencies: shared_deps,
+        description:
+          "#{length(module_ids)} modules share identical dependency set of " <>
+            "#{length(shared_deps)} modules - consider extracting a common " <>
+            "facade or behaviour",
+        impact: :medium,
+        suggestion:
+          "Extract shared dependencies into a facade module to reduce coupling"
+      }
+    end)
+  end
+
+  # ============================================================================
+  # Detection Functions - Architecture Opportunities
+  # ============================================================================
+
+  @spec detect_architecture_opportunities(orchestrator_state()) :: [map()]
+  defp detect_architecture_opportunities(%{dependency_graph: nil}), do: []
+
+  defp detect_architecture_opportunities(%{dependency_graph: graph}) do
+    circular_dep_opportunities = find_circular_dependency_chains(graph)
+    bridge_module_opportunities = find_bridge_modules(graph)
+
+    circular_dep_opportunities ++ bridge_module_opportunities
+  end
+
+  @spec find_circular_dependency_chains(DAG.t()) :: [map()]
+  defp find_circular_dependency_chains(graph) do
+    graph.nodes
+    |> Map.keys()
+    |> Enum.flat_map(fn node_id ->
+      deps = DAG.dependencies(graph, node_id)
+
+      Enum.flat_map(deps, fn dep_id ->
+        dep_deps = DAG.dependencies(graph, dep_id)
+
+        if node_id in dep_deps do
+          [
+            %{
+              type: :circular_dependency,
+              modules: Enum.sort([node_id, dep_id]),
+              description:
+                "Circular dependency between #{inspect(node_id)} and " <>
+                  "#{inspect(dep_id)} - breaks clean architecture layering",
+              impact: :high,
+              suggestion:
+                "Introduce a shared protocol or behaviour to break the cycle"
+            }
+          ]
+        else
+          []
+        end
+      end)
+    end)
+    |> Enum.uniq_by(fn %{modules: mods} -> mods end)
+  end
+
+  @spec find_bridge_modules(DAG.t()) :: [map()]
+  defp find_bridge_modules(graph) do
+    graph.nodes
+    |> Enum.flat_map(fn {node_id, node} ->
+      metadata = if is_map(node.metadata), do: node.metadata, else: %{}
+      module_domain = Map.get(metadata, :app) || Map.get(metadata, :domain)
+
+      deps = DAG.dependencies(graph, node_id)
+      dependents = DAG.dependents(graph, node_id)
+      all_connected = deps ++ dependents
+
+      connected_domains =
+        all_connected
+        |> Enum.map(fn connected_id ->
+          case DAG.get_node(graph, connected_id) do
+            {:ok, connected_node} when is_map(connected_node.metadata) ->
+              Map.get(connected_node.metadata, :app) ||
+                Map.get(connected_node.metadata, :domain)
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.uniq()
+        |> Enum.reject(fn domain -> domain == module_domain end)
+
+      if length(connected_domains) >= @bridge_domain_threshold do
+        domain_preview =
+          connected_domains |> Enum.take(5) |> Enum.join(", ")
+
+        [
+          %{
+            type: :bridge_module,
+            module: node_id,
+            connected_domains: connected_domains,
+            description:
+              "Module #{inspect(node_id)} bridges " <>
+                "#{length(connected_domains)} different domains " <>
+                "(#{domain_preview}) - potential god module",
+            impact: :medium,
+            suggestion:
+              "Split responsibilities using domain-specific adapters " <>
+                "or anti-corruption layers"
+          }
+        ]
+      else
+        []
+      end
+    end)
+    |> Enum.sort_by(
+      fn %{connected_domains: domains} -> length(domains) end,
+      :desc
+    )
+    |> Enum.take(10)
+  end
+
+  # ============================================================================
+  # Detection Functions - Recommendation Generation
+  # ============================================================================
+
+  @spec generate_recommendations(orchestrator_state()) :: [
+          %{
+            type: atom(),
+            priority: integer(),
+            description: String.t(),
+            affected_modules: [atom()]
+          }
+        ]
+  defp generate_recommendations(%{dependency_graph: nil}), do: []
+
+  defp generate_recommendations(state) do
+    urgent_count = detect_urgent_issues(state)
+    quick_wins = detect_quick_wins(state)
+    perf_opportunities = detect_performance_opportunities(state)
+    pattern_opportunities = detect_pattern_opportunities(state)
+    arch_opportunities = detect_architecture_opportunities(state)
+
+    urgent_recs = build_urgent_recommendations(state, urgent_count)
+    quick_win_recs = build_prioritized_recs(quick_wins, :quick_win, 10)
+    perf_recs = build_prioritized_recs(perf_opportunities, :performance, 100)
+    pattern_recs = build_prioritized_recs(pattern_opportunities, :pattern, 200)
+    arch_recs = build_prioritized_recs(arch_opportunities, :architecture, 300)
+
+    (urgent_recs ++ quick_win_recs ++ perf_recs ++ pattern_recs ++ arch_recs)
+    |> Enum.sort_by(& &1.priority)
+  end
+
+  @spec build_urgent_recommendations(orchestrator_state(), non_neg_integer()) ::
+          [map()]
+  defp build_urgent_recommendations(_state, 0), do: []
+
+  defp build_urgent_recommendations(state, urgent_count) do
+    [
+      %{
+        type: :urgent,
+        priority: 0,
+        description:
+          "#{urgent_count} urgent issue(s) detected - high coupling or " <>
+            "dependency cycles require immediate attention",
+        affected_modules: extract_urgent_modules(state)
+      }
+    ]
+  end
+
+  @spec build_prioritized_recs([map()], atom(), non_neg_integer()) :: [map()]
+  defp build_prioritized_recs(opportunities, type, base_priority) do
+    opportunities
+    |> Enum.with_index(base_priority)
+    |> Enum.map(fn {opp, idx} ->
+      affected =
+        Map.get(opp, :modules, []) ++ List.wrap(Map.get(opp, :module))
+
+      %{
+        type: type,
+        priority: idx,
+        description: opp.description,
+        affected_modules: affected
+      }
+    end)
+  end
+
+  @spec extract_urgent_modules(orchestrator_state()) :: [atom()]
+  defp extract_urgent_modules(%{dependency_graph: nil}), do: []
+
+  defp extract_urgent_modules(%{dependency_graph: graph}) do
+    graph.nodes
+    |> Map.keys()
+    |> Enum.filter(fn node_id ->
+      dep_count = length(DAG.dependencies(graph, node_id))
+      dependent_count = length(DAG.dependents(graph, node_id))
+      dep_count + dependent_count > @high_coupling_threshold
+    end)
   end
 
   defp perform_auto_rollback(state, reason) do

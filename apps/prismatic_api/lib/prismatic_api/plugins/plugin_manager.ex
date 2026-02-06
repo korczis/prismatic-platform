@@ -337,7 +337,7 @@ defmodule PrismaticApi.Plugins.PluginManager do
     |> Module.split()
     |> List.last()
     |> Macro.underscore()
-    |> String.to_existing_atom()
+    |> String.to_atom()
   end
 
   defp initialize_plugin(module, config) do

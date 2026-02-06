@@ -28,6 +28,7 @@ defmodule PrismaticApi.AssetDiscovery.Discovery do
   end
 
   @doc false
+  @spec changeset(%__MODULE__{} | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(discovery, attrs) do
     discovery
     |> cast(attrs, [:discovery_id, :domain, :status, :error_message, :started_at, :completed_at])
@@ -39,6 +40,7 @@ defmodule PrismaticApi.AssetDiscovery.Discovery do
   @doc """
   Generates a unique discovery ID.
   """
+  @spec generate_discovery_id() :: String.t()
   def generate_discovery_id do
     "disc_" <> Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
   end

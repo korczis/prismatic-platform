@@ -30,6 +30,7 @@ defmodule PrismaticApi.AssetDiscovery.Asset do
   end
 
   @doc false
+  @spec changeset(%__MODULE__{} | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def changeset(asset, attrs) do
     asset
     |> cast(attrs, [:discovery_id, :type, :data, :discovered_at])

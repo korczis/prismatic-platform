@@ -36,6 +36,7 @@ defmodule PrismaticApi.Plugs.Pagination do
         }
 
   @impl true
+  @spec init(keyword()) :: map()
   def init(opts) do
     %{
       default_page_size: Keyword.get(opts, :default_page_size, @default_page_size),
@@ -44,6 +45,7 @@ defmodule PrismaticApi.Plugs.Pagination do
   end
 
   @impl true
+  @spec call(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def call(conn, opts) do
     pagination = extract_pagination(conn, opts)
     Plug.Conn.assign(conn, :pagination, pagination)

@@ -7,6 +7,7 @@ defmodule PrismaticApi.Release do
 
   @app :prismatic_api
 
+  @spec migrate() :: :ok
   def migrate do
     ensure_started()
 
@@ -21,6 +22,7 @@ defmodule PrismaticApi.Release do
     IO.puts("Migrations completed successfully.")
   end
 
+  @spec rollback(module(), integer()) :: {:ok, term(), term()}
   def rollback(repo, version) do
     ensure_started()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
@@ -40,6 +42,7 @@ defmodule PrismaticApi.Release do
   Pre-warm the endpoint discovery cache by scanning all modules at startup.
   This is called automatically by the application supervisor.
   """
+  @spec prewarm_cache() :: :ok
   def prewarm_cache do
     IO.puts("Pre-warming API endpoint cache...")
 
@@ -56,6 +59,7 @@ defmodule PrismaticApi.Release do
   @doc """
   Health check for deployment verification.
   """
+  @spec health_check() :: :ok | :error
   def health_check do
     case PrismaticApi.Discovery.Registry.health() do
       :ok ->

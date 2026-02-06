@@ -32,6 +32,7 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
 
   Returns {:ok, discovery_data} or {:error, reason}
   """
+  @spec discover(String.t()) :: {:ok, map()} | {:error, atom()}
   def discover(domain) when is_binary(domain) do
     with {:ok, normalized_domain} <- validate_domain(domain),
          {:ok, analysis_results} <- perform_strict_analysis(normalized_domain),
@@ -230,6 +231,7 @@ defmodule PrismaticApi.AssetDiscovery.Pipeline do
 
   STRICT MODE: Only returns completed discoveries (no failed or pending).
   """
+  @spec get_discovery(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_discovery(discovery_id) when is_binary(discovery_id) do
     case Repo.get_by(Discovery, discovery_id: discovery_id, status: :completed) do
       nil ->
