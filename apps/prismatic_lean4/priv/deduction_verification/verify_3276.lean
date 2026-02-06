@@ -1,7 +1,7 @@
 namespace PrismaticDeduction.Obligations
 
-/-- Proof obligation: missing_req_4912 -/
-theorem missing_req_4912 :
-  Required claim m1 for s1 does not exist in knowledge base := by sorry
+/-- Proof obligation: contradiction_c3_c13 -/
+theorem contradiction_c3_c13 :
+  Direct contradiction between claims := by sorry
 
 end PrismaticDeduction.Obligations
