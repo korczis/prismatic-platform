@@ -34,7 +34,7 @@ Zola generates the platform's promotional and documentation sites.
 
 ```toml
 # config.toml - Prismatic promo site
-base_url = "https://korczis.gitlab.io/prismatic-platform"
+base_url = "https://prismatic-reality.com"
 title = "Prismatic Platform"
 description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platform"
 

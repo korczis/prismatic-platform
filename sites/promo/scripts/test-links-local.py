@@ -37,7 +37,7 @@ SECTION_PATTERN = '|'.join(SECTIONS)
 
 
 class LocalLinkTester:
-    def __init__(self, content_dir, public_dir, base_url="https://korczis.gitlab.io/prismatic-platform"):
+    def __init__(self, content_dir, public_dir, base_url="https://prismatic-reality.com"):
         self.content_dir = Path(content_dir)
         self.public_dir = Path(public_dir)
         self.base_url = base_url

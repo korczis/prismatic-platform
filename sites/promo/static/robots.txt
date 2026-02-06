@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://korczis.gitlab.io/prismatic-platform/sitemap.xml
+Sitemap: https://prismatic-reality.com/sitemap.xml
 
 # Block staging/dev areas
 Disallow: /admin/
