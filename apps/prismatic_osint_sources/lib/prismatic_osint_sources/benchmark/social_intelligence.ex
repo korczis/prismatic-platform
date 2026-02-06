@@ -91,7 +91,8 @@ defmodule PrismaticOsintSources.Benchmark.SocialIntelligence do
               Benchee.Formatters.Console,
               {Benchee.Formatters.HTML,
                file: "benchmarks/osint/social_intelligence_benchmark.html", auto_open: true},
-              {Benchee.Formatters.JSON, file: "benchmarks/osint/social_intelligence_benchmark.json"}
+              {Benchee.Formatters.JSON,
+               file: "benchmarks/osint/social_intelligence_benchmark.json"}
             ]
           ]
         ])

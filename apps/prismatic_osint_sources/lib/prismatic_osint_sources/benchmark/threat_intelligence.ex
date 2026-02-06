@@ -77,7 +77,8 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
               Benchee.Formatters.Console,
               {Benchee.Formatters.HTML,
                file: "benchmarks/osint/threat_intelligence_benchmark.html", auto_open: true},
-              {Benchee.Formatters.JSON, file: "benchmarks/osint/threat_intelligence_benchmark.json"}
+              {Benchee.Formatters.JSON,
+               file: "benchmarks/osint/threat_intelligence_benchmark.json"}
             ]
           ]
         ])
