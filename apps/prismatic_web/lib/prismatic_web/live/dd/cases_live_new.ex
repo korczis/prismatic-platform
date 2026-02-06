@@ -66,13 +66,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       socket
       |> assign(:view, :new)
       |> assign(:page_title, "New Case")
-      |> assign(:form, to_form(%{
-        "name" => "",
-        "description" => "",
-        "status" => "draft",
-        "risk_level" => "unknown",
-        "tags" => ""
-      }))
+      |> assign(
+        :form,
+        to_form(%{
+          "name" => "",
+          "description" => "",
+          "status" => "draft",
+          "risk_level" => "unknown",
+          "tags" => ""
+        })
+      )
 
     {:noreply, socket}
   end
@@ -253,7 +256,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Status
               </label>
-              <select name="status" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <select
+                name="status"
+                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              >
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
                 <option value="review">Under Review</option>
@@ -265,7 +271,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Risk Level
               </label>
-              <select name="risk_level" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <select
+                name="risk_level"
+                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              >
                 <option value="unknown">Unknown</option>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -288,7 +297,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
 
           <div class="flex justify-end gap-3 pt-4">
-            <.link navigate={~p"/dd/cases"} class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+            <.link
+              navigate={~p"/dd/cases"}
+              class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+            >
               Cancel
             </.link>
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
@@ -319,8 +331,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <li class="text-gray-700 dark:text-gray-300">{@case_data.name}</li>
         </ol>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="mb-6 flex items-start justify-between">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@case_data.name}</h1>
@@ -329,18 +341,28 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <span class={case_status_badge(@case_data.status)}>{Case.status_label(@case_data.status)}</span>
             <span class={case_risk_badge(@case_data.risk_level)}>{Case.risk_label(@case_data.risk_level)} risk</span>
             <%= for tag <- @case_data.tags do %>
-              <span class="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300">{tag}</span>
+              <span class="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300">
+                {tag}
+              </span>
             <% end %>
           </div>
         </div>
         <div class="flex gap-2">
-          <select phx-change="set_status" name="status" class="text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+          <select
+            phx-change="set_status"
+            name="status"
+            class="text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
             <option value="draft" selected={@case_data.status == :draft}>Draft</option>
             <option value="active" selected={@case_data.status == :active}>Active</option>
             <option value="review" selected={@case_data.status == :review}>Review</option>
             <option value="closed" selected={@case_data.status == :closed}>Closed</option>
           </select>
-          <select phx-change="set_risk" name="risk" class="text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+          <select
+            phx-change="set_risk"
+            name="risk"
+            class="text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
             <option value="unknown" selected={@case_data.risk_level == :unknown}>Unknown</option>
             <option value="low" selected={@case_data.risk_level == :low}>Low</option>
             <option value="medium" selected={@case_data.risk_level == :medium}>Medium</option>
@@ -349,8 +371,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </select>
         </div>
       </div>
-
-      <!-- Tabs -->
+      
+    <!-- Tabs -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8">
           <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
@@ -370,8 +392,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </button>
         </nav>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
@@ -408,14 +430,21 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </nav>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Cases</h1>
         </div>
-        <.link navigate={~p"/dd/cases/new"} class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow">
+        <.link
+          navigate={~p"/dd/cases/new"}
+          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
+        >
           + New Case
         </.link>
       </div>
-
-      <!-- Filter -->
+      
+    <!-- Filter -->
       <div class="mb-4">
-        <select phx-change="filter_status" name="status" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+        <select
+          phx-change="filter_status"
+          name="status"
+          class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+        >
           <option value="">All Statuses</option>
           <option value="draft" selected={@filter_status == :draft}>Draft</option>
           <option value="active" selected={@filter_status == :active}>Active</option>
@@ -423,12 +452,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <option value="closed" selected={@filter_status == :closed}>Closed</option>
         </select>
       </div>
-
-      <!-- Cases List -->
+      
+    <!-- Cases List -->
       <%= if Enum.empty?(@cases) do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
           </svg>
           <h3 class="mt-2 text-lg font-medium text-gray-900 dark:text-white">No cases</h3>
           <p class="mt-1 text-gray-500 dark:text-gray-400">Create your first investigation case</p>
@@ -450,10 +484,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <%= for c <- @cases do %>
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td class="px-6 py-4">
-                    <.link navigate={~p"/dd/cases/#{c.id}"} class="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                    <.link
+                      navigate={~p"/dd/cases/#{c.id}"}
+                      class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                    >
                       {c.name}
                     </.link>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">{c.description |> String.slice(0, 50)}...</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      {c.description |> String.slice(0, 50)}...
+                    </div>
                   </td>
                   <td class="px-6 py-4 text-gray-900 dark:text-white">
                     {length(c.entity_ids)}
@@ -496,8 +535,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Entities</h3>
         <div class="text-3xl font-bold text-gray-900 dark:text-white">{length(@entities)}</div>
         <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          {Enum.count(@entities, &(&1.type == :person))} persons,
-          {Enum.count(@entities, &(&1.type == :company))} companies
+          {Enum.count(@entities, &(&1.type == :person))} persons, {Enum.count(@entities, &(&1.type == :company))} companies
         </div>
       </div>
       <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
@@ -542,7 +580,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <div class="flex items-center gap-3">
                 <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                 <div>
-                  <.link navigate={~p"/dd/entities/#{entity.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600">
+                  <.link
+                    navigate={~p"/dd/entities/#{entity.id}"}
+                    class="font-medium text-gray-900 dark:text-white hover:text-blue-600"
+                  >
                     {entity.name}
                   </.link>
                   <div class="text-sm text-gray-500 dark:text-gray-400">{entity.type}</div>
@@ -585,7 +626,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
             <div class="flex items-center gap-2">
               <span class={entity_icon_class(from && from.type)}>{entity_icon(from && from.type)}</span>
-              <span class="font-medium text-gray-900 dark:text-white">{from && from.name || rel.from_id}</span>
+              <span class="font-medium text-gray-900 dark:text-white">{(from && from.name) || rel.from_id}</span>
             </div>
             <div class="flex-1 flex items-center gap-2">
               <div class="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
@@ -596,7 +637,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div class="flex items-center gap-2">
               <span class={entity_icon_class(to && to.type)}>{entity_icon(to && to.type)}</span>
-              <span class="font-medium text-gray-900 dark:text-white">{to && to.name || rel.to_id}</span>
+              <span class="font-medium text-gray-900 dark:text-white">{(to && to.name) || rel.to_id}</span>
             </div>
           </div>
         <% end %>

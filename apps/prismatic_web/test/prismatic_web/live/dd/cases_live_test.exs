@@ -90,10 +90,11 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
 
   describe "detail view" do
     test "renders case detail with README tab", %{conn: conn} do
-      {:ok, metadata} = CaseStore.create_case(%{
-        name: "Test Case Detail",
-        subject: "Test Subject"
-      })
+      {:ok, metadata} =
+        CaseStore.create_case(%{
+          name: "Test Case Detail",
+          subject: "Test Subject"
+        })
 
       {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
 
@@ -144,11 +145,12 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
     end
 
     test "displays tags", %{conn: conn} do
-      {:ok, metadata} = CaseStore.create_case(%{
-        name: "Tag Test",
-        subject: "Subject",
-        tags: ["fintech", "czech"]
-      })
+      {:ok, metadata} =
+        CaseStore.create_case(%{
+          name: "Tag Test",
+          subject: "Subject",
+          tags: ["fintech", "czech"]
+        })
 
       {:ok, _view, html} = live(conn, ~p"/dd/cases/#{metadata.id}")
 
@@ -160,10 +162,11 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
   describe "integration with pre-created test case" do
     setup do
       # Copy the REDACTED test case to our temp directory
-      source_dir = Path.join([
-        Application.app_dir(:prismatic_web),
-        "priv/dd_cases/2026-02-05-REDACTED-network"
-      ])
+      source_dir =
+        Path.join([
+          Application.app_dir(:prismatic_web),
+          "priv/dd_cases/2026-02-05-REDACTED-network"
+        ])
 
       if File.dir?(source_dir) do
         target_dir = Path.join(@test_cases_dir, "2026-02-05-REDACTED-network")

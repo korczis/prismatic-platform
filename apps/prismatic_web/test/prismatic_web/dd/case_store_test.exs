@@ -66,10 +66,11 @@ defmodule PrismaticWeb.DD.CaseStoreTest do
     test "loads existing test case (REDACTED)" do
       # This test verifies the pre-created test case works
       # First, copy the test case to our temp directory
-      source_dir = Path.join([
-        Application.app_dir(:prismatic_web),
-        "priv/dd_cases/2026-02-05-REDACTED-network"
-      ])
+      source_dir =
+        Path.join([
+          Application.app_dir(:prismatic_web),
+          "priv/dd_cases/2026-02-05-REDACTED-network"
+        ])
 
       if File.dir?(source_dir) do
         target_dir = Path.join(@test_cases_dir, "2026-02-05-REDACTED-network")
@@ -106,7 +107,7 @@ defmodule PrismaticWeb.DD.CaseStoreTest do
       assert metadata.status == "active"
       assert metadata.risk_level == "unknown"
       assert metadata.tags == ["test", "investigation"]
-      assert String.starts_with?(metadata.id, Date.utc_today() |> Date.to_iso8601())
+      assert String.starts_with?(metadata.id, Date.to_iso8601(Date.utc_today()))
 
       # Verify files were created
       case_dir = Path.join(@test_cases_dir, metadata.id)
@@ -200,10 +201,11 @@ defmodule PrismaticWeb.DD.CaseStoreTest do
 
   describe "edge cases" do
     test "handles special characters in case name" do
-      {:ok, metadata} = CaseStore.create_case(%{
-        name: "Case: Test & Special <Chars>",
-        subject: "Subject with 'quotes' and \"double quotes\""
-      })
+      {:ok, metadata} =
+        CaseStore.create_case(%{
+          name: "Case: Test & Special <Chars>",
+          subject: "Subject with 'quotes' and \"double quotes\""
+        })
 
       {:ok, case_data} = CaseStore.get_case(metadata.id)
 
@@ -212,14 +214,16 @@ defmodule PrismaticWeb.DD.CaseStoreTest do
     end
 
     test "handles unicode characters in content" do
-      {:ok, metadata} = CaseStore.create_case(%{
-        name: "České Due Diligence",
-        subject: "REDACTED - Průmysl 4.0"
-      })
+      {:ok, metadata} =
+        CaseStore.create_case(%{
+          name: "České Due Diligence",
+          subject: "REDACTED - Průmysl 4.0"
+        })
 
-      {:ok, _updated} = CaseStore.update_case(metadata.id, %{
-        readme: "# Česká společnost\n\nŘíčany, Žďár, Příbram"
-      })
+      {:ok, _updated} =
+        CaseStore.update_case(metadata.id, %{
+          readme: "# Česká společnost\n\nŘíčany, Žďár, Příbram"
+        })
 
       {:ok, case_data} = CaseStore.get_case(metadata.id)
       assert String.contains?(case_data.readme, "Česká")

@@ -111,8 +111,8 @@ defmodule PrismaticWeb.DD.GraphLive do
           Explore entity relationships interactively
         </p>
       </div>
-
-      <!-- Controls -->
+      
+    <!-- Controls -->
       <div class="mb-6 flex flex-wrap gap-4 items-center">
         <!-- Entity Search -->
         <div class="flex-1 max-w-md">
@@ -127,11 +127,15 @@ defmodule PrismaticWeb.DD.GraphLive do
             />
           </form>
         </div>
-
-        <!-- Depth Control -->
+        
+    <!-- Depth Control -->
         <div class="flex items-center gap-2">
           <label class="text-sm text-gray-600 dark:text-gray-400">Depth:</label>
-          <select phx-change="set_depth" name="depth" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+          <select
+            phx-change="set_depth"
+            name="depth"
+            class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+          >
             <option value="1" selected={@depth == 1}>1 level</option>
             <option value="2" selected={@depth == 2}>2 levels</option>
             <option value="3" selected={@depth == 3}>3 levels</option>
@@ -163,8 +167,8 @@ defmodule PrismaticWeb.DD.GraphLive do
             </div>
           </div>
         </div>
-
-        <!-- Graph Visualization (Main Panel) -->
+        
+    <!-- Graph Visualization (Main Panel) -->
         <div class="lg:col-span-3">
           <%= if @exploration do %>
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -173,7 +177,12 @@ defmodule PrismaticWeb.DD.GraphLive do
           <% else %>
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
               <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
               </svg>
               <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">
                 Select an entity to explore
@@ -199,7 +208,10 @@ defmodule PrismaticWeb.DD.GraphLive do
             <div class="flex items-center gap-3">
               <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
               <div>
-                <.link navigate={~p"/dd/entities/#{@exploration.center.id}"} class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600">
+                <.link
+                  navigate={~p"/dd/entities/#{@exploration.center.id}"}
+                  class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600"
+                >
                   {@exploration.center.name}
                 </.link>
                 <div class="text-sm text-gray-600 dark:text-gray-400">{@exploration.center.type}</div>
@@ -208,15 +220,15 @@ defmodule PrismaticWeb.DD.GraphLive do
           </div>
         </div>
       </div>
-
-      <!-- Stats -->
+      
+    <!-- Stats -->
       <div class="mb-6 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
         <span>{length(@exploration.related)} related entities</span>
         <span>{length(@exploration.relationships)} relationships</span>
         <span>Depth: {@depth}</span>
       </div>
-
-      <!-- Related Entities by Level -->
+      
+    <!-- Related Entities by Level -->
       <%= if Enum.empty?(@exploration.related) do %>
         <div class="text-center py-8 text-gray-500 dark:text-gray-400">
           No related entities found at this depth.
@@ -235,15 +247,19 @@ defmodule PrismaticWeb.DD.GraphLive do
 
               <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 <%= for %{entity: entity} <- level_entities do %>
-                  <% rels_to_entity = Enum.filter(@exploration.relationships, fn r ->
-                    r.to_id == entity.id || r.from_id == entity.id
-                  end) %>
+                  <% rels_to_entity =
+                    Enum.filter(@exploration.relationships, fn r ->
+                      r.to_id == entity.id || r.from_id == entity.id
+                    end) %>
 
                   <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center gap-2">
                         <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-                        <.link navigate={~p"/dd/entities/#{entity.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600 text-sm truncate">
+                        <.link
+                          navigate={~p"/dd/entities/#{entity.id}"}
+                          class="font-medium text-gray-900 dark:text-white hover:text-blue-600 text-sm truncate"
+                        >
                           {entity.name}
                         </.link>
                       </div>
@@ -266,8 +282,8 @@ defmodule PrismaticWeb.DD.GraphLive do
           <% end %>
         <% end %>
       <% end %>
-
-      <!-- Relationships List -->
+      
+    <!-- Relationships List -->
       <%= if length(@exploration.relationships) > 0 do %>
         <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -279,14 +295,14 @@ defmodule PrismaticWeb.DD.GraphLive do
               <% to = find_entity(@exploration, rel.to_id) %>
               <div class="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-900 rounded text-sm">
                 <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
-                  {from && from.name || rel.from_id}
+                  {(from && from.name) || rel.from_id}
                 </span>
                 <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded text-xs">
                   {PrismaticDd.Graph.Relationship.label(rel.type)}
                 </span>
                 <span class="text-gray-400">→</span>
                 <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
-                  {to && to.name || rel.to_id}
+                  {(to && to.name) || rel.to_id}
                 </span>
               </div>
             <% end %>

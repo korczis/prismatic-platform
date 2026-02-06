@@ -61,8 +61,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
           Entity-centric investigations with relationship graph exploration
         </p>
       </div>
-
-      <!-- Stats Grid -->
+      
+    <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500 dark:text-gray-400">Cases</div>
@@ -89,8 +89,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="text-2xl font-bold text-cyan-600">{@stats.total_relationships}</div>
         </div>
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <.link
           navigate={~p"/dd/cases"}
@@ -99,7 +99,12 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="flex items-center gap-4">
             <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
               <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
             </div>
             <div>
@@ -115,8 +120,18 @@ defmodule PrismaticWeb.DD.DashboardLive do
         >
           <div class="flex items-center gap-4">
             <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
-              <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              <svg
+                class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                />
               </svg>
             </div>
             <div>
@@ -133,7 +148,12 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <div class="flex items-center gap-4">
             <div class="p-3 bg-cyan-100 dark:bg-cyan-900 rounded-lg">
               <svg class="w-6 h-6 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
               </svg>
             </div>
             <div>
@@ -143,8 +163,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </div>
         </.link>
       </div>
-
-      <!-- Recent Cases -->
+      
+    <!-- Recent Cases -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Cases</h2>
@@ -183,8 +203,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </ul>
         <% end %>
       </div>
-
-      <!-- Recent Entities -->
+      
+    <!-- Recent Entities -->
       <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Entities</h2>

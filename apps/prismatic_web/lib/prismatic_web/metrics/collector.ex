@@ -318,10 +318,16 @@ defmodule PrismaticWeb.Metrics.Collector do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    # Safely broadcast - handle case where PubSub is shutting down
-    case PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics}) do
-      :ok -> :ok
-      {:error, _reason} -> :ok
+    # Safely broadcast - handle case where PubSub is shutting down or not started
+    try do
+      case PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics}) do
+        :ok -> :ok
+        {:error, _reason} -> :ok
+      end
+    rescue
+      ArgumentError -> :ok
+    catch
+      :exit, _ -> :ok
     end
 
     {:noreply, state}

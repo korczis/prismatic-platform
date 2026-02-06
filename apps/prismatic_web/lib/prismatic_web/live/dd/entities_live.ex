@@ -13,7 +13,6 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   use PrismaticWeb, :live_view
 
-
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -167,10 +166,10 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   defp load_entities(socket) do
     entities =
-      if socket.assigns.search_query != "" do
-        PrismaticDd.search_entities(socket.assigns.search_query)
-      else
+      if socket.assigns.search_query == "" do
         PrismaticDd.list_entities(socket.assigns.filter_type)
+      else
+        PrismaticDd.search_entities(socket.assigns.search_query)
       end
 
     assign(socket, :entities, entities)
@@ -204,7 +203,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Entity Type *
             </label>
-            <select name="type" required class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+            <select
+              name="type"
+              required
+              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            >
               <option value="person">👤 Person</option>
               <option value="company">🏢 Company</option>
               <option value="domain">🌐 Domain</option>
@@ -239,7 +242,10 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </div>
 
           <div class="flex justify-end gap-3 pt-4">
-            <.link navigate={~p"/dd/entities"} class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+            <.link
+              navigate={~p"/dd/entities"}
+              class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+            >
               Cancel
             </.link>
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
@@ -270,8 +276,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <li class="text-gray-700 dark:text-gray-300">{@entity.name}</li>
         </ol>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="mb-6 flex items-start justify-between">
         <div class="flex items-center gap-4">
           <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
@@ -282,12 +288,15 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </p>
           </div>
         </div>
-        <.link navigate={~p"/dd/graph?entity=#{@entity.id}"} class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
+        <.link
+          navigate={~p"/dd/graph?entity=#{@entity.id}"}
+          class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
+        >
           Explore Graph
         </.link>
       </div>
-
-      <!-- Tabs -->
+      
+    <!-- Tabs -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8">
           <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
@@ -304,8 +313,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </button>
         </nav>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
@@ -340,14 +349,21 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </nav>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Entities</h1>
         </div>
-        <.link navigate={~p"/dd/entities/new"} class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow">
+        <.link
+          navigate={~p"/dd/entities/new"}
+          class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow"
+        >
           + New Entity
         </.link>
       </div>
-
-      <!-- Filters -->
+      
+    <!-- Filters -->
       <div class="mb-4 flex gap-4">
-        <select phx-change="filter_type" name="type" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+        <select
+          phx-change="filter_type"
+          name="type"
+          class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+        >
           <option value="">All Types</option>
           <option value="person" selected={@filter_type == :person}>👤 Person</option>
           <option value="company" selected={@filter_type == :company}>🏢 Company</option>
@@ -365,12 +381,17 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           />
         </form>
       </div>
-
-      <!-- Entities Grid -->
+      
+    <!-- Entities Grid -->
       <%= if Enum.empty?(@entities) do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+            />
           </svg>
           <h3 class="mt-2 text-lg font-medium text-gray-900 dark:text-white">No entities</h3>
           <p class="mt-1 text-gray-500 dark:text-gray-400">Create persons, companies, or other entities</p>
@@ -383,7 +404,10 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <div class="flex items-center gap-3">
                   <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                   <div>
-                    <.link navigate={~p"/dd/entities/#{entity.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600">
+                    <.link
+                      navigate={~p"/dd/entities/#{entity.id}"}
+                      class="font-medium text-gray-900 dark:text-white hover:text-blue-600"
+                    >
                       {entity.name}
                     </.link>
                     <div class="text-sm text-gray-500 dark:text-gray-400">{entity.type}</div>
@@ -442,8 +466,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Attributes -->
+      
+    <!-- Attributes -->
       <%= if map_size(@entity.attributes) > 0 do %>
         <div>
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Attributes</h3>
@@ -457,8 +481,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Analysis -->
+      
+    <!-- Analysis -->
       <%= if map_size(@entity.analysis) > 0 do %>
         <div>
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Analysis Results</h3>
@@ -470,8 +494,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Metadata -->
+      
+    <!-- Metadata -->
       <div class="text-sm text-gray-500 dark:text-gray-400">
         <div>ID: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">{@entity.id}</code></div>
         <div>Created: {format_date(@entity.created_at)}</div>
@@ -492,10 +516,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <%= for rel <- @relationships do %>
           <% is_outgoing = rel.from_id == @entity.id %>
           <% other_id = if is_outgoing, do: rel.to_id, else: rel.from_id %>
-          <% other = case PrismaticDd.get_entity(other_id) do
-            {:ok, e} -> e
-            _ -> nil
-          end %>
+          <% other =
+            case PrismaticDd.get_entity(other_id) do
+              {:ok, e} -> e
+              _ -> nil
+            end %>
           <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
             <div class="flex-1">
               <div class="flex items-center gap-2">
@@ -515,7 +540,10 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             <div class="flex items-center gap-3">
               <span class={entity_icon_class(other && other.type)}>{entity_icon(other && other.type)}</span>
               <%= if other do %>
-                <.link navigate={~p"/dd/entities/#{other.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600">
+                <.link
+                  navigate={~p"/dd/entities/#{other.id}"}
+                  class="font-medium text-gray-900 dark:text-white hover:text-blue-600"
+                >
                   {other.name}
                 </.link>
               <% else %>
@@ -546,7 +574,10 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               </h3>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <%= for %{entity: entity} <- level_entities do %>
-                  <.link navigate={~p"/dd/entities/#{entity.id}"} class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                  <.link
+                    navigate={~p"/dd/entities/#{entity.id}"}
+                    class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
                     <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                     <div class="min-w-0">
                       <div class="font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>

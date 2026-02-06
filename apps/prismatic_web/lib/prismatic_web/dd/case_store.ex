@@ -103,7 +103,7 @@ defmodule PrismaticWeb.DD.CaseStore do
     case_dir = Path.join(cases_dir(), case_id)
 
     with :ok <- File.mkdir_p(case_dir) do
-      now = DateTime.utc_now() |> DateTime.to_iso8601()
+      now = DateTime.to_iso8601(DateTime.utc_now())
 
       metadata = %{
         id: case_id,
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.DD.CaseStore do
       updated_metadata =
         metadata
         |> Map.merge(atomize_keys(attrs))
-        |> Map.put(:updated_at, DateTime.utc_now() |> DateTime.to_iso8601())
+        |> Map.put(:updated_at, DateTime.to_iso8601(DateTime.utc_now()))
 
       write_metadata(case_dir, updated_metadata)
 
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.DD.CaseStore do
   end
 
   defp generate_case_id(name) do
-    date = Date.utc_today() |> Date.to_iso8601()
+    date = Date.to_iso8601(Date.utc_today())
     slug = name |> String.downcase() |> String.replace(~r/[^a-z0-9]+/, "-") |> String.trim("-")
     "#{date}-#{slug}"
   end

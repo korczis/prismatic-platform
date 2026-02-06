@@ -70,7 +70,11 @@ defmodule PrismaticWeb.DD.CasesLive do
   end
 
   @impl true
-  def handle_event("create_case", %{"name" => name, "subject" => subject, "subject_type" => subject_type, "tags" => tags}, socket) do
+  def handle_event(
+        "create_case",
+        %{"name" => name, "subject" => subject, "subject_type" => subject_type, "tags" => tags},
+        socket
+      ) do
     tags_list =
       tags
       |> String.split(",")
@@ -167,20 +171,36 @@ defmodule PrismaticWeb.DD.CasesLive do
   # Badge class helpers
   defp get_status_class(status) do
     case status do
-      "active" -> "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "completed" -> "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      "archived" -> "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-      _ -> "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "active" ->
+        "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+      "completed" ->
+        "px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
+      "archived" ->
+        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+
+      _ ->
+        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
     end
   end
 
   defp get_risk_class(risk) do
     case risk do
-      "low" -> "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "medium" -> "px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      "high" -> "px-2 py-1 text-xs font-medium rounded bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-      "critical" -> "px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      _ -> "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "low" ->
+        "px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+      "medium" ->
+        "px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+      "high" ->
+        "px-2 py-1 text-xs font-medium rounded bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+
+      "critical" ->
+        "px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+      _ ->
+        "px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
     end
   end
 
@@ -226,16 +246,15 @@ defmodule PrismaticWeb.DD.CasesLive do
           <li class="text-gray-700 dark:text-gray-300">{@case_data.metadata.name}</li>
         </ol>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="mb-6 flex items-start justify-between">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
             {@case_data.metadata.name}
           </h1>
           <p class="mt-2 text-gray-600 dark:text-gray-400">
-            Subject: <span class="font-medium">{@case_data.metadata.subject}</span>
-            ({@case_data.metadata.subject_type})
+            Subject: <span class="font-medium">{@case_data.metadata.subject}</span> ({@case_data.metadata.subject_type})
           </p>
           <div class="mt-2 flex items-center gap-2">
             <span class={@status_class}>
@@ -256,8 +275,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           <div>Updated: {format_date(@case_data.metadata.updated_at)}</div>
         </div>
       </div>
-
-      <!-- Tabs -->
+      
+    <!-- Tabs -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8">
           <button
@@ -283,8 +302,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           </button>
         </nav>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div
         class="bg-white dark:bg-gray-800 rounded-lg shadow p-6"
         x-data={"{ editing: false, content: #{Jason.encode!(@tab_content)} }"}
@@ -317,13 +336,13 @@ defmodule PrismaticWeb.DD.CasesLive do
             </button>
           </div>
         </div>
-
-        <!-- View Mode -->
+        
+    <!-- View Mode -->
         <div x-show="!editing" class="prose dark:prose-invert max-w-none">
           <pre class="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-auto">{@tab_content}</pre>
         </div>
-
-        <!-- Edit Mode -->
+        
+    <!-- Edit Mode -->
         <div x-show="editing" x-cloak>
           <textarea
             x-model="content"
@@ -331,8 +350,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           ></textarea>
         </div>
       </div>
-
-      <!-- Hidden form for phx events -->
+      
+    <!-- Hidden form for phx events -->
       <form id="save-form" phx-submit="save_file" class="hidden">
         <input type="hidden" name="file" id="save-file-name" />
         <input type="hidden" name="content" id="save-file-content" />
@@ -370,8 +389,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           + New Case
         </button>
       </div>
-
-      <!-- Stats -->
+      
+    <!-- Stats -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500 dark:text-gray-400">Total Cases</div>
@@ -396,8 +415,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           </div>
         </div>
       </div>
-
-      <!-- Cases List -->
+      
+    <!-- Cases List -->
       <%= if @loading do %>
         <div class="flex justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -490,8 +509,8 @@ defmodule PrismaticWeb.DD.CasesLive do
           </div>
         <% end %>
       <% end %>
-
-      <!-- Create Modal -->
+      
+    <!-- Create Modal -->
       <%= if @show_modal do %>
         <div class="fixed inset-0 z-50 overflow-y-auto" x-data x-init="$el.querySelector('input[name=name]').focus()">
           <div class="flex items-center justify-center min-h-screen px-4">

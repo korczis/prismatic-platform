@@ -103,7 +103,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
   ## Examples
 
       iex> start_time = emit_start(:describe)
-      iex> :timer.sleep(10)
+      iex> receive do after 10 -> :ok end
       iex> emit_stop(:describe, start_time, %{success: true})
       :ok
   """
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.MCP.Telemetry do
   ## Examples
 
       iex> start_time = System.monotonic_time()
-      iex> :timer.sleep(10)
+      iex> receive do after 10 -> :ok end
       iex> duration = calculate_duration(start_time)
       iex> duration > 10_000
       true
