@@ -18,35 +18,35 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
   @states ~w(active inactive transitioning)
 
   schema "ai_drift_persistence_windows" do
-    field :system_id, :string
-    field :tenant_id, :string
+    field(:system_id, :string)
+    field(:tenant_id, :string)
 
     # Window configuration
-    field :window_type, :string
-    field :metric_key, :string
-    field :window_size_ms, :integer
-    field :minimum_samples, :integer
+    field(:window_type, :string)
+    field(:metric_key, :string)
+    field(:window_size_ms, :integer)
+    field(:minimum_samples, :integer)
 
     # Current window state
-    field :current_value, :float
-    field :window_started_at, :utc_datetime_usec
-    field :samples_collected, :integer, default: 0
-    field :values_buffer, {:array, :float}, default: []
+    field(:current_value, :float)
+    field(:window_started_at, :utc_datetime_usec)
+    field(:samples_collected, :integer, default: 0)
+    field(:values_buffer, {:array, :float}, default: [])
 
     # Thresholds
-    field :activation_threshold, :float
-    field :deactivation_threshold, :float
-    field :current_state, :string
+    field(:activation_threshold, :float)
+    field(:deactivation_threshold, :float)
+    field(:current_state, :string)
 
     # Statistics
-    field :mean_value, :float
-    field :std_deviation, :float
-    field :min_value, :float
-    field :max_value, :float
+    field(:mean_value, :float)
+    field(:std_deviation, :float)
+    field(:min_value, :float)
+    field(:max_value, :float)
 
     # State changes
-    field :last_state_change_at, :utc_datetime_usec
-    field :state_changes_count, :integer, default: 0
+    field(:last_state_change_at, :utc_datetime_usec)
+    field(:state_changes_count, :integer, default: 0)
 
     timestamps()
   end
@@ -80,10 +80,13 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
     activation = get_field(changeset, :activation_threshold)
     deactivation = get_field(changeset, :deactivation_threshold)
 
-    if window_type == "hysteresis" and deactivation && activation do
+    if (window_type == "hysteresis" and deactivation) && activation do
       if deactivation >= activation do
-        add_error(changeset, :deactivation_threshold,
-          "must be less than activation threshold for hysteresis")
+        add_error(
+          changeset,
+          :deactivation_threshold,
+          "must be less than activation threshold for hysteresis"
+        )
       else
         changeset
       end
@@ -100,7 +103,8 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
       min = Enum.min(values)
       max = Enum.max(values)
 
-      variance = values
+      variance =
+        values
         |> Enum.map(fn v -> (v - mean) * (v - mean) end)
         |> Enum.sum()
         |> Kernel./(length(values))
@@ -127,20 +131,23 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
     updated_buffer = slide_window(window.values_buffer ++ [value], window.window_size_ms)
 
     # Update current value
-    updated_window = %{window |
-      values_buffer: updated_buffer,
-      current_value: value,
-      samples_collected: length(updated_buffer)
+    updated_window = %{
+      window
+      | values_buffer: updated_buffer,
+        current_value: value,
+        samples_collected: length(updated_buffer)
     }
 
     # Check for state change
     case check_state_transition(updated_window) do
       {:change, new_state} ->
-        {:state_change, %{updated_window |
-          current_state: to_string(new_state),
-          last_state_change_at: DateTime.utc_now(),
-          state_changes_count: window.state_changes_count + 1
-        }, new_state}
+        {:state_change,
+         %{
+           updated_window
+           | current_state: to_string(new_state),
+             last_state_change_at: DateTime.utc_now(),
+             state_changes_count: window.state_changes_count + 1
+         }, new_state}
 
       :no_change ->
         {:ok, updated_window}
@@ -150,6 +157,7 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
   defp slide_window(buffer, max_size) when length(buffer) > max_size do
     Enum.drop(buffer, length(buffer) - max_size)
   end
+
   defp slide_window(buffer, _), do: buffer
 
   defp check_state_transition(%__MODULE__{} = window) do
@@ -246,15 +254,16 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
   """
   @spec reset(t()) :: t()
   def reset(%__MODULE__{} = window) do
-    %{window |
-      values_buffer: [],
-      samples_collected: 0,
-      current_value: nil,
-      mean_value: nil,
-      std_deviation: nil,
-      min_value: nil,
-      max_value: nil,
-      window_started_at: DateTime.utc_now()
+    %{
+      window
+      | values_buffer: [],
+        samples_collected: 0,
+        current_value: nil,
+        mean_value: nil,
+        std_deviation: nil,
+        min_value: nil,
+        max_value: nil,
+        window_started_at: DateTime.utc_now()
     }
   end
 end

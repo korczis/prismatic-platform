@@ -11,8 +11,10 @@ defmodule AiDrift.Integrations.WebhookNotifier do
   alias AiDrift.Schemas.WebhookDelivery
 
   @max_retries 3
-  @retry_delays [1_000, 2_000, 4_000]  # Exponential backoff in milliseconds
-  @http_timeout 5_000  # 5 seconds
+  # Exponential backoff in milliseconds
+  @retry_delays [1_000, 2_000, 4_000]
+  # 5 seconds
+  @http_timeout 5_000
 
   # Client API
 
@@ -161,7 +163,8 @@ defmodule AiDrift.Integrations.WebhookNotifier do
              body: body,
              headers: headers,
              receive_timeout: @http_timeout,
-             retry: false  # We handle retries ourselves
+             # We handle retries ourselves
+             retry: false
            ) do
         {:ok, %{status: status} = response} when status >= 200 and status < 300 ->
           # Success - update delivery record
@@ -222,7 +225,7 @@ defmodule AiDrift.Integrations.WebhookNotifier do
 
       Logger.warning(
         "[WebhookNotifier] Delivery failed (attempt #{delivery.attempts + 1}/#{@max_retries}): #{error_message}. " <>
-        "Retrying in #{retry_after_seconds}s"
+          "Retrying in #{retry_after_seconds}s"
       )
 
       # Schedule retry

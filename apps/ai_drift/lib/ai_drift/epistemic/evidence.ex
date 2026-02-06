@@ -17,30 +17,30 @@ defmodule AiDrift.Epistemic.Evidence do
   @evidence_types ~w(metric threshold pattern anomaly rule constraint boundary)
 
   schema "ai_drift_epistemic_evidence" do
-    field :state_id, :string
-    field :system_id, :string
-    field :tenant_id, :string
+    field(:state_id, :string)
+    field(:system_id, :string)
+    field(:tenant_id, :string)
 
     # Evidence details
-    field :evidence_type, :string
-    field :evidence_source, :string
-    field :evidence_key, :string
-    field :evidence_value, :map
+    field(:evidence_type, :string)
+    field(:evidence_source, :string)
+    field(:evidence_key, :string)
+    field(:evidence_value, :map)
 
     # Deterministic reasoning
-    field :rule_triggered, :string
-    field :threshold_value, :float
-    field :actual_value, :float
-    field :deviation, :float
+    field(:rule_triggered, :string)
+    field(:threshold_value, :float)
+    field(:actual_value, :float)
+    field(:deviation, :float)
 
     # Evidence strength
-    field :weight, :float, default: 1.0
-    field :confidence, :float
-    field :contradicts, {:array, :string}, default: []
+    field(:weight, :float, default: 1.0)
+    field(:confidence, :float)
+    field(:contradicts, {:array, :string}, default: [])
 
     # Timing
-    field :observed_at, :utc_datetime_usec
-    field :valid_until, :utc_datetime_usec
+    field(:observed_at, :utc_datetime_usec)
+    field(:valid_until, :utc_datetime_usec)
 
     timestamps()
   end
@@ -97,6 +97,7 @@ defmodule AiDrift.Epistemic.Evidence do
   """
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{valid_until: nil}), do: true
+
   def valid?(%__MODULE__{valid_until: valid_until}) do
     DateTime.compare(valid_until, DateTime.utc_now()) == :gt
   end
@@ -120,15 +121,15 @@ defmodule AiDrift.Epistemic.Evidence do
   def contradicts?(%__MODULE__{} = e1, %__MODULE__{} = e2) do
     # Same key but different conclusions
     e1.evidence_key == e2.evidence_key and
-    e1.evidence_type == e2.evidence_type and
-    contradicting_values?(e1, e2)
+      e1.evidence_type == e2.evidence_type and
+      contradicting_values?(e1, e2)
   end
 
   defp contradicting_values?(e1, e2) do
     case e1.evidence_type do
       "threshold" ->
         # One says above threshold, other says below
-        (e1.actual_value > e1.threshold_value) != (e2.actual_value > e2.threshold_value)
+        e1.actual_value > e1.threshold_value != e2.actual_value > e2.threshold_value
 
       "pattern" ->
         # Different patterns detected
@@ -151,18 +152,20 @@ defmodule AiDrift.Epistemic.Evidence do
   def aggregate(evidence_list) when is_list(evidence_list) do
     valid_evidence = Enum.filter(evidence_list, &valid?/1)
 
-    total_weight = valid_evidence
+    total_weight =
+      valid_evidence
       |> Enum.map(&effective_weight/1)
       |> Enum.sum()
 
-    weighted_confidence = if total_weight > 0 do
-      valid_evidence
-      |> Enum.map(fn e -> e.confidence * effective_weight(e) end)
-      |> Enum.sum()
-      |> Kernel./(total_weight)
-    else
-      0.0
-    end
+    weighted_confidence =
+      if total_weight > 0 do
+        valid_evidence
+        |> Enum.map(fn e -> e.confidence * effective_weight(e) end)
+        |> Enum.sum()
+        |> Kernel./(total_weight)
+      else
+        0.0
+      end
 
     %{
       count: length(valid_evidence),

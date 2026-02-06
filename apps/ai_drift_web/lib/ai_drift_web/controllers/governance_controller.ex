@@ -129,7 +129,8 @@ defmodule AiDriftWeb.GovernanceController do
 
   operation(:create_non_conclusion,
     summary: "Create non-conclusion record",
-    request_body: {"Non-conclusion input", "application/json", GovernanceSchemas.NonConclusionInput},
+    request_body:
+      {"Non-conclusion input", "application/json", GovernanceSchemas.NonConclusionInput},
     responses: [
       created: {"Non-conclusion created", "application/json", GovernanceSchemas.NonConclusion}
     ],
@@ -158,7 +159,9 @@ defmodule AiDriftWeb.GovernanceController do
 
   operation(:classify_intent,
     summary: "Classify decision intent",
-    request_body: {"Intent classification input", "application/json", GovernanceSchemas.IntentClassificationInput},
+    request_body:
+      {"Intent classification input", "application/json",
+       GovernanceSchemas.IntentClassificationInput},
     responses: [
       ok: {"Intent classification", "application/json", GovernanceSchemas.IntentClassification}
     ],
@@ -272,7 +275,8 @@ defmodule AiDriftWeb.GovernanceController do
 
   operation(:route_alert,
     summary: "Route governance alert",
-    request_body: {"Alert routing input", "application/json", GovernanceSchemas.AlertRoutingInput},
+    request_body:
+      {"Alert routing input", "application/json", GovernanceSchemas.AlertRoutingInput},
     responses: [
       ok: {"Alert routing response", "application/json", GovernanceSchemas.AlertRoutingResponse}
     ],

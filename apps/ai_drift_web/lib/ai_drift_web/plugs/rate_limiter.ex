@@ -30,7 +30,8 @@ defmodule AiDriftWeb.Plugs.RateLimiter do
     %{
       requests_per_minute: Keyword.get(opts, :requests_per_minute, @default_requests_per_minute),
       burst_size: Keyword.get(opts, :burst_size, @default_burst_size),
-      key_type: Keyword.get(opts, :key_type, :ip), # :ip, :user, or :combined
+      # :ip, :user, or :combined
+      key_type: Keyword.get(opts, :key_type, :ip),
       whitelist: Keyword.get(opts, :whitelist, [])
     }
   end
@@ -104,10 +105,12 @@ defmodule AiDriftWeb.Plugs.RateLimiter do
     end
   end
 
-  @spec consume_token(bucket_key(), map()) :: {:ok, integer()} | {:error, :rate_limited, integer()}
+  @spec consume_token(bucket_key(), map()) ::
+          {:ok, integer()} | {:error, :rate_limited, integer()}
   defp consume_token(key, opts) do
     now = System.system_time(:millisecond)
-    refill_rate = opts.requests_per_minute / 60_000  # tokens per millisecond
+    # tokens per millisecond
+    refill_rate = opts.requests_per_minute / 60_000
     max_tokens = opts.burst_size
 
     case :ets.lookup(@ets_table, key) do
@@ -158,12 +161,15 @@ defmodule AiDriftWeb.Plugs.RateLimiter do
     |> put_resp_header("x-ratelimit-remaining", "0")
     |> put_resp_header("x-ratelimit-reset", to_string(next_reset_time()))
     |> put_resp_content_type("application/json")
-    |> send_resp(429, Jason.encode!(%{
-      error: "Too Many Requests",
-      message: "Rate limit exceeded. Please retry after #{retry_after} seconds.",
-      retry_after: retry_after,
-      timestamp: DateTime.utc_now()
-    }))
+    |> send_resp(
+      429,
+      Jason.encode!(%{
+        error: "Too Many Requests",
+        message: "Rate limit exceeded. Please retry after #{retry_after} seconds.",
+        retry_after: retry_after,
+        timestamp: DateTime.utc_now()
+      })
+    )
     |> halt()
   end
 
@@ -185,6 +191,7 @@ defmodule AiDriftWeb.Plugs.RateLimiter do
           {:read_concurrency, true},
           {:write_concurrency, true}
         ])
+
         Logger.info("Created ETS table for rate limiting: #{@ets_table}")
         schedule_cleanup()
         :ok
@@ -208,7 +215,8 @@ defmodule AiDriftWeb.Plugs.RateLimiter do
   # Cleanup process for old entries
   def handle_info(:cleanup_old_entries, state) do
     now = System.system_time(:millisecond)
-    cutoff = now - (10 * 60 * 1000)  # 10 minutes ago
+    # 10 minutes ago
+    cutoff = now - 10 * 60 * 1000
 
     # Delete entries older than cutoff
     :ets.select_delete(@ets_table, [

@@ -299,6 +299,9 @@ defmodule AiDrift.Alerting.AlertManager do
     )
 
     require Logger
-    Logger.info("Broadcast alert for system #{notification_data.system_id}, tenant #{notification_data.tenant_id}")
+
+    Logger.info(
+      "Broadcast alert for system #{notification_data.system_id}, tenant #{notification_data.tenant_id}"
+    )
   end
 end

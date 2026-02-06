@@ -528,14 +528,10 @@ defmodule AiDrift.Governance.DecisionRegistry do
 
       case Repo.insert(Decision.changeset(%Decision{}, db_attrs)) do
         {:ok, _db_decision} ->
-          Logger.info(
-            "[DecisionRegistry] Decision persisted to database: #{decision_id}"
-          )
+          Logger.info("[DecisionRegistry] Decision persisted to database: #{decision_id}")
 
         {:error, changeset} ->
-          Logger.error(
-            "[DecisionRegistry] Failed to persist decision: #{inspect(changeset)}"
-          )
+          Logger.error("[DecisionRegistry] Failed to persist decision: #{inspect(changeset)}")
       end
 
       new_decisions = Map.put(state.decisions, decision_id, decision_record)
@@ -849,9 +845,7 @@ defmodule AiDrift.Governance.DecisionRegistry do
         :ok
 
       {:error, error} ->
-        Logger.error(
-          "[DecisionRegistry] Failed to persist audit entry: #{inspect(error)}"
-        )
+        Logger.error("[DecisionRegistry] Failed to persist audit entry: #{inspect(error)}")
         :error
     end
   end

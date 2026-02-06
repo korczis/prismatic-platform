@@ -51,13 +51,15 @@ defmodule AiDrift.Analytics.Supervisor do
     # Check if table already exists
     case :ets.whereis(table_name) do
       :undefined ->
-        _table = :ets.new(table_name, [
-          :named_table,
-          :public,
-          :set,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
+        _table =
+          :ets.new(table_name, [
+            :named_table,
+            :public,
+            :set,
+            read_concurrency: true,
+            write_concurrency: true
+          ])
+
         # Return :ignore to satisfy supervisor - ETS tables don't have pids
         :ignore
 

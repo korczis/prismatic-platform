@@ -19,8 +19,10 @@ defmodule AiDrift.Jobs.BaselineComputer do
 
   import Ecto.Query
 
-  @rolling_window_hours 24 * 7  # 7 days
-  @seasonal_lookback_days 52 * 7  # 52 weeks
+  # 7 days
+  @rolling_window_hours 24 * 7
+  # 52 weeks
+  @seasonal_lookback_days 52 * 7
   @batch_size 1000
 
   @impl Oban.Worker
@@ -296,6 +298,7 @@ defmodule AiDrift.Jobs.BaselineComputer do
   defp calculate_mean(values), do: Enum.sum(values) / length(values)
 
   defp calculate_std([]), do: 0.0
+
   defp calculate_std(values) do
     mean = calculate_mean(values)
     variance = Enum.map(values, fn x -> :math.pow(x - mean, 2) end) |> calculate_mean()
@@ -303,6 +306,7 @@ defmodule AiDrift.Jobs.BaselineComputer do
   end
 
   defp calculate_event_rate([]), do: 0.0
+
   defp calculate_event_rate(events) do
     case {List.first(events), List.last(events)} do
       {first, last} when first != nil and last != nil ->
@@ -328,12 +332,15 @@ defmodule AiDrift.Jobs.BaselineComputer do
       count: length(timestamps),
       first: List.first(timestamps),
       last: List.last(timestamps),
-      distribution: "uniform"  # Simplified for now
+      # Simplified for now
+      distribution: "uniform"
     }
   end
 
-  defp detect_weekly_pattern(_features), do: false  # Simplified
-  defp detect_monthly_pattern(_features), do: false  # Simplified
+  # Simplified
+  defp detect_weekly_pattern(_features), do: false
+  # Simplified
+  defp detect_monthly_pattern(_features), do: false
 
   # Update the BaselineManager GenServer with new baselines
   defp update_baseline_manager(system_id, tenant_id) do

@@ -17,8 +17,10 @@ defmodule AiDrift.Jobs.PartitionManager do
 
   alias AiDrift.Repo
 
-  @months_ahead 3  # Create partitions 3 months in advance
-  @months_to_keep 12  # Keep 12 months of partitions
+  # Create partitions 3 months in advance
+  @months_ahead 3
+  # Keep 12 months of partitions
+  @months_to_keep 12
   @partition_tables ["ai_drift_events", "ai_drift_detections", "ai_drift_risk_scores"]
 
   @impl Oban.Worker
@@ -73,6 +75,7 @@ defmodule AiDrift.Jobs.PartitionManager do
   """
   def create_future_partitions do
     now = DateTime.utc_now()
+
     created_count =
       Enum.reduce(@partition_tables, 0, fn table, acc ->
         acc + create_table_partitions(table, now)
@@ -111,10 +114,11 @@ defmodule AiDrift.Jobs.PartitionManager do
   Analyze partition health and performance.
   """
   def analyze_partition_health do
-    stats = Enum.map(@partition_tables, fn table ->
-      {table, get_partition_stats(table)}
-    end)
-    |> Enum.into(%{})
+    stats =
+      Enum.map(@partition_tables, fn table ->
+        {table, get_partition_stats(table)}
+      end)
+      |> Enum.into(%{})
 
     {:ok, stats}
   rescue
@@ -143,6 +147,7 @@ defmodule AiDrift.Jobs.PartitionManager do
             Logger.warning("[PartitionManager] Failed to create partition: #{partition_name}",
               reason: reason
             )
+
             created
         end
       else
@@ -166,6 +171,7 @@ defmodule AiDrift.Jobs.PartitionManager do
           Logger.warning("[PartitionManager] Failed to archive partition: #{partition_name}",
             reason: reason
           )
+
           archived
       end
     end)
@@ -198,10 +204,12 @@ defmodule AiDrift.Jobs.PartitionManager do
   # Create a new partition
   defp create_partition(parent_table, partition_name, %Date{} = partition_date) do
     start_date = partition_date |> Date.beginning_of_month()
+
     end_date =
       partition_date
       |> Date.end_of_month()
-      |> Date.add(1)  # Exclusive upper bound
+      # Exclusive upper bound
+      |> Date.add(1)
 
     query = """
     CREATE TABLE IF NOT EXISTS #{partition_name}
@@ -220,6 +228,7 @@ defmodule AiDrift.Jobs.PartitionManager do
           partition: partition_name,
           error: inspect(error)
         )
+
         {:error, error}
     end
   end
@@ -256,7 +265,9 @@ defmodule AiDrift.Jobs.PartitionManager do
 
     Enum.each(indexes, fn index_query ->
       case Repo.query(index_query) do
-        {:ok, _} -> :ok
+        {:ok, _} ->
+          :ok
+
         {:error, error} ->
           Logger.warning("[PartitionManager] Failed to create index",
             partition: partition_name,
@@ -306,7 +317,8 @@ defmodule AiDrift.Jobs.PartitionManager do
 
         case Repo.query(rename_query) do
           {:ok, _} -> :ok
-          {:error, _} -> :ok  # Ignore rename errors
+          # Ignore rename errors
+          {:error, _} -> :ok
         end
 
       {:error, error} ->
@@ -314,6 +326,7 @@ defmodule AiDrift.Jobs.PartitionManager do
           partition: partition_name,
           error: inspect(error)
         )
+
         {:error, error}
     end
   end

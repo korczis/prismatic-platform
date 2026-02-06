@@ -37,7 +37,8 @@ defmodule AiDrift.Epistemic.Engine do
   @doc """
   Detects if system is entering a bifurcation state.
   """
-  @spec detect_bifurcation(State.t(), State.t()) :: {:ok, BifurcationWindow.t() | nil} | {:error, term()}
+  @spec detect_bifurcation(State.t(), State.t()) ::
+          {:ok, BifurcationWindow.t() | nil} | {:error, term()}
   def detect_bifurcation(%State{} = previous_state, %State{} = current_state) do
     divergence = State.distance(previous_state, current_state)
 
@@ -79,7 +80,7 @@ defmodule AiDrift.Epistemic.Engine do
   Forces resolution of an active bifurcation window.
   """
   @spec resolve_bifurcation(String.t(), String.t(), String.t(), map()) ::
-    {:ok, BifurcationWindow.t()} | {:error, term()}
+          {:ok, BifurcationWindow.t()} | {:error, term()}
   def resolve_bifurcation(tenant_id, system_id, window_id, resolution_params) do
     with {:ok, window} <- get_bifurcation_window(tenant_id, system_id, window_id),
          :ok <- validate_resolution(window, resolution_params),
@@ -116,7 +117,8 @@ defmodule AiDrift.Epistemic.Engine do
       uncertainty: 0.0,
       entropy: 0.0,
       coherence: 1.0,
-      state_vector: List.duplicate(0.5, 128),  # Neutral initial state
+      # Neutral initial state
+      state_vector: List.duplicate(0.5, 128),
       state_dimensions: 128,
       evidence_count: 1,
       contradiction_count: 0,
@@ -130,43 +132,44 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp extract_evidence(event, state_id) do
-    evidence_items = [
-      # Extract metric evidence
-      if event.confidence do
-        %{
-          state_id: state_id,
-          system_id: event.system_id,
-          tenant_id: event.tenant_id,
-          evidence_type: "metric",
-          evidence_source: "event_confidence",
-          evidence_key: "confidence",
-          evidence_value: %{"confidence" => event.confidence},
-          confidence: 1.0,
-          weight: 1.0,
-          observed_at: event.timestamp
-        }
-      end,
-
-      # Extract feature evidence
-      if event.features do
-        Enum.map(event.features, fn {key, value} ->
+    evidence_items =
+      [
+        # Extract metric evidence
+        if event.confidence do
           %{
             state_id: state_id,
             system_id: event.system_id,
             tenant_id: event.tenant_id,
             evidence_type: "metric",
-            evidence_source: "event_features",
-            evidence_key: "feature_#{key}",
-            evidence_value: %{key => value},
-            confidence: 0.8,
-            weight: 0.8,
+            evidence_source: "event_confidence",
+            evidence_key: "confidence",
+            evidence_value: %{"confidence" => event.confidence},
+            confidence: 1.0,
+            weight: 1.0,
             observed_at: event.timestamp
           }
-        end)
-      end
-    ]
-    |> List.flatten()
-    |> Enum.reject(&is_nil/1)
+        end,
+
+        # Extract feature evidence
+        if event.features do
+          Enum.map(event.features, fn {key, value} ->
+            %{
+              state_id: state_id,
+              system_id: event.system_id,
+              tenant_id: event.tenant_id,
+              evidence_type: "metric",
+              evidence_source: "event_features",
+              evidence_key: "feature_#{key}",
+              evidence_value: %{key => value},
+              confidence: 0.8,
+              weight: 0.8,
+              observed_at: event.timestamp
+            }
+          end)
+        end
+      ]
+      |> List.flatten()
+      |> Enum.reject(&is_nil/1)
 
     # Insert evidence
     {_count, _} = Repo.insert_all(Evidence, evidence_items)
@@ -221,8 +224,8 @@ defmodule AiDrift.Epistemic.Engine do
 
     new_confidence =
       decay_factor * prev_confidence +
-      event_weight * (event.confidence || prev_confidence) +
-      (1 - decay_factor - event_weight) * evidence_summary.average_confidence
+        event_weight * (event.confidence || prev_confidence) +
+        (1 - decay_factor - event_weight) * evidence_summary.average_confidence
 
     # Clamp to [0, 1]
     max(0.0, min(1.0, new_confidence))
@@ -243,16 +246,18 @@ defmodule AiDrift.Epistemic.Engine do
     change_rate = 0.1
     direction = if evidence_summary.contradiction_count > 0, do: 1, else: -1
 
-    new_entropy = prev_entropy + (change_rate * direction)
-    max(0.0, new_entropy)  # No upper bound on entropy
+    new_entropy = prev_entropy + change_rate * direction
+    # No upper bound on entropy
+    max(0.0, new_entropy)
   end
 
   defp calculate_coherence(evidence_summary) do
     # Coherence is inverse of contradiction ratio
     if evidence_summary.count > 0 do
-      1.0 - (evidence_summary.contradiction_count / evidence_summary.count)
+      1.0 - evidence_summary.contradiction_count / evidence_summary.count
     else
-      0.5  # Neutral coherence when no evidence
+      # Neutral coherence when no evidence
+      0.5
     end
   end
 
@@ -262,16 +267,18 @@ defmodule AiDrift.Epistemic.Engine do
     learning_rate = 0.05
 
     # Generate perturbation from event
-    perturbation = prev_vector
+    perturbation =
+      prev_vector
       |> Enum.with_index()
       |> Enum.map(fn {val, idx} ->
         # Use event features to perturb specific dimensions
-        feature_impact = if event.features do
-          feature_key = "dim_#{idx}"
-          Map.get(event.features, feature_key, 0.0)
-        else
-          0.0
-        end
+        feature_impact =
+          if event.features do
+            feature_key = "dim_#{idx}"
+            Map.get(event.features, feature_key, 0.0)
+          else
+            0.0
+          end
 
         noise = (:rand.uniform() - 0.5) * 0.01
         val * momentum + learning_rate * (feature_impact + noise)
@@ -279,6 +286,7 @@ defmodule AiDrift.Epistemic.Engine do
 
     # Normalize to unit sphere
     magnitude = :math.sqrt(Enum.reduce(perturbation, 0, fn x, acc -> acc + x * x end))
+
     if magnitude > 0 do
       Enum.map(perturbation, &(&1 / magnitude))
     else
@@ -307,7 +315,9 @@ defmodule AiDrift.Epistemic.Engine do
 
   defp check_bifurcation(previous_state, current_state) do
     case detect_bifurcation(previous_state, current_state) do
-      {:ok, _window} -> :ok
+      {:ok, _window} ->
+        :ok
+
       {:error, reason} ->
         Logger.warning("Bifurcation detection failed: #{inspect(reason)}")
         :ok
@@ -322,7 +332,8 @@ defmodule AiDrift.Epistemic.Engine do
       start_state_id: state.state_id,
       started_at: DateTime.utc_now(),
       bifurcation_type: classify_bifurcation(state, divergence),
-      branch_count: 2,  # Initially assume binary bifurcation
+      # Initially assume binary bifurcation
+      branch_count: 2,
       max_divergence: divergence,
       status: "open",
       requires_intervention: divergence > 0.8
@@ -343,6 +354,7 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp maybe_close_bifurcation(nil, _), do: {:ok, nil}
+
   defp maybe_close_bifurcation(window, current_state) do
     if current_state.stability_score > @stability_threshold do
       close_bifurcation_window(window, %{
@@ -356,11 +368,12 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp close_bifurcation_window(window, resolution_params) do
-    attrs = Map.merge(resolution_params, %{
-      end_state_id: resolution_params.resolved_to_state_id,
-      ended_at: DateTime.utc_now(),
-      status: "closed"
-    })
+    attrs =
+      Map.merge(resolution_params, %{
+        end_state_id: resolution_params.resolved_to_state_id,
+        ended_at: DateTime.utc_now(),
+        status: "closed"
+      })
 
     window
     |> BifurcationWindow.changeset(attrs)
@@ -384,11 +397,12 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp get_bifurcation_window(tenant_id, system_id, window_id) do
-    window = Repo.get_by(BifurcationWindow,
-      tenant_id: tenant_id,
-      system_id: system_id,
-      window_id: window_id
-    )
+    window =
+      Repo.get_by(BifurcationWindow,
+        tenant_id: tenant_id,
+        system_id: system_id,
+        window_id: window_id
+      )
 
     if window, do: {:ok, window}, else: {:error, :not_found}
   end
@@ -400,8 +414,12 @@ defmodule AiDrift.Epistemic.Engine do
     metrics = ["confidence", "uncertainty", "entropy"]
 
     Enum.each(metrics, fn metric ->
-      update_persistence_window(state.tenant_id, state.system_id, metric,
-        Map.get(state, String.to_existing_atom(metric)))
+      update_persistence_window(
+        state.tenant_id,
+        state.system_id,
+        metric,
+        Map.get(state, String.to_existing_atom(metric))
+      )
     end)
 
     :ok
@@ -414,9 +432,11 @@ defmodule AiDrift.Epistemic.Engine do
           {:state_change, updated_window, new_state} ->
             Repo.update(PersistenceWindow.changeset(updated_window, %{}))
             Logger.info("Persistence window #{metric_key} changed to #{new_state}")
+
           {:ok, updated_window} ->
             Repo.update(PersistenceWindow.changeset(updated_window, %{}))
         end
+
       _ ->
         :ok
     end
@@ -426,7 +446,8 @@ defmodule AiDrift.Epistemic.Engine do
     case Repo.get_by(PersistenceWindow,
            tenant_id: tenant_id,
            system_id: system_id,
-           metric_key: metric_key) do
+           metric_key: metric_key
+         ) do
       nil ->
         attrs = %{
           tenant_id: tenant_id,
@@ -457,6 +478,7 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp summarize_state(nil), do: nil
+
   defp summarize_state(state) do
     %{
       state_id: state.state_id,
@@ -477,43 +499,49 @@ defmodule AiDrift.Epistemic.Engine do
     %{
       total_evidence: length(evidence_list),
       valid_evidence: valid_count,
-      validity_ratio: if(length(evidence_list) > 0, do: valid_count / length(evidence_list), else: 0),
+      validity_ratio:
+        if(length(evidence_list) > 0, do: valid_count / length(evidence_list), else: 0),
       total_weight: total_weight,
-      average_weight: if(length(evidence_list) > 0, do: total_weight / length(evidence_list), else: 0)
+      average_weight:
+        if(length(evidence_list) > 0, do: total_weight / length(evidence_list), else: 0)
     }
   end
 
   defp requires_intervention?(state, bifurcations) do
     (state && State.critical?(state)) or
-    Enum.any?(bifurcations, &BifurcationWindow.critical?/1)
+      Enum.any?(bifurcations, &BifurcationWindow.critical?/1)
   end
 
   defp generate_recommendations(state, bifurcations) do
     recommendations = []
 
-    recommendations = if state && state.confidence < 0.5 do
-      ["Investigate low confidence state" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state && state.confidence < 0.5 do
+        ["Investigate low confidence state" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if state && state.uncertainty > 0.7 do
-      ["High uncertainty detected - consider additional monitoring" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if state && state.uncertainty > 0.7 do
+        ["High uncertainty detected - consider additional monitoring" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if length(bifurcations) > 0 do
-      ["#{length(bifurcations)} active bifurcation(s) require attention" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if length(bifurcations) > 0 do
+        ["#{length(bifurcations)} active bifurcation(s) require attention" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if Enum.any?(bifurcations, &(&1.requires_intervention)) do
-      ["CRITICAL: Manual intervention required for bifurcation" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if Enum.any?(bifurcations, & &1.requires_intervention) do
+        ["CRITICAL: Manual intervention required for bifurcation" | recommendations]
+      else
+        recommendations
+      end
 
     if length(recommendations) == 0 do
       ["System operating within normal parameters"]

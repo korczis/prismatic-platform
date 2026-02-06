@@ -125,7 +125,6 @@ defmodule AiDrift.Statistics.CramerVonMises do
     count / length(sorted_sample)
   end
 
-
   @doc """
   Estimates the p-value using asymptotic distribution approximation.
 

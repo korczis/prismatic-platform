@@ -255,6 +255,7 @@ defmodule AiDriftWeb.AlertDashboardLive do
   @impl true
   def handle_event("filter_severity", %{"value" => severity}, socket) do
     severity_filter = if severity == "", do: nil, else: severity
+
     {:noreply,
      socket
      |> assign(:selected_severity, severity_filter)
@@ -264,6 +265,7 @@ defmodule AiDriftWeb.AlertDashboardLive do
   @impl true
   def handle_event("filter_system", %{"value" => system}, socket) do
     system_filter = if system == "", do: nil, else: system
+
     {:noreply,
      socket
      |> assign(:filter_system, system_filter)
@@ -391,6 +393,7 @@ defmodule AiDriftWeb.AlertDashboardLive do
   defp status_badge_color(_), do: "bg-gray-100 text-gray-800"
 
   defp format_time(nil), do: "Unknown"
+
   defp format_time(datetime) do
     # Simple relative time formatting
     seconds_ago = DateTime.diff(DateTime.utc_now(), datetime)

@@ -97,7 +97,8 @@ defmodule AiDrift.Auth.RBAC do
     },
     "audit_logs" => %{
       read: [:read_audit_logs],
-      write: []  # Audit logs are write-only through system
+      # Audit logs are write-only through system
+      write: []
     },
     "analytics" => %{
       read: [:read_analytics],
@@ -126,6 +127,7 @@ defmodule AiDrift.Auth.RBAC do
 
     authorized
   end
+
   def authorize(_, _), do: false
 
   @doc """
@@ -146,6 +148,7 @@ defmodule AiDrift.Auth.RBAC do
 
     authorized
   end
+
   def authorize_resource(_, _, _), do: false
 
   @doc """
@@ -155,6 +158,7 @@ defmodule AiDrift.Auth.RBAC do
   def has_role?(%{role: user_role}, required_role) do
     user_role == required_role or user_role == :admin
   end
+
   def has_role?(_, _), do: false
 
   @doc """
@@ -162,6 +166,7 @@ defmodule AiDrift.Auth.RBAC do
   """
   @spec has_permission?(role(), permission()) :: boolean()
   def has_permission?(:admin, _permission), do: true
+
   def has_permission?(role, permission) do
     case Map.get(@role_permissions, role) do
       nil -> false
@@ -174,6 +179,7 @@ defmodule AiDrift.Auth.RBAC do
   """
   @spec can_access_resource?(role(), resource(), action()) :: boolean()
   def can_access_resource?(:admin, _resource, _action), do: true
+
   def can_access_resource?(role, resource, action) do
     with {:ok, resource_perms} <- get_resource_permissions(resource, action),
          role_perms when is_list(role_perms) <- Map.get(@role_permissions, role) do
@@ -188,6 +194,7 @@ defmodule AiDrift.Auth.RBAC do
   """
   @spec get_role_permissions(role()) :: list(permission())
   def get_role_permissions(:admin), do: [:all_permissions]
+
   def get_role_permissions(role) do
     Map.get(@role_permissions, role, [])
   end
@@ -195,7 +202,8 @@ defmodule AiDrift.Auth.RBAC do
   @doc """
   Gets required permissions for a resource action.
   """
-  @spec get_resource_permissions(resource(), action()) :: {:ok, list(permission())} | {:error, :not_found}
+  @spec get_resource_permissions(resource(), action()) ::
+          {:ok, list(permission())} | {:error, :not_found}
   def get_resource_permissions(resource, action) do
     case Map.get(@resource_permissions, resource) do
       nil ->
@@ -243,6 +251,7 @@ defmodule AiDrift.Auth.RBAC do
       {:error, "Invalid role: #{role}"}
     end
   end
+
   def validate_context(_), do: {:error, "Invalid user context"}
 
   @doc """
@@ -256,6 +265,7 @@ defmodule AiDrift.Auth.RBAC do
         user: user_context.user,
         permission: permission
     end
+
     :ok
   end
 
@@ -271,6 +281,7 @@ defmodule AiDrift.Auth.RBAC do
         resource: resource,
         action: action
     end
+
     :ok
   end
 
@@ -279,9 +290,11 @@ defmodule AiDrift.Auth.RBAC do
   """
   @spec effective_permissions(user_context()) :: list(permission())
   def effective_permissions(%{role: :admin}), do: [:all_permissions]
+
   def effective_permissions(%{role: role}) do
     get_role_permissions(role)
   end
+
   def effective_permissions(_), do: []
 
   @doc """
@@ -289,6 +302,7 @@ defmodule AiDrift.Auth.RBAC do
   """
   @spec can_delegate?(user_context(), role()) :: boolean()
   def can_delegate?(%{role: :admin}, _target_role), do: true
+
   def can_delegate?(%{role: delegator_role}, target_role) do
     # Can only delegate roles with equal or fewer permissions
     role_hierarchy = %{
@@ -304,6 +318,7 @@ defmodule AiDrift.Auth.RBAC do
 
     delegator_level >= target_level
   end
+
   def can_delegate?(_, _), do: false
 end
 
@@ -315,6 +330,7 @@ defmodule AiDrift.Auth.UnauthorizedError do
 
   def exception(opts) do
     msg = Keyword.get(opts, :message, "Unauthorized access")
+
     %__MODULE__{
       message: msg,
       user: Keyword.get(opts, :user),

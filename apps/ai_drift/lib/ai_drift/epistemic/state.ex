@@ -17,34 +17,34 @@ defmodule AiDrift.Epistemic.State do
   @state_types ~w(nominal degraded bifurcating recovering critical stable)
 
   schema "ai_drift_epistemic_states" do
-    field :system_id, :string
-    field :tenant_id, :string
-    field :state_id, :string
-    field :previous_state_id, :string
-    field :state_type, :string
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:state_id, :string)
+    field(:previous_state_id, :string)
+    field(:state_type, :string)
 
     # Core epistemic values
-    field :confidence, :float
-    field :uncertainty, :float
-    field :entropy, :float
-    field :coherence, :float
+    field(:confidence, :float)
+    field(:uncertainty, :float)
+    field(:entropy, :float)
+    field(:coherence, :float)
 
     # State vector
-    field :state_vector, {:array, :float}
-    field :state_dimensions, :integer
+    field(:state_vector, {:array, :float})
+    field(:state_dimensions, :integer)
 
     # Evidence tracking
-    field :evidence_count, :integer
-    field :contradiction_count, :integer, default: 0
-    field :signal_strength, :float
+    field(:evidence_count, :integer)
+    field(:contradiction_count, :integer, default: 0)
+    field(:signal_strength, :float)
 
     # Timing
-    field :observed_at, :utc_datetime_usec
-    field :transition_duration_ms, :integer
+    field(:observed_at, :utc_datetime_usec)
+    field(:transition_duration_ms, :integer)
 
     # Metadata
-    field :metadata, :map, default: %{}
-    field :feature_snapshot, :map
+    field(:metadata, :map, default: %{})
+    field(:feature_snapshot, :map)
 
     timestamps()
   end
@@ -69,7 +69,10 @@ defmodule AiDrift.Epistemic.State do
     |> validate_number(:uncertainty, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
     |> validate_number(:entropy, greater_than_or_equal_to: 0.0)
     |> validate_number(:coherence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
-    |> validate_number(:signal_strength, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:signal_strength,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> validate_number(:evidence_count, greater_than: 0)
     |> validate_number(:contradiction_count, greater_than_or_equal_to: 0)
     |> validate_state_vector()
@@ -83,10 +86,13 @@ defmodule AiDrift.Epistemic.State do
       cond do
         not is_list(vector) ->
           [state_vector: "must be a list of floats"]
+
         dimensions && length(vector) != dimensions ->
           [state_vector: "must have exactly #{dimensions} dimensions"]
+
         not Enum.all?(vector, &is_float/1) ->
           [state_vector: "must contain only float values"]
+
         true ->
           []
       end
@@ -112,10 +118,10 @@ defmodule AiDrift.Epistemic.State do
   @spec critical?(t()) :: boolean()
   def critical?(%__MODULE__{} = state) do
     state.state_type in ~w(critical bifurcating) or
-    state.confidence < 0.3 or
-    state.uncertainty > 0.8 or
-    state.coherence < 0.2 or
-    state.contradiction_count > state.evidence_count * 0.5
+      state.confidence < 0.3 or
+      state.uncertainty > 0.8 or
+      state.coherence < 0.2 or
+      state.contradiction_count > state.evidence_count * 0.5
   end
 
   @doc """
@@ -125,21 +131,22 @@ defmodule AiDrift.Epistemic.State do
   def stability_score(%__MODULE__{} = state) do
     weights = %{
       confidence: 0.3,
-      uncertainty: -0.25,  # Negative weight (higher uncertainty = lower stability)
+      # Negative weight (higher uncertainty = lower stability)
+      uncertainty: -0.25,
       coherence: 0.25,
       signal_strength: 0.2
     }
 
     base_score =
       weights.confidence * state.confidence +
-      weights.uncertainty * (1.0 - state.uncertainty) +
-      weights.coherence * state.coherence +
-      weights.signal_strength * state.signal_strength
+        weights.uncertainty * (1.0 - state.uncertainty) +
+        weights.coherence * state.coherence +
+        weights.signal_strength * state.signal_strength
 
     # Penalty for contradictions
     contradiction_penalty =
       if state.evidence_count > 0 do
-        1.0 - (state.contradiction_count / state.evidence_count)
+        1.0 - state.contradiction_count / state.evidence_count
       else
         1.0
       end

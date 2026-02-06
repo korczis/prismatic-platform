@@ -25,6 +25,7 @@ defmodule AiDriftWeb.Router do
 
     # Security plugs
     plug(AiDriftWeb.Plugs.APIAuth)
+
     plug(AiDriftWeb.Plugs.RateLimiter,
       requests_per_minute: 60,
       burst_size: 10,
@@ -37,6 +38,7 @@ defmodule AiDriftWeb.Router do
     plug(:accepts, ["json"])
     plug(OpenApiSpex.Plug.PutApiSpec, module: AiDriftWeb.ApiSpec)
     plug(AiDriftWeb.Plugs.APIAuth)
+
     plug(AiDriftWeb.Plugs.RateLimiter,
       requests_per_minute: 300,
       burst_size: 50,

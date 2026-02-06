@@ -290,6 +290,7 @@ defmodule AiDrift.Statistics.KolmogorovSmirnov do
         1..k_max
         |> Enum.reduce(0.0, fn k, acc ->
           term = :math.exp(-2.0 * k * k * lambda * lambda)
+
           if rem(k, 2) == 1 do
             acc + term
           else

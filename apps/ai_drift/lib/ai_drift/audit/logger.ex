@@ -15,8 +15,14 @@ defmodule AiDrift.Audit.Logger do
   # alias AiDrift.Repo
   # alias AiDrift.Audit.LogEntry
 
-  @type event_type :: :api_call | :authentication | :authorization | :data_access |
-                      :configuration_change | :drift_detection | :alert_triggered
+  @type event_type ::
+          :api_call
+          | :authentication
+          | :authorization
+          | :data_access
+          | :configuration_change
+          | :drift_detection
+          | :alert_triggered
 
   @type severity :: :info | :warning | :error | :critical
 
@@ -24,7 +30,8 @@ defmodule AiDrift.Audit.Logger do
   defstruct [:buffer, :buffer_size, :flush_interval, :max_buffer_size]
 
   # Default configuration
-  @default_flush_interval 1000  # milliseconds
+  # milliseconds
+  @default_flush_interval 1000
   @default_max_buffer_size 100
 
   ## Client API
@@ -183,6 +190,7 @@ defmodule AiDrift.Audit.Logger do
     if state.buffer_size > 0 do
       flush_to_database(state.buffer)
     end
+
     {:reply, :ok, %{state | buffer: [], buffer_size: 0}}
   end
 
@@ -222,11 +230,21 @@ defmodule AiDrift.Audit.Logger do
       response_code: Map.get(params, :response_code),
       response_time_ms: Map.get(params, :response_time_ms),
       metadata: Map.get(params, :metadata, %{}),
-      details: Map.drop(params, [
-        :user, :tenant_id, :ip_address, :user_agent,
-        :request_id, :session_id, :action, :resource,
-        :result, :response_code, :response_time_ms, :metadata
-      ])
+      details:
+        Map.drop(params, [
+          :user,
+          :tenant_id,
+          :ip_address,
+          :user_agent,
+          :request_id,
+          :session_id,
+          :action,
+          :resource,
+          :result,
+          :response_code,
+          :response_time_ms,
+          :metadata
+        ])
     }
   end
 
@@ -262,11 +280,12 @@ defmodule AiDrift.Audit.Logger do
     # In production, this would query PostgreSQL
     entries = :ets.tab2list(table)
 
-    filtered = Enum.filter(entries, fn {_ts, entry} ->
-      matches_filters?(entry, filters)
-    end)
-    |> Enum.map(fn {_ts, entry} -> entry end)
-    |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+    filtered =
+      Enum.filter(entries, fn {_ts, entry} ->
+        matches_filters?(entry, filters)
+      end)
+      |> Enum.map(fn {_ts, entry} -> entry end)
+      |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
 
     {:ok, filtered}
   rescue
@@ -293,12 +312,15 @@ defmodule AiDrift.Audit.Logger do
       value
     end
   end
+
   defp sanitize_value(value) when is_map(value) do
     Map.new(value, fn {k, v} -> {k, sanitize_value(v)} end)
   end
+
   defp sanitize_value(value) when is_list(value) do
     Enum.map(value, &sanitize_value/1)
   end
+
   defp sanitize_value(value), do: value
 
   @spec ensure_audit_table() :: atom()

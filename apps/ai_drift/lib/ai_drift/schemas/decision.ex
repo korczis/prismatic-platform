@@ -10,19 +10,19 @@ defmodule AiDrift.Schemas.Decision do
   @foreign_key_type :binary_id
 
   schema "ai_drift_decisions" do
-    field :decision_id, :string
-    field :request_id, :binary_id
-    field :model_id, :string
-    field :system_id, :string
-    field :tenant_id, :string
-    field :decision_type, :string
-    field :confidence_score, :float
-    field :risk_level, :string
-    field :compliance_status, :string
-    field :metadata, :map, default: %{}
-    field :narrative, :string
-    field :audit_trail, {:array, :map}, default: []
-    field :recorded_at, :utc_datetime_usec
+    field(:decision_id, :string)
+    field(:request_id, :binary_id)
+    field(:model_id, :string)
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:decision_type, :string)
+    field(:confidence_score, :float)
+    field(:risk_level, :string)
+    field(:compliance_status, :string)
+    field(:metadata, :map, default: %{})
+    field(:narrative, :string)
+    field(:audit_trail, {:array, :map}, default: [])
+    field(:recorded_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -39,7 +39,10 @@ defmodule AiDrift.Schemas.Decision do
     |> cast(attrs, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields)
     |> validate_inclusion(:risk_level, @risk_levels)
-    |> validate_number(:confidence_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:confidence_score,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> unique_constraint(:decision_id)
   end
 

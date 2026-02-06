@@ -20,37 +20,37 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
   @statuses ~w(open closed intervened)
 
   schema "ai_drift_bifurcation_windows" do
-    field :system_id, :string
-    field :tenant_id, :string
-    field :window_id, :string
+    field(:system_id, :string)
+    field(:tenant_id, :string)
+    field(:window_id, :string)
 
     # Window boundaries
-    field :start_state_id, :string
-    field :end_state_id, :string
-    field :started_at, :utc_datetime_usec
-    field :ended_at, :utc_datetime_usec
-    field :duration_ms, :integer
+    field(:start_state_id, :string)
+    field(:end_state_id, :string)
+    field(:started_at, :utc_datetime_usec)
+    field(:ended_at, :utc_datetime_usec)
+    field(:duration_ms, :integer)
 
     # Bifurcation characteristics
-    field :bifurcation_type, :string
-    field :branch_count, :integer, default: 2
-    field :max_divergence, :float
-    field :oscillation_frequency, :float
+    field(:bifurcation_type, :string)
+    field(:branch_count, :integer, default: 2)
+    field(:max_divergence, :float)
+    field(:oscillation_frequency, :float)
 
     # Resolution
-    field :resolution_type, :string
-    field :resolved_to_state_id, :string
-    field :resolution_confidence, :float
+    field(:resolution_type, :string)
+    field(:resolved_to_state_id, :string)
+    field(:resolution_confidence, :float)
 
     # Impact metrics
-    field :decisions_affected, :integer, default: 0
-    field :risk_accumulation, :float, default: 0.0
-    field :stability_impact, :float
+    field(:decisions_affected, :integer, default: 0)
+    field(:risk_accumulation, :float, default: 0.0)
+    field(:stability_impact, :float)
 
     # Status
-    field :status, :string, default: "open"
-    field :requires_intervention, :boolean, default: false
-    field :intervention_notes, :string
+    field(:status, :string, default: "open")
+    field(:requires_intervention, :boolean, default: false)
+    field(:intervention_notes, :string)
 
     timestamps()
   end
@@ -77,9 +77,17 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
     |> validate_number(:branch_count, greater_than: 1)
     |> validate_number(:max_divergence, greater_than: 0.0)
     |> validate_number(:oscillation_frequency, greater_than: 0.0, allow_nil: true)
-    |> validate_number(:resolution_confidence, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0, allow_nil: true)
+    |> validate_number(:resolution_confidence,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0,
+      allow_nil: true
+    )
     |> validate_number(:risk_accumulation, greater_than_or_equal_to: 0.0)
-    |> validate_number(:stability_impact, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0, allow_nil: true)
+    |> validate_number(:stability_impact,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0,
+      allow_nil: true
+    )
     |> validate_window_closure()
     |> calculate_duration()
   end
@@ -93,12 +101,16 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
     cond do
       status in ~w(closed intervened) and is_nil(end_state_id) ->
         add_error(changeset, :end_state_id, "must be present when window is closed")
+
       status in ~w(closed intervened) and is_nil(ended_at) ->
         add_error(changeset, :ended_at, "must be present when window is closed")
+
       status in ~w(closed intervened) and is_nil(resolution_type) ->
         add_error(changeset, :resolution_type, "must be present when window is closed")
+
       status == "open" and not is_nil(ended_at) ->
         add_error(changeset, :ended_at, "must be nil when window is open")
+
       true ->
         changeset
     end
@@ -122,10 +134,10 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
   @spec critical?(t()) :: boolean()
   def critical?(%__MODULE__{} = window) do
     window.requires_intervention or
-    window.bifurcation_type in ~w(chaotic unstable) or
-    window.max_divergence > 0.8 or
-    window.risk_accumulation > 0.7 or
-    (window.branch_count > 3 and window.status == "open")
+      window.bifurcation_type in ~w(chaotic unstable) or
+      window.max_divergence > 0.8 or
+      window.risk_accumulation > 0.7 or
+      (window.branch_count > 3 and window.status == "open")
   end
 
   @doc """
@@ -133,13 +145,14 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
   """
   @spec severity_score(t()) :: float()
   def severity_score(%__MODULE__{} = window) do
-    base_score = case window.bifurcation_type do
-      "divergent" -> 0.4
-      "oscillating" -> 0.5
-      "unstable" -> 0.7
-      "chaotic" -> 0.9
-      _ -> 0.3
-    end
+    base_score =
+      case window.bifurcation_type do
+        "divergent" -> 0.4
+        "oscillating" -> 0.5
+        "unstable" -> 0.7
+        "chaotic" -> 0.9
+        _ -> 0.3
+      end
 
     # Adjust for branch count (more branches = higher severity)
     branch_factor = :math.log(window.branch_count) / :math.log(10)
@@ -160,9 +173,9 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
 
     severity =
       weights.base * base_score +
-      weights.branches * min(branch_factor, 1.0) +
-      weights.divergence * divergence_factor +
-      weights.risk * risk_factor
+        weights.branches * min(branch_factor, 1.0) +
+        weights.divergence * divergence_factor +
+        weights.risk * risk_factor
 
     # Cap at 1.0
     min(severity, 1.0)

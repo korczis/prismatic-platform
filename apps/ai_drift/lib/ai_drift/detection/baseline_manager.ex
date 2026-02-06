@@ -167,11 +167,13 @@ defmodule AiDrift.Detection.BaselineManager do
   @impl true
   def handle_call({:get_baseline_stats, system_id, tenant_id}, _from, state) do
     key = {system_id, tenant_id}
+
     stats = %{
       baselines: Map.get(state.baselines, key, %{}),
       last_updated: DateTime.utc_now(),
       active_types: Map.keys(Map.get(state.baselines, key, %{}))
     }
+
     {:reply, {:ok, stats}, state}
   end
 

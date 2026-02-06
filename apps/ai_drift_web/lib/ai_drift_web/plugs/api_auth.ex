@@ -115,11 +115,12 @@ defmodule AiDriftWeb.Plugs.APIAuth do
     env_keys = load_env_api_keys()
 
     # In production, also load from database
-    db_keys = if System.get_env("MIX_ENV") == "prod" do
-      load_database_api_keys()
-    else
-      %{}
-    end
+    db_keys =
+      if System.get_env("MIX_ENV") == "prod" do
+        load_database_api_keys()
+      else
+        %{}
+      end
 
     Map.merge(env_keys, db_keys)
   end
@@ -207,6 +208,7 @@ defmodule AiDriftWeb.Plugs.APIAuth do
 
   @spec token_expired?(map()) :: boolean()
   defp token_expired?(%{expires_at: nil}), do: false
+
   defp token_expired?(%{expires_at: expires_at}) do
     DateTime.compare(expires_at, DateTime.utc_now()) == :lt
   end
@@ -224,11 +226,14 @@ defmodule AiDriftWeb.Plugs.APIAuth do
     conn
     |> put_status(401)
     |> put_resp_content_type("application/json")
-    |> send_resp(401, Jason.encode!(%{
-      error: "Unauthorized",
-      message: reason,
-      timestamp: DateTime.utc_now()
-    }))
+    |> send_resp(
+      401,
+      Jason.encode!(%{
+        error: "Unauthorized",
+        message: reason,
+        timestamp: DateTime.utc_now()
+      })
+    )
     |> halt()
   end
 
@@ -259,6 +264,7 @@ defmodule AiDriftWeb.Plugs.APIAuth do
   defp mask_token(token) when byte_size(token) <= 8 do
     "***"
   end
+
   defp mask_token(token) do
     visible = String.slice(token, 0..3)
     "#{visible}...***"

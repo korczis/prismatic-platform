@@ -68,18 +68,22 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
     # Wait for all tasks with timeout
     timeout = Keyword.get(opts, :timeout, 5000)
 
-    results = Task.yield_many(tasks, timeout)
-    |> Enum.map(fn {task, res} ->
-      case res do
-        {:ok, result} -> result
-        {:exit, reason} ->
-          Task.shutdown(task, :brutal_kill)
-          {:error, reason}
-        nil ->
-          Task.shutdown(task, :brutal_kill)
-          {:error, :timeout}
-      end
-    end)
+    results =
+      Task.yield_many(tasks, timeout)
+      |> Enum.map(fn {task, res} ->
+        case res do
+          {:ok, result} ->
+            result
+
+          {:exit, reason} ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, reason}
+
+          nil ->
+            Task.shutdown(task, :brutal_kill)
+            {:error, :timeout}
+        end
+      end)
 
     # Process results
     case process_metric_results(results) do
@@ -87,10 +91,14 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
         Logger.debug(
           "[EpistemicIntegration] Collected metrics for #{system_id}: #{inspect(metrics)}"
         )
+
         {:ok, metrics}
 
       error ->
-        Logger.error("[EpistemicIntegration] Failed to collect metrics for #{system_id}: #{inspect(error)}")
+        Logger.error(
+          "[EpistemicIntegration] Failed to collect metrics for #{system_id}: #{inspect(error)}"
+        )
+
         error
     end
   end
@@ -105,22 +113,22 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
   - Trend analysis
   - Evidence chains
   """
-  @spec generate_epistemic_report(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec generate_epistemic_report(String.t(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def generate_epistemic_report(system_id, tenant_id, opts \\ []) do
     from_date = Keyword.get(opts, :from, DateTime.add(DateTime.utc_now(), -7, :day))
     to_date = Keyword.get(opts, :to, DateTime.utc_now())
 
     with {:ok, epistemic_state} <- EpistemicEngine.get_state(system_id),
          {:ok, epistemic_history} <- EpistemicEngine.get_history(system_id, limit: 100),
-         {:ok, risk_report} <- RiskAccumulation.generate_risk_report(system_id, from_date, to_date),
+         {:ok, risk_report} <-
+           RiskAccumulation.generate_risk_report(system_id, from_date, to_date),
          {:ok, trend_data} <- get_trend_analysis(system_id, tenant_id, from_date, to_date) do
-
       report = %{
         system_id: system_id,
         tenant_id: tenant_id,
         generated_at: DateTime.utc_now(),
         period: %{from: from_date, to: to_date},
-
         epistemic: %{
           current_state: epistemic_state.state,
           confidence: epistemic_state.confidence,
@@ -128,18 +136,14 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
           last_transition: epistemic_state.last_transition,
           evidence: epistemic_state.evidence
         },
-
         transitions: format_transitions(epistemic_history.transitions),
-
         risk: %{
           current: risk_report.current_risk,
           peak: risk_report.peak_risk,
           average: risk_report.average_risk,
           trend: risk_report.risk_trend
         },
-
         metrics_trend: trend_data,
-
         recommendations: generate_recommendations(epistemic_state, risk_report)
       }
 
@@ -154,7 +158,8 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
   """
   @spec monitor_system(String.t(), String.t(), keyword()) :: {:ok, pid()} | {:error, term()}
   def monitor_system(system_id, tenant_id, opts \\ []) do
-    interval = Keyword.get(opts, :interval, 60_000)  # Default 1 minute
+    # Default 1 minute
+    interval = Keyword.get(opts, :interval, 60_000)
     callback = Keyword.get(opts, :callback, &default_monitor_callback/2)
 
     Task.start_link(fn ->
@@ -201,19 +206,20 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
     start_date = DateTime.add(end_date, -lookback, :hour)
 
     case Engine.calculate_trends(%{
-      "system_id" => system_id,
-      "tenant_id" => tenant_id,
-      "metric" => "confidence",
-      "start_date" => DateTime.to_iso8601(start_date),
-      "end_date" => DateTime.to_iso8601(end_date)
-    }) do
+           "system_id" => system_id,
+           "tenant_id" => tenant_id,
+           "metric" => "confidence",
+           "start_date" => DateTime.to_iso8601(start_date),
+           "end_date" => DateTime.to_iso8601(end_date)
+         }) do
       {:ok, trend_data} ->
         # Slope indicates trend direction
         slope = get_in(trend_data, [:statistics, :slope]) || 0.0
         {:ok, {:confidence_trend, slope}}
 
       _ ->
-        {:ok, {:confidence_trend, nil}}  # No trend data available
+        # No trend data available
+        {:ok, {:confidence_trend, nil}}
     end
   rescue
     _ -> {:ok, {:confidence_trend, nil}}
@@ -227,19 +233,24 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
 
   defp process_metric_results(results) do
     # Check for errors
-    errors = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    errors =
+      Enum.filter(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if length(errors) > 0 do
       {:error, {:partial_failure, errors}}
     else
       # Build metrics map
-      metrics = results
-      |> Enum.filter(fn {:ok, _} -> true; _ -> false end)
-      |> Enum.map(fn {:ok, {key, value}} -> {key, value} end)
-      |> Map.new()
+      metrics =
+        results
+        |> Enum.filter(fn
+          {:ok, _} -> true
+          _ -> false
+        end)
+        |> Enum.map(fn {:ok, {key, value}} -> {key, value} end)
+        |> Map.new()
 
       {:ok, metrics}
     end
@@ -249,18 +260,19 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
     # Get trends for key metrics
     metrics = ["drift_score", "confidence", "risk_score"]
 
-    trends = Enum.map(metrics, fn metric ->
-      case Engine.calculate_trends(%{
-        "system_id" => system_id,
-        "tenant_id" => tenant_id,
-        "metric" => metric,
-        "start_date" => DateTime.to_iso8601(from_date),
-        "end_date" => DateTime.to_iso8601(to_date)
-      }) do
-        {:ok, trend} -> {String.to_atom(metric), trend.trend}
-        _ -> {String.to_atom(metric), "unknown"}
-      end
-    end)
+    trends =
+      Enum.map(metrics, fn metric ->
+        case Engine.calculate_trends(%{
+               "system_id" => system_id,
+               "tenant_id" => tenant_id,
+               "metric" => metric,
+               "start_date" => DateTime.to_iso8601(from_date),
+               "end_date" => DateTime.to_iso8601(to_date)
+             }) do
+          {:ok, trend} -> {String.to_atom(metric), trend.trend}
+          _ -> {String.to_atom(metric), "unknown"}
+        end
+      end)
 
     {:ok, Map.new(trends)}
   rescue
@@ -273,7 +285,8 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
         from: t.from,
         to: t.to,
         timestamp: t.timestamp,
-        evidence: Enum.take(t.evidence, 2)  # Limit evidence for readability
+        # Limit evidence for readability
+        evidence: Enum.take(t.evidence, 2)
       }
     end)
   end
@@ -281,31 +294,34 @@ defmodule AiDrift.Analytics.EpistemicIntegration do
   defp generate_recommendations(epistemic_state, risk_report) do
     recommendations = []
 
-    recommendations = case epistemic_state.state do
-      :unstable ->
-        ["Immediate investigation required" | recommendations]
+    recommendations =
+      case epistemic_state.state do
+        :unstable ->
+          ["Immediate investigation required" | recommendations]
 
-      :watch ->
-        ["Monitor closely for next 24 hours" | recommendations]
+        :watch ->
+          ["Monitor closely for next 24 hours" | recommendations]
 
-      :unknown ->
-        ["Gather more data for accurate assessment" | recommendations]
+        :unknown ->
+          ["Gather more data for accurate assessment" | recommendations]
 
-      _ ->
+        _ ->
+          recommendations
+      end
+
+    recommendations =
+      if risk_report.risk_trend == :increasing do
+        ["Review risk mitigation strategies" | recommendations]
+      else
         recommendations
-    end
+      end
 
-    recommendations = if risk_report.risk_trend == :increasing do
-      ["Review risk mitigation strategies" | recommendations]
-    else
-      recommendations
-    end
-
-    recommendations = if epistemic_state.confidence && epistemic_state.confidence < 0.5 do
-      ["Low confidence - validate data sources" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if epistemic_state.confidence && epistemic_state.confidence < 0.5 do
+        ["Low confidence - validate data sources" | recommendations]
+      else
+        recommendations
+      end
 
     Enum.take(recommendations, 3)
   end

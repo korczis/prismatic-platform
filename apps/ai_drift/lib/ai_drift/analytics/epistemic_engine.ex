@@ -38,71 +38,72 @@ defmodule AiDrift.Analytics.EpistemicEngine do
   @type epistemic_state :: :stable | :watch | :unstable | :unknown
 
   @type state_data :: %{
-    current_state: epistemic_state(),
-    previous_state: epistemic_state() | nil,
-    persistence_counter: integer(),
-    last_transition: DateTime.t() | nil,
-    evidence_buffer: list(evidence_entry()),
-    metrics_history: list(metrics_snapshot()),
-    epistemic_confidence: float() | nil,
-    transition_history: list(transition_record())
-  }
+          current_state: epistemic_state(),
+          previous_state: epistemic_state() | nil,
+          persistence_counter: integer(),
+          last_transition: DateTime.t() | nil,
+          evidence_buffer: list(evidence_entry()),
+          metrics_history: list(metrics_snapshot()),
+          epistemic_confidence: float() | nil,
+          transition_history: list(transition_record())
+        }
 
   @type evidence_entry :: %{
-    timestamp: DateTime.t(),
-    metric: String.t(),
-    value: any(),
-    weight: float(),
-    reason: String.t()
-  }
+          timestamp: DateTime.t(),
+          metric: String.t(),
+          value: any(),
+          weight: float(),
+          reason: String.t()
+        }
 
   @type metrics_snapshot :: %{
-    timestamp: DateTime.t(),
-    drift_magnitude: float(),
-    confidence_trend: float() | nil,
-    baseline_stability: float(),
-    cumulative_risk: float(),
-    human_timing_context: map() | nil
-  }
+          timestamp: DateTime.t(),
+          drift_magnitude: float(),
+          confidence_trend: float() | nil,
+          baseline_stability: float(),
+          cumulative_risk: float(),
+          human_timing_context: map() | nil
+        }
 
   @type transition_record :: %{
-    from: epistemic_state(),
-    to: epistemic_state(),
-    timestamp: DateTime.t(),
-    trigger_metrics: map(),
-    evidence: list(String.t())
-  }
+          from: epistemic_state(),
+          to: epistemic_state(),
+          timestamp: DateTime.t(),
+          trigger_metrics: map(),
+          evidence: list(String.t())
+        }
 
   @type transition_rules :: %{
-    stable: %{
-      to_watch: transition_conditions(),
-      to_unstable: transition_conditions(),
-      to_unknown: transition_conditions()
-    },
-    watch: %{
-      to_stable: transition_conditions(),
-      to_unstable: transition_conditions(),
-      to_unknown: transition_conditions()
-    },
-    unstable: %{
-      to_watch: transition_conditions(),
-      to_stable: transition_conditions(),
-      to_unknown: transition_conditions()
-    },
-    unknown: %{
-      to_stable: transition_conditions(),
-      to_watch: transition_conditions(),
-      to_unstable: transition_conditions()
-    }
-  }
+          stable: %{
+            to_watch: transition_conditions(),
+            to_unstable: transition_conditions(),
+            to_unknown: transition_conditions()
+          },
+          watch: %{
+            to_stable: transition_conditions(),
+            to_unstable: transition_conditions(),
+            to_unknown: transition_conditions()
+          },
+          unstable: %{
+            to_watch: transition_conditions(),
+            to_stable: transition_conditions(),
+            to_unknown: transition_conditions()
+          },
+          unknown: %{
+            to_stable: transition_conditions(),
+            to_watch: transition_conditions(),
+            to_unstable: transition_conditions()
+          }
+        }
 
   @type transition_conditions :: %{
-    required_metrics: list(metric_condition()),
-    persistence_required: integer(),
-    confidence_threshold: float()
-  }
+          required_metrics: list(metric_condition()),
+          persistence_required: integer(),
+          confidence_threshold: float()
+        }
 
-  @type metric_condition :: {String.t(), :gt | :lt | :eq | :between, number() | {number(), number()}}
+  @type metric_condition ::
+          {String.t(), :gt | :lt | :eq | :between, number() | {number(), number()}}
 
   # Configuration
   @default_persistence_window 3
@@ -222,12 +223,13 @@ defmodule AiDrift.Analytics.EpistemicEngine do
     snapshot = build_metrics_snapshot(metrics)
 
     # Evaluate state transition
-    {new_system_state, transition_occurred} = evaluate_transition(
-      system_state,
-      snapshot,
-      state.transition_rules,
-      state.persistence_window
-    )
+    {new_system_state, transition_occurred} =
+      evaluate_transition(
+        system_state,
+        snapshot,
+        state.transition_rules,
+        state.persistence_window
+      )
 
     # Update epistemic confidence if applicable
     new_system_state = calculate_epistemic_confidence(new_system_state)
@@ -279,6 +281,7 @@ defmodule AiDrift.Analytics.EpistemicEngine do
           metrics: Enum.take(system_state.metrics_history, limit),
           evidence: Enum.take(system_state.evidence_buffer, limit)
         }
+
         {:reply, {:ok, history}, state}
     end
   end
@@ -301,7 +304,9 @@ defmodule AiDrift.Analytics.EpistemicEngine do
         previous_state: system_state.current_state,
         persistence_counter: 0,
         last_transition: DateTime.utc_now(),
-        transition_history: [transition_record | Enum.take(system_state.transition_history, @max_history_size - 1)]
+        transition_history: [
+          transition_record | Enum.take(system_state.transition_history, @max_history_size - 1)
+        ]
     }
 
     new_global_state = put_in(state, [:systems, system_id], new_system_state)
@@ -473,11 +478,16 @@ defmodule AiDrift.Analytics.EpistemicEngine do
     updated_history = [metrics | Enum.take(system_state.metrics_history, @max_history_size - 1)]
 
     # Check each possible transition
-    transition_result = Enum.find_value(possible_transitions, fn {target_state, conditions} ->
-      if check_transition_conditions(updated_history, conditions, system_state.persistence_counter) do
-        {target_state, conditions}
-      end
-    end)
+    transition_result =
+      Enum.find_value(possible_transitions, fn {target_state, conditions} ->
+        if check_transition_conditions(
+             updated_history,
+             conditions,
+             system_state.persistence_counter
+           ) do
+          {target_state, conditions}
+        end
+      end)
 
     case transition_result do
       {new_state, conditions} when new_state != current_state ->
@@ -499,8 +509,12 @@ defmodule AiDrift.Analytics.EpistemicEngine do
             persistence_counter: 0,
             last_transition: DateTime.utc_now(),
             metrics_history: updated_history,
-            evidence_buffer: update_evidence_buffer(system_state.evidence_buffer, evidence, metrics),
-            transition_history: [transition_record | Enum.take(system_state.transition_history, @max_history_size - 1)]
+            evidence_buffer:
+              update_evidence_buffer(system_state.evidence_buffer, evidence, metrics),
+            transition_history: [
+              transition_record
+              | Enum.take(system_state.transition_history, @max_history_size - 1)
+            ]
         }
 
         {new_system_state, true}
@@ -509,7 +523,8 @@ defmodule AiDrift.Analytics.EpistemicEngine do
         # No transition - increment persistence counter
         new_system_state = %{
           system_state
-          | persistence_counter: min(system_state.persistence_counter + 1, persistence_window * 2),
+          | persistence_counter:
+              min(system_state.persistence_counter + 1, persistence_window * 2),
             metrics_history: updated_history
         }
 
@@ -559,19 +574,28 @@ defmodule AiDrift.Analytics.EpistemicEngine do
       format_evidence(metric_name, value, operator, threshold)
     end)
     |> Enum.filter(&(&1 != nil))
-    |> Enum.take(3)  # Top 3 evidence reasons
+    # Top 3 evidence reasons
+    |> Enum.take(3)
   end
 
   defp format_evidence(metric_name, value, operator, threshold) when is_number(value) do
     case operator do
-      :gt -> "#{humanize_metric(metric_name)} above threshold (#{format_value(value)} > #{format_value(threshold)})"
-      :lt -> "#{humanize_metric(metric_name)} below threshold (#{format_value(value)} < #{format_value(threshold)})"
-      :eq -> "#{humanize_metric(metric_name)} equals #{format_value(threshold)}"
+      :gt ->
+        "#{humanize_metric(metric_name)} above threshold (#{format_value(value)} > #{format_value(threshold)})"
+
+      :lt ->
+        "#{humanize_metric(metric_name)} below threshold (#{format_value(value)} < #{format_value(threshold)})"
+
+      :eq ->
+        "#{humanize_metric(metric_name)} equals #{format_value(threshold)}"
+
       :between ->
         {min, max} = threshold
+
         "#{humanize_metric(metric_name)} in range (#{format_value(min)} <= #{format_value(value)} <= #{format_value(max)})"
     end
   end
+
   defp format_evidence(_metric_name, _value, _operator, _threshold), do: nil
 
   defp humanize_metric("drift_magnitude"), do: "Drift magnitude"
@@ -584,17 +608,18 @@ defmodule AiDrift.Analytics.EpistemicEngine do
   defp format_value(value), do: value
 
   defp update_evidence_buffer(buffer, new_evidence, metrics) do
-    new_entries = Enum.map(new_evidence, fn evidence ->
-      %{
-        timestamp: metrics.timestamp,
-        evidence: evidence,
-        metrics: %{
-          drift: metrics.drift_magnitude,
-          risk: metrics.cumulative_risk,
-          stability: metrics.baseline_stability
+    new_entries =
+      Enum.map(new_evidence, fn evidence ->
+        %{
+          timestamp: metrics.timestamp,
+          evidence: evidence,
+          metrics: %{
+            drift: metrics.drift_magnitude,
+            risk: metrics.cumulative_risk,
+            stability: metrics.baseline_stability
+          }
         }
-      }
-    end)
+      end)
 
     (new_entries ++ buffer)
     |> Enum.take(@max_evidence_buffer)
@@ -609,11 +634,12 @@ defmodule AiDrift.Analytics.EpistemicEngine do
     persistence_factor = min(system_state.persistence_counter / 10, 1.0) * 0.3
 
     # Check evidence consistency
-    evidence_factor = if length(system_state.evidence_buffer) >= 3 do
-      0.4
-    else
-      0.2
-    end
+    evidence_factor =
+      if length(system_state.evidence_buffer) >= 3 do
+        0.4
+      else
+        0.2
+      end
 
     # Check metrics stability (low variance)
     stability_factor = calculate_metrics_stability(system_state.metrics_history) * 0.3
@@ -625,6 +651,7 @@ defmodule AiDrift.Analytics.EpistemicEngine do
 
   defp calculate_metrics_stability([]), do: 0.0
   defp calculate_metrics_stability([_]), do: 0.5
+
   defp calculate_metrics_stability(metrics_history) do
     recent = Enum.take(metrics_history, 5)
 
@@ -650,10 +677,11 @@ defmodule AiDrift.Analytics.EpistemicEngine do
 
   defp build_response(system_state) do
     # Get top 3 evidence entries
-    top_evidence = case system_state.transition_history do
-      [latest | _] -> latest.evidence
-      [] -> []
-    end
+    top_evidence =
+      case system_state.transition_history do
+        [latest | _] -> latest.evidence
+        [] -> []
+      end
 
     %{
       state: system_state.current_state,

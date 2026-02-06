@@ -14,7 +14,8 @@ defmodule AiDriftWeb.JobsLive do
 
   require Logger
 
-  @refresh_interval 5_000  # 5 seconds
+  # 5 seconds
+  @refresh_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -151,7 +152,9 @@ defmodule AiDriftWeb.JobsLive do
         {:noreply, socket}
 
       {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to schedule partition management: #{inspect(reason)}")
+        socket =
+          put_flash(socket, :error, "Failed to schedule partition management: #{inspect(reason)}")
+
         {:noreply, socket}
     end
   end
@@ -194,7 +197,6 @@ defmodule AiDriftWeb.JobsLive do
 
   # Database queries
   defp get_queue_stats do
-
     query = """
     SELECT
       COUNT(*) as total,
@@ -354,6 +356,7 @@ defmodule AiDriftWeb.JobsLive do
   end
 
   defp format_timestamp(nil), do: nil
+
   defp format_timestamp(timestamp) do
     case timestamp do
       %NaiveDateTime{} = dt ->
@@ -365,6 +368,7 @@ defmodule AiDriftWeb.JobsLive do
   end
 
   defp format_errors(nil), do: []
+
   defp format_errors(errors) when is_list(errors) do
     Enum.map(errors, fn error ->
       case error do
@@ -376,12 +380,14 @@ defmodule AiDriftWeb.JobsLive do
       end
     end)
   end
+
   defp format_errors(_), do: []
 
   defp calculate_duration(%{"attempted_at" => start, "completed_at" => finish})
        when not is_nil(start) and not is_nil(finish) do
     NaiveDateTime.diff(finish, start, :millisecond)
   end
+
   defp calculate_duration(_), do: nil
 
   # Job actions
@@ -668,17 +674,31 @@ defmodule AiDriftWeb.JobsLive do
   end
 
   # Helper functions
-  defp state_badge_class("completed"), do: "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
-  defp state_badge_class("executing"), do: "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
-  defp state_badge_class("available"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100"
-  defp state_badge_class("scheduled"), do: "bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100"
-  defp state_badge_class("discarded"), do: "bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100"
-  defp state_badge_class("cancelled"), do: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
+  defp state_badge_class("completed"),
+    do: "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
+
+  defp state_badge_class("executing"),
+    do: "bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100"
+
+  defp state_badge_class("available"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100"
+
+  defp state_badge_class("scheduled"),
+    do: "bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100"
+
+  defp state_badge_class("discarded"),
+    do: "bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100"
+
+  defp state_badge_class("cancelled"),
+    do: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
+
   defp state_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
 
   defp calculate_percentage(0, 0), do: 0
+
   defp calculate_percentage(part, total) when total > 0 do
     round(part / total * 100)
   end
+
   defp calculate_percentage(_, _), do: 0
 end

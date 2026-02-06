@@ -42,34 +42,36 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
 
     start_time = System.monotonic_time(:millisecond)
 
-    states = Enum.map(1..count, fn i ->
-      %{
-        tenant_id: tenant_id,
-        system_id: system_id,
-        state_id: "state-#{i}",
-        previous_state_id: if(i > 1, do: "state-#{i-1}", else: nil),
-        state_type: Enum.random(~w(nominal degraded bifurcating recovering stable)),
-        confidence: :rand.uniform(),
-        uncertainty: :rand.uniform(),
-        entropy: :rand.uniform() * 10,
-        coherence: :rand.uniform(),
-        state_vector: generate_state_vector(128),
-        state_dimensions: 128,
-        evidence_count: :rand.uniform(100),
-        contradiction_count: :rand.uniform(10),
-        signal_strength: :rand.uniform(),
-        observed_at: DateTime.utc_now(),
-        transition_duration_ms: :rand.uniform(1000),
-        metadata: %{iteration: i},
-        feature_snapshot: %{
-          "feature_1" => :rand.uniform(),
-          "feature_2" => :rand.uniform()
+    states =
+      Enum.map(1..count, fn i ->
+        %{
+          tenant_id: tenant_id,
+          system_id: system_id,
+          state_id: "state-#{i}",
+          previous_state_id: if(i > 1, do: "state-#{i - 1}", else: nil),
+          state_type: Enum.random(~w(nominal degraded bifurcating recovering stable)),
+          confidence: :rand.uniform(),
+          uncertainty: :rand.uniform(),
+          entropy: :rand.uniform() * 10,
+          coherence: :rand.uniform(),
+          state_vector: generate_state_vector(128),
+          state_dimensions: 128,
+          evidence_count: :rand.uniform(100),
+          contradiction_count: :rand.uniform(10),
+          signal_strength: :rand.uniform(),
+          observed_at: DateTime.utc_now(),
+          transition_duration_ms: :rand.uniform(1000),
+          metadata: %{iteration: i},
+          feature_snapshot: %{
+            "feature_1" => :rand.uniform(),
+            "feature_2" => :rand.uniform()
+          }
         }
-      }
-    end)
+      end)
 
     # Insert in batches for realistic performance
     batch_size = 100
+
     states
     |> Enum.chunk_every(batch_size)
     |> Enum.each(fn batch ->
@@ -95,31 +97,34 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
 
     start_time = System.monotonic_time(:millisecond)
 
-    evidence_items = Enum.map(1..count, fn i ->
-      %{
-        state_id: "state-#{rem(i, 100) + 1}",
-        system_id: system_id,
-        tenant_id: tenant_id,
-        evidence_type: Enum.random(~w(metric threshold pattern anomaly rule)),
-        evidence_source: "benchmark-source-#{rem(i, 10)}",
-        evidence_key: "key-#{i}",
-        evidence_value: %{
-          "metric" => :rand.uniform() * 100,
-          "threshold_crossed" => :rand.uniform() > 0.5
-        },
-        rule_triggered: if(:rand.uniform() > 0.5, do: "rule-#{rem(i, 5)}", else: nil),
-        threshold_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
-        actual_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
-        weight: 0.5 + :rand.uniform() * 0.5,
-        confidence: :rand.uniform(),
-        contradicts: [],
-        observed_at: DateTime.utc_now(),
-        valid_until: if(:rand.uniform() > 0.5, do: DateTime.add(DateTime.utc_now(), 3600), else: nil)
-      }
-    end)
+    evidence_items =
+      Enum.map(1..count, fn i ->
+        %{
+          state_id: "state-#{rem(i, 100) + 1}",
+          system_id: system_id,
+          tenant_id: tenant_id,
+          evidence_type: Enum.random(~w(metric threshold pattern anomaly rule)),
+          evidence_source: "benchmark-source-#{rem(i, 10)}",
+          evidence_key: "key-#{i}",
+          evidence_value: %{
+            "metric" => :rand.uniform() * 100,
+            "threshold_crossed" => :rand.uniform() > 0.5
+          },
+          rule_triggered: if(:rand.uniform() > 0.5, do: "rule-#{rem(i, 5)}", else: nil),
+          threshold_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
+          actual_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
+          weight: 0.5 + :rand.uniform() * 0.5,
+          confidence: :rand.uniform(),
+          contradicts: [],
+          observed_at: DateTime.utc_now(),
+          valid_until:
+            if(:rand.uniform() > 0.5, do: DateTime.add(DateTime.utc_now(), 3600), else: nil)
+        }
+      end)
 
     # Batch insert
     batch_size = 500
+
     evidence_items
     |> Enum.chunk_every(batch_size)
     |> Enum.each(fn batch ->
@@ -146,23 +151,25 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
     # Create windows
     create_start = System.monotonic_time(:millisecond)
 
-    window_ids = Enum.map(1..count, fn i ->
-      window_id = "window-#{i}"
-      attrs = %{
-        system_id: system_id,
-        tenant_id: tenant_id,
-        window_id: window_id,
-        start_state_id: "state-#{i}",
-        started_at: DateTime.utc_now(),
-        bifurcation_type: Enum.random(~w(divergent oscillating chaotic unstable)),
-        branch_count: 2 + :rand.uniform(3),
-        max_divergence: :rand.uniform(),
-        status: "open"
-      }
+    window_ids =
+      Enum.map(1..count, fn i ->
+        window_id = "window-#{i}"
 
-      {:ok, _} = Repo.insert(BifurcationWindow.changeset(%BifurcationWindow{}, attrs))
-      window_id
-    end)
+        attrs = %{
+          system_id: system_id,
+          tenant_id: tenant_id,
+          window_id: window_id,
+          start_state_id: "state-#{i}",
+          started_at: DateTime.utc_now(),
+          bifurcation_type: Enum.random(~w(divergent oscillating chaotic unstable)),
+          branch_count: 2 + :rand.uniform(3),
+          max_divergence: :rand.uniform(),
+          status: "open"
+        }
+
+        {:ok, _} = Repo.insert(BifurcationWindow.changeset(%BifurcationWindow{}, attrs))
+        window_id
+      end)
 
     create_end = System.monotonic_time(:millisecond)
     create_duration = create_end - create_start
@@ -171,7 +178,8 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
     update_start = System.monotonic_time(:millisecond)
 
     window_ids
-    |> Enum.take(div(count, 2))  # Close half the windows
+    # Close half the windows
+    |> Enum.take(div(count, 2))
     |> Enum.each(fn window_id ->
       window = Repo.get_by!(BifurcationWindow, window_id: window_id, tenant_id: tenant_id)
 
@@ -196,7 +204,7 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
       create_duration_ms: create_duration,
       update_duration_ms: update_duration,
       creates_per_second: count * 1000 / create_duration,
-      updates_per_second: (count / 2) * 1000 / update_duration
+      updates_per_second: count / 2 * 1000 / update_duration
     }
   end
 
@@ -207,42 +215,43 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
     IO.puts("Benchmarking query performance...")
 
     queries = [
-      {"Latest states", fn ->
-        State
-        |> where([s], s.tenant_id == ^tenant_id and s.system_id == ^system_id)
-        |> order_by([s], desc: s.observed_at)
-        |> limit(100)
-        |> Repo.all()
-      end},
-
-      {"Active bifurcations", fn ->
-        BifurcationWindow
-        |> where([b], b.tenant_id == ^tenant_id and b.status == "open")
-        |> preload(:start_state)
-        |> Repo.all()
-      end},
-
-      {"Evidence for state", fn ->
-        Evidence
-        |> where([e], e.state_id == "state-1" and e.tenant_id == ^tenant_id)
-        |> Repo.all()
-      end},
-
-      {"State transitions", fn ->
-        State
-        |> where([s], s.tenant_id == ^tenant_id and not is_nil(s.previous_state_id))
-        |> select([s], {s.state_id, s.previous_state_id, s.transition_duration_ms})
-        |> limit(1000)
-        |> Repo.all()
-      end},
-
-      {"Critical states", fn ->
-        State
-        |> where([s], s.tenant_id == ^tenant_id and s.confidence < 0.3)
-        |> or_where([s], s.uncertainty > 0.8)
-        |> or_where([s], s.state_type == "critical")
-        |> Repo.all()
-      end}
+      {"Latest states",
+       fn ->
+         State
+         |> where([s], s.tenant_id == ^tenant_id and s.system_id == ^system_id)
+         |> order_by([s], desc: s.observed_at)
+         |> limit(100)
+         |> Repo.all()
+       end},
+      {"Active bifurcations",
+       fn ->
+         BifurcationWindow
+         |> where([b], b.tenant_id == ^tenant_id and b.status == "open")
+         |> preload(:start_state)
+         |> Repo.all()
+       end},
+      {"Evidence for state",
+       fn ->
+         Evidence
+         |> where([e], e.state_id == "state-1" and e.tenant_id == ^tenant_id)
+         |> Repo.all()
+       end},
+      {"State transitions",
+       fn ->
+         State
+         |> where([s], s.tenant_id == ^tenant_id and not is_nil(s.previous_state_id))
+         |> select([s], {s.state_id, s.previous_state_id, s.transition_duration_ms})
+         |> limit(1000)
+         |> Repo.all()
+       end},
+      {"Critical states",
+       fn ->
+         State
+         |> where([s], s.tenant_id == ^tenant_id and s.confidence < 0.3)
+         |> or_where([s], s.uncertainty > 0.8)
+         |> or_where([s], s.state_type == "critical")
+         |> Repo.all()
+       end}
     ]
 
     Enum.map(queries, fn {name, query_fn} ->
@@ -250,11 +259,12 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
       result = query_fn.()
       end_time = System.monotonic_time(:microsecond)
 
-      {name, %{
-        duration_us: end_time - start_time,
-        duration_ms: (end_time - start_time) / 1000,
-        result_count: length(result)
-      }}
+      {name,
+       %{
+         duration_us: end_time - start_time,
+         duration_ms: (end_time - start_time) / 1000,
+         result_count: length(result)
+       }}
     end)
     |> Map.new()
   end
@@ -264,14 +274,19 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
   """
   def estimate_storage_size(state_count) do
     # Rough estimates based on schema
-    state_size = 2048  # bytes per state (including state vector)
-    evidence_size = 512  # bytes per evidence
-    window_size = 1024  # bytes per bifurcation window
-    persistence_size = 5120  # bytes per persistence window (with buffer)
+    # bytes per state (including state vector)
+    state_size = 2048
+    # bytes per evidence
+    evidence_size = 512
+    # bytes per bifurcation window
+    window_size = 1024
+    # bytes per persistence window (with buffer)
+    persistence_size = 5120
 
     evidence_per_state = 10
     windows_per_100_states = 1
-    persistence_windows = 100  # Fixed number
+    # Fixed number
+    persistence_windows = 100
 
     %{
       states: %{
@@ -294,10 +309,11 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
         size_bytes: persistence_windows * persistence_size,
         size_mb: persistence_windows * persistence_size / 1_048_576
       },
-      total_mb: (state_count * state_size +
-                 state_count * evidence_per_state * evidence_size +
-                 div(state_count, 100) * windows_per_100_states * window_size +
-                 persistence_windows * persistence_size) / 1_048_576
+      total_mb:
+        (state_count * state_size +
+           state_count * evidence_per_state * evidence_size +
+           div(state_count, 100) * windows_per_100_states * window_size +
+           persistence_windows * persistence_size) / 1_048_576
     }
   end
 
@@ -321,14 +337,27 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
     IO.puts("  Updates/second: #{Float.round(results.bifurcation_ops.updates_per_second, 2)}")
 
     IO.puts("\nQuery Performance:")
+
     Enum.each(results.query_performance, fn {name, metrics} ->
-      IO.puts("  #{name}: #{Float.round(metrics.duration_ms, 2)}ms (#{metrics.result_count} results)")
+      IO.puts(
+        "  #{name}: #{Float.round(metrics.duration_ms, 2)}ms (#{metrics.result_count} results)"
+      )
     end)
 
     IO.puts("\nStorage Estimates:")
-    IO.puts("  States: #{results.storage_size.states.count} records, #{Float.round(results.storage_size.states.size_mb, 2)}MB")
-    IO.puts("  Evidence: #{results.storage_size.evidence.count} records, #{Float.round(results.storage_size.evidence.size_mb, 2)}MB")
-    IO.puts("  Windows: #{results.storage_size.windows.count} records, #{Float.round(results.storage_size.windows.size_mb, 2)}MB")
+
+    IO.puts(
+      "  States: #{results.storage_size.states.count} records, #{Float.round(results.storage_size.states.size_mb, 2)}MB"
+    )
+
+    IO.puts(
+      "  Evidence: #{results.storage_size.evidence.count} records, #{Float.round(results.storage_size.evidence.size_mb, 2)}MB"
+    )
+
+    IO.puts(
+      "  Windows: #{results.storage_size.windows.count} records, #{Float.round(results.storage_size.windows.size_mb, 2)}MB"
+    )
+
     IO.puts("  Total: #{Float.round(results.storage_size.total_mb, 2)}MB")
 
     IO.puts("\n=== End Benchmark ===\n")
@@ -338,10 +367,10 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
     IO.puts("Cleaning up benchmark data...")
 
     # Delete in order due to foreign key constraints
-    Repo.delete_all(from e in Evidence, where: e.tenant_id == ^tenant_id)
-    Repo.delete_all(from b in BifurcationWindow, where: b.tenant_id == ^tenant_id)
-    Repo.delete_all(from s in State, where: s.tenant_id == ^tenant_id)
-    Repo.delete_all(from p in PersistenceWindow, where: p.tenant_id == ^tenant_id)
+    Repo.delete_all(from(e in Evidence, where: e.tenant_id == ^tenant_id))
+    Repo.delete_all(from(b in BifurcationWindow, where: b.tenant_id == ^tenant_id))
+    Repo.delete_all(from(s in State, where: s.tenant_id == ^tenant_id))
+    Repo.delete_all(from(p in PersistenceWindow, where: p.tenant_id == ^tenant_id))
 
     IO.puts("Cleanup complete.")
   end

@@ -181,7 +181,9 @@ defmodule AiDrift.Detection.DriftDetector do
     # Run detection algorithms with proper data
     detection_results =
       Enum.map(config.algorithms, fn algorithm ->
-        result = run_algorithm(algorithm, current_values, baseline_values, features, baseline, config)
+        result =
+          run_algorithm(algorithm, current_values, baseline_values, features, baseline, config)
+
         {algorithm, result}
       end)
 
@@ -191,7 +193,8 @@ defmodule AiDrift.Detection.DriftDetector do
 
   defp run_algorithm(:ks_test, current_values, baseline_values, _features, _baseline, config) do
     case KolmogorovSmirnov.test(baseline_values, current_values,
-                                significance_level: config.significance_level) do
+           significance_level: config.significance_level
+         ) do
       {:ok, result} ->
         %{
           score: result.statistic,
@@ -200,15 +203,24 @@ defmodule AiDrift.Detection.DriftDetector do
           confidence: 1.0 - result.p_value,
           details: result
         }
+
       {:error, reason} ->
         Logger.warning("KS test failed: #{inspect(reason)}")
         %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
     end
   end
 
-  defp run_algorithm(:anderson_darling, current_values, baseline_values, _features, _baseline, config) do
+  defp run_algorithm(
+         :anderson_darling,
+         current_values,
+         baseline_values,
+         _features,
+         _baseline,
+         config
+       ) do
     case AndersonDarling.test(baseline_values, current_values,
-                              significance_level: config.significance_level) do
+           significance_level: config.significance_level
+         ) do
       {:ok, result} ->
         %{
           score: result.statistic,
@@ -218,15 +230,24 @@ defmodule AiDrift.Detection.DriftDetector do
           tail_sensitivity: result.tail_sensitivity,
           details: result
         }
+
       {:error, reason} ->
         Logger.warning("Anderson-Darling test failed: #{inspect(reason)}")
         %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
     end
   end
 
-  defp run_algorithm(:cramer_von_mises, current_values, baseline_values, _features, _baseline, config) do
+  defp run_algorithm(
+         :cramer_von_mises,
+         current_values,
+         baseline_values,
+         _features,
+         _baseline,
+         config
+       ) do
     case CramerVonMises.test(baseline_values, current_values,
-                             significance_level: config.significance_level) do
+           significance_level: config.significance_level
+         ) do
       {:ok, result} ->
         %{
           score: result.statistic,
@@ -235,6 +256,7 @@ defmodule AiDrift.Detection.DriftDetector do
           confidence: 1.0 - result.p_value,
           details: result
         }
+
       {:error, reason} ->
         Logger.warning("Cramér-von Mises test failed: #{inspect(reason)}")
         %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
@@ -246,7 +268,14 @@ defmodule AiDrift.Detection.DriftDetector do
     Algorithms.population_stability_index(features, baseline)
   end
 
-  defp run_algorithm(:js_divergence, _current_values, _baseline_values, features, baseline, _config) do
+  defp run_algorithm(
+         :js_divergence,
+         _current_values,
+         _baseline_values,
+         features,
+         baseline,
+         _config
+       ) do
     # Use the original JS divergence for probability distributions
     Algorithms.jensen_shannon_divergence(features, baseline)
   end
@@ -272,7 +301,9 @@ defmodule AiDrift.Detection.DriftDetector do
         # Generate synthetic values if no numerical data found
         Logger.debug("No numerical values found, generating synthetic data")
         Enum.map(1..100, fn _ -> :rand.uniform() end)
-      values -> values
+
+      values ->
+        values
     end
   end
 
@@ -282,7 +313,8 @@ defmodule AiDrift.Detection.DriftDetector do
     # Weight assignments for different test types
     weights = %{
       ks_test: 0.25,
-      anderson_darling: 0.30,  # Higher weight for tail sensitivity
+      # Higher weight for tail sensitivity
+      anderson_darling: 0.30,
       cramer_von_mises: 0.25,
       psi: 0.10,
       js_divergence: 0.10
@@ -326,8 +358,8 @@ defmodule AiDrift.Detection.DriftDetector do
     # Enhanced drift detection logic
     drift_detected =
       drift_votes / total_weight > 0.5 or
-      combined_p_value < config.significance_level or
-      weighted_confidence > config.detection_threshold
+        combined_p_value < config.significance_level or
+        weighted_confidence > config.detection_threshold
 
     %{
       drift_detected: drift_detected,
@@ -370,8 +402,8 @@ defmodule AiDrift.Detection.DriftDetector do
       1.0
     else
       # Wilson-Hilferty transformation for chi-squared
-      z = :math.pow(x / df, 1.0/3.0) - (1.0 - 2.0/(9.0 * df))
-      z = z / :math.sqrt(2.0/(9.0 * df))
+      z = :math.pow(x / df, 1.0 / 3.0) - (1.0 - 2.0 / (9.0 * df))
+      z = z / :math.sqrt(2.0 / (9.0 * df))
 
       # Normal CDF approximation
       0.5 * (1.0 + :math.erf(-z / :math.sqrt(2)))

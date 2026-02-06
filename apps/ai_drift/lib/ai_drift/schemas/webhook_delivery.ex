@@ -10,14 +10,15 @@ defmodule AiDrift.Schemas.WebhookDelivery do
   @foreign_key_type :binary_id
 
   schema "ai_drift_webhook_deliveries" do
-    field :webhook_url, :string
-    field :payload, :map
-    field :status, :string  # sent, failed, retrying
-    field :response_code, :integer
-    field :attempts, :integer, default: 0
-    field :last_error, :string
-    field :delivered_at, :utc_datetime_usec
-    field :retry_after, :utc_datetime_usec
+    field(:webhook_url, :string)
+    field(:payload, :map)
+    # sent, failed, retrying
+    field(:status, :string)
+    field(:response_code, :integer)
+    field(:attempts, :integer, default: 0)
+    field(:last_error, :string)
+    field(:delivered_at, :utc_datetime_usec)
+    field(:retry_after, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -55,9 +56,10 @@ defmodule AiDrift.Schemas.WebhookDelivery do
   Updates delivery with failure status.
   """
   def failure_changeset(delivery, error_message, retry_after_seconds \\ nil) do
-    retry_after = if retry_after_seconds do
-      DateTime.add(DateTime.utc_now(), retry_after_seconds, :second)
-    end
+    retry_after =
+      if retry_after_seconds do
+        DateTime.add(DateTime.utc_now(), retry_after_seconds, :second)
+      end
 
     delivery
     |> change(%{
