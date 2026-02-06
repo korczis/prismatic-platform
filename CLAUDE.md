@@ -722,86 +722,84 @@ Scanner → Registry (ETS) → DispatchController → safe_apply(Module, :functi
 ## Prismatic Promo Site - Public Landing Page
 
 **Status**: Live | **URL**: https://korczis.github.io/prismatic-promo | **Source**: [GitHub](https://github.com/korczis/prismatic-promo)
-
-Public promotional website hosted on GitHub Pages (separate from private codebase).
+**Content**: 1,052 markdown files | 12 sections | Academic quality standards | TailwindCSS 3.4 + Flowbite 2.3 + Alpine.js
 
 | Component | Technology |
 |-----------|------------|
-| **Generator** | Zola 0.19.2 |
-| **Styling** | TailwindCSS + Flowbite |
-| **Hosting** | GitHub Pages |
-| **CI/CD** | GitHub Actions |
+| **Generator** | Zola 0.22.1 (local) / 0.19.2 (CI) |
+| **Styling** | TailwindCSS 3.4 + Flowbite 2.3 |
+| **Interactivity** | Alpine.js 3.13.5 (filtering, registry, search) |
+| **Hosting** | GitHub Pages + GitLab Pages (dual) |
+| **CI/CD** | GitHub Actions + GitLab CI |
 
-### Deployment Workflow (Reproducible)
+### Content Quality Enhancement
+
+**Agent**: [promo-content-enhancer](.aiad/agents/promo-content-enhancer.agent.md)
+**Tooling**: `mix promo.enhance` (quality analysis + reporting)
 
 ```bash
-# 1. Create GitHub repo (requires gh CLI authenticated)
-gh repo create prismatic-promo --public --description "Prismatic Platform Promo"
+# Analyze content quality across all sections
+mix promo.enhance
 
-# 2. Copy source files (NO private code, NO secrets)
-mkdir -p /tmp/prismatic-promo
-cp -r sites/promo/{config.toml,content,templates} /tmp/prismatic-promo/
+# Filter by section
+mix promo.enhance --section architecture
 
-# 3. Update base_url in config.toml
-sed -i '' 's|gitlab.io/prismatic-platform|github.io/prismatic-promo|' /tmp/prismatic-promo/config.toml
+# Dry-run showing what needs enhancement
+mix promo.enhance --dry-run
 
-# 4. Add GitHub Actions workflow
-mkdir -p /tmp/prismatic-promo/.github/workflows
-cat > /tmp/prismatic-promo/.github/workflows/deploy.yml << 'EOF'
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: zola@0.19.2
-      - run: zola build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./public
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
-EOF
+# Build and verify
+cd sites/promo && zola build
+```
 
-# 5. Initialize, commit, push
-cd /tmp/prismatic-promo
-git init && git add . && git commit -m "Initial commit"
-git remote add origin git@github.com:korczis/prismatic-promo.git
-git push -u origin main
+**Quality Standards** (per file):
 
-# 6. Enable GitHub Pages via API
-gh api repos/korczis/prismatic-promo/pages --method POST -f build_type=workflow
+| Criterion | Threshold | Points |
+|-----------|-----------|--------|
+| Word count | 1,500+ words | 50/100 |
+| Section structure | 8+ `##` sections | 25/100 |
+| Frontmatter `[extra]` | 5+ keys | 15/100 |
+| Cross-references | 3+ `@/` links | 10/100 |
+| **PASS threshold** | **75/100** | |
+
+**Zola Constraints** (MANDATORY for section `_index.md` files):
+
+- **NO** `[taxonomies]` block -- use `[extra]` for tags/categories
+- **NO** `date` or `updated` fields in root frontmatter -- use `[extra].date_created`
+- **ALL** `@/path/file.md` links must point to existing files (build fails otherwise)
+- Page files (non-index) support `date`, `[taxonomies]`, and full Zola frontmatter
+
+### Content Sections
+
+| Section | Files | Status |
+|---------|-------|--------|
+| **agents** | 427 | Content present, enhancement in progress |
+| **commands** | 217 | Content present, enhancement in progress |
+| **glossary** | 127 | Content present, enhancement in progress |
+| **osint** | 106 | High quality (many already 1,500+ words) |
+| **apps** | 88 | Content present, index enhanced |
+| **technologies** | 45 | Content present, enhancement in progress |
+| **capabilities** | 17 | Index enhanced to academic quality |
+| **architecture** | 13 | Index enhanced to academic quality |
+| **teams** | 7 | Content present |
+| **registry** | 3 | Content present |
+| **faq** | 1 | Content present |
+
+### Local Development
+
+```bash
+cd sites/promo
+npm install                    # Install TailwindCSS + dependencies
+npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css
+zola serve                     # http://127.0.0.1:1111
+zola build                     # Build to public/ (~10s, 1,040 pages)
 ```
 
 ### Security Notes
 
 - **NO source code** from main platform is exposed
 - **NO secrets** or API keys in promo site
-- **Separate repository** - complete isolation from private codebase
+- **Separate repository** for deployment - complete isolation from private codebase
 - Templates contain only public marketing content
-
-**Local Development**:
-
-```bash
-cd sites/promo
-zola serve  # http://127.0.0.1:1111
-```
 
 ---
 
@@ -813,6 +811,7 @@ zola serve  # http://127.0.0.1:1111
 **Perimeter**: `/perimeter`, `/perimeter/assets`, `/perimeter/compliance`, `/perimeter/easm`
 **API**: `/prismatic-api status`, `/prismatic-api endpoints`, `/prismatic-api rescan`, `/prismatic-api spec`
 **Color-Team Security**: `/color-team status`, `/red-team scenario`, `/blue-team posture`, `/purple-team closure`, `/white-verify`
+**Promo Site**: `mix promo.enhance`, `mix promo.enhance --section agents`, `zola build`, `zola serve`
 **Crisis**: `/emergency`, `/archer-supreme`
 **Local AI**: `/ollama status|models|install|config|test|optimize`
 

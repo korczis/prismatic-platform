@@ -228,9 +228,10 @@ Epistemic security operations through adversarial-defensive synthesis. All color
 
 **Domain**: Documentation, indexing, search, information architecture
 
-- **Elite**: chronic-documentation-specialist, knowledge-graph-coordinator
-- **Capabilities**: Documentation generation, cross-reference management, search optimization
-- **Coverage**: 9,755+ documents with automated indexing
+- **Elite**: chronic-documentation-specialist, knowledge-graph-coordinator, promo-content-enhancer
+- **Capabilities**: Documentation generation, cross-reference management, search optimization, promo site academic quality enhancement
+- **Coverage**: 9,755+ documents with automated indexing | 1,052 promo site pages
+- **Tooling**: `mix promo.enhance` for quality analysis and reporting
 
 #### 7. 🔄 Workflow Coordination (25 agents)
 

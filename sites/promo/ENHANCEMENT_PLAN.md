@@ -213,7 +213,7 @@ For EACH article:
 
 ### Current Status
 
-- [ ] Phase 1: Section Index Pages (0/12)
+- [~] Phase 1: Section Index Pages (3/12) - capabilities, apps, architecture enhanced
 - [ ] Phase 2: Agents (0/427)
 - [ ] Phase 3: Commands (0/217)
 - [ ] Phase 4: OSINT (0/106)
@@ -226,7 +226,27 @@ For EACH article:
 - [ ] Phase 11: Registry (0/3)
 - [ ] Phase 12: FAQ (0/1)
 
-**Total Progress**: 0/1,053 (0%)
+**Total Progress**: 3/1,053 (0.3%)
+
+---
+
+## Tooling
+
+### Quality Analysis
+
+```bash
+# Full quality report
+mix promo.enhance
+
+# Section-specific analysis
+mix promo.enhance --section architecture
+
+# Dry-run (show what needs work)
+mix promo.enhance --dry-run
+```
+
+**Agent**: `.aiad/agents/promo-content-enhancer.agent.md`
+**Mix Task**: `apps/prismatic/lib/mix/tasks/promo_enhance.ex`
 
 ---
 
@@ -237,4 +257,16 @@ For EACH article:
 - Created enhancement plan
 - Analyzed current state
 - Beginning Phase 1...
+
+### 2026-02-06 Session - ARCHER SUPREME Enhancement
+
+- Enhanced 3 index pages to academic quality (2,500+ words each):
+  - `content/capabilities/_index.md` (50 → 3,200 words)
+  - `content/apps/_index.md` (20 → 2,494 words)
+  - `content/architecture/_index.md` (25 → 2,508 words)
+- Created `mix promo.enhance` quality analysis tool
+- Created `promo-content-enhancer` AIAD agent
+- Integrated into CLAUDE.md, AGENTS.md
+- Identified Zola constraints (no taxonomies in sections, no date in _index.md)
+- Build verified: 1,040 pages, 0 errors, ~6s
 
