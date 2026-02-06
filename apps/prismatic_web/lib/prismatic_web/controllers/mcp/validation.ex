@@ -368,8 +368,11 @@ defmodule PrismaticWeb.MCP.Validation do
 
   ## Examples
 
-      iex> build_pubsub_event(%{"event_type" => "test", "data" => %{}})
-      {:ok, %{event_type: "test", data: %{}, timestamp: ~U[...], source: "unknown"}}
+      iex> {:ok, result} = build_pubsub_event(%{"event_type" => "test", "data" => %{}})
+      iex> result.event_type
+      "test"
+      iex> result.source
+      "unknown"
   """
   @spec build_pubsub_event(term()) :: term()
   def build_pubsub_event(params) do

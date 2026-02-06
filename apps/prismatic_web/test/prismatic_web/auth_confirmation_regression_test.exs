@@ -1,4 +1,4 @@
-defmodule PrismaticWebWeb.AuthConfirmationRegressionTest do
+defmodule PrismaticWeb.AuthConfirmationRegressionTest do
   @moduledoc """
   Regression test for email confirmation endpoint.
 
@@ -8,7 +8,7 @@ defmodule PrismaticWebWeb.AuthConfirmationRegressionTest do
   This was caused by applying DateTime.truncate/2 to a NaiveDateTime in
   PrismaticWeb.Accounts.User.confirm_changeset/1
   """
-  use PrismaticWebWeb.ConnCase, async: true
+  use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Accounts
 

@@ -935,9 +935,31 @@ defmodule PrismaticWeb.Router do
     live "/disclosure", DisclosureLive, :index
     live "/disclosure/:id", DisclosureLive, :show
 
-    # Due Diligence - M&A Quick Scan investigations (Society-based V2)
-    live "/dd", DueDiligenceLive, :index
-    live "/dd/:id", DueDiligenceLive, :show
+    # Due Diligence Platform - Entity-centric investigations with graph exploration
+    # Using PrismaticDd OTP application for persistence
+    live "/dd", DD.DashboardLive, :index
+
+    # DD Cases - Investigation case management
+    live "/dd/cases", DD.CasesLiveNew, :index
+    live "/dd/cases/new", DD.CasesLiveNew, :new
+    live "/dd/cases/:id", DD.CasesLiveNew, :show
+
+    # DD Entities - Person, company, domain management
+    live "/dd/entities", DD.EntitiesLive, :index
+    live "/dd/entities/new", DD.EntitiesLive, :new
+    live "/dd/entities/:id", DD.EntitiesLive, :show
+
+    # DD Graph - Interactive relationship explorer
+    live "/dd/graph", DD.GraphLive, :index
+
+    # Due Diligence Legacy - Original file-based case management
+    # Preserved for backwards compatibility
+    live "/dd/legacy/cases", DD.CasesLive, :index
+    live "/dd/legacy/cases/:id", DD.CasesLive, :show
+
+    # Due Diligence Legacy V2 - M&A Quick Scan investigations (Society-based)
+    live "/dd/legacy", DueDiligenceLive, :index
+    live "/dd/legacy/:id", DueDiligenceLive, :show
 
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email

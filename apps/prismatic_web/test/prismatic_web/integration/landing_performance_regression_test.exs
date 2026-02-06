@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Integration.LandingPerformanceRegressionTest do
       {:ok, _view, html} = live(conn, "/")
 
       # SVG icons should be inline (more efficient than image files)
-      svg_count = html |> String.split("<svg") |> (length() - 1)
+      svg_count = (html |> String.split("<svg") |> length()) - 1
       assert svg_count > 10, "Should have multiple inline SVG icons for performance"
 
       # Should not have large image files embedded

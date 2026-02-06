@@ -1,0 +1,211 @@
+defmodule PrismaticDd.Entity.Store do
+  @moduledoc """
+  GenServer for entity persistence.
+
+  Storage strategy:
+  - ETS table for fast reads (cache)
+  - File-based JSON for durability (one file per entity)
+  - Directory structure: data/entities/{type}/{id}.json
+
+  Operations are synchronous for writes, async-friendly for reads.
+  """
+
+  use GenServer
+
+  alias PrismaticDd.Entity
+
+  require Logger
+
+  @ets_table :prismatic_dd_entities
+
+  # Client API
+
+  @doc """
+  Starts the entity store.
+  """
+  def start_link(opts) do
+    name = Keyword.get(opts, :name, __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @doc """
+  Gets an entity by ID.
+  """
+  @spec get(String.t()) :: {:ok, Entity.t()} | {:error, :not_found}
+  def get(id) do
+    case :ets.lookup(@ets_table, id) do
+      [{^id, entity}] -> {:ok, entity}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Lists all entities, optionally filtered by type.
+  """
+  @spec list(entity_type :: atom() | nil) :: [Entity.t()]
+  def list(type \\ nil) do
+    :ets.tab2list(@ets_table)
+    |> Enum.map(fn {_id, entity} -> entity end)
+    |> then(fn entities ->
+      if type, do: Enum.filter(entities, &(&1.type == type)), else: entities
+    end)
+    |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+  end
+
+  @doc """
+  Saves an entity (create or update).
+  """
+  @spec save(Entity.t()) :: {:ok, Entity.t()} | {:error, term()}
+  def save(%Entity{} = entity) do
+    GenServer.call(__MODULE__, {:save, entity})
+  end
+
+  @doc """
+  Deletes an entity by ID.
+  """
+  @spec delete(String.t()) :: :ok | {:error, :not_found}
+  def delete(id) do
+    GenServer.call(__MODULE__, {:delete, id})
+  end
+
+  @doc """
+  Searches entities by name (case-insensitive partial match).
+  """
+  @spec search(String.t()) :: [Entity.t()]
+  def search(query) do
+    query_lower = String.downcase(query)
+
+    list()
+    |> Enum.filter(fn entity ->
+      String.contains?(String.downcase(entity.name), query_lower)
+    end)
+  end
+
+  @doc """
+  Finds entities by identifier (exact match).
+  """
+  @spec find_by_identifier(String.t(), String.t()) :: [Entity.t()]
+  def find_by_identifier(key, value) do
+    list()
+    |> Enum.filter(fn entity ->
+      Map.get(entity.identifiers, key) == value
+    end)
+  end
+
+  # Server callbacks
+
+  @impl true
+  def init(_opts) do
+    # Create ETS table
+    :ets.new(@ets_table, [:set, :public, :named_table, read_concurrency: true])
+
+    # Load existing entities from disk
+    load_all_from_disk()
+
+    {:ok, %{}}
+  end
+
+  @impl true
+  def handle_call({:save, entity}, _from, state) do
+    # Update timestamp
+    entity = %{entity | updated_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+    # Write to ETS
+    :ets.insert(@ets_table, {entity.id, entity})
+
+    # Persist to disk
+    case persist_to_disk(entity) do
+      :ok ->
+        {:reply, {:ok, entity}, state}
+
+      {:error, reason} ->
+        Logger.error("[EntityStore] Failed to persist entity #{entity.id}: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:delete, id}, _from, state) do
+    case :ets.lookup(@ets_table, id) do
+      [{^id, entity}] ->
+        :ets.delete(@ets_table, id)
+        delete_from_disk(entity)
+        {:reply, :ok, state}
+
+      [] ->
+        {:reply, {:error, :not_found}, state}
+    end
+  end
+
+  # Private functions
+
+  defp entities_dir do
+    Path.join(PrismaticDd.Application.data_dir(), "entities")
+  end
+
+  defp entity_path(%Entity{type: type, id: id}) do
+    Path.join([entities_dir(), to_string(type), "#{id}.json"])
+  end
+
+  defp persist_to_disk(%Entity{} = entity) do
+    path = entity_path(entity)
+    dir = Path.dirname(path)
+
+    with :ok <- File.mkdir_p(dir),
+         json <- Jason.encode!(Entity.to_map(entity), pretty: true),
+         :ok <- File.write(path, json) do
+      :ok
+    end
+  end
+
+  defp delete_from_disk(%Entity{} = entity) do
+    path = entity_path(entity)
+
+    case File.rm(path) do
+      :ok -> :ok
+      {:error, :enoent} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp load_all_from_disk do
+    dir = entities_dir()
+
+    if File.dir?(dir) do
+      dir
+      |> File.ls!()
+      |> Enum.flat_map(fn type_dir ->
+        type_path = Path.join(dir, type_dir)
+
+        if File.dir?(type_path) do
+          type_path
+          |> File.ls!()
+          |> Enum.filter(&String.ends_with?(&1, ".json"))
+          |> Enum.map(&Path.join(type_path, &1))
+        else
+          []
+        end
+      end)
+      |> Enum.each(&load_entity_file/1)
+    else
+      File.mkdir_p!(dir)
+    end
+  end
+
+  defp load_entity_file(path) do
+    case File.read(path) do
+      {:ok, content} ->
+        case Jason.decode(content) do
+          {:ok, data} ->
+            entity = Entity.from_map(data)
+            :ets.insert(@ets_table, {entity.id, entity})
+
+          {:error, reason} ->
+            Logger.warning("[EntityStore] Failed to parse #{path}: #{inspect(reason)}")
+        end
+
+      {:error, reason} ->
+        Logger.warning("[EntityStore] Failed to read #{path}: #{inspect(reason)}")
+    end
+  end
+end

@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.strategicPlanningLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.strategicPlanningLive LiveView
 

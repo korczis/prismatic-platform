@@ -1,0 +1,641 @@
+defmodule PrismaticWeb.DD.EntitiesLive do
+  @moduledoc """
+  Due Diligence Entities Management using PrismaticDd.
+
+  Features:
+  - List all entities with filtering by type
+  - Create new entities (person, company, domain, asset)
+  - View entity details with relationships
+  - Explore entity graph
+
+  Route: /dd/entities
+  """
+
+  use PrismaticWeb, :live_view
+
+
+  @impl true
+  def mount(_params, _session, socket) do
+    socket =
+      socket
+      |> assign(:page_title, "DD Entities")
+      |> assign(:view, :list)
+      |> assign(:filter_type, nil)
+      |> assign(:search_query, "")
+      |> load_entities()
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(%{"id" => entity_id}, _uri, socket) do
+    case PrismaticDd.get_entity(entity_id) do
+      {:ok, entity} ->
+        relationships = PrismaticDd.relationships_for(entity_id)
+        exploration = PrismaticDd.explore(entity_id, depth: 2)
+
+        socket =
+          socket
+          |> assign(:page_title, "Entity: #{entity.name}")
+          |> assign(:view, :detail)
+          |> assign(:entity, entity)
+          |> assign(:relationships, relationships)
+          |> assign(:exploration, exploration)
+          |> assign(:active_tab, :overview)
+
+        {:noreply, socket}
+
+      {:error, :not_found} ->
+        socket =
+          socket
+          |> put_flash(:error, "Entity not found")
+          |> push_navigate(to: ~p"/dd/entities")
+
+        {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_params(%{"action" => "new"}, _uri, socket) do
+    socket =
+      socket
+      |> assign(:view, :new)
+      |> assign(:page_title, "New Entity")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_params(_params, _uri, socket) do
+    {:noreply, assign(socket, :view, :list)}
+  end
+
+  @impl true
+  def handle_event("filter_type", %{"type" => type}, socket) do
+    filter = if type == "", do: nil, else: String.to_existing_atom(type)
+
+    socket =
+      socket
+      |> assign(:filter_type, filter)
+      |> load_entities()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("search", %{"query" => query}, socket) do
+    socket =
+      socket
+      |> assign(:search_query, query)
+      |> load_entities()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("create_entity", params, socket) do
+    type = String.to_existing_atom(params["type"])
+    name = params["name"]
+
+    identifiers =
+      params["identifiers"]
+      |> String.split("\n")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.map(fn line ->
+        case String.split(line, ":", parts: 2) do
+          [k, v] -> {String.trim(k), String.trim(v)}
+          _ -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Map.new()
+
+    attrs = %{
+      identifiers: identifiers,
+      attributes: %{},
+      metadata: %{}
+    }
+
+    case PrismaticDd.create_entity(type, name, attrs) do
+      {:ok, entity} ->
+        socket =
+          socket
+          |> put_flash(:info, "Entity '#{entity.name}' created")
+          |> push_navigate(to: ~p"/dd/entities/#{entity.id}")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("delete_entity", %{"id" => entity_id}, socket) do
+    case PrismaticDd.delete_entity(entity_id) do
+      :ok ->
+        socket =
+          socket
+          |> put_flash(:info, "Entity deleted")
+          |> load_entities()
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+  end
+
+  @impl true
+  def handle_event("add_identifier", %{"key" => key, "value" => value}, socket) do
+    entity_id = socket.assigns.entity.id
+
+    case PrismaticDd.add_identifier(entity_id, key, value) do
+      {:ok, updated} ->
+        {:noreply, assign(socket, :entity, updated)}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  defp load_entities(socket) do
+    entities =
+      if socket.assigns.search_query != "" do
+        PrismaticDd.search_entities(socket.assigns.search_query)
+      else
+        PrismaticDd.list_entities(socket.assigns.filter_type)
+      end
+
+    assign(socket, :entities, entities)
+  end
+
+  # Render functions
+
+  @impl true
+  def render(%{view: :new} = assigns) do
+    ~H"""
+    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <nav class="mb-6">
+        <ol class="flex items-center space-x-2 text-sm">
+          <li>
+            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+          </li>
+          <li class="text-gray-500">/</li>
+          <li>
+            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline dark:text-blue-400">Entities</.link>
+          </li>
+          <li class="text-gray-500">/</li>
+          <li class="text-gray-700 dark:text-gray-300">New</li>
+        </ol>
+      </nav>
+
+      <div class="max-w-2xl">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Create New Entity</h1>
+
+        <form phx-submit="create_entity" class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Entity Type *
+            </label>
+            <select name="type" required class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <option value="person">👤 Person</option>
+              <option value="company">🏢 Company</option>
+              <option value="domain">🌐 Domain</option>
+              <option value="asset">💰 Asset</option>
+              <option value="document">📄 Document</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Name *
+            </label>
+            <input
+              type="text"
+              name="name"
+              required
+              placeholder="e.g., REDACTED, ONE BOND Group"
+              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Identifiers (one per line, format: key: value)
+            </label>
+            <textarea
+              name="identifiers"
+              rows="4"
+              placeholder="ico: 12345678&#10;email: info@example.com&#10;linkedin: username"
+              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono text-sm"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4">
+            <.link navigate={~p"/dd/entities"} class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+              Cancel
+            </.link>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              Create Entity
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    """
+  end
+
+  @impl true
+  def render(%{view: :detail} = assigns) do
+    ~H"""
+    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <!-- Breadcrumb -->
+      <nav class="mb-6">
+        <ol class="flex items-center space-x-2 text-sm">
+          <li>
+            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+          </li>
+          <li class="text-gray-500">/</li>
+          <li>
+            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline dark:text-blue-400">Entities</.link>
+          </li>
+          <li class="text-gray-500">/</li>
+          <li class="text-gray-700 dark:text-gray-300">{@entity.name}</li>
+        </ol>
+      </nav>
+
+      <!-- Header -->
+      <div class="mb-6 flex items-start justify-between">
+        <div class="flex items-center gap-4">
+          <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
+            <p class="mt-1 text-gray-600 dark:text-gray-400">
+              {String.capitalize(to_string(@entity.type))} · {length(@relationships)} relationships
+            </p>
+          </div>
+        </div>
+        <.link navigate={~p"/dd/graph?entity=#{@entity.id}"} class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
+          Explore Graph
+        </.link>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+        <nav class="flex space-x-8">
+          <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
+            Overview
+          </button>
+          <button phx-click="switch_tab" phx-value-tab="relationships" class={tab_class(@active_tab, :relationships)}>
+            Relationships ({length(@relationships)})
+          </button>
+          <button phx-click="switch_tab" phx-value-tab="network" class={tab_class(@active_tab, :network)}>
+            Network ({length(@exploration.related)})
+          </button>
+          <button phx-click="switch_tab" phx-value-tab="documents" class={tab_class(@active_tab, :documents)}>
+            Documents ({length(@entity.documents)})
+          </button>
+        </nav>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <%= case @active_tab do %>
+          <% :overview -> %>
+            <.entity_overview entity={@entity} />
+          <% :relationships -> %>
+            <.entity_relationships relationships={@relationships} entity={@entity} />
+          <% :network -> %>
+            <.entity_network exploration={@exploration} />
+          <% :documents -> %>
+            <.entity_documents entity={@entity} />
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <!-- Header -->
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <nav class="mb-2">
+            <ol class="flex items-center space-x-2 text-sm">
+              <li>
+                <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+              </li>
+              <li class="text-gray-500">/</li>
+              <li class="text-gray-700 dark:text-gray-300">Entities</li>
+            </ol>
+          </nav>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Entities</h1>
+        </div>
+        <.link navigate={~p"/dd/entities/new"} class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow">
+          + New Entity
+        </.link>
+      </div>
+
+      <!-- Filters -->
+      <div class="mb-4 flex gap-4">
+        <select phx-change="filter_type" name="type" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+          <option value="">All Types</option>
+          <option value="person" selected={@filter_type == :person}>👤 Person</option>
+          <option value="company" selected={@filter_type == :company}>🏢 Company</option>
+          <option value="domain" selected={@filter_type == :domain}>🌐 Domain</option>
+          <option value="asset" selected={@filter_type == :asset}>💰 Asset</option>
+        </select>
+        <form phx-change="search" class="flex-1 max-w-md">
+          <input
+            type="text"
+            name="query"
+            value={@search_query}
+            placeholder="Search entities..."
+            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+            phx-debounce="300"
+          />
+        </form>
+      </div>
+
+      <!-- Entities Grid -->
+      <%= if Enum.empty?(@entities) do %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <h3 class="mt-2 text-lg font-medium text-gray-900 dark:text-white">No entities</h3>
+          <p class="mt-1 text-gray-500 dark:text-gray-400">Create persons, companies, or other entities</p>
+        </div>
+      <% else %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <%= for entity <- @entities do %>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
+                  <div>
+                    <.link navigate={~p"/dd/entities/#{entity.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600">
+                      {entity.name}
+                    </.link>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">{entity.type}</div>
+                  </div>
+                </div>
+                <button
+                  phx-click="delete_entity"
+                  phx-value-id={entity.id}
+                  data-confirm="Delete this entity and all its relationships?"
+                  class="text-gray-400 hover:text-red-600 text-sm"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <%= if map_size(entity.identifiers) > 0 do %>
+                <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                  <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                    <%= for {k, v} <- Enum.take(entity.identifiers, 3) do %>
+                      <div><span class="font-medium">{k}:</span> {v}</div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+
+              <div class="mt-3 flex justify-between items-center text-xs text-gray-400">
+                <span>{length(PrismaticDd.relationships_for(entity.id))} relationships</span>
+                <span>{format_date(entity.updated_at)}</span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Sub-components
+
+  defp entity_overview(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <!-- Identifiers -->
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Identifiers</h3>
+        <%= if map_size(@entity.identifiers) == 0 do %>
+          <p class="text-gray-500 dark:text-gray-400">No identifiers</p>
+        <% else %>
+          <div class="grid grid-cols-2 gap-4">
+            <%= for {k, v} <- @entity.identifiers do %>
+              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
+                <div class="font-medium text-gray-900 dark:text-white">{v}</div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Attributes -->
+      <%= if map_size(@entity.attributes) > 0 do %>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Attributes</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <%= for {k, v} <- @entity.attributes do %>
+              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                <div class="text-xs text-gray-500 dark:text-gray-400">{k}</div>
+                <div class="font-medium text-gray-900 dark:text-white">{inspect(v)}</div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Analysis -->
+      <%= if map_size(@entity.analysis) > 0 do %>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Analysis Results</h3>
+          <%= for {category, data} <- @entity.analysis do %>
+            <div class="mb-4 bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+              <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{category}</div>
+              <pre class="text-xs text-gray-600 dark:text-gray-400">{Jason.encode!(data, pretty: true)}</pre>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Metadata -->
+      <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div>ID: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">{@entity.id}</code></div>
+        <div>Created: {format_date(@entity.created_at)}</div>
+        <div>Updated: {format_date(@entity.updated_at)}</div>
+      </div>
+    </div>
+    """
+  end
+
+  defp entity_relationships(assigns) do
+    ~H"""
+    <%= if Enum.empty?(@relationships) do %>
+      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+        No relationships for this entity.
+      </div>
+    <% else %>
+      <div class="space-y-3">
+        <%= for rel <- @relationships do %>
+          <% is_outgoing = rel.from_id == @entity.id %>
+          <% other_id = if is_outgoing, do: rel.to_id, else: rel.from_id %>
+          <% other = case PrismaticDd.get_entity(other_id) do
+            {:ok, e} -> e
+            _ -> nil
+          end %>
+          <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <%= if is_outgoing do %>
+                  <span class="text-green-600 dark:text-green-400">→</span>
+                  <span class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
+                    {PrismaticDd.Graph.Relationship.label(rel.type)}
+                  </span>
+                <% else %>
+                  <span class="text-orange-600 dark:text-orange-400">←</span>
+                  <span class="px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300 rounded">
+                    {PrismaticDd.Graph.Relationship.label(PrismaticDd.Graph.Relationship.inverse_type(rel.type))}
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class={entity_icon_class(other && other.type)}>{entity_icon(other && other.type)}</span>
+              <%= if other do %>
+                <.link navigate={~p"/dd/entities/#{other.id}"} class="font-medium text-gray-900 dark:text-white hover:text-blue-600">
+                  {other.name}
+                </.link>
+              <% else %>
+                <span class="text-gray-500">{other_id}</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    """
+  end
+
+  defp entity_network(assigns) do
+    ~H"""
+    <%= if Enum.empty?(@exploration.related) do %>
+      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+        No related entities found.
+      </div>
+    <% else %>
+      <div class="space-y-4">
+        <%= for level <- 1..2 do %>
+          <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
+          <%= if length(level_entities) > 0 do %>
+            <div>
+              <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                Level {level} ({length(level_entities)} entities)
+              </h3>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <%= for %{entity: entity} <- level_entities do %>
+                  <.link navigate={~p"/dd/entities/#{entity.id}"} class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
+                    <div class="min-w-0">
+                      <div class="font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+                    </div>
+                  </.link>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    """
+  end
+
+  defp entity_documents(assigns) do
+    ~H"""
+    <%= if Enum.empty?(@entity.documents) do %>
+      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+        No documents attached to this entity.
+      </div>
+    <% else %>
+      <div class="space-y-3">
+        <%= for doc <- @entity.documents do %>
+          <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">📄</span>
+              <div>
+                <div class="font-medium text-gray-900 dark:text-white">{doc.name}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{doc.type}</div>
+              </div>
+            </div>
+            <div class="text-xs text-gray-400">
+              {format_date(doc.created_at)}
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    """
+  end
+
+  # Helpers
+
+  defp tab_class(active, tab) do
+    base = "py-4 px-1 border-b-2 font-medium text-sm"
+
+    if active == tab do
+      "#{base} border-blue-500 text-blue-600 dark:text-blue-400"
+    else
+      "#{base} border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700"
+    end
+  end
+
+  defp entity_icon_class(type) do
+    base = "p-2 rounded-lg text-lg"
+
+    case type do
+      :person -> "#{base} bg-purple-100 dark:bg-purple-900"
+      :company -> "#{base} bg-blue-100 dark:bg-blue-900"
+      :domain -> "#{base} bg-green-100 dark:bg-green-900"
+      :asset -> "#{base} bg-yellow-100 dark:bg-yellow-900"
+      _ -> "#{base} bg-gray-100 dark:bg-gray-700"
+    end
+  end
+
+  defp entity_icon(type) do
+    case type do
+      :person -> "👤"
+      :company -> "🏢"
+      :domain -> "🌐"
+      :asset -> "💰"
+      _ -> "📄"
+    end
+  end
+
+  defp format_date(nil), do: "N/A"
+
+  defp format_date(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+  end
+
+  defp format_date(str) when is_binary(str) do
+    case DateTime.from_iso8601(str) do
+      {:ok, dt, _} -> format_date(dt)
+      _ -> str
+    end
+  end
+
+  defp format_date(_), do: "N/A"
+end
