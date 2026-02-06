@@ -5,18 +5,20 @@
 <section class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 py-16 lg:py-20 border-b border-purple-800">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-purple-400 bg-purple-900/50 rounded-full uppercase border border-purple-700/50">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-purple-400 bg-purple-900/50 rounded-full uppercase border border-purple-700/50">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 Autonomous Agent Ecosystem
             </div>
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
                 {{ section.title }}
             </h1>
-            <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+            <div class="prose prose-invert prose-lg max-w-3xl mx-auto leading-relaxed text-gray-400">
                 {{ section.content | safe }}
-            </p>
+            </div>
         </div>
     </div>
 </section>
@@ -27,20 +29,25 @@
 
         <!-- Stats Summary -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
+            <div
+                class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
                 <div class="text-3xl font-black text-purple-600 dark:text-purple-400" x-text="items.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Domains</div>
             </div>
-            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
+            <div
+                class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
                 <div class="text-3xl font-black text-blue-600 dark:text-blue-400" x-text="totalAgents">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Agents</div>
             </div>
-            <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center">
+            <div
+                class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center">
                 <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400" x-text="totalCommands">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Commands</div>
             </div>
-            <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
-                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0</div>
+            <div
+                class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
+                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0
+                </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
             </div>
         </div>
@@ -53,94 +60,118 @@
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
-                        <input type="text"
-                               x-model="searchTerm"
-                               @input="currentPage = 1"
-                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-purple-500 dark:focus:border-purple-500"
-                               placeholder="Search agent domains, descriptions, commands...">
+                        <input type="text" x-model="searchTerm" @input="currentPage = 1"
+                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-purple-500 dark:focus:border-purple-500"
+                            placeholder="Search agent domains, descriptions, commands...">
                     </div>
                 </div>
 
                 <!-- Sort -->
                 <div class="w-full lg:w-48">
                     <select x-model="sortField"
-                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="title">Sort: Alphabetical</option>
                         <option value="agent_count">Sort: Agent Count</option>
                     </select>
                 </div>
 
                 <!-- View Toggle -->
-                <div class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
+                <div
+                    class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
                     <button @click="viewMode = 'cards'"
-                            :class="viewMode === 'cards' ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
-                            class="px-3 py-2.5 text-sm font-medium transition-colors">
+                        :class="viewMode === 'cards' ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                        class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
                     </button>
                     <button @click="viewMode = 'table'"
-                            :class="viewMode === 'table' ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
-                            class="px-3 py-2.5 text-sm font-medium transition-colors">
+                        :class="viewMode === 'table' ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                        class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                         </svg>
                     </button>
                 </div>
 
                 <!-- Reset -->
                 <button @click="searchTerm = ''; sortField = 'title'; currentPage = 1"
-                        class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                    class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
                     Reset
                 </button>
             </div>
 
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-purple-600 dark:text-purple-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> domains
+                Showing <span class="font-semibold text-purple-600 dark:text-purple-400"
+                    x-text="paginatedItems.length"></span> of <span class="font-semibold"
+                    x-text="filteredItems.length"></span> domains
             </div>
         </div>
 
         <!-- Card View -->
-        <div x-show="viewMode === 'cards'" x-transition class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="item in paginatedItems" :key="item.title">
-                <a :href="item.url" class="group block p-8 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-3xl border border-purple-200 dark:border-purple-800 hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 hover:-translate-y-1">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="text-3xl font-black text-purple-600 dark:text-purple-400" x-text="item.agent_count"></span>
-                        <span class="px-3 py-1 text-xs font-semibold bg-purple-200 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full">agents</span>
+                <a :href="item.url"
+                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-purple-300 dark:hover:border-purple-700 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div
+                            class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm bg-gradient-to-br from-purple-500 to-blue-500">
+                            <span x-text="item.title.substring(0,2).toUpperCase()"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate"
+                                x-text="item.title"></h3>
+                            <span class="text-xs text-gray-500" x-text="item.agent_count + ' agents'"></span>
+                        </div>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-purple-600 transition-colors" x-text="item.title"></h3>
-                    <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm line-clamp-2" x-text="item.description"></p>
-                    <div class="flex flex-wrap gap-2">
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2" x-text="item.description"></p>
+                    <div class="flex flex-wrap gap-1">
                         <template x-for="cmd in item.commands.slice(0, 3)" :key="cmd">
-                            <span class="px-3 py-1 text-xs font-mono bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full" x-text="cmd"></span>
+                            <span
+                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
+                                x-text="cmd"></span>
                         </template>
-                        <span x-show="item.commands.length > 3" class="px-3 py-1 text-xs font-mono bg-gray-100 dark:bg-gray-800 text-gray-500 rounded-full" x-text="'+' + (item.commands.length - 3)"></span>
+                        <span x-show="item.commands.length > 3"
+                            class="px-2 py-0.5 text-xs font-mono bg-gray-50 dark:bg-gray-800 text-gray-400 rounded"
+                            x-text="'+' + (item.commands.length - 3)"></span>
                     </div>
                 </a>
             </template>
         </div>
 
         <!-- Table View -->
-        <div x-show="viewMode === 'table'" x-transition class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
+        <div x-show="viewMode === 'table'" x-transition
+            class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
             <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-800 dark:text-gray-400">
                     <tr>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="toggleSort('title')">
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                            @click="toggleSort('title')">
                             <div class="flex items-center gap-2">
                                 Domain
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'title' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'title' && sortDesc}"
+                                    fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                        clip-rule="evenodd" />
                                 </svg>
                             </div>
                         </th>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700" @click="toggleSort('agent_count')">
+                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                            @click="toggleSort('agent_count')">
                             <div class="flex items-center gap-2">
                                 Agents
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'agent_count' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'agent_count' && sortDesc}"
+                                    fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                        clip-rule="evenodd" />
                                 </svg>
                             </div>
                         </th>
@@ -151,17 +182,22 @@
                 </thead>
                 <tbody>
                     <template x-for="item in paginatedItems" :key="item.title">
-                        <tr class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <tr
+                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                                    <div
+                                        class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
                                         <span x-text="item.title.substring(0,2).toUpperCase()"></span>
                                     </div>
-                                    <span class="font-semibold text-gray-900 dark:text-white" x-text="item.title"></span>
+                                    <span class="font-semibold text-gray-900 dark:text-white"
+                                        x-text="item.title"></span>
                                 </div>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400" x-text="item.agent_count"></span>
+                                <span
+                                    class="px-2.5 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                                    x-text="item.agent_count"></span>
                             </td>
                             <td class="px-6 py-4 max-w-xs">
                                 <p class="truncate" x-text="item.description"></p>
@@ -169,13 +205,17 @@
                             <td class="px-6 py-4">
                                 <div class="flex flex-wrap gap-1">
                                     <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
-                                        <span class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded" x-text="cmd"></span>
+                                        <span
+                                            class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
+                                            x-text="cmd"></span>
                                     </template>
-                                    <span x-show="item.commands.length > 2" class="px-2 py-0.5 text-xs text-gray-400" x-text="'+' + (item.commands.length - 2)"></span>
+                                    <span x-show="item.commands.length > 2" class="px-2 py-0.5 text-xs text-gray-400"
+                                        x-text="'+' + (item.commands.length - 2)"></span>
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-center">
-                                <a :href="item.url" class="font-medium text-purple-600 dark:text-purple-400 hover:underline">View</a>
+                                <a :href="item.url"
+                                    class="font-medium text-purple-600 dark:text-purple-400 hover:underline">View</a>
                             </td>
                         </tr>
                     </template>
@@ -185,8 +225,10 @@
 
         <!-- Empty State -->
         <div x-show="filteredItems.length === 0" class="text-center py-16">
-            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <p class="text-gray-500 dark:text-gray-400 text-lg">No agent domains match your search.</p>
         </div>
@@ -194,26 +236,26 @@
         <!-- Pagination -->
         <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
             <div class="text-sm text-gray-500 dark:text-gray-400">
-                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span>
+                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
+                    x-text="totalPages"></span>
             </div>
             <div class="flex items-center gap-2">
-                <button @click="currentPage = Math.max(1, currentPage - 1)"
-                        :disabled="currentPage === 1"
-                        :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                <button @click="currentPage = Math.max(1, currentPage - 1)" :disabled="currentPage === 1"
+                    :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
                     Previous
                 </button>
                 <template x-for="page in visiblePages" :key="page">
                     <button @click="currentPage = page"
-                            :class="currentPage === page ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
-                            class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                            x-text="page">
+                        :class="currentPage === page ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
+                        class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                        x-text="page">
                     </button>
                 </template>
                 <button @click="currentPage = Math.min(totalPages, currentPage + 1)"
-                        :disabled="currentPage === totalPages"
-                        :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    :disabled="currentPage === totalPages"
+                    :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
                     Next
                 </button>
             </div>
@@ -221,77 +263,79 @@
     </div>
 </section>
 
+<!-- Registry Data via Template -->
+
 <script>
-function agentRegistry() {
-    return {
-        searchTerm: '',
-        sortField: 'title',
-        sortDesc: false,
-        viewMode: 'cards',
-        currentPage: 1,
-        perPage: 12,
-        items: [
-            {% for page in section.pages %}
-            {
-                title: "{{ page.title | safe }}",
+    function agentRegistry() {
+        return {
+            searchTerm: '',
+            sortField: 'title',
+            sortDesc: false,
+            viewMode: 'cards',
+            currentPage: 1,
+            perPage: 12,
+            items: [
+                {% for page in section.pages %}
+        {
+            title: "{{ page.title | safe }}",
                 url: "{{ page.permalink | safe }}",
-                description: "{{ page.extra.description | default(value='') | safe }}",
-                agent_count: {{ page.extra.agent_count | default(value=0) }},
-                color: "{{ page.extra.color | default(value='purple') | safe }}",
-                commands: [{% if page.extra.commands %}{% for cmd in page.extra.commands %}"{{ cmd | safe }}"{% if not loop.last %},{% endif %}{% endfor %}{% endif %}]
-            }{% if not loop.last %},{% endif %}
-            {% endfor %}
+                    description: "{{ page.extra.description | default(value='') | safe }}",
+                        agent_count: {{ page.extra.agent_count | default(value=0) }},
+            color: "{{ page.extra.color | default(value='purple') | safe }}",
+                commands: [{% if page.extra.commands %} {% for cmd in page.extra.commands %} "{{ cmd | safe }}"{% if not loop.last %}, {% endif %} {% endfor %} {% endif %}]
+    } {% if not loop.last %}, {% endif %}
+    {% endfor %}
         ],
 
         get totalAgents() {
-            return this.items.reduce((sum, i) => sum + i.agent_count, 0);
-        },
+        return this.items.reduce((sum, i) => sum + i.agent_count, 0);
+    },
         get totalCommands() {
-            return this.items.reduce((sum, i) => sum + i.commands.length, 0);
-        },
+        return this.items.reduce((sum, i) => sum + i.commands.length, 0);
+    },
         get filteredItems() {
-            let result = [...this.items];
-            if (this.searchTerm) {
-                const q = this.searchTerm.toLowerCase();
-                result = result.filter(i =>
-                    i.title.toLowerCase().includes(q) ||
-                    i.description.toLowerCase().includes(q) ||
-                    i.commands.some(c => c.toLowerCase().includes(q))
-                );
-            }
-            result.sort((a, b) => {
-                let av = a[this.sortField], bv = b[this.sortField];
-                if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
-                if (this.sortDesc) return bv > av ? 1 : bv < av ? -1 : 0;
-                return av > bv ? 1 : av < bv ? -1 : 0;
-            });
-            return result;
-        },
-        get paginatedItems() {
-            const start = (this.currentPage - 1) * this.perPage;
-            return this.filteredItems.slice(start, start + this.perPage);
-        },
-        get totalPages() {
-            return Math.ceil(this.filteredItems.length / this.perPage) || 1;
-        },
-        get visiblePages() {
-            const pages = [];
-            const total = this.totalPages;
-            const current = this.currentPage;
-            let start = Math.max(1, current - 2);
-            let end = Math.min(total, current + 2);
-            if (end - start < 4) {
-                if (start === 1) end = Math.min(total, 5);
-                else start = Math.max(1, total - 4);
-            }
-            for (let i = start; i <= end; i++) pages.push(i);
-            return pages;
-        },
-        toggleSort(field) {
-            if (this.sortField === field) this.sortDesc = !this.sortDesc;
-            else { this.sortField = field; this.sortDesc = false; }
-            this.currentPage = 1;
+        let result = [...this.items];
+        if (this.searchTerm) {
+            const q = this.searchTerm.toLowerCase();
+            result = result.filter(i =>
+                i.title.toLowerCase().includes(q) ||
+                i.description.toLowerCase().includes(q) ||
+                i.commands.some(c => c.toLowerCase().includes(q))
+            );
         }
+        result.sort((a, b) => {
+            let av = a[this.sortField], bv = b[this.sortField];
+            if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+            if (this.sortDesc) return bv > av ? 1 : bv < av ? -1 : 0;
+            return av > bv ? 1 : av < bv ? -1 : 0;
+        });
+        return result;
+    },
+        get paginatedItems() {
+        const start = (this.currentPage - 1) * this.perPage;
+        return this.filteredItems.slice(start, start + this.perPage);
+    },
+        get totalPages() {
+        return Math.ceil(this.filteredItems.length / this.perPage) || 1;
+    },
+        get visiblePages() {
+        const pages = [];
+        const total = this.totalPages;
+        const current = this.currentPage;
+        let start = Math.max(1, current - 2);
+        let end = Math.min(total, current + 2);
+        if (end - start < 4) {
+            if (start === 1) end = Math.min(total, 5);
+            else start = Math.max(1, total - 4);
+        }
+        for (let i = start; i <= end; i++) pages.push(i);
+        return pages;
+    },
+    toggleSort(field) {
+        if (this.sortField === field) this.sortDesc = !this.sortDesc;
+        else { this.sortField = field; this.sortDesc = false; }
+        this.currentPage = 1;
+    }
     };
 }
 </script>
