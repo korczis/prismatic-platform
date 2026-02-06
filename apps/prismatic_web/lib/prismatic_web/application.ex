@@ -105,12 +105,19 @@ defmodule PrismaticWeb.Application do
 
           true ->
             # FULL APPLICATION MODE: Start all services
+            # NOTE: Always include PubSub in the supervision tree for stability.
+            # Phoenix.PubSub handles the case when a name is already registered.
             [
               PrismaticWeb.Telemetry,
+              # PubSub MUST be started before SessionCollaborationPresence
+              # Use start: function to gracefully handle already-started PubSub
+              %{
+                id: Prismatic.PubSub,
+                start: {__MODULE__, :start_pubsub, []},
+                type: :supervisor
+              },
               # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
               # NOTE: FeatureFlagsServer starts in :prismatic app, not here
-              # Phoenix.PubSub already started by prismatic app - reuse it
-              # {Phoenix.PubSub, name: Prismatic.PubSub},
               # Session Collaboration Presence tracking
               PrismaticWeb.SessionCollaborationPresence,
               # Redis connection pool for caching and session storage (PLAT-2040)
@@ -214,6 +221,21 @@ defmodule PrismaticWeb.Application do
       _ref ->
         # Table already exists, reuse it
         table_name
+    end
+  end
+
+  @doc false
+  # Start PubSub, handling the case when it's already started by another app
+  def start_pubsub do
+    case Process.whereis(Prismatic.PubSub) do
+      nil ->
+        # PubSub not started yet, start it
+        Phoenix.PubSub.Supervisor.start_link(name: Prismatic.PubSub)
+
+      pid when is_pid(pid) ->
+        # PubSub already started, just return :ignore to skip this child
+        # But we need to link to it so the supervision tree knows about it
+        :ignore
     end
   end
 

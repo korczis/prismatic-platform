@@ -176,8 +176,12 @@ defmodule PrismaticPerimeterWeb.Monitoring.MetricsCollector do
     memory = :erlang.memory(:total)
     set_gauge(:memory_usage_mb, div(memory, 1_048_576), [])
 
-    # CPU usage (simplified)
-    cpu_usage = :cpu_sup.util() |> elem(0)
+    # CPU usage (simplified) - handle different return formats from :cpu_sup.util()
+    cpu_usage = case :cpu_sup.util() do
+      {cpus, _busy, _non_busy, _misc} when is_number(cpus) -> cpus
+      value when is_number(value) -> value
+      _ -> 0.0
+    end
     set_gauge(:cpu_usage_percent, cpu_usage, [])
 
     # Database connections

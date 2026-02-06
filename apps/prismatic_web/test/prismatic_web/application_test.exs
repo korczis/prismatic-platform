@@ -12,6 +12,7 @@ defmodule PrismaticWeb.ApplicationTest do
   - Billing system
   - ETS table initialization
   - Secret validation in production
+  - PubSub startup ordering (regression test)
   """
 
   use ExUnit.Case, async: false
@@ -20,6 +21,61 @@ defmodule PrismaticWeb.ApplicationTest do
 
   @moduletag :application
   @moduletag timeout: 30_000
+
+  describe "PubSub startup race condition regression tests" do
+    @moduletag :regression
+
+    @doc """
+    REGRESSION TEST: PubSub must start before SessionCollaborationPresence.
+
+    BUG: SessionCollaborationPresence was crashing at startup with:
+    "unknown registry: Prismatic.PubSub" because PubSub wasn't started yet
+    when SessionCollaborationPresence tried to track presence.
+
+    FIX: Added PubSub to the supervision tree BEFORE SessionCollaborationPresence
+    with a custom start function that handles already-started PubSub gracefully.
+
+    VALIDATES: PubSub is running and SessionCollaborationPresence can start.
+    """
+    test "PubSub is registered and running" do
+      # PubSub must be running for SessionCollaborationPresence to work
+      pid = Process.whereis(Prismatic.PubSub)
+      assert pid != nil, "Prismatic.PubSub is not registered"
+      assert Process.alive?(pid), "Prismatic.PubSub process is not alive"
+    end
+
+    test "SessionCollaborationPresence is running (depends on PubSub)" do
+      # This test validates that the startup ordering fix works
+      # SessionCollaborationPresence would crash if PubSub wasn't started first
+      pid = Process.whereis(PrismaticWeb.SessionCollaborationPresence)
+      assert pid != nil, "SessionCollaborationPresence is not registered - PubSub may not be started"
+      assert Process.alive?(pid), "SessionCollaborationPresence process is not alive"
+    end
+
+    test "start_pubsub/0 helper handles already-started PubSub gracefully" do
+      # The start_pubsub/0 function should return :ignore if PubSub is already running
+      # This prevents duplicate PubSub processes when multiple apps try to start it
+      result = Application.start_pubsub()
+
+      # Should return :ignore since PubSub is already running
+      assert result == :ignore,
+             "start_pubsub/0 should return :ignore when PubSub is already running, got: #{inspect(result)}"
+    end
+
+    test "PubSub broadcasts work correctly" do
+      # Verify PubSub is functional by subscribing and broadcasting
+      topic = "test:pubsub_regression_#{:rand.uniform(1_000_000)}"
+
+      # Subscribe to a test topic
+      :ok = Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+
+      # Broadcast a message
+      :ok = Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:test_message, "hello"})
+
+      # Verify we receive the message
+      assert_receive {:test_message, "hello"}, 1000
+    end
+  end
 
   describe "start/2" do
     test "application is started and supervised" do

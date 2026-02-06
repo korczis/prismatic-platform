@@ -255,13 +255,26 @@ defmodule Prismatic.Health do
     # Check if Redix module exists
     if Code.ensure_loaded?(Redix) do
       try do
-        # Attempt PING command
-        case Redix.command(:redix, ["PING"], timeout: timeout) do
-          {:ok, "PONG"} -> :ok
-          {:error, reason} -> {:error, reason}
+        # Try to use the Redis connection pool if available
+        redis_pid =
+          Process.whereis(PrismaticStorageRedis.ConnectionPool) ||
+            Process.whereis(:redix)
+
+        case redis_pid do
+          nil ->
+            {:unknown, "Redis connection pool not started"}
+
+          pid when is_pid(pid) ->
+            # Try direct Redix command (connection pool doesn't expose command/2)
+            case Redix.command(pid, ["PING"], timeout: timeout) do
+              {:ok, "PONG"} -> :ok
+              {:error, reason} -> {:error, reason}
+            end
         end
       rescue
-        _ -> {:unknown, "Redis client not available"}
+        e -> {:unknown, "Redis check failed: #{inspect(e)}"}
+      catch
+        :exit, reason -> {:unknown, "Redis check exit: #{inspect(reason)}"}
       end
     else
       {:unknown, "Redis not configured"}
