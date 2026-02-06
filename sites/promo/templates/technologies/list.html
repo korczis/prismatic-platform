@@ -36,9 +36,15 @@
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">44</span> Technologies
             </h1>
+            {% if section.content %}
+            <div class="prose prose-invert prose-lg max-w-3xl mx-auto leading-relaxed text-gray-400">
+                {{ section.content | safe }}
+            </div>
+            {% else %}
             <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
                 The complete technology stack powering the Prismatic Platform -- from Elixir/OTP and Phoenix LiveView to AI integrations, graph databases, and formal verification.
             </p>
+            {% endif %}
         </div>
 
         <!-- Category Stats -->
