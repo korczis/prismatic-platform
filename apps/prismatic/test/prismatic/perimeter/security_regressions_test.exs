@@ -21,6 +21,7 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
     case System.cmd("git", ["rev-parse", "--show-toplevel"]) do
       {root, 0} ->
         String.trim(root)
+
       _ ->
         # Fallback: traverse upward from current file until finding mix.exs
         find_umbrella_root(__DIR__)
@@ -32,6 +33,7 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
 
     if File.exists?(umbrella_mix) do
       content = File.read!(umbrella_mix)
+
       if String.contains?(content, "umbrella: true") do
         path
       else
@@ -39,6 +41,7 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
       end
     else
       parent = Path.dirname(path)
+
       if parent == path do
         raise "Could not find umbrella root with mix.exs"
       else
@@ -53,24 +56,49 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
 
       # Get all Elixir source files in the perimeter domain using stable repo root
       project_root = get_repo_root()
-      source_files =
-        Path.wildcard(Path.join([project_root, "apps", "prismatic", "lib", "prismatic", "perimeter", "**", "*.ex"])) ++
-        Path.wildcard(Path.join([project_root, "apps", "prismatic_perimeter_web", "lib", "perimeter_web", "**", "*.ex"]))
 
-      violations = Enum.reduce(source_files, [], fn file, acc ->
-        case File.read(file) do
-          {:ok, content} ->
-            # Check for forbidden String.to_atom/1 usage (not String.to_existing_atom/1)
-            case Regex.run(~r/String\.to_atom\([^)]+\)/, content) do
-              nil ->
-                acc
-              [match] ->
-                [{file, match} | acc]
-            end
-          {:error, _} ->
-            acc
-        end
-      end)
+      source_files =
+        Path.wildcard(
+          Path.join([
+            project_root,
+            "apps",
+            "prismatic",
+            "lib",
+            "prismatic",
+            "perimeter",
+            "**",
+            "*.ex"
+          ])
+        ) ++
+          Path.wildcard(
+            Path.join([
+              project_root,
+              "apps",
+              "prismatic_perimeter_web",
+              "lib",
+              "perimeter_web",
+              "**",
+              "*.ex"
+            ])
+          )
+
+      violations =
+        Enum.reduce(source_files, [], fn file, acc ->
+          case File.read(file) do
+            {:ok, content} ->
+              # Check for forbidden String.to_atom/1 usage (not String.to_existing_atom/1)
+              case Regex.run(~r/String\.to_atom\([^)]+\)/, content) do
+                nil ->
+                  acc
+
+                [match] ->
+                  [{file, match} | acc]
+              end
+
+            {:error, _} ->
+              acc
+          end
+        end)
 
       # REGRESSION TEST: Must find ZERO instances of String.to_atom/1
       assert violations == [], """
@@ -87,49 +115,81 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
     test "safe_string_to_atom function implementation analysis" do
       # Since safe_string_to_atom is private, verify its implementation via source code analysis
       project_root = get_repo_root()
-      source_file = Path.join([project_root, "apps", "prismatic", "lib", "prismatic", "perimeter", "discovery_repository.ex"])
+
+      source_file =
+        Path.join([
+          project_root,
+          "apps",
+          "prismatic",
+          "lib",
+          "prismatic",
+          "perimeter",
+          "discovery_repository.ex"
+        ])
 
       {:ok, content} = File.read(source_file)
 
       # Verify whitelist pattern exists
       assert String.contains?(content, "case string_value do"),
-        "safe_string_to_atom must use case statement whitelist pattern"
+             "safe_string_to_atom must use case statement whitelist pattern"
 
       # Verify specific whitelisted values (excluding "pending" per STRICT compliance)
-      whitelisted_values = ["completed", "failed", "cancelled", "dns", "tls", "http", "ssl", "tcp", "certificate", "subdomain", "service"]
+      whitelisted_values = [
+        "completed",
+        "failed",
+        "cancelled",
+        "dns",
+        "tls",
+        "http",
+        "ssl",
+        "tcp",
+        "certificate",
+        "subdomain",
+        "service"
+      ]
 
       Enum.each(whitelisted_values, fn value ->
         assert String.contains?(content, "\"#{value}\" -> :#{value}"),
-          "Whitelist must contain: \"#{value}\" -> :#{value}"
+               "Whitelist must contain: \"#{value}\" -> :#{value}"
       end)
 
       # Verify safe fallback
       assert String.contains?(content, "_ -> :unknown"),
-        "safe_string_to_atom must have safe fallback: _ -> :unknown"
+             "safe_string_to_atom must have safe fallback: _ -> :unknown"
 
       # CRITICAL: Verify String.to_atom is NOT used
       refute String.contains?(content, "String.to_atom(string_value)"),
-        "SECURITY VIOLATION: String.to_atom(string_value) found - DoS vulnerability!"
+             "SECURITY VIOLATION: String.to_atom(string_value) found - DoS vulnerability!"
     end
 
     test "atom memory safety - no dynamic atom creation patterns" do
       # Test that the system doesn't create dynamic atoms from user input
       project_root = get_repo_root()
-      source_file = Path.join([project_root, "apps", "prismatic", "lib", "prismatic", "perimeter", "discovery_repository.ex"])
+
+      source_file =
+        Path.join([
+          project_root,
+          "apps",
+          "prismatic",
+          "lib",
+          "prismatic",
+          "perimeter",
+          "discovery_repository.ex"
+        ])
 
       {:ok, content} = File.read(source_file)
 
       # Pattern should use case statement with explicit mapping
       assert Regex.match?(~r/case\s+string_value\s+do/, content),
-        "safe_string_to_atom must use explicit case mapping"
+             "safe_string_to_atom must use explicit case mapping"
 
       # Should NOT contain String.to_atom with variable
       refute Regex.match?(~r/String\.to_atom\s*\(\s*[a-zA-Z_]/, content),
-        "Must not contain String.to_atom with variables - DoS risk"
+             "Must not contain String.to_atom with variables - DoS risk"
 
       # Should contain fallback to :unknown
       assert String.contains?(content, ":unknown"),
-        "Must contain safe :unknown fallback"
+             "Must contain safe :unknown fallback"
     end
   end
 
@@ -148,12 +208,18 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
       tls_result = NetworkAnalyzer.build_unverified_tls_result(mock_ssl_info, nil)
 
       # REGRESSION TEST: All required security fields must be present
-      required_security_fields = [:verified, :verify_mode, :hostname_verified,
-                                 :trust_status, :security_warning]
+      required_security_fields = [
+        :verified,
+        :verify_mode,
+        :hostname_verified,
+        :trust_status,
+        :security_warning
+      ]
 
-      missing_fields = Enum.filter(required_security_fields, fn field ->
-        not Map.has_key?(tls_result, field)
-      end)
+      missing_fields =
+        Enum.filter(required_security_fields, fn field ->
+          not Map.has_key?(tls_result, field)
+        end)
 
       assert missing_fields == [], """
       P0-2 REGRESSION DETECTED: TLS unverified semantics fields missing!
@@ -191,14 +257,15 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
       warning = tls_data.security_warning
 
       assert String.contains?(warning, "verification") or String.contains?(warning, "unverified"),
-        "Security warning must mention verification status"
+             "Security warning must mention verification status"
 
-      assert String.contains?(warning, "disabled") or String.contains?(warning, "not authenticated"),
-        "Security warning must clearly indicate lack of authentication"
+      assert String.contains?(warning, "disabled") or
+               String.contains?(warning, "not authenticated"),
+             "Security warning must clearly indicate lack of authentication"
 
       # Trust status must indicate unverified state
       assert tls_data.trust_status in ["unverified", "untrusted", "unknown"],
-        "Trust status must clearly indicate unverified state"
+             "Trust status must clearly indicate unverified state"
     end
   end
 
@@ -207,44 +274,56 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
       # REGRESSION TEST: Scan perimeter web layer for forbidden database operations
 
       project_root = get_repo_root()
-      web_files = Path.wildcard(Path.join([project_root, "apps", "prismatic_perimeter_web", "lib", "perimeter_web", "**", "*.ex"]))
+
+      web_files =
+        Path.wildcard(
+          Path.join([
+            project_root,
+            "apps",
+            "prismatic_perimeter_web",
+            "lib",
+            "perimeter_web",
+            "**",
+            "*.ex"
+          ])
+        )
 
       violations = []
 
-      violations = Enum.reduce(web_files, [], fn file, acc ->
-        case File.read(file) do
-          {:ok, content} ->
-            # Check for forbidden patterns
-            forbidden_patterns = [
-              ~r/\bRepo\./,
-              ~r/use Ecto\.Schema/,
-              ~r/Ecto\.Multi/,
-              ~r/Ecto\.Repo/,
-              ~r/Process\.whereis\(.*Repo\)/
-            ]
+      violations =
+        Enum.reduce(web_files, [], fn file, acc ->
+          case File.read(file) do
+            {:ok, content} ->
+              # Check for forbidden patterns
+              forbidden_patterns = [
+                ~r/\bRepo\./,
+                ~r/use Ecto\.Schema/,
+                ~r/Ecto\.Multi/,
+                ~r/Ecto\.Repo/,
+                ~r/Process\.whereis\(.*Repo\)/
+              ]
 
-            pattern_violations = Enum.reduce(forbidden_patterns, [], fn pattern, pattern_acc ->
-              case Regex.scan(pattern, content) do
-                [] -> pattern_acc
-                matches -> [{file, pattern, matches} | pattern_acc]
-              end
-            end)
+              pattern_violations =
+                Enum.reduce(forbidden_patterns, [], fn pattern, pattern_acc ->
+                  case Regex.scan(pattern, content) do
+                    [] -> pattern_acc
+                    matches -> [{file, pattern, matches} | pattern_acc]
+                  end
+                end)
 
-            pattern_violations ++ acc
+              pattern_violations ++ acc
 
-          {:error, _} ->
-            acc
-        end
-      end)
+            {:error, _} ->
+              acc
+          end
+        end)
 
       # REGRESSION TEST: Web layer must be pure - no direct database access
       assert violations == [], """
       P0-3 REGRESSION DETECTED: Web layer contains forbidden database operations!
 
       Domain boundary violation found:
-      #{Enum.map(violations, fn {file, pattern, matches} ->
-        "#{file}: #{inspect(pattern)} -> #{inspect(matches)}"
-      end) |> Enum.join("\n")}
+      #{Enum.map(violations, fn {file, pattern, matches} -> "#{file}: #{inspect(pattern)} -> #{inspect(matches)}" end) |> Enum.join("\n")}
 
       WEB LAYER MUST BE PURE: Only domain service calls allowed.
       Fix: Replace direct database calls with domain service delegation.
@@ -255,12 +334,23 @@ defmodule Prismatic.Perimeter.SecurityRegressionsTest do
       # REGRESSION TEST: Verify web->domain service delegation exists
 
       project_root = get_repo_root()
-      orchestrator_file = Path.join([project_root, "apps", "prismatic_perimeter_web", "lib", "perimeter_web", "discovery", "orchestrator.ex"])
 
-      content = case File.read(orchestrator_file) do
-        {:ok, content} -> content
-        {:error, _} -> ""
-      end
+      orchestrator_file =
+        Path.join([
+          project_root,
+          "apps",
+          "prismatic_perimeter_web",
+          "lib",
+          "perimeter_web",
+          "discovery",
+          "orchestrator.ex"
+        ])
+
+      content =
+        case File.read(orchestrator_file) do
+          {:ok, content} -> content
+          {:error, _} -> ""
+        end
 
       # Must contain domain service call
       domain_service_pattern = ~r/Prismatic\.Perimeter\.DiscoveryService\.create_discovery/

@@ -40,7 +40,7 @@ defmodule Prismatic.HealthTest do
       assert Map.has_key?(result, :redis)
       # Should not crash - status can be :ok, :error, or :unknown
       assert result.redis in [:ok, :error, :unknown] or
-               is_tuple(result.redis) and elem(result.redis, 0) in [:ok, :error, :unknown]
+               (is_tuple(result.redis) and elem(result.redis, 0) in [:ok, :error, :unknown])
     end
   end
 end

@@ -24,8 +24,8 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
   - {:error, reason} - Database or other error
   """
   @spec calculate_and_persist_rating(String.t()) ::
-    {:ok, map()} |
-    {:error, :no_discovery | :invalid_domain | atom()}
+          {:ok, map()}
+          | {:error, :no_discovery | :invalid_domain | atom()}
   def calculate_and_persist_rating(domain) when is_binary(domain) do
     Logger.info("[SecurityRatingService] Calculating rating for #{domain}")
 
@@ -52,10 +52,11 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
   def get_rating(domain) do
     import Ecto.Query
 
-    query = from r in SecurityRating,
-      where: r.domain == ^domain,
-      order_by: [desc: r.calculated_at],
-      limit: 1
+    query =
+      from r in SecurityRating,
+        where: r.domain == ^domain,
+        order_by: [desc: r.calculated_at],
+        limit: 1
 
     case Repo.one(query) do
       nil -> {:error, :not_found}
@@ -66,7 +67,10 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
   # Private functions
 
   defp validate_domain(domain) do
-    if String.match?(domain, ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?(\.[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?)*$/) do
+    if String.match?(
+         domain,
+         ~r/^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?(\.[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?)*$/
+       ) do
       :ok
     else
       {:error, :invalid_domain}
@@ -84,12 +88,15 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
   end
 
   defp calculate_rating(discovery) do
-    Logger.debug("[SecurityRatingService] Calculating rating from discovery #{discovery.discovery_id}")
+    Logger.debug(
+      "[SecurityRatingService] Calculating rating from discovery #{discovery.discovery_id}"
+    )
 
     # DETERMINISTIC calculation based on discovery assets
     # This is a simplified scoring algorithm - real implementation would be more sophisticated
 
-    base_score = 50  # Start at 50/100
+    # Start at 50/100
+    base_score = 50
 
     # Analyze assets from discovery
     asset_score = calculate_asset_score(discovery.assets)
@@ -104,11 +111,12 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
     http_score = calculate_http_score(discovery.http_analysis)
 
     # Combine scores (weighted average)
-    total_score = base_score +
-                  (asset_score * 0.2) +
-                  (dns_score * 0.2) +
-                  (tls_score * 0.3) +
-                  (http_score * 0.3)
+    total_score =
+      base_score +
+        asset_score * 0.2 +
+        dns_score * 0.2 +
+        tls_score * 0.3 +
+        http_score * 0.3
 
     # Clamp to 0-100 range
     final_score = min(100, max(0, round(total_score)))
@@ -125,18 +133,20 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
       discovery_assets: length(discovery.assets || [])
     }
 
-    {:ok, %{
-      domain: discovery.domain,
-      discovery_id: discovery.discovery_id,
-      score: final_score,
-      grade: Atom.to_string(grade),
-      factors: factors,
-      calculated_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       domain: discovery.domain,
+       discovery_id: discovery.discovery_id,
+       score: final_score,
+       grade: Atom.to_string(grade),
+       factors: factors,
+       calculated_at: DateTime.utc_now()
+     }}
   end
 
   defp calculate_asset_score(nil), do: 0
   defp calculate_asset_score([]), do: 0
+
   defp calculate_asset_score(assets) when is_list(assets) do
     # Score based on number and quality of discovered assets
     asset_count = length(assets)
@@ -152,63 +162,71 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
   end
 
   defp calculate_dns_score(nil), do: 0
+
   defp calculate_dns_score(dns_analysis) when is_map(dns_analysis) do
     score = 0
 
     # Check for SPF records
-    score = if dns_analysis[:txt_records] do
-      if Enum.any?(dns_analysis.txt_records, &String.contains?(&1, "v=spf1")) do
-        score + 10
+    score =
+      if dns_analysis[:txt_records] do
+        if Enum.any?(dns_analysis.txt_records, &String.contains?(&1, "v=spf1")) do
+          score + 10
+        else
+          score
+        end
       else
         score
       end
-    else
-      score
-    end
 
     # Check for MX records
-    score = if dns_analysis[:mx_records] && length(dns_analysis.mx_records) > 0 do
-      score + 5
-    else
-      score
-    end
+    score =
+      if dns_analysis[:mx_records] && length(dns_analysis.mx_records) > 0 do
+        score + 5
+      else
+        score
+      end
 
     # Check for A records
-    score = if dns_analysis[:a_records] && length(dns_analysis.a_records) > 0 do
-      score + 5
-    else
-      score
-    end
+    score =
+      if dns_analysis[:a_records] && length(dns_analysis.a_records) > 0 do
+        score + 5
+      else
+        score
+      end
 
     score
   end
 
   defp calculate_tls_score(nil), do: 0
+
   defp calculate_tls_score(tls_analysis) when is_map(tls_analysis) do
     score = 0
 
     # Check TLS version
-    score = case tls_analysis[:protocol_version] do
-      "TLSv1.3" -> score + 15
-      "TLSv1.2" -> score + 10
-      _ -> score
-    end
+    score =
+      case tls_analysis[:protocol_version] do
+        "TLSv1.3" -> score + 15
+        "TLSv1.2" -> score + 10
+        _ -> score
+      end
 
     # Check cipher suite strength
-    score = if tls_analysis[:cipher_suite] do
-      if String.contains?(tls_analysis.cipher_suite, "AES") do
-        score + 10
+    score =
+      if tls_analysis[:cipher_suite] do
+        if String.contains?(tls_analysis.cipher_suite, "AES") do
+          score + 10
+        else
+          score + 5
+        end
       else
-        score + 5
+        score
       end
-    else
-      score
-    end
 
     score
   end
 
   defp calculate_http_score(nil), do: 0
+
   defp calculate_http_score(http_analysis) when is_map(http_analysis) do
     score = 0
     headers = http_analysis[:headers] || %{}
@@ -233,7 +251,10 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     case Repo.insert(changeset) do
       {:ok, rating} ->
-        Logger.info("[SecurityRatingService] Persisted rating for #{rating.domain}: Grade #{rating.grade}, Score #{rating.score}")
+        Logger.info(
+          "[SecurityRatingService] Persisted rating for #{rating.domain}: Grade #{rating.grade}, Score #{rating.score}"
+        )
+
         {:ok, format_rating(rating)}
 
       {:error, changeset} = error ->

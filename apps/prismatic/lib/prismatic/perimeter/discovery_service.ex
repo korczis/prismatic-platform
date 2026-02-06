@@ -27,6 +27,7 @@ defmodule Prismatic.Perimeter.DiscoveryService do
       {:ok, persisted} ->
         Logger.info("[DiscoveryService] Discovery created: #{persisted.discovery_id}")
         {:ok, persisted}
+
       {:error, reason} = error ->
         Logger.error("[DiscoveryService] Failed to create discovery: #{inspect(reason)}")
         error
@@ -57,7 +58,8 @@ defmodule Prismatic.Perimeter.DiscoveryService do
     %{
       discovery_id: Keyword.get(opts, :discovery_id, generate_discovery_id()),
       domain: domain,
-      status: :completed,  # STRICT MVP: Only completed discoveries
+      # STRICT MVP: Only completed discoveries
+      status: :completed,
       started_at: Keyword.get(opts, :started_at, DateTime.utc_now()),
       completed_at: Keyword.get(opts, :completed_at, DateTime.utc_now()),
       dns_analysis: Keyword.get(opts, :dns_analysis, mock_dns_analysis(domain)),

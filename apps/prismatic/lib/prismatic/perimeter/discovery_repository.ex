@@ -30,9 +30,12 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
 
   STRICT semantics: Only persists :completed discoveries, returns proper error codes.
   """
-  @spec persist_atomic(map()) :: {:ok, map()} | {:error, :service_unavailable | :incomplete_discovery}
+  @spec persist_atomic(map()) ::
+          {:ok, map()} | {:error, :service_unavailable | :incomplete_discovery}
   def persist_atomic(discovery_data) do
-    Logger.debug("[Repository] Starting atomic persistence for discovery #{discovery_data.discovery_id}")
+    Logger.debug(
+      "[Repository] Starting atomic persistence for discovery #{discovery_data.discovery_id}"
+    )
 
     # STRICT: Only persist completed discoveries
     if discovery_data.status == :completed do
@@ -45,7 +48,10 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
 
   @spec do_persist_atomic(map()) :: {:ok, map()} | {:error, :service_unavailable}
   defp do_persist_atomic(discovery_data) do
-    Logger.info("[Repository] Starting atomic persistence for discovery #{discovery_data.discovery_id}")
+    Logger.info(
+      "[Repository] Starting atomic persistence for discovery #{discovery_data.discovery_id}"
+    )
+
     Logger.debug("[Repository] DEBUG: discovery_data = #{inspect(discovery_data, pretty: true)}")
 
     # PHASE 2: Real Ecto.Multi atomic transaction
@@ -58,14 +64,19 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
 
     case Repo.transaction(multi) do
       {:ok, %{discovery: discovery, assets: assets}} ->
-        Logger.info("[Repository] ✅ Persisted discovery #{discovery.discovery_id} with #{length(assets)} assets")
+        Logger.info(
+          "[Repository] ✅ Persisted discovery #{discovery.discovery_id} with #{length(assets)} assets"
+        )
 
         # Return formatted discovery data matching the orchestrator's expectations
         persisted = format_persisted_discovery(discovery, assets, discovery_data)
         {:ok, persisted}
 
       {:error, operation, changeset_or_value, _changes} ->
-        Logger.error("[Repository] ❌ Transaction failed at #{operation}: #{inspect(changeset_or_value)}")
+        Logger.error(
+          "[Repository] ❌ Transaction failed at #{operation}: #{inspect(changeset_or_value)}"
+        )
+
         {:error, :service_unavailable}
     end
   rescue
@@ -83,13 +94,15 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
     # PHASE 2: Real database query
     import Ecto.Query
 
-    query = from d in Discovery,
-      where: d.discovery_id == ^discovery_id and d.status == "completed",
-      preload: [:assets]
+    query =
+      from d in Discovery,
+        where: d.discovery_id == ^discovery_id and d.status == "completed",
+        preload: [:assets]
 
     case Repo.one(query) do
       nil ->
         {:error, :not_found}
+
       discovery ->
         formatted = format_persisted_discovery(discovery, discovery.assets, %{})
         {:ok, formatted}
@@ -106,16 +119,18 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
     # PHASE 2: Real database query
     import Ecto.Query
 
-    query = from d in Discovery,
-      where: d.domain == ^domain and d.status == "completed",
-      order_by: [desc: d.completed_at],
-      limit: ^limit,
-      preload: [:assets]
+    query =
+      from d in Discovery,
+        where: d.domain == ^domain and d.status == "completed",
+        order_by: [desc: d.completed_at],
+        limit: ^limit,
+        preload: [:assets]
 
-    discoveries = Repo.all(query)
-    |> Enum.map(fn discovery ->
-      format_persisted_discovery(discovery, discovery.assets, %{})
-    end)
+    discoveries =
+      Repo.all(query)
+      |> Enum.map(fn discovery ->
+        format_persisted_discovery(discovery, discovery.assets, %{})
+      end)
 
     {:ok, discoveries}
   end
@@ -128,7 +143,8 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
     attrs = %{
       discovery_id: discovery_data.discovery_id,
       domain: discovery_data.domain,
-      status: Atom.to_string(discovery_data.status),  # Convert atom to string for database
+      # Convert atom to string for database
+      status: Atom.to_string(discovery_data.status),
       error_message: discovery_data[:error],
       started_at: discovery_data.started_at,
       completed_at: discovery_data.completed_at
@@ -137,7 +153,8 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
     Discovery.changeset(%Discovery{}, attrs)
   end
 
-  @spec insert_assets_for_discovery(Ecto.Repo.t(), Discovery.t(), list()) :: {:ok, [Asset.t()]} | {:error, term()}
+  @spec insert_assets_for_discovery(Ecto.Repo.t(), Discovery.t(), list()) ::
+          {:ok, [Asset.t()]} | {:error, term()}
   defp insert_assets_for_discovery(repo, discovery, assets_data) do
     # Insert all assets in a batch
     inserted_assets =
@@ -145,7 +162,8 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
       |> Enum.map(fn asset_data ->
         attrs = %{
           discovery_id: discovery.id,
-          type: Atom.to_string(asset_data.type),  # Convert atom to string for database
+          # Convert atom to string for database
+          type: Atom.to_string(asset_data.type),
           data: asset_data.data,
           confidence: asset_data[:confidence],
           discovered_at: DateTime.utc_now()
@@ -154,7 +172,9 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
         changeset = Asset.changeset(%Asset{}, attrs)
 
         case repo.insert(changeset) do
-          {:ok, asset} -> asset
+          {:ok, asset} ->
+            asset
+
           {:error, changeset_error} ->
             Logger.error("[Repository] Failed to insert asset: #{inspect(changeset_error)}")
             throw({:asset_insert_failed, changeset_error})
@@ -190,7 +210,8 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
     %{
       discovery_id: discovery.discovery_id,
       domain: discovery.domain,
-      status: safe_string_to_atom(discovery.status),  # Safe conversion with fallback
+      # Safe conversion with fallback
+      status: safe_string_to_atom(discovery.status),
       started_at: discovery.started_at,
       completed_at: discovery.completed_at,
       error: discovery.error_message,
@@ -206,13 +227,13 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
   @spec format_asset(Asset.t()) :: map()
   defp format_asset(asset) do
     %{
-      type: safe_string_to_atom(asset.type),  # Safe conversion with fallback
+      # Safe conversion with fallback
+      type: safe_string_to_atom(asset.type),
       data: asset.data,
       confidence: asset.confidence,
       discovered_at: asset.discovered_at
     }
   end
-
 
   # Helper function for safe string to atom conversion - SECURITY: DoS prevention
   # P0-1 FIX: Whitelist mapping prevents unbounded atom creation

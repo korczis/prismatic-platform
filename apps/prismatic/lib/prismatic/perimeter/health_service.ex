@@ -16,6 +16,7 @@ defmodule Prismatic.Perimeter.HealthService do
     case Process.whereis(Prismatic.Repo) do
       nil ->
         {:error, "Database connection pool not found"}
+
       _pid ->
         # Could add a simple query here to truly verify connectivity
         {:ok, :healthy}

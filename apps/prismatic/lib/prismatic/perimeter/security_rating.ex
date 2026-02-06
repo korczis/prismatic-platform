@@ -17,9 +17,12 @@ defmodule Prismatic.Perimeter.SecurityRating do
   schema "perimeter_security_ratings" do
     field(:domain, :string)
     field(:discovery_id, :string)
-    field(:score, :integer)  # 0-100
-    field(:grade, :string)   # A, B, C, D, F
-    field(:factors, :map)    # JSON breakdown of scoring factors
+    # 0-100
+    field(:score, :integer)
+    # A, B, C, D, F
+    field(:grade, :string)
+    # JSON breakdown of scoring factors
+    field(:factors, :map)
     field(:calculated_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)

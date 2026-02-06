@@ -57,11 +57,12 @@ defmodule Prismatic.Perimeter.SchemaDefaultsRegressionTest do
 
     test "Asset changeset with valid explicit data succeeds" do
       # Valid changeset WITH explicit data
-      changeset = Asset.changeset(%Asset{}, %{
-        type: "dns",
-        data: %{records: ["1.1.1.1"], source: "dig"},
-        confidence: 0.95
-      })
+      changeset =
+        Asset.changeset(%Asset{}, %{
+          type: "dns",
+          data: %{records: ["1.1.1.1"], source: "dig"},
+          confidence: 0.95
+        })
 
       assert changeset.valid?
       assert changeset.changes.data == %{records: ["1.1.1.1"], source: "dig"}
@@ -82,10 +83,11 @@ defmodule Prismatic.Perimeter.SchemaDefaultsRegressionTest do
   describe "Discovery schema defaults regression" do
     test "status field has NO default - must be explicitly provided" do
       # Create changeset without status field
-      changeset = Discovery.changeset(%Discovery{}, %{
-        discovery_id: "test-001",
-        domain: "example.com"
-      })
+      changeset =
+        Discovery.changeset(%Discovery{}, %{
+          discovery_id: "test-001",
+          domain: "example.com"
+        })
 
       # Should NOT have default "pending" - field should be missing from changes
       refute Map.has_key?(changeset.changes, :status)
@@ -102,13 +104,14 @@ defmodule Prismatic.Perimeter.SchemaDefaultsRegressionTest do
 
     test "Discovery changeset with valid explicit status succeeds" do
       # Valid changeset WITH explicit status
-      changeset = Discovery.changeset(%Discovery{}, %{
-        discovery_id: "test-001",
-        domain: "example.com",
-        status: "completed",
-        started_at: DateTime.utc_now(),
-        completed_at: DateTime.utc_now()
-      })
+      changeset =
+        Discovery.changeset(%Discovery{}, %{
+          discovery_id: "test-001",
+          domain: "example.com",
+          status: "completed",
+          started_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now()
+        })
 
       assert changeset.valid?
       assert changeset.changes.status == "completed"
@@ -116,10 +119,11 @@ defmodule Prismatic.Perimeter.SchemaDefaultsRegressionTest do
 
     test "Discovery changeset requires explicit status for validity" do
       # Should fail validation without explicit status (no default to fall back on)
-      changeset = Discovery.changeset(%Discovery{}, %{
-        discovery_id: "test-001",
-        domain: "example.com"
-      })
+      changeset =
+        Discovery.changeset(%Discovery{}, %{
+          discovery_id: "test-001",
+          domain: "example.com"
+        })
 
       # Currently this might be valid depending on validation rules
       # The key assertion is that NO default was applied
