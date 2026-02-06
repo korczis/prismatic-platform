@@ -114,28 +114,14 @@ docs:coverage-report:
 
 # -----------------------------------------------------------------------------
 # Auto-Generate Missing Documentation (Manual)
+# DISABLED: Causing CI validation errors due to deep nesting
 # -----------------------------------------------------------------------------
-docs:generate:
-  stage: build
-  extends:
-    - .elixir_base
-    - .cache_all
-  before_script:
-    - mix local.hex --force --if-missing
-    - mix local.rebar --force --if-missing
-    - test -d deps || mix deps.get --only dev
-  script:
-    - echo "================================================================="
-    - echo "DOCUMENTATION GENERATION"
-    - echo "================================================================="
-    - mix docs.generate --dry-run
-    - echo ""
-    - echo "To generate documentation, run locally:"
-    - echo "  mix docs.generate"
-    - echo "  git add apps/*/README.md apps/*/CLAUDE.md"
-    - echo "  git commit -m 'docs: Generate missing documentation'"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-  allow_failure: true
-  timeout: 5 minutes
+# docs:generate:
+#   stage: build
+#   image: elixir:1.17-otp-27
+#   script:
+#     - 'mix docs.generate --dry-run'
+#   rules:
+#     - if: '$CI_PIPELINE_SOURCE == "web"'
+#       when: manual
+#   allow_failure: true

@@ -20,6 +20,39 @@ to_timeout = fn
   [{:hour, value}] -> value * 3_600_000
 end
 
+# Configure Oban for ai_drift (AI Drift Detection Jobs)
+# Background maintenance, cleanup, and monitoring jobs
+config :ai_drift, Oban,
+  repo: AiDrift.Repo,
+  plugins: [
+    # Error handling and retries
+    {Lifeline, rescue_after: to_timeout.(minute: 30)},
+
+    # Pruning old jobs (keep 7 days of completed jobs)
+    {Pruner, max_age: 60 * 60 * 24 * 7},
+
+    # Periodic jobs with cron schedule
+    {Oban.Plugins.Cron,
+     crontab: [
+       # TTL cleanup job - runs daily at 2 AM
+       {"0 2 * * *", AiDrift.Jobs.TTLCleanup},
+       # Baseline recomputation - runs every hour
+       {"0 * * * *", AiDrift.Jobs.BaselineComputer},
+       # Partition management - runs monthly on the 1st at 3 AM
+       {"0 3 1 * *", AiDrift.Jobs.PartitionManager}
+     ]}
+  ],
+  queues: [
+    # Default queue for general jobs
+    default: [limit: 10, paused: false],
+
+    # Maintenance queue for cleanup and partition jobs
+    maintenance: [limit: 5, paused: false],
+
+    # Critical queue for high-priority jobs
+    critical: [limit: 20, paused: false]
+  ]
+
 # Configure Oban for prismatic_czech_courts (Czech Crawler Jobs)
 # PLAT-1222: Oban supervisor for crawlers
 config :prismatic_czech_courts, Oban,
@@ -73,44 +106,18 @@ config :prismatic_web, Oban,
     operations: [limit: 5, paused: false],
 
     # Playbook execution
+    # Development-specific overrides
     playbooks: [limit: 3, paused: false]
   ]
 
-# Configure Oban for ai_drift (AI Drift Detection Jobs)
-# Background maintenance, cleanup, and monitoring jobs
-config :ai_drift, Oban,
-  repo: AiDrift.Repo,
-  plugins: [
-    # Error handling and retries
-    {Lifeline, rescue_after: to_timeout.(minute: 30)},
-
-    # Pruning old jobs (keep 7 days of completed jobs)
-    {Pruner, max_age: 60 * 60 * 24 * 7},
-
-    # Periodic jobs with cron schedule
-    {Oban.Plugins.Cron,
-     crontab: [
-       # TTL cleanup job - runs daily at 2 AM
-       {"0 2 * * *", AiDrift.Jobs.TTLCleanup},
-       # Baseline recomputation - runs every hour
-       {"0 * * * *", AiDrift.Jobs.BaselineComputer},
-       # Partition management - runs monthly on the 1st at 3 AM
-       {"0 3 1 * *", AiDrift.Jobs.PartitionManager}
-     ]}
-  ],
-  queues: [
-    # Default queue for general jobs
-    default: [limit: 10, paused: false],
-
-    # Maintenance queue for cleanup and partition jobs
-    maintenance: [limit: 5, paused: false],
-
-    # Critical queue for high-priority jobs
-    critical: [limit: 20, paused: false]
-  ]
-
-# Development-specific overrides
 if config_env() == :dev do
+  config :ai_drift, Oban,
+    queues: [
+      default: [limit: 3],
+      maintenance: [limit: 2],
+      critical: [limit: 5]
+    ]
+
   # Reduce concurrency in development
   config :prismatic_czech_courts, Oban,
     queues: [
@@ -127,17 +134,15 @@ if config_env() == :dev do
       operations: [limit: 2],
       playbooks: [limit: 1]
     ]
-
-  config :ai_drift, Oban,
-    queues: [
-      default: [limit: 3],
-      maintenance: [limit: 2],
-      critical: [limit: 5]
-    ]
 end
 
 # Test environment overrides
 if config_env() == :test do
+  config :ai_drift, Oban,
+    name: AiDrift.Oban,
+    repo: AiDrift.Repo,
+    testing: :manual
+
   # Use :manual testing mode for proper test isolation (doesn't start Oban processes)
   # name: ensures unique Oban instances to avoid conflicts between apps
   config :prismatic_czech_courts, Oban,
@@ -148,16 +153,18 @@ if config_env() == :test do
   config :prismatic_web, Oban,
     name: PrismaticWeb.Oban,
     repo: Prismatic.Repo,
-    testing: :manual
-
-  config :ai_drift, Oban,
-    name: AiDrift.Oban,
-    repo: AiDrift.Repo,
+    # Production overrides
     testing: :manual
 end
 
-# Production overrides
 if config_env() == :prod do
+  config :ai_drift, Oban,
+    queues: [
+      default: [limit: 15],
+      maintenance: [limit: 8],
+      critical: [limit: 25]
+    ]
+
   # Production gets more aggressive concurrency
   config :prismatic_czech_courts, Oban,
     queues: [
@@ -173,12 +180,5 @@ if config_env() == :prod do
       strategic_ops: [limit: 5],
       operations: [limit: 10],
       playbooks: [limit: 5]
-    ]
-
-  config :ai_drift, Oban,
-    queues: [
-      default: [limit: 15],
-      maintenance: [limit: 8],
-      critical: [limit: 25]
     ]
 end
