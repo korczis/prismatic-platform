@@ -20,11 +20,11 @@ defmodule PrismaticCzechCourts.Application do
       {Finch, name: PrismaticCzechCourts.Finch},
 
       # Telemetry metrics collection and monitoring
-      PrismaticCzechCourts.Telemetry,
+      PrismaticCzechCourts.Telemetry
 
-      # Oban background job supervisor for crawlers (PLAT-1222 resolved)
-      # Now safe to start since repo is confirmed ready
-      {Oban, Application.fetch_env!(:prismatic_czech_courts, Oban)}
+      # NOTE: Oban is started centrally by the main application (Prismatic)
+      # to avoid "already started" conflicts in umbrella apps.
+      # Czech Courts jobs are registered via the central Oban config.
     ]
 
     # Attach telemetry handlers for monitoring

@@ -4,7 +4,8 @@ import Config
 # debugging and code reloading.
 config :prismatic_perimeter_web, PrismaticPerimeterWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: 4001],
+  # Port 4006 is dedicated for perimeter_web to avoid conflicts with other endpoints
+  http: [ip: {127, 0, 0, 1}, port: 4006],
   check_origin: false,
   code_reloader: true,
   debug_errors: true,

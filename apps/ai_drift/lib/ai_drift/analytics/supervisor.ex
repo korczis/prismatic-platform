@@ -45,14 +45,25 @@ defmodule AiDrift.Analytics.Supervisor do
 
   @doc false
   def init_ets_table do
-    table = :ets.new(:analytics_metrics, [
-      :named_table,
-      :public,
-      :set,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    # Use unique table name to avoid collision with PrismaticStorage.Analytics
+    table_name = :ai_drift_analytics_metrics
 
-    {:ok, table}
+    # Check if table already exists
+    case :ets.whereis(table_name) do
+      :undefined ->
+        _table = :ets.new(table_name, [
+          :named_table,
+          :public,
+          :set,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+        # Return :ignore to satisfy supervisor - ETS tables don't have pids
+        :ignore
+
+      _tid ->
+        # Table already exists
+        :ignore
+    end
   end
 end
