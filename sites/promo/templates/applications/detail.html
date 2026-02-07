@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} - Applications - Prismatic Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Header -->
+<section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-rose-600 dark:text-gray-400 dark:hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <a href="{{ config.base_url }}/applications/" class="ml-1 text-sm font-medium text-gray-500 hover:text-rose-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">Applications</a>
+                    </div>
+                </li>
+                {% if page.ancestors | length > 2 %}
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        {% set parent = get_section(path=page.ancestors | last) %}
+                        <a href="{{ parent.permalink }}" class="ml-1 text-sm font-medium text-gray-500 hover:text-rose-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">{{ parent.title }}</a>
+                    </div>
+                </li>
+                {% endif %}
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <span class="ml-1 text-sm font-medium text-gray-700 md:ml-2 dark:text-gray-200">{{ page.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6">
+                    <div class="flex-shrink-0">
+                        <div class="w-20 h-20 bg-gradient-to-br from-rose-500 to-amber-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex-grow">
+                        <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">{{ page.title }}</h1>
+                        {% if page.description %}
+                        <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="grid gap-8 lg:grid-cols-3">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <article class="prose prose-lg dark:prose-invert max-w-none
+                    prose-headings:text-gray-900 dark:prose-headings:text-white
+                    prose-p:text-gray-600 dark:prose-p:text-gray-300
+                    prose-a:text-rose-600 dark:prose-a:text-rose-400
+                    prose-strong:text-gray-900 dark:prose-strong:text-white
+                    prose-code:text-rose-600 dark:prose-code:text-rose-400
+                    prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
+                    prose-table:text-gray-600 dark:prose-table:text-gray-300
+                    prose-th:text-gray-900 dark:prose-th:text-white
+                    prose-td:border-gray-200 dark:prose-td:border-gray-700">
+                    {{ page.content | safe }}
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Application Info -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Application Info</h3>
+                    <dl class="space-y-3">
+                        {% if page.extra.difficulty %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Difficulty</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.difficulty }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.reading_time %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Reading Time</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.extra.reading_time }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if page.extra.status %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Status</dt>
+                            <dd class="font-medium text-emerald-600 dark:text-emerald-400">{{ page.extra.status }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if page.word_count %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Word Count</dt>
+                            <dd class="font-medium text-gray-900 dark:text-white">{{ page.word_count }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <!-- In This Category -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">In This Category</h3>
+                    <ul class="space-y-2 max-h-64 overflow-y-auto">
+                        {% if page.ancestors | length > 1 %}
+                        {% set parent_section = get_section(path=page.ancestors | last) %}
+                        {% for sibling in parent_section.pages | slice(end=20) %}
+                        <li>
+                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-rose-600 dark:text-rose-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400{% endif %} transition-colors line-clamp-1">
+                                {{ sibling.title }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Related Sections -->
+                <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sections</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{{ config.base_url }}/applications/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">All Applications</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Platform Apps</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-rose-600 to-amber-600 rounded-xl hover:from-rose-700 hover:to-amber-700 focus:ring-4 focus:ring-rose-300 dark:focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to Applications
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock content %}

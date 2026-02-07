@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} - Applications - Prismatic Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-rose-600 dark:text-gray-400 dark:hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <a href="{{ config.base_url }}/applications/" class="ml-1 text-sm font-medium text-gray-500 hover:text-rose-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">Applications</a>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+                        <span class="ml-1 text-sm font-medium text-gray-700 md:ml-2 dark:text-gray-200">{{ section.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <div class="text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/20 dark:bg-emerald-900/50 rounded-full uppercase border border-emerald-300/50 dark:border-emerald-700/50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+                {{ section.pages | length }} Applications
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mb-4">
+                {{ section.title }}
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                {{ section.description }}
+            </p>
+        </div>
+    </div>
+</section>
+
+{% if section.content %}
+<!-- Section Content -->
+<section class="bg-gray-50 dark:bg-gray-800 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <div class="prose prose-lg dark:prose-invert max-w-4xl mx-auto">
+            {{ section.content | safe }}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Applications Grid -->
+<section class="bg-white dark:bg-gray-900 py-12 lg:py-16" x-data="categoryRegistry()">
+    <div class="max-w-screen-xl px-4 mx-auto">
+
+        <!-- Search Bar -->
+        <div class="mb-8 max-w-xl mx-auto">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text"
+                       x-model="searchTerm"
+                       class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-emerald-500 dark:focus:border-emerald-500"
+                       placeholder="Search applications in this category...">
+            </div>
+            <div class="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center">
+                Showing <span class="font-semibold text-emerald-600 dark:text-emerald-400" x-text="filteredItems.length"></span> of <span class="font-semibold" x-text="items.length"></span> applications
+            </div>
+        </div>
+
+        <!-- Card Grid -->
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <template x-for="item in filteredItems" :key="item.title">
+                <a :href="item.url" class="group block p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 hover:-translate-y-1">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white flex-shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-1" x-text="item.title"></h3>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-3" x-text="item.description"></p>
+                </a>
+            </template>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="filteredItems.length === 0" class="text-center py-16">
+            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">No applications match your search.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Back to Applications -->
+<section class="bg-gray-50 dark:bg-gray-800 py-8 border-t border-gray-200 dark:border-gray-700">
+    <div class="max-w-screen-xl px-4 mx-auto">
+        <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-rose-600 to-amber-600 rounded-xl hover:from-rose-700 hover:to-amber-700 focus:ring-4 focus:ring-rose-300 dark:focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Applications
+        </a>
+    </div>
+</section>
+
+<script>
+function categoryRegistry() {
+    return {
+        searchTerm: '',
+        items: [
+            {% for page in section.pages %}
+            { title: "{{ page.title | safe }}", url: "{{ page.permalink | safe }}", description: "{{ page.description | default(value='') | truncate(length=200) }}" }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+
+        get filteredItems() {
+            let result = [...this.items];
+            if (this.searchTerm) {
+                const q = this.searchTerm.toLowerCase();
+                result = result.filter(i =>
+                    i.title.toLowerCase().includes(q) ||
+                    i.description.toLowerCase().includes(q)
+                );
+            }
+            result.sort((a, b) => {
+                const av = a.title.toLowerCase();
+                const bv = b.title.toLowerCase();
+                return av > bv ? 1 : av < bv ? -1 : 0;
+            });
+            return result;
+        }
+    };
+}
+</script>
+{% endblock content %}

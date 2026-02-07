@@ -1,0 +1,134 @@
++++
+title = "Insider leak early warning"
+description = "Insider leak early warning — A Prismatic-native application within the 'Intelligence & Counter-intelligence' domain, combining agent societies, blackboard coordination, and replayable decisions."
+date = 2025-09-08
+weight = 23
+
+[extra]
+tags = ["application", "use-case", "intelligence", "insider"]
+categories = ["applications", "intelligence-counter-intelligence"]
+audience = ["business", "developers", "researchers", "medical"]
+difficulty = ["intermediate", "advanced"]
+content_type = ["use-case"]
+language = ["english"]
+status = ["draft"]
+toc = true
+github_edit = true
+featured_application = false
+demo_available = false
++++
+
+# Insider leak early warning
+
+> **Category:** Intelligence & Counter-intelligence  
+> **Purpose:** Deliver a production-grade insider leak early warning capability using Prismatic’s blackboard, agent ensemble, and replay to achieve safety, transparency, and measurable outcomes in intelligence & counter-intelligence.
+
+---
+
+## 🎯 Overview
+
+This intelligence & counter-intelligence application packages best practices of the Prismatic stack to realize **Insider leak early warning**. It emphasizes interpretable decision-making, rigorous replayability, and integration with existing workflows. Agents collaborate via the blackboard, maintain trait/modality state, and surface actionable insights with uncertainty disclosures.
+
+### Key Capabilities
+- Real-time signal extraction from text/voice and event streams
+- Multi-agent scoring with transparent rationales and replay
+- Blackboard-based coordination with safe fallbacks
+- Human-in-the-loop escalation and auditability
+
+---
+
+## 📜 Context
+
+### Problem Statement
+Organizations need reliable, explainable insider leak early warning at scale. Current approaches are often brittle or opaque, lack auditability, and fail to integrate with multi-agent reasoning. We require a transparent, resilient solution that aligns with Prismatic’s epistemic standards and safety rails for the intelligence & counter-intelligence context.
+
+### Forces & Constraints
+**Technical:** low-latency pipelines, fault tolerance, explainability, reproducibility.  
+**Business:** integration with existing workflows, measurable ROI, compliance.  
+**Ethical:** human dignity, non-harm defaults, privacy by design.
+
+---
+
+## 🗝️ Decision
+
+We implement a **Prismatic-native application** using:
+1. **Blackboard** for shared state and pub/sub of cognitive events.
+2. **Trait/Modality Engine** to maintain agent state vectors.
+3. **LLM + formal checks** for interpretable decisions.
+4. **Replay Framework** for total observability of sessions.
+
+### Architectural Components
+- **Input Adapters:** channel connectors and normalizers.
+- **Feature Extractors:** linguistic, acoustic, temporal, and graph features.
+- **Risk/Value Scorers:** agent ensemble producing normalized indices.
+- **Supervisor Agent:** policy engine for escalation/routing.
+- **Visualization:** LiveView dashboards, ReplayTimeline overlays.
+
+---
+
+## 🔍 Alternatives Considered
+1. **Pure black-box ML** — fast but unexplainable; rejected for safety-critical usage.  
+2. **Manual-only operations** — high cognitive load; not scalable; rejected.  
+3. **Keyword heuristics** — brittle, high FP/FN; rejected.
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+**Flow:** Input → Normalization → Feature Extraction → Agent Ensemble → Blackboard → Supervisor → Actions → Replay.  
+
+**Data Artifacts:**  
+- `.replay.json` (full timeline), `.belief.gml` (belief graph), `.identity.yaml` (state snapshot), `.modality.csv` (intensity series).
+
+**Resilience:** OTP supervision trees, circuit breakers, backpressure; NIFs with safe fallbacks.
+
+---
+
+## 🚀 Implementation Plan
+
+**Phase 1 — Prototype**
+- Minimal feature set, baseline scoring, LiveView debug panels.
+
+**Phase 2 — Agent Society**
+- Ensemble of scorers, policy supervisor, replay export & visualization.
+
+**Phase 3 — Production**
+- Performance tuning, compliance audit, monitoring/telemetry dashboards.
+
+---
+
+## 🧪 Metrics & KPIs
+
+- Latency (p95), throughput, uptime.  
+- Precision/Recall on domain ground-truth.  
+- Operator load reduction and intervention success metrics.  
+- Replay completeness and drift detection.
+
+---
+
+## 🔐 Security & Compliance
+
+- PII redaction, encryption at-rest/in-transit, least-privilege access.  
+- Audit logs bound to replay timelines; GDPR/consent capture.  
+- Safety rails and red-team adversarial tests.
+
+---
+
+## ⚠️ Risks & Mitigations
+
+- **Model drift** → scheduled evaluation & auto-recalibration.  
+- **Adversarial inputs** → filters, anomaly detection, rate limiting.  
+- **Over-reliance** → UI that foregrounds uncertainty & human oversight.
+
+---
+
+## 📚 Related Documentation
+
+- [Blackboard System](../../blackboard/README.md) — Shared agent memory  
+- [Nabla-Infinity](../../nabla-infinity/README.md) — Recursive introspection  
+- [Glossary](../../reference/glossary.md) — Terms and definitions  
+- [Appendix](../../reference/appendix.md) — File formats
+
+---
+
+*Status: Draft. This application follows Prismatic documentation standards and ADR-style structure.*
