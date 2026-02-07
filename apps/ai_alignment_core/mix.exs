@@ -9,9 +9,12 @@ defmodule AiAlignmentCore.MixProject do
       config_path: "../../config/config.exs",
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
-      elixir: "~> 1.17",
+      elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
+      elixirc_options: [warnings_as_errors: true],
       start_permanent: Mix.env() == :prod,
+      dialyzer: [plt_file: {:no_warn, "priv/plts/dialyzer.plt"}],
+      test_coverage: [tool: ExCoveralls],
       deps: deps()
     ]
   end
