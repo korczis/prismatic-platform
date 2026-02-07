@@ -126,7 +126,7 @@ defmodule AppAiDriftWeb.JobsLive do
 
   @impl true
   def handle_event("run_ttl_cleanup", _params, socket) do
-    case AiDrift.Jobs.TTLCleanup.cleanup_now() do
+    case AppAiDrift.Jobs.TTLCleanup.cleanup_now() do
       {:ok, _job} ->
         socket = put_flash(socket, :info, "TTL cleanup job has been scheduled")
         {:noreply, socket}
@@ -139,14 +139,14 @@ defmodule AppAiDriftWeb.JobsLive do
 
   @impl true
   def handle_event("run_baseline_recompute", _params, socket) do
-    {:ok, count} = AiDrift.Jobs.BaselineComputer.schedule_all_systems()
+    {:ok, count} = AppAiDrift.Jobs.BaselineComputer.schedule_all_systems()
     socket = put_flash(socket, :info, "Scheduled #{count} baseline recomputation jobs")
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("run_partition_manager", _params, socket) do
-    case AiDrift.Jobs.PartitionManager.manage_now() do
+    case AppAiDrift.Jobs.PartitionManager.manage_now() do
       {:ok, _job} ->
         socket = put_flash(socket, :info, "Partition management job has been scheduled")
         {:noreply, socket}

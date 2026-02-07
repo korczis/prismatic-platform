@@ -12,14 +12,14 @@ defmodule AppAiDriftWeb.GovernanceControllerCompilationTest do
     test "create_non_conclusion uses register_non_conclusion/2 from NonConclusionRegistry" do
       # Verify the correct function exists in the module
       assert function_exported?(
-               AiDrift.Governance.NonConclusionRegistry,
+               AppAiDrift.Governance.NonConclusionRegistry,
                :register_non_conclusion,
                2
              )
 
       # Verify the old incorrect function does NOT exist
       refute function_exported?(
-               AiDrift.Governance.NonConclusionRegistry,
+               AppAiDrift.Governance.NonConclusionRegistry,
                :create_non_conclusion,
                1
              )
@@ -28,14 +28,14 @@ defmodule AppAiDriftWeb.GovernanceControllerCompilationTest do
     test "get_timing_context uses get_queue_status/0 from TimingContext" do
       # Verify the correct function exists in the module
       assert function_exported?(
-               AiDrift.Governance.TimingContext,
+               AppAiDrift.Governance.TimingContext,
                :get_queue_status,
                0
              )
 
       # Verify the old incorrect function does NOT exist
       refute function_exported?(
-               AiDrift.Governance.TimingContext,
+               AppAiDrift.Governance.TimingContext,
                :get_timing_context,
                1
              )

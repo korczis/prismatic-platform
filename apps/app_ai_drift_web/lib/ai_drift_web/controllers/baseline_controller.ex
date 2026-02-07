@@ -7,8 +7,8 @@ defmodule AppAiDriftWeb.BaselineController do
   use OpenApiSpex.ControllerSpecs
 
   alias AppAiDriftWeb.Schemas.{BaselineApi, Common}
-  alias AiDrift.Detection.BaselineManager
-  alias AiDrift.Storage.{BaselineStore, EventStore}
+  alias AppAiDrift.Detection.BaselineManager
+  alias AppAiDrift.Storage.{BaselineStore, EventStore}
 
   tags(["Baselines"])
 

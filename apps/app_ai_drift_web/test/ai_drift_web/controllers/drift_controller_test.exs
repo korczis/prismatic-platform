@@ -1,8 +1,8 @@
 defmodule AppAiDriftWeb.DriftControllerTest do
   use AppAiDriftWeb.ConnCase
 
-  alias AiDrift.Core.DriftDetection
-  alias AiDrift.Repo
+  alias AppAiDrift.Core.DriftDetection
+  alias AppAiDrift.Repo
 
   setup do
     tenant_id = "test-tenant-#{System.unique_integer()}"

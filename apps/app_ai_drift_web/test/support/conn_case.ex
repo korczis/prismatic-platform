@@ -34,10 +34,10 @@ defmodule AppAiDriftWeb.ConnCase do
 
   setup tags do
     # Start the Ecto sandbox for database isolation in tests
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(AiDrift.Repo)
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(AppAiDrift.Repo)
 
     unless tags[:async] do
-      Ecto.Adapters.SQL.Sandbox.mode(AiDrift.Repo, {:shared, self()})
+      Ecto.Adapters.SQL.Sandbox.mode(AppAiDrift.Repo, {:shared, self()})
     end
 
     {:ok, conn: Phoenix.ConnTest.build_conn()}

@@ -7,7 +7,7 @@ defmodule AppAiDriftWeb.GovernanceController do
   use AppAiDriftWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias AiDrift.Governance
+  alias AppAiDrift.Governance
   alias AppAiDriftWeb.Schemas.GovernanceSchemas
 
   action_fallback(AppAiDriftWeb.FallbackController)

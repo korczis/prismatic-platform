@@ -7,8 +7,8 @@ defmodule AppAiDriftWeb.DriftController do
   use OpenApiSpex.ControllerSpecs
 
   alias AppAiDriftWeb.Schemas.{DriftApi, Common}
-  alias AiDrift.Detection.{DriftDetector, BaselineManager}
-  alias AiDrift.Storage.{EventStore, DriftDetectionStore}
+  alias AppAiDrift.Detection.{DriftDetector, BaselineManager}
+  alias AppAiDrift.Storage.{EventStore, DriftDetectionStore}
 
   tags(["Drift Detection"])
 

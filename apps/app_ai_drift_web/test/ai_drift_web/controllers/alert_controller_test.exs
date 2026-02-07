@@ -1,6 +1,6 @@
 defmodule AppAiDriftWeb.AlertControllerTest do
   use AppAiDriftWeb.ConnCase
-  alias AiDrift.Alerting.AlertManager
+  alias AppAiDrift.Alerting.AlertManager
 
   setup %{conn: conn} do
     {:ok, conn: put_req_header(conn, "x-api-key", "test-key")}

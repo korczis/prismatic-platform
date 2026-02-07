@@ -1,8 +1,8 @@
 defmodule AppAiDriftWeb.EventControllerTest do
   use AppAiDriftWeb.ConnCase
 
-  alias AiDrift.Core.Event
-  alias AiDrift.Repo
+  alias AppAiDrift.Core.Event
+  alias AppAiDrift.Repo
 
   @valid_event %{
     "event_type" => "inference",

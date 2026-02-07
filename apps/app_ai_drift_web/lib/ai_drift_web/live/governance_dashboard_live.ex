@@ -14,7 +14,7 @@ defmodule AppAiDriftWeb.GovernanceDashboardLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to governance updates
-      PubSub.subscribe(AiDrift.PubSub, @pubsub_topic)
+      PubSub.subscribe(AppAiDrift.PubSub, @pubsub_topic)
 
       # Schedule periodic refresh
       Process.send_after(self(), :refresh_metrics, @refresh_interval)

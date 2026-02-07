@@ -7,8 +7,8 @@ defmodule AppAiDriftWeb.RiskController do
   use OpenApiSpex.ControllerSpecs
 
   alias AppAiDriftWeb.Schemas.{RiskApi, Common}
-  alias AiDrift.Risk.RiskScorer
-  alias AiDrift.Storage.{RiskScoreStore, DriftDetectionStore}
+  alias AppAiDrift.Risk.RiskScorer
+  alias AppAiDrift.Storage.{RiskScoreStore, DriftDetectionStore}
 
   tags(["Risk Assessment"])
 

@@ -25,7 +25,7 @@ defmodule AppAiDriftWeb.AlertController do
   Configure new alert
   """
   def create(conn, params) do
-    case AiDrift.Alerting.AlertManager.create_alert(params) do
+    case AppAiDrift.Alerting.AlertManager.create_alert(params) do
       {:ok, alert} ->
         json(conn, %{
           alert: %{
@@ -102,7 +102,7 @@ defmodule AppAiDriftWeb.AlertController do
   def index(conn, params) do
     filters = build_alert_filters(params)
 
-    case AiDrift.Alerting.AlertManager.list_alerts(filters) do
+    case AppAiDrift.Alerting.AlertManager.list_alerts(filters) do
       {:ok, alerts} ->
         formatted_alerts =
           Enum.map(alerts, fn alert ->
@@ -158,7 +158,7 @@ defmodule AppAiDriftWeb.AlertController do
     tenant_id = params["tenant_id"] || get_req_header(conn, "x-tenant-id") |> List.first()
 
     if tenant_id do
-      case AiDrift.Alerting.AlertManager.get_alert(id, tenant_id) do
+      case AppAiDrift.Alerting.AlertManager.get_alert(id, tenant_id) do
         {:ok, alert} ->
           json(conn, %{
             id: alert.id,
@@ -240,7 +240,7 @@ defmodule AppAiDriftWeb.AlertController do
       # Remove routing params before passing to update
       updates = Map.drop(params, ["id", "tenant_id"])
 
-      case AiDrift.Alerting.AlertManager.update_alert(id, tenant_id, updates) do
+      case AppAiDrift.Alerting.AlertManager.update_alert(id, tenant_id, updates) do
         {:ok, alert} ->
           json(conn, %{
             alert: %{

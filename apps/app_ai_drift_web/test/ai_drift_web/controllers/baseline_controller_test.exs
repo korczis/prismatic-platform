@@ -1,7 +1,7 @@
 defmodule AppAiDriftWeb.BaselineControllerTest do
   use AppAiDriftWeb.ConnCase
 
-  alias AiDrift.Storage.BaselineStore
+  alias AppAiDrift.Storage.BaselineStore
 
   setup do
     # BaselineManager is already started by the application

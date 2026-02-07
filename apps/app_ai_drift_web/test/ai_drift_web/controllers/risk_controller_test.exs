@@ -1,7 +1,7 @@
 defmodule AppAiDriftWeb.RiskControllerTest do
   use AppAiDriftWeb.ConnCase
 
-  alias AiDrift.Storage.{RiskScoreStore, DriftDetectionStore}
+  alias AppAiDrift.Storage.{RiskScoreStore, DriftDetectionStore}
 
   setup do
     # RiskScorer is already started by the application

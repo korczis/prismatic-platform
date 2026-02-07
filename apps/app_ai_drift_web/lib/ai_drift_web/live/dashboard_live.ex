@@ -9,8 +9,8 @@ defmodule AppAiDriftWeb.DashboardLive do
   use PhoenixHTMLHelpers
 
   # Aliases for future feature expansion
-  # alias AiDrift.Detection.DriftDetector
-  # alias AiDrift.Risk.RiskScorer
+  # alias AppAiDrift.Detection.DriftDetector
+  # alias AppAiDrift.Risk.RiskScorer
   # alias AppAiDriftWeb.Components.{Charts, Metrics, Alerts}
 
   # 5 seconds

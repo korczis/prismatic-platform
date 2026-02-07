@@ -33,7 +33,7 @@ defmodule AppAiDriftWeb.AnalyticsController do
   def trends(conn, params) do
     # Validate required parameters
     with {:ok, _} <- validate_required_params(params, ["system_id", "tenant_id", "metric"]),
-         {:ok, trend_data} <- AiDrift.Analytics.Engine.calculate_trends(params) do
+         {:ok, trend_data} <- AppAiDrift.Analytics.Engine.calculate_trends(params) do
       json(conn, trend_data)
     else
       {:error, :missing_params} ->
@@ -90,7 +90,7 @@ defmodule AppAiDriftWeb.AnalyticsController do
   def distribution(conn, params) do
     # Validate required parameters
     with {:ok, _} <- validate_required_params(params, ["system_id", "tenant_id", "metric"]),
-         {:ok, distribution_data} <- AiDrift.Analytics.Engine.calculate_distribution(params) do
+         {:ok, distribution_data} <- AppAiDrift.Analytics.Engine.calculate_distribution(params) do
       json(conn, distribution_data)
     else
       {:error, :missing_params} ->

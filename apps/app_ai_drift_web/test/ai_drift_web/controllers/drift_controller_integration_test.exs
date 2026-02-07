@@ -1,10 +1,10 @@
 defmodule AppAiDriftWeb.DriftControllerIntegrationTest do
   use AppAiDriftWeb.ConnCase
 
-  alias AiDrift.Core.{Event, DriftDetection}
-  alias AiDrift.Repo
-  alias AiDrift.Detection.{DriftDetector, BaselineManager}
-  alias AiDrift.Storage.EventStore
+  alias AppAiDrift.Core.{Event, DriftDetection}
+  alias AppAiDrift.Repo
+  alias AppAiDrift.Detection.{DriftDetector, BaselineManager}
+  alias AppAiDrift.Storage.EventStore
 
   setup do
     # Start required GenServers if not already started

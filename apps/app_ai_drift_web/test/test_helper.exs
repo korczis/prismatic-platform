@@ -5,4 +5,4 @@ ExUnit.start()
 {:ok, _} = Application.ensure_all_started(:ai_drift_web)
 
 # Setup Ecto SQL Sandbox for test isolation
-Ecto.Adapters.SQL.Sandbox.mode(AiDrift.Repo, :manual)
+Ecto.Adapters.SQL.Sandbox.mode(AppAiDrift.Repo, :manual)

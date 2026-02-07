@@ -1,6 +1,6 @@
 defmodule AppAiDriftWeb.AnalyticsControllerTest do
   use AppAiDriftWeb.ConnCase
-  alias AiDrift.Storage.EventStore
+  alias AppAiDrift.Storage.EventStore
 
   setup %{conn: conn} do
     # Create test data

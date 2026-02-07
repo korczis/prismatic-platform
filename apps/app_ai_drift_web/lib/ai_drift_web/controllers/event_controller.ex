@@ -25,9 +25,9 @@ defmodule AppAiDriftWeb.EventController do
   Ingest one or more AI decision events
   """
   def create(conn, %{"events" => events}) do
-    alias AiDrift.Ingestion.EventProcessor
-    alias AiDrift.Auth.RBAC
-    alias AiDrift.Audit.Logger, as: AuditLogger
+    alias AppAiDrift.Ingestion.EventProcessor
+    alias AppAiDrift.Auth.RBAC
+    alias AppAiDrift.Audit.Logger, as: AuditLogger
 
     # Check authorization
     user_context = get_user_context(conn)
@@ -116,8 +116,8 @@ defmodule AppAiDriftWeb.EventController do
   List events with pagination and filtering
   """
   def index(conn, params) do
-    alias AiDrift.Repo
-    alias AiDrift.Core.Event
+    alias AppAiDrift.Repo
+    alias AppAiDrift.Core.Event
     import Ecto.Query
 
     # Extract pagination parameters
@@ -215,8 +215,8 @@ defmodule AppAiDriftWeb.EventController do
   Get specific event details
   """
   def show(conn, %{"id" => id}) do
-    alias AiDrift.Repo
-    alias AiDrift.Core.Event
+    alias AppAiDrift.Repo
+    alias AppAiDrift.Core.Event
 
     tenant_id = get_tenant_id(conn)
 
@@ -275,7 +275,7 @@ defmodule AppAiDriftWeb.EventController do
 
   defp get_user_context(conn) do
     # Build user context from conn.assigns (set by APIAuth plug)
-    alias AiDrift.Auth.RBAC
+    alias AppAiDrift.Auth.RBAC
 
     user = Map.get(conn.assigns, :current_user, "anonymous")
     tenant_id = get_tenant_id(conn)
