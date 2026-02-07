@@ -12,6 +12,7 @@
 | Level | Document | Description |
 |-------|----------|-------------|
 | **Platform Agents** | [AGENTS.md](../../AGENTS.md) | Complete agent ecosystem |
+| **Knowledge Index** | [KNOWLEDGE_INDEX.md](../../.claude/KNOWLEDGE_INDEX.md) | Documentation cross-reference |
 | **Platform** | [CLAUDE.md](../../CLAUDE.md) | Platform documentation |
 
 ### App Documentation

@@ -12,6 +12,7 @@
 | Level | Document | Description |
 |-------|----------|-------------|
 | **Platform Agents** | [AGENTS.md](../../AGENTS.md) | Complete agent ecosystem overview |
+| **Knowledge Index** | [KNOWLEDGE_INDEX.md](../../.claude/KNOWLEDGE_INDEX.md) | Documentation cross-reference |
 | **Agent Registry** | [AGENT_REGISTRY.md](../../.claude/AGENT_REGISTRY.md) | All agents with specifications |
 | **Commands** | [COMMAND_REGISTRY.md](../../.claude/COMMAND_REGISTRY.md) | Slash commands |
 | **Platform** | [CLAUDE.md](../../CLAUDE.md) | Platform documentation |
