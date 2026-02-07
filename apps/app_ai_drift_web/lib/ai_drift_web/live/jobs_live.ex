@@ -209,7 +209,7 @@ defmodule AppAiDriftWeb.JobsLive do
     WHERE inserted_at > NOW() - INTERVAL '24 hours'
     """
 
-    case AiDrift.Repo.query(query) do
+    case AppAiDrift.Repo.query(query) do
       {:ok, %{rows: [[total, completed, failed, executing, available, scheduled]]}} ->
         by_queue = get_queue_breakdown()
 
@@ -248,7 +248,7 @@ defmodule AppAiDriftWeb.JobsLive do
     ORDER BY queue
     """
 
-    case AiDrift.Repo.query(query) do
+    case AppAiDrift.Repo.query(query) do
       {:ok, %{rows: rows}} ->
         Enum.map(rows, fn [queue, count, executing] ->
           %{
@@ -274,7 +274,7 @@ defmodule AppAiDriftWeb.JobsLive do
     LIMIT $1
     """
 
-    case AiDrift.Repo.query(query, [limit]) do
+    case AppAiDrift.Repo.query(query, [limit]) do
       {:ok, %{rows: rows, columns: columns}} ->
         Enum.map(rows, fn row ->
           Enum.zip(columns, row)
@@ -299,7 +299,7 @@ defmodule AppAiDriftWeb.JobsLive do
     LIMIT $1
     """
 
-    case AiDrift.Repo.query(query, [limit]) do
+    case AppAiDrift.Repo.query(query, [limit]) do
       {:ok, %{rows: rows, columns: columns}} ->
         Enum.map(rows, fn row ->
           Enum.zip(columns, row)
@@ -324,7 +324,7 @@ defmodule AppAiDriftWeb.JobsLive do
     LIMIT $1
     """
 
-    case AiDrift.Repo.query(query, [limit]) do
+    case AppAiDrift.Repo.query(query, [limit]) do
       {:ok, %{rows: rows, columns: columns}} ->
         Enum.map(rows, fn row ->
           Enum.zip(columns, row)
@@ -392,26 +392,26 @@ defmodule AppAiDriftWeb.JobsLive do
 
   # Job actions
   defp retry_failed_job(job_id) do
-    case AiDrift.Repo.get(Oban.Job, job_id) do
+    case AppAiDrift.Repo.get(Oban.Job, job_id) do
       nil ->
         {:error, :not_found}
 
       job ->
         job
         |> Ecto.Changeset.change(state: "available", attempt: 0, attempted_at: nil)
-        |> AiDrift.Repo.update()
+        |> AppAiDrift.Repo.update()
     end
   end
 
   defp cancel_job(job_id) do
-    case AiDrift.Repo.get(Oban.Job, job_id) do
+    case AppAiDrift.Repo.get(Oban.Job, job_id) do
       nil ->
         {:error, :not_found}
 
       job ->
         job
         |> Ecto.Changeset.change(state: "cancelled")
-        |> AiDrift.Repo.update()
+        |> AppAiDrift.Repo.update()
     end
   end
 
