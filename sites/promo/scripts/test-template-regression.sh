@@ -289,7 +289,9 @@ test_template_structure() {
         local open_scripts
         local close_scripts
         open_scripts=$(grep -c '<script' "$template" 2>/dev/null || echo "0")
+        open_scripts=$(echo "$open_scripts" | tr -d '[:space:]')
         close_scripts=$(grep -c '</script>' "$template" 2>/dev/null || echo "0")
+        close_scripts=$(echo "$close_scripts" | tr -d '[:space:]')
 
         if [ "$open_scripts" -ne "$close_scripts" ]; then
             violations=$((violations + 1))
@@ -310,14 +312,13 @@ test_template_structure() {
         done
 
         # Check for unclosed Tera blocks
-        # Must use -P or -E to distinguish "block" from "endblock"
+        # Count ONLY {% block ... %} opens (not endblock, if, for, set, etc.)
+        # and {% endblock %} closes
         local block_opens
         local block_closes
-        block_opens=$(grep -cE '\{%-?\s*block\s' "$template" 2>/dev/null || true)
-        block_opens="${block_opens:-0}"
+        block_opens=$(grep -cE '\{%-?\s*block\s+\w' "$template" 2>/dev/null || echo "0")
         block_opens=$(echo "$block_opens" | tr -d '[:space:]')
-        block_closes=$(grep -cE '\{%-?\s*endblock' "$template" 2>/dev/null || true)
-        block_closes="${block_closes:-0}"
+        block_closes=$(grep -cE '\{%-?\s*endblock' "$template" 2>/dev/null || echo "0")
         block_closes=$(echo "$block_closes" | tr -d '[:space:]')
 
         if [ "$block_opens" -ne "$block_closes" ]; then
