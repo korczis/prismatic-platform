@@ -44,7 +44,8 @@ defmodule PrismaticSocialCore.MixProject do
       {:jason, "~> 1.4"},
 
       # Testing
-      {:mox, "~> 1.0", only: :test}
+      {:mox, "~> 1.0", only: :test},
+      {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]
   end
 end
