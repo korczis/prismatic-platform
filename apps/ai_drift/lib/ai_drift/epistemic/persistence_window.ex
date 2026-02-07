@@ -124,9 +124,11 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
 
   @doc """
   Adds a new value to the persistence window and determines if state should change.
+
+  DETERMINISM: Pass explicit `state_change_time` for deterministic replay.
   """
-  @spec add_value(t(), float()) :: {:ok, t()} | {:state_change, t(), atom()}
-  def add_value(%__MODULE__{} = window, value) when is_float(value) do
+  @spec add_value(t(), float(), DateTime.t() | nil) :: {:ok, t()} | {:state_change, t(), atom()}
+  def add_value(%__MODULE__{} = window, value, state_change_time \\ nil) when is_float(value) do
     # Add to buffer (sliding window)
     updated_buffer = slide_window(window.values_buffer ++ [value], window.window_size_ms)
 
@@ -141,13 +143,11 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
     # Check for state change
     case check_state_transition(updated_window) do
       {:change, new_state} ->
-        {:state_change,
-         %{
-           updated_window
-           | current_state: to_string(new_state),
-             last_state_change_at: DateTime.utc_now(),
-             state_changes_count: window.state_changes_count + 1
-         }, new_state}
+        {:state_change, %{updated_window |
+          current_state: to_string(new_state),
+          last_state_change_at: state_change_time,
+          state_changes_count: window.state_changes_count + 1
+        }, new_state}
 
       :no_change ->
         {:ok, updated_window}
@@ -251,19 +251,20 @@ defmodule AiDrift.Epistemic.PersistenceWindow do
 
   @doc """
   Resets the persistence window, clearing all samples and statistics.
+
+  DETERMINISM: Pass explicit `reset_time` for deterministic replay.
   """
-  @spec reset(t()) :: t()
-  def reset(%__MODULE__{} = window) do
-    %{
-      window
-      | values_buffer: [],
-        samples_collected: 0,
-        current_value: nil,
-        mean_value: nil,
-        std_deviation: nil,
-        min_value: nil,
-        max_value: nil,
-        window_started_at: DateTime.utc_now()
+  @spec reset(t(), DateTime.t() | nil) :: t()
+  def reset(%__MODULE__{} = window, reset_time \\ nil) do
+    %{window |
+      values_buffer: [],
+      samples_collected: 0,
+      current_value: nil,
+      mean_value: nil,
+      std_deviation: nil,
+      min_value: nil,
+      max_value: nil,
+      window_started_at: reset_time
     }
   end
 end

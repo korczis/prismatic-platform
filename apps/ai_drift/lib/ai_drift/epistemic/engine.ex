@@ -8,7 +8,6 @@ defmodule AiDrift.Epistemic.Engine do
 
   alias AiDrift.Repo
   alias AiDrift.Epistemic.{State, BifurcationWindow, Evidence, PersistenceWindow}
-  alias AiDrift.Core.Event
   import Ecto.Query
 
   require Logger
@@ -22,34 +21,31 @@ defmodule AiDrift.Epistemic.Engine do
   @doc """
   Processes an AI Drift event and updates epistemic state.
   """
-  @spec process_event(Event.t()) :: {:ok, State.t()} | {:error, term()}
-  def process_event(%Event{} = event) do
-    with {:ok, current_state} <- get_or_create_current_state(event.tenant_id, event.system_id),
-         {:ok, evidence} <- extract_evidence(event, current_state.state_id),
-         {:ok, new_state} <- calculate_new_state(current_state, evidence, event),
-         {:ok, saved_state} <- save_state(new_state),
-         :ok <- check_bifurcation(current_state, saved_state),
-         :ok <- update_persistence_windows(saved_state, event) do
-      {:ok, saved_state}
-    end
+  @spec process_event(map()) :: {:ok, State.t()} | {:error, term()}
+  def process_event(%{tenant_id: tenant_id, system_id: system_id, event_time: event_time} = event) do
+    bucket_start = calculate_bucket_start(event_time)
+    bucket_size_sec = Map.get(event, :bucket_size_sec, 60)
+    engine_version = Map.get(event, :engine_version, "1.0.0")
+    ruleset_hash = Map.get(event, :ruleset_hash, "default")
+
+    compute_new_epistemic_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash, event)
   end
 
   @doc """
   Detects if system is entering a bifurcation state.
   """
-  @spec detect_bifurcation(State.t(), State.t()) ::
-          {:ok, BifurcationWindow.t() | nil} | {:error, term()}
-  def detect_bifurcation(%State{} = previous_state, %State{} = current_state) do
+  @spec detect_bifurcation(State.t(), State.t(), DateTime.t(), integer()) :: {:ok, BifurcationWindow.t() | nil} | {:error, term()}
+  def detect_bifurcation(%State{} = previous_state, %State{} = current_state, bucket_start, _bucket_size_sec) do
     divergence = State.distance(previous_state, current_state)
 
     cond do
       # Check if we're entering bifurcation
       divergence > @bifurcation_divergence and current_state.contradiction_count > 0 ->
-        open_bifurcation_window(current_state, divergence)
+        open_bifurcation_window(current_state, divergence, bucket_start)
 
       # Check if existing bifurcation should be closed
       active_window = get_active_bifurcation(current_state.tenant_id, current_state.system_id) ->
-        maybe_close_bifurcation(active_window, current_state)
+        maybe_close_bifurcation(active_window, current_state, bucket_start)
 
       true ->
         {:ok, nil}
@@ -92,9 +88,38 @@ defmodule AiDrift.Epistemic.Engine do
 
   # Private functions
 
-  defp get_or_create_current_state(tenant_id, system_id) do
-    case get_current_state(tenant_id, system_id) do
-      nil -> create_initial_state(tenant_id, system_id)
+  defp calculate_bucket_start(event_time) do
+    event_timestamp = DateTime.to_unix(event_time)
+    bucket_timestamp = div(event_timestamp, 60) * 60
+    DateTime.from_unix!(bucket_timestamp)
+  end
+
+  defp compute_new_epistemic_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash, event) do
+    Repo.transaction(fn ->
+      with {:ok, current_state} <- get_or_create_current_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash),
+           {:ok, evidence} <- extract_evidence(event, current_state.id),
+           {:ok, new_state} <- calculate_new_state(current_state, evidence, event, bucket_start, bucket_size_sec),
+           {:ok, saved_state} <- save_state(new_state),
+           :ok <- check_bifurcation(current_state, saved_state, bucket_start, bucket_size_sec),
+           :ok <- update_persistence_windows(saved_state, event) do
+        saved_state
+      else
+        {:error, reason} -> Repo.rollback(reason)
+        error -> Repo.rollback(error)
+      end
+    end)
+  end
+
+  defp get_or_create_current_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash) do
+    case Repo.get_by(State,
+      tenant_id: tenant_id,
+      system_id: system_id,
+      bucket_start: bucket_start,
+      bucket_size_sec: bucket_size_sec,
+      engine_version: engine_version,
+      ruleset_hash: ruleset_hash
+    ) do
+      nil -> create_initial_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash)
       state -> {:ok, state}
     end
   end
@@ -107,7 +132,7 @@ defmodule AiDrift.Epistemic.Engine do
     |> Repo.one()
   end
 
-  defp create_initial_state(tenant_id, system_id) do
+  defp create_initial_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash) do
     attrs = %{
       tenant_id: tenant_id,
       system_id: system_id,
@@ -123,7 +148,12 @@ defmodule AiDrift.Epistemic.Engine do
       evidence_count: 1,
       contradiction_count: 0,
       signal_strength: 1.0,
-      observed_at: DateTime.utc_now()
+      bucket_start: bucket_start,
+      bucket_size_sec: bucket_size_sec,
+      engine_version: engine_version,
+      ruleset_hash: ruleset_hash,
+      observed_at: bucket_start,
+      last_event_at: bucket_start
     }
 
     %State{}
@@ -176,7 +206,7 @@ defmodule AiDrift.Epistemic.Engine do
     {:ok, evidence_items}
   end
 
-  defp calculate_new_state(previous_state, evidence_items, event) do
+  defp calculate_new_state(previous_state, evidence_items, event, bucket_start, bucket_size_sec) do
     # Aggregate evidence
     evidence_summary = Evidence.aggregate(evidence_items)
 
@@ -207,8 +237,12 @@ defmodule AiDrift.Epistemic.Engine do
       evidence_count: evidence_summary.count,
       contradiction_count: evidence_summary.contradiction_count,
       signal_strength: evidence_summary.average_confidence,
-      observed_at: DateTime.utc_now(),
-      transition_duration_ms: calculate_transition_duration(previous_state.observed_at),
+      bucket_start: bucket_start,
+      bucket_size_sec: bucket_size_sec,
+      engine_version: previous_state.engine_version,
+      ruleset_hash: previous_state.ruleset_hash,
+      observed_at: bucket_start,
+      transition_duration_ms: calculate_transition_duration(previous_state, bucket_start, bucket_size_sec),
       metadata: event.metadata,
       feature_snapshot: event.features
     }
@@ -305,32 +339,36 @@ defmodule AiDrift.Epistemic.Engine do
     end
   end
 
-  defp calculate_transition_duration(previous_time) do
-    DateTime.diff(DateTime.utc_now(), previous_time, :millisecond)
+  defp calculate_transition_duration(previous_state, bucket_start, bucket_size_sec) do
+    # Compute duration using bucket timestamps only, never wall-clock
+    if previous_state.bucket_start do
+      DateTime.diff(bucket_start, previous_state.bucket_start, :millisecond)
+    else
+      # For the first state in a sequence, use bucket size as duration
+      bucket_size_sec * 1000
+    end
   end
 
   defp save_state(changeset) do
     Repo.insert(changeset)
   end
 
-  defp check_bifurcation(previous_state, current_state) do
-    case detect_bifurcation(previous_state, current_state) do
-      {:ok, _window} ->
-        :ok
-
+  defp check_bifurcation(previous_state, current_state, bucket_start, bucket_size_sec) do
+    case detect_bifurcation(previous_state, current_state, bucket_start, bucket_size_sec) do
+      {:ok, _window} -> :ok
       {:error, reason} ->
         Logger.warning("Bifurcation detection failed: #{inspect(reason)}")
         :ok
     end
   end
 
-  defp open_bifurcation_window(state, divergence) do
+  defp open_bifurcation_window(state, divergence, bucket_start) do
     attrs = %{
       tenant_id: state.tenant_id,
       system_id: state.system_id,
       window_id: "bif-#{generate_state_id()}",
-      start_state_id: state.state_id,
-      started_at: DateTime.utc_now(),
+      start_state_id: state.id,
+      started_at: bucket_start,
       bifurcation_type: classify_bifurcation(state, divergence),
       # Initially assume binary bifurcation
       branch_count: 2,
@@ -353,27 +391,28 @@ defmodule AiDrift.Epistemic.Engine do
     end
   end
 
-  defp maybe_close_bifurcation(nil, _), do: {:ok, nil}
-
-  defp maybe_close_bifurcation(window, current_state) do
+  defp maybe_close_bifurcation(nil, _, _), do: {:ok, nil}
+  defp maybe_close_bifurcation(window, current_state, bucket_start) do
     if current_state.stability_score > @stability_threshold do
       close_bifurcation_window(window, %{
         resolution_type: "convergence",
         resolved_to_state_id: current_state.state_id,
         resolution_confidence: current_state.confidence
-      })
+      }, bucket_start)
     else
       {:ok, window}
     end
   end
 
-  defp close_bifurcation_window(window, resolution_params) do
-    attrs =
-      Map.merge(resolution_params, %{
-        end_state_id: resolution_params.resolved_to_state_id,
-        ended_at: DateTime.utc_now(),
-        status: "closed"
-      })
+  defp close_bifurcation_window(window, resolution_params, ended_at \\ nil) do
+    # Use provided ended_at or derive from window start + reasonable duration
+    final_ended_at = ended_at || DateTime.add(window.started_at, 60, :second)
+
+    attrs = Map.merge(resolution_params, %{
+      end_state_id: resolution_params.resolved_to_state_id,
+      ended_at: final_ended_at,
+      status: "closed"
+    })
 
     window
     |> BifurcationWindow.changeset(attrs)
@@ -493,8 +532,8 @@ defmodule AiDrift.Epistemic.Engine do
   end
 
   defp analyze_evidence_health(evidence_list) do
-    valid_count = Enum.count(evidence_list, &Evidence.valid?/1)
-    total_weight = evidence_list |> Enum.map(&Evidence.effective_weight/1) |> Enum.sum()
+    valid_count = Enum.count(evidence_list, &Evidence.valid?(&1, nil))
+    total_weight = evidence_list |> Enum.map(&Evidence.effective_weight(&1, nil)) |> Enum.sum()
 
     %{
       total_evidence: length(evidence_list),

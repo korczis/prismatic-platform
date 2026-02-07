@@ -38,9 +38,16 @@ defmodule AiDrift.Epistemic.State do
     field(:contradiction_count, :integer, default: 0)
     field(:signal_strength, :float)
 
-    # Timing
-    field(:observed_at, :utc_datetime_usec)
-    field(:transition_duration_ms, :integer)
+    # Canonical time buckets
+    field :bucket_start, :utc_datetime_usec
+    field :bucket_size_sec, :integer
+    field :engine_version, :string
+    field :ruleset_hash, :string
+
+    # Legacy timing fields
+    field :observed_at, :utc_datetime_usec
+    field :last_event_at, :utc_datetime_usec
+    field :transition_duration_ms, :integer
 
     # Metadata
     field(:metadata, :map, default: %{})

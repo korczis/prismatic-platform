@@ -4,6 +4,13 @@ defmodule AiDrift.Epistemic.StorageBenchmark do
 
   Provides utilities to measure and validate storage performance characteristics
   including write throughput, query latency, and storage efficiency.
+
+  ⚠️ DETERMINISM NOTICE: This module INTENTIONALLY uses DateTime.utc_now() and
+  wall-clock time for performance testing purposes. It is NOT part of the canonical
+  epistemic engine decision logic and does NOT affect deterministic replay.
+
+  This module is for BENCHMARKING ONLY - never used in production epistemic state
+  transitions.
   """
 
   alias AiDrift.Repo

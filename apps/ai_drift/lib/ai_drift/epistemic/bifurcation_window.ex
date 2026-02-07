@@ -184,11 +184,13 @@ defmodule AiDrift.Epistemic.BifurcationWindow do
   @doc """
   Determines if a window should auto-close based on timeout.
   Default timeout is 1 hour for non-critical windows.
+
+  DETERMINISM: Requires explicit `current_time` for deterministic replay.
   """
-  @spec should_timeout?(t(), integer()) :: boolean()
-  def should_timeout?(%__MODULE__{status: "open"} = window, timeout_ms \\ 3_600_000) do
-    if window.started_at && not critical?(window) do
-      elapsed = DateTime.diff(DateTime.utc_now(), window.started_at, :millisecond)
+  @spec should_timeout?(t(), integer(), DateTime.t() | nil) :: boolean()
+  def should_timeout?(%__MODULE__{status: "open"} = window, timeout_ms \\ 3_600_000, current_time \\ nil) do
+    if window.started_at && not critical?(window) && current_time do
+      elapsed = DateTime.diff(current_time, window.started_at, :millisecond)
       elapsed > timeout_ms
     else
       false

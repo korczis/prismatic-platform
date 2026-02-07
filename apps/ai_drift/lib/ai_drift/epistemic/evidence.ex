@@ -94,20 +94,25 @@ defmodule AiDrift.Epistemic.Evidence do
 
   @doc """
   Determines if evidence is still valid based on its expiration time.
-  """
-  @spec valid?(t()) :: boolean()
-  def valid?(%__MODULE__{valid_until: nil}), do: true
 
-  def valid?(%__MODULE__{valid_until: valid_until}) do
-    DateTime.compare(valid_until, DateTime.utc_now()) == :gt
+  DETERMINISM: Requires explicit `current_time` for deterministic replay.
+  Without `current_time`, assumes evidence is valid (fail-open for replay).
+  """
+  @spec valid?(t(), DateTime.t() | nil) :: boolean()
+  def valid?(%__MODULE__{valid_until: nil}, _current_time), do: true
+  def valid?(%__MODULE__{valid_until: _valid_until}, nil), do: true
+  def valid?(%__MODULE__{valid_until: valid_until}, current_time) do
+    DateTime.compare(valid_until, current_time) == :gt
   end
 
   @doc """
   Calculates the effective weight of evidence considering confidence and validity.
+
+  DETERMINISM: Pass explicit `current_time` for deterministic replay.
   """
-  @spec effective_weight(t()) :: float()
-  def effective_weight(%__MODULE__{} = evidence) do
-    if valid?(evidence) do
+  @spec effective_weight(t(), DateTime.t() | nil) :: float()
+  def effective_weight(%__MODULE__{} = evidence, current_time \\ nil) do
+    if valid?(evidence, current_time) do
       evidence.weight * evidence.confidence
     else
       0.0
@@ -147,25 +152,25 @@ defmodule AiDrift.Epistemic.Evidence do
 
   @doc """
   Aggregates multiple pieces of evidence into a summary.
-  """
-  @spec aggregate([t()]) :: map()
-  def aggregate(evidence_list) when is_list(evidence_list) do
-    valid_evidence = Enum.filter(evidence_list, &valid?/1)
 
-    total_weight =
-      valid_evidence
-      |> Enum.map(&effective_weight/1)
+  DETERMINISM: Pass explicit `current_time` for deterministic replay.
+  """
+  @spec aggregate([t()], DateTime.t() | nil) :: map()
+  def aggregate(evidence_list, current_time \\ nil) when is_list(evidence_list) do
+    valid_evidence = Enum.filter(evidence_list, &valid?(&1, current_time))
+
+    total_weight = valid_evidence
+      |> Enum.map(&effective_weight(&1, current_time))
       |> Enum.sum()
 
-    weighted_confidence =
-      if total_weight > 0 do
-        valid_evidence
-        |> Enum.map(fn e -> e.confidence * effective_weight(e) end)
-        |> Enum.sum()
-        |> Kernel./(total_weight)
-      else
-        0.0
-      end
+    weighted_confidence = if total_weight > 0 do
+      valid_evidence
+      |> Enum.map(fn e -> e.confidence * effective_weight(e, current_time) end)
+      |> Enum.sum()
+      |> Kernel./(total_weight)
+    else
+      0.0
+    end
 
     %{
       count: length(valid_evidence),
