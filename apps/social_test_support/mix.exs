@@ -33,10 +33,10 @@ defmodule SocialTestSupport.MixProject do
 
       # All social apps for testing
       {:prismatic_social_core, in_umbrella: true},
-      {:social_driver, in_umbrella: true},
+      {:app_social_driver, in_umbrella: true},
       {:social_vault, in_umbrella: true},
-      {:social_agents, in_umbrella: true},
-      {:social_fb, in_umbrella: true}
+      {:app_social_agents, in_umbrella: true},
+      {:app_social_fb, in_umbrella: true}
     ]
   end
 end

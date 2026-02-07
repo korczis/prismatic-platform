@@ -46,10 +46,10 @@ defmodule SocialUi.MixProject do
 
       # All social apps
       {:prismatic_social_core, in_umbrella: true},
-      {:social_driver, in_umbrella: true},
+      {:app_social_driver, in_umbrella: true},
       {:social_vault, in_umbrella: true},
-      {:social_agents, in_umbrella: true},
-      {:social_fb, in_umbrella: true},
+      {:app_social_agents, in_umbrella: true},
+      {:app_social_fb, in_umbrella: true},
       {:social_test_support, in_umbrella: true, only: :test},
 
       # Testing

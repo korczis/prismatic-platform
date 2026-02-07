@@ -1,0 +1,49 @@
+defmodule AppAiDriftWeb.Application do
+  # See https://hexdocs.pm/elixir/Application.html
+  # for more information on OTP Applications
+  @moduledoc false
+
+  use Application
+
+  @impl true
+  def start(_type, _args) do
+    require Logger
+
+    # Use new ProductGate for application gating
+    if not PrismaticKernel.ProductGate.should_start?(:ai_drift_web) do
+      mode = PrismaticKernel.ProductGate.mode_description()
+      Logger.warning("[AppAiDriftWeb] Skipping AppAiDriftWeb startup - Running in #{mode}")
+      Logger.info("[AppAiDriftWeb] Starting noop supervisor to satisfy OTP Application contract")
+
+      {:ok, pid} =
+        Supervisor.start_link([], strategy: :one_for_one, name: AppAiDriftWeb.NoopSupervisor)
+
+      {:ok, pid}
+    else
+      children = [
+        # Start the Telemetry supervisor
+        AppAiDriftWeb.Telemetry,
+        # Start the Endpoint (http/https)
+        AppAiDriftWeb.Endpoint
+        # Start a worker by calling: AppAiDriftWeb.Worker.start_link(arg)
+        # {AppAiDriftWeb.Worker, arg}
+      ]
+
+      # See https://hexdocs.pm/elixir/Supervisor.html
+      # for other strategies and supported options
+      opts = [strategy: :one_for_one, name: AppAiDriftWeb.Supervisor]
+      Supervisor.start_link(children, opts)
+    end
+  end
+
+  @doc """
+  Check if the application should run in standalone mode.
+  Returns true if STANDALONE environment variable is set to "true", "1", "yes" or "YES".
+
+  @deprecated Use PrismaticKernel.ProductGate.should_start?/1 instead
+  """
+  def standalone_mode? do
+    # Delegate to ProductGate for backward compatibility
+    PrismaticKernel.ProductGate.standalone_mode?()
+  end
+end

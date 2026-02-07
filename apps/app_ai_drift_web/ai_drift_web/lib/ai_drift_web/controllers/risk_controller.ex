@@ -1,0 +1,357 @@
+defmodule AppAiDriftWeb.RiskController do
+  @moduledoc """
+  Risk assessment API controller
+  """
+
+  use AppAiDriftWeb, :controller
+  use OpenApiSpex.ControllerSpecs
+
+  alias AppAiDriftWeb.Schemas.{RiskApi, Common}
+  alias AiDrift.Risk.RiskScorer
+  alias AiDrift.Storage.{RiskScoreStore, DriftDetectionStore}
+
+  tags(["Risk Assessment"])
+
+  operation(:show,
+    summary: "Get risk assessment",
+    parameters: [
+      system_id: [in: :query, type: :string, description: "System ID", required: true],
+      tenant_id: [in: :query, type: :string, description: "Tenant ID", required: true]
+    ],
+    responses: [
+      ok: {"Risk score", "application/json", RiskApi.RiskScore},
+      not_found: {"Error", "application/json", Common.ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
+  @doc """
+  GET /api/v1/risk
+  Get current risk assessment for system
+  """
+  def show(conn, params) do
+    tenant_id = params["tenant_id"] || get_req_header(conn, "x-tenant-id") |> List.first()
+    system_id = params["system_id"]
+
+    # Validate required parameters
+    if is_nil(tenant_id) || is_nil(system_id) do
+      conn
+      |> put_status(:bad_request)
+      |> json(%{
+        error: %{
+          code: "missing_params",
+          message: "tenant_id and system_id are required"
+        }
+      })
+    else
+      # Check for existing risk score or calculate new one
+      result =
+        case RiskScoreStore.get_current_risk(tenant_id, system_id) do
+          {:ok, nil} ->
+            # No existing risk score, calculate new one
+            calculate_and_store_risk(tenant_id, system_id)
+
+          {:ok, risk_score} ->
+            # Check if risk score is recent (within last hour)
+            if is_recent?(risk_score.calculated_at) do
+              {:ok, risk_score}
+            else
+              calculate_and_store_risk(tenant_id, system_id)
+            end
+
+          error ->
+            error
+        end
+
+      case result do
+        {:ok, risk_score} ->
+          json(conn, format_risk_response(risk_score))
+
+        {:error, reason} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            error: %{
+              code: "risk_assessment_failed",
+              message: format_error_message(reason)
+            }
+          })
+      end
+    end
+  end
+
+  operation(:index,
+    summary: "List risk scores",
+    parameters: [
+      severity: [in: :query, type: :string, description: "Filter by severity"]
+    ],
+    responses: [
+      ok:
+        {"Risk scores", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             risk_scores: %OpenApiSpex.Schema{type: :array, items: RiskApi.RiskScore}
+           }
+         }}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
+  @doc """
+  GET /api/v1/risk/history
+  List historical risk scores
+  """
+  def index(conn, params) do
+    tenant_id = params["tenant_id"] || get_req_header(conn, "x-tenant-id") |> List.first()
+
+    if is_nil(tenant_id) do
+      conn
+      |> put_status(:bad_request)
+      |> json(%{
+        error: %{
+          code: "missing_tenant",
+          message: "tenant_id is required"
+        }
+      })
+    else
+      opts = [
+        system_id: params["system_id"],
+        severity: params["severity"],
+        start_time: parse_datetime(params["start_time"]),
+        end_time: parse_datetime(params["end_time"]),
+        limit: String.to_integer(params["limit"] || "100"),
+        offset: String.to_integer(params["offset"] || "0")
+      ]
+
+      case RiskScoreStore.list_risk_scores(tenant_id, opts) do
+        {:ok, risk_scores} ->
+          # Also get statistics
+          {:ok, stats} = RiskScoreStore.get_statistics(tenant_id, opts)
+
+          json(conn, %{
+            risk_scores: Enum.map(risk_scores, &format_risk_response/1),
+            statistics: stats
+          })
+
+        {:error, reason} ->
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            error: %{
+              code: "risk_history_failed",
+              message: format_error_message(reason)
+            }
+          })
+      end
+    end
+  end
+
+  # Private helper functions
+
+  defp calculate_and_store_risk(tenant_id, system_id) do
+    # Get recent drift detections for risk assessment
+    case DriftDetectionStore.get_recent_detections(tenant_id, 5) do
+      {:ok, detections} ->
+        # Build a drift event from recent detections
+        drift_event = build_drift_event(detections, system_id)
+
+        # Calculate risk score using RiskScorer GenServer
+        case RiskScorer.calculate_risk(drift_event, system_id, tenant_id) do
+          {:ok, risk_data} ->
+            # Store the calculated risk score
+            RiskScoreStore.store_risk_score(%{
+              system_id: system_id,
+              tenant_id: tenant_id,
+              score: risk_data.score,
+              severity: to_string(risk_data.severity),
+              components: format_components(risk_data.components),
+              recommendations: risk_data.recommendations,
+              calculated_at: risk_data.timestamp || DateTime.utc_now(),
+              metadata: %{
+                "source" => "RiskScorer",
+                "version" => "1.0"
+              }
+            })
+
+          error ->
+            error
+        end
+
+      {:error, _} ->
+        # No detections, create low-risk score
+        create_default_risk_score(tenant_id, system_id)
+    end
+  end
+
+  defp build_drift_event([], _system_id) do
+    %{
+      drift_type: :none,
+      confidence: 0.0,
+      severity: :negligible,
+      sample_size: 0
+    }
+  end
+
+  defp build_drift_event(detections, system_id) do
+    # Find detection for specific system or use most recent
+    detection = Enum.find(detections, &(&1.system_id == system_id)) || List.first(detections)
+
+    %{
+      drift_type: String.to_existing_atom(detection.drift_type || "none"),
+      confidence: detection.confidence || 0.0,
+      severity: String.to_existing_atom(detection.severity || "negligible"),
+      sample_size: detection.metrics["sample_size"] || 100,
+      confidence_delta: detection.metrics["confidence_delta"] || 0.0,
+      temporal_pattern: detect_temporal_pattern(detections),
+      business_impact: estimate_business_impact(detection)
+    }
+  end
+
+  defp detect_temporal_pattern(detections) when length(detections) < 2, do: :unknown
+
+  defp detect_temporal_pattern(detections) do
+    # Simple pattern detection based on time intervals
+    timestamps = Enum.map(detections, & &1.detected_at)
+
+    intervals =
+      timestamps
+      |> Enum.zip(Enum.drop(timestamps, 1))
+      |> Enum.map(fn {t1, t2} -> DateTime.diff(t2, t1, :hour) end)
+
+    avg_interval = Enum.sum(intervals) / max(length(intervals), 1)
+
+    cond do
+      avg_interval < 1 -> :sudden
+      avg_interval < 24 -> :gradual
+      true -> :cyclic
+    end
+  end
+
+  defp estimate_business_impact(detection) do
+    # Estimate based on severity
+    case detection.severity do
+      "critical" -> 0.95
+      "high" -> 0.75
+      "medium" -> 0.5
+      "low" -> 0.25
+      _ -> 0.1
+    end
+  end
+
+  defp create_default_risk_score(tenant_id, system_id) do
+    RiskScoreStore.store_risk_score(%{
+      system_id: system_id,
+      tenant_id: tenant_id,
+      score: 0.1,
+      severity: "negligible",
+      components: %{
+        "drift_magnitude" => 0.05,
+        "confidence_impact" => 0.05,
+        "temporal_risk" => 0.1,
+        "business_impact" => 0.1,
+        "data_quality" => 0.2
+      },
+      recommendations: ["Continue standard monitoring"],
+      calculated_at: DateTime.utc_now(),
+      metadata: %{
+        "source" => "default",
+        "reason" => "no_recent_detections"
+      }
+    })
+  end
+
+  defp format_risk_response(risk_score) do
+    %{
+      id: risk_score.id,
+      system_id: risk_score.system_id,
+      tenant_id: risk_score.tenant_id,
+      score: Float.round(risk_score.score || 0.0, 2),
+      severity: risk_score.severity,
+      components: format_components_response(risk_score.components),
+      recommendations: risk_score.recommendations || [],
+      calculated_at: DateTime.to_iso8601(risk_score.calculated_at || risk_score.inserted_at),
+      metadata: risk_score.metadata
+    }
+  end
+
+  defp format_components(components) when is_map(components), do: components
+  defp format_components(_), do: %{}
+
+  defp format_components_response(components) when is_map(components) do
+    # Convert to array format for API response
+    Enum.map(components, fn {name, score} ->
+      %{
+        name: name,
+        score: Float.round(score || 0.0, 2),
+        weight: get_component_weight(name),
+        evidence: get_component_evidence(name, score)
+      }
+    end)
+  end
+
+  defp format_components_response(_), do: []
+
+  defp get_component_weight(name) do
+    weights = %{
+      "drift_magnitude" => 0.30,
+      "confidence_impact" => 0.25,
+      "temporal_risk" => 0.20,
+      "business_impact" => 0.15,
+      "data_quality" => 0.10
+    }
+
+    weights[name] || 0.0
+  end
+
+  defp get_component_evidence(name, score) do
+    cond do
+      score < 0.3 ->
+        [evidence_for_low_risk(name)]
+
+      score < 0.7 ->
+        [evidence_for_medium_risk(name)]
+
+      true ->
+        [evidence_for_high_risk(name)]
+    end
+  end
+
+  defp evidence_for_low_risk("drift_magnitude"), do: "No significant drift detected"
+  defp evidence_for_low_risk("confidence_impact"), do: "Stable confidence levels"
+  defp evidence_for_low_risk("temporal_risk"), do: "Consistent patterns observed"
+  defp evidence_for_low_risk("business_impact"), do: "Minimal business impact expected"
+  defp evidence_for_low_risk("data_quality"), do: "Good data quality"
+  defp evidence_for_low_risk(_), do: "Low risk detected"
+
+  defp evidence_for_medium_risk("drift_magnitude"), do: "Moderate drift observed"
+  defp evidence_for_medium_risk("confidence_impact"), do: "Some confidence variation"
+  defp evidence_for_medium_risk("temporal_risk"), do: "Pattern changes detected"
+  defp evidence_for_medium_risk("business_impact"), do: "Potential business impact"
+  defp evidence_for_medium_risk("data_quality"), do: "Data quality concerns"
+  defp evidence_for_medium_risk(_), do: "Medium risk detected"
+
+  defp evidence_for_high_risk("drift_magnitude"), do: "Significant drift detected"
+  defp evidence_for_high_risk("confidence_impact"), do: "Major confidence degradation"
+  defp evidence_for_high_risk("temporal_risk"), do: "Sudden changes detected"
+  defp evidence_for_high_risk("business_impact"), do: "High business impact expected"
+  defp evidence_for_high_risk("data_quality"), do: "Poor data quality"
+  defp evidence_for_high_risk(_), do: "High risk detected"
+
+  defp is_recent?(datetime) do
+    DateTime.diff(DateTime.utc_now(), datetime, :hour) < 1
+  end
+
+  defp parse_datetime(nil), do: nil
+
+  defp parse_datetime(datetime_str) do
+    case DateTime.from_iso8601(datetime_str) do
+      {:ok, datetime, _} -> datetime
+      _ -> nil
+    end
+  end
+
+  defp format_error_message(reason) when is_binary(reason), do: reason
+  defp format_error_message({:database_error, msg}), do: "Database error: #{msg}"
+  defp format_error_message(reason), do: inspect(reason)
+end
