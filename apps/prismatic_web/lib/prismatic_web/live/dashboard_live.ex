@@ -2,6 +2,8 @@ defmodule PrismaticWeb.DashboardLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.CrossDomainNavigation
+
   alias Phoenix.LiveView.Socket
   alias Prismatic.Adapters
   alias Prismatic.Blackboard

@@ -21,6 +21,7 @@ defmodule PrismaticWeb.LandingLive do
   - SEO-friendly markup
   """
   use PrismaticWeb, :live_view
+  use PrismaticWeb.Behaviours.LearnHandler
 
   alias PrismaticWeb.Components.Marketing
 

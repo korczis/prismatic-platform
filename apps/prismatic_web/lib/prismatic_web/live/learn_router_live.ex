@@ -96,6 +96,10 @@ defmodule PrismaticWeb.LearnRouterLive do
     {:noreply, push_navigate(socket, to: return_url)}
   end
 
+  def handle_event("noop", _params, socket) do
+    {:noreply, socket}
+  end
+
   def handle_event("labs_execute", %{"execution_data" => execution_data}, socket) do
     case execute_labs_session(socket.assigns.labs_session_id, execution_data) do
       {:ok, execution_result} ->
@@ -117,7 +121,7 @@ defmodule PrismaticWeb.LearnRouterLive do
       <!-- Learn Drawer -->
       <div
         class="fixed right-0 top-0 h-full w-[60%] bg-background border-l border-border shadow-xl"
-        phx-click={JS.stop_propagation()}
+        phx-click="noop"
       >
         <!-- Header -->
         <div class="flex items-center justify-between p-4 border-b border-border">

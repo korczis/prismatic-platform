@@ -22,6 +22,8 @@ defmodule PrismaticWeb.PromptEditorLive do
 
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Components.CrossDomainNavigation
+
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Components.CrossDomainNavigation
   alias PrismaticWeb.Contexts.Prompts

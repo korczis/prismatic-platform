@@ -80,6 +80,7 @@ import OSINTGraph from './osint-graph.js';
 import { EntityTypes } from './osint-graph.js';
 import { VoiceIO } from './voice_io_hook.js';
 import VoiceTestHook from './voice_test_hook.js';
+import LiveTranscriptionHook from './live_transcription_hook.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
@@ -1262,6 +1263,7 @@ Object.assign(Hooks, {
   MarkdownRenderer,
   VoiceIO,
   VoiceTest: VoiceTestHook,
+  LiveTranscription: LiveTranscriptionHook,
 });
 
 // Import and assign operations hooks

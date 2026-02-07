@@ -15,13 +15,14 @@ import Hooks from './hooks';
 import './singularity-hooks';
 import './operations-hooks';
 import { MirrorTest } from './mirror_test';
+import LearnHooks from './learn_hooks';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
 const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
-  hooks: Hooks,
+  hooks: { ...Hooks, ...LearnHooks },
   timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 

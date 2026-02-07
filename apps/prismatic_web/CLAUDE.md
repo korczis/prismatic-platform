@@ -1,5 +1,92 @@
 # CLAUDE.md - Prismatic Web Interface
 
+---
+
+## Navigation
+
+### Platform
+
+| Link | Description |
+|------|-------------|
+| [Main CLAUDE.md](../../CLAUDE.md) | Platform overview, doctrine, quality gates |
+| [AGENTS.md](../../AGENTS.md) | Full agent registry (434 agents) |
+| [Agent Registry](../../.claude/AGENT_REGISTRY.md) | Searchable agent index |
+| [Command Registry](../../.claude/COMMAND_REGISTRY.md) | All 213 commands |
+| [Knowledge Index](../../.claude/KNOWLEDGE_INDEX.md) | Platform knowledge base |
+| [AIAD Standard](../../.aiad/README.md) | AI-Augmented Development standard |
+
+### Backend Dependencies
+
+| App | Link | Relationship |
+|-----|------|-------------|
+| **prismatic** | [CLAUDE.md](../prismatic/CLAUDE.md) | Core business logic, storage API |
+| **prismatic_api** | [CLAUDE.md](../prismatic_api/CLAUDE.md) | REST API gateway (port 4004) |
+| **prismatic_storage_core** | [CLAUDE.md](../prismatic_storage_core/CLAUDE.md) | Storage trait system |
+| **prismatic_storage_ecto** | [CLAUDE.md](../prismatic_storage_ecto/CLAUDE.md) | PostgreSQL persistence |
+| **prismatic_storage_ets** | [CLAUDE.md](../prismatic_storage_ets/CLAUDE.md) | In-memory cache |
+| **prismatic_storage_meilisearch** | [CLAUDE.md](../prismatic_storage_meilisearch/CLAUDE.md) | Full-text search |
+| **prismatic_storage_kuzudb** | [CLAUDE.md](../prismatic_storage_kuzudb/CLAUDE.md) | Graph database |
+| **prismatic_auth** | [CLAUDE.md](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
+| **prismatic_telemetry** | [CLAUDE.md](../prismatic_telemetry/CLAUDE.md) | Metrics, telemetry events |
+| **prismatic_agents** | [CLAUDE.md](../prismatic_agents/CLAUDE.md) | Agent runtime (370 agents) |
+| **prismatic_claude** | [CLAUDE.md](../prismatic_claude/CLAUDE.md) | Claude integration |
+| **prismatic_mcp** | [CLAUDE.md](../prismatic_mcp/CLAUDE.md) | Model Context Protocol |
+| **prismatic_ollama** | [CLAUDE.md](../prismatic_ollama/CLAUDE.md) | Local AI integration |
+
+### LiveView Feature Apps
+
+| App | Link | Route | Feature |
+|-----|------|-------|---------|
+| **prismatic_perimeter_web** | [CLAUDE.md](../prismatic_perimeter_web/CLAUDE.md) | `/perimeter` | EASM dashboard |
+| **prismatic_perimeter** | [CLAUDE.md](../prismatic_perimeter/CLAUDE.md) | - | EASM backend |
+| **prismatic_hawkeye_web** | [CLAUDE.md](../prismatic_hawkeye_web/CLAUDE.md) | `/hawkeye` | Visitor intelligence |
+| **prismatic_hawkeye** | [CLAUDE.md](../prismatic_hawkeye/CLAUDE.md) | - | Hawkeye backend |
+| **prismatic_ir_pvm_web** | [CLAUDE.md](../prismatic_ir_pvm_web/CLAUDE.md) | `/investigations` | Investigation reports |
+| **prismatic_ir_pvm** | [CLAUDE.md](../prismatic_ir_pvm/CLAUDE.md) | - | IR/PVM backend |
+| **prismatic_tidewave** | [CLAUDE.md](../prismatic_tidewave/CLAUDE.md) | - | Tidewave integration |
+| **sparkline** | [CLAUDE.md](../sparkline/CLAUDE.md) | port 4002 | Content analysis SaaS |
+
+### Intelligence & OSINT
+
+| App | Link | Domain |
+|-----|------|--------|
+| **prismatic_osint_core** | [CLAUDE.md](../prismatic_osint_core/CLAUDE.md) | OSINT framework |
+| **prismatic_osint_sources** | [CLAUDE.md](../prismatic_osint_sources/CLAUDE.md) | 120+ OSINT adapters |
+| **prismatic_osint_monitoring** | [CLAUDE.md](../prismatic_osint_monitoring/CLAUDE.md) | Continuous monitoring |
+| **prismatic_compliance** | [CLAUDE.md](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB compliance |
+| **prismatic_nabla** | [CLAUDE.md](../prismatic_nabla/CLAUDE.md) | Epistemic framework |
+| **prismatic_safety** | [CLAUDE.md](../prismatic_safety/CLAUDE.md) | Quality floor guardian |
+| **prismatic_quality_intelligence** | [CLAUDE.md](../prismatic_quality_intelligence/CLAUDE.md) | Quality analysis |
+
+### AIAD Resources
+
+| Resource | Link | Purpose |
+|----------|------|---------|
+| Archer Supreme | [Agent](../../.aiad/agents/archer-supreme.agent.md) | Supreme orchestrator |
+| AIAD Dashboard | [Agent](../../.aiad/agents/aiad-dashboard-commander.agent.md) | Dashboard management |
+| Health Monitor | [Agent](../../.aiad/agents/health-monitoring-specialist.agent.md) | Health checks |
+| Deployment Monitor | [Agent](../../.aiad/agents/deployment-health-monitor.agent.md) | Deploy monitoring |
+| Web App Security | [Agent](../../.aiad/agents/web-application-security-specialist.agent.md) | Web security |
+| NM/ND Doctrine | [Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | Core doctrine |
+| Elixir Best Practices | [Policy](../../.aiad/policies/elixir-best-practices.policy.md) | Code standards |
+| Quality Standard | [Policy](../../.aiad/policies/universal-app-quality-standard.policy.md) | App quality |
+| `/deploy` | [Command](../../.aiad/commands/deploy.cmd.md) | Deployment |
+| `/fix` | [Command](../../.aiad/commands/fix.cmd.md) | Bug fixing |
+| `/test` | [Command](../../.aiad/commands/test.cmd.md) | Testing |
+| `/quality-gates` | [Command](../../.aiad/commands/quality-gates.cmd.md) | Quality gates |
+
+### Promo & Frontend
+
+| Resource | Link |
+|----------|------|
+| Promo Site Source | [sites/promo/](../../sites/promo/) |
+| Promo Templates | [sites/promo/templates/](../../sites/promo/templates/) |
+| TailwindCSS Config | [sites/promo/tailwind.config.js](../../sites/promo/tailwind.config.js) |
+| Capabilities | [sites/promo/content/capabilities/](../../sites/promo/content/capabilities/) |
+| Content Enhancer | [Agent](../../.aiad/agents/promo-content-enhancer.agent.md) |
+
+---
+
 ## Overview
 
 `prismatic_web` provides a Phoenix LiveView-based web interface for monitoring, managing, and interacting with the Prismatic Storage system. It features modern real-time dashboards with Flowbite UI integration, Chart.js visualizations, and comprehensive business intelligence analytics.
@@ -465,10 +552,29 @@ config :prismatic_web, :telemetry,
 
 ## Links
 
-- **[Main Project Documentation](../../CLAUDE.md)** - Overall project architecture
-- **[Storage API Documentation](../prismatic/CLAUDE.md)** - Backend API reference
-- **[Core Traits Documentation](../prismatic_storage_core/CLAUDE.md)** - Foundation layer
-- **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - Storage implementation
+| Category | Link | Description |
+|----------|------|-------------|
+| **Platform** | [Main CLAUDE.md](../../CLAUDE.md) | Overall platform architecture |
+| **Platform** | [AGENTS.md](../../AGENTS.md) | Agent registry (434 agents) |
+| **Platform** | [Command Registry](../../.claude/COMMAND_REGISTRY.md) | 213 commands |
+| **Backend** | [Core](../prismatic/CLAUDE.md) | Core business logic, storage API |
+| **Backend** | [REST API](../prismatic_api/CLAUDE.md) | Auto-introspecting API (port 4004) |
+| **Backend** | [Auth](../prismatic_auth/CLAUDE.md) | Authentication/authorization |
+| **Backend** | [Agents](../prismatic_agents/CLAUDE.md) | Agent runtime (370 agents) |
+| **Storage** | [Storage Core](../prismatic_storage_core/CLAUDE.md) | Trait system foundation |
+| **Storage** | [Storage ETS](../prismatic_storage_ets/CLAUDE.md) | In-memory adapter |
+| **Storage** | [Storage Ecto](../prismatic_storage_ecto/CLAUDE.md) | PostgreSQL adapter |
+| **Storage** | [Storage Meilisearch](../prismatic_storage_meilisearch/CLAUDE.md) | Full-text search |
+| **Storage** | [Storage KuzuDB](../prismatic_storage_kuzudb/CLAUDE.md) | Graph database |
+| **Features** | [Perimeter](../prismatic_perimeter/CLAUDE.md) | EASM dashboard at `/perimeter` |
+| **Features** | [Hawkeye](../prismatic_hawkeye/CLAUDE.md) | Visitor intelligence at `/hawkeye` |
+| **Features** | [IR/PVM](../prismatic_ir_pvm/CLAUDE.md) | Investigation reports |
+| **Features** | [Sparkline](../sparkline/CLAUDE.md) | Content analysis SaaS (port 4002) |
+| **OSINT** | [OSINT Sources](../prismatic_osint_sources/CLAUDE.md) | 120+ OSINT adapters |
+| **OSINT** | [Compliance](../prismatic_compliance/CLAUDE.md) | NIS2/ZKB frameworks |
+| **AIAD** | [Archer Supreme](../../.aiad/agents/archer-supreme.agent.md) | Supreme orchestrator |
+| **AIAD** | [NM/ND Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | Core doctrine |
+| **AIAD** | [Quality Standard](../../.aiad/policies/universal-app-quality-standard.policy.md) | Universal quality |
 
 ## Troubleshooting
 

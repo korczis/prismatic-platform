@@ -290,6 +290,10 @@ defmodule PrismaticWeb.Router do
     # Golden Path PDF Export - Generate and download investigation reports
     post "/investigate/export/pdf", GoldenPathExportController, :export_pdf
 
+    # Universal Learn/Try System - Academy × Labs UI orchestration
+    # Client-side routing with context preservation (NO new backend APIs)
+    live "/learn/:type/:slug", LearnRouterLive, :show
+
     # Not implemented placeholder for cleanup
     live "/_todo/not-implemented", NotImplementedLive, :index
   end
@@ -453,6 +457,9 @@ defmodule PrismaticWeb.Router do
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
+
+    # Live Audio Transcription - Real-time STT with provider selection
+    live "/audio/live", AudioTranscriptionLive, :index
 
     # LLM IRC Demo - Interactive chat interface demonstration
     live "/chat", LlmIrcDemoLive, :index
@@ -1345,6 +1352,15 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_api
 
     get "/health", ApiController, :health
+
+    # Glossary API (Foundation for Academy content composition)
+    # NO Learn-specific endpoints - pure glossary operations only
+    get "/glossary", GlossaryController, :index
+    get "/glossary/academy", GlossaryController, :academy_terms
+    get "/glossary/labs", GlossaryController, :labs_terms
+    get "/glossary/domain/:domain", GlossaryController, :by_domain
+    get "/glossary/:slug", GlossaryController, :show
+    get "/glossary/:slug/related", GlossaryController, :related
     get "/metrics", ApiController, :metrics
 
     # Session API - Guest user management

@@ -14,6 +14,8 @@ defmodule PrismaticWeb.OsintLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.CrossDomainNavigation
+
   alias PrismaticWeb.Contexts.Osint
 
   @impl true

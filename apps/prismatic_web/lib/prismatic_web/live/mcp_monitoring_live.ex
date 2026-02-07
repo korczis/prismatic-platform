@@ -15,6 +15,8 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   """
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.CrossDomainNavigation
+
   require Logger
 
   # Automatically set social meta tags
