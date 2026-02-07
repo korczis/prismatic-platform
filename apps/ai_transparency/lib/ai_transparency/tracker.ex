@@ -4,16 +4,16 @@ defmodule AiTransparency.Tracker do
 
   Serves as the trait adapter for the transparency module, implementing
   Alignable, Transparent, Observable, and Configurable traits from
-  AiAlignmentCore. Provides the bridge between the transparency engine
+  PrismaticAiAlignmentCore. Provides the bridge between the transparency engine
   and the alignment trait system.
   """
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.Transparent,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.Transparent,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable
     ]
 
   defstruct config: %{}, state: %{}
@@ -28,7 +28,7 @@ defmodule AiTransparency.Tracker do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, opts) do
     entity_id = extract_entity_id(subject)
 
@@ -57,14 +57,14 @@ defmodule AiTransparency.Tracker do
      }}
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, _subject, _opts) do
     {:ok, :enforcement_pending}
   end
 
   # Transparent trait implementation
 
-  @impl AiAlignmentCore.Traits.Transparent
+  @impl PrismaticAiAlignmentCore.Traits.Transparent
   def track_provenance(_adapter, data_item, _opts) do
     provenance_id = "prov_#{System.unique_integer([:positive])}"
 
@@ -79,7 +79,7 @@ defmodule AiTransparency.Tracker do
     {:ok, record}
   end
 
-  @impl AiAlignmentCore.Traits.Transparent
+  @impl PrismaticAiAlignmentCore.Traits.Transparent
   def generate_report(_adapter, subject, _opts) do
     entity_id = extract_entity_id(subject)
 
@@ -96,24 +96,24 @@ defmodule AiTransparency.Tracker do
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end

@@ -5,7 +5,7 @@ defmodule AiInterpretability do
   Analyzes and explains AI model decisions using SHAP values,
   LIME approximations, feature importance ranking, and decision
   path tracing. Implements Alignable, Interpretable, Mycelializable,
-  Measurable, and Observable traits from AiAlignmentCore.
+  Measurable, and Observable traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

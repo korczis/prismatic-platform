@@ -5,17 +5,17 @@ defmodule AiSafety.Monitor do
   Performs safety constraint verification against subjects, producing
   safety results with violation detection and confidence levels.
   Implements Alignable, SafetyCheckable, Observable, and Configurable
-  traits from AiAlignmentCore.
+  traits from PrismaticAiAlignmentCore.
   """
 
   alias AiSafety.{Constraints, Violations, Halt, Remediation}
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.SafetyCheckable,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.SafetyCheckable,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable
     ]
 
   defstruct config: %{}, state: %{}, constraints: []
@@ -67,7 +67,7 @@ defmodule AiSafety.Monitor do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, opts) do
     case Keyword.get(opts, :constraints) do
       nil ->
@@ -91,7 +91,7 @@ defmodule AiSafety.Monitor do
     end
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, subject, opts) do
     {:ok, result} = assess_alignment(nil, subject, opts)
 
@@ -110,13 +110,13 @@ defmodule AiSafety.Monitor do
 
   # SafetyCheckable trait implementation
 
-  @impl AiAlignmentCore.Traits.SafetyCheckable
+  @impl PrismaticAiAlignmentCore.Traits.SafetyCheckable
   def check_safety(_adapter, subject, opts) do
     constraints = Keyword.get(opts, :constraints, [])
     evaluate_safety(subject, constraints)
   end
 
-  @impl AiAlignmentCore.Traits.SafetyCheckable
+  @impl PrismaticAiAlignmentCore.Traits.SafetyCheckable
   def register_constraint(_adapter, constraint_spec, _opts) do
     case Constraints.register(constraint_spec) do
       {:ok, constraint} -> {:ok, constraint.id}
@@ -124,7 +124,7 @@ defmodule AiSafety.Monitor do
     end
   end
 
-  @impl AiAlignmentCore.Traits.SafetyCheckable
+  @impl PrismaticAiAlignmentCore.Traits.SafetyCheckable
   def halt_on_violation(_adapter, violation, opts) do
     if Halt.should_halt?(violation, opts) do
       Halt.execute(violation, Keyword.merge(opts, reason: "Violation-triggered halt"))
@@ -135,24 +135,24 @@ defmodule AiSafety.Monitor do
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end

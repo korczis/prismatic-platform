@@ -33,7 +33,7 @@ defmodule SocialVault.MixProject do
       {:jason, "~> 1.4"},
 
       # Core behaviors and protocols
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
 
       # Testing
       {:mox, "~> 1.0", only: :test}

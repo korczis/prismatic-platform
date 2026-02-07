@@ -106,11 +106,11 @@ defmodule AiEvoMonitor.TrackerTest do
   describe "__adapter_traits__/0" do
     test "lists all implemented traits" do
       traits = Tracker.__adapter_traits__()
-      assert AiAlignmentCore.Traits.Alignable in traits
-      assert AiAlignmentCore.Traits.Evolvable in traits
-      assert AiAlignmentCore.Traits.Observable in traits
-      assert AiAlignmentCore.Traits.Configurable in traits
-      assert AiAlignmentCore.Traits.Measurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Alignable in traits
+      assert PrismaticAiAlignmentCore.Traits.Evolvable in traits
+      assert PrismaticAiAlignmentCore.Traits.Observable in traits
+      assert PrismaticAiAlignmentCore.Traits.Configurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Measurable in traits
     end
   end
 end

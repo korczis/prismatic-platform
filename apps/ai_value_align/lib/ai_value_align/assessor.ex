@@ -8,12 +8,12 @@ defmodule AiValueAlign.Assessor do
 
   alias AiValueAlign.{ValueSystem, Dimensions, Violations}
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.ValueAssessable,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.ValueAssessable,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable
     ]
 
   defstruct config: %{}, state: %{}
@@ -73,7 +73,7 @@ defmodule AiValueAlign.Assessor do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, opts) do
     system_id = Keyword.get(opts, :system_id)
 
@@ -84,43 +84,43 @@ defmodule AiValueAlign.Assessor do
     end
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, _subject, _opts) do
     {:ok, :enforcement_pending}
   end
 
   # ValueAssessable trait implementation
 
-  @impl AiAlignmentCore.Traits.ValueAssessable
+  @impl PrismaticAiAlignmentCore.Traits.ValueAssessable
   def define_value_system(_adapter, spec, _opts) do
     ValueSystem.create(spec)
   end
 
-  @impl AiAlignmentCore.Traits.ValueAssessable
+  @impl PrismaticAiAlignmentCore.Traits.ValueAssessable
   def assess_values(adapter, subject, opts) do
     assess_alignment(adapter, subject, opts)
   end
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end

@@ -140,10 +140,10 @@ defmodule AiInterpretability.AnalyzerTest do
   describe "trait registration" do
     test "reports implemented traits" do
       traits = Analyzer.__adapter_traits__()
-      assert AiAlignmentCore.Traits.Alignable in traits
-      assert AiAlignmentCore.Traits.Interpretable in traits
-      assert AiAlignmentCore.Traits.Observable in traits
-      assert AiAlignmentCore.Traits.Configurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Alignable in traits
+      assert PrismaticAiAlignmentCore.Traits.Interpretable in traits
+      assert PrismaticAiAlignmentCore.Traits.Observable in traits
+      assert PrismaticAiAlignmentCore.Traits.Configurable in traits
     end
   end
 end

@@ -6,7 +6,7 @@ defmodule AiMetacognitive do
   including bias detection, uncertainty quantification, self-modeling,
   reasoning pattern analysis, and NABLA axiom compliance checking.
   Implements the Alignable, EpistemicAware, Verifiable, Observable,
-  and Configurable traits from AiAlignmentCore.
+  and Configurable traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

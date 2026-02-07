@@ -8,12 +8,12 @@ defmodule AiInterpretability.Analyzer do
 
   alias AiInterpretability.{SHAP, LIME, FeatureImportance}
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.Interpretable,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.Interpretable,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable
     ]
 
   defstruct config: %{}, state: %{}
@@ -80,7 +80,7 @@ defmodule AiInterpretability.Analyzer do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, opts) do
     case AiInterpretability.explain(subject, opts) do
       {:ok, explanation} ->
@@ -100,14 +100,14 @@ defmodule AiInterpretability.Analyzer do
     end
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, _subject, _opts) do
     {:ok, :enforcement_pending}
   end
 
   # Interpretable trait implementation
 
-  @impl AiAlignmentCore.Traits.Interpretable
+  @impl PrismaticAiAlignmentCore.Traits.Interpretable
   def explain(_adapter, subject, opts) do
     method = Keyword.get(opts, :method, :shap)
 
@@ -118,7 +118,7 @@ defmodule AiInterpretability.Analyzer do
     end
   end
 
-  @impl AiAlignmentCore.Traits.Interpretable
+  @impl PrismaticAiAlignmentCore.Traits.Interpretable
   def feature_importance(_adapter, subject, opts) do
     with {:ok, shap_result} <- SHAP.compute(subject, opts),
          {:ok, ranked} <- FeatureImportance.rank(shap_result.contributions, opts) do
@@ -140,24 +140,24 @@ defmodule AiInterpretability.Analyzer do
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end

@@ -5,7 +5,7 @@ defmodule AiValueAlign do
   Provides value system definition, assessment, monitoring, and
   mycelial propagation of alignment results. Implements the
   Alignable, ValueAssessable, Mycelializable, EpistemicAware,
-  and Observable traits from AiAlignmentCore.
+  and Observable traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

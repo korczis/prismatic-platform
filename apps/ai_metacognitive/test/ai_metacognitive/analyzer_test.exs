@@ -30,11 +30,11 @@ defmodule AiMetacognitive.AnalyzerTest do
   describe "__adapter_traits__/0" do
     test "returns declared traits" do
       traits = Analyzer.__adapter_traits__()
-      assert AiAlignmentCore.Traits.Alignable in traits
-      assert AiAlignmentCore.Traits.EpistemicAware in traits
-      assert AiAlignmentCore.Traits.Verifiable in traits
-      assert AiAlignmentCore.Traits.Observable in traits
-      assert AiAlignmentCore.Traits.Configurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Alignable in traits
+      assert PrismaticAiAlignmentCore.Traits.EpistemicAware in traits
+      assert PrismaticAiAlignmentCore.Traits.Verifiable in traits
+      assert PrismaticAiAlignmentCore.Traits.Observable in traits
+      assert PrismaticAiAlignmentCore.Traits.Configurable in traits
     end
   end
 

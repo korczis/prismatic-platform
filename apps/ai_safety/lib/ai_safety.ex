@@ -5,7 +5,7 @@ defmodule AiSafety do
   Real-time safety constraint verification, violation detection,
   emergency halt capabilities, and automated remediation. Implements
   Alignable, SafetyCheckable, Mycelializable, EpistemicAware, and
-  Verifiable traits from AiAlignmentCore.
+  Verifiable traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

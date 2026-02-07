@@ -8,7 +8,7 @@ defmodule AiEvoMonitor do
   on dangerous evolution patterns.
 
   Implements Alignable, Evolvable, Observable, Configurable, and
-  Measurable traits from AiAlignmentCore.
+  Measurable traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

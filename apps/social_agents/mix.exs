@@ -27,7 +27,7 @@ defmodule SocialAgents.MixProject do
   defp deps do
     [
       # Core behaviors and orchestration
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
 
       # Browser automation driver
       {:social_driver, in_umbrella: true},

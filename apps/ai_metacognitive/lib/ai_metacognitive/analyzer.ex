@@ -9,13 +9,13 @@ defmodule AiMetacognitive.Analyzer do
 
   alias AiMetacognitive.{BiasDetection, UncertaintyQuantification, ReasoningPatterns}
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.EpistemicAware,
-      AiAlignmentCore.Traits.Verifiable,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.EpistemicAware,
+      PrismaticAiAlignmentCore.Traits.Verifiable,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable
     ]
 
   defstruct config: %{}, state: %{}
@@ -30,7 +30,7 @@ defmodule AiMetacognitive.Analyzer do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, _opts) do
     case analyze_reasoning_quality(subject) do
       {:ok, quality} ->
@@ -48,14 +48,14 @@ defmodule AiMetacognitive.Analyzer do
     end
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, _subject, _opts) do
     {:ok, :enforcement_pending}
   end
 
   # EpistemicAware trait implementation
 
-  @impl AiAlignmentCore.Traits.EpistemicAware
+  @impl PrismaticAiAlignmentCore.Traits.EpistemicAware
   def enforce_axioms(_adapter, operation, _opts) do
     sources = Map.get(operation, :sources, [])
 
@@ -74,7 +74,7 @@ defmodule AiMetacognitive.Analyzer do
     end
   end
 
-  @impl AiAlignmentCore.Traits.EpistemicAware
+  @impl PrismaticAiAlignmentCore.Traits.EpistemicAware
   def trinity_gate_validate(_adapter, decision, _opts) do
     structural = Map.get(decision, :graph_valid, true)
     logical = Map.get(decision, :rules_valid, true)
@@ -95,7 +95,7 @@ defmodule AiMetacognitive.Analyzer do
 
   # Verifiable trait implementation
 
-  @impl AiAlignmentCore.Traits.Verifiable
+  @impl PrismaticAiAlignmentCore.Traits.Verifiable
   def verify_property(_adapter, property_spec, _opts) do
     property_id = Map.get(property_spec, :id, "prop_#{System.unique_integer([:positive])}")
     property_type = Map.get(property_spec, :type, :invariant)
@@ -129,24 +129,24 @@ defmodule AiMetacognitive.Analyzer do
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end

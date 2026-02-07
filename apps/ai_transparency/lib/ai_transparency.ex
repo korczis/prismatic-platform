@@ -5,7 +5,7 @@ defmodule AiTransparency do
   Provides data provenance tracking, decision audit trails, transparency
   reporting, and metric computation for AI system accountability.
   Implements the Alignable, Transparent, Observable, and Configurable
-  traits from AiAlignmentCore.
+  traits from PrismaticAiAlignmentCore.
 
   ## Usage
 

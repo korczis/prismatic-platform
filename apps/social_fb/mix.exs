@@ -32,7 +32,7 @@ defmodule SocialFb.MixProject do
       {:jason, "~> 1.4"},
 
       # Core behaviors and protocols
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
 
       # Browser automation driver
       {:social_driver, in_umbrella: true},

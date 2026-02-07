@@ -57,7 +57,7 @@ defmodule SocialAgents do
   ## See Also
 
   - `SocialAgents.Application` - OTP application supervisor
-  - `SocialCore` - Core domain logic and schemas
+  - `PrismaticSocialCore` - Core domain logic and schemas
   - `SocialUI` - Phoenix LiveView user interface
   """
 

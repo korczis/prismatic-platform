@@ -33,7 +33,7 @@ defmodule SocialDriver.MixProject do
       {:nimble_pool, "~> 1.0"},
 
       # Core behaviors and protocols
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
 
       # Testing
       {:mox, "~> 1.0", only: :test}

@@ -168,10 +168,10 @@ defmodule AiTransparency.TrackerTest do
   describe "__adapter_traits__/0" do
     test "reports all implemented traits" do
       traits = Tracker.__adapter_traits__()
-      assert AiAlignmentCore.Traits.Alignable in traits
-      assert AiAlignmentCore.Traits.Transparent in traits
-      assert AiAlignmentCore.Traits.Observable in traits
-      assert AiAlignmentCore.Traits.Configurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Alignable in traits
+      assert PrismaticAiAlignmentCore.Traits.Transparent in traits
+      assert PrismaticAiAlignmentCore.Traits.Observable in traits
+      assert PrismaticAiAlignmentCore.Traits.Configurable in traits
     end
   end
 end

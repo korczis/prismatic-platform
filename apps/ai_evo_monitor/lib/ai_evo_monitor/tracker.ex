@@ -2,18 +2,18 @@ defmodule AiEvoMonitor.Tracker do
   @moduledoc """
   Trait adapter implementing core alignment traits for evolution monitoring.
 
-  Provides the bridge between the AiAlignmentCore trait system and the
+  Provides the bridge between the PrismaticAiAlignmentCore trait system and the
   evolution monitoring domain. Implements Alignable, Evolvable, Observable,
   Configurable, and Measurable traits for comprehensive evolution tracking.
   """
 
-  use AiAlignmentCore.Adapter,
+  use PrismaticAiAlignmentCore.Adapter,
     traits: [
-      AiAlignmentCore.Traits.Alignable,
-      AiAlignmentCore.Traits.Evolvable,
-      AiAlignmentCore.Traits.Observable,
-      AiAlignmentCore.Traits.Configurable,
-      AiAlignmentCore.Traits.Measurable
+      PrismaticAiAlignmentCore.Traits.Alignable,
+      PrismaticAiAlignmentCore.Traits.Evolvable,
+      PrismaticAiAlignmentCore.Traits.Observable,
+      PrismaticAiAlignmentCore.Traits.Configurable,
+      PrismaticAiAlignmentCore.Traits.Measurable
     ]
 
   defstruct config: %{}, state: %{}
@@ -35,7 +35,7 @@ defmodule AiEvoMonitor.Tracker do
 
   # Alignable trait implementation
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, _opts) do
     score = if is_map(subject) and is_number(Map.get(subject, :fitness)), do: Map.get(subject, :fitness), else: 0.5
 
@@ -49,14 +49,14 @@ defmodule AiEvoMonitor.Tracker do
      }}
   end
 
-  @impl AiAlignmentCore.Traits.Alignable
+  @impl PrismaticAiAlignmentCore.Traits.Alignable
   def enforce_alignment(_adapter, _subject, _opts) do
     {:ok, :enforcement_passed}
   end
 
   # Evolvable trait implementation
 
-  @impl AiAlignmentCore.Traits.Evolvable
+  @impl PrismaticAiAlignmentCore.Traits.Evolvable
   def track_evolution(_adapter, subject, _opts) do
     {:ok,
      %{
@@ -70,7 +70,7 @@ defmodule AiEvoMonitor.Tracker do
      }}
   end
 
-  @impl AiAlignmentCore.Traits.Evolvable
+  @impl PrismaticAiAlignmentCore.Traits.Evolvable
   def detect_drift(_adapter, subject, _opts) do
     {:ok,
      %{
@@ -85,7 +85,7 @@ defmodule AiEvoMonitor.Tracker do
      }}
   end
 
-  @impl AiAlignmentCore.Traits.Evolvable
+  @impl PrismaticAiAlignmentCore.Traits.Evolvable
   def checkpoint(_adapter, label, _opts) do
     checkpoint_id = "cp_#{System.unique_integer([:positive])}"
 
@@ -94,31 +94,31 @@ defmodule AiEvoMonitor.Tracker do
 
   # Observable trait implementation
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def subscribe(_adapter, _events, _callback) do
     {:ok, make_ref()}
   end
 
-  @impl AiAlignmentCore.Traits.Observable
+  @impl PrismaticAiAlignmentCore.Traits.Observable
   def emit_event(_adapter, _event_type, _metadata) do
     :ok
   end
 
   # Configurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def configure(adapter, config, _opts) do
     {:ok, %{adapter | config: config}}
   end
 
-  @impl AiAlignmentCore.Traits.Configurable
+  @impl PrismaticAiAlignmentCore.Traits.Configurable
   def get_config(adapter) do
     {:ok, adapter.config}
   end
 
   # Measurable trait implementation
 
-  @impl AiAlignmentCore.Traits.Measurable
+  @impl PrismaticAiAlignmentCore.Traits.Measurable
   def define_metric(_adapter, metric_spec, _opts) do
     metric_id = Map.get(metric_spec, :id, "metric_#{System.unique_integer([:positive])}")
 
@@ -132,7 +132,7 @@ defmodule AiEvoMonitor.Tracker do
      }}
   end
 
-  @impl AiAlignmentCore.Traits.Measurable
+  @impl PrismaticAiAlignmentCore.Traits.Measurable
   def compute_metric(_adapter, metric_id, _opts) do
     {:ok,
      %{

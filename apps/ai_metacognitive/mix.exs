@@ -31,7 +31,7 @@ defmodule AiMetacognitive.MixProject do
 
   defp deps do
     [
-      {:ai_alignment_core, in_umbrella: true},
+      {:prismatic_ai_alignment_core, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.2"},
       {:stream_data, "~> 1.1", only: [:test, :dev]},

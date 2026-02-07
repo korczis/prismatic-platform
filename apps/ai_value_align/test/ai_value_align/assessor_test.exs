@@ -171,10 +171,10 @@ defmodule AiValueAlign.AssessorTest do
   describe "__adapter_traits__/0" do
     test "returns declared traits" do
       traits = Assessor.__adapter_traits__()
-      assert AiAlignmentCore.Traits.Alignable in traits
-      assert AiAlignmentCore.Traits.ValueAssessable in traits
-      assert AiAlignmentCore.Traits.Observable in traits
-      assert AiAlignmentCore.Traits.Configurable in traits
+      assert PrismaticAiAlignmentCore.Traits.Alignable in traits
+      assert PrismaticAiAlignmentCore.Traits.ValueAssessable in traits
+      assert PrismaticAiAlignmentCore.Traits.Observable in traits
+      assert PrismaticAiAlignmentCore.Traits.Configurable in traits
     end
   end
 end

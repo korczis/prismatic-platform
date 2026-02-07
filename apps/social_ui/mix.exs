@@ -45,7 +45,7 @@ defmodule SocialUi.MixProject do
        override: true},
 
       # All social apps
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
       {:social_driver, in_umbrella: true},
       {:social_vault, in_umbrella: true},
       {:social_agents, in_umbrella: true},

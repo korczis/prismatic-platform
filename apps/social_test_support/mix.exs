@@ -32,7 +32,7 @@ defmodule SocialTestSupport.MixProject do
       {:stream_data, "~> 1.1", only: [:test, :dev]},
 
       # All social apps for testing
-      {:social_core, in_umbrella: true},
+      {:prismatic_social_core, in_umbrella: true},
       {:social_driver, in_umbrella: true},
       {:social_vault, in_umbrella: true},
       {:social_agents, in_umbrella: true},
