@@ -22,7 +22,7 @@ end
 
 # Configure Oban for ai_drift (AI Drift Detection Jobs)
 # Background maintenance, cleanup, and monitoring jobs
-config :ai_drift, Oban,
+config :app_ai_drift, Oban,
   repo: AiDrift.Repo,
   plugins: [
     # Error handling and retries
@@ -111,7 +111,7 @@ config :prismatic_web, Oban,
   ]
 
 if config_env() == :dev do
-  config :ai_drift, Oban,
+  config :app_ai_drift, Oban,
     queues: [
       default: [limit: 3],
       maintenance: [limit: 2],
@@ -138,7 +138,7 @@ end
 
 # Test environment overrides
 if config_env() == :test do
-  config :ai_drift, Oban,
+  config :app_ai_drift, Oban,
     name: AiDrift.Oban,
     repo: AiDrift.Repo,
     testing: :manual
@@ -158,7 +158,7 @@ if config_env() == :test do
 end
 
 if config_env() == :prod do
-  config :ai_drift, Oban,
+  config :app_ai_drift, Oban,
     queues: [
       default: [limit: 15],
       maintenance: [limit: 8],

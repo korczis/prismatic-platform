@@ -10,7 +10,7 @@ defmodule AppAiDrift.Application do
     require Logger
 
     # Use new ProductGate for application gating
-    if not PrismaticKernel.ProductGate.should_start?(:ai_drift) do
+    if not PrismaticKernel.ProductGate.should_start?(:app_ai_drift) do
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[AppAiDrift] Skipping AI Drift startup - Running in #{mode}")
       Logger.info("[AppAiDrift] Starting noop supervisor to satisfy OTP Application contract")
@@ -66,7 +66,7 @@ defmodule AppAiDrift.Application do
   end
 
   defp oban_config do
-    Application.get_env(:ai_drift, Oban) ||
+    Application.get_env(:app_ai_drift, Oban) ||
       [
         repo: AppAiDrift.Repo,
         plugins: [

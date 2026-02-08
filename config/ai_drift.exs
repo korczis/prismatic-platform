@@ -6,7 +6,7 @@
 import Config
 
 # Base configuration for AI Drift
-config :ai_drift,
+config :app_ai_drift,
   # Detection settings
   detection_threshold: String.to_float(System.get_env("AI_DRIFT_DETECTION_THRESHOLD") || "0.95"),
   min_samples: String.to_integer(System.get_env("AI_DRIFT_MIN_SAMPLES") || "100"),
@@ -42,7 +42,7 @@ config :ai_drift,
 
 # Environment-specific overrides
 if config_env() == :prod do
-  config :ai_drift,
+  config :app_ai_drift,
     # Production requires authentication
     require_auth: true,
     rate_limiting: true,
@@ -56,7 +56,7 @@ if config_env() == :prod do
 end
 
 if config_env() == :dev do
-  config :ai_drift,
+  config :app_ai_drift,
     # Development can optionally disable auth for testing
     require_auth: System.get_env("AI_DRIFT_REQUIRE_AUTH", "false") == "true",
     rate_limiting: System.get_env("AI_DRIFT_RATE_LIMITING", "false") == "true",
@@ -66,7 +66,7 @@ if config_env() == :dev do
 end
 
 if config_env() == :test do
-  config :ai_drift,
+  config :app_ai_drift,
     # Test environment disables security features
     require_auth: false,
     rate_limiting: false,

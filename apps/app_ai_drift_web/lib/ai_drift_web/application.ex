@@ -10,7 +10,7 @@ defmodule AppAiDriftWeb.Application do
     require Logger
 
     # Use new ProductGate for application gating
-    if not PrismaticKernel.ProductGate.should_start?(:ai_drift_web) do
+    if not PrismaticKernel.ProductGate.should_start?(:app_ai_drift_web) do
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[AppAiDriftWeb] Skipping AppAiDriftWeb startup - Running in #{mode}")
       Logger.info("[AppAiDriftWeb] Starting noop supervisor to satisfy OTP Application contract")
