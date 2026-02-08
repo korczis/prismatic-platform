@@ -33,7 +33,8 @@ defmodule PrismaticDd.MixProject do
   defp deps do
     [
       {:jason, "~> 1.4"},
-      {:ecto, "~> 3.11"}
+      {:ecto, "~> 3.11"},
+      {:stream_data, "~> 1.1", only: [:test, :dev]}
     ]
   end
 end
