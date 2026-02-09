@@ -59,6 +59,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:active_tab, :overview)
           |> assign(:show_rel_form, false)
           |> assign(:all_entities, PrismaticDd.list_entities())
+          |> assign(:editing, false)
+          |> assign(:edit_name, entity.name)
 
         {:noreply, socket}
 
@@ -290,6 +292,59 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     end
   end
 
+  @impl true
+  def handle_event("start_edit", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(:editing, true)
+     |> assign(:edit_name, socket.assigns.entity.name)}
+  end
+
+  @impl true
+  def handle_event("cancel_edit", _params, socket) do
+    {:noreply, assign(socket, :editing, false)}
+  end
+
+  @impl true
+  def handle_event("save_entity", %{"name" => name}, socket) do
+    entity = socket.assigns.entity
+    updated = %{entity | name: String.trim(name), updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_entity(updated) do
+      {:ok, saved} ->
+        socket =
+          socket
+          |> assign(:entity, saved)
+          |> assign(:editing, false)
+          |> assign(:page_title, "Entity: #{saved.name}")
+          |> put_flash(:info, "Entity updated")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("remove_identifier", %{"key" => key}, socket) do
+    entity = socket.assigns.entity
+
+    updated = %{
+      entity
+      | identifiers: Map.delete(entity.identifiers, key),
+        updated_at: DateTime.utc_now()
+    }
+
+    case PrismaticDd.update_entity(updated) do
+      {:ok, saved} ->
+        {:noreply, assign(socket, :entity, saved)}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
   defp entity_graph_payload(assigns) do
     exploration = assigns.exploration
     center = exploration.center
@@ -455,18 +510,51 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <div class="flex items-center gap-4">
           <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
+            <%= if @editing do %>
+              <form phx-submit="save_entity" class="flex items-center gap-2">
+                <input
+                  type="text"
+                  name="name"
+                  value={@edit_name}
+                  autofocus
+                  class="text-2xl font-bold rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                />
+                <button
+                  type="submit"
+                  class="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  phx-click="cancel_edit"
+                  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                >
+                  Cancel
+                </button>
+              </form>
+            <% else %>
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
+            <% end %>
             <p class="mt-1 text-gray-600 dark:text-gray-400">
               {String.capitalize(to_string(@entity.type))} · {length(@relationships)} relationships
             </p>
           </div>
         </div>
-        <.link
-          navigate={~p"/dd/graph?entity=#{@entity.id}"}
-          class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
-        >
-          Explore Graph
-        </.link>
+        <div class="flex items-center gap-2">
+          <button
+            phx-click="start_edit"
+            class="px-4 py-2 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
+            Edit
+          </button>
+          <.link
+            navigate={~p"/dd/graph?entity=#{@entity.id}"}
+            class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
+          >
+            Explore Graph
+          </.link>
+        </div>
       </div>
       
     <!-- Tabs -->
@@ -636,7 +724,17 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <div class="grid grid-cols-2 gap-4">
             <%= for {k, v} <- @entity.identifiers do %>
               <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
-                <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
+                  <button
+                    phx-click="remove_identifier"
+                    phx-value-key={k}
+                    data-confirm={"Remove identifier '#{k}'?"}
+                    class="text-gray-400 hover:text-red-600 text-xs"
+                  >
+                    Remove
+                  </button>
+                </div>
                 <div class="font-medium text-gray-900 dark:text-white">{v}</div>
               </div>
             <% end %>

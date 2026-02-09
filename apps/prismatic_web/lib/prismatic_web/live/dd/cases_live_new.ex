@@ -24,6 +24,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:show_modal, false)
       |> assign(:filter_status, nil)
       |> assign(:search_query, "")
+      |> assign(:sort_by, :updated_at)
+      |> assign(:sort_dir, :desc)
       |> load_cases()
 
     {:ok, socket}
@@ -50,6 +52,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           |> assign(:active_tab, :overview)
           |> assign(:show_add_entity, false)
           |> assign(:available_entities, PrismaticDd.list_entities())
+          |> assign(:editing_notes, false)
 
         {:noreply, socket}
 
@@ -252,6 +255,54 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("edit_notes", _params, socket) do
+    {:noreply, assign(socket, :editing_notes, true)}
+  end
+
+  @impl true
+  def handle_event("save_notes", %{"notes" => notes}, socket) do
+    case_data = socket.assigns.case_data
+    updated = %{case_data | notes: notes, updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_case(updated) do
+      {:ok, saved} ->
+        socket =
+          socket
+          |> assign(:case_data, saved)
+          |> assign(:editing_notes, false)
+          |> put_flash(:info, "Notes updated")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("cancel_notes", _params, socket) do
+    {:noreply, assign(socket, :editing_notes, false)}
+  end
+
+  @impl true
+  def handle_event("sort_cases", %{"field" => field}, socket) do
+    field_atom = String.to_existing_atom(field)
+
+    dir =
+      if socket.assigns.sort_by == field_atom and socket.assigns.sort_dir == :asc,
+        do: :desc,
+        else: :asc
+
+    socket =
+      socket
+      |> assign(:sort_by, field_atom)
+      |> assign(:sort_dir, dir)
+      |> load_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_event("add_entity_to_case", %{"entity_id" => entity_id}, socket) do
     case_id = socket.assigns.case_data.id
 
@@ -284,8 +335,33 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         PrismaticDd.search_cases(socket.assigns.search_query)
       end
 
+    sort_by = socket.assigns.sort_by
+    sort_dir = socket.assigns.sort_dir
+
+    cases =
+      Enum.sort_by(
+        cases,
+        fn c ->
+          case sort_by do
+            :name -> String.downcase(c.name)
+            :status -> to_string(c.status)
+            :risk_level -> risk_order(c.risk_level)
+            :updated_at -> c.updated_at
+            _ -> c.updated_at
+          end
+        end,
+        if(sort_dir == :asc, do: :asc, else: :desc)
+      )
+
     assign(socket, :cases, cases)
   end
+
+  defp risk_order(:unknown), do: 0
+  defp risk_order(:low), do: 1
+  defp risk_order(:medium), do: 2
+  defp risk_order(:high), do: 3
+  defp risk_order(:critical), do: 4
+  defp risk_order(_), do: 0
 
   # Render functions
 
@@ -492,7 +568,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Section Content -->
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.overview_tab case_data={@case_data} entities={@case_entities} graph={@case_graph} />
+            <.overview_tab case_data={@case_data} entities={@case_entities} graph={@case_graph} editing_notes={@editing_notes} />
           <% :entities -> %>
             <.entities_tab
               entities={@case_entities}
@@ -586,11 +662,63 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Case</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="name">
+                  <span class="flex items-center gap-1">
+                    Case
+                    <%= if @sort_by == :name do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Entities</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Risk</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Updated</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="status">
+                  <span class="flex items-center gap-1">
+                    Status
+                    <%= if @sort_by == :status do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="risk_level">
+                  <span class="flex items-center gap-1">
+                    Risk
+                    <%= if @sort_by == :risk_level do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="updated_at">
+                  <span class="flex items-center gap-1">
+                    Updated
+                    <%= if @sort_by == :updated_at do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
                 <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
               </tr>
             </thead>
@@ -987,14 +1115,29 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
     </div>
 
-    <%= if @case_data.notes != "" do %>
-      <div class="mt-6">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Notes</h3>
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-900 dark:text-white">
-          {@case_data.notes}
-        </div>
+    <div class="mt-6">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Notes</h3>
+        <%= if not @editing_notes do %>
+          <button phx-click="edit_notes" class="text-sm text-blue-600 hover:underline dark:text-blue-400">Edit</button>
+        <% end %>
       </div>
-    <% end %>
+      <%= if @editing_notes do %>
+        <form phx-submit="save_notes">
+          <textarea name="notes" rows="6" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.notes}</textarea>
+          <div class="mt-2 flex justify-end gap-2">
+            <button type="button" phx-click="cancel_notes" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">Cancel</button>
+            <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Notes</button>
+          </div>
+        </form>
+      <% else %>
+        <%= if @case_data.notes != "" do %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-900 dark:text-white whitespace-pre-wrap text-sm">{@case_data.notes}</div>
+        <% else %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-400 dark:text-gray-500 text-sm italic">No notes yet. Click Edit to add investigation notes.</div>
+        <% end %>
+      <% end %>
+    </div>
     """
   end
 
