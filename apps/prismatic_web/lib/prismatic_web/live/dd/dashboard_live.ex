@@ -78,12 +78,47 @@ defmodule PrismaticWeb.DD.DashboardLive do
       |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
       |> Enum.frequencies()
     )
+    |> assign(:recent_activity, build_recent_activity(entities, cases))
+  end
+
+  defp build_recent_activity(entities, cases) do
+    recent_entities =
+      entities
+      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+      |> Enum.take(5)
+
+    recent_cases =
+      cases
+      |> Enum.sort_by(& &1.updated_at, {:desc, DateTime})
+      |> Enum.take(5)
+
+    (Enum.map(recent_entities, fn e ->
+       %{type: :entity, item: e, time: e.updated_at}
+     end) ++
+       Enum.map(recent_cases, fn c ->
+         %{type: :case, item: c, time: c.updated_at}
+       end))
+    |> Enum.sort_by(& &1.time, {:desc, DateTime})
+    |> Enum.take(10)
   end
 
   @impl true
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <!-- Breadcrumb -->
+      <nav class="flex mb-4" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+          <li class="inline-flex items-center">
+            <span class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+              <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+              </svg>
+              DD
+            </span>
+          </li>
+        </ol>
+      </nav>
       <!-- Header -->
       <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">

@@ -214,13 +214,15 @@ defmodule PrismaticWeb.Plugs.InputValidator do
   defp validate_path_param(_key, _value), do: :ok
 
   defp sanitize_inputs(conn) do
-    # Sanitize query params
+    # Sanitize query params (HTML-escape for display safety)
     sanitized_query_params =
       Map.new(conn.query_params, fn {key, value} -> {key, sanitize_string(value)} end)
 
-    # Sanitize path params
+    # Path params only get null byte removal and trimming.
+    # Do NOT html_escape path params - they are internal routing values,
+    # not user-visible content. Phoenix/LiveView handles output escaping.
     sanitized_path_params =
-      Map.new(conn.path_params, fn {key, value} -> {key, sanitize_string(value)} end)
+      Map.new(conn.path_params, fn {key, value} -> {key, sanitize_path_param(value)} end)
 
     %{conn | query_params: sanitized_query_params, path_params: sanitized_path_params}
   end
@@ -234,6 +236,14 @@ defmodule PrismaticWeb.Plugs.InputValidator do
   end
 
   defp sanitize_string(value), do: value
+
+  defp sanitize_path_param(value) when is_binary(value) do
+    value
+    |> String.trim()
+    |> remove_null_bytes()
+  end
+
+  defp sanitize_path_param(value), do: value
 
   defp html_escape(string) do
     string

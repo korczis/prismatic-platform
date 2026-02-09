@@ -23,6 +23,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       |> assign(:search_query, "")
       |> assign(:sort_by, :updated_at)
       |> assign(:sort_dir, :desc)
+      |> assign(:page, 1)
+      |> assign(:per_page, 12)
       |> load_entities()
 
     {:ok, socket}
@@ -110,6 +112,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     socket =
       socket
       |> assign(:filter_type, filter)
+      |> assign(:page, 1)
       |> load_entities()
 
     {:noreply, socket}
@@ -120,6 +123,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     socket =
       socket
       |> assign(:search_query, query)
+      |> assign(:page, 1)
       |> load_entities()
 
     {:noreply, socket}
@@ -138,9 +142,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       socket
       |> assign(:sort_by, field_atom)
       |> assign(:sort_dir, dir)
+      |> assign(:page, 1)
       |> load_entities()
 
     {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("prev_page", _params, socket) do
+    page = max(socket.assigns.page - 1, 1)
+    {:noreply, assign(socket, :page, page)}
+  end
+
+  @impl true
+  def handle_event("next_page", _params, socket) do
+    total = length(socket.assigns.entities)
+    total_pages = max(ceil(total / socket.assigns.per_page), 1)
+    page = min(socket.assigns.page + 1, total_pages)
+    {:noreply, assign(socket, :page, page)}
   end
 
   @impl true
@@ -869,6 +888,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </.link>
         </div>
       <% else %>
+        <% total = length(@entities) %>
+        <% total_pages = max(ceil(total / @per_page), 1) %>
+        <% page_entities = @entities |> Enum.drop((@page - 1) * @per_page) |> Enum.take(@per_page) %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
@@ -934,7 +956,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-              <%= for entity <- @entities do %>
+              <%= for entity <- page_entities do %>
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-3">
@@ -987,6 +1009,33 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </tbody>
           </table>
         </div>
+        <!-- Pagination -->
+        <%= if total_pages > 1 do %>
+          <div class="flex items-center justify-between mt-6">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, total)} of {total} results
+            </p>
+            <div class="flex gap-2">
+              <button
+                phx-click="prev_page"
+                disabled={@page == 1}
+                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == 1, do: "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed", else: "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}"}
+              >
+                Previous
+              </button>
+              <span class="px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300">
+                Page {@page} of {total_pages}
+              </span>
+              <button
+                phx-click="next_page"
+                disabled={@page == total_pages}
+                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == total_pages, do: "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed", else: "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}"}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        <% end %>
       <% end %>
     </div>
     """
