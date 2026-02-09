@@ -23,7 +23,7 @@ end
 # Configure Oban for ai_drift (AI Drift Detection Jobs)
 # Background maintenance, cleanup, and monitoring jobs
 config :app_ai_drift, Oban,
-  repo: AiDrift.Repo,
+  repo: AppAiDrift.Repo,
   plugins: [
     # Error handling and retries
     {Lifeline, rescue_after: to_timeout.(minute: 30)},
@@ -139,8 +139,8 @@ end
 # Test environment overrides
 if config_env() == :test do
   config :app_ai_drift, Oban,
-    name: AiDrift.Oban,
-    repo: AiDrift.Repo,
+    name: AppAiDrift.Oban,
+    repo: AppAiDrift.Repo,
     testing: :manual
 
   # Use :manual testing mode for proper test isolation (doesn't start Oban processes)

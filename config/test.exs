@@ -5,7 +5,7 @@ alias Ecto.Adapters.SQL.Sandbox
 # ============================================================================
 # AI DRIFT TEST CONFIGURATION
 # ============================================================================
-config :app_ai_drift, AiDrift.Repo,
+config :app_ai_drift, AppAiDrift.Repo,
   username: "postgres",
   password: "postgres",
   hostname: System.get_env("POSTGRES_HOST") || "localhost",
@@ -17,7 +17,7 @@ config :app_ai_drift, AiDrift.Repo,
 
 # Configure AI Drift with ecto_repos for migrations
 config :app_ai_drift,
-  ecto_repos: [AiDrift.Repo]
+  ecto_repos: [AppAiDrift.Repo]
 
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 config :chromic_pdf,

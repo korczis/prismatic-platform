@@ -18,6 +18,6 @@ defmodule AppAiDrift.Repo do
   """
 
   use Ecto.Repo,
-    otp_app: :ai_drift,
+    otp_app: :app_ai_drift,
     adapter: Ecto.Adapters.Postgres
 end

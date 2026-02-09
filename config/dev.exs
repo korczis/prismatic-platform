@@ -1,7 +1,7 @@
 import Config
 
 # AI Drift database configuration
-config :app_ai_drift, AiDrift.Repo,
+config :app_ai_drift, AppAiDrift.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
@@ -24,7 +24,7 @@ config :app_ai_drift, AiDrift.Repo,
 
 # Configure AI Drift with ecto_repos for migrations
 config :app_ai_drift,
-  ecto_repos: [AiDrift.Repo]
+  ecto_repos: [AppAiDrift.Repo]
 
 # ✨ Console backend configuration with rich metadata
 config :logger, :console,
