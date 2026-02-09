@@ -36,7 +36,7 @@ RUN mix local.hex --force && \
 # Install mix dependencies with cache mount
 COPY mix.exs mix.lock ./
 COPY escript/build/mix_helpers.exs escript/build/
-COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/
+COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/phases.exs config/
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Copy all app mix.exs files for dependency resolution
@@ -82,10 +82,10 @@ COPY apps/prismatic_tidewave/mix.exs apps/prismatic_tidewave/
 COPY apps/prismatic_tooling/mix.exs apps/prismatic_tooling/
 # Visitor Intelligence is part of apps/prismatic/ - no standalone app needed
 COPY apps/prismatic_web/mix.exs apps/prismatic_web/
-COPY apps/social_agents/mix.exs apps/social_agents/
-COPY apps/social_core/mix.exs apps/social_core/
-COPY apps/social_driver/mix.exs apps/social_driver/
-COPY apps/social_fb/mix.exs apps/social_fb/
+COPY apps/app_social_agents/mix.exs apps/app_social_agents/
+COPY apps/prismatic_social_core/mix.exs apps/prismatic_social_core/
+COPY apps/app_social_driver/mix.exs apps/app_social_driver/
+COPY apps/app_social_fb/mix.exs apps/app_social_fb/
 COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/prismatic_tracking/mix.exs apps/prismatic_tracking/
