@@ -6,7 +6,7 @@ description = "External Attack Surface Management for continuous security postur
 category = "security"
 abbreviation = "EASM"
 related_app = "prismatic-perimeter"
-related_terms = ["security-rating", "nis2", "zkb", "color-teams"]
+related_terms = ["security-rating", "nis2", "zkb", "color-teams", "risk-score", "attack-surface", "censys", "hawkeye", "liveview", "osint", "sanctions-screening", "shodan", "threat-intelligence", "timescaledb"]
 +++
 
 ## Definition

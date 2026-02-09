@@ -4,7 +4,7 @@ weight = 42
 [extra]
 description = "Elixir callback specification for polymorphic module contracts"
 category = "elixir"
-related_terms = ["protocol", "genserver", "otp", "adapter-pattern"]
+related_terms = ["protocol", "genserver", "otp", "adapter-pattern", "sparkline", "dialyzer"]
 +++
 
 ## Definition

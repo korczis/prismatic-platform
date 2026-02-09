@@ -4,7 +4,7 @@ weight = 69
 [extra]
 description = "Mandatory GitLab tracking, continuous commits, push enforcement for all sessions"
 category = "architecture"
-related_terms = ["gitlab-ci", "pre-commit-hooks", "quality-gates", "nm-nd"]
+related_terms = ["gitlab-ci", "pre-commit-hooks", "quality-gates", "nm-nd", "git-trees"]
 +++
 
 ## Definition

@@ -5,7 +5,7 @@ weight = 11
 description = "AI-Agent Interface Definition standard governing 404+ platform agents"
 category = "agents"
 abbreviation = "AIAD"
-related_terms = ["agent-tier", "agent-registry", "nm-nd", "archer-supreme"]
+related_terms = ["agent-tier", "agent-registry", "nm-nd", "archer-supreme", "ollama", "3nl", "agent", "openapi", "pvm", "rbac", "strategic-command", "supreme-commander", "tactical-execution", "three-nl"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "In-memory data store used for caching, session management, and PubSub messaging in the Prismatic Platform."
-related_terms = ["ets", "postgresql", "pubsub"]
+related_terms = ["ets", "postgresql", "pubsub", "connection-pooling"]
 +++
 
 ## Definition

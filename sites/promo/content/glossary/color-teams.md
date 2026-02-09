@@ -4,7 +4,7 @@ weight = 18
 [extra]
 description = "Six adversarial-defensive security teams for epistemic security through synthesis"
 category = "security"
-related_terms = ["red-team", "blue-team", "purple-team", "gray-team", "white-team", "black-team"]
+related_terms = ["red-team", "blue-team", "purple-team", "gray-team", "white-team", "black-team", "attack-surface", "chaos-engineering", "easm", "hawkeye", "lean4", "qeve", "rbac", "threat-intelligence"]
 +++
 
 ## Definition

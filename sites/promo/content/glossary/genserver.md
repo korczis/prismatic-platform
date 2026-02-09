@@ -4,7 +4,7 @@ weight = 37
 [extra]
 description = "OTP generic server behaviour for building stateful processes"
 category = "elixir"
-related_terms = ["otp", "supervision-tree", "ets", "behaviour"]
+related_terms = ["otp", "supervision-tree", "ets", "behaviour", "registry-otp", "backpressure", "beam", "cascade", "channel", "connection-pooling", "dynamic-supervisor", "genstage", "hot-code-reload", "liveview", "message-passing", "pvm", "supervisor", "telemetry"]
 +++
 
 ## Definition

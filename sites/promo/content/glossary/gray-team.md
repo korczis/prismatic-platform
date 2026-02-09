@@ -4,7 +4,7 @@ weight = 22
 [extra]
 description = "Boundary exploration team for specification gaps, edge cases, and affordance drift"
 category = "security"
-related_terms = ["color-teams", "red-team", "nabla-infinity"]
+related_terms = ["color-teams", "red-team", "nabla-infinity", "black-team"]
 +++
 
 ## Definition

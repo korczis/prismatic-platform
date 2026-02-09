@@ -5,7 +5,7 @@ weight = 26
 description = "A-F grading system with numeric scores (300-900) for organization security posture"
 category = "security"
 related_app = "prismatic-perimeter"
-related_terms = ["easm", "nis2", "zkb"]
+related_terms = ["easm", "nis2", "zkb", "risk-score", "greynoise", "shodan"]
 +++
 
 ## Definition

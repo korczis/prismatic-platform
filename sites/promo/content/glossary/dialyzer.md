@@ -4,7 +4,7 @@ weight = 55
 [extra]
 description = "Erlang/Elixir type analysis via success typing for type safety verification"
 category = "quality"
-related_terms = ["quality-gates", "credo", "zero-warning-policy", "behaviour"]
+related_terms = ["quality-gates", "credo", "zero-warning-policy", "behaviour", "typespec"]
 +++
 
 ## Definition

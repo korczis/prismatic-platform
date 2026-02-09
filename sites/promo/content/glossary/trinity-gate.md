@@ -4,7 +4,7 @@ weight = 32
 [extra]
 description = "3-layer verification gate: Structural + Logical + Formal necessity checks"
 category = "epistemic"
-related_terms = ["nabla-infinity", "signal-plurality", "confidence-threshold", "white-team"]
+related_terms = ["nabla-infinity", "signal-plurality", "confidence-threshold", "white-team", "qeve", "agent", "entity-resolution", "epistemic-pipeline", "lean4", "property-based-testing", "provenance-mandatory", "purple-team", "qdp", "three-nl"]
 +++
 
 ## Definition

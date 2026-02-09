@@ -4,7 +4,7 @@ weight = 19
 [extra]
 description = "Adversarial simulation team using 5 epistemic attack primitives in sandboxed environments"
 category = "security"
-related_terms = ["color-teams", "blue-team", "purple-team", "nabla-infinity"]
+related_terms = ["color-teams", "blue-team", "purple-team", "nabla-infinity", "black-team", "gray-team", "tactical-execution"]
 +++
 
 ## Definition

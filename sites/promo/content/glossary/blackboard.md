@@ -4,7 +4,7 @@ weight = 73
 [extra]
 description = "Shared knowledge store enabling multi-agent coordination and reasoning"
 category = "architecture"
-related_terms = ["kuzudb", "ets", "garden", "agent-registry"]
+related_terms = ["kuzudb", "ets", "garden", "agent-registry", "mycelial-network"]
 +++
 
 ## Definition

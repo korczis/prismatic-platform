@@ -5,7 +5,7 @@ weight = 58
 description = "Self-Evolving Autonomous Development Framework with 7 subsystems"
 category = "evolution"
 abbreviation = "SEADF"
-related_terms = ["autoheal", "autoevolve", "generation", "fitness-score"]
+related_terms = ["autoheal", "autoevolve", "generation", "fitness-score", "backpressure", "circuit-breaker", "garden", "genstage", "mycelial-network", "qdp", "self-healing", "telemetry"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 68
 [extra]
 description = "Continuous integration and deployment pipeline for automated quality enforcement"
 category = "architecture"
-related_terms = ["quality-gates", "pre-commit-hooks", "session-discipline"]
+related_terms = ["quality-gates", "pre-commit-hooks", "session-discipline", "docker", "fly-io", "release"]
 +++
 
 ## Definition

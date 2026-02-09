@@ -4,7 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Elixir build tool providing project creation, compilation, testing, dependency management, and custom task execution."
-related_terms = ["hex", "exunit", "umbrella-application", "quality-gates"]
+related_terms = ["hex", "exunit", "umbrella-application", "quality-gates", "umbrella", "elixir"]
 +++
 
 ## Definition

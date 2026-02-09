@@ -4,7 +4,7 @@ weight = 30
 [extra]
 category = "pattern"
 description = "Flow control mechanism where consumers signal producers to slow down when overwhelmed, preventing buffer overflow and memory exhaustion in data pipelines."
-related_terms = ["genserver", "otp", "seadf"]
+related_terms = ["genserver", "otp", "seadf", "broadway"]
 +++
 
 ## Definition

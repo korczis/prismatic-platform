@@ -4,7 +4,7 @@ weight = 40
 [extra]
 category = "api"
 description = "Specification standard for describing REST APIs in machine-readable format, enabling automatic documentation generation, client SDK creation, and API validation."
-related_terms = ["aiad", "otp"]
+related_terms = ["aiad", "otp", "graphql", "openapi-spec", "plug"]
 +++
 
 ## Definition

@@ -5,7 +5,7 @@ weight = 51
 description = "Autonomous quality monitoring system preventing score regression"
 category = "quality"
 related_app = "prismatic-safety"
-related_terms = ["quality-gates", "quality-dna", "quality-debt", "telemetry"]
+related_terms = ["quality-gates", "quality-dna", "quality-debt", "telemetry", "autoheal", "self-healing"]
 +++
 
 ## Definition

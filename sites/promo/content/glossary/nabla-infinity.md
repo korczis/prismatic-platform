@@ -5,7 +5,7 @@ weight = 31
 description = "Epistemic framework with 7 non-negotiable axioms governing belief formation"
 category = "epistemic"
 abbreviation = "nabla"
-related_terms = ["trinity-gate", "signal-plurality", "confidence-threshold", "three-nl"]
+related_terms = ["trinity-gate", "signal-plurality", "confidence-threshold", "three-nl", "provenance-mandatory", "3nl", "blue-team", "consciousness-traits", "entity-resolution", "epistemic-pipeline", "gray-team", "intelligence-fusion", "lean4", "no-doubts", "ollama", "qeve", "red-team", "white-team"]
 +++
 
 ## Definition

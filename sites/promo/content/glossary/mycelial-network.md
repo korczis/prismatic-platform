@@ -4,7 +4,7 @@ weight = 64
 [extra]
 description = "Cross-domain pattern propagation system with 99.8% success rate"
 category = "evolution"
-related_terms = ["seadf", "autoevolve", "cascade-pattern", "blackboard"]
+related_terms = ["seadf", "autoevolve", "cascade-pattern", "blackboard", "garden"]
 +++
 
 ## Definition

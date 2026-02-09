@@ -205,9 +205,16 @@ defmodule PrismaticDd.Case do
     end
   end
 
+  @valid_statuses ~w(draft active review closed archived)a
+  @valid_risk_levels ~w(unknown low medium high critical)a
+
   defp parse_status(nil, default), do: default
-  defp parse_status(str, _default) when is_binary(str), do: String.to_existing_atom(str)
   defp parse_status(atom, _default) when is_atom(atom), do: atom
+
+  defp parse_status(str, default) when is_binary(str) do
+    atom = String.to_atom(str)
+    if atom in @valid_statuses or atom in @valid_risk_levels, do: atom, else: default
+  end
 
   # Support both string and atom keys
   defp get_key(map, key) when is_atom(key) do

@@ -5,7 +5,7 @@ weight = 40
 description = "Open Telecom Platform - Erlang/Elixir application framework for fault-tolerant systems"
 category = "elixir"
 abbreviation = "OTP"
-related_terms = ["genserver", "supervision-tree", "ets", "behaviour"]
+related_terms = ["genserver", "supervision-tree", "ets", "behaviour", "elixir", "hot-code-reload", "3nl", "agent", "backpressure", "beam", "broadway", "circuit-breaker", "dynamic-supervisor", "ecto", "genstage", "hex", "liveview", "message-passing", "mix-task", "ollama", "openapi", "phoenix", "postgresql", "process-isolation", "protocol", "pvm", "release", "supervisor", "telemetry", "umbrella", "umbrella-application"]
 +++
 
 ## Definition

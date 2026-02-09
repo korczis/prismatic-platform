@@ -5,7 +5,7 @@ weight = 85
 description = "Elixir project structure that contains multiple OTP applications under a single repository with shared configuration"
 category = "architecture"
 abbreviation = "Umbrella"
-related_terms = ["otp", "beam", "supervisor", "mix"]
+related_terms = ["otp", "beam", "supervisor", "mix", "umbrella-application"]
 +++
 
 ## Definition

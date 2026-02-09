@@ -4,7 +4,7 @@ weight = 32
 [extra]
 category = "otp"
 description = "BEAM's fundamental communication mechanism where processes exchange data by sending immutable messages to each other's mailboxes, enforcing isolation and enabling distribution."
-related_terms = ["beam", "genserver", "otp"]
+related_terms = ["beam", "genserver", "otp", "pubsub"]
 +++
 
 ## Definition

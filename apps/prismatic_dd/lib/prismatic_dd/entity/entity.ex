@@ -194,9 +194,20 @@ defmodule PrismaticDd.Entity do
     end
   end
 
+  @valid_entity_types ~w(person company domain asset document)a
+
   defp parse_atom(nil), do: nil
   defp parse_atom(atom) when is_atom(atom), do: atom
-  defp parse_atom(str) when is_binary(str), do: String.to_existing_atom(str)
+
+  defp parse_atom(str) when is_binary(str) do
+    atom = String.to_atom(str)
+
+    if atom in @valid_entity_types do
+      atom
+    else
+      raise ArgumentError, "Invalid entity type: #{str}"
+    end
+  end
 
   # Support both string and atom keys
   defp get_key(map, key) when is_atom(key) do

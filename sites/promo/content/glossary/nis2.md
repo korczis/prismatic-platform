@@ -5,7 +5,7 @@ weight = 65
 description = "EU cybersecurity directive (2022/2555) for network and information security"
 category = "security"
 abbreviation = "NIS2"
-related_terms = ["zkb", "easm", "security-rating", "sanctions-screening"]
+related_terms = ["zkb", "easm", "security-rating", "sanctions-screening", "attack-surface"]
 +++
 
 ## Definition

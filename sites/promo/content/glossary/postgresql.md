@@ -4,7 +4,7 @@ weight = 39
 [extra]
 category = "database"
 description = "Advanced open-source relational database providing ACID transactions, extensible type system, full-text search, JSON support, and TimescaleDB extension for time-series data."
-related_terms = ["otp", "beam"]
+related_terms = ["otp", "beam", "ecto", "timescaledb", "redis"]
 +++
 
 ## Definition

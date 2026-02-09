@@ -4,7 +4,7 @@ weight = 23
 [extra]
 category = "framework"
 description = "Elixir web framework built on OTP providing real-time capabilities through channels and LiveView, with fault-tolerant request handling via BEAM processes."
-related_terms = ["otp", "beam", "liveview", "flowbite"]
+related_terms = ["otp", "beam", "liveview", "flowbite", "endpoint", "graphql", "channel", "elixir", "plug", "pubsub"]
 +++
 
 ## Definition

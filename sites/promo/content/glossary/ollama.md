@@ -4,7 +4,7 @@ weight = 46
 [extra]
 category = "ai"
 description = "Local AI model runtime enabling on-premise execution of large language models, providing API-compatible inference without external cloud dependencies."
-related_terms = ["aiad", "otp", "nabla-infinity"]
+related_terms = ["aiad", "otp", "nabla-infinity", "autoevolve"]
 +++
 
 ## Definition

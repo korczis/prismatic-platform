@@ -4,7 +4,7 @@ weight = 10
 [extra]
 category = "architecture"
 description = "Autonomous software entity within the AIAD ecosystem that performs specialized tasks with defined authority levels and doctrine compliance."
-related_terms = ["aiad", "otp", "supervision-tree", "trinity-gate"]
+related_terms = ["aiad", "otp", "supervision-tree", "trinity-gate", "registry-otp"]
 +++
 
 ## Definition

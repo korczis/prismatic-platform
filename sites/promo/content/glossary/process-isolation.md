@@ -4,7 +4,7 @@ weight = 31
 [extra]
 category = "otp"
 description = "BEAM property ensuring each process has its own memory heap, garbage collector, and failure boundary, preventing one process from corrupting or crashing another."
-related_terms = ["beam", "otp", "supervision-tree"]
+related_terms = ["beam", "otp", "supervision-tree", "cluster"]
 +++
 
 ## Definition

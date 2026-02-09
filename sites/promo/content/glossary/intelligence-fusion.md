@@ -4,7 +4,7 @@ weight = 28
 [extra]
 description = "Multi-source correlation and confidence scoring for intelligence products"
 category = "osint"
-related_terms = ["osint", "signal-plurality", "nabla-infinity", "threat-intelligence"]
+related_terms = ["osint", "signal-plurality", "nabla-infinity", "threat-intelligence", "entity-resolution", "sanctions-screening"]
 +++
 
 ## Definition

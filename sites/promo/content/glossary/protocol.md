@@ -4,7 +4,7 @@ weight = 43
 [extra]
 description = "Elixir mechanism for type-based polymorphic dispatch"
 category = "elixir"
-related_terms = ["behaviour", "adapter-pattern", "otp"]
+related_terms = ["behaviour", "adapter-pattern", "otp", "sparkline"]
 +++
 
 ## Definition

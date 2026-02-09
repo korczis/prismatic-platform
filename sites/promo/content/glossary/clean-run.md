@@ -4,7 +4,7 @@ weight = 5
 [extra]
 description = "Zero runtime warnings, zero info/debug logs, --warnings-as-errors compilation"
 category = "doctrine"
-related_terms = ["nm-nd", "zero-warning-policy", "quality-gates", "credo"]
+related_terms = ["nm-nd", "zero-warning-policy", "quality-gates", "credo", "no-mercy"]
 +++
 
 ## Definition

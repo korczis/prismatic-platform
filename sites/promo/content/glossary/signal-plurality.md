@@ -4,7 +4,7 @@ weight = 33
 [extra]
 description = "NABLA axiom requiring minimum 2 independent signals for any belief"
 category = "epistemic"
-related_terms = ["nabla-infinity", "intelligence-fusion", "blue-team", "confidence-threshold"]
+related_terms = ["nabla-infinity", "intelligence-fusion", "blue-team", "confidence-threshold", "provenance-mandatory", "censys", "risk-score", "trinity-gate"]
 +++
 
 ## Definition

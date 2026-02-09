@@ -4,7 +4,7 @@ weight = 1
 [extra]
 description = "Zero tolerance for incomplete implementations, untested code, quality violations"
 category = "doctrine"
-related_terms = ["no-doubts", "nm-nd", "violation-protocol", "clean-run"]
+related_terms = ["no-doubts", "nm-nd", "violation-protocol", "clean-run", "cascade", "code-coverage", "exunit", "property-based-testing", "qdp", "typespec"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 49
 [extra]
 description = "Managed database connection reuse for performance and resource efficiency"
 category = "storage"
-related_terms = ["adapter-pattern", "ets", "genserver", "supervision-tree"]
+related_terms = ["adapter-pattern", "ets", "genserver", "supervision-tree", "redis", "duckdb"]
 +++
 
 ## Definition

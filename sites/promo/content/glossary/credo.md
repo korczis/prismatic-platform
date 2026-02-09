@@ -4,7 +4,7 @@ weight = 54
 [extra]
 description = "Elixir static code analysis tool enforced in strict mode"
 category = "quality"
-related_terms = ["quality-gates", "dialyzer", "zero-warning-policy", "clean-run"]
+related_terms = ["quality-gates", "dialyzer", "zero-warning-policy", "clean-run", "typespec"]
 +++
 
 ## Definition

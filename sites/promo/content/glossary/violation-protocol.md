@@ -4,7 +4,7 @@ weight = 4
 [extra]
 description = "L1-L4 escalation levels for NM/ND doctrine breaches"
 category = "doctrine"
-related_terms = ["nm-nd", "no-mercy", "no-doubts", "quality-gates"]
+related_terms = ["nm-nd", "no-mercy", "no-doubts", "quality-gates", "regression-test"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 17
 [extra]
 description = "Central catalog of all 404+ AIAD agents with capabilities and authority levels"
 category = "agents"
-related_terms = ["aiad", "agent-tier", "archer-supreme", "supreme-commander"]
+related_terms = ["aiad", "agent-tier", "archer-supreme", "supreme-commander", "blackboard"]
 +++
 
 ## Definition

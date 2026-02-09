@@ -116,7 +116,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
-  def handle_event("search", %{"query" => query}, socket) do
+  def handle_event("search_entities", %{"query" => query}, socket) do
     socket =
       socket
       |> assign(:search_query, query)
@@ -195,6 +195,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("delete_entity_detail", _params, socket) do
+    entity = socket.assigns.entity
+
+    case PrismaticDd.delete_entity(entity.id) do
+      :ok ->
+        socket =
+          socket
+          |> put_flash(:info, "Entity '#{entity.name}' deleted")
+          |> push_navigate(to: ~p"/dd/entities")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Delete failed: #{inspect(reason)}")}
     end
   end
 
@@ -731,6 +749,16 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           >
             Explore Graph
           </.link>
+          <button
+            phx-click="delete_entity_detail"
+            data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete
+          </button>
         </div>
       </div>
       
@@ -795,6 +823,18 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </.link>
       </div>
       
+    <!-- Search -->
+      <form phx-change="search_entities" phx-submit="search_entities" class="mb-6">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input type="text" name="query" value={@search_query} phx-debounce="300" placeholder="Search entities by name..." class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+      </form>
+
     <!-- Filters -->
       <div class="mb-4 flex gap-4">
         <select
@@ -803,21 +843,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
         >
           <option value="">All Types</option>
-          <option value="person" selected={@filter_type == :person}>👤 Person</option>
-          <option value="company" selected={@filter_type == :company}>🏢 Company</option>
-          <option value="domain" selected={@filter_type == :domain}>🌐 Domain</option>
-          <option value="asset" selected={@filter_type == :asset}>💰 Asset</option>
+          <option value="person" selected={@filter_type == :person}>Person</option>
+          <option value="company" selected={@filter_type == :company}>Company</option>
+          <option value="domain" selected={@filter_type == :domain}>Domain</option>
+          <option value="asset" selected={@filter_type == :asset}>Asset</option>
         </select>
-        <form phx-change="search" class="flex-1 max-w-md">
-          <input
-            type="text"
-            name="query"
-            value={@search_query}
-            placeholder="Search entities..."
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
-            phx-debounce="300"
-          />
-        </form>
       </div>
       
     <!-- Entities Grid -->

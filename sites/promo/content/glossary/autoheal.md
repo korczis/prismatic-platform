@@ -4,7 +4,7 @@ weight = 59
 [extra]
 description = "Automatic platform self-repair mechanism for quality regression recovery"
 category = "evolution"
-related_terms = ["seadf", "autoevolve", "quality-floor-guardian", "quality-gates"]
+related_terms = ["seadf", "autoevolve", "quality-floor-guardian", "quality-gates", "mix-task"]
 +++
 
 ## Definition

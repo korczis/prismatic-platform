@@ -4,7 +4,7 @@ weight = 9
 [extra]
 description = "TailwindCSS component library used across all platform dashboards"
 category = "architecture"
-related_terms = ["tailwindcss", "phoenix-liveview"]
+related_terms = ["tailwindcss", "phoenix-liveview", "liveview", "phoenix"]
 +++
 
 ## Definition

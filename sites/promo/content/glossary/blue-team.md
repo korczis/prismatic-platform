@@ -4,7 +4,7 @@ weight = 20
 [extra]
 description = "Epistemic defense team producing structured evidence through signal aggregation"
 category = "security"
-related_terms = ["color-teams", "red-team", "purple-team", "nabla-infinity"]
+related_terms = ["color-teams", "red-team", "purple-team", "nabla-infinity", "signal-plurality"]
 +++
 
 ## Definition

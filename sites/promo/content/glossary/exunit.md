@@ -4,7 +4,7 @@ weight = 11
 [extra]
 category = "quality"
 description = "Elixir's built-in test framework providing assertions, async test execution, doctests, and comprehensive test organization."
-related_terms = ["property-based-testing", "code-coverage", "qdp", "no-mercy"]
+related_terms = ["property-based-testing", "code-coverage", "qdp", "no-mercy", "mix"]
 +++
 
 ## Definition

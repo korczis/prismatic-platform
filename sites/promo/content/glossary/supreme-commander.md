@@ -4,7 +4,7 @@ weight = 14
 [extra]
 description = "L5 Platform-wide strategic coordination agent with full orchestration authority"
 category = "agents"
-related_terms = ["agent-tier", "archer-supreme", "aiad", "strategic-command"]
+related_terms = ["agent-tier", "archer-supreme", "aiad", "strategic-command", "agent-registry"]
 +++
 
 ## Definition

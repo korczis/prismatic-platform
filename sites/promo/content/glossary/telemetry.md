@@ -4,7 +4,7 @@ weight = 44
 [extra]
 description = "Lightweight metrics and instrumentation library for BEAM applications"
 category = "elixir"
-related_terms = ["genserver", "otp", "quality-floor-guardian", "seadf"]
+related_terms = ["genserver", "otp", "quality-floor-guardian", "seadf", "timescaledb", "pubsub"]
 +++
 
 ## Definition

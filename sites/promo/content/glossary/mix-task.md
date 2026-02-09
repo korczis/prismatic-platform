@@ -4,7 +4,7 @@ weight = 41
 [extra]
 description = "Elixir build tool command for development, testing, and platform workflows"
 category = "elixir"
-related_terms = ["otp", "quality-gates", "autoevolve", "autoheal"]
+related_terms = ["otp", "quality-gates", "autoevolve", "autoheal", "git-trees"]
 +++
 
 ## Definition

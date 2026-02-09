@@ -5,7 +5,7 @@ weight = 71
 description = "22-repo legacy knowledge base with 3,050+ files and 55+ reusable patterns"
 category = "evolution"
 abbreviation = "GARDEN"
-related_terms = ["osint", "kuzudb", "mycelial-network", "seadf"]
+related_terms = ["osint", "kuzudb", "mycelial-network", "seadf", "blackboard"]
 +++
 
 ## Definition

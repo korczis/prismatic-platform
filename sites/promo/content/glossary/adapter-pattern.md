@@ -4,7 +4,7 @@ weight = 45
 [extra]
 description = "Unified storage interface abstracting 7 backend technologies"
 category = "storage"
-related_terms = ["behaviour", "protocol", "ets", "kuzudb", "meilisearch", "duckdb"]
+related_terms = ["behaviour", "protocol", "ets", "kuzudb", "meilisearch", "duckdb", "ecto", "connection-pooling", "openapi-spec", "umbrella-application"]
 +++
 
 ## Definition

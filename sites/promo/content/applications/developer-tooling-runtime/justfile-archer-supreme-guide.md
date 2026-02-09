@@ -656,10 +656,10 @@ prod-specific-task:
 
 ## 📚 Related Documentation
 
-- **[Architecture Guide](../architecture/README.md)** - Platform architecture overview
-- **[Quality Gates](../quality/README.md)** - Quality assurance documentation
-- **[MCP Integration](../mcp/README.md)** - MCP server integration guide
-- **[Agent System](../agents/README.md)** - Agent ecosystem documentation
+- **[Architecture Guide](/architecture/)** - Platform architecture overview
+- **[Quality Gates](/glossary/quality-gates/)** - Quality assurance documentation
+- **[Technologies](/technologies/)** - Technology stack and integrations
+- **[Agent System](/agents/)** - Agent ecosystem documentation
 
 ## ⭐ ARCHER SUPREME Features
 

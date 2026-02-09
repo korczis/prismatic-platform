@@ -4,7 +4,7 @@ weight = 16
 [extra]
 category = "framework"
 description = "Phoenix real-time UI framework enabling server-rendered interactive interfaces over WebSockets without custom JavaScript."
-related_terms = ["otp", "genserver", "flowbite", "easm"]
+related_terms = ["otp", "genserver", "flowbite", "easm", "channel", "endpoint", "phoenix", "pubsub"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 35
 [extra]
 description = "16-level processing pipeline from raw data (L0) through Meta and Consciousness"
 category = "epistemic"
-related_terms = ["nabla-infinity", "trinity-gate", "consciousness-traits", "three-nl"]
+related_terms = ["nabla-infinity", "trinity-gate", "consciousness-traits", "three-nl", "provenance-mandatory"]
 +++
 
 ## Definition

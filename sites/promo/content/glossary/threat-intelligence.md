@@ -4,7 +4,7 @@ weight = 30
 [extra]
 description = "Structured information about cyber threats, threat actors, and attack patterns"
 category = "osint"
-related_terms = ["osint", "intelligence-fusion", "easm", "color-teams"]
+related_terms = ["osint", "intelligence-fusion", "easm", "color-teams", "greynoise", "hawkeye"]
 +++
 
 ## Definition

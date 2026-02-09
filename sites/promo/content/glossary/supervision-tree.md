@@ -4,7 +4,7 @@ weight = 38
 [extra]
 description = "Hierarchical process monitoring with configurable restart strategies"
 category = "elixir"
-related_terms = ["genserver", "otp", "umbrella-application"]
+related_terms = ["genserver", "otp", "umbrella-application", "3nl", "agent", "beam", "cascade", "chaos-engineering", "circuit-breaker", "connection-pooling", "dynamic-supervisor", "ecto", "genstage", "process-isolation", "pvm", "self-healing", "supervisor"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 13
 [extra]
 description = "L5 Supreme authority agent for impossible mission execution and crisis resolution"
 category = "agents"
-related_terms = ["agent-tier", "supreme-commander", "aiad", "nm-nd"]
+related_terms = ["agent-tier", "supreme-commander", "aiad", "nm-nd", "agent-registry"]
 +++
 
 ## Definition

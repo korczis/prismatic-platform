@@ -4,7 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Distributed Erlang cluster enabling transparent process communication and fault tolerance across multiple nodes."
-related_terms = ["beam", "pubsub", "fly-io", "process-isolation"]
+related_terms = ["beam", "pubsub", "fly-io", "process-isolation", "docker"]
 +++
 
 ## Definition

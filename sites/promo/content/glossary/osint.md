@@ -5,7 +5,7 @@ weight = 27
 description = "Open Source Intelligence gathering and analysis from publicly available sources"
 category = "osint"
 abbreviation = "OSINT"
-related_terms = ["intelligence-fusion", "threat-intelligence", "easm", "hawkeye"]
+related_terms = ["intelligence-fusion", "threat-intelligence", "easm", "hawkeye", "entity-resolution", "garden", "sanctions-screening"]
 +++
 
 ## Definition

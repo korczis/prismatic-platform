@@ -6,7 +6,7 @@ description = "REST API documentation standard (v3.0) used for auto-generated AP
 category = "architecture"
 abbreviation = "OAS"
 related_app = "prismatic-api"
-related_terms = ["umbrella-application", "adapter-pattern"]
+related_terms = ["umbrella-application", "adapter-pattern", "openapi", "plug"]
 +++
 
 ## Definition

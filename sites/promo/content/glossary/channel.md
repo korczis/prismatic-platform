@@ -4,7 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Phoenix abstraction for real-time bidirectional communication over WebSockets between server and clients."
-related_terms = ["phoenix", "pubsub", "liveview", "genserver"]
+related_terms = ["phoenix", "pubsub", "liveview", "genserver", "graphql"]
 +++
 
 ## Definition

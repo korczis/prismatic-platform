@@ -170,6 +170,24 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("delete_case_detail", _params, socket) do
+    case_data = socket.assigns.case_data
+
+    case PrismaticDd.delete_case(case_data.id) do
+      :ok ->
+        socket =
+          socket
+          |> put_flash(:info, "Case '#{case_data.name}' deleted")
+          |> push_navigate(to: ~p"/dd/cases")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Delete failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     tab_atom = String.to_existing_atom(tab)
     socket = assign(socket, :active_tab, tab_atom)
@@ -213,6 +231,68 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
        content: content,
        filename: filename,
        mime_type: mime_type
+     })}
+  end
+
+  @impl true
+  def handle_event("export_case_json", _params, socket) do
+    case_data = socket.assigns.case_data
+    entities = Map.get(socket.assigns, :case_entities, [])
+    graph = Map.get(socket.assigns, :case_graph, [])
+
+    export_data = %{
+      case: %{
+        id: case_data.id,
+        name: case_data.name,
+        description: case_data.description,
+        status: case_data.status,
+        risk_level: case_data.risk_level,
+        tags: case_data.tags,
+        notes: case_data.notes,
+        entity_ids: case_data.entity_ids,
+        created_at: format_date(case_data.created_at),
+        updated_at: format_date(case_data.updated_at)
+      },
+      entities:
+        Enum.map(entities, fn e ->
+          %{
+            id: e.id,
+            name: e.name,
+            type: e.type,
+            identifiers: e.identifiers,
+            created_at: format_date(e.created_at),
+            updated_at: format_date(e.updated_at)
+          }
+        end),
+      relationships:
+        Enum.map(graph, fn rel ->
+          from = Enum.find(entities, &(&1.id == rel.from_id))
+          to = Enum.find(entities, &(&1.id == rel.to_id))
+
+          %{
+            id: rel.id,
+            from_id: rel.from_id,
+            from_name: (from && from.name) || rel.from_id,
+            to_id: rel.to_id,
+            to_name: (to && to.name) || rel.to_id,
+            type: rel.type,
+            label: PrismaticDd.Graph.Relationship.label(rel.type),
+            attributes: rel.attributes
+          }
+        end),
+      exported_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      entity_count: length(entities),
+      relationship_count: length(graph)
+    }
+
+    json_string = Jason.encode!(export_data, pretty: true)
+    filename = "case-#{slug(case_data.name)}-#{case_data.id}.json"
+
+    {:noreply,
+     push_event(socket, "download_file", %{
+       content: json_string,
+       filename: filename,
+       mime_type: "application/json"
      })}
   end
 
@@ -647,6 +727,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
         <div class="flex gap-2">
+          <button
+            phx-click="export_case_json"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export JSON
+          </button>
           <select
             phx-change="set_status"
             name="status"
@@ -668,6 +757,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <option value="high" selected={@case_data.risk_level == :high}>High</option>
             <option value="critical" selected={@case_data.risk_level == :critical}>Critical</option>
           </select>
+          <button
+            phx-click="delete_case_detail"
+            data-confirm={"Delete case '#{@case_data.name}'? This cannot be undone."}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete
+          </button>
         </div>
       </div>
       

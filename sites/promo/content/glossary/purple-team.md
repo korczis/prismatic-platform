@@ -4,7 +4,7 @@ weight = 21
 [extra]
 description = "Central synthesis hub with sole authority for Red-Blue loop closure"
 category = "security"
-related_terms = ["color-teams", "red-team", "blue-team", "trinity-gate"]
+related_terms = ["color-teams", "red-team", "blue-team", "trinity-gate", "regression-test"]
 +++
 
 ## Definition

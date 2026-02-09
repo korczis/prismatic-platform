@@ -207,9 +207,22 @@ defmodule PrismaticDd.Graph.Relationship do
     end
   end
 
+  @valid_rel_types ~w(owns owned_by director_of has_director shareholder_of has_shareholder
+                      partner_with employee_of employs related_to invested_in has_investor
+                      founded founded_by family_of associated_with)a
+
   defp parse_atom(nil), do: nil
   defp parse_atom(atom) when is_atom(atom), do: atom
-  defp parse_atom(str) when is_binary(str), do: String.to_existing_atom(str)
+
+  defp parse_atom(str) when is_binary(str) do
+    atom = String.to_atom(str)
+
+    if atom in @valid_rel_types do
+      atom
+    else
+      raise ArgumentError, "Invalid relationship type: #{str}"
+    end
+  end
 
   # Support both string and atom keys
   defp get_key(map, key) when is_atom(key) do

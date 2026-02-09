@@ -4,7 +4,7 @@ weight = 29
 [extra]
 category = "pattern"
 description = "Resilience pattern that prevents cascading failures by temporarily halting requests to a failing service, allowing it time to recover before resuming normal operation."
-related_terms = ["otp", "supervision-tree", "seadf"]
+related_terms = ["otp", "supervision-tree", "seadf", "chaos-engineering"]
 +++
 
 ## Definition

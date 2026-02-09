@@ -5,7 +5,7 @@ weight = 3
 description = "Combined NO MERCY, NO DOUBTS enforcement framework governing all platform operations"
 category = "doctrine"
 abbreviation = "NM/ND"
-related_terms = ["no-mercy", "no-doubts", "violation-protocol", "clean-run"]
+related_terms = ["no-mercy", "no-doubts", "violation-protocol", "clean-run", "regression-test", "aiad", "archer-supreme", "confidence-threshold", "pre-commit-hooks", "session-discipline"]
 +++
 
 ## Definition

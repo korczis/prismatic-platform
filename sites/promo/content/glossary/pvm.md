@@ -5,7 +5,7 @@ weight = 9
 category = "architecture"
 description = "Platform Virtual Machine - the conceptual execution environment abstracting the BEAM VM with Prismatic-specific process topologies and agent runtime."
 acronym = "PVM"
-related_terms = ["otp", "supervision-tree", "genserver", "aiad", "3nl"]
+related_terms = ["otp", "supervision-tree", "genserver", "aiad", "3nl", "beam"]
 +++
 
 ## Definition

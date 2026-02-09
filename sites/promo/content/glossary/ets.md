@@ -5,7 +5,7 @@ weight = 39
 description = "Erlang Term Storage for high-performance in-memory key-value data"
 category = "elixir"
 abbreviation = "ETS"
-related_terms = ["genserver", "otp", "adapter-pattern", "connection-pooling"]
+related_terms = ["genserver", "otp", "adapter-pattern", "connection-pooling", "redis", "blackboard", "duckdb", "kuzudb", "meilisearch"]
 +++
 
 ## Definition

@@ -25,6 +25,7 @@ defmodule PrismaticWeb.DD.CasesLive do
       |> assign(:cases, [])
       |> assign(:loading, true)
       |> assign(:show_modal, false)
+      |> assign(:search_query, "")
       |> assign(:form, to_form(%{"name" => "", "subject" => "", "subject_type" => "company", "tags" => ""}))
       |> load_cases()
 
@@ -119,6 +120,16 @@ defmodule PrismaticWeb.DD.CasesLive do
   end
 
   @impl true
+  def handle_event("search_cases", %{"query" => query}, socket) do
+    socket =
+      socket
+      |> assign(:search_query, query)
+      |> load_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
   end
@@ -153,19 +164,23 @@ defmodule PrismaticWeb.DD.CasesLive do
   end
 
   defp load_cases(socket) do
-    case CaseStore.list_cases() do
-      {:ok, cases} ->
-        socket
-        |> assign(:cases, cases)
-        |> assign(:loading, false)
+    query = socket.assigns[:search_query] || ""
 
-      {:error, reason} ->
-        Logger.error("Failed to load cases: #{inspect(reason)}")
+    cases =
+      if query == "" do
+        case CaseStore.list_cases() do
+          {:ok, cases} -> cases
+          {:error, reason} ->
+            Logger.error("Failed to load cases: #{inspect(reason)}")
+            []
+        end
+      else
+        PrismaticDd.search_cases(query)
+      end
 
-        socket
-        |> assign(:cases, [])
-        |> assign(:loading, false)
-    end
+    socket
+    |> assign(:cases, cases)
+    |> assign(:loading, false)
   end
 
   # Badge class helpers
@@ -399,23 +414,35 @@ defmodule PrismaticWeb.DD.CasesLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
           <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-            {Enum.count(@cases, &(&1.status == "active"))}
+            {Enum.count(@cases, &(to_string(&1.status) == "active"))}
           </div>
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500 dark:text-gray-400">Completed</div>
           <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            {Enum.count(@cases, &(&1.status == "completed"))}
+            {Enum.count(@cases, &(to_string(&1.status) == "completed"))}
           </div>
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="text-sm text-gray-500 dark:text-gray-400">High Risk</div>
           <div class="text-2xl font-bold text-red-600 dark:text-red-400">
-            {Enum.count(@cases, &(&1.risk_level in ["high", "critical"]))}
+            {Enum.count(@cases, &(to_string(&1.risk_level) in ["high", "critical"]))}
           </div>
         </div>
       </div>
-      
+
+    <!-- Search -->
+      <form phx-change="search_cases" phx-submit="search_cases" class="mb-6">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input type="text" name="query" value={@search_query} phx-debounce="300" placeholder="Search cases by name..." class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" />
+        </div>
+      </form>
+
     <!-- Cases List -->
       <%= if @loading do %>
         <div class="flex justify-center p-12">
@@ -480,14 +507,14 @@ defmodule PrismaticWeb.DD.CasesLive do
                       <div class="text-xs text-gray-500 dark:text-gray-400">{c.id}</div>
                     </td>
                     <td class="px-6 py-4 text-gray-900 dark:text-white">
-                      {c.subject}
-                      <div class="text-xs text-gray-500 dark:text-gray-400">{c.subject_type}</div>
+                      {Map.get(c, :subject, "")}
+                      <div class="text-xs text-gray-500 dark:text-gray-400">{Map.get(c, :subject_type, "")}</div>
                     </td>
                     <td class="px-6 py-4">
-                      <span class={get_status_class(c.status)}>{c.status}</span>
+                      <span class={get_status_class(to_string(c.status))}>{c.status}</span>
                     </td>
                     <td class="px-6 py-4">
-                      <span class={get_risk_class(c.risk_level)}>{c.risk_level}</span>
+                      <span class={get_risk_class(to_string(c.risk_level))}>{c.risk_level}</span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                       {format_date(c.updated_at)}

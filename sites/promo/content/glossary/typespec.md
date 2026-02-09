@@ -4,7 +4,7 @@ weight = 11
 [extra]
 category = "quality"
 description = "Elixir type specification annotations (@spec, @type) that document function signatures and enable static analysis via Dialyzer."
-related_terms = ["dialyzer", "qdp", "quality-gates", "no-mercy"]
+related_terms = ["dialyzer", "qdp", "quality-gates", "no-mercy", "credo"]
 +++
 
 ## Definition

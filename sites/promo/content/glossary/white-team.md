@@ -4,7 +4,7 @@ weight = 23
 [extra]
 description = "Constructive verification team for formal proofs and contract validation"
 category = "security"
-related_terms = ["color-teams", "trinity-gate", "nabla-infinity"]
+related_terms = ["color-teams", "trinity-gate", "nabla-infinity", "sparkline"]
 +++
 
 ## Definition

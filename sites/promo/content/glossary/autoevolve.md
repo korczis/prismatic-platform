@@ -4,7 +4,7 @@ weight = 60
 [extra]
 description = "Autonomous platform improvement system for continuous quality advancement"
 category = "evolution"
-related_terms = ["seadf", "autoheal", "generation", "fitness-score"]
+related_terms = ["seadf", "autoheal", "generation", "fitness-score", "ollama", "cascade-pattern", "mix-task", "mycelial-network", "quality-dna"]
 +++
 
 ## Definition

@@ -4,7 +4,7 @@ weight = 6
 [extra]
 description = "Elixir/OTP project structure with 90 interconnected apps under a single repository"
 category = "architecture"
-related_terms = ["otp", "supervision-tree", "adapter-pattern"]
+related_terms = ["otp", "supervision-tree", "adapter-pattern", "umbrella", "hex", "mix", "openapi-spec", "phoenix-liveview"]
 +++
 
 ## Definition

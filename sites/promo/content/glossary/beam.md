@@ -5,7 +5,7 @@ weight = 22
 category = "otp"
 description = "Bogdan/Bjorn's Erlang Abstract Machine - the virtual machine that executes Erlang and Elixir code, providing lightweight processes, preemptive scheduling, and fault tolerance."
 acronym = "BEAM"
-related_terms = ["otp", "genserver", "supervision-tree", "pvm"]
+related_terms = ["otp", "genserver", "supervision-tree", "pvm", "elixir", "hot-code-reload", "cluster", "ecto", "message-passing", "phoenix", "postgresql", "process-isolation", "umbrella"]
 +++
 
 ## Definition

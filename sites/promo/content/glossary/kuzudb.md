@@ -4,7 +4,7 @@ weight = 46
 [extra]
 description = "Embedded graph database for relationship queries and knowledge graphs"
 category = "storage"
-related_terms = ["adapter-pattern", "ets", "meilisearch", "blackboard"]
+related_terms = ["adapter-pattern", "ets", "meilisearch", "blackboard", "duckdb", "garden"]
 +++
 
 ## Definition

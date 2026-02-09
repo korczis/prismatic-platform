@@ -4,7 +4,7 @@ weight = 12
 [extra]
 description = "L1-L5 authority classification system for AIAD agents"
 category = "agents"
-related_terms = ["aiad", "archer-supreme", "supreme-commander", "strategic-command", "tactical-execution"]
+related_terms = ["aiad", "archer-supreme", "supreme-commander", "strategic-command", "tactical-execution", "agent-registry"]
 +++
 
 ## Definition

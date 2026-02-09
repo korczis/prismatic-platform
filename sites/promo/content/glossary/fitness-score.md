@@ -4,7 +4,7 @@ weight = 62
 [extra]
 description = "Evolution quality metric on 0.0-1.0 scale (current: 0.999 apex)"
 category = "evolution"
-related_terms = ["generation", "seadf", "autoevolve", "quality-gates"]
+related_terms = ["generation", "seadf", "autoevolve", "quality-gates", "consciousness-traits"]
 +++
 
 ## Definition

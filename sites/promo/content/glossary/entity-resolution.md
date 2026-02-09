@@ -4,7 +4,7 @@ weight = 44
 [extra]
 category = "intelligence"
 description = "Intelligence process of determining whether multiple data records from different sources refer to the same real-world entity, enabling identity consolidation across disparate datasets."
-related_terms = ["osint", "nabla-infinity", "trinity-gate"]
+related_terms = ["osint", "nabla-infinity", "trinity-gate", "intelligence-fusion"]
 +++
 
 ## Definition
