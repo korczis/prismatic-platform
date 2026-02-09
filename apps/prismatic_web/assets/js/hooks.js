@@ -81,6 +81,7 @@ import { EntityTypes } from './osint-graph.js';
 import { VoiceIO } from './voice_io_hook.js';
 import VoiceTestHook from './voice_test_hook.js';
 import LiveTranscriptionHook from './live_transcription_hook.js';
+import { DDEntityGraph } from './hooks/dd-entity-graph.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
@@ -4514,6 +4515,9 @@ const D3Heatmap = {
 
 // Add D3Heatmap hook to exports
 Hooks.D3Heatmap = D3Heatmap;
+
+// DD Entity Graph - Interactive Cytoscape.js visualization
+Hooks.DDEntityGraph = DDEntityGraph;
 
 export { ChartUtils };
 export default Hooks;

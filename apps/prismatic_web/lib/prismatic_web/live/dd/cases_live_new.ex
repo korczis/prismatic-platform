@@ -144,7 +144,27 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    tab_atom = String.to_existing_atom(tab)
+    socket = assign(socket, :active_tab, tab_atom)
+
+    socket =
+      if tab_atom == :graph do
+        push_event(socket, "graph_data", graph_payload(socket.assigns))
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("navigate_entity", %{"url" => url}, socket) do
+    {:noreply, push_navigate(socket, to: url)}
+  end
+
+  @impl true
+  def handle_event("change_layout", %{"layout" => layout}, socket) do
+    {:noreply, push_event(socket, "graph_layout", %{layout: layout})}
   end
 
   @impl true
@@ -832,6 +852,40 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     "#{header_line}\n#{separator}\n#{data_lines}"
   end
 
+  defp graph_payload(assigns) do
+    entities = assigns.case_entities || assigns[:entities] || []
+    graph = assigns.case_graph || assigns[:graph] || []
+
+    nodes =
+      Enum.map(entities, fn entity ->
+        identifiers_str =
+          entity.identifiers
+          |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
+          |> Enum.join(", ")
+
+        %{
+          id: entity.id,
+          name: entity.name,
+          type: to_string(entity.type),
+          identifiers: identifiers_str,
+          url: "/dd/entities/#{entity.id}"
+        }
+      end)
+
+    edges =
+      Enum.map(graph, fn rel ->
+        %{
+          id: rel.id,
+          source: rel.from_id,
+          target: rel.to_id,
+          type: to_string(rel.type),
+          label: PrismaticDd.Graph.Relationship.label(rel.type)
+        }
+      end)
+
+    %{nodes: nodes, edges: edges}
+  end
+
   defp slug(name) do
     name
     |> String.downcase()
@@ -924,34 +978,64 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp graph_tab(assigns) do
+    graph_json =
+      graph_payload(assigns)
+      |> Jason.encode!()
+
+    assigns = assign(assigns, :graph_json, graph_json)
+
     ~H"""
     <%= if Enum.empty?(@graph) do %>
       <div class="text-center py-8 text-gray-500 dark:text-gray-400">
         No relationships between case entities.
       </div>
     <% else %>
-      <div class="space-y-3">
-        <%= for rel <- @graph do %>
-          <% from = Enum.find(@entities, &(&1.id == rel.from_id)) %>
-          <% to = Enum.find(@entities, &(&1.id == rel.to_id)) %>
-          <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <div class="flex items-center gap-2">
-              <span class={entity_icon_class(from && from.type)}>{entity_icon(from && from.type)}</span>
-              <span class="font-medium text-gray-900 dark:text-white">{(from && from.name) || rel.from_id}</span>
-            </div>
-            <div class="flex-1 flex items-center gap-2">
-              <div class="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
-              <span class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
-                {PrismaticDd.Graph.Relationship.label(rel.type)}
-              </span>
-              <div class="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class={entity_icon_class(to && to.type)}>{entity_icon(to && to.type)}</span>
-              <span class="font-medium text-gray-900 dark:text-white">{(to && to.name) || rel.to_id}</span>
-            </div>
+      <div id="dd-entity-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
+        <!-- Layout controls -->
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
+          <button phx-click="change_layout" phx-value-layout="fcose"
+            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700">Force</button>
+          <button phx-click="change_layout" phx-value-layout="dagre"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Hierarchy</button>
+          <button phx-click="change_layout" phx-value-layout="cola"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Cola</button>
+          <button phx-click="change_layout" phx-value-layout="circle"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Circle</button>
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rotate-45 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
+            </span>
           </div>
-        <% end %>
+        </div>
+        <!-- Graph container -->
+        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950" style="height: 500px;"></div>
+        <!-- Relationship list (fallback/detail) -->
+        <details class="mt-4">
+          <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
+            Relationship list ({length(@graph)})
+          </summary>
+          <div class="mt-2 space-y-2">
+            <%= for rel <- @graph do %>
+              <% from = Enum.find(@entities, &(&1.id == rel.from_id)) %>
+              <% to = Enum.find(@entities, &(&1.id == rel.to_id)) %>
+              <div class="flex items-center gap-3 p-2 text-sm bg-gray-50 dark:bg-gray-900 rounded">
+                <span class="font-medium text-gray-900 dark:text-white">{(from && from.name) || rel.from_id}</span>
+                <span class="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
+                  {PrismaticDd.Graph.Relationship.label(rel.type)}
+                </span>
+                <span class="font-medium text-gray-900 dark:text-white">{(to && to.name) || rel.to_id}</span>
+              </div>
+            <% end %>
+          </div>
+        </details>
       </div>
     <% end %>
     """

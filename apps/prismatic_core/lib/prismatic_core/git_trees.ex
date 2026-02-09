@@ -149,28 +149,21 @@ defmodule PrismaticCore.GitTrees do
 
   defp git_ls_tree_recursive(path) do
     path = normalize_path(path)
-
-    case System.cmd("git", ["ls-tree", "-r", "--name-only", "HEAD", "--", path],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        files =
-          output
-          |> String.trim()
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-
-        {:ok, files}
-
-      {error, _code} ->
-        {:error, {:git_error, error}}
-    end
+    git_cmd(["ls-tree", "-r", "--name-only", "HEAD", "--", path])
   end
 
   defp git_ls_tree_dir(path) do
     path = normalize_path(path)
+    git_cmd(["ls-tree", "--name-only", "HEAD", "--", path])
+  end
 
-    case System.cmd("git", ["ls-tree", "--name-only", "HEAD", "--", path], stderr_to_stdout: true) do
+  defp git_ls_tree_dirs(path) do
+    path = normalize_path(path)
+    git_cmd(["ls-tree", "-d", "--name-only", "HEAD", "--", path])
+  end
+
+  defp git_cmd(args) do
+    case System.cmd("git", args, stderr_to_stdout: true) do
       {output, 0} ->
         entries =
           output
@@ -183,26 +176,8 @@ defmodule PrismaticCore.GitTrees do
       {error, _code} ->
         {:error, {:git_error, error}}
     end
-  end
-
-  defp git_ls_tree_dirs(path) do
-    path = normalize_path(path)
-
-    case System.cmd("git", ["ls-tree", "-d", "--name-only", "HEAD", "--", path],
-           stderr_to_stdout: true
-         ) do
-      {output, 0} ->
-        dirs =
-          output
-          |> String.trim()
-          |> String.split("\n")
-          |> Enum.reject(&(&1 == ""))
-
-        {:ok, dirs}
-
-      {error, _code} ->
-        {:error, {:git_error, error}}
-    end
+  rescue
+    ErlangError -> {:error, {:git_not_available, "git binary not found"}}
   end
 
   defp normalize_path(path) do
