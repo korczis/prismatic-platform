@@ -35,11 +35,11 @@ config :app_ai_drift, Oban,
     {Oban.Plugins.Cron,
      crontab: [
        # TTL cleanup job - runs daily at 2 AM
-       {"0 2 * * *", AiDrift.Jobs.TTLCleanup},
+       {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
        # Baseline recomputation - runs every hour
-       {"0 * * * *", AiDrift.Jobs.BaselineComputer},
+       {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
        # Partition management - runs monthly on the 1st at 3 AM
-       {"0 3 1 * *", AiDrift.Jobs.PartitionManager}
+       {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
      ]}
   ],
   queues: [
