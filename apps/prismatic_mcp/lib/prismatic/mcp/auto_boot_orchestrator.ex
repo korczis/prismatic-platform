@@ -234,8 +234,11 @@ defmodule Prismatic.MCP.AutoBootOrchestrator do
             {%{"mcpServers" => %{}}, {:degraded, reason}}
 
           {{:error, reason}, false, false} ->
-            Logger.error("[MCP.AutoBootOrchestrator] Failed to load config: #{inspect(reason)}")
-            throw({:config_error, reason})
+            Logger.warning(
+              "[MCP.AutoBootOrchestrator] Config not found in prod env, using empty config: #{inspect(reason)}"
+            )
+
+            {%{"mcpServers" => %{}}, {:degraded, reason}}
         end
 
       state = %State{
