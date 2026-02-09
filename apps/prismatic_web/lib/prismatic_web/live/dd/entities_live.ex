@@ -62,6 +62,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:show_rel_form, false)
           |> assign(:show_doc_form, false)
           |> assign(:show_analysis_form, false)
+          |> assign(:show_identifier_form, false)
+          |> assign(:show_attr_form, false)
           |> assign(:all_entities, PrismaticDd.list_entities())
           |> assign(:editing, false)
           |> assign(:edit_name, entity.name)
@@ -222,12 +224,23 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
+  def handle_event("toggle_identifier_form", _params, socket) do
+    {:noreply, assign(socket, :show_identifier_form, !socket.assigns.show_identifier_form)}
+  end
+
+  @impl true
   def handle_event("add_identifier", %{"key" => key, "value" => value}, socket) do
     entity_id = socket.assigns.entity.id
 
     case PrismaticDd.add_identifier(entity_id, key, value) do
       {:ok, updated} ->
-        {:noreply, assign(socket, :entity, updated)}
+        socket =
+          socket
+          |> assign(:entity, updated)
+          |> assign(:show_identifier_form, false)
+          |> put_flash(:info, "Identifier added")
+
+        {:noreply, socket}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
@@ -369,6 +382,47 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     case PrismaticDd.update_entity(updated) do
       {:ok, saved} ->
         {:noreply, assign(socket, :entity, saved)}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("toggle_attr_form", _params, socket) do
+    {:noreply, assign(socket, :show_attr_form, !socket.assigns.show_attr_form)}
+  end
+
+  @impl true
+  def handle_event("add_attribute", %{"key" => key, "value" => value}, socket) do
+    entity = socket.assigns.entity
+    updated_attrs = Map.put(entity.attributes, key, value)
+    updated = %{entity | attributes: updated_attrs, updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_entity(updated) do
+      {:ok, saved} ->
+        socket =
+          socket
+          |> assign(:entity, saved)
+          |> assign(:show_attr_form, false)
+          |> put_flash(:info, "Attribute added")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("remove_attribute", %{"key" => key}, socket) do
+    entity = socket.assigns.entity
+    updated_attrs = Map.delete(entity.attributes, key)
+    updated = %{entity | attributes: updated_attrs, updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_entity(updated) do
+      {:ok, saved} ->
+        {:noreply, socket |> assign(:entity, saved) |> put_flash(:info, "Attribute removed")}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
@@ -702,7 +756,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.entity_overview entity={@entity} show_analysis_form={@show_analysis_form} />
+            <.entity_overview entity={@entity} show_analysis_form={@show_analysis_form} show_identifier_form={@show_identifier_form} show_attr_form={@show_attr_form} />
           <% :relationships -> %>
             <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} show_rel_form={@show_rel_form} all_entities={@all_entities} />
           <% :network -> %>
@@ -915,9 +969,40 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <div class="space-y-6">
       <!-- Identifiers -->
       <div>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Identifiers</h3>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Identifiers</h3>
+          <button
+            phx-click="toggle_identifier_form"
+            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+          >
+            <%= if @show_identifier_form, do: "Cancel", else: "+ Add Identifier" %>
+          </button>
+        </div>
+
+        <%= if @show_identifier_form do %>
+          <form phx-submit="add_identifier" class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Identifier</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                <input type="text" name="key" required placeholder="e.g., ico, email, linkedin" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                <input type="text" name="value" required placeholder="e.g., 12345678" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+            </div>
+            <div class="mt-3 flex justify-end gap-2">
+              <button type="button" phx-click="toggle_identifier_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
+              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+            </div>
+          </form>
+        <% end %>
+
         <%= if map_size(@entity.identifiers) == 0 do %>
-          <p class="text-gray-500 dark:text-gray-400">No identifiers</p>
+          <%= unless @show_identifier_form do %>
+            <p class="text-gray-500 dark:text-gray-400">No identifiers</p>
+          <% end %>
         <% else %>
           <div class="grid grid-cols-2 gap-4">
             <%= for {k, v} <- @entity.identifiers do %>
@@ -941,19 +1026,62 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </div>
       
     <!-- Attributes -->
-      <%= if map_size(@entity.attributes) > 0 do %>
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Attributes</h3>
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Attributes</h3>
+          <button
+            phx-click="toggle_attr_form"
+            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+          >
+            <%= if @show_attr_form, do: "Cancel", else: "+ Add Attribute" %>
+          </button>
+        </div>
+
+        <%= if @show_attr_form do %>
+          <form phx-submit="add_attribute" class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Attribute</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                <input type="text" name="key" required placeholder="e.g., risk_level, industry" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                <input type="text" name="value" required placeholder="e.g., high, technology" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+            </div>
+            <div class="mt-3 flex justify-end gap-2">
+              <button type="button" phx-click="toggle_attr_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
+              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+            </div>
+          </form>
+        <% end %>
+
+        <%= if map_size(@entity.attributes) == 0 do %>
+          <%= unless @show_attr_form do %>
+            <p class="text-gray-500 dark:text-gray-400">No attributes</p>
+          <% end %>
+        <% else %>
           <div class="grid grid-cols-2 gap-4">
             <%= for {k, v} <- @entity.attributes do %>
               <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
-                <div class="text-xs text-gray-500 dark:text-gray-400">{k}</div>
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
+                  <button
+                    phx-click="remove_attribute"
+                    phx-value-key={k}
+                    data-confirm={"Remove attribute '#{k}'?"}
+                    class="text-gray-400 hover:text-red-600 text-xs"
+                  >
+                    Remove
+                  </button>
+                </div>
                 <div class="font-medium text-gray-900 dark:text-white">{inspect(v)}</div>
               </div>
             <% end %>
           </div>
-        </div>
-      <% end %>
+        <% end %>
+      </div>
       
     <!-- Analysis -->
       <div>

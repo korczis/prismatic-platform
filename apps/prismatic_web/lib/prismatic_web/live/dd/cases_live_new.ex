@@ -231,9 +231,33 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("advance_status", _params, socket) do
+    case_data = socket.assigns.case_data
+
+    case next_status(case_data.status) do
+      nil ->
+        {:noreply, put_flash(socket, :info, "Case is already closed")}
+
+      next ->
+        case PrismaticDd.set_case_status(case_data.id, next) do
+          {:ok, updated} ->
+            {:noreply,
+             socket
+             |> assign(:case_data, updated)
+             |> put_flash(:info, "Status advanced to #{status_label(next)}")}
+
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+        end
+    end
+  end
+
+  @impl true
   def handle_event("set_risk", %{"risk" => risk}, socket) do
     case_id = socket.assigns.case_data.id
-    risk_atom = String.to_existing_atom(risk)
+    valid_risks = ~w(unknown low medium high critical)a
+    risk_atom = String.to_atom(risk)
+    risk_atom = if risk_atom in valid_risks, do: risk_atom, else: :unknown
 
     case PrismaticDd.set_case_risk(case_id, risk_atom) do
       {:ok, updated} ->
@@ -1232,8 +1256,95 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     |> String.trim("-")
   end
 
+  @status_workflow [:draft, :active, :review, :closed]
+
+  defp status_index(status) do
+    Enum.find_index(@status_workflow, &(&1 == status)) || 0
+  end
+
+  defp status_workflow_bar(assigns) do
+    current_index = status_index(assigns.status)
+    steps = Enum.with_index(@status_workflow)
+    next = next_status(assigns.status)
+
+    assigns =
+      assigns
+      |> assign(:current_index, current_index)
+      |> assign(:steps, steps)
+      |> assign(:next, next)
+
+    ~H"""
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Case Workflow</h3>
+        <%= if @next do %>
+          <button
+            phx-click="advance_status"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+          >
+            Advance to {status_label(@next)}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        <% end %>
+      </div>
+      <div class="flex items-center">
+        <%= for {step, idx} <- @steps do %>
+          <div class="flex items-center flex-1 last:flex-none">
+            <div class="flex flex-col items-center">
+              <div class={[
+                "w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors",
+                cond do
+                  idx < @current_index ->
+                    "bg-green-500 border-green-500 text-white"
+                  idx == @current_index ->
+                    "bg-blue-500 border-blue-500 text-white"
+                  true ->
+                    "bg-transparent border-gray-400 dark:border-gray-600 text-gray-400 dark:text-gray-500"
+                end
+              ]}>
+                <%= if idx < @current_index do %>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                  </svg>
+                <% else %>
+                  <span class="text-xs font-bold">{idx + 1}</span>
+                <% end %>
+              </div>
+              <span class={[
+                "mt-2 text-xs whitespace-nowrap",
+                if(idx == @current_index,
+                  do: "font-bold text-blue-600 dark:text-blue-400",
+                  else: if(idx < @current_index,
+                    do: "font-medium text-green-600 dark:text-green-400",
+                    else: "text-gray-400 dark:text-gray-500"
+                  )
+                )
+              ]}>
+                {status_label(step)}
+              </span>
+            </div>
+            <%= if idx < length(@steps) - 1 do %>
+              <div class={[
+                "flex-1 h-0.5 mx-2 mb-6",
+                if(idx < @current_index,
+                  do: "bg-green-500",
+                  else: "bg-gray-300 dark:bg-gray-600"
+                )
+              ]}>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
   defp overview_tab(assigns) do
     ~H"""
+    <.status_workflow_bar status={@case_data.status} />
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
         <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Entities</h3>
@@ -1639,6 +1750,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       _ -> "📄"
     end
   end
+
+  defp next_status(:draft), do: :active
+  defp next_status(:active), do: :review
+  defp next_status(:review), do: :closed
+  defp next_status(_), do: nil
+
+  defp status_label(status), do: PrismaticDd.Case.status_label(status)
 
   defp format_date(nil), do: "N/A"
 
