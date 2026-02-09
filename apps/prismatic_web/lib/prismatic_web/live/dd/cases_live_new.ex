@@ -415,8 +415,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <.section_header
           tab={@active_tab}
           case_data={@case_data}
-          entities={@case_entities}
-          graph={@case_graph}
+          case_entities={@case_entities}
+          case_graph={@case_graph}
           readme={@readme}
           agents_md={@agents_md}
         />
@@ -610,16 +610,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp tab_summary(:overview, assigns) do
-    entity_count = length(assigns.entities)
-    rel_count = length(assigns.graph)
-    persons = Enum.count(assigns.entities, &(&1.type == :person))
-    companies = Enum.count(assigns.entities, &(&1.type == :company))
+    entity_count = length(assigns.case_entities)
+    rel_count = length(assigns.case_graph)
+    persons = Enum.count(assigns.case_entities, &(&1.type == :person))
+    companies = Enum.count(assigns.case_entities, &(&1.type == :company))
 
     "Case \"#{assigns.case_data.name}\" — #{entity_count} entities (#{persons} persons, #{companies} companies), #{rel_count} relationships. Status: #{Case.status_label(assigns.case_data.status)}, Risk: #{Case.risk_label(assigns.case_data.risk_level)}."
   end
 
   defp tab_summary(:entities, assigns) do
-    entities = assigns.entities
+    entities = assigns.case_entities
     count = length(entities)
 
     if count == 0 do
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp tab_summary(:graph, assigns) do
-    rels = assigns.graph
+    rels = assigns.case_graph
     count = length(rels)
 
     if count == 0 do
