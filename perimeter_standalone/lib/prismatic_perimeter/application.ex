@@ -57,10 +57,10 @@ defmodule PrismaticPerimeterWeb.Application do
       # This app only provides web interface, business logic is handled by prismatic_perimeter
     ]
 
-    # Add ChromicPDF if needed (but NOT if already started)
+    # Add ChromicPDF if needed (but NOT if already started or Chrome unavailable)
     children =
       if Application.get_env(:prismatic_perimeter_web, :env, :prod) != :test and should_start?() and
-           not chromic_pdf_started?() do
+           not chromic_pdf_started?() and chrome_available?() do
         base_children ++ [{ChromicPDF, chromic_pdf_opts()}]
       else
         base_children
@@ -98,6 +98,25 @@ defmodule PrismaticPerimeterWeb.Application do
       nil -> false
       pid when is_pid(pid) -> true
     end
+  end
+
+  defp chrome_available? do
+    chrome_executables = [
+      "chromium-browser",
+      "chromium",
+      "google-chrome",
+      "chrome",
+      "/usr/bin/chromium-browser",
+      "/usr/bin/chromium",
+      "/usr/bin/google-chrome"
+    ]
+
+    Enum.any?(chrome_executables, fn exe ->
+      case System.find_executable(exe) do
+        nil -> false
+        _path -> true
+      end
+    end)
   end
 
   defp chromic_pdf_opts do

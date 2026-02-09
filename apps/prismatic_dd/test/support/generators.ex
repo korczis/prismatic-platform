@@ -250,14 +250,14 @@ defmodule PrismaticDd.TestGenerators do
         end
 
       regulatory_implications =
-        if authority in [:senior_approval, :board_decision] do
+        if authority == :senior_approval do
           ["Subject to NIS2 Directive reporting requirements"]
         else
           []
         end
 
       compliance_requirements =
-        if authority in [:senior_approval, :board_decision] do
+        if authority == :senior_approval do
           ["Annual compliance audit", "Quarterly risk reassessment"]
         else
           []

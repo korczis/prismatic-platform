@@ -15,6 +15,21 @@ trinity_log() {
 
 trinity_log "Hook triggered: $HOOK_NAME"
 
+# ============================================================================
+# ANSI Escape Code Stripping (MANDATORY for commit-msg hook)
+# Prevents ANSI color codes from being embedded in git commit messages.
+# These codes come from colored compilation/tool output bleeding into messages.
+# ============================================================================
+if [[ "$HOOK_NAME" == "commit-msg" && -n "${1:-}" && -f "${1:-}" ]]; then
+    # Strip all ANSI escape sequences from the commit message
+    if command -v perl >/dev/null 2>&1; then
+        perl -pi -e 's/\e\[[0-9;]*[mGKHF]//g' "$1"
+    elif command -v sed >/dev/null 2>&1; then
+        sed -i '' $'s/\x1b\[[0-9;]*[mGKHF]//g' "$1"
+    fi
+    trinity_log "ANSI codes stripped from commit message"
+fi
+
 # Phase 1: GitLab Integration Hook
 gitlab_integration() {
     trinity_log "Executing GitLab integration..."

@@ -31,16 +31,16 @@ config :app_ai_drift, Oban,
     # Pruning old jobs (keep 7 days of completed jobs)
     {Pruner, max_age: 60 * 60 * 24 * 7},
 
-    # Periodic jobs with cron schedule
-    {Oban.Plugins.Cron,
-     crontab: [
-       # TTL cleanup job - runs daily at 2 AM
-       {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
-       # Baseline recomputation - runs every hour
-       {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
-       # Partition management - runs monthly on the 1st at 3 AM
-       {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
-     ]}
+    # Periodic jobs with cron schedule (DISABLED for DD testing)
+    # {Oban.Plugins.Cron,
+    #  crontab: [
+    #    # TTL cleanup job - runs daily at 2 AM
+    #    {"0 2 * * *", AppAiDrift.Jobs.TTLCleanup},
+    #    # Baseline recomputation - runs every hour
+    #    {"0 * * * *", AppAiDrift.Jobs.BaselineComputer},
+    #    # Partition management - runs monthly on the 1st at 3 AM
+    #    {"0 3 1 * *", AppAiDrift.Jobs.PartitionManager}
+    #  ]}
   ],
   queues: [
     # Default queue for general jobs

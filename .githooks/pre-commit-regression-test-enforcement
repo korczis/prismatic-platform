@@ -357,11 +357,13 @@ main() {
 
     log_info "Analyzing staged files for bug fix patterns..."
 
-    # Get the commit message if available (from COMMIT_EDITMSG or prepare-commit-msg)
+    # NOTE: Do NOT read .git/COMMIT_EDITMSG during pre-commit phase.
+    # During pre-commit, COMMIT_EDITMSG contains the PREVIOUS commit's message,
+    # not the current one (which hasn't been written yet). Reading it causes
+    # false positives (e.g., a previous "fix:" commit blocks the next non-fix commit).
+    # Commit message-based bug fix detection is skipped here; rely on file path
+    # and diff analysis only. The commit-msg hook handles message validation.
     local commit_msg=""
-    if [[ -f "$PROJECT_ROOT/.git/COMMIT_EDITMSG" ]]; then
-        commit_msg=$(head -1 "$PROJECT_ROOT/.git/COMMIT_EDITMSG" 2>/dev/null || echo "")
-    fi
 
     # Detection Phase
     local is_bug_fix=0
