@@ -116,6 +116,10 @@ defmodule AppAiDriftWeb.Router do
     post("/governance/narrative", GovernanceController, :generate_narrative)
 
     post("/governance/alerts/route", GovernanceController, :route_alert)
+
+    # Epistemic Engine Output Exposure (STEP 2 - Canonical 2026-02-10)
+    get("/epistemic/states", EpistemicStateController, :index)
+    get("/epistemic/states/:id", EpistemicStateController, :show)
   end
 
   # LiveView Dashboards
