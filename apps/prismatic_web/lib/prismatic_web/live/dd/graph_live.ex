@@ -15,6 +15,8 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    entities = if connected?(socket), do: PrismaticDd.list_entities(), else: []
+
     socket =
       socket
       |> assign(:page_title, "Graph Explorer")
@@ -22,7 +24,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       |> assign(:selected_entity, nil)
       |> assign(:depth, 2)
       |> assign(:exploration, nil)
-      |> assign(:all_entities, PrismaticDd.list_entities())
+      |> assign(:all_entities, entities)
 
     {:ok, socket}
   end
@@ -86,9 +88,22 @@ defmodule PrismaticWeb.DD.GraphLive do
     {:noreply, push_patch(socket, to: ~p"/dd/graph?entity=#{entity_id}")}
   end
 
+  @impl true
+  def handle_event("navigate_entity", %{"url" => url}, socket) do
+    {:noreply, push_navigate(socket, to: url)}
+  end
+
+  @impl true
+  def handle_event("change_layout", %{"layout" => layout}, socket) do
+    {:noreply, push_event(socket, "graph_layout", %{layout: layout})}
+  end
+
   defp explore_graph(socket, entity_id, depth) do
     exploration = PrismaticDd.explore(entity_id, depth: depth)
-    assign(socket, :exploration, exploration)
+
+    socket
+    |> assign(:exploration, exploration)
+    |> push_event("graph_data", exploration_graph_payload(exploration))
   end
 
   @impl true
@@ -199,118 +214,218 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   defp graph_view(assigns) do
+    graph_json = exploration_graph_payload(assigns.exploration) |> Jason.encode!()
+    assigns = Phoenix.Component.assign(assigns, :graph_json, graph_json)
+
     ~H"""
     <div>
-      <!-- Center Entity -->
-      <div class="mb-6">
-        <div class="flex items-center justify-center gap-4">
-          <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-xl">
-            <div class="flex items-center gap-3">
-              <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
-              <div>
-                <.link
-                  navigate={~p"/dd/entities/#{@exploration.center.id}"}
-                  class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600"
-                >
-                  {@exploration.center.name}
-                </.link>
-                <div class="text-sm text-gray-600 dark:text-gray-400">{@exploration.center.type}</div>
-              </div>
-            </div>
+      <!-- Cytoscape Graph -->
+      <div
+        id="graph-explorer-cytoscape"
+        phx-hook="DDEntityGraph"
+        data-graph-data={@graph_json}
+        phx-update="ignore"
+      >
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="fcose"
+            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700"
+          >
+            Force
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="dagre"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Hierarchy
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="cola"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Cola
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="circle"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Circle
+          </button>
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span>
+              Domain
+            </span>
           </div>
         </div>
+        <div
+          data-graph-container
+          class="w-full rounded-lg border border-gray-700 bg-gray-950"
+          style="height: 500px;"
+        >
+        </div>
       </div>
-      
-    <!-- Stats -->
-      <div class="mb-6 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+
+      <!-- Stats -->
+      <div class="mt-4 mb-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
         <span>{length(@exploration.related)} related entities</span>
         <span>{length(@exploration.relationships)} relationships</span>
         <span>Depth: {@depth}</span>
       </div>
-      
-    <!-- Related Entities by Level -->
-      <%= if Enum.empty?(@exploration.related) do %>
-        <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-          No related entities found at this depth.
-        </div>
-      <% else %>
-        <%= for level <- 1..@depth do %>
-          <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
-          <%= if length(level_entities) > 0 do %>
-            <div class="mb-6">
-              <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
-                <span class={"w-6 h-6 flex items-center justify-center rounded-full text-xs text-white #{level_color(level)}"}>
-                  {level}
-                </span>
-                Level {level} - {length(level_entities)} entities
-              </h3>
 
-              <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                <%= for %{entity: entity} <- level_entities do %>
-                  <% rels_to_entity =
-                    Enum.filter(@exploration.relationships, fn r ->
-                      r.to_id == entity.id || r.from_id == entity.id
-                    end) %>
+      <!-- Collapsible text detail -->
+      <details class="mt-4">
+        <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
+          Entity &amp; Relationship Details
+        </summary>
+        <div class="mt-4 space-y-6">
+          <!-- Center Entity -->
+          <div class="flex items-center justify-center gap-4">
+            <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-xl">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
+                <div>
+                  <.link
+                    navigate={~p"/dd/entities/#{@exploration.center.id}"}
+                    class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600"
+                  >
+                    {@exploration.center.name}
+                  </.link>
+                  <div class="text-sm text-gray-600 dark:text-gray-400">
+                    {@exploration.center.type}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                  <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
-                    <div class="flex items-center justify-between mb-2">
-                      <div class="flex items-center gap-2">
-                        <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-                        <.link
-                          navigate={~p"/dd/entities/#{entity.id}"}
-                          class="font-medium text-gray-900 dark:text-white hover:text-blue-600 text-sm truncate"
+          <!-- Related by level -->
+          <%= for level <- 1..@depth do %>
+            <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
+            <%= if length(level_entities) > 0 do %>
+              <div>
+                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
+                  <span class={"w-6 h-6 flex items-center justify-center rounded-full text-xs text-white #{level_color(level)}"}>
+                    {level}
+                  </span>
+                  Level {level} - {length(level_entities)} entities
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <%= for %{entity: entity} <- level_entities do %>
+                    <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                      <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class={entity_icon_class(entity.type)}>
+                            {entity_icon(entity.type)}
+                          </span>
+                          <.link
+                            navigate={~p"/dd/entities/#{entity.id}"}
+                            class="font-medium text-gray-900 dark:text-white hover:text-blue-600 text-sm truncate"
+                          >
+                            {entity.name}
+                          </.link>
+                        </div>
+                        <button
+                          phx-click="expand_entity"
+                          phx-value-id={entity.id}
+                          class="text-gray-400 hover:text-blue-600 text-xs"
+                          title="Explore from this entity"
                         >
-                          {entity.name}
-                        </.link>
+                          ↗
+                        </button>
                       </div>
-                      <button
-                        phx-click="expand_entity"
-                        phx-value-id={entity.id}
-                        class="text-gray-400 hover:text-blue-600 text-xs"
-                        title="Explore from this entity"
-                      >
-                        ↗
-                      </button>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
-                      {entity.type} · {length(rels_to_entity)} connections
-                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+
+          <!-- Relationships -->
+          <%= if length(@exploration.relationships) > 0 do %>
+            <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                All Relationships ({length(@exploration.relationships)})
+              </h3>
+              <div class="space-y-2 max-h-64 overflow-y-auto">
+                <%= for rel <- @exploration.relationships do %>
+                  <% from = find_entity(@exploration, rel.from_id) %>
+                  <% to = find_entity(@exploration, rel.to_id) %>
+                  <div class="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-900 rounded text-sm">
+                    <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
+                      {(from && from.name) || rel.from_id}
+                    </span>
+                    <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded text-xs">
+                      {PrismaticDd.Graph.Relationship.label(rel.type)}
+                    </span>
+                    <span class="text-gray-400">→</span>
+                    <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
+                      {(to && to.name) || rel.to_id}
+                    </span>
                   </div>
                 <% end %>
               </div>
             </div>
           <% end %>
-        <% end %>
-      <% end %>
-      
-    <!-- Relationships List -->
-      <%= if length(@exploration.relationships) > 0 do %>
-        <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            All Relationships ({length(@exploration.relationships)})
-          </h3>
-          <div class="space-y-2 max-h-64 overflow-y-auto">
-            <%= for rel <- @exploration.relationships do %>
-              <% from = find_entity(@exploration, rel.from_id) %>
-              <% to = find_entity(@exploration, rel.to_id) %>
-              <div class="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-900 rounded text-sm">
-                <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
-                  {(from && from.name) || rel.from_id}
-                </span>
-                <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded text-xs">
-                  {PrismaticDd.Graph.Relationship.label(rel.type)}
-                </span>
-                <span class="text-gray-400">→</span>
-                <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
-                  {(to && to.name) || rel.to_id}
-                </span>
-              </div>
-            <% end %>
-          </div>
         </div>
-      <% end %>
+      </details>
     </div>
     """
+  end
+
+  defp exploration_graph_payload(exploration) do
+    center = exploration.center
+
+    center_node = %{
+      id: center.id,
+      name: center.name,
+      type: to_string(center.type),
+      identifiers:
+        center.identifiers
+        |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
+        |> Enum.join(", "),
+      url: "/dd/entities/#{center.id}"
+    }
+
+    related_nodes =
+      Enum.map(exploration.related, fn %{entity: entity} ->
+        %{
+          id: entity.id,
+          name: entity.name,
+          type: to_string(entity.type),
+          identifiers:
+            entity.identifiers
+            |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
+            |> Enum.join(", "),
+          url: "/dd/entities/#{entity.id}"
+        }
+      end)
+
+    edges =
+      Enum.map(exploration.relationships, fn rel ->
+        %{
+          id: rel.id,
+          source: rel.from_id,
+          target: rel.to_id,
+          type: to_string(rel.type),
+          label: PrismaticDd.Graph.Relationship.label(rel.type)
+        }
+      end)
+
+    %{nodes: [center_node | related_nodes], edges: edges}
   end
 
   defp find_entity(exploration, id) do

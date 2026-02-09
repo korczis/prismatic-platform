@@ -34,6 +34,29 @@ defmodule PrismaticWeb.DD.DashboardLive do
     entities = PrismaticDd.list_entities()
     relationships = PrismaticDd.list_relationships()
 
+    entity_type_counts = %{
+      person: Enum.count(entities, &(&1.type == :person)),
+      company: Enum.count(entities, &(&1.type == :company)),
+      domain: Enum.count(entities, &(&1.type == :domain)),
+      asset: Enum.count(entities, &(&1.type == :asset)),
+      document: Enum.count(entities, &(&1.type == :document))
+    }
+
+    risk_counts = %{
+      unknown: Enum.count(cases, &(&1.risk_level == :unknown)),
+      low: Enum.count(cases, &(&1.risk_level == :low)),
+      medium: Enum.count(cases, &(&1.risk_level == :medium)),
+      high: Enum.count(cases, &(&1.risk_level == :high)),
+      critical: Enum.count(cases, &(&1.risk_level == :critical))
+    }
+
+    status_counts = %{
+      draft: Enum.count(cases, &(&1.status == :draft)),
+      active: Enum.count(cases, &(&1.status == :active)),
+      review: Enum.count(cases, &(&1.status == :review)),
+      closed: Enum.count(cases, &(&1.status == :closed))
+    }
+
     socket
     |> assign(:cases, cases)
     |> assign(:entities, entities)
@@ -46,6 +69,15 @@ defmodule PrismaticWeb.DD.DashboardLive do
       companies: Enum.count(entities, &(&1.type == :company)),
       total_relationships: length(relationships)
     })
+    |> assign(:entity_type_counts, entity_type_counts)
+    |> assign(:risk_counts, risk_counts)
+    |> assign(:status_counts, status_counts)
+    |> assign(
+      :rel_counts,
+      relationships
+      |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+      |> Enum.frequencies()
+    )
   end
 
   @impl true
@@ -90,6 +122,143 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
       </div>
       
+    <!-- Charts Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Entity Type Distribution -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+          <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Entity Types</h3>
+          <div style="height: 200px;">
+            <canvas
+              id="entity-type-chart"
+              phx-hook="ChartJS"
+              data-chart-type="doughnut"
+              data-chart-data={Jason.encode!(%{
+                labels: ["Person", "Company", "Domain", "Asset", "Document"],
+                datasets: [%{
+                  data: [
+                    @entity_type_counts.person,
+                    @entity_type_counts.company,
+                    @entity_type_counts.domain,
+                    @entity_type_counts.asset,
+                    @entity_type_counts.document
+                  ],
+                  backgroundColor: [
+                    "rgba(139, 92, 246, 0.8)",
+                    "rgba(59, 130, 246, 0.8)",
+                    "rgba(16, 185, 129, 0.8)",
+                    "rgba(245, 158, 11, 0.8)",
+                    "rgba(239, 68, 68, 0.8)"
+                  ],
+                  borderColor: [
+                    "rgb(139, 92, 246)",
+                    "rgb(59, 130, 246)",
+                    "rgb(16, 185, 129)",
+                    "rgb(245, 158, 11)",
+                    "rgb(239, 68, 68)"
+                  ],
+                  borderWidth: 1
+                }]
+              })}
+              data-chart-options={Jason.encode!(%{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: %{
+                  legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
+                }
+              })}
+            >
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Case Risk Distribution -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+          <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Risk Levels</h3>
+          <div style="height: 200px;">
+            <canvas
+              id="risk-level-chart"
+              phx-hook="ChartJS"
+              data-chart-type="bar"
+              data-chart-data={Jason.encode!(%{
+                labels: ["Unknown", "Low", "Medium", "High", "Critical"],
+                datasets: [%{
+                  label: "Cases",
+                  data: [
+                    @risk_counts.unknown,
+                    @risk_counts.low,
+                    @risk_counts.medium,
+                    @risk_counts.high,
+                    @risk_counts.critical
+                  ],
+                  backgroundColor: [
+                    "rgba(107, 114, 128, 0.8)",
+                    "rgba(16, 185, 129, 0.8)",
+                    "rgba(245, 158, 11, 0.8)",
+                    "rgba(249, 115, 22, 0.8)",
+                    "rgba(239, 68, 68, 0.8)"
+                  ],
+                  borderRadius: 4
+                }]
+              })}
+              data-chart-options={Jason.encode!(%{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: %{legend: %{display: false}},
+                scales: %{
+                  x: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}},
+                  y: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}, beginAtZero: true}
+                }
+              })}
+            >
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Case Status Distribution -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+          <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Case Status</h3>
+          <div style="height: 200px;">
+            <canvas
+              id="case-status-chart"
+              phx-hook="ChartJS"
+              data-chart-type="doughnut"
+              data-chart-data={Jason.encode!(%{
+                labels: ["Draft", "Active", "Review", "Closed"],
+                datasets: [%{
+                  data: [
+                    @status_counts.draft,
+                    @status_counts.active,
+                    @status_counts.review,
+                    @status_counts.closed
+                  ],
+                  backgroundColor: [
+                    "rgba(107, 114, 128, 0.8)",
+                    "rgba(16, 185, 129, 0.8)",
+                    "rgba(245, 158, 11, 0.8)",
+                    "rgba(59, 130, 246, 0.8)"
+                  ],
+                  borderColor: [
+                    "rgb(107, 114, 128)",
+                    "rgb(16, 185, 129)",
+                    "rgb(245, 158, 11)",
+                    "rgb(59, 130, 246)"
+                  ],
+                  borderWidth: 1
+                }]
+              })}
+              data-chart-options={Jason.encode!(%{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: %{
+                  legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
+                }
+              })}
+            >
+            </canvas>
+          </div>
+        </div>
+      </div>
+
     <!-- Quick Actions -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <.link
@@ -232,7 +401,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
                       </div>
                     </div>
                     <div class="text-xs text-gray-400">
-                      {length(PrismaticDd.relationships_for(entity.id))} relationships
+                      {Map.get(@rel_counts, entity.id, 0)} relationships
                     </div>
                   </div>
                 </.link>

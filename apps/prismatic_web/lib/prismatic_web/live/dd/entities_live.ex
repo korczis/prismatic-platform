@@ -33,6 +33,21 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         relationships = PrismaticDd.relationships_for(entity_id)
         exploration = PrismaticDd.explore(entity_id, depth: 2)
 
+        # Pre-load related entities to avoid N+1 in relationship template
+        related_ids =
+          relationships
+          |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+          |> Enum.uniq()
+          |> Enum.reject(&(&1 == entity_id))
+
+        related_entity_map =
+          Enum.reduce(related_ids, %{}, fn id, acc ->
+            case PrismaticDd.get_entity(id) do
+              {:ok, e} -> Map.put(acc, id, e)
+              _ -> acc
+            end
+          end)
+
         socket =
           socket
           |> assign(:page_title, "Entity: #{entity.name}")
@@ -40,6 +55,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:entity, entity)
           |> assign(:relationships, relationships)
           |> assign(:exploration, exploration)
+          |> assign(:related_entity_map, related_entity_map)
           |> assign(:active_tab, :overview)
 
         {:noreply, socket}
@@ -55,7 +71,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
-  def handle_params(%{"action" => "new"}, _uri, socket) do
+  def handle_params(_params, _uri, %{assigns: %{live_action: :new}} = socket) do
     socket =
       socket
       |> assign(:view, :new)
@@ -148,7 +164,27 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+    tab_atom = String.to_existing_atom(tab)
+    socket = assign(socket, :active_tab, tab_atom)
+
+    socket =
+      if tab_atom == :network do
+        push_event(socket, "graph_data", entity_graph_payload(socket.assigns))
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("navigate_entity", %{"url" => url}, socket) do
+    {:noreply, push_navigate(socket, to: url)}
+  end
+
+  @impl true
+  def handle_event("change_layout", %{"layout" => layout}, socket) do
+    {:noreply, push_event(socket, "graph_layout", %{layout: layout})}
   end
 
   @impl true
@@ -164,6 +200,43 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     end
   end
 
+  defp entity_graph_payload(assigns) do
+    exploration = assigns.exploration
+    center = exploration.center
+
+    center_node = %{
+      id: center.id,
+      name: center.name,
+      type: to_string(center.type),
+      identifiers: Enum.map_join(center.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
+      url: "/dd/entities/#{center.id}"
+    }
+
+    related_nodes =
+      Enum.map(exploration.related, fn %{entity: entity} ->
+        %{
+          id: entity.id,
+          name: entity.name,
+          type: to_string(entity.type),
+          identifiers: Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
+          url: "/dd/entities/#{entity.id}"
+        }
+      end)
+
+    edges =
+      Enum.map(exploration.relationships, fn rel ->
+        %{
+          id: rel.id,
+          source: rel.from_id,
+          target: rel.to_id,
+          type: to_string(rel.type),
+          label: PrismaticDd.Graph.Relationship.label(rel.type)
+        }
+      end)
+
+    %{nodes: [center_node | related_nodes], edges: edges}
+  end
+
   defp load_entities(socket) do
     entities =
       if socket.assigns.search_query == "" do
@@ -172,7 +245,17 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         PrismaticDd.search_entities(socket.assigns.search_query)
       end
 
-    assign(socket, :entities, entities)
+    # Pre-compute relationship counts to avoid N+1 in templates
+    all_rels = PrismaticDd.list_relationships()
+
+    rel_counts =
+      all_rels
+      |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+      |> Enum.frequencies()
+
+    socket
+    |> assign(:entities, entities)
+    |> assign(:rel_counts, rel_counts)
   end
 
   # Render functions
@@ -320,7 +403,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% :overview -> %>
             <.entity_overview entity={@entity} />
           <% :relationships -> %>
-            <.entity_relationships relationships={@relationships} entity={@entity} />
+            <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} />
           <% :network -> %>
             <.entity_network exploration={@exploration} />
           <% :documents -> %>
@@ -434,7 +517,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               <% end %>
 
               <div class="mt-3 flex justify-between items-center text-xs text-gray-400">
-                <span>{length(PrismaticDd.relationships_for(entity.id))} relationships</span>
+                <span>{Map.get(@rel_counts, entity.id, 0)} relationships</span>
                 <span>{format_date(entity.updated_at)}</span>
               </div>
             </div>
@@ -516,11 +599,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <%= for rel <- @relationships do %>
           <% is_outgoing = rel.from_id == @entity.id %>
           <% other_id = if is_outgoing, do: rel.to_id, else: rel.from_id %>
-          <% other =
-            case PrismaticDd.get_entity(other_id) do
-              {:ok, e} -> e
-              _ -> nil
-            end %>
+          <% other = Map.get(@related_entity_map, other_id) %>
           <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
             <div class="flex-1">
               <div class="flex items-center gap-2">
@@ -558,37 +637,91 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   defp entity_network(assigns) do
+    graph_json = assigns.exploration |> then(&entity_graph_payload(%{exploration: &1})) |> Jason.encode!()
+    assigns = assign(assigns, :graph_json, graph_json)
+
     ~H"""
     <%= if Enum.empty?(@exploration.related) do %>
       <div class="text-center py-8 text-gray-500 dark:text-gray-400">
         No related entities found.
       </div>
     <% else %>
-      <div class="space-y-4">
-        <%= for level <- 1..2 do %>
-          <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
-          <%= if length(level_entities) > 0 do %>
-            <div>
-              <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                Level {level} ({length(level_entities)} entities)
-              </h3>
-              <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-                <%= for %{entity: entity} <- level_entities do %>
-                  <.link
-                    navigate={~p"/dd/entities/#{entity.id}"}
-                    class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
-                  >
-                    <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-                    <div class="min-w-0">
-                      <div class="font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
-                    </div>
-                  </.link>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
+      <div id="entity-network-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="fcose"
+            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700"
+          >
+            Force
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="dagre"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Hierarchy
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="cola"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Cola
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="circle"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Circle
+          </button>
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-3 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
+            </span>
+          </div>
+        </div>
+        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950" style="height: 500px;"></div>
+        <details class="mt-4">
+          <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
+            Entity list ({length(@exploration.related)} related)
+          </summary>
+          <div class="mt-2 space-y-4">
+            <%= for level <- 1..2 do %>
+              <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
+              <%= if length(level_entities) > 0 do %>
+                <div>
+                  <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                    Level {level} ({length(level_entities)} entities)
+                  </h3>
+                  <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <%= for %{entity: entity} <- level_entities do %>
+                      <.link
+                        navigate={~p"/dd/entities/#{entity.id}"}
+                        class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                      >
+                        <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
+                        <div class="min-w-0">
+                          <div class="font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
+                          <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+                        </div>
+                      </.link>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        </details>
       </div>
     <% end %>
     """
