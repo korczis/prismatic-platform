@@ -13,6 +13,10 @@ defmodule PrismaticDd.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      test_coverage: [
+        ignore_modules: [PrismaticDd.TestGenerators],
+        threshold: 90
+      ],
       docs: [
         main: "PrismaticDd",
         extras: ["README.md"]

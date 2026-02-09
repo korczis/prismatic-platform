@@ -61,7 +61,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
-  def handle_params(%{"action" => "new"}, _uri, socket) do
+  def handle_params(_params, _uri, %{assigns: %{live_action: :new}} = socket) do
     socket =
       socket
       |> assign(:view, :new)
