@@ -148,6 +148,22 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("export_tab", %{"tab" => tab, "format" => format}, socket) do
+    tab_atom = String.to_existing_atom(tab)
+    format_atom = String.to_existing_atom(format)
+
+    {content, filename, mime_type} =
+      export_tab_data(tab_atom, format_atom, socket.assigns)
+
+    {:noreply,
+     push_event(socket, "download_file", %{
+       content: content,
+       filename: filename,
+       mime_type: mime_type
+     })}
+  end
+
+  @impl true
   def handle_event("set_status", %{"status" => status}, socket) do
     case_id = socket.assigns.case_data.id
     status_atom = String.to_existing_atom(status)
@@ -394,7 +410,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" id="tab-content" phx-hook="FileDownload">
+        <!-- Section Header: Summary + Export -->
+        <.section_header
+          tab={@active_tab}
+          case_data={@case_data}
+          entities={@case_entities}
+          graph={@case_graph}
+          readme={@readme}
+          agents_md={@agents_md}
+        />
+        <!-- Section Content -->
         <%= case @active_tab do %>
           <% :overview -> %>
             <.overview_tab case_data={@case_data} entities={@case_entities} graph={@case_graph} />
@@ -403,9 +429,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% :graph -> %>
             <.graph_tab graph={@case_graph} entities={@case_entities} />
           <% :readme -> %>
-            <.markdown_tab content={@readme} title="README.md" />
+            <.markdown_tab content={@readme} title="README.md" tab="readme" />
           <% :agents -> %>
-            <.markdown_tab content={@agents_md} title="AGENTS.md" />
+            <.markdown_tab content={@agents_md} title="AGENTS.md" tab="agents" />
         <% end %>
       </div>
     </div>
@@ -527,6 +553,291 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   # Sub-components
+
+  defp section_header(assigns) do
+    summary = tab_summary(assigns.tab, assigns)
+
+    assigns = assign(assigns, :summary, summary)
+
+    ~H"""
+    <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex-1">
+        <p class="text-sm text-gray-600 dark:text-gray-400">{@summary}</p>
+      </div>
+      <div class="relative ml-4" id={"export-menu-#{@tab}"}>
+        <button
+          type="button"
+          phx-click={JS.toggle(to: "#export-dropdown-#{@tab}")}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export
+        </button>
+        <div
+          id={"export-dropdown-#{@tab}"}
+          class="hidden absolute right-0 mt-1 w-44 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+        >
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="json"
+            class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-t-lg"
+          >
+            JSON
+          </button>
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="csv"
+            class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+          >
+            CSV
+          </button>
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="markdown"
+            class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-b-lg"
+          >
+            Markdown
+          </button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp tab_summary(:overview, assigns) do
+    entity_count = length(assigns.entities)
+    rel_count = length(assigns.graph)
+    persons = Enum.count(assigns.entities, &(&1.type == :person))
+    companies = Enum.count(assigns.entities, &(&1.type == :company))
+
+    "Case \"#{assigns.case_data.name}\" — #{entity_count} entities (#{persons} persons, #{companies} companies), #{rel_count} relationships. Status: #{Case.status_label(assigns.case_data.status)}, Risk: #{Case.risk_label(assigns.case_data.risk_level)}."
+  end
+
+  defp tab_summary(:entities, assigns) do
+    entities = assigns.entities
+    count = length(entities)
+
+    if count == 0 do
+      "No entities attached to this case."
+    else
+      types =
+        entities
+        |> Enum.group_by(& &1.type)
+        |> Enum.map(fn {type, list} -> "#{length(list)} #{type}s" end)
+        |> Enum.join(", ")
+
+      "#{count} entities: #{types}."
+    end
+  end
+
+  defp tab_summary(:graph, assigns) do
+    rels = assigns.graph
+    count = length(rels)
+
+    if count == 0 do
+      "No relationships between case entities."
+    else
+      types =
+        rels
+        |> Enum.group_by(& &1.type)
+        |> Enum.map(fn {type, list} ->
+          "#{length(list)} #{PrismaticDd.Graph.Relationship.label(type)}"
+        end)
+        |> Enum.join(", ")
+
+      "#{count} relationships: #{types}."
+    end
+  end
+
+  defp tab_summary(:readme, assigns) do
+    content = assigns.readme
+    word_count = content |> String.split(~r/\s+/, trim: true) |> length()
+    "README.md — #{word_count} words."
+  end
+
+  defp tab_summary(:agents, assigns) do
+    content = assigns.agents_md
+    word_count = content |> String.split(~r/\s+/, trim: true) |> length()
+    "AGENTS.md — #{word_count} words."
+  end
+
+  # Export functions
+
+  defp export_tab_data(:overview, format, assigns) do
+    data = %{
+      case: serialize_case(assigns.case_data),
+      entity_count: length(assigns.case_entities),
+      relationship_count: length(assigns.case_graph),
+      summary: tab_summary(:overview, assigns)
+    }
+
+    case_name = slug(assigns.case_data.name)
+    format_export(data, "#{case_name}-overview", format)
+  end
+
+  defp export_tab_data(:entities, format, assigns) do
+    data = Enum.map(assigns.case_entities, &serialize_entity/1)
+    case_name = slug(assigns.case_data.name)
+    format_export(data, "#{case_name}-entities", format)
+  end
+
+  defp export_tab_data(:graph, format, assigns) do
+    data =
+      Enum.map(assigns.case_graph, fn rel ->
+        from = Enum.find(assigns.case_entities, &(&1.id == rel.from_id))
+        to = Enum.find(assigns.case_entities, &(&1.id == rel.to_id))
+
+        %{
+          from_id: rel.from_id,
+          from_name: (from && from.name) || rel.from_id,
+          to_id: rel.to_id,
+          to_name: (to && to.name) || rel.to_id,
+          type: rel.type,
+          label: PrismaticDd.Graph.Relationship.label(rel.type),
+          attributes: rel.attributes
+        }
+      end)
+
+    case_name = slug(assigns.case_data.name)
+    format_export(data, "#{case_name}-graph", format)
+  end
+
+  defp export_tab_data(:readme, format, assigns) do
+    case_name = slug(assigns.case_data.name)
+
+    case format do
+      :markdown ->
+        {assigns.readme, "#{case_name}-readme.md", "text/markdown"}
+
+      :json ->
+        content = Jason.encode!(%{title: "README.md", content: assigns.readme}, pretty: true)
+        {content, "#{case_name}-readme.json", "application/json"}
+
+      :csv ->
+        {assigns.readme, "#{case_name}-readme.txt", "text/plain"}
+    end
+  end
+
+  defp export_tab_data(:agents, format, assigns) do
+    case_name = slug(assigns.case_data.name)
+
+    case format do
+      :markdown ->
+        {assigns.agents_md, "#{case_name}-agents.md", "text/markdown"}
+
+      :json ->
+        content = Jason.encode!(%{title: "AGENTS.md", content: assigns.agents_md}, pretty: true)
+        {content, "#{case_name}-agents.json", "application/json"}
+
+      :csv ->
+        {assigns.agents_md, "#{case_name}-agents.txt", "text/plain"}
+    end
+  end
+
+  defp format_export(data, basename, :json) do
+    content = Jason.encode!(data, pretty: true)
+    {content, "#{basename}.json", "application/json"}
+  end
+
+  defp format_export(data, basename, :csv) when is_list(data) do
+    content = to_csv(data)
+    {content, "#{basename}.csv", "text/csv"}
+  end
+
+  defp format_export(data, basename, :csv) when is_map(data) do
+    content = to_csv([data])
+    {content, "#{basename}.csv", "text/csv"}
+  end
+
+  defp format_export(data, basename, :markdown) when is_list(data) do
+    content = to_markdown_table(data)
+    {content, "#{basename}.md", "text/markdown"}
+  end
+
+  defp format_export(data, basename, :markdown) when is_map(data) do
+    content = to_markdown_table([data])
+    {content, "#{basename}.md", "text/markdown"}
+  end
+
+  defp serialize_case(case_data) do
+    %{
+      id: case_data.id,
+      name: case_data.name,
+      description: case_data.description,
+      status: case_data.status,
+      risk_level: case_data.risk_level,
+      tags: case_data.tags,
+      notes: case_data.notes,
+      entity_count: length(case_data.entity_ids),
+      created_at: format_date(case_data.created_at),
+      updated_at: format_date(case_data.updated_at)
+    }
+  end
+
+  defp serialize_entity(entity) do
+    %{
+      id: entity.id,
+      name: entity.name,
+      type: entity.type,
+      identifiers: entity.identifiers |> Enum.map(fn {k, v} -> "#{k}=#{v}" end) |> Enum.join("; "),
+      created_at: format_date(entity.created_at),
+      updated_at: format_date(entity.updated_at)
+    }
+  end
+
+  defp to_csv([]), do: ""
+
+  defp to_csv([first | _] = rows) do
+    headers = first |> Map.keys() |> Enum.sort()
+    header_line = Enum.map_join(headers, ",", &csv_escape(to_string(&1)))
+
+    data_lines =
+      Enum.map_join(rows, "\n", fn row ->
+        Enum.map_join(headers, ",", fn h ->
+          row |> Map.get(h, "") |> to_string() |> csv_escape()
+        end)
+      end)
+
+    "#{header_line}\n#{data_lines}"
+  end
+
+  defp csv_escape(value) do
+    if String.contains?(value, [",", "\"", "\n"]) do
+      "\"#{String.replace(value, "\"", "\"\"")}\""
+    else
+      value
+    end
+  end
+
+  defp to_markdown_table([]), do: "_No data_"
+
+  defp to_markdown_table([first | _] = rows) do
+    headers = first |> Map.keys() |> Enum.sort()
+    header_line = "| " <> Enum.map_join(headers, " | ", &to_string/1) <> " |"
+    separator = "| " <> Enum.map_join(headers, " | ", fn _ -> "---" end) <> " |"
+
+    data_lines =
+      Enum.map_join(rows, "\n", fn row ->
+        "| " <>
+          Enum.map_join(headers, " | ", fn h ->
+            row |> Map.get(h, "") |> to_string() |> String.replace("|", "\\|")
+          end) <> " |"
+      end)
+
+    "#{header_line}\n#{separator}\n#{data_lines}"
+  end
+
+  defp slug(name) do
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9]+/, "-")
+    |> String.trim("-")
+  end
 
   defp overview_tab(assigns) do
     ~H"""
