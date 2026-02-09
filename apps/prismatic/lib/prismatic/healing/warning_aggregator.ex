@@ -30,11 +30,15 @@ defmodule Prismatic.Healing.WarningAggregator do
     general: %{count: 20, timeframe_ms: 300_000}
   }
 
+  # Minimum 30 seconds between critical healing attempts
+  @healing_cooldown_ms 30_000
+
   defstruct [
     :warnings,
     :warning_counts,
     :last_cleanup,
-    :self_healing_enabled
+    :self_healing_enabled,
+    :last_critical_healing_at
   ]
 
   # Public API
@@ -94,7 +98,8 @@ defmodule Prismatic.Healing.WarningAggregator do
       warnings: :ets.new(:warnings, [:ordered_set, :private]),
       warning_counts: %{},
       last_cleanup: System.system_time(:millisecond),
-      self_healing_enabled: Keyword.get(opts, :self_healing_enabled, true)
+      self_healing_enabled: Keyword.get(opts, :self_healing_enabled, true),
+      last_critical_healing_at: 0
     }
 
     # Schedule periodic cleanup
@@ -151,12 +156,21 @@ defmodule Prismatic.Healing.WarningAggregator do
       end)
     end
 
-    # Check for self-healing triggers
-    if state.self_healing_enabled do
-      check_and_trigger_healing(category, updated_counts, state.warnings, validated_timestamp)
-    end
+    # Check for self-healing triggers (with cooldown protection)
+    new_state =
+      if state.self_healing_enabled do
+        check_and_trigger_healing(
+          category,
+          updated_counts,
+          state.warnings,
+          validated_timestamp,
+          %{state | warning_counts: updated_counts}
+        )
+      else
+        %{state | warning_counts: updated_counts}
+      end
 
-    {:noreply, %{state | warning_counts: updated_counts}}
+    {:noreply, new_state}
   end
 
   @impl GenServer
@@ -252,7 +266,7 @@ defmodule Prismatic.Healing.WarningAggregator do
     end
   end
 
-  defp check_and_trigger_healing(category, _counts, warnings_table, current_timestamp) do
+  defp check_and_trigger_healing(category, _counts, warnings_table, current_timestamp, state) do
     threshold = Map.get(@trigger_thresholds, category, @trigger_thresholds.general)
     count_threshold = threshold.count
     timeframe_ms = threshold.timeframe_ms
@@ -267,15 +281,35 @@ defmodule Prismatic.Healing.WarningAggregator do
       |> Enum.count(fn warning -> warning.category == category end)
 
     if recent_warnings_count >= count_threshold do
-      # Get recent warnings for context
-      recent_warnings =
-        warnings_table
-        |> :ets.select([{{{:"$1", :_}, :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
-        |> Enum.filter(fn warning -> warning.category == category end)
-        # Last 5 warnings
-        |> Enum.take(-5)
+      # Enforce cooldown for critical healing to prevent cascade loops
+      now = System.system_time(:millisecond)
+      last_healing = state.last_critical_healing_at || 0
 
-      trigger_self_healing(category, "threshold_exceeded", recent_warnings)
+      if category == :critical and now - last_healing < @healing_cooldown_ms do
+        Logger.warning(
+          "[WarningAggregator] Skipping critical healing (cooldown active, #{now - last_healing}ms since last)"
+        )
+
+        state
+      else
+        # Get recent warnings for context
+        recent_warnings =
+          warnings_table
+          |> :ets.select([{{{:"$1", :_}, :"$2"}, [{:>=, :"$1", cutoff_time}], [:"$2"]}])
+          |> Enum.filter(fn warning -> warning.category == category end)
+          # Last 5 warnings
+          |> Enum.take(-5)
+
+        trigger_self_healing(category, "threshold_exceeded", recent_warnings)
+
+        if category == :critical do
+          %{state | last_critical_healing_at: now}
+        else
+          state
+        end
+      end
+    else
+      state
     end
   end
 
@@ -376,18 +410,25 @@ defmodule Prismatic.Healing.WarningAggregator do
     Enum.each(critical_actions, fn action ->
       case action do
         :restart_health_checks ->
-          try do
-            Health.restart_health_checks()
-            Logger.info("[SelfHealing] Restarted health checks")
-          rescue
-            UndefinedFunctionError ->
-              Logger.info(
-                "[SelfHealing] Health.restart_health_checks/0 not available - using fallback"
-              )
+          # PRODUCTION FIX: Spawn async to prevent blocking the healing pipeline.
+          # Synchronous health checks can cascade-crash if a checked component
+          # (e.g., Redis) is unavailable and the check itself triggers more warnings.
+          spawn(fn ->
+            try do
+              Health.restart_health_checks()
+              Logger.info("[SelfHealing] Restarted health checks (async)")
+            rescue
+              UndefinedFunctionError ->
+                Logger.info(
+                  "[SelfHealing] Health.restart_health_checks/0 not available - using fallback"
+                )
 
-              # Fallback: just log the action
-              Logger.info("[SelfHealing] Health check restart requested (fallback)")
-          end
+              e ->
+                Logger.warning(
+                  "[SelfHealing] Health check restart failed: #{Exception.message(e)}"
+                )
+            end
+          end)
 
         :clear_error_state ->
           # Clear any error states in the system

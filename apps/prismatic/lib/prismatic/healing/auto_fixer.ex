@@ -187,9 +187,9 @@ defmodule Prismatic.Healing.AutoFixer do
   defp apply_fix_strategy(:add_missing_function, message, metadata) do
     case extract_function_info(message) do
       {:ok, module, function, arity} ->
-        Logger.info("[AutoFixer] Would add missing function: #{module}.#{function}/#{arity}")
+        Logger.info("[AutoFixer] Recorded fix intention: #{module}.#{function}/#{arity}")
 
-        # Log the fix intention - actual code modification would require file system access
+        # Store the fix intention - actual code modification would require file system access
         store_fix_intention(:add_function, %{
           module: module,
           function: function,
@@ -198,7 +198,8 @@ defmodule Prismatic.Healing.AutoFixer do
           line: Map.get(metadata, :line)
         })
 
-        {:ok, :fixed}
+        # Return :no_fix_needed since we only stored the intention, not actually fixed
+        {:ok, :no_fix_needed}
 
       :error ->
         {:error, :could_not_parse_function}

@@ -14,7 +14,13 @@ defmodule PrismaticStorageRedis.Application do
       {PrismaticStorageRedis.ConnectionPool, []}
     ]
 
-    opts = [strategy: :one_for_one, name: PrismaticStorageRedis.Supervisor]
+    opts = [
+      strategy: :one_for_one,
+      name: PrismaticStorageRedis.Supervisor,
+      max_restarts: 5,
+      max_seconds: 60
+    ]
+
     Supervisor.start_link(children, opts)
   end
 end
