@@ -50,6 +50,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           |> assign(:readme, readme)
           |> assign(:agents_md, agents_md)
           |> assign(:active_tab, :overview)
+          |> assign(:timeline_entries, [])
           |> assign(:show_add_entity, false)
           |> assign(:available_entities, PrismaticDd.list_entities())
           |> assign(:editing_notes, false)
@@ -89,8 +90,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
-  def handle_params(_params, _uri, socket) do
-    {:noreply, assign(socket, :view, :list)}
+  def handle_params(params, _uri, socket) do
+    filter_status = parse_case_status(params["status"])
+
+    socket =
+      socket
+      |> assign(:view, :list)
+      |> assign(:filter_status, filter_status)
+      |> load_cases()
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -166,10 +175,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     socket = assign(socket, :active_tab, tab_atom)
 
     socket =
-      if tab_atom == :graph do
-        push_event(socket, "graph_data", graph_payload(socket.assigns))
-      else
-        socket
+      case tab_atom do
+        :graph ->
+          push_event(socket, "graph_data", graph_payload(socket.assigns))
+
+        :timeline ->
+          entries = build_timeline(socket.assigns.case_data)
+          assign(socket, :timeline_entries, entries)
+
+        _ ->
+          socket
       end
 
     {:noreply, socket}
@@ -393,6 +408,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
     end
   end
+
+  defp parse_case_status("draft"), do: :draft
+  defp parse_case_status("active"), do: :active
+  defp parse_case_status("review"), do: :review
+  defp parse_case_status("closed"), do: :closed
+  defp parse_case_status(_), do: nil
 
   defp load_cases(socket) do
     cases =
@@ -644,6 +665,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <button phx-click="switch_tab" phx-value-tab="agents" class={tab_class(@active_tab, :agents)}>
             AGENTS
           </button>
+          <button phx-click="switch_tab" phx-value-tab="timeline" class={tab_class(@active_tab, :timeline)}>
+            Timeline
+          </button>
         </nav>
       </div>
       
@@ -657,6 +681,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           case_graph={@case_graph}
           readme={@readme}
           agents_md={@agents_md}
+          timeline_entries={@timeline_entries}
         />
         <!-- Section Content -->
         <%= case @active_tab do %>
@@ -675,6 +700,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <.markdown_tab content={@readme} title="README.md" tab="readme" />
           <% :agents -> %>
             <.markdown_tab content={@agents_md} title="AGENTS.md" tab="agents" />
+          <% :timeline -> %>
+            <.case_timeline entries={@timeline_entries} />
         <% end %>
       </div>
     </div>
@@ -975,6 +1002,13 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     "AGENTS.md — #{word_count} words."
   end
 
+  defp tab_summary(:timeline, assigns) do
+    entry_count = length(Map.get(assigns, :timeline_entries, []))
+    entity_count = length(assigns.case_entities)
+
+    "Timeline — #{entry_count} events. #{entity_count} entities tracked."
+  end
+
   # Export functions
 
   defp export_tab_data(:overview, format, assigns) do
@@ -1030,6 +1064,22 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       :csv ->
         {assigns.readme, "#{case_name}-readme.txt", "text/plain"}
     end
+  end
+
+  defp export_tab_data(:timeline, format, assigns) do
+    entries = Map.get(assigns, :timeline_entries, [])
+
+    data =
+      Enum.map(entries, fn entry ->
+        %{
+          timestamp: entry.timestamp,
+          type: entry.type,
+          description: entry.description
+        }
+      end)
+
+    case_name = slug(assigns.case_data.name)
+    format_export(data, "#{case_name}-timeline", format)
   end
 
   defp export_tab_data(:agents, format, assigns) do
@@ -1398,6 +1448,139 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <pre class="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-auto max-h-96">{@content}</pre>
     </div>
     """
+  end
+
+  defp case_timeline(assigns) do
+    ~H"""
+    <%= if Enum.empty?(@entries) do %>
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No timeline events</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          Timeline events will appear as the case evolves.
+        </p>
+      </div>
+    <% else %>
+      <ol class="relative border-l border-gray-200 dark:border-gray-700 ml-3">
+        <%= for entry <- @entries do %>
+          <li class="mb-8 ml-6">
+            <span class={[
+              "absolute flex items-center justify-center w-6 h-6 rounded-full -left-3 ring-4 ring-white dark:ring-gray-800",
+              timeline_dot_class(entry.type)
+            ]}>
+              <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d={timeline_icon_path(entry.type)} />
+              </svg>
+            </span>
+            <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  {entry.label}
+                </span>
+                <time class="text-xs font-normal text-gray-500 dark:text-gray-400">
+                  {entry.timestamp}
+                </time>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400">{entry.description}</p>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+    """
+  end
+
+  @spec build_timeline(Case.t()) :: [map()]
+  defp build_timeline(case_data) do
+    created_entry = %{
+      type: :created,
+      label: "Case created",
+      description: "Case \"#{case_data.name}\" was created.",
+      timestamp: format_date(case_data.created_at),
+      sort_key: case_data.created_at
+    }
+
+    entity_entries =
+      Enum.map(case_data.entity_ids, fn entity_id ->
+        {entity_name, entity_type} =
+          case PrismaticDd.get_entity(entity_id) do
+            {:ok, entity} -> {entity.name, entity.type}
+            _ -> {entity_id, :unknown}
+          end
+
+        %{
+          type: :entity_added,
+          label: "Entity added",
+          description: "#{entity_name} (#{entity_type})",
+          timestamp: format_date(case_data.updated_at),
+          sort_key: case_data.updated_at
+        }
+      end)
+
+    notes_entry =
+      if case_data.notes != nil and case_data.notes != "" do
+        preview =
+          case_data.notes
+          |> String.slice(0, 120)
+          |> then(fn s ->
+            if String.length(case_data.notes) > 120, do: s <> "...", else: s
+          end)
+
+        [
+          %{
+            type: :note,
+            label: "Note added",
+            description: preview,
+            timestamp: format_date(case_data.updated_at),
+            sort_key: case_data.updated_at
+          }
+        ]
+      else
+        []
+      end
+
+    status_entry = %{
+      type: :status,
+      label: "Current status",
+      description: "#{Case.status_label(case_data.status)} | Risk: #{Case.risk_label(case_data.risk_level)}",
+      timestamp: format_date(case_data.updated_at),
+      sort_key: case_data.updated_at
+    }
+
+    [created_entry | entity_entries ++ notes_entry ++ [status_entry]]
+  end
+
+  @spec timeline_dot_class(atom()) :: String.t()
+  defp timeline_dot_class(type) do
+    case type do
+      :created -> "bg-green-500"
+      :entity_added -> "bg-blue-500"
+      :note -> "bg-yellow-500"
+      :status -> "bg-purple-500"
+      _ -> "bg-gray-500"
+    end
+  end
+
+  @spec timeline_icon_path(atom()) :: String.t()
+  defp timeline_icon_path(type) do
+    case type do
+      :created ->
+        "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+
+      :entity_added ->
+        "M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+
+      :note ->
+        "M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2z"
+
+      :status ->
+        "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+
+      _ ->
+        "M10 18a8 8 0 100-16 8 8 0 000 16z"
+    end
   end
 
   # Helpers

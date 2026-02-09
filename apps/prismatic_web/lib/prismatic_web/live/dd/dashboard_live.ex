@@ -152,6 +152,28 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
       </div>
       
+    <!-- Quick Create -->
+      <div class="flex items-center gap-3 mb-6">
+        <.link
+          navigate={~p"/dd/cases/new"}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 border border-blue-600 dark:border-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          New Case
+        </.link>
+        <.link
+          navigate={~p"/dd/entities/new"}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-purple-600 dark:text-purple-400 border border-purple-600 dark:border-purple-400 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/30 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          New Entity
+        </.link>
+      </div>
+
     <!-- Charts Row -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <!-- Entity Type Distribution -->
@@ -388,21 +410,31 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <% else %>
           <ul class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for case_data <- Enum.take(@cases, 5) do %>
-              <li class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
-                <.link navigate={~p"/dd/cases/#{case_data.id}"} class="block">
+              <li class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <.link navigate={~p"/dd/cases/#{case_data.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
-                    <div>
-                      <h3 class="font-medium text-gray-900 dark:text-white">{case_data.name}</h3>
-                      <p class="text-sm text-gray-500 dark:text-gray-400">
-                        {length(case_data.entity_ids)} entities
-                      </p>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="font-medium text-gray-900 dark:text-white truncate">
+                        {case_data.name}
+                      </h3>
+                      <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span class="inline-flex items-center gap-1">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          {length(case_data.entity_ids)} entities
+                        </span>
+                        <%= if case_data.description != "" do %>
+                          <span class="truncate max-w-[200px]">{case_data.description}</span>
+                        <% end %>
+                      </div>
                     </div>
-                    <div class="flex gap-2">
-                      <span class={status_badge_class(case_data.status)}>
-                        {case_data.status}
-                      </span>
+                    <div class="flex items-center gap-2 ml-4 flex-shrink-0">
                       <span class={risk_badge_class(case_data.risk_level)}>
                         {case_data.risk_level}
+                      </span>
+                      <span class={status_badge_class(case_data.status)}>
+                        {case_data.status}
                       </span>
                     </div>
                   </div>
@@ -438,20 +470,37 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <% else %>
           <ul class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for entity <- Enum.take(@entities, 5) do %>
-              <li class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
-                <.link navigate={~p"/dd/entities/#{entity.id}"} class="block">
+              <li class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <.link navigate={~p"/dd/entities/#{entity.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                       <span class={entity_icon_class(entity.type)}>
                         {entity_icon(entity.type)}
                       </span>
-                      <div>
-                        <h3 class="font-medium text-gray-900 dark:text-white">{entity.name}</h3>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">{entity.type}</p>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <h3 class="font-medium text-gray-900 dark:text-white truncate">
+                            {entity.name}
+                          </h3>
+                          <span class={entity_type_badge_class(entity.type)}>
+                            {entity.type}
+                          </span>
+                        </div>
+                        <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                          <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
+                            </svg>
+                            {map_size(entity.identifiers)} identifiers
+                          </span>
+                          <span class="inline-flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                            </svg>
+                            {Map.get(@rel_counts, entity.id, 0)} relationships
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <div class="text-xs text-gray-400">
-                      {Map.get(@rel_counts, entity.id, 0)} relationships
                     </div>
                   </div>
                 </.link>
@@ -484,6 +533,18 @@ defmodule PrismaticWeb.DD.DashboardLive do
       :medium -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
       :high -> "#{base} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
       :critical -> "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+    end
+  end
+
+  defp entity_type_badge_class(type) do
+    base = "px-2 py-0.5 text-xs font-medium rounded-full"
+
+    case type do
+      :person -> "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+      :company -> "#{base} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+      :domain -> "#{base} bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
+      :asset -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
       _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
     end
   end

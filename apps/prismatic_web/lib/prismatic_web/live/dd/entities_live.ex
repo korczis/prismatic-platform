@@ -61,6 +61,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:active_tab, :overview)
           |> assign(:show_rel_form, false)
           |> assign(:show_doc_form, false)
+          |> assign(:show_analysis_form, false)
           |> assign(:all_entities, PrismaticDd.list_entities())
           |> assign(:editing, false)
           |> assign(:edit_name, entity.name)
@@ -88,8 +89,16 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
-  def handle_params(_params, _uri, socket) do
-    {:noreply, assign(socket, :view, :list)}
+  def handle_params(params, _uri, socket) do
+    filter_type = parse_entity_type(params["type"])
+
+    socket =
+      socket
+      |> assign(:view, :list)
+      |> assign(:filter_type, filter_type)
+      |> load_entities()
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -367,6 +376,34 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   @impl true
+  def handle_event("toggle_analysis_form", _params, socket) do
+    {:noreply, assign(socket, :show_analysis_form, !socket.assigns.show_analysis_form)}
+  end
+
+  @impl true
+  def handle_event("add_analysis", %{"category" => category, "results" => results_json}, socket) do
+    case Jason.decode(results_json) do
+      {:ok, results} ->
+        case PrismaticDd.add_analysis(socket.assigns.entity.id, category, results) do
+          {:ok, updated_entity} ->
+            socket =
+              socket
+              |> assign(:entity, updated_entity)
+              |> assign(:show_analysis_form, false)
+              |> put_flash(:info, "Analysis '#{category}' added")
+
+            {:noreply, socket}
+
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+        end
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Invalid JSON in results field")}
+    end
+  end
+
+  @impl true
   def handle_event("toggle_doc_form", _params, socket) do
     {:noreply, assign(socket, :show_doc_form, !socket.assigns.show_doc_form)}
   end
@@ -443,6 +480,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
     %{nodes: [center_node | related_nodes], edges: edges}
   end
+
+  defp parse_entity_type("person"), do: :person
+  defp parse_entity_type("company"), do: :company
+  defp parse_entity_type("domain"), do: :domain
+  defp parse_entity_type("asset"), do: :asset
+  defp parse_entity_type(_), do: nil
 
   defp load_entities(socket) do
     entities =
@@ -659,7 +702,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.entity_overview entity={@entity} />
+            <.entity_overview entity={@entity} show_analysis_form={@show_analysis_form} />
           <% :relationships -> %>
             <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} show_rel_form={@show_rel_form} all_entities={@all_entities} />
           <% :network -> %>
@@ -913,17 +956,50 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <% end %>
       
     <!-- Analysis -->
-      <%= if map_size(@entity.analysis) > 0 do %>
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Analysis Results</h3>
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Analysis Results</h3>
+          <button
+            phx-click="toggle_analysis_form"
+            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+          >
+            <%= if @show_analysis_form, do: "Cancel", else: "+ Add Analysis" %>
+          </button>
+        </div>
+
+        <%= if @show_analysis_form do %>
+          <form phx-submit="add_analysis" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Analysis</h4>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Category *</label>
+                <input type="text" name="category" required placeholder="e.g., risk_assessment, financial_review" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Results (JSON) *</label>
+                <textarea name="results" rows="6" required placeholder={"{\n  \"score\": 85,\n  \"findings\": [\"clean record\"]\n}"} class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"></textarea>
+              </div>
+            </div>
+            <div class="mt-3 flex justify-end gap-2">
+              <button type="button" phx-click="toggle_analysis_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
+              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+            </div>
+          </form>
+        <% end %>
+
+        <%= if map_size(@entity.analysis) > 0 do %>
           <%= for {category, data} <- @entity.analysis do %>
             <div class="mb-4 bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
               <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{category}</div>
               <pre class="text-xs text-gray-600 dark:text-gray-400">{Jason.encode!(data, pretty: true)}</pre>
             </div>
           <% end %>
-        </div>
-      <% end %>
+        <% else %>
+          <%= unless @show_analysis_form do %>
+            <p class="text-gray-500 dark:text-gray-400">No analysis results yet.</p>
+          <% end %>
+        <% end %>
+      </div>
       
     <!-- Metadata -->
       <div class="text-sm text-gray-500 dark:text-gray-400">
