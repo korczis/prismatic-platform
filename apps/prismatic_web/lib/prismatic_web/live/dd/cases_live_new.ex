@@ -53,6 +53,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           |> assign(:show_add_entity, false)
           |> assign(:available_entities, PrismaticDd.list_entities())
           |> assign(:editing_notes, false)
+          |> assign(:editing_description, false)
+          |> assign(:editing_tags, false)
 
         {:noreply, socket}
 
@@ -285,6 +287,71 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("edit_description", _params, socket) do
+    {:noreply, assign(socket, :editing_description, true)}
+  end
+
+  @impl true
+  def handle_event("save_description", %{"description" => desc}, socket) do
+    case_data = socket.assigns.case_data
+    updated = %{case_data | description: String.trim(desc), updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_case(updated) do
+      {:ok, saved} ->
+        socket =
+          socket
+          |> assign(:case_data, saved)
+          |> assign(:editing_description, false)
+          |> put_flash(:info, "Description updated")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("edit_tags", _params, socket) do
+    {:noreply, assign(socket, :editing_tags, true)}
+  end
+
+  @impl true
+  def handle_event("save_tags", %{"tags" => tags_str}, socket) do
+    tags =
+      tags_str
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
+    case_data = socket.assigns.case_data
+    updated = %{case_data | tags: tags, updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_case(updated) do
+      {:ok, saved} ->
+        socket =
+          socket
+          |> assign(:case_data, saved)
+          |> assign(:editing_tags, false)
+          |> put_flash(:info, "Tags updated")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("cancel_edit_field", %{"field" => field}, socket) do
+    case field do
+      "description" -> {:noreply, assign(socket, :editing_description, false)}
+      "tags" -> {:noreply, assign(socket, :editing_tags, false)}
+      _ -> {:noreply, socket}
+    end
+  end
+
+  @impl true
   def handle_event("sort_cases", %{"field" => field}, socket) do
     field_atom = String.to_existing_atom(field)
 
@@ -497,16 +564,42 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <div class="mb-6 flex items-start justify-between">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@case_data.name}</h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">{@case_data.description}</p>
-          <div class="mt-3 flex items-center gap-2 flex-wrap">
-            <span class={case_status_badge(@case_data.status)}>{Case.status_label(@case_data.status)}</span>
-            <span class={case_risk_badge(@case_data.risk_level)}>{Case.risk_label(@case_data.risk_level)} risk</span>
-            <%= for tag <- @case_data.tags do %>
-              <span class="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300">
-                {tag}
-              </span>
-            <% end %>
-          </div>
+          <%= if @editing_description do %>
+            <form phx-submit="save_description" class="mt-2">
+              <textarea name="description" rows="2" autofocus class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.description}</textarea>
+              <div class="mt-1 flex gap-2">
+                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">Save</button>
+                <button type="button" phx-click="cancel_edit_field" phx-value-field="description" class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+              </div>
+            </form>
+          <% else %>
+            <p class="mt-2 text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 group" phx-click="edit_description">
+              {@case_data.description}
+              <svg class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            </p>
+          <% end %>
+          <%= if @editing_tags do %>
+            <form phx-submit="save_tags" class="mt-3">
+              <input type="text" name="tags" value={Enum.join(@case_data.tags, ", ")} autofocus class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm" placeholder="tag1, tag2, tag3" />
+              <div class="mt-1 flex gap-2">
+                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">Save</button>
+                <button type="button" phx-click="cancel_edit_field" phx-value-field="tags" class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+              </div>
+            </form>
+          <% else %>
+            <div class="mt-3 flex items-center gap-2 flex-wrap">
+              <span class={case_status_badge(@case_data.status)}>{Case.status_label(@case_data.status)}</span>
+              <span class={case_risk_badge(@case_data.risk_level)}>{Case.risk_label(@case_data.risk_level)} risk</span>
+              <%= for tag <- @case_data.tags do %>
+                <span class="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-700 dark:text-gray-300">
+                  {tag}
+                </span>
+              <% end %>
+              <button phx-click="edit_tags" class="px-2 py-1 text-xs text-gray-400 hover:text-blue-500 border border-dashed border-gray-300 dark:border-gray-600 rounded">
+                Edit tags
+              </button>
+            </div>
+          <% end %>
         </div>
         <div class="flex gap-2">
           <select

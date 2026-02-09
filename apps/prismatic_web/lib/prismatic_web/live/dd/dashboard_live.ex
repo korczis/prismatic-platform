@@ -96,30 +96,60 @@ defmodule PrismaticWeb.DD.DashboardLive do
       
     <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Cases</div>
+        <.link navigate={~p"/dd/cases"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Cases</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-gray-900 dark:text-white">{@stats.total_cases}</div>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+        </.link>
+        <.link navigate={~p"/dd/cases?status=active"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-green-600">{@stats.active_cases}</div>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Entities</div>
+        </.link>
+        <.link navigate={~p"/dd/entities"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Entities</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Persons</div>
+        </.link>
+        <.link navigate={~p"/dd/entities?type=person"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Persons</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-purple-600">{@stats.persons}</div>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Companies</div>
+        </.link>
+        <.link navigate={~p"/dd/entities?type=company"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Companies</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-orange-600">{@stats.companies}</div>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Relationships</div>
+        </.link>
+        <.link navigate={~p"/dd/graph"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">Relationships</div>
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
           <div class="text-2xl font-bold text-cyan-600">{@stats.total_relationships}</div>
-        </div>
+        </.link>
       </div>
       
     <!-- Charts Row -->

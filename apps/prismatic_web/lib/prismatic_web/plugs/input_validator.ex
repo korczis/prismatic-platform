@@ -166,7 +166,8 @@ defmodule PrismaticWeb.Plugs.InputValidator do
   end
 
   defp validate_path_param("id", value) do
-    # UUID or integer ID validation
+    # UUID, integer, or slug ID validation
+    # Slugs allow alphanumeric characters and hyphens (e.g., "person-jan-novak-233474")
     cond do
       Regex.match?(~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, value) ->
         :ok
@@ -174,8 +175,13 @@ defmodule PrismaticWeb.Plugs.InputValidator do
       Regex.match?(~r/^\d+$/, value) ->
         :ok
 
+      Regex.match?(~r/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/, value) and
+          String.length(value) <= @max_param_length ->
+        :ok
+
       true ->
-        raise ArgumentError, "Invalid ID format: #{value}. Must be a UUID or integer"
+        raise ArgumentError,
+              "Invalid ID format: #{value}. Must be a UUID, integer, or alphanumeric slug"
     end
   end
 

@@ -21,6 +21,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       |> assign(:view, :list)
       |> assign(:filter_type, nil)
       |> assign(:search_query, "")
+      |> assign(:sort_by, :updated_at)
+      |> assign(:sort_dir, :desc)
       |> load_entities()
 
     {:ok, socket}
@@ -58,6 +60,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:related_entity_map, related_entity_map)
           |> assign(:active_tab, :overview)
           |> assign(:show_rel_form, false)
+          |> assign(:show_doc_form, false)
           |> assign(:all_entities, PrismaticDd.list_entities())
           |> assign(:editing, false)
           |> assign(:edit_name, entity.name)
@@ -106,6 +109,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     socket =
       socket
       |> assign(:search_query, query)
+      |> load_entities()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("sort_entities", %{"field" => field}, socket) do
+    field_atom = String.to_existing_atom(field)
+
+    dir =
+      if socket.assigns.sort_by == field_atom and socket.assigns.sort_dir == :asc,
+        do: :desc,
+        else: :asc
+
+    socket =
+      socket
+      |> assign(:sort_by, field_atom)
+      |> assign(:sort_dir, dir)
       |> load_entities()
 
     {:noreply, socket}
@@ -345,6 +366,47 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     end
   end
 
+  @impl true
+  def handle_event("toggle_doc_form", _params, socket) do
+    {:noreply, assign(socket, :show_doc_form, !socket.assigns.show_doc_form)}
+  end
+
+  @impl true
+  def handle_event("add_document", %{"name" => name, "type" => type, "content" => content}, socket) do
+    entity_id = socket.assigns.entity.id
+
+    case PrismaticDd.add_document(entity_id, name, type, content) do
+      {:ok, updated_entity} ->
+        socket =
+          socket
+          |> assign(:entity, updated_entity)
+          |> assign(:show_doc_form, false)
+          |> put_flash(:info, "Document '#{name}' attached")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("remove_document", %{"index" => index_str}, socket) do
+    entity = socket.assigns.entity
+    index = String.to_integer(index_str)
+
+    updated_docs = List.delete_at(entity.documents, index)
+    updated = %{entity | documents: updated_docs, updated_at: DateTime.utc_now()}
+
+    case PrismaticDd.update_entity(updated) do
+      {:ok, saved} ->
+        {:noreply, socket |> assign(:entity, saved) |> put_flash(:info, "Document removed")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
   defp entity_graph_payload(assigns) do
     exploration = assigns.exploration
     center = exploration.center
@@ -397,6 +459,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       all_rels
       |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
       |> Enum.frequencies()
+
+    sort_by = socket.assigns.sort_by
+    sort_dir = socket.assigns.sort_dir
+
+    entities =
+      Enum.sort_by(
+        entities,
+        fn e ->
+          case sort_by do
+            :name -> String.downcase(e.name)
+            :type -> to_string(e.type)
+            :updated_at -> e.updated_at
+            :relationships -> Map.get(rel_counts, e.id, 0)
+            _ -> e.updated_at
+          end
+        end,
+        if(sort_dir == :asc, do: :asc, else: :desc)
+      )
 
     socket
     |> assign(:entities, entities)
@@ -585,7 +665,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% :network -> %>
             <.entity_network exploration={@exploration} />
           <% :documents -> %>
-            <.entity_documents entity={@entity} />
+            <.entity_documents entity={@entity} show_doc_form={@show_doc_form} />
         <% end %>
       </div>
     </div>
@@ -662,48 +742,123 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </.link>
         </div>
       <% else %>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <%= for entity <- @entities do %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow">
-              <div class="flex items-start justify-between">
-                <div class="flex items-center gap-3">
-                  <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
-                  <div>
-                    <.link
-                      navigate={~p"/dd/entities/#{entity.id}"}
-                      class="font-medium text-gray-900 dark:text-white hover:text-blue-600"
-                    >
-                      {entity.name}
-                    </.link>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">{entity.type}</div>
-                  </div>
-                </div>
-                <button
-                  phx-click="delete_entity"
-                  phx-value-id={entity.id}
-                  data-confirm="Delete this entity and all its relationships?"
-                  class="text-gray-400 hover:text-red-600 text-sm"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <%= if map_size(entity.identifiers) > 0 do %>
-                <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                  <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
-                    <%= for {k, v} <- Enum.take(entity.identifiers, 3) do %>
-                      <div><span class="font-medium">{k}:</span> {v}</div>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-900">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_entities" phx-value-field="name">
+                  <span class="flex items-center gap-1">
+                    Entity
+                    <%= if @sort_by == :name do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
                     <% end %>
-                  </div>
-                </div>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_entities" phx-value-field="type">
+                  <span class="flex items-center gap-1">
+                    Type
+                    <%= if @sort_by == :type do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Identifiers</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_entities" phx-value-field="relationships">
+                  <span class="flex items-center gap-1">
+                    Relationships
+                    <%= if @sort_by == :relationships do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_entities" phx-value-field="updated_at">
+                  <span class="flex items-center gap-1">
+                    Updated
+                    <%= if @sort_by == :updated_at do %>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <%= if @sort_dir == :asc do %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        <% else %>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        <% end %>
+                      </svg>
+                    <% end %>
+                  </span>
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <%= for entity <- @entities do %>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm"}>{entity_icon(entity.type)}</span>
+                      <.link
+                        navigate={~p"/dd/entities/#{entity.id}"}
+                        class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        {entity.name}
+                      </.link>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class={type_badge_class(entity.type)}>
+                      {String.capitalize(to_string(entity.type))}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <%= if map_size(entity.identifiers) > 0 do %>
+                      <div class="text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
+                        <%= for {k, v} <- Enum.take(entity.identifiers, 2) do %>
+                          <div><span class="font-medium">{k}:</span> {v}</div>
+                        <% end %>
+                        <%= if map_size(entity.identifiers) > 2 do %>
+                          <div class="text-gray-400 dark:text-gray-500">+{map_size(entity.identifiers) - 2} more</div>
+                        <% end %>
+                      </div>
+                    <% else %>
+                      <span class="text-xs text-gray-400 dark:text-gray-500">--</span>
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 text-gray-900 dark:text-white">
+                    {Map.get(@rel_counts, entity.id, 0)}
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    {format_date(entity.updated_at)}
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      phx-click="delete_entity"
+                      phx-value-id={entity.id}
+                      data-confirm="Delete this entity and all its relationships?"
+                      class="text-red-600 hover:text-red-800 dark:text-red-400 text-sm"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
               <% end %>
-
-              <div class="mt-3 flex justify-between items-center text-xs text-gray-400">
-                <span>{Map.get(@rel_counts, entity.id, 0)} relationships</span>
-                <span>{format_date(entity.updated_at)}</span>
-              </div>
-            </div>
-          <% end %>
+            </tbody>
+          </table>
         </div>
       <% end %>
     </div>
@@ -1022,6 +1177,52 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
   defp entity_documents(assigns) do
     ~H"""
+    <!-- Add Document Button -->
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        Documents ({length(@entity.documents)})
+      </h3>
+      <button
+        phx-click="toggle_doc_form"
+        class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+      >
+        <%= if @show_doc_form, do: "Cancel", else: "+ Add Document" %>
+      </button>
+    </div>
+
+    <!-- Document Creation Form -->
+    <%= if @show_doc_form do %>
+      <form phx-submit="add_document" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Attach Document</h4>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Document Name *</label>
+            <input type="text" name="name" required placeholder="e.g., Annual Report 2025" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Document Type</label>
+            <select name="type" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <option value="report">Report</option>
+              <option value="evidence">Evidence</option>
+              <option value="contract">Contract</option>
+              <option value="correspondence">Correspondence</option>
+              <option value="analysis">Analysis</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Content / Notes</label>
+            <textarea name="content" rows="4" placeholder="Document content or notes..." class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"></textarea>
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end gap-2">
+          <button type="button" phx-click="toggle_doc_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
+          <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Attach</button>
+        </div>
+      </form>
+    <% end %>
+
+    <!-- Document List -->
     <%= if Enum.empty?(@entity.documents) do %>
       <div class="p-12 text-center">
         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1034,23 +1235,44 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </div>
     <% else %>
       <div class="space-y-3">
-        <%= for doc <- @entity.documents do %>
+        <%= for {doc, index} <- Enum.with_index(@entity.documents) do %>
           <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
             <div class="flex items-center gap-3">
               <span class="text-2xl">📄</span>
               <div>
                 <div class="font-medium text-gray-900 dark:text-white">{doc.name}</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{doc.type}</div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class={doc_type_badge_class(doc.type)}>{doc.type}</span>
+                  <span class="text-xs text-gray-400">{format_date(doc.created_at)}</span>
+                </div>
               </div>
             </div>
-            <div class="text-xs text-gray-400">
-              {format_date(doc.created_at)}
-            </div>
+            <button
+              phx-click="remove_document"
+              phx-value-index={index}
+              data-confirm={"Remove document '#{doc.name}'?"}
+              class="text-gray-400 hover:text-red-600 text-xs"
+            >
+              Delete
+            </button>
           </div>
         <% end %>
       </div>
     <% end %>
     """
+  end
+
+  defp doc_type_badge_class(type) do
+    base = "px-2 py-0.5 text-xs font-medium rounded"
+
+    case to_string(type) do
+      "report" -> "#{base} bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300"
+      "evidence" -> "#{base} bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300"
+      "contract" -> "#{base} bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300"
+      "correspondence" -> "#{base} bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300"
+      "analysis" -> "#{base} bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-300"
+      _ -> "#{base} bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+    end
   end
 
   # Helpers
@@ -1074,6 +1296,18 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       :domain -> "#{base} bg-green-100 dark:bg-green-900"
       :asset -> "#{base} bg-yellow-100 dark:bg-yellow-900"
       _ -> "#{base} bg-gray-100 dark:bg-gray-700"
+    end
+  end
+
+  defp type_badge_class(type) do
+    base = "px-2 py-1 text-xs font-medium rounded"
+
+    case type do
+      :person -> "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+      :company -> "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+      :domain -> "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+      :asset -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
     end
   end
 
