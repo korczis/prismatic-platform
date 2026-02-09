@@ -62,7 +62,8 @@ defmodule PrismaticPerimeterWeb.Application do
 
     # Add ChromicPDF if needed (but NOT if already started)
     children =
-      if Mix.env() != :test and should_start?() and not chromic_pdf_started?() do
+      if Application.get_env(:prismatic_perimeter_web, :env, :prod) != :test and should_start?() and
+           not chromic_pdf_started?() do
         base_children ++ [{ChromicPDF, chromic_pdf_opts()}]
       else
         base_children

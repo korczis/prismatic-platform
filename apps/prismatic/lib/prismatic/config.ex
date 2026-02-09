@@ -188,8 +188,8 @@ defmodule Prismatic.Config do
   """
   @spec test_env?() :: boolean()
   def test_env? do
-    Application.get_env(:prismatic, :environment) == :test or
-      Mix.env() == :test
+    (Application.get_env(:prismatic, :environment) || Application.get_env(:prismatic, :env)) ==
+      :test
   end
 
   @doc """
@@ -197,8 +197,8 @@ defmodule Prismatic.Config do
   """
   @spec prod_env?() :: boolean()
   def prod_env? do
-    Application.get_env(:prismatic, :environment) == :prod or
-      Mix.env() == :prod
+    (Application.get_env(:prismatic, :environment) || Application.get_env(:prismatic, :env, :prod)) ==
+      :prod
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.Config do
   """
   @spec dev_env?() :: boolean()
   def dev_env? do
-    Application.get_env(:prismatic, :environment) == :dev or
-      Mix.env() == :dev
+    (Application.get_env(:prismatic, :environment) || Application.get_env(:prismatic, :env)) ==
+      :dev
   end
 end
