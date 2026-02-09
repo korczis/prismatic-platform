@@ -23,6 +23,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       |> assign(:view, :list)
       |> assign(:show_modal, false)
       |> assign(:filter_status, nil)
+      |> assign(:search_query, "")
       |> load_cases()
 
     {:ok, socket}
@@ -47,6 +48,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           |> assign(:readme, readme)
           |> assign(:agents_md, agents_md)
           |> assign(:active_tab, :overview)
+          |> assign(:show_add_entity, false)
+          |> assign(:available_entities, PrismaticDd.list_entities())
 
         {:noreply, socket}
 
@@ -92,6 +95,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     socket =
       socket
       |> assign(:filter_status, filter)
+      |> load_cases()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("search_cases", %{"query" => query}, socket) do
+    socket =
+      socket
+      |> assign(:search_query, query)
       |> load_cases()
 
     {:noreply, socket}
@@ -233,8 +246,44 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end
   end
 
+  @impl true
+  def handle_event("toggle_add_entity", _params, socket) do
+    {:noreply, assign(socket, :show_add_entity, !socket.assigns.show_add_entity)}
+  end
+
+  @impl true
+  def handle_event("add_entity_to_case", %{"entity_id" => entity_id}, socket) do
+    case_id = socket.assigns.case_data.id
+
+    case PrismaticDd.add_entity_to_case(case_id, entity_id) do
+      {:ok, updated_case} ->
+        {:ok, entities} = PrismaticDd.case_entities(case_id)
+        {:ok, graph} = PrismaticDd.case_graph(case_id)
+
+        socket =
+          socket
+          |> assign(:case_data, updated_case)
+          |> assign(:case_entities, entities)
+          |> assign(:case_graph, graph)
+          |> assign(:show_add_entity, false)
+          |> assign(:available_entities, PrismaticDd.list_entities())
+          |> put_flash(:info, "Entity added to case")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
   defp load_cases(socket) do
-    cases = PrismaticDd.list_cases(socket.assigns.filter_status)
+    cases =
+      if socket.assigns.search_query == "" do
+        PrismaticDd.list_cases(socket.assigns.filter_status)
+      else
+        PrismaticDd.search_cases(socket.assigns.search_query)
+      end
+
     assign(socket, :cases, cases)
   end
 
@@ -445,7 +494,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% :overview -> %>
             <.overview_tab case_data={@case_data} entities={@case_entities} graph={@case_graph} />
           <% :entities -> %>
-            <.entities_tab entities={@case_entities} />
+            <.entities_tab
+              entities={@case_entities}
+              show_add_entity={@show_add_entity}
+              available_entities={@available_entities}
+              case_entity_ids={@case_data.entity_ids}
+            />
           <% :graph -> %>
             <.graph_tab graph={@case_graph} entities={@case_entities} />
           <% :readme -> %>
@@ -484,8 +538,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </.link>
       </div>
       
-    <!-- Filter -->
-      <div class="mb-4">
+    <!-- Filter + Search -->
+      <div class="mb-4 flex gap-4 items-center">
         <select
           phx-change="filter_status"
           name="status"
@@ -497,6 +551,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <option value="review" selected={@filter_status == :review}>Review</option>
           <option value="closed" selected={@filter_status == :closed}>Closed</option>
         </select>
+        <form phx-change="search_cases" class="flex-1 max-w-md">
+          <input
+            type="text"
+            name="query"
+            value={@search_query}
+            placeholder="Search cases..."
+            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+            phx-debounce="300"
+          />
+        </form>
       </div>
       
     <!-- Cases List -->
@@ -510,8 +574,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
-          <h3 class="mt-2 text-lg font-medium text-gray-900 dark:text-white">No cases</h3>
-          <p class="mt-1 text-gray-500 dark:text-gray-400">Create your first investigation case</p>
+          <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No cases</h3>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">Create your first investigation case to organize entities, relationships, and evidence.</p>
+          <.link navigate={~p"/dd/cases/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+            Create First Case
+          </.link>
         </div>
       <% else %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
@@ -932,10 +1000,50 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   defp entities_tab(assigns) do
     ~H"""
+    <div class="mb-4 flex justify-end">
+      <button
+        phx-click="toggle_add_entity"
+        class="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        Add Entity
+      </button>
+    </div>
+    <%= if @show_add_entity do %>
+      <div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Add Entity to Case</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+          <%= for entity <- @available_entities, entity.id not in @case_entity_ids do %>
+            <button
+              phx-click="add_entity_to_case"
+              phx-value-entity_id={entity.id}
+              class="flex items-center gap-2 p-2 text-left rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
+            >
+              <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
+              <div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">{entity.name}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+              </div>
+            </button>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
     <%= if Enum.empty?(@entities) do %>
-      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        No entities in this case.
-        <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline ml-1">Add entities</.link>
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities in this case</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          Add persons, companies, or other entities to this investigation to start building a relationship graph.
+        </p>
+        <.link navigate={~p"/dd/entities"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+          Add Entities
+        </.link>
       </div>
     <% else %>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -986,8 +1094,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     ~H"""
     <%= if Enum.empty?(@graph) do %>
-      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        No relationships between case entities.
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No relationships mapped</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          Create relationships between entities in this case to visualize the network graph. Add entities first, then link them together.
+        </p>
       </div>
     <% else %>
       <div id="dd-entity-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">

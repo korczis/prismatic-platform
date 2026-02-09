@@ -57,6 +57,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           |> assign(:exploration, exploration)
           |> assign(:related_entity_map, related_entity_map)
           |> assign(:active_tab, :overview)
+          |> assign(:show_rel_form, false)
+          |> assign(:all_entities, PrismaticDd.list_entities())
 
         {:noreply, socket}
 
@@ -194,6 +196,94 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     case PrismaticDd.add_identifier(entity_id, key, value) do
       {:ok, updated} ->
         {:noreply, assign(socket, :entity, updated)}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("toggle_rel_form", _params, socket) do
+    {:noreply, assign(socket, :show_rel_form, !socket.assigns.show_rel_form)}
+  end
+
+  @impl true
+  def handle_event("create_relationship", params, socket) do
+    entity_id = socket.assigns.entity.id
+    target_id = params["target_id"]
+    type = String.to_existing_atom(params["type"])
+
+    {from_id, to_id} =
+      if params["direction"] == "outgoing" do
+        {entity_id, target_id}
+      else
+        {target_id, entity_id}
+      end
+
+    case PrismaticDd.create_relationship(from_id, to_id, type) do
+      {:ok, _rel} ->
+        relationships = PrismaticDd.relationships_for(entity_id)
+        exploration = PrismaticDd.explore(entity_id, depth: 2)
+
+        related_ids =
+          relationships
+          |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+          |> Enum.uniq()
+          |> Enum.reject(&(&1 == entity_id))
+
+        related_entity_map =
+          Enum.reduce(related_ids, %{}, fn id, acc ->
+            case PrismaticDd.get_entity(id) do
+              {:ok, e} -> Map.put(acc, id, e)
+              _ -> acc
+            end
+          end)
+
+        socket =
+          socket
+          |> assign(:relationships, relationships)
+          |> assign(:exploration, exploration)
+          |> assign(:related_entity_map, related_entity_map)
+          |> assign(:show_rel_form, false)
+          |> put_flash(:info, "Relationship created")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("delete_relationship", %{"id" => rel_id}, socket) do
+    case PrismaticDd.delete_relationship(rel_id) do
+      :ok ->
+        entity_id = socket.assigns.entity.id
+        relationships = PrismaticDd.relationships_for(entity_id)
+        exploration = PrismaticDd.explore(entity_id, depth: 2)
+
+        related_ids =
+          relationships
+          |> Enum.flat_map(fn rel -> [rel.from_id, rel.to_id] end)
+          |> Enum.uniq()
+          |> Enum.reject(&(&1 == entity_id))
+
+        related_entity_map =
+          Enum.reduce(related_ids, %{}, fn id, acc ->
+            case PrismaticDd.get_entity(id) do
+              {:ok, e} -> Map.put(acc, id, e)
+              _ -> acc
+            end
+          end)
+
+        socket =
+          socket
+          |> assign(:relationships, relationships)
+          |> assign(:exploration, exploration)
+          |> assign(:related_entity_map, related_entity_map)
+          |> put_flash(:info, "Relationship deleted")
+
+        {:noreply, socket}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed: #{inspect(reason)}")}
@@ -403,7 +493,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% :overview -> %>
             <.entity_overview entity={@entity} />
           <% :relationships -> %>
-            <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} />
+            <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} show_rel_form={@show_rel_form} all_entities={@all_entities} />
           <% :network -> %>
             <.entity_network exploration={@exploration} />
           <% :documents -> %>
@@ -476,8 +566,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
             />
           </svg>
-          <h3 class="mt-2 text-lg font-medium text-gray-900 dark:text-white">No entities</h3>
-          <p class="mt-1 text-gray-500 dark:text-gray-400">Create persons, companies, or other entities</p>
+          <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities</h3>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">Create persons, companies, or other entities to start your investigations.</p>
+          <.link navigate={~p"/dd/entities/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+            Create First Entity
+          </.link>
         </div>
       <% else %>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -589,10 +683,93 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   end
 
   defp entity_relationships(assigns) do
+    filtered_entities =
+      Enum.reject(assigns.all_entities, fn e -> e.id == assigns.entity.id end)
+
+    assigns = assign(assigns, :filtered_entities, filtered_entities)
+
     ~H"""
+    <!-- Add Relationship Button -->
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        Relationships ({length(@relationships)})
+      </h3>
+      <button
+        phx-click="toggle_rel_form"
+        class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+      >
+        <%= if @show_rel_form do %>
+          Cancel
+        <% else %>
+          + Add Relationship
+        <% end %>
+      </button>
+    </div>
+
+    <!-- Relationship Creation Form -->
+    <%= if @show_rel_form do %>
+      <form phx-submit="create_relationship" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Relationship</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Direction</label>
+            <select name="direction" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <option value="outgoing">{@entity.name} → Target</option>
+              <option value="incoming">Target → {@entity.name}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Target Entity</label>
+            <select name="target_id" required class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <option value="">Select entity...</option>
+              <%= for e <- @filtered_entities do %>
+                <option value={e.id}>{e.name} ({e.type})</option>
+              <% end %>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Relationship Type</label>
+            <select name="type" required class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+              <option value="owns">Owns</option>
+              <option value="owned_by">Owned by</option>
+              <option value="director_of">Director of</option>
+              <option value="has_director">Has director</option>
+              <option value="shareholder_of">Shareholder of</option>
+              <option value="has_shareholder">Has shareholder</option>
+              <option value="partner_with">Partner with</option>
+              <option value="employee_of">Employee of</option>
+              <option value="employs">Employs</option>
+              <option value="related_to">Related to</option>
+              <option value="invested_in">Invested in</option>
+              <option value="has_investor">Has investor</option>
+              <option value="founded">Founded</option>
+              <option value="founded_by">Founded by</option>
+              <option value="family_of">Family of</option>
+              <option value="associated_with">Associated with</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end gap-2">
+          <button type="button" phx-click="toggle_rel_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+            Cancel
+          </button>
+          <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            Create
+          </button>
+        </div>
+      </form>
+    <% end %>
+
+    <!-- Relationship List -->
     <%= if Enum.empty?(@relationships) do %>
-      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        No relationships for this entity.
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No relationships</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          This entity has no connections to other entities yet. Use the button above to create relationships.
+        </p>
       </div>
     <% else %>
       <div class="space-y-3">
@@ -629,6 +806,14 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <span class="text-gray-500">{other_id}</span>
               <% end %>
             </div>
+            <button
+              phx-click="delete_relationship"
+              phx-value-id={rel.id}
+              data-confirm="Delete this relationship?"
+              class="text-gray-400 hover:text-red-600 text-xs ml-auto"
+            >
+              Delete
+            </button>
           </div>
         <% end %>
       </div>
@@ -642,8 +827,18 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
     ~H"""
     <%= if Enum.empty?(@exploration.related) do %>
-      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        No related entities found.
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No network discovered</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          Build the entity network by adding relationships. The graph will visualize all connections from this entity.
+        </p>
+        <.link navigate={~p"/dd/graph"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 font-medium text-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+          Explore in Graph
+        </.link>
       </div>
     <% else %>
       <div id="entity-network-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
@@ -730,8 +925,14 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   defp entity_documents(assigns) do
     ~H"""
     <%= if Enum.empty?(@entity.documents) do %>
-      <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        No documents attached to this entity.
+      <div class="p-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No documents attached</h3>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          Attach evidence documents, reports, and files to build a comprehensive entity profile.
+        </p>
       </div>
     <% else %>
       <div class="space-y-3">

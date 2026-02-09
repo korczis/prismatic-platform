@@ -342,8 +342,18 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </.link>
         </div>
         <%= if Enum.empty?(@cases) do %>
-          <div class="p-8 text-center text-gray-500 dark:text-gray-400">
-            No cases yet. Create your first investigation case.
+          <div class="p-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No investigation cases yet</h3>
+            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+              Start your first due diligence investigation by creating a case. Cases help you organize entities, relationships, and evidence.
+            </p>
+            <.link navigate={~p"/dd/cases/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+              Create First Case
+            </.link>
           </div>
         <% else %>
           <ul class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -382,8 +392,18 @@ defmodule PrismaticWeb.DD.DashboardLive do
           </.link>
         </div>
         <%= if Enum.empty?(@entities) do %>
-          <div class="p-8 text-center text-gray-500 dark:text-gray-400">
-            No entities yet. Create persons, companies, or other entities.
+          <div class="p-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities created</h3>
+            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+              Entities represent persons, companies, domains, and assets in your investigations. Create your first entity to begin mapping relationships.
+            </p>
+            <.link navigate={~p"/dd/entities/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+              Create First Entity
+            </.link>
           </div>
         <% else %>
           <ul class="divide-y divide-gray-200 dark:divide-gray-700">
