@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Container runtime platform used for packaging, distributing, and running Prismatic Platform releases in isolated environments."
+related_terms = ["release", "fly-io", "gitlab-ci", "cluster"]
 +++
 
 ## Definition

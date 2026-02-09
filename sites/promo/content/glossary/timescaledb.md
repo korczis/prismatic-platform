@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "PostgreSQL extension optimized for time-series data with automatic partitioning, compression, and continuous aggregates."
+related_terms = ["postgresql", "telemetry", "easm"]
 +++
 
 ## Definition

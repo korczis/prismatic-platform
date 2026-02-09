@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Edge deployment platform hosting Prismatic production and staging environments with global distribution and automatic scaling."
+related_terms = ["docker", "cluster", "release", "gitlab-ci"]
 +++
 
 ## Definition

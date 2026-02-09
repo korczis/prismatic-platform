@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Publish-subscribe messaging system enabling decoupled communication between processes and distributed nodes."
+related_terms = ["phoenix", "liveview", "telemetry", "message-passing"]
 +++
 
 ## Definition

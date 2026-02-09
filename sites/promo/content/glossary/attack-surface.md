@@ -4,6 +4,7 @@ weight = 45
 [extra]
 category = "security"
 description = "The sum of all points where an attacker can attempt to enter or extract data from a system, including exposed services, APIs, domains, certificates, and cloud resources."
+related_terms = ["easm", "nis2", "color-teams"]
 +++
 
 ## Definition

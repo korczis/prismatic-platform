@@ -5,6 +5,7 @@ weight = 3
 category = "ai-ml"
 acronym = "QEVE"
 description = "Quantitative Epistemic Verification Engine combining Lean4 theorem proving, NABLA axioms, and Monte Carlo simulation for formal verification."
+related_terms = ["lean4", "nabla-infinity", "trinity-gate", "color-teams"]
 +++
 
 ## Definition

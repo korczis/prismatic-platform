@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "OTP release packaging that bundles compiled application, ERTS runtime, and configuration into a self-contained deployable unit."
+related_terms = ["otp", "docker", "gitlab-ci", "fly-io"]
 +++
 
 ## Definition

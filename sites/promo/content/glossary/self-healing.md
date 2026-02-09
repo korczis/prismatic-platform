@@ -4,6 +4,7 @@ weight = 8
 [extra]
 category = "architecture"
 description = "Autonomous fault recovery system that detects, diagnoses, and corrects system issues without human intervention."
+related_terms = ["seadf", "cascade", "quality-floor-guardian", "supervision-tree"]
 +++
 
 ## Definition

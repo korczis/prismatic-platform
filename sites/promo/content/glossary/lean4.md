@@ -4,6 +4,7 @@ weight = 41
 [extra]
 category = "verification"
 description = "Functional programming language and interactive theorem prover used for formal verification, enabling machine-checked mathematical proofs of system properties and invariants."
+related_terms = ["trinity-gate", "nabla-infinity", "color-teams"]
 +++
 
 ## Definition

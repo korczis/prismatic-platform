@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "otp"
 description = "OTP behavior that monitors and automatically restarts child processes according to configurable restart strategies."
+related_terms = ["supervision-tree", "genserver", "dynamic-supervisor", "otp"]
 +++
 
 ## Definition

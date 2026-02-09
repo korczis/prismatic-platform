@@ -4,6 +4,7 @@ weight = 27
 [extra]
 category = "otp"
 description = "Elixir library for building data processing pipelines with built-in backpressure, enabling producers, consumers, and producer-consumers to exchange events at sustainable rates."
+related_terms = ["otp", "genserver", "supervision-tree", "seadf"]
 +++
 
 ## Definition

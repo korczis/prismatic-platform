@@ -4,6 +4,7 @@ weight = 9
 [extra]
 category = "security"
 description = "Internet noise analysis platform that identifies benign scanners and background noise to reduce false positives in threat detection."
+related_terms = ["shodan", "censys", "security-rating", "threat-intelligence"]
 +++
 
 ## Definition

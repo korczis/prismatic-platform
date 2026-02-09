@@ -5,6 +5,7 @@ weight = 7
 category = "quality"
 description = "Quality pattern elimination methodology that identified and removed 905 Quality Debt Points through systematic detection of common anti-patterns."
 acronym = "CASCADE"
+related_terms = ["qdp", "no-mercy", "genserver", "supervision-tree"]
 +++
 
 ## Definition

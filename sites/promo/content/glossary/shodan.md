@@ -4,6 +4,7 @@ weight = 9
 [extra]
 category = "security"
 description = "Internet-wide search engine for discovering connected devices, open ports, services, and vulnerabilities across the global attack surface."
+related_terms = ["easm", "censys", "greynoise", "security-rating"]
 +++
 
 ## Definition

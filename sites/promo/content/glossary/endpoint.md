@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Phoenix entry point that handles all incoming HTTP connections, configuring plugs, sockets, and serving static assets."
+related_terms = ["phoenix", "plug", "liveview"]
 +++
 
 ## Definition

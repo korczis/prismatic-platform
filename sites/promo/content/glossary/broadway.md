@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Concurrent, multi-stage data ingestion and processing framework built on GenStage for building robust data pipelines."
+related_terms = ["genstage", "backpressure", "otp"]
 +++
 
 ## Definition

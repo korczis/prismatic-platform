@@ -4,6 +4,7 @@ weight = 43
 [extra]
 category = "otp"
 description = "BEAM capability to replace running module code at runtime without stopping the system, enabling zero-downtime deployments and live debugging in production."
+related_terms = ["beam", "otp", "genserver"]
 +++
 
 ## Definition

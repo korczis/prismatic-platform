@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Process registry enabling name-based lookup and dispatch of dynamically created processes in OTP applications."
+related_terms = ["dynamic-supervisor", "genserver", "agent"]
 +++
 
 ## Definition

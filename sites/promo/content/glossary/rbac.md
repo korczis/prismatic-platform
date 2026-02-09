@@ -5,6 +5,7 @@ weight = 36
 category = "security"
 description = "Role-Based Access Control - authorization model that assigns permissions to roles rather than individual users, simplifying access management and enforcing least-privilege principles."
 acronym = "RBAC"
+related_terms = ["aiad", "color-teams"]
 +++
 
 ## Definition

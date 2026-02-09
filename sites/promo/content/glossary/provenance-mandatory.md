@@ -4,6 +4,7 @@ weight = 3
 [extra]
 category = "doctrine"
 description = "NABLA axiom requiring all beliefs and knowledge claims to maintain complete traceability back to their original sources."
+related_terms = ["nabla-infinity", "signal-plurality", "epistemic-pipeline", "trinity-gate"]
 +++
 
 ## Definition

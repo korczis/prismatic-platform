@@ -4,6 +4,7 @@ weight = 24
 [extra]
 category = "framework"
 description = "Elixir database toolkit providing schema definitions, composable queries, changesets for data validation, and migration management for PostgreSQL and other databases."
+related_terms = ["otp", "supervision-tree", "beam"]
 +++
 
 ## Definition

@@ -4,6 +4,7 @@ weight = 9
 [extra]
 category = "security"
 description = "Internet-wide scan data platform providing comprehensive visibility into hosts, certificates, and services across the public internet."
+related_terms = ["shodan", "easm", "signal-plurality", "attack-surface"]
 +++
 
 ## Definition

@@ -5,6 +5,7 @@ weight = 11
 category = "quality"
 description = "Quality Debt Points - metric tracking code quality issues where each violation counts as debt. Current platform total: 0 QDP (complete elimination)."
 acronym = "QDP"
+related_terms = ["cascade", "no-mercy", "seadf", "trinity-gate"]
 +++
 
 ## Definition

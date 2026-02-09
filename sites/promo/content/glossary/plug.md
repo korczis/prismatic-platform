@@ -4,6 +4,7 @@ weight = 15
 [extra]
 category = "architecture"
 description = "Composable module specification for building request processing pipelines in Phoenix web applications."
+related_terms = ["phoenix", "openapi", "rbac"]
 +++
 
 ## Definition

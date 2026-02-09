@@ -4,6 +4,7 @@ weight = 11
 [extra]
 category = "quality"
 description = "Measurement of which code lines and branches are exercised by the test suite, enforced at 100% for all new code."
+related_terms = ["exunit", "quality-gates", "no-mercy", "qdp"]
 +++
 
 ## Definition

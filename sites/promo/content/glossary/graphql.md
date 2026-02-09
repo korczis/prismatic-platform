@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "api"
 description = "Query language for APIs enabling clients to request exactly the data they need with a strongly-typed schema."
+related_terms = ["openapi", "phoenix", "pubsub", "channel"]
 +++
 
 ## Definition

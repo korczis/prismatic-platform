@@ -4,6 +4,7 @@ weight = 12
 [extra]
 category = "infrastructure"
 description = "Package manager for the Erlang/Elixir ecosystem providing dependency resolution, publishing, and package hosting."
+related_terms = ["mix", "umbrella-application", "otp"]
 +++
 
 ## Definition

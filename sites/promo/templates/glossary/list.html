@@ -50,9 +50,9 @@
 </section>
 
 <!-- Search and Filter -->
+<div x-data="glossaryFilter()">
 <section
-    class="bg-white dark:bg-gray-900 py-8 border-b border-gray-200 dark:border-gray-800 sticky top-16 z-40 backdrop-blur-lg bg-white/90 dark:bg-gray-900/90"
-    x-data="glossaryFilter()">
+    class="bg-white dark:bg-gray-900 py-8 border-b border-gray-200 dark:border-gray-800 sticky top-16 z-40 backdrop-blur-lg bg-white/90 dark:bg-gray-900/90">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="flex flex-col md:flex-row gap-4 items-center">
             <!-- Search -->
@@ -107,11 +107,24 @@
 
         <!-- Alphabet Navigation -->
         <div class="flex flex-wrap gap-1 mt-4 justify-center">
+            {% set active_letters = [] %}
+            {% for page in section.pages %}
+            {% set fl = page.title | upper | truncate(length=1, end="") %}
+            {% if fl not in active_letters %}
+            {% set_global active_letters = active_letters | concat(with=[fl]) %}
+            {% endif %}
+            {% endfor %}
             {% set letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
             {% for letter in letters | split(pat="") %}
+            {% if letter in active_letters %}
             <a href="#letter-{{ letter }}"
                 class="w-8 h-8 flex items-center justify-center text-xs font-bold text-gray-500 hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded transition-colors">{{
                 letter }}</a>
+            {% else %}
+            <span
+                class="w-8 h-8 flex items-center justify-center text-xs font-bold text-gray-300 dark:text-gray-600 rounded">{{
+                letter }}</span>
+            {% endif %}
             {% endfor %}
         </div>
     </div>
@@ -119,7 +132,7 @@
 
 <!-- Terms Grid -->
 <section class="bg-white dark:bg-gray-900 py-12">
-    <div class="max-w-screen-xl px-4 mx-auto" x-data="glossaryFilter()">
+    <div class="max-w-screen-xl px-4 mx-auto">
         {% set defined_letters = [] %}
         {% for page in section.pages %}
         {% set first_letter = page.title | upper | truncate(length=1, end="") %}
@@ -184,16 +197,18 @@
         {% endfor %}
     </div>
 </section>
+</div>
 
 <script>
     function glossaryFilter() {
+        var params = new URLSearchParams(window.location.search);
         return {
-            search: '',
-            category: '',
+            search: params.get('search') || '',
+            category: params.get('category') || '',
             matchesTerm(title, cat) {
-                const s = this.search.toLowerCase();
-                const matchSearch = !s || title.includes(s);
-                const matchCat = !this.category || cat === this.category;
+                var s = this.search.toLowerCase();
+                var matchSearch = !s || title.includes(s);
+                var matchCat = !this.category || cat === this.category;
                 return matchSearch && matchCat;
             },
             matchesFilter(letter) {

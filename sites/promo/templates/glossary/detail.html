@@ -353,7 +353,7 @@
                     </h3>
                     <div class="flex flex-wrap gap-2">
                         {% for related in page.extra.related_terms %}
-                        {% set found = false %}
+                        {% set_global found = false %}
                         {% for gp in glossary_section.pages %}
                         {% if gp.slug == related %}
                         <a href="{{ gp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white/80 dark:bg-gray-800/80 text-amber-700 dark:text-amber-400 rounded-lg border border-amber-200 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/40 hover:border-amber-400 dark:hover:border-amber-500 transition-all">

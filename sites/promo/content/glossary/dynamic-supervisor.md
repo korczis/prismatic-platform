@@ -4,6 +4,7 @@ weight = 28
 [extra]
 category = "otp"
 description = "OTP supervisor that starts child processes on demand at runtime, enabling dynamic process creation for agents, sessions, and task workers."
+related_terms = ["supervision-tree", "otp", "genserver"]
 +++
 
 ## Definition

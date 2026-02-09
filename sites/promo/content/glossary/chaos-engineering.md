@@ -4,6 +4,7 @@ weight = 8
 [extra]
 category = "architecture"
 description = "Controlled failure injection methodology for testing system resilience and validating fault tolerance under adverse conditions."
+related_terms = ["circuit-breaker", "supervision-tree", "self-healing", "color-teams"]
 +++
 
 ## Definition

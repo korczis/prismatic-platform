@@ -4,6 +4,7 @@ weight = 9
 [extra]
 category = "security"
 description = "Numeric assessment quantifying the security risk of individual assets or findings with confidence levels and evidence chains."
+related_terms = ["security-rating", "easm", "attack-surface", "signal-plurality"]
 +++
 
 ## Definition

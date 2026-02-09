@@ -4,6 +4,7 @@ weight = 42
 [extra]
 category = "testing"
 description = "Testing methodology that verifies properties hold for randomly generated inputs rather than hand-written examples, discovering edge cases that example-based tests miss."
+related_terms = ["trinity-gate", "no-mercy", "qdp"]
 +++
 
 ## Definition

@@ -5,6 +5,7 @@ weight = 10
 category = "architecture"
 description = "Three Nested Levels architecture organizing the platform into hierarchical layers of abstraction for agents, knowledge, and system operations."
 acronym = "3NL"
+related_terms = ["pvm", "nabla-infinity", "aiad", "otp", "supervision-tree"]
 +++
 
 ## Definition
