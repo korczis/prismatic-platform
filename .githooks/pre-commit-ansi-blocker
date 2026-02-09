@@ -2,8 +2,10 @@
 #
 # Pre-commit Hook: ANSI Code Blocker
 #
-# Prevents ANSI escape sequences from being committed to Git history.
-# This ensures commit messages remain clean and tool-compatible.
+# Prevents ANSI escape sequences in staged file contents from being committed.
+# Note: Commit message ANSI checking is handled by the commit-msg hook, not here.
+# During pre-commit, .git/COMMIT_EDITMSG contains the PREVIOUS commit's message
+# which causes false positives.
 #
 
 set -euo pipefail
@@ -24,14 +26,6 @@ if [ -z "$STAGED_FILES" ]; then
     exit 0
 fi
 
-# Get the commit message (if available via environment or prepare-commit-msg)
-COMMIT_MSG=""
-if [ -n "${GIT_COMMIT_MSG:-}" ]; then
-    COMMIT_MSG="$GIT_COMMIT_MSG"
-elif [ -f ".git/COMMIT_EDITMSG" ]; then
-    COMMIT_MSG=$(cat .git/COMMIT_EDITMSG 2>/dev/null || echo "")
-fi
-
 # Function to check for ANSI sequences
 check_ansi_contamination() {
     local text="$1"
@@ -41,24 +35,6 @@ check_ansi_contamination() {
     fi
     return 1  # Clean
 }
-
-# Check commit message for ANSI contamination
-if [ -n "$COMMIT_MSG" ]; then
-    if check_ansi_contamination "$COMMIT_MSG"; then
-        echo -e "${RED}❌ ANSI Blocker${NC}: ANSI escape sequences detected in commit message!"
-        echo -e "${RED}   Commit message contains terminal color codes that will contaminate Git history.${NC}"
-        echo ""
-        echo "Detected ANSI codes:"
-        echo "$COMMIT_MSG" | grep -oE '\x1B\[[0-9;]*[mGKH]|\x1B\[38;2;248;248;242m|\x1B\[0m' | head -5
-        echo ""
-        echo "Fix: Ensure your commit message is plain text without terminal formatting codes."
-        exit 1
-    else
-        echo -e "${GREEN}✅ ANSI Blocker${NC}: Commit message is clean (no ANSI codes)"
-    fi
-else
-    echo -e "${YELLOW}⚠️  ANSI Blocker${NC}: No commit message available to check"
-fi
 
 # Check staged files for ANSI contamination (focus on text files)
 ANSI_VIOLATIONS=0
