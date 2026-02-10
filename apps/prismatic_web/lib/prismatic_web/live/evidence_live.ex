@@ -41,6 +41,8 @@ defmodule PrismaticWeb.EvidenceLive do
       |> assign(:sort_by, "timestamp")
       |> assign(:sort_order, "desc")
       |> assign(:verification_in_progress, false)
+      |> assign(:vault_id, nil)
+      |> assign(:investigation_id, nil)
       |> allow_upload(:evidence_file,
         accept: @upload_types,
         max_entries: 5,

@@ -339,6 +339,19 @@ config :sparkline, Sparkline.Repo,
 
 config :sparkline, dev_routes: true
 
+# SparklineWeb.Endpoint configuration for umbrella test environment
+# Required for LiveView tests (signing_salt, secret_key_base)
+config :sparkline, SparklineWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "***REMOVED***",
+  server: false,
+  render_errors: [
+    formats: [html: SparklineWeb.ErrorHTML, json: SparklineWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Sparkline.PubSub,
+  live_view: [signing_salt: "eFpDbD98"]
+
 # ============================================================================
 # STRIPE TEST CONFIGURATION
 # ============================================================================

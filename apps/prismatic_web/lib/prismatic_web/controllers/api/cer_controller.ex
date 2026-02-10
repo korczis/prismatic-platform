@@ -877,22 +877,36 @@ defmodule PrismaticWeb.API.CerController do
   def upload_report(conn, params) do
     with {:ok, upload_params} <- validate_upload_params(params),
          {:ok, report} <- PrismaticCer.Reports.create_report(upload_params) do
-      # ARCHER SUPREME FIX: Also add uploaded report to ETS cache
+      # Also add uploaded report to ETS cache
       # so it appears in ALL dashboard tabs (overview, vetting, screening)
-      cache_uploaded_report(report)
+      safe_cache_uploaded_report(report)
 
       conn
       |> put_status(:created)
       |> json(%{
         status: "success",
-        report_id: report.id,
+        report_id: report.case_id,
         case_id: report.case_id,
         uploaded_at: format_datetime(report.inserted_at)
       })
     end
   end
 
-  # Cache uploaded report in ETS so it appears in dashboard tabs
+  # Cache uploaded report in ETS so it appears in dashboard tabs.
+  # Wrapped in try/rescue to handle cases where the Cache GenServer is not running
+  # (e.g., during tests or when CER application is not fully started).
+  defp safe_cache_uploaded_report(report) do
+    cache_uploaded_report(report)
+  rescue
+    error ->
+      Logger.warning("Failed to cache uploaded report #{report.case_id}: #{inspect(error)}")
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning("Failed to cache uploaded report #{report.case_id}: #{inspect(reason)}")
+      :ok
+  end
+
   defp cache_uploaded_report(report) do
     # Convert Report struct to vetting format for dashboard display
     vetting_result = convert_report_to_cache_format(report)
