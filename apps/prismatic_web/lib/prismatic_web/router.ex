@@ -968,6 +968,12 @@ defmodule PrismaticWeb.Router do
     live "/dd/legacy", DueDiligenceLive, :index
     live "/dd/legacy/:id", DueDiligenceLive, :show
 
+    # Academy - Interactive Learning Platform
+    live "/academy", Academy.DashboardLive, :index
+    live "/academy/cases", Academy.CasesLive, :index
+    live "/academy/cases/:slug", Academy.CaseLive, :show
+    live "/academy/learn/:type/:slug", Academy.LearnLive, :show
+
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email
     live "/osint/analyze/domain", OsintAnalyzeLive, :domain
