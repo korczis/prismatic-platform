@@ -212,8 +212,10 @@ defmodule PrismaticDd.Case do
   defp parse_status(atom, _default) when is_atom(atom), do: atom
 
   defp parse_status(str, default) when is_binary(str) do
-    atom = String.to_atom(str)
+    atom = String.to_existing_atom(str)
     if atom in @valid_statuses or atom in @valid_risk_levels, do: atom, else: default
+  rescue
+    ArgumentError -> default
   end
 
   # Support both string and atom keys

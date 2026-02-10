@@ -49,9 +49,11 @@ defmodule AiDriftWeb.AlertDashboardLive do
     {:noreply, assign(socket, :selected_alert_id, nil)}
   end
 
+  @valid_filters ~w(all active acknowledged)a
+
   @impl true
   def handle_event("filter", %{"filter" => filter}, socket) do
-    filter_atom = String.to_atom(filter)
+    filter_atom = safe_to_atom(filter, @valid_filters, :all)
 
     socket =
       socket
@@ -214,8 +216,8 @@ defmodule AiDriftWeb.AlertDashboardLive do
       |> Repo.all()
       |> Enum.map(fn alert ->
         %{alert |
-          severity: String.to_atom(alert.severity),
-          status: String.to_atom(alert.status)
+          severity: safe_to_atom(alert.severity, @valid_severities, :medium),
+          status: safe_to_atom(alert.status, @valid_statuses, :unknown)
         }
       end)
 
@@ -271,8 +273,8 @@ defmodule AiDriftWeb.AlertDashboardLive do
         alert ->
           # Transform and enrich the alert details
           %{alert |
-            severity: String.to_atom(alert.severity),
-            status: String.to_atom(alert.status),
+            severity: safe_to_atom(alert.severity, @valid_severities, :medium),
+            status: safe_to_atom(alert.status, @valid_statuses, :unknown),
             description: alert.message,
             metrics: %{
               drift_score: alert.drift_confidence || 0.0,
@@ -359,6 +361,18 @@ defmodule AiDriftWeb.AlertDashboardLive do
       </div>
     </div>
     """
+  end
+
+  @valid_severities ~w(high medium low critical)a
+  @valid_statuses ~w(active acknowledged resolved open closed unknown)a
+
+  defp safe_to_atom(value, _valid_atoms, default) when is_atom(value), do: value
+
+  defp safe_to_atom(value, valid_atoms, default) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in valid_atoms, do: atom, else: default
+  rescue
+    ArgumentError -> default
   end
 
   defp severity_class(:high), do: "bg-red-100 text-red-800"

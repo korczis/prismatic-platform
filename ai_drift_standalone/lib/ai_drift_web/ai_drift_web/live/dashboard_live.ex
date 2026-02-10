@@ -601,8 +601,8 @@ defmodule AiDriftWeb.DashboardLive do
       drifts_query
       |> Repo.all()
       |> Enum.map(fn drift ->
-        # Convert string drift_type to atom for display
-        %{drift | drift_type: String.to_atom(drift.drift_type)}
+        # Convert string drift_type to atom for display (safe conversion)
+        %{drift | drift_type: safe_to_existing_atom(drift.drift_type, :unknown)}
       end)
 
     assign(socket, :recent_drifts, drifts)
@@ -689,7 +689,7 @@ defmodule AiDriftWeb.DashboardLive do
       |> Repo.all()
       |> Enum.map(fn alert ->
         %{alert |
-          severity: String.to_atom(alert.severity),
+          severity: safe_to_existing_atom(alert.severity, :medium),
           time: format_time_ago(alert.time)
         }
       end)
@@ -747,7 +747,7 @@ defmodule AiDriftWeb.DashboardLive do
     # Convert to map with all severity levels
     distribution = Repo.all(query)
     |> Enum.map(fn %{severity: severity, count: count} ->
-      {String.to_atom(severity), count}
+      {safe_to_existing_atom(severity, :unknown), count}
     end)
     |> Enum.into(%{})
 
@@ -759,6 +759,14 @@ defmodule AiDriftWeb.DashboardLive do
       high: Map.get(distribution, :high, 0),
       critical: Map.get(distribution, :critical, 0)
     }
+  end
+
+  defp safe_to_existing_atom(value, _default) when is_atom(value), do: value
+
+  defp safe_to_existing_atom(value, default) when is_binary(value) do
+    String.to_existing_atom(value)
+  rescue
+    ArgumentError -> default
   end
 
   defp schedule_refresh do

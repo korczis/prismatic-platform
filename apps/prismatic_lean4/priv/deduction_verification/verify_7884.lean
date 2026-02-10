@@ -1,7 +1,7 @@
-namespace TestComplex
+namespace PrismaticDeduction.Obligations
 
-theorem complex_theorem : forall x, x = x := by
-  intro x
-  rfl
+/-- Proof obligation: contradiction_c2_c12 -/
+theorem contradiction_c2_c12 :
+  Direct contradiction between claims := by sorry
 
-end TestComplex
+end PrismaticDeduction.Obligations

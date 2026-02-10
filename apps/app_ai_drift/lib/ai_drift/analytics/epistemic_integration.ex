@@ -269,8 +269,8 @@ defmodule AppAiDrift.Analytics.EpistemicIntegration do
                "start_date" => DateTime.to_iso8601(from_date),
                "end_date" => DateTime.to_iso8601(to_date)
              }) do
-          {:ok, trend} -> {String.to_atom(metric), trend.trend}
-          _ -> {String.to_atom(metric), "unknown"}
+          {:ok, trend} -> {safe_to_existing_atom(metric), trend.trend}
+          _ -> {safe_to_existing_atom(metric), "unknown"}
         end
       end)
 
@@ -335,8 +335,23 @@ defmodule AppAiDrift.Analytics.EpistemicIntegration do
         Logger.error("[EpistemicIntegration] Monitor failed for #{system_id}: #{inspect(reason)}")
     end
 
-    Process.sleep(interval)
+    receive do
+    after
+      interval -> :ok
+    end
+
     monitor_loop(system_id, tenant_id, interval, callback)
+  end
+
+  @known_metrics ~w(drift_score confidence risk_score drift_magnitude cumulative_risk baseline_stability confidence_trend)a
+
+  defp safe_to_existing_atom(value) when is_atom(value), do: value
+
+  defp safe_to_existing_atom(value) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in @known_metrics, do: atom, else: String.to_existing_atom(value)
+  rescue
+    ArgumentError -> :"unknown_#{value}"
   end
 
   defp default_monitor_callback(system_id, result) do

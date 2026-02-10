@@ -224,11 +224,19 @@ defmodule PrismaticWeb.DD.CaseStore do
     "#{date}-#{slug}"
   end
 
+  @known_case_keys ~w(id name subject subject_type status risk_level created_at updated_at tags readme agents claude metadata notes)a
+
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn
-      {k, v} when is_binary(k) -> {String.to_atom(k), v}
+      {k, v} when is_binary(k) -> {safe_atomize_key(k), v}
       {k, v} -> {k, v}
     end)
+  end
+
+  defp safe_atomize_key(key) do
+    String.to_existing_atom(key)
+  rescue
+    ArgumentError -> :"unknown_#{key}"
   end
 
   defp generate_readme(metadata) do

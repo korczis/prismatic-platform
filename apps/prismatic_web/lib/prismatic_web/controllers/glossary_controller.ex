@@ -48,7 +48,7 @@ defmodule PrismaticWeb.GlossaryController do
           filter_opts =
             params
             |> Map.take(["domain", "complexity_level", "has_academy", "has_labs"])
-            |> Enum.map(fn {k, v} -> {String.to_atom(k), parse_filter_value(k, v)} end)
+            |> Enum.map(fn {k, v} -> {safe_filter_key(k), parse_filter_value(k, v)} end)
             |> Enum.filter(fn {_k, v} -> v != nil end)
 
           GlossaryContext.list_glossary_terms(filter_opts)
@@ -127,6 +127,19 @@ defmodule PrismaticWeb.GlossaryController do
   def labs_terms(conn, _params) do
     terms = GlossaryContext.get_terms_with_labs()
     render(conn, :index, terms: terms)
+  end
+
+  @valid_filter_keys %{
+    "domain" => :domain,
+    "complexity_level" => :complexity_level,
+    "has_academy" => :has_academy,
+    "has_labs" => :has_labs
+  }
+
+  defp safe_filter_key(key) when is_binary(key) do
+    Map.get(@valid_filter_keys, key, String.to_existing_atom(key))
+  rescue
+    ArgumentError -> :unknown_filter
   end
 
   # Parse filter values to proper types

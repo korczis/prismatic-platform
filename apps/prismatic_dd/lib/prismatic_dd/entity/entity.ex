@@ -200,13 +200,15 @@ defmodule PrismaticDd.Entity do
   defp parse_atom(atom) when is_atom(atom), do: atom
 
   defp parse_atom(str) when is_binary(str) do
-    atom = String.to_atom(str)
+    atom = String.to_existing_atom(str)
 
     if atom in @valid_entity_types do
       atom
     else
       raise ArgumentError, "Invalid entity type: #{str}"
     end
+  rescue
+    ArgumentError -> raise ArgumentError, "Invalid entity type: #{str}"
   end
 
   # Support both string and atom keys

@@ -582,7 +582,13 @@ defmodule AiDrift.Ingestion.BatchProcessor do
       {:error, reason} when attempt < @max_retry_attempts ->
         Logger.warning("Batch persistence failed (attempt #{attempt}/#{@max_retry_attempts}): #{inspect(reason)}")
         # Exponential backoff: 100ms, 200ms, 400ms
-        Process.sleep(100 * :math.pow(2, attempt - 1) |> round())
+        backoff_ms = round(100 * :math.pow(2, attempt - 1))
+
+        receive do
+        after
+          backoff_ms -> :ok
+        end
+
         persist_batch_with_retry(events, attempt + 1)
 
       {:error, reason} = error ->

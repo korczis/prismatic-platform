@@ -642,5 +642,5 @@ end
 
 if is_prod do
   config :prismatic_dark, PrismaticDarkWeb.Endpoint,
-    http: [:inet6, port: String.to_integer(System.get_env("PORT") || "4000")]
+    http: [:inet6, port: String.to_integer(System.get_env("DARK_PORT") || System.get_env("PORT") || "8080")]
 end

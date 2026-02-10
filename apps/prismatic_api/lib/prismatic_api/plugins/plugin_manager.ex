@@ -337,7 +337,14 @@ defmodule PrismaticApi.Plugins.PluginManager do
     |> Module.split()
     |> List.last()
     |> Macro.underscore()
-    |> String.to_atom()
+    |> String.to_existing_atom()
+  rescue
+    ArgumentError ->
+      module
+      |> Module.split()
+      |> List.last()
+      |> Macro.underscore()
+      |> then(&:"plugin_#{&1}")
   end
 
   defp initialize_plugin(module, config) do

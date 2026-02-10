@@ -59,7 +59,7 @@ primary_region = 'fra'
   # Erlang Clustering (Fly.io Private Networking)
   # ==========================================================================
   RELEASE_DISTRIBUTION = 'name'
-  RELEASE_COOKIE = 'prismatic-prod-cluster-cookie-secure-v2'
+  # RELEASE_COOKIE: Set via `fly secrets set RELEASE_COOKIE=<value>` (NEVER commit)
   DNS_CLUSTER_QUERY = 'prismatic-prod.internal'
   LIBCLUSTER_DEBUG = 'false'
 

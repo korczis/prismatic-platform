@@ -114,12 +114,15 @@ defmodule PerimeterStandalone.DiscoveryRepository do
     end
   end
 
+  @valid_discovery_statuses ~w(pending running completed failed cancelled)a
+  @valid_asset_types ~w(domain ip_address certificate cloud_resource service subdomain email url)a
+
   # Convert Ecto struct to map format expected by services
   defp convert_to_map(discovery) do
     %{
       discovery_id: discovery.discovery_id,
       domain: discovery.domain,
-      status: String.to_atom(discovery.status),
+      status: safe_to_atom(discovery.status, @valid_discovery_statuses, :unknown),
       started_at: discovery.started_at,
       completed_at: discovery.completed_at,
       error: discovery.error_message,
@@ -128,11 +131,20 @@ defmodule PerimeterStandalone.DiscoveryRepository do
       http_analysis: discovery.http_analysis || %{},
       assets: Enum.map(discovery.assets || [], fn asset ->
         %{
-          type: String.to_atom(asset.type),
+          type: safe_to_atom(asset.type, @valid_asset_types, :unknown),
           data: asset.data,
           confidence: asset.confidence
         }
       end)
     }
+  end
+
+  defp safe_to_atom(value, _valid_atoms, default) when is_atom(value), do: value
+
+  defp safe_to_atom(value, valid_atoms, default) when is_binary(value) do
+    atom = String.to_existing_atom(value)
+    if atom in valid_atoms, do: atom, else: default
+  rescue
+    ArgumentError -> default
   end
 end

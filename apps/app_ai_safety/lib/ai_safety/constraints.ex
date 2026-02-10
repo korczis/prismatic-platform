@@ -195,7 +195,7 @@ defmodule AppAiSafety.Constraints do
 
     value =
       Map.get(subject, name, nil) ||
-        Map.get(subject, String.to_atom(name), nil) ||
+        Map.get(subject, safe_atom_key(name), nil) ||
         0.0
 
     value / 1.0
@@ -204,6 +204,15 @@ defmodule AppAiSafety.Constraints do
   end
 
   defp extract_value(_subject, _constraint), do: 0.0
+
+  @spec safe_atom_key(String.t()) :: atom()
+  defp safe_atom_key(name) when is_binary(name) do
+    String.to_existing_atom(name)
+  rescue
+    ArgumentError -> :"__unknown_#{name}"
+  end
+
+  defp safe_atom_key(name) when is_atom(name), do: name
 
   @spec violates?(float(), constraint()) :: boolean()
   defp violates?(value, constraint) do
