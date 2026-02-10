@@ -242,8 +242,9 @@ defmodule PrismaticPerimeter.Evidence.ChainOfCustody do
   defp verify_chain_links(_current, []), do: true
 
   defp verify_chain_links(current, [next | rest]) do
-    # Verify the current entry's previous_hash matches the next entry's hash
-    if current.previous_hash == next.hash do
+    # Verify the next entry's previous_hash matches the current entry's hash
+    # (walking chronologically: current came before next)
+    if next.previous_hash == current.hash do
       # Also verify the hash of the current entry is valid
       expected_hash = compute_entry_hash(Map.delete(current, :hash))
 
