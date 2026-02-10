@@ -335,10 +335,10 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
   # Helper functions to determine if data is meaningful
   @spec has_dns_records?(map()) :: boolean()
   defp has_dns_records?(dns_data) do
-    dns_data[:a_records] != [] or
-    dns_data[:aaaa_records] != [] or
-    dns_data[:mx_records] != [] or
-    dns_data[:ns_records] != []
+    Map.get(dns_data, :a_records) != [] or
+    Map.get(dns_data, :aaaa_records) != [] or
+    Map.get(dns_data, :mx_records) != [] or
+    Map.get(dns_data, :ns_records) != []
   end
 
   @spec has_tls_data?(map()) :: boolean()
@@ -351,7 +351,7 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
   @spec has_http_data?(map()) :: boolean()
   defp has_http_data?(http_data) do
     Map.has_key?(http_data, :status_code) and
-    http_data[:status_code] != nil
+    Map.get(http_data, :status_code) != nil
   end
 
   # Dynamic confidence calculation based on data completeness
@@ -361,7 +361,7 @@ defmodule PrismaticPerimeterWeb.Discovery.Orchestrator do
     record_types = [:a_records, :aaaa_records, :mx_records, :ns_records, :txt_records, :cname_records]
 
     populated_records = Enum.count(record_types, fn type ->
-      dns_data[type] != [] and dns_data[type] != nil
+      Map.get(dns_data, type) != [] and Map.get(dns_data, type) != nil
     end)
 
     # Confidence increases with number of populated record types

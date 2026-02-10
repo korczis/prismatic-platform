@@ -145,7 +145,7 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
       domain: discovery_data.domain,
       # Convert atom to string for database
       status: Atom.to_string(discovery_data.status),
-      error_message: discovery_data[:error],
+      error_message: Map.get(discovery_data, :error),
       started_at: discovery_data.started_at,
       completed_at: discovery_data.completed_at
     }
@@ -165,7 +165,7 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
           # Convert atom to string for database
           type: Atom.to_string(asset_data.type),
           data: asset_data.data,
-          confidence: asset_data[:confidence],
+          confidence: Map.get(asset_data, :confidence),
           discovered_at: DateTime.utc_now()
         }
 
@@ -217,9 +217,9 @@ defmodule Prismatic.Perimeter.DiscoveryRepository do
       error: discovery.error_message,
       assets: Enum.map(assets, &format_asset/1),
       # Include the original analysis data
-      dns_analysis: original_data[:dns_analysis],
-      tls_analysis: original_data[:tls_analysis],
-      http_analysis: original_data[:http_analysis],
+      dns_analysis: Map.get(original_data, :dns_analysis),
+      tls_analysis: Map.get(original_data, :tls_analysis),
+      http_analysis: Map.get(original_data, :http_analysis),
       assets_discovered: length(assets)
     }
   end

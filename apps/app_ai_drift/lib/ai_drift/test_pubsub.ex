@@ -188,7 +188,11 @@ defmodule AppAiDrift.TestPubSub do
 
     IO.puts("\n3. Triggering alert...")
     trigger_alert(tenant_id)
-    Process.sleep(2000)
+
+    receive do
+    after
+      2000 -> :ok
+    end
 
     IO.puts("\n4. Updating metrics...")
     trigger_metrics_update(tenant_id)
@@ -220,7 +224,11 @@ defmodule AppAiDrift.TestPubSub do
       end
 
       IO.write("\rEvents sent: #{i}")
-      Process.sleep(1000)
+
+      receive do
+      after
+        1000 -> :ok
+      end
     end)
     |> Stream.run()
   end

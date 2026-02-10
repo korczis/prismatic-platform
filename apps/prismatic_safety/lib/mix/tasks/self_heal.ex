@@ -207,8 +207,8 @@ defmodule Mix.Tasks.SelfHeal do
         components = Map.to_list(health.components)
 
         for {name, comp} <- components do
-          status_color = if comp[:score] >= 0.9, do: color(:green), else: color(:yellow)
-          score = Float.round((comp[:score] || 1.0) * 100, 1)
+          status_color = if Map.get(comp, :score) >= 0.9, do: color(:green), else: color(:yellow)
+          score = Float.round(Map.get(comp, :score, 1.0) * 100, 1)
           Mix.shell().info("  #{name}: #{status_color}#{score}%#{color(:reset)}")
         end
 
@@ -275,18 +275,18 @@ defmodule Mix.Tasks.SelfHeal do
           |> Jason.encode!(pretty: true)
           |> Mix.shell().info()
         else
-          status_color = status_color(result[:status])
+          status_color = status_color(Map.get(result, :status))
 
           Mix.shell().info("")
           Mix.shell().info("#{color(:green)}Healing triggered.#{color(:reset)}")
-          Mix.shell().info("Status: #{status_color}#{result[:status]}#{color(:reset)}")
+          Mix.shell().info("Status: #{status_color}#{Map.get(result, :status)}#{color(:reset)}")
 
-          if result[:duration_ms] do
-            Mix.shell().info("Duration: #{result[:duration_ms]}ms")
+          if Map.get(result, :duration_ms) do
+            Mix.shell().info("Duration: #{Map.get(result, :duration_ms)}ms")
           end
 
-          if result[:strategy_id] do
-            Mix.shell().info("Strategy: #{result[:strategy_id]}")
+          if Map.get(result, :strategy_id) do
+            Mix.shell().info("Strategy: #{Map.get(result, :strategy_id)}")
           end
         end
 
@@ -313,15 +313,15 @@ defmodule Mix.Tasks.SelfHeal do
         Mix.shell().info("#{length(issues)} pending issues:\n")
 
         for issue <- issues do
-          event = issue[:event] || %{}
-          severity = event[:severity] || :unknown
+          event = Map.get(issue, :event, %{})
+          severity = Map.get(event, :severity, :unknown)
           severity_color = severity_color(severity)
 
-          Mix.shell().info("  #{color(:bold)}#{issue[:id]}#{color(:reset)}")
-          Mix.shell().info("    Component: #{event[:component] || "unknown"}")
+          Mix.shell().info("  #{color(:bold)}#{Map.get(issue, :id)}#{color(:reset)}")
+          Mix.shell().info("    Component: #{Map.get(event, :component, "unknown")}")
           Mix.shell().info("    Severity: #{severity_color}#{severity}#{color(:reset)}")
-          Mix.shell().info("    Reason: #{issue[:reason] || "N/A"}")
-          Mix.shell().info("    Created: #{format_datetime(issue[:created_at])}")
+          Mix.shell().info("    Reason: #{Map.get(issue, :reason, "N/A")}")
+          Mix.shell().info("    Created: #{format_datetime(Map.get(issue, :created_at))}")
           Mix.shell().info("")
         end
       end
@@ -345,17 +345,17 @@ defmodule Mix.Tasks.SelfHeal do
         Mix.shell().info("Recent healing events:\n")
 
         for event <- Enum.take(history, 10) do
-          status_color = status_color(event[:status])
+          status_color = status_color(Map.get(event, :status))
 
-          Mix.shell().info("  #{color(:bold)}#{event[:id]}#{color(:reset)}")
-          Mix.shell().info("    Type: #{event[:type]}")
-          Mix.shell().info("    Status: #{status_color}#{event[:status]}#{color(:reset)}")
+          Mix.shell().info("  #{color(:bold)}#{Map.get(event, :id)}#{color(:reset)}")
+          Mix.shell().info("    Type: #{Map.get(event, :type)}")
+          Mix.shell().info("    Status: #{status_color}#{Map.get(event, :status)}#{color(:reset)}")
 
-          if event[:strategy_id] do
-            Mix.shell().info("    Strategy: #{event[:strategy_id]}")
+          if Map.get(event, :strategy_id) do
+            Mix.shell().info("    Strategy: #{Map.get(event, :strategy_id)}")
           end
 
-          Mix.shell().info("    Started: #{format_datetime(event[:started_at])}")
+          Mix.shell().info("    Started: #{format_datetime(Map.get(event, :started_at))}")
           Mix.shell().info("")
         end
       end
@@ -401,7 +401,7 @@ defmodule Mix.Tasks.SelfHeal do
       print_header("Circuit Breaker Status")
 
       status_color =
-        case summary[:status] do
+        case Map.get(summary, :status) do
           :healthy -> color(:green)
           :recovering -> color(:yellow)
           :degraded -> color(:yellow)
@@ -410,10 +410,10 @@ defmodule Mix.Tasks.SelfHeal do
         end
 
       Mix.shell().info(
-        "#{color(:bold)}Overall: #{status_color}#{String.upcase(to_string(summary[:status]))}#{color(:reset)}"
+        "#{color(:bold)}Overall: #{status_color}#{String.upcase(to_string(Map.get(summary, :status)))}#{color(:reset)}"
       )
 
-      Mix.shell().info("Health: #{summary[:health_percentage]}%")
+      Mix.shell().info("Health: #{Map.get(summary, :health_percentage)}%")
       Mix.shell().info("")
 
       if Enum.empty?(circuits) do

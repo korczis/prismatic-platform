@@ -274,7 +274,7 @@ defmodule PrismaticApi.GraphQL.Controller do
         resolver = ResolverBuilder.build(endpoint)
         resolution = %{context: context}
 
-        case resolver.(nil, variables, resolution) do
+        case resolver.(%{}, variables, resolution) do
           {:ok, data} -> data
           {:error, reason} -> %{error: reason}
         end

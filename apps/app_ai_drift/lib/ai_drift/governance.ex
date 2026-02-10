@@ -68,7 +68,7 @@ defmodule AppAiDrift.Governance do
          {:ok, schedule} <- schedule_governance_notification(drift_event, classification),
          {:ok, routing} <- route_governance_alert(drift_event, classification, risk) do
       result = %{
-        drift_event_id: drift_event[:id],
+        drift_event_id: Map.get(drift_event, :id),
         classification: classification.category,
         risk_level: determine_risk_level(risk.compound_score),
         narrative_id: narrative.id,
@@ -78,13 +78,13 @@ defmodule AppAiDrift.Governance do
       }
 
       Logger.info(
-        "[Governance] Processed drift event #{drift_event[:id]}: #{classification.category}, Risk: #{result.risk_level}"
+        "[Governance] Processed drift event #{Map.get(drift_event, :id)}: #{classification.category}, Risk: #{result.risk_level}"
       )
 
       {:ok, result}
     else
       {:error, :boundary_violation} = error ->
-        Logger.warning("[Governance] Boundary violation for drift event #{drift_event[:id]}")
+        Logger.warning("[Governance] Boundary violation for drift event #{Map.get(drift_event, :id)}")
         error
 
       error ->
@@ -202,7 +202,7 @@ defmodule AppAiDrift.Governance do
         name: to_string(role),
         description: "#{role} for #{tenant_id}",
         contacts: build_contacts(config),
-        preferences: config[:preferences] || %{},
+        preferences: Map.get(config, :preferences, %{}),
         active: true
       }
 
@@ -257,8 +257,8 @@ defmodule AppAiDrift.Governance do
   defp check_governance_boundaries(drift_event) do
     request = %{
       analysis_type: "drift_detection",
-      scope: drift_event[:scope] || "system",
-      metadata: drift_event[:metadata] || %{}
+      scope: Map.get(drift_event, :scope, "system"),
+      metadata: Map.get(drift_event, :metadata, %{})
     }
 
     case NonConclusionRegistry.check_boundary(request) do
@@ -269,15 +269,15 @@ defmodule AppAiDrift.Governance do
 
   defp accumulate_governance_risk(drift_event, system_context) do
     risk_data = %{
-      score: drift_event[:magnitude] || 0.5,
-      event_id: drift_event[:id],
+      score: Map.get(drift_event, :magnitude, 0.5),
+      event_id: Map.get(drift_event, :id),
       metadata: %{
-        severity: drift_event[:severity],
-        confidence: drift_event[:confidence]
+        severity: Map.get(drift_event, :severity),
+        confidence: Map.get(drift_event, :confidence)
       }
     }
 
-    RiskAccumulation.accumulate_risk(system_context[:system_id], risk_data)
+    RiskAccumulation.accumulate_risk(Map.get(system_context, :system_id), risk_data)
   end
 
   defp generate_governance_narrative(drift_event, classification, risk) do
@@ -306,8 +306,8 @@ defmodule AppAiDrift.Governance do
       type: :drift_detected,
       severity: determine_alert_severity(risk.compound_score),
       title: "Drift Detected: #{classification.category}",
-      content: "System #{drift_event[:system_id]} experienced #{classification.category} drift",
-      system_id: drift_event[:system_id],
+      content: "System #{Map.get(drift_event, :system_id)} experienced #{classification.category} drift",
+      system_id: Map.get(drift_event, :system_id),
       metadata: %{
         classification: classification,
         risk: risk
@@ -382,7 +382,7 @@ defmodule AppAiDrift.Governance do
 
   defp format_risk_assessment(risk_report) do
     %{
-      current_level: determine_risk_level(risk_report.current_risk[:compound_score] || 0),
+      current_level: determine_risk_level(Map.get(risk_report.current_risk, :compound_score, 0)),
       peak_risk: risk_report.peak_risk,
       average_risk: risk_report.average_risk,
       trend: risk_report.risk_trend
@@ -401,8 +401,8 @@ defmodule AppAiDrift.Governance do
   end
 
   defp calculate_acknowledged_alerts(routing_stats) do
-    delivered = routing_stats.delivery_by_status[:delivered] || 0
-    acknowledged = routing_stats.delivery_by_status[:acknowledged] || 0
+    delivered = Map.get(routing_stats.delivery_by_status, :delivered, 0)
+    acknowledged = Map.get(routing_stats.delivery_by_status, :acknowledged, 0)
 
     if delivered > 0 do
       Float.round(acknowledged / delivered * 100, 1)
@@ -415,15 +415,15 @@ defmodule AppAiDrift.Governance do
     contacts = []
 
     contacts =
-      if config[:email], do: [%{type: :email, value: config[:email]} | contacts], else: contacts
+      if Map.get(config, :email), do: [%{type: :email, value: Map.get(config, :email)} | contacts], else: contacts
 
     contacts =
-      if config[:webhook],
-        do: [%{type: :webhook, value: config[:webhook]} | contacts],
+      if Map.get(config, :webhook),
+        do: [%{type: :webhook, value: Map.get(config, :webhook)} | contacts],
         else: contacts
 
     contacts =
-      if config[:slack], do: [%{type: :slack, value: config[:slack]} | contacts], else: contacts
+      if Map.get(config, :slack), do: [%{type: :slack, value: Map.get(config, :slack)} | contacts], else: contacts
 
     contacts
   end

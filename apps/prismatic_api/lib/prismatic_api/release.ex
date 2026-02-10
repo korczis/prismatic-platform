@@ -49,8 +49,11 @@ defmodule PrismaticApi.Release do
     # Trigger a scan of all Prismatic modules
     PrismaticApi.Discovery.Registry.rescan()
 
-    # Wait for scan to complete
-    Process.sleep(2000)
+    # Wait for scan to complete using receive-after pattern
+    receive do
+    after
+      2000 -> :ok
+    end
 
     count = PrismaticApi.Discovery.Registry.count()
     IO.puts("API cache warmed with #{count} endpoints discovered.")

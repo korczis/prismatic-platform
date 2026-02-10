@@ -20,9 +20,9 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
   @spec calculate(map()) :: rating()
   def calculate(discovery_data) do
     # Extract analysis components
-    dns_score = calculate_dns_score(discovery_data[:dns_analysis] || %{})
-    tls_score = calculate_tls_score(discovery_data[:tls_analysis] || %{})
-    http_score = calculate_http_score(discovery_data[:http_analysis] || %{})
+    dns_score = calculate_dns_score(Map.get(discovery_data, :dns_analysis, %{}))
+    tls_score = calculate_tls_score(Map.get(discovery_data, :tls_analysis, %{}))
+    http_score = calculate_http_score(Map.get(discovery_data, :http_analysis, %{}))
 
     # Weighted average (DNS: 30%, TLS: 40%, HTTP: 30%)
     overall_score = round(
@@ -39,9 +39,9 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
         tls: tls_score,
         http: http_score,
         details: %{
-          dns_records: discovery_data[:dns_analysis][:records_found] || 0,
-          tls_version: discovery_data[:tls_analysis][:protocol_version] || "unknown",
-          http_headers: map_size(discovery_data[:http_analysis][:headers] || %{})
+          dns_records: Map.get(Map.get(discovery_data, :dns_analysis, %{}), :records_found, 0),
+          tls_version: Map.get(Map.get(discovery_data, :tls_analysis, %{}), :protocol_version, "unknown"),
+          http_headers: map_size(Map.get(Map.get(discovery_data, :http_analysis, %{}), :headers, %{}))
         }
       },
       calculated_at: DateTime.utc_now()
@@ -54,14 +54,14 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
 
     # Add points for security records
     score = base_score
-    score = if dns_analysis[:has_spf], do: score + 100, else: score
-    score = if dns_analysis[:has_dmarc], do: score + 100, else: score
-    score = if dns_analysis[:has_dkim], do: score + 50, else: score
-    score = if dns_analysis[:has_dnssec], do: score + 50, else: score
+    score = if Map.get(dns_analysis, :has_spf), do: score + 100, else: score
+    score = if Map.get(dns_analysis, :has_dmarc), do: score + 100, else: score
+    score = if Map.get(dns_analysis, :has_dkim), do: score + 50, else: score
+    score = if Map.get(dns_analysis, :has_dnssec), do: score + 50, else: score
 
     # Deduct for missing records
-    score = if dns_analysis[:mx_records] == [], do: score - 50, else: score
-    score = if dns_analysis[:txt_records] == [], do: score - 50, else: score
+    score = if Map.get(dns_analysis, :mx_records) == [], do: score - 50, else: score
+    score = if Map.get(dns_analysis, :txt_records) == [], do: score - 50, else: score
 
     # Cap at 900
     min(score, 900)
@@ -71,7 +71,7 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
   defp calculate_tls_score(tls_analysis) do
     base_score = 600
 
-    score = case tls_analysis[:protocol_version] do
+    score = case Map.get(tls_analysis, :protocol_version) do
       "TLSv1.3" -> base_score + 200
       "TLSv1.2" -> base_score + 100
       "TLSv1.1" -> base_score - 100
@@ -82,11 +82,11 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
     end
 
     # Certificate validation
-    score = if tls_analysis[:certificate_valid], do: score + 100, else: score - 100
-    score = if tls_analysis[:certificate_expired], do: score - 200, else: score
+    score = if Map.get(tls_analysis, :certificate_valid), do: score + 100, else: score - 100
+    score = if Map.get(tls_analysis, :certificate_expired), do: score - 200, else: score
 
     # Cipher strength
-    score = case tls_analysis[:cipher_strength] do
+    score = case Map.get(tls_analysis, :cipher_strength) do
       :strong -> score + 50
       :medium -> score
       :weak -> score - 100
@@ -100,7 +100,7 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
   # HTTP Security Score (0-900)
   defp calculate_http_score(http_analysis) do
     base_score = 600
-    headers = http_analysis[:headers] || %{}
+    headers = Map.get(http_analysis, :headers, %{})
 
     score = base_score
 
@@ -117,7 +117,7 @@ defmodule PrismaticPerimeterWeb.SecurityRating.Calculator do
     score = if headers["x-aspnet-version"], do: score - 50, else: score
 
     # Status code impacts
-    score = case http_analysis[:status_code] do
+    score = case Map.get(http_analysis, :status_code) do
       code when code in 200..299 -> score
       code when code in 300..399 -> score - 25
       code when code in 400..499 -> score - 100

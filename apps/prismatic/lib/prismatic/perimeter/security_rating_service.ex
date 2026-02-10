@@ -168,7 +168,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check for SPF records
     score =
-      if dns_analysis[:txt_records] do
+      if Map.get(dns_analysis, :txt_records) do
         if Enum.any?(dns_analysis.txt_records, &String.contains?(&1, "v=spf1")) do
           score + 10
         else
@@ -180,7 +180,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check for MX records
     score =
-      if dns_analysis[:mx_records] && length(dns_analysis.mx_records) > 0 do
+      if Map.get(dns_analysis, :mx_records) && length(dns_analysis.mx_records) > 0 do
         score + 5
       else
         score
@@ -188,7 +188,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check for A records
     score =
-      if dns_analysis[:a_records] && length(dns_analysis.a_records) > 0 do
+      if Map.get(dns_analysis, :a_records) && length(dns_analysis.a_records) > 0 do
         score + 5
       else
         score
@@ -204,7 +204,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check TLS version
     score =
-      case tls_analysis[:protocol_version] do
+      case Map.get(tls_analysis, :protocol_version) do
         "TLSv1.3" -> score + 15
         "TLSv1.2" -> score + 10
         _ -> score
@@ -212,7 +212,7 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
     # Check cipher suite strength
     score =
-      if tls_analysis[:cipher_suite] do
+      if Map.get(tls_analysis, :cipher_suite) do
         if String.contains?(tls_analysis.cipher_suite, "AES") do
           score + 10
         else
@@ -229,13 +229,13 @@ defmodule Prismatic.Perimeter.SecurityRatingService do
 
   defp calculate_http_score(http_analysis) when is_map(http_analysis) do
     score = 0
-    headers = http_analysis[:headers] || %{}
+    headers = Map.get(http_analysis, :headers, %{})
 
     # Check for security headers
-    score = if headers["strict-transport-security"], do: score + 10, else: score
-    score = if headers["x-frame-options"], do: score + 5, else: score
-    score = if headers["x-content-type-options"], do: score + 5, else: score
-    score = if headers["content-security-policy"], do: score + 5, else: score
+    score = if Map.get(headers, "strict-transport-security"), do: score + 10, else: score
+    score = if Map.get(headers, "x-frame-options"), do: score + 5, else: score
+    score = if Map.get(headers, "x-content-type-options"), do: score + 5, else: score
+    score = if Map.get(headers, "content-security-policy"), do: score + 5, else: score
 
     score
   end

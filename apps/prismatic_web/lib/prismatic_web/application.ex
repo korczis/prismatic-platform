@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Application do
   defp validate_secrets! do
     # Check JWT secret
     jwt_config = Application.get_env(:prismatic_core, :jwt) || []
-    if !jwt_config[:secret_key] do
+    if !Keyword.get(jwt_config, :secret_key) do
       raise """
       JWT_SECRET environment variable must be set in production.
 
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Application do
 
     # Check session secret
     endpoint_config = Application.get_env(:prismatic_web, PrismaticWeb.Endpoint) || []
-    if !endpoint_config[:secret_key_base] do
+    if !Keyword.get(endpoint_config, :secret_key_base) do
       raise """
       SECRET_KEY_BASE environment variable must be set in production.
 
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Application do
 
     # Check MCP token
     mcp_config = Application.get_env(:prismatic, :mcp) || []
-    if !mcp_config[:token] do
+    if !Keyword.get(mcp_config, :token) do
       raise """
       MCP_TOKEN environment variable must be set in production.
 

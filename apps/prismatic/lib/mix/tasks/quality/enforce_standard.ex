@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
 
   @spec find_umbrella_apps(String.t() | nil) :: list(String.t())
   defp find_umbrella_apps(nil) do
-    apps_dir = Path.join(Mix.Project.config()[:apps_path] || "apps", "")
+    apps_dir = Path.join(Map.get(Mix.Project.config(), :apps_path, "apps"), "")
 
     apps_dir
     |> Path.join("*")
@@ -146,7 +146,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
   end
 
   defp find_umbrella_apps(app_name) do
-    apps_dir = Mix.Project.config()[:apps_path] || "apps"
+    apps_dir = Map.get(Mix.Project.config(), :apps_path, "apps")
     path = Path.join(apps_dir, app_name)
 
     if File.dir?(path) and File.exists?(Path.join(path, "mix.exs")) do
@@ -324,20 +324,20 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
     fixes = 0
 
     fixes =
-      if result.checks[:quality_dna] == :fail do
+      if Map.get(result.checks, :quality_dna) == :fail do
         generate_quality_dna(result.path, result.app)
         fixes + 1
       else
         fixes
       end
 
-    if result.checks[:claude_md] == :fail do
+    if Map.get(result.checks, :claude_md) == :fail do
       Mix.shell().info(
         "  [MANUAL] #{result.app}: Create CLAUDE.md (use app-specific template)"
       )
     end
 
-    if result.checks[:test_files] == :fail do
+    if Map.get(result.checks, :test_files) == :fail do
       Mix.shell().info(
         "  [MANUAL] #{result.app}: Add test files to test/ directory"
       )
@@ -345,7 +345,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
 
     mix_exs_issues =
       [:elixir_version, :warnings_as_errors, :dialyzer_config, :test_coverage_config, :quality_alias]
-      |> Enum.filter(fn check -> result.checks[check] == :fail end)
+      |> Enum.filter(fn check -> Map.get(result.checks, check) == :fail end)
 
     if length(mix_exs_issues) > 0 do
       issue_names = Enum.map(mix_exs_issues, &check_label/1) |> Enum.join(", ")
@@ -458,7 +458,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
     cols =
       check_order
       |> Enum.map_join("", fn check ->
-        icon = if result.checks[check] == :pass, do: "  OK  ", else: " FAIL "
+        icon = if Map.get(result.checks, check) == :pass, do: "  OK  ", else: " FAIL "
         "|#{String.pad_trailing(icon, col_w)}"
       end)
 
@@ -484,7 +484,7 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
     per_check_pass_rates =
       @checks
       |> Enum.map(fn check ->
-        pass_count = Enum.count(results, fn r -> r.checks[check] == :pass end)
+        pass_count = Enum.count(results, fn r -> Map.get(r.checks, check) == :pass end)
         rate = if total_apps > 0, do: Float.round(pass_count / total_apps * 100, 1), else: 0.0
         {check, pass_count, rate}
       end)

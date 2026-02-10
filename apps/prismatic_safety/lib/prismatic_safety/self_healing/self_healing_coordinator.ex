@@ -428,7 +428,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
   @impl GenServer
   def handle_call({:acknowledge_issue, issue_id}, _from, state) do
-    new_issues = Enum.reject(state.pending_issues, &(&1[:id] == issue_id))
+    new_issues = Enum.reject(state.pending_issues, &(Map.get(&1, :id) == issue_id))
     {:reply, :ok, %{state | pending_issues: new_issues}}
   end
 
@@ -571,18 +571,18 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     if coordinator_pid && Process.alive?(coordinator_pid) do
       case event do
         [:prismatic, :self_healing, :failure, :recorded] ->
-          if measurements[:severity_weight] >= 3 do
+          if Map.get(measurements, :severity_weight) >= 3 do
             send(coordinator_pid, {:telemetry_failure, metadata})
           end
 
         [:prismatic, :self_healing, :circuit_breaker, :state_change] ->
-          if metadata[:to_state] == :open do
+          if Map.get(metadata, :to_state) == :open do
             send(
               coordinator_pid,
               {:telemetry_failure,
                %{
                  category: :circuit_breaker_opened,
-                 component: metadata[:circuit],
+                 component: Map.get(metadata, :circuit),
                  severity: :warning
                }}
             )
@@ -751,7 +751,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   end
 
   defp initiate_healing(failure_event, analysis, state) do
-    Logger.info("[SelfHealingCoordinator] Initiating healing for #{failure_event[:component]}")
+    Logger.info("[SelfHealingCoordinator] Initiating healing for #{Map.get(failure_event, :component)}")
 
     # Build healing context
     context = %{
@@ -778,9 +778,9 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     healing_event = %{
       id: generate_event_id(),
       type: :healing,
-      failure_id: failure_event[:id],
-      strategy_id: healing_result[:strategy_id],
-      status: healing_result[:status],
+      failure_id: Map.get(failure_event, :id),
+      strategy_id: Map.get(healing_result, :strategy_id),
+      status: Map.get(healing_result, :status),
       details: healing_result,
       started_at: DateTime.utc_now(),
       completed_at: DateTime.utc_now()
@@ -790,7 +790,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     # Update state
     new_state =
-      case healing_result[:status] do
+      case Map.get(healing_result, :status) do
         :success ->
           %{
             state
@@ -816,7 +816,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     # Report outcome to pattern engine for learning
     if Process.whereis(FailurePatternEngine) do
       for pattern <- analysis.matched_patterns do
-        FailurePatternEngine.report_recovery_outcome(pattern[:id], healing_result)
+        FailurePatternEngine.report_recovery_outcome(Map.get(pattern, :id), healing_result)
       end
     end
 
@@ -834,10 +834,10 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     # Calculate overall health score
     scores = [
-      component_scores[:average] || 1.0,
-      circuit_health[:health_percentage] || 100.0,
-      pattern_engine_health[:score] || 1.0,
-      quality_guardian_health[:score] || 1.0
+      Map.get(component_scores, :average, 1.0),
+      Map.get(circuit_health, :health_percentage, 100.0),
+      Map.get(pattern_engine_health, :score, 1.0),
+      Map.get(quality_guardian_health, :score, 1.0)
     ]
 
     health_score = Enum.sum(scores) / length(scores) / 100.0
@@ -847,7 +847,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     # Update component health
     new_component_health =
-      Enum.reduce(component_scores[:components] || [], state.component_health, fn {comp, score},
+      Enum.reduce(Map.get(component_scores, :components, []), state.component_health, fn {comp, score},
                                                                                   acc ->
         existing = Map.get(acc, comp, %{})
 
@@ -913,9 +913,9 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     # Check for high-probability predictions and pre-emptively heal
     for prediction <- predictions do
-      if prediction[:probability] > 0.8 and prediction[:prevention_possible] do
+      if Map.get(prediction, :probability) > 0.8 and Map.get(prediction, :prevention_possible) do
         Logger.info(
-          "[SelfHealingCoordinator] Pre-emptive healing for predicted failure: #{prediction[:pattern_id]}"
+          "[SelfHealingCoordinator] Pre-emptive healing for predicted failure: #{Map.get(prediction, :pattern_id)}"
         )
 
         # Could trigger pre-emptive healing here
@@ -946,7 +946,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     :ets.tab2list(@health_history_table)
     |> Enum.each(fn {id, record} ->
-      if DateTime.compare(record[:timestamp], cutoff) == :lt do
+      if DateTime.compare(Map.get(record, :timestamp), cutoff) == :lt do
         :ets.delete(@health_history_table, id)
       end
     end)
@@ -954,14 +954,14 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
     # Clean up old healing events
     :ets.tab2list(@healing_events_table)
     |> Enum.each(fn {id, event} ->
-      if DateTime.compare(event[:started_at], cutoff) == :lt do
+      if DateTime.compare(Map.get(event, :started_at), cutoff) == :lt do
         :ets.delete(@healing_events_table, id)
       end
     end)
   end
 
   defp handle_healing_completion(result, state) do
-    case result[:status] do
+    case Map.get(result, :status) do
       :success ->
         %{state | active_healings: max(0, state.active_healings - 1)}
 
@@ -979,7 +979,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
       scores =
         Enum.map(components, fn comp ->
           health = Map.get(state.component_health, comp, %{})
-          {comp, (health[:score] || 1.0) * 100}
+          {comp, (Map.get(health, :score, 1.0)) * 100}
         end)
 
       average = Enum.sum(Enum.map(scores, fn {_, s} -> s end)) / length(scores)
@@ -1002,7 +1002,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   defp get_pattern_engine_health do
     if Process.whereis(FailurePatternEngine) do
       case FailurePatternEngine.get_status() do
-        {:ok, status} -> %{score: if(status[:event_count] < 100, do: 1.0, else: 0.9)}
+        {:ok, status} -> %{score: if(Map.get(status, :event_count) < 100, do: 1.0, else: 0.9)}
         _ -> %{score: 1.0}
       end
     else
@@ -1090,7 +1090,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   end
 
   defp record_healing_event(event) do
-    :ets.insert(@healing_events_table, {event[:id], event})
+    :ets.insert(@healing_events_table, {Map.get(event, :id), event})
   end
 
   defp get_healing_events(opts) do
@@ -1100,13 +1100,13 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     filtered =
       Enum.reduce(opts, all, fn
-        {:type, t}, acc -> Enum.filter(acc, &(&1[:type] == t))
-        {:status, s}, acc -> Enum.filter(acc, &(&1[:status] == s))
+        {:type, t}, acc -> Enum.filter(acc, &(Map.get(&1, :type) == t))
+        {:status, s}, acc -> Enum.filter(acc, &(Map.get(&1, :status) == s))
         {:limit, n}, acc -> Enum.take(acc, n)
         _, acc -> acc
       end)
 
-    Enum.sort_by(filtered, & &1[:started_at], {:desc, DateTime})
+    Enum.sort_by(filtered, &Map.get(&1, :started_at), {:desc, DateTime})
   end
 
   defp generate_event_id do

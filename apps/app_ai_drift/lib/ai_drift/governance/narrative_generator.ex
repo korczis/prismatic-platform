@@ -138,7 +138,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
 
   @impl true
   def handle_call({:generate_narrative, type, events, context}, _from, state) do
-    template = Map.get(state.templates, type, state.templates[:technical_report])
+    template = Map.get(state.templates, type, Map.get(state.templates, :technical_report))
 
     # Generate narrative based on template and events
     narrative_result = build_narrative(type, events, context, template, state.config)
@@ -499,7 +499,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
     Technical Analysis Summary
     ==========================
     Total Events Analyzed: #{analysis.total_events}
-    Time Period: #{format_time_range(analysis.system_context[:time_range])}
+    Time Period: #{format_time_range(Map.get(analysis.system_context, :time_range))}
     Systems Monitored: #{map_size(analysis.system_context)}
 
     Drift Detection Results:
@@ -545,7 +545,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   end
 
   defp generate_title(:compliance_documentation, context, _analysis) do
-    "Compliance Documentation - #{context[:compliance_framework] || "General"}"
+    "Compliance Documentation - #{Map.get(context, :compliance_framework, "General")}"
   end
 
   defp generate_title(:incident_report, _context, analysis) do
@@ -562,14 +562,14 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
 
   defp calculate_severity_distribution(events) do
     events
-    |> Enum.group_by(& &1[:severity])
+    |> Enum.group_by(&Map.get(&1, :severity))
     |> Enum.map(fn {severity, items} -> {severity, length(items)} end)
     |> Map.new()
   end
 
   defp group_events_by_category(events) do
     events
-    |> Enum.group_by(& &1[:category])
+    |> Enum.group_by(&Map.get(&1, :category))
     |> Enum.map(fn {category, items} -> {category, analyze_category_events(items)} end)
     |> Map.new()
   end
@@ -577,7 +577,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   defp analyze_category_events(events) do
     magnitudes =
       events
-      |> Enum.map(& &1[:magnitude])
+      |> Enum.map(&Map.get(&1, :magnitude))
       |> Enum.filter(&is_number/1)
 
     %{
@@ -590,7 +590,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   defp analyze_temporal_patterns(events) do
     events
     |> Enum.group_by(fn event ->
-      event[:timestamp] |> DateTime.to_date() |> Date.to_string()
+      Map.get(event, :timestamp) |> DateTime.to_date() |> Date.to_string()
     end)
     |> Enum.map(fn {date, items} -> {date, length(items)} end)
     |> Map.new()
@@ -598,31 +598,31 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
 
   defp extract_drift_magnitudes(events) do
     events
-    |> Enum.map(& &1[:magnitude])
+    |> Enum.map(&Map.get(&1, :magnitude))
     |> Enum.filter(&is_number/1)
   end
 
   defp extract_confidence_levels(events) do
     events
-    |> Enum.map(& &1[:confidence])
+    |> Enum.map(&Map.get(&1, :confidence))
     |> Enum.filter(&is_number/1)
   end
 
   defp extract_key_findings(events) do
     events
-    |> Enum.filter(&(&1[:severity] in [:critical, :high]))
+    |> Enum.filter(&(Map.get(&1, :severity) in [:critical, :high]))
     |> Enum.take(10)
     |> Enum.map(fn event ->
       %{
-        event_id: event[:id],
+        event_id: Map.get(event, :id),
         description: describe_event(event),
-        confidence: event[:confidence] || 0.8
+        confidence: Map.get(event, :confidence, 0.8)
       }
     end)
   end
 
   defp describe_event(event) do
-    "#{String.capitalize(to_string(event[:severity]))} drift detected in #{event[:system_id]} with magnitude #{Float.round((event[:magnitude] || 0) * 100, 1)}%"
+    "#{String.capitalize(to_string(Map.get(event, :severity)))} drift detected in #{Map.get(event, :system_id)} with magnitude #{Float.round((Map.get(event, :magnitude, 0)) * 100, 1)}%"
   end
 
   defp calculate_section_confidence(confidence_levels) do
@@ -693,7 +693,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
 
   defp collect_evidence_references(events) do
     events
-    |> Enum.map(& &1[:id])
+    |> Enum.map(&Map.get(&1, :id))
     |> Enum.filter(& &1)
     |> Enum.uniq()
   end
@@ -702,7 +702,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
     if Enum.empty?(events) do
       %{start: nil, end: nil}
     else
-      timestamps = Enum.map(events, & &1[:timestamp]) |> Enum.filter(& &1)
+      timestamps = Enum.map(events, &Map.get(&1, :timestamp)) |> Enum.filter(& &1)
 
       %{
         start: Enum.min(timestamps, DateTime),
@@ -713,7 +713,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
 
   defp extract_affected_systems(events) do
     events
-    |> Enum.map(& &1[:system_id])
+    |> Enum.map(&Map.get(&1, :system_id))
     |> Enum.uniq()
     |> Enum.filter(& &1)
   end
@@ -747,7 +747,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   end
 
   defp in_period?(event, period_start) do
-    DateTime.compare(event[:timestamp], period_start) != :lt
+    DateTime.compare(Map.get(event, :timestamp), period_start) != :lt
   end
 
   defp compare_periods(period1_events, period2_events) do
@@ -870,7 +870,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
     if Enum.empty?(events) do
       "N/A"
     else
-      timestamps = Enum.map(events, & &1[:timestamp]) |> Enum.filter(& &1)
+      timestamps = Enum.map(events, &Map.get(&1, :timestamp)) |> Enum.filter(& &1)
 
       if Enum.empty?(timestamps) do
         "N/A"
@@ -966,13 +966,13 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   end
 
   defp extract_event_ids(analysis) do
-    analysis[:key_findings]
+    Map.get(analysis, :key_findings)
     |> Enum.map(& &1.event_id)
     |> Enum.filter(& &1)
   end
 
   defp extract_critical_event_ids(analysis) do
-    analysis[:key_findings]
+    Map.get(analysis, :key_findings)
     |> Enum.filter(&(&1.confidence > 0.9))
     |> Enum.map(& &1.event_id)
   end

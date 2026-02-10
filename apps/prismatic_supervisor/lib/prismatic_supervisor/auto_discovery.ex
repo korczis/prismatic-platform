@@ -72,16 +72,22 @@ defmodule PrismaticSupervisor.AutoDiscovery do
           entries
           |> Enum.filter(&File.dir?(Path.join(apps_dir, &1)))
           |> Enum.filter(&has_mix_exs?(apps_dir, &1))
-          |> Enum.map(fn dir_name ->
-            app_name = String.to_atom(dir_name)
-            app_path = Path.join(apps_dir, dir_name)
+          |> Enum.flat_map(fn dir_name ->
+            try do
+              app_name = String.to_existing_atom(dir_name)
+              app_path = Path.join(apps_dir, dir_name)
 
-            %{
-              name: app_name,
-              domain: classify_app(app_name),
-              path: app_path,
-              dependencies: read_umbrella_deps(app_path)
-            }
+              [%{
+                name: app_name,
+                domain: classify_app(app_name),
+                path: app_path,
+                dependencies: read_umbrella_deps(app_path)
+              }]
+            rescue
+              ArgumentError ->
+                Logger.debug("[AutoDiscovery] Skipping unknown app directory: #{dir_name}")
+                []
+            end
           end)
           |> Enum.sort_by(& &1.name)
 

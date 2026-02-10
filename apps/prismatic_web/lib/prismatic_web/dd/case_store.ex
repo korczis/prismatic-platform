@@ -224,8 +224,6 @@ defmodule PrismaticWeb.DD.CaseStore do
     "#{date}-#{slug}"
   end
 
-  @known_case_keys ~w(id name subject subject_type status risk_level created_at updated_at tags readme agents claude metadata notes)a
-
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn
       {k, v} when is_binary(k) -> {safe_atomize_key(k), v}

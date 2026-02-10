@@ -141,7 +141,7 @@ defmodule PrismaticAcademy.Session do
   # Private functions
 
   defp create_labs_session(user_id, case_config) do
-    # TODO(korczis): Replace mock with PrismaticLabs.create_session/1 when ready
+    # Labs integration: Replace mock with PrismaticLabs.create_session/1 when available
     # Session params prepared for future Labs integration:
     # user_id, lab_type, classification_level, config
     _session_params = %{

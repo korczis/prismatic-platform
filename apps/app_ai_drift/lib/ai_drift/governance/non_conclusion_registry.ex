@@ -160,10 +160,10 @@ defmodule AppAiDrift.Governance.NonConclusionRegistry do
     non_conclusion = %{
       id: id,
       category: category,
-      statement: attrs[:statement] || "",
-      rationale: attrs[:rationale] || "",
-      examples: attrs[:examples] || [],
-      legal_reference: attrs[:legal_reference],
+      statement: Map.get(attrs, :statement, ""),
+      rationale: Map.get(attrs, :rationale, ""),
+      examples: Map.get(attrs, :examples, []),
+      legal_reference: Map.get(attrs, :legal_reference),
       active: true,
       created_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now()
@@ -280,11 +280,11 @@ defmodule AppAiDrift.Governance.NonConclusionRegistry do
 
         # Update category index if category changed
         new_state =
-          if updates[:category] && updates[:category] != non_conclusion.category do
+          if Map.get(updates, :category) && Map.get(updates, :category) != non_conclusion.category do
             new_categories =
               state.categories
               |> Map.update(non_conclusion.category, MapSet.new(), &MapSet.delete(&1, id))
-              |> Map.update(updates[:category], MapSet.new([id]), &MapSet.put(&1, id))
+              |> Map.update(Map.get(updates, :category), MapSet.new([id]), &MapSet.put(&1, id))
 
             %{state | registry: new_registry, categories: new_categories}
           else
@@ -524,7 +524,7 @@ defmodule AppAiDrift.Governance.NonConclusionRegistry do
           []
         end
       end)
-      |> Enum.filter(& &1[:active])
+      |> Enum.filter(&Map.get(&1, :active))
 
     # In strict mode, also check for ambiguous requests
     if config.strict_mode &&

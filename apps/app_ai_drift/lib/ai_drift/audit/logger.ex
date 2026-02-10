@@ -155,6 +155,7 @@ defmodule AppAiDrift.Audit.Logger do
 
   ## Server Callbacks
 
+  @impl GenServer
   def init(opts) do
     # Schedule periodic flush
     flush_interval = Keyword.get(opts, :flush_interval, @default_flush_interval)
@@ -172,6 +173,7 @@ defmodule AppAiDrift.Audit.Logger do
     {:ok, state}
   end
 
+  @impl GenServer
   def handle_cast({:log, event_type, params}, state) do
     entry = build_log_entry(event_type, params)
     new_buffer = [entry | state.buffer]
@@ -186,6 +188,7 @@ defmodule AppAiDrift.Audit.Logger do
     end
   end
 
+  @impl GenServer
   def handle_call(:flush, _from, state) do
     if state.buffer_size > 0 do
       flush_to_database(state.buffer)
@@ -194,11 +197,13 @@ defmodule AppAiDrift.Audit.Logger do
     {:reply, :ok, %{state | buffer: [], buffer_size: 0}}
   end
 
+  @impl GenServer
   def handle_call({:query, filters}, _from, state) do
     result = query_database(filters)
     {:reply, result, state}
   end
 
+  @impl GenServer
   def handle_info(:flush, state) do
     # Periodic flush
     if state.buffer_size > 0 do

@@ -148,8 +148,8 @@ defmodule AppAiDrift.Governance.IntentClassifier do
     # Add to history
     history_entry = %{
       timestamp: DateTime.utc_now(),
-      drift_event_id: drift_event[:id],
-      system_id: system_context[:system_id],
+      drift_event_id: Map.get(drift_event, :id),
+      system_id: Map.get(system_context, :system_id),
       classification: classification,
       features: features
     }
@@ -213,26 +213,26 @@ defmodule AppAiDrift.Governance.IntentClassifier do
   defp extract_classification_features(drift_event, system_context) do
     %{
       # Drift characteristics
-      drift_magnitude: drift_event[:magnitude] || 0.0,
-      drift_type: drift_event[:drift_type],
-      confidence_delta: drift_event[:confidence_delta] || 0.0,
-      temporal_pattern: drift_event[:temporal_pattern],
+      drift_magnitude: Map.get(drift_event, :magnitude, 0.0),
+      drift_type: Map.get(drift_event, :drift_type),
+      confidence_delta: Map.get(drift_event, :confidence_delta, 0.0),
+      temporal_pattern: Map.get(drift_event, :temporal_pattern),
 
       # System context
-      system_version: system_context[:version],
+      system_version: Map.get(system_context, :version),
       last_update_days: calculate_days_since_update(system_context),
-      deployment_stage: system_context[:deployment_stage] || :production,
-      recent_changes: system_context[:recent_changes] || [],
+      deployment_stage: Map.get(system_context, :deployment_stage, :production),
+      recent_changes: Map.get(system_context, :recent_changes, []),
 
       # Timing context
-      time_of_day: extract_time_category(drift_event[:timestamp]),
-      day_of_week: Date.day_of_week(drift_event[:timestamp]),
-      is_business_hours: is_business_hours?(drift_event[:timestamp]),
+      time_of_day: extract_time_category(Map.get(drift_event, :timestamp)),
+      day_of_week: Date.day_of_week(Map.get(drift_event, :timestamp)),
+      is_business_hours: is_business_hours?(Map.get(drift_event, :timestamp)),
 
       # Metadata
       has_deployment_marker: has_deployment_marker?(drift_event),
-      has_maintenance_window: in_maintenance_window?(drift_event[:timestamp]),
-      error_rate_change: drift_event[:error_rate_change] || 0.0
+      has_maintenance_window: in_maintenance_window?(Map.get(drift_event, :timestamp)),
+      error_rate_change: Map.get(drift_event, :error_rate_change, 0.0)
     }
   end
 
@@ -358,8 +358,8 @@ defmodule AppAiDrift.Governance.IntentClassifier do
 
   defp determine_sub_category(:routine_maintenance, evidence) do
     cond do
-      Enum.any?(evidence, &(&1[:tags] && "retraining" in &1[:tags])) -> "model_retraining"
-      Enum.any?(evidence, &(&1[:tags] && "tuning" in &1[:tags])) -> "hyperparameter_tuning"
+      Enum.any?(evidence, &(Map.get(&1, :tags) && "retraining" in Map.get(&1, :tags))) -> "model_retraining"
+      Enum.any?(evidence, &(Map.get(&1, :tags) && "tuning" in Map.get(&1, :tags))) -> "hyperparameter_tuning"
       true -> "general_maintenance"
     end
   end
@@ -368,7 +368,7 @@ defmodule AppAiDrift.Governance.IntentClassifier do
 
   defp collect_governance_tags(evidence) do
     evidence
-    |> Enum.flat_map(&(&1[:tags] || []))
+    |> Enum.flat_map(&(Map.get(&1, :tags, [])))
     |> Enum.uniq()
   end
 
@@ -470,8 +470,8 @@ defmodule AppAiDrift.Governance.IntentClassifier do
   end
 
   defp calculate_days_since_update(system_context) do
-    if system_context[:last_update] do
-      DateTime.diff(DateTime.utc_now(), system_context[:last_update], :day)
+    if Map.get(system_context, :last_update) do
+      DateTime.diff(DateTime.utc_now(), Map.get(system_context, :last_update), :day)
     else
       999
     end
@@ -497,7 +497,7 @@ defmodule AppAiDrift.Governance.IntentClassifier do
   end
 
   defp has_deployment_marker?(drift_event) do
-    markers = drift_event[:metadata][:deployment_markers] || []
+    markers = Map.get(Map.get(drift_event, :metadata, %{}), :deployment_markers, [])
     not Enum.empty?(markers)
   end
 

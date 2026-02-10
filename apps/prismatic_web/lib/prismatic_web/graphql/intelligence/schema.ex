@@ -123,7 +123,7 @@ defmodule PrismaticWeb.GraphQL.Intelligence.Schema do
         {:error, "Unknown query field: #{field_name}"}
 
       resolver_fn ->
-        resolver_fn.(nil, args, resolution)
+        resolver_fn.(%{}, args, resolution)
     end
   end
 

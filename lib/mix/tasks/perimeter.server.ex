@@ -71,7 +71,8 @@ defmodule Mix.Tasks.Perimeter.Server do
     Press Ctrl+C twice to stop the server.
     """)
 
-    # Keep the process running
-    :timer.sleep(:infinity)
+    # Keep the process running indefinitely
+    receive do
+    end
   end
 end

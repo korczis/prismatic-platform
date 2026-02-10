@@ -424,7 +424,10 @@ defmodule Mix.Tasks.GenerateTests do
 
           assert_receive {:DOWN, ^ref, :process, ^pid, :killed}, 1000
 
-          :timer.sleep(100)
+          receive do
+          after
+            100 -> :ok
+          end
 
           [{_, new_pid, _, _}] = Supervisor.which_children(supervisor)
           assert Process.alive?(new_pid)

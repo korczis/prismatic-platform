@@ -255,21 +255,21 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       system_id: system_id,
       ulid: ulid,
       tenant_id: tenant_id,
-      name: attrs[:name] || "Unnamed System",
-      description: attrs[:description] || "",
-      version: attrs[:version] || "1.0.0",
-      owner: attrs[:owner] || "unassigned",
+      name: Map.get(attrs, :name, "Unnamed System"),
+      description: Map.get(attrs, :description, ""),
+      version: Map.get(attrs, :version, "1.0.0"),
+      owner: Map.get(attrs, :owner, "unassigned"),
       status: :active,
-      compliance_metadata: attrs[:compliance_metadata] || %{},
-      parent_system_id: attrs[:parent_system_id],
+      compliance_metadata: Map.get(attrs, :compliance_metadata, %{}),
+      parent_system_id: Map.get(attrs, :parent_system_id),
       registered_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now(),
       deactivated_at: nil,
       governance_flags: %{
-        requires_audit: attrs[:requires_audit] || false,
-        compliance_frameworks: attrs[:compliance_frameworks] || [],
-        risk_level: attrs[:risk_level] || :medium,
-        decision_criticality: attrs[:decision_criticality] || :normal
+        requires_audit: Map.get(attrs, :requires_audit, false),
+        compliance_frameworks: Map.get(attrs, :compliance_frameworks, []),
+        risk_level: Map.get(attrs, :risk_level, :medium),
+        decision_criticality: Map.get(attrs, :decision_criticality, :normal)
       }
     }
 
@@ -450,7 +450,7 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
         relevant_events =
           state.audit_buffer
           |> Enum.filter(fn entry ->
-            entry[:system_id] == system_id &&
+            Map.get(entry, :system_id) == system_id &&
               DateTime.compare(entry.timestamp, from_date) != :lt &&
               DateTime.compare(entry.timestamp, to_date) != :gt
           end)
@@ -465,9 +465,9 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
           events: relevant_events,
           event_count: length(relevant_events),
           governance_summary: %{
-            compliance_frameworks: system_record.governance_flags[:compliance_frameworks],
-            risk_level: system_record.governance_flags[:risk_level],
-            requires_audit: system_record.governance_flags[:requires_audit]
+            compliance_frameworks: Map.get(system_record.governance_flags, :compliance_frameworks),
+            risk_level: Map.get(system_record.governance_flags, :risk_level),
+            requires_audit: Map.get(system_record.governance_flags, :requires_audit)
           },
           generated_at: DateTime.utc_now()
         }
@@ -483,21 +483,21 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       decision_id = "dec_#{generate_ulid()}"
 
       # Calculate risk level based on confidence and decision type
-      risk_level = calculate_risk_level(params[:confidence_score], params[:decision_type])
+      risk_level = calculate_risk_level(Map.get(params, :confidence_score), Map.get(params, :decision_type))
 
       # Generate compliance narrative
       narrative = generate_decision_narrative(params)
 
       decision_record = %{
         id: decision_id,
-        request_id: params[:request_id] || generate_ulid(),
-        model_id: params[:model_id],
-        system_id: params[:system_id],
-        decision_type: params[:decision_type],
-        confidence_score: params[:confidence_score],
+        request_id: Map.get(params, :request_id, generate_ulid()),
+        model_id: Map.get(params, :model_id),
+        system_id: Map.get(params, :system_id),
+        decision_type: Map.get(params, :decision_type),
+        confidence_score: Map.get(params, :confidence_score),
         risk_level: risk_level,
         compliance_status: determine_compliance_status(params),
-        metadata: params[:metadata] || %{},
+        metadata: Map.get(params, :metadata, %{}),
         narrative: narrative,
         audit_trail: [
           %{
@@ -515,7 +515,7 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
         request_id: decision_record.request_id,
         model_id: decision_record.model_id,
         system_id: decision_record.system_id,
-        tenant_id: params[:tenant_id],
+        tenant_id: Map.get(params, :tenant_id),
         decision_type: decision_record.decision_type,
         confidence_score: decision_record.confidence_score,
         risk_level: decision_record.risk_level,
@@ -539,7 +539,7 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       audit_entry = %{
         action: :decision_recorded,
         decision_id: decision_id,
-        model_id: params[:model_id],
+        model_id: Map.get(params, :model_id),
         timestamp: DateTime.utc_now(),
         metadata: params
       }
@@ -551,7 +551,7 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       }
 
       Logger.info(
-        "[DecisionRegistry] Decision recorded: #{decision_id} for model: #{params[:model_id]}"
+        "[DecisionRegistry] Decision recorded: #{decision_id} for model: #{Map.get(params, :model_id)}"
       )
 
       {:reply, {:ok, decision_record}, new_state}
@@ -698,11 +698,11 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
 
     missing =
       Enum.filter(required, fn field ->
-        params[field] == nil or params[field] == ""
+        Map.get(params, field) == nil or Map.get(params, field) == ""
       end)
 
     if missing == [] do
-      if params[:confidence_score] > 1.0 do
+      if Map.get(params, :confidence_score) > 1.0 do
         {:error, {:validation_error, "confidence_score must be less than or equal to 1.0"}}
       else
         :ok
@@ -729,12 +729,12 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
   end
 
   defp generate_decision_narrative(params) do
-    confidence_pct = round(params[:confidence_score] * 100)
+    confidence_pct = round(Map.get(params, :confidence_score) * 100)
 
-    "AI decision of type '#{params[:decision_type]}' recorded with #{confidence_pct}% confidence. " <>
-      "Model: #{params[:model_id]}. " <>
-      if params[:metadata] && params[:metadata][:position] do
-        "Context: #{params[:metadata][:position]}."
+    "AI decision of type '#{Map.get(params, :decision_type)}' recorded with #{confidence_pct}% confidence. " <>
+      "Model: #{Map.get(params, :model_id)}. " <>
+      if Map.get(params, :metadata) && Map.get(Map.get(params, :metadata, %{}), :position) do
+        "Context: #{Map.get(Map.get(params, :metadata, %{}), :position)}."
       else
         "Governance tracking enabled."
       end
@@ -747,9 +747,9 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
 
   defp filter_decisions(decisions, filters) do
     decisions
-    |> filter_by_field(:model_id, filters[:model_id])
-    |> filter_by_field(:decision_type, filters[:decision_type])
-    |> filter_by_field(:risk_level, filters[:risk_level])
+    |> filter_by_field(:model_id, Map.get(filters, :model_id))
+    |> filter_by_field(:decision_type, Map.get(filters, :decision_type))
+    |> filter_by_field(:risk_level, Map.get(filters, :risk_level))
   end
 
   defp filter_by_field(decisions, _field, nil), do: decisions
@@ -793,16 +793,16 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
   defp persist_audit_entry(entry) do
     # Build the SQL insert for ai_drift_audit_trail table
     # We map the generic audit entry to the expected table columns
-    tenant_id = entry[:tenant_id] || "system"
-    action = to_string(entry[:action])
-    actor = entry[:actor] || "system"
+    tenant_id = Map.get(entry, :tenant_id, "system")
+    action = to_string(Map.get(entry, :action))
+    actor = Map.get(entry, :actor, "system")
 
     # Determine resource type and ID from the entry
     {resource_type, resource_id} =
       cond do
-        entry[:system_id] -> {"system", entry[:system_id]}
-        entry[:decision_id] -> {"decision", entry[:decision_id]}
-        entry[:parent_id] -> {"hierarchy", entry[:parent_id]}
+        Map.get(entry, :system_id) -> {"system", Map.get(entry, :system_id)}
+        Map.get(entry, :decision_id) -> {"decision", Map.get(entry, :decision_id)}
+        Map.get(entry, :parent_id) -> {"hierarchy", Map.get(entry, :parent_id)}
         true -> {"unknown", generate_ulid()}
       end
 
@@ -814,8 +814,8 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       resource_type: resource_type,
       resource_id: resource_id,
       changes: Map.drop(entry, [:action, :timestamp, :tenant_id, :actor]),
-      metadata: entry[:metadata] || %{},
-      timestamp: entry[:timestamp] || DateTime.utc_now()
+      metadata: Map.get(entry, :metadata, %{}),
+      timestamp: Map.get(entry, :timestamp, DateTime.utc_now())
     }
 
     # Use Ecto.Adapters.SQL.query to insert directly

@@ -398,7 +398,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
   @impl GenServer
   def handle_call({:register_pattern, pattern}, _from, state) do
-    pattern_id = pattern[:id] || generate_pattern_id()
+    pattern_id = Map.get(pattern, :id, generate_pattern_id())
     full_pattern = Map.put(pattern, :id, pattern_id)
 
     :ets.insert(@pattern_library_table, {pattern_id, full_pattern})
@@ -613,8 +613,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
     # Check error type match
     error_type_match =
-      if sig_types = signature[:error_type] do
-        event_type = event[:error_type]
+      if sig_types = Map.get(signature, :error_type) do
+        event_type = Map.get(event, :error_type)
         event_type in sig_types or to_string(event_type) in Enum.map(sig_types, &to_string/1)
       else
         true
@@ -622,8 +622,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
     # Check component pattern match
     component_match =
-      if regex = signature[:component_pattern] do
-        component_str = to_string(event[:component] || "")
+      if regex = Map.get(signature, :component_pattern) do
+        component_str = to_string(Map.get(event, :component, ""))
         Regex.match?(regex, component_str)
       else
         true
@@ -631,8 +631,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
     # Check message pattern match
     message_match =
-      if regex = signature[:message_pattern] do
-        message_str = to_string(event[:message] || "")
+      if regex = Map.get(signature, :message_pattern) do
+        message_str = to_string(Map.get(event, :message, ""))
         Regex.match?(regex, message_str)
       else
         true
@@ -644,11 +644,11 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   defp emit_failure_telemetry(event) do
     :telemetry.execute(
       [:prismatic, :self_healing, :failure, :recorded],
-      %{count: 1, severity_weight: severity_weight(event[:severity])},
+      %{count: 1, severity_weight: severity_weight(Map.get(event, :severity))},
       %{
-        category: event[:category],
-        component: event[:component],
-        severity: event[:severity]
+        category: Map.get(event, :category),
+        component: Map.get(event, :component),
+        severity: Map.get(event, :severity)
       }
     )
   end
@@ -736,10 +736,10 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
       end
 
     # Check if this component has unusual failure frequency
-    component = event[:component]
+    component = Map.get(event, :component)
 
     component_rate =
-      baseline.component_failure_rates[component] || %{mean: 0, std_dev: 1, samples: 0}
+      Map.get(baseline.component_failure_rates, component, %{mean: 0, std_dev: 1, samples: 0})
 
     if component_rate.samples > 5 do
       recent_component_failures = count_recent_component_failures(component, 300)
@@ -772,8 +772,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     predictions = []
 
     # Check transition matrix for likely next failures
-    current_category = event[:category]
-    transitions = model.transition_matrix[current_category] || %{}
+    current_category = Map.get(event, :category)
+    transitions = Map.get(model.transition_matrix, current_category, %{})
 
     predictions =
       Enum.reduce(transitions, predictions, fn {next_category, probability}, acc ->
@@ -823,8 +823,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
         confidence: primary_pattern.confidence,
         evidence: [
           %{type: :pattern_match, value: primary_pattern.name},
-          %{type: :error_type, value: event[:error_type]},
-          %{type: :component, value: event[:component]}
+          %{type: :error_type, value: Map.get(event, :error_type)},
+          %{type: :component, value: Map.get(event, :component)}
         ],
         suggested_investigation: generate_investigation_steps(primary_pattern)
       }
@@ -840,7 +840,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   end
 
   defp assess_severity(event, matched_patterns, anomalies) do
-    base_severity = event[:severity] || :warning
+    base_severity = Map.get(event, :severity, :warning)
 
     # Escalate if multiple patterns match
     escalated =
@@ -852,7 +852,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
     # Escalate if anomalies are severe
     final_severity =
-      if Enum.any?(anomalies, &(&1[:severity] == :high)) do
+      if Enum.any?(anomalies, &(Map.get(&1, :severity) == :high)) do
         escalate_severity(escalated)
       else
         escalated
@@ -900,7 +900,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     predictions =
       Enum.flat_map(recent_patterns, fn pattern ->
         # Use transition matrix to predict next failures
-        transitions = model.transition_matrix[pattern] || %{}
+        transitions = Map.get(model.transition_matrix, pattern, %{})
 
         Enum.filter(transitions, fn {_next, prob} -> prob > @prediction_confidence_threshold end)
         |> Enum.map(fn {next_category, probability} ->
@@ -983,15 +983,15 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     # Apply filters
     filtered =
       Enum.reduce(opts, all_entries, fn
-        {:category, cat}, acc -> Enum.filter(acc, &(&1[:category] == cat))
-        {:severity, sev}, acc -> Enum.filter(acc, &(&1[:severity] == sev))
-        {:component, comp}, acc -> Enum.filter(acc, &(&1[:component] == comp))
-        {:since, dt}, acc -> Enum.filter(acc, &(DateTime.compare(&1[:timestamp], dt) == :gt))
+        {:category, cat}, acc -> Enum.filter(acc, &(Map.get(&1, :category) == cat))
+        {:severity, sev}, acc -> Enum.filter(acc, &(Map.get(&1, :severity) == sev))
+        {:component, comp}, acc -> Enum.filter(acc, &(Map.get(&1, :component) == comp))
+        {:since, dt}, acc -> Enum.filter(acc, &(DateTime.compare(Map.get(&1, :timestamp), dt) == :gt))
         _, acc -> acc
       end)
 
     filtered
-    |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
+    |> Enum.sort_by(&Map.get(&1, :timestamp), {:desc, DateTime})
     |> Enum.take(limit)
   end
 
@@ -999,7 +999,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     case :ets.lookup(@pattern_library_table, pattern_id) do
       [{^pattern_id, pattern}] ->
         # Adjust confidence based on recovery success
-        adjustment = if result[:success], do: 0.02, else: -0.01
+        adjustment = if Map.get(result, :success), do: 0.02, else: -0.01
 
         updated_pattern = %{
           pattern
@@ -1098,7 +1098,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     recent = get_filtered_history(100, [])
 
     Enum.reduce(recent, %{}, fn event, acc ->
-      severity = event[:severity] || :unknown
+      severity = Map.get(event, :severity, :unknown)
       Map.update(acc, severity, 1, &(&1 + 1))
     end)
   end
@@ -1106,18 +1106,18 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
   defp get_recent_patterns(nil, seconds) do
     since = DateTime.add(DateTime.utc_now(), -seconds, :second)
     recent = get_filtered_history(100, since: since)
-    Enum.map(recent, & &1[:category]) |> Enum.uniq()
+    Enum.map(recent, &Map.get(&1, :category)) |> Enum.uniq()
   end
 
   defp get_recent_patterns(component, seconds) do
     since = DateTime.add(DateTime.utc_now(), -seconds, :second)
     recent = get_filtered_history(100, since: since, component: component)
-    Enum.map(recent, & &1[:category]) |> Enum.uniq()
+    Enum.map(recent, &Map.get(&1, :category)) |> Enum.uniq()
   end
 
   defp estimate_failure_time(_from_category, _to_category, model) do
     # Simple estimation based on historical data
-    avg_duration = model.state_durations[:average] || 300
+    avg_duration = Map.get(model.state_durations, :average, 300)
     DateTime.add(DateTime.utc_now(), avg_duration, :second)
   end
 
@@ -1135,7 +1135,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
   defp has_cascade_risk?(event, _state) do
     # Simple cascade risk detection
-    severity = event[:severity]
+    severity = Map.get(event, :severity)
     severity in [:critical, :fatal]
   end
 
@@ -1169,7 +1169,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
       # Calculate events per minute
       events_by_minute =
         Enum.group_by(events, fn e ->
-          timestamp = e[:timestamp] || DateTime.utc_now()
+          timestamp = Map.get(e, :timestamp, DateTime.utc_now())
 
           DateTime.truncate(timestamp, :second)
           |> Map.update!(:second, &div(&1, 60))
@@ -1191,14 +1191,14 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
 
   defp calculate_severity_distribution_from_events(events) do
     Enum.reduce(events, %{}, fn event, acc ->
-      severity = event[:severity] || :unknown
+      severity = Map.get(event, :severity, :unknown)
       Map.update(acc, severity, 1, &(&1 + 1))
     end)
   end
 
   defp calculate_component_rates(events) do
     events
-    |> Enum.group_by(& &1[:component])
+    |> Enum.group_by(&Map.get(&1, :component))
     |> Enum.map(fn {component, comp_events} ->
       count = length(comp_events)
       {component, %{mean: count / 24.0, std_dev: count / 48.0, samples: count}}
@@ -1211,8 +1211,8 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     events
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.reduce(%{}, fn [prev, next], acc ->
-      from = prev[:category]
-      to = next[:category]
+      from = Map.get(prev, :category)
+      to = Map.get(next, :category)
 
       if from && to do
         transitions = Map.get(acc, from, %{})
@@ -1240,7 +1240,7 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     # Simple temporal pattern: count failures by hour of day
     events
     |> Enum.group_by(fn e ->
-      timestamp = e[:timestamp] || DateTime.utc_now()
+      timestamp = Map.get(e, :timestamp, DateTime.utc_now())
       timestamp.hour
     end)
     |> Enum.map(fn {hour, events} -> {hour, length(events)} end)

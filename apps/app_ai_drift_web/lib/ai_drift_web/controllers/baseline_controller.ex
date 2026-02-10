@@ -204,9 +204,9 @@ defmodule AppAiDriftWeb.BaselineController do
           system_id: system_id,
           version: generate_version(),
           computed_at: DateTime.utc_now(),
-          statistics: baseline_data[:statistics] || default_statistics(),
-          distribution: baseline_data[:distribution],
-          sample_size: baseline_data[:sample_size] || 0,
+          statistics: Map.get(baseline_data, :statistics, default_statistics()),
+          distribution: Map.get(baseline_data, :distribution),
+          sample_size: Map.get(baseline_data, :sample_size, 0),
           metadata: %{
             "baseline_type" => "initial",
             "computed_by" => "BaselineManager"
@@ -229,7 +229,7 @@ defmodule AppAiDriftWeb.BaselineController do
           computed_at: DateTime.utc_now(),
           statistics: extract_seasonal_statistics(patterns),
           distribution: %{"type" => "seasonal"},
-          sample_size: (patterns[:weekly_patterns] || []) |> length() |> Kernel.*(7),
+          sample_size: Map.get(patterns, :weekly_patterns, []) |> length() |> Kernel.*(7),
           metadata: %{
             "baseline_type" => "seasonal",
             "patterns" => patterns
@@ -309,8 +309,8 @@ defmodule AppAiDriftWeb.BaselineController do
       "std" => 0.15,
       "min" => 0.0,
       "max" => 1.0,
-      "seasonality_strength" => patterns[:seasonality_strength] || 0.0,
-      "detected_period" => patterns[:detected_period] || 0
+      "seasonality_strength" => Map.get(patterns, :seasonality_strength, 0.0),
+      "detected_period" => Map.get(patterns, :detected_period, 0)
     }
   end
 

@@ -276,10 +276,10 @@ defmodule PrismaticPerimeterWeb.Discovery.NetworkAnalyzer do
   @spec valid_dns_data?(map()) :: boolean()
   defp valid_dns_data?(dns_data) do
     # Must have at least one type of record
-    dns_data[:a_records] != [] or
-    dns_data[:aaaa_records] != [] or
-    dns_data[:mx_records] != [] or
-    dns_data[:ns_records] != []
+    Map.get(dns_data, :a_records) != [] or
+    Map.get(dns_data, :aaaa_records) != [] or
+    Map.get(dns_data, :mx_records) != [] or
+    Map.get(dns_data, :ns_records) != []
   end
 
   @spec discover_real_subdomains(String.t(), atom()) :: [String.t()]

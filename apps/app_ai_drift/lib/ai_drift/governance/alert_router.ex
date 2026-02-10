@@ -330,13 +330,13 @@ defmodule AppAiDrift.Governance.AlertRouter do
   defp create_alert(alert_data) do
     %{
       id: generate_alert_id(),
-      type: alert_data[:type] || :general,
-      severity: alert_data[:severity] || :medium,
-      title: alert_data[:title] || "Alert",
-      content: alert_data[:content] || "",
-      system_id: alert_data[:system_id] || "unknown",
+      type: Map.get(alert_data, :type, :general),
+      severity: Map.get(alert_data, :severity, :medium),
+      title: Map.get(alert_data, :title, "Alert"),
+      content: Map.get(alert_data, :content, ""),
+      system_id: Map.get(alert_data, :system_id, "unknown"),
       created_at: DateTime.utc_now(),
-      metadata: alert_data[:metadata] || %{}
+      metadata: Map.get(alert_data, :metadata, %{})
     }
   end
 
@@ -407,7 +407,7 @@ defmodule AppAiDrift.Governance.AlertRouter do
 
     # Add role-specific preferences
     preference_channels =
-      if role_config.preferences[:always_email] do
+      if Map.get(role_config.preferences, :always_email) do
         [{:email, get_contact_email(role_config)}]
       else
         []
