@@ -70,8 +70,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.list_cases()
-      {:ok, [%{slug: "osint-signal-synthesis", title: "OSINT Signal Synthesis under Uncertainty", ...}]}
+      iex> {:ok, cases} = PrismaticAcademy.list_cases()
+      iex> is_list(cases)
+      true
   """
   @spec list_cases() :: {:ok, [case_summary()]} | {:error, atom()}
   def list_cases do
@@ -90,8 +91,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_case("osint-signal-synthesis")
-      {:ok, %{slug: "osint-signal-synthesis", narrative: "...", lab_config: %{...}}}
+      iex> {:ok, case_data} = PrismaticAcademy.get_case("osint-signal-synthesis")
+      iex> case_data.slug
+      "osint-signal-synthesis"
   """
   @spec get_case(String.t()) :: {:ok, map()} | {:error, :not_found | atom()}
   def get_case(case_slug) when is_binary(case_slug) do
@@ -112,8 +114,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_user_progress("user123")
-      {:ok, [%{case_slug: "osint-signal-synthesis", status: :in_progress, ...}]}
+      iex> {:ok, progress} = PrismaticAcademy.get_user_progress("user123")
+      iex> is_list(progress)
+      true
   """
   @spec get_user_progress(String.t()) :: {:ok, [progress_summary()]} | {:error, atom()}
   def get_user_progress(user_id) when is_binary(user_id) do
@@ -133,8 +136,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_case_progress("user123", "osint-signal-synthesis")
-      {:ok, %{status: :in_progress, evidence_count: 5, confidence_history: [...]}}
+      iex> {:ok, progress} = PrismaticAcademy.get_case_progress("user123", "osint-signal-synthesis")
+      iex> is_map(progress)
+      true
   """
   @spec get_case_progress(String.t(), String.t()) :: {:ok, map()} | {:error, :not_found | atom()}
   def get_case_progress(user_id, case_slug)
@@ -157,8 +161,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.start_case_session("user123", "osint-signal-synthesis")
-      {:ok, %{session_id: "sess_123", labs_session_id: "labs_456", ...}}
+      iex> {:ok, session} = PrismaticAcademy.start_case_session("user123", "osint-signal-synthesis")
+      iex> is_binary(session.session_id)
+      true
   """
   @spec start_case_session(String.t(), String.t()) :: {:ok, session_info()} | {:error, atom()}
   def start_case_session(user_id, case_slug)
@@ -177,8 +182,8 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_session("sess_123")
-      {:ok, %{session_id: "sess_123", status: :active, ...}}
+      iex> PrismaticAcademy.get_session("nonexistent")
+      {:error, :not_found}
   """
   @spec get_session(String.t()) :: {:ok, session_info()} | {:error, :not_found | atom()}
   def get_session(session_id) when is_binary(session_id) do
@@ -198,9 +203,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> evidence = %{type: "osint_correlation", confidence: 0.8, sources: [...]}
-      iex> PrismaticAcademy.record_evidence("sess_123", evidence)
-      {:ok, %{evidence_id: "ev_456", progress_updated: true}}
+      iex> evidence = %{type: "osint_correlation", confidence: 0.8}
+      iex> PrismaticAcademy.record_evidence("nonexistent", evidence)
+      {:error, :not_found}
   """
   @spec record_evidence(String.t(), map()) :: {:ok, map()} | {:error, atom()}
   def record_evidence(session_id, evidence_data)
@@ -222,8 +227,8 @@ defmodule PrismaticAcademy do
   ## Examples
 
       iex> completion = %{final_confidence: 0.85, decisions_made: 12, time_spent: 3600}
-      iex> PrismaticAcademy.complete_session("sess_123", completion)
-      {:ok, %{completion_score: 85, certification: "...", next_recommendations: [...]}}
+      iex> PrismaticAcademy.complete_session("nonexistent", completion)
+      {:error, :not_found}
   """
   @spec complete_session(String.t(), map()) :: {:ok, map()} | {:error, atom()}
   def complete_session(session_id, completion_data)
@@ -241,8 +246,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_analytics()
-      {:ok, %{total_sessions: 1247, completion_rate: 0.78, avg_session_time: 2340}}
+      iex> {:ok, analytics} = PrismaticAcademy.get_analytics()
+      iex> is_map(analytics)
+      true
   """
   @spec get_analytics() :: {:ok, map()} | {:error, atom()}
   def get_analytics do
@@ -261,8 +267,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.get_recommendations("user123")
-      {:ok, [%{case_slug: "security-assessment", priority: :high, reason: "..."}]}
+      iex> {:ok, recs} = PrismaticAcademy.get_recommendations("user123")
+      iex> is_list(recs)
+      true
   """
   @spec get_recommendations(String.t()) :: {:ok, [map()]} | {:error, atom()}
   def get_recommendations(user_id) when is_binary(user_id) do
@@ -279,8 +286,9 @@ defmodule PrismaticAcademy do
 
   ## Examples
 
-      iex> PrismaticAcademy.health_check()
-      {:ok, %{status: :healthy, active_sessions: 23, labs_integration: :ok}}
+      iex> {:ok, health} = PrismaticAcademy.health_check()
+      iex> is_atom(health.status)
+      true
   """
   @spec health_check() :: {:ok, map()} | {:error, atom()}
   def health_check do
