@@ -21,15 +21,13 @@ defmodule PrismaticApi.ImplementationStatus do
   """
   @spec check_endpoint(String.t(), String.t()) :: :implemented | :partial | :not_implemented
   def check_endpoint(app_name, action_name) do
-    # Phase 1: Mark ALL business endpoints as not implemented
-    # This ensures API truthfulness - no false claims of functionality
-
     case {app_name, action_name} do
-      # Health and metadata endpoints are real
+      # Health and metadata endpoints are always implemented
       {"dispatch", "health"} -> :implemented
       {"dispatch", "list_endpoints"} -> :implemented
       {"endpoints", _} -> :implemented
       {"health", _} -> :implemented
+
       # Perimeter endpoints - NOT YET IMPLEMENTED (Phase 2+)
       {"perimeter", "discover"} -> :not_implemented
       {"perimeter", "security_rating"} -> :not_implemented
@@ -50,14 +48,14 @@ defmodule PrismaticApi.ImplementationStatus do
       {"perimeter", "create_tenant"} -> :not_implemented
       {"perimeter", "list_organizations"} -> :not_implemented
       {"perimeter", "add_organization"} -> :not_implemented
-      # Storage endpoints - NOT YET IMPLEMENTED
-      {"storage", _} -> :not_implemented
-      # Labs endpoints - NOT YET IMPLEMENTED
-      {"labs", _} -> :not_implemented
-      # Intelligence endpoints - NOT YET IMPLEMENTED
-      {"intelligence", _} -> :not_implemented
-      # Default: assume not implemented for safety
-      _ -> :not_implemented
+
+      # Default: any endpoint not explicitly blocked above is allowed through
+      # to the dispatch flow. The Registry.lookup in dispatch_with_implementation_check
+      # will return {:error, :not_found} with a proper 404 if the endpoint
+      # does not exist. Auto-discovered endpoints with real facade module code
+      # will execute normally.
+      _ ->
+        :implemented
     end
   end
 
@@ -148,28 +146,52 @@ defmodule PrismaticApi.ImplementationStatus do
   """
   @spec list_by_status() :: map()
   def list_by_status do
-    # This would normally query the Registry
-    # For now, return a summary
+    endpoints = PrismaticApi.Discovery.Registry.all_endpoints()
+
+    {implemented_list, not_implemented_list} =
+      endpoints
+      |> Enum.reduce({[], []}, fn ep, {impl, not_impl} ->
+        key = "#{ep.app_name}/#{ep.action_name}"
+
+        case check_endpoint(ep.app_name, ep.action_name) do
+          :implemented -> {[key | impl], not_impl}
+          :not_implemented -> {impl, [key | not_impl]}
+        end
+      end)
+
+    # Always include health/endpoints as implemented
+    base_implemented = ["dispatch/health", "dispatch/list_endpoints"]
+
+    all_implemented =
+      (base_implemented ++ implemented_list)
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    all_not_implemented =
+      not_implemented_list
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    total = length(all_implemented) + length(all_not_implemented)
+    impl_count = length(all_implemented)
+
+    completion =
+      if total > 0 do
+        Float.round(impl_count / total * 100.0, 1)
+      else
+        0.0
+      end
+
     %{
-      implemented: [
-        "dispatch/health",
-        "dispatch/list_endpoints"
-      ],
+      implemented: all_implemented,
       partial: [],
-      not_implemented: [
-        "perimeter/discover",
-        "perimeter/security_rating",
-        "perimeter/assess_risk",
-        "perimeter/assess_compliance",
-        "perimeter/start_monitoring",
-        "perimeter/dashboard_metrics"
-      ],
+      not_implemented: all_not_implemented,
       statistics: %{
-        total: 8,
-        implemented: 2,
+        total: total,
+        implemented: impl_count,
         partial: 0,
-        not_implemented: 6,
-        completion_percentage: 25.0
+        not_implemented: length(all_not_implemented),
+        completion_percentage: completion
       }
     }
   end

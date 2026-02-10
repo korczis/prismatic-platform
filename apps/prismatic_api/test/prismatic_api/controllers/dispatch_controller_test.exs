@@ -6,14 +6,13 @@ defmodule PrismaticApi.Controllers.DispatchControllerTest do
   describe "health/2" do
     test "returns 200 with healthy status", %{conn: conn} do
       conn = get(conn, "/api/v1/health")
+      response = json_response(conn, 200)
 
-      assert json_response(conn, 200) == %{
-               "ok" => true,
-               "status" => "healthy",
-               "timestamp" => json_response(conn, 200)["timestamp"],
-               "version" => "1.0.0",
-               "endpoints" => json_response(conn, 200)["endpoints"]
-             }
+      assert response["ok"] == true
+      assert response["status"] == "healthy"
+      assert response["version"] == "1.0.0"
+      assert is_binary(response["timestamp"])
+      assert is_integer(response["endpoints"])
     end
 
     test "includes endpoint count", %{conn: conn} do

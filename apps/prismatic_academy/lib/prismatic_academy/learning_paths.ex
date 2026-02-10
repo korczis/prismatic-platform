@@ -632,6 +632,7 @@ defmodule PrismaticAcademy.LearningPaths do
         :intermediate -> 1.0
         :advanced -> 0.8
         :adaptive -> 1.0
+        _ -> 1.0
       end
 
     round(base * multiplier)

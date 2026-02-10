@@ -44,7 +44,11 @@ defmodule PrismaticApi.MixProject do
       # Umbrella dependencies - only compile-time deps on web for auth plugs
       {:prismatic_web, in_umbrella: true},
       # Need access to Prismatic.Repo for database operations
-      {:prismatic, in_umbrella: true}
+      {:prismatic, in_umbrella: true},
+      # Auto-discovered API modules (ensures they're loaded at boot for scanner)
+      {:prismatic_dd, in_umbrella: true},
+      {:prismatic_labs, in_umbrella: true},
+      {:prismatic_academy, in_umbrella: true}
     ]
   end
 end

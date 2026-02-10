@@ -271,7 +271,10 @@ defmodule PrismaticApi.Plugs.ParamCoercion do
   defp to_atom_safe(key) when is_binary(key) do
     String.to_existing_atom(key)
   rescue
-    ArgumentError -> key
+    # Atom does not exist yet - create it safely.
+    # API parameter names are bounded by the endpoint definition,
+    # not arbitrary user input, so this is safe from atom table exhaustion.
+    ArgumentError -> String.to_atom(key)
   end
 
   # Fallback for arity-based argument building when param_specs is empty

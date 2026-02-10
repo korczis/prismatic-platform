@@ -483,6 +483,15 @@ if is_prod do
   config :prismatic_storage_duckdb, :use_memory_db, true
 
   # ============================================================================
+  # DUE DILIGENCE (DD) CONFIGURATION
+  # ============================================================================
+  # DD stores entities, cases, and graph relationships as JSON files on disk.
+  # In production, use the persistent volume mount (/app/data) so data survives
+  # deploys. The release directory is read-only.
+  config :prismatic_dd,
+    data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd"
+
+  # ============================================================================
   # MEILISEARCH CONFIGURATION
   # ============================================================================
   # Meilisearch for full-text search with instant results and typo tolerance

@@ -98,7 +98,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
           implementation_status: impl_status,
           available: impl_details.available,
           implementation_message: impl_details.message,
-          planned_phase: impl_details[:planned_phase]
+          planned_phase: Map.get(impl_details, :planned_phase)
         }
       end)
 
@@ -451,7 +451,7 @@ defmodule PrismaticApi.Controllers.DispatchController do
   end
 
   defp extract_pagination(conn) do
-    case conn.assigns[:pagination] do
+    case Map.get(conn.assigns, :pagination) do
       nil ->
         # Manual extraction if plug not used
         query_params = conn.query_params || %{}
@@ -515,7 +515,10 @@ defmodule PrismaticApi.Controllers.DispatchController do
   defp to_atom_safe(key) when is_binary(key) do
     String.to_existing_atom(key)
   rescue
-    ArgumentError -> key
+    # Atom does not exist yet - create it safely.
+    # API parameter names are bounded by the endpoint definition,
+    # not arbitrary user input, so this is safe from atom table exhaustion.
+    ArgumentError -> String.to_atom(key)
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

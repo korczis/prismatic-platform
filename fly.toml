@@ -40,6 +40,8 @@ primary_region = 'fra'
   MIX_ENV = 'prod'
   PHX_HOST = 'prismatic-prod.fly.dev'
   PORT = '8080'
+  API_SERVICE_ENABLED = 'true'
+  API_PORT = '4004'
 
   # ==========================================================================
   # Database Connection Pool (Optimized for Production)
