@@ -300,13 +300,11 @@ defmodule PrismaticWeb.Academy.AcademyLiveTest do
     end
 
     test "redirects to /academy/cases for unknown slug with flash", %{conn: conn} do
-      # push_navigate in mount causes a LiveView redirect, which live/2 auto-follows
-      # The result is a new LiveView at the target route
-      {:ok, view, html} = live(conn, ~p"/academy/cases/nonexistent-case")
+      # push_navigate from handle_params returns a live_redirect error tuple
+      assert {:error, {:live_redirect, %{to: "/academy/cases", flash: flash}}} =
+               live(conn, ~p"/academy/cases/nonexistent-case")
 
-      # Should have navigated to the cases listing page
-      assert html =~ "Academy Cases" || html =~ "Prismatic Academy"
-      assert render(view) =~ "Academy"
+      assert flash["error"] == "Case not found"
     end
 
     test "displays case description", %{conn: conn} do
@@ -562,9 +560,12 @@ defmodule PrismaticWeb.Academy.AcademyLiveTest do
 
       # Directly fire the start_session event to avoid ambiguous button selector
       # (both header and evidence tab have Start Session buttons)
-      html = render_click(view, "start_session", %{})
+      render_click(view, "start_session", %{})
 
-      assert html =~ "Session started"
+      html = render(view)
+
+      # After session starts, the header should show "Session Active" instead of the Start Session button
+      assert html =~ "Session Active"
     end
   end
 
@@ -820,11 +821,11 @@ defmodule PrismaticWeb.Academy.AcademyLiveTest do
 
   describe "LearnLive - invalid type handling" do
     test "redirects to /academy for invalid type with flash", %{conn: conn} do
-      # push_navigate in mount causes a LiveView redirect, which live/2 auto-follows
-      {:ok, _view, html} = live(conn, ~p"/academy/learn/invalid_type/test-slug")
+      # push_navigate from mount returns a live_redirect error tuple
+      assert {:error, {:live_redirect, %{to: "/academy", flash: flash}}} =
+               live(conn, ~p"/academy/learn/invalid_type/test-slug")
 
-      # Should have been redirected to the academy dashboard
-      assert html =~ "Prismatic Academy"
+      assert flash["error"] =~ "Invalid learn type"
     end
   end
 
